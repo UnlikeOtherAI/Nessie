@@ -13,11 +13,9 @@ import {
 import {
   buildDocumentEnvelope,
   buildSheetOpsEvent,
-  mapRealtimeEventRow,
   mapThreadStreamEvent,
   notifyRealtime,
   resolveRealtimeNotification,
-  type RealtimeEventRow,
   type RealtimeNotificationEnvelope,
   type RealtimeNotificationPayload,
   type RealtimeReplayPage,
@@ -26,6 +24,8 @@ import {
   type WsEventMessage,
 } from './realtime-publish.js'
 import { publishThreadStreamEvent, publishWsEvent } from './realtime-durable-publish.js'
+import { listRealtimeEventsAfterCursor, REALTIME_EVENT_RETENTION_MS,
+  type RealtimeReplayInput } from './realtime-replay.js'
 
 export {
   buildDocumentEnvelope,
@@ -42,6 +42,10 @@ export {
   type WsEventMessage,
 } from './realtime-publish.js'
 export { publishThreadStreamEvent, publishWsEvent } from './realtime-durable-publish.js'
+export { createRealtimeDeliveryRouting, parseRealtimeDeliveryRouting,
+  type RealtimeDeliveryRouting } from './realtime-delivery-routing.js'
+export { listRealtimeEventsAfterCursor, parseLastRealtimeEventId, parseRealtimeResumeCursor,
+  type RealtimeReplayInput, type RealtimeResumeCursor } from './realtime-replay.js'
 
 // The message announcement envelope rides this transport and is published by
 // both processes, so it is reachable wherever the transport is.
@@ -50,8 +54,6 @@ export * from './message-envelope.js'
 const DEFAULT_NOTIFICATION_CHANNEL = 'nessie_realtime'
 const RECONNECT_DELAY_MS = 1_000
 
-const MAX_REPLAY_EVENTS = 5_000
-const REALTIME_EVENT_RETENTION_MS = 24 * 60 * 60 * 1000
 const REALTIME_EVENT_PRUNE_INTERVAL_MS = 60_000
 
 /**
@@ -61,65 +63,6 @@ const REALTIME_EVENT_PRUNE_INTERVAL_MS = 60_000
 const REALTIME_PRUNE_LOCK = 'realtime-events-prune'
 /** Single row; the table exists only to hold this one cadence. */
 const REALTIME_PRUNE_STATE_ID = 'realtime_events'
-
-export const parseLastRealtimeEventId = (
-  value: string | undefined,
-): bigint => {
-  const trimmed = value?.trim()
-  if (!trimmed || !/^\d+$/.test(trimmed)) {
-    return 0n
-  }
-
-  return BigInt(trimmed)
-}
-
-/**
- * One page of a user connection's replay, oldest first, and whether the cap cut
- * it short.
- *
- * The row after the cap is asked for on purpose — `LIMIT MAX + 1` — because
- * "returned exactly `MAX` rows" cannot tell a replay that ended on the cap from
- * one that happened to end there. The extra row is dropped; only its existence
- * is reported, as `truncated`. See `RealtimeReplayPage` for why a silent cap is
- * the defect and the flag is the fix.
- */
-export const listRealtimeEventsAfterCursor = async (
-  pool: Pool,
-  input: {
-    afterEventId: bigint
-    channelIds: string[]
-    organizationId: string
-    userId: string
-  },
-): Promise<RealtimeReplayPage> => {
-  const result = await pool.query<RealtimeEventRow>(
-    `
-      SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
-      FROM realtime_events
-      WHERE organization_id = $1
-        AND id > $2
-        AND (
-          channel_id = ANY($3::uuid[])
-          OR recipient_user_id = $4
-        )
-      ORDER BY id ASC
-      LIMIT $5
-    `,
-    [
-      input.organizationId,
-      input.afterEventId,
-      input.channelIds,
-      input.userId,
-      MAX_REPLAY_EVENTS + 1,
-    ],
-  )
-
-  const truncated = result.rows.length > MAX_REPLAY_EVENTS
-  return {
-    events: result.rows.slice(0, MAX_REPLAY_EVENTS).map(mapRealtimeEventRow),
-    truncated,
-  }
-}
 
 /**
  * What `listen` is told to do besides fan a notification out.
@@ -617,12 +560,7 @@ export class PgRealtimeTransport {
     await notifyRealtime(this.pool, this.channel, { kind: 'auth', scopes: [], sessionId })
   }
 
-  listRealtimeEventsAfter(input: {
-    afterEventId: bigint
-    channelIds: string[]
-    organizationId: string
-    userId: string
-  }): Promise<RealtimeReplayPage> {
+  listRealtimeEventsAfter(input: RealtimeReplayInput): Promise<RealtimeReplayPage> {
     return listRealtimeEventsAfterCursor(this.pool, input)
   }
 }

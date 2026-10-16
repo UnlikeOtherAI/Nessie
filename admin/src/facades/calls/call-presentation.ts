@@ -1,8 +1,16 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { PushQuietHours } from '@nessie/schemas'
+import { parseChannelId, parseUserId, type CallIncomingEvent, type PushQuietHours } from '@nessie/schemas'
 import type { CallRecord } from '../../lib/api-client'
 
 export type CallProvider = CallRecord['provider']
+
+export const asIncomingCall = (call: CallRecord): CallIncomingEvent | null => !call.meetingUri || !call.ringExpiresAt
+  ? null : ({
+    callId: call.id,
+    caller: { avatarUrl: null, displayName: call.startedByDisplayName, id: parseUserId(call.startedById) },
+    channelId: parseChannelId(call.channelId), channelName: call.channelName, expiresAt: call.ringExpiresAt,
+    meetingUri: call.meetingUri, revision: call.revision,
+  })
 
 export const callProviderLabel = (provider: CallProvider): string => {
   switch (provider) {

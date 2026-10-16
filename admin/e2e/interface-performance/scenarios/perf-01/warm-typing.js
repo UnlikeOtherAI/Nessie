@@ -118,7 +118,9 @@ try {
             }
             assert.equal((await fixture.composer.innerText()).trim(), '')
             const scroller = page.getByTestId('channel-content-scroll')
-            await scroller.evaluate((element) => { element.scrollTop = Math.max(0, element.scrollHeight - element.clientHeight - 240) })
+            await scroller.evaluate((element) => {
+              element.scrollTop = Math.max(0, element.scrollHeight - element.clientHeight - 240)
+            })
             await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
             await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
             await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))

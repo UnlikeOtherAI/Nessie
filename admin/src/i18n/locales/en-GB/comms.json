@@ -14,12 +14,12 @@
     "crmSettings": "Customer records",
     "dashboard": "Dashboard",
     "contacts": "Contacts",
+    "people": "People",
+    "unlinked": "Not in your CRM yet",
     "teams": "Teams",
     "accounts": "Accounts",
-    "contactsAll": "All",
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
-    "crmRecords": "Records",
     "businessesAll": "All",
     "lists": "Lists"
   },
@@ -268,6 +268,7 @@
     "added": "{{name}} · added",
     "notConfirmed": "{{name}} · couldn't confirm it was added",
     "openRecords": "Open records",
+    "findPerson": "Find in People",
     "nameLabel": "Name",
     "targetLoading": "Loading records…",
     "targetFailed": "Records couldn't be loaded.",
@@ -372,12 +373,12 @@
     "openCount_one": "{{count}} open conversation",
     "openCount_other": "{{count}} open conversations",
     "openCount": "{{count}} open conversations",
-    "contactCount_one": "{{count}} contact",
-    "contactCount_other": "{{count}} contacts",
-    "contactCount": "{{count}} contacts",
     "suggestionCount_one": "{{count}} open merge suggestion",
     "suggestionCount_other": "{{count}} open merge suggestions",
     "suggestionCount": "{{count}} open merge suggestions",
+    "unlinkedCount_one": "{{count}} contact not in your CRM yet",
+    "unlinkedCount_other": "{{count}} contacts not in your CRM yet",
+    "unlinkedCount": "{{count}} contacts not in your CRM yet",
     "stageCount_one": "{{count}} customer in this stage",
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
@@ -388,8 +389,8 @@
     "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
     "reorderCancelled": "Moving {{label}} cancelled.",
-    "expandRecords": "Expand records",
-    "collapseRecords": "Collapse records",
+    "expandPeople": "Show lifecycle stages",
+    "collapsePeople": "Hide lifecycle stages",
     "addContacts": "Add contacts",
     "newList": "New list",
     "contactsMenu": "Add to Contacts",
@@ -772,12 +773,12 @@
           "meaning": "conversations nobody has taken yet."
         },
         "contact": {
-          "term": "Contact",
-          "meaning": "a person who wrote to a channel, or someone you added."
+          "term": "People",
+          "meaning": "everyone in your CRM, with the emails and numbers they write from."
         },
         "records": {
-          "term": "Records",
-          "meaning": "contacts kept in your CRM, whether or not they have written in."
+          "term": "Not in your CRM yet",
+          "meaning": "someone who wrote to a channel but has no person in your CRM yet."
         },
         "business": {
           "term": "Business",
@@ -789,7 +790,7 @@
         },
         "lifecycle": {
           "term": "Lifecycle",
-          "meaning": "the stage a contact is at, from prospect to client, as your CRM names it."
+          "meaning": "the stage a person is at, from prospect to client, as your CRM names it."
         },
         "mergeSuggestions": {
           "term": "Merge suggestions",

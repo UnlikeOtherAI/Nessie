@@ -86,6 +86,7 @@ export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps)
           kind: 'thread',
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
           threadId: thread.id,
           userId: actorContext.actor.actorId,
         },

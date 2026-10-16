@@ -206,6 +206,9 @@ export const CallIncomingEventSchema = z.object({
   revision: z.number().int().nonnegative(),
 })
 export type CallIncomingEvent = z.infer<typeof CallIncomingEventSchema>
+/** Complete current invitations, independent of retained notification history. */
+export const CurrentIncomingCallsSchema = z.array(CallIncomingEventSchema)
+export type CurrentIncomingCalls = z.infer<typeof CurrentIncomingCallsSchema>
 export const CallInviteUpdatedEventSchema = z.object({
   callId: z.string().uuid(),
   userId: UserIdSchema,

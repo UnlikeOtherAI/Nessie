@@ -21,6 +21,23 @@ session coordinator stays outside the keyed product subtree so authentication
 and account switches remain serialised. This browser lifetime does not grant
 API or database access.
 
+### Retained layer read activity
+
+The existing overlay/navigation layer also owns adapted page-read activity.
+Its covered/inert decision disables that read's observer without unmounting the
+screen or cancelling another observer's canonical fetch. Cover/reveal marks the
+exact query stale before enabling the visible observer; React Query coalesces
+shared work. The context carries only covered state, never another data cache or an
+authority decision. Nested stages keep their existing layer ownership.
+
+Pull-to-refresh uses the actual keyed team query client and preserves all active
+reads while observer registration is incomplete. This includes a visible surface
+mixing registered and unadapted facades. Covered registered observers stay
+disabled; active global projections can refresh with the manual gesture. There
+is no page-only pull saving claim or completeness flag. Current
+adoption and unexecuted verification are recorded in
+[realtime performance](../testing/realtime-performance.md).
+
 The client generation evaluation is `pnpm --filter @nessie/admin
 test:e2e:team-content`; it drives the existing team picker with held HTTP
 responses in headless Chromium. Its controlled boundary proves browser
@@ -38,63 +55,76 @@ restore selected reads before the authenticated app mounts.
 
 ### Saved reads and freshness
 
-`lib/read-query-cache.ts` persists only the allowlist in
-`providers/read-cache-policy.ts`: project/channel/team directories, project
-boards and board cards, and every read the Channels sidebar and rail are drawn
-from — the agent lists (`agentKeys.all`, `agentKeys.allScopes`), favourites,
-the people directory, the Personal Assistant state, the current organisation
-(its name, logo and theme, and the reader's administration standing, which its
-refresh confirms like every other restored read) and each agent DM's conversation list
-(`agentKeys.roomConversations`). A reload therefore paints the whole menu,
-expanded agent conversations included, before the network answers, instead of
-growing it row by row as each read lands. It hydrates the same React Query keys after a live
-`/me` response confirms the user, API server, tenant context, roles and
-membership fingerprint. Every restored query is invalidated, including reads
-with infinite stale time, so it paints its saved result and refreshes on mount.
-There is no offline mutation queue or cached authentication decision.
+`lib/read-query-cache.ts` persists the explicit product-only allowlist in
+`providers/read-cache-policy.ts`: projects, paged project directory metadata,
+board definitions, favourites, agent menu records, agent-DM navigation bindings
+and the first page of each Channels conversation summary. Shared schemas in
+`saved-product-reads.ts` define the narrow menu and directory contracts. Full
+Agent, Channel, Personal Assistant and board-task DTOs are never hydrated from a
+partial saved record. Their complete screens continue to read the live API.
 
-The snapshot is limited to 60 entries, 1,000,000 characters (at most about
-2 MB of UTF-16 storage), and 24 hours per result. Writes are throttled to one
-per second, flushed on page hide, and deferred during mutations. Stored data
-is parsed against the shared response schemas. Corrupt, oversized, expired,
-foreign-session and incompatible-version snapshots are ignored; blocked
-storage or quota exhaustion leaves ordinary memory caching working. Logout,
-account/team changes and a changed live entitlement fingerprint fence pending
-writes and clear the snapshot before the replacement session is exposed.
-An explicit 401/403/404 on an authenticated read removes its old content and
-any disk copy. A transient refresh failure preserves the last successful board and
-offers Retry.
+A live `/me` response admits restoration before authenticated children mount.
+The saved scope is a SHA256 digest of the API/person/team binding and live
+entitlement fingerprint; the transient fingerprint input is never written.
+Human profiles, organisation/team hierarchy, memberships and permission fields
+are excluded, including nested fields. People, team and organisation query
+families stay in memory. Their names and controls appear when live reads answer.
+A saved project row remains a navigation doorway; the destination performs its
+normal live access check. Membership chips and people on that row wait for its
+live directory response. Privileged actions never derive from a snapshot.
 
-A conversation list is saved by name only: its first page, each row's title,
-room and unread count, with `lastMessagePreview` and `activeRun` cleared — a
-preview is a message body and a run is live state, so a restored row shows
-neither until its refresh lands. The integration product catalogue stays off
-disk because it carries linked external accounts; a product assistant's row
-under the Personal Assistant therefore still appears when that read answers.
-Which agent DMs the reader left expanded is a per-device convenience in
-`localStorage` (`nessie.sidebar.agent-conversations-expanded`), like the
-section collapse cookies.
+The version-2 snapshot uses `nessie.read-cache.v2`. Startup removes every old
+version-1 file, including unscoped files and files for other teams. Restore
+revalidates and sanitizes every entry, immediately replacing prohibited fields
+if a current-version file contains them. Unknown or incompatible data has no
+legacy revival path. The existing team content generation fences late responses,
+account/team switches and logout. A changed live authority digest cancels reads
+and clears the previous query client before exposing the replacement session.
 
-Unused in-memory queries survive for 30 minutes, independently of freshness.
-Project/channel/team directories become stale after one minute and revalidate
-on focus; message history after 30 seconds. Existing realtime invalidations
-still refresh mounted data. `board.updated` refreshes board definitions as
-well as cards. Message/document bodies, mail, memberships, credentials,
-linked external accounts and live execution state are deliberately excluded
-from disk persistence.
+The snapshot remains bounded to 60 entries, 1,000,000 characters and 24 hours
+per result. Only changed eligible projections schedule a throttled write;
+unrelated events and unchanged metadata write nothing. An unchanged successful
+read renews its saved timestamp after half the maximum age so deduplication does
+not prevent renewal. Writes defer during mutations and flush on page hide.
+Quota/private-mode failures remove the old file and leave memory reads working.
+A 401 clears all saved data; 403/404 clears the refused query family, including
+its menu projection. Transient failures retain the last successful display and
+its original age; the Projects directory retains rows and offers Retry.
+Task-transition rollback owns only its patched arrays and their exact query/data
+update receipt. A refusal, replacement or newer read prevents an older failed
+mutation from restoring its snapshots; untouched board envelopes are excluded.
+Because a board's 404 can mean lost project access, a canonical board refusal
+retires that project's task reads together and preserves other project prefixes.
+Cross-project task arrays (the aggregate list, listed IDs and ticket searches)
+retire with it because they can contain the same rows. Transient errors do not
+retire successful reads or disable ordinary rollback.
 
-Projects and channels reuse only the selected entity's own data. A cold
-board or message feed uses the shared skeleton until its first result arrives; a scrum board does not
-claim there is no active sprint before its sprint read settles. A channel URL
-never falls back to the first room when the requested room is absent.
+The Channels summary preserves names, destinations, grouping, unread counts and
+its first-page continuation, without messages or run state. Expanded agent IDs
+remain a per-device display preference. The rich DM browser is not saved.
+Board definitions still restore and prewarm. Dedicated saved board-card metadata
+restores titles, placement, labels and stable product-assignment references.
+The existing board/cards accept a full-or-summary display type; full task DTOs
+stay strict. Excerpts, arbitrary fields, profiles and permissions wait for the
+live read. Cards open normal detail by ID; drag/edit waits for live facts.
+Epic API headings may contain purpose excerpts, so saved epic titles come only
+from matching cards' actual titles. Other saved epic headings show translated
+loading text until the live read answers; hierarchy and progress still restore.
+Unknown remote/unassigned filters show loading or unavailable/Retry until the
+live read answers, rather than claiming there are no matching cards.
+Knowledge bodies, linked accounts, mail, credentials and authority are never
+saved. No document metadata family is added by this change.
 
-Verification: `test:e2e:read-cache` drives the real app headlessly at desktop
-and phone sizes with delayed HTTP responses, checking saved boards before
-responses arrive, background replacement, warm channel navigation, account
-isolation, and a reload whose Channels sidebar — starred rows, agent DMs and
-their expanded conversations — is identical before and after every held read
-answers. The audit and limits are recorded in
-[`../done/2026-09-26-loading-and-cache-audit.md`](../done/2026-09-26-loading-and-cache-audit.md).
+Unused in-memory reads still survive for 30 minutes, independently of freshness.
+Existing realtime invalidations and navigation prewarming remain active. A
+project/channel destination uses only its own records; a cold board/feed keeps
+its shared skeleton until the corresponding live read settles.
+
+Focused verification is `test:menu-loading` and `test:ui:menu-loading` through
+Turbo, with local headless `test:e2e:read-cache`. Evidence, the synthetic HTTP
+boundary and remaining limitations are recorded in
+[menu saved reads](../testing/menu-saved-reads.md). The original audit remains
+[historical](../done/2026-09-26-loading-and-cache-audit.md).
 
 ### Prewarming and placeholder surfaces
 
@@ -230,6 +260,12 @@ and rows reuse date/time formatters for the active locale.
   keyed by token — the bytes stay valid across the 30-minute rotation that
   used to re-fetch every image on screen — and it is cleared with the query
   cache when the session ends.
+    Concurrent misses in `useAuthedObjectUrlFromPath` share one pending blob
+    read for the same path/MIME, admitted content generation and access token.
+    Each mounted reader keeps its own existing object-URL reference; unmounting
+    one does not cancel another. A failed read is removed immediately, with no
+    negative cache or new freshness delay. Rotation, retirement and session clear
+    cannot join or delete a replacement request. No body or token is persisted.
 
 ## 15. Drafts — **built** (step 12)
 
@@ -302,6 +338,11 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   `detectSecrets` scanner counts as empty and is deleted rather than written —
   the composer already refuses to send a credential, and the disk is the one
   place that refusal must also hold.
+- **An existing ticket's editor starts at its live task identity.** Its stateful
+  draft editor is keyed by task ID before layout focus/blur runs; an empty draft
+  from a closed create dialog must not validate against a newly opened ticket.
+  The same task keeps its editor state, while new-task drafts retain their
+  existing local persistence.
 - **Save buttons go where a server flush is not possible.** A **create** form
   cannot flush before its required fields are valid (the task dialog, a new
   agent, a new page — leaving keeps the local draft), and the **trigger

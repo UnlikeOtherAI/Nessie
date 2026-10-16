@@ -8,13 +8,14 @@ export const spaceId = uid(1)
 
 // Reuse the read-cache journey's idle socket, with schema-valid acknowledgements
 // so browser-console failures remain meaningful and keepalive frames are counted.
-export const installIdleActivitySocket = (context) => context.routeWebSocket('**/api/activity*', (socket) => {
+export const installIdleActivitySocket = (context, onSocket) => context.routeWebSocket('**/api/activity*', (socket) => {
   socket.onMessage((message) => {
     const frame = JSON.parse(String(message))
     if (frame.type === 'set_subscriptions') socket.send(JSON.stringify({ type: 'subscribed',
       scopes: frame.scopes, snapshot: { agents: [] } }))
     if (frame.type === 'ping') socket.send(JSON.stringify({ type: 'pong', ts: at }))
   })
+  onSocket?.(socket)
 })
 
 export const installBaselineFixture = async (context, { threadRows = 1, cards = 50, pages = 100,
@@ -81,8 +82,17 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
     if (path === '/api/announcements/banner') return json(null)
+    if (path === '/api/news/attention') return json({ newest: articles[0] ? {
+      id: articles[0].id, title: articles[0].title,
+      publicationVersion: articles[0].publicationVersion,
+    } : null, unreadCount: 0, notificationsMuted: false })
     if (path === '/api/news') return json({ articles, unreadCount: 0, notificationsMuted: false })
     if (path === '/api/integrations/products') return json(productRows)
+    if (path === '/api/integrations/product-surfaces') return json(productRows.map(product => ({
+      slug: product.slug, name: product.name, summary: product.summary, capabilities: product.capabilities,
+      accountLink: product.accountLink, teamEnablement: product.teamEnablement,
+      mcpInstallation: product.mcpInstallation, surfaces: [],
+    })))
     const product = productRows.find((entry) => path === `/api/integrations/products/${entry.slug}/manifest`)
     if (product) return json({ apiVersion: 'integrations.nessie.io/v1', kind: 'NessieIntegrationPlugin',
       manifestRef: product.pluginManifestRef, productSlug: product.slug, name: product.name,
@@ -92,7 +102,7 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
       artifacts: [], privacy: { dataBoundary: 'none', defaultImportPolicy: 'none', prohibitedByDefault: [] },
       usage: { ledger: 'none', connectorType: null, costFields: [] }, surfaces: [] })
     if (team === 'independent' && ['/api/channels', '/api/projects', '/api/favorites', '/api/users',
-      '/api/agents', '/api/agents/all'].includes(path)) return json([])
+      '/api/agents', '/api/agents/all', '/api/agents/directory'].includes(path)) return json([])
     if (team === 'independent' && path === '/api/teams') return json([{ id: teamId,
       name: 'Independent team', projectIds: [], memberCount: 1, createdAt: at }])
     if (path === '/api/threads/activity') return json({ hasMore: false, unreadTotal: roots.length,

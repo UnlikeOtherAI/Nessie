@@ -39,6 +39,23 @@ Use `--scenario perf-00-threads-25` to narrow a run. `--viewport desktop`,
 constrained` uses CPU rate 4, 80 ms latency, 200,000 download bytes/sec and
 93,750 upload bytes/sec; `standard` disables throttles.
 
+The lead-owned F41 `perf-00-avatar-pending-sharing` scenario mounts fifty real
+channel message avatars while their one synthetic user-image response is held.
+It records actual authenticated reads before release, verifies all fifty blob
+images decode, keeps the composer usable and asserts no repeat image request
+after input. Run the same scenario on the frozen baseline and candidate at
+both widths, compare counts and inspect the original screenshots. Expected
+candidate work is one pending read per current path/MIME/generation/token;
+never count a legitimate new scope/token as a duplicate. This controlled HTTP
+probe supplies no real UOA throughput or latency evidence. Its execution is
+separate from the mounted unmount/MIME/retirement regressions in the focused
+gate and remains open until the browser evidence is recorded.
+The first baseline probe omitted the canonical embedded `author` identity, so
+the real rows correctly rendered initials and never requested message avatars.
+Its strict decode assertion timed out; that failed fixture/log/screenshot is
+retained. The corrected fixture includes the ordinary `MessageAuthor` projection
+before either side's counts can be accepted.
+
 For transfer/parse comparisons build a production candidate through the normal
 lint-gated build path, set `NAV_E2E_ADMIN_MODE=preview`, and measure its preview.
 `node e2e/interface-performance/bundle.mjs --revision SHA --evidence ABSOLUTE_DIR`
@@ -102,6 +119,12 @@ saved on that run: generated IDs, row counts, role, selected team and identity
 proof kind. It must contain no credentials or document/message bodies.
 
 The shared fixture contract names the scale and authorization matrix. PERF-00's
+frozen and candidate HTTP adapters preserve the same agents, products and News
+state across legacy and compact read routes. The compact agent alias must not
+silently remove the CTO workload; the dashboard fixture retains its own agent.
+News attention uses its exact object shape and product surfaces project the
+same catalogue. These are fixture compatibility changes, not measured gains.
+PERF-00's
 initial surface scenarios reuse the existing read-cache boundary and synthetic
 records; their UOA-shaped `/me` response is a browser proof, not a live UOA
 admission test. Domain owners supply history/revision, restricted-source,
@@ -220,3 +243,8 @@ Proposed parent-owned wiring:
 No product UI, client cache, navigation provider or identity authority is added.
 The only shared contract is the evaluator scenario shape; product schemas stay
 with their existing domain owners.
+
+Standalone evaluation drivers use `.js` so the scenario module inventory never
+imports their command-line setup. The admin's existing ESM ESLint rules cover
+both `.js` drivers and `.mjs` browser modules; both keep the same length and
+unused-variable checks. Side-effect-free scenarios remain `.mjs`.

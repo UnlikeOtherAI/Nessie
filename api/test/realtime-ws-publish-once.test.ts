@@ -9,14 +9,18 @@ import type { WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery } from '../src/realtime/hub.js'
 
+// Channel/ordering mechanics assume this explicitly admitted local team.
+// Fresh team authority itself is proved by the selected-team delivery gate.
+const fixtureTeamId = '70000000-0000-4000-8000-000000000907'
+
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000003'
 
 const scopes: WsScope[] = [{ kind: 'user', organizationId, userId }]
 
 const message: WsEventMessage = {
-  data: { callId: '00000000-0000-4000-8000-0000000000ca' },
-  event: 'call.incoming',
+  data: { userId, alertIds: [] },
+  event: 'alert.read',
   ts: new Date(0).toISOString(),
   type: 'event',
 }
@@ -39,9 +43,12 @@ type SimulatedReplica = {
  * `realtime_events` inside the handler; the fixed handler only fans out.
  */
 const simulateReplica = (): SimulatedReplica => {
-  const { deliverNotification, wsConnections } = createWsNotificationDelivery({})
+  const { deliverNotification, wsConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId },})
   const sent: WsEventMessage[] = []
   wsConnections.add({
+    teamId: fixtureTeamId,
     organizationId,
     scopes,
     send: (outbound) => sent.push(outbound),

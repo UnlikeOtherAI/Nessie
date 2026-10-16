@@ -6,12 +6,12 @@ import { isCurrentTeamContent, scopedContentStorageKey } from '../../../lib/team
 import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
 import {
   ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
-  CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, RECORDS_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
+  CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, PEOPLE_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
 } from './buildClientsMenuModel'
 
 const IDS: readonly string[] = [
   ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID,
-  INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, CONTACTS_EXPANSION_ID, RECORDS_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
+  INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, CONTACTS_EXPANSION_ID, PEOPLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
   MAILBOXES_EXPANSION_ID,
 ] as const
 
@@ -22,7 +22,7 @@ export const useClientsMenuExpansion = () => {
   const cookieName = useCallback((id: string) =>
     `clientsMenuCollapsed-${encodeURIComponent(scopeKey).replaceAll('.', '%2E')}-${id}`, [scopeKey])
   const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
-    IDS, cookieName, (id) => id === RECORDS_EXPANSION_ID, scopeKey,
+    IDS, cookieName, (id) => id === PEOPLE_EXPANSION_ID, scopeKey,
   )
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => IDS.includes(id)

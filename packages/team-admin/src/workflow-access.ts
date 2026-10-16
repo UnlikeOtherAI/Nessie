@@ -116,7 +116,7 @@ export const canActorReadWorkflowRun = async (
 export const workflowInstallationEntitlementFilter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-): Promise<{ OR: Array<{ channelId: null; teamId: string } | { channelId: { in: string[] } }> } | null> => {
+): Promise<Prisma.WorkflowInstallationWhereInput> => {
   const visibleChannels = await prisma.channel.findMany({
     where: {
       organizationId: actorContext.tenant.organizationId,
@@ -132,11 +132,15 @@ export const workflowInstallationEntitlementFilter = async (
     },
     select: { id: true },
   })
-  // A channel-less installation is its installing team's alone.
+  // A visible channel cannot grant another installing team's records. Reuse
+  // the exact installation boundary checked by the canonical history gate.
   return {
-    OR: [
-      { channelId: null, teamId: selectedTeamIdOf(actorContext.tenant) },
-      { channelId: { in: visibleChannels.map((channel) => channel.id) } },
+    AND: [
+      installationInTeamWhere(actorContext),
+      { OR: [
+        { channelId: null, teamId: selectedTeamIdOf(actorContext.tenant) },
+        { channelId: { in: visibleChannels.map((channel) => channel.id) } },
+      ] },
     ],
   }
 }

@@ -5,11 +5,11 @@ import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
+import { CallRecordSchema } from '@nessie/schemas'
 
 import { CallerCallDialog } from '../src/components/features/channels/CallerCallDialog.js'
 import { CallBanner } from '../src/components/shared/CallBanner.js'
 import { initializeLocalization } from '../src/i18n/i18n.js'
-import type { CallRecord } from '../src/lib/api-client.js'
 
 await initializeLocalization()
 
@@ -17,8 +17,9 @@ await initializeLocalization()
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
 
-const call: CallRecord = {
+const call = CallRecordSchema.parse({
   channelId: '11111111-1111-1111-1111-111111111111',
+  channelName: 'design',
   endedAt: null,
   id: '22222222-2222-2222-2222-222222222222',
   invites: [{
@@ -35,8 +36,9 @@ const call: CallRecord = {
   roomId: null,
   startedAt: '2026-08-31T12:00:00.000Z',
   startedById: '44444444-4444-4444-4444-444444444444',
+  startedByDisplayName: 'Avery Chen',
   status: 'ringing',
-}
+})
 
 test('caller dialog keeps the link as an external anchor and exposes ringing state', () => {
   const html = renderToStaticMarkup(

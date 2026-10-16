@@ -1,47 +1,63 @@
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { z } from 'zod'
 
-export const READ_CACHE_KEY = 'nessie.read-cache.v1'
+export const READ_CACHE_KEY = 'nessie.read-cache.v2'
+export const READ_CACHE_VERSION = 2
 export const READ_CACHE_MAX_AGE = 24 * 60 * 60 * 1000
 export const READ_CACHE_MAX_CHARS = 1_000_000
 const MAX_ENTRIES = 60
+const RENEW_AFTER = READ_CACHE_MAX_AGE / 2
+const LEGACY_KEY = 'nessie.read-cache.v1'
+
+/** Remove old files for every team, including the original unscoped cache. */
+export const purgeLegacyReadSnapshots = (storage: Storage): void => {
+  try {
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+    for (const key of keys) {
+      if (key === LEGACY_KEY || key?.endsWith(`:${LEGACY_KEY}`)) storage.removeItem(key)
+    }
+  } catch { /* Optional storage must never block admission. */ }
+}
 
 const SnapshotSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(READ_CACHE_VERSION),
   scope: z.string(),
   entries: z.array(z.object({
-    key: z.array(z.unknown()),
-    data: z.unknown(),
-    updatedAt: z.number().finite().positive(),
+    key: z.array(z.unknown()), data: z.unknown(), updatedAt: z.number().finite().positive(),
   })).max(MAX_ENTRIES),
 })
 type Entry = z.infer<typeof SnapshotSchema>['entries'][number]
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+type Projection = { json: string; updatedAt: number }
 
-/** A disk snapshot of selected React Query reads, never a second live store. */
-export const createReadQueryCache = ({
-  queryClient,
-  storage,
-  project,
-  now = Date.now,
-}: {
+/** A bounded disk projection of selected React Query reads, never authority. */
+export const createReadQueryCache = ({ queryClient, storage, project, deniedFamilies, now = Date.now }: {
   queryClient: QueryClient
   storage: () => Store
-  // An explicit allowlist also validates and strips unknown wire fields.
   project: (key: QueryKey, data: unknown) => unknown | undefined
+  deniedFamilies?: (key: QueryKey) => QueryKey[]
   now?: () => number
 }) => {
   let scope: string | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let unsubscribe: (() => void) | undefined
+  let lastSerialized: string | undefined
+  const persisted = new Map<string, Projection>()
+  const observed = new Map<string, Projection>()
   const remove = () => {
+    lastSerialized = undefined
+    persisted.clear()
     try { storage().removeItem(READ_CACHE_KEY) } catch { /* Storage is optional. */ }
   }
-  const cancelSave = () => {
-    clearTimeout(timer)
-    timer = undefined
-  }
+  const cancelSave = () => { clearTimeout(timer); timer = undefined }
   const fresh = (at: number) => at <= now() && now() - at < READ_CACHE_MAX_AGE
+  const projectQuery = (
+    key: QueryKey, data: unknown, updatedAt: number,
+  ): (Projection & { data: unknown }) | undefined => {
+    if (data === undefined || !fresh(updatedAt)) return undefined
+    const projected = project(key, data)
+    return projected === undefined ? undefined : { json: JSON.stringify(projected), data: projected, updatedAt }
+  }
 
   const flush = () => {
     cancelSave()
@@ -49,29 +65,39 @@ export const createReadQueryCache = ({
     if (queryClient.isMutating()) { timer = setTimeout(flush, 1_000); return }
     try {
       const entries: Entry[] = []
-      let size = JSON.stringify({ version: 1, scope, entries: [] }).length
+      const next = new Map<string, Projection>()
+      let size = JSON.stringify({ version: READ_CACHE_VERSION, scope, entries: [] }).length
       const queries = queryClient.getQueryCache().getAll()
         .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
       for (const query of queries) {
-        if (entries.length === MAX_ENTRIES) break
-        const { dataUpdatedAt, data } = query.state
-        // Keep the last result through background refreshes and transient
-        // failures, preserving its original age. Mutations are fenced above.
-        if (data === undefined || !fresh(dataUpdatedAt)) continue
-        const projected = project(query.queryKey, data)
-        if (projected === undefined) continue
-        const entry = { key: [...query.queryKey], data: projected, updatedAt: dataUpdatedAt }
+        const value = projectQuery(query.queryKey, query.state.data, query.state.dataUpdatedAt)
+        if (!value) { observed.delete(query.queryHash); continue }
+        observed.set(query.queryHash, value)
+        if (entries.length === MAX_ENTRIES) continue
+        const previous = persisted.get(query.queryHash)
+        // An identical successful refresh renews age only when needed. Ordinary
+        // realtime notifications must not rewrite an otherwise identical file.
+        const updatedAt = previous?.json === value.json && fresh(previous.updatedAt)
+          && value.updatedAt - previous.updatedAt < RENEW_AFTER ? previous.updatedAt : value.updatedAt
+        const entry = { key: [...query.queryKey], data: value.data, updatedAt }
         const length = JSON.stringify(entry).length + 1
         if (size + length > READ_CACHE_MAX_CHARS) continue
         entries.push(entry)
+        next.set(query.queryHash, { json: value.json, updatedAt })
         size += length
       }
-      storage().setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope, entries }))
-    } catch {
-      // Quota/private mode must never block navigation or retain an older file.
-      remove()
-    }
+      // Stable ordering avoids writes when unchanged reads finish in a different order.
+      entries.sort((a, b) => hashKey(a.key).localeCompare(hashKey(b.key)))
+      if (!entries.length && lastSerialized === undefined) return
+      const serialized = JSON.stringify({ version: READ_CACHE_VERSION, scope, entries })
+      if (serialized === lastSerialized) return
+      storage().setItem(READ_CACHE_KEY, serialized)
+      lastSerialized = serialized
+      persisted.clear()
+      for (const [key, value] of next) persisted.set(key, value)
+    } catch { remove() }
   }
+  const schedule = () => { if (!timer) timer = setTimeout(flush, 1_000) }
 
   const start = () => {
     unsubscribe?.()
@@ -81,29 +107,47 @@ export const createReadQueryCache = ({
         const error = event.query.state.error
         const status = error && 'status' in error ? error.status : undefined
         if (status === 401 || status === 403 || status === 404) {
-          // An entitled read's refusal beats its old successful content.
-          if (event.query.state.data !== undefined) {
-            event.query.setState({ data: undefined, dataUpdatedAt: 0 })
+          // A refused canonical family also clears its display projections.
+          // A 401 ends all saved reads; narrower refusals stay in their family.
+          const families = deniedFamilies?.(event.query.queryKey) ?? [event.query.queryKey]
+          const queries = status === 401 ? queryClient.getQueryCache().getAll()
+            : families.flatMap((queryKey) => queryClient.getQueryCache().findAll({ queryKey }))
+          // A known-refused file cannot wait for an unrelated pending mutation.
+          // Discard it synchronously; only the replacement write is deferred.
+          remove()
+          for (const query of queries) {
+            // Cancellation is synchronous; suppress its normal rollback so it
+            // cannot resurrect an older successful value after this refusal.
+            void query.cancel({ revert: false, silent: true })
+            query.setState({ data: undefined, dataUpdatedAt: 0, status: 'error',
+              fetchStatus: 'idle', error: event.query.state.error })
           }
           flush()
           return
         }
       }
-      // A throttle, not a debounce: busy realtime traffic cannot postpone it forever.
-      if (!timer) timer = setTimeout(flush, 1_000)
+      if (event.type === 'updated' && event.action.type !== 'success' && event.action.type !== 'setState') return
+      const previous = observed.get(event.query.queryHash)
+      const value = event.type === 'removed' ? undefined
+        : projectQuery(event.query.queryKey, event.query.state.data, event.query.state.dataUpdatedAt)
+      if (value) observed.set(event.query.queryHash, value)
+      else observed.delete(event.query.queryHash)
+      if (previous?.json !== value?.json
+        || (value && persisted.has(event.query.queryHash)
+          && value.updatedAt - persisted.get(event.query.queryHash)!.updatedAt >= RENEW_AFTER)) schedule()
     })
   }
 
   const activate = (nextScope: string) => {
     if (scope === nextScope) return
     cancelSave()
-    // A scope change is an entitlement boundary, not just a new disk label.
-    // Pending reads must not refill this client with the old scope's content.
     if (scope !== null) {
       scope = null
       void queryClient.cancelQueries()
       queryClient.clear()
     }
+    lastSerialized = undefined
+    persisted.clear(); observed.clear()
     scope = nextScope
     try {
       const raw = storage().getItem(READ_CACHE_KEY)
@@ -111,24 +155,26 @@ export const createReadQueryCache = ({
       if (raw.length > READ_CACHE_MAX_CHARS) { remove(); return }
       const parsed = SnapshotSchema.safeParse(JSON.parse(raw))
       if (!parsed.success || parsed.data.scope !== scope) { remove(); return }
+      lastSerialized = raw
       for (const entry of parsed.data.entries) {
-        if (!fresh(entry.updatedAt)) continue
-        const data = project(entry.key, entry.data)
-        if (data === undefined) continue
+        const projected = projectQuery(entry.key, entry.data, entry.updatedAt)
+        if (!projected) continue
+        const hash = hashKey(entry.key)
+        persisted.set(hash, projected)
+        observed.set(hash, projected)
         const existing = queryClient.getQueryState(entry.key)
         if (existing && existing.dataUpdatedAt >= entry.updatedAt) continue
-        queryClient.setQueryData(entry.key, data, { updatedAt: entry.updatedAt })
-        // Including Infinity-stale queries: every restored read revalidates on mount.
-        queryClient.getQueryCache().get(hashKey(entry.key))?.invalidate()
+        queryClient.setQueryData(entry.key, projected.data, { updatedAt: entry.updatedAt })
+        queryClient.getQueryCache().get(hash)?.invalidate()
       }
+      // Sanitize even a current-version file immediately, before children mount.
+      flush()
     } catch { remove() }
   }
-
   return {
     activate,
-    clear: () => { scope = null; cancelSave(); remove() },
-    flush,
-    start,
+    clear: () => { scope = null; cancelSave(); observed.clear(); remove() },
+    flush, start,
     stop: () => { flush(); cancelSave(); unsubscribe?.(); unsubscribe = undefined },
   }
 }

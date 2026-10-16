@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { hashKey, useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   DEFAULT_PAGE_LIMIT,
   type PaginationMeta,
@@ -9,6 +9,7 @@ import {
 import type { ApiResponseDataSchema } from '@nessie/client-core'
 import { paginationKeys } from '../../lib/query-keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import {
   firstPageParams,
   pagedListParamNames,
@@ -181,13 +182,15 @@ export const usePagedList = <TItem, TData = TItem[]>({
 
   // Serialised so the query key and the reset check both compare by value; two
   // objects with the same filters are the same page of the same list.
-  const paramsKey = JSON.stringify(params)
+  const paramsKey = hashKey([params]).slice(1, -1)
+  const pageReadKey = paginationKeys.page(queryKey, paramsKey, cursor, direction, limit)
+  const active = useLayerRead(pageReadKey, enabled)
 
   const query = useQuery<PagedResponse<TData>>({
-    enabled,
+    enabled: active,
     ...(gcTime === undefined ? {} : { gcTime }),
     queryFn: () => api.getPage<TData>(`${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema),
-    queryKey: paginationKeys.page(queryKey, paramsKey, cursor, direction, limit),
+    queryKey: pageReadKey,
     ...(refetchInterval ? { refetchInterval } : {}),
     ...(structuralSharing ? { structuralSharing: (previous: unknown, next: unknown) =>
       structuralSharing(previous, next as PagedResponse<TData>) } : {}),

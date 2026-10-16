@@ -36,7 +36,8 @@ export const runNewsDatabaseEvaluation = async ({ evidence }) => {
   })
   const report = { schemaVersion: 1, proof: 'real-postgres-and-injected-http', host: hostname(),
     revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8', windowsHide: true }).trim(),
-    recordedAt: new Date().toISOString(), bodyBytesPerArticle: 0, scaleOrder: [100, 1], samples: [], archive: {}, limitations: [
+    recordedAt: new Date().toISOString(), bodyBytesPerArticle: 0, scaleOrder: [100, 1], samples: [], archive: {},
+    limitations: [
       'Exclusive News fixture; refuses existing articles and cleans only its own ids. Never runs in CI.',
       'Actual PostgreSQL queries and Fastify response JSON bytes; no network/compression measurement.',
       'One warm-up and one count sample per read. Tunnel elapsed time is not API latency evidence.',

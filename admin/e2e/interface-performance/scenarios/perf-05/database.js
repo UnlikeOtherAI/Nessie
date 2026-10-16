@@ -41,6 +41,7 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
   dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
   buildMode: 'source-service-evaluation-with-built-workspace-dependencies',
+  timingAcceptance: 'unreviewed; host and shared PostgreSQL load must qualify elapsed samples',
   connectionLimit: 4, frozenAlgorithm: frozen.provenance, channels: [], cards: [], indexes: [], limitations: [
     'Database transport uses the scoped Maxis-to-Minis SSH tunnel; elapsed client time is not API latency.',
     'SQL execution medians/p95 use five warmups and 30 alternating EXPLAIN ANALYZE samples per query pair.',
@@ -72,7 +73,8 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       const own = s.rows.filter((row) => row.kind !== 8)
       const runIds = own.map((row) => row.kind === 9 ? null : row.runId)
       const baseline = () => Promise.all(runIds.map((runId) => frozen.read(prisma, { ...s.viewer(), runId })))
-      const scalar = () => Promise.all(runIds.map((runId) => canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
+      const scalar = () => Promise.all(runIds.map((runId) =>
+        canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
       const candidate = () => createRunDerivedRecordReader(prisma, s.viewer()).readMany(runIds)
       const expected = own.map((row) => [0, 2, 6, 9].includes(row.kind))
       for (const read of [baseline, candidate]) assert.deepEqual(await read(), expected)

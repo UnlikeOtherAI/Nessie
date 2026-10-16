@@ -270,8 +270,14 @@ its own watermark.** Re-listening restores future notifications only (2.2) while
 keepalives hide the drop from that replica's clients, whose own next reconnect
 was the only rescue. The hub answers the transport's post-reconnect hook through
 the one hydration path a fresh connection takes
-(`api/src/realtime/connection-hydration.ts`); one still hydrating is skipped, a
-WebSocket has no watermark, a failure is logged not rethrown.
+(`api/src/realtime/connection-hydration.ts`). One still hydrating is marked
+dirty: its SQL snapshot can predate recovery, so its owner serializes at most
+one catch-up read before draining queued live events. Another recovery during
+that read produces a gap rather than an unbounded read loop. An existing user
+connection at zero also requests reconciliation after LISTEN recovery: unlike
+an initial cold start, it cannot prove an empty log means nothing was missed.
+A WebSocket has no watermark; a failed re-read signals recovery and is logged
+without costing other connections their attempt.
 
 **A silent replay cap is a gap the client cannot detect** (2.9): `Last-Event-ID`
 moves on, later live events carry it past what was withheld, and replay is `id >
@@ -281,6 +287,41 @@ tell a page that *ended* on the cap from one it *cut* — and write one id-less
 (`admin/src/facades/realtime/realtime-gap.ts`, mounted once in the shell). One
 sweep retains both logs on one window, cadence row and leader; 2.3 left
 `thread_stream_events` unpruned, and it needs an index the other does not.
+
+**A user-lane resume point must still be available in the admitted audience.**
+The runtime's `realtime-replay.ts` validates a nonzero cursor and reads its
+bounded page in one database statement, so a retention sweep cannot split the
+two decisions. A cursor absent from the retained organization/audience, older
+than the retention window, or beyond the log requires `realtime.gap` with
+`replay_cursor_unavailable`, including when the retained log is empty.
+Malformed or out-of-bigint-range input uses `replay_cursor_invalid`; empty/zero
+still means cold start. The gap contract has one schema owner in
+`@nessie/schemas` and retains its id-less name for older reason-agnostic clients.
+
+The hub queues initial live arrivals from zero while it validates the supplied
+resume, rather than installing an untrusted header as its duplicate watermark.
+Only a validated prior position can discard pending duplicates. A refused
+position resets server bookkeeping and signals REST recovery before a bounded
+cold page of retained candidates, each freshly authorized, then opens live
+delivery normally; it cannot permanently suppress legitimate lower ids. Page
+reads enforce the retention window even before the next pruning sweep. A legacy
+call can use only its audited single-audience publisher and current calls-domain
+proof; unknown legacy authority is withheld with one gap. No current snapshot
+is assigned a historical event id. The
+admin clears the matching current generation's resume position only when the
+typed reason refuses that cursor. Truncation and transient replay failure retain
+the highest delivered id, so a reconnect can progress beyond the cap instead of
+replaying its first 5,000 events indefinitely. The admin records an ordinary
+frame's id after its subscriber fanout completes.
+Lost LISTEN recovery also signals an unavailable replay instead of silently
+claiming it caught up.
+
+This transport sequence orders durable publication within its scope. It does
+not prove that a board mutation and its event committed together, that a board
+collection is complete, or that all writers are represented. Team-only board
+hints remain rowless; a collection delta protocol needs its own reviewed
+coverage and snapshot contract. Verification and remaining replay authorization
+work are tracked in [realtime performance](../../testing/realtime-performance.md).
 
 **Resuming a stream is not the same as replaying every row, and the difference
 has to be stated or it gets mistaken for data loss.** A reconnect with a

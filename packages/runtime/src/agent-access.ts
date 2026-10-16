@@ -13,6 +13,17 @@ export type ChannelAccessRow = {
   visibility: string
 }
 
+/** The existing joined-channel boundary, reusable by exact relational reads. */
+export const buildMemberChannelWhere = (input: {
+  userId: string; organizationId: string; teamId: string
+}): Prisma.ChannelWhereInput => ({
+  AND: [channelInTeamWhere(input.teamId)],
+  organizationId: input.organizationId,
+  deletedAt: null,
+  dashboardId: null,
+  members: { some: { userId: input.userId } },
+})
+
 /**
  * Membership, not visibility: binding an agent to a channel requires the caller
  * to be IN that channel, so a public channel they never joined is not enough.
@@ -27,7 +38,7 @@ export const getChannelIfMember = async (
   teamId: string,
 ): Promise<ChannelAccessRow | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, AND: [channelInTeamWhere(teamId)] },
+    where: { id: channelId, AND: [buildMemberChannelWhere({ userId, organizationId, teamId })] },
     select: {
       deletedAt: true,
       dashboardId: true,

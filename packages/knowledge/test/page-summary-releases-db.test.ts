@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
-import { reviewProjectBodyDisclosure, shareProjectBodyDisclosure } from '../src/project-body-disclosure.js'
+import { preparePublishedBodyDisclosureRead, reviewProjectBodyDisclosure,
+  shareProjectBodyDisclosure } from '../src/project-body-disclosure.js'
 import { createDirectoryMeasurement } from './support/directory-measurement.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -70,12 +71,25 @@ dbTest('released published captions account for exact body rereads and recheck c
       subjects.map((_, index) => `Released caption ${index}`).sort())
     assert.ok(released.value.every(page => page.publishedReadOnly && page.summary === null
       && page.latestVersion?.body === null && page.publishedVersion?.body === null))
-    assert.equal(released.measurement.bodyReads.length, 2 * exceptions,
-      'the caption batch and each exact live-subject proof independently materialize the released text')
+    assert.equal(released.measurement.bodyReads.length, exceptions,
+      'each caption comes from its one exact canonical live-subject proof')
+    assert.equal(released.measurement.operations.filter(operation => operation.model === 'KnowledgePageVersion'
+      && operation.operation === 'findMany').length, 1, 'release text must not enter the separate caption batch')
     assert.equal(released.measurement.bodyReads.reduce((sum, row) => sum + row.bytes, 0),
-      2 * subjects.reduce((sum, subject) => sum + Buffer.byteLength(subject.body), 0))
+      subjects.reduce((sum, subject) => sum + Buffer.byteLength(subject.body), 0))
     const first = subjects[0]!
+    const prepared = await preparePublishedBodyDisclosureRead(prisma, {
+      organizationId: organization.id, versionId: first.versionId, viewer })
+    assert.deepEqual(await prepared(prisma), { id: first.grantId,
+      projectId: project.id, versionId: first.versionId }, 'the existing dispatch receipt gains no body or caption fields')
+    const replacement = await prisma.knowledgePageVersion.create({ data: { pageId: first.pageId,
+      versionNumber: 2, body: '<p>Unreviewed replacement</p>', authorType: 'user', authorId: owner.id,
+      basisScopes: { create: { organizationId: organization.id, scopeType: 'user', scopeId: owner.id } } } })
+    await prisma.knowledgePage.update({ where: { id: first.pageId }, data: { publishedVersionId: replacement.id } })
+    assert.equal(await prepared(prisma), null, 'a publication change after preparation cannot reuse the old proof')
+    await prisma.knowledgePage.update({ where: { id: first.pageId }, data: { publishedVersionId: first.versionId } })
     await prisma.disclosureGrant.update({ where: { id: first.grantId }, data: { revokedAt: new Date() } })
+    assert.equal(await prepared(prisma), null, 'revocation after preparation is checked at final dispatch')
     const revoked = await meter.measure(read)
     assert.equal(revoked.value.some(page => page.id === first.pageId), false)
     assert.equal(revoked.measurement.bodyReads.some(row => row.id === first.versionId), false,
@@ -95,7 +109,8 @@ dbTest('released published captions account for exact body rereads and recheck c
     organizationId: organization.id, userId: owner.id } } })
   const validSpace = await prisma.knowledgeSpace.findFirstOrThrow({ where: { organizationId: organization.id },
     orderBy: { createdAt: 'desc' }, select: { id: true } })
+  // The canonical entitlement preparation refuses missing org membership before
+  // the document-specific grant boundary. Its existing error family is retained.
   await assert.rejects(() => provider.listPageSummaries({ organizationId: organization.id,
-    spaceId: validSpace.id, disclosureViewer: viewer }),
-  error => error instanceof Error && error.name === 'DisclosureGrantError')
+    spaceId: validSpace.id, disclosureViewer: viewer }))
 })

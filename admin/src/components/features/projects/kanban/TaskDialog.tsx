@@ -61,7 +61,10 @@ export type TaskDialogProps = {
   onCreated?: (task: TaskRecord) => void
 }
 
-export const TaskDialog = ({
+export const TaskDialog = (props: TaskDialogProps) =>
+  <TaskDialogEditor key={props.task?.id ?? 'new'} {...props} />
+
+const TaskDialogEditor = ({
   open,
   onClose,
   task,

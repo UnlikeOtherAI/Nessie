@@ -16,11 +16,11 @@
 // refetch immediately and everything else is marked stale for its next use.
 
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { REALTIME_GAP_EVENT } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from './event-stream'
 
-/** Must match `REALTIME_GAP_EVENT` in `api/src/realtime/sse-frames.ts`. */
-export const REALTIME_GAP_EVENT = 'realtime.gap'
+export { REALTIME_GAP_EVENT }
 
 /**
  * Pure so the decision can be tested without a socket, a query client or a DOM.

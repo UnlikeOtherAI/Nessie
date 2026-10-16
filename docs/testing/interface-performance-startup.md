@@ -46,6 +46,24 @@ draft-clear dependency and action callbacks. Immutable message/reaction updates,
 context changes and changed handlers continue through the boundary. No
 virtualizer, client cache, identity store or navigation framework is introduced.
 
+The same boundary receives editor text, pending-save state and action-menu state
+only for the row that owns them. The shared message-action hook reads its live
+buffer through the existing `useDraft.readDraft` command, so the Save handler
+does not change on each keystroke. Default shallow comparison still observes
+every real row prop and context change; there is no custom comparator.
+
+The local `perf-01-row-local-edit-state` browser scenario records clock work for
+twenty edits to the oldest of fifty actual rows. It also cancels and reopens the
+retained draft, then checks the exact latest PATCH content and rendered result.
+Root's pre-fix two-width run on `4b5fb620b5` passed its original cancel oracle
+and measured 1,960 desktop / 2,058 phone clock calls across all 49 unrelated
+rows. Raw JSON, original PNGs and the unsuccessful earlier contenteditable
+oracle remain in `F05/editor-state-before-fixed` and `F05/editor-state-before-ecfb7acebd`
+outside worktrees. Both successful baseline PNGs were personally inspected.
+These counters measure avoidable render work, not elapsed CPU or latency.
+The row-local candidate and its extended draft/save oracle require fresh
+browser verification before acceptance.
+
 The remaining-module audit at `d9bf4fc3d` found 8,427,385 tree-shaken bytes
 before minification in the initial entry. The largest support costs were the
 schema package (1,237,020), Zod (384,434), React DOM (561,467), React Router

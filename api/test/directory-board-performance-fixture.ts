@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { findBoard, seedBoardTaskTypes } from '@nessie/team-admin'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { createDisclosureFixtureScope, seed } from './disclosure-read-fixtures.js'
 
 /** Synthetic local install. Every durable write belongs to this organization. */
@@ -10,6 +11,9 @@ export const seedDirectoryBoardPerformance = async (prisma: PrismaClient, count:
   try {
     const s = await seed(prisma, suffix, scope)
     await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+    // This fixture is created after API startup, so it must perform the same
+    // organization-policy bootstrap as a normal new local organization.
+    await prisma.$transaction((tx) => seedDefaultPolicies(tx, s.organizationId, s.insiderId))
     const admin = await prisma.user.create({ data: {
       id: scope.allocateUserId(), displayName: 'Performance admin', email: `admin-${suffix}@example.test`,
     } })

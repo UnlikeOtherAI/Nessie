@@ -53,6 +53,30 @@ lists/cards, reply summaries and unread DM inbox together. The headless
 `pnpm --filter @nessie/admin test:e2e:unread-badges` evaluation checks chat reads,
 sibling reply badges and Classic/Tree conversation lists on desktop and phone.
 
+## Targeted message refreshes
+
+Known message lifecycle events and local edits/deletes read
+`GET /api/threads/:threadId/messages/:messageId` through the existing thread and
+disclosure predicates. The finite GET shares its admitted request's fresh UOA
+proof and refuses a retired selected team. It projects the root's optional
+`unreadReplyCount` using the same `loadUnreadReplyCounts` owner as ordinary
+history; empty roots require no unread aggregate. Existing reply count, latest
+reply and participant metadata remain owned by their original bookkeeping.
+
+The client replaces a cached row where it stands, retaining all loaded pages,
+page parameters and cursors. A changed reply also refreshes its cached root
+through one entitled read, so deletion/read-marker effects do not require every
+reply page again. Body edits preserve cached read markers when an older server
+omits their optional projection. Permanent refusals clear the affected body,
+detail and inbox previews; temporary failures keep content and request existing
+scoped reconciliation. A retired team/account/origin generation can publish
+neither success nor refusal into its successor's cache.
+
+These bounded reads apply to known lifecycle events, not every stream completion.
+Unknown rows, ticket event system rows, event gaps and writers without complete
+publication retain full scoped reconciliation. See the exact coverage and test
+limits in [incremental message reads](../testing/incremental-message-reads.md).
+
 ## Container threads as conversations
 
 A `Thread` whose `agent_id` is set is a **conversation with that agent** — a

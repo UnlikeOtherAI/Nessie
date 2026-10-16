@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { usePagedList } from '../pagination/usePagedList'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -24,10 +25,11 @@ export type SavedAgentTrigger = AgentTriggerRecord & { machineAccess?: AgentTrig
 export const useTriggers = (enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(triggerKeys.all, enabled)
   return useQuery<AgentTriggerRecord[]>({
     queryKey: triggerKeys.all,
     queryFn: () => apiClient.get('/api/triggers'),
-    enabled,
+    enabled: layerEnabled,
   })
 }
 
@@ -38,10 +40,11 @@ export const useTriggers = (enabled = true) => {
 export const useTrigger = (triggerId?: string, enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(triggerKeys.detail(triggerId), enabled && Boolean(triggerId))
   return useQuery<AgentTriggerRecord>({
     queryKey: triggerKeys.detail(triggerId),
     queryFn: () => apiClient.get(`/api/triggers/${triggerId}`),
-    enabled: enabled && Boolean(triggerId),
+    enabled: layerEnabled,
     placeholderData: keepPreviousData,
   })
 }
@@ -49,11 +52,12 @@ export const useTrigger = (triggerId?: string, enabled = true) => {
 export const useAgentTriggers = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentKeys.triggers(agentId), enabled && Boolean(agentId))
   return useQuery<AgentTriggerRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.triggers(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers`),
-    enabled: enabled && Boolean(agentId),
+    enabled: layerEnabled,
   })
 }
 
@@ -74,11 +78,12 @@ const hasRunningTriggers = (activity: AgentTriggerActivityRecord[]): boolean =>
 export const useAgentTriggerActivity = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentKeys.triggerActivity(agentId), enabled && Boolean(agentId))
   return useQuery<AgentTriggerActivityRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.triggerActivity(agentId),
     queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers/activity`),
-    enabled: enabled && Boolean(agentId),
+    enabled: layerEnabled,
     refetchInterval: (query) =>
       hasRunningTriggers(query.state.data ?? [])
         ? TRIGGER_ACTIVITY_RUNNING_POLL_MS
@@ -89,11 +94,12 @@ export const useAgentTriggerActivity = (agentId?: string, enabled = true) => {
 export const useTriggerHistory = (triggerId?: string, limit = 10) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(triggerKeys.history(triggerId, limit), Boolean(triggerId))
   return useQuery<AgentTriggerDeliveryRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: triggerKeys.history(triggerId, limit),
     queryFn: () => apiClient.get(`/api/triggers/${triggerId}/history?limit=${limit}`),
-    enabled: Boolean(triggerId),
+    enabled: layerEnabled,
   })
 }
 

@@ -251,6 +251,10 @@ scope also satisfy its canonical history-read policy. Legacy non-admin
 agent/service metadata reads omit it. An absent summary is unknown, including
 older servers; `null` means the entitled read found no run. The panel never
 mounts a per-row history reader to fill an omitted summary.
+The list intersects its visible-channel audience with the same installing-team
+predicate as the history gate. A channel visible in the selected team cannot
+expose an installation explicitly owned by another team, even if its channel
+reference is inconsistent with that owner.
 
 Installation lists have a nested `workflowKeys.installationLists` prefix inside
 the existing installation query family. Run now refreshes that list prefix and
@@ -276,3 +280,8 @@ owning-template predicates with `AND` before count and page reads; an authority
 fragment cannot replace an explicit filter or organisation scope. Missing,
 revoked or mismatched selections remain missing. The selected record is never appended
 to the ordinary list page, so its pager and count retain their meaning.
+The template's owning installation column also uses the existing footer to
+reach every sibling installation. Its total comes from the admitted server
+count; when that count is absent, the existing page-local label describes only
+the visible rows. Paging remains URL state and preserves an explicit selected
+installation, including one opened outside the visible page.

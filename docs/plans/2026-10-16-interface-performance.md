@@ -21,7 +21,9 @@ run owns Clients, Projects reloads and Documents listing. Reviewed Clients
 `4787c020c` and Documents `02b7769af` are integrated at `1f4a2be71` and
 `3ef734d02`. Their isolated checks are recorded with their source revisions;
 this run's combined checks and personal rendered acceptance remain open.
-Projects saved-read adoption is still blocked on the mutation/refusal regression.
+Projects saved-read source `f2a427f04` is integrated at `12bfba126` after the
+owner's rollback/refusal and dialog-lifecycle fixes and independent report.
+The lead's combined rendered and runtime acceptance remains open.
 Dispatch PERF-04's remaining caption/index evaluation and PERF-09's complete
 team-owned-space filter from this adopted Documents base; do not duplicate owners.
 
@@ -728,6 +730,9 @@ Eval:
 Ownership: document metadata snapshots/delta routes and consumers, targeted
 conversation cache updates and `perf-08`. Reuse PERF-04 projections and PERF-07
 protocol primitives; do not reopen their authorization or navigation contracts.
+The existing shell Sol was reassigned to its exclusive PERF-08 worktree from
+`12bfba126` for independent F27 message work. Document deltas remain held for
+the admitted board pilot; PERF-07 retains stream and replay ownership.
 
 ```text
 Implement PERF-08 in the assigned perf-20261016-08-incremental-readers worktree.
@@ -926,7 +931,7 @@ not create or merge the PR; the orchestrator owns final delivery.
 ## Complete finding ledger
 
 The [finding ledger](2026-10-16-interface-performance/findings.md) records all
-40 findings, their owning tickets, adoption decisions and remaining evidence.
+41 findings, their owning tickets, adoption decisions and remaining evidence.
 It is part of this plan and must be audited before final acceptance.
 
 ## Integration and completion

@@ -140,41 +140,45 @@ section below, or another standard, says "organisation-wide" or "any
 organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
-**An organisation-wide team is the one sanctioned way to share content with
-the whole organisation** (decided 2026-10-02). It is a team like any other —
-its own boundary, nothing of it appears inside another team, and its
-projects, rooms and conversations are read through the same predicates as
-every team's, with no arm of its own. Only an organisation owner or admin can
-make one, with a single switch ("Just make it org-wide") when the team is
-created; `Team.organizationWide` is set then and never changed. It is for
-announcements and whatever else the whole organisation should see. Do not
-reach for a visibility value, a shared root or an admin arm to share across
-teams; put the content in an organisation-wide team.
+**In a UOA-bound organisation, every team—including a team carrying the
+local `organizationWide` flag—requires actual current UOA team membership.**
+The flag never grants membership, roles, content or a session context. Creating
+such a team already relays creation to UOA and binds the returned organisation
+and team IDs; UOA's `join_creator` admits the creator. Other people must obtain
+membership through UOA. An open-to-organisation self-join policy is not automatic
+membership. Channels retain their existing participation and privacy rules.
 
-Channels inside an organisation-wide team work exactly as channels in any
-team do: a regular channel is one a person who is not in it joins themselves;
-a **locked** channel shows a lock and only the people invited or added to it
-see its contents; a **mandatory** one reaches everyone. An organisation-wide
-team adds no channel rule of its own.
+A no-IdP local installation may keep its local organisation-wide projection
+behavior. Existing bound-installation projection rows and the display flag are
+migration debt, not authority. Their broader removal remains in the
+[identity authority debt plan](../plans/2026-10-13-uoa-identity-authority-debt.md).
+A strict selected-team security check does not wait for that full migration.
 
-The organisation-wide toggle is Nessie's own and needs nothing new from the
-SSO: who is in the organisation, and who administers it, are facts the SSO
-already supplies, and an organisation-wide team admits exactly those people.
-Nothing of it is written to UOA (`packages/team-admin/src/organization-wide-teams.ts`).
-Membership is projected into the `TeamMember`/`ProjectMember` rows every
-predicate reads — for everyone at creation, then per person at sign-in, local
-user creation, token rotation, local role change or reactivation, and entry —
-with the organisation role as the team role. A local deactivation deletes the
-rows, UOA reconciliation withdraws them once UOA places the person in no team
-of the organisation, and they never keep an organisation membership alive.
-Entering through `switch-context` creates the person's home there as any team
-switch does. A UOA session enters on the organisation its credential proves;
-the credential stays on the person's own team, so the session remembers the
-team (`AuthSession.organizationWideTeamId`) for a refresh to re-enter, until a
-switch through UOA. Live entitlements and bound mandatory announcements count
-the organisation. People see the create dialog's
-switch, an *Organisation-wide* mark in the picker, Admin › Teams and the team's
-page, and People saying everyone is in it.
+The shared live-entitlement resolver applies the same exact non-system binding
+when translating a UOA roster for realtime and disclosure readers. Hidden home
+teams are never added to a human's selectable memberships; their channels remain
+inside the admitted real team through `Project.teamId`. Explicit background
+stored-link rechecks and autonomous-agent product authority keep their existing
+entry points, and neither grants a human a team absent from the fresh roster.
+
+Ordinary human resource routes require a fresh exact UOA roster verdict for
+the selected non-system team, bound to the selected local and external
+organisation. Missing, malformed or empty roster data fails closed. Independent
+resource/disclosure checks still apply. Identity/organisation operations opt
+into the existing typed route admission purpose and carry no selected product
+project/team or reusable resource-read receipt. This purpose never broadens a
+resource query by dropping its team filter.
+
+A normal `/auth/me` response is content-capable: it is published only after the
+selected context is admitted. A refused selection receives the existing typed
+renewal response, with no Me/bootstrap DTO. The client retires that generation,
+disk snapshot and visible Me before awaiting renewal; a held or unavailable
+renewal cannot restore it. Refresh forgets a refused remembered team and can
+recover only through its freshly proved canonical UOA-issued source context.
+A successful upstream rotation retains its new refresh handle even when later
+verification is unavailable. Definitive source refusal retains the existing
+reauthentication policy. Explicit team recovery validates its target at UOA;
+no local flag or arbitrary fallback target grants access.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared

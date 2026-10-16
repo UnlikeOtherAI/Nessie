@@ -15,16 +15,25 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('summary captions preserve historical-source denial and only select the qualified published text', async t => {
   const meter = createDirectoryMeasurement()
   const { prisma } = meter
-  const organization = await prisma.organization.create({ data: { name: `caption-oracle-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Source author' } })
+  const organizationId = randomUUID()
+  const userId = randomUUID()
   t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.delete({ where: { id: user.id } })
-    await meter.disconnect()
+    try {
+      await prisma.$transaction([
+        prisma.organization.deleteMany({ where: { id: organizationId } }),
+        prisma.user.deleteMany({ where: { id: userId } }),
+      ])
+    } finally { await meter.disconnect() }
   })
+  const organization = await prisma.organization.create({ data: {
+    id: organizationId, name: `caption-oracle-${randomUUID()}` } })
+  const user = await prisma.user.create({ data: { id: userId,
+    email: `${randomUUID()}@example.test`, displayName: 'Source author' } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Caption project' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Source team' } })
   const channel = await prisma.channel.create({ data: { organizationId: organization.id,
-    projectId: project.id, label: 'private-source' } })
+    projectId: project.id, teamId: team.id, label: 'private-source',
+    slug: `private-source-${randomUUID().slice(0, 8)}`, visibility: 'private' } })
   const space = await prisma.knowledgeSpace.create({ data: { organizationId: organization.id,
     projectId: project.id, name: 'Caption cases', createdBy: user.id } })
   const reader: DisclosureViewer = { kind: 'user', userId: user.id, scopes: [] }

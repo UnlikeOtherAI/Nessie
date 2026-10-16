@@ -1,7 +1,7 @@
-import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import type { BoardListNode, BoardListTicket } from './board-list-tree'
 
-export type KanbanGroupNode<T extends BoardListTicket = BoardTaskRecord> =
+export type KanbanGroupNode<T extends BoardListTicket = BoardCardDisplayRecord> =
   BoardListNode<T> & { instanceId: string; columnId: string }
 export const groupContainerId = (columnId: string, epicId: string) => `group:${columnId}:${epicId}`
 export const parseGroupContainer = (id: string) => {

@@ -44,10 +44,15 @@ const waitFor = async (condition: () => boolean): Promise<void> => {
 
 // Each connection delivers exactly one frame with an increasing id, then
 // holds the stream open until aborted.
-const stubStream = (): { opened: Opened[]; restore: () => void } => {
+const stubStream = (options: {
+  allowLateFrames?: boolean; initialFrame?: (connection: number) => string | null
+} = {}): {
+  opened: Opened[]; emit: (wire: string, connection?: number) => void; restore: () => void
+} => {
   const opened: Opened[] = []
   const encoder = new TextEncoder()
   let nextId = 41
+  const streams: ReadableStreamDefaultController<Uint8Array>[] = []
   const originalFetch = globalThis.fetch
   globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
     const headers = new Headers(init?.headers)
@@ -59,18 +64,23 @@ const stubStream = (): { opened: Opened[]; restore: () => void } => {
     const id = nextId
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(encoder.encode(`id: ${id}\nevent: message.new\ndata: {}\n\n`))
+        streams.push(controller)
+        const initial = options.initialFrame ? options.initialFrame(opened.length - 1)
+          : `id: ${id}\nevent: message.new\ndata: {}\n\n`
+        if (initial) controller.enqueue(encoder.encode(initial))
         init?.signal?.addEventListener('abort', () => {
-          controller.error(new DOMException('aborted', 'AbortError'))
+          if (!options.allowLateFrames) controller.error(new DOMException('aborted', 'AbortError'))
         })
       },
     })
     return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } })
   }) as typeof fetch
   return {
+    emit: (wire, connection = streams.length - 1) => streams[connection]?.enqueue(encoder.encode(wire)),
     opened,
     restore: () => {
       globalThis.fetch = originalFetch
+      for (const stream of streams) { try { stream.close() } catch { /* Already aborted. */ } }
     },
   }
 }
@@ -80,6 +90,32 @@ type Received = Array<{ frame: SseFrame; connection: EventStreamConnection }>
 const recorder = (into: Received) => (frame: SseFrame, connection: EventStreamConnection) => {
   into.push({ frame, connection })
 }
+
+test('an attached response starts recovery before draining frames without waiting for its snapshot', async () => {
+  const { opened, restore } = stubStream()
+  const received: Received = []
+  const attachments: EventStreamConnection[] = []
+  let release!: () => void
+  const snapshot = new Promise<void>((resolve) => { release = resolve })
+  let leave = () => undefined
+  let leaveLate = () => undefined
+  try {
+    const token = tokenFor(baseClaims)
+    leave = attachEventStream(token, (frame, connection) => {
+      assert.equal(attachments[0], connection)
+      received.push({ frame, connection })
+    }, async (connection) => { attachments.push(connection); await snapshot })
+    await waitFor(() => received.length === 1)
+    assert.equal(opened.length, 1)
+    assert.equal(attachments.length, 1)
+    const late: EventStreamConnection[] = []
+    leaveLate = attachEventStream(token, () => undefined, (connection) => { late.push(connection) })
+    assert.deepEqual(late, attachments)
+    leaveLate()
+    leave()
+    assert.equal(attachments[0]?.signal?.aborted, true, 'last unsubscribe retires the actual attempt')
+  } finally { leaveLate(); leave(); release(); restore(); forgetEventStreamPosition() }
+})
 
 test('a renewal with the same sub/org/proj/team resumes after the last delivered event', async () => {
   const { opened, restore } = stubStream()
@@ -217,4 +253,73 @@ test('a replaced team content context reopens the stream for the next subscriber
     restore()
     forgetEventStreamPosition()
   }
+})
+
+test('an id-less replay gap clears resume before the same admitted session reconnects', async () => {
+  const { opened, emit, restore } = stubStream()
+  const received: Received = []
+  let leave: (() => void) | undefined
+  try {
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
+    await waitFor(() => received.length === 1)
+    emit('event: realtime.gap\ndata: {"reason":"replay_cursor_unavailable"}\n\n')
+    await waitFor(() => received.length === 2)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 2 }), recorder(received))
+    await waitFor(() => received.length === 3)
+    assert.equal(opened[1]?.lastEventId, null, 'renewal cannot keep retrying the invalid or expired cursor')
+    assert.equal(received[2]?.connection.resumed, false)
+  } finally { leave?.(); restore(); forgetEventStreamPosition() }
+})
+
+test('a gap from a stopped connection cannot clear its successor generation resume', async () => {
+  const { opened, emit, restore } = stubStream({ allowLateFrames: true })
+  const received: Received = []
+  let leave: (() => void) | undefined
+  try {
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
+    await waitFor(() => received.length === 1)
+    leave()
+    activateTeamContent({ apiOrigin: 'http://nessie.test', organizationId: 'org-1', teamId: 'team-2', userId: 'user-1' })
+    leave = attachEventStream(tokenFor({ ...baseClaims, team: 'team-2', iat: 2 }), recorder(received))
+    await waitFor(() => received.length === 2)
+    // Simulate a buffered frame flushing after the old fetch was aborted.
+    emit('event: realtime.gap\ndata: {"reason":"replay_cursor_unavailable"}\n\n', 0)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.equal(received.length, 2, 'a retired connection cannot bootstrap the replacement cache')
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, team: 'team-2', iat: 3 }), recorder(received))
+    await waitFor(() => received.length === 3)
+    assert.equal(opened[2]?.lastEventId, '43')
+  } finally { leave?.(); restore(); forgetEventStreamPosition() }
+})
+
+test('reconnect after a 5000-event cap retains progress across repeated gaps without a new live event', async () => {
+  const capped = Array.from({ length: 5_000 }, (_, index) =>
+    `id: ${index + 1}\nevent: message.new\ndata: {}\n\n`).join('')
+    + 'event: realtime.gap\ndata: {"reason":"replay_truncated"}\n\n'
+  const { opened, emit, restore } = stubStream({ initialFrame: (connection) => connection === 0 ? capped : null })
+  const received: Received = []
+  let leave: (() => void) | undefined
+  try {
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
+    await waitFor(() => received.length === 5_001)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 2 }), recorder(received))
+    await waitFor(() => opened.length === 2)
+    assert.equal(opened[1]?.lastEventId, '5000', 'the next replay asks beyond the cap, not for the first page again')
+    emit('event: realtime.gap\ndata: {"reason":"replay_unavailable"}\n\n')
+    await waitFor(() => received.length === 5_002)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 3 }), recorder(received))
+    await waitFor(() => opened.length === 3)
+    assert.equal(opened[2]?.lastEventId, '5000', 'a transient unavailable replay cannot erase delivered progress either')
+    assert.equal(received.filter(({ frame }) => frame.id).length, 5_000)
+    emit('id: 5001\nevent: message.new\ndata: {}\n\n')
+    await waitFor(() => received.length === 5_003)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 4 }), recorder(received))
+    await waitFor(() => opened.length === 4)
+    assert.equal(opened[3]?.lastEventId, '5001')
+  } finally { leave?.(); restore(); forgetEventStreamPosition() }
 })

@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   AgentStoreDraftBody,
@@ -29,8 +30,9 @@ const versionPath = (versionId: string | undefined): string =>
 export const useAgentStorePublication = (agentId: string | undefined, enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentStoreKeys.publication(agentId), enabled && Boolean(agentId))
   return useQuery<AgentStorePublication>({
-    enabled: enabled && Boolean(agentId),
+    enabled: layerEnabled,
     placeholderData: keepPreviousData,
     queryKey: agentStoreKeys.publication(agentId),
     queryFn: () => apiClient.get(`${agentPath(agentId)}/store`),
@@ -40,8 +42,9 @@ export const useAgentStorePublication = (agentId: string | undefined, enabled = 
 export const useAgentStoreInventory = (agentId: string | undefined, enabled: boolean) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentStoreKeys.inventory(agentId), enabled && Boolean(agentId))
   return useQuery<AgentStoreInventory>({
-    enabled: enabled && Boolean(agentId),
+    enabled: layerEnabled,
     placeholderData: keepPreviousData,
     queryKey: agentStoreKeys.inventory(agentId),
     queryFn: () => apiClient.get(`${agentPath(agentId)}/store/inventory`),
@@ -52,8 +55,9 @@ export const useAgentStoreInventory = (agentId: string | undefined, enabled: boo
 export const usePublishableAgents = (enabled: boolean) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentStoreKeys.publishableAgents, enabled)
   return useQuery<AgentStorePublishableAgentsResponse>({
-    enabled,
+    enabled: layerEnabled,
     queryKey: agentStoreKeys.publishableAgents,
     queryFn: () => apiClient.get('/api/agent-store/publishable-agents'),
   })
@@ -62,8 +66,9 @@ export const usePublishableAgents = (enabled: boolean) => {
 export const useMyAgentListings = (enabled: boolean) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentStoreKeys.mine, enabled)
   return useQuery<AgentStoreMineResponse>({
-    enabled,
+    enabled: layerEnabled,
     queryKey: agentStoreKeys.mine,
     queryFn: () => apiClient.get('/api/agent-store/mine'),
   })
@@ -84,8 +89,9 @@ export const isAgentStoreVersionBusy = (version: AgentStoreVersionDetail | undef
 export const useAgentStoreVersion = (versionId: string | undefined) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(agentStoreKeys.version(versionId), Boolean(versionId))
   return useQuery<AgentStoreVersionDetail>({
-    enabled: Boolean(versionId),
+    enabled: layerEnabled,
     placeholderData: keepPreviousData,
     queryKey: agentStoreKeys.version(versionId),
     queryFn: () => apiClient.get(versionPath(versionId)),
@@ -106,8 +112,11 @@ export const useAgentStoreVersionItem = (
 ) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(
+    agentStoreKeys.versionItem(versionId, itemId, revision), Boolean(versionId) && Boolean(itemId),
+  )
   return useQuery<AgentStoreVersionItemDetail>({
-    enabled: Boolean(versionId) && Boolean(itemId),
+    enabled: layerEnabled,
     placeholderData: keepPreviousData,
     queryKey: agentStoreKeys.versionItem(versionId, itemId, revision),
     queryFn: () => apiClient.get(`${versionPath(versionId)}/items/${encodeURIComponent(itemId ?? '')}`),

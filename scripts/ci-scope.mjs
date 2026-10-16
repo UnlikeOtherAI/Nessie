@@ -71,6 +71,7 @@ const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
 const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-console/', 'assets/'];
+const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
 
@@ -135,6 +136,7 @@ function isDocs(file) {
 export function isWindowsNative(file) {
   return !isDocs(file) && (matchesPrefix(file, WINDOWS_NATIVE_PREFIXES)
     || NATIVE_BUILD_FILES.includes(file)
+    || WINDOWS_SIGNING_FILES.includes(file)
     || matchesPrefix(file, GLOBAL_PREFIXES));
 }
 

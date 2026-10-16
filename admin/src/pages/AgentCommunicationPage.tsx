@@ -47,7 +47,7 @@ export const AgentCommunicationPage = () => {
           loadingLabel={t('list.loading')}
           query={query}
         >
-          {() => <ChannelMessageFeed
+          {() => <ChannelMessageFeed follow={false} scopeKey={communicationId}
             readOnly authorIdentities={identities}
             channelId={detail?.channel.id ?? null}
             agentById={noAgents} agentMap={noAgents}

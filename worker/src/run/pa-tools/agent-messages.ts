@@ -1,8 +1,12 @@
 import { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { canUserReadDisclosureBasis } from '@nessie/runtime'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveAccessibleChannelIds, resolveEffectiveUserId } from './access.js'
+import { resolveAccessibleChannelIds, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import {
+  MESSAGE_LIFECYCLE_TARGET_SELECT, publishDeletedToolMessage, publishEditedToolMessage, publishToolMessageReaction,
+} from './message-lifecycle.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
@@ -38,6 +42,13 @@ type MessageSearchRow = {
   metadata: unknown
   on_behalf_of_user_id: string | null
   user_id: string | null
+}
+
+/** The existing tool write needs its author, team, provenance and publisher only. */
+export type MessageWriteContext = Pick<BuiltinToolRuntimeContext,
+  'agentId' | 'actorContext' | 'channel' | 'prisma' | 'consumedSources'> & {
+  run: Pick<BuiltinToolRuntimeContext['run'], 'principalUserId'>
+  realtimeTransport: Pick<BuiltinToolRuntimeContext['realtimeTransport'], 'publishWs'>
 }
 
 export const runMessageSearchTool = async (
@@ -154,7 +165,7 @@ export const runMessageSearchTool = async (
 }
 
 export const runMessageEditTool = async (
-  context: BuiltinToolRuntimeContext,
+  context: MessageWriteContext,
   input: { messageId: string; content: string },
 ): Promise<ToolExecutionResult> => {
   const content = input.content.trim()
@@ -177,8 +188,10 @@ export const runMessageEditTool = async (
       agentId: context.agentId,
       deletedAt: null,
       onBehalfOfUserId: context.run.principalUserId,
+      thread: { channel: { organizationId: context.channel.organizationId, deletedAt: null,
+        AND: [channelInTeamWhere(resolveRunTeamId(context))] } },
     },
-    select: { id: true, thread: { select: { channelId: true } } },
+    select: MESSAGE_LIFECYCLE_TARGET_SELECT,
   })
   if (!existing) {
     throw new Error('Message not found or not authored by this agent.')
@@ -190,10 +203,11 @@ export const runMessageEditTool = async (
   // the edit may target a message in another thread.
   const basis = await resolveToolPostBasis(context, existing.thread.channelId)
 
+  const editedAt = new Date()
   await context.prisma.$transaction(async (tx) => {
     await tx.message.update({
       where: { id: input.messageId },
-      data: { content, editedAt: new Date() },
+      data: { content, editedAt },
     })
     await insertMessageBasis(tx, {
       basis,
@@ -205,6 +219,7 @@ export const runMessageEditTool = async (
       organizationId: String(context.channel.organizationId),
     })
   })
+  await publishEditedToolMessage(context.realtimeTransport, existing, editedAt)
 
   return {
     inputSummary: `messageId=${input.messageId}`,
@@ -214,7 +229,7 @@ export const runMessageEditTool = async (
 }
 
 export const runMessageDeleteTool = async (
-  context: BuiltinToolRuntimeContext,
+  context: MessageWriteContext,
   input: { messageId: string },
 ): Promise<ToolExecutionResult> => {
   if (!input.messageId) {
@@ -227,17 +242,21 @@ export const runMessageDeleteTool = async (
       agentId: context.agentId,
       deletedAt: null,
       onBehalfOfUserId: context.run.principalUserId,
+      thread: { channel: { organizationId: context.channel.organizationId, deletedAt: null,
+        AND: [channelInTeamWhere(resolveRunTeamId(context))] } },
     },
-    select: { id: true },
+    select: MESSAGE_LIFECYCLE_TARGET_SELECT,
   })
   if (!existing) {
     throw new Error('Message not found or not authored by this agent.')
   }
 
+  const deletedAt = new Date()
   await context.prisma.message.update({
     where: { id: input.messageId },
-    data: { deletedAt: new Date(), content: '' },
+    data: { deletedAt, content: '' },
   })
+  await publishDeletedToolMessage(context.realtimeTransport, existing, deletedAt)
 
   return {
     inputSummary: `messageId=${input.messageId}`,
@@ -277,12 +296,10 @@ export const runReactTool = async (
   const message = channelIds.length
     ? await context.prisma.message.findFirst({
         select: {
+          ...MESSAGE_LIFECYCLE_TARGET_SELECT,
           agentId: true,
           basisScopes: { select: { scopeId: true, scopeType: true } },
           disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-          id: true,
-          thread: { select: { channelId: true } },
-          threadId: true,
         },
         where: {
           deletedAt: null,
@@ -323,14 +340,13 @@ export const runReactTool = async (
     toolName: 'react',
   }
   if (input.remove) {
+    const reactions = await context.prisma.messageReaction.findMany({ where: {
+      agentId: context.agentId, emoji, messageId: message.id, onBehalfOfUserId: context.run.principalUserId,
+    } })
     await context.prisma.messageReaction.deleteMany({
-      where: {
-        agentId: context.agentId,
-        emoji,
-        messageId: message.id,
-        onBehalfOfUserId: context.run.principalUserId,
-      },
+      where: { id: { in: reactions.map((reaction) => reaction.id) } },
     })
+    for (const reaction of reactions) await publishToolMessageReaction(context.realtimeTransport, message, reaction, 'remove')
     return {
       inputSummary: summary,
       outputPreview: `Removed ${emoji} from messageId=${message.id}`,
@@ -347,6 +363,10 @@ export const runReactTool = async (
     }],
     skipDuplicates: true,
   })
+  const reaction = await context.prisma.messageReaction.findFirstOrThrow({ where: {
+    agentId: context.agentId, emoji, messageId: message.id, onBehalfOfUserId: context.run.principalUserId,
+  } })
+  await publishToolMessageReaction(context.realtimeTransport, message, reaction, 'upsert')
   return {
     inputSummary: summary,
     outputPreview: `Reacted ${emoji} to messageId=${message.id}`,

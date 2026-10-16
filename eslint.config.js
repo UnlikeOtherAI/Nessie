@@ -173,12 +173,12 @@ export default [
     },
   },
   {
-    // The navigation transition suite is plain ESM JavaScript (it drives
-    // playwright-core directly, with no build step), so the TypeScript block
-    // above does not reach it. Give it the same length and dead-code rules
+    // Browser suites and standalone performance drivers are plain ESM
+    // JavaScript, so the TypeScript block above does not reach them.
+    // Give them the same length and dead-code rules
     // the rest of the repo is held to — `pnpm --filter @nessie/admin lint`
     // covers `e2e` for exactly this reason.
-    files: ['admin/e2e/**/*.mjs'],
+    files: ['admin/e2e/**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

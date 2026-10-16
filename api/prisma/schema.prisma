@@ -3437,6 +3437,7 @@ model RealtimeEvent {
   recipientUserId String?      @map("recipient_user_id") @db.Uuid
   eventType       String       @map("event_type")
   payload         Json         @db.JsonB
+  deliveryRouting Json?        @map("delivery_routing") @db.JsonB
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz()
   idempotencyKey  String?      @unique(map: "realtime_events_idempotency_key_key") @map("idempotency_key")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -8427,6 +8428,8 @@ model KnowledgePage {
   creationReceipts       KnowledgePageCreationReceipt[]
 
   @@unique([id, projectId, organizationId])
+  // SQL-only partial index knowledge_pages_active_updated_idx covers active,
+  // nonfolder Latest recency ranges; Prisma cannot express its WHERE predicate.
   @@index([taskId], map: "knowledge_pages_task_id_idx")
   @@index([organizationId, projectId, updatedAt(sort: Desc), id(sort: Desc)], map: "knowledge_pages_org_project_updated_id_idx")
   @@index([organizationId, visibility, updatedAt], map: "knowledge_pages_org_visibility_updated_idx")

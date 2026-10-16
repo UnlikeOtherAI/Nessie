@@ -112,7 +112,8 @@ try {
             responseBytes: Buffer.byteLength(JSON.stringify(measured.value)) })
           if (captured) {
             const plan = await planner.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${captured.sql}`, captured.params)
-            report.plans.push({ contacts: count, sort, offset, sql: captured.sql, params: captured.params, plan: plan.rows })
+            report.plans.push({ contacts: count, sort, offset, sql: captured.sql, params: captured.params,
+              plan: plan.rows })
           }
         }
       }
@@ -125,17 +126,20 @@ try {
       contactId: ids.inserted, provider: 'email', senderKey: 'inserted@pagination.invalid', senderLabel: '000 inserted',
       firstSeenAt: time, lastSeenAt: new Date(time.getTime() + 1000) } })
     const afterInsert = await read(sort, 0, first.meta.nextCursor)
-    const duplicateIds = afterInsert.rows.filter(row => first.rows.some(previous => previous.id === row.id)).map(row => row.id)
+    const duplicateIds = afterInsert.rows.filter(row => first.rows.some(previous => previous.id === row.id))
+      .map(row => row.id)
     await writer.commsContactIdentity.deleteMany({ where: { contactId: ids.inserted } })
     await writer.commsContact.delete({ where: { id: ids.inserted } })
     const expectedNext = await read(sort, 25)
     await writer.commsContactIdentity.deleteMany({ where: { contactId: first.rows[0].id } })
     await writer.commsContact.delete({ where: { id: first.rows[0].id } })
     const afterDelete = await read(sort, 0, first.meta.nextCursor)
-    const skippedIds = expectedNext.rows.filter(row => !afterDelete.rows.some(next => next.id === row.id)).map(row => row.id)
+    const skippedIds = expectedNext.rows.filter(row => !afterDelete.rows.some(next => next.id === row.id))
+      .map(row => row.id)
     report.mutations.push({ sort, writer: 'separate Prisma client, completed between reader pages',
       firstIds: first.rows.map(row => row.id), afterInsertIds: afterInsert.rows.map(row => row.id), duplicateIds,
-      expectedNextIds: expectedNext.rows.map(row => row.id), afterDeleteIds: afterDelete.rows.map(row => row.id), skippedIds })
+      expectedNextIds: expectedNext.rows.map(row => row.id), afterDeleteIds: afterDelete.rows.map(row => row.id),
+      skippedIds })
     await restore(0)
   }
   report.success = true

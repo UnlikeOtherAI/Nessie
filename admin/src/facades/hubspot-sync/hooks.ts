@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError, useApiClient } from '@nessie/client-core'
 import {
@@ -21,9 +22,10 @@ export const syncErrorCode = (error: unknown): string =>
 const path = (team: string) => `/api/hubspot-sync/${encodeURIComponent(team)}`
 export const useHubSpotSyncSettings = (viewer: string) => {
   const api = useApiClient()
+  const layerEnabled = useLayerRead(hubSpotSyncKeys.settings(viewer), Boolean(viewer))
   return useQuery({
     queryKey: hubSpotSyncKeys.settings(viewer),
-    enabled: Boolean(viewer),
+    enabled: layerEnabled,
     placeholderData: undefined,
     queryFn: async () => HubSpotSyncSettingsSchema.parse(await api.get('/api/hubspot-sync')),
     refetchInterval: (query) =>
@@ -39,9 +41,10 @@ export const useHubSpotSyncSchema = (
   enabled: boolean,
 ) => {
   const api = useApiClient()
+  const layerEnabled = useLayerRead(hubSpotSyncKeys.schema(viewer, team, group), enabled)
   return useQuery({
     queryKey: hubSpotSyncKeys.schema(viewer, team, group),
-    enabled,
+    enabled: layerEnabled,
     placeholderData: undefined,
     queryFn: async () => HubSpotSyncSchemasSchema.parse(await api.get(`${path(team)}/schema?group=${group}`)),
   })

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema, WsEventSchema } from '@nessie/schemas'
 import {
   canUserReadDisclosureBasis,
   grantMessageDisclosure,
 } from '@nessie/runtime'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { runMessageEditTool } from '../../src/run/pa-tools/agent-messages.js'
-import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { runMessageEditTool, type MessageWriteContext } from '../../src/run/pa-tools/agent-messages.js'
 import { runDatabaseTest } from './support.js'
 
 type Seed = {
@@ -20,6 +20,7 @@ type Seed = {
   organizationId: string
   recipientId: string
   sourceChannelId: string
+  teamId: string
 }
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -109,27 +110,34 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: organization.id,
     recipientId: recipient.id,
     sourceChannelId: sourceChannel.id,
+    teamId: team.id,
   }
 }
 
-const contextFor = (prisma: PrismaClient, seed: Seed): BuiltinToolRuntimeContext => {
+const contextFor = (prisma: PrismaClient, seed: Seed): MessageWriteContext => {
   const consumedSources = createConsumedSourceSink()
   consumedSources.addPrivateConversationSource({
     sourceAuthorUserId: seed.authorId,
     sourceChannelId: seed.sourceChannelId,
   })
+  const actorContext = AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: seed.authorId, roles: ['member'] },
+      tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
+      actionContext: { requestId: randomUUID(), effectiveUserId: seed.authorId },
+  })
   return {
-    agentId: seed.agentId,
-    channel: { id: seed.channelId, organizationId: seed.organizationId, systemChannelType: null },
+    agentId: seed.agentId, actorContext,
+    channel: { id: seed.channelId, organizationId: actorContext.tenant.organizationId,
+      owningTeamId: seed.teamId, systemChannelType: null },
     consumedSources,
     prisma,
     run: {
-      id: randomUUID(),
-      messageId: randomUUID(),
       principalUserId: seed.authorId,
-      threadId: randomUUID(),
     },
-  } as BuiltinToolRuntimeContext
+    realtimeTransport: { publishWs: async (_scopes, event) => WsEventSchema.parse({
+      type: 'event', ...event, ts: new Date().toISOString(),
+    }) },
+  }
 }
 
 const recipientCanRead = (prisma: PrismaClient, seed: Seed): Promise<boolean> =>

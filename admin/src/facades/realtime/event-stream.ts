@@ -28,8 +28,10 @@ import {
 import {
   createFrameFanout,
   type EventStreamConnection,
+  type EventStreamConnected,
   type EventStreamListener,
 } from './event-stream-fanout'
+import { isRealtimeCursorReset } from './replay-position'
 
 const baseUrl = getBaseUrl()
 
@@ -81,6 +83,7 @@ const openConnection = (token: string): ActiveConnection => {
   const context = readTeamContentContext()
   let cancelled = false
   let controller: AbortController | null = null
+  let attachedAttempt: EventStreamConnection | null = null
 
   // Adopt this token's scope before the first attempt: a different scope
   // inherits nothing and starts cold, a renewal of the same scope resumes
@@ -94,11 +97,10 @@ const openConnection = (token: string): ActiveConnection => {
 
   const attempt = async (): Promise<StreamAttemptOutcome> => {
     const resumeId = scope !== null && scope === lastEventScope ? lastEventId : ''
-    const connection: EventStreamConnection = {
-      openedAt: Date.now(),
-      resumed: resumeId !== '',
-    }
     const request = new AbortController()
+    const connection: EventStreamConnection = {
+      openedAt: Date.now(), resumed: resumeId !== '', signal: request.signal,
+    }
     controller = request
 
     try {
@@ -118,16 +120,22 @@ const openConnection = (token: string): ActiveConnection => {
       if (outcome !== 'connected' || !response.body) {
         return outcome
       }
+      if (cancelled || !isCurrentTeamContent(context)) return 'connected'
+      attachedAttempt = connection
+      fanout.connected(connection)
 
       try {
         await readSseStream(response.body, async (frame) => {
           // A stopped connection may still flush a frame its successor has
           // already replayed; it must not move the shared cursor back.
           if (cancelled || !isCurrentTeamContent(context)) return
-          if (frame.id) {
-            lastEventId = frame.id
+          if (isRealtimeCursorReset(frame) && scope !== null && scope === lastEventScope) {
+            lastEventId = ''
           }
           await fanout.deliver(frame, connection)
+          if (frame.id && !cancelled && isCurrentTeamContent(context) && scope === lastEventScope) {
+            lastEventId = frame.id
+          }
         })
       } catch {
         // Dropped mid-stream. The response itself was a readable stream, so
@@ -137,6 +145,9 @@ const openConnection = (token: string): ActiveConnection => {
       }
       return 'connected'
     } finally {
+      fanout.disconnected(connection)
+      if (attachedAttempt === connection) attachedAttempt = null
+      request.abort()
       if (controller === request) {
         controller = null
       }
@@ -147,6 +158,8 @@ const openConnection = (token: string): ActiveConnection => {
     context,
     stop: () => {
       cancelled = true
+      if (attachedAttempt) fanout.disconnected(attachedAttempt)
+      attachedAttempt = null
       controller?.abort()
     },
     token,
@@ -188,10 +201,13 @@ const stopConnection = (): void => {
 export const attachEventStream = (
   token: string,
   listener: EventStreamListener,
+  onConnected?: EventStreamConnected,
 ): (() => void) => {
-  const unsubscribe = fanout.subscribe(listener)
   if (active?.token !== token || !isCurrentTeamContent(active.context)) {
     stopConnection()
+  }
+  const unsubscribe = fanout.subscribe(listener, onConnected)
+  if (!active) {
     active = openConnection(token)
   }
 
@@ -223,11 +239,14 @@ export const forgetEventStreamPosition = (): void => {
 export const useEventStream = (input: {
   enabled: boolean
   onFrame: EventStreamListener
+  onConnected?: EventStreamConnected
 }): void => {
   const { token } = useAuthSession()
   const content = useTeamContentContext()
   const latestOnFrame = useRef(input.onFrame)
   latestOnFrame.current = input.onFrame
+  const latestOnConnected = useRef(input.onConnected)
+  latestOnConnected.current = input.onConnected
 
   useEffect(() => {
     if (!token) {
@@ -241,6 +260,7 @@ export const useEventStream = (input: {
     return attachEventStream(
       token,
       (frame, connection) => latestOnFrame.current(frame, connection),
+      (connection) => latestOnConnected.current?.(connection),
     )
   }, [content.generation, content.key, input.enabled, token])
 }

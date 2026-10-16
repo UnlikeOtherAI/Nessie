@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:realtime-gate-concurrency": "node --test --test-concurrency=1 --import tsx test/realtime-entitlement-concurrency.test.ts",
+    "test:realtime-performance": "node --test --test-concurrency=1 --import tsx test/current-incoming-calls.test.ts test/current-call-replay.test.ts test/realtime-replay-authorization.test.ts test/realtime-listen-recovery.test.ts test/realtime-delivery-revocation.test.ts test/realtime-subscription-authz.test.ts test/realtime-ref-envelope-compat.test.ts test/realtime-watermark-duplicate.test.ts test/realtime-ws-publish-once.test.ts test/user-event-stream.test.ts test/realtime-selected-team-delivery.test.ts test/executor-status-delivery.test.ts test/thread-stream-route.test.ts test/realtime-entitlement-concurrency.test.ts",
+    "test:incremental-message-reads": "node --test --test-concurrency=1 --import tsx test/thread-message-incremental-read.test.ts test/reply-threads.test.ts test/message-read-disclosure.test.ts",
     "eval:interface-shell-news": "node --import tsx ../admin/e2e/interface-performance/scenarios/perf-02/database.js",
     "test:document-directory-performance": "node --test --test-concurrency=1 --import tsx test/knowledge-recent-pages.test.ts test/knowledge-base-routes.test.ts test/knowledge-body-disclosure.test.ts test/knowledge-root-agent-repair.test.ts test/knowledge-shared-summaries-db.test.ts",
-    "test:pagination-performance": "node --test --test-concurrency=1 --import tsx test/pagination-selector-performance.test.ts test/knowledge-space-list-query.test.ts test/workflow-installation-summary-db.test.ts",
+    "test:pagination-performance": "node --test --test-concurrency=1 --import tsx test/pagination-selector-performance.test.ts test/knowledge-space-list-query.test.ts test/workflow-installation-summary-db.test.ts test/workflow-entitlement.test.ts test/knowledge-spaces-uoa-admission-db.test.ts test/knowledge-base-routes.test.ts",
     "test:interface-shell-performance": "node --test --test-concurrency=1 --import tsx test/interface-shell-reads-db.test.ts test/agent-directory-uoa-admission.test.ts test/growing-index-pagination.test.ts",
     "test:directory-board-performance": "node --test --test-concurrency=1 --import tsx test/channel-directory-performance.test.ts test/directory-board-performance.test.ts test/directory-board-performance-fixture.test.ts test/channel-last-message.test.ts test/unread-badges.test.ts test/unread-direct-messages.test.ts test/reply-threads.test.ts test/board-task-disclosure.test.ts test/run-derived-records.test.ts",
     "test:interface-performance": "node --test --test-concurrency=1 --import tsx test/thread-activity-performance.test.ts test/thread-activity-routes-performance.test.ts test/thread-activity-contract.test.ts test/unread-direct-messages.test.ts test/reply-threads.test.ts test/message-read-disclosure.test.ts",
+    "test:selected-team-admission": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-request-authorization.test.ts test/uoa-directory-refresh.test.ts test/agent-conversations-postgres.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/voice-device-credential.test.ts test/voice-credential-authority.test.ts test/voice-reply-authority.test.ts test/voice-enrolment-routes.test.ts test/uoa-request-authorization.test.ts",
     "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx test/app-connection-recovery-authority.test.ts test/app-connection-recovery.test.ts",
@@ -106,7 +110,8 @@
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/gmail-send-approval-draft.test.ts test/gmail-draft-status-route.test.ts test/gmail-human-send-route.test.ts",
     "dev:chatgpt-installed-fixture": "node --import tsx test/fixtures/chatgpt-installed-journey.ts",
     "test:chatgpt-auth": "node --test --test-concurrency=1 --import tsx test/chatgpt-installed-contract.test.ts test/executor-personal-principal.test.ts test/executor-personal-disconnect.test.ts test/executor-personal-daemon-auth.test.ts test/executor-personal-receipt-auth.test.ts test/personal-inference-receipt-intake.test.ts test/personal-inference-never-accepted-flow.test.ts test/personal-inference-admission.test.ts test/personal-inference-public-read.test.ts test/personal-inference-agent-create.test.ts test/agent-routing-profile-contract.test.ts test/build-declaration-boundary.test.ts test/personal-message-delivery.test.ts test/personal-automation-authorization.test.ts test/personal-automation-admission.test.ts test/personal-automation-status.test.ts test/personal-knowledge-embedding-source.test.ts test/personal-inference-resource.test.ts test/personal-inference-controlplane.test.ts",
-    "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts"
+    "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts",
+    "test:jwt-auth": "node --test --test-concurrency=2 --import tsx test/session-token.test.ts test/session-token-uoa-identity.test.ts test/session-revocation.test.ts test/gmail-push-auth.test.ts test/auth-logout-account-slot.test.ts test/auth-logout-exact-session.test.ts test/auth-logout-origin.test.ts test/auth-logout-revocation-cache.test.ts test/auth-session-revocation-db.test.ts test/auth-tenant-handoff.test.ts test/auth-login-team-target.test.ts test/auth-login-team-recovery-fence.test.ts test/auth-login-team-recovery-success.test.ts test/team-invitation-accept.test.ts test/organization-wide-team-postgres.test.ts test/switch-actor-context-postgres.test.ts test/uoa-membership-authentication-postgres.test.ts test/uoa-request-authorization.test.ts test/uoa-session-refresh.test.ts test/uoa-session-refresh-recovery.test.ts test/uoa-session-refresh-errors.test.ts test/refresh-token.test.ts test/refresh-token-postgres-races.test.ts test/refresh-token-team-switch.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
@@ -147,6 +152,7 @@
     "cron-parser": "^5.5.0",
     "fastify": "^5.8.4",
     "geoip-country": "5.0.202609300220",
+    "jose": "6.2.3",
     "pg": "^8.16.3",
     "pngjs": "7.0.0",
     "saxes": "6.0.0",

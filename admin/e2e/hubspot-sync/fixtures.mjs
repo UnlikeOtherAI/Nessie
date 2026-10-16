@@ -190,7 +190,7 @@ export const createSyncFixture = (input = {}) => {
           superAdmin: input.superAdmin ?? true,
         },
       })
-    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 0, suggestions: 0 })
+    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 0, unlinked: 0, suggestions: 0 })
     if (pathname === '/api/comms/overview/lifecycle')
       return json(route, { state: 'not_configured' })
     if (pathname === '/api/comms/crm-authorities')

@@ -8,6 +8,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from './keys'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 export const communicationHistoryPath = (agentId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}/communications`
@@ -20,9 +21,11 @@ export const useAgentCommunications = (agentId?: string, options: {
 } = {}) => {
   const api = useApiClient()
   const search = options.search?.trim() ?? ''
+  const key = agentKeys.communications(agentId, search)
+  const enabled = useLayerRead(key, Boolean(agentId) && (options.enabled ?? true))
   const query = useInfiniteQuery({
-    enabled: Boolean(agentId) && (options.enabled ?? true),
-    queryKey: agentKeys.communications(agentId, search),
+    enabled,
+    queryKey: key,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ limit: String(options.pageSize ?? 30) })
@@ -41,9 +44,11 @@ export const useAgentCommunications = (agentId?: string, options: {
 
 export const useAgentCommunication = (agentId?: string, communicationId?: string) => {
   const api = useApiClient()
+  const key = agentKeys.communication(agentId, communicationId)
+  const enabled = useLayerRead(key, Boolean(agentId && communicationId))
   return useQuery({
-    enabled: Boolean(agentId && communicationId),
-    queryKey: agentKeys.communication(agentId, communicationId),
+    enabled,
+    queryKey: key,
     queryFn: () => api.get(
       `/api/agents/${encodeURIComponent(agentId ?? '')}/communications/${encodeURIComponent(communicationId ?? '')}`,
       AgentCommunicationDetailSchema,

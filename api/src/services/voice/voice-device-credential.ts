@@ -269,7 +269,9 @@ export const verifyVoiceDeviceCredential = async (
     }
     role = authorization.role
     teamRoles = authorization.teamRoles ?? {}
-    if (!(await admitsUoaSelectedTeam(prisma, credential, authorization))) {
+    if (!(await admitsUoaSelectedTeam(prisma, {
+      ...credential, externalOrganizationId: organization.externalOrgId,
+    }, authorization))) {
       return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
     }
   }

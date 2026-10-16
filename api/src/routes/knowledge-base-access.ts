@@ -130,7 +130,7 @@ export const attachPageEnvelope = (
 })
 
 export const requireKnowledgePolicy = async (
-  deps: RouteDeps,
+  deps: Pick<RouteDeps, 'prisma'>,
   actorContext: AuthorizedActionContext,
   reply: FastifyReply,
   resourceType: PolicyResourceType,
@@ -184,7 +184,8 @@ export const toKnowledgePaginationMeta = (
 
 // Bundles the provider plus the per-space access helpers, closing over the
 // route deps once. Both route modules destructure exactly what they need.
-export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
+export const createKnowledgeAccess = (deps: Pick<KnowledgeRouteDeps,
+  'prisma' | 'knowledgeProvider' | 'resolveLiveEntitlements' | 'resolveDisclosureViewer' | 'fileService' | 'sharedModelClient'>) => {
   const { prisma } = deps
   const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer

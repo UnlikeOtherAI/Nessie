@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   createPgPool,
   PgRealtimeTransport,
-  parseLastRealtimeEventId,
+  parseRealtimeResumeCursor,
   type ThreadStreamEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
@@ -23,6 +23,7 @@ import {
   type WsConnection,
 } from './notification-delivery.js'
 import type { RealtimeFanOutLogger } from './watermark.js'
+import { createCurrentCallDelivery } from '../services/current-call-delivery.js'
 
 // The delivery-time authorization and the connection registries live in
 // `./notification-delivery.js`; re-exported here because the hub is this
@@ -67,12 +68,17 @@ export const createRealtimeHub = async (input: {
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
   const {
     deliverNotification,
+    disposeConnection,
+    createUserReplaySession,
+    finishUserHydration,
+    threadConnectionStillEntitled,
     documentConnections,
     threadSseConnections,
     userSseConnections,
     wsConnections,
   } = createWsNotificationDelivery({
     ...input,
+    createCallDelivery: (identity) => createCurrentCallDelivery(input.prisma, identity),
     entitlements: {
       ...createRealtimeDeliveryEntitlements(input.prisma),
       // Lives here rather than in `delivery-entitlements.ts` because it needs
@@ -86,6 +92,9 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
+      createUserReplaySession,
+      finishUserHydration,
+      threadConnectionStillEntitled,
       threadSseConnections,
       transport,
       userSseConnections,
@@ -119,7 +128,8 @@ export const createRealtimeHub = async (input: {
       viewer:
         typeof request === 'string'
           ? null
-          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId },
+          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId,
+              uoaIdentity: request.uoaIdentity },
     }
     threadSseConnections.add(connection)
 
@@ -141,7 +151,8 @@ export const createRealtimeHub = async (input: {
       kind: 'user',
       channelIds: new Set(request.channelIds),
       hydrating: true,
-      lastEventId: parseLastRealtimeEventId(lastEventId),
+      lastEventId: 0n,
+      resumeCursor: parseRealtimeResumeCursor(lastEventId),
       organizationId: request.organizationId,
       pending: [],
       response,
@@ -158,6 +169,7 @@ export const createRealtimeHub = async (input: {
       return connection
     } catch (error) {
       userSseConnections.delete(connection)
+      disposeConnection(connection)
       throw error
     }
   }
@@ -214,6 +226,7 @@ export const createRealtimeHub = async (input: {
     ): Promise<{ inlined: boolean }> =>
       transport.publishDocumentEphemeral(pageId, organizationId, event, data),
     close: async (): Promise<void> => {
+      for (const connection of [...userSseConnections, ...wsConnections]) disposeConnection(connection)
       threadSseConnections.clear()
       userSseConnections.clear()
       wsConnections.clear()
@@ -238,6 +251,7 @@ export const createRealtimeHub = async (input: {
       threadSseConnections.clear()
 
       for (const connection of userSseConnections) {
+        disposeConnection(connection)
         endSseConnectionForShutdown(connection.response)
       }
       userSseConnections.clear()
@@ -248,6 +262,7 @@ export const createRealtimeHub = async (input: {
       documentConnections.clear()
 
       for (const connection of wsConnections) {
+        disposeConnection(connection)
         try {
           connection.close(1012, 'restart')
         } catch {
@@ -267,6 +282,7 @@ export const createRealtimeHub = async (input: {
       }
 
       userSseConnections.delete(connection)
+      disposeConnection(connection)
     },
     /**
      * Tell every replica to forget one revoked `sid` now. The caller has
@@ -311,6 +327,7 @@ export const createRealtimeHub = async (input: {
       return connection
     },
     removeWsConnection: (connection: WsConnection): void => {
+      disposeConnection(connection)
       wsConnections.delete(connection)
     },
     setWsScopes: (connection: WsConnection, scopes: WsScope[]): void => {

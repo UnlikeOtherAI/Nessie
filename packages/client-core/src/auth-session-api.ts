@@ -34,7 +34,7 @@ export type SessionSnapshot =
   | { kind: 'authenticated'; me: MeResponse }
   | { kind: 'bootstrap'; bootstrap: BootstrapModeResponse }
   | { kind: 'refused'; code: AdmissionRefusalCode }
-  | { kind: 'unauthenticated' }
+  | { kind: 'unauthenticated'; code?: string }
 
 export type AuthSessionApi = {
   bootstrap: (input: BootstrapInput, choice?: AccountSlotChoice) => Promise<SessionPayload>
@@ -150,7 +150,8 @@ export const createAuthSessionApi = (
     })
 
     if (response.status === 401) {
-      return { kind: 'unauthenticated' }
+      const error = await parseApiError(response)
+      return { kind: 'unauthenticated', ...(error.code ? { code: error.code } : {}) }
     }
 
     if (!response.ok) {

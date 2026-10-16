@@ -74,11 +74,34 @@ export const threadMessagesInfiniteQueryOptions = (
 
 /** One message by id — what it says and the reply root it hangs under. */
 export const fetchThreadMessage = (
-  apiClient: ApiClient,
+  apiClient: Pick<ApiClient, 'get'>,
   threadId: string,
   messageId: string,
 ): Promise<{ message: ThreadMessageRecord }> =>
-  apiClient.get(`/api/threads/${threadId}/messages/${messageId}`)
+  apiClient.get(`/api/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}`)
+
+/** Replace a loaded row where it stands; edits never become newest-page inserts. */
+export const replaceThreadMessageInPages = (
+  current: ThreadMessagePages | undefined,
+  messageId: string,
+  message: ThreadMessageRecord | null,
+): ThreadMessagePages | undefined => {
+  if (!current) return current
+  let changed = false
+  const pages = current.pages.map((page) => {
+    if (!page.data.some((entry) => entry.id === messageId)) return page
+    changed = true
+    return { ...page, data: page.data.flatMap((entry) => {
+      if (entry.id !== messageId) return [entry]
+      if (!message) return []
+      // The single-message read predates unread-count enrichment on older servers.
+      // A body edit must not erase a read-marker projection those servers omit.
+      return [{ ...message, ...(message.unreadReplyCount === undefined && entry.unreadReplyCount !== undefined
+        ? { unreadReplyCount: entry.unreadReplyCount } : {}) }]
+    }) }
+  })
+  return changed ? { ...current, pages } : current
+}
 
 /** Chronological, duplicate-free rows from newest-page-first query data. */
 export const flattenThreadMessagePages = (

@@ -12,7 +12,6 @@ const results = []
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  assert.ok((await fetch(ADMIN_URL).then((res) => res.text())).includes('@vite/client'))
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
     const fixture = channelMenuFixture()
@@ -35,6 +34,8 @@ try {
     try {
       const began = Date.now()
       await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
+        'the actual browser document is served by this worktree Vite source server')
       await page.getByRole('status').filter({ hasText: 'Loading…' }).first().waitFor()
       await page.getByRole('button', { name: 'New conversation with CTO', exact: true }).waitFor()
       assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)

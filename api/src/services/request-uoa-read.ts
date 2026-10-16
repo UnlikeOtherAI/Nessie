@@ -16,6 +16,7 @@ const bindingOf = (actor: AuthorizedActionContext): string => JSON.stringify([
 
 /** Only GET/HEAD admission creates a scope; this value never enters a DTO or job. */
 export const beginRequestUoaRead = (actor: AuthorizedActionContext): UoaOrgMeRequestScope => {
+  if (!actor.tenant.teamId) throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SELECTED_TEAM_REQUIRED')
   retireRequestUoaRead(actor)
   const scope = createUoaOrgMeRequestScope()
   requestReads.set(actor, { binding: bindingOf(actor), scope })

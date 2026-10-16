@@ -3,6 +3,7 @@ import {
   parseChannelId,
   parseOrganizationId,
   parseUserId,
+  type CallIncomingEvent,
 } from '@nessie/schemas'
 
 type CallRealtimePrisma = Pick<PrismaClient, 'call'>
@@ -20,6 +21,18 @@ const callRealtimeSelect = {
 } as const
 
 type CallRealtimeRecord = Prisma.CallGetPayload<{ select: typeof callRealtimeSelect }>
+
+/** One truthful incoming-call projection for publishing and current/replay reads. */
+export const mapIncomingCallEvent = (call: {
+  id: string; revision: number; meetingUri: string | null; ringExpiresAt: Date | null
+  channel: { id: string; label: string }
+  startedBy: { id: string; displayName: string; avatarUrl: string | null }
+}): CallIncomingEvent | null => !call.meetingUri || !call.ringExpiresAt ? null : ({
+  callId: call.id, channelId: parseChannelId(call.channel.id), channelName: call.channel.label,
+  caller: { id: parseUserId(call.startedBy.id), displayName: call.startedBy.displayName,
+    avatarUrl: call.startedBy.avatarUrl },
+  meetingUri: call.meetingUri, expiresAt: call.ringExpiresAt.toISOString(), revision: call.revision,
+})
 
 const loadCall = async (
   prisma: CallRealtimePrisma,
@@ -54,8 +67,9 @@ const userScope = (call: CallRealtimeRecord, userId: string) => [{
 /**
  * Starts with exactly one channel publication for the banner, then one
  * separate user-scoped incoming publication per invitee. Scopes must never be
- * combined: replay persists only the first scope and the hub prioritises user
- * delivery over a sibling channel scope.
+ * combined: historical replay rows retain only the first scope and older hubs
+ * prioritised user delivery over a sibling channel scope. New rows retain the
+ * original full set internally; each call event still has exactly one audience.
  */
 export const publishCallStartedRealtime = async (
   prisma: CallRealtimePrisma,
@@ -65,25 +79,14 @@ export const publishCallStartedRealtime = async (
   const call = await loadCall(prisma, callId)
   if (!call) return
   await publishChannelUpdate(transport, call)
-  if (!call.meetingUri || !call.ringExpiresAt) return
+  const incoming = mapIncomingCallEvent(call)
+  if (!incoming) return
 
   for (const invite of call.invites) {
     if (invite.state !== 'ringing') continue
     await transport.publishWs(userScope(call, invite.userId), {
       event: 'call.incoming',
-      data: {
-        callId: call.id,
-        channelId: parseChannelId(call.channel.id),
-        channelName: call.channel.label,
-        caller: {
-          id: parseUserId(call.startedBy.id),
-          displayName: call.startedBy.displayName,
-          avatarUrl: call.startedBy.avatarUrl ?? null,
-        },
-        meetingUri: call.meetingUri,
-        expiresAt: call.ringExpiresAt.toISOString(),
-        revision: call.revision,
-      },
+      data: incoming,
     })
   }
 }
