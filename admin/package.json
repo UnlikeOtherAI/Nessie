@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:interface-performance": "node scripts/run-tests.mjs unit test/interface-performance-harness.test.ts test/channel-feed-derivation.test.ts test/localization-loading.test.ts test/language-preselection.test.ts test/localization-catalogs.test.ts test/create-menu-ticket.test.ts test/markdown-editor-roundtrip.test.ts test/native-chrome-theme-bridge.test.ts test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
+    "test:interface-performance": "node scripts/run-tests.mjs unit test/interface-performance-harness.test.ts test/channel-feed-derivation.test.ts test/localization-loading.test.ts test/language-preselection.test.ts test/localization-catalogs.test.ts test/startup-boundaries.test.ts test/create-menu-ticket.test.ts test/markdown-editor-roundtrip.test.ts test/native-chrome-theme-bridge.test.ts test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
     "test:e2e:interface-performance": "node e2e/interface-performance/run.mjs",
     "test:live-entitlements": "node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
     "test:ui:live-entitlements": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts",

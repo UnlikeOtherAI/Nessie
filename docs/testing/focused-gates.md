@@ -22,7 +22,7 @@ test:e2e:interface-performance` command records request/byte/readiness and CPU
 comparisons with desktop/phone screenshots. Host-sensitive timing and rendered
 flows never run in CI. See [the evaluation protocol](interface-performance.md)
 for frozen revisions, scenario ownership, real DB evidence and durable paths.
-The admin gate includes locale loading, feed derivation, editor entry points,
+The admin gate includes locale loading, feed derivation, eager import boundaries, editor entry points,
 native locale publication and thread cache/read invalidation. API/runtime legs
 include bounded inbox reads versus an exhaustive disclosure oracle, real signed
 request admission, body-free summaries and SQL/JavaScript predicate equivalence.
