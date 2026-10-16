@@ -79,7 +79,8 @@ for (const entry of spaces) KnowledgeSpaceResponseSchema.parse(entry)
 const meta = { total: 0, hasMore: false, nextCursor: null, prevCursor: null }
 export const documentListing = (rows) => rows.map(row => KnowledgePageSummarySchema.parse({ ...row,
   latestVersion: row.latestVersion ? { ...row.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
-  publishedVersion: row.publishedVersion ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
+  publishedVersion: row.publishedVersion
+    ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
 }))
 export const installDocumentFixtures = async (context) => {
   const shell = createMailFixtures()
