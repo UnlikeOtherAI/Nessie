@@ -249,3 +249,21 @@ evidence edit on a separate branch; delivery remains frozen at `14602ad78`.
 No install, generation, migration, extra suite, fairness repeat, browser, native,
 server or live UOA/provider operation ran. This proves the scoped delivery only,
 not broader canonical acceptance or production promotion.
+
+## Delivery CI and merge
+
+[PR1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) merged at
+2026-10-16T02:10:34Z as `844aa5d5d3d868a1ef53a24a12f305ee02d7f8be`.
+The delivery head stayed `14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b`, tree
+`280d4c963c606a6863bca3a521751620d775dd3f`, throughout verification.
+Parent CI `38836820217` succeeded, including all eight test legs and actual
+aggregate Test `116774535579` at02:10:07Z. Desktop `38836820048` succeeded.
+The parent freshly verified all twelve required current-head checks and merged
+the same unchanged mergeable head in the same turn. Owner runs sharing the SHA
+were not substituted for this parent delivery evidence.
+
+Fetched origin/main was the exact merge and the ancestry check passed.
+Automatic Deploy `38839069555` started from the push. Actual image publications
+and Hetzner promotion are pending; CI success alone is not production evidence.
+No further local allocation or passing repeat is needed. The original failure,
+all raw artifacts and the unchanged issue dispositions remain preserved.

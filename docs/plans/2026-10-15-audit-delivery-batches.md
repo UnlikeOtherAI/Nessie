@@ -16,6 +16,7 @@ No new audit or rejected UOA execution is part of this stage.
 
 | Completed-work delivery | Current state | Remaining delivery gate |
 | --- | --- | --- |
+| N-42 app recovery and selected-team probes, [PR1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) | Merged02:10:34Z as844aa5d5d3d868a1ef53a24a12f305ee02d7f8be after all12 required checks on exact14602ad78/tree280d4c963 and accepted scoped local proof. Actual parent Test116774535579 succeeded in CI38836820217; fetched exact main ancestry verified | Automatic Deploy38839069555 publications and actual Hetzner promotion pending |
 | N-37 connector descriptors, [PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) | Merged00:53:22Z as38f67cb479a709b99fd1b35eb62aa9159382b82a after all12 checks on exact66e4118/tree3d5 and accepted47/47/compiler/worker-build proof. AutomaticDeploy38832052742 published all3 images and its actual Hetzner116753884343 Deploy prebuilt images step succeeded01:00:56Z; fetched exact main ancestry verified | None; retain evidence without polling or rerunning |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
@@ -50,7 +51,8 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-All eleven submitted batches are merged and production-confirmed.
+All twelve submitted batches are merged; eleven are production-confirmed.
+N-42 is awaiting automatic production promotion.
 N-29 is the first additional delivery from the next-stage reconciliation;
 overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
@@ -66,8 +68,9 @@ N-42's source reconciliation below found its original fairness loop and tests
 already on main, with a remaining saved-actor and selected-team recovery group.
 The bounded source/test checkpoint is now reviewed and frozen as recorded below.
 The corrected delivery has accepted local proof and all runtime is released.
-[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is open and attached
-on exact14602ad78; parent delivery CI is running and Desktop CI has passed.
+[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is merged and attached
+as844aa5d5d after all twelve required checks passed on exact14602ad78.
+Automatic production promotion is pending; retain the accepted local and CI proof.
 Preserve newer main contracts and do not repeat completed comparisons.
 
 | Next-stage work | Prerequisite and expected result |
@@ -207,7 +210,7 @@ The accepted results and release are recorded below; broader acceptance is not c
 
 ### N-42 accepted local proof and PR 1357
 
-[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is OPEN/ATTACHED from
+[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is MERGED/ATTACHED from
 `fix/sol-audit-app-recovery-integration-20261016`, frozen exact
 `14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b` / tree
 `280d4c963c606a6863bca3a521751620d775dd3f`. The twelfth actual submitted body
@@ -229,12 +232,15 @@ remaining/listener arrays empty; original SSH identities/listeners remained.
 Reviewed guide-only `7a9f9acd6f2532916882606c386e4b20ce31e235` was integrated
 without deleting the first failure record or moving the delivery head.
 
-Parent delivery CI `38836820217` is running on exact146; Desktop
-`38836820048` succeeded. Wait for all twelve current-head required checks and
-the actual parent-run aggregate Test before merging in the same turn. Owner
-runs sharing the SHA are not substitute proof. All Nessie runtime is released;
-no local repeat or new allocation is needed. Automatic production verification
-and fetched deployed main ancestry follow merge; N-42 remains open.
+Parent delivery CI `38836820217` and Desktop `38836820048` succeeded on exact146.
+The actual parent aggregate Test `116774535579` succeeded at02:10:07Z after all
+eight test legs passed. Parent freshly verified all twelve required current-head
+checks and the unchanged OPEN/MERGEABLE head, then merged at02:10:34Z as
+`844aa5d5d3d868a1ef53a24a12f305ee02d7f8be` in the same turn. Fetched origin/main
+was this exact merge and its ancestry check passed. No owner duplicate was used.
+Automatic Deploy `38839069555` started from the push; its actual three image
+publications and Hetzner promotion are pending. All Nessie runtime is released;
+no local repeat, completed CI poll or new allocation is needed. N-42 remains open.
 
 ### Source reconciliation: N-41 shutdown barrier
 
