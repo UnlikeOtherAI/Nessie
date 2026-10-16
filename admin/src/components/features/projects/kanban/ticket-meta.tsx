@@ -58,7 +58,7 @@ export const TicketAssigneePill = ({
       size="sm"
       uppercase={false}
     >
-      {task.assigneeDelegated ? <DelegatedTicketIdentity owner={{ name: task.assigneeName }} />
+      {task.assigneeDelegated ? <DelegatedTicketIdentity owner={{ name: task.assigneeName ?? null }} />
         : task.assigneeName ?? t('board.assigneeFilter.unassigned')}
     </Pill>
   )
