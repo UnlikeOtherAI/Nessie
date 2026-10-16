@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import test from 'node:test'
 
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   consumePreparedLiveTeamPeople,
   prepareLiveTeamPeopleWithNames,
   PreparedLiveTeamPeopleError,
 } from '../src/prepared-live-team-people.js'
 import type { LiveTeamPeoplePrisma } from '../src/live-team-people.js'
+import type { UoaRosterDeps } from '../src/uoa-org-roster.js'
 
 const localPrisma = () => {
   let boundTeam = false
@@ -36,7 +39,7 @@ test('prepared exact-team roster is one-use, actor-bound and rechecks local memb
   const people = await consumePreparedLiveTeamPeople(db, receipt, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
   })
-  assert.deepEqual(people, [{ userId: 'member', displayName: 'Local Name', email: null,
+  assert.deepEqual(people, [{ userId: 'member', displayName: 'Local Name', email: null, avatarImageUrl: null,
     orgRole: 'member', teamRole: 'member' }])
   await assert.rejects(consumePreparedLiveTeamPeople(db, receipt, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
@@ -59,4 +62,173 @@ test('prepared exact-team roster rejects a changed team binding on consumption',
   await assert.rejects(consumePreparedLiveTeamPeople(db, receipt, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
   }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'binding_changed')
+})
+
+const key = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+  .export({ format: 'pem', type: 'pkcs8' }).toString()
+const rosterSettings = {
+  UOA_DOMAIN: 'nessie.example.test',
+  UOA_CONFIG_URL: 'https://nessie.example.test/config',
+  UOA_JWKS_URL: 'https://nessie.example.test/.well-known/jwks.json',
+  UOA_REDIRECT_URL: 'https://nessie.example.test/auth/callback',
+  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(key).toString('base64'),
+  UOA_CONFIG_JWT_KID: 'prepared-roster-test',
+  UOA_CLIENT_SECRET: 'test-secret',
+}
+const uoaIdentity: UoaSessionIdentity = {
+  organizationId: 'uoa-org', subject: 'actor-sub', teamId: 'active-other-team', tokenVersion: 5,
+}
+const uoaDeps: UoaRosterDeps = {
+  fetchImpl: async () => new Response(JSON.stringify({ data: [
+    { subject: 'actor-sub', status: 'ACTIVE', role: 'admin', orgRole: 'owner', displayName: 'Actor' },
+    { subject: 'target-sub', status: 'ACTIVE', role: 'member', orgRole: 'member', displayName: 'Target' },
+  ] }), { status: 200 }),
+  resolveHost: async () => ['8.8.8.8'],
+}
+
+const boundPrisma = () => {
+  const state = {
+    link: { status: 'linked', activeOrgId: 'uoa-org', activeTeamId: 'active-other-team',
+      uoaSub: 'actor-sub', uoaTokenVersion: 5 },
+    principals: [
+      { userId: 'actor-user', uoaSub: 'actor-sub' },
+      { userId: 'target-user', uoaSub: 'target-sub' },
+    ],
+  }
+  const db = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    organizationMember: { findMany: async () => [] },
+    organizationPrincipal: { findMany: async (query: { where: { uoaSub?: { in: string[] }; userId?: { in: string[] } } }) =>
+      state.principals.filter(({ userId, uoaSub }) => query.where.uoaSub
+        ? query.where.uoaSub.in.includes(uoaSub)
+        : query.where.userId?.in.includes(userId)) },
+    productAccountLink: { findUnique: async () => ({ ...state.link }) },
+    team: { findFirst: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'target-team',
+      project: { organization: { externalOrgId: 'uoa-org' } } }) },
+    teamMember: { findMany: async () => [] },
+    state,
+  } as unknown as LiveTeamPeoplePrisma & { organizationMember: unknown; state: typeof state }
+  return db
+}
+
+const withRosterSettings = async (run: () => Promise<void>): Promise<void> => {
+  const previous = Object.fromEntries(Object.keys(rosterSettings).map((name) => [name, process.env[name]]))
+  Object.assign(process.env, rosterSettings)
+  try { await run() } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  }
+}
+
+test('bound prepared roster binds request identity, permits the exact target team when active team differs, and rechecks link epoch', async () => {
+  await withRosterSettings(async () => {
+    const db = boundPrisma()
+    const mutableIdentity = { ...uoaIdentity }
+    const receipt = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: mutableIdentity,
+    }, uoaDeps)
+    mutableIdentity.subject = 'mutated-after-prepare'
+    const people = await consumePreparedLiveTeamPeople(db, receipt, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    })
+    assert.deepEqual(people.map(({ userId }) => userId), ['actor-user', 'target-user'])
+
+    const changedEpoch = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    }, uoaDeps)
+    db.state.link.uoaTokenVersion = 6
+    await assert.rejects(consumePreparedLiveTeamPeople(db, changedEpoch, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'identity_changed')
+  })
+})
+
+test('bound prepared roster accepts only the exact validated previous-to-next refresh transition', async () => {
+  await withRosterSettings(async () => {
+    const db = boundPrisma()
+    const previous = { ...uoaIdentity, teamId: 'previous-team', tokenVersion: 4 }
+    const next = { ...uoaIdentity, teamId: 'active-other-team', tokenVersion: 5 }
+    db.state.link.activeTeamId = previous.teamId
+    db.state.link.uoaTokenVersion = previous.tokenVersion
+    const identityTransition = { from: previous, to: next }
+    const receipt = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
+      uoaIdentity: next, identityTransition,
+    }, uoaDeps)
+    const people = await consumePreparedLiveTeamPeople(db, receipt, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
+      uoaIdentity: next, identityTransition,
+    })
+    assert.deepEqual(people.map(({ userId }) => userId), ['actor-user', 'target-user'])
+
+    const invalidTransition = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
+      uoaIdentity: next, identityTransition,
+    }, uoaDeps)
+    db.state.link.uoaTokenVersion = 5
+    await assert.rejects(consumePreparedLiveTeamPeople(db, invalidTransition, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
+      uoaIdentity: next, identityTransition,
+    }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'identity_changed')
+  })
+})
+
+test('bound prepared roster rejects revoked or moved actor links at consumption', async () => {
+  await withRosterSettings(async () => {
+    for (const changed of [
+      { status: 'revoked' },
+      { activeOrgId: 'other-org' },
+      { activeTeamId: 'other-team' },
+      { uoaSub: 'other-subject' },
+    ]) {
+      const db = boundPrisma()
+      const receipt = await prepareLiveTeamPeopleWithNames(db, {
+        organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+      }, uoaDeps)
+      Object.assign(db.state.link, changed)
+      await assert.rejects(consumePreparedLiveTeamPeople(db, receipt, {
+        organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+      }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'identity_changed')
+    }
+  })
+})
+
+test('bound prepared roster refuses wrong actor/identity and filters a remapped recipient principal', async () => {
+  await withRosterSettings(async () => {
+    const db = boundPrisma()
+    const wrongActor = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    }, uoaDeps)
+    await assert.rejects(consumePreparedLiveTeamPeople(db, wrongActor, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'other-user', uoaIdentity: { ...uoaIdentity },
+    }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'invalid')
+
+    const remapped = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    }, uoaDeps)
+    db.state.principals[1]!.uoaSub = 'different-subject'
+    const current = await consumePreparedLiveTeamPeople(db, remapped, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    })
+    assert.deepEqual(current.map(({ userId }) => userId), ['actor-user'])
+  })
+})
+
+test('prepared team roster expires after its one-second transaction handoff window', async () => {
+  const db = localPrisma()
+  const receipt = await prepareLiveTeamPeopleWithNames(db, {
+    organizationId: 'org', teamId: 'team', userId: 'actor',
+  })
+  const originalNow = Date.now
+  const issuedAt = originalNow()
+  try {
+    Date.now = () => issuedAt + 1_001
+    await assert.rejects(consumePreparedLiveTeamPeople(db, receipt, {
+      organizationId: 'org', teamId: 'team', userId: 'actor',
+    }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'invalid')
+  } finally {
+    Date.now = originalNow
+  }
 })

@@ -68,8 +68,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       viewerUserId: actorContext.actor.actorId,
       personNames: organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
         uoaIdentity: actorContext.actionContext.uoaIdentity }),
-      // The cancel route below asks the same rule with this request's role.
-      isOrganizationAdmin: isAdminActor(actorContext),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })))
   })
 
@@ -101,7 +100,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       organizationId,
       userId: actorContext.actor.actorId,
       projectId: task.projectId,
-      isOrganizationAdmin: isAdminActor(actorContext),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
     if (!editor) {
       sendApiError(reply, 403, 'TICKET_WORK_REMINDER_READ_ONLY', TICKET_WORK_REMINDER_READ_ONLY_SENTENCE)
@@ -169,8 +168,6 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-      // The message route's own gate reads this request's verified role too.
-      isOrganizationAdmin: isAdminActor(actorContext),
     })
     if (gate === undefined) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

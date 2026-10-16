@@ -84,6 +84,7 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     })
     if (!board?.projectId || !await canMemberEditProjectBoards(deps.prisma, {
       organizationId: scope.organizationId, projectId: board.projectId, userId: author.userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })) return null
     return { record: mapTriggerRecord(row), scope }
   }

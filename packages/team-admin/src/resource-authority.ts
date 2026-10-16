@@ -1,6 +1,12 @@
 import type { Channel, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { isAdminRole } from '@nessie/schemas'
+import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import {
+  isUoaDeploymentConfigured,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 
 import { isGroupDm } from './channel-records.js'
 import {
@@ -80,32 +86,59 @@ export const canModifyProject = async (
  * project, so the boundary there is that project's own team.
  */
 export const canMemberEditProjectBoards = async (
-  prisma: ProjectAccessReader,
-  input: { organizationId: string; userId: string; projectId: string; isOrganizationAdmin?: boolean; teamId?: string },
+  prisma: ProjectAccessReader & Pick<PrismaClient, 'organization' | 'productAccountLink' | 'team'>,
+  input: {
+    organizationId: string
+    userId: string
+    projectId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
+  },
 ): Promise<boolean> => {
   const teamId = input.teamId ?? await projectOwningTeamId(prisma, input.projectId)
   if (!teamId) return false
-  // Request admission already resolved a bound caller's current UOA org role
-  // and exact selected-team membership. A copied local OrgMember row is neither
-  // a prerequisite nor an override for that live decision.
-  if (input.isOrganizationAdmin !== undefined) {
-    return canModifyProject(prisma, {
+  const team = await prisma.team.findFirst({
+    where: { id: teamId, project: { organizationId: input.organizationId } },
+    select: { externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
+  })
+  if (!team) return false
+  const externalOrgId = team.project.organization.externalOrgId
+  const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  const isBound = externalOrgId !== null || hasTeamBinding
+  let isOrganizationAdmin: boolean
+
+  if (isBound) {
+    if (!externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId) return false
+    if (!('$transaction' in prisma) && !input.entitlementDeps?.preparedUoaRead) {
+      throw new UoaEntitlementAuthorizationError('unavailable')
+    }
+    const decision = await resolveLiveEntitlementDecision(prisma, {
+      allowStoredIdentity: true,
       organizationId: input.organizationId,
       userId: input.userId,
-      teamId,
-      isOrganizationAdmin: input.isOrganizationAdmin,
-    }, input.projectId)
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    }, input.entitlementDeps)
+    if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !decision.entitlements.teamIds.includes(teamId)) return false
+    isOrganizationAdmin = isAdminRole(decision.entitlements.organizationRole)
+  } else {
+    if (input.entitlementDeps?.preparedUoaRead
+      || (input.entitlementDeps?.uoaConfigured ?? isUoaDeploymentConfigured())) return false
+    const member = await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+      select: { role: true, deactivatedAt: true },
+    })
+    if (!member || member.deactivatedAt) return false
+    isOrganizationAdmin = isAdminRole(member.role)
   }
-  const member = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  if (!member || member.deactivatedAt) return false
   return canModifyProject(prisma, {
     organizationId: input.organizationId,
     userId: input.userId,
     teamId,
-    isOrganizationAdmin: input.isOrganizationAdmin ?? isAdminRole(member.role),
+    isOrganizationAdmin,
   }, input.projectId)
 }
 

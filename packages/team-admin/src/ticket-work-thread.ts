@@ -4,6 +4,7 @@ import {
   CONVERSATION_TITLE_MAX_CHARS,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   type TicketWorkThreadMessageJobPayload,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import { canMemberEditProjectBoards } from './resource-authority.js'
@@ -91,17 +92,17 @@ export const findTicketWorkThread = async (
  * **Only people who can edit the ticket's board write in its work thread**,
  * asked live on every post: what they write steers the agent's work, so the
  * people who may steer it are exactly those who may start it. A REST caller
- * passes the request's verified organisation role (`isOrganizationAdmin`);
- * the worker's tools have none and read the membership row.
+ * passes its current UOA identity; worker tools use the bounded prepared/live
+ * entitlement boundary or the active local membership row.
  */
 export const canPostInTicketWorkThread = (
   prisma: PrismaClient,
-  input: { thread: TicketWorkThread; userId: string; isOrganizationAdmin?: boolean },
+  input: { thread: TicketWorkThread; userId: string; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => canMemberEditProjectBoards(prisma, {
   organizationId: input.thread.organizationId,
   userId: input.userId,
   projectId: input.thread.projectId,
-  ...(input.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: input.isOrganizationAdmin }),
+  ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
 })
 
 /**
