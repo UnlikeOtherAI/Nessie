@@ -286,3 +286,6 @@ export * from './crm-option-style.js'
 
 export * from './knowledge-body-disclosure.js'
 export * from './autosave-versions.js'
+
+export * from './message-records.js'
+export * from './thread-activity.js'

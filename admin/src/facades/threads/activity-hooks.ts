@@ -1,39 +1,25 @@
 import { invalidateThreadReadProjections } from './read-invalidation'
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import type { ThreadActivitySummary, ThreadActivityWireRecord, ThreadActivityWireResponse } from '@nessie/schemas'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
 
-export type ThreadActivity = {
-  rootMessageId: string
-  threadId: string
-  /**
-   * The container thread's own title when it is a conversation with an agent,
-   * null for a room's General thread — so the inbox can name the conversation
-   * a reply happened inside rather than only the room
-   * (docs/plans/2026-09-08-agent-conversations.md).
-   */
-  threadTitle: string | null
-  /** The agent that thread is with, null for a General thread. */
-  threadAgentId: string | null
-  channelId: string
-  channelLabel: string
-  root: { id: string; content: string; createdAt: string; author?: { displayName: string }; agentId?: string }
-  latestReply: { id: string; content: string; createdAt: string; author?: { displayName: string }; agentId?: string }
-  replyCount: number
-  unread: boolean
-}
-
-export type ThreadActivityResponse = {
-  hasMore: boolean
-  items: ThreadActivity[]
-  nextCursor?: string
-  unreadTotal: number
-}
+export type ThreadActivity = ThreadActivityWireRecord
+export type ThreadActivityResponse = ThreadActivityWireResponse
 
 type ThreadActivityCache = InfiniteData<ThreadActivityResponse>
+
+export const useThreadActivitySummary = () => {
+  const apiClient = useApiClient()
+  return useQuery<ThreadActivitySummary>({
+    queryKey: threadKeys.activitySummary,
+    queryFn: () => apiClient.get('/api/threads/activity/summary'),
+    refetchInterval: 15_000,
+  })
+}
 
 /** The owning Inbox pages; compact badges keep their bounded unread projection. */
 export const useThreadActivityPage = (unreadOnly: boolean) => usePagedList<ThreadActivity, ThreadActivityResponse>({

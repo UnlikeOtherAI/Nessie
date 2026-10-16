@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client'
+
 /**
  * The disclosure read predicate, shared by the API and the worker so a message
  * withheld from a conversation window is the same message withheld from the
@@ -35,6 +37,23 @@ export type DisclosureViewer =
   | { kind: 'denied' }
 
 const scopeKey = (scope: BasisScopeRow): string => `${scope.scopeType}:${scope.scopeId}`
+
+/**
+ * Compile the same direct containment decision for metadata-only aggregates.
+ * The caller supplies an SQL message-id expression, never a textual alias or
+ * user-authored fragment. Grants remain the live disclosure-access resolver's
+ * responsibility and cannot be inferred by this predicate.
+ */
+export const viewerSatisfiesBasisSql = (viewer: DisclosureViewer, messageId: Prisma.Sql): Prisma.Sql => {
+  if (viewer.kind === 'denied') return Prisma.sql`FALSE`
+  const scopes = viewer.kind === 'user' || viewer.kind === 'agent' ? viewer.scopes : []
+  const held = scopes.length > 0
+    ? Prisma.join(scopes.map((scope) => Prisma.sql`(b.scope_type = ${scope.scopeType}
+      AND b.scope_id = ${scope.scopeId}::uuid)`), ' OR ')
+    : Prisma.sql`FALSE`
+  return Prisma.sql`NOT EXISTS (SELECT 1 FROM message_basis_scopes b
+    WHERE b.message_id = ${messageId} AND NOT (${held}))`
+}
 
 /**
  * Does this viewer satisfy every scope in the basis?

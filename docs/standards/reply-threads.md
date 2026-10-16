@@ -421,3 +421,44 @@ and refusal, and same-mounted-hook root changes under slow and failed reads.
 Its stubbed client proves rendered routing and state, not production DM
 entitlement, server persistence, or phone reachability of its external fixture
 navigation buttons. Normal server authorization tests retain those boundaries.
+
+## Threads inbox read projection
+
+`GET /api/threads/activity` pages the selected team's followed reply roots by
+their latest readable reply from somebody else. Disclosure is applied before
+ordering, counts and pagination. Deleted roots/replies and system replies do
+not contribute; the existing per-root cursor takes precedence over its legacy
+container cursor, including the message-id tie break. A hidden newest reply
+cannot move a row, increase its count or erase a later page.
+
+Each page carries the rich root and at most three recent readable replies in
+the existing message-record shape. `latestReply` remains the truthful latest
+external readable reply, including its body for existing clients; it is hydrated
+separately when three newer own replies occupy the previews. Thus rich hydration
+is bounded by five messages per returned card. The card reuses the channel feed,
+composer and actions; its existing Open thread and earlier-replies controls load
+ordinary paginated history only when opened. Root reply counts, participants
+(capped by `REPLY_PARTICIPANT_LIMIT`) and unread reply counts are computed from
+the same readable set, never the root's unrestricted materialized counters.
+
+The shell reads `GET /api/threads/activity/summary` and
+`GET /api/direct-messages/unread/summary`. Both return only `{ unreadTotal }`;
+the DM value counts entitled rooms with at least one readable unread message,
+across their conversations, using the existing shared read-cursor predicate.
+The owning unread-DM page retains its existing preview read. These counters do
+not use the attention ledger: that ledger owns durable assignment/publication
+alerts, while these values derive from live message/follow/read state.
+
+Aggregate readers compile direct scope containment beside the runtime's
+canonical `viewerSatisfiesBasis` predicate. Ordinary and directly entitled
+histories remain in SQL. Only otherwise-withheld rows with a potentially live
+message or standing grant are loaded as body-free metadata in 200-row batches;
+the existing live grant resolver makes the final decision. This candidate test
+is deliberately a superset and never grants access. Exact counts still require
+database aggregation, and grant-bearing exceptions require proportional live
+permission work. No durable viewer permission/read model is introduced.
+
+The shared message/inbox schemas live in `@nessie/schemas`; the API's previous
+contract imports and client-core's message type remain compatibility re-exports.
+The focused database oracle and local browser scenarios are described in
+[Threads performance verification](../testing/thread-activity-performance.md).
