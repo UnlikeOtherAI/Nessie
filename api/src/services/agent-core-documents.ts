@@ -77,6 +77,8 @@ export const provisionVisibleAgentCoreDocuments = async (
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
     isAdminActor(actorContext),
+    false,
+    actorContext.actionContext.uoaIdentity,
   )
   const visibleAgents = await prisma.agent.findMany({
     where: {

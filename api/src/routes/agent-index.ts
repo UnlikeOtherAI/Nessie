@@ -35,6 +35,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
       }, listQuery.listTab, listQuery)
       return createApiResponse(parseApiResponse(AgentRecordSchema.array(), page.data), page.meta)
     }
@@ -45,6 +46,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       selectedTeamIdOf(actorContext.tenant),
       isOrganizationAdmin,
       includeSystemManaged,
+      actorContext.actionContext.uoaIdentity,
     )
     return createApiResponse(parseApiResponse(AgentRecordSchema.array(), agents))
   })

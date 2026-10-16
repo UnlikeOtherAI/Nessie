@@ -69,6 +69,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       query.includeArchived === 'true',
       {
         isOrganizationAdmin: isAdminActor(actorContext),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
         actorContext,
       },
     )

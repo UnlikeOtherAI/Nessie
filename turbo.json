@@ -19,6 +19,9 @@
     "@nessie/runtime#test:uoa-live-entitlements": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/db#test:user-alert-visibility": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/team-admin#test:live-team-people": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },

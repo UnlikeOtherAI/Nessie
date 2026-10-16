@@ -1,7 +1,14 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { channelRoomTeamId, enqueueQueueJob, type UserAlertCurrentAuthority } from '@nessie/db'
+import {
+  channelInTeamWhere,
+  channelRoomTeamId,
+  enqueueQueueJob,
+  projectInTeamWhere,
+  type UserAlertCurrentAuthority,
+  type UserAlertTeamProductScope,
+} from '@nessie/db'
 import { resolveLocalUserIdsByUoaSub, resolveUoaSubByLocalUserId } from '@nessie/team-admin'
 
 import {
@@ -51,6 +58,36 @@ export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project
 export const announcementAudienceProjectSelect = {
   select: { teamId: true, team: { select: { externalTeamId: true } } },
 } as const
+
+/** Product scopes are derived from validated team IDs, never from request IDs. */
+const listTeamProductScopes = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  teams: readonly { id: string }[],
+): Promise<UserAlertTeamProductScope[]> => Promise.all(teams.map(async ({ id: teamId }) => {
+  const [projects, threads] = await Promise.all([
+    prisma.project.findMany({
+      where: { organizationId, ...projectInTeamWhere(teamId) },
+      select: { id: true },
+    }),
+    prisma.thread.findMany({
+      where: { channel: { is: {
+        organizationId,
+        ...channelInTeamWhere(teamId),
+      } } },
+      select: { id: true },
+    }),
+  ])
+  const taskSets = threads.length === 0 ? [] : await prisma.taskSet.findMany({
+    where: { organizationId, executionThreadId: { in: threads.map(({ id }) => id) } },
+    select: { id: true },
+  })
+  return {
+    projectIds: projects.map(({ id }) => id),
+    taskSetIds: taskSets.map(({ id }) => id),
+    teamId,
+  }
+}))
 
 const listAllPages = async (
   load: (cursor?: string) => Promise<{
@@ -242,7 +279,11 @@ export const materializeAnnouncementAlerts = async (
 export const currentAnnouncementAudience = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-): Promise<{ teamIds: string[]; currentAuthority?: UserAlertCurrentAuthority }> => {
+): Promise<{
+  teamIds: string[]
+  teamProductScopes: UserAlertTeamProductScope[]
+  currentAuthority?: UserAlertCurrentAuthority
+}> => {
   const userId = actorContext.actor.actorId
   const organizationId = actorContext.tenant.organizationId
   const decision = await resolveLiveEntitlementDecision(prisma, {
@@ -265,13 +306,16 @@ export const currentAnnouncementAudience = async (
     const selectedTeamId = actorContext.tenant.teamId ?? null
     const selected = selectedTeamId ? teams.find(({ id }) => id === selectedTeamId) : undefined
     if (selectedTeamId && !selected) throw new AnnouncementMembershipDeniedError()
+    const teamProductScopes = await listTeamProductScopes(prisma, organizationId, teams)
     return {
       teamIds: teams.map(({ id }) => id),
+      teamProductScopes,
       currentAuthority: {
         kind: 'uoa', organizationId, userId,
         selectedTeamId, selectedExternalTeamId: selected?.externalTeamId ?? null,
         teamIds: externalTeamIds,
         localTeamIds: teams.map(({ id }) => id),
+        teamProductScopes,
         organizationRole: decision.entitlements.organizationRole,
       },
     }
@@ -281,7 +325,10 @@ export const currentAnnouncementAudience = async (
       user: { organizationMembers: { some: { organizationId, deactivatedAt: null } } } },
     select: { teamId: true },
   })
-  return { teamIds: teams.map((team) => team.teamId) }
+  const teamProductScopes = await listTeamProductScopes(
+    prisma, organizationId, teams.map(({ teamId }) => ({ id: teamId })),
+  )
+  return { teamIds: teams.map((team) => team.teamId), teamProductScopes }
 }
 
 export const currentAnnouncementTeamIds = async (

@@ -65,6 +65,7 @@ export const registerAlertRoutes = (
       }),
       currentTeamIds: audience.teamIds,
       currentAuthority: audience.currentAuthority,
+      teamProductScopes: audience.teamProductScopes,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
@@ -97,6 +98,7 @@ export const registerAlertRoutes = (
     const summary = await getAttentionSummary(prisma, {
       currentTeamIds: audience.teamIds,
       currentAuthority: audience.currentAuthority,
+      teamProductScopes: audience.teamProductScopes,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
@@ -132,6 +134,7 @@ export const registerAlertRoutes = (
     const result = await markUserAlertsRead(prisma, {
       currentTeamIds: audience.teamIds,
       currentAuthority: audience.currentAuthority,
+      teamProductScopes: audience.teamProductScopes,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId,

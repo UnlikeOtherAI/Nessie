@@ -89,6 +89,7 @@ export const resolveChannelMentionAudience = async (
     const people = await listLiveTeamPeopleWithNames(prisma, {
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorId,
       uoaIdentity,
     })
     activeIds = new Set(people.map((person) => person.userId))

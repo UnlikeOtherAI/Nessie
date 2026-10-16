@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { KnowledgeSpaceMemberAuthorityError, type KnowledgeSpaceMemberValidator, type KnowledgeSpaceRecord } from '@nessie/knowledge';
 import type { Prisma } from '@prisma/client';
-import { consumePreparedLiveTeamPeople, prepareLiveTeamPeopleWithNames, PreparedLiveTeamPeopleError } from '@nessie/team-admin';
+import { consumePreparedLiveTeamPeople, prepareLiveTeamPeopleWithNames } from '@nessie/team-admin';
 import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { sendPreparedLiveTeamPeopleError, sendUoaAuthorityError } from '../lib/uoa-authority-errors.js';
@@ -151,7 +151,6 @@ export const registerKnowledgeSpaceRoutes = (
       }, memberValidator)
     } catch (error) {
       if (sendMemberMutationError(reply, error)) return reply
-      if (error instanceof PreparedLiveTeamPeopleError) return reply
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_SPACE_INVALID',
         message: 'Knowledge space could not be created',
@@ -220,7 +219,12 @@ export const registerKnowledgeSpaceRoutes = (
     }
     let space: KnowledgeSpaceRecord | null
     try {
-      const memberValidator = await prepareMemberValidator(actorContext, currentSpace.teamId, body.memberUserIds)
+      const project = await prisma.project.findFirst({
+        where: { id: currentSpace.projectId, organizationId: actorContext.tenant.organizationId },
+        select: { teamId: true },
+      })
+      const owningTeamId = currentSpace.teamId ?? project?.teamId ?? null
+      const memberValidator = await prepareMemberValidator(actorContext, owningTeamId, body.memberUserIds)
       space = await provider.updateSpace(actorContext.tenant.organizationId, spaceId, body, memberValidator)
     } catch (error) {
       if (sendMemberMutationError(reply, error)) return reply

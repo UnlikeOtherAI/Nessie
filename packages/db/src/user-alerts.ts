@@ -1,87 +1,29 @@
 import type { Prisma } from '@prisma/client'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
+import { clientsConversationStillPaused } from './user-alert-client-visibility.js'
+import {
+  alertTeamIds,
+  authorityMatchesAlertReader,
+  alertProjectIds,
+  alertTaskSetIds,
+  emptyAlertAudience,
+  localOrganizationMemberWhere,
+  organizationAdminRecipientWhere,
+  type UserAlertVisibilityInput,
+} from './user-alert-authority.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
   taskInTeamWhere,
+  workflowInstallationInTeamWhere,
 } from './team-scope.js'
 
+export type { UserAlertCurrentAuthority, UserAlertTeamProductScope } from './user-alert-authority.js'
+export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-client-visibility.js'
+
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
-
-/** Current request authority, projected from one canonical live UOA result by the API. */
-export type UserAlertCurrentAuthority = Readonly<{
-  kind: 'uoa'
-  organizationId: string
-  userId: string
-  selectedTeamId: string | null
-  selectedExternalTeamId: string | null
-  teamIds: readonly string[]
-  localTeamIds: readonly string[]
-  organizationRole: string
-}>
-
-type UserAlertVisibilityInput = {
-  organizationId: string
-  teamId?: string
-  userId: string
-  currentAuthority?: UserAlertCurrentAuthority
-}
-
-const emptyAlertAudience: Prisma.UserAlertWhereInput = { userId: { in: [] } }
-
-const authorityMatchesAlertReader = (input: UserAlertVisibilityInput): boolean => {
-  const authority = input.currentAuthority
-  if (!authority) return true
-  return authority.kind === 'uoa'
-    && authority.organizationId === input.organizationId
-    && authority.userId === input.userId
-    && (input.teamId === undefined
-      ? authority.selectedTeamId === null
-      : authority.selectedTeamId === input.teamId
-        && authority.selectedExternalTeamId !== null
-        && authority.teamIds.includes(authority.selectedExternalTeamId))
-}
-
-const organizationAdminRecipientWhere = (
-  input: UserAlertVisibilityInput,
-): Prisma.UserAlertWhereInput => {
-  if (input.currentAuthority) {
-    return ['owner', 'admin'].includes(input.currentAuthority.organizationRole)
-      ? { userId: input.userId }
-      : emptyAlertAudience
-  }
-  return { user: { organizationMembers: { some: {
-    deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] },
-  } } } }
-}
-
-/**
- * The pause each conversation reason of a `clients_attention` alert stands
- * for, as `CommsConversation.automationPausedReason` records it: an agent's
- * handover is `agent`; a reply limit or a grantor who no longer manages the
- * channel is `limit` or `authority`. A person's own takeover (`person`)
- * alerts nobody. The writer and the bell read this one table.
- */
-export const CLIENTS_ATTENTION_PAUSE_REASONS = {
-  agent_needs_help: ['agent'],
-  auto_replies_paused: ['limit', 'authority'],
-} as const satisfies Record<'agent_needs_help' | 'auto_replies_paused', readonly string[]>
-
-/** A conversation still paused for `reason`'s pause, with nobody assigned. */
-const clientsConversationStillPaused = (
-  reason: keyof typeof CLIENTS_ATTENTION_PAUSE_REASONS,
-): Prisma.UserAlertWhereInput => ({
-  metadata: { path: ['reason'], equals: reason },
-  commsConversation: {
-    is: {
-      assignedUserId: null,
-      automationPausedAt: { not: null },
-      automationPausedReason: { in: [...CLIENTS_ATTENTION_PAUSE_REASONS[reason]] },
-    },
-  },
-})
 
 /**
  * A durable alert row is not proof that its recipient can still see its
@@ -97,20 +39,23 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
    * surfaces only for a space in it (docs/standards/team-model.md).
    */
   teamId?: string
-}): Prisma.UserAlertWhereInput => ({
-  ...(authorityMatchesAlertReader(input) ? {} : emptyAlertAudience),
+}): Prisma.UserAlertWhereInput => {
+  const visibleTeamIds = alertTeamIds(input)
+  const visibleProjectIds = alertProjectIds(input)
+  const visibleTaskSetIds = alertTaskSetIds(input)
+  const hasTeamProductScope = input.teamProductScopes !== undefined
+    || input.currentAuthority?.teamProductScopes !== undefined
+  return ({
+  ...(authorityMatchesAlertReader(input) ? {} : { AND: [emptyAlertAudience] }),
   organizationId: input.organizationId,
   userId: input.userId,
-  ...(input.currentAuthority ? {} : { user: {
-    organizationMembers: {
-      some: { deactivatedAt: null, organizationId: input.organizationId },
-    },
-  } }),
+  ...(input.currentAuthority ? {} : { user: localOrganizationMemberWhere(input.organizationId) }),
   OR: [
     {
       kind: 'task_set_health',
       taskSet: { is: {
         organizationId: input.organizationId, ownerUserId: input.userId,
+        ...(hasTeamProductScope ? { id: { in: [...visibleTaskSetIds] } } : {}),
         OR: [{ status: 'blocked' }, { status: 'waiting', offlineSince: { not: null } }, { deliveryStatus: 'blocked' }],
       } },
     },
@@ -124,7 +69,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       channel: {
         is: {
           organizationId: input.organizationId,
-          ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
+          ...(input.teamId
+            ? channelInTeamWhere(input.teamId)
+            : input.currentAuthority
+              ? { OR: visibleTeamIds.map((teamId) => channelInTeamWhere(teamId)) }
+              : {}),
           OR: [
             { members: { some: { userId: input.userId } } },
             {
@@ -165,12 +114,12 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       trigger: {
         is: {
           status: { in: ['error', 'needs_reauthorization'] },
-          ...(input.teamId ? { OR: [
-            { agent: { is: { teamId: input.teamId } } },
-            { targetChannel: { is: { teamId: input.teamId } } },
-            { workflowInstallation: { is: { teamId: input.teamId } } },
-            { scopeProject: { is: { teamId: input.teamId } } },
-          ] } : {}),
+          ...(visibleTeamIds ? { OR: visibleTeamIds.flatMap((teamId) => [
+            { agent: { is: { teamId } } },
+            { targetChannel: { is: channelInTeamWhere(teamId) } },
+            { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
+            { scopeProject: { is: { OR: [{ teamId }, { teamId: null, teams: { some: { id: teamId } } }] } } },
+          ]) } : {}),
         },
       },
     },
@@ -191,6 +140,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
               agent: { is: { deletedAt: null } },
               standingPolicies: { none: { status: { in: ['preparing', 'live'] } } },
               type: 'ticket_changed',
+              ...(visibleTeamIds ? { OR: visibleTeamIds.flatMap((teamId) => [
+                { agent: { is: { teamId } } },
+                { targetChannel: { is: channelInTeamWhere(teamId) } },
+                { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
+              ]) } : {}),
             },
           },
         },
@@ -206,7 +160,16 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // the row away.
       kind: 'budget_alert',
       AND: [
-        { budgetAlert: { is: { organizationId: input.organizationId } } },
+        { budgetAlert: { is: {
+          organizationId: input.organizationId,
+          ...(visibleTeamIds ? { OR: [
+            { scopeType: 'organization', scopeId: input.organizationId },
+            ...visibleTeamIds.map((teamId) => ({ scopeType: 'team', scopeId: teamId })),
+            ...(visibleProjectIds.length > 0
+              ? [{ scopeType: 'project', scopeId: { in: [...visibleProjectIds] } }]
+              : []),
+          ] } : {}),
+        } } },
         organizationAdminRecipientWhere(input),
       ],
     },
@@ -220,7 +183,10 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       AND: [
         {
           productTeamEnablement: {
-            is: { enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm' },
+            is: {
+              enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm',
+              ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
+            },
           },
         },
         organizationAdminRecipientWhere(input),
@@ -240,6 +206,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
               enabled: true,
               organizationId: input.organizationId,
               productSlug: 'deep-crm',
+              ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
               metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
             },
           },
@@ -258,7 +225,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
           automaticMembershipRule: {
             is: {
               healthState: 'needs_reauthorization',
-              ...(input.teamId ? { teamId: input.teamId } : {}),
+              ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
             },
           },
         },
@@ -281,6 +248,9 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
           healthState: {
             in: ['needs_reauthorization', 'owner_inactive', 'misconfigured', 'error'],
           },
+          ...(visibleTeamIds ? { project: { is: { OR: visibleTeamIds.flatMap((teamId) => [
+            { teamId }, { teamId: null, teams: { some: { id: teamId } } },
+          ]) } } } : {}),
         },
       },
     },
@@ -293,7 +263,9 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // own team (`approvalInTeamWhere`), as the approvals list does.
       kind: 'approval_requested',
       approvalRequest: {
-        is: { status: 'pending', ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId)] } : {}) },
+        is: { status: 'pending', ...(visibleTeamIds
+          ? { OR: visibleTeamIds.map((teamId) => approvalInTeamWhere(teamId)) }
+          : {}) },
       },
     },
     {
@@ -303,7 +275,12 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // original audience after membership changes.
       kind: 'workflow_run_failed',
       AND: [
-        { workflowRun: { is: { status: 'failed' } } },
+        { workflowRun: { is: {
+          status: 'failed',
+          ...(visibleTeamIds ? { installation: { is: {
+            OR: visibleTeamIds.map((teamId) => workflowInstallationInTeamWhere(teamId)),
+          } } } : {}),
+        } } },
         {
           OR: [
             organizationAdminRecipientWhere(input),
@@ -321,6 +298,9 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
                 is: {
                   installation: {
                     is: {
+                      ...(input.teamId ? channelInTeamWhere(input.teamId) : input.currentAuthority
+                        ? { OR: visibleTeamIds.map((teamId) => channelInTeamWhere(teamId)) }
+                        : {}),
                       channel: {
                         is: {
                           OR: [
@@ -343,7 +323,12 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // relation check keeps a concurrent source deletion from leaking a stale
       // bell item through a read/count/write query.
       kind: 'call_missed',
-      call: { is: {} },
+      call: { is: {
+        ...(input.teamId ? { channel: { is: channelInTeamWhere(input.teamId) } }
+          : input.currentAuthority ? { OR: visibleTeamIds.map((teamId) => ({
+            channel: { is: channelInTeamWhere(teamId) },
+          })) } : {}),
+      } },
     },
     {
       // Invitations live in UOA, so there is no local relation to revalidate.
@@ -352,6 +337,13 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // scope still requires an active local member or a matching current UOA audience in whichever
       // organisation currently owns the recipient's bell.
       kind: 'team_invitation',
+      ...(input.teamId && input.currentAuthority
+        ? { metadata: { path: ['teamId'], equals: input.currentAuthority.selectedExternalTeamId } }
+        : input.currentAuthority
+          ? { OR: input.currentAuthority.teamIds.map((teamId) => ({
+            metadata: { path: ['teamId'], equals: teamId },
+          })) }
+          : {}),
     },
     {
       kind: 'knowledge_published',
@@ -386,7 +378,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
           status: { not: 'archived' },
           shares: { some: { granteeUserId: input.userId } },
           // A share never reaches across teams.
-          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID) },
+          space: { is: input.teamId
+            ? knowledgeSpaceInTeamWhere(input.teamId)
+            : input.currentAuthority
+              ? { OR: visibleTeamIds.map((teamId) => knowledgeSpaceInTeamWhere(teamId)) }
+              : knowledgeSpaceInTeamWhere(NO_SELECTED_TEAM_ID) },
         },
       },
     },
@@ -405,6 +401,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
           organizationId: input.organizationId,
           status: { not: 'disconnected' },
           grants: { some: { userId: input.userId } },
+          ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
         },
       },
       OR: [
@@ -457,7 +454,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
               listing: {
                 is: {
                   organizationId: input.organizationId,
-                  ...(input.teamId ? { teamId: input.teamId } : {}),
+                  ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
                 },
               },
             },
@@ -488,4 +485,5 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       },
     },
   ],
-})
+  })
+}

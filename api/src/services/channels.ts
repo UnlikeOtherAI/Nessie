@@ -266,6 +266,7 @@ export const listChannelsForUser = async (
       const livePeople = await listLiveTeamPeopleWithNames(prisma, {
         organizationId,
         teamId: scope.teamId ?? scope.selectedTeamId,
+        userId,
         uoaIdentity: viewer.uoaIdentity ?? viewer.actorContext?.actionContext.uoaIdentity,
       })
       for (const person of livePeople) {

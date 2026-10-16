@@ -124,6 +124,7 @@ const materialiseRoster = async (
     const people = await listLiveTeamPeopleWithNames(prisma, {
       organizationId: viewer.organizationId,
       teamId: viewer.teamId,
+      userId: viewer.userId,
       uoaIdentity,
     })
     const liveById = new Map(people.map((person) => [person.userId, person]))

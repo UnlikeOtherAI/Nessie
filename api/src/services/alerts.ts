@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { visibleUserAlertWhere, type UserAlertCurrentAuthority } from '@nessie/db'
+import {
+  visibleUserAlertWhere,
+  type UserAlertCurrentAuthority,
+  type UserAlertTeamProductScope,
+} from '@nessie/db'
 import {
   AgentStoreAlertReasonSchema,
   buildPage,
@@ -19,6 +23,7 @@ type AlertVisibilityInput = {
   userId: string
   currentTeamIds?: string[]
   currentAuthority?: UserAlertCurrentAuthority
+  teamProductScopes?: readonly UserAlertTeamProductScope[]
 }
 
 import {
@@ -250,6 +255,7 @@ export const listUserAlerts = async (
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
     currentAuthority?: UserAlertCurrentAuthority
+    teamProductScopes?: readonly UserAlertTeamProductScope[]
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
@@ -392,6 +398,7 @@ export const markUserAlertsRead = async (
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
     currentAuthority?: UserAlertCurrentAuthority
+    teamProductScopes?: readonly UserAlertTeamProductScope[]
   },
 ): Promise<MarkUserAlertsReadResult> => {
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
