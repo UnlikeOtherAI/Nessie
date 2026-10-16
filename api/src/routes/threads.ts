@@ -7,6 +7,7 @@ import {
   parseOrganizationId,
   parseThreadId,
   parseUserId,
+  ThreadMessageRecordSchema,
 } from '@nessie/schemas'
 import { notificationPreview } from '@nessie/runtime'
 import {
@@ -18,7 +19,6 @@ import {
   ListThreadMessagesQuerySchema,
   MarkThreadReadBodySchema,
   RunThinkingLogSchema,
-  ThreadMessageRecordSchema,
   ThreadThinkingSchema,
   ToggleMessageReactionBodySchema,
   UpdateThreadMessageBodySchema,

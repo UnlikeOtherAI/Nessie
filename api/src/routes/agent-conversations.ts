@@ -12,6 +12,7 @@ import {
   RenameThreadBodySchema,
   SetConversationStartBodySchema,
   StartAgentConversationBodySchema,
+  ThreadMessageRecordSchema,
   ThreadIdSchema,
 } from '@nessie/schemas'
 import {
@@ -24,7 +25,6 @@ import {
 } from '@nessie/team-admin'
 
 import { ListAgentConversationsQuerySchema } from '../contracts/agent-conversations.js'
-import { ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { createThreadMessage } from '../services/message-create.js'

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { MESSAGE_ATTACHMENT_LIMIT, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import { useDiscardAttachment } from '../../../facades/messages/hooks'
 import { formatBytes, uploadFileWithProgress } from '../../../lib/upload-xhr'
-import type { AttachmentRecord } from '../../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /** One file staged in the composer, from picked to uploaded (or failed). */

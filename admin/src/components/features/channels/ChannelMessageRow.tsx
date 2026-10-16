@@ -2,7 +2,7 @@ import { useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent
   type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
-import type { AttachmentRecord } from '../../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
