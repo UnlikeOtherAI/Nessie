@@ -48,7 +48,9 @@ const prisma = (input: {
     uoaSub: 'subject-1',
     uoaTokenVersion: 4,
   } },
-  team: { findMany: async () => (input.teamIds ?? ['team-a']).map((id) => ({ id })) },
+  team: { findMany: async (query: { where?: { externalTeamId?: { in?: string[] } } }) =>
+    query.where?.externalTeamId?.in?.length === 0
+      ? [] : (input.teamIds ?? ['team-a']).map((id) => ({ id })) },
 } as unknown as UoaLiveEntitlementsPrisma)
 
 const response = (org: Record<string, unknown>) => async () => new Response(JSON.stringify({
