@@ -17,10 +17,17 @@ export const KnowledgeEditorPane = ({ onBack, spaceName }: { onBack?: () => void
           className="flex h-full items-center justify-center py-0"
           errorLabel={t('pageLoadError')}
           loadingLabel={t('loading')}
-          query={{ ...pageQuery, isLoading: pageQuery.isLoading || pageQuery.isPlaceholderData }}
+          // The open editor refetches its page after every save; a failed
+          // background read must not replace the editor holding the words.
+          query={{
+            ...pageQuery,
+            isError: pageQuery.isError && !pageQuery.data,
+            isLoading: pageQuery.isLoading || pageQuery.isPlaceholderData,
+          }}
         >
           {() => (
             <PageEditor
+              autosave
               key={editor.page.id}
               mode="edit"
               onBack={onBack}

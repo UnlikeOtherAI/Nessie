@@ -35,7 +35,7 @@ import { PresenceStrip, type SpreadsheetPeer } from './PresenceStrip'
 import { SpreadsheetActionBar, type SpreadsheetActionId } from './SpreadsheetActionBar'
 import { SpreadsheetExportDialog } from './SpreadsheetExportDialog'
 import { SpreadsheetHistoryPanel } from './SpreadsheetHistoryPanel'
-import { SpreadsheetSaveVersionDialog } from './SpreadsheetSaveVersionDialog'
+import { VersionNameDialog } from '../VersionNameDialog'
 import { SpreadsheetSortDialog } from './SpreadsheetSortDialog'
 import {
   SpreadsheetVersionSavedNoticeBar,
@@ -464,7 +464,7 @@ export const SpreadsheetPane = ({
       ) : null}
 
       {open === 'save-version' ? (
-        <SpreadsheetSaveVersionDialog
+        <VersionNameDialog
           onClose={() => setOpen(null)}
           onSubmit={(changeComment) => {
             saveVersion.mutate({ changeComment }, { onError: onActionError(t('saveVersion')) })
@@ -472,6 +472,9 @@ export const SpreadsheetPane = ({
           }}
           open
           pending={saveVersion.isPending}
+          submitLabel={t('saveVersion')}
+          testId="spreadsheet-save-version-dialog"
+          title={t('saveVersion')}
         />
       ) : null}
 

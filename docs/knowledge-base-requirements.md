@@ -456,24 +456,32 @@ that column):
     enough scroll clearance that the final comment is never covered.
   - **Editor** (`PageEditor`) and **version History** are full-width. The editor
     fills the whole main area as a borderless writing canvas: the title and body
-    are edited in place with descriptive placeholders, labels and the optional
-    change comment sit below the body, and there is no separate Summary field.
+    are edited in place with descriptive placeholders, labels sit below the
+    body, and there is no separate Summary field.
     While editing, its header shows a non-interactive, truncated location trail
     from the space through ancestor folders to the current draft title, after
-    the **Edit document** heading.
-    **Cancel** and **Save version** sit in the floating bottom action bar while
-    editing, including after scrolling through a long document. On creation,
-    the same bar holds **Cancel**, **Save as draft**, and **Publish**.
+    the **Edit document** heading, and the one save status line beside it.
+    An existing document saves as it is typed: the body after a pause, the
+    title and labels when the person leaves them or presses Enter, each with
+    the page revision as `If-Match`; a save somebody else beat reloads the page
+    and the status line says "Updated by someone else just now". The floating
+    bottom action bar holds **Done**, **Publish** for a page not yet
+    published, and a More menu with **Name this version…**, which asks for a
+    comment; there is no Save or Cancel. A version is minted when the person
+    publishes, names one, leaves the editor or stops for ten minutes, never per
+    save. On creation, the same bar holds **Cancel**, **Save as draft**, and
+    **Publish**, with the optional change comment below the labels.
     Typing a comma or space commits a label into a removable chip beside the
-    input, matching its saved appearance. An unfinished label is included when
-    the document is saved; previously saved labels containing spaces remain intact.
+    input, matching its saved appearance, and leaving the field commits an
+    unfinished one; previously saved labels containing spaces remain intact.
     On creation its Location picker chooses the space root or an existing folder
     as the parent. **New document** is available at the space root and inside
     folders, never on an open document. Creation offers **Publish** as its
-    primary action and **Save as draft** as the secondary choice. The document
-    owner saving an edit to an already published document publishes that new
-    version in the same transaction; the page stays published. An agent or a
-    recipient with edit access saves a draft for the owner to publish.
+    primary action and **Save as draft** as the secondary choice. While the
+    document owner edits an already published document it stays published and
+    readers keep the published text; leaving the editor, or naming a version,
+    publishes what the sitting wrote. An agent or a recipient with edit access
+    saves a draft for the owner to publish.
     title is visually distinct from body copy through a
     larger serif treatment; formatting controls use the same restrained icon
     language as the channel composer. Page previews show clickable
@@ -644,18 +652,24 @@ and backfill, the native writer reads those bytes through `FileService`, writes
 the exact UTF-8 body projection plus `sourceContentHash` onto the append-only
 version, then indexes that same body in the enclosing transaction. The reader
 uses the hash to recognize canonical Markdown even if the display title is
-renamed without a `.md` suffix. Its Edit action downloads the pinned version,
-and Save uploads a new attachment using that version id as the CAS base; a
-second writer therefore cannot overwrite an editor's opened bytes silently.
-The attachment remains the download source for every version, while the body is
-the searchable/renderable projection rather than a second source of truth.
+renamed without a `.md` suffix. Its Edit action downloads the pinned version
+and saves as it is typed: each upload is a new attachment using the version it
+edited as the CAS base, so a second writer cannot overwrite an editor's opened
+bytes silently, and the server collapses a sitting's uploads into one version
+(deleting the replaced bytes through `FileService`), sealed when the dialog
+closes or after ten quiet minutes. An upload somebody else beat reloads the
+newest version and the dialog's status line says so; the dialog has **Done**,
+not Save or Cancel. The attachment remains the download source for every
+version, while the body is the searchable/renderable projection rather than a
+second source of truth.
 
 **Verification.** `admin/e2e/knowledge-markdown/run.mjs` starts the local API
 and Vite admin, checks their real readiness, then uses an authenticated browser
 to upload, edit, download, rename, reopen, and concurrently edit a Markdown
-file. It asserts byte/hash/projection equality and that the stale editor keeps
-its draft after the server rejects its pinned base version. The run captures the
-conflict dialog at `e2e/screenshots/knowledge-markdown/canonical-flow.png`.
+file. It asserts byte/hash/projection equality, that a sitting's autosaves are
+one version, and that the stale editor reloads the newest version after the
+server rejects its pinned base. The run captures the conflict at
+`e2e/screenshots/knowledge-markdown/canonical-flow.png`.
 
 **Type-aware file viewer.** Non-markdown file nodes keep the file-node path, with
 the viewer inferred from the filename (`previewKindForFilename`): **images** and
