@@ -4,19 +4,40 @@ Reviewed on 2026-10-16 in an exclusive `menu-visual-review` worktree, using the 
 
 Reviewed evidence revisions: MENU-A `6b075df4f`, MENU-B `fab9735be`, MENU-C `cf0a1e8d4` (main journey product `817c6aa16`). The lead also personally inspected all 66 submitted screenshots and their manifests/functional assertions. The reviewer's filesystem inventory additionally included one ignored, old MENU-C failure artifact; it is not part of the 18 submitted MENU-C images and must not be mistaken for a current app failure.
 
-## Lead disposition (in progress)
+## Sol follow-up review
+
+The user subsequently required Sol agents for implementation and review. The
+independent integration worker reviewed MENU-B head `e383f84b83a2bf93b28133fad6dacaec3c9abc4e`
+in its exclusive `menu-integration-sol` worktree. All 34 tracked PNGs were opened
+individually and all 34 SHA-256 values matched `MENU-B/manifest.json`; its browser
+source is `2a60ee33a59c12f26d0f2d5ad5e76f24b6d7cb39`. Source and functional
+assertions were reviewed with the images. Root accepted this correction for
+integration; merge `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` preserves the full branch.
+
+No new blocking visual finding was found. Findings 2 and 3 are resolved: retained
+Inbox/Contacts rows have accurate refresh notices above their long scrollers,
+both stage refresh failures preserve choices with Retry, and access refusal
+removes choices and Retry at both widths. Finding 11 is resolved: the four
+reopened editor frames are fully visible after animation settles. The harness
+asserts viewport visibility after scrolling, absence of cold-failure wording on
+retained rows, missing refused links/Retry, and successful recovery. Unit tests
+cover 401/403/404 classification separately. The remaining prior decisions below
+still apply; this review does not establish production latency or integrated
+runtime coverage. Revised Documents and new Projects evidence remain pending.
+
+## Lead disposition
 
 | Finding | Decision and evidence |
 | --- | --- |
 | 1: old Documents failure image | The lead passed a directory glob rather than tracked-image inventory. The extra ignored image is excluded from submitted evidence. MENU-C is moving raw failed-run proof out of the shareable evidence directory; passing loading/error/empty images are separately committed. |
-| 2: refresh wording | Accepted. MENU-B follow-up will distinguish retained rows after failed refresh from cold-load failure, place the notice above long lists, translate all seven locales and recapture both widths. Pending verification. |
-| 3: refusal with Retry | Accepted. MENU-B follow-up will keep choices removed, show accurate refusal wording without Retry, and verify both widths. Pending verification. |
+| 2: refresh wording | Accepted and verified in all revised MENU-B images, source and assertions, as recorded above. Seven locales are included; integrated translation and journey reruns remain pending. |
+| 3: refusal with Retry | Accepted and verified in revised MENU-B images, source and assertions: choices and Retry disappear, with accurate refusal wording. |
 | 4: reader references | MENU-C is verifying normal end-of-document scrolling and the existing reader journey. No claim that every reference is reachable until that proof passes. |
 | 5: empty Documents copy | MENU-C is assessing a small shared empty-state correction; desktop and phone currently differ. Pending scope decision and verification. |
 | 6: Channels focus | No product change selected: the harness deliberately presses Tab after opening detail to verify that focus stays in the active navigation layer. The ring then marks the next keyboard target, while the highlight marks the open conversation. Back retains that actual keyboard position. This is not evidence of a newly selected conversation. Unread fixtures do not simulate a live mark-read receipt. |
 | 7: partial group count | Existing behavior is preserved: `1+` is a lower bound before continuation; More resolves it to the full loaded count. A tooltip/copy change is a separate usability follow-up, not required to validate the unchanged grouping contract. |
 | 8–10: Retry consistency, reading-pane prompt, scrolled header | Existing cross-surface wording/layout is outside this performance change. Current pending/error states remain distinct. No blanket visual-redesign pass is claimed. |
-| 11: lifecycle saved frames | Accepted as evidence quality improvement; MENU-B will capture after the reopened dialog settles. Pending verification. |
+| 11: lifecycle saved frames | Accepted and verified in all four revised reopened-dialog frames after animation settles. |
 | 12: other existing details | Existing header/filter/title truncation and Docs/Knowledge naming are not introduced by this diff; deferred to their owning UI work. |
 
 This report is a visual review, not a latency, security or full regression pass. The tracked plan records code, API, browser and integration checks separately. Remaining MENU-D screenshots and revised MENU-B/C images require a later visual review.
