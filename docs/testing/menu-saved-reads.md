@@ -53,6 +53,9 @@ roll back their own unchanged optimistic arrays.
 The board endpoint reports a missing board and lost project access as 404.
 A canonical board refusal therefore retires that project's task prefix,
 including its ordinary arrays and saved cards; other project prefixes survive.
+Unscoped task arrays, listed-ID arrays and ticket-search arrays can contain the
+same project's rows, so they retire too. The dedicated unrelated project reads
+remain independent. A 500/transient read keeps successful data and normal rollback.
 
 ## Verification ledger
 

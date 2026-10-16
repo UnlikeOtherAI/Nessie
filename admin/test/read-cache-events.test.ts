@@ -226,21 +226,25 @@ test('task rollback owns only patched arrays and yields to newer deeply-equal su
   } finally { client.clear() }
 })
 
-test('a real failed transition callback cannot revive refused board/card snapshots during settlement or reload', async () => {
-  for (const status of [403, 404]) {
+test('failed transition callbacks respect refusals, aggregates and transient reads through settlement/reload', async () => {
+  for (const status of [403, 404, 500]) {
     const h = harness()
     const fullKey = taskKeys.forBoard(product.id, product.id)
     const cardsKey = taskKeys.boardCards(product.id, product.id)
     const otherId = '33333333-3333-4333-8333-333333333333'
     const otherCard = { ...card, id: otherId, projectId: otherId, title: 'Other project ticket' }
     const otherKey = taskKeys.boardCards(otherId, otherId)
+    const arrayKeys = [taskKeys.forProject(product.id), taskKeys.forProject(),
+      taskKeys.listed(card.id), taskKeys.ticketSearch('delivery')]
+    const refused = status !== 500
     let rejectMutation!: (error: Error) => void
     try {
       const envelope = { tasks: [card], truncated: false, epics: [] }
       h.client.setQueryData(fullKey, envelope, { updatedAt: NOW })
       h.client.setQueryData(cardsKey, envelope, { updatedAt: NOW })
-      h.client.setQueryData(taskKeys.forProject(product.id), [card], { updatedAt: NOW })
+      for (const key of arrayKeys) h.client.setQueryData(key, [card], { updatedAt: NOW })
       h.client.setQueryData(otherKey, { ...envelope, tasks: [otherCard] }, { updatedAt: NOW })
+      h.client.setQueryData(taskKeys.forProject(otherId), [otherCard], { updatedAt: NOW })
       h.cache.flush()
       assert(h.values.get(READ_CACHE_KEY)?.includes(card.title))
       const mutation = h.client.getMutationCache().build(h.client, {
@@ -260,22 +264,26 @@ test('a real failed transition callback cannot revive refused board/card snapsho
       const failedRefresh = assert.rejects(refresh)
       while (!rejectRead) await Promise.resolve()
       h.cache.flush()
-      assert.equal(h.client.getQueryData(cardsKey), undefined, 'held settlement refresh cannot revive saved cards')
-      assert(!h.values.get(READ_CACHE_KEY)?.includes(card.title))
+      assert.equal(Boolean(h.client.getQueryData(cardsKey)), !refused,
+        'held settlement refresh cannot revive refused cards; transient reads retain them')
+      assert.equal(Boolean(h.values.get(READ_CACHE_KEY)?.includes(card.title)), !refused)
       assert.deepEqual(h.client.getQueryData(otherKey), { ...envelope, tasks: [otherCard] },
         'a different project keeps its independent saved cards')
       assert(h.values.get(READ_CACHE_KEY)?.includes(otherCard.title))
+      assert.deepEqual(h.client.getQueryData(taskKeys.forProject(otherId)), [otherCard])
       rejectRead(Object.assign(new Error('Unavailable'), { status: 503 })); await failedRefresh
       h.cache.flush()
-      for (const key of [fullKey, cardsKey, taskKeys.forProject(product.id)]) {
-        assert.equal(h.client.getQueryData(key), undefined, 'mutation settlement cannot restore refused content')
+      for (const key of [fullKey, cardsKey, ...arrayKeys]) {
+        const expected = refused ? undefined : key === fullKey || key === cardsKey ? envelope : [card]
+        assert.deepEqual(h.client.getQueryData(key), expected,
+          'only refusals retire content; transient reads preserve ordinary rollback')
       }
-      assert(!h.values.get(READ_CACHE_KEY)?.includes(card.title))
+      assert.equal(Boolean(h.values.get(READ_CACHE_KEY)?.includes(card.title)), !refused)
       const immediate = new QueryClient()
       const restored = createReadQueryCache({ queryClient: immediate, storage: () => h.storage,
         project: projectCachedRead, now: () => NOW })
       restored.activate('opaque-authority')
-      assert.equal(immediate.getQueryData(cardsKey), undefined, 'immediate reload also stays empty')
+      assert.equal(Boolean(immediate.getQueryData(cardsKey)), !refused, 'reload follows refusal vs transient semantics')
       restored.stop(); immediate.clear()
     } finally { h.cache.stop(); h.client.clear() }
   }

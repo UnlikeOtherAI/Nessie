@@ -23,9 +23,11 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
   if (key[0] === projectKeys.all[0]) return [projectKeys.all, taskKeys.all]
   if (key[0] === taskKeys.presentedAll[0]) return [taskKeys.presentedAll, taskKeys.all]
   // The board endpoint returns 404 for both a missing board and lost project
-  // access. Retire that project's task reads; unrelated projects stay intact.
+  // access. Retire that project's task reads and cross-project task arrays;
+  // dedicated reads for unrelated projects stay intact.
   if (typeof key[1] === 'string' && typeof key[3] === 'string'
-    && same(key, taskKeys.forBoard(key[1], key[3]))) return [taskKeys.forProject(key[1])]
+    && same(key, taskKeys.forBoard(key[1], key[3]))) return [taskKeys.forProject(key[1]),
+    taskKeys.forProject(), taskKeys.listedAll, taskKeys.ticketSearchAll]
   return [key]
 }
 const ConversationPagesSchema = z.object({

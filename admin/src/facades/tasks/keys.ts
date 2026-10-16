@@ -30,6 +30,7 @@ export const taskKeys = {
   // list, and the optimistic sweep over ['tasks'] patches its rows like any
   // board's.
   listed: (idList?: string) => ['tasks', 'listed', idList ?? 'none'] as const,
+  listedAll: ['tasks', 'listed'] as const,
   // Aggregate and per-project boards share the family root, so one invalidate
   // or optimistic write reaches every board at once.
   forProject: (projectId?: string) => ['tasks', projectId ?? 'all'] as const,
@@ -52,6 +53,7 @@ export const taskKeys = {
   // the root, so a save or a `task.updated` nudge refreshes an open epic.
   epicTickets: (epicId?: string) => ['tasks', 'epic-tickets', epicId ?? 'none'] as const,
   ticketSearch: (search: string) => ['tasks', 'ticket-search', search] as const,
+  ticketSearchAll: ['tasks', 'ticket-search'] as const,
   boardWorkAll: ['tasks', 'board-work'] as const,
   boardWork: (projectId?: string, boardId?: string) =>
     ['tasks', 'board-work', projectId ?? 'none', boardId ?? 'none'] as const,
