@@ -80,3 +80,5 @@ membership doorway plus the existing create-team dialog without its local-only
 automatic-membership switch. Captures wait for navigation/modal motion to settle
 and reject horizontal page overflow. These are focused rendered checks, not a
 new identity/membership policy or a broad migration evaluation.
+
+The second attempt at `41da27eb26` completed 107 passing/four failing/zero skipped tests: the multipart assertion passed, but the four login positives exposed another fixture transport gap. Overriding runtime facade exports did not replace the internal pinned transport captured by real `readUoaOrgMe`. The fixture now injects the canonical pinned HTTP transport through the existing issuer authorization adapter, retains actual assertion signing and strict roster parsing, and verifies one scripted signed `/org/me` read per successful login. The complete second log is retained alongside the first. API-only rerun is pending; unchanged client-core 19 and admin 28 passing cases are retained.

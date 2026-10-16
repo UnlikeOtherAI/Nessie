@@ -87,6 +87,7 @@ export type UpstreamSpy = {
   billingConfirms: number
   localeWrites: string[]
   localeWriteStatus?: number
+  orgMeReads?: number
 }
 
 // --- UOA upstream environment -------------------------------------------------
@@ -160,6 +161,9 @@ export const stubUoaUpstream = (
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
     if (url.includes('/org/me')) {
+      spy.orgMeReads = (spy.orgMeReads ?? 0) + 1
+      const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
+      assert.match(assertion ?? '', /^[^.]+\.[^.]+\.[^.]+$/)
       const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
         org: { org_id: string; teams: string[] }
       }
@@ -206,6 +210,7 @@ const { default: Fastify } = await import('fastify')
 const { issueSessionToken } = await import('../src/auth/session.js')
 const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
+const { authorizeUoaRequest } = await import('../src/services/uoa-request-authorization.js')
 
 /** Mint the current Nessie bearer Alice holds while switching teams. */
 export const aliceBearer = (overrides?: {
@@ -332,6 +337,12 @@ export const buildApp = async (
     ...createSessionIssuers({
       authSecret: AUTH_SECRET,
       defaultProviderType: 'local',
+      // The runtime facade cannot replace readUoaOrgMe's internal transport.
+      // Inject only its pinned HTTP boundary; signing/parsing/admission stay real.
+      authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, {
+        resolveHost: async () => ['93.184.216.34'],
+        fetchImpl: (url, init) => globalThis.fetch(url, init as RequestInit),
+      }),
       prisma: prisma as never,
       tokenTtlSeconds: 3600,
     }),
