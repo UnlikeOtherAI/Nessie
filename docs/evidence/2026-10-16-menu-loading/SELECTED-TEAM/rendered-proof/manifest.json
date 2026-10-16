@@ -601,15 +601,15 @@
       "path": "README.md",
       "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
       "status": "run-record",
-      "bytes": 5925,
-      "sha256": "63092f3342967dc5cdd22e1afc4c70d03d7b9f465dec01300b608c07fb2a21d0"
+      "bytes": 5836,
+      "sha256": "a1a0eadf78dc2f64049c85d68c071ece8e54ac6ffef126b467c30535dbd570c7"
     },
     {
       "path": "shutdown.json",
       "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
       "status": "run-record",
-      "bytes": 252,
-      "sha256": "8059e6ba0620038b674d23681e668d3e265faedf5169e930280e4ca0f6198798"
+      "bytes": 240,
+      "sha256": "d9f96415e6d34917330e36ad2efca11bd9b7250cdd59f031d0b01dcda01ae2f3"
     }
   ]
 }
