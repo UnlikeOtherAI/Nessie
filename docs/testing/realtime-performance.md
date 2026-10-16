@@ -172,13 +172,26 @@ No read is cancelled, no stale time is widened, and no cache or team authority
 is introduced. `PhoneNavigationLayer` now gets pull refresh from that actual
 client rather than the static default client.
 
-Registered ownership currently covers `usePagedList`, board definitions/tasks,
-board-source synchronization reads, and the page's active-call poll. Global
-badges/session/revocation remain enabled outside the layer. Other unpaged read
-owners are not yet adopted: the [caller inventory](retained-read-inventory.md)
-now names global/mixed/page/operation readers; idle traces and their remaining
-adoption are open. Unregistered pages retain active-read pull refresh; do not claim complete
+Registered ownership covers `usePagedList`, board definitions/tasks and source
+synchronization, the active-call poll, thread history/replies/root/conversation,
+reminders and unread DM bodies, agent read observers, browser read observers,
+ticket work, announcement confirmation and embedded widgets. Global
+badges/session/revocation remain enabled outside the layer. The
+[caller inventory](retained-read-inventory.md) distinguishes these adapters from
+remaining operation readers; idle traces and their remaining adoption are open.
+Unregistered pages retain active-read pull refresh; do not claim complete
 page isolation from this compatibility fallback or three fixture pages.
+
+Covered message lifecycle events retain PERF08's bounded canonical current-record
+read: disclosure/deletion and preview retirement must take effect before reveal.
+These correctness requests remain in burst counts. A known-row watch completion
+uses that same owner without moving the row to the newest page, then reconciles
+the scoped history after the target read settles. Full completion reconciliation
+remains necessary for silent metadata writers. `retained-domain-reads-ui.test.tsx`
+adds actual thread/browser/ticket observers, shell badge independence, targeted
+body retirement while covered, retained draft/scroll and this serialized
+completion recovery. Its controlled HTTP fixture is not a server authority proof;
+execution and rendered browser evidence remain pending.
 
 Proposed unit gate additions are `layer-read-activity.test.ts` and the updated
 `pull-to-refresh.test.ts`; the new `layer-read-activity-ui.test.tsx` is rendered

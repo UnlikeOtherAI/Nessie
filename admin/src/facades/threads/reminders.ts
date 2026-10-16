@@ -3,17 +3,20 @@ import { ConversationReminderListSchema } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { threadKeys } from './keys'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 export const useConversationReminders = (threadId: string | null, enabled = true) => {
   const apiClient = useApiClient()
+  const key = threadKeys.reminders(threadId ?? undefined)
+  const active = useLayerRead(key, enabled && Boolean(threadId))
   return useInfiniteQuery({
-    queryKey: threadKeys.reminders(threadId ?? undefined),
+    queryKey: key,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => ConversationReminderListSchema.parse(
       await apiClient.get(`/api/threads/${threadId}/reminders${pageParam ? `?cursor=${pageParam}` : ''}`),
     ),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-    enabled: enabled && Boolean(threadId),
+    enabled: active,
     refetchInterval: 30_000,
   })
 }

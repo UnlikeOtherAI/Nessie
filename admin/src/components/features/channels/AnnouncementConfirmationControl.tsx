@@ -5,6 +5,7 @@ import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { QueryState } from '../../shared/QueryState'
+import { useLayerRead } from '../../../navigation/layer-read-activity'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }
 type Person = { id: string; displayName: string | null; seenAt: string | null;
@@ -24,15 +25,17 @@ export const AnnouncementConfirmationControl = ({
   const seenSent = useRef(false)
   const ownKey = ['announcement-confirmation', messageId, 'own'] as const
   const statusKey = ['announcement-confirmation', messageId, 'status'] as const
+  const ownEnabled = useLayerRead(ownKey, !isAuthor)
+  const statusEnabled = useLayerRead(statusKey, canViewStatus && open)
   const own = useQuery({
     queryKey: ownKey,
     queryFn: () => api.get<OwnReceipt>(`/api/messages/${messageId}/confirmation`),
-    enabled: !isAuthor,
+    enabled: ownEnabled,
   })
   const status = useQuery({
     queryKey: statusKey,
     queryFn: () => api.get<ConfirmationStatus>(`/api/messages/${messageId}/confirmation-status`),
-    enabled: canViewStatus && open,
+    enabled: statusEnabled,
     refetchInterval: open ? 10_000 : false,
   })
   const seen = useMutation({

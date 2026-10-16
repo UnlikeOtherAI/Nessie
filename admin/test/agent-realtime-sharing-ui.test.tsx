@@ -38,6 +38,7 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
   Object.defineProperty(globalThis, 'React', { configurable: true, writable: true, value: React })
   const { createRoot } = await import('react-dom/client')
   const { QueryClient, QueryClientProvider, QueryObserver } = await import('@tanstack/react-query')
+  const { ApiClientProvider, createApiClient } = await import('@nessie/client-core')
   const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
   const { useAgentRealtime } = await import('../src/facades/agents/realtime.js')
   const { DashboardRealtimeProvider, useDashboardRealtime } =
@@ -60,6 +61,7 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
   const dashboardId = '70000000-0000-4000-8000-000000000082'
   const key = projectKeys.boards(projectId)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+  const api = createApiClient({ baseUrl: dom.window.location.origin, token: session.token })
   const attempts: { aborted: boolean; finish: () => void }[] = []
   client.setQueryData(key, [])
   const observer = new QueryObserver(client, { queryKey: key, queryFn: ({ signal }) => new Promise<never[]>((resolve) => {
@@ -84,7 +86,8 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     await act(async () => root.render(h(AuthSessionContext.Provider, { value: session },
-      h(QueryClientProvider, { client }, h(Shell), h(DashboardRealtimeProvider, null, h(Dashboard))))))
+      h(ApiClientProvider, { client: api },
+        h(QueryClientProvider, { client }, h(Shell), h(DashboardRealtimeProvider, null, h(Dashboard)))))))
     assert.equal(sockets.length, 1, 'transport sharing must retain both subscriber scopes on one socket')
     await act(async () => {
       sockets[0]!.accept()
