@@ -8,21 +8,41 @@ import type { CommsWebVisitorFacts } from '@nessie/team-admin'
  * nothing a browser sends is trusted: a field the page asks for is present, a
  * field it does not ask for is absent, agreement the page requires is given,
  * and while nobody can answer (`leave_message`) an email is how the team
- * answers later, so it is required.
+ * answers later, so it is required. The ids the widget chooses are random
+ * url-safe strings, and the page a visitor wrote from is a page of the
+ * website the request came from: that address is shown to the team, so a
+ * `javascript:` or another site's address never reaches it.
  */
 
+/** What the widget's own ids are (`randomId` in @nessie/website-chat): a visitor id, a message's client id. */
+export const isWidgetChosenId = (value: string): boolean => /^[A-Za-z0-9_-]{8,64}$/.test(value)
+
 export type StartInputRefusal = {
-  code: 'INTAKE_FIELD_REQUIRED' | 'INTAKE_FIELD_NOT_ASKED'
-  field: 'name' | 'email' | 'consentAcceptedAt'
+  code: 'INTAKE_FIELD_REQUIRED' | 'INTAKE_FIELD_NOT_ASKED' | 'VALIDATION_ERROR'
+  field: 'name' | 'email' | 'consentAcceptedAt' | 'visitorId' | 'pageUrl'
   message: string
+}
+
+const pageOrigin = (pageUrl: string): string | null => {
+  try {
+    return new URL(pageUrl).origin
+  } catch {
+    return null
+  }
 }
 
 export const visitorFactsFor = (
   input: WebsiteChatStartInput,
-  intake: WebsiteChatIntake,
-  availability: WebsiteChatAvailability,
+  widget: { intake: WebsiteChatIntake; availability: WebsiteChatAvailability; origin: string },
 ): { facts: CommsWebVisitorFacts } | { refused: StartInputRefusal } => {
-  const offline = availability === 'leave_message'
+  const { intake } = widget
+  const offline = widget.availability === 'leave_message'
+  if (!isWidgetChosenId(input.visitorId)) {
+    return { refused: { code: 'VALIDATION_ERROR', field: 'visitorId', message: 'Not a visitor id this chat makes' } }
+  }
+  if (pageOrigin(input.pageUrl) !== widget.origin) {
+    return { refused: { code: 'VALIDATION_ERROR', field: 'pageUrl', message: 'The page is not on this website' } }
+  }
   if (intake.name === 'off' && input.name !== undefined) {
     return { refused: { code: 'INTAKE_FIELD_NOT_ASKED', field: 'name', message: 'This chat does not ask for a name' } }
   }
