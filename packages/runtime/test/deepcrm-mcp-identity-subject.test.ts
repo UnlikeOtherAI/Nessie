@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 
 import {
@@ -71,4 +72,18 @@ test('a subject call names its team: without one there is no tenant to act in', 
   assert.ok(service)
   assert.throws(() => service.subjectToolCallHeaders(call({ team: '' })))
   assert.throws(() => service.subjectToolCallHeaders(call({ org: '' })))
+})
+
+test('the argument hash is DeepCRM’s canonical form: keys sorted, no space, every string NFC', () => {
+  const service = createDeepCrmMcpIdentityServiceFromEnv(env(), { now: () => NOW_MS })
+  assert.ok(service)
+  const nfd = 'Jiří Novák'.normalize('NFD')
+  assert.notEqual(nfd, 'Jiří Novák'.normalize('NFC'))
+  const args = { state: 'confirmed', email: 'jiri@example.test', create: { data: { name: { full: nfd } } } }
+  const canonical = `{"create":{"data":{"name":{"full":${JSON.stringify('Jiří Novák'.normalize('NFC'))}}}},`
+    + '"email":"jiri@example.test","state":"confirmed"}'
+  const expected = createHash('sha256').update(canonical, 'utf8').digest('hex')
+  const claims = claimsOf(String(service.subjectToolCallHeaders(call({ args }))['X-Nessie-Context']))
+  assert.equal(claims.args_sha256, expected)
+  assert.equal(deepCrmArgumentsSha256(args), expected)
 })

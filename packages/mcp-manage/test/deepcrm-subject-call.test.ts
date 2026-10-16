@@ -58,6 +58,20 @@ test('a subject call carries the app key and a subject context, with no delegati
   assert.equal(Object.keys(headers).some((name) => name.toLowerCase() === 'x-uoa-delegation'), false)
 })
 
+test('every call is signed afresh: DeepCRM spends a consent context’s request id', async () => {
+  const { identity, signed } = subjectIdentity()
+  const call = createDeepCrmSubjectToolCall({
+    callTool: async () => ({ content: [] }) as McpToolResult,
+    connection: { identity, mcpUrl: MCP_URL },
+    team: { externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' },
+  })
+  await call('crm_consent_set', { email: 'jana@example.test', state: 'declined' })
+  await call('crm_consent_set', { email: 'jana@example.test', state: 'declined' })
+  assert.equal(signed.length, 2)
+  assert.ok(signed[0]?.requestId && signed[1]?.requestId)
+  assert.notEqual(signed[0]?.requestId, signed[1]?.requestId)
+})
+
 test('a team without a linked UOA team, or an instance without DeepCRM, cannot make one', () => {
   const { identity } = subjectIdentity()
   assert.throws(() => createDeepCrmSubjectToolCall({
