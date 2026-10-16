@@ -84,7 +84,7 @@ serialized UTF-8 output frame is at most 20 MiB. The output ceiling supports
 every admitted 2 MiB file even when JSON escaping expands each byte; a larger
 multi-file answer becomes a typed `OUTPUT_BYTES_LIMIT` incomplete receipt. There is no local
 listener, shell-string field, executable field, URL, credential, provider key,
-or model operation. Closing standard input ends the adapter and releases every
+or model operation in the source adapter. Closing standard input ends the adapter and releases every
 snapshot. Snapshot bytes exist only in the child process's bounded memory, so
 an abrupt process death leaves no source cache on disk.
 
@@ -256,6 +256,99 @@ capabilities and failed execution are incomplete validation, never a clean
 security result. Runtime availability remains a prerequisite; the protocol
 does not supply an unisolated host fallback. Tool results return directly to
 DeepTest and never enter Nessie's hosted command-result store.
+
+## Inference grant and protocol
+
+DeepTest may separately use the executor's local models and configured Codex or
+Claude Code login as inference engines. This is a machine-only interface whose
+human doorway is DeepTest's provider picker. DeepTest authorizes the current
+user through its UOA entitlement and retains provider/material consent. A source
+grant, execution grant, pairing, or coding permission does not enable inference.
+
+Publish the separate local grant with the installed runtime and bundle:
+
+```text
+<packaged-node> <runtime>/nessie-executor.cjs publish-deeptest-inference-grant --state-dir <absolute paired-state> --engines ollama,codex,claude --confirm-inference
+<packaged-node> <runtime>/nessie-executor.cjs deeptest-inference --inference-grant-file <absolute paired-state>/deeptest-inference-grant.json
+<packaged-node> <runtime>/nessie-executor.cjs revoke-deeptest-inference-grant --state-dir <absolute paired-state>
+```
+
+Choose only engines wanted on this computer: `ollama`, `openai`, `codex`, and
+`claude`. Ollama uses the existing literal loopback transport; `openai` requires
+the separately configured local endpoint described by `local-inference endpoint`.
+Both reject remote-weight markers and redirects. Coding engines require an
+existing owner-only `coding-sessions.json` configuration with that agent, a
+single executable command and no custom arguments; unsafe wrappers and older
+CLIs lacking the required isolation flags are unavailable. The grant pins those
+configurations. Changing one requires publishing again. Forgetting the pairing
+removes the inference grant; withdrawing source or execution alone does not.
+
+The fixed owner-only filename contains exactly `executorId`, `engines`, and,
+when needed, `openaiConfigDigest` and `codingConfigDigest`. Digests are SHA-256
+pins of the normalized protected configuration. It contains no credentials,
+repository folders, endpoint URL or native arguments. Publication and revocation
+share the paired-state mutation lock. Every request rechecks the file and
+configuration; a running request checks every 250 ms and aborts on withdrawal.
+
+The child uses the source protocol's version-1 account/project/review/session
+binding, strict newline-delimited JSON, first `hello`, 1 MiB input frames and
+20 MiB serialized output frames. Success uses `status: 'ok'` plus `result`;
+failure uses a categorical error and never returns partial text as a completed
+generation. Request ids cannot repeat in a child. No listener, hosted Nessie
+command, receipt journal, source cache or conversation store is involved.
+
+`hello` returns `executor_id`, `protocol_version` and capabilities
+`inference.models`, `inference.chat`. `inference.models` returns `models` with
+`id`, `label`, `engine`, `model_digest`, nullable `context_length`, nullable
+`max_output_tokens`, and `capabilities` (`text`, `tools`, optionally `thinking`).
+Ids encode the engine and native model name as `<engine>:<base64url name>`;
+the digest is a separate exact revision pin. The local model list is live;
+each coding engine offers its explicitly configured model, or its CLI default.
+An unavailable engine contributes no models and never causes fallback.
+
+`inference.chat` requires `model_id`, `model_digest`, `messages` and `tools`.
+Messages use `@nessie/schemas` text-only `ProviderMessage` shapes, including
+assistant `toolCalls` and tool `toolCallId`; tools use `toolName`, `description`
+and `inputSchema`. Optional fields are `context_length`, `max_output_tokens`,
+`thinking`, and `reasoning_effort` (`low`, `medium`, `high`). An omitted context
+uses the local model's advertised context; an unknown local limit fails closed.
+An omitted output limit is uncapped by the adapter. Explicit unsupported limits
+fail, and there is no generation wall clock or hidden rerun quota. Physical
+output bounds return `OUTPUT_BYTES_LIMIT`, never a successful review.
+
+The result contains the model id/digest, nullable `content` and `reasoning`,
+`tool_calls` (`toolCallId`, `toolName`, `arguments`), `finish_reason`, and
+`usage` with nullable `input_tokens`/`output_tokens`. Local models use the one
+existing backend stream and recheck model identity before and after generation.
+Coding CLIs run in a private empty temporary directory, with session persistence,
+hooks, plugins, MCP and native commands disabled. Claude has no native tools;
+Codex also uses its OS read-only sandbox and refuses any native tool event.
+Neither receives an assessed repository path. Application tools are proposed
+as strict JSON data, validated against the supplied names, and returned to
+DeepTest for its own authorization/execution. They are never executed by the
+coding CLI. CLI usage is returned when reported and otherwise remains null.
+
+Claude's config, debug, caches and temporary files are redirected into that
+disposable directory. Its native `CLAUDE_SECURESTORAGE_CONFIG_DIR` points only to
+the existing credential authority (or its empty default selector), preserving
+the existing credential file/keychain identity without copying credentials.
+An isolated local auth-status check must succeed before any prompt is sent;
+older CLIs that cannot keep these stores separate are unavailable. Codex pins
+its log and SQLite directories there and disables history and telemetry.
+
+The existing coding-agent process guard handles parent death and process-tree
+teardown. Stdin/output closure, SIGINT/SIGTERM and local grant withdrawal stop
+active inference. CLI stderr is drained without retention, and the temporary
+directory is removed after the child stops. DeepTest's project retention and
+deletion contract remains authoritative for any account-visible result.
+
+The owner-invoked `executor/scripts/deeptest-inference-smoke.ts --model
+<installed Ollama model> --confirm-local-inference` creates a temporary synthetic
+pairing, exercises the real grant publisher and native hello/models/chat path,
+then revokes and deletes it. Run it with the repository's `tsx` loader; on
+Windows use the installed executor Node runtime with
+`NESSIE_EXECUTOR_PACKAGED_CLI=1` so its adjacent helper verifies actual DACLs.
+It never touches an existing pairing or selects a paid coding engine.
 
 ## Local source and test grants
 
