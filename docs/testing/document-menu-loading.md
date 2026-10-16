@@ -40,6 +40,8 @@ canonical organisation-wide entitlement resolution does not accept a local
 team parameter.
 
 Root reads batch-load existing project Documents spaces with membership facts.
+Summary HTTP adapters validate the shared output contract with `parseOutput`;
+an invalid server projection is a server failure, not a 400 input refusal.
 Only missing folders use the existing advisory-locked ensure, so first-use and
 concurrent reads still produce a reachable folder. My Documents keeps its
 locked ensure. The bounded legacy agent-core repair uses the canonical agent
