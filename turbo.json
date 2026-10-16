@@ -328,6 +328,11 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "@nessie/api#test:uoa-organization-principal-migration": {
+      "cache": false,
+      "outputs": [],
+      "env": ["NESSIE_TEST_EMPTY_DATABASE_URL"]
+    },
     "test:billing-statement": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],

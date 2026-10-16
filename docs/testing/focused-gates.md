@@ -52,6 +52,15 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+UOA identity attribution backfill and the product-FK cutover use
+`NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
+test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
+dedicated scratch database: the test creates two isolated schemas, migrates one
+successfully and one through the expected ambiguous-subject refusal, then drops
+both schemas. It verifies bound profile erasure from pre-migration NOT NULL
+columns, unbound local retention, anchor stability across the FK migration,
+and tenant/subject immutability.
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
