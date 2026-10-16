@@ -76,7 +76,9 @@ try {
   await page.getByRole('button', { name: 'Resume batch job', exact: true }).waitFor()
   await page.getByRole('button', { name: 'Pause local models', exact: true }).click()
   await page.getByRole('button', { name: 'Resume local models', exact: true }).waitFor()
-  await page.getByLabel('Shared parallel requests').selectOption('3')
+  // How many requests the computer takes at once is folded under Advanced.
+  await page.getByText('Advanced', { exact: true }).click()
+  await page.getByLabel('Requests at once').selectOption('3')
   assert.ok((await calls()).some((call) => call.path.endsWith('/capacity') && call.body.capacity === 3))
   await shot('set-pause-and-shared-resource')
   await event('denied')

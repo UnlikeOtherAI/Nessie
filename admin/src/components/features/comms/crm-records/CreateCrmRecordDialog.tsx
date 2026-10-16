@@ -31,6 +31,7 @@ export const CreateCrmRecordDialog = ({
   role,
   scope,
   initialValues,
+  initialName,
   context,
 }: {
   kind: CrmRecordKind
@@ -38,6 +39,8 @@ export const CreateCrmRecordDialog = ({
   onCreated?: (id: string, scope: CrmScope, name: string) => void
   role?: ClientProfileRole
   scope?: CrmScope
+  /** What a person already typed as the new record's name, such as a search. */
+  initialName?: string
 } & (
   | { initialValues?: undefined; context?: never }
   | {
@@ -61,6 +64,7 @@ export const CreateCrmRecordDialog = ({
       <CreateCrmRecordBody
         context={context}
         formClassName="pt-3"
+        initialName={initialName}
         initialValues={initialValues}
         kind={kind}
         onCancel={onClose}

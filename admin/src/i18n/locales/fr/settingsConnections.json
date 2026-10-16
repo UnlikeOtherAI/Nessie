@@ -9,9 +9,6 @@
     "noDecisions": "Rien pour le moment",
     "sentCount": "Envois : {{count}}",
     "askedCount": "Questions posées : {{count}}",
-    "edit": "Modifier",
-    "save": "Enregistrer",
-    "cancel": "Annuler",
     "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Ces autorisations du calendrier ne permettent pas d’envoyer des e-mails.",
     "empty": "Rien pour le moment.",
     "listLabel": "Autorisations des actions du calendrier",
@@ -459,11 +456,8 @@
       "actionFailed": "Nessie n’a pas pu mettre à jour cette connexion Ollama locale. Réessayez.",
       "loadFailed": "Impossible de charger vos connexions Ollama locales.",
       "loading": "Chargement des connexions Ollama locales…",
-      "pairedExecutor": "Exécuteur associé",
-      "sharedCapacity": "Capacité partagée : {{count}}. La pause s’applique à tous les modèles locaux utilisant cette ressource.",
-      "parallelRequests": "Requêtes parallèles partagées",
+      "sharedCapacity": "Tous les modèles locaux de cet ordinateur partagent ces requêtes. La pause les arrête tous.",
       "capacityFailed": "Impossible de mettre à jour la capacité partagée. Réessayez.",
-      "openExecutor": "Ouvrir l’exécuteur",
       "resume": "Reprendre les modèles locaux",
       "pause": "Mettre les modèles locaux en pause",
       "disconnect": "Déconnecter les modèles locaux",
@@ -476,12 +470,10 @@
     },
     "chatgpt": {
       "setup": "Connectez-vous à ChatGPT localement sur un ordinateur connecté compatible, puis choisissez-le pour vos agents privés.",
-      "openComputer": "Ouvrir l’ordinateur",
       "terminationUncertain": "La requête précédente est peut-être encore en cours chez OpenAI. Vérifiez-la sur cet ordinateur avant de reprendre.",
       "actionFailed": "Impossible de modifier votre connexion ChatGPT. Réessayez.",
       "loadFailed": "Impossible de charger vos ordinateurs avec ChatGPT.",
       "loading": "Chargement des ordinateurs avec ChatGPT…",
-      "parallelRequests": "Requêtes simultanées",
       "capacityFailed": "Impossible de modifier les requêtes simultanées. Réessayez.",
       "resume": "Reprendre ChatGPT",
       "pause": "Suspendre ChatGPT",
@@ -489,7 +481,10 @@
       "disconnectBody": "Vos agents privés cesseront d’utiliser cette connexion. Déconnectez-vous sur l’ordinateur pour supprimer sa connexion locale à ChatGPT.",
       "disconnectTitle": "Déconnecter ChatGPT de Nessie ?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Ouvrir l’ordinateur",
+    "advanced": "Avancé",
+    "requestsAtOnce": "Requêtes simultanées"
   },
   "accountsPresentation": {
     "statusConnected": "Connecté",
@@ -810,19 +805,19 @@
     "description": "Recevez des mises à jour instantanées si votre fournisseur les prend en charge, avec une vérification régulière des e-mails manqués.",
     "interval": "Intervalle de vérification (minutes, facultatif)",
     "defaultHint": "Laissez vide pour vérifier toutes les 10 minutes. Choisissez 1–1440 minutes.",
-    "save": "Enregistrer",
-    "saved": "Enregistré.",
     "saveError": "Enregistrement impossible. Réessayez.",
     "everyMinutes": "Vérification toutes les {{minutes}} minutes."
   },
   "mailAutomation": {
     "title": "Actions des dossiers",
-    "description": "Choisissez l’agent qui lit les nouveaux e-mails. Hériter utilise le réglage de toute la boîte. Les notifications existantes et les réponses Clients gardent leurs réglages séparés.",
+    "description": "Choisissez l’agent qui lit les nouveaux e-mails. Les dossiers Indésirables, Envoyés et Corbeille sont ignorés, sauf si vous réglez un dossier autrement.",
     "default": "Toute la boîte",
-    "inherit": "Hériter",
+    "inherit": "Comme toute la boîte",
     "none": "Aucune action",
     "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Les autorisations d’envoi et d’approbation restent inchangées.",
     "clientsResponder": "Les réponses Clients sont configurées séparément pour {{name}}. Choisir un agent pour le courrier entrant lui confie les nouveaux messages de ce dossier. Aucune action conserve les réponses Clients configurées.",
-    "manageClients": "Gérer les réponses Clients"
+    "manageClients": "Gérer les réponses Clients",
+    "differentForFolder": "Autrement pour un dossier…",
+    "add": "Ajouter"
   }
 }

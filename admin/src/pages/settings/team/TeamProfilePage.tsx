@@ -1,18 +1,19 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { teamScopedPath } from '../../../lib/admin-scope'
 import { OrganizationWideMarker } from '../../../components/shared/OrganizationWideMarker'
-import { FormActions, FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 import { TeamAvatarPanel } from './TeamAvatarPanel'
 import { TeamCallProvider } from './TeamCallProvider'
 import { useRenameTeam } from '../../../facades/projects/hooks'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import type { MeResponse } from '@nessie/schemas'
 import type { TeamRecord } from '../../../lib/api-client'
@@ -61,11 +62,10 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
 
   // Seed the input from the loaded team once per team id. Keying on the whole
-  // record would let a background refetch clobber an unsaved rename, so `team`
-  // is read at this render rather than depended on.
+  // record would let a background refetch clobber a name being typed, so
+  // `team` is read at this render rather than depended on.
   const teamId = team?.id
   const address = currentAddress(me, teamId)
   useEffect(() => {
@@ -81,56 +81,76 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   // show another team but cannot rename it, and saying so beats a 403.
   const active = !team || team.id === me?.context.teamId
   const renamable = active || !externallyManaged
-  const slugDirty = Boolean(address) && slug.trim() !== address?.teamSlug
-  const dirty = (team ? name.trim() !== team.name : false) || slugDirty
+  const slugDirty = Boolean(address) && slug.trim() !== '' && slug.trim() !== address?.teamSlug
 
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  // The name the route last stored: every write carries a name, and an address change carries this one.
+  const storedName = useRef(team?.name ?? '')
+  useEffect(() => {
+    if (team) storedName.current = team.name
+  }, [team])
+  const autosave = useAutosave<{ name?: string; slug?: string }>(async (patch) => {
     if (!team) return
-    setError(null)
-    setSaved(false)
-    try {
-      // UnlikeOtherAI normalizes what it accepted and the route answers with the
-      // name it stored, so adopt that rather than leaving the typed text in the
-      // field: otherwise a normalized rename reads as unsaved — the input still
-      // differs from the stored name, so Save re-enables itself the moment the
-      // team list refetches.
-      const stored = await rename.mutateAsync({
-        name: name.trim(),
-        // Only when it changed: sending the current address is a no-op
-        // upstream, but it makes every rename look like an address change in
-        // UOA's own audit trail.
-        ...(slugDirty ? { slug: slug.trim() } : {}),
-        teamId: team.id,
-      })
-      setName(stored.name)
-      if (stored.slug) setSlug(stored.slug)
-      // The team switcher labels rows from the session payload, not from
-      // the team list, so re-read it — otherwise the rail keeps the old name
-      // until the next login and the rename looks like it only half worked.
-      await reconcileSession()
-      setSaved(true)
-    } catch (cause) {
-      setError(formErrorMessage(cause, t('team.saveFailed')))
+    const sentName = patch.name ?? storedName.current
+    const stored = await rename.mutateAsync({
+      name: sentName,
+      // Only when it changed: sending the current address is a no-op
+      // upstream, but it makes every rename look like an address change in
+      // UOA's own audit trail.
+      ...(patch.slug === undefined ? {} : { slug: patch.slug }),
+      teamId: team.id,
+    })
+    storedName.current = stored.name
+    // UnlikeOtherAI normalizes what it accepted and the route answers with what
+    // it stored: the fields adopt it, unless the person has typed on since.
+    setName((typed) => (typed.trim() === sentName ? stored.name : typed))
+    if (stored.slug && patch.slug !== undefined) {
+      const sentSlug = patch.slug
+      setSlug((typed) => (typed.trim() === sentSlug ? stored.slug ?? typed : typed))
     }
+    // The team switcher labels rows from the session payload, not from
+    // the team list, so re-read it — otherwise the rail keeps the old name
+    // until the next login and the rename looks like it only half worked.
+    // The rename has landed by now: a re-read that fails is not a refused save.
+    await reconcileSession().catch(() => null)
+  }, (_patch, cause) => setError(formErrorMessage(cause, t('team.saveFailed'))))
+
+  // The name saves when it is left or on Enter; an emptied field goes back to the name the team has.
+  const commitName = () => {
+    if (!team) return
+    const next = name.trim()
+    if (!next) {
+      setName(storedName.current)
+      return
+    }
+    if (next === storedName.current) return
+    setError(null)
+    autosave.save({ name: next })
   }
+  // The address changes only on its own press: the old one stops working, and the line above the button says so.
+  const changeAddress = () => {
+    if (!slugDirty) return
+    setError(null)
+    autosave.save({ slug: slug.trim() })
+  }
+  const baseDomain = window.location.hostname.split('.').slice(-2).join('.')
 
   return (
     <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
         <SettingsGroup title={t('team.name')}>
           <SettingsRow title={t('team.teamName')}>
-          <form className="grid w-full max-w-2xl gap-3" onSubmit={save}>
+          <div className="grid w-full max-w-2xl gap-3">
             <FormField
               className="[&>label]:sr-only"
               help={renameHelp(externallyManaged, renamable, t)}
               label={t('team.teamName')}
             >
               <Input
-                disabled={!team || !renamable || rename.isPending}
-                onChange={(event) => {
-                  setName(event.target.value)
-                  setSaved(false)
+                disabled={!team || !renamable}
+                onBlur={commitName}
+                onChange={(event) => setName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commitName()
                 }}
                 placeholder={t('team.teamName')}
                 value={name}
@@ -142,36 +162,38 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
                 help={
                   t('team.addressHelp', {
                     slug: slug.trim() || '…',
-                    domain: `${address.orgSlug}.${window.location.hostname.split('.').slice(-2).join('.')}`,
+                    domain: `${address.orgSlug}.${baseDomain}`,
                   })
                 }
                 label={t('team.address')}
               >
                 <Input
-                  disabled={!team || !renamable || rename.isPending}
-                  onChange={(event) => {
-                    setSlug(event.target.value)
-                    setSaved(false)
+                  disabled={!team || !renamable}
+                  onChange={(event) => setSlug(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') changeAddress()
                   }}
                   placeholder={t('team.addressPlaceholder')}
                   value={slug}
                 />
               </FormField>
             ) : null}
-            <FormError>{error ?? undefined}</FormError>
-            <FormSuccess>{saved ? t('team.saved') : undefined}</FormSuccess>
-            {renamable ? (
-              <FormActions>
-                <button
-                  className="admin-button admin-button-primary disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={!dirty || name.trim().length === 0 || rename.isPending}
-                  type="submit"
-                >
-                  {rename.isPending ? t('common.saving') : t('team.save')}
+            {address && slugDirty && renamable ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-[color:var(--tx2)]">
+                  {t('team.addressChange', {
+                    current: `${address.teamSlug}.${address.orgSlug}.${baseDomain}`,
+                    next: `${slug.trim()}.${address.orgSlug}.${baseDomain}`,
+                  })}
+                </p>
+                <button className="admin-button admin-button-primary admin-button-compact"
+                  disabled={autosave.state === 'saving'} onClick={changeAddress} type="button">
+                  {t('team.changeAddress')}
                 </button>
-              </FormActions>
+              </div>
             ) : null}
-          </form>
+            {renamable ? <SaveStatus error={error} onRetry={autosave.retry} state={autosave.state} /> : null}
+          </div>
           </SettingsRow>
         </SettingsGroup>
 

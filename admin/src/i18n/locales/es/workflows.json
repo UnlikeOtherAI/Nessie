@@ -23,14 +23,12 @@
   "loadingWorkflow": "Cargando workflow",
   "staleWorkflow": "Otra persona guardó este workflow. Se conserva tu lienzo.",
   "savedWorkflow": "Workflow guardado",
-  "autoSave": "Guardado automático",
   "testRun": "Prueba",
   "running": "En ejecución…",
   "starting": "Iniciando…",
   "takeTheirs": "Usar su versión",
   "keepMine": "Conservar la mía",
   "saving": "Guardando…",
-  "save": "Guardar",
   "workflowDesignerAria": "Diseñador de workflows",
   "noFailedRuns": "No hay ejecuciones fallidas; todo funciona.",
   "failedRunsError": "No se pudieron cargar las ejecuciones fallidas.",
@@ -335,5 +333,7 @@
     "stopsOn": "Se detiene en: {{outcomes}}",
     "bandUpTo": "hasta {{value}}",
     "addStepAfterOutcome": "Añadir un paso después de «{{node}}»: {{outcome}}"
-  }
+  },
+  "createWorkflow": "Crear workflow",
+  "creating": "Creando…"
 }

@@ -41,26 +41,35 @@ as `application.requirements`, and nothing special-cases a country.
   and the worker's review sweep checks every one under review every ten
   minutes whether or not anybody has it open;
   an approval inside the wizard moves on to Choose number.
-- **Choose number** is a list of tick boxes, each just the number, with the
-  first ticked for the person, "Show other numbers" above it on the right (the
-  provider offers a different sample on every read; a spinner stands in for
-  the list while it reads; ticks survive for numbers still offered, and when
-  none are, the first new number is ticked), one monthly final price per
-  number, "SMS is charged per message", the first matching ready address, and
-  Next. The list is never re-read behind the person's back: only "Show other
-  numbers", Refresh prices or a taken number read it again.
-- **Name your numbers** lists each ticked number with one optional name
-  (placeholder: the number; left empty, the number is its name) and the
-  primary button carrying the count and total, "Add 3 numbers · GBP
-  3.45/month". It buys the numbers one after another, each with its own
-  idempotency key kept in the draft, so a retry replays rather than buys
-  twice; a number refused on the way is named in the alert and the others'
-  purchases stay. Without quotation the screen says so and offers nothing
-  else; an expired or missing price offers Refresh prices first.
-- **Payment** for several numbers is one payment row per number, each with
-  its own Pay, and one Done once every row has settled (Phone numbers);
-  a single number keeps the one payment screen and opens its page.
-- **Payment** polls while shown and completes itself once paid (PAY-04).
+- **Choose number** is the one choosing step: a list of tick boxes, each the
+  number with, once ticked, a "Name (optional)" field beside it (left empty,
+  the number is its name), the first ticked for the person, and the search
+  button above it on the right — "Find numbers with 8888" while digits are
+  typed, "Show different numbers" while none are (the provider offers a
+  different sample on every read; a spinner stands in for the list while it
+  reads; ticks survive for numbers still offered, and when none are, the first
+  new number is ticked). Under it: one monthly final price, "€4.00 a month per
+  number", "SMS is charged per message", the first matching ready address, and
+  the primary button carrying the count and total, "Add 3 numbers ·
+  £12.00/month" — money is written with its symbol, never as "GBP 12.00". The
+  list is never re-read behind the person's back: only the search, Refresh
+  prices or a taken number read it again. The button buys the numbers one
+  after another, each with its own idempotency key kept in the draft, so a
+  retry replays rather than buys twice; a number refused on the way is named
+  in the alert and the others' purchases stay. Without quotation the screen
+  says so and offers nothing else; an expired or missing price offers Refresh
+  prices first. There is no separate naming step.
+- **Payment** is one line, "Each number is paid separately: 3 payments of
+  £4.00 a month. Texts are paid from team credits." ("This number is £4.00 a
+  month." for one), then one row per number, "+44 7700 900123 · £4.00/month"
+  with its own Pay, which reads "Added ✓" once added. "Don't add this number"
+  ends that payment at once while nothing can have been paid, and asks first
+  once a payment is being processed, since it has to be refunded. Several
+  numbers end with one Done once every row has settled (Phone numbers); a
+  single number opens its page as soon as it is added.
+- **Payment** refreshes itself while shown — a cancellation being processed
+  is asked again on the same interval — so there is no Check status, and it
+  completes itself once paid (PAY-04).
 - **After acquisition** a new number of an organisation with exactly one team
   is assigned to it through the same settings route, then Set up messaging runs
   through the routing route, with a progress line; the buttons remain only as
@@ -101,11 +110,11 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-02 | Open a GB application for a new business | No registration authority, classification, sub-assignment or "Comments (Optional)" field; Registered in is asked; no provider hint, requirement name or "Add a new" wording |
 | SEAM-03 | Open a draft whose business already holds ready evidence | Every document requirement shows its document as one row with Replace and no upload form; the selection autosaves |
 | SEAM-04 | Open a country with an unknown closed field and an unknown text field | Radios (or the shared dropdown on a narrow screen) for the closed field, a machine-key label and the provider hint for the text field |
-| SEAM-05 | Open Choose number, then Next | First number ticked, no name field, "Show other numbers" above the list, one monthly price and Next; then one optional name per ticked number and the priced primary button with the count, no consent checkbox and no description |
-| SEAM-11 | Tick two numbers and buy them | Two purchases and two payment rows, one Done once both have settled; Done opens Phone numbers |
-| SEAM-12 | Buy a number while billing's payment page is not readable yet, then reload later before it is | Right after the purchase: "Preparing secure payment…" with a spinner, no Continue to payment, and Open secure payment appears by itself; a later visit without the page says "Setup was interrupted" with Continue to payment |
-| SEAM-13 | Leave the number's secure checkout by Back or cancel, or finish paying (it returns to `/?uoa_billing=recurring_addon_cancel` or `recurring_addon_success`) | Phone numbers consumes the outcome and reopens the Add number payment step for every held payment (one row each); after a cancel it is the unpaid step with Open secure payment and Cancel number request, after payment the step's poll adds the number; with nothing held, the Numbers list. Never Channels |
-| SEAM-14 | Open Choose number before the organisation has a billing region (prices answer `BILLING_REGION_REQUIRED`) | The step offers the billing region choice in place of the prices (the suggested region chosen), Save asks to confirm the currency, and once set the prices appear and the purchase carries on; a purchase refused the same way shows the same choice under its alert |
+| SEAM-05 | Open Choose number, tick and name a number | First number ticked with a "Name (optional)" field beside it and none beside an unticked one, "Show different numbers" above the list ("Find numbers with 790" once digits are typed), one monthly price "€5.50 a month per number", and the priced primary button with the count on the same step; no Next, no consent checkbox and no description |
+| SEAM-11 | Tick two numbers and buy them; don't add the first, pay for the second | Two purchases, the line "Each number is paid separately: 2 payments of €5.50 a month…" and two rows with Pay and no Check status; the unpaid first ends at once with no confirmation ("Not added"), the second reads "Added"; one Done once both have settled opens Phone numbers |
+| SEAM-12 | Buy a number while billing's payment page is not readable yet, then reload later before it is | Right after the purchase: "Preparing secure payment…" with a spinner, no Continue to payment, and Pay appears by itself; a later visit without the page says "Setup was interrupted" with Continue to payment |
+| SEAM-13 | Leave the number's secure checkout by Back or cancel, or finish paying (it returns to `/?uoa_billing=recurring_addon_cancel` or `recurring_addon_success`) | Phone numbers consumes the outcome and reopens the Add number payment step for every held payment (one row each); after a cancel it is the unpaid row with Pay and Don't add this number, after payment the step's poll adds the number; with nothing held, the Numbers list. Never Channels |
+| SEAM-14 | Open Choose number before the organisation has a billing region (prices answer `BILLING_REGION_REQUIRED`) | The step offers the billing region choice in place of the prices: one button per region ("Bill in pounds (GBP)", the suggested one primary) under "This can't be changed later."; one press sets it, with no Save or confirmation, and the prices appear and the purchase carries on; a purchase refused the same way shows the same choice under its alert |
 | SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |

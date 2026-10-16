@@ -81,8 +81,6 @@
   "purposeHint": "Describe when to ask this specialist, what it should return and how the coordinator reviews it.",
   "enabled": "Available for delegation",
   "cancel": "Cancel",
-  "save": "Save",
-  "saving": "Saving…",
   "saveFailed": "The relationship could not be saved. Check access, avoid cycles and try again.",
   "edit": "Edit",
   "remove": "Remove",
@@ -157,5 +155,8 @@
     "blocked": "Blocked",
     "waiting": "Waiting for an answer",
     "needs_capability": "Needs another capability"
-  }
+  },
+  "close": "Close",
+  "adding": "Adding…",
+  "purposeRequired": "A specialist needs a responsibility. Until it has one, it keeps the old one."
 }

@@ -1,167 +1,108 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { UserPreferences } from '@nessie/schemas'
 
 import { LanguagePicker, languageName } from '../../components/features/comms/LanguagePicker'
-import { Notice } from '../../components/primitives/Notice'
-import { PageBody, Section } from '../../components/shared/PageBody'
+import { CommsTeamTranslationGroup } from '../../components/features/comms/CommsTeamTranslationGroup'
+import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { SaveStatus } from '../../components/shared/SaveStatus'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Select } from '../../components/shared/FormControls'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { useUpdatePreferences } from '../../facades/auth/hooks'
-import {
-  useCommsTranslationSettings,
-  useUpdateCommsTranslationSettings,
-} from '../../facades/comms/translation'
+import { useAutosave } from '../../hooks/useAutosave'
+import { useCommsTranslationSettings } from '../../facades/comms/translation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
-const pairValue = (provider: string, model: string): string => JSON.stringify([provider, model])
+type Mode = NonNullable<UserPreferences['clientsTranslationMode']>
+type Mine = { languages: string[]; targetLanguage: string; mode: Mode }
 
+const mineFrom = (preferences: UserPreferences | undefined): Mine => ({
+  languages: preferences?.clientsSpokenLanguages ?? [],
+  targetLanguage: preferences?.clientsTranslationLanguage ?? preferences?.language ?? 'en',
+  mode: preferences?.clientsTranslationMode ?? 'on_request',
+})
+
+/**
+ * Admin › Clients › Languages & translation
+ * (docs/plans/2026-10-15-clients-ui-simplification.md §4): the languages the
+ * operator speaks, the language customer messages are shown in and the
+ * default for new conversations, then, for an admin, the team's switch and
+ * model. Every control saves when it is changed.
+ */
 export const CommsTranslationSettingsPage = () => {
   const { t, i18n } = useTranslation('comms')
   const { me } = useAuthSession()
   const settings = useCommsTranslationSettings()
-  const updateSettings = useUpdateCommsTranslationSettings()
-  const updatePreferences = useUpdatePreferences()
+  const { mutateAsync } = useUpdatePreferences()
   const preferences = me?.user.preferences
-  const [languages, setLanguages] = useState<string[]>([])
-  const [targetLanguage, setTargetLanguage] = useState('en')
-  const [mode, setMode] = useState<'off' | 'on_request' | 'automatic'>('on_request')
-  const [enabled, setEnabled] = useState(false)
-  const [pair, setPair] = useState('')
-  const [operatorSaved, setOperatorSaved] = useState(false)
-  const [teamSaved, setTeamSaved] = useState(false)
-  const [error, setError] = useState('')
-
+  // What the person changed, shown until the account says the same. Writes
+  // queue one behind another, and an earlier one landing must not draw a
+  // later choice back.
+  const [chosen, setChosen] = useState<Partial<Mine>>({})
+  const refused = useRef<Partial<Mine> | null>(null)
+  const autosave = useAutosave<Partial<Mine>>((next) => mutateAsync({
+    ...(next.languages ? { clientsSpokenLanguages: next.languages } : {}),
+    ...(next.targetLanguage ? { clientsTranslationLanguage: next.targetLanguage } : {}),
+    ...(next.mode ? { clientsTranslationMode: next.mode } : {}),
+  }), (next) => {
+    refused.current = next
+    setChosen({})
+  })
   useEffect(() => {
-    setLanguages(preferences?.clientsSpokenLanguages ?? [])
-    setTargetLanguage(preferences?.clientsTranslationLanguage ?? preferences?.language ?? 'en')
-    setMode(preferences?.clientsTranslationMode ?? 'on_request')
+    const stored = mineFrom(preferences)
+    setChosen((current) => {
+      const pending = Object.entries(current).filter(([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(stored[key as keyof Mine]))
+      return pending.length === Object.keys(current).length ? current : Object.fromEntries(pending)
+    })
   }, [preferences])
-  useEffect(() => {
-    if (!settings.data) return
-    setEnabled(settings.data.enabled)
-    setPair(settings.data.provider && settings.data.model
-      ? pairValue(settings.data.provider, settings.data.model) : '')
-  }, [settings.data])
+  const mine: Mine = { ...mineFrom(preferences), ...chosen }
 
-  const targetChoices = useMemo(() => [...new Set([...languages, targetLanguage])]
+  const change = (next: Partial<Mine>) => {
+    setChosen((current) => ({ ...current, ...next }))
+    autosave.save(next)
+  }
+  const targetChoices = [...new Set([...mine.languages, mine.targetLanguage])]
     .filter(Boolean)
     .sort((left, right) => languageName(left, i18n.language)
-      .localeCompare(languageName(right, i18n.language), i18n.language)), [i18n.language, languages, targetLanguage])
-
-  const saveOperator = async () => {
-    setError('')
-    setOperatorSaved(false)
-    try {
-      await updatePreferences.mutateAsync({
-        clientsSpokenLanguages: languages,
-        clientsTranslationLanguage: targetLanguage,
-        clientsTranslationMode: mode,
-      })
-      setOperatorSaved(true)
-    } catch {
-      setError(t('translation.saveFailed'))
-    }
-  }
-  const saveTeam = async () => {
-    if (!settings.data?.canManage) return
-    setError('')
-    setTeamSaved(false)
-    try {
-      const [provider, model] = pair ? JSON.parse(pair) as [string, string] : [null, null]
-      await updateSettings.mutateAsync({
-        enabled,
-        provider,
-        model,
-        expectedRevision: settings.data.revision,
-      })
-      setTeamSaved(true)
-    } catch {
-      setError(t('translation.saveFailed'))
-    }
-  }
+      .localeCompare(languageName(right, i18n.language), i18n.language))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('translation.settingsTitle')} />
       <PageBody>
-        {error ? <Notice role="alert" tone="danger">{error}</Notice> : null}
-        <Section title={t('translation.yourLanguages')}>
-          <div className="grid max-w-2xl gap-5">
-            <p className="text-sm text-[color:var(--tx2)]">{t('translation.yourLanguagesDescription')}</p>
-            <LanguagePicker label={t('translation.spokenLanguages')} onChange={setLanguages} value={languages} />
-            <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-              {t('translation.readMessagesIn')}
-              <Select onChange={(event) => setTargetLanguage(event.target.value)} value={targetLanguage}>
-                {targetChoices.map((language) => (
-                  <option key={language} value={language}>{languageName(language, i18n.language)}</option>
-                ))}
-              </Select>
-            </label>
-            <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-              {t('translation.defaultMode')}
-              <Select onChange={(event) => setMode(event.target.value as typeof mode)} value={mode}>
-                <option value="off">{t('translation.modeOff')}</option>
-                <option value="on_request">{t('translation.modeOnRequest')}</option>
-                <option value="automatic">{t('translation.modeAutomatic')}</option>
-              </Select>
-            </label>
-            <div className="flex items-center gap-3">
-              <button className="admin-button admin-button-primary" disabled={updatePreferences.isPending}
-                onClick={() => void saveOperator()} type="button">
-                {updatePreferences.isPending ? t('translation.saving') : t('translation.saveMySettings')}
-              </button>
-              {operatorSaved ? <span className="text-sm text-[color:var(--success-text)]">{t('translation.saved')}</span> : null}
-            </div>
-          </div>
-        </Section>
-        <Section title={t('translation.teamTranslation')}>
-          <QueryState errorLabel={t('translation.loadFailed')} loadingLabel={t('translation.loading')} query={settings}>
-            {() => settings.data ? (
-              <div className="grid max-w-2xl gap-5">
-                <p className="text-sm text-[color:var(--tx2)]">{t('translation.teamTranslationDescription')}</p>
-                <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-[color:var(--tx)]">
-                  <input checked={enabled} disabled={!settings.data.canManage}
-                    onChange={(event) => setEnabled(event.target.checked)} type="checkbox" />
-                  {t('translation.enableForTeam')}
-                </label>
-                {settings.data.canManage ? (
-                  <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-                    {t('translation.model')}
-                    <Select onChange={(event) => setPair(event.target.value)} value={pair}>
-                      <option value="">{t('translation.chooseModel')}</option>
-                      {settings.data.availableModels.map((option) => (
-                        <option key={pairValue(option.provider, option.model)}
-                          value={pairValue(option.provider, option.model)}>
-                          {option.displayName} · {option.providerDisplayName}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-                ) : (
-                  <div className="grid gap-2 text-sm">
-                    <span className="font-medium text-[color:var(--tx)]">{t('translation.model')}</span>
-                    <span className="text-[color:var(--tx2)]">
-                      {settings.data.model && settings.data.provider
-                        ? `${settings.data.model} · ${settings.data.provider}`
-                        : t('translation.chooseModel')}
-                    </span>
-                  </div>
-                )}
-                {!settings.data.canManage ? <Notice tone="neutral">{t('translation.adminOnly')}</Notice> : null}
-                {settings.data.canManage ? (
-                  <div className="flex items-center gap-3">
-                    <button className="admin-button admin-button-primary"
-                      disabled={updateSettings.isPending || (enabled && !pair)} onClick={() => void saveTeam()} type="button">
-                      {updateSettings.isPending ? t('translation.saving') : t('translation.saveTeamSettings')}
-                    </button>
-                    {teamSaved ? <span className="text-sm text-[color:var(--success-text)]">{t('translation.saved')}</span> : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </QueryState>
-        </Section>
+        <SettingsGroup
+          description={<SaveStatus onRetry={() => { if (refused.current) change(refused.current) }}
+            state={autosave.state} />}
+          title={t('translation.yourLanguages')}
+        >
+          <SettingsRow layout="stacked" title={t('translation.spokenLanguages')}>
+            <LanguagePicker label={t('translation.spokenLanguages')}
+              onChange={(languages) => change({ languages })} value={mine.languages} />
+          </SettingsRow>
+          <SettingsRow title={t('translation.readMessagesIn')}>
+            <Select aria-label={t('translation.readMessagesIn')}
+              onChange={(event) => change({ targetLanguage: event.target.value })} size="compact"
+              value={mine.targetLanguage}>
+              {targetChoices.map((language) => (
+                <option key={language} value={language}>{languageName(language, i18n.language)}</option>
+              ))}
+            </Select>
+          </SettingsRow>
+          <SettingsRow title={t('translation.defaultMode')}>
+            <Select aria-label={t('translation.defaultMode')}
+              onChange={(event) => change({ mode: event.target.value as Mode })} size="compact" value={mine.mode}>
+              <option value="off">{t('translation.modeOff')}</option>
+              <option value="on_request">{t('translation.modeOnRequest')}</option>
+              <option value="automatic">{t('translation.modeAutomatic')}</option>
+            </Select>
+          </SettingsRow>
+        </SettingsGroup>
+        <QueryState errorLabel={t('translation.loadFailed')} loadingLabel={t('translation.loading')} query={settings}>
+          {() => settings.data?.canManage ? <CommsTeamTranslationGroup settings={settings.data} /> : null}
+        </QueryState>
       </PageBody>
     </div>
   )

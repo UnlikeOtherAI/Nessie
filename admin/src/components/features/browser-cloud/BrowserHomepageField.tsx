@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -7,11 +7,16 @@ import {
   type ResolvedSetting,
   type SettingScope,
 } from '../../../facades/settings/hooks'
-import { FormError, FormSuccess } from '../../shared/FormActions'
+import { useAutosave } from '../../../hooks/useAutosave'
+import { Icon } from '../../primitives/icons'
 import { Input } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { ScopedSettingGate, ScopedSettingLock } from '../settings/ScopedSettingGate'
 import { browserHomepageFieldState, decideBrowserHomepageSave } from './browser-homepage-state'
+
+/** One level's whole row: a write replaces it, so every write carries both halves. */
+type HomepageRow = { locked: boolean; value: string | null }
 
 type BrowserHomepageFieldProps = {
   scope: SettingScope
@@ -43,8 +48,6 @@ export const BrowserHomepageField = ({
   const state = browserHomepageFieldState(setting, scope)
   const [draft, setDraft] = useState(state.ownValue)
   const [invalid, setInvalid] = useState<string | null>(null)
-  const [failure, setFailure] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   // The stored address arrives after the first paint, and again after every
   // write invalidates the query — including a write made at another level,
@@ -55,107 +58,108 @@ export const BrowserHomepageField = ({
   }, [state.ownValue])
 
   /**
-   * One write for both controls. A write replaces the level's whole row, so
-   * each control has to resend the half it is not changing: the address write
-   * carries the lock this level holds, and the lock toggle carries the address
-   * the *server* has rather than whatever is in the box, so flipping the
-   * checkbox can never commit an edit nobody pressed Save on.
+   * What this level holds, as the next write should send it. The address
+   * write carries the lock this level holds, and the lock carries the address
+   * the *server* has rather than whatever is in the box — so pressing the lock
+   * can never commit an address nobody finished typing — and a lock pressed
+   * while an address is still being sent keeps that address.
    */
-  const commit = (value: string | null, locked: boolean, saved: string) => {
-    setFailure(null)
-    setNotice(null)
-    write.mutate(
-      { key: SETTING_KEYS.browserHomepage, locked, scope, teamId, value },
-      {
-        onError: () => setFailure(t('homepage.saveFailed')),
-        onSuccess: () => setNotice(saved),
-      },
-    )
+  const held = useRef<HomepageRow>({ locked: state.lockedHere, value: state.ownValue || null })
+  useEffect(() => {
+    held.current = { locked: state.lockedHere, value: state.ownValue || null }
+  }, [state.lockedHere, state.ownValue])
+  const autosave = useAutosave<HomepageRow>(
+    (row) => write.mutateAsync({
+      key: SETTING_KEYS.browserHomepage, locked: row.locked, scope, teamId, value: row.value,
+    }),
+    () => {
+      // Refused: the box and the next write go back to what the server holds.
+      held.current = { locked: state.lockedHere, value: state.ownValue || null }
+      setDraft(state.ownValue)
+    },
+  )
+  const commit = (change: Partial<HomepageRow>) => {
+    held.current = { ...held.current, ...change }
+    autosave.save(held.current)
   }
 
-  const save = (event: FormEvent) => {
-    event.preventDefault()
-    setInvalid(null)
+  /** Leaving the box, or Enter, saves what is in it — once it is an address the browser may be sent to. */
+  const save = () => {
     const decision = decideBrowserHomepageSave(draft)
     if (decision.kind === 'refused') {
       setInvalid(decision.message)
-      setFailure(null)
-      setNotice(null)
       return
     }
-    if (decision.kind === 'clear') {
-      commit(null, state.lockedHere, t('homepage.cleared'))
-      return
-    }
-    setDraft(decision.value)
-    commit(decision.value, state.lockedHere, t('homepage.saved'))
+    setInvalid(null)
+    const value = decision.kind === 'clear' ? null : decision.value
+    if ((value ?? '') === state.ownValue) return
+    if (value) setDraft(value)
+    commit({ value })
   }
 
   const clear = () => {
     setInvalid(null)
     setDraft('')
-    commit(null, state.lockedHere, t('homepage.cleared'))
+    commit({ value: null })
   }
-
-  const unchanged = draft.trim() === state.ownValue
 
   return (
     <div className="mt-4 border-t border-[color:var(--sep)] pt-3">
       <ScopedSettingGate setting={setting}>
-        <form className="grid gap-3" onSubmit={save}>
+        <div className="grid gap-2">
           <FormField
             error={invalid ?? undefined}
             help={t('homepage.help')}
             label={t('homepage.label')}
           >
-            <Input
-              autoComplete="off"
-              // Deliberately not `type="url"`: the browser's own bubble would
-              // pre-empt the schema's message, which is the one the server
-              // would give and the one that says what is actually wrong with
-              // the address.
-              disabled={!state.canEdit || write.isPending}
-              inputMode="url"
-              onChange={(event) => {
-                setDraft(event.target.value)
-                setInvalid(null)
-              }}
-              placeholder={state.inheritedHomepage}
-              spellCheck={false}
-              type="text"
-              value={draft}
-            />
+            <div className="relative">
+              <Input
+                autoComplete="off"
+                className={state.overriddenHere ? 'pr-9' : undefined}
+                // Deliberately not `type="url"`: the browser's own bubble would
+                // pre-empt the schema's message, which is the one the server
+                // would give and the one that says what is actually wrong with
+                // the address.
+                disabled={!state.canEdit}
+                inputMode="url"
+                onBlur={save}
+                onChange={(event) => {
+                  setDraft(event.target.value)
+                  setInvalid(null)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') save()
+                }}
+                placeholder={state.inheritedHomepage}
+                spellCheck={false}
+                type="text"
+                value={draft}
+              />
+              {state.overriddenHere && state.canEdit ? (
+                // The way back to the level above: this level's own address goes.
+                <button
+                  aria-label={t('homepage.clear')}
+                  className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+                  onClick={clear}
+                  onMouseDown={(event) => event.preventDefault()}
+                  title={t('homepage.clear')}
+                  type="button"
+                >
+                  <Icon name="x" size="sm" />
+                </button>
+              ) : null}
+            </div>
           </FormField>
-          <div className="flex items-center gap-2">
-            <button
-              className="admin-button admin-button-primary admin-button-compact"
-              disabled={!state.canEdit || write.isPending || unchanged}
-              type="submit"
-            >
-              {write.isPending ? t('common.saving') : t('common.save')}
-            </button>
-            {state.overriddenHere ? (
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                disabled={!state.canEdit || write.isPending}
-                onClick={clear}
-                type="button"
-              >
-                {t('common.clear')}
-              </button>
-            ) : null}
-          </div>
-          <FormError>{failure}</FormError>
-          <FormSuccess>{notice}</FormSuccess>
-        </form>
+          <SaveStatus error={autosave.state === 'failed' ? t('homepage.saveFailed') : null}
+            onRetry={autosave.retry} state={autosave.state} />
+        </div>
       </ScopedSettingGate>
 
       {state.canEdit && scope !== 'user' ? (
         <div className="mt-3">
           <ScopedSettingLock
-            disabled={write.isPending}
             locked={state.lockedHere}
-            onChange={(locked) => commit(state.ownValue || null, locked, t('homepage.saved'))}
+            onChange={(locked) => commit({ locked })}
             scope={scope}
           />
         </div>

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentTodoTemplateRecord, AgentTodoTemplateStepInput } from '@nessie/schemas'
 import {
@@ -8,9 +9,11 @@ import {
   AGENT_TODO_TEMPLATE_DESCRIPTION_MAX,
   AGENT_TODO_TEMPLATE_NAME_MAX,
 } from '@nessie/schemas'
-import { EMPTY_FORM_ERRORS, toFormErrors } from '../../../../facades/forms/form-errors'
+import { EMPTY_FORM_ERRORS, formErrorMessage, toFormErrors } from '../../../../facades/forms/form-errors'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { Icon } from '../../../primitives/icons'
@@ -29,7 +32,13 @@ type TodoItemEditorProps = {
     steps: AgentTodoTemplateStepInput[]
     visibility: 'private' | 'team'
   }) => Promise<void>
+  /**
+   * An existing template's fields, saved as they change against the revision
+   * read; resolves to the template's new revision. Only with `template`.
+   */
+  onUpdateTemplate?: (change: TemplateFields, version: number) => Promise<number>
   open: boolean
+  /** A create is on its way. */
   saving: boolean
   allowTemplateCreation?: boolean
   allowPrivate?: boolean
@@ -42,6 +51,7 @@ type TodoItemEditorProps = {
 }
 
 type EditableStep = { id: string; step: AgentTodoTemplateStepInput }
+type TemplateFields = { description: string | null; name: string; steps: AgentTodoTemplateStepInput[] }
 
 const blankStep = (): AgentTodoTemplateStepInput => ({ instructions: '', title: '' })
 const toEditable = (steps?: AgentTodoTemplateStepInput[]): EditableStep[] =>
@@ -50,6 +60,16 @@ const toEditable = (steps?: AgentTodoTemplateStepInput[]): EditableStep[] =>
     step: { ...step },
   }))
 
+/**
+ * A new to-do or template, created with its one button — or an existing
+ * template, which saves as it changes (docs/standards/design-system.md →
+ * "Settings save as they change"): its name, description and step wording
+ * when typing rests or the field is left, an added, moved or removed step at
+ * once, always as the whole template against the revision it was read at. A
+ * template with a nameless or empty step is held, saying why, until it holds;
+ * a newer revision saved elsewhere is taken into the fields and said on the
+ * one line. Close is the only other button.
+ */
 export const TodoItemEditor = ({
   initialDescription,
   initialName,
@@ -57,8 +77,9 @@ export const TodoItemEditor = ({
   onCancel,
   onSaveTodo,
   onSaveTemplate,
+  onUpdateTemplate,
   open,
-  saving,
+  saving: creating,
   allowTemplateCreation = true,
   allowPrivate = false,
   allowTeamTodo = true,
@@ -69,6 +90,7 @@ export const TodoItemEditor = ({
   templateModeLocked = false,
 }: TodoItemEditorProps) => {
   const { t } = useTranslation('agents')
+  const { t: common } = useTranslation('common')
   // A limit is worth a line only once it is close.
   const counter = (length: number, max: number) =>
     length >= max * 0.8 ? t('todos.editor.counter', { length, max }) : undefined
@@ -81,22 +103,71 @@ export const TodoItemEditor = ({
   ))
   const [formErrors, setFormErrors] = useState(EMPTY_FORM_ERRORS)
   const nextId = useRef(steps.length)
+  const editing = Boolean(template && onUpdateTemplate)
+  const saving = editing ? false : creating
+
+  // The revision the next save is made against: the template as read, then each save that landed.
+  const version = useRef(template?.version ?? 0)
+  const [failure, setFailure] = useState<string | null>(null)
+  const autosave = useAutosave<TemplateFields>(async (change) => {
+    if (!onUpdateTemplate) return
+    version.current = await onUpdateTemplate(change, version.current)
+  }, (_change, error) => {
+    // A newer revision is on its way back (the template is read again); it says so when it lands.
+    setFailure(error instanceof ApiClientError && error.status === 409 ? null
+      : formErrorMessage(error, t('todos.editor.saveFailed')))
+  })
+  const [conflict, setConflict] = useState(false)
+  // Somebody else's revision: it is what the fields show, and what the next save builds on.
+  useEffect(() => {
+    if (!editing || !template || template.version <= version.current) return
+    version.current = template.version
+    setName(template.name)
+    setDescription(template.description ?? '')
+    setSteps(toEditable(template.steps.map(({ key, title, instructions }) => ({ key, title, instructions }))))
+    setConflict(true)
+  }, [editing, template])
+
+  const holds = (fields: TemplateFields) => Boolean(fields.name.trim())
+    && fields.steps.every((step) => step.title.trim() && step.instructions.trim())
+  type FieldChange = Partial<{ description: string; name: string; rows: EditableStep[] }>
+  const fieldsOf = (next: FieldChange = {}): TemplateFields => ({
+    description: (next.description ?? description).trim() || null,
+    name: (next.name ?? name).trim(),
+    steps: (next.rows ?? steps).map(({ step }) => step),
+  })
+  /** On an existing template, the whole template as it now reads — sent now, or when typing rests. */
+  const write = (next: FieldChange, typed: boolean) => {
+    if (!editing) return
+    setConflict(false)
+    setFailure(null)
+    const fields = fieldsOf(next)
+    if (!holds(fields)) return
+    if (typed) autosave.saveAfterRest(fields)
+    else autosave.save(fields)
+  }
 
   const updateStep = (index: number, field: 'title' | 'instructions', value: string) => {
-    setSteps((current) => current.map((row, rowIndex) => rowIndex === index
+    const rows = steps.map((row, rowIndex) => rowIndex === index
       ? { ...row, step: { ...row.step, [field]: value } }
-      : row))
+      : row)
+    setSteps(rows)
+    write({ rows }, true)
   }
 
   const moveStep = (index: number, delta: -1 | 1) => {
-    setSteps((current) => {
-      const next = index + delta
-      if (next < 0 || next >= current.length) return current
-      const reordered = [...current]
-      const [step] = reordered.splice(index, 1)
-      if (step) reordered.splice(next, 0, step)
-      return reordered
-    })
+    const next = index + delta
+    if (next < 0 || next >= steps.length) return
+    const rows = [...steps]
+    const [step] = rows.splice(index, 1)
+    if (step) rows.splice(next, 0, step)
+    setSteps(rows)
+    write({ rows }, false)
+  }
+
+  const setRows = (rows: EditableStep[]) => {
+    setSteps(rows)
+    write({ rows }, false)
   }
 
   const save = async () => {
@@ -118,7 +189,10 @@ export const TodoItemEditor = ({
   return (
     <Dialog
       dismissDisabled={saving}
-      onClose={onCancel}
+      onClose={() => {
+        autosave.flush()
+        onCancel()
+      }}
       open={open}
       size="lg"
       title={t(template
@@ -131,7 +205,7 @@ export const TodoItemEditor = ({
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          void save()
+          if (!editing) void save()
         }}
       >
         <div className="flex flex-wrap items-center justify-end gap-3">
@@ -169,7 +243,11 @@ export const TodoItemEditor = ({
         >
           <Input
             maxLength={AGENT_TODO_TEMPLATE_NAME_MAX}
-            onChange={(event) => setName(event.target.value)}
+            onBlur={editing ? autosave.flush : undefined}
+            onChange={(event) => {
+              setName(event.target.value)
+              write({ name: event.target.value }, true)
+            }}
             disabled={saving}
             required
             value={name}
@@ -184,7 +262,11 @@ export const TodoItemEditor = ({
             <Textarea
               className="resize-y"
               maxLength={AGENT_TODO_TEMPLATE_DESCRIPTION_MAX}
-              onChange={(event) => setDescription(event.target.value)}
+              onBlur={editing ? autosave.flush : undefined}
+              onChange={(event) => {
+                setDescription(event.target.value)
+                write({ description: event.target.value }, true)
+              }}
               disabled={saving}
               rows={2}
               size="compact"
@@ -235,7 +317,7 @@ export const TodoItemEditor = ({
                     aria-label={`${t('todos.editor.remove')} — ${t('todos.editor.step', { number: index + 1 })}`}
                     className="todo-step-editor-action todo-step-editor-remove"
                     disabled={saving || steps.length === 1}
-                    onClick={() => setSteps((current) => current.filter((_, rowIndex) => rowIndex !== index))}
+                    onClick={() => setRows(steps.filter((_, rowIndex) => rowIndex !== index))}
                     title={t('todos.editor.remove')}
                     type="button"
                   >
@@ -245,10 +327,15 @@ export const TodoItemEditor = ({
               </div>
               <div className="grid gap-3 p-4">
                 <FormField help={counter(step.title.length, AGENT_TODO_STEP_TITLE_MAX)} label={t('todos.editor.title')} required>
-                  <Input disabled={saving} maxLength={AGENT_TODO_STEP_TITLE_MAX} onChange={(event) => updateStep(index, 'title', event.target.value)} required value={step.title} />
+                  <Input disabled={saving} maxLength={AGENT_TODO_STEP_TITLE_MAX}
+                    onBlur={editing ? autosave.flush : undefined}
+                    onChange={(event) => updateStep(index, 'title', event.target.value)} required value={step.title} />
                 </FormField>
                 <FormField help={counter(step.instructions.length, AGENT_TODO_STEP_INSTRUCTIONS_MAX)} label={t('todos.editor.instructions')} required>
-                  <Textarea className="resize-y max-w-full" disabled={saving} maxLength={AGENT_TODO_STEP_INSTRUCTIONS_MAX} onChange={(event) => updateStep(index, 'instructions', event.target.value)} required rows={3} size="compact" value={step.instructions} />
+                  <Textarea className="resize-y max-w-full" disabled={saving} maxLength={AGENT_TODO_STEP_INSTRUCTIONS_MAX}
+                    onBlur={editing ? autosave.flush : undefined}
+                    onChange={(event) => updateStep(index, 'instructions', event.target.value)}
+                    required rows={3} size="compact" value={step.instructions} />
                 </FormField>
               </div>
             </div>
@@ -257,7 +344,7 @@ export const TodoItemEditor = ({
             <button
               className="admin-button admin-button-secondary"
               disabled={saving || steps.length >= AGENT_TODO_MAX_STEPS}
-              onClick={() => setSteps((current) => [...current, { id: `new-${nextId.current++}`, step: blankStep() }])}
+              onClick={() => setRows([...steps, { id: `new-${nextId.current++}`, step: blankStep() }])}
               type="button"
             >
               {t('todos.editor.addStep')}
@@ -265,12 +352,29 @@ export const TodoItemEditor = ({
           </div>
         </div>
         <FormError>{formErrors.formError}</FormError>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={saving} onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={saving} type="submit">
-            {saving ? t('todos.editor.saving') : t(saveAsTemplate ? 'todos.editor.saveTemplate' : 'todos.editor.createTodo')}
-          </button>
-        </FormActions>
+        {editing && !holds(fieldsOf()) ? (
+          <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('todos.editor.held')}</p>
+        ) : null}
+        {editing ? (
+          <FormActions>
+            <SaveStatus
+              error={conflict ? common('autosave.conflict') : failure}
+              onRetry={conflict ? undefined : autosave.retry}
+              state={conflict ? 'failed' : autosave.state}
+            />
+            <button className="admin-button admin-button-secondary" onClick={() => {
+              autosave.flush()
+              onCancel()
+            }} type="button">{t('todos.editor.close')}</button>
+          </FormActions>
+        ) : (
+          <FormActions>
+            <button className="admin-button admin-button-secondary" disabled={saving} onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
+            <button className="admin-button admin-button-primary" disabled={saving} type="submit">
+              {saving ? t('todos.editor.saving') : t(saveAsTemplate ? 'todos.editor.saveTemplate' : 'todos.editor.createTodo')}
+            </button>
+          </FormActions>
+        )}
       </form>
     </Dialog>
   )

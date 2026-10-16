@@ -47,7 +47,7 @@ try {
       }
       await page.waitForTimeout(250)
       await page.screenshot({ path: resolve(artifacts, `${surface}-dialog-${width}.png`), fullPage: true, animations: 'disabled' })
-      const submit = surface === 'policy' ? 'Create rule' : surface === 'news' ? 'Save article' : 'Change password'
+      const submit = surface === 'policy' ? 'Create rule' : surface === 'news' ? 'Create article' : 'Change password'
       await dialog.getByRole('button', { name: submit, exact: true }).click()
       await dialog.getByRole('alert').waitFor()
       assert.equal(await dialog.isVisible(), true)

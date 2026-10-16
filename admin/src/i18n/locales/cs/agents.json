@@ -461,7 +461,6 @@
     "cancel": "Zrušit",
     "saving": "Ukládání…",
     "creating": "Vytváření…",
-    "saveChanges": "Uložit změny",
     "createAgent": "Vytvořit agenta",
     "editTitle": "Upravit agenta",
     "createTitle": "Návrhář agentů",
@@ -470,11 +469,6 @@
         "nameAndModel": "Pro vytvoření agenta zadejte název a vyberte model.",
         "name": "Pro vytvoření agenta zadejte název.",
         "model": "Pro vytvoření agenta vyberte model."
-      },
-      "save": {
-        "nameAndModel": "Pro uložení změn zadejte název a vyberte model.",
-        "name": "Pro uložení změn zadejte název.",
-        "model": "Pro uložení změn vyberte model."
       }
     },
     "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části"
@@ -484,19 +478,21 @@
     "unavailable": "E-mail zde zatím není dostupný.",
     "openMailbox": "Otevřít doručenou poštu",
     "sending": "Odesílání",
-    "hasEmail": "Tento agent má e-mail",
-    "canSend": "Může posílat e-maily",
-    "proposedAddress": "Navržená adresa: {{address}}",
-    "canSendHelp": "Agent připravuje užitečné odpovědi podle svých pokynů. Každý e-mail zkontrolujete a zvolíte Odeslat nebo Zrušit. Toto oprávnění nikdy neodesílá poštu automaticky.",
+    "canSend": "Může psát e-maily, které odešlete vy",
+    "canSendHelp": "Každý odešlete sami tlačítkem Odeslat.",
     "disabledHelp": "E-mail je vypnutý. Příjem a odesílání jsou zastavené; adresa a historie zůstávají.",
     "readOnly": "Tuto schránku můžete číst. Oprávnění k e-mailu může měnit její správce.",
-    "chooseLabel": "Zvolte název adresy",
-    "chooseLabelHelp": "Pro toto jméno je potřeba zvolit název adresy. Použijte písmena, číslice, tečky nebo pomlčky.",
     "loadFailed": "Nastavení e-mailu se nepodařilo načíst.",
     "updateFailed": "Nastavení e-mailu se nepodařilo změnit.",
     "suspended": "E-mail je dočasně pozastavený. Obraťte se na správce.",
-    "previewAddress": "Zobrazit náhled adresy",
-    "previewFailed": "Náhled adresy se nepodařilo vytvořit. Zkuste jiný název."
+    "address": "E-mailová adresa",
+    "addressName": "Název před @",
+    "labelState": {
+      "available": "Volná",
+      "taken": "Obsazená",
+      "invalid": "Použijte písmena, číslice, tečky nebo pomlčky.",
+      "failed": "Adresu se nepodařilo ověřit. Zkuste to znovu."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agenti"
@@ -588,7 +584,10 @@
       "saveAsTemplate": "Uložit jako šablonu",
       "todoTitle": "Název úkolu",
       "saveTemplate": "Vytvořit šablonu",
-      "createTodo": "Vytvořit úkol"
+      "createTodo": "Vytvořit úkol",
+      "close": "Zavřít",
+      "held": "Zatím neuloženo: šablona potřebuje název a každý krok název a pokyny.",
+      "saveFailed": "Šablonu se nepodařilo uložit."
     },
     "status": {
       "open": "Otevřený",
@@ -652,7 +651,7 @@
     "createSchedule": "Vytvořit plán"
   },
   "mailbox": {
-    "title": "{{name}} — poštovní schránka",
+    "title": "{{name}} – doručená pošta",
     "noAddress": "Zatím bez adresy",
     "noAddressHelp": "Tento agent nemá e-mailovou adresu. E-mail lze zapnout na kartě Přístup.",
     "filter": "Filtrovat konverzace",
@@ -666,11 +665,11 @@
     "conversationFailed": "Konverzaci se nepodařilo načíst.",
     "loadingMessages": "Načítání zpráv…",
     "spam": "Spam",
-    "spamRetention": "Pošta ve Spamu se trvale odstraní sedm dní po přesunutí sem. Obnovením označíte odesílatele v této schránce za důvěryhodného; odpověď se neodešle.",
+    "spamRetention": "Pošta ve Spamu se trvale odstraní sedm dní po přesunutí sem. Obnovit do doručené pošty: další pošta od tohoto odesílatele Spam přeskočí.",
     "spamExpires": "Trvale se odstraní {{date}}",
     "restore": "Obnovit do doručené pošty",
     "markSpam": "Označit jako Spam",
-    "restored": "Obnoveno do doručené pošty. Odesílatel je pro tuto schránku důvěryhodný; odpověď se neodeslala.",
+    "restored": "Obnoveno do doručené pošty. Další pošta od tohoto odesílatele Spam přeskočí.",
     "markedSpam": "Přesunuto do Spamu.",
     "actionFailed": "Zprávu se nepodařilo změnit.",
     "search": "Hledat v poště",
@@ -904,7 +903,6 @@
     "editTitle": "Opravit vzpomínku",
     "editGuidance": "Oprava se uloží jako koncept. Používaná verze zůstává v použití.",
     "editLabel": "Text vzpomínky",
-    "save": "Uložit koncept",
     "cancel": "Zrušit",
     "saved": "Uloženo jako koncept.",
     "forgetTitle": "Zapomenout tuto vzpomínku?",
@@ -959,8 +957,9 @@
     },
     "savedPreferences": "Uložené preference",
     "localAvailable": "Preference, které tohoto agenta požádáte uložit, zůstávají dostupné i při vypnuté nebo odpojené naučené paměti.",
-    "savePreference": "Uložit předvolbu",
     "personalEditGuidance": "Upravte, co si má agent o vás pamatovat. Předchozí verze se přestane používat.",
-    "corrected": "Vaše uložená preference byla aktualizována."
+    "corrected": "Vaše uložená preference byla aktualizována.",
+    "proposeCorrection": "Navrhnout opravu",
+    "updatePreference": "Aktualizovat předvolbu"
   }
 }

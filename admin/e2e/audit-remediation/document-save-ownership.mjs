@@ -42,48 +42,67 @@ export const verifyDocumentSaveOwnership = async ({ page, open, shot, waitFor })
   await shot('late-save-unchanged-success')
 }
 
-/** Exercise the owning KnowledgeProvider, not only the standalone editor callback. */
-export const verifyExistingDocumentSaveOwnership = async ({ page, hold, release, waitFor, shot, captureDraft }) => {
+/** The menu row of an action that may sit in the bar or behind its overflow on a narrow screen. */
+const chooseMoreAction = async (page, label) => {
+  const own = page.getByRole('button', { name: 'More document actions', exact: true }).filter({ visible: true })
+  if (await own.count()) await own.first().click()
+  else await page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).click()
+  await page.getByRole('menuitem', { name: label, exact: true }).click()
+}
+
+/**
+ * An existing document autosaves through the owning KnowledgeProvider
+ * (docs/standards/design-system.md → "Settings save as they change"): every
+ * save sends If-Match and `version: false`, a late acknowledgement never draws
+ * back over newer words, a save somebody else beat reloads the page, and
+ * Publish, "Name this version…" or leaving the editor send `version: true`.
+ */
+export const verifyExistingDocumentSaveOwnership = async ({
+  page, hold, release, waitFor, shot, patches, bumpRevision,
+}) => {
   const edit = page.getByRole('button', { name: 'Edit document', exact: true })
   const title = page.getByRole('textbox', { name: 'Document title', exact: true })
-  const save = page.getByRole('button', { name: 'Save version', exact: true })
+  const typeTitle = async (words) => { await title.fill(words); await title.press('Enter') }
   await edit.click()
-  await title.fill('Existing submitted version')
-  hold()
-  await save.click()
-  await waitFor.held()
-  await title.fill('Existing newer unsent version')
-  release()
-  await waitFor.ready(() => save.isEnabled(), 'existing save settled')
-  assert.equal(await title.inputValue(), 'Existing newer unsent version')
-  await shot('late-existing-newer-words')
-  await save.click()
-  await edit.waitFor()
-  await page.getByRole('heading', { name: 'Existing newer unsent version', level: 1, exact: true }).waitFor()
+  await title.waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Save version', exact: true }).count(), 0,
+    'an autosaving editor has no Save version')
+  assert.equal(await page.getByRole('button', { name: 'Cancel', exact: true }).count(), 0,
+    'there is nothing to cancel')
 
-  await edit.click()
-  await title.fill('Cancelled editor submitted version')
   hold()
-  await save.click()
+  await typeTitle('Existing autosaved title')
   await waitFor.held()
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-  await edit.click()
-  await title.fill('Replacement editor words')
+  await typeTitle('Existing newer unsent words')
   release()
-  await waitFor.ready(() => save.isEnabled(), 'retired editor save settled')
-  assert.equal(await title.inputValue(), 'Replacement editor words')
-  await captureDraft('before-final-cancel')
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-  await captureDraft('after-final-cancel')
-  await edit.click()
-  await captureDraft('immediate-final-reopen')
-  // useDraft restores storage in its mount effect; wait for that existing UI contract.
-  await waitFor.ready(async () => await title.inputValue() === 'Replacement editor words',
-    'the replacement editor restores the same durable words')
-  assert.equal(await title.inputValue(), 'Replacement editor words')
-  await captureDraft('settled-final-reopen')
-  await shot('late-existing-reopened-editor')
-  await save.click()
+  await waitFor.ready(() => patches().at(-1)?.body.title === 'Existing newer unsent words', 'newer words autosaved')
+  assert.equal(await title.inputValue(), 'Existing newer unsent words', 'a late save never draws back newer words')
+  assert.ok(patches().every((patch) => patch.body.version === false && patch.ifMatch !== undefined),
+    'typing autosaves with the revision it read and mints no version')
+  await shot('existing-autosaved')
+
+  bumpRevision('Someone else’s title')
+  await typeTitle('Words that lose the race')
+  await page.getByText('Updated by someone else just now', { exact: true }).filter({ visible: true }).waitFor()
+  await waitFor.ready(async () => await title.inputValue() === 'Someone else’s title', 'the editor reloads the live page')
+  await shot('existing-conflict-reloaded')
+
+  await typeTitle('Named version title')
+  await waitFor.ready(() => patches().at(-1)?.body.title === 'Named version title', 'title autosaved')
+  await chooseMoreAction(page, 'Name this version…')
+  const naming = page.getByRole('dialog', { name: 'Name this version', exact: true })
+  await naming.getByRole('textbox').fill('Before the review')
+  await shot('existing-name-version')
+  await naming.getByRole('button', { name: 'Name version', exact: true }).click()
+  await waitFor.ready(() => patches().some((patch) => patch.body.version === true
+    && patch.body.changeComment === 'Before the review'), 'naming a version seals it with its comment')
+
+  await typeTitle('Final existing words')
+  const before = patches().length
+  await page.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true }).click()
   await edit.waitFor()
-  await page.getByRole('heading', { name: 'Replacement editor words', level: 1, exact: true }).waitFor()
+  await waitFor.ready(() => patches().slice(before).some((patch) => patch.body.version === true
+    && patch.body.title === 'Final existing words'), 'leaving the editor seals the sitting')
+  await page.getByRole('heading', { name: 'Final existing words', level: 1, exact: true }).waitFor()
+  await shot('existing-left-editor')
 }

@@ -63,7 +63,6 @@ export const personalCreationCases = async (harness) => {
   await effort.getByRole('alert').filter({ hasText: 'This ChatGPT model requires reasoning.' }).waitFor()
   await harness.shoot(effort, 'private-chatgpt-effort-repair')
   await reasoning.selectOption('max')
-  await effort.getByRole('button', { name: 'Save changes', exact: true }).click()
   const [saved] = await waitForWrites(effort, '/api/agents/71000000-0000-4000-8000-000000000005', 1)
   assert.equal(saved.body.effort, 'max')
   await harness.close(effort)

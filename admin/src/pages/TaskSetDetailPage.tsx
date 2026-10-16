@@ -135,11 +135,12 @@ export const TaskSetDetailPage = () => {
                   processor: set.processor, source: set.source, output: set.output, receiver: set.receiver,
                   search: set.search, maxAttempts: set.maxAttempts, maxParallelRequests: set.maxParallelRequests,
                 } satisfies TaskSetCreate} onSave={(input) => {
+                  // Only what differs from the job as stored is sent; nothing that differs, nothing is sent.
                   const changed = Object.fromEntries(Object.entries(input).filter(([key, value]) =>
                     JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
                   )) as TaskSetUpdate
-                  return update.mutateAsync(changed)
-                }} onSaved={() => void query.refetch()} submitLabel={t('detail.saveConfiguration')} />
+                  return Object.keys(changed).length > 0 ? update.mutateAsync(changed) : Promise.resolve(set)
+                }} saveAsItChanges />
                   : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}
               </div>
             </details>

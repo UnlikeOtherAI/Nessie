@@ -64,7 +64,7 @@ export const useAgentDesignAssistant = ({
   }, [agentId, onToolCallSeen, panel])
 
   const draft = useDesignerChatDraft(agentId ?? 'new')
-  const chat = useDesignerChat(form.state, form.actions, form.choosableModels, {
+  const chat = useDesignerChat(form.state, form.assistantActions, form.choosableModels, {
     draft,
     onToolCall,
     onToolCallStart,

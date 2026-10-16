@@ -6,9 +6,6 @@
     "close": "Zavřít",
     "done": "Hotovo",
     "cancel": "Zrušit",
-    "save": "Uložit",
-    "saving": "Ukládání…",
-    "clear": "Vymazat",
     "notAvailable": "Není k dispozici",
     "unknown": "Neznámé",
     "agent": "Agent"
@@ -117,10 +114,9 @@
     "label": "Domovská stránka",
     "help": "Stránka, na které prohlížeč otevřený s tímto účtem začne, než agent kamkoli přejde. Nechte pole prázdné, aby se použila zašedlá adresa z vyšší úrovně nebo výchozí adresa Nessie, pokud ji nikdo nenastavil.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Domovská stránka byla vymazána.",
-    "saved": "Domovská stránka byla uložena.",
     "invalidAddress": "Zadejte veřejnou adresu http:// nebo https:// bez uživatelského jména a hesla.",
-    "saveFailed": "Uložení se nezdařilo."
+    "saveFailed": "Tuto adresu se nepodařilo uložit.",
+    "clear": "Vymazat domovskou stránku"
   },
   "navigation": {
     "back": "Zpět",

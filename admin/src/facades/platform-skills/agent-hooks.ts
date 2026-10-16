@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -11,48 +11,50 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from '../agents/keys'
+import { usePatchQueue } from '../../hooks/usePatchQueue'
+import { applySkillPatch, withPendingChoices, type SkillPolicyPatch } from './skill-choice'
 
 const agentSkillsPath = (agentId: string) => `/api/agents/${encodeURIComponent(agentId)}/skills`
-export const useAgentSkillForm = (id: string) => {
+
+/**
+ * An agent's skill choices, saved as each switch is pressed. Presses go one
+ * save at a time through the patch queue, each built on the policy the last
+ * save returned, so a burst of presses never sends a stale revision; until a
+ * press is saved, `policy` already reads with it applied.
+ */
+export const useAgentSkillPolicy = (id: string) => {
   const api = useApiClient(), queries = useQueryClient()
   const query = useQuery({ queryKey: agentKeys.skills(id),
     queryFn: () => api.get(agentSkillsPath(id), AgentSkillPolicyRecordSchema),
     gcTime: 0, staleTime: 0 })
-  const [draft, setDraft] = useState<AgentSkillPolicyInput | null>(null)
-  const saved = query.data
-  useEffect(() => {
-    if (saved?.canEdit === false || (query.error instanceof ApiClientError
-      && [403, 404].includes(query.error.status))) setDraft(null)
-  }, [saved?.canEdit, query.error])
-  const policy = draft ?? (saved ? { mode: saved.mode, revision: saved.revision, selections: saved.selections,
-    unavailableSelections: saved.unavailableSelections } : null)
+  const [pending, setPending] = useState<SkillPolicyPatch>({})
+  const [failure, setFailure] = useState<'conflict' | 'failed' | null>(null)
   const mutation = useMutation({ mutationFn: (input: AgentSkillPolicyInput) =>
     api.put<AgentSkillPolicyRecord>(agentSkillsPath(id), input, undefined, AgentSkillPolicyRecordSchema),
-  onError: () => undefined, // The form renders the actionable save error in place.
-  onSuccess: (data, submitted) => {
-    queries.setQueryData(agentKeys.skills(id), data)
-    setDraft(current => !current || JSON.stringify(current) === JSON.stringify(submitted)
-      ? null : { ...current, revision: data.revision })
-  } })
-  const change = (patch: Partial<AgentSkillPolicyInput>) => {
-    if (policy && saved?.canEdit) setDraft({ ...policy, ...patch })
+  onError: () => undefined, // The tab says what failed beside the switches.
+  onSuccess: data => { queries.setQueryData(agentKeys.skills(id), data) } })
+  const { mutateAsync } = mutation
+  const queue = usePatchQueue<SkillPolicyPatch>(async patch => {
+    const saved = queries.getQueryData<AgentSkillPolicyRecord>(agentKeys.skills(id))
+    if (!saved?.canEdit) return
+    await mutateAsync(applySkillPatch(saved, patch))
+    // A later press of the same switch stays pending until its own save lands.
+    setPending(current => Object.fromEntries(Object.entries(current)
+      .filter(([key, value]) => !(key in patch) || patch[key] !== value)))
+  }, (_refused, error) => {
+    // A refused save draws every switch back to what the server holds now.
+    setPending({})
+    setFailure(error instanceof ApiClientError && error.status === 409 ? 'conflict' : 'failed')
+    void query.refetch()
+  })
+  const save = (patch: SkillPolicyPatch) => {
+    if (!query.data?.canEdit) return
+    setFailure(null)
+    setPending(current => ({ ...current, ...patch }))
+    queue.save(patch)
   }
-  const choose = (skillId: string, loadMode: AgentSkillPolicyInput['selections'][number]['loadMode'] | null) => {
-    if (!policy) return
-    change({ selections: [...policy.selections.filter(row => row.skillId !== skillId),
-      ...(loadMode ? [{ skillId, loadMode }] : [])] })
-  }
-  const dirty = Boolean(draft && saved && (draft.mode !== saved.mode
-    || JSON.stringify(draft.selections) !== JSON.stringify(saved.selections)
-    || JSON.stringify(draft.unavailableSelections) !== JSON.stringify(saved.unavailableSelections)))
-  const reloadLatest = async () => {
-    const { data } = await query.refetch({ throwOnError: true })
-    if (!data) return
-    setDraft(current => current ? { ...current, revision: data.revision } : null)
-    mutation.reset()
-  }
-  return { query, saved, policy, dirty, change, choose, mutation, discard: () => setDraft(null),
-    reloadLatest, save: () => policy ? mutation.mutateAsync(policy) : Promise.resolve(null) }
+  return { query, saved: query.data, policy: query.data ? withPendingChoices(query.data, pending) : undefined,
+    failure, save, saving: queue.saving }
 }
 
 export const useAgentSkillCatalogue = (agentId: string, query?: string,

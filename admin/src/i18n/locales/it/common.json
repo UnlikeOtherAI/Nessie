@@ -336,5 +336,12 @@
       "privateMaterial": "Rimuovi le informazioni private su persone, clienti o team.",
       "uncertain": "Chiarisci le istruzioni o fornisci le prove mancanti, poi verifica di nuovo."
     }
+  },
+  "autosave": {
+    "saving": "Salvataggio…",
+    "saved": "Salvato",
+    "failed": "Impossibile salvare.",
+    "retry": "Riprova",
+    "conflict": "Aggiornato da qualcun altro proprio ora"
   }
 }

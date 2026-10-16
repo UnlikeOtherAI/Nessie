@@ -1,10 +1,5 @@
 {
   "catalog": {
-    "approved": "Von Nessie freigegeben",
-    "approvedHelp": "Nessie hat die angezeigte Verbindungskonfiguration innerhalb des Prüfzeitraums getestet.",
-    "madeByNessie": "Von Nessie entwickelt",
-    "madeByNessieHelp": "Nessie ist der Autor. Die Urheberschaft allein bestätigt weder Kompatibilität noch Sicherheit.",
-    "notApproved": "Derzeit nicht von Nessie freigegeben.",
     "reviewDates": "Geprüft am {{tested}} · Freigabe gültig bis {{expires}}",
     "reviewEvidence": "Prüfung lesen",
     "unavailableForNewConnections": "Diese App ist für neue Verbindungen nicht verfügbar. Bestehende Konten können weiterhin verwaltet werden.",
@@ -263,16 +258,14 @@
     "save": "Schlüssel speichern"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Von Nessie veröffentlicht. Eine aktuelle Freigabe nach Prüfung wird separat angezeigt.",
-    "verified": "Herausgeber bestätigt",
-    "verifiedHelp": "Vom Herausgeber bestätigt. Eine aktuelle Nessie-Freigabe nach Prüfung wird separat angezeigt.",
-    "community": "Community",
-    "communityHelp": "Von einem Community-Mitglied veröffentlicht und nicht von Nessie geprüft.",
-    "unknown": "Unbekannt",
-    "unknownHelp": "Per Adresse hinzugefügt; der Anbieter ist nicht bekannt.",
     "blocked": "Blockiert",
-    "blockedHelp": "Für diese Organisation deaktiviert."
+    "blockedHelp": "Für diese Organisation deaktiviert.",
+    "reviewed": "Von Nessie geprüft",
+    "reviewedHelp": "Nessie hat diese Version der App geprüft.",
+    "made": "Von Nessie entwickelt",
+    "madeHelp": "Nessie hat diese App entwickelt.",
+    "notReviewed": "Nicht geprüft",
+    "notReviewedHelp": "Nessie hat diese App nicht geprüft. Verbinden Sie sie nur, wenn Sie dem Hersteller vertrauen."
   },
   "agentAccess": {
     "assistant": "Assistent",
@@ -350,8 +343,6 @@
     "transportLabel": "Verbindungsmethode",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Älteres SSE",
-    "transportSave": "Methode speichern",
-    "transportSaving": "Wird gespeichert…",
     "transportLoading": "Verbindung wird geladen…",
     "transportLoadFailed": "Verbindung konnte nicht geladen werden.",
     "transportSaveFailed": "Verbindungsmethode konnte nicht gespeichert werden.",
@@ -548,12 +539,6 @@
       "tooLarge": "Prüfung: Für eine vollständige Prüfung zu groß",
       "uncertain": "Prüfung: Inhalt konnte nicht bestätigt werden",
       "unavailable": "Prüfung: Nicht verfügbar"
-    },
-    "badgeHelp": {
-      "nessie_made": "Nessie hat diesen Kataloginhalt erstellt oder angepasst.",
-      "nessie_approved": "Nessie empfiehlt diese Katalogversion.",
-      "checked": "Diese Katalogversion hat eine vollständige Inhaltsprüfung auf Prompt Injection bestanden.",
-      "public_unverified": "Für diese Katalogversion liegt keine aktuelle erfolgreiche Inhaltsprüfung vor."
     },
     "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."

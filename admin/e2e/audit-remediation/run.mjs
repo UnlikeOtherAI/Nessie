@@ -47,20 +47,31 @@ creation.pages.set(EXISTING, { ...space, id: EXISTING, spaceId: CREATION_SPACE, 
   kind: 'document', revision: 0, labels: [], summary: null, metadata: null, parentPageId: null, position: 0,
   latestVersion: version, publishedVersion: version, publishedVersionId: version.id, status: 'published',
   sourceRef: '', visibilityReason: '', policyChainTrace: [] })
-const unexpected = [], serverErrors = [], results = [], attachmentReads = []
+const unexpected = [], serverErrors = [], results = [], attachmentReads = [], patches = []
 let holdDocument = false, held = null, admin, browser
 const api = createServer((request, response) => { void (async () => {
   const path = new URL(request.url, 'http://fixture').pathname
   if (request.method === 'PATCH' && path === `/api/knowledge-base/pages/${EXISTING}`) {
     const body = await readBody(request)
+    const ifMatch = request.headers['if-match']
+    patches.push({ body, ifMatch })
     if (holdDocument) await new Promise((done) => { held = done })
     const page = creation.pages.get(EXISTING)
+    if (ifMatch !== undefined && Number(String(ifMatch).replaceAll('"', '')) !== page.revision) {
+      response.writeHead(409, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ error: { code: 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+        message: 'This page changed since you started editing', details: { currentRevision: page.revision } } }))
+      return
+    }
     page.title = body.title; page.revision++
     page.latestVersion = { ...page.latestVersion, body: body.body, versionNumber: page.latestVersion.versionNumber + 1 }
     json(response, page); return
   }
   if (await creation.handle(request, response, path)) return
   if (path === '/api/knowledge-base/spaces') { json(response, [space]); return }
+  // The sharing doorway names the page's project.
+  if (request.method === 'GET' && path === '/api/projects') { json(response, [{ id: ID, name: 'Research',
+    avatarEmoji: null, avatarAttachmentId: null, organizationId: ID, memberCount: 1, createdAt: now }]); return }
   if (request.method === 'GET' && (path === '/api/users' || path === '/api/agents')) {
     json(response, []); return
   }
@@ -95,17 +106,7 @@ try {
     const shot = (name) => page.screenshot({ path: resolve(output, `${width}-${name}.png`), fullPage: true })
     const open = (mode) => page.goto(`${ADMIN_URL}/e2e/audit-remediation/index.html?mode=${mode}`,
       { waitUntil: 'domcontentloaded', timeout: 180_000 })
-    const checkpoints = []
-    const captureDraft = async (stage) => {
-      const snapshot = await page.evaluate(({ actorId, pageId }) => {
-        const identity = JSON.stringify([location.origin, actorId, actorId, actorId])
-        const key = `nessie.content.v1:${encodeURIComponent(identity)}:draft:kb-page:${pageId}`
-        return { key, stored: localStorage.getItem(key),
-          title: document.querySelector('[aria-label="Document title"]')?.value ?? null }
-      }, { actorId: ID, pageId: EXISTING })
-      checkpoints.push({ stage, ...snapshot })
-      await writeFile(resolve(output, `${width}-${phase}-draft-diagnostics.json`), JSON.stringify(checkpoints, null, 2))
-    }
+    patches.length = 0
     let publicationProof
     try {
       if (phase === 'all') {
@@ -133,12 +134,12 @@ try {
         item.pageId === pageId && item.body?.expectedVersionId)
       assert.deepEqual(published.body, { expectedVersionId })
       assert.equal(record.latestVersion.authorId, originalActor)
-      await page.getByRole('button', { name: 'Review published sharing', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: 'Share published body with project', exact: true })
+      await page.getByRole('button', { name: 'Let Research read this', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: /^Let everyone in Research read version \d+\?$/ })
       await dialog.getByText('Only these published words', { exact: true }).waitFor()
       await shot('published-body-review')
-      await dialog.getByRole('button', { name: 'Share this body with project', exact: true }).click()
-      await dialog.getByText('This published body is shared with the project.', { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Share', exact: true }).click()
+      await dialog.getByText('Everyone in Research can read this version.', { exact: true }).waitFor()
       assert.equal(creation.state.grants.at(-1).versionId, expectedVersionId)
       await shot('published-body-shared')
       publicationProof = { expectedVersionId, originalActor }
@@ -156,7 +157,10 @@ try {
       assert.equal(await page.getByText('Couldn’t load attachments.', { exact: true }).count(), 0)
       assert.equal(await page.getByRole('button', { name: 'Add attachment', exact: true }).isEnabled(), true)
       await shot('standalone-attachments-empty')
-      await verifyExistingDocumentSaveOwnership({ page, shot, captureDraft,
+      await verifyExistingDocumentSaveOwnership({ page, shot, patches: () => patches,
+        bumpRevision: (title) => {
+          const record = creation.pages.get(EXISTING); record.title = title; record.revision++
+        },
         hold: () => { holdDocument = true; held = null },
         release: () => { holdDocument = false; held?.(); held = null },
         waitFor: { held: () => waitFor(() => Boolean(held), 'existing save held'), ready: waitFor } })
@@ -197,7 +201,7 @@ try {
     } catch (error) {
       await shot('failure').catch(() => {})
       await writeFile(resolve(output, `${width}-${phase}-failure.json`), JSON.stringify({
-        message: error.message, errors, serverErrors, unexpected, checkpoints,
+        message: error.message, errors, serverErrors, unexpected, patches,
         counts: creation.state.counts, results, attachmentReads,
       }, null, 2))
       throw error

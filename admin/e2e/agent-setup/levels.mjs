@@ -5,20 +5,20 @@ import { SETTLE_MS, expectEventually, waitForWrites, writesTo } from './harness.
 /**
  * Where the levels are set (docs/plans/2026-10-05-agent-setup-modes.md →
  * "Advanced › Default model levels" and Verification cases 9 and 10): the
- * installation's setup with the estimates people are shown, saved as one
- * write; and an organisation choosing the installation's defaults or its own.
+ * installation's setup with the estimates people are shown, the whole setup
+ * written each time it changes; and an organisation choosing the
+ * installation's defaults or its own.
  */
 
 const INSTALLATION = '/api/inference/model-tiers/installation'
 const SETTINGS = '/api/inference/model-tiers/settings'
-const AFTER_SAVE = 'The estimate appears once this is saved.'
 
 const previews = (page) => page.locator('[data-testid^="installation-model-levels-preview-"]').evaluateAll((lines) =>
   lines.map((line) => [Number(line.dataset.testid.replace('installation-model-levels-preview-', '')), line.textContent]))
 
 const shown = (estimate) => `Shown to people now: ${estimate}`
 
-/** Case 9: five rows, the preview under each saved level, one PUT per Save, and the gate. */
+/** Case 9: five rows, the preview under each saved level, one PUT per change, and the gate. */
 const installation = async (harness) => {
   const page = await harness.open('scenario=installation')
   const section = page.getByTestId('installation-model-levels')
@@ -33,35 +33,18 @@ const installation = async (harness) => {
   const rate = section.getByLabel('Credits used per US$1 of model cost')
   assert.equal(await reference.inputValue(), '10000')
   assert.equal(await rate.inputValue(), '1300')
-  const save = section.getByRole('button', { exact: true, name: 'Save levels' })
-  assert.equal(await save.isDisabled(), true, 'nothing to save yet')
+  assert.equal(await section.getByRole('button', { exact: true, name: 'Save levels' }).count(), 0,
+    'the setup saves as it changes')
   await harness.shoot(page, 'installation')
 
-  // A level moved to another model has no figure until it is saved.
+  // A level moved to another model is written at once, the whole setup with it.
   const standard = section.getByTestId('installation-model-levels-level-2')
   await standard.getByRole('combobox').click()
   await page.getByRole('listbox').getByText('GPT-5', { exact: true }).click()
-  await section.getByTestId('installation-model-levels-preview-2').getByText(AFTER_SAVE, { exact: true }).waitFor()
-
-  // A conversion out of range is refused on its own field, and blocks Save.
-  await rate.fill('0')
-  await section.getByText('Enter a whole number between 1 and 1,000,000, or leave it blank.', { exact: true }).waitFor()
-  assert.equal(await save.isDisabled(), true)
-  await harness.shoot(page, 'installation-rate-refused')
-  await rate.fill('1300')
-  // The lock saves as it is pressed: the saved setup with only the lock moved.
-  await section.getByRole('switch', { name: 'Organisations can\'t set their own levels' }).click()
   let writes = await waitForWrites(page, INSTALLATION, 1)
   assert.equal(writes[0].method, 'PUT')
-  assert.equal(writes[0].body.locked, true, 'the switch saved on its own')
-  assert.notEqual(writes[0].body.value.tiers.find((tier) => tier.level === 2)?.model, 'gpt-5',
-    'the level being changed waits for Save')
-  assert.equal(await save.isDisabled(), false, 'the rest is still to save')
-  await save.click()
-  writes = await waitForWrites(page, INSTALLATION, 2)
-  assert.equal(writes[1].method, 'PUT')
-  assert.deepEqual(writes[1].body, {
-    locked: true,
+  assert.deepEqual(writes[0].body, {
+    locked: false,
     value: {
       creditsPerUsd: 1300,
       enabled: false,
@@ -79,9 +62,24 @@ const installation = async (harness) => {
   ], 'the saved level shows what people are shown now')
   await harness.shoot(page, 'installation-saved')
 
+  // A conversion out of range is refused on its own field and held: nothing is sent.
+  await rate.fill('0')
+  await rate.blur()
+  await section.getByText('Enter a whole number between 1 and 1,000,000, or leave it blank.', { exact: true }).waitFor()
+  await page.waitForTimeout(1_000)
+  assert.equal((await writesTo(page, INSTALLATION)).length, 1, 'a refused number is not sent')
+  await harness.shoot(page, 'installation-rate-refused')
+  await rate.fill('1300')
+  await rate.blur()
+  // The lock saves as it is pressed: the whole setup with the lock moved.
+  await section.getByRole('switch', { name: 'Organisations can\'t set their own levels' }).click()
+  writes = await waitForWrites(page, INSTALLATION, 2)
+  assert.equal(writes[1].body.locked, true, 'the switch saved as it was pressed')
+  assert.equal(writes[1].body.value.tiers.find((tier) => tier.level === 2)?.model, 'gpt-5')
+
   // No conversion: this Nessie does not charge credits, so nobody sees an estimate.
   await rate.fill('')
-  await save.click()
+  await rate.blur()
   writes = await waitForWrites(page, INSTALLATION, 3)
   assert.equal(writes[2].body.value.creditsPerUsd, null, 'a blank conversion is sent as null')
   assert.equal(writes[2].body.locked, true)
@@ -127,9 +125,9 @@ const organisation = async (harness) => {
   assert.equal(await ownSection.getByRole('radio', { name: USE_OWN }).isChecked(), true)
   assert.ok(await ownSection.getByLabel(/Name people see for level/).count() > 0, 'its own ladder is editable')
   await harness.shoot(own, 'organisation-own')
+  // Choosing the installation's defaults is the change: this organisation's own ladder is cleared at once.
   await ownSection.getByRole('radio', { name: USE_INSTALLATION }).click()
-  await ownSection.getByRole('button', { exact: true, name: 'Save' }).click()
-  await ownSection.getByText('Simple model choices saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await waitForWrites(own, SETTINGS, 1)
   const writes = await writesTo(own, SETTINGS)
   assert.equal(writes.length, 1)
   assert.equal(writes[0].method, 'PUT')

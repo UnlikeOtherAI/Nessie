@@ -1,10 +1,5 @@
 {
   "catalog": {
-    "approved": "Schváleno týmem Nessie",
-    "approvedHelp": "Nessie ověřila uvedenou konfiguraci připojení v době platnosti kontroly.",
-    "madeByNessie": "Vytvořeno týmem Nessie",
-    "madeByNessieHelp": "Autorem je Nessie. Autorství samo o sobě neznamená ověřenou kompatibilitu ani bezpečnost.",
-    "notApproved": "Nessie tuto aplikaci aktuálně neschválila.",
     "reviewDates": "Ověřeno {{tested}} · schválení platí do {{expires}}",
     "reviewEvidence": "Zobrazit posouzení",
     "unavailableForNewConnections": "Tuto aplikaci nelze nově připojit. Stávající účty můžete dál spravovat.",
@@ -263,16 +258,14 @@
     "save": "Uložit klíč"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Publikováno Nessie. Aktuální schválení po kontrole se zobrazuje samostatně.",
-    "verified": "Vydavatel potvrzen",
-    "verifiedHelp": "Potvrzeno vydavatelem. Aktuální schválení po kontrole Nessie se zobrazuje samostatně.",
-    "community": "Komunitní",
-    "communityHelp": "Vydal člen komunity; Nessie aplikaci neprověřila.",
-    "unknown": "Neznámý",
-    "unknownHelp": "Přidáno podle adresy; vydavatel není znám.",
     "blocked": "Blokováno",
-    "blockedHelp": "Vypnuto pro tuto organizaci."
+    "blockedHelp": "Vypnuto pro tuto organizaci.",
+    "reviewed": "Zkontrolováno Nessie",
+    "reviewedHelp": "Nessie tuto verzi aplikace zkontrolovala.",
+    "made": "Vytvořila Nessie",
+    "madeHelp": "Tuto aplikaci vytvořila Nessie.",
+    "notReviewed": "Nezkontrolováno",
+    "notReviewedHelp": "Nessie tuto aplikaci nezkontrolovala. Připojte ji, jen pokud důvěřujete tomu, kdo ji vytvořil."
   },
   "agentAccess": {
     "assistant": "Asistent",
@@ -350,8 +343,6 @@
     "transportLabel": "Způsob připojení",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Starší SSE",
-    "transportSave": "Uložit způsob",
-    "transportSaving": "Ukládání…",
     "transportLoading": "Načítání připojení…",
     "transportLoadFailed": "Připojení se nepodařilo načíst.",
     "transportSaveFailed": "Způsob připojení se nepodařilo uložit.",
@@ -549,12 +540,6 @@
       "tooLarge": "Kontrola: Příliš velké pro úplnou kontrolu",
       "uncertain": "Kontrola: Obsah se nepodařilo potvrdit",
       "unavailable": "Kontrola: Nedostupná"
-    },
-    "badgeHelp": {
-      "nessie_made": "Nessie tento obsah katalogu vytvořila nebo upravila.",
-      "nessie_approved": "Nessie tuto verzi katalogu doporučuje.",
-      "checked": "Tato verze katalogu prošla úplnou kontrolou obsahu proti prompt injection.",
-      "public_unverified": "Tato verze katalogu nemá aktuální úspěšnou kontrolu obsahu."
     },
     "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."

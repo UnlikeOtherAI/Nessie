@@ -11,12 +11,14 @@ import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
 
 type RichTextEditorProps = {
+  /** Leaving the body: an autosaving editor sends what was typed at once. */
+  onBlur?: () => void
   onChange: (html: string) => void
   placeholder?: string
   value: string
 }
 
-export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorProps) => {
+export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTextEditorProps) => {
   const { t } = useTranslation('knowledgeContent')
   const editor = useEditor({
     content: value,
@@ -33,6 +35,7 @@ export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorP
       WidgetEmbedEditing,
     ],
     immediatelyRender: false,
+    onBlur: () => onBlur?.(),
     onUpdate: ({ editor: instance }) => onChange(instance.getHTML()),
   })
 

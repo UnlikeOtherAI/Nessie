@@ -1,223 +1,23 @@
 import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
+import { BannerEditor } from '../components/features/announcements/BannerEditor'
+import { NewsEditorDialog } from '../components/features/announcements/NewsEditorDialog'
 import { TabBar } from '../components/primitives/TabBar'
 import { DataTable } from '../components/shared/DataTable'
-import { Dialog } from '../components/shared/Dialog'
-import { ConfirmDialog } from '../components/shared/ConfirmDialog'
-import { FormActions, FormError, FormSuccess } from '../components/shared/FormActions'
-import { FormField } from '../components/shared/FormField'
-import { Input, Textarea } from '../components/shared/FormControls'
-import { Card } from '../components/shared/Card'
-import { Section } from '../components/shared/PageBody'
+import { FormSuccess } from '../components/shared/FormActions'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { createListPageStore } from '../components/shared/list-page-state'
 import { SettingsPanel } from '../components/shared/SettingsPanel'
-import { SwitchRow } from '../components/shared/SwitchRow'
 import { SuperAdminGate, useIsSuperAdmin } from '../components/shared/SuperAdminGate'
-import {
-  useDeleteArticle,
-  useOperatorAnnouncements,
-  useSaveArticle,
-  useSaveBanner,
-  useUploadNewsImage,
-  type ArticleInput,
-  type Banner,
-  type NewsArticle,
-} from '../facades/announcements/hooks'
+import { useOperatorAnnouncements } from '../facades/announcements/hooks'
 import { useTabParam } from '../navigation/useTabParam'
 
 const newsListStore = createListPageStore()
 
 const TABS = ['strip', 'news'] as const
 type AnnouncementsTab = (typeof TABS)[number]
-
-const BannerEditor = ({ banner }: { banner: Banner | null }) => {
-  const { t } = useTranslation('announcements')
-  const [text, setText] = useState(banner?.text ?? '')
-  const [linkUrl, setLinkUrl] = useState(banner?.linkUrl ?? '')
-  const [active, setActive] = useState(banner?.active ?? false)
-  const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({})
-  const save = useSaveBanner()
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setFeedback({})
-    try {
-      await save.mutateAsync({ text, linkUrl: linkUrl.trim() || null, active })
-      setFeedback({ success: t('stripSaved') })
-    } catch {
-      setFeedback({ error: t('stripSaveFailed') })
-    }
-  }
-
-  return (
-    <Section description={t('stripDescription')} title={t('stripTab')}>
-      <Card className="grid max-w-2xl gap-4">
-        <form className="grid min-w-0 gap-3" onSubmit={(event) => void submit(event)}>
-          <FormField label={t('stripText')} required>
-            <Input maxLength={240} onChange={(event) => setText(event.target.value)} value={text} />
-          </FormField>
-          <FormField help={t('linkHelp')} label={t('linkOptional')}>
-            <Input onChange={(event) => setLinkUrl(event.target.value)} type="text" value={linkUrl} />
-          </FormField>
-          <SwitchRow checked={active} label={t('showEveryone')} onChange={setActive} />
-          <FormError>{feedback.error}</FormError>
-          <FormSuccess>{feedback.success}</FormSuccess>
-          <FormActions>
-            <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
-              {save.isPending ? t('saving') : t('saveStrip')}
-            </button>
-          </FormActions>
-        </form>
-      </Card>
-    </Section>
-  )
-}
-
-const EMPTY_ARTICLE: ArticleInput = {
-  title: '', body: '', imageUrl: null, youtubeUrl: null, published: false,
-}
-
-const NewsEditorDialog = ({
-  article,
-  onClose,
-  onDeleted,
-  onSaved,
-  successMessage,
-}: {
-  article: NewsArticle | null
-  onClose: () => void
-  onDeleted: () => void
-  onSaved: (id: string, published: boolean) => void
-  successMessage: string | null
-}) => {
-  const { t } = useTranslation('announcements')
-  const [currentId, setCurrentId] = useState(article?.id ?? null)
-  const [draft, setDraft] = useState<ArticleInput>(() => article ? {
-    title: article.title,
-    body: article.body,
-    imageUrl: article.imageUrl,
-    youtubeUrl: article.youtubeUrl,
-    published: article.publishedAt !== null,
-  } : EMPTY_ARTICLE)
-  const [feedback, setFeedback] = useState<{ error?: string }>({})
-  const [imageFile, setImageFile] = useState<File | null>(null)
-  const [fileInputVersion, setFileInputVersion] = useState(0)
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const save = useSaveArticle()
-  const uploadImage = useUploadNewsImage()
-  const remove = useDeleteArticle()
-  const patch = (next: Partial<ArticleInput>) => setDraft((current) => ({ ...current, ...next }))
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setFeedback({})
-    try {
-      let input = draft
-      let uploadAfterCreate = imageFile
-      if (currentId && imageFile) {
-        const uploaded = await uploadImage.mutateAsync({ id: currentId, file: imageFile })
-        input = { ...draft, imageUrl: uploaded.imageUrl }
-        setDraft(input)
-        setImageFile(null)
-        setFileInputVersion((version) => version + 1)
-        uploadAfterCreate = null
-      }
-      const publishAfterUpload = Boolean(uploadAfterCreate && input.published)
-      const saved = await save.mutateAsync({
-        id: currentId,
-        input: publishAfterUpload ? { ...input, published: false } : input,
-      })
-      setCurrentId(saved.id)
-      if (uploadAfterCreate) {
-        const uploaded = await uploadImage.mutateAsync({ id: saved.id, file: uploadAfterCreate })
-        const completedDraft = { ...input, imageUrl: uploaded.imageUrl }
-        setDraft(completedDraft)
-        setImageFile(null)
-        setFileInputVersion((version) => version + 1)
-        if (publishAfterUpload) {
-          await save.mutateAsync({ id: saved.id, input: completedDraft })
-        }
-      }
-      onSaved(saved.id, draft.published)
-    } catch {
-      setFeedback({ error: t('articleSaveFailed') })
-    }
-  }
-
-  const deleteArticle = async () => {
-    if (!currentId) return
-    try {
-      await remove.mutateAsync(currentId)
-      setConfirmDelete(false)
-      onDeleted()
-    } catch {
-      setConfirmDelete(false)
-      setFeedback({ error: t('articleDeleteFailed') })
-    }
-  }
-
-  const pending = save.isPending || uploadImage.isPending || remove.isPending
-  return (
-    <Dialog dismissDisabled={pending} onClose={onClose} open size="lg" title={currentId ? t('editArticle') : t('newArticle')}>
-      <form className="grid min-w-0 gap-4" onSubmit={(event) => void submit(event)}>
-        <FormField label={t('header')} required>
-          <Input maxLength={180} onChange={(event) => patch({ title: event.target.value })}
-            required value={draft.title} />
-        </FormField>
-        <FormField help={t('textHelp')} label={t('text')}>
-          <Textarea onChange={(event) => patch({ body: event.target.value })}
-            rows={9} value={draft.body} />
-        </FormField>
-        <FormField help={t('imageUrlHelp')} label={t('imageUrl')}>
-          <Input onChange={(event) => patch({ imageUrl: event.target.value || null })}
-            value={draft.imageUrl ?? ''} />
-        </FormField>
-        <FormField help={t('imageHelp')} label={t('imageFile')}>
-          <Input accept="image/png,image/jpeg,image/webp,image/gif" key={fileInputVersion}
-            onChange={(event) => {
-              const file = event.target.files?.[0] ?? null
-              if (file && file.size > 5 * 1024 * 1024) {
-                setImageFile(null)
-                setFeedback({ error: t('imageTooLarge') })
-                event.target.value = ''
-                return
-              }
-              setImageFile(file)
-            }} type="file" />
-        </FormField>
-        <FormField help={t('youtubeHelp')} label={t('youtube')}>
-          <Input onChange={(event) => patch({ youtubeUrl: event.target.value || null })}
-            value={draft.youtubeUrl ?? ''} />
-        </FormField>
-        <SwitchRow checked={draft.published} label={t('published')} onChange={(published) => patch({ published })} />
-        <FormError>{feedback.error}</FormError>
-        <FormSuccess>{successMessage}</FormSuccess>
-        <FormActions destructive={currentId ? (
-          <button className="admin-button admin-button-danger" onClick={() => setConfirmDelete(true)} disabled={pending}
-            type="button">{t('delete')}</button>
-        ) : undefined}>
-          <button className="admin-button admin-button-primary"
-            disabled={pending} type="submit">
-            {save.isPending || uploadImage.isPending ? t('saving') : t('saveArticle')}
-          </button>
-        </FormActions>
-      </form>
-      <ConfirmDialog
-        body={t('deleteBody')}
-        confirmLabel={t('deleteConfirm')}
-        destructive
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={() => void deleteArticle()}
-        open={confirmDelete}
-        pending={remove.isPending}
-        title={t('deleteTitle')}
-      />
-    </Dialog>
-  )
-}
 
 export const AnnouncementsPage = () => {
   const { t } = useTranslation('announcements')
@@ -286,7 +86,7 @@ export const AnnouncementsPage = () => {
                 {creating || selected ? <NewsEditorDialog article={creating ? null : selected}
                   key={creating ? 'new' : selected?.id}
                   onClose={() => { setCreating(false); setSelectedId(null) }}
-                  onSaved={(_id, published) => {
+                  onCreated={(published) => {
                     setCreating(false)
                     setSelectedId(null)
                     setSavedMessage(published ? t('articleSaved') : t('draftSaved'))
@@ -295,7 +95,7 @@ export const AnnouncementsPage = () => {
                     setCreating(false)
                     setSelectedId(null)
                     setSavedMessage(null)
-                  }} successMessage={null} /> : null}
+                  }} /> : null}
               </div>
             )}
       </SettingsPanel>

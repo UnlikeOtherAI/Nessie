@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react'
 import { createQueryClient, QueryProvider as BaseQueryProvider } from '@nessie/client-core'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import i18n from '../i18n/i18n'
+import { errorClaimed } from '../lib/claimed-errors'
 import { notifyMutationError } from './ToastProvider'
 
 /**
@@ -17,9 +18,13 @@ import { notifyMutationError } from './ToastProvider'
  */
 export const createAdminQueryClient = (canNotify: () => boolean = () => true) => {
   const client = createQueryClient({
+    // One tick later than the failure, so a caller that reads its own error
+    // (`lib/claimed-errors.ts`) has claimed it first and it is said once.
     onMutationError: (error) => {
-      if (!canNotify()) return
-      notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
+      window.setTimeout(() => {
+        if (!canNotify() || errorClaimed(error)) return
+        notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
+      }, 0)
     },
   })
   // Keep visited screens available independently of their refresh policy.

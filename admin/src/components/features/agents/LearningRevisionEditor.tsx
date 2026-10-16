@@ -4,8 +4,10 @@ import { Dialog } from '../../shared/Dialog'
 import { memoryErrorText } from './memory-labels'
 
 /**
- * Correcting a memory: the whole text of the version the person read, saved
- * as a draft version of it. The version in use stays in use.
+ * Correcting a memory: the whole text of the version the person read, proposed
+ * as a draft version of it — the version in use stays in use until it is
+ * approved. A personal preference is replaced outright. Either way the button
+ * makes a new version, so it is a button, named for that, never Save.
  */
 export const LearningRevisionEditor = ({ close, local = false, markdown: initial, save }: {
   close: () => void
@@ -57,7 +59,7 @@ export const LearningRevisionEditor = ({ close, local = false, markdown: initial
           onClick={() => void commit()}
           type="button"
         >
-          {t(local ? 'memories.savePreference' : 'memories.save')}
+          {t(local ? 'memories.updatePreference' : 'memories.proposeCorrection')}
         </button>
       </div>
     </Dialog>

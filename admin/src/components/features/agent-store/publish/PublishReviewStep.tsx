@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAgentStoreVersionActions } from '../../../../facades/agent-store/publish-hooks'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { useViewport } from '../../../../hooks/useViewport'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useToasts } from '../../../../providers/ToastProvider'
@@ -11,6 +12,7 @@ import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { agentStoreErrorMessage } from '../agent-store-errors'
 import { agentListingHref } from '../agent-store-view'
@@ -18,7 +20,7 @@ import { PublishItemPanel } from './PublishItemPanel'
 import { PublishItemRows } from './PublishItemRows'
 import { PublishListingFields } from './PublishListingFields'
 import { PublishStrip } from './PublishStrip'
-import { firstItemToRead, groupPublishItems } from './publish-view'
+import { firstItemToRead, groupPublishItems, listingProblems, type PublishFormProblem } from './publish-view'
 
 const SHOWS = ['prepared', 'changes'] as const
 
@@ -48,6 +50,8 @@ export const PublishReviewStep = ({ onBack, version }: PublishReviewStepProps) =
   const [error, setError] = useState<string | null>(null)
   const [listingOpen, setListingOpen] = useState(false)
   const [listingDraft, setListingDraft] = useState<AgentStoreListingFields>(version.listing)
+  const [listingProblemsShown, setListingProblemsShown] = useState<PublishFormProblem[]>([])
+  const [listingError, setListingError] = useState<string | null>(null)
   const editable = isEditableAgentListingVersion(version.status)
   const groups = useMemo(() => groupPublishItems(version.items), [version.items])
   const requested = searchParams.get('item')
@@ -82,6 +86,24 @@ export const PublishReviewStep = ({ onBack, version }: PublishReviewStepProps) =
   useEffect(() => {
     if (!listingOpen) setListingDraft(version.listing)
   }, [listingOpen, version.listing])
+  // The listing's words save as they are left (docs/standards/design-system.md →
+  // "Settings save as they change"), the whole listing each time; a listing
+  // missing words it must have is held with the rule under its field.
+  const listingSave = useAutosave<{ listing: AgentStoreListingFields }>(
+    (change) => actions.patchVersion.mutateAsync({ listing: change.listing }),
+    (_change, cause) => {
+      setListingError(agentStoreErrorMessage(cause, t, t('publish.saveError')))
+      setListingDraft(version.listing)
+    },
+  )
+  const commitListing = (next: AgentStoreListingFields) => {
+    const problems = listingProblems(next, version.number)
+    setListingProblemsShown(problems)
+    if (problems.length > 0) return
+    if (JSON.stringify(next) === JSON.stringify(version.listing) && listingSave.state !== 'failed') return
+    setListingError(null)
+    listingSave.save({ listing: next })
+  }
 
   const fail = (fallback: string) => (cause: unknown) => setError(agentStoreErrorMessage(cause, t, fallback))
   const publish = () => {
@@ -204,49 +226,31 @@ export const PublishReviewStep = ({ onBack, version }: PublishReviewStepProps) =
       />
 
       <Dialog
-        dismissDisabled={actions.patchVersion.isPending}
         onClose={() => setListingOpen(false)}
         open={listingOpen}
         size="lg"
         title={t('publish.editListingTitle')}
       >
-        <form
-          className="grid gap-4"
-          data-testid="publish-edit-listing"
-          onSubmit={(event) => {
-            event.preventDefault()
-            setError(null)
-            actions.patchVersion.mutate({ listing: listingDraft }, {
-              onError: fail(t('publish.saveError')),
-              onSuccess: () => setListingOpen(false),
-            })
-          }}
-        >
+        <div className="grid gap-4" data-testid="publish-edit-listing">
           <PublishListingFields
             changeNoteRequired={version.number >= 2}
             onChange={setListingDraft}
-            problems={[]}
+            onCommit={commitListing}
+            problems={listingProblemsShown}
             value={listingDraft}
           />
+          <SaveStatus error={listingError} onRetry={listingSave.retry} state={listingSave.state} />
           <FormActions>
             <button
               className="admin-button admin-button-secondary"
-              disabled={actions.patchVersion.isPending}
+              data-testid="publish-edit-listing-close"
               onClick={() => setListingOpen(false)}
               type="button"
             >
-              {t('publish.cancel')}
-            </button>
-            <button
-              className="admin-button admin-button-primary"
-              data-testid="publish-edit-listing-save"
-              disabled={actions.patchVersion.isPending}
-              type="submit"
-            >
-              {actions.patchVersion.isPending ? t('publish.saving') : t('publish.save')}
+              {t('publish.close')}
             </button>
           </FormActions>
-        </form>
+        </div>
       </Dialog>
     </div>
   )

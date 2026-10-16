@@ -33,8 +33,6 @@
   "purposeHint": "Beschreiben Sie, wann der Spezialist gefragt wird, was er zurückgeben soll und wie der Koordinator es prüft.",
   "enabled": "Für Delegierung verfügbar",
   "cancel": "Abbrechen",
-  "save": "Speichern",
-  "saving": "Wird gespeichert…",
   "saveFailed": "Die Beziehung konnte nicht gespeichert werden. Prüfen Sie den Zugriff, vermeiden Sie Zyklen und versuchen Sie es erneut.",
   "edit": "Bearbeiten",
   "remove": "Entfernen",
@@ -157,5 +155,8 @@
     "blocked": "Blockiert",
     "waiting": "Wartet auf eine Antwort",
     "needs_capability": "Benötigt eine weitere Fähigkeit"
-  }
+  },
+  "close": "Schließen",
+  "adding": "Wird hinzugefügt…",
+  "purposeRequired": "Ein Spezialist braucht eine Zuständigkeit. Bis dahin behält er die bisherige."
 }

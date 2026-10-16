@@ -73,16 +73,21 @@ export type PublishFormProblem =
   | 'changeNote'
   | 'picture'
 
-/** What stops "Prepare for publishing". The server refuses the same things; this only says so sooner. */
-export const publishFormProblems = (form: PublishForm, nextVersion: number): PublishFormProblem[] => {
+/** What a listing's own words still need; the same rule before it is prepared and while it is reviewed. */
+export const listingProblems = (listing: AgentStoreListingFields, version: number): PublishFormProblem[] => {
   const problems: PublishFormProblem[] = []
-  if (form.listing.name.trim().length === 0) problems.push('name')
-  if (form.listing.summary.trim().length === 0) problems.push('summary')
-  if (form.listing.description.trim().length === 0) problems.push('description')
-  if (nextVersion >= 2 && (form.listing.changeNote ?? '').trim().length === 0) problems.push('changeNote')
-  if (form.selection.picture && !form.selection.pictureAffirmed) problems.push('picture')
+  if (listing.name.trim().length === 0) problems.push('name')
+  if (listing.summary.trim().length === 0) problems.push('summary')
+  if (listing.description.trim().length === 0) problems.push('description')
+  if (version >= 2 && (listing.changeNote ?? '').trim().length === 0) problems.push('changeNote')
   return problems
 }
+
+/** What stops "Prepare for publishing". The server refuses the same things; this only says so sooner. */
+export const publishFormProblems = (form: PublishForm, nextVersion: number): PublishFormProblem[] => [
+  ...listingProblems(form.listing, nextVersion),
+  ...(form.selection.picture && !form.selection.pictureAffirmed ? ['picture' as const] : []),
+]
 
 export const publishDraftBody = (form: PublishForm): AgentStoreDraftBody => ({
   audience: form.audience,

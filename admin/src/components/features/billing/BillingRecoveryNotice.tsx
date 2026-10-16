@@ -5,7 +5,11 @@ import { rememberBillingReturn } from '../../../navigation/billing-return'
 import { Notice } from '../../primitives/Notice'
 import { BillingFundingRequest } from './BillingFundingRequest'
 
-const MemberSmsFunding = () => {
+/**
+ * A member cannot add credits, so they are offered UOA's request to whoever can, as one button. Without that
+ * action they are told who adds credits; nothing sends them to a page they cannot act on.
+ */
+const MemberFunding = ({ sms }: { sms: boolean }) => {
   const { t } = useTranslation('billing')
   const credits = useUoaBillingCredits()
   if (credits.isError) return (
@@ -15,7 +19,9 @@ const MemberSmsFunding = () => {
         disabled={credits.isFetching} onClick={() => { void credits.refetch() }}>{t('recovery.retry')}</button>
     </>
   )
-  return credits.data?.funding_request ? <BillingFundingRequest primary request={credits.data.funding_request} /> : null
+  if (!credits.data) return null
+  return credits.data.funding_request ? <BillingFundingRequest primary request={credits.data.funding_request} />
+    : <p>{t(sms ? 'recovery.smsMemberNext' : 'recovery.member')}</p>
 }
 
 /** The same credit refusal in a chat and in the Designer, with UOA-owned authority. */
@@ -41,19 +47,15 @@ export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = f
               {t('recovery.retry')}
             </button>
           </>
-        ) : capability.data ? (
+        ) : !capability.data ? null : canManage ? (
           <>
-            {sms ? <p>{t(canManage ? 'recovery.smsManagerNext' : 'recovery.smsMemberNext')}</p>
-              : !canManage && <p>{t('recovery.member')}</p>}
-            {sms && !canManage && <MemberSmsFunding />}
-            <Link className={`admin-button ${sms && !canManage ? 'admin-button-secondary' : 'admin-button-primary'}
-              max-w-full whitespace-normal justify-self-start`}
-              onClick={() => rememberBillingReturn(location.pathname)}
-              to={canManage ? '/admin/billing' : '/settings/usage'}>
-              {t(canManage ? sms ? 'recovery.addCredits' : 'recovery.manage' : 'recovery.viewUsage')}
+            {sms && <p>{t('recovery.smsManagerNext')}</p>}
+            <Link className="admin-button admin-button-primary max-w-full whitespace-normal justify-self-start"
+              onClick={() => rememberBillingReturn(location.pathname)} to="/admin/billing">
+              {t(sms ? 'recovery.addCredits' : 'recovery.manage')}
             </Link>
           </>
-        ) : null}
+        ) : <MemberFunding sms={sms} />}
       </div>
     </Notice>
   )

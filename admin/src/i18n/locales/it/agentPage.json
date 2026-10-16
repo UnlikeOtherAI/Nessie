@@ -44,7 +44,8 @@
     "researchGrant": "La ricerca viene concessa sulla pagina del servizio di ricerca.",
     "toolsAndApps": "Strumenti e app",
     "accountGrant": "Collega o ricollega i tuoi account per consentire all’agente di usarli quando glielo chiedi.",
-    "openAccounts": "Apri account collegati"
+    "openAccounts": "Apri account collegati",
+    "email": "Email"
   },
   "activity": {
     "conversations": "Conversazioni",
@@ -130,7 +131,8 @@
     "contextStrategy": "Contesto di lavoro",
     "contextStandard": "Standard",
     "contextManaged": "Gestito dall’agente",
-    "contextHelp": "Lascia che l’agente decida cosa conservare, abbreviare o recuperare mentre lavora. Può migliorare le attività lunghe; costo e qualità dipendono dal modello."
+    "contextHelp": "Lascia che l’agente decida cosa conservare, abbreviare o recuperare mentre lavora. Può migliorare le attività lunghe; costo e qualità dipendono dal modello.",
+    "nameRequired": "Dai un nome all’agente. Fino ad allora mantiene quello attuale."
   },
   "create": {
     "back": "Indietro",
@@ -174,11 +176,7 @@
     "discard": "Scarta le modifiche",
     "leaveBody": "Le modifiche a questo agente non sono state salvate.",
     "leaveTitle": "Scartare le modifiche?",
-    "stay": "Resta",
-    "allSaved": "Tutte le modifiche salvate.",
-    "saveChanges": "Salva modifiche",
-    "saving": "Salvataggio…",
-    "unsavedChanges": "Modifiche non salvate"
+    "stay": "Resta"
   },
   "settings": {
     "aiModels": "Modelli di intelligenza artificiale",
@@ -208,5 +206,20 @@
     "subAgents": "Sottoagenti",
     "todos": "Attività",
     "skills": "Competenze"
+  },
+  "proposal": {
+    "body": "L’assistente ha modificato: {{fields}}. Non viene salvato nulla finché non lo applichi.",
+    "apply": "Applica",
+    "discard": "Scarta",
+    "fields": {
+      "name": "il nome",
+      "role": "la descrizione breve",
+      "systemPrompt": "le istruzioni",
+      "speakingStyle": "lo stile",
+      "model": "il modello",
+      "effort": "l’impegno",
+      "contextStrategy": "il contesto di lavoro",
+      "voiceName": "la voce"
+    }
   }
 }

@@ -336,5 +336,12 @@
       "privateMaterial": "Odstraňte soukromé informace o lidech, zákaznících nebo týmu.",
       "uncertain": "Upřesněte pokyny nebo dodejte chybějící podklady a spusťte kontrolu znovu."
     }
+  },
+  "autosave": {
+    "saving": "Ukládání…",
+    "saved": "Uloženo",
+    "failed": "Nepodařilo se uložit.",
+    "retry": "Zkusit znovu",
+    "conflict": "Právě to upravil někdo jiný"
   }
 }

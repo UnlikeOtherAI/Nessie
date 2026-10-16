@@ -1,10 +1,5 @@
 {
   "catalog": {
-    "approved": "Aprobado por Nessie",
-    "approvedHelp": "Nessie ha probado la configuración de conexión mostrada durante el período de validez de la revisión.",
-    "madeByNessie": "Creado por Nessie",
-    "madeByNessieHelp": "Nessie es el autor. La autoría por sí sola no confirma compatibilidad ni seguridad.",
-    "notApproved": "Actualmente no está aprobada por Nessie.",
     "reviewDates": "Probada el {{tested}} · aprobación válida hasta {{expires}}",
     "reviewEvidence": "Leer la revisión",
     "unavailableForNewConnections": "Esta app no está disponible para nuevas conexiones. Puedes seguir gestionando las cuentas existentes.",
@@ -263,16 +258,14 @@
     "save": "Guardar clave"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Publicado por Nessie. La aprobación de una revisión vigente se muestra por separado.",
-    "verified": "Editor confirmado",
-    "verifiedHelp": "Confirmado por su editor. La aprobación de una revisión vigente de Nessie se muestra por separado.",
-    "community": "Comunidad",
-    "communityHelp": "Publicada por un miembro de la comunidad y no revisada por Nessie.",
-    "unknown": "Desconocido",
-    "unknownHelp": "Añadida por dirección; no se conoce al editor.",
     "blocked": "Bloqueada",
-    "blockedHelp": "Desactivada para esta organización."
+    "blockedHelp": "Desactivada para esta organización.",
+    "reviewed": "Revisada por Nessie",
+    "reviewedHelp": "Nessie revisó esta versión de la aplicación.",
+    "made": "Creada por Nessie",
+    "madeHelp": "Nessie creó esta aplicación.",
+    "notReviewed": "Sin revisar",
+    "notReviewedHelp": "Nessie no ha revisado esta aplicación. Conéctala solo si confías en quien la creó."
   },
   "agentAccess": {
     "assistant": "Asistente",
@@ -350,8 +343,6 @@
     "transportLabel": "Método de conexión",
     "transportHttp": "HTTP de flujo continuo",
     "transportSse": "SSE heredado",
-    "transportSave": "Guardar método",
-    "transportSaving": "Guardando…",
     "transportLoading": "Cargando conexión…",
     "transportLoadFailed": "No se pudo cargar esta conexión.",
     "transportSaveFailed": "No se pudo guardar el método de conexión.",
@@ -548,12 +539,6 @@
       "tooLarge": "Comprobación: Demasiado grande para comprobarlo por completo",
       "uncertain": "Comprobación: Contenido no confirmado",
       "unavailable": "Comprobación: No disponible"
-    },
-    "badgeHelp": {
-      "nessie_made": "Nessie creó o adaptó este contenido del catálogo.",
-      "nessie_approved": "Nessie recomienda esta versión del catálogo.",
-      "checked": "Esta versión del catálogo superó una comprobación completa del contenido contra la inyección de prompts.",
-      "public_unverified": "Esta versión del catálogo no tiene una comprobación del contenido actual superada."
     },
     "incompleteHelp": "Este editor necesita metadatos públicos completos de herramientas y recursos, sin acceso a cuentas ni plantillas de prompt sin resolver. Pide al editor un endpoint público compatible en los ajustes de transporte y compruébalo de nuevo. Los cambios guardados siguen disponibles; la clasificación puede cambiar si el texto no cambia.",
     "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."

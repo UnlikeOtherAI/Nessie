@@ -15,7 +15,6 @@ const output = resolve(REPO_ROOT, 'e2e/screenshots/computers-home')
 const SCREENS = [
   { headline: 'An agent in Nessie has no computer', name: 'home-install-first', query: 'state=first&os=mac' },
   { headline: 'coming soon', name: 'home-install-live', query: 'state=first&os=windows&downloads=live' },
-  { headline: 'from a terminal', name: 'home-cli', query: 'state=first&tab=cli' },
   { headline: 'other people set them up', name: 'home-computers-first', query: 'state=first&tab=computers' },
   { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
   { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },

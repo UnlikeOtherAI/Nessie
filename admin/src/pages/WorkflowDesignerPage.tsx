@@ -296,14 +296,10 @@ export const WorkflowDesignerPage = () => {
         saveError={graphIo.saveError ?? testRun.error}
         saveMessage={graphIo.saveMessage}
         workflowTemplateId={graphIo.workflowTemplateId}
-        autoSaveDraft={graphIo.autoSaveDraft}
-        onToggleAutoSaveDraft={() =>
-          graphIo.setAutoSaveDraft((currentValue) => !currentValue)
-        }
         hasWorkflowToSave={graphIo.hasWorkflowToSave}
         isSavingWorkflow={graphIo.isSavingWorkflow}
         onBack={graphIo.handleBack}
-        onSave={() => {
+        onCreate={() => {
           void graphIo.persistWorkflow('manual').catch(() => undefined)
         }}
         onTestRun={() => {

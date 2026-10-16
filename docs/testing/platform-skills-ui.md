@@ -93,17 +93,17 @@ Every readable agent has a Skills tab, also linked from About and Access. Run
 `pnpm --filter @nessie/admin test:e2e:agent-skills`, using the same port and
 browser environment above. Its
 transport uses the real Agent page, tab framework, shared catalogue and reader.
-It covers all-published and selected-only policy, explicit save/reload,
-inherited default exclusion and restoration, retained search after Back,
-empty search, stale-save conflict, built-in read-only policy, and the human
-source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
+It covers the two switches per skill saved as they are pressed (off as an
+exclusion while every skill is offered, back on as no choice, reading at the
+start of every task), the default shown on and marked “Added by Nessie”, its
+exclusion and restoration, reload, retained search after Back, empty search,
+a refused press drawn back after someone else's save, built-in read-only
+switches, and the human source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
 and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps
 the agent's identity and tabs while omitting unrelated telemetry and the
-Designer dock. Policy drafts use the existing agent leave guard.
-Conflict-only Reload latest refreshes the saved revision while retaining the
-person's choices for a deliberate Save. Losing live edit authority clears the
-draft. The journey also verifies staying after an unsaved departure and a
-withdrawn default that can be excluded.
+Designer dock. There is no draft and no leave guard: each press is saved,
+and the press after a conflict lands on the newer revision. The journey also
+verifies a withdrawn default that stays listed so it can be switched off.
 
 The 2026-10-13 verification ran locally on Windows Maxis in headless Chrome.
 The management journey passed at 1280 and 390 pixels; the agent journey passed

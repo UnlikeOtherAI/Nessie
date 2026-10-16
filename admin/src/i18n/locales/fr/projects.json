@@ -31,8 +31,7 @@
     "photo": "Photo",
     "uploadPhoto": "Importer une photo",
     "uploadFailed": "Échec de l’importation de la photo du projet",
-    "saveFailed": "Impossible de mettre à jour le projet",
-    "saveChanges": "Enregistrer les modifications"
+    "saveFailed": "Impossible de mettre à jour le projet"
   },
   "membersDialog": {
     "changeFailed": "Impossible d’effectuer cette modification.",
@@ -300,7 +299,6 @@
     "unarchive": "Restaurer",
     "restoreStatus": "Restaurer ({{status}})",
     "close": "Fermer",
-    "saveChanges": "Enregistrer les modifications",
     "createTask": "Créer la tâche",
     "priority": {
       "label": "Priorité",
@@ -344,7 +342,8 @@
     "typeLeavesEpic": "Il quittera « {{title}} »",
     "typeLeavesEpicAndSprint": "Il quittera « {{title}} » et son sprint",
     "typeLeavesSprint": "Il quittera son sprint",
-    "assigneeNotLinked": "L’assignation n’a pas pu être confirmée : ce compte n’est pas lié à la source. Vérifiez la personne assignée, puis choisissez une personne liée ou demandez au propriétaire de la connexion de vérifier Paramètres → Sources → Personnes."
+    "assigneeNotLinked": "L’assignation n’a pas pu être confirmée : ce compte n’est pas lié à la source. Vérifiez la personne assignée, puis choisissez une personne liée ou demandez au propriétaire de la connexion de vérifier Paramètres → Sources → Personnes.",
+    "titleRequired": "Un ticket a besoin d’un titre. D’ici là, il garde l’ancien."
   },
   "comments": {
     "connectionOwner": "le propriétaire de la connexion",
@@ -400,27 +399,24 @@
     "loading": "Chargement de la liste de contrôle…",
     "loadError": "Impossible de charger la liste de contrôle.",
     "empty": "Cette tâche n’a pas encore de liste de contrôle.",
-    "saved": "Enregistré.",
     "saveError": "La liste n’a pas pu être enregistrée.",
     "completeStep": "Terminer {{title}}",
     "resultFor": "Résultat pour {{title}}",
     "resultPlaceholder": "Qu’avez-vous trouvé ?",
-    "saving": "Enregistrement…",
-    "saveResult": "Enregistrer le résultat",
     "title": "Titre de la liste",
     "create": "Créer une liste",
-    "saveTitle": "Enregistrer le titre",
     "newStep": "Nouvelle étape",
     "addStep": "Ajouter une étape",
     "editStep": "Modifier l’étape",
     "stepTitle": "Titre de l’étape",
     "instructions": "Instructions",
-    "saveStep": "Enregistrer l’étape",
     "moveUp": "Déplacer {{title}} vers le haut",
     "moveDown": "Déplacer {{title}} vers le bas",
     "removeStep": "Supprimer {{title}}",
     "remove": "Supprimer",
-    "removeChecklist": "Supprimer la liste vide"
+    "removeChecklist": "Supprimer la liste vide",
+    "titleRequired": "Une liste a besoin d’un titre. D’ici là, elle garde l’ancien.",
+    "stepTitleRequired": "Une étape a besoin d’un titre. D’ici là, elle garde l’ancien."
   },
   "taskDescription": {
     "title": "Description",
@@ -595,8 +591,6 @@
     "watchersTell": "Avertir",
     "watchersPlaceholder": "Saisir un nom",
     "watchersAgentHint": "Les agents démarrent depuis le menu de la colonne : « Démarrer avec un agent… » sur une colonne du tableau.",
-    "watchersSaving": "Enregistrement…",
-    "watchersSave": "Enregistrer les observateurs",
     "stage": {
       "todo": "À faire",
       "in_progress": "En cours",
@@ -680,7 +674,8 @@
       "teamNameManaged": "Le nom de l’équipe est géré par votre fournisseur de connexion.",
       "membershipManaged": "L’appartenance au projet est gérée par votre fournisseur de connexion.",
       "generic": "Impossible d’enregistrer les modifications du projet. Réessayez."
-    }
+    },
+    "nameRequired": "Un projet a besoin d’un nom. D’ici là, il garde l’ancien."
   },
   "sourceSettings": {
     "signInError": "Impossible de démarrer la connexion",
@@ -785,10 +780,6 @@
     "general": "Général",
     "generalHelp": "Le tableau des tâches de l’équipe sans destination liée à un projet actif. L’import des projets sélectionnés exclut les tâches hors de votre sélection.",
     "allHelp": "Affiche les mêmes tâches dans ces tableaux. Chaque personne ne voit que les tâches auxquelles elle a accès.",
-    "saveHelp": "L’enregistrement applique ces destinations aux tâches déjà synchronisées et termine le travail dont les droits sur le projet changent. Les copies historiques sont conservées.",
-    "save": "Enregistrer les tableaux Linear",
-    "saving": "Enregistrement…",
-    "saved": "Tableaux Linear enregistrés.",
     "saveError": "Impossible d’enregistrer les tableaux Linear.",
     "invalidMove": "Cette tâche ne peut pas utiliser cet état Linear.",
     "moveHelp": "Seuls les états actuels du flux Linear de cette tâche peuvent être choisis.",
@@ -799,7 +790,12 @@
       "inactive": "Un projet Linear n’est plus en cours. Actualisez la liste des projets.",
       "publicationPending": "Terminez ou supprimez les publications de captures en attente avant de changer les destinations.",
       "permission": "Vous devez pouvoir gérer chaque projet de destination de cette équipe."
-    }
+    },
+    "create": "Créer les tableaux Linear",
+    "creating": "Création…",
+    "createHelp": "La création des tableaux lance l’import du travail Linear. Vous pourrez modifier chaque destination ensuite.",
+    "changeHelp": "Chaque modification s’applique aussitôt : les tâches déjà synchronisées suivent les nouvelles destinations, et le travail dont les droits sur le projet changent se termine. Les copies historiques sont conservées.",
+    "held": "Pas encore enregistré : choisissez au moins un projet Linear, donnez à chaque tableau un nom et un projet, et n’utilisez chaque tableau qu’une fois."
   },
   "fieldSettings": {
     "duplicateOption": "« {{label}} » est déjà une option de {{name}}.",
@@ -885,12 +881,8 @@
     "loading": "Chargement…",
     "history": "Historique",
     "addWidget": "Ajouter un widget",
-    "saving": "Enregistrement…",
     "done": "Terminé",
     "edit": "Modifier",
-    "conflict": "Une autre personne a réorganisé ce tableau de bord pendant votre modification. Votre disposition est conservée.",
-    "keepMine": "Garder la mienne",
-    "takeTheirs": "Prendre la leur",
     "noWidgets": "Aucun widget pour le moment",
     "emptyBody": "Demandez à votre assistant d’ajouter un widget ou connectez une source de données.",
     "addWidgetYourself": "Ajouter un widget vous-même",

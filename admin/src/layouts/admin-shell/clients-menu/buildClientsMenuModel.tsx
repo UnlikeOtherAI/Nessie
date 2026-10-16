@@ -116,7 +116,7 @@ export type ClientsMenuInput = {
   onCreateContact: () => void
   onCreateList: () => void
   onDeleteList: (id: string) => void
-  onRenameList: (id: string) => void
+
   pathname: string
   search: string
   t: { comms: TFunction<'comms'> }
@@ -147,7 +147,7 @@ export const buildClientsMenuModel = ({
   onCreateContact,
   onCreateList,
   onDeleteList,
-  onRenameList,
+
   pathname,
   search,
   t,
@@ -324,7 +324,7 @@ export const buildClientsMenuModel = ({
             ),
             menu: {
               items: [
-                { icon: 'pencil', id: `rename:${list.id}`, label: t.comms('menu.renameList'), onPress: () => onRenameList(list.id) },
+
                 {
                   icon: 'trash',
                   id: `delete:${list.id}`,

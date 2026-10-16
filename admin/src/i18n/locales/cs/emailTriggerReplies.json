@@ -1,10 +1,7 @@
 {
   "title": "Automatické odpovědi",
-  "explanation": "Pouze odpovědi tomuto registrovanému odesílateli, z přijímajícího účtu, v původním vlákně. Bez kopie, skryté kopie, přeposílání nebo nových e-mailů. Změna uložených pokynů vyžaduje nové schválení.",
   "loading": "Načítání oprávnění…",
   "failed": "Oprávnění se nepodařilo ověřit nebo uložit. Zkuste to znovu.",
-  "from": "Od",
-  "onlyReplyTo": "Odpovídat pouze komu",
   "project": "Informace projektu",
   "noProject": "Bez dalších informací projektu",
   "state": "Oprávnění",
@@ -16,14 +13,16 @@
   "durationforever": "Dokud nevypnu",
   "allow": "Povolit automatické odpovědi",
   "stop": "Zastavit automatické odpovědi",
-  "prepare": "Zkontrolovat oprávnění",
   "none": "Automatické odpovědi jsou vypnuté.",
-  "pending": "Čeká na kontrolu",
   "active": "Povoleno",
   "expired": "Vypršelo",
   "revoked": "Zastaveno",
   "unavailable": "Vyžaduje novou kontrolu",
   "conflict": "Nejprve zastavte stávající oprávnění pro tohoto odesílatele.",
   "reviewExisting": "Zkontrolovat stávající oprávnění",
-  "expires": "Končí"
+  "expires": "Končí",
+  "scope": "{{agent}} bude odpovídat na adresu {{sender}} z adresy {{account}}, ve stejném e-mailovém vlákně. Nikdy nikoho nepřidá do kopie ani nezačne nový e-mail.",
+  "asked": "{{agent}} žádá o automatické odpovědi na adresu {{sender}}.",
+  "allowRequest": "Povolit",
+  "decline": "Odmítnout"
 }

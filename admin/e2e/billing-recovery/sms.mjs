@@ -148,14 +148,18 @@ try {
       assert.equal(await editor.inputValue(), text, 'billing return preserves the exact reply')
       assert.equal(h.state.sent.length, 1, 'billing return never sends automatically')
     } else {
-      assert.equal(await recovery.getByRole('link', { name: h.copy.recovery.addCredits, exact: true }).count(), 0)
-      const request = recovery.getByRole('button', { name: h.requestLabel, exact: true })
-      await request.click()
-      await recovery.getByText(h.copy.credits.fundingRequestDelivered, { exact: true }).waitFor()
-      assert.deepEqual(h.state.requests, [{ body: {}, locale }])
+      // The sentence and one button: no link to a credits page the member cannot act on.
+      assert.equal(await recovery.getByRole('link').count(), 0)
+      const request = recovery.getByRole('button', { name: h.copy.credits.askForCredits, exact: true })
+      // Undelivered keeps the button, so it can be asked again; delivered, the button becomes the sentence.
       h.state.delivered = false
       await request.click()
       await recovery.getByText(h.copy.credits.fundingRequestNotDelivered, { exact: true }).waitFor()
+      h.state.delivered = true
+      await request.click()
+      await recovery.getByText(h.copy.credits.fundingRequestDelivered, { exact: true }).waitFor()
+      assert.equal(await request.count(), 0, 'Asked: the button is gone')
+      assert.deepEqual(h.state.requests, [{ body: {}, locale }, { body: {}, locale }])
       assert.equal(h.state.sent.length, 1, 'requesting funds does not retry SMS')
     }
     await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
@@ -199,12 +203,14 @@ try {
   h.credits.funding_request.disabled_reason = 'Contact your team administrator.'
   await h.page.reload()
   const recovery = h.page.getByTestId('billing-recovery')
-  const request = recovery.getByRole('button', { name: h.requestLabel, exact: true })
+  const request = recovery.getByRole('button', { name: h.copy.credits.askForCredits, exact: true })
   await request.waitFor()
   assert.ok(await request.isDisabled(), 'a disabled source action cannot submit a request')
   delete h.credits.funding_request
   await h.page.reload()
-  await recovery.getByRole('link', { name: h.copy.recovery.viewUsage, exact: true }).waitFor()
+  // Without UOA's action the member is told who adds credits, and sent nowhere.
+  await recovery.getByText(h.copy.recovery.smsMemberNext, { exact: true }).waitFor()
+  assert.equal(await recovery.getByRole('link').count(), 0)
   assert.equal(await request.count(), 0, 'an absent action is never invented')
   h.state.creditsError = true
   await h.page.reload()

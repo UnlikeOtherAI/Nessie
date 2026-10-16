@@ -9,9 +9,6 @@
     "noDecisions": "Zatím nic",
     "sentCount": "Odesláno: {{count}}",
     "askedCount": "Dotazů na vás: {{count}}",
-    "edit": "Upravit",
-    "save": "Uložit",
-    "cancel": "Zrušit",
     "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
     "empty": "Zatím nic.",
     "listLabel": "Oprávnění k akcím kalendáře",
@@ -459,11 +456,8 @@
       "actionFailed": "Nessie nemohla aktualizovat toto připojení k místní Ollamě. Zkuste to znovu.",
       "loadFailed": "Nepodařilo se načíst vaše připojení k místní Ollamě.",
       "loading": "Načítání připojení k místní Ollamě…",
-      "pairedExecutor": "Spárovaný executor",
-      "sharedCapacity": "Sdílená kapacita: {{count}}. Pozastavení platí pro všechny místní modely využívající tento prostředek.",
-      "parallelRequests": "Souběžné sdílené požadavky",
+      "sharedCapacity": "Tyto požadavky sdílejí všechny místní modely na tomto počítači. Pozastavení zastaví všechny.",
       "capacityFailed": "Nepodařilo se aktualizovat sdílenou kapacitu. Zkuste to znovu.",
-      "openExecutor": "Otevřít executor",
       "resume": "Obnovit místní modely",
       "pause": "Pozastavit místní modely",
       "disconnect": "Odpojit místní modely",
@@ -476,12 +470,10 @@
     },
     "chatgpt": {
       "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
-      "openComputer": "Otevřít počítač",
       "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
       "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
       "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",
       "loading": "Načítání počítačů s ChatGPT…",
-      "parallelRequests": "Souběžné požadavky",
       "capacityFailed": "Souběžné požadavky se nepodařilo změnit. Zkuste to znovu.",
       "resume": "Obnovit ChatGPT",
       "pause": "Pozastavit ChatGPT",
@@ -489,7 +481,10 @@
       "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
       "disconnectTitle": "Odpojit ChatGPT od Nessie?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Otevřít počítač",
+    "advanced": "Pokročilé",
+    "requestsAtOnce": "Požadavky najednou"
   },
   "accountsPresentation": {
     "statusConnected": "Připojeno",
@@ -810,19 +805,19 @@
     "description": "Pokud je poskytovatel podporuje, přijímejte okamžité aktualizace a pravidelně kontrolujte zmeškanou poštu.",
     "interval": "Interval kontroly (minuty, volitelné)",
     "defaultHint": "Prázdné pole znamená kontrolu každých 10 minut. Zvolte 1–1440 minut.",
-    "save": "Uložit",
-    "saved": "Uloženo.",
     "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
     "everyMinutes": "Kontrola každých {{minutes}} minut."
   },
   "mailAutomation": {
     "title": "Akce složek",
-    "description": "Vyberte agenta, který čte nové e-maily. Zdědit použije výchozí nastavení celé schránky. Stávající oznámení a odpovědi v Klientech mají samostatná nastavení.",
+    "description": "Vyberte agenta, který čte nové e-maily. Nevyžádaná pošta, Odeslaná pošta a Koš se přeskakují, pokud pro složku nenastavíte jinak.",
     "default": "Celá schránka",
-    "inherit": "Zdědit",
+    "inherit": "Stejně jako celá schránka",
     "none": "Žádná akce",
     "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění.",
     "clientsResponder": "Odpovědi v Klientech jsou samostatně nastavené pro {{name}}. Výběr příchozího agenta předá nové zprávy této složky tomuto agentovi. Žádná akce zachová nastavené odpovědi v Klientech.",
-    "manageClients": "Spravovat odpovědi v Klientech"
+    "manageClients": "Spravovat odpovědi v Klientech",
+    "differentForFolder": "Jinak pro složku…",
+    "add": "Přidat"
   }
 }

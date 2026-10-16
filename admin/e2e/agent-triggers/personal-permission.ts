@@ -13,8 +13,20 @@ const trigger: AgentTriggerRecord = { id: PERSONAL_TRIGGER, agentId: '60000000-0
   status: 'active', targetChannelId: '60000000-0000-4000-8000-000000000002',
   createdAt: '2026-10-14T09:00:00.000Z', updatedAt: '2026-10-14T09:00:00.000Z' }
 
+// The computer's own agreement, given there while this page waits for it.
+;(window as unknown as { __personalPermissionFixture: { agree: () => void } }).__personalPermissionFixture = {
+  agree: () => { if (status === 'local_consent_required') status = 'needs_authorization' },
+}
+const stamp = '2026-10-14T09:00:00.000Z'
+const availability = { availability: 'online', reason: 'online', revision: 1, serverTime: stamp,
+  validUntil: '2099-01-01T00:00:00.000Z', inference: { provider: 'executor/chatgpt',
+    source: { kind: 'chatgpt', profileId: '60000000-0000-4000-8000-000000000090' },
+    hostId: '60000000-0000-4000-8000-000000000091', executorId: '60000000-0000-4000-8000-000000000092',
+    computerLabel: 'Studio Mac', modelName: 'gpt-5' } }
+
 export const personalPermissionGet = (path: string): unknown => {
   if (params.get('scenario') !== 'personal-permission') return undefined
+  if (path === `/api/agents/${trigger.agentId}/availability`) return availability
   if (path === '/api/triggers') return [trigger]
   if (path === `/api/triggers/${PERSONAL_TRIGGER}`) return trigger
   if (path === `/api/triggers/${PERSONAL_TRIGGER}/history`) return []

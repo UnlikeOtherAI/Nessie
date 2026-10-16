@@ -1,21 +1,35 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import type { AutosaveState } from '../../../hooks/useAutosave'
 import { Notice } from '../../primitives/Notice'
 import { Switch } from '../../primitives/Switch'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 
-/** Metadata and the save act of the shared builder; derived sources own their state elsewhere. */
+/**
+ * Metadata and the closing row of the shared builder. A create ends with
+ * Cancel and Create trigger; a saved trigger saves as it changes, so its row
+ * is the one save status and Close. Derived sources own their state elsewhere.
+ */
 export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
-  managedEmailSource, saveBlocked, joinChannelId, onCancel }: {
+  managedEmailSource, saveBlocked, joinChannelId, onCancel, autosave }: {
   form: TriggerFormState; setForm: Dispatch<SetStateAction<TriggerFormState>>; error: string | null
   submitting: boolean; mode: 'edit' | 'create'; managedEmailSource: boolean; onCancel: () => void
   saveBlocked?: boolean
   joinChannelId?: string | null
+  autosave?: { state: AutosaveState; held: boolean; retry: () => void }
 }) => {
   const { t } = useTranslation('triggers')
+  const { t: commonText } = useTranslation('common')
   const joinLink = useRef<HTMLAnchorElement>(null)
   useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
+  const join = joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
+    to={'/channels/' + joinChannelId}>
+    {t('emailReceived.openChannelToJoin')}
+  </Link> : null
+  // An edit's refusal is said on its status line; a rule it is waiting on, like a create's, above it.
+  const notice = error && (mode === 'create' || autosave?.held)
   return <>
     {!managedEmailSource ? <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="trigger-description">
@@ -25,27 +39,30 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         onChange={event => setForm(current => ({ ...current, description: event.target.value }))}
         placeholder={t('editor.notesPlaceholder')} />
     </div> : null}
-    {error ? <Notice padding="lg" radius="xl" role="alert" tone="danger">{error}
-      {joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
-        to={'/channels/' + joinChannelId}>
-        {t('emailReceived.openChannelToJoin')}
-      </Link> : null}
+    {notice ? <Notice padding="lg" radius="xl" role="alert" tone="danger">{error}
+      {mode === 'create' ? join : null}
     </Notice> : null}
-    <div className="flex items-center justify-between gap-3 pt-1">
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
       {!managedEmailSource ? <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
         <Switch checked={form.enabled} label={form.enabled ? t('editor.disableTrigger') : t('editor.enableTrigger')}
           onChange={next => setForm(current => ({ ...current, enabled: next }))} />
         {t('editor.enabled')}
       </label> : null}
-      <div className="ml-auto flex gap-2">
+      {mode === 'edit' && autosave ? <div className="ml-auto flex items-center gap-3">
+        <SaveStatus error={autosave.state === 'failed' ? error : null} onRetry={autosave.retry}
+          state={autosave.held ? 'idle' : autosave.state} />
+        <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">
+          {commonText('close')}
+        </button>
+      </div> : <div className="ml-auto flex gap-2">
         <button className="admin-button admin-button-secondary" disabled={submitting} onClick={onCancel} type="button">
           {t('editor.cancel')}
         </button>
         <button className="admin-button admin-button-primary" disabled={submitting || saveBlocked} type="submit">
-          {submitting ? t(mode === 'edit' ? 'editor.saving' : 'editor.creating')
-            : t(mode === 'edit' ? 'editor.saveChanges' : 'editor.createTrigger')}
+          {submitting ? t('editor.creating') : t('editor.createTrigger')}
         </button>
-      </div>
+      </div>}
     </div>
+    {mode === 'edit' ? join : null}
   </>
 }

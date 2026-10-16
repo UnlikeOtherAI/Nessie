@@ -37,7 +37,8 @@ type FileNodeViewerProps = {
    * still download the bytes they uploaded.
    */
   onOpenAsSpreadsheet?: () => void
-  onSaveMarkdown?: (markdown: string, baseVersionId: string) => Promise<void>
+  /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
+  onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void
 }
 
@@ -292,13 +293,13 @@ export const FileNodeViewer = ({
       {markdownEditorOpen && markdownEditorBaseVersionId && onSaveMarkdown ? (
         <MarkdownFileEditorDialog
           baseVersionId={markdownEditorBaseVersionId}
-          downloadPath={versionDownloadPath(page.id, markdownEditorBaseVersionId)}
           filename={page.title}
           onClose={() => {
             setMarkdownEditorOpen(false)
             setMarkdownEditorBaseVersionId(null)
           }}
           onSave={onSaveMarkdown}
+          pageId={page.id}
           token={token}
         />
       ) : null}

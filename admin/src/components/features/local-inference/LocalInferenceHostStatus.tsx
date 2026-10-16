@@ -7,6 +7,8 @@ import {
   useLocalInferenceHosts,
   type LocalInferenceHost,
 } from '../../../facades/local-inference/hooks'
+import { useExecutors } from '../../../facades/executors/hooks'
+import { Disclosure } from '../../shared/Disclosure'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -36,6 +38,8 @@ export const LocalInferenceHostStatus = ({
   const { t } = useTranslation('settingsConnections')
   const { t: agentT } = useTranslation('agents')
   const hosts = useLocalInferenceHosts()
+  // A host is named for the computer it runs on, the name its owner gave it.
+  const computers = useExecutors()
   const action = useLocalInferenceHostAction()
   const capacity = useLocalInferenceCapacity()
   const [actionError, setActionError] = useState<string | null>(null)
@@ -54,6 +58,12 @@ export const LocalInferenceHostStatus = ({
       ? t('localInference.host.onlineNoModels')
       : t('localInference.host.onlineReady')
   }
+  // Until the computers list answers, the row names nothing rather than the
+  // placeholder its host was enrolled with.
+  const hostName = (host: LocalInferenceHost): string | null => host.transport === 'desktop'
+    ? t('localOllama.desktopLabel')
+    : computers.isPending ? null
+      : computers.data?.find((computer) => computer.id === host.executorId)?.label ?? host.displayLabel
   const availabilityLabel = (host: LocalInferenceHost): string => host.availability === 'online'
     ? t('localInference.host.onlineLabel')
     : host.availability === 'offline' ? t('localInference.host.offlineLabel') : t('localInference.host.unknownLabel')
@@ -96,31 +106,15 @@ export const LocalInferenceHostStatus = ({
               >
                 <div>
                   <p className="text-sm font-medium text-[color:var(--tx)]">
-                    {role === 'chatgpt' ? host.displayLabel
-                      : host.transport === 'desktop' ? t('localOllama.desktopLabel')
-                      : t('localInference.host.pairedExecutor')} · {availabilityLabel(host)}
+                    {[hostName(host), availabilityLabel(host)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">{hostCopy(host)}</p>
                   {role === 'chatgpt' ? <PersonalPlanUsage /> : null}
-                  {host.resource && role === 'local_weights' ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                    {t('localInference.host.sharedCapacity', { count: host.resource.capacity })}
-                  </p> : null}
                 </div>
                 <div className="flex flex-wrap items-end gap-2">
-                  {host.resource ? <FormField label={t(`${sourceWords}.parallelRequests`)}>
-                    <Select disabled={capacity.isPending} onChange={(event) => {
-                      setActionError(null)
-                      capacity.mutate({ hostId: host.id, capacity: Number(event.target.value) }, {
-                        onError: () => setActionError(t(`${sourceWords}.capacityFailed`)),
-                      })
-                    }} value={host.resource.capacity}>
-                      {Array.from({ length: 16 }, (_, index) => index + 1).map((value) =>
-                        <option key={value} value={value}>{value}</option>)}
-                    </Select>
-                  </FormField> : null}
                   {executorId === undefined && host.transport === 'executor' && host.executorId ? (
                     <Link className="admin-button admin-button-secondary" to={`/admin/computers/${host.executorId}`}>
-                      {t(role === 'chatgpt' ? 'localInference.chatgpt.openComputer' : 'localInference.host.openExecutor')}
+                      {t('localInference.openComputer')}
                     </Link>
                   ) : null}
                   {host.status !== 'revoked' ? (
@@ -142,6 +136,25 @@ export const LocalInferenceHostStatus = ({
                     {t(`${sourceWords}.disconnect`)}
                   </button>
                 </div>
+                {/* How many requests the computer takes at once is rarely changed. */}
+                {host.resource ? (
+                  <div className="basis-full">
+                    <Disclosure label={t('localInference.advanced')}>
+                      <FormField label={t('localInference.requestsAtOnce')}
+                        {...(role === 'local_weights' ? { help: t('localInference.host.sharedCapacity') } : {})}>
+                        <Select className="max-w-[8rem]" disabled={capacity.isPending} onChange={(event) => {
+                          setActionError(null)
+                          capacity.mutate({ hostId: host.id, capacity: Number(event.target.value) }, {
+                            onError: () => setActionError(t(`${sourceWords}.capacityFailed`)),
+                          })
+                        }} value={host.resource.capacity}>
+                          {Array.from({ length: 16 }, (_, index) => index + 1).map((value) =>
+                            <option key={value} value={value}>{value}</option>)}
+                        </Select>
+                      </FormField>
+                    </Disclosure>
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

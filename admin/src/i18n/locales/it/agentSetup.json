@@ -99,8 +99,6 @@
     "restrictDetail": "Attivo: il selettore di modelli completo elenca i livelli al posto di tutti i modelli. Disattivo: elenca tutti i modelli e la configurazione semplice offre comunque i livelli.",
     "lock": "Le organizzazioni non possono impostare livelli propri",
     "lockDetail": "Tutte le organizzazioni e i team usano questi. Altrimenti un proprietario o un amministratore può impostarne di propri.",
-    "save": "Salva i livelli",
-    "saved": "Livelli di modello predefiniti salvati.",
     "saveFailed": "Impossibile salvare i livelli. Non è stato modificato nulla.",
     "loading": "Caricamento dei livelli di modello predefiniti…",
     "loadFailed": "Impossibile caricare i livelli di modello predefiniti.",

@@ -1,31 +1,51 @@
 # Owner-scoped automatic email replies
 
 Automatic replies for a private Personal Assistant live in an **Email received**
-trigger. The trigger detail owns the permission review; its setup builder and
-the assistant's request card are the in-context doorways. Existing account
+trigger. The trigger detail owns the permission; its setup builder and the
+assistant's request card are the in-context doorways. Existing account
 notification triggers and their instructions remain intact. No polling engine,
 global mail grant or inferred consent is added.
 
 The owner chooses a registered receiving account and one registered
-correspondent under **Only reply to**. From is always the receiving account;
-the correspondent is the pinned To address. Private SMTP/IMAP and native Google
+correspondent under **Reply only to emails from**, which lists addresses only
+and appears only for Prepare a reply and Reply automatically (Review reads every
+sender). From is always the receiving account ("Replies are sent from …"); the
+correspondent is the pinned To address. Private SMTP/IMAP and native Google
 accounts support this permission. Microsoft continues to offer its existing
 review path. Shared Clients mail uses the existing Clients responder role and
 customer receipt, never this private permission.
 
+**For the owner, creating the watch is the approval.** With Reply automatically
+chosen, the builder states the terms in one sentence ("{agent} will reply to {address} from
+{address}, in the same email thread. It never copies anyone in or starts new
+emails.") beside **Allow for** (30 days by default). **Create trigger** calls the setup writer,
+then the existing request route for that watch's current scope, then the
+existing approve route for exactly that request with the chosen duration. A
+refused request or approval leaves the dialog open with its reason; pressing it
+again reuses the same saved watch. An Edit keeps the saved mailbox, address and
+behaviour (it saves its other fields as they change), so a later approval is the
+trigger page's one press. When the trigger's permission is off — never
+allowed, stopped, expired or invalidated by an edit — the trigger detail offers
+the same one press (**Allow automatic replies**, with optional project
+information and **Allow for**).
+
 The assistant may read, request or stop the owner's permission through
 `email_trigger_reply_permission_read`, `_request` and `_revoke`, on a live turn
 in the owner's private PA or Agent Designer conversation. A request is pending;
-only the owner can activate it through the exact trigger review. The review
-card's **Review permission** action is navigation only: it opens that trigger
-without answering or claiming the card, posting a reply or waking the agent.
-Only **Allow automatic replies** in the owner review activates permission.
+only the owner can activate it. The trigger detail answers it in one line,
+"{agent} asked to reply automatically to {address}.", with **Allow for**,
+**Allow** and **Decline** (Decline is the existing revoke). The review card's
+**Review permission** action is navigation only: it opens that trigger without
+answering or claiming the card, posting a reply or waking the agent. Only the
+owner's own press — **Create trigger**, **Allow automatic replies** or **Allow** — calls the
+approve route, which refuses agent actors and paired credentials.
 Only an active grant shows **Ends** or an indefinite duration; a pending or
 invalidated request never appears allowed until the owner grants it.
 The request tool delivers this single card; the assistant does not repeat the
 same instructions as another prose message.
-The review names From, To, saved instructions, optional selected project information and
-duration. Agent credentials cannot activate it. The permission is product data:
+Every state names From, To and the saved instructions; an active or requested
+permission also names its project information, and an allow names its duration.
+Agent credentials cannot activate it. The permission is product data:
 it stores stable UOA references and authorization terms, never human profile
 copies or credentials.
 

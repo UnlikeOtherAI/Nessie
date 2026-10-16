@@ -1,10 +1,7 @@
 {
   "title": "Risposte automatiche",
-  "explanation": "Solo risposte a questo mittente registrato, dal tuo account di ricezione, nella conversazione originale. Nessuna copia, copia nascosta, inoltro o nuova email. Le modifiche alle istruzioni richiedono una nuova verifica.",
   "loading": "Caricamento autorizzazione…",
   "failed": "Impossibile verificare o salvare l’autorizzazione. Riprova.",
-  "from": "Da",
-  "onlyReplyTo": "Rispondi solo a",
   "project": "Informazioni del progetto",
   "noProject": "Nessuna ulteriore informazione del progetto",
   "state": "Autorizzazione",
@@ -16,14 +13,16 @@
   "durationforever": "Finché non interrompo",
   "allow": "Consenti risposte automatiche",
   "stop": "Interrompi risposte automatiche",
-  "prepare": "Verifica autorizzazione",
   "none": "Le risposte automatiche sono disattivate.",
-  "pending": "In attesa della tua verifica",
   "active": "Consentito",
   "expired": "Scaduto",
   "revoked": "Interrotto",
   "unavailable": "Richiede nuova verifica",
   "conflict": "Interrompi prima l’autorizzazione esistente per questo mittente.",
   "reviewExisting": "Verifica autorizzazione esistente",
-  "expires": "Termina"
+  "expires": "Termina",
+  "scope": "{{agent}} risponderà a {{sender}} da {{account}}, nello stesso thread e-mail. Non mette mai nessuno in copia e non inizia nuove e-mail.",
+  "asked": "{{agent}} ha chiesto di rispondere automaticamente a {{sender}}.",
+  "allowRequest": "Consenti",
+  "decline": "Rifiuta"
 }

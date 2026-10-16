@@ -32,9 +32,7 @@
     "off": "Disattivata",
     "to_hubspot": "Verso HubSpot",
     "from_hubspot": "Da HubSpot",
-    "both": "Entrambe le direzioni",
-    "save": "Salva direzioni",
-    "saved": "Direzioni e corrispondenze dei campi salvate."
+    "both": "Entrambe le direzioni"
   },
   "groups": {
     "companies": "Aziende",

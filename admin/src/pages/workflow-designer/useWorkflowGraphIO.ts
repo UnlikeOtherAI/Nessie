@@ -95,7 +95,6 @@ export const useWorkflowGraphIo = ({
   // validation error doesn't turn into a request loop; manual save always retries.
   const lastFailedSignatureRef = useRef<string | null>(null)
 
-  const [autoSaveDraft, setAutoSaveDraft] = useState(true)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -356,7 +355,9 @@ export const useWorkflowGraphIo = ({
   }, [saveMessage])
 
   useEffect(() => {
-    if (!autoSaveDraft || isDraggingNode) {
+    // A workflow always saves as it changes (a new one into its local draft
+    // until Create); only a drag in progress waits for the drop.
+    if (isDraggingNode) {
       return
     }
 
@@ -410,7 +411,6 @@ export const useWorkflowGraphIo = ({
     }
   }, [
     contentContext,
-    autoSaveDraft,
     connections,
     hasUnsavedChanges,
     isDraggingNode,
@@ -441,8 +441,6 @@ export const useWorkflowGraphIo = ({
   )
 
   return {
-    autoSaveDraft,
-    setAutoSaveDraft,
     keepMyWorkflow,
     takeTheirWorkflow,
     versionConflict,

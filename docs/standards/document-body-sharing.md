@@ -1,9 +1,11 @@
 # Sharing one published document body
 
-The document reader owns **Review published sharing**, also available after a
-version was published. A person reviews the exact published text, version and
-named project, then explicitly chooses **Share this body with project**. Opening
-or closing review grants nothing. Publication alone still retains source
+The document reader owns **Let {project} read this**, also available after a
+version was published. Its dialog asks "Let everyone in {project} read version
+{n}?" over the exact published text, says who will see it, that allowed email
+replies can quote it, that drafts and source files stay private and that a new
+version asks again, and the person explicitly chooses **Share**. Opening or
+closing it grants nothing. Publication alone still retains source
 restrictions. There is no implicit migration or release of existing documents.
 
 The release reuses `DisclosureGrant`, with an exact knowledge-version subject
@@ -27,7 +29,7 @@ Its response names the exact body, version, project and body/basis hashes. `POST
 to that same route accepts only versionId, projectId, contentHash and basisHash.
 A stale or different publication/body/basis is refused. Revocation uses the
 existing owner-only `DELETE /api/disclosure-grants/:grantId` lifecycle and the
-Review surface's **Stop sharing this body** action.
+same dialog's **Stop sharing** action.
 
 Every use rechecks the live grant, publisher's current source access, project
 entitlement, selected team, page/space visibility and current published pointer.
@@ -45,8 +47,8 @@ transport locks; grant/publication/source mutations cannot race the final check.
 Ordinary email still needs its exact human Send. The release never grants an
 email recipient, mailbox, model host, or standing source permission.
 
-Agents may point a person to the existing document and explain **Review
-published sharing**; no MCP verb approves release. `kb_list` reports no readable
+Agents may point a person to the existing document and explain **Let {project}
+read this**; no MCP verb approves release. `kb_list` reports no readable
 published pages in the current scope, rather than claiming a project is empty.
 Existing `kb_search.projectId` is the explicit project filter. Local inference
 `source_not_allowed` produces a source-permission notice; it never retries a

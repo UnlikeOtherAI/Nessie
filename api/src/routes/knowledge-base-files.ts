@@ -274,16 +274,20 @@ export const registerKnowledgeBaseFileRoutes = (
 
     const file = await requireFilePart(request, reply)
     if (!file) return reply
-    const baseVersionField = file.fields.baseVersionId
-    const baseVersionValue = !Array.isArray(baseVersionField)
-      && baseVersionField
-      && 'value' in baseVersionField
-      ? baseVersionField.value
-      : undefined
-    const expectedLatestVersionId = z.string().uuid().optional().safeParse(baseVersionValue)
+    const fieldValue = (name: string) => {
+      const field = file.fields[name]
+      return !Array.isArray(field) && field && 'value' in field ? field.value : undefined
+    }
+    const expectedLatestVersionId = z.string().uuid().optional().safeParse(fieldValue('baseVersionId'))
     if (!expectedLatestVersionId.success) {
       return sendApiError(reply, 400, 'INVALID_BASE_VERSION', 'baseVersionId must be a UUID')
     }
+    // The Markdown editor autosaves: `false` collapses into the person's open
+    // version inside ten quiet minutes, `true` (leaving the editor) seals it.
+    // Absent, an upload is its own version (version-collapse.ts).
+    const version = z.enum(['true', 'false']).optional().safeParse(fieldValue('version'))
+    if (!version.success) return sendApiError(reply, 400, 'INVALID_VERSION_INTENT', 'version must be true or false')
+    const versionIntent = version.data === undefined ? undefined : version.data === 'true' ? 'version' : 'autosave'
     const mime = file.mimetype || 'application/octet-stream'
     const filename = file.filename || 'upload.bin'
     const markdownUpload = isMarkdownAttachment({ filename, mime })
@@ -333,6 +337,7 @@ export const registerKnowledgeBaseFileRoutes = (
             authorId: actorContext.actor.actorId,
             authorType: actorAuthorType(actorContext),
             expectedLatestVersionId: expectedLatestVersionId.data,
+            ...(versionIntent ? { versionIntent } : {}),
           })
           if (!version) throw new FileVersionPageNotFound()
           return version
@@ -363,18 +368,25 @@ export const registerKnowledgeBaseFileRoutes = (
       sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
       return reply
     }
-    const { attachmentId, row: version } = outcome
-    if (!markdownUpload) {
+    const { attachmentId, row: { releasedAttachmentId, ...written } } = outcome
+    // Committed: bytes no version names any more — the replaced open version's,
+    // or this upload's own when it matched the page — leave through FileService.
+    if (releasedAttachmentId) {
+      await fileService.delete(releasedAttachmentId, actorContext.tenant.organizationId,
+        attributionFromActorContext(actorContext))
+        .catch((error: unknown) => request.log.warn({ err: error, releasedAttachmentId }, 'released file bytes stayed'))
+    }
+    if (!markdownUpload && written.attachmentId === attachmentId) {
       await enqueueKnowledgeExtract(prisma, {
         organizationId: actorContext.tenant.organizationId,
         pageId,
-        versionId: version.id,
+        versionId: written.id,
         attachmentId,
         filename,
         mime,
       })
     }
-    return reply.code(201).send(createApiResponse(version))
+    return reply.code(201).send(createApiResponse(written))
   })
 
   // ─── Download a specific version's file ───────────────────────────────────

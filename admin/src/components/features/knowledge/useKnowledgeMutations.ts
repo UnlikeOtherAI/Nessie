@@ -52,7 +52,6 @@ export const useKnowledgeMutations = ({
     selectedSpaceId,
     selectSpace,
     setEditor,
-    setSpaceSettingsOpen,
   } = navigation
 
   const createSpaceMutation = useCreateKnowledgeSpace()
@@ -90,9 +89,9 @@ export const useKnowledgeMutations = ({
     input: Omit<UpdateSpaceInput, 'spaceId'>,
   ): Promise<void> => {
     if (!selectedSpaceId) return
+    // Each setting saves on its own; the dialog stays open until it is closed.
     await updateSpaceMutation.mutateAsync({ spaceId: selectedSpaceId, ...input })
-    setSpaceSettingsOpen(false)
-  }, [selectedSpaceId, setSpaceSettingsOpen, updateSpaceMutation])
+  }, [selectedSpaceId, updateSpaceMutation])
 
   const savePage = useCallback(async (
     input: SavePageInput, publish = false, attempt?: PageSaveAttempt,
@@ -192,7 +191,6 @@ export const useKnowledgeMutations = ({
     savePending: createPageMutation.isPending || updatePageMutation.isPending || publishPageMutation.isPending
       || recoverCreationMutation.isPending,
     updateSpace,
-    updateSpacePending: updateSpaceMutation.isPending,
   }), [
     archivePage,
     archivePageMutation.isPending,
@@ -208,6 +206,5 @@ export const useKnowledgeMutations = ({
     savePage,
     updatePageMutation.isPending,
     updateSpace,
-    updateSpaceMutation.isPending,
   ])
 }

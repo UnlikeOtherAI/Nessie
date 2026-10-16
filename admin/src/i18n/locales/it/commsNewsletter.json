@@ -5,7 +5,6 @@
     "duplicate": "Duplica",
     "more": "Altro",
     "preview": "Anteprima",
-    "rename": "Rinomina",
     "resend": "Reinvia…",
     "viewEmail": "Visualizza email",
     "retry": "Riprova"
@@ -246,11 +245,6 @@
     "defaultName": "{{name}} (copia)",
     "confirm": "Crea bozza",
     "failed": "Non è stato possibile creare la copia. Riprova."
-  },
-  "rename": {
-    "title": "Rinomina campagna",
-    "confirm": "Rinomina",
-    "failed": "Non è stato possibile cambiare il nome. Riprova."
   },
   "template": {
     "title": "Salva come modello",
@@ -947,5 +941,9 @@
     "lead": "Un layout, un modello, uno dei tuoi modelli salvati o una campagna passata. Nell’editor puoi cambiare tutto.",
     "open": "Apri l’editor",
     "failed": "Non è stato possibile iniziare l’email. Riprova."
+  },
+  "rename": {
+    "label": "Rinomina campagna",
+    "failed": "Non è stato possibile cambiare il nome."
   }
 }

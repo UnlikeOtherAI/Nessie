@@ -1,48 +1,61 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { AppDetailRecord } from '@nessie/schemas'
 
 import { useCorrectCustomAppTransport, useCustomAppTransport } from '../../../facades/apps/transport-hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { appText } from '../../../i18n/apps'
 import { Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
+import { SaveStatus } from '../../shared/SaveStatus'
 
+/**
+ * The way Nessie talks to the app's address. Choosing one saves it
+ * (docs/standards/design-system.md → "Settings save as they change"); a
+ * refusal puts back the one in use and says why.
+ */
 const TransportForm = ({ appId, current, url }: {
   appId: string
   current: 'http' | 'sse'
   url: string
 }) => {
   const [transport, setTransport] = useState(current)
+  const [base, setBase] = useState(current)
+  // The method in use moved — this page's write landing, or somebody else's: the select follows it.
+  if (base !== current) {
+    setBase(current)
+    setTransport(current)
+  }
   const [error, setError] = useState<string | null>(null)
   const correct = useCorrectCustomAppTransport()
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
-    correct.mutate({ appId, transport }, {
-      onError: (cause) => setError(formErrorMessage(cause, appText('manage.transportSaveFailed'))),
-    })
-  }
+  const autosave = useAutosave<{ transport: 'http' | 'sse' }>(
+    (change) => correct.mutateAsync({ appId, transport: change.transport }),
+    (_change, cause) => {
+      setError(formErrorMessage(cause, appText('manage.transportSaveFailed')))
+      setTransport(current)
+    },
+  )
 
   return (
-    <form className="grid gap-3" onSubmit={submit}>
+    <div className="grid gap-3">
       <p className="text-sm text-[color:var(--tx2)]">{appText('manage.transportExplanation')}</p>
       <div className="min-w-0 text-sm">
         <span className="text-[color:var(--tx2)]">{appText('manage.transportAddress')}</span>
         <p className="break-all text-[color:var(--tx)]" data-testid="app-transport-address">{url}</p>
       </div>
       <FormField label={appText('manage.transportLabel')}>
-        <Select onChange={(event) => setTransport(event.target.value as 'http' | 'sse')} value={transport}>
+        <Select onChange={(event) => {
+          const next = event.target.value as 'http' | 'sse'
+          setTransport(next)
+          setError(null)
+          if (next !== current) autosave.save({ transport: next })
+        }} value={transport}>
           <option value="http">{appText('manage.transportHttp')}</option>
           <option value="sse">{appText('manage.transportSse')}</option>
         </Select>
       </FormField>
-      {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-      <div>
-        <button className="admin-button admin-button-primary" disabled={correct.isPending || transport === current} type="submit">
-          {correct.isPending ? appText('manage.transportSaving') : appText('manage.transportSave')}
-        </button>
-      </div>
-    </form>
+      <SaveStatus error={error} onRetry={autosave.retry} state={autosave.state} />
+    </div>
   )
 }
 
@@ -54,5 +67,5 @@ export const AppTransportControl = ({ app }: { app: AppDetailRecord }) => {
   if (!transport.data) {
     return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.transportLoadFailed')}</p>
   }
-  return <TransportForm appId={app.id} current={transport.data.transport} key={`${app.id}:${transport.data.transport}`} url={transport.data.url} />
+  return <TransportForm appId={app.id} current={transport.data.transport} key={app.id} url={transport.data.url} />
 }

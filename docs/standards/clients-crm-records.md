@@ -212,11 +212,19 @@ and browser coverage is in [the testing guide](../testing/clients-crm-records.md
 
 Contacts' Lifecycle stage dropdown filters the list and offers **Edit those
 lifecycle stages** to team CRM administrators. The same control is used for a
-record's lifecycle field. The shared dialog lists the live stages; pressing a
-name starts inline text editing, pressing its mark opens the Font Awesome
-icon choices (the existing signpost remains the default), and the colour
-control updates its colour. Each colour swatch aligns directly under its icon,
-and its hex value under the stage name. Save applies the draft; Cancel discards it.
+record's lifecycle field. The shared dialog lists the live stages, one row
+each: its mark, its name, its colour swatch and Remove. Pressing a name starts
+inline text editing, pressing its mark opens the icon choices (the existing
+signpost remains the default), and the swatch opens the OS colour picker. The
+stages save as they change ([design system](design-system.md)): a rename when
+the name is left, on Enter or once typing rests, an icon or colour as it is
+picked, an added or removed stage at once. Each write sends the whole stage
+list with the authority and schema versions it was judged against, re-read
+after the dialog's own write; a refusal because the CRM changed meanwhile
+reloads the live stages and says "Updated by someone else just now". A list
+with no stage or an unnamed stage is held, with its rule shown, until it
+holds. A provider confirmation shows inline with Confirm. The dialog has only
+Close.
 Creating a record keeps schema administration on the directory's dropdown.
 
 Stage keys stay stable through renames. Removing an option archives it in

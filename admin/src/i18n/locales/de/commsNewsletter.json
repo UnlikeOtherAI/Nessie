@@ -5,7 +5,6 @@
     "duplicate": "Duplizieren",
     "more": "Mehr",
     "preview": "Vorschau",
-    "rename": "Umbenennen",
     "resend": "Erneut senden…",
     "viewEmail": "E-Mail ansehen",
     "retry": "Erneut versuchen"
@@ -246,11 +245,6 @@
     "defaultName": "{{name}} (Kopie)",
     "confirm": "Entwurf erstellen",
     "failed": "Die Kopie konnte nicht erstellt werden. Versuchen Sie es erneut."
-  },
-  "rename": {
-    "title": "Kampagne umbenennen",
-    "confirm": "Umbenennen",
-    "failed": "Der Name konnte nicht geändert werden. Versuchen Sie es erneut."
   },
   "template": {
     "title": "Als Vorlage speichern",
@@ -947,5 +941,9 @@
     "lead": "Ein Layout, ein Design, Ihre Vorlage oder eine frühere Kampagne. Im Editor können Sie danach alles ändern.",
     "open": "Editor öffnen",
     "failed": "Die E-Mail konnte nicht angelegt werden. Versuchen Sie es erneut."
+  },
+  "rename": {
+    "label": "Kampagne umbenennen",
+    "failed": "Der Name konnte nicht geändert werden."
   }
 }

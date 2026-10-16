@@ -52,8 +52,8 @@
     "update": "Aggiorna"
   },
   "connection": {
-    "title": "Impossibile connettersi",
-    "description": "Controlla la connessione Internet e riprova.",
+    "title": "Impossibile raggiungere Nessie",
+    "description": "Controlla la connessione o riprova tra un minuto.",
     "retry": "Riprova",
     "retrying": "Connessione…"
   }

@@ -20,6 +20,7 @@ import { useTicketTriggerFacts } from './ticket-trigger-facts'
 import { emailStateFromTrigger } from './email-trigger-form'
 import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
 import { PersonalAutomationPermission } from './PersonalAutomationPermission'
+import { agentDisplayName } from '../agents/agent-display-name'
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list
@@ -39,6 +40,7 @@ type TriggerDetailProps = {
 
 export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const { t } = useTranslation('triggers')
+  const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const eventNames = getTriggerEventNames(trigger)
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
@@ -47,8 +49,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
+  const agent = registry.agentsById.get(trigger.agentId ?? '')
+  const agentName = agent ? agentDisplayName(agent, agentText) : ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
-    && registry.agentsById.get(trigger.agentId ?? '')?.agentKind === 'personal_assistant'
+    && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0
@@ -62,7 +66,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
 
-      {trigger.type === 'scheduled' ? <PersonalAutomationPermission key={trigger.id} triggerId={trigger.id} /> : null}
+      {trigger.type === 'scheduled' ? (
+        <PersonalAutomationPermission agentId={trigger.agentId ?? null} key={trigger.id} triggerId={trigger.id}
+          {...(agentName ? { agentName } : {})} />
+      ) : null}
 
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList
@@ -95,9 +102,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       />
 
 
-      <EmailTriggerSourceSummary trigger={trigger} />
-      {privateReplies ? <EmailTriggerReplyConsentSection triggerId={trigger.id}
-        senderAccount={email?.senderAccount} /> : null}
+      <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
+      {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
       {trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>

@@ -1,37 +1,75 @@
-import { useEffect, useState } from 'react'
+import type { TFunction } from 'i18next'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { CommsCrmSuggestion } from '@nessie/schemas'
+import type { CommsContactSummary, CommsCrmSuggestion } from '@nessie/schemas'
 import { useCommsCrmSuggestionDecision,
   useCommsCrmSuggestionRetry } from '../../../facades/comms/crm-suggestions'
+import { Icon, type IconName } from '../../primitives/icons'
+import { Input } from '../../shared/FormControls'
 import { CommsCrmSuggestionTargetPicker,
   type CrmSuggestionTarget } from './CommsCrmSuggestionTargetPicker'
 
-const visibleValues = (values: Record<string, unknown>) => Object.entries(values).flatMap(([key, value]) => {
-  if (key === 'name') return []
-  if (key === 'address' && value && typeof value === 'object' && !Array.isArray(value)) {
-    const address = value as Record<string, unknown>
-    const parts = ['line1', 'line2', 'city', 'region', 'postal', 'country']
-      .map((field) => address[field]).filter((part): part is string => typeof part === 'string' && !!part)
-    return parts.length ? [{ key, value: parts.join(', ') }] : []
-  }
-  return typeof value === 'string' || typeof value === 'number' ? [{ key, value: String(value) }] : []
-})
+type Translate = TFunction<'comms'>
+type Detail = 'phone' | 'email' | 'other'
 
-const recordIdFrom = (value: string): string => {
-  const trimmed = value.trim()
-  if (!trimmed.includes('://') && !trimmed.startsWith('/')) return trimmed
-  try {
-    const url = new URL(trimmed, window.location.origin)
-    return decodeURIComponent(url.pathname.split('/').filter(Boolean).at(-1) ?? '')
-  } catch { return '' }
-}
+const detailOf = (suggestion: CommsCrmSuggestion): Detail =>
+  typeof suggestion.values.phone === 'string' ? 'phone'
+    : typeof suggestion.values.email === 'string' ? 'email' : 'other'
+
+const markOf = (suggestion: CommsCrmSuggestion): IconName =>
+  suggestion.kind === 'person' ? 'person'
+    : suggestion.kind === 'business' ? 'organisation'
+      : suggestion.kind === 'location' ? 'home'
+        : detailOf(suggestion) === 'email' ? 'mail' : 'phone'
 
 const recordHome = (kind: CommsCrmSuggestion['kind']): string =>
   kind === 'business' ? '/comms/businesses' : kind === 'location' ? '/comms/locations' : '/comms/customers'
 
-/** One proposed CRM fact, kept beside the message or CC that supplied it. */
-export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
+/** What the row says the detail is, after its name: "new person at Harbour Holdings". */
+const describe = (t: Translate, suggestion: CommsCrmSuggestion): string => {
+  const company = suggestion.companyName
+  if (suggestion.kind === 'person') {
+    if (suggestion.sourceKind === 'cc') return t('crmSuggestions.describe.cc')
+    if (suggestion.actionReason === 'identity_lookup_unavailable'
+      || suggestion.actionReason === 'identity_in_progress') return t('crmSuggestions.describe.possiblePerson')
+    return company ? t('crmSuggestions.describe.personAt', { company }) : t('crmSuggestions.describe.person')
+  }
+  if (suggestion.kind === 'business') return t('crmSuggestions.describe.business')
+  if (suggestion.kind === 'location') {
+    return company ? t('crmSuggestions.describe.locationFor', { company }) : t('crmSuggestions.describe.location')
+  }
+  const detail = detailOf(suggestion)
+  const owner = suggestion.targetKind ? suggestion.targetDisplayName : null
+  if (owner) {
+    return detail === 'phone' ? t('crmSuggestions.describe.ownerPhone', { name: owner })
+      : detail === 'email' ? t('crmSuggestions.describe.ownerEmail', { name: owner })
+        : t('crmSuggestions.describe.ownerOther', { name: owner })
+  }
+  if (suggestion.actionReason === 'needs_target') {
+    return detail === 'phone' ? t('crmSuggestions.describe.whosePhone')
+      : detail === 'email' ? t('crmSuggestions.describe.whoseEmail') : t('crmSuggestions.describe.whoseOther')
+  }
+  return detail === 'phone' ? t('crmSuggestions.describe.newPhone')
+    : detail === 'email' ? t('crmSuggestions.describe.newEmail') : t('crmSuggestions.describe.newOther')
+}
+
+/** The one muted sentence a row shows in place of Add when it cannot be added. */
+const blocked = (t: Translate, reason: CommsCrmSuggestion['actionReason']): string =>
+  reason === 'crm_not_configured' ? t('crmSuggestions.reason.crmNotConfigured')
+    : reason === 'unsupported' ? t('crmSuggestions.reason.unsupported')
+      : reason === 'confirmation_pending' ? t('crmSuggestions.reason.confirmationPending')
+        : reason === 'crm_changed' ? t('crmSuggestions.reason.crmChanged')
+          : reason === 'identity_lookup_unavailable' ? t('crmSuggestions.reason.lookupUnavailable')
+            : reason === 'identity_in_progress' ? t('crmSuggestions.reason.inProgress')
+              : t('crmSuggestions.reason.noAccess')
+
+const RECHECK = new Set<CommsCrmSuggestion['actionReason']>(['crm_changed',
+  'identity_lookup_unavailable', 'identity_in_progress'])
+
+/** One detail found in a message: what it is, and the one press that settles it. */
+const CommsCrmSuggestionRow = ({ contact, conversationId, suggestion }: {
+  contact: CommsContactSummary | null
   conversationId: string
   suggestion: CommsCrmSuggestion
 }) => {
@@ -39,36 +77,20 @@ export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
   const action = useCommsCrmSuggestionDecision(conversationId)
   const retry = useCommsCrmSuggestionRetry(conversationId)
   const [error, setError] = useState(false)
-  const [verifyError, setVerifyError] = useState(false)
-  const [recordLink, setRecordLink] = useState('')
-  const [target, setTarget] = useState<CrmSuggestionTarget | null>(null)
-  const [confirmation, setConfirmation] = useState<{ message: string; continuation: string } | null>(
-    suggestion.confirmation ?? null,
-  )
-  useEffect(() => {
-    setConfirmation(suggestion.confirmation ?? null)
-  }, [suggestion.confirmation])
-  useEffect(() => {
-    setError(false)
-    setVerifyError(false)
-  }, [suggestion.status])
-  const [name, setName] = useState(suggestion.actionReason === 'needs_name'
-    ? '' : suggestion.displayName)
-  const [nameEdited, setNameEdited] = useState(false)
-  useEffect(() => {
-    if (!nameEdited) setName(suggestion.actionReason === 'needs_name' ? '' : suggestion.displayName)
-  }, [nameEdited, suggestion.actionReason, suggestion.displayName])
-  const busy = action.decide.isPending || action.confirm.isPending || action.reconcile.isPending
-    || retry.isPending
-  const decide = async (choice: 'create' | 'cancel' | 'always') => {
+  const [confirmation, setConfirmation] = useState(suggestion.confirmation ?? null)
+  useEffect(() => { setConfirmation(suggestion.confirmation ?? null) }, [suggestion.confirmation])
+  useEffect(() => { setError(false) }, [suggestion.status])
+  const needsName = suggestion.actionReason === 'needs_name'
+  const [name, setName] = useState('')
+  const busy = action.decide.isPending || action.confirm.isPending || retry.isPending
+  const decide = async (choice: 'create' | 'cancel', target?: CrmSuggestionTarget) => {
     setError(false)
     try {
       const result = await action.decide.mutateAsync({ id: suggestion.id, action: choice,
-        ...(choice !== 'cancel' && suggestion.kind === 'person' ? { name: name.trim() } : {}),
-        ...(choice === 'create' && suggestion.kind === 'contact_point' && target ? {
-          target: { kind: target.kind, provider: target.provider,
-            objectId: target.objectId, recordId: target.recordId },
-        } : {}) })
+        ...(choice === 'create' && suggestion.kind === 'person'
+          ? { name: needsName ? name.trim() : suggestion.displayName } : {}),
+        ...(target ? { target: { kind: target.kind, provider: target.provider,
+          objectId: target.objectId, recordId: target.recordId } } : {}) })
       setConfirmation(result.state === 'confirmation'
         ? { message: result.message, continuation: result.continuation } : null)
     } catch { setError(true) }
@@ -83,182 +105,180 @@ export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
         ? { message: result.message, continuation: result.continuation } : null)
     } catch { setError(true) }
   }
-  const reconcile = async () => {
-    setVerifyError(false)
-    try {
-      await action.reconcile.mutateAsync({ id: suggestion.id,
-        recordId: recordIdFrom(recordLink) })
-    } catch { setVerifyError(true) }
+  const label = suggestion.displayName
+  const dismiss = suggestion.canCancel ? (
+    <button aria-label={t('crmSuggestions.dismiss', { name: label })}
+      className="comms-icon-button pointer-coarse:min-h-11 pointer-coarse:min-w-11" disabled={busy}
+      onClick={() => void decide('cancel')} title={t('crmSuggestions.dismiss', { name: label })} type="button">
+      <Icon name="x" />
+    </button>
+  ) : null
+  const mark = <Icon className="text-[color:var(--tx3)]" name={markOf(suggestion)} />
+  const failure = error || retry.isError ? (
+    <p className="order-last basis-full pl-6 text-xs text-[color:var(--danger-text)]" role="alert">
+      {error ? t('crmSuggestions.saveFailed') : t('crmSuggestions.retryFailed')}
+    </p>
+  ) : null
+  /**
+   * A row is its sentence with its answer beside it: Add, a name to type,
+   * owners to choose, or why it cannot be added. In a narrow block a wide
+   * answer moves to a second line under the sentence and × stays on the first,
+   * so a row is at most two lines on a phone.
+   */
+  const row = ({ text, actions, wide, plain }: {
+    text: ReactNode; actions?: ReactNode; wide?: ReactNode; plain?: string
+  }) => (
+    <li aria-label={label} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2" data-crm-suggestion={suggestion.id}>
+      {mark}
+      <span className={`min-w-0 flex-1 basis-0 break-words text-sm @md:basis-48 ${wide
+        ? 'line-clamp-1 @md:line-clamp-2' : 'line-clamp-2'}`} title={plain}>
+        {text}
+      </span>
+      {wide ? (
+        <span className="order-last flex basis-full flex-wrap items-center justify-end gap-1.5 @md:order-none @md:ml-auto @md:basis-auto">
+          {wide}
+        </span>
+      ) : null}
+      {actions || dismiss ? <span className="flex shrink-0 items-center gap-1.5">{actions}{dismiss}</span> : null}
+      {failure}
+    </li>
+  )
+  const named = (detail: string) => ({
+    plain: `${label} · ${detail}`,
+    text: <><span className="font-medium text-[color:var(--tx)]">{label}</span>
+      <span className="text-[color:var(--tx2)]"> · {detail}</span></>,
+  })
+  const addButton = (
+    <button className="admin-button admin-button-secondary admin-button-compact"
+      disabled={busy || (needsName && !name.trim())} onClick={() => void decide('create')} type="button">
+      {t('crmSuggestions.add')}
+    </button>
+  )
+
+  if (suggestion.status === 'created') {
+    return (
+      <li className="flex items-center gap-2 py-2 text-sm text-[color:var(--tx3)]" data-crm-suggestion={suggestion.id}
+        role="status">
+        {mark}<span className="min-w-0 break-words">{t('crmSuggestions.added', { name: label })}</span>
+      </li>
+    )
   }
-  const facts = visibleValues(suggestion.values)
-    .filter(({ value }) => value !== suggestion.displayName)
-  const done = suggestion.status !== 'open'
+  if (suggestion.status === 'unknown') {
+    const sentence = t('crmSuggestions.notConfirmed', { name: label })
+    return row({ plain: sentence, text: <span className="text-[color:var(--tx2)]">{sentence}</span>, actions: (
+      <Link className="admin-button admin-button-secondary admin-button-compact" to={recordHome(suggestion.kind)}>
+        {t('crmSuggestions.openRecords')}
+      </Link>
+    ) })
+  }
+  if (confirmation) {
+    // The provider's own sentence is what the person agrees to, so it is never cut short.
+    return (
+      <li aria-label={label} className="grid gap-1.5 py-2" data-crm-suggestion={suggestion.id}>
+        <span className="flex min-w-0 items-center gap-2 text-sm">
+          {mark}
+          <span className="min-w-0 flex-1 break-words text-[color:var(--tx)]" role="status">{confirmation.message}</span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <button className="admin-button admin-button-primary admin-button-compact" disabled={busy}
+              onClick={() => void confirm()} type="button">{t('crmSuggestions.confirm')}</button>
+            {dismiss}
+          </span>
+        </span>
+        {failure}
+      </li>
+    )
+  }
+  const sentence = named(describe(t, suggestion))
+  if (suggestion.canAct && needsName) {
+    return row({ ...sentence, wide: <>
+      <label className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-[color:var(--tx2)] @md:flex-none">
+        {t('crmSuggestions.nameLabel')}
+        <Input className="min-w-0 flex-1 @md:w-40 @md:flex-none" disabled={busy} maxLength={200}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => { if (event.key === 'Enter' && name.trim()) void decide('create') }}
+          size="compact" type="text" value={name} />
+      </label>
+      {addButton}
+    </> })
+  }
+  if (suggestion.canAct) return row({ ...sentence, actions: addButton })
+  if (suggestion.actionReason === 'needs_target') {
+    const value = suggestion.displayName
+    const detail = detailOf(suggestion)
+    return row({ ...sentence, wide: (
+      <CommsCrmSuggestionTargetPicker contact={contact} disabled={busy}
+        onChoose={(target) => void decide('create', target)}
+        pickerTitle={detail === 'phone' ? t('crmSuggestions.whose.phone', { value })
+          : detail === 'email' ? t('crmSuggestions.whose.email', { value }) : t('crmSuggestions.whose.other', { value })}
+        suggestion={suggestion} />
+    ) })
+  }
+  const reason = blocked(t, suggestion.actionReason)
+  return row({ ...sentence, wide: <>
+    {suggestion.actionReason === 'crm_not_configured' ? (
+      <Link className="text-xs text-[color:var(--lnk)] underline" to="/comms/crm-settings">{reason}</Link>
+    ) : <span className="text-xs text-[color:var(--tx3)]">{reason}</span>}
+    {RECHECK.has(suggestion.actionReason) ? (
+      <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
+        onClick={() => retry.mutate({ messageId: suggestion.messageId })} type="button">
+        {t('crmSuggestions.recheck')}
+      </button>
+    ) : null}
+  </> })
+}
+
+/**
+ * The details found in one message (docs/plans/2026-10-15-clients-ui-simplification.md
+ * §2): one compact block under it, a row per detail, each settled in one press.
+ * A dismissed detail leaves; an added one stays as one muted line. Once every
+ * detail is settled the block folds to one line saying what happened — "6
+ * details added" — with Show to unfold it, so a settled message is quiet.
+ */
+export const CommsCrmSuggestionCard = ({ contact, conversationId, suggestions }: {
+  contact: CommsContactSummary | null
+  conversationId: string
+  suggestions: CommsCrmSuggestion[]
+}) => {
+  const { t } = useTranslation('comms')
+  const [shown, setShown] = useState(false)
+  const rows = suggestions.filter((suggestion) => suggestion.status !== 'cancelled')
+  if (!rows.length) return null
+  const added = suggestions.filter((suggestion) => suggestion.status === 'created').length
+  const dismissed = suggestions.length - rows.length
+  const settled = added + dismissed === suggestions.length
+  const toggle = (
+    <button aria-expanded={shown} className="text-[color:var(--lnk)] hover:underline pointer-coarse:min-h-11"
+      onClick={() => setShown((value) => !value)} type="button">
+      {shown ? t('crmSuggestions.hide') : t('crmSuggestions.show')}
+    </button>
+  )
+  if (settled && !shown) {
+    return (
+      <section aria-label={t('crmSuggestions.found')}
+        className="flex flex-wrap items-center gap-x-1.5 px-1 text-xs text-[color:var(--tx3)]">
+        <span>
+          {dismissed
+            ? `${t('crmSuggestions.folded.added', { count: added })} · ${t('crmSuggestions.folded.notAdded', { count: dismissed })}`
+            : t('crmSuggestions.folded.details', { count: added })}
+        </span>
+        <span aria-hidden="true">·</span>
+        {toggle}
+      </section>
+    )
+  }
   return (
-    <section
-      aria-label={t('crmSuggestions.card', { name: suggestion.displayName })}
-      className="w-full rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] px-4 py-3 text-left shadow-sm"
-      data-crm-suggestion={suggestion.id}
-    >
-      {suggestion.sourceKind === 'cc' ? (
-        <p className="mb-1 text-xs text-[color:var(--tx3)]">{t('crmSuggestions.fromCc')}</p>
-      ) : null}
-      <p className="text-sm font-semibold text-[color:var(--tx)]">
-        {suggestion.sourceKind === 'cc' && suggestion.actionReason === 'needs_name'
-          ? t('crmSuggestions.ccPerson', { email: suggestion.sourceText })
-          : suggestion.kind === 'person' && (suggestion.actionReason === 'identity_lookup_unavailable'
-            || suggestion.actionReason === 'identity_in_progress')
-            ? t('crmSuggestions.possiblePerson', { name: suggestion.displayName })
-            : t(`crmSuggestions.kind.${suggestion.kind}`, { name: suggestion.displayName })}
-      </p>
-      {suggestion.companyName && !(suggestion.kind === 'contact_point'
-        && suggestion.targetKind === 'business'
-        && (suggestion.targetDisplayName || suggestion.targetRecordId)) ? (
-        <p className="mt-1 text-sm text-[color:var(--tx2)]">
-          {t('crmSuggestions.atBusiness', { name: suggestion.companyName })}
-        </p>
-      ) : null}
-      {suggestion.kind === 'contact_point' && suggestion.targetKind
-        && (suggestion.targetDisplayName || suggestion.targetRecordId) ? (
-        <p className="mt-1 text-sm text-[color:var(--tx2)]">
-          {t(`crmSuggestions.knownTarget.${suggestion.targetKind}`,
-            { name: suggestion.targetDisplayName ?? suggestion.targetRecordId })}
-        </p>
-      ) : null}
-      {facts.length ? (
-        <dl className="mt-2 grid gap-1 text-xs text-[color:var(--tx2)]">
-          {facts.map(({ key, value }) => (
-            <div className="flex min-w-0 gap-1" key={key}>
-              <dt className="shrink-0">{t(`crmSuggestions.field.${key}`,
-                { defaultValue: key.replaceAll('_', ' ') })}:</dt>
-              <dd className="min-w-0 break-all">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {suggestion.sourceKind === 'message' && suggestion.sourceText
-        && suggestion.sourceText !== suggestion.displayName ? (
-        <p className="mt-2 line-clamp-2 text-xs italic text-[color:var(--tx3)]">
-          “{suggestion.sourceText}”
-        </p>
-      ) : null}
-      {suggestion.status === 'unknown' ? (
-        <div className="mt-3 grid gap-2 text-xs text-[color:var(--tx2)]">
-          <p className="font-medium text-[color:var(--warning-text)]" role="alert">
-            {t('crmSuggestions.outcomeUnknown')}
-          </p>
-          <Link className="text-[color:var(--lnk)] underline" to={recordHome(suggestion.kind)}>
-            {t('crmSuggestions.openRecords')}
-          </Link>
-          <label className="block font-medium">
-            {t('crmSuggestions.recordLinkLabel')}
-            <input className="admin-input mt-1 w-full" disabled={busy} maxLength={1000}
-              onChange={(event) => setRecordLink(event.target.value)} type="text" value={recordLink} />
-          </label>
-          <p>{t('crmSuggestions.recordLinkHelp')}</p>
-          <button className="admin-button admin-button-secondary justify-self-start"
-            disabled={busy || !recordIdFrom(recordLink) || recordIdFrom(recordLink).length > 200}
-            onClick={() => void reconcile()} type="button">{t('crmSuggestions.verifyRecord')}</button>
-          {verifyError ? <p className="text-[color:var(--danger-text)]" role="alert">
-            {t('crmSuggestions.verifyFailed')}
-          </p> : null}
-        </div>
-      ) : done ? (
-        <p className="mt-3 text-xs font-medium text-[color:var(--tx2)]" role="status">
-          {t(suggestion.status === 'created'
-            ? suggestion.createdAutomatically ? 'crmSuggestions.createdAutomatically'
-              : 'crmSuggestions.created'
-            : 'crmSuggestions.cancelled')}
-          {suggestion.autoCreateEnabled ? ` · ${t('crmSuggestions.alwaysOn')}` : ''}
-        </p>
-      ) : confirmation ? (
-        <div className="mt-3 grid gap-2">
-          <p className="text-sm text-[color:var(--tx)]" role="status">{confirmation.message}</p>
-          <div className="flex flex-wrap gap-2">
-            <button className="admin-button admin-button-primary" disabled={busy} onClick={() => void confirm()} type="button">
-              {t('crmSuggestions.confirm')}
-            </button>
-            {suggestion.canCancel ? (
-              <button className="admin-button admin-button-secondary" disabled={busy}
-                onClick={() => void decide('cancel')} type="button">
-                {t('crmSuggestions.cancel')}
-              </button>
-            ) : null}
-          </div>
-        </div>
-      ) : suggestion.canAct ? (
-        <div className="mt-3">
-          {suggestion.kind === 'person' ? (
-            <div className="mb-3">
-              <label className="block text-xs font-medium text-[color:var(--tx2)]">
-                {t('crmSuggestions.nameLabel')}
-                <input className="admin-input mt-1 w-full" disabled={busy} maxLength={200}
-                  onChange={(event) => { setName(event.target.value); setNameEdited(true) }}
-                  type="text" value={name} />
-              </label>
-              {suggestion.actionReason === 'needs_name' ? (
-                <p className="mt-1 text-xs text-[color:var(--tx3)]">{t('crmSuggestions.nameHelp')}</p>
-              ) : null}
-            </div>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <button className="admin-button admin-button-primary"
-              disabled={busy || (suggestion.kind === 'person' && !name.trim())}
-              onClick={() => void decide('create')} type="button">{t('crmSuggestions.create')}</button>
-            {suggestion.canCancel ? (
-              <button className="admin-button admin-button-secondary" disabled={busy}
-                onClick={() => void decide('cancel')} type="button">{t('crmSuggestions.cancel')}</button>
-            ) : null}
-            {suggestion.canAlways ? (
-              <button className="admin-button admin-button-secondary" disabled={busy}
-                onClick={() => void decide('always')} type="button">{t('crmSuggestions.always')}</button>
-            ) : null}
-          </div>
-          {suggestion.canAlways ? (
-            <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('crmSuggestions.alwaysHelp')}</p>
-          ) : null}
-        </div>
-      ) : (
-        <div className="mt-3 grid gap-2 text-xs text-[color:var(--tx3)]">
-          <p>{t(`crmSuggestions.reason.${suggestion.actionReason ?? 'no_access'}`)}</p>
-          {suggestion.actionReason === 'crm_not_configured' ? (
-            <Link className="text-[color:var(--lnk)] underline" to="/comms/crm-settings">
-              {t('crmSuggestions.setUp')}
-            </Link>
-          ) : null}
-          {suggestion.actionReason === 'needs_target' ? (
-            <>
-              <CommsCrmSuggestionTargetPicker disabled={busy} onChange={setTarget}
-                suggestionId={suggestion.id} value={target} />
-              {target ? (
-                <button className="admin-button admin-button-primary justify-self-start" disabled={busy}
-                  onClick={() => void decide('create')} type="button">{t('crmSuggestions.create')}</button>
-              ) : null}
-            </>
-          ) : null}
-          {suggestion.actionReason === 'identity_lookup_unavailable' ? (
-            <Link className="text-[color:var(--lnk)] underline" to="/comms/crm-settings">
-              {t('crmSuggestions.checkSettings')}
-            </Link>
-          ) : null}
-          {suggestion.actionReason === 'crm_changed'
-            || suggestion.actionReason === 'identity_lookup_unavailable'
-            || suggestion.actionReason === 'identity_in_progress' ? (
-            <button className="admin-button admin-button-secondary justify-self-start" disabled={busy}
-              onClick={() => retry.mutate({ messageId: suggestion.messageId })}
-              type="button">{t('crmSuggestions.recheck')}</button>
-          ) : null}
-          {suggestion.canCancel ? (
-            <button className="admin-button admin-button-secondary justify-self-start" disabled={busy}
-              onClick={() => void decide('cancel')} type="button">{t('crmSuggestions.cancel')}</button>
-          ) : null}
-          {retry.isError ? <p className="text-[color:var(--danger-text)]" role="alert">
-            {t('crmSuggestions.retryFailed')}
-          </p> : null}
-        </div>
-      )}
-      {error ? <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="alert">
-        {t('crmSuggestions.saveFailed')}
-      </p> : null}
+    <section aria-label={t('crmSuggestions.found')}
+      className="w-full rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] px-3 pb-1 pt-2 text-left">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <h3 className="text-xs font-medium text-[color:var(--tx3)]">{t('crmSuggestions.found')}</h3>
+        {settled ? toggle : null}
+      </div>
+      <ul className="@container divide-y divide-[color:var(--sep)]">
+        {rows.map((suggestion) => (
+          <CommsCrmSuggestionRow contact={contact} conversationId={conversationId} key={suggestion.id}
+            suggestion={suggestion} />
+        ))}
+      </ul>
     </section>
   )
 }

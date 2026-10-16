@@ -5,7 +5,6 @@
     "duplicate": "Duplikovat",
     "more": "Další",
     "preview": "Náhled",
-    "rename": "Přejmenovat",
     "resend": "Odeslat znovu…",
     "viewEmail": "Zobrazit e-mail",
     "retry": "Zkusit znovu"
@@ -261,11 +260,6 @@
     "defaultName": "{{name}} (kopie)",
     "confirm": "Vytvořit koncept",
     "failed": "Kopii se nepodařilo vytvořit. Zkuste to znovu."
-  },
-  "rename": {
-    "title": "Přejmenovat kampaň",
-    "confirm": "Přejmenovat",
-    "failed": "Název se nepodařilo změnit. Zkuste to znovu."
   },
   "template": {
     "title": "Uložit jako šablonu",
@@ -988,5 +982,9 @@
     "lead": "Rozvržení, návrh, vaše šablona nebo minulá kampaň. Všechno pak můžete změnit v editoru.",
     "open": "Otevřít editor",
     "failed": "E-mail se nepodařilo založit. Zkuste to znovu."
+  },
+  "rename": {
+    "label": "Přejmenovat kampaň",
+    "failed": "Název se nepodařilo změnit."
   }
 }

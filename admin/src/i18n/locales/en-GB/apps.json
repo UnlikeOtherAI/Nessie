@@ -1,10 +1,5 @@
 {
   "catalog": {
-    "approved": "Nessie approved",
-    "approvedHelp": "Tested by Nessie for the connection configuration shown, within the review period.",
-    "madeByNessie": "Made by Nessie",
-    "madeByNessieHelp": "Authored by Nessie. Authorship alone does not mean it has passed a compatibility or security review.",
-    "notApproved": "Not currently approved by Nessie.",
     "reviewDates": "Tested {{tested}} · approval valid until {{expires}}",
     "reviewEvidence": "Read the review",
     "unavailableForNewConnections": "This app is unavailable for new connections. Existing accounts can still be managed.",
@@ -263,16 +258,14 @@
     "save": "Save key"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Published by Nessie. Current review approval is shown separately.",
-    "verified": "Publisher confirmed",
-    "verifiedHelp": "Confirmed with its publisher. Current Nessie review approval is shown separately.",
-    "community": "Community",
-    "communityHelp": "Published by a community member and not reviewed by Nessie.",
-    "unknown": "Unknown",
-    "unknownHelp": "Added by address, so nothing is known about who publishes it.",
     "blocked": "Blocked",
-    "blockedHelp": "Turned off for this organisation."
+    "blockedHelp": "Turned off for this organisation.",
+    "reviewed": "Reviewed by Nessie",
+    "reviewedHelp": "Nessie checked this version of the app.",
+    "made": "Made by Nessie",
+    "madeHelp": "Nessie made this app.",
+    "notReviewed": "Not reviewed",
+    "notReviewedHelp": "Nessie hasn’t checked this app. Connect it only if you trust who made it."
   },
   "agentAccess": {
     "assistant": "Assistant",
@@ -350,8 +343,6 @@
     "transportLabel": "Connection method",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Legacy SSE",
-    "transportSave": "Save method",
-    "transportSaving": "Saving…",
     "transportLoading": "Loading connection…",
     "transportLoadFailed": "Could not load this connection.",
     "transportSaveFailed": "Could not save the connection method.",
@@ -548,12 +539,6 @@
       "tooLarge": "Check: Too large to check completely",
       "uncertain": "Check: Could not confirm this content",
       "unavailable": "Check: Unavailable"
-    },
-    "badgeHelp": {
-      "nessie_made": "Nessie created or adapted this catalogue content.",
-      "nessie_approved": "Nessie endorses this catalogue version.",
-      "checked": "This catalogue version passed a complete prompt-injection content check.",
-      "public_unverified": "This catalogue version has no current successful content check."
     },
     "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."

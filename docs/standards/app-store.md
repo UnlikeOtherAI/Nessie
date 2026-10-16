@@ -50,6 +50,13 @@ file is the rule**.
   settings retain their existing surface and permissions. A classification is
   separate from legacy trust/moderation gates; blocked remains blocked, and a
   historical verified badge is never proof that a content scan ran.
+  People see one trust chip, decided once in
+  `admin/src/components/features/apps/app-trust.ts`: **Reviewed by Nessie** (a
+  current Nessie approval, endorsement or passed content check; the hero adds
+  the test date and a link to the review), **Made by Nessie**, **Not reviewed**
+  (help: “Nessie hasn't checked this app. Connect it only if you trust who made
+  it.”) or **Blocked**. A card shows the chip only when it is news, so
+  Not reviewed appears on the detail page and not on every registry card.
   Draft saves leave live content intact. Changing content requires a complete,
   successful check of that exact immutable candidate before Apply. Authorship
   and endorsement changes for unchanged content remain separate decisions.
@@ -105,7 +112,8 @@ file is the rule**.
   unavailable until someone grants them.
 - **A custom app's saved transport can be corrected in Manage.** Its author
   or an organisation administrator may switch a custom entry between
-  streamable HTTP and legacy SSE at the existing endpoint. The endpoint is
+  streamable HTTP and legacy SSE at the existing endpoint; choosing the method
+  saves it, and a refusal puts the one in use back. The endpoint is
   read-only in this flow: changing it could send an already connected
   account's credential to a different server. The server merges only the
   transport discriminator into the saved configuration, preserves headers and
@@ -202,7 +210,7 @@ Facts not restated there:
   `/admin/apps/integrations/<slug>` (the slugs are
   `admin/src/components/features/apps/integrations-shelf.ts`). All apps is the
   registry this file describes — search, the Installed filter (`?filter=`,
-  All apps only; a tier change clears it), categories, the Community badge and
+  All apps only; a tier change clears it), categories, the trust chip and
   **Add a custom app**. An app's page is
   `/admin/apps/:slug?tab=about|connect|accounts|agents|manage`, About by
   default: About (the hero, capabilities and links); Connect (who it is

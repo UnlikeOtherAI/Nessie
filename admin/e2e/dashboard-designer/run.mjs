@@ -27,6 +27,25 @@ const headerAction = async (page, id, label) => {
   }
 }
 
+const waitUntil = async (condition, label) => {
+  const deadline = Date.now() + 20_000
+  while (!condition()) {
+    assert.ok(Date.now() < deadline, label)
+    await new Promise((done) => setTimeout(done, 50))
+  }
+}
+
+/** Drags the first widget down by its handle: the end of the drag is what edit mode saves. */
+const dragFirstWidget = async (page) => {
+  const handle = page.locator('[data-testid="dashboard-scroll"]:visible .dashboard-widget-handle').first()
+  const box = await handle.boundingBox()
+  assert.ok(box, 'the widget handle is on screen')
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 480, { steps: 16 })
+  await page.mouse.up()
+}
+
 const output = resolve(process.env.NESSIE_DASHBOARD_EVIDENCE_DIR
   || resolve(homedir(), '.local/share/nessie/testing/dashboard-designer', new Date().toISOString().replaceAll(/[:.]/g, '-')))
 const server = await startAdmin({ reuseExisting: false })
@@ -155,6 +174,21 @@ try {
         await page.goto(`${ADMIN_URL}${dashboardPath}`, { waitUntil: 'domcontentloaded' })
         await page.getByText('Delivered tickets', { exact: true }).first().waitFor()
         await waitForStackSettled(page)
+        await headerAction(page, 'dashboard-edit', 'Edit')
+        // The arrangement saves at the end of each drag with the revision it read, and the one
+        // status line says so; Done only leaves edit mode and seals the sitting's version.
+        assert.equal(await page.getByRole('button', { name: 'Keep mine', exact: true }).count(), 0)
+        const revisionBefore = fixture.revision()
+        await dragFirstWidget(page)
+        await waitUntil(() => fixture.layoutSaves.length === 1, 'the drag saved the arrangement')
+        assert.equal(fixture.layoutSaves[0].ifMatch, String(revisionBefore), 'the save names the revision it read')
+        await page.getByText('Saved', { exact: true }).filter({ visible: true }).first().waitFor()
+        await page.screenshot({ path: resolve(output, `${name}-layout-autosaved.png`) })
+        await headerAction(page, 'dashboard-done', 'Done')
+        await waitUntil(() => fixture.seals.length === 1, 'Done sealed the arrangement')
+        assert.equal(fixture.layoutSaves.length, 1, 'Done saves nothing of its own')
+        await page.screenshot({ path: resolve(output, `${name}-layout-done.png`) })
+        console.log(`${name}: a drag autosaved with If-Match and Done sealed it`)
         await headerAction(page, 'dashboard-edit', 'Edit')
         await headerAction(page, 'dashboard-delete', 'Delete dashboard')
         await page.getByTestId('confirm-dialog-cancel').click()

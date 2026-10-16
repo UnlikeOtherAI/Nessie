@@ -1,16 +1,17 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { EmptyState } from '../../components/shared/EmptyState'
-import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { Input } from '../../components/shared/FormControls'
 import { FormField } from '../../components/shared/FormField'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { SaveStatus } from '../../components/shared/SaveStatus'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
+import { useAutosave } from '../../hooks/useAutosave'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { useConsumedIntent } from '../../navigation/intent'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -24,6 +25,30 @@ import {
 } from '../../facades/comms-crm/setup-errors'
 
 type Provider = 'deepcrm' | 'hubspot'
+
+/**
+ * What one write sends: the whole choice, since the endpoint takes the whole
+ * object. A DeepCRM choice carries its four field names, empty for "none";
+ * a HubSpot one its token, which is submitted whole and never autosaved.
+ */
+type CrmChoice =
+  | ({ provider: 'deepcrm' } & Record<DeepCrmMappingField, string>)
+  | { accessToken: string; dedicatedScopeConfirmed: boolean; provider: 'hubspot' }
+
+const choiceBody = (choice: CrmChoice): Record<string, unknown> => {
+  if (choice.provider === 'hubspot') {
+    return { provider: 'hubspot', accessToken: choice.accessToken, dedicatedScopeConfirmed: choice.dedicatedScopeConfirmed }
+  }
+  const emailAttribute = choice.emailAttribute.trim()
+  const phoneAttribute = choice.phoneAttribute.trim()
+  return {
+    provider: 'deepcrm',
+    objectType: choice.objectType.trim(),
+    displayNameAttribute: choice.displayNameAttribute.trim(),
+    ...(emailAttribute ? { emailAttribute } : {}),
+    ...(phoneAttribute ? { phoneAttribute } : {}),
+  }
+}
 
 /**
  * Admin › Clients › Customer records: where the active team keeps its
@@ -58,6 +83,13 @@ const ProviderChoice = ({ checked, description, disabled, label, onChoose, value
   </label>
 )
 
+/**
+ * The page saves as it changes (docs/standards/design-system.md → "Settings
+ * save as they change"): choosing Nessie records saves at once, a field name
+ * when the person leaves it, and HubSpot when its token is submitted with
+ * Connect HubSpot. A refusal about a field is said under that field; any
+ * other is said on the one status line, and the choice draws back.
+ */
 const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; teamId: string }) => {
   const { t } = useTranslation('commsCrm')
   const navigation = usePhoneNavigation()
@@ -72,21 +104,24 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
   const [mappingEdits, setMappingEdits] = useState<Partial<Record<DeepCrmMappingField, string>>>({})
   const [invalidFields, setInvalidFields] = useState<DeepCrmMappingField[]>([])
   const [fieldMessageKey, setFieldMessageKey] = useState('errors.mappingField')
+  // Once open, the fold stays open while the names in it are corrected.
+  const [foldOpen, setFoldOpen] = useState(false)
   const [accessToken, setAccessToken] = useState('')
   const [dedicatedScopeConfirmed, setDedicatedScopeConfirmed] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string | null>(null)
-  // A DeepCRM save also turned agent access on: say so, and where tools are chosen.
-  const [savedAgents, setSavedAgents] = useState(false)
+  // The refusal the status line says, when it did not land on a field, and
+  // whether trying the same again could go differently (an unreachable CRM).
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const [retryable, setRetryable] = useState(false)
   const data = authorities.data
   const team = data?.teams.find((row) => row.id === teamId)
   const current = data?.authorities.find((row) => row.teamId === teamId)
-  const provider: Provider = requestedProvider ?? arrivedProvider ?? current?.provider ?? 'deepcrm'
+  // Nothing is chosen until the team has chosen: an unsaved choice is never drawn as a saved one.
+  const provider: Provider | null = requestedProvider ?? arrivedProvider ?? current?.provider ?? null
   // Older servers did not say; only an explicit `false` means DeepCRM is absent.
   const deepCrmAvailable = data?.deepCrmAvailable !== false
   const canConfigure = team?.canConfigure ?? false
   // What the field shows: the person's edit, else the team's saved mapping,
-  // else DeepCRM's standard template — so a team on the template can save
+  // else DeepCRM's standard template — so a team on the template saves
   // without knowing its keys.
   const mapping: Record<DeepCrmMappingField, string> = {
     objectType: mappingEdits.objectType ?? current?.objectType ?? DEEPCRM_DEFAULT_MAPPING.objectType,
@@ -104,15 +139,55 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
     || (current.displayNameAttribute && current.displayNameAttribute !== DEEPCRM_DEFAULT_MAPPING.displayNameAttribute)
     || current.emailAttribute || current.phoneAttribute
   ))
+  // What the server holds for DeepCRM — the last body this page sent, else the
+  // team's saved choice — so leaving a field nobody changed sends nothing.
+  const sentDeepCrm = useRef<string | null>(null)
+  const heldDeepCrm = sentDeepCrm.current ?? (current?.provider === 'deepcrm' ? JSON.stringify(choiceBody({
+    provider: 'deepcrm',
+    objectType: current.objectType ?? DEEPCRM_DEFAULT_MAPPING.objectType,
+    displayNameAttribute: current.displayNameAttribute ?? DEEPCRM_DEFAULT_MAPPING.displayNameAttribute,
+    emailAttribute: current.emailAttribute ?? '',
+    phoneAttribute: current.phoneAttribute ?? '',
+  })) : null)
 
-  const clearMessages = () => {
-    setError(null)
-    setSaved(null)
-    setSavedAgents(false)
+  const autosave = useAutosave<CrmChoice>(async (choice) => {
+    const body = choiceBody(choice)
+    await select.mutateAsync({ teamId, body })
+    if (choice.provider === 'deepcrm') sentDeepCrm.current = JSON.stringify(body)
+    else setAccessToken('')
+  }, (choice, cause) => {
+    const failure = crmSaveFailure(cause, choice.provider)
+    setInvalidFields(failure.fields)
+    setFieldMessageKey(failure.messageKey)
+    // A refusal that landed on its fields is said there, and the names stay to be corrected.
+    setRefusal(failure.fields.length ? null : t(`settings.${failure.messageKey}`))
+    setRetryable(failure.messageKey === 'saveFailed' || failure.messageKey.endsWith('Unreachable'))
+    if (!failure.fields.length && choice.provider === 'deepcrm') setRequestedProvider(null)
+  })
+
+  const deepCrmReady = canConfigure && Boolean(team?.externalTeamId) && deepCrmAvailable
+  /** Sends the DeepCRM choice with these field names, once they would be taken. */
+  const saveDeepCrm = (names: Record<DeepCrmMappingField, string>) => {
+    if (!deepCrmReady) return
+    const invalid = invalidMappingFields(names)
+    setInvalidFields(invalid)
+    setFieldMessageKey('errors.mappingField')
+    if (invalid.length) return
+    const choice: CrmChoice = { provider: 'deepcrm', ...names }
+    // Unchanged is nothing to send — unless the last write failed, when it puts the line right.
+    if (JSON.stringify(choiceBody(choice)) === heldDeepCrm && autosave.state !== 'failed') return
+    setRefusal(null)
+    autosave.save(choice)
   }
   const choose = (next: Provider) => {
     setRequestedProvider(next)
-    clearMessages()
+    setRefusal(null)
+    if (next === 'deepcrm') saveDeepCrm(mapping)
+  }
+  const connectHubSpot = () => {
+    if (!canConfigure) return
+    setRefusal(null)
+    autosave.save({ accessToken, dedicatedScopeConfirmed, provider: 'hubspot' })
   }
   // The DeepCRM agent-tools verdict is for the team this session acts in, so
   // its line — and Sync as me — belongs under that team's saved choice only.
@@ -123,48 +198,6 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
     setInvalidFields((fields) => fields.filter((row) => row !== field))
   }
 
-  const save = async () => {
-    if (!canConfigure) return
-    clearMessages()
-    if (provider === 'deepcrm') {
-      const invalid = invalidMappingFields(mapping)
-      setInvalidFields(invalid)
-      setFieldMessageKey('errors.mappingField')
-      if (invalid.length) return
-    }
-    try {
-      if (provider === 'deepcrm') {
-        const emailAttribute = mapping.emailAttribute.trim()
-        const phoneAttribute = mapping.phoneAttribute.trim()
-        await select.mutateAsync({
-          teamId,
-          body: {
-            provider,
-            objectType: mapping.objectType.trim(),
-            displayNameAttribute: mapping.displayNameAttribute.trim(),
-            ...(emailAttribute ? { emailAttribute } : {}),
-            ...(phoneAttribute ? { phoneAttribute } : {}),
-          },
-        })
-        setMappingEdits({})
-      } else {
-        await select.mutateAsync({
-          teamId,
-          body: { provider, accessToken, dedicatedScopeConfirmed },
-        })
-        setAccessToken('')
-      }
-      setSaved(t(provider === 'deepcrm' ? 'settings.deepCrmReady' : 'settings.saved'))
-      setSavedAgents(provider === 'deepcrm')
-    } catch (cause) {
-      const failure = crmSaveFailure(cause, provider)
-      setInvalidFields(failure.fields)
-      setFieldMessageKey(failure.messageKey)
-      // A refusal that landed on its fields is already said there.
-      if (!failure.fields.length) setError(t(`settings.${failure.messageKey}`))
-    }
-  }
-
   const mappingField = (field: DeepCrmMappingField, required: boolean) => (
     <FormField
       error={invalidFields.includes(field) ? t(`settings.${fieldMessageKey}`) : undefined}
@@ -173,7 +206,11 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
       required={required}
     >
       <Input autoCapitalize="off" autoComplete="off" disabled={!canConfigure} mono
+        onBlur={() => saveDeepCrm(mapping)}
         onChange={(event) => editMapping(field, event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') saveDeepCrm(mapping)
+        }}
         spellCheck={false} value={mapping[field]} />
     </FormField>
   )
@@ -236,7 +273,8 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                       <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmConnected')}</p>
                     ) : null}
                     {deepCrmAvailable && agentLine ? <DeepCrmTeamControls surface="crm_settings" /> : null}
-                    <details className="grid gap-3" open={customMapping || invalidFields.length > 0 || undefined}>
+                    <details className="grid gap-3" onToggle={(event) => setFoldOpen(event.currentTarget.open)}
+                      open={foldOpen || customMapping || invalidFields.length > 0}>
                       <summary className="cursor-pointer text-sm font-medium text-[color:var(--lnk)] hover:underline">
                         {t('settings.advanced')}
                       </summary>
@@ -247,7 +285,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                       {mappingField('phoneAttribute', false)}
                     </details>
                   </div>
-                ) : (
+                ) : provider === 'hubspot' ? (
                   <div className="grid gap-3">
                     {current?.provider === 'hubspot' && current.providerAccountId ? (
                       <p className="text-sm text-[var(--tx2)]">
@@ -263,28 +301,17 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                         onChange={(event) => setDedicatedScopeConfirmed(event.target.checked)} type="checkbox" />
                       {t('settings.dedicatedScope')}
                     </label>
+                    {canConfigure ? (
+                      <button className="admin-button admin-button-primary justify-self-start"
+                        disabled={autosave.state === 'saving' || !accessToken.trim()}
+                        onClick={connectHubSpot} type="button">{t('settings.connectHubSpot')}</button>
+                    ) : null}
                   </div>
-                )}
-                {canConfigure ? (
-                  <button className="admin-button admin-button-primary justify-self-start"
-                    disabled={select.isPending || (provider === 'deepcrm' && (!team.externalTeamId || !deepCrmAvailable))}
-                    onClick={() => void save()} type="button">{t('settings.save')}</button>
                 ) : null}
-                <FormError>{error}</FormError>
-                <FormSuccess>
-                  {saved ? (
-                    <>
-                      {saved}
-                      {savedAgents ? (
-                        <>
-                          {' '}
-                          {t('settings.deepCrmReadyAgents')}{' '}
-                          <Link className="underline" to="/admin/agents">{t('settings.openAgents')}</Link>
-                        </>
-                      ) : null}
-                    </>
-                  ) : null}
-                </FormSuccess>
+                {canConfigure ? (
+                  <SaveStatus error={refusal} onRetry={retryable ? autosave.retry : undefined}
+                    state={autosave.state} />
+                ) : null}
               </section>
             </div>
           ) : <EmptyState>{t('settings.noTeams')}</EmptyState>}

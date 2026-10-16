@@ -86,11 +86,11 @@ try {
       await page.screenshot({ path: resolve(shots, 'operator-load-failure.png') })
       throw error
     }
+    // The strip saves as it changes: its words when left, showing it when the switch is pressed.
     await page.getByLabel('Strip text').fill('Scheduled maintenance')
     await page.getByLabel('Link (optional)').fill('/projects')
     await page.getByLabel('Show this strip to everyone').check()
-    await page.getByRole('button', { name: 'Save strip' }).click()
-    await page.getByText('The strip is saved for this installation.').waitFor()
+    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the strip has no Save')
     await page.getByRole('region', { name: 'Announcement' }).getByRole('link', {
       name: 'Scheduled maintenance',
     }).waitFor()
@@ -105,7 +105,7 @@ try {
     })
     await page.getByLabel('YouTube link (optional)').fill('https://youtu.be/dQw4w9WgXcQ')
     await page.getByLabel('Published for everyone').check()
-    await page.getByRole('button', { name: 'Save article' }).click()
+    await page.getByRole('button', { name: 'Create article' }).click()
     await page.getByText('Article published.').waitFor()
     await page.getByRole('row').filter({ hasText: 'Release notes' }).waitFor()
     await page.getByRole('button', { name: /New in News.*Release notes/ }).click()
@@ -117,11 +117,12 @@ try {
     assert.equal(await page.getByLabel('Header').inputValue(), 'Release notes',
       'closing News restores the article being edited')
     const firstPublication = await call('/api/news', { token: seed.token })
+    // An article that exists saves as it changes: the text when left, a new image when picked.
     await page.getByLabel('Text').fill('The release notes now have an updated preview.')
+    await page.getByLabel('Text').blur()
     await page.getByLabel('Image file (optional)').setInputFiles({
       name: 'updated-release.png', mimeType: 'image/png', buffer: png,
     })
-    await page.getByRole('button', { name: 'Save article' }).click()
     let editedPublication
     for (let attempt = 0; attempt < 20; attempt += 1) {
       editedPublication = await call('/api/news', { token: seed.token })
@@ -243,7 +244,7 @@ try {
       name: 'image-only.png', mimeType: 'image/png', buffer: png,
     })
     await page.getByLabel('Published for everyone').check()
-    await page.getByRole('button', { name: 'Save article' }).click()
+    await page.getByRole('button', { name: 'Create article' }).click()
     await page.getByText('Article published.').waitFor()
     const mediaOnly = await call('/api/news', { token: member.token })
     assert.equal(mediaOnly.articles[0].title, 'Image-only update')

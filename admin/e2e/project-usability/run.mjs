@@ -68,7 +68,8 @@ const editTask = async (page, title, editedTitle, column) => {
   const dialog = page.getByRole('dialog', { name: 'Task details' })
   if (editedTitle) await dialog.getByRole('textbox', { name: 'Title' }).fill(editedTitle)
   if (column) await dialog.getByLabel('Column').selectOption(column.id)
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  // Each field saves as it changes; Close sends a title that is still being typed.
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'hidden' })
 }
 const waitForBoardTask = async (token, projectId, boardId, title, expectedColumnId) => {

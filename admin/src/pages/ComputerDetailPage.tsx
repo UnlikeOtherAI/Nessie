@@ -10,7 +10,7 @@ import {
 } from '../components/features/executors/ExecutorReviewDialogs'
 import { ExecutorStandingAccessPanel } from '../components/features/executors/ExecutorStandingAccessPanel'
 import { ComputerPage } from '../components/features/executors/home/ComputerPage'
-import { ComputerRenameDialog } from '../components/features/executors/home/ComputerRenameDialog'
+
 import type { ComputerPageActions } from '../components/features/executors/home/computer-page-model'
 import { accessErrorKey } from '../components/features/executors/home/computer-page-data'
 import { useComputerPageData } from '../components/features/executors/home/useComputerPageData'
@@ -20,6 +20,7 @@ import { Dialog } from '../components/shared/Dialog'
 import { PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
+import { SaveStatus } from '../components/shared/SaveStatus'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useSetAccountAgentAccess } from '../facades/accounts/hooks'
 import { useCloseExecutorCodingSession } from '../facades/executors/coding-sessions'
@@ -28,6 +29,7 @@ import { useEndExecutorLease } from '../facades/executors/leases'
 import { useRenameExecutor, useUpdateExecutorSharing } from '../facades/executors/sharing'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useUsers } from '../facades/users/hooks'
+import { useTitleRename } from '../hooks/useTitleRename'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { activeTeam } from '../lib/teams'
 import { COMPUTERS_PATH, computerSessionPath } from '../navigation/computers'
@@ -72,7 +74,10 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   const [prepared, setPrepared] = useState<PreparedExecutorAccessChangeResponse | null>(null)
   // A draft prepared from Activity; its token lives in state only, never the address.
   const [promotion, setPromotion] = useState<PreparedExecutorPromotion | null>(null)
-  const [panel, setPanel] = useState<'device' | 'models' | 'rename' | null>(null)
+  const [panel, setPanel] = useState<'device' | 'models' | null>(null)
+  // The name everyone sees in Nessie, renamed by pressing it; the computer keeps its own.
+  const renaming = useTitleRename(data.computer?.name ?? '',
+    (label) => rename.mutateAsync({ executorId, label }))
   const backToList = () => void navigate(COMPUTERS_PATH)
   // A computer is opened from the list, a project, an agent's Access tab and
   // Overview; Back returns to whichever it was, and a removed one leaves for the list.
@@ -91,7 +96,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
       setPrepared(await prepare.mutateAsync({ change: { action, kind: 'lifecycle' }, executorId }))
     }, t('errors.lifecycle')),
     onOpenSession: (sessionId) => void navigate(computerSessionPath(executorId, sessionId)),
-    onRename: () => { rename.reset(); setPanel('rename') },
+    ...(data.computer?.canManage ? { onRename: renaming.rename } : {}),
     onReviewDraft: (draftId) => run(async () => {
       setPromotion(await preparePromotion.mutateAsync({ reviewCommandId: draftId }))
     }, t('errors.draft')),
@@ -117,7 +122,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
       </QueryState>
     </div>
   )
-  const computer = data.computer
+  const computer = { ...data.computer, name: renaming.name }
   return (
     <>
       <ComputerPage
@@ -132,6 +137,13 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
           overview: computer.canManage && data.access
             ? <ExecutorLocalMcpPanel descriptorRevisions={data.access.descriptorRevisions ?? []}
               localMcp={data.access.localMcp} /> : undefined,
+          saveStatus: computer.canManage ? (
+            <SaveStatus
+              error={renaming.autosave.error ? formErrorMessage(renaming.autosave.error, t('errors.rename')) : null}
+              onRetry={renaming.autosave.retry}
+              state={renaming.autosave.state}
+            />
+          ) : undefined,
           sessionsFooter: list.pageCount > 1 ? (
             <PageFooter><PaginationFooter canNext={list.canNext} canPrevious={list.canPrevious} label={list.label}
               onPageChange={list.onPageChange} onPageSizeChange={list.onPageSizeChange} page={list.page}
@@ -141,14 +153,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
         teamName={teamName}
         users={users.data ?? []}
       />
-      <ComputerRenameDialog
-        error={rename.error ? formErrorMessage(rename.error, t('errors.rename')) : null}
-        name={computer.name}
-        onClose={() => setPanel(null)}
-        onSave={(label) => rename.mutate({ executorId, label }, { onSuccess: () => setPanel(null) })}
-        open={panel === 'rename'}
-        pending={rename.isPending}
-      />
+
       {panel === 'models' ? <Dialog onClose={() => setPanel(null)} open title={t('modelsDialog')}>
         <LocalInferenceHostStatus confirmInDialog empty={<p>{t('modelsNone')}</p>} executorId={executorId} />
         <PersonalChatgptSection executorId={executorId} inDialog />

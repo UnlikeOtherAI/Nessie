@@ -17,19 +17,16 @@ export const useLinearBoardSetup = (projectId: string, sourceId: string) => {
   })
 }
 
-export const usePutLinearBoardSetup = (projectId: string, sourceId: string, onSaved: () => void) => {
+export const usePutLinearBoardSetup = (projectId: string, sourceId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: PutLinearBoardConfigBody) =>
       apiClient.put<LinearBoardConfig>(`/api/projects/${projectId}/sources/${sourceId}/linear-boards`, body),
-    onSuccess: () => {
-      onSaved()
-      return Promise.all([
-      // A save can create boards and re-home tickets in several destination projects.
+    // A save can create boards and re-home tickets in several destination projects.
+    onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: projectKeys.all }),
       queryClient.invalidateQueries({ queryKey: taskKeys.all }),
-      ])
-    },
+    ]),
   })
 }

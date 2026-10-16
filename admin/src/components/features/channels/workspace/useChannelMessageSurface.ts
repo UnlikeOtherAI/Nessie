@@ -54,7 +54,8 @@ type ChannelMessageSurfaceInput = {
   redirect: (to: string) => void
   routeTool: 'browser' | 'conversations' | null
   searchParams: URLSearchParams
-  setRenameConversationOpen: Dispatch<SetStateAction<boolean>>
+  /** Ends a rename of the conversation's title that was not finished. */
+  cancelConversationRename: () => void
   setSelectedMessageAgent: Dispatch<SetStateAction<ChannelAgentParticipant | null>>
   setSelectedMessageUser: Dispatch<SetStateAction<MessageUserIdentity | null>>
   threadId: string | undefined
@@ -85,7 +86,7 @@ export const useChannelMessageSurface = ({
   redirect,
   routeTool,
   searchParams,
-  setRenameConversationOpen,
+  cancelConversationRename,
   setSelectedMessageAgent,
   setSelectedMessageUser,
   threadId,
@@ -190,7 +191,7 @@ export const useChannelMessageSurface = ({
   useEffect(() => {
     cancelEdit()
     closeSearch()
-    setRenameConversationOpen(false)
+    cancelConversationRename()
     setSelectedMessageUser(null)
     setSelectedMessageAgent(null)
   }, [
@@ -198,7 +199,7 @@ export const useChannelMessageSurface = ({
     activeThreadId,
     cancelEdit,
     closeSearch,
-    setRenameConversationOpen,
+    cancelConversationRename,
     setSelectedMessageAgent,
     setSelectedMessageUser,
   ])

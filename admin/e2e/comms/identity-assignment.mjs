@@ -17,6 +17,8 @@ const reply = (route, data, status = 200) => route.fulfill({
   body: JSON.stringify(status === 200 ? { data } : { error: { code: 'CONTACT_CHANGED', message: 'Changed' } }),
   contentType: 'application/json', status,
 })
+const keyOf = (target) => target
+  ? Object.fromEntries(['kind', 'provider', 'objectId', 'recordId'].map((key) => [key, target[key]])) : null
 
 const createFixture = () => {
   const crm = createCrmFixture('hubspot')
@@ -27,7 +29,6 @@ const createFixture = () => {
   let canAct = true
   let statusOverride = null
   let authorityEnabled = true
-  let selectedTeam = crm.ids.team
   const identities = () => [
     { id: crm.ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
       senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: crm.ids.endpoint, label: 'Support' }],
@@ -39,28 +40,15 @@ const createFixture = () => {
     ? { kind: 'business', provider: 'hubspot', recordId: 'record-1', objectId: '0-2',
       status: statusOverride, label: null }
     : assignments.get(row.id) ?? null }))
-  const person = {
-    key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'record-1' },
-    displayName: 'Casey Morgan', companyLabel: 'Harbour Workshop', lifecycle: 'Customer',
-    ownerLabel: 'Maya', sourceVersion: '2', fetchedAt: now, emails: [], phones: [],
-  }
   return {
     ...crm, writes,
     conflictOnce: () => { conflictNext = true },
     setStanding: (value) => { canAct = value },
     setStatus: (value) => { statusOverride = value },
     setAuthority: (value) => { authorityEnabled = value },
-    setSelectedTeam: (value) => { selectedTeam = value },
     async respond(route, request) {
       const url = new URL(request.url())
       const path = url.pathname
-      if (path === '/api/auth/me' && selectedTeam !== crm.ids.team) {
-        return crm.respond({ fulfill: (answer) => {
-          const body = JSON.parse(answer.body)
-          body.data.context.teamId = selectedTeam
-          return route.fulfill({ ...answer, body: JSON.stringify(body) })
-        } }, request)
-      }
       if (path === '/api/comms/crm-authorities' && !authorityEnabled) {
         return crm.respond({ fulfill: (answer) => {
           const body = JSON.parse(answer.body)
@@ -83,11 +71,10 @@ const createFixture = () => {
         const id = path.split('/')[6]
         const body = request.postDataJSON()
         writes.push({ id, body })
+        // As the service does: a write read at an older revision is refused, never applied.
         if (conflictNext) { conflictNext = false; revision += 1; return reply(route, null, 409) }
-        assert.equal(body.expectedRevision, revision)
-        assert.deepEqual(body.expectedTarget, assignments.get(id)
-          ? Object.fromEntries(['kind', 'provider', 'objectId', 'recordId']
-            .map((key) => [key, assignments.get(id)[key]])) : null)
+        if (body.expectedRevision !== revision) return reply(route, null, 409)
+        assert.deepEqual(body.expectedTarget, keyOf(assignments.get(id)))
         assert.equal(typeof body.requestId, 'string')
         const target = body.target ? {
           ...body.target,
@@ -110,10 +97,15 @@ const createFixture = () => {
       }
       if (path === '/api/comms/customers' && request.method() === 'GET') {
         const search = url.searchParams.get('query')?.toLowerCase() ?? ''
+        const person = {
+          key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'record-1' },
+          displayName: 'Casey Morgan', companyLabel: 'Harbour Workshop', lifecycle: 'Customer',
+          ownerLabel: 'Maya', sourceVersion: '2', fetchedAt: now, emails: [], phones: [],
+        }
         return reply(route, { records: !search || ['casey', 'harbour'].some((word) => word.includes(search))
           ? [person] : [],
-          scopes: [{ teamId: crm.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
-          nextCursor: null })
+        scopes: [{ teamId: crm.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
+        nextCursor: null })
       }
       if (path === '/api/comms/crm-records/businesses'
         && !crm.records.businesses.displayName.toLowerCase()
@@ -128,7 +120,7 @@ const createFixture = () => {
 const capture = async (page, name) => {
   await page.waitForTimeout(350)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    `Identity assignment overflowed horizontally: ${name}`)
+    `Identity link overflowed horizontally: ${name}`)
   await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 }
 
@@ -153,6 +145,14 @@ const connectActivity = async (page) => {
   }
 }
 
+const identityRow = (page, key) => page.getByRole('listitem').filter({ hasText: key }).first()
+const linkDialog = (page, address) => page.getByRole('dialog', { name: `Link ${address} to…` })
+const search = (dialog) => dialog.getByRole('combobox', { name: 'Search people and businesses' })
+const unlink = async (page, key) => {
+  await page.getByRole('button', { name: `Actions for ${key}` }).click()
+  await page.getByRole('menuitem', { name: 'Unlink' }).click()
+}
+
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
@@ -172,173 +172,178 @@ const run = async () => {
     })
     try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
-      await page.getByRole('listitem').filter({ hasText: 'casey@acme.example' }).first()
-        .getByRole('button', { name: 'Assign', exact: true }).waitFor()
-      await page.getByText('Not assigned').first().waitFor()
-      await capture(page, '01-contact-unassigned-desktop')
-      const emailRow = page.getByRole('listitem').filter({ hasText: 'casey@acme.example' }).first()
-      await emailRow.getByRole('button', { name: 'Assign', exact: true }).click()
-      let dialog = page.getByRole('dialog', { name: 'Assign address or number' })
-      await dialog.getByText('Only this address or number will change.').waitFor()
-      await capture(page, '02-exact-address-review-desktop')
-      await dialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('nobody')
+      const emailRow = identityRow(page, 'casey@acme.example')
+      await emailRow.getByRole('button', { name: 'Link', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Emails and numbers' }).waitFor()
+      await emailRow.getByText('Not linked').waitFor()
+      await capture(page, '01-contact-not-linked-desktop')
+      await emailRow.getByRole('button', { name: 'Link', exact: true }).click()
+      let dialog = linkDialog(page, 'casey@acme.example')
+      await search(dialog).waitFor()
+      assert.equal(await dialog.getByRole('button', { name: /New person/ }).count(), 0,
+        'Creating is offered only once something is typed')
+      await capture(page, '02-link-dialog-desktop')
+      await search(dialog).fill('nobody')
       await dialog.getByText('No matching people, businesses or locations.').waitFor()
+      await dialog.getByRole('button', { name: 'New person “nobody”' }).waitFor()
+      await dialog.getByRole('button', { name: 'New business “nobody”' }).waitFor()
       await capture(page, '03-no-match-desktop')
-      await dialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Harbour')
+      await search(dialog).fill('Harbour')
       await dialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).waitFor()
-      await capture(page, '03b-business-options-desktop')
+      await capture(page, '04-results-desktop')
       await dialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).click()
-      await dialog.getByText('Assign casey@acme.example to Harbour Workshop?').waitFor()
-      await capture(page, '04-business-confirm-desktop')
-      await dialog.getByRole('button', { name: 'Assign to Harbour Workshop' }).click()
       await dialog.waitFor({ state: 'hidden' })
-      await page.getByText('Business: Harbour Workshop').waitFor()
+      await emailRow.getByText('Linked to Harbour Workshop').waitFor()
       assert.equal(fixture.writes.at(-1).id, fixture.ids.identity)
-      await capture(page, '05-business-assigned-desktop')
+      assert.equal(fixture.writes.at(-1).body.target.kind, 'business')
+      await capture(page, '05-business-linked-desktop')
+
       await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`)
       await page.getByRole('button', { name: 'Customer details' }).click()
-      await page.getByText('Business: Harbour Workshop').waitFor()
-      await capture(page, '05b-conversation-doorway-desktop')
+      const panelLine = page.locator('p').filter({ hasText: 'casey@acme.example' })
+        .filter({ hasText: 'Harbour Workshop' })
+      await panelLine.getByRole('button', { name: 'Change' }).waitFor()
+      await capture(page, '06-conversation-doorway-desktop')
       await page.goto(`${adminUrl}/comms/businesses/hubspot/${fixture.ids.team}/record-1`)
-      await page.getByText('Assigned addresses and numbers').waitFor()
+      await page.getByText('Linked emails and numbers').waitFor()
       await page.getByText('casey@acme.example').waitFor()
-      await capture(page, '06-business-reverse-lookup-desktop')
+      await capture(page, '07-business-reverse-lookup-desktop')
       await page.getByRole('link', { name: 'View contact', exact: true }).click()
-      await page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-        .getByRole('button', { name: 'Change', exact: true }).click()
-      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
-      await dialog.getByRole('button', { name: 'Remove assignment' }).click()
-      await dialog.getByText('Remove the assignment for casey@acme.example?').waitFor()
-      await capture(page, '07-clear-confirm-desktop')
-      await dialog.getByRole('button', { name: 'Remove assignment', exact: true }).last().click()
-      await dialog.waitFor({ state: 'hidden' })
-      await page.getByText('Not assigned').first().waitFor()
-      await page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-        .getByRole('button', { name: 'Assign', exact: true }).click()
-      await page.getByRole('dialog', { name: 'Assign address or number' })
-        .getByRole('button', { name: 'Add business' }).click()
+
+      await page.getByRole('button', { name: 'Actions for casey@acme.example' }).click()
+      await page.getByRole('menuitem', { name: 'Unlink' }).waitFor()
+      await capture(page, '08-row-menu-desktop')
+      await page.getByRole('menuitem', { name: 'Unlink' }).click()
+      await emailRow.getByText('Not linked').waitFor()
+      assert.equal(await page.getByRole('dialog').count(), 0, 'Unlink asks nothing')
+      assert.equal(fixture.writes.at(-1).body.target, null)
+      assert.equal(fixture.writes.at(-1).body.expectedTarget.kind, 'business')
+      await capture(page, '09-unlinked-desktop')
+
+      await emailRow.getByRole('button', { name: 'Link', exact: true }).click()
+      dialog = linkDialog(page, 'casey@acme.example')
+      await search(dialog).fill('New Workshop')
+      await dialog.getByRole('button', { name: 'New business “New Workshop”' }).click()
       const create = page.getByRole('dialog', { name: 'Add business' })
-      await create.getByLabel(/^Name\s*\*?$/).fill('New Workshop')
-      await capture(page, '07b-create-business-desktop')
+      assert.equal(await create.getByLabel(/^Name\s*\*?$/).inputValue(), 'New Workshop',
+        'The new record is prefilled with the search text')
+      await capture(page, '10-create-business-desktop')
       await create.getByRole('button', { name: 'Create business' }).click()
-      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
-      await dialog.getByText('Assign casey@acme.example to New Workshop?').waitFor()
-      await capture(page, '07c-new-business-review-desktop')
-      await dialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
-      await dialog.waitFor({ state: 'hidden' })
-      await page.getByText('Business: New Workshop').waitFor()
-      await page.getByRole('listitem').filter({ hasText: '+447700900123' })
-        .getByRole('button', { name: 'Assign', exact: true }).click()
-      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
-      await dialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Casey')
+      await create.waitFor({ state: 'hidden' })
+      await emailRow.getByText('Linked to New Workshop').waitFor()
+      // A created record is linked at once: the link dialog closes without another press.
+      await linkDialog(page, 'casey@acme.example').waitFor({ state: 'hidden' })
+
+      const phoneRow = identityRow(page, '+447700900123')
+      await phoneRow.getByRole('button', { name: 'Link', exact: true }).click()
+      dialog = linkDialog(page, '+447700900123')
+      await search(dialog).fill('Casey')
       await dialog.getByRole('option', { name: /Casey Morgan/ }).waitFor()
-      await capture(page, '07d-person-options-desktop')
-      await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
       fixture.conflictOnce()
-      await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
-      await dialog.getByRole('status').getByText(/contact changed/).waitFor()
-      assert.equal(conflictResponses, 1, 'the stale assignment was refused once')
+      await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
+      await dialog.getByRole('alert').getByText('This contact just changed. Try again.').waitFor()
+      assert.equal(conflictResponses, 1, 'the stale link was refused once')
       assert(await dialog.getByRole('alert').evaluate((element) => element === document.activeElement))
-      await dialog.getByRole('button', { name: 'Review current assignment' }).waitFor()
-      assert.equal(await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).count(), 0)
-      await capture(page, '08-conflict-desktop')
-      await dialog.getByRole('button', { name: 'Review current assignment' }).click()
-      await dialog.getByText('Assign +447700900123 to Casey Morgan?').waitFor()
-      await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
+      await capture(page, '11-conflict-desktop')
+      await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
       await dialog.waitFor({ state: 'hidden' })
-      await page.getByText('Person: Casey Morgan').waitFor()
-      await capture(page, '09-person-assigned-desktop')
+      await phoneRow.getByText('Linked to Casey Morgan').waitFor()
+      await emailRow.getByText('Linked to New Workshop').waitFor()
+      await capture(page, '12-person-linked-desktop')
       fixture.setStatus('restricted')
       await page.reload()
-      await page.getByText('Assigned record is unavailable to you').waitFor()
-      await capture(page, '10-restricted-desktop')
+      await page.getByText('Linked record is unavailable to you').waitFor()
+      await capture(page, '13-restricted-desktop')
       fixture.setStatus('unavailable')
       await page.reload()
-      await page.getByText('Assigned record is temporarily unavailable').waitFor()
-      await capture(page, '11-unavailable-desktop')
+      await page.getByText('Linked record is temporarily unavailable').waitFor()
+      await capture(page, '14-unavailable-desktop')
       fixture.setStatus(null)
       fixture.setStanding(false)
       await page.reload()
-      await page.getByRole('listitem').filter({ hasText: '+447700900123' })
-        .getByRole('button', { name: 'Change', exact: true }).waitFor()
-      assert(await page.getByRole('listitem').filter({ hasText: '+447700900123' })
-        .getByRole('button', { name: 'Change', exact: true }).isDisabled())
-      await capture(page, '12-no-standing-desktop')
+      await phoneRow.getByRole('button', { name: 'Change', exact: true }).waitFor()
+      assert(await phoneRow.getByRole('button', { name: 'Change', exact: true }).isDisabled())
+      assert.match(await phoneRow.getByRole('button', { name: 'Change', exact: true }).getAttribute('title'),
+        /^Only a manager of .+ can link addresses$/, 'The disabled Change says it is about linking')
+      await capture(page, '15-no-standing-desktop')
       fixture.setStanding(true)
       await context.close()
+
       const mobile = await createCommsPage(browser, fixture, 390, 844)
       try {
+        const mobilePhone = identityRow(mobile.page, '+447700900123')
         await mobile.page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
-        await mobile.page.getByText('+447700900123').first().waitFor()
-        await capture(mobile.page, '13-contact-mobile')
-        await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
-          .getByRole('button', { name: 'Change', exact: true }).click()
-        const mobileDialog = mobile.page.getByRole('dialog', { name: 'Assign address or number' })
-        await mobileDialog.getByText('Only this address or number will change.').waitFor()
-        await capture(mobile.page, '14-assignment-mobile')
-        const mobileSearch = mobileDialog.getByRole('combobox', { name: 'Find a person, business or location' })
-        await mobileSearch.fill('nobody')
+        await mobilePhone.getByText('Linked to Casey Morgan').waitFor()
+        await capture(mobile.page, '16-contact-mobile')
+        await mobilePhone.getByRole('button', { name: 'Change', exact: true }).click()
+        const mobileDialog = linkDialog(mobile.page, '+447700900123')
+        await search(mobileDialog).waitFor()
+        await capture(mobile.page, '17-link-dialog-mobile')
+        await search(mobileDialog).fill('nobody')
         await mobileDialog.getByText('No matching people, businesses or locations.').waitFor()
-        await capture(mobile.page, '14b-no-match-mobile')
-        await mobileSearch.fill('New Workshop')
+        await capture(mobile.page, '18-no-match-mobile')
+        await search(mobileDialog).fill('New Workshop')
         await mobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).waitFor()
-        await capture(mobile.page, '14bb-business-options-mobile')
-        await mobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).click()
-        await mobileDialog.getByText('Assign +447700900123 to New Workshop?').waitFor()
-        await capture(mobile.page, '14c-business-confirm-mobile')
+        await capture(mobile.page, '19-results-mobile')
         fixture.conflictOnce()
-        await mobileDialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
-        await mobileDialog.getByRole('status').getByText(/contact changed/).waitFor()
-        assert(await mobileDialog.getByRole('alert').evaluate((element) => element === document.activeElement))
-        await capture(mobile.page, '14cc-conflict-mobile')
-        await mobileDialog.getByRole('button', { name: 'Review current assignment' }).click()
-        await mobileDialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
+        await mobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).click()
+        await mobileDialog.getByRole('alert').getByText('This contact just changed. Try again.').waitFor()
+        await capture(mobile.page, '20-conflict-mobile')
+        await mobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).click()
         await mobileDialog.waitFor({ state: 'hidden' })
-        await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
-          .getByText('Business: New Workshop').waitFor()
+        await mobilePhone.getByText('Linked to New Workshop').waitFor()
         assert.equal(fixture.writes.at(-1).id, smsId)
-        await capture(mobile.page, '14d-business-assigned-mobile')
-        await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
-          .getByRole('button', { name: 'Change', exact: true }).click()
-        const clearMobileDialog = mobile.page.getByRole('dialog', { name: 'Assign address or number' })
-        await clearMobileDialog.getByRole('button', { name: 'Remove assignment' }).click()
-        await clearMobileDialog.getByText('Remove the assignment for +447700900123?').waitFor()
-        await capture(mobile.page, '14dd-clear-confirm-mobile')
-        await clearMobileDialog.getByRole('button', { name: 'Back' }).click()
-        await clearMobileDialog.getByRole('button', { name: 'Close', exact: true }).click()
-        await clearMobileDialog.waitFor({ state: 'hidden' })
+        await capture(mobile.page, '21-business-linked-mobile')
+        await unlink(mobile.page, '+447700900123')
+        await mobilePhone.getByText('Not linked').waitFor()
+        await capture(mobile.page, '22-unlinked-mobile')
         fixture.setStatus('restricted')
         await mobile.page.reload()
-        await mobile.page.getByText('Assigned record is unavailable to you').waitFor()
-        await capture(mobile.page, '14e-restricted-mobile')
+        await mobile.page.getByText('Linked record is unavailable to you').waitFor()
+        await capture(mobile.page, '23-restricted-mobile')
         fixture.setStatus('unavailable')
         await mobile.page.reload()
-        await mobile.page.getByText('Assigned record is temporarily unavailable').waitFor()
-        await capture(mobile.page, '14f-unavailable-mobile')
+        await mobile.page.getByText('Linked record is temporarily unavailable').waitFor()
+        await capture(mobile.page, '24-unavailable-mobile')
         fixture.setStatus(null)
         fixture.setStanding(false)
         await mobile.page.reload()
-        assert(await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
+        assert(await identityRow(mobile.page, 'casey@acme.example')
           .getByRole('button', { name: 'Change', exact: true }).isDisabled())
-        await capture(mobile.page, '14g-no-standing-mobile')
+        await capture(mobile.page, '25-no-standing-mobile')
         fixture.setStanding(true)
       } catch (error) {
         await mobile.page.screenshot({ path: join(shots, 'failure-mobile.png'), fullPage: true })
           .catch(() => undefined)
         throw error
       } finally { await mobile.context.close() }
+
       const noCrm = createFixture()
       noCrm.setAuthority(false)
       const withoutCrm = await createCommsPage(browser, noCrm, 1280, 900)
       try {
         await withoutCrm.page.goto(`${adminUrl}/comms/customers/${noCrm.ids.contact}`)
-        await withoutCrm.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-          .getByRole('button', { name: 'Assign', exact: true }).click()
+        await identityRow(withoutCrm.page, 'casey@acme.example')
+          .getByRole('button', { name: 'Link', exact: true }).click()
         await withoutCrm.page.getByText('This contact\'s team has no CRM yet.').waitFor()
-        await capture(withoutCrm.page, '15-no-crm-desktop')
+        await capture(withoutCrm.page, '26-no-crm-desktop')
         await withoutCrm.page.setViewportSize({ width: 390, height: 844 })
-        await capture(withoutCrm.page, '15b-no-crm-mobile')
+        await capture(withoutCrm.page, '27-no-crm-mobile')
       } finally { await withoutCrm.context.close() }
+
+      const several = createFixture()
+      const choosing = await createCommsPage(browser, several, 1280, 900)
+      try {
+        await choosing.page.goto(`${adminUrl}/comms/customers/${several.ids.contact}?link=1`)
+        const chooser = choosing.page.getByRole('dialog', { name: 'Link an email or number' })
+        await chooser.getByRole('button', { name: /\+447700900123/ }).waitFor()
+        await capture(choosing.page, '28-choose-address-desktop')
+        await chooser.getByRole('button', { name: /\+447700900123/ }).click()
+        await search(linkDialog(choosing.page, '+447700900123')).waitFor()
+        assert.equal(await linkDialog(choosing.page, '+447700900123').getByRole('button', { name: /Back/ }).count(), 0,
+          'Closing is the way back')
+      } finally { await choosing.context.close() }
+
       const shared = createFixture()
       const viewer = await createCommsPage(browser, shared, 1280, 900, false, true)
       const editor = await createCommsPage(browser, shared, 1280, 900, false, true)
@@ -348,68 +353,65 @@ const run = async () => {
         await Promise.all([viewer.page.goto(`${adminUrl}/comms/customers/${shared.ids.contact}`),
           editor.page.goto(`${adminUrl}/comms/customers/${shared.ids.contact}`)])
         await Promise.all([viewerSocket.connected, editorSocket.connected])
-        await viewer.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-          .getByRole('button', { name: 'Assign', exact: true }).click()
-        const viewerDialog = viewer.page.getByRole('dialog', { name: 'Assign address or number' })
-        await viewerDialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Casey')
-        await viewerDialog.getByRole('option', { name: /Casey Morgan/ }).click()
-        await editor.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-          .getByRole('button', { name: 'Assign', exact: true }).click()
-        const editorDialog = editor.page.getByRole('dialog', { name: 'Assign address or number' })
-        await editorDialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Harbour')
+        await identityRow(viewer.page, 'casey@acme.example').getByRole('button', { name: 'Link', exact: true }).click()
+        const viewerDialog = linkDialog(viewer.page, 'casey@acme.example')
+        await search(viewerDialog).fill('Casey')
+        await viewerDialog.getByRole('option', { name: /Casey Morgan/ }).waitFor()
+        await identityRow(editor.page, 'casey@acme.example').getByRole('button', { name: 'Link', exact: true }).click()
+        const editorDialog = linkDialog(editor.page, 'casey@acme.example')
+        await search(editorDialog).fill('Harbour')
         await editorDialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).click()
-        await editorDialog.getByRole('button', { name: 'Assign to Harbour Workshop' }).click()
         await editorDialog.waitFor({ state: 'hidden' })
         viewerSocket.notify()
-        await viewerDialog.getByText('Business: Harbour Workshop').waitFor()
-        await viewerDialog.getByRole('button', { name: 'Review current assignment' }).waitFor()
-        await capture(viewer.page, '16-live-change-while-editing-desktop')
-        await viewerDialog.getByRole('button', { name: 'Review current assignment' }).click()
-        await viewerDialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
+        await identityRow(viewer.page, 'casey@acme.example').getByText('Linked to Harbour Workshop').waitFor()
+        await viewerDialog.getByRole('option', { name: /Casey Morgan/ }).click()
+        await viewerDialog.getByRole('alert').getByText('This contact just changed. Try again.').waitFor()
+        await capture(viewer.page, '29-live-change-while-linking-desktop')
+        await viewerDialog.getByRole('option', { name: /Casey Morgan/ }).click()
         await viewerDialog.waitFor({ state: 'hidden' })
+        assert.equal(shared.writes.at(-1).body.expectedTarget.kind, 'business',
+          'The second press is judged against the link the other viewer made')
         editorSocket.notify()
-        await editor.page.getByText('Person: Casey Morgan').waitFor()
-        await capture(editor.page, '17-live-change-while-viewing-desktop')
+        await identityRow(editor.page, 'casey@acme.example').getByText('Linked to Casey Morgan').waitFor()
+        await capture(editor.page, '30-live-change-while-viewing-desktop')
       } finally { await viewer.context.close(); await editor.context.close() }
+
       const place = createFixture()
       const placePage = await createCommsPage(browser, place, 1280, 900)
       try {
+        const placeRow = identityRow(placePage.page, 'casey@acme.example')
         await placePage.page.goto(`${adminUrl}/comms/customers/${place.ids.contact}`)
-        await placePage.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-          .getByRole('button', { name: 'Assign', exact: true }).click()
-        let placeDialog = placePage.page.getByRole('dialog', { name: 'Assign address or number' })
-        await placeDialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Office')
+        await placeRow.getByRole('button', { name: 'Link', exact: true }).click()
+        let placeDialog = linkDialog(placePage.page, 'casey@acme.example')
+        await search(placeDialog).fill('Office')
+        await placeDialog.getByRole('option', { name: /Harbour Office.*Location/ }).waitFor()
+        await placeDialog.getByRole('button', { name: 'New location “Office”' }).waitFor()
+        await capture(placePage.page, '31-location-results-desktop')
         await placeDialog.getByRole('option', { name: /Harbour Office.*Location/ }).click()
-        await capture(placePage.page, '18-location-review-desktop')
-        await placeDialog.getByRole('button', { name: 'Assign to Harbour Office' }).click()
         await placeDialog.waitFor({ state: 'hidden' })
-        await placePage.page.getByText('Location: Harbour Office').waitFor()
-        await capture(placePage.page, '19-location-assigned-desktop')
-        await placePage.page.getByRole('link', { name: 'Location: Harbour Office' }).click()
-        await placePage.page.getByText('Assigned addresses and numbers').waitFor()
+        await placeRow.getByText('Linked to Harbour Office').waitFor()
+        await capture(placePage.page, '32-location-linked-desktop')
+        await placePage.page.getByRole('link', { name: 'Linked to Harbour Office' }).click()
+        await placePage.page.getByText('Linked emails and numbers').waitFor()
         await placePage.page.getByRole('link', { name: 'View contact' }).waitFor()
-        await capture(placePage.page, '20-location-reverse-desktop')
+        await capture(placePage.page, '33-location-reverse-desktop')
         await placePage.page.getByRole('link', { name: 'View contact' }).click()
-        await placePage.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
-          .getByRole('button', { name: 'Change', exact: true }).click()
-        placeDialog = placePage.page.getByRole('dialog', { name: 'Assign address or number' })
-        await placeDialog.getByRole('button', { name: 'Add location' }).click()
+        await placeRow.getByRole('button', { name: 'Change', exact: true }).click()
+        placeDialog = linkDialog(placePage.page, 'casey@acme.example')
+        await search(placeDialog).fill('Second Office')
+        await placeDialog.getByRole('button', { name: 'New location “Second Office”' }).click()
         const addPlace = placePage.page.getByRole('dialog', { name: 'Add location' })
-        await addPlace.getByLabel(/^Name\s*\*?$/).fill('Second Office')
-        await capture(placePage.page, '21-create-location-desktop')
+        assert.equal(await addPlace.getByLabel(/^Name\s*\*?$/).inputValue(), 'Second Office')
+        await capture(placePage.page, '34-create-location-desktop')
         await addPlace.getByRole('button', { name: /Create/ }).click()
-        placeDialog = placePage.page.getByRole('dialog', { name: 'Assign address or number' })
-        await placeDialog.getByText('Assign casey@acme.example to Second Office?').waitFor()
-        await capture(placePage.page, '22-new-location-review-desktop')
-        await placeDialog.getByRole('button', { name: 'Assign to Second Office' }).click()
-        await placeDialog.waitFor({ state: 'hidden' })
-        await placePage.page.getByText('Location: Second Office').waitFor()
+        await addPlace.waitFor({ state: 'hidden' })
+        await placeRow.getByText('Linked to Second Office').waitFor()
         await placePage.page.setViewportSize({ width: 390, height: 844 })
-        await capture(placePage.page, '23-location-assigned-mobile')
+        await capture(placePage.page, '35-location-linked-mobile')
       } finally { await placePage.context.close() }
       assert.deepEqual(errors.filter((message) =>
         !message.includes('the server responded with a status of 409 (Conflict)')), [])
-      process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)
+      process.stdout.write(`Identity link browser journey passed; screenshots: ${shots}\n`)
     } catch (error) {
       await page.screenshot({ path: join(shots, 'failure.png'), fullPage: true }).catch(() => undefined)
       process.stderr.write(`Visible page: ${(await page.locator('body').innerText().catch(() => '')).slice(0, 2000)}\n`)

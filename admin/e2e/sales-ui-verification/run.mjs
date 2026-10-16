@@ -36,18 +36,15 @@ try {
   await page.getByLabel('New step').fill('Confirm venue')
   await page.getByRole('button', { name: 'Add step' }).click()
   await page.getByLabel('Result for Confirm venue').fill('Venue is available at 10:00.')
-  await page.getByRole('button', { name: 'Save result' }).click()
-  await page.getByText('Saved.', { exact: true }).waitFor()
+  // The result saves when the field is left; there is no Save button.
+  await page.getByLabel('Result for Confirm venue').blur()
+  await page.getByText('Saved', { exact: true }).waitFor()
   assert.equal(
     await page.getByLabel('Result for Confirm venue').inputValue(),
     'Venue is available at 10:00.',
     'saved result remains visible from the checklist',
   )
-  assert.equal(
-    await page.evaluate(() => localStorage.getItem('draft:task-checklist-step:task-sales:step-1')),
-    null,
-    'saved result clears its local draft',
-  )
+
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'task-checklist.png') })
   assert.equal(await page.getByTestId('google-scope-grant').getAttribute('href'), '/settings/google')
   await page.goto(`${ADMIN_URL}/e2e/sales-ui-verification/index.html?view=calendar`)

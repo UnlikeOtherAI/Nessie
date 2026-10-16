@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentsList } from '../../src/components/features/agents/AgentsList'
-import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSaveBar'
+
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
@@ -57,7 +57,7 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly, funding })
   return (
     <div className="flex h-screen min-h-0 flex-col">
-      <AgentSaveBar form={form} onSave={() => void form.save()} />
+
       <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
         {params.get('tab') === 'about'
           ? <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}

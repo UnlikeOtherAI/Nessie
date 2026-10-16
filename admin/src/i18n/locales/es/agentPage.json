@@ -44,7 +44,8 @@
     "researchGrant": "La investigación se concede en la página del servicio de investigación.",
     "toolsAndApps": "Herramientas y aplicaciones",
     "accountGrant": "Conecta o vuelve a conectar tus cuentas para que el agente pueda usarlas cuando se lo pidas.",
-    "openAccounts": "Abrir cuentas conectadas"
+    "openAccounts": "Abrir cuentas conectadas",
+    "email": "Correo electrónico"
   },
   "activity": {
     "conversations": "Conversaciones",
@@ -130,7 +131,8 @@
     "contextStrategy": "Contexto de trabajo",
     "contextStandard": "Estándar",
     "contextManaged": "Gestionado por el agente",
-    "contextHelp": "Permite que el agente decida qué conservar, acortar o recuperar mientras trabaja. Esto puede mejorar las tareas largas; el coste y la calidad dependen del modelo."
+    "contextHelp": "Permite que el agente decida qué conservar, acortar o recuperar mientras trabaja. Esto puede mejorar las tareas largas; el coste y la calidad dependen del modelo.",
+    "nameRequired": "Ponle un nombre al agente. Hasta entonces conserva el que tiene."
   },
   "create": {
     "back": "Volver",
@@ -174,11 +176,7 @@
     "discard": "Descartar cambios",
     "leaveBody": "Los cambios de este agente no se han guardado.",
     "leaveTitle": "¿Descartar los cambios?",
-    "stay": "Quedarse",
-    "allSaved": "Todos los cambios guardados.",
-    "saveChanges": "Guardar cambios",
-    "saving": "Guardando…",
-    "unsavedChanges": "Cambios sin guardar"
+    "stay": "Quedarse"
   },
   "settings": {
     "aiModels": "Modelos de IA",
@@ -208,5 +206,20 @@
     "subAgents": "Subagentes",
     "todos": "Tareas",
     "skills": "Habilidades"
+  },
+  "proposal": {
+    "body": "El asistente cambió: {{fields}}. No se guarda nada hasta que lo apliques.",
+    "apply": "Aplicar",
+    "discard": "Descartar",
+    "fields": {
+      "name": "el nombre",
+      "role": "la descripción breve",
+      "systemPrompt": "las instrucciones",
+      "speakingStyle": "el estilo",
+      "model": "el modelo",
+      "effort": "el esfuerzo",
+      "contextStrategy": "el contexto de trabajo",
+      "voiceName": "la voz"
+    }
   }
 }

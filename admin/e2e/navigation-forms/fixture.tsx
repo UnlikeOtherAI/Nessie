@@ -92,6 +92,16 @@ const client = {
     if (path === '/api/auth/password') return { ok: true }
     throw new Error(`Unhandled ${path}`)
   },
+  // The banner and an existing article save as they change, each write the whole record.
+  put: async (path: string, body: Record<string, unknown>) => {
+    calls.push({ path, body })
+    if (path === '/api/platform/announcements/banner') {
+      return { id: id(950), active: false, linkUrl: null, text: '', ...body, revision: '1', updatedAt: stamp }
+    }
+    const article = articles.find((row) => path === `/api/platform/announcements/news/${row.id}`)
+    if (article) return Object.assign(article, body, { publishedAt: body.published ? stamp : null })
+    throw new Error(`Unhandled ${path}`)
+  },
 } as unknown as ApiClient
 const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], superAdmin: true },
   auth: { providerType: 'local-bootstrap' },
