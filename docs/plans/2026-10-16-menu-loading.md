@@ -31,6 +31,16 @@ Startup assets, Threads inbox, general board SQL, realtime deltas and selector
 pagination remain with that broader plan. Do not dispatch two owners to the
 same files. Its requested model overrides are not assignments for this run.
 
+Adjacent PERF-09 work remains outside this PR: a Saved Replies selector needs
+team-owned spaces, while the current spaces endpoint returns readable spaces
+inside the selected team, including project/agent spaces. No public filter
+currently means exact `space.teamId` ownership. The sibling follow-up must start
+after accepted MENU-C and, if implementing `teamOwnedOnly`, derive the team from
+the admitted viewer and apply exact ownership before both paging and counting.
+It must cover mixed ownership, sibling/no-team boundaries, cursors/counts and
+the 200-row limit. This menu run does not claim that selector is complete or
+that draining readable pages then filtering them provides correct paging.
+
 ## Starting evidence
 
 Source audit: `54cc76b27d24f6646d4ee2bfd28772564bfbe940`.
