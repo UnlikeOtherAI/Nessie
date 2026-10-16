@@ -45,6 +45,15 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
   const visibleTaskSetIds = alertTaskSetIds(input)
   const hasTeamProductScope = input.teamProductScopes !== undefined
     || input.currentAuthority?.teamProductScopes !== undefined
+  const visibleBudgetScopes: Prisma.BudgetAlertWhereInput[] | undefined = visibleTeamIds
+    ? [
+        { scopeType: 'organization', scopeId: input.organizationId },
+        ...visibleTeamIds.map((teamId) => ({ scopeType: 'team', scopeId: teamId })),
+        ...(visibleProjectIds.length > 0
+          ? [{ scopeType: 'project', scopeId: { in: [...visibleProjectIds] } }]
+          : []),
+      ]
+    : undefined
   return ({
   ...(authorityMatchesAlertReader(input) ? {} : { AND: [emptyAlertAudience] }),
   organizationId: input.organizationId,
@@ -73,7 +82,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
             ...(input.teamId
               ? [channelInTeamWhere(input.teamId)]
               : input.currentAuthority
-                ? [{ OR: visibleTeamIds.map((teamId) => channelInTeamWhere(teamId)) }]
+                ? [{ OR: (visibleTeamIds ?? []).map((teamId) => channelInTeamWhere(teamId)) }]
                 : []),
             { OR: [
               { members: { some: { userId: input.userId } } },
@@ -164,13 +173,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       AND: [
         { budgetAlert: { is: {
           organizationId: input.organizationId,
-          ...(visibleTeamIds ? { OR: [
-            { scopeType: 'organization', scopeId: input.organizationId },
-            ...visibleTeamIds.map((teamId) => ({ scopeType: 'team', scopeId: teamId })),
-            ...(visibleProjectIds.length > 0
-              ? [{ scopeType: 'project', scopeId: { in: [...visibleProjectIds] } }]
-              : []),
-          ] } : {}),
+          ...(visibleBudgetScopes ? { OR: visibleBudgetScopes } : {}),
         } } },
         organizationAdminRecipientWhere(input),
       ],
@@ -303,7 +306,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
                       ...(input.teamId
                         ? workflowInstallationInTeamWhere(input.teamId)
                         : input.currentAuthority
-                          ? { OR: visibleTeamIds.map((teamId) => workflowInstallationInTeamWhere(teamId)) }
+                          ? { OR: (visibleTeamIds ?? []).map((teamId) => workflowInstallationInTeamWhere(teamId)) }
                           : {}),
                       channel: {
                         is: {
@@ -329,7 +332,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       kind: 'call_missed',
       call: { is: {
         ...(input.teamId ? { channel: { is: channelInTeamWhere(input.teamId) } }
-          : input.currentAuthority ? { OR: visibleTeamIds.map((teamId) => ({
+          : input.currentAuthority ? { OR: (visibleTeamIds ?? []).map((teamId) => ({
             channel: { is: channelInTeamWhere(teamId) },
           })) } : {}),
       } },
@@ -342,7 +345,9 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // organisation currently owns the recipient's bell.
       kind: 'team_invitation',
       ...(input.teamId && input.currentAuthority
-        ? { metadata: { path: ['teamId'], equals: input.currentAuthority.selectedExternalTeamId } }
+        ? input.currentAuthority.selectedExternalTeamId
+          ? { metadata: { path: ['teamId'], equals: input.currentAuthority.selectedExternalTeamId } }
+          : { userId: { in: [] } }
         : input.currentAuthority
           ? { OR: input.currentAuthority.teamIds.map((teamId) => ({
             metadata: { path: ['teamId'], equals: teamId },
@@ -385,7 +390,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
           space: { is: input.teamId
             ? knowledgeSpaceInTeamWhere(input.teamId)
             : input.currentAuthority
-              ? { OR: visibleTeamIds.map((teamId) => knowledgeSpaceInTeamWhere(teamId)) }
+              ? { OR: (visibleTeamIds ?? []).map((teamId) => knowledgeSpaceInTeamWhere(teamId)) }
               : knowledgeSpaceInTeamWhere(NO_SELECTED_TEAM_ID) },
         },
       },
