@@ -242,6 +242,18 @@ try {
             if (buttons.length) window.menuDialogChanges.push({
               time: performance.now(), url: location.href, parent: record.target.outerHTML?.slice(0, 500),
               removed: buttons.length, stack: new Error().stack,
+              owners: buttons.map((button) => {
+                let fiber = button[Object.keys(button).find((key) => key.startsWith('__reactFiber'))]
+                const owners = []
+                while (fiber) {
+                  if (typeof fiber.type === 'function') owners.push({
+                    name: fiber.type.name, open: fiber.memoizedProps?.open,
+                    task: fiber.memoizedProps?.task?.id,
+                  })
+                  fiber = fiber.return
+                }
+                return owners
+              }),
             })
           }
         })
