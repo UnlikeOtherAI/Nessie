@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EventEmitter } from 'node:events'
 import { RequestLedger, safeRequestUrl } from '../e2e/interface-performance/harness/request-ledger.mjs'
-import { distribution } from '../e2e/interface-performance/harness/statistics.mjs'
+import { compareResults, distribution } from '../e2e/interface-performance/harness/statistics.mjs'
 import { validateScenario } from '../e2e/interface-performance/harness/fixture-contract.mjs'
 import { createDatabaseMeasurement } from '../e2e/interface-performance/harness/database-measurement.mjs'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
@@ -43,6 +43,16 @@ test('distribution uses all samples and nearest-rank p95', () => {
   assert.equal(distribution([]).median, null)
 })
 
+test('the comparison flags a tail-only regression and a newly blocking task', () => {
+  const summary = (p95: number, task: number) => ({ 'cold/desktop/standard': {
+    readyMs: { n: 30, median: 1000, p95 }, decodedBytes: { median: 100 }, longestTaskMs: { p95: task },
+  } })
+  const comparison = compareResults({ summary: summary(1000, 40) }, { summary: summary(1100, 60) })
+  assert.equal(comparison['cold/desktop/standard'].medianChangeMs, 0)
+  assert.equal(comparison['cold/desktop/standard'].regressionNeedsInvestigation, true)
+  assert.equal(comparison['cold/desktop/standard'].newLongTask, true)
+})
+
 test('scenario contract requires an explicit proof boundary and readiness action', () => {
   assert.throws(() => validateScenario({ id: 'perf-01-cold', ticket: 'PERF-01' }), /fixtureMode/)
   assert.throws(() => validateScenario({ id: 'perf-01-cold', ticket: 'PERF-01', fixtureMode: 'mock-http' }), /prepare/)
@@ -53,7 +63,7 @@ test('request completion uses the event boundary while byte decoding finishes la
   let resolveBody: (value: Buffer) => void
   const body = new Promise<Buffer>((resolve) => { resolveBody = resolve })
   const read = { ...request(), response: async () => ({ status: () => 200, body: () => body }),
-    sizes: async () => ({ responseBodySize: 8 }) }
+    sizes: async () => ({ responseBodySize: -4 }) }
   const page = new EventEmitter()
   const ledger = new RequestLedger(() => now)
   const detach = ledger.attach(page)
@@ -64,6 +74,7 @@ test('request completion uses the event boundary while byte decoding finishes la
   resolveBody!(Buffer.from('decoded'))
   await detach()
   assert.equal(ledger.records[0].endedMs, 10)
+  assert.equal(ledger.records[0].responseBodyBytes, null)
   assert.equal(ledger.summary(5).pending, 1)
   assert.equal(ledger.summary(20).completed, 1)
 })
@@ -108,7 +119,7 @@ test('a rejected marker releases measurement ownership and removes the pending d
 
 test('the controlled Documents space satisfies the actual public response schema', async () => {
   let respond: (route: unknown, request: unknown) => Promise<unknown>
-  const context = { addInitScript: async () => {},
+  const context = { addInitScript: async () => {}, routeWebSocket: async () => {},
     route: async (_pattern: string, handler: typeof respond) => { respond = handler } }
   await installBaselineFixture(context)
   let data: unknown

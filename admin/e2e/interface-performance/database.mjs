@@ -4,7 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, readableKnowledgePage } from '../../../packages/knowledge/dist/index.js'
+import pg from 'pg'
+import { createNativeKnowledgeProvider } from '../../../packages/knowledge/dist/index.js'
+import { createKnowledgeAccess } from '../../../api/src/routes/knowledge-base-access.ts'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { createDatabaseMeasurement } from './harness/database-measurement.mjs'
 
@@ -14,7 +16,12 @@ assert.ok(relative(REPO_ROOT, values.evidence).startsWith('..'), 'Evidence must 
 assert.ok(process.env.DATABASE_URL, 'Export the isolated migrated DATABASE_URL privately')
 const databaseName = new URL(process.env.DATABASE_URL).pathname.slice(1)
 assert.equal(databaseName, 'nessie_interface_perf_20261016_00', 'This evaluator only writes its allocated fixture database')
-const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+const measurementUrl = new URL(process.env.DATABASE_URL)
+measurementUrl.searchParams.set('connection_limit', '4')
+measurementUrl.searchParams.set('pool_timeout', '60')
+const prisma = new PrismaClient({ datasources: { db: { url: measurementUrl.href } },
+  log: [{ emit: 'event', level: 'query' }] })
+const plans = new pg.Client({ connectionString: process.env.DATABASE_URL })
 const meter = createDatabaseMeasurement(prisma)
 const uid = (number) => `b0000000-0000-4000-8000-${String(number).padStart(12, '0')}`
 const ids = { organization: uid(1), project: uid(2), team: uid(3), user: uid(4), independentProject: uid(5),
@@ -24,12 +31,16 @@ const body = 'Synthetic document revision. '.repeat(100)
 const report = { schemaVersion: 1, proof: 'real-postgres-service-read', productRevision: values.revision
   ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),
   fixture: { ids, rows: [], bodyBytesPerRevision: Buffer.byteLength(body) }, samples: [], plans: [],
-  limitations: ['Provider and exact per-page disclosure helper reads, not an authenticated HTTP request.',
+  limitations: ['Native provider and API access-reader services, not an authenticated HTTP request.',
     'One warm-up and one count sample per scale: no server latency acceptance claim.',
-    'The null disclosure viewer isolates the baseline hydration work; live UOA admission is not exercised.',
+    'Local database membership resolves the viewer; live UOA admission is not exercised.',
     'Database transport may use a scoped SSH tunnel; elapsed time is recorded but not compared as API latency.'] }
 report.evaluatorRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 report.fixture.timestamp = fixtureTime.toISOString()
+report.fixture.poolConnections = 4
+report.fixture.poolWaitSeconds = 60
+report.limitations.push('Count profile uses a 60-second pool wait to observe the old N+1 path completely; '
+  + 'the initial four-connection/10-second wait failed at 1,000 pages and is retained as separate evidence.')
 let capturePlan = false
 let pageQuery = null
 prisma.$on('query', (event) => {
@@ -38,6 +49,7 @@ prisma.$on('query', (event) => {
 })
 
 try {
+  await plans.connect()
   await prisma.organization.upsert({ where: { id: ids.organization }, update: {},
     create: { id: ids.organization, name: 'Interface performance fixture' } })
   // This database is a local install with no IdP. These are fixture prerequisites,
@@ -63,6 +75,11 @@ try {
     }
   }
   const provider = createNativeKnowledgeProvider(prisma)
+  const access = createKnowledgeAccess({ prisma, knowledgeProvider: provider })
+  const actorContext = { actor: { actorType: 'user', actorId: ids.user, roles: ['member'] },
+    tenant: { organizationId: ids.organization, projectId: ids.project, teamId: ids.team },
+    actionContext: { requestId: 'interface-performance-local-fixture' } }
+  const viewer = await access.buildViewer(actorContext)
   for (const pages of [100, 1000]) for (const revisions of [1, 20]) {
     const spaceId = uid(10 + (pages === 1000 ? 2 : 0) + (revisions === 20 ? 1 : 0))
     await prisma.knowledgeSpace.upsert({ where: { id: spaceId }, update: {}, create: {
@@ -83,6 +100,13 @@ try {
         })))
       await prisma.knowledgePageVersion.createMany({ data: versions, skipDuplicates: true })
     }
+    const publishedIds = pageRows.filter((_page, index) => index % 2 === 0).map((page) => page.id)
+    await prisma.$executeRaw`
+      UPDATE knowledge_pages p
+      SET published_version_id = v.id, status = 'published'
+      FROM knowledge_page_versions v
+      WHERE v.page_id = p.id AND v.version_number = 1 AND p.id = ANY(${publishedIds}::uuid[])
+    `
     const input = { organizationId: ids.organization, spaceId }
     await provider.listPages(input)
     capturePlan = true
@@ -91,18 +115,20 @@ try {
     capturePlan = false
     assert.equal(tree.value.length, pages)
     assert.ok(tree.value.every((page) => page.latestVersion?.body === null))
-    const disclosure = await meter.measure(() => Promise.all(tree.value.map((page) =>
-      readableKnowledgePage(provider, page, null))))
+    const disclosure = await meter.measure(() => access.filterReadablePages(viewer, tree.value, true))
     assert.equal(disclosure.value.filter(Boolean).length, pages)
-    report.fixture.rows.push({ spaceId, pages, revisionsPerPage: revisions, versions: pages * revisions })
+    report.fixture.rows.push({ spaceId, pages, published: publishedIds.length,
+      draft: pages - publishedIds.length, revisionsPerPage: revisions, versions: pages * revisions })
     report.samples.push({ pages, revisionsPerPage: revisions, n: 1,
       tree: tree.measurement, disclosure: disclosure.measurement,
-      metadataResponseBytes: Buffer.byteLength(JSON.stringify(tree.value)),
-      retainedResponseBodies: tree.value.filter((page) => page.latestVersion?.body !== null).length })
+      providerResultBytes: Buffer.byteLength(JSON.stringify(tree.value)),
+      returnedVersionBodies: tree.value.reduce((count, page) => count + [page.latestVersion, page.publishedVersion]
+        .filter((version) => typeof version?.body === 'string').length, 0) })
     if (pageQuery) {
-      const plan = await prisma.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${pageQuery.sql}`,
-        ...pageQuery.params)
-      report.plans.push({ pages, revisions, query: 'native listPages page selection', plan })
+      // pg preserves PostgreSQL's contextual parameter inference here. Replaying
+      // ORM UUID bindings through Prisma's raw-string API changes them to text.
+      const plan = await plans.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${pageQuery.sql}`, pageQuery.params)
+      report.plans.push({ pages, revisions, query: 'native listPages page selection', plan: plan.rows })
     }
     console.log(`interface-performance database: ${pages} pages/${revisions} revisions counted`)
   }
@@ -110,4 +136,5 @@ try {
   await mkdir(values.evidence, { recursive: true })
   await writeFile(resolve(values.evidence, 'database.json'), `${JSON.stringify(report, null, 2)}\n`)
   await prisma.$disconnect()
+  await plans.end()
 }

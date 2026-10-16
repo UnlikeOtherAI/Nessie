@@ -22,12 +22,18 @@ test:e2e:interface-performance` command records request/byte/readiness and CPU
 comparisons with desktop/phone screenshots. Host-sensitive timing and rendered
 flows never run in CI. See [the evaluation protocol](interface-performance.md)
 for frozen revisions, scenario ownership, real DB evidence and durable paths.
-The admin gate includes locale loading, feed derivation, editor entry points,
+The admin gate includes locale loading, feed derivation, eager import boundaries, editor entry points,
 native locale publication and thread cache/read invalidation. API/runtime legs
 include bounded inbox reads versus an exhaustive disclosure oracle, real signed
 request admission, body-free summaries and SQL/JavaScript predicate equivalence.
 Run the UI memoization/provider-lifetime files with the existing local `test:ui`
 runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
+
+The independent channel/board tranche uses `test:directory-board-performance`
+through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
+It covers unread/recency query equivalence, run-derived record batches, selected
+team and grant boundaries, board placement and hierarchy reads. It contains no
+browser or React-rendering tests. See [the channel/board evaluation](channel-directory-and-board-performance.md).
 
 ## Runs, budgets and recovery
 
@@ -60,6 +66,13 @@ see [the bounded recovery delivery](app-recovery-delivery.md) for exact selectio
 and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
+
+Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
+safe Documents list projections and paginated saved reads use `test:menu-loading`
+through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
+tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
+remain local and headless. The checklist and exact evidence are in
+[the menu-loading plan](../plans/2026-10-16-menu-loading.md).
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

@@ -110,13 +110,25 @@ request body, response body or arbitrary query values are saved.
 
 `decodedBytes` comes from the completed response buffer, discarded immediately.
 `responseBodyBytes` comes from Playwright transport sizes; unknown values stay
-null and are counted explicitly. Readiness counts are a time boundary, while
-total counts include the observation/idle window. Websocket sent/received frames
+null and are counted explicitly. Negative transport sizes from Chromium
+fulfilled mocks are recorded as unknown. Readiness counts are a time boundary,
+while total counts include the observation/idle window. Websocket sent/received frames
 and bytes, EventSource messages, API reads, script/style/assets and streams are
 separate. CPU evidence uses CDP TaskDuration/ScriptDuration and observed long
 tasks. Windows load averages are unavailable; capture the Windows CPU/process
 probe beside the report before heavy runs. Throttles apply to the measured
 phase; prepare work is excluded from measured timing.
+Page exceptions, console errors and the English fixture's router error headings
+fail a scenario, including React errors caught by the route boundary. Controlled
+HTTP fixtures retain console text; real-service cases retain only type and hash.
+An intentional refused-read scenario may declare `expectedConsoleErrors` as
+exact `{ url: '/api/path', text: 'browser message' }` entries; the runner compares
+the complete ordered error list by safe path and hash. Its run must also assert
+the refused response. All other errors fail; no broad ignore pattern is used.
+The controlled activity socket acknowledges subscriptions and pings without
+generating events. Its frames remain mock traffic, not real-server idle proof.
+Each subsequent host snapshot also records a host CPU counter delta since the
+preceding snapshot; this interval includes the preceding browser work.
 
 The idle shell scenario observes 60 seconds after readiness. Run its sample
 separately; 30 repeated idle windows are unnecessary for the polling budget.
@@ -143,13 +155,17 @@ For relevant SELECTs save `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` with bound
 parameters, indexes, row counts and named access conditions. Browser HTTP timing
 and Prisma client-operation counts cannot replace actual SQL query/work counts.
 
-The local count evaluator `node admin/e2e/interface-performance/database.mjs
+The local count evaluator `node --import tsx admin/e2e/interface-performance/database.mjs
 --revision SHA --evidence ABSOLUTE_DIR` seeds only the allocated database and
-calls the unchanged native provider plus its exact per-page disclosure helper.
-Build the knowledge dependency closure first through Turbo. Its four scale
+calls the unchanged native provider plus the API's own `filterReadablePages`
+access reader with a real locally resolved member viewer. Build the knowledge
+and team-admin dependency closures first through Turbo. Its four scale
 cells are 100/1,000 pages × 1/20 revisions, with actual Prisma query-event counts
-and the page selection's ANALYZE/BUFFERS plan. The report labels this as a
-service read with a null disclosure viewer; it proves hydration work, not live
+and the page selection's ANALYZE/BUFFERS plan. Half the pages publish revision
+one; the remainder are drafts, and the 20-revision cells retain a newer draft.
+Provider result bytes and returned version-body counts are labeled separately
+from HTTP transfer. The report labels this as a
+service read; it proves hydration work with local membership, not live
 authentication, team authorization, UOA admission or HTTP latency. Domain API
 gates supply those proofs separately. One count sample is not a 30-sample
 latency acceptance result.
@@ -171,6 +187,8 @@ the real hot-reload routes and controls using the same fixture. A remote run
 needs a local SSH forward to that loopback port. `/health` explicitly identifies
 the synthetic HTTP fixture. Stop it before using that port for the real API or
 for timed sampling. It adds no product route or UI.
+`--reuse` may adopt an existing admin only after its frozen revision and mode
+have been verified; without it the review entry refuses an occupied admin port.
 
 Proposed parent-owned wiring:
 

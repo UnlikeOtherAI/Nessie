@@ -7,9 +7,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installBaselineFixture } from './scenarios/perf-00/baseline-fixture.mjs'
 
 let respond
-await installBaselineFixture({ addInitScript: async () => {},
+await installBaselineFixture({ addInitScript: async () => {}, routeWebSocket: async () => {},
   route: async (_pattern, handler) => { respond = handler } }, { threadRows: 25, cards: 50, pages: 100 })
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: process.argv.includes('--reuse') })
 const html = await fetch(ADMIN_URL).then((response) => response.text())
 assert.equal(html.includes('@vite/client'), adminMode() === 'dev', 'Review server build mode must match')
 const server = createServer(async (request, response) => {

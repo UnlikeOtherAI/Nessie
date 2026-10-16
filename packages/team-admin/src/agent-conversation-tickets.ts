@@ -1,7 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { documentReviewThreadRefOf, ticketWorkThreadRefOf, type AgentConversationRecord } from '@nessie/schemas'
+import { documentReviewThreadRefOf, ticketWorkThreadRefOf, type AgentConversationRecord, type AgentConversationSummary } from '@nessie/schemas'
 
 import { listAgentConversationRecordsForUser, loadConversationRecordForUser } from './agent-conversations.js'
+import { selectAgentConversationPage, type AgentConversationListInput } from './agent-conversation-selection.js'
+import { projectConversationSummary } from './agent-conversation-projection.js'
+import { loadUnreadCountsByThread } from './channel-records.js'
 
 /**
  * A person's conversations, each naming the ticket it works when it is a
@@ -18,10 +21,10 @@ import { listAgentConversationRecordsForUser, loadConversationRecordForUser } fr
  * one more read of the threads already on the page.
  */
 
-const withTicketRefs = async (
+const withTicketRefs = async <TRecord extends AgentConversationSummary>(
   prisma: PrismaClient,
-  records: AgentConversationRecord[],
-): Promise<AgentConversationRecord[]> => {
+  records: TRecord[],
+): Promise<TRecord[]> => {
   if (records.length === 0) return records
   const threads = await prisma.thread.findMany({
     where: { id: { in: records.map((record) => record.id) } },
@@ -51,4 +54,23 @@ export const listAgentConversationsForUser = async (
 ): ReturnType<typeof listAgentConversationRecordsForUser> => {
   const page = await listAgentConversationRecordsForUser(prisma, input)
   return page ? { ...page, data: await withTicketRefs(prisma, page.data) } : null
+}
+
+/** Channels tree projection: identical selection, with no message or run enrichment. */
+export const listAgentConversationSummariesForUser = async (
+  prisma: PrismaClient,
+  input: AgentConversationListInput,
+) => {
+  const page = await selectAgentConversationPage(prisma, input)
+  if (!page) return null
+  const unread = await loadUnreadCountsByThread(prisma, page.rows.map((row) => row.id), input.userId)
+  return {
+    data: await withTicketRefs(prisma, page.rows.map((row) => projectConversationSummary({
+      agentId: row.agentId ?? input.agentId,
+      row,
+      lastActivityAt: page.lastActivityByThread.get(row.id) ?? null,
+      unreadCount: unread.get(row.id) ?? 0,
+    }))),
+    meta: page.meta,
+  }
 }

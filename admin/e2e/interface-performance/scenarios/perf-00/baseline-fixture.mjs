@@ -6,6 +6,17 @@ const at = '2026-10-16T09:00:00.000Z'
 const meta = (total) => ({ total, hasMore: false, nextCursor: null, prevCursor: null })
 export const spaceId = uid(1)
 
+// Reuse the read-cache journey's idle socket, with schema-valid acknowledgements
+// so browser-console failures remain meaningful and keepalive frames are counted.
+export const installIdleActivitySocket = (context) => context.routeWebSocket('**/api/activity*', (socket) => {
+  socket.onMessage((message) => {
+    const frame = JSON.parse(String(message))
+    if (frame.type === 'set_subscriptions') socket.send(JSON.stringify({ type: 'subscribed',
+      scopes: frame.scopes, snapshot: { agents: [] } }))
+    if (frame.type === 'ping') socket.send(JSON.stringify({ type: 'pong', ts: at }))
+  })
+})
+
 export const installBaselineFixture = async (context, { threadRows = 1, cards = 50, pages = 100,
   role = 'admin', team = 'primary', uoa = false, products = 0, news = 0 } = {}) => {
   const shell = createReadCacheFixtures({ navigationStyle: 'tree' })
@@ -55,11 +66,12 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     createdBy: ids.user, deletedAt: null, privateToAgentId: null, userId: ids.user, channelId: null, threadId: null,
     createdAt: at, updatedAt: at, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [] }
   await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
+  await installIdleActivitySocket(context)
   await context.route('**/api/**', async (route, request) => {
     const url = new URL(request.url())
     const path = url.pathname
     const json = (data, paging) => route.fulfill({ json: { data, ...(paging ? { meta: paging } : {}) } })
-    if (path === '/api/auth/me') {
+    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') {
       return json({ auth: { autoRedirectToSso: false, providerId: uoa ? 'uoa' : 'local', providerType: uoa ? 'uoa' : 'local' },
         context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId },
         session: { issuedAt: at, sessionId: uid(9) },

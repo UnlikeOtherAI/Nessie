@@ -42,7 +42,7 @@ export const openListCadence = (conversations: readonly { activeRun: unknown }[]
   conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
 
 /** Where a conversation lives — one spelling of the route, for every caller. */
-export const conversationPath = (conversation: AgentConversationRecord): string =>
+export const conversationPath = (conversation: Pick<AgentConversationRecord, 'id' | 'channel'>): string =>
   `/channels/${encodeURIComponent(conversation.channel.id)}`
   + `/threads/${encodeURIComponent(conversation.id)}`
 

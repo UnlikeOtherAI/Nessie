@@ -93,7 +93,9 @@ export class RequestLedger {
         const sizes = await request.sizes().catch(() => null)
         const body = await response?.body().catch(() => null)
         this.finish(request, { endedMs, status: response?.status() ?? null,
-          decodedBytes: body?.byteLength ?? null, responseBodyBytes: sizes?.responseBodySize ?? null })
+          decodedBytes: body?.byteLength ?? null,
+          // Chromium can report a negative transport size for a fulfilled mock.
+          responseBodyBytes: sizes?.responseBodySize >= 0 ? sizes.responseBodySize : null })
       })().finally(() => this.pending.delete(work))
       this.pending.add(work)
     }
