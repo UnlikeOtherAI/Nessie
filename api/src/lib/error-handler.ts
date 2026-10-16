@@ -39,20 +39,26 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
         error.statusCode === 403 ? 'UOA_DIRECTORY_ACCESS_REVOKED' : 'UOA_DIRECTORY_UNAVAILABLE', error.message)
       return
     }
-    if (error instanceof ZodError) {
-      sendApiError(
-        reply,
-        400,
-        'VALIDATION_ERROR',
-        error.issues[0]?.message ?? 'Invalid request payload',
-        undefined,
-        error.flatten(),
-      )
+    if (error instanceof ApiResponseContractError) {
+      request.log.error({
+        issueCount: error.validationError.issues.length,
+        issuePaths: error.validationError.issues.map((issue) => issue.path),
+      }, 'API response contract failed')
+      sendApiError(reply, 500, 'INTERNAL_ERROR', 'An unexpected error occurred')
       return
     }
 
-    if (error instanceof ApiResponseContractError) {
-      request.log.error({ err: error, validationError: error.validationError }, 'API response contract failed')
+    // A bare ZodError is not evidence that the caller supplied invalid data:
+    // route response DTOs and trusted server state also use `.parse()`. Caller
+    // input must go through parseInput (or Fastify's validator), which sends
+    // the deliberate 400 envelope at the boundary. An unclassified ZodError
+    // therefore indicates a server contract/state failure and follows the
+    // safe logged 500 path below.
+    if (error instanceof ZodError) {
+      request.log.error({
+        issueCount: error.issues.length,
+        issuePaths: error.issues.map((issue) => issue.path),
+      }, 'Unhandled Zod validation error')
       sendApiError(reply, 500, 'INTERNAL_ERROR', 'An unexpected error occurred')
       return
     }

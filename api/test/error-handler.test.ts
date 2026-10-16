@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
+import { ToolDescriptorSchema } from '../src/contracts/tools.js'
 
 import { parseApiResponse, parseInput } from '../src/lib/api.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
@@ -14,8 +15,10 @@ const buildTestApp = (logs?: string[]) => {
     : false })
   registerApiErrorHandler(app)
 
-  app.get('/zod-error', () => {
-    z.object({ name: z.string() }).parse({})
+  // This is the response parse shape still used by routes/tools.ts. A bare
+  // schema error here must be classified as a server contract failure.
+  app.get('/api/tools', () => {
+    ToolDescriptorSchema.array().parse([{ id: 'private-secret', label: 42 }])
   })
 
   app.get('/response-contract-error', () =>
@@ -58,14 +61,18 @@ const buildTestApp = (logs?: string[]) => {
   return app
 }
 
-test('setErrorHandler maps a ZodError to the canonical VALIDATION_ERROR envelope', async () => {
-  const app = buildTestApp()
+test('an unwrapped response schema error from a legacy route is a safe logged 500', async () => {
+  const logs: string[] = []
+  const app = buildTestApp(logs)
   try {
-    const response = await app.inject({ method: 'GET', url: '/zod-error' })
-    assert.equal(response.statusCode, 400)
-    const body = response.json() as { error: { code: string; message: string } }
-    assert.equal(body.error.code, 'VALIDATION_ERROR')
-    assert.ok(body.error.message)
+    const response = await app.inject({ method: 'GET', url: '/api/tools' })
+    assert.equal(response.statusCode, 500)
+    assert.deepEqual(response.json(), {
+      error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' },
+    })
+    assert.ok(logs.some((line) => line.includes('Unhandled Zod validation error')))
+    assert.ok(!logs.some((line) => line.includes('private-secret')))
+    assert.ok(!response.body.includes('private-secret'))
   } finally {
     await app.close()
   }

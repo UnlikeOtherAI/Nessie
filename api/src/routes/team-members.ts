@@ -215,6 +215,7 @@ export const registerTeamMembersRoutes = (
       team: UoaRosterTeam,
       actorContext: AuthorizedActionContext,
       subjectDeps: UoaRosterDeps,
+      query: z.infer<typeof RosterQuerySchema>,
     ) => Promise<UoaRosterPage<TItem, TPermissions>>,
   ): Promise<FastifyReply | { data: { items: TItem[]; permissions: TPermissions } }> => {
     const actorContext = requireActorContext(request, reply)
@@ -228,6 +229,7 @@ export const registerTeamMembersRoutes = (
         team,
         actorContext,
         withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
+        query,
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {
@@ -243,8 +245,8 @@ export const registerTeamMembersRoutes = (
    * steward, without Nessie storing any second copy of UOA's roster.
    */
   app.get('/api/team/members', async (request, reply) =>
-    relayPage(request, reply, async (team, actorContext, subjectDeps) => {
-      const page = await listTeamMembers(team, RosterQuerySchema.parse(request.query), subjectDeps)
+    relayPage(request, reply, async (team, actorContext, subjectDeps, query) => {
+      const page = await listTeamMembers(team, query, subjectDeps)
       const localIdBySub = await resolveLocalUserIdsByUoaSub(
         deps.prisma,
         actorContext.tenant.organizationId,
@@ -260,8 +262,7 @@ export const registerTeamMembersRoutes = (
     }))
 
   app.get('/api/team/members/candidates', async (request, reply) =>
-    relayPage(request, reply, async (team, _actorContext, subjectDeps) => {
-      const query = RosterQuerySchema.parse(request.query)
+    relayPage(request, reply, async (team, _actorContext, subjectDeps, query) => {
       return findTeamMemberCandidates(team, { ...query, q: query.q ?? '' }, subjectDeps)
     }))
 
@@ -400,8 +401,8 @@ export const registerTeamMembersRoutes = (
 
   // UOA's separate actionable feed carries its own live visibility verdict.
   app.get('/api/team/invitations', async (request, reply) =>
-    relayPage(request, reply, async (team, _actorContext, subjectDeps) =>
-      listTeamInvitations(team, RosterQuerySchema.parse(request.query), subjectDeps)))
+    relayPage(request, reply, async (team, _actorContext, subjectDeps, query) =>
+      listTeamInvitations(team, query, subjectDeps)))
 
   app.post('/api/team/invitations', async (request, reply) =>
     relay(
