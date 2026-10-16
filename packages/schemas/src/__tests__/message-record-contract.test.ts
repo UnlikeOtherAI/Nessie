@@ -17,11 +17,15 @@ test('public thread message contract is the runtime source for its inferred type
     role: 'assistant',
     content: 'A reply',
     createdAt: '2026-10-16T12:00:00.000Z',
-    emailProviderPayload: 'private',
+    embeddingSource: 'omitted_private_source',
+    channelDecision: { private: true },
+    clientMessageId: 'retry-secret',
   })
 
   assert.equal(record.content, 'A reply')
-  assert.equal('emailProviderPayload' in record, false)
+  assert.equal('embeddingSource' in record, false)
+  assert.equal('channelDecision' in record, false)
+  assert.equal('clientMessageId' in record, false)
 })
 
 test('public attachment contract preserves email linkage, thumbnail state, and JSON sizes', () => {
