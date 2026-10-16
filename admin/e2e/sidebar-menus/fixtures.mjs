@@ -368,6 +368,8 @@ export const createSidebarMenuFixtures = ({
       }
     }
     if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
+    if (path === '/api/threads/activity/summary') return { unreadTotal: 5 }
+    if (path === '/api/direct-messages/unread/summary') return { unreadTotal: 0 }
     if (path === '/api/direct-messages/unread') return { items: [] }
     if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     if (path === '/api/voice/capability') return { available: false }

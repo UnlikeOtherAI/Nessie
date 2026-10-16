@@ -6,12 +6,7 @@ import type {
   ChannelRecord,
   UserRecord,
 } from '../../lib/api-client'
-import { Skeleton } from '../../components/primitives/Skeleton'
-import {
-  useMarkThreadRead,
-  useThreadMessage,
-  useThreadReplies,
-} from '../../facades/threads/hooks'
+import { useMarkThreadRead } from '../../facades/threads/hooks'
 import type { ThreadActivity } from '../../facades/threads/activity-hooks'
 import { replyComposerDraftKey } from '../../components/features/channels/composer-draft'
 import { useChannelComposer } from '../../components/features/channels/useChannelComposer'
@@ -57,8 +52,6 @@ export const ThreadInboxCard = ({
 }: ThreadInboxCardProps) => {
   const { t } = useTranslation('channels')
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
-  const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
-  const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
   const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
   const channelUsers = useMemo(
     () => users.filter((user) => user.channelIds.includes(activity.channelId)),
@@ -73,11 +66,11 @@ export const ThreadInboxCard = ({
   })
   const inboxMessages = useMemo(
     () => splitThreadInboxMessages(
-      rootQuery.data?.message,
-      repliesQuery.data ?? [],
+      activity.root,
+      activity.recentReplies,
       activity.replyCount,
     ),
-    [activity.replyCount, repliesQuery.data, rootQuery.data],
+    [activity.replyCount, activity.recentReplies, activity.root],
   )
   const getSendExtras = useCallback(
     () => ({ alsoSendToChannel, rootMessageId: activity.rootMessageId }),
@@ -104,8 +97,6 @@ export const ThreadInboxCard = ({
   const markRead = useMarkThreadRead()
   const messageActions = useChannelMessageActions(activity.threadId)
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
-  const isLoading = rootQuery.isLoading || repliesQuery.isLoading
-  const hasFailed = rootQuery.isError || repliesQuery.isError
 
   return (
     <article
@@ -169,16 +160,7 @@ export const ThreadInboxCard = ({
         </div>
       </div>
 
-      {isLoading ? (
-        <Skeleton className="p-5" count={2} variant="feed" />
-      ) : null}
-      {hasFailed ? (
-        <div className="p-5 text-sm text-[color:var(--danger-text)]">
-          {t('threadInbox.loadError')}
-        </div>
-      ) : null}
-      {!isLoading && !hasFailed ? (
-        <>
+      <>
           <ChannelMessageFeed
             channelId={activity.channelId}
             agentById={agentMap}
@@ -296,8 +278,7 @@ export const ThreadInboxCard = ({
             researchButton={researchButton}
             secretCapture={composer.secretCapture}
           />
-        </>
-      ) : null}
+      </>
 
       <OversizePasteDialog
         limit={CHAT_MESSAGE_MAX_CHARS}

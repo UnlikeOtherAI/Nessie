@@ -39,7 +39,7 @@ export const buildPrisma = (
 }
 
 export const buildGrantPrisma = (input: {
-  messageGrants?: Array<{ grantedByUserId: string; messageId: string }>
+  messageGrants?: Array<{ audienceId?: string; grantedByUserId: string; messageId: string }>
   scopeGrants?: Array<{
     agentId: string
     grantedByUserId: string

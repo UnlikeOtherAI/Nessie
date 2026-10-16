@@ -1,3 +1,4 @@
+import { UnreadDirectMessageSummarySchema, type UnreadDirectMessageSummary } from '@nessie/schemas'
 import { useQuery } from '@tanstack/react-query'
 
 import type {
@@ -6,6 +7,15 @@ import type {
 } from '../../lib/api-client'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+
+export const useUnreadDirectMessageSummary = () => {
+  const apiClient = useApiClient()
+  return useQuery<UnreadDirectMessageSummary>({
+    queryKey: threadKeys.unreadDirectMessageSummary,
+    queryFn: () => apiClient.get('/api/direct-messages/unread/summary', UnreadDirectMessageSummarySchema),
+    refetchInterval: 15_000,
+  })
+}
 
 export const useUnreadDirectMessages = () => {
   const apiClient = useApiClient()

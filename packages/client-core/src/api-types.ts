@@ -199,49 +199,8 @@ export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
 
 // Embedded author identity for a user-authored message, so the feed can render
 // the real sender's name + avatar. Absent for assistant/system messages.
-export type MessageAuthor = {
-  id: string
-  displayName: string
-  avatarUrl?: string | null
-  avatarAttachmentId?: string | null
-}
-
-export type ThreadMessageRecord = {
-  isAnnouncement?: boolean
-  requiresConfirmation?: boolean
-  agentId?: string | null
-  onBehalfOfUserId?: string | null
-  // How many files this message carries, so the feed only fetches the
-  // attachment list for messages that actually have one. Absent when the
-  // producer could not determine it — fetch, rather than hide an attachment.
-  attachmentCount?: number
-  author?: MessageAuthor | null
-  // Disclosure boundary. `restricted` — this reply used sources the reader
-  // cannot reach, so `content` is empty and the row renders a placeholder.
-  // `restrictedSources` — the reader CAN reach them, reads it normally, and is
-  // the person who can share it. Mutually exclusive by construction.
-  restricted?: true
-  restrictedSources?: true
-  /** Whether a standing rule may be offered; false for private material. */
-  canShareStanding?: boolean
-  content: string
-  createdAt: string
-  editedAt?: string | null
-  deletedAt?: string | null
-  id: string
-  // Message-level reply threads (#233): set on replies; the metadata fields
-  // are materialized on roots for collapsed-bar rendering.
-  rootMessageId?: string | null
-  replyCount?: number
-  unreadReplyCount?: number
-  lastReplyAt?: string | null
-  replyParticipantIds?: string[]
-  metadata?: Record<string, unknown>
-  reactions?: MessageReaction[]
-  role: 'assistant' | 'system' | 'user'
-  threadId: string
-  userId?: string | null
-}
+export type MessageAuthor = import('@nessie/schemas').MessageAuthor
+export type ThreadMessageRecord = import('zod').input<typeof import('@nessie/schemas').ThreadMessageRecordSchema>
 
 // sp-messaging slice: full-text search result.
 export type MessageSearchResult = {
