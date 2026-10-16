@@ -326,9 +326,11 @@ dbTest(
     })
     assert.equal(changed.statusCode, 409)
     assert.equal(writes.length, 1)
+    const peerProject = await prisma.project.create({ data: { organizationId: org.id, name: null } })
     const peer = await prisma.team.create({
-      data: { name: null, projectId: project.id, externalOrgId, externalTeamId: `peer-${suffix}` },
+      data: { name: null, projectId: peerProject.id, externalOrgId, externalTeamId: `peer-${suffix}` },
     })
+    await prisma.project.update({ where: { id: peerProject.id }, data: { teamId: peer.id } })
     // A historical authority reference may be ambiguous even though UOA teams are distinct.
     await prisma.commsCrmAuthority.create({
       data: {

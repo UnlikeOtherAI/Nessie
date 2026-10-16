@@ -182,6 +182,10 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   const boundUserId = randomUUID()
   const uoaSub = `linear-owner-${boundUserId}`
   const boundOrg = await db.organization.create({ data: { externalOrgId, name: null } })
+  t.after(async () => {
+    await db.organization.deleteMany({ where: { id: boundOrg.id } })
+    await db.user.deleteMany({ where: { id: boundUserId } })
+  })
   const boundOwner = await db.user.create({ data: { id: boundUserId, uoaSub } })
   await db.organizationPrincipal.create({ data: { organizationId: boundOrg.id, userId: boundOwner.id, uoaSub } })
   await db.productAccountLink.create({ data: { organizationId: boundOrg.id, userId: boundOwner.id,
@@ -205,6 +209,4 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
     url: `/api/projects/${boundAnchor.id}/sources/${boundSource.id}/linear-boards` })
   assert.equal(missingUoaIdentity.statusCode, 403, missingUoaIdentity.body)
   assert.equal(reads, priorReads, 'a bound UOA organization cannot fall back to native membership')
-  await db.organization.delete({ where: { id: boundOrg.id } })
-  await db.user.delete({ where: { id: boundOwner.id } })
 })
