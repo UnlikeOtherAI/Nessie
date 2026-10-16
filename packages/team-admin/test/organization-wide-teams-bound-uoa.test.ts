@@ -33,3 +33,29 @@ test('bound organizations never project organization membership into local team 
   assert.equal(teamReads, 0)
   assert.equal(writes, 0)
 })
+
+test('local organization-wide projection only selects teams with both UOA bindings absent', async () => {
+  let teamWhere: Record<string, unknown> | undefined
+  const tx = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'member' }) },
+    team: { findMany: async (query: { where: Record<string, unknown> }) => {
+      teamWhere = query.where
+      return []
+    } },
+  } as unknown as Prisma.TransactionClient
+
+  assert.deepEqual(await projectOrganizationWideMemberships(tx, {
+    organizationId: 'local-org', userId: 'user-1',
+  }), [])
+  assert.deepEqual(teamWhere, {
+    systemManaged: false,
+    OR: [
+      { project: { organizationId: 'local-org' } },
+      { projects: { some: { organizationId: 'local-org' } } },
+    ],
+    organizationWide: true,
+    externalOrgId: null,
+    externalTeamId: null,
+  })
+})

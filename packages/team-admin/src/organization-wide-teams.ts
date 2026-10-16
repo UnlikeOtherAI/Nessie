@@ -26,6 +26,8 @@ const organizationWideTeamsWhere = (
 ): Prisma.TeamWhereInput => ({
   ...organizationTeamsWhere(organizationId),
   organizationWide: true,
+  externalOrgId: null,
+  externalTeamId: null,
   ...(teamId ? { id: teamId } : {}),
 })
 
