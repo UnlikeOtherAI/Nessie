@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { verifyTeamDoorways } from './team-doorways.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { cookieName, label, recoveryFixture, teamA, tokenA, tokenB } from './fixtures.mjs'
@@ -30,8 +32,8 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
-    for (const scenario of ['resume', 'startup', 'unavailable', 'forbidden', 'resource']) {
-      const fixture = recoveryFixture()
+    for (const scenario of ['resume', 'startup', 'unavailable', 'forbidden', 'resource', 'generic401', 'doorways']) {
+      const fixture = recoveryFixture({ doorways: scenario === 'doorways' })
       const context = await browser.newContext({ viewport })
       await context.addCookies([{ name: cookieName, value: 'source-A-original', url: ADMIN_URL, httpOnly: true, sameSite: 'Lax' }])
       await context.addInitScript((token) => {
@@ -54,7 +56,13 @@ try {
           type: 'subscribed', scopes: [], snapshot: { agents: [] },
         }))
       }))
-      const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${scenario}-${state}.png`) })
+      const shot = async (state) => {
+        if (name === 'phone' && await page.locator('[data-phone-navigation-viewport]').count()) await waitForStackSettled(page)
+        await page.waitForFunction(() => !document.getAnimations().some((animation) =>
+          animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity))
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page overflow')
+        await page.screenshot({ path: resolve(output, `${name}-${scenario}-${state}.png`) })
+      }
       try {
         await page.goto(`${ADMIN_URL}/projects/directory`, { waitUntil: 'domcontentloaded' })
         assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1)
@@ -71,16 +79,24 @@ try {
         await row(page, ids.team).waitFor()
         await shot('valid-B')
 
+        if (scenario === 'doorways') {
+          await verifyTeamDoorways({ page, fixture, name, shot })
+          assert.deepEqual(fixture.unexpected, [])
+          assert.deepEqual(errors, [])
+          results.push({ viewport: name, scenario, passed: true, unexpected: fixture.unexpected, caughtErrors: errors })
+          continue
+        }
         fixture.holdRenewal(scenario === 'unavailable' ? 503 : scenario === 'forbidden' ? 401 : 200)
         fixture.holdA()
+        let lateRequest
         if (scenario !== 'startup' && scenario !== 'resource') {
           fixture.holdLate()
           const pending = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/projects/directory'
             && new URL(request.url()).searchParams.has('cursor'))
           await page.getByRole('button', { name: 'Next page', exact: true }).filter({ visible: true }).click()
-          await pending
+          lateRequest = await pending
         }
-        fixture.deny()
+        fixture.deny(scenario === 'generic401')
         const renewalStarted = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/refresh')
         if (scenario === 'startup') await page.reload({ waitUntil: 'domcontentloaded' })
         else if (scenario === 'resource') {
@@ -98,6 +114,13 @@ try {
         assert.equal(await row(page, teamA).count(), 0, 'no A content before A proof')
         await shot('renewal-held-no-content')
         fixture.releaseLate()
+        let lateReceipt = null
+        if (lateRequest) {
+          const response = await lateRequest.response()
+          if (response) await response.finished()
+          lateReceipt = response ? `HTTP ${response.status()}` : lateRequest.failure()?.errorText
+          assert(lateReceipt, 'late B request must actually finish or abort before no-revival proof')
+        }
         const unavailableResponse = scenario === 'unavailable'
           ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 503)
           : null
@@ -132,7 +155,7 @@ try {
         }
         assert.deepEqual(fixture.unexpected, [])
         assert.deepEqual(errors, [])
-        results.push({ viewport: name, scenario, passed: true, refreshCalls: countRefresh(fixture),
+        results.push({ viewport: name, scenario, passed: true, refreshCalls: countRefresh(fixture), lateReceipt,
           unexpected: fixture.unexpected, caughtErrors: errors })
       } catch (error) {
         await shot('failure').catch(() => undefined)

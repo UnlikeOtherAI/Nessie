@@ -72,3 +72,11 @@ and PostgreSQL gates own that boundary. Execution remains pending until logged.
 ## First focused verification attempt
 
 At source `68225fc197`, the selected-team gate completed with 106 passing, five failing and zero skipped tests (39/40 Turbo tasks). The new request admission, strict roster, rotating refresh and mutation replay controls passed. Four existing positive login fixtures supplied an invalid signing key and now reached fresh signed UOA authorization; the avatar fixture attempted to serialize FormData through a different fetch implementation. The fixtures now supply a real generated signing key and inspect the exact multipart file name, type and bytes. No authorization predicate was relaxed. The original complete failure log is retained in `docs/evidence/2026-10-16-menu-loading/SELECTED-TEAM/attempt-68225-focused.log`. Corrected runtime verification remains pending.
+The same evaluation covers a generic expired Me 401 and waits for the old B
+request's response completion or observed abort before its final no-revival
+assertions. Existing team-doorway checks exercise the actual UOA picker target,
+exclude a local-only supplemental team, and inspect the bound-team list/profile
+membership doorway plus the existing create-team dialog without its local-only
+automatic-membership switch. Captures wait for navigation/modal motion to settle
+and reject horizontal page overflow. These are focused rendered checks, not a
+new identity/membership policy or a broad migration evaluation.
