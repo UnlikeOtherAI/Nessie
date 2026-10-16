@@ -48,7 +48,9 @@ const prisma = (input: {
     uoaSub: 'subject-1',
     uoaTokenVersion: 4,
   } },
-  team: { findMany: async () => (input.teamIds ?? ['team-a']).map((id) => ({ id })) },
+  team: { findMany: async (query: { where?: { externalTeamId?: { in?: string[] } } }) =>
+    query.where?.externalTeamId?.in?.length === 0
+      ? [] : (input.teamIds ?? ['team-a']).map((id) => ({ id })) },
 } as unknown as UoaLiveEntitlementsPrisma)
 
 const response = (org: Record<string, unknown>) => async () => new Response(JSON.stringify({
@@ -134,10 +136,12 @@ test('an unbound organization is local only when the deployment has no UOA mode'
 
 test('team entitlement follows the exact live UOA binding and local team membership', async () => {
   const bound = prisma({ teamIds: ['team-a'] }) as ReturnType<typeof prisma> & {
-    team: { findFirst: () => Promise<{ id: string }> }
+    team: { findFirst: () => Promise<{ id: string; externalOrgId: string; externalTeamId: string;
+      project: { organization: { externalOrgId: string } } }> }
     teamMember: { findUnique: () => Promise<null> }
   }
-  bound.team.findFirst = async () => ({ id: 'team-a' })
+  bound.team.findFirst = async () => ({ id: 'team-a', externalOrgId: 'uoa-org', externalTeamId: 'uoa-team-a',
+    project: { organization: { externalOrgId: 'uoa-org' } } })
   bound.teamMember = { findUnique: async () => null }
   assert.equal(await hasLiveTeamEntitlement(bound, {
     organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
@@ -148,14 +152,29 @@ test('team entitlement follows the exact live UOA binding and local team members
   'an organization-wide local flag cannot add a team absent from UOA')
 
   const local = prisma({ externalOrgId: null }) as ReturnType<typeof prisma> & {
-    team: { findFirst: () => Promise<{ id: string }> }
+    team: { findFirst: () => Promise<{ id: string; externalOrgId: null; externalTeamId: null;
+      project: { organization: { externalOrgId: null } } }> }
     teamMember: { findUnique: () => Promise<{ userId: string } | null> }
   }
-  local.team.findFirst = async () => ({ id: 'team-a' })
+  local.team.findFirst = async () => ({ id: 'team-a', externalOrgId: null, externalTeamId: null,
+    project: { organization: { externalOrgId: null } } })
   local.teamMember = { findUnique: async () => ({ userId: 'user-1' }) }
   assert.equal(await hasLiveTeamEntitlement(local, {
     organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
   }, { settings: null, uoaConfigured: false }), true)
+
+  const mixed = prisma({ externalOrgId: null }) as ReturnType<typeof prisma> & {
+    team: { findFirst: () => Promise<{ id: string; externalOrgId: null; externalTeamId: string;
+      project: { organization: { externalOrgId: null } } }> }
+    teamMember: { findUnique: () => Promise<{ userId: string } | null> }
+  }
+  mixed.team.findFirst = async () => ({ id: 'team-a', externalOrgId: null, externalTeamId: 'legacy-uoa-team',
+    project: { organization: { externalOrgId: null } } })
+  mixed.teamMember = { findUnique: async () => ({ userId: 'user-1' }) }
+  assert.equal(await hasLiveTeamEntitlement(mixed, {
+    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
+  }, { settings: null, uoaConfigured: false }), false,
+  'an externally bound team cannot enter the local-membership decision under an unbound organization')
 })
 
 test('device disclosure keeps UOA unavailability distinct from an authoritative denial', async () => {
