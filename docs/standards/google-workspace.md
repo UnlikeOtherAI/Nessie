@@ -1,21 +1,5 @@
 # Google scopes, capabilities and send approvals
 
-## Gmail Pub/Sub push authentication
-
-`api/src/services/gmail-push-auth.ts` verifies Google push JWTs with `jose`
-and an explicit RS256 allowlist. It accepts only the two documented Google
-issuer strings, the exact configured audience and verified service-account
-email, finite required expiry/issued-at claims, and at most 60 seconds of
-future issued-at skew. Other registered time claims remain library-validated.
-
-Key discovery stays on the fixed Google JWKS URL through `pinnedFetch`, with
-a five-second deadline, redirects refused, at most 20 keys, a five-minute
-cache, coalesced concurrent refreshes and a one-minute fetch/failure cooldown.
-Token-supplied key URLs never select the fetch destination. RSA keys are
-imported once per successful cache refresh and reused by requests; expired
-keys cannot authorize a push while a refresh is in backoff. The focused
-`test:jwt-auth` Turbo gate covers this policy and key reuse.
-
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
@@ -162,3 +146,19 @@ then run `pnpm exec turbo run test:gmail-send-authorization --filter=@nessie/wor
 --filter=@nessie/team-admin --filter=@nessie/api --concurrency=1`. It covers
 persisted grants, frozen consumed human authority, final-boundary revocation,
 legacy holds, direct human holds, and uncertain-delivery refusal.
+
+### Gmail Pub/Sub push authentication
+
+`api/src/services/gmail-push-auth.ts` verifies Google push JWTs with `jose`
+and an explicit RS256 allowlist. It accepts only the two documented Google
+issuer strings, the exact configured audience and verified service-account
+email, finite required expiry/issued-at claims, and at most 60 seconds of
+future issued-at skew. Other registered time claims remain library-validated.
+
+Key discovery stays on the fixed Google JWKS URL through `pinnedFetch`, with
+a five-second deadline, redirects refused, at most 20 keys, a five-minute
+cache, coalesced concurrent refreshes and a one-minute fetch/failure cooldown.
+Token-supplied key URLs never select the fetch destination. RSA keys are
+imported once per successful cache refresh and reused by requests; expired
+keys cannot authorize a push while a refresh is in backoff. The focused
+`test:jwt-auth` Turbo gate covers this policy and key reuse.
