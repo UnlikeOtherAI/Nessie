@@ -87,6 +87,10 @@ export const standingEndpoint = (
 export const contactEndpointCount = (channels: CommsContactChannel[]): number =>
   new Set(channels.flatMap((channel) => channel.endpoints.map((endpoint) => endpoint.id))).size
 
+/** A contact's page; `link` opens it on the link dialog. */
+export const contactPath = (contactId: string, link = false): string =>
+  `/comms/customers/${encodeURIComponent(contactId)}${link ? '?link=1' : ''}`
+
 /**
  * Where a contact's address goes when the contact was merged: the survivor's
  * own address, keeping only the section the reader was on — a dialog opened

@@ -149,10 +149,13 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Contacts: its view, one of the team's lists, the suggestions' status, a
-    // lifecycle stage and its team, an account, search, sort, the shared
-    // pager's cursor walk and page size, a suggestion under review, and the
-    // import Add contacts is holding. `add` opens Add contacts, once.
+    // Contacts: its view (People, Not in your CRM yet, Merge suggestions —
+    // `all` and `records` are People's older spellings, which saved links and
+    // Dashboard tiles still carry, and read as People: `commsContactsView`),
+    // one of the team's lists, the suggestions' status, a lifecycle stage and
+    // its team, an account, search, sort, the shared pager's cursor walk and
+    // page size, a suggestion under review, and the import Add contacts is
+    // holding. `add` opens Add contacts, once.
     fillsViewport: true,
     depth: 1,
     intent: {

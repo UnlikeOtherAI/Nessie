@@ -25,6 +25,7 @@ const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =
  * same form beside its other ways in.
  */
 export const CreateCrmRecordDialog = ({
+  heading,
   kind,
   onClose,
   onCreated,
@@ -34,6 +35,8 @@ export const CreateCrmRecordDialog = ({
   initialName,
   context,
 }: {
+  /** The host's own words, for a record added for a reason its kind does not say. */
+  heading?: { description: string; submit: string; title: string }
   kind: CrmRecordKind
   onClose: () => void
   onCreated?: (id: string, scope: CrmScope, name: string) => void
@@ -54,12 +57,13 @@ export const CreateCrmRecordDialog = ({
   const lead = leadKey(kind, role)
   return (
     <Dialog
-      description={context ? t('profiles.forRecord', { name: context.label }) : lead ? t(lead) : undefined}
+      description={heading?.description
+        ?? (context ? t('profiles.forRecord', { name: context.label }) : lead ? t(lead) : undefined)}
       dismissDisabled={pending}
       onClose={onClose}
       open
       size="lg"
-      title={t(titleKey(kind, role))}
+      title={heading?.title ?? t(titleKey(kind, role))}
     >
       <CreateCrmRecordBody
         context={context}
@@ -79,6 +83,7 @@ export const CreateCrmRecordDialog = ({
         onLeave={onClose}
         onPendingChange={setPending}
         scope={scope}
+        submitLabel={heading?.submit}
       />
     </Dialog>
   )
