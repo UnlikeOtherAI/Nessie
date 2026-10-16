@@ -560,3 +560,38 @@ form Nessie draws — signup forms now, contact forms next.
 - **Orchestrator (UI):** the settings rows (provider, site key, secret),
   the form's "Ask a challenge" switch, the renderer's widget markup, the
   flags on the signups table, translations, the plan and the standard.
+
+## Revision 4 — an installed form is a channel, and fills a list of its own
+
+### Decisions
+
+- **A form is installed when its snippet runs on a real page.** The embed
+  script fetches the challenge on page load, so a page view is enough; a
+  signup also counts. The server takes the page's origin from `Origin`,
+  falling back to the `Referer`'s origin. Nessie's own hosted page and the
+  admin preview never count. The server writes at most once per form, per
+  origin, per hour, and a failure to record never fails the public request.
+- **The form records `installation`**: when it was first and last seen, and
+  up to twenty origins, newest first. Null until the snippet has run.
+- **An installed signup form can be a channel, when the team says so.**
+  A signup does not ask to be contacted, so `channel` is off by default and
+  the form's Who joins where group has the switch. A contact form, which does
+  ask, is a channel by default. Clients › Channels lists each channel form
+  under Websites, after the accounts, named after its site, opening the form. It is
+  not a `CommsEndpoint` provider: nobody answers on it, so it takes no part in
+  the Inbox, and the provider vocabulary stays as it is. The form's own status
+  line says where it is live, or that it is on no website yet.
+- **A new form fills a list of its own unless the team picks one.**
+  `NewsletterSignupFormCreateSchema.listId` is nullable. With null, the server
+  creates a contact list named after the form, in the same transaction, so
+  the form is that list's one source of contacts. The new-form dialog offers
+  "Its own new list" first.
+
+### Who builds what
+
+- **Server (Tranche A):** the installation columns and `channel` (boolean, default false) with their migration, recording on
+  the challenge and post routes, `installation` in every form read, and the
+  own list on create.
+- **Embed script (Tranche B):** fetch the challenge on page load.
+- **UI (this branch):** the Websites rows on the Channels page, the status
+  line, the new-form dialog, and the fixture screens.
