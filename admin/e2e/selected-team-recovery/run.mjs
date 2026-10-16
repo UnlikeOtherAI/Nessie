@@ -95,6 +95,8 @@ try {
             && new URL(request.url()).searchParams.has('cursor'))
           await page.getByRole('button', { name: 'Next page', exact: true }).filter({ visible: true }).click()
           lateRequest = await pending
+          await fixture.waitForLate()
+          assert(fixture.calls.some((call) => call.authorizedBeforeDenial), 'server admitted old B read before denial')
         }
         fixture.deny(scenario === 'generic401')
         const renewalStarted = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/refresh')
@@ -120,6 +122,7 @@ try {
           if (response) await response.finished()
           lateReceipt = response ? `HTTP ${response.status()}` : lateRequest.failure()?.errorText
           assert(lateReceipt, 'late B request must actually finish or abort before no-revival proof')
+          if (response) assert.equal(response.status(), 200, 'captured authorized old B read is not a new refusal')
         }
         const unavailableResponse = scenario === 'unavailable'
           ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 503)
