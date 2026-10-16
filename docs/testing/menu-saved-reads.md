@@ -13,6 +13,9 @@ the canonical full reads answer. The bindings contain no human labels. The
 people directory, current organisation, teams and Personal Assistant state stay
 live. Project directory rows retain their names and normal destination links;
 their people and membership labels wait for the live response.
+Human DMs remain single conversations, without the agent-only expandable thread
+list. Their profile labels wait for live people reads; the browser fixture proves
+that boundary separately from the five restored titles under each of five agents.
 
 Board definitions and current prewarming remain eligible. Full board task DTOs
 stay live. A dedicated saved-card query retains typed product titles,

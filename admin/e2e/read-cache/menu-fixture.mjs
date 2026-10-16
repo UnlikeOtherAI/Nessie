@@ -1,5 +1,5 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
-import { board, channels, ids, task } from './fixtures.mjs'
+import { board, channels, ids, sidebar, task } from './fixtures.mjs'
 
 export { agents, board, channels, ids }
 export const profileName = 'Avery Morgan'
@@ -64,6 +64,15 @@ export const menuSavedReadFixture = () => {
       } } })
     }
     if (path === '/api/projects') return json(projects)
+    if (path === '/api/channels') return json([
+      ...channels,
+      ...agents.map((agent, index) => ({ ...channels[0], id: agent.channelIds[0],
+        defaultThreadId: uuid(900 + index), label: agent.name, type: 'dm', visibility: 'private',
+        scope: undefined, lastMessageAt: new Date().toISOString() })),
+      { ...channels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
+        label: 'Jakub Rafaj', type: 'dm', visibility: 'private', scope: undefined,
+        dmUserId: sidebar.personId, lastMessageAt: new Date().toISOString() },
+    ])
     if (path === '/api/projects/directory') {
       directoryRequests.push(Object.fromEntries(url.searchParams))
       if (status !== 200) return route.fulfill({ status, json: { error: { code: 'READ_FAILED', message: 'Try again' } } })

@@ -56,6 +56,7 @@ try {
       await shot('cold-held')
       fixture.release()
       await visible(page, 'Colleague 5 conversation 1').waitFor()
+      await visible(page, 'Jakub Rafaj').waitFor()
       await waitSaved(page, 'Colleague 5 conversation 1')
       assert.equal(await page.evaluate(() => Object.values(localStorage)
         .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
@@ -76,11 +77,13 @@ try {
         `/api/agents/${agent.id}/conversation-summaries`)]) {
         assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
       }
+      assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
       await shot('five-restored-held')
       await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
       await shot('five-restored-last-held')
       fixture.release()
       await visible(page, 'Colleague 5 conversation 1').waitFor()
+      await visible(page, 'Jakub Rafaj').waitFor()
       await shot('five-settled')
       await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
       await visible(page, 'CTO conversation 15').waitFor()
