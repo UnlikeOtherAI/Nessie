@@ -40,6 +40,11 @@ the admitted viewer and apply exact ownership before both paging and counting.
 It must cover mixed ownership, sibling/no-team boundaries, cursors/counts and
 the 200-row limit. This menu run does not claim that selector is complete or
 that draining readable pages then filtering them provides correct paging.
+The sibling PERF-04 follow-up also owns deeper EXPLAIN/index investigation,
+caption-body byte accounting and moving the bounded dashboard recent-pages
+consumer to a separately reviewed metadata contract. MENU-C measures its own
+selective caption reads, but leaves that dashboard's full-history authority
+path unchanged. These adjacent investigations are not completed by this PR.
 
 ## Starting evidence
 
