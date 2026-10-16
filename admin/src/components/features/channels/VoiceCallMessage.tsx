@@ -1,5 +1,4 @@
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
