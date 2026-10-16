@@ -66,7 +66,7 @@ export const registerCustomerCommsConversationRoutes = (
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'encryptionKeyRing'
     | 'parseHeaderValue' | 'allowedCorsOrigins' | 'isJsonContentType'
     | 'sharedModelClient' | 'deepCrmMcpIdentity'> & {
-      config: { integrations: { deepCrmMcpUrl: string } }
+      config: Pick<RouteDeps['config'], 'mode'> & { integrations: { deepCrmMcpUrl: string } }
     },
   meta: CommsMetaRuntime | null = null,
   options: {
