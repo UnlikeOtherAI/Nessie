@@ -6,6 +6,8 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const output = resolve(process.env.PROJECT_DOCS_SCREENSHOT_DIRECTORY ?? 'e2e/screenshots/project-docs')
+const statusOnly = process.env.PROJECT_DOCS_CASES === 'status'
+assert.ok(!process.env.PROJECT_DOCS_CASES || statusOnly, 'Select status or leave PROJECT_DOCS_CASES unset')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -16,7 +18,7 @@ try {
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
-    for (const view of ['columns', 'tree', 'list']) {
+    for (const view of statusOnly ? [] : ['columns', 'tree', 'list']) {
       console.log(`Project Docs journey: ${view}, ${width}px`)
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       assert.equal(await page.evaluate(() => window.__projectDocsFixture.contentAdmitted), true)
@@ -62,12 +64,25 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       await page.screenshot({ path: resolve(output, `saved-${view}-${width}.png`) })
     }
+    const footer = page.locator('[data-finder-status-bar]:visible')
+    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=pending`)
+    await page.waitForFunction(() => Boolean(window.__projectDocsFixture))
+    assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
+    if (width === 1280) await footer.getByText('Loading documents…', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, `ensure-pending-${width}.png`) })
+    await page.evaluate(() => window.__projectDocsFixture.releaseEnsure())
+    await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, `ensure-empty-${width}.png`) })
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
     await page.getByText('Couldn’t load these documents.', { exact: false }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+    assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
+    if (width === 1280) await footer.getByText('Could not load your documents.', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
