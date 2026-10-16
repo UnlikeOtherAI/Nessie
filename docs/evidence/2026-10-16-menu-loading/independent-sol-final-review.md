@@ -552,3 +552,65 @@ D and logs/results consistently. D ALL is still active; no complete combined
 browser or final typecheck claim is made here. Intentional HTTP failures and
 held responses are test scenarios, not latency samples. UOA authority scope,
 CI and whole-release acceptance remain blocked/pending as stated above.
+
+## Final local rendered/runtime evidence reconciliation
+
+Reconciled durable evidence commit `177b49358` under `INTEGRATED-FINAL`.
+All **203 artifact byte lengths and SHA-256 hashes match**, with zero mismatches.
+Manifest SHA-256:
+`5090e7e4e8967787ec9073e52959418a205755e75f00e41bdb6277da1e0c42d8`.
+Accepted-current inventory is exactly **182 PNGs**: A 14, B 26, C-reader-fixed
+18, C-project 28, D ALL 56 and D review 40. Two additional D-review cold frames
+are supporting duplicates; the stale-copy failure PNG and log are diagnostics,
+not acceptance evidence. No historical worker-only frame is silently counted.
+All 182 durable accepted PNG hashes also match the actual local run files
+inspected in this review.
+
+The A/B/C inventory was directly opened in full above. All 56 D ALL PNGs were
+also directly opened. For the full 42-file D-review PNG inventory, 25 are exact
+SHA-256 matches to those personally viewed ALL frames; every remaining 17
+new/differing frame was directly opened. Excluding its two supporting cold
+frames leaves the accepted 40. This accounts for every accepted current frame,
+without treating an assertion pass as visual review.
+
+D ALL's four result records and D review's two records pass at desktop/phone
+widths. The ALL cold frames visibly contain CTO and colleague Loading markers:
+no targeted recapture is needed. Ordered per-agent restored rows, paging/More,
+real project Overview-to-Boards doorway, scrolled directory Retry and Project
+25, safe held cards, live detail and Back all render coherently. Held cards omit
+the live excerpt and drag grips; after release those live fields appear.
+Unknown assignee reads show skeleton/error rather than false empty. Failed
+mutation rollback and immediate held reload after refusal show no revived cards
+or refused directory rows; another person gets their own loading state.
+
+The integrated review phase additionally exercises the actual one-shot
+first-layout native blur before any edit, draft close/reopen and the same-id
+canonical-title update with a connected local title input and real held PATCH
+receipt. Valid title/no-warning and retained draft are visible in current
+frames; the confirmation heading visibly uses the refreshed canonical title.
+The connected local-input continuity is established by the reviewed rendered
+assertion, not blurred background pixels. Strict unexpected-route and caught
+React inventories remain asserted empty. Expected synthetic 403/503 console
+resource messages remain in raw logs; zero total console errors is not claimed.
+No new rendered product defect was found.
+
+Read the final focused and typecheck raw logs: **250 tests passed, zero failures,
+cancellations or skips; 44/44 Turbo tasks, 5 cached**. The total comprises API
+menu 55, API Clients 30, admin menu 120 unit plus 2 UI, Documents 6 UI, Clients
+35 unit and schemas Clients 2. The documented exported isolated database and
+migration/SELECT proof support real database coverage; admin-only cases do not
+claim database coverage. Schema/admin typechecks passed **11/11 tasks, 4 cached**;
+the admin owner check executed. The earlier staged A/B/C API/admin type and
+internal-output-500/input-400 proof remains separately pinned, not presented
+as a fresh final API typecheck. Checks ran in the owner's direct local Minis
+session with the stated reserved-Maxis exception; this reviewer ran no jobs.
+
+Product source remains `03c580731c5288139a9912e6b90b38e1f593bfc8`.
+A source diff through the durable checkpoint shows no later application/API/
+package/worker edits. The only later browser change is C's one-line accepted
+empty-copy oracle at `e7e182aec`; D's runner remains the reviewed `975c5215c`
+source. All owner jobs/servers are reported stopped and the lane released.
+This closes local rendered-manifest reconciliation for the performance source.
+It does **not** accept the unresolved UOA authority policy or its migration/
+recovery prerequisite, claim production latency improvement or historical cache-
+miss reproduction, approve CI/final PR/promotion, or complete the whole goal.
