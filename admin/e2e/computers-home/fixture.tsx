@@ -116,7 +116,7 @@ const studioMac: ComputerDetail = {
   sharing: {
     candidates: {
       people: USERS.slice(1).map((user) => ({ id: user.id, name: user.displayName })),
-      projects: [{ id: 'project-mobile', name: 'Mobile app', nameRedacted: false }],
+      projects: [{ id: 'project-mobile', name: 'Mobile app' }],
     },
     everyoneInTeam: false,
     owner: 'Ondrej Rafaj',

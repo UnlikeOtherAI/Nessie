@@ -3,7 +3,7 @@ import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { MeResponse } from '@nessie/schemas'
 import {
-  createReadQueryCache, purgeAllReadCacheKeys, purgeBoundReadCacheKeys, purgeLegacyReadCacheKeys,
+  createReadQueryCache, purgeBoundReadCacheKeys, purgeLegacyReadCacheKeys,
   READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
 } from '../src/lib/read-query-cache.js'
 import { projectCachedRead, readCacheScope, readCacheScopeForSession } from '../src/providers/read-cache-policy.js'
@@ -267,7 +267,7 @@ test('bound activation purges unknown read scopes and preserves only proven loca
   const queryClient = client()
   const cache = createReadQueryCache({ queryClient, storage: () => storage,
     project: projectCachedRead, purgeLegacy: () => purgeLegacyReadCacheKeys(storage),
-    purgeAll: () => purgeAllReadCacheKeys(storage), purgeBound: () => purgeBoundReadCacheKeys(storage), now: () => NOW })
+    purgeBound: () => purgeBoundReadCacheKeys(storage), now: () => NOW })
   cache.activate(readCacheScopeForSession('https://server-a', bound))
   cache.activate(readCacheScopeForSession('https://server-a', bound))
   assert.equal(values.has('nessie.read-cache.v1'), false)

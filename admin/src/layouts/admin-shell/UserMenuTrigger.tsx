@@ -133,7 +133,7 @@ export const UserMenuTrigger = ({
         ].join(' ')}
         onClick={toggle}
         ref={avatarButtonRef}
-        title={me.user.displayName}
+        title={me.user.displayName ?? common('unknownUser')}
         type="button"
       >
         <UserAvatar

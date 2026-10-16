@@ -73,11 +73,7 @@ export const createReadQueryCache = ({
   storage,
   project,
   purgeLegacy = () => storage().removeItem(LEGACY_READ_CACHE_KEY),
-  purgeAll = () => {
-    storage().removeItem(LEGACY_READ_CACHE_KEY)
-    storage().removeItem(READ_CACHE_KEY)
-  },
-  purgeBound = () => purgeBoundReadCacheKeys(storage()),
+  purgeBound,
   now = Date.now,
 }: {
   queryClient: QueryClient
@@ -86,8 +82,6 @@ export const createReadQueryCache = ({
   project: (key: QueryKey, data: unknown) => unknown | undefined
   // Legacy storage is global to this browser and may contain inactive account snapshots.
   purgeLegacy?: () => void
-  // Used for sessions that must never hydrate or retain a durable read snapshot.
-  purgeAll?: () => void
   // Bound sessions preserve only snapshots whose scope explicitly names local provenance.
   purgeBound?: () => void
   now?: () => number
@@ -161,7 +155,7 @@ export const createReadQueryCache = ({
     cancelSave()
     try { purgeLegacy() } catch { /* Storage is optional. */ }
     if (!nextScope) {
-      try { purgeBound() } catch { /* Storage is optional. */ }
+      try { purgeBound?.() } catch { /* Storage is optional. */ }
     }
     // A scope change is an entitlement boundary, not just a new disk label.
     // Pending reads must not refill this client with the old scope's content.
@@ -204,7 +198,7 @@ export const createReadQueryCache = ({
       scope = null
       cancelSave()
       if (boundSession) {
-        try { purgeBound() } catch { /* Storage is optional. */ }
+        try { purgeBound?.() } catch { /* Storage is optional. */ }
       } else {
         remove()
       }

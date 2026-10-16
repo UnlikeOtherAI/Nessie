@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { faEllipsis, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { TaskAttachmentRecord, TaskCommentRecord } from '@nessie/schemas'
+import { sanitizeHttpUrl, type TaskAttachmentRecord, type TaskCommentRecord } from '@nessie/schemas'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { Pill } from '../../../primitives/Pill'
 import { ContextMenu } from '../../../overlays/ContextMenu'
@@ -11,7 +11,7 @@ import { useContextMenu } from '../../../overlays/useContextMenu'
 import { useActorNames } from '../../../shared/ActorName'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { MessageAttachments } from '../../../shared/MessageAttachments'
+import { canViewAttachment, type ViewableAttachment } from '../../../shared/AttachmentViewer'
 import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { TaskCommentInput } from './TaskCommentInput'
@@ -23,6 +23,7 @@ import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/
 import type { AttachmentRecord } from '@nessie/schemas'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { downloadAuthedPath } from '../../../../lib/uploads'
 
 /** "3 min ago" — the row's glance; the exact time rides on `title`. */
 export const relativeTime = (iso: string, now = Date.now(), t?: TFunction<'projects'>, locale?: string): string => {
@@ -78,7 +79,7 @@ type TaskCommentRowProps = {
   comment: TaskCommentRecord
   /** The ticket mirrors a source: a comment with no `external` stays in Nessie. */
   mirrored: boolean
-  onOpenAttachment: (attachment: Pick<AttachmentRecord, 'filename' | 'id' | 'mime'>) => void
+  onOpenAttachment: (attachment: ViewableAttachment) => void
   taskId: string
 }
 
@@ -132,7 +133,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
     )
   }
 
-  const files = comment.attachments.filter((attachment) => !attachment.inline).map(asAttachmentRecord)
+  const files = comment.attachments.filter((attachment) => !attachment.inline)
   const menuItems = [
     ...(comment.viewerCanEdit
       ? [{
@@ -242,7 +243,29 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             </MessageMarkdown>
           </div>
         )}
-        {files.length > 0 ? <MessageAttachments attachments={files} onOpenAttachment={onOpenAttachment} /> : null}
+        {files.length > 0 ? (
+          <div className="mt-2 flex flex-col gap-2">
+            {files.map((attachment) => {
+              const viewable = canViewAttachment(attachment)
+              const external = attachment.external?.status === 'link' || attachment.external?.status === 'failed'
+              const href = external ? sanitizeHttpUrl(attachment.downloadPath) : null
+              const content = <span className="font-semibold text-[color:var(--tx)]">{attachment.filename}</span>
+              return (
+                <div className="text-xs text-[color:var(--tx2)]" key={attachment.id}>
+                  {external ? (href ? (
+                    <a href={href} rel="noopener noreferrer" target="_blank">{content} ↗</a>
+                  ) : content) : viewable ? (
+                    <button className="underline" onClick={() => onOpenAttachment(attachment)} type="button">{content}</button>
+                  ) : (
+                    <button className="underline" onClick={() => void downloadAuthedPath(
+                      attachment.downloadPath, attachment.filename, token,
+                    ).catch(() => undefined)} type="button">{content} ↓</button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        ) : null}
         {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       </div>
 
