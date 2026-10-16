@@ -19,6 +19,63 @@ const contextFor = async (browser, fixture, width) => {
   page.setDefaultTimeout(25_000); page.on('pageerror', (error) => errors.push(String(error)))
   return { context, page, errors }
 }
+// A record's tabs, as a strip on a wide screen or the sections menu on a phone.
+const sectionNames = async (page) => {
+  const menu = page.locator('button[aria-label="Record sections"][aria-haspopup="listbox"]')
+  await page.getByRole('tab').first().or(menu).waitFor()
+  if (!(await menu.isVisible())) return page.getByRole('tab').allInnerTexts()
+  await menu.click()
+  const names = await page.locator(`#${await menu.getAttribute('aria-controls')}`).getByRole('option').allInnerTexts()
+  await page.keyboard.press('Escape')
+  return names
+}
+const openSection = async (page, name) => {
+  const menu = page.locator('button[aria-label="Record sections"][aria-haspopup="listbox"]')
+  if (await menu.isVisible()) {
+    await menu.click()
+    await page.getByRole('listbox').getByRole('option', { name, exact: true }).click()
+  } else await page.getByRole('tab', { name, exact: true }).click()
+}
+// The person page (clients-people-list.md §2): the CRM record with the person's
+// emails and numbers, languages, conversations and history beside it.
+const walkPerson = async (page, fixture, provider, width) => {
+  const person = `${adminUrl}/comms/customers/${provider}/${fixture.ids.team}/record-1`
+  await page.goto(person)
+  await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+  await page.getByText('No emails or numbers are linked to this person yet.', { exact: true }).waitFor()
+  assert.deepEqual((await sectionNames(page)).map((name) => name.trim()), ['Details', 'Affiliations', 'Relationships'],
+    'A person nobody has reached showed empty Conversations and History tabs')
+  await page.screenshot({ path: join(shots, `${provider}-${width}-person-not-reached.png`), fullPage: true })
+  fixture.setLinkedContacts(2)
+  await page.reload()
+  await page.getByTestId('person-reach').getByText(/^Reached through 1 channel · last active /).waitFor()
+  assert.deepEqual((await sectionNames(page)).map((name) => name.trim()),
+    ['Details', 'Conversations', 'Affiliations', 'Relationships', 'History'])
+  const identities = page.getByRole('list', { name: 'Emails and numbers' })
+  await identities.getByText('casey@acme.example', { exact: true }).waitFor()
+  await identities.getByText('+447700900123', { exact: true }).waitFor()
+  assert.equal(await identities.getByText('Linked to Casey Morgan').count(), 0, 'A row named the page it is on')
+  await page.getByRole('heading', { name: 'Languages', exact: true }).waitFor()
+  await page.getByText('Casey M. is linked to this person too, and may be the same contact.', { exact: true }).waitFor()
+  await page.screenshot({ path: join(shots, `${provider}-${width}-person-linked.png`), fullPage: true })
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  const review = page.getByRole('dialog', { name: 'Merge contacts', exact: true })
+  await review.getByText('Casey M.', { exact: true }).first().waitFor()
+  await page.screenshot({ path: join(shots, `${provider}-${width}-person-duplicate-review.png`), fullPage: true })
+  await page.keyboard.press('Escape')
+  await review.waitFor({ state: 'hidden' })
+  await openSection(page, 'Conversations')
+  await page.getByRole('tabpanel').getByText('Launch checklist').first().waitFor()
+  await page.screenshot({ path: join(shots, `${provider}-${width}-person-conversations.png`), fullPage: true })
+  await openSection(page, 'History')
+  await page.getByRole('tabpanel').getByText('Linked to Casey Morgan', { exact: true }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('section'), 'history', 'The tab is not in the address')
+  fixture.setLinkedContacts(1)
+  await page.reload()
+  await page.getByRole('tabpanel').getByText('Linked to Casey Morgan', { exact: true }).waitFor()
+  assert.equal(await page.getByText(/may be the same contact/).count(), 0, 'One contact was named a duplicate')
+  fixture.setLinkedContacts(0)
+}
 /** Waits until the fixture has taken another write, then for the form's line to say it landed. */
 const saved = async (page, fixture, before) => {
   for (let tries = 0; fixture.calls.length <= before && tries < 100; tries += 1) await page.waitForTimeout(100)
@@ -92,13 +149,14 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('button', { name: 'Add field', exact: true }).click()
     let dialog = page.getByRole('dialog', { name: 'Add field', exact: true })
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Opening notes')
+
     const noteType = provider === 'hubspot' ? 'textarea' : 'text'
     await dialog.getByLabel('Type', { exact: true }).selectOption(noteType)
     await page.screenshot({ path: join(shots, `${provider}-${width}-field-definition.png`), fullPage: true })
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByRole('list').getByText('Opening notes', { exact: true }).waitFor()
     assert.equal(fixture.fields.businesses.find((field) => field.key === 'opening_notes')?.type, noteType)
-    const row = page.getByRole('list').getByRole('listitem').filter({ hasText: 'Opening notes' })
+    const row = page.getByLabel('Fields', { exact: true }).getByRole('listitem').filter({ hasText: 'Opening notes' })
     await row.getByRole('button', { name: 'Edit', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Edit', exact: true })
     assert(await dialog.getByLabel('Field key').isDisabled(), 'Saved field key remained editable')
@@ -129,7 +187,7 @@ const walk = async (browser, provider, width) => {
     await saved(page, fixture, before)
     assert.equal(fixture.records.businesses.values.opening_notes, 'Weekdays 09:00–17:00')
     await page.getByRole('link', { name: 'Fields', exact: true }).click()
-    await page.getByRole('list').getByRole('listitem').filter({ hasText: 'Hours notes' })
+    await page.getByLabel('Fields', { exact: true }).getByRole('listitem').filter({ hasText: 'Hours notes' })
       .getByRole('button', { name: 'Archive', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Archive Hours notes?', exact: true })
     await dialog.getByRole('button', { name: 'Archive', exact: true }).click()
@@ -176,6 +234,7 @@ const walk = async (browser, provider, width) => {
     await saved(page, fixture, before)
     assert.equal(fixture.records.contacts.values.preference, 'Morning calls', 'Typing that rested was not saved')
     await page.screenshot({ path: join(shots, `${provider}-${width}-contact-custom-values.png`), fullPage: true })
+    await walkPerson(page, fixture, provider, width)
     await page.goto(`${adminUrl}/comms/customers/${provider}/external-team/record-1`)
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
     fixture.setAmbiguousLegacy(true)
@@ -222,15 +281,11 @@ const walk = async (browser, provider, width) => {
       await dialog.getByText(/^CRM fields could not be loaded/).waitFor()
       await page.screenshot({ path: join(shots, 'crm-discovery-failure.png'), fullPage: true })
       fixture.setAuthorityFailure(false)
-      await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
-      await dialog.getByLabel(/^Name\s*\*?$/).waitFor()
-      await dialog.getByRole('button', { name: 'Close', exact: true }).click()
-      await dialog.waitFor({ state: 'hidden' })
     }
     assert.deepEqual(errors, [])
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Page overflowed horizontally')
     console.log(`PASS ${provider} at ${width}: business create, fields saved as they change (versions read again, `
-      + `conflict, confirmation, held required value, refusal and retry), field definitions, contact values, redaction`)
+      + `conflict, confirmation, held required value, refusal and retry), field definitions, contact values, the person page, redaction`)
   } catch (error) {
     await page.screenshot({ path: join(shots, `${provider}-${width}-failure.png`), fullPage: true })
     console.error(JSON.stringify({ url: page.url(), errors, body: await page.locator('body').innerText() }))

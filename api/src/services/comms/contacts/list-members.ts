@@ -5,13 +5,13 @@ import type { CommsConversationScope } from '../conversation-query.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { contactRecordKey } from './record-reader.js'
-import { loadContactSummaries } from './read.js'
+import { loadRecordContacts } from './read.js'
 
 /**
  * A contact list's members, newest first, as the Contacts table shows them
  * (docs/standards/comms-contact-lists.md). A member is a CRM record: each is
  * read live as the caller, shown as its contact where one is linked — the same
- * join a lifecycle stage makes — and kept as a row even when this reader
+ * join the People list makes — and kept as a row even when this reader
  * cannot be shown it, so the list's count and its rows agree and the row can
  * still be taken out. Names live in the CRM, so a list is not searched here.
  */
@@ -35,23 +35,12 @@ export const listContactListRows = async (
     deps.prisma.commsContactListMember.count({ where }),
   ])
   const recordIds = members.map((member) => member.providerRecordId)
-  const [reads, links] = await Promise.all([
+  const [reads, contacts] = await Promise.all([
     deps.records.read(actor, authority, recordIds),
-    recordIds.length === 0 ? [] : deps.prisma.commsContactRecordLink.findMany({
-      where: {
-        authorityId: authority.id, revokedAt: null, providerRecordId: { in: recordIds },
-        contact: { mergedIntoId: null },
-      },
-      select: { contactId: true, providerRecordId: true },
-    }),
+    loadRecordContacts(deps, actor, authority, recordIds, scope),
   ])
-  const contactByRecord = new Map(links.map((link) => [link.providerRecordId, link.contactId]))
-  const contactIds = [...new Set(contactByRecord.values())]
-  const summaries = await loadContactSummaries(deps, actor, contactIds.length === 0 ? []
-    : await deps.prisma.commsContact.findMany({ where: { id: { in: contactIds } } }), scope)
   const rows: CommsContactListRow[] = recordIds.map((recordId) => {
-    const contactId = contactByRecord.get(recordId)
-    const summary = contactId ? summaries.get(contactId) : undefined
+    const summary = contacts.get(recordId)
     if (summary) return { ...summary, kind: 'contact' as const }
     const key = contactRecordKey(authority, recordId)
     const seed = `${key.provider}:${key.teamId}:${key.recordId}`
