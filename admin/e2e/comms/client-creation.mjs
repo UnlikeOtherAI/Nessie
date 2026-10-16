@@ -41,6 +41,10 @@ const creationFixture = (createCommsFixtures, {
         created.push(record)
         return json(route, { state: 'done', recordId: 'created-17' })
       }
+      // A team with no CRM lists its contacts, and this one has nobody yet.
+      if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && !configured) return json(route, {
+        rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 },
+      })
       // People lists the person just created, as the CRM now holds them.
       if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && created.length
         && url.searchParams.get('view') !== 'unlinked') return json(route, {
@@ -140,9 +144,9 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     assert(phoneFixture.creates[0].teamId === phoneFixture.ids.team, 'Phone creation lost the active team')
   } finally { await phone.context.close() }
 
-  // A team with no records yet: the page offers no Add contact (it would open
-  // onto a refusal) and the Records list says where to set them up; the menu's
-  // plus still opens the dialog, which says the same in its no-records state.
+  // A team with no records yet: an old Records link opens People, which offers
+  // no Add contacts (it would open onto a refusal) and says where to set them
+  // up; the menu's plus still opens the dialog, which says the same.
   for (const canConfigure of [true, false]) {
     const noCrm = creationFixture(createCommsFixtures, {
       configured: false, canConfigure, multiple: true, otherConfigured: true,
@@ -150,7 +154,8 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     const empty = await createPage(browser, noCrm, 1024, 800)
     try {
       await empty.page.goto(`${adminUrl}/comms/customers?view=records`, { waitUntil: 'domcontentloaded' })
-      await empty.page.getByText('Customer records are not set up for this team yet.').waitFor()
+      await empty.page.getByRole('heading', { name: 'People', exact: true }).waitFor()
+      await empty.page.getByText(/^No contacts yet\. .*Customer records keep their details\./).waitFor()
       assert(await empty.page.getByRole('main').getByRole('button', { name: 'Add contacts', exact: true }).count() === 0,
         'No-records state offered a dead Add contacts')
       if (canConfigure) await empty.page.getByRole('main').getByRole('link', { name: 'Set up records' }).waitFor()
