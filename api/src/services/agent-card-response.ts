@@ -2,7 +2,7 @@ import { mailComposeSendFailure, sendMailComposeCard } from './mail-compose-card
 import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-cancel.js'
 import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
-import { ExecutorError } from '@nessie/executor-manage'
+import { ExecutorError, prepareExecutorAuthorizationRead } from '@nessie/executor-manage'
 import { PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
@@ -329,6 +329,9 @@ export const respondToAgentCard = async (
     throw new AgentCardResponseError(422, 'CARD_INVALID_VALUES', 'Share an answer for this customer.');
   }
   if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
+  const executorAuthorizationRead = executorAccessAnswer
+    ? await prepareExecutorAuthorizationRead(deps.prisma, input.actorContext)
+    : null
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
       const claimed = await claimOpenAgentCard(tx, prepared.card, {
@@ -343,7 +346,9 @@ export const respondToAgentCard = async (
       });
       if (!claimed) throw new ResumeRollback("run_not_waiting");
       await replaceModel?.(tx);
-      if (executorAccessAnswer) await applyExecutorAccessAnswer(tx, input.actorContext, prepared.card);
+      if (executorAccessAnswer) await applyExecutorAccessAnswer(
+        tx, input.actorContext, prepared.card, executorAuthorizationRead,
+      );
       const secretOutcomes = await storeAgentCardSecrets(tx, {
         browserCloud: {
           storeSecret: storeBrowserConnectionSecret(deps),
