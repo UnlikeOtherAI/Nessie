@@ -13,7 +13,7 @@ export type VirtualTranscriptProps<T> = {
   follow?: boolean
   initialPosition?: 'start' | 'end' | 'preserve'
   list?: boolean
-  /** Only for product-defined fixed previews; growing conversations always window. */
+  /** Only for product-defined fixed previews; fixed previews never need windowing. */
   bounded?: boolean
   retainKeys?: readonly (string | null | undefined)[]
   footer?: ReactNode
@@ -118,6 +118,8 @@ const WindowedTranscript = <T,>({
   const committedWindowed = useRef(windowed)
   const committedKeys = useRef<string[]>([])
   const transitionAnchor = useRef<string | null>(null)
+  const prependAnchor = useRef<string | null>(null)
+  const prependOffset = useRef<number | null>(null)
   const pendingView = useRef<TranscriptView | null>(null)
   const plainView = useRef<TranscriptView | null>(null)
   const readView = useCallback((): TranscriptView | null => {
@@ -133,6 +135,11 @@ const WindowedTranscript = <T,>({
     && (!windowed || !committedWindowed.current)) {
     pendingView.current = readView()
     if (windowed !== committedWindowed.current) transitionAnchor.current = pendingView.current?.key ?? null
+  }
+  if (initialScope.current === scopeKey && committedItems.current !== items && windowed
+    && committedItems.current.length && keys.indexOf(itemKey(committedItems.current[0]!, 0)) > 0) {
+    prependAnchor.current = readView()?.key ?? null
+    prependOffset.current = null
   }
   const retained = [...retainKeys, ...selectedKeys, ...activeRows.keys(), focusedKey, transitionAnchor.current]
     .flatMap((key) => key ? [key === '__tail__' && footer ? items.length : keyIndex.get(key)] : [])
@@ -150,7 +157,7 @@ const WindowedTranscript = <T,>({
     estimateSize: () => 96,
     overscan: 6,
     scrollMargin: margin,
-    anchorTo: follow ? 'end' : 'start',
+    anchorTo: 'end',
     followOnAppend: follow && (committedWindowed.current || pinned.current),
     scrollEndThreshold: 80,
     rangeExtractor: (range) => [...new Set([
@@ -158,14 +165,26 @@ const WindowedTranscript = <T,>({
       ...retained,
     ])].sort((left, right) => left - right),
   })
-
+  // Late iframe measurements before a prepend's surviving reading key also
+  // cover a heading's lead-in. Ordinary growth compensates only above the fold;
+  // growing content spanning it must stay still. Reader movement releases the key.
+  virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, delta) => {
+    const offset = virtualizer.scrollOffset ?? owner?.scrollTop ?? 0
+    const anchor = prependAnchor.current ? keyIndex.get(prependAnchor.current) : undefined
+    const adjust = (anchor !== undefined && item.index < anchor)
+      || (virtualizer.itemSizeCache.has(item.key) ? item.end <= offset : item.start < offset)
+    if (prependAnchor.current && adjust) prependOffset.current = offset + delta
+    return adjust
+  }
 
   const scrollToEnd = useCallback(() => {
     if (!owner) return
+    prependAnchor.current = null
     if (windowed) virtualizer.scrollToEnd()
     else owner.scrollTop = owner.scrollHeight
   }, [owner, virtualizer, windowed])
   const reveal = useCallback((index: number, align: 'auto' | 'center' = 'auto') => {
+    prependAnchor.current = null
     if (windowed) { virtualizer.scrollToIndex(index, { align }); return }
     const row = root?.querySelector<HTMLElement>(`:scope > [data-transcript-index="${index}"]`)
     if (!row || !owner) return
@@ -266,6 +285,22 @@ const WindowedTranscript = <T,>({
     }, root ?? undefined)
   }, [keyIndex, owner, reveal, root, scrollToEnd])
 
+  useEffect(() => {
+    if (!owner) return
+    const release = () => { prependAnchor.current = null; prependOffset.current = null }
+    const moved = () => {
+      if (prependOffset.current !== null && Math.abs(owner.scrollTop - prependOffset.current) > 2) release()
+      else if (prependAnchor.current) prependOffset.current = owner.scrollTop
+    }
+    owner.addEventListener('scroll', moved, { passive: true })
+    const events = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const
+    for (const event of events) owner.addEventListener(event, release, { passive: true })
+    return () => {
+      owner.removeEventListener('scroll', moved)
+      for (const event of events) owner.removeEventListener(event, release)
+    }
+  }, [owner])
+
   // A keyboard/composer resize changes the viewport without changing any row.
   // Keep the prior pin through the unchanged-scrollTop event emitted by WebKit.
   useLayoutEffect(() => {
@@ -299,6 +334,7 @@ const WindowedTranscript = <T,>({
   useLayoutEffect(() => {
     if (!owner || initialScope.current === scopeKey) return
     initialScope.current = scopeKey
+    prependAnchor.current = null
     pinned.current = follow
     setFocusedKey(null)
     setSelectedKeys([])
@@ -321,7 +357,7 @@ const WindowedTranscript = <T,>({
   const Root = list ? 'ol' : 'div'
   const Row = list ? 'li' : 'div'
   return <Root ref={setRoot} data-virtual-transcript={scopeKey} data-transcript-windowed={windowed}
-    style={{ height: readyWindow ? virtualizer.getTotalSize() : undefined, position: 'relative',
+    style={{ height: windowed ? virtualizer.getTotalSize() : undefined, position: 'relative',
       width: '100%', flexShrink: 0, overflowAnchor: 'none' }}
     onKeyDown={(event) => transcriptKeyDown(event, {
       count, keyAt: rowKey, retain: setFocusedKey,

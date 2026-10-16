@@ -1,3 +1,4 @@
+import { runMailScopes } from './mail-scope-run.mjs'
 import { runThresholds } from './threshold-run.mjs'
 import { runBenchmarks } from './benchmark.mjs'
 import { runMedia } from './media-run.mjs'
@@ -114,6 +115,7 @@ try {
   await runThresholds(browser)
   await runAdapters(browser, directory)
   await runMedia(browser)
+  await runMailScopes(browser, directory)
   await writeFile(resolve(directory, 'measurements.json'), `${JSON.stringify(measurements, null, 2)}\n`)
   console.log(JSON.stringify(measurements))
   console.log('chat virtualization: all checks passed')

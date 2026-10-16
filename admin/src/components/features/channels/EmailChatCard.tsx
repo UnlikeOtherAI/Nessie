@@ -90,7 +90,9 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
       ) : null}
       <Dialog onClose={() => setOpen(false)} open={open && Boolean(readable)} size="full" title={message.subject || t('emailCard.noSubject')}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-          <ConnectedMailConversationView conversation={readable!} ownAddress={ownAddress} onReply={(reply, mode) => {
+          <ConnectedMailConversationView
+            scopeKey={JSON.stringify([address.source, address.accountId, address.folder, readable!.id])}
+            conversation={readable!} ownAddress={ownAddress} onReply={(reply, mode) => {
             setOpen(false)
             navigate(mailReplyPath(address, reply, mode))
           }} />

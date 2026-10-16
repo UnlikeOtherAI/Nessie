@@ -64,6 +64,7 @@ const session = { token: null, me: { user: { id: 'viewer', displayName: 'Ondrej'
 const App = () => {
   const [messages, setMessages] = useState(initial)
   const [scope, setScope] = useState('first')
+  const [mailAccount, setMailAccount] = useState('account-first')
   const [editing, setEditing] = useState(null)
   const [input, setInput] = useState('')
   const [pending, setPending] = useState([])
@@ -81,9 +82,13 @@ const App = () => {
   }))
   const mail = messages.map((entry) => ({ id: entry.id, direction: 'inbound', fromName: 'Maren',
     fromAddress: 'maren@example.test', toAddresses: ['ondrej@example.test'], occurredAt: '2026-10-01T12:00:00Z',
-    body: `<p>${entry.content}</p><a href="https://example.test">Read details</a>`, bodyFormat: 'html', attachments: [],
+    body: `<p>${entry.content}</p><a href="https://example.test">Read details</a>${entry.id === uuid(100)
+      ? '<img data-blocked-src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="Illustration">'
+      : ''}`, bodyFormat: 'html', attachments: [],
   }))
   window.__adapterFixture = {
+    account: () => setMailAccount('account-second'),
+    dropFirst: () => setMessages((rows) => rows.slice(1)),
     media: (shown, path) => { setMediaShown(shown); if (path) setMediaPath(path) },
     append: () => setMessages((rows) => [...rows, { id: uuid(rows.length + 100), content: text(rows.length) }]),
     trim: (count) => setMessages((rows) => rows.slice(0, count)),
@@ -135,8 +140,9 @@ const App = () => {
     planner: { displayName: 'Research planner' }, plannerTurn: { status: 'idle' }, openQuestions: [] },
     canCompose: true, canSend: true, meUserId: 'viewer', message: input, onMessageChange: setInput,
     onSend: noop, sendAgain: null, sending: false, error: null })
-  else if (mode === 'mail') surface = h(MailConversation, { messages: mail, thread: { subject: 'Launch questions' } })
-  else if (mode === 'connected') surface = h(ConnectedMailConversationView, { conversation: {
+  else if (mode === 'mail') surface = h(MailConversation, { scopeKey: JSON.stringify([mailAccount, scope]), messages: mail, thread: { subject: 'Launch questions' } })
+  else if (mode === 'connected') surface = h(ConnectedMailConversationView, {
+    scopeKey: JSON.stringify(['imap', mailAccount, 'INBOX', scope]), conversation: { id: scope,
     messages: mail.map((entry) => ({ id: entry.id, from: 'Maren <maren@example.test>', to: ['ondrej@example.test'],
       cc: [], htmlBody: entry.body, textBody: '', receivedAt: entry.occurredAt, attachments: [] })),
     earlierMessagesMayExist: false }, ownAddress: 'ondrej@example.test', onReply: noop })
