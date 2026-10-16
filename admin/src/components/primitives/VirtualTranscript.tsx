@@ -136,10 +136,16 @@ const WindowedTranscript = <T,>({
     pendingView.current = readView()
     if (windowed !== committedWindowed.current) transitionAnchor.current = pendingView.current?.key ?? null
   }
-  if (initialScope.current === scopeKey && committedItems.current !== items && windowed
-    && committedItems.current.length && keys.indexOf(itemKey(committedItems.current[0]!, 0)) > 0) {
-    prependAnchor.current = readView()?.key ?? null
-    prependOffset.current = null
+  if (initialScope.current === scopeKey && committedItems.current !== items && windowed) {
+    const view = readView()
+    const previous = committedItems.current.findIndex((item, index) => itemKey(item, index) === view?.key)
+    const next = view?.key ? keyIndex.get(view.key) : undefined
+    // A date separator may stay first while messages are inserted before the
+    // visible row. Its movement, rather than the first list key, detects prepend.
+    if (previous >= 0 && next !== undefined && next > previous) {
+      prependAnchor.current = view!.key
+      prependOffset.current = null
+    }
   }
   const retained = [...retainKeys, ...selectedKeys, ...activeRows.keys(), focusedKey, transitionAnchor.current]
     .flatMap((key) => key ? [key === '__tail__' && footer ? items.length : keyIndex.get(key)] : [])

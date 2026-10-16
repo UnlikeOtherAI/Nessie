@@ -87,6 +87,7 @@ const App = () => {
       : ''}`, bodyFormat: 'html', attachments: [],
   }))
   window.__adapterFixture = {
+    leadingDate: () => buildFeedItems(channelMessages)[0].key,
     account: () => setMailAccount('account-second'),
     dropFirst: () => setMessages((rows) => rows.slice(1)),
     media: (shown, path) => { setMediaShown(shown); if (path) setMediaPath(path) },
