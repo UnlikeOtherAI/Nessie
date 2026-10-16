@@ -20,8 +20,7 @@ import {
   renameContactList,
 } from '../../services/comms/contact-lists/service.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
-import type { RouteDeps } from '../types.js'
-import type { ContactRouteHelpers } from './contacts.js'
+import type { ContactRouteDeps, ContactRouteHelpers } from './contacts.js'
 
 /**
  * Contact lists (docs/standards/comms-contact-lists.md): the selected team's
@@ -34,7 +33,7 @@ const IdParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsContactListRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: ContactRouteDeps,
   helpers: ContactRouteHelpers,
 ): void => {
   const { prisma } = deps

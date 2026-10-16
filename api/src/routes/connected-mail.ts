@@ -64,7 +64,9 @@ const connectedMailStatus = (error: ConnectedMailError): number => {
 export const requireMailMutationRequest = (
   request: FastifyRequest,
   reply: Parameters<typeof sendApiError>[0],
-  deps: RouteDeps,
+  deps: Pick<RouteDeps, 'parseHeaderValue' | 'allowedCorsOrigins' | 'isJsonContentType'> & {
+    config: Pick<RouteDeps['config'], 'mode'>
+  },
   /**
    * `emptyBody`: the action carries no input (starting a sign-in), so no body,
    * or an empty JSON object, is accepted. The origin check is unchanged.

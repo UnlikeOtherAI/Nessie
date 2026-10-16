@@ -13,7 +13,7 @@ import type {
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
 import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
-import { identityAssignmentViews } from './assignment.js'
+import { identityAssignmentViews } from './assignment-views.js'
 import type { ContactServiceDeps } from './deps.js'
 
 /**

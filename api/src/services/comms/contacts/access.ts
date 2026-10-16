@@ -1,8 +1,6 @@
 import type { CommsContact, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { FastifyReply } from 'fastify'
 
-import { sendApiError } from '../../../lib/api.js'
 import { visibleCommsTeamIds } from '../access.js'
 
 /**
@@ -85,14 +83,3 @@ export const combinedStanding = async (
     [endpoint.id, endpoint]))
   return { canAct: standings.every((standing) => standing.canAct), missing: [...missing.values()] }
 }
-
-/** 403 naming the endpoints the caller would need to manage. */
-export const sendContactForbidden = (reply: FastifyReply, standing: ContactStanding) =>
-  sendApiError(
-    reply, 403, 'CONTACT_FORBIDDEN',
-    standing.missing.length > 0
-      ? `Only a manager of ${standing.missing.map((endpoint) => endpoint.label).join(', ')} can change this contact.`
-      : 'Only a manager of the contact’s channels can change this contact.',
-    undefined,
-    { endpoints: standing.missing },
-  )

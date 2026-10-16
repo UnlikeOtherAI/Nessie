@@ -35,7 +35,10 @@ import { deepCrmConnectionFor } from './customer-read.js'
  * The one lifecycle reader an API instance shares: the Dashboard, the Clients
  * menu and the Inbox rows read stages through it, so they share its cache.
  */
-export const commsLifecycleReaderFor = (deps: RouteDeps): CommsLifecycleReader => createCommsLifecycleReader({
+export const commsLifecycleReaderFor = (deps: Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'deepCrmMcpIdentity'> & {
+    config: { integrations: { deepCrmMcpUrl: string } }
+  }): CommsLifecycleReader => createCommsLifecycleReader({
   prisma: deps.prisma,
   secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   deepCrm: deepCrmConnectionFor(deps),

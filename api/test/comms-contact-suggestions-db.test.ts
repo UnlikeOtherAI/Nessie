@@ -43,6 +43,9 @@ dbTest('a dismissed claim stays dismissed however often its evidence recurs', as
     api.as(seed.responder.id)
     const refused = await api.send('POST', `/api/comms/contact-suggestions/${row!.id}/dismiss`, { dismiss: true })
     assert.equal(refused.statusCode, 403, 'a responder may not answer for the manager')
+    assert.equal(refused.json().error.code, 'CONTACT_FORBIDDEN')
+    assert.ok(refused.json().error.details.endpoints.length > 0,
+      'the HTTP refusal names the endpoints whose manager grant is missing')
     api.as(seed.manager.id)
     const dismissed = await api.send('POST', `/api/comms/contact-suggestions/${row!.id}/dismiss`, { dismiss: true })
     assert.equal(dismissed.statusCode, 200, dismissed.body)
