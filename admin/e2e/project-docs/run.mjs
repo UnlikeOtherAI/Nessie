@@ -95,7 +95,9 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
-  console.log(`Project Docs creation, canonical destination, read-only and retry passed: ${output}`)
+  const verified = statusOnly ? 'initial pending, empty, error/retry and read-only'
+    : 'creation, canonical destination, read-only and retry'
+  console.log(`Project Docs ${verified} passed: ${output}`)
 } finally {
   await browser.close()
   await stopProcess(admin)
