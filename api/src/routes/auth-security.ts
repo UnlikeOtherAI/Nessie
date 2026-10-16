@@ -68,10 +68,10 @@ export const registerAuthSecurityRoutes = (
     rateLimiter,
     requireActorContext,
   } = deps
-  const currentSessionId = (request: FastifyRequest): string | null => {
+  const currentSessionId = async (request: FastifyRequest): Promise<string | null> => {
     const token = getAuthorizationToken(request)
     if (!token) return null
-    const verification = verifySessionToken(token, authSecret)
+    const verification = (await verifySessionToken(token, authSecret))
     return verification.ok ? verification.claims.sid : null
   }
 
@@ -79,7 +79,7 @@ export const registerAuthSecurityRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const sessions = await listUserSessions(prisma, actorContext.actor.actorId)
-    const currentSid = currentSessionId(request)
+    const currentSid = (await currentSessionId(request))
     return createApiResponse(SessionSummarySchema.array().parse(sessions.map((session) => ({
       sessionId: session.sessionId,
       userAgent: session.userAgent,
@@ -114,7 +114,7 @@ export const registerAuthSecurityRoutes = (
       request.log.error({ err }, 'session_revocation_broadcast_failed')
     }
     await clearPushSurfacePresenceForUser(prisma, actorContext.actor.actorId)
-    if (currentSessionId(request) === sessionId) clearRefreshCookie(reply, config)
+    if ((await currentSessionId(request)) === sessionId) clearRefreshCookie(reply, config)
     return createApiResponse({ revoked })
   })
 
@@ -169,7 +169,7 @@ export const registerAuthSecurityRoutes = (
       return reply
     }
 
-    const currentSid = currentSessionId(request)
+    const currentSid = (await currentSessionId(request))
     const newPasswordHash = await hashPassword(body.newPassword)
     try {
       await prisma.$transaction(async (tx) => {
@@ -211,7 +211,7 @@ export const registerAuthSecurityRoutes = (
     // from the actor context.
     const currentToken = getAuthorizationToken(request)
     const currentVerification = currentToken
-      ? verifySessionToken(currentToken, authSecret)
+      ? (await verifySessionToken(currentToken, authSecret))
       : null
     if (!currentVerification?.ok) {
       sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
