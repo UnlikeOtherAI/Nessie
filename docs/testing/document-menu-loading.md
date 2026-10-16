@@ -91,10 +91,17 @@ first-use interruption, successful retry, a one-agent budget after complete
 markers are filtered, no restaging after completion, and the existing staged
 update path for a pending zero-count cutover.
 
-The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
-It still uses its full page/history access path and integrity contract; moving
-its metadata authority read onto this projection is an adjacent follow-up with
-no latency improvement claimed by this tranche.
+The project dashboard's bounded five-row `recent-pages` follow-up uses the
+same metadata authority projection. Its endpoint and response stay unchanged;
+the focused `test:document-directory-performance` gate proves that refused
+history cannot supply a title and that no detail/history reads authorize the
+rows. Real database and rendered evidence must be recorded before acceptance;
+the route's fake-provider regression alone does not establish either result.
+
+Provider directory inputs belong to `listing-inputs.ts`, alongside the existing
+space, page and recent-list inputs. The public provider contract never imports
+a native implementation module; native and external adapters implement the same
+types. This boundary changes no runtime read or authorization rule.
 
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and
