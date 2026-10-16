@@ -145,6 +145,34 @@ test('a room is as recent as its newest message in any thread, conversations inc
   assert.equal(dm?.startWithLatestConversation, true)
 })
 
+test('bound DM management uses the external UOA team role, never the local TeamMember id', async () => {
+  const externalTeamId = 'uoa-team-separate-from-local-uuid'
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    channel: {
+      findMany: async () => [{
+        ...channelRow({ type: 'dm', visibility: 'private' }),
+        threads: [{ agentId: null, id: threadId }],
+        members: [{ role: 'member', muted: false }],
+        project: projectShape,
+        team: { ...teamShape, externalTeamId },
+        agentBindings: [],
+      }],
+    },
+    organizationMember: { findFirst: async () => { throw new Error('bound role read must not use OrganizationMember') } },
+    teamMember: { findMany: async () => { throw new Error('bound role read must not use local TeamMember') } },
+    $queryRaw: async (query: { sql: string }) => answerRawQuery(query, {
+      unread: [], lastMessage: [],
+    }),
+  } as unknown as PrismaClient
+
+  const [dm] = await listChannelsForUser(
+    prisma, userId, organizationId, { selectedTeamId: teamId }, false,
+    { uoaTeamRoles: { [externalTeamId]: 'admin' } },
+  )
+  assert.equal(dm?.viewerCanManage, true)
+})
+
 // `mapChannelRecord` computes `viewerCanManage` via `canModifyChannel`, which
 // re-reads the channel by id and then the channel-member, org-member, and
 // team-member rows for the viewer. A fake exercising it must model all four

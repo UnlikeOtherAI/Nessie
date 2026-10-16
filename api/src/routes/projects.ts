@@ -125,6 +125,9 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         teamId: body.teamId,
         userId: actorContext.actor.actorId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+          : {}),
         // Defaulting is `createProjectForUser`'s, not the route's, so the
         // Agent Designer's `project_create` tool lands on the same `public`.
         ...(body.visibility === undefined ? {} : { visibility: body.visibility }),
