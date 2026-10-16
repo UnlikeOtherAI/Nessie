@@ -723,6 +723,7 @@ than a `429`:
 | `newsletterSubscribeForm` | the form | 600 an hour |
 | `newsletterSignupAddress` | the address, when an email would go | 1 in five minutes |
 | `newsletterSignupAddressDay` | the address, when an email would go | 5 a day |
+| `newsletterChallengeIp` | the place a challenge is asked from (a `429`, not words) | 60 a minute |
 
 A place over its limit does not spend the form's. The public routes still
 count against the `publicRouteIp` floor every public route has.
@@ -771,9 +772,13 @@ widget to draw (`challenge: { provider, siteKey }`).
 A form is installed when its snippet runs on a real page: the script asks for
 its challenge as the page loads, and a post counts too. The challenge and post
 routes take the page's origin from `Origin`, else the `Referer`'s origin, and
-note it on the form (`installation`: first and last seen, twenty origins
-newest first) in one conditional statement, at most once an hour for an origin
-already known (`recordNewsletterSignupFormSeen`). Nessie's own hosted page and
+note it on the form (`installation`: first and last seen, up to twenty origins
+in the order first seen) in one conditional statement, at most once an hour
+for an origin already known (`recordNewsletterSignupFormSeen`). Outside a
+browser an `Origin` can be forged, so a later caller only adds to the list and
+never renames the channel, which is named after the first; once twenty are
+held, new origins are dropped. The challenge route answers a place at most 60
+times a minute (`newsletterChallengeIp`), since it writes. Nessie's own hosted page and
 the admin's preview never count, nor does a page with an opaque origin; in
 production neither does a developer's `localhost`. Recording is a by-product
 of answering the page: its failure never fails the request. An installed form

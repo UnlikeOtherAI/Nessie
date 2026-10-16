@@ -150,6 +150,7 @@ Applied by the handler:
 | `newsletterSubscribeForm` | same, per form | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_` | 600 / hour |
 | `newsletterSignupAddress` | a signup's confirmation email, per address | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_` | 1 / 5 min |
 | `newsletterSignupAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_` | 5 / day |
+| `newsletterChallengeIp` | `GET /api/newsletter/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_` | 60 / min |
 
 Applied by the global hook:
 

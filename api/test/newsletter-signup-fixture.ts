@@ -66,7 +66,7 @@ export const CRM_PROPERTIES: CommsCustomerImportProperty[] = [
   property('computed', 'text', { writable: false }),
 ]
 
-export type SignupRules = Partial<Record<'newsletterSignupAddress' | 'newsletterSignupAddressDay'
+export type SignupRules = Partial<Record<'newsletterChallengeIp' | 'newsletterSignupAddress' | 'newsletterSignupAddressDay'
   | 'newsletterSubscribeForm' | 'newsletterSubscribeIp' | 'newsletterSubscribePlainIp', RateLimitRule>>
 
 /** What the stub Turnstile and hCaptcha answer, and what they were asked. */
@@ -128,6 +128,7 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
         publicUrl: API_ORIGIN,
         rateLimit: {
           newsletterSignupAddress: { max: 1, windowMs: 5 * 60_000 },
+          newsletterChallengeIp: minute,
           newsletterSignupAddressDay: { max: 5, windowMs: 86_400_000 },
           newsletterSubscribeForm: minute,
           newsletterSubscribeIp: minute,
