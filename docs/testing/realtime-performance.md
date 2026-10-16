@@ -164,6 +164,19 @@ Proposed focused additions, registered by the root in the existing Turbo gate:
 
 ### Retained query ownership source
 
+Local Minis focused execution on 2026-10-16 used an offline frozen install,
+private dedicated database environment, Prisma generation only, 5 GiB heaps and
+Turbo concurrency one. No migration or database-backed suite ran in that window.
+The normal nine prerequisite builds passed on the first run; later UI/unit runs
+reused those outputs. The admin realtime unit gate passed 51 tests with zero
+failures/skips at `02e11556eb`. Separate fresh processes passed the layer UI
+case and the incoming-call provider case (Accept/Decline crossed with successful
+and failed held A actions while verified B remains actionable). These are local
+rendered/controlled-transport proofs, not actual browser screenshots, server
+authority proof, SQL cost or latency results. Raw logs remain in the assigned
+external `PERF-07` directory: `admin-realtime-unit-02e11556eb.log`,
+`layer-ui-da0a60510d.log` and `incoming-ui-02e11556eb.log`.
+
 The first F21 source tranche extends the existing overlay-layer provider with
 `navigation/layer-read-activity.tsx`. Its registered observer uses the canonical
 team QueryClient and is disabled while the existing layer is covered. A reveal
