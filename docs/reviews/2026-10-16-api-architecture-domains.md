@@ -150,13 +150,113 @@ out in the earlier review.
   import is type-only, and `UoaBillingSubject` is a consumed input type for the
   actor signer. These were not reported as runtime defects.
 
+## Additional composition and configuration pass
+
+### 4. Contact service modules translate domain errors directly into HTTP responses
+
+**Priority: medium.** `api/src/services/comms/contacts/errors.ts:1,35-37`
+imports `FastifyReply` and `sendApiError`; `sendContactActionError` both
+recognizes a service error and writes the HTTP response. The neighboring
+`contacts/access.ts:3,90-99` also imports `FastifyReply` and returns a 403 via
+`sendApiError`. `routes/comms/contacts.ts:38,98,205`,
+`routes/comms/contact-agent.ts:7,26`, and
+`routes/comms/contact-suggestions.ts:14,87` call these service-level
+translators. The service error is already a distinct value (`ContactActionError`)
+that the route can catch; the service also carries HTTP status numbers, so the
+transport dependency is duplicated in both the error shape and the sender.
+
+Recommended remedy: leave domain refusal codes/details in the contact service,
+and put code-to-status/envelope translation in a route-owned adapter shared by
+the contact routes. Keep the authorization/read predicates in
+`contacts/access.ts`. Benefit: service tests can assert refusal semantics
+without a Fastify reply, and the route layer once again owns HTTP response
+formatting as specified by `docs/architecture.md`.
+
+- [ ] Remove Fastify and `sendApiError` imports from contact service modules.
+- [ ] Keep one route-owned mapping for `ContactActionError` and forbidden
+      contact standings.
+- [ ] Cover service refusals and route status/envelope mapping in the focused
+      contact tests.
+
+### 5. Local password authentication is a Fastify route handler housed in `services/`
+
+**Priority: medium.** `api/src/services/local-password-login.ts:1,6-8,27-35`
+imports Fastify request/reply types, `sendApiError`, `RouteDeps`, and the
+route-owned `IssueRefreshCookie` type. `authenticateLocalPassword` then reads
+the request user-agent and logger, writes each validation/authentication
+refusal through `reply`, issues the refresh cookie, and returns either a
+`FastifyReply` or an API response. Its only production caller is
+`routes/auth-login.ts:38,484`, which hands the handler `body`, `request`,
+`reply`, all `RouteDeps`, and the cookie callback. The route therefore delegates
+HTTP policy and response construction to a file presented as a service; its
+current focused coverage (`api/test/local-auth-mode-gate.test.ts`) exercises
+the route over Fastify rather than a transport-neutral password operation.
+
+Recommended remedy: keep request parsing, status/envelope writes, and cookie
+delivery in `auth-login.ts`; have a local-password use case receive only the
+verified credential fields, the needed persistence/config collaborators, and
+request facts such as user-agent, and return a typed success/refusal result.
+Keep the UOA-only password prohibition and local bootstrap rules unchanged.
+Benefit: one can test credential admission and provisioning separately from
+Fastify while the route remains the HTTP adapter. This is a narrower correction
+than moving the full auth login workflow.
+
+- [ ] Make `authenticateLocalPassword` independent of Fastify request/reply
+      and `RouteDeps`.
+- [ ] Move the reply envelopes and cookie writing to the auth route.
+- [ ] Preserve route-level coverage for all refusal statuses and add focused
+      use-case coverage for credential, UOA binding, and successful admission.
+
+### 6. Gmail's undo window is parsed independently in three API modules
+
+**Priority: medium.** The one documented setting `NESSIE_GMAIL_UNDO_WINDOW_MS`
+and 15-second default (`docs/google-workspace.md:66`) are read independently
+by `api/src/routes/connected-mail.ts:44`,
+`api/src/routes/gmail-drafts.ts:34`, and
+`api/src/services/mail-compose-card-send.ts:113`. The first two define a local
+`UNDO_WINDOW_MS`; the agent-card send path parses the same environment variable
+inline. The setting controls the same held-send window, but there is no shared
+parser or `@nessie/config` field to ensure all three entry paths validate and
+interpret it identically. All three use `Number(raw ?? 15_000)`, so a malformed
+or non-positive configured value is neither rejected nor reset to the
+documented default. `@nessie/team-admin` only creates the hold when `holdMs > 0`
+(`packages/team-admin/src/gmail-drafts.ts:436-437`); malformed input becomes
+`NaN`, and a non-positive value bypasses the undo window, silently changing a
+human send into an immediate send.
+
+Recommended remedy: give the API one named configuration accessor for the
+undo window, validate it as a positive finite duration (or reject invalid
+configuration explicitly), and use it in the two routes and card-send path;
+retain the `sendDraftForUser` `holdMs` parameter as the package boundary.
+Benefit: direct draft sends and agent-card sends share the documented undo
+window and cannot silently drop it due to a malformed setting.
+
+- [ ] Add one owner for the API undo-window setting and its default.
+- [ ] Replace all three local reads with that owner.
+- [ ] Verify the effective `holdMs` through draft-route and agent-card send
+      tests, including configured, malformed, zero, and negative values.
+
+## Naming and directory notes
+
+The additional inventory did not support a generic naming or directory
+fragmentation finding. Broad service families have explicit subdirectories
+(`comms`, `accounts`, `automatic-membership`, `voice`), while a number of
+single-purpose services remain at the API service root. Folder-local names such
+as `comms/crm-records/service.ts` are anchored by their domain path and have
+cohesive call sites. The findings above rely on demonstrated ownership leaks,
+not the number of files or use of the word “service.” The pass found multiple
+`Pick<RouteDeps, ...>` consumers as the parent audit separately covers; those
+were not duplicated here.
+
 ## Verification performed
 
 - Read `AGENTS.md`, `docs/architecture.md`, and the prior API architecture
   review; inspected the API composition root, auth, DB, queue, realtime, and
   representative service/package call paths.
-- Reviewed the broad relative-import survey for `api/src` and manually
-  classified the cycle edges in source. This was a structural audit only; no
-  server, build, or test suite was needed or run because no code changed.
+- Reviewed the broad relative-import survey for `api/src`, the Fastify and
+  `RouteDeps` imports under service/auth/db/queue/realtime, and the env/config
+  reads; manually checked the cited call sites and cycle edges. This was a
+  structural audit only; no server, build, or test suite was needed or run
+  because no code changed.
 - `git diff --check` and `node scripts/lint-markdown-structure.mjs` are run
   before commit.
