@@ -156,7 +156,8 @@ path. Fail closed and retry when required live authority is unavailable.
   membership behavior without adding a UOA-shaped fallback for bound tenants.
 - [ ] Migration handles existing bound users and memberships, documents
   ambiguous/unlinked references, and can be safely resumed without preserving
-  a second authority.
+  a second authority. Remove UOA-derived `ProjectMember` projections while
+  retaining genuinely Nessie-owned project membership and grants.
 - [ ] Team isolation, privacy, audits, notifications, message scopes and
   selected-team behavior remain covered after removing the projections.
 

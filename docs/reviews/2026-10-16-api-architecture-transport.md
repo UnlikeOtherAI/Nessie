@@ -328,7 +328,7 @@ the defect is the unchecked structural boundary and duplicated validation.
 
 ### P2 — UOA authorization failures cross package boundaries as message strings
 
-`resolveLiveEntitlementDecision` in `packages/runtime/src/uoa-live-entitlements.ts`
+`prepareUoaEntitlementRead` in `packages/runtime/src/uoa-live-entitlements.ts`
 throws bare `Error` objects whose messages are `UOA_AUTHORIZATION_UNAVAILABLE`
 or `UOA_AUTHORIZATION_DENIED` (`:315-316`). API handlers then recover the
 meaning by comparing `error.message`: this appears in disclosure, trigger-read,
