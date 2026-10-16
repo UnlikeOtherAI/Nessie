@@ -214,6 +214,13 @@ export const registerTeamRoutes = (
     const teams = await listTeamsForOrganization(prisma, {
       organizationId: actorContext.tenant.organizationId,
       externalTeamLabels,
+      ...(actorContext.actionContext.uoaIdentity ? {
+        currentUoaMembership: {
+          externalTeamIds: new Set(request.uoaTeamIds ?? []),
+          externalOrgId: request.uoaOrganizationId ?? '',
+          userId: actorContext.actor.actorId,
+        },
+      } : {}),
       ...(query.projectId ? { projectIds: [query.projectId] } : {}),
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,

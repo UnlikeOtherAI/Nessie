@@ -69,8 +69,8 @@ export const useSidebarDms = ({
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
   const { t: agentT } = useTranslation('agents');
   const peopleDirectory = useMemo<SidebarPerson[]>(
-    () => resolvePeopleDirectory(me, users, channels),
-    [channels, me, users],
+    () => resolvePeopleDirectory(me, users, channels, agentT('unnamedMember')),
+    [agentT, channels, me, users],
   );
 
   const sidebarPeople = useMemo<SidebarPerson[]>(

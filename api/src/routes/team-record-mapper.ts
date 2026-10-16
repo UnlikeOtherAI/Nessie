@@ -9,11 +9,18 @@ import { parseApiResponse } from '../lib/api.js'
 
 /** The `/api/teams` directory adds only deployment-owned availability. */
 export const mapTeamDirectoryApiRecords = (
-  teams: Array<TeamDirectoryRecord & { memberCount: number }>,
+  teams: Array<TeamDirectoryRecord & { memberCount: number | null }>,
   callProviderAvailability: TeamCallProviderAvailability,
 ) => parseApiResponse(
   TeamApiRecordSchema.array(),
-  teams.map((team) => ({ ...team, callProviderAvailability })),
+  teams.map((team) => {
+    const { organizationWide, ...record } = team
+    return {
+      ...record,
+      ...(!team.externallyManaged ? { organizationWide } : {}),
+      callProviderAvailability,
+    }
+  }),
 )
 
 /** Local team creation cannot write inside a UOA-bound organization. */

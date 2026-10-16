@@ -3,9 +3,10 @@ import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { MeResponse } from '@nessie/schemas'
 import {
-  createReadQueryCache, READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
+  createReadQueryCache, purgeAllReadCacheKeys, purgeLegacyReadCacheKeys,
+  READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
 } from '../src/lib/read-query-cache.js'
-import { projectCachedRead, readCacheScope } from '../src/providers/read-cache-policy.js'
+import { projectCachedRead, readCacheScope, readCacheScopeForSession } from '../src/providers/read-cache-policy.js'
 import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
 import { taskKeys } from '../src/facades/tasks/keys.js'
@@ -223,5 +224,62 @@ test('scope follows server, person, tenant and entitlements, but ignores token r
   assert.notEqual(readCacheScope('https://server-b', me), scope)
   assert.notEqual(readCacheScope('https://server-a', { ...me, user: { ...me.user, id: 'other' as never } }), scope)
   assert.notEqual(readCacheScope('https://server-a', { ...me, context: { ...me.context, teamId: 'other' as never } }), scope)
-  assert.notEqual(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
+  assert.equal(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
+})
+
+test('bound sessions purge every scoped read snapshot while leaving product state intact', () => {
+  const local = {
+    user: { id: 'person', roleIds: ['member'], superAdmin: false, displayName: 'First' },
+    context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
+    auth: { providerType: 'uoa' }, memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  assert.equal(readCacheScopeForSession('https://server-a', local), '')
+  const values = new Map<string, string>([
+    ['nessie.read-cache.v1', 'legacy profile snapshot'],
+    ['nessie.content.v1:inactive-a:nessie.read-cache.v1', 'inactive legacy role snapshot'],
+    ['nessie.content.v1:inactive-b:nessie.read-cache.v1', 'inactive legacy profile snapshot'],
+    [`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`, 'old bound read snapshot'],
+    [`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`, 'another old bound snapshot'],
+    ['nessie.content.v1:inactive-a:nessie.draft.v1', 'person-authored draft'],
+  ])
+  const storage = { get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) } }
+  purgeLegacyReadCacheKeys(storage)
+  assert.equal(values.has('nessie.content.v1:inactive-a:nessie.read-cache.v1'), false)
+  assert.equal(values.has('nessie.content.v1:inactive-b:nessie.read-cache.v1'), false)
+  assert.equal(values.has('nessie.content.v1:inactive-a:nessie.draft.v1'), true)
+  const queryClient = client()
+  const cache = createReadQueryCache({ queryClient, storage: () => storage,
+    project: projectCachedRead, purgeLegacy: () => purgeLegacyReadCacheKeys(storage),
+    purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
+  cache.activate(readCacheScopeForSession('https://server-a', local))
+  assert.equal(values.has('nessie.read-cache.v1'), false)
+  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), true,
+    'a local account does not purge other scoped local snapshots')
+  cache.activate('')
+  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false)
+  assert.equal(values.has(`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`), false)
+  assert.equal(values.has(READ_CACHE_KEY), false)
+  assert.equal(values.has('nessie.content.v1:inactive-a:nessie.draft.v1'), true)
+  cache.stop()
+  queryClient.clear()
+})
+
+test('local read snapshots remain scoped by the local entitlement grant', () => {
+  const me = {
+    user: { id: 'person', roleIds: ['member'], superAdmin: false },
+    context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
+    auth: { providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  const scope = readCacheScopeForSession('https://server-a', me)
+  assert.notEqual(readCacheScopeForSession('https://server-a', {
+    ...me, user: { ...me.user, roleIds: ['owner'] },
+  }), scope)
+  assert.notEqual(readCacheScopeForSession('https://server-a', {
+    ...me, user: { ...me.user, superAdmin: true },
+  }), scope)
 })

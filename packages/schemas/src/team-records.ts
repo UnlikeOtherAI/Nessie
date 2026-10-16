@@ -195,7 +195,7 @@ export type ProjectRecord = z.infer<typeof ProjectRecordSchema>
  */
 export const ProjectDirectoryMemberSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   avatarAttachmentId: z.string().uuid().nullable(),
 })
@@ -276,14 +276,17 @@ export const TeamRecordSchema = z.object({
   // *configured* on this deployment is answered by the API alone, so it is not
   // part of the record.
   callProvider: TeamCallProviderSchema,
-  memberCount: z.number().int().nonnegative().optional(),
+  // Some providers (including UOA) do not expose a count to this reader.
+  // `null` is unavailable; `0` is a verified empty team.
+  memberCount: z.number().int().nonnegative().nullable().optional(),
   // An organisation-wide team: everyone in the organisation is in it, and its
   // owners and admins are the organisation's (docs/standards/team-model.md).
   organizationWide: z.boolean().optional(),
   // Whether the person asking is a member of this team — the placement
   // `createProjectForUser` requires of anybody but an organisation owner or
   // admin. Present when the reader was asked on a viewer's behalf.
-  viewerIsMember: z.boolean().optional(),
+  // Null means this provider did not return a membership fact.
+  viewerIsMember: z.boolean().nullable().optional(),
   createdAt: TimestampSchema,
 })
 export type TeamRecord = z.infer<typeof TeamRecordSchema>

@@ -28,6 +28,7 @@ test('team GET mapping decorates live UOA labels, preserves null, and adds deplo
         callProvider: 'jitsi',
         createdAt: '2026-10-16T12:00:00.000Z',
         externallyManaged: true,
+        organizationWide: true,
       }),
       externalTeamId: 'uoa-private-team-reference',
       memberCount: 3,
@@ -50,6 +51,7 @@ test('team GET mapping decorates live UOA labels, preserves null, and adds deplo
   assert.equal(missing?.name, null)
   assert.equal(live?.externallyManaged, true)
   assert.equal(missing?.externallyManaged, true)
+  assert.equal(live?.organizationWide, undefined, 'a local projection is not a UOA grant or display claim')
   assert.deepEqual(live?.callProviderAvailability, CALL_PROVIDER_AVAILABILITY)
   assert.equal('externalTeamId' in (live ?? {}), false)
 })

@@ -17,6 +17,10 @@ export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
   claims: SessionTokenClaims
   user: User
+  /** Fresh /org/me team bindings for this HTTP request only; never serialized into an action context. */
+  uoaTeamIds?: string[]
+  /** Bound organization ID verified by this same live /org/me request. */
+  uoaOrganizationId?: string
 }
 
 export type RequestAdmissionDependencies = {
@@ -85,6 +89,8 @@ export const admitApiRequest = async (
     }
 
     let membership: { role: string; deactivatedAt: Date | null } | null = null
+    let uoaTeamIds: string[] | undefined
+    let uoaOrganizationId: string | undefined
     if (organization.externalOrgId) {
       const identity = verification.claims.uoaIdentity
       if (!identity || !user.uoaSub || user.uoaSub !== identity.subject) {
@@ -124,6 +130,14 @@ export const admitApiRequest = async (
       }
       actorContext.actor.roles = [authorization.role]
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
+      uoaTeamIds = authorization.externalTeamIds
+      uoaOrganizationId = organization.externalOrgId
     }
-    return { kind: 'authenticated', state: { actorContext, claims: verification.claims, user } }
+    return { kind: 'authenticated', state: {
+      actorContext,
+      claims: verification.claims,
+      user,
+      ...(uoaTeamIds ? { uoaTeamIds } : {}),
+      ...(uoaOrganizationId ? { uoaOrganizationId } : {}),
+    } }
 }

@@ -121,6 +121,14 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
     assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId: seeded.organizationId }, allowed), false)
     assert.equal(await admitsUoaSelectedTeam(prisma,
       { organizationId: '00000000-0000-4000-8000-000000000001', teamId: seeded.teamId }, allowed), false)
+    await prisma.team.update({ where: { id: seeded.teamId }, data: { organizationWide: true } })
+    assert.equal(await admitsUoaSelectedTeam(prisma,
+      { organizationId: seeded.organizationId, teamId: seeded.teamId }, allowed), true,
+    'organization-wide metadata cannot replace exact UOA team membership')
+    assert.equal(await admitsUoaSelectedTeam(prisma,
+      { organizationId: seeded.organizationId, teamId: seeded.teamId },
+      { ...allowed, externalTeamIds: [] }), false,
+    'an organization-wide bound team still requires live UOA team membership')
     await prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } })
     const system = await verifyVoiceDeviceCredential(prisma, minted.token, async () => allowed)
     assert.equal(system.ok === false && system.code, 'VOICE_CREDENTIAL_REVOKED')

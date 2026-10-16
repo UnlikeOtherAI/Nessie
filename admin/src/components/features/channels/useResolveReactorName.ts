@@ -38,7 +38,7 @@ export const useResolveReactorName = ({
   return useMemo(() => {
     const userNames = new Map<string, string>()
     for (const user of channelUsers ?? []) {
-      userNames.set(user.id, user.displayName)
+      userNames.set(user.id, user.displayName ?? user.email ?? t('reactions.someone'))
     }
     for (const item of feedItems) {
       if (item.kind === 'message' && item.message.userId && item.message.author?.displayName) {

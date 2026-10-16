@@ -2,7 +2,7 @@ import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { isSelectedTeam } from '@nessie/db'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, resolveLiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type DocumentDeliveryIdentity = {
@@ -135,14 +135,18 @@ export const createRealtimeDeliveryEntitlements = (
     })
     return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
   },
-  canAccessOrganizationEvent: async (input) =>
-    (await prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    })) > 0,
+  canAccessOrganizationEvent: async (input) => {
+    const decision = await resolveLiveEntitlementDecision(prisma, {
+      allowStoredIdentity: true,
+      organizationId: input.organizationId,
+      userId: input.userId,
+    })
+    if (decision.status !== 'allowed') return false
+    if (decision.entitlements.kind === 'uoa') return true
+    return (await prisma.organizationMember.count({
+      where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },
+    })) > 0
+  },
   canAccessTeamEvent: async (input) => {
     if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
     const live = await resolveLiveEntitlements(prisma, {

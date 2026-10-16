@@ -11,8 +11,8 @@ import { PrismaClient } from '@prisma/client'
  *
  * The row is the live authorization: `authenticateRequest` re-resolves
  * `actor.roles` from it. An absent row used to pass through unconditionally, so
- * a membership UOA had withdrawn — and which
- * `reconcileUoaMembershipProjection` now removes — kept authorizing requests
+ * a membership UOA had withdrawn — and which must be rejected by the live
+ * admission check regardless of a retained legacy projection — kept authorizing requests
  * until the access token expired. Inside a UOA-bound organisation that is now a
  * refusal; inside an unbound one the pass-through survives, because a local
  * install legitimately holds sessions with no membership row (the bootstrap

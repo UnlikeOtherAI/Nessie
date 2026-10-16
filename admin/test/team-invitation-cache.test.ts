@@ -26,7 +26,7 @@ test('invitation labels never serialize or hydrate over a current canonical-null
   cache.activate('recipient-a'); cache.flush()
   assert(!storage.getItem(READ_CACHE_KEY)?.includes('Copied team'))
   cache.stop()
-  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'recipient-b', entries: [
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 2, scope: 'recipient-b', entries: [
     { key, data: named, updatedAt },
   ] }))
   client.clear()

@@ -36,7 +36,7 @@ const createCache = (storage: ReturnType<typeof createStore>) => {
   return { cache, queryClient }
 }
 
-test('team read cache preserves UOA ownership and provider availability after reload', () => {
+test('team read cache preserves provider controls and locally owned labels', () => {
   const storage = createStore()
   const first = createCache(storage)
   first.queryClient.setQueryData(teamKeys.all, [record])
@@ -46,6 +46,7 @@ test('team read cache preserves UOA ownership and provider availability after re
     entries: Array<{ data: Array<Record<string, unknown>> }>
   }
   assert.equal(snapshot.entries[0]?.data[0]?.externallyManaged, true)
+  assert.equal(snapshot.entries[0]?.data[0]?.name, record.name)
   assert.deepEqual(snapshot.entries[0]?.data[0]?.callProviderAvailability, record.callProviderAvailability)
 
   const restored = createCache(storage)

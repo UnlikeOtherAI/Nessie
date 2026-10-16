@@ -177,5 +177,5 @@ export const peopleScopeOptions = (
   teams: readonly ScopeTeam[],
 ): AdminScopeOption[] => [
   organisationOption(peopleOrganisationReason(viewer)),
-  ...teamOptions(readsEveryTeam(viewer) ? teams : teams.filter((team) => team.viewerIsMember)),
+  ...teamOptions(readsEveryTeam(viewer) ? teams : teams.filter((team) => team.viewerIsMember === true)),
 ]

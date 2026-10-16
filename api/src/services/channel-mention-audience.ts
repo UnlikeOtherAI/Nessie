@@ -2,7 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isOpenMentionChannel } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { canModifyChannel } from '@nessie/team-admin'
+import { canModifyChannel, listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { UoaRosterIdentityError } from './uoa-org-roster.js'
 
 /**
  * Before a draft that @mentions people is sent, the composer asks which of
@@ -76,11 +77,28 @@ export const resolveChannelMentionAudience = async (
 
   const candidateIds = input.userIds.filter((userId) => userId !== actorId && !memberIds.has(userId))
   if (candidateIds.length === 0) return none
-  const active = await prisma.organizationMember.findMany({
-    where: { organizationId, deactivatedAt: null, userId: { in: candidateIds } },
-    select: { userId: true },
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
   })
-  const activeIds = new Set(active.map((row) => row.userId))
+  let activeIds: Set<string>
+  if (organization?.externalOrgId) {
+    const uoaIdentity = actorContext.actionContext.uoaIdentity
+    if (!uoaIdentity) {
+      throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
+    }
+    const people = await listLiveTeamPeopleWithNames(prisma, {
+      organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity,
+    })
+    activeIds = new Set(people.map((person) => person.userId))
+  } else {
+    const active = await prisma.organizationMember.findMany({
+      where: { organizationId, deactivatedAt: null, userId: { in: candidateIds } },
+      select: { userId: true },
+    })
+    activeIds = new Set(active.map((row) => row.userId))
+  }
   const outsiderUserIds = candidateIds.filter((userId) => activeIds.has(userId))
   if (outsiderUserIds.length === 0) return none
 

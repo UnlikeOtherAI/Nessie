@@ -5,6 +5,7 @@ import {
   isUserDmChannel,
 } from '../../facades/personal-assistant/channel-kinds'
 import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client'
+import { memberDisplayName } from '../../lib/member-display-name'
 import type { SidebarAgentDm, SidebarPerson } from './types'
 
 /**
@@ -90,6 +91,7 @@ export const resolvePeopleDirectory = (
   me: MeResponse | null,
   users: UserRecord[],
   channels: ChannelRecord[],
+  unnamedMemberLabel = 'Unnamed member',
 ): SidebarPerson[] => {
   if (!me) return []
 
@@ -106,7 +108,7 @@ export const resolvePeopleDirectory = (
       .filter((user) => user.id !== me.user.id)
       .map((user) => ({
         id: user.id,
-        label: user.displayName,
+        label: memberDisplayName(user.displayName, user.email) ?? unnamedMemberLabel,
         avatarUrl: user.avatarUrl,
         avatarAttachmentId: user.avatarAttachmentId,
       })),

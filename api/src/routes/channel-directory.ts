@@ -14,6 +14,7 @@ import {
   searchChannelsForViewer,
 } from '../services/channel-directory.js'
 import type { RouteDeps } from './types.js'
+import { sendMemberManagementError } from './member-management-errors.js'
 
 /**
  * Reading one channel, and its roster.
@@ -46,16 +47,22 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     }), request.query ?? {}, reply)
     if (!query) return reply
 
-    const entries = await searchChannelsForViewer(
-      prisma,
-      {
+    let entries: Awaited<ReturnType<typeof searchChannelsForViewer>>
+    try {
+      entries = await searchChannelsForViewer(
+        prisma,
+        {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
-      },
-      query,
-    )
+        },
+        query,
+      )
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     return createApiResponse(ChannelDirectoryEntrySchema.array().parse(entries))
   })
 
@@ -65,17 +72,23 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { channelId } = request.params as { channelId: string }
-    const entry = await readChannelForViewer(
-      prisma,
-      {
+    let entry: Awaited<ReturnType<typeof readChannelForViewer>>
+    try {
+      entry = await readChannelForViewer(
+        prisma,
+        {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         actorContext,
-      },
-      channelId,
-    )
+        },
+        channelId,
+      )
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     if (!entry) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', CHANNEL_NOT_FOUND)
       return reply
@@ -98,17 +111,23 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { channelId } = request.params as { channelId: string }
-    const members = await readChannelRoster(
-      prisma,
-      {
+    let members: Awaited<ReturnType<typeof readChannelRoster>>
+    try {
+      members = await readChannelRoster(
+        prisma,
+        {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         actorContext,
-      },
-      channelId,
-    )
+        },
+        channelId,
+      )
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     if (!members) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', CHANNEL_NOT_FOUND)
       return reply

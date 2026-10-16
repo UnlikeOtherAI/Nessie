@@ -2,7 +2,6 @@ import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 
 import {
   createTeamEnvironmentInTransaction,
-  projectOrganizationIntoTeam,
 } from '@nessie/team-admin'
 import {
   resolveExternalTeamSelection,
@@ -78,49 +77,6 @@ const createTeamEnvironment = async (
     name: null,
   })
 
-/**
- * The one exception to "a bound team's local row is born in materialization":
- * an organisation-wide team. Its flag is set only when it is created, and the
- * create relay (`POST /api/teams/teams`) is the only moment that knows it, so
- * the local environment is written there — after UOA has answered with the
- * team it created — and the creator's switch then joins the existing row.
- * Idempotent: a retried create, or a team somebody materialized first, is
- * marked rather than duplicated. Every active member of the organisation is
- * projected into it in the same transaction.
- */
-export const materializeOrganizationWideTeam = async (
-  prisma: PrismaClient,
-  input: { externalOrgId: string; externalTeamId: string; organizationId: string },
-): Promise<{ teamId: string }> => prisma.$transaction(async (tx) => {
-  await lockExternalTeam(tx, input.externalOrgId, input.externalTeamId)
-  const existing = await tx.team.findUnique({
-    where: { externalTeamId: input.externalTeamId },
-    select: { externalOrgId: true, id: true, project: { select: { organizationId: true } } },
-  })
-  if (
-    existing
-    && (existing.project.organizationId !== input.organizationId
-      || existing.externalOrgId !== input.externalOrgId)
-  ) {
-    throw new TeamExternalBindingConflictError()
-  }
-  const teamId = existing
-    ? (await tx.team.update({
-        where: { id: existing.id },
-        data: { organizationWide: true },
-        select: { id: true },
-      })).id
-    : (await createTeamEnvironmentInTransaction(tx, {
-        externalOrgId: input.externalOrgId,
-        externalTeamId: input.externalTeamId,
-        name: null,
-        organizationId: input.organizationId,
-        organizationWide: true,
-      })).teamId
-  await projectOrganizationIntoTeam(tx, { organizationId: input.organizationId, teamId })
-  return { teamId }
-}, AUTH_LOCK_TRANSACTION_OPTIONS)
-
 // The target branch itself: join the existing bound team (validating the
 // binding against this organization and selection), or provision a fresh
 // project/team/#general owned by the first person in.
@@ -169,9 +125,8 @@ export const materializeTeamTargetInTransaction = async (
     projectId: created.projectId,
     teamId: created.teamId,
     channelId: created.channelId,
-    // The first person to materialize a team owns its team — but only
-    // when UOA sent no role for it. A verified claim is the authority.
-    teamRole: claims.teamRole ?? 'owner',
+    // Membership and role belong to UOA; a missing role never grants owner.
+    teamRole: claims.teamRole ?? 'member',
     claims,
   }
 }

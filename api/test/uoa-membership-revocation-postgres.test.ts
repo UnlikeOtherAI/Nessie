@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 
 import {
   buildUoaAssertedTeams,
-  reconcileUoaMembershipProjection,
+  reconcileUoaAuthority,
 } from '../src/services/uoa-roles.js'
 import { loadUserMemberships } from '../src/services/auth.js'
 
@@ -166,7 +166,7 @@ const withSeed = async (run: (
   }
 }
 
-dbTest('a bound team UOA no longer asserts loses its membership row', async () => {
+dbTest('a bound team UOA no longer asserts is reported without mutating legacy membership rows', async () => {
   await withSeed(async (prisma, seeded) => {
     const asserted = buildUoaAssertedTeams({
       activeExternalOrgId: seeded.externalOrgId,
@@ -175,16 +175,15 @@ dbTest('a bound team UOA no longer asserts loses its membership row', async () =
     })
 
     const result = await prisma.$transaction((tx) =>
-      reconcileUoaMembershipProjection(tx, { asserted, userId: seeded.userId }))
+      reconcileUoaAuthority(tx, { asserted, userId: seeded.userId }))
 
     assert.deepEqual(result.revokedTeamIds, [seeded.teamBId])
     assert.deepEqual(
       await heldTeamIds(prisma, seeded.userId),
-      [seeded.teamAId, seeded.localTeamId, seeded.unboundTeamId].sort(),
-      'the asserted team, the local team and the unbound organisation are untouched',
+      [seeded.teamAId, seeded.teamBId, seeded.localTeamId, seeded.unboundTeamId].sort(),
+      'reconciliation does not rewrite bound or unbound membership projections',
     )
-    // Team B's old project is now one of team A's canonical projects, so it
-    // stays with every other project team A still owns.
+    // Existing projection rows remain until the later contraction migration.
     const projects = await prisma.projectMember.findMany({
       where: { userId: seeded.userId },
       select: { projectId: true },
@@ -197,7 +196,7 @@ dbTest('a bound team UOA no longer asserts loses its membership row', async () =
         seeded.unboundProjectId,
       ]),
     )
-    assert.deepEqual(result.deactivatedOrganizationIds, [])
+    assert.deepEqual(result.leftOrganizationIds, [])
     const membership = await prisma.organizationMember.findFirstOrThrow({
       where: { organizationId: seeded.boundOrgId, userId: seeded.userId },
     })
@@ -205,28 +204,12 @@ dbTest('a bound team UOA no longer asserts loses its membership row', async () =
   })
 })
 
-dbTest('canonical ownership reaches every project and excludes a conflicting legacy team', async () => {
+dbTest('the local /me hierarchy excludes bound projection rows', async () => {
   await withSeed(async (prisma, seeded) => {
     const memberships = await loadUserMemberships(prisma, seeded.userId)
     const bound = memberships.find((membership) => membership.organizationId === seeded.boundOrgId)
-    assert.ok(bound)
-    assert.equal(bound.organizationName, null, 'bound organization labels never come from local rows')
-
-    for (const projectId of seeded.canonicalProjectIds) {
-      const project = bound.projects.find((candidate) => candidate.projectId === projectId)
-      assert.ok(project, `project ${projectId} is visible`)
-      assert.ok(project.teams.every((team) => team.teamName === null),
-        'bound team labels never come from local rows')
-      assert.deepEqual(
-        project.teams.map((team) => team.teamId),
-        [seeded.teamAId],
-        `project ${projectId} belongs only to its canonical team`,
-      )
-    }
-
-    const legacy = bound.projects.find((project) => project.projectId === seeded.legacyProjectId)
-    assert.ok(legacy)
-    assert.ok(legacy.teams.some((team) => team.teamId === seeded.teamAId))
+    assert.equal(bound, undefined, 'bound organizations are not reconstructed from mirror tables')
+    assert.deepEqual(memberships.map((membership) => membership.organizationId), [seeded.unboundOrgId])
   })
 })
 
@@ -239,17 +222,17 @@ dbTest('an organisation UOA no longer places the person in is deactivated', asyn
     })
 
     const result = await prisma.$transaction((tx) =>
-      reconcileUoaMembershipProjection(tx, {
+      reconcileUoaAuthority(tx, {
         asserted: buildUoaAssertedTeams({ entries: [] }),
         userId: seeded.userId,
       }))
 
     assert.deepEqual(result.revokedTeamIds.sort(), [seeded.teamAId, seeded.teamBId].sort())
-    assert.deepEqual(result.deactivatedOrganizationIds, [seeded.boundOrgId])
+    assert.deepEqual(result.leftOrganizationIds, [seeded.boundOrgId])
     const bound = await prisma.organizationMember.findFirstOrThrow({
       where: { organizationId: seeded.boundOrgId, userId: seeded.userId },
     })
-    assert.notEqual(bound.deactivatedAt, null, 'the row is kept, not deleted')
+    assert.equal(bound.deactivatedAt, null, 'bound membership projection is not an authority write')
     const unbound = await prisma.organizationMember.findFirstOrThrow({
       where: { organizationId: seeded.unboundOrgId, userId: seeded.userId },
     })
@@ -278,10 +261,10 @@ dbTest('a directory that still asserts every team changes nothing', async () => 
     })
 
     const result = await prisma.$transaction((tx) =>
-      reconcileUoaMembershipProjection(tx, { asserted, userId: seeded.userId }))
+      reconcileUoaAuthority(tx, { asserted, userId: seeded.userId }))
 
     assert.deepEqual(result.revokedTeamIds, [])
-    assert.deepEqual(result.deactivatedOrganizationIds, [])
+    assert.deepEqual(result.leftOrganizationIds, [])
     assert.deepEqual(await heldTeamIds(prisma, seeded.userId), before)
   })
 })
@@ -303,7 +286,7 @@ dbTest('machine access the person gave where UOA no longer places them ends in t
       },
     })
     try {
-      await prisma.$transaction((tx) => reconcileUoaMembershipProjection(tx, {
+      await prisma.$transaction((tx) => reconcileUoaAuthority(tx, {
         asserted: buildUoaAssertedTeams({ entries: [] }),
         userId: seeded.userId,
       }))

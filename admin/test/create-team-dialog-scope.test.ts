@@ -135,6 +135,8 @@ test('"Add team" opens on the team tab, titled "Create a team"', async () => {
     // The organisation flow stays one click away, with its own copy intact.
     assert.deepEqual(tabLabels(body), ['In Alpha Team', 'New organisation'])
     assert.match(body.textContent ?? '', /Adds a team to your current organisation and opens it\./)
+    assert.equal(body.textContent?.includes('Just make it org-wide'), false,
+      'the UOA team relay does not offer an unsupported organisation-wide grant')
     const submit = [...body.querySelectorAll('button')].find(
       (button) => button.getAttribute('type') === 'submit',
     )

@@ -223,6 +223,7 @@ export const registerAuthSecurityRoutes = (
       switched = await switchActorContext(prisma, {
         buildSessionForUser,
         currentClaims: currentVerification.claims,
+        currentRoles: actorContext.actor.roles ?? [],
         organizationId: body.organizationId,
         projectId: body.projectId,
         teamId: body.teamId,

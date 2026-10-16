@@ -31,7 +31,7 @@ test('StrictMode keeps admitted hydrated products; real retirement clears them a
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     const key = scopedContentStorageKey(READ_CACHE_KEY)!
-    dom.window.localStorage.setItem(key, JSON.stringify({ version: 1,
+    dom.window.localStorage.setItem(key, JSON.stringify({ version: 2,
       scope: readCacheScope(dom.window.location.origin, me),
       entries: [{ key: projectKeys.all, data: [project], updatedAt: Date.now() }],
     }))

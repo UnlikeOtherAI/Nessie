@@ -48,5 +48,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) =>
       return null
     }
     request.actorContext = result.state.actorContext
+    request.uoaTeamIds = result.state.uoaTeamIds
+    request.uoaOrganizationId = result.state.uoaOrganizationId
     return result.state
   }

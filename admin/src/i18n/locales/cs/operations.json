@@ -432,6 +432,7 @@
     "memberCount_one": "{{count}} člen",
     "memberCount_other": "{{count}} členů",
     "memberCount": "{{count}} members",
+    "memberCountUnavailable": "Počet členů není dostupný",
     "memberCount_few": "{{count}} členové"
   },
   "runTiming": {

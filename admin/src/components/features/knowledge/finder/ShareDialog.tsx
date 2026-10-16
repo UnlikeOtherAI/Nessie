@@ -163,7 +163,10 @@ export const ShareDialog = ({
     ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
       ? [{ id: member.userId, name: member.displayName ?? member.email ?? 'Team member' }]
       : []))
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, name: user.displayName }))
+    : (usersQuery.data ?? []).map((user) => ({
+        id: user.id,
+        name: user.displayName ?? user.email ?? t('teamMember'),
+      }))
 
   const shares = sharesQuery.data ?? []
   const nameFor = (userId: string): string =>

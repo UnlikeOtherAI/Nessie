@@ -1,7 +1,7 @@
 import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
-  AgentConversationRecordSchema,
   AgentRecordSchema,
+  AgentConversationRecordSchema,
   BoardRecordSchema,
   BoardTasksResponseSchema,
   ChannelRecordSchema,
@@ -110,18 +110,18 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
 
 /** Only called with the live /me response, before authenticated children render. */
 export const readCacheScope = (baseUrl: string, me: MeResponse): string => JSON.stringify([
-  baseUrl,
-  me.user.id,
-  me.context.organizationId,
-  me.context.projectId,
-  me.context.teamId,
-  [...me.user.roleIds].sort(),
-  me.user.superAdmin,
-  (me.memberships ?? []).map((membership) => [
-    membership.organizationId,
-    membership.role,
-    membership.projects.map((project) => [
-      project.projectId, project.teams.map((team) => [team.teamId, team.organizationWide ?? false]).sort(),
-    ]).sort(),
-  ]).sort(),
+  baseUrl, me.user.id, me.context.organizationId, me.context.projectId, me.context.teamId,
 ])
+
+/**
+ * Bound identity and entitlement-backed reads are always fetched from UOA/API.
+ * Local installations keep entitlement-sensitive disk scopes so a role reduction
+ * cannot restore a snapshot written under the prior local grant.
+ */
+export const readCacheScopeForSession = (baseUrl: string, me: MeResponse): string =>
+  me.auth.providerType === 'uoa' ? '' : JSON.stringify([
+    readCacheScope(baseUrl, me),
+    me.user.roleIds,
+    me.user.superAdmin,
+    me.memberships ?? [],
+  ])

@@ -1,6 +1,7 @@
 import type { AgentVisibility } from '@nessie/schemas'
 
 import type { AgentRecord, UserRecord } from './api-client'
+import { memberDisplayName } from './member-display-name'
 
 /**
  * The "New message" address book.
@@ -81,14 +82,17 @@ export const buildRecipientOptions = (input: {
   selectedKeys: Set<string>
   /** The reader, when they are offered too, and the label that marks them. */
   self?: { label: string; userId: string } | null
+  unnamedMemberLabel: string
   users: UserRecord[]
 }): RecipientOption[] => {
   const userOptions: RecipientOption[] = input.users.map((user) => ({
     category: 'person',
-    detail: user.email,
+    detail: user.email ?? '',
     id: user.id,
     kind: 'user',
-    label: input.self?.userId === user.id ? input.self.label : user.displayName,
+    label: input.self?.userId === user.id
+      ? input.self.label
+      : memberDisplayName(user.displayName, user.email) ?? input.unnamedMemberLabel,
     user,
   }))
   const agentOptions: RecipientOption[] = input.agents.map((agent) => ({

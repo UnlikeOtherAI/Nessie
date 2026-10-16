@@ -159,6 +159,22 @@ a **locked** channel shows a lock and only the people invited or added to it
 see its contents; a **mandatory** one reaches everyone. An organisation-wide
 team adds no channel rule of its own.
 
+The organisation-wide toggle is Nessie's own; UOA has no matching field or
+organisation-wide membership grant. It is available only in an unbound local
+install, where Nessie may project its local organisation members into the team.
+A UOA-bound team is listed and admitted only through the exact UOA team named
+by `Team.externalTeamId`; local `organizationWide` metadata cannot grant access,
+roles or a display claim. The UOA team-creation relay refuses an
+`organizationWide` request before creating anything upstream. Existing bound
+teams carrying that legacy flag are not listed or admitted through it. A
+missing or unverified team binding fails closed. Before enabling UOA membership
+for a bound local team, an operator must enumerate every bound local team,
+compare its external organisation and team references against a fresh UOA
+directory, and refuse duplicate or missing mappings. Operators then attach
+only verified existing UOA team ids and manage membership/roles in UOA; this
+migration does not bulk-edit provider memberships or infer identity from local
+rows.
+
 For an unbound local organisation, the organisation-wide toggle is Nessie's
 own and its members are projected into `TeamMember`/`ProjectMember` rows using
 the local organisation membership. That local mode remains supported.
@@ -175,7 +191,9 @@ and corrected by an authorised operator, then the existing local row must be
 bound to that exact UOA team. The resumable preflight and operator steps are in
 [`bound organization-wide team migration`](../plans/2026-10-16-bound-organization-wide-team-migration.md).
 Nothing in this procedure bulk-mutates UOA membership or invents membership
-from local rows.
+from local rows. The UOA team-creation relay refuses `organizationWide` before
+creating anything upstream, and stale local flags are omitted from the UOA
+team picker and directory response.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
@@ -707,9 +725,8 @@ than a fabricated or stale database label.
 
 **Creating** an organisation or team happens in-app against UOA's org API
 rather than by redirecting a person into its chooser for a second interactive
-login; the local rows are still born only in `materializeUoaTeam`, from what
-the silent switch grant proved — an organisation-wide team excepted
-(§"Which door creates a team")
+login; bound local rows are born only in `materializeUoaTeam`, from what
+the silent switch grant proved (§"Which door creates a team")
 ([docs/plans/2026-09-02-in-app-organisation-creation.md](../plans/2026-09-02-in-app-organisation-creation.md)).
 The same materialization provisions Nessie's own agents for the person who
 entered — the Personal Assistant and every global agent, one row per
@@ -790,31 +807,25 @@ standing before its roster or mutations run. Neither path may relay with only a
 domain-hash bearer, because that would replace UOA's live authorization with a
 local membership decision.
 
-### The current durable projection is a migration gap
+### Existing durable projections are migration data, not authority
 
-`OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows currently
-copy UOA claims (an organisation-wide team's rows project the organisation's).
-`authenticateRequest` re-resolves the acting role from the
-durable `OrganizationMember` row, making that copy an enforcement authority.
-Session-time reconciliation narrows the gap but does not make the copy an
-acceptable cache:
+Older `OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows
+may still exist in bound tenants. New UOA login, recovery and refresh paths do
+not create, update or delete those rows. `projectUoaRoles` returns verified
+claims for the session without persisting them, and `ensureTeamMemberships`
+maintains only Nessie-owned channel membership for a bound team. The
+`reconcileUoaAuthority` pass in
+[`api/src/services/uoa-roles.ts`](../../api/src/services/uoa-roles.ts) compares
+the verified snapshot and ends Nessie standing policies where their author lost
+the required UOA scope; it does not edit membership projections. A later
+contraction migration owns deleting those remaining copies after all readers
+have moved to live UOA checks.
 
-- Every session rotation carries a verified team directory, and
-  `reconcileUoaMembershipProjection`
-  ([api/src/services/uoa-roles.ts](../../api/src/services/uoa-roles.ts)) removes
-  each UOA-bound `TeamMember` row that directory no longer asserts, then
-  deactivates an `OrganizationMember` for a bound organisation UOA no longer
-  places the person in at all. Deactivation keeps the row and its history, and
-  `ensureTeamMemberships` clears it again the moment UOA re-asserts a team
-  there — in a bound organisation `deactivatedAt` is copied UOA state too.
-- In a UOA-bound organisation, a session whose `OrganizationMember` row is gone
-  is refused (`ORGANIZATION_MEMBERSHIP_REQUIRED`) rather than passed through:
-  every session there was minted from a proven UOA membership, so an absent row
-  means the membership was withdrawn. An unbound organisation keeps the
-  pass-through, because a local install legitimately holds sessions with no row.
-- Rows with no binding are never reconciled: a `Team` with no `externalTeamId`
-  and an `Organization` with no `externalOrgId` have no upstream authority to be
-  reconciled against.
+Bound authentication and admission must use a fresh exact UOA result, not the
+presence, role or deactivation state of a legacy row. Unbound organizations
+continue to use their local organization, team and project membership rows.
+Rows without a verified UOA binding are not reconciled against an upstream
+directory.
 
 The target state removes these UOA-owned roles and memberships from durable
 authorization. Bound-tenant consumers call one UOA API-backed boundary and may
@@ -855,10 +866,9 @@ that relays, `POST /api/teams/teams`. A team is a UOA team; a locally created
 one there would be a level of the hierarchy UOA has never heard of, holding
 `TeamMember` rows nothing upstream authorized.
 
-All three doors take `organizationWide` for an owner or admin only. Through the
-relay it is the one team whose local row is not born in materialization: once
-UOA has created it, `materializeOrganizationWideTeam` writes the row with its
-flag and projects the organisation, and the creator's switch joins that row.
+The local `POST /api/teams` door and `team_create` tool accept
+`organizationWide` for an owner or admin only. The UOA team-creation relay has
+no equivalent provider grant and refuses this option without creating a team.
 
 ## What Nessie must not store
 

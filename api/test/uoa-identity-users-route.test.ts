@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify from 'fastify'
-import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { LiveTeamPersonWithName } from '@nessie/team-admin'
 
-import { registerUserRoutes } from '../src/routes/users.js'
-import type { UoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
+import { UserRecordSchema } from '../src/contracts/users-presence.js'
+import { registerUserDirectoryRoute } from '../src/routes/users-directory.js'
 import {
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
@@ -26,16 +27,15 @@ const identity = {
   tokenVersion: 7,
 }
 
-const member: TeamMemberRecord = {
-  avatarImageUrl: 'https://uoa.example/avatar.png',
+const member: LiveTeamPersonWithName = {
   displayName: 'Live Person',
   email: 'live@example.test',
   orgRole: 'member',
-  status: 'ACTIVE',
-  uoaSub: 'uoa-person',
+  teamRole: 'member',
+  userId,
 }
 
-const boundUser = (uoaSub: string | null = member.uoaSub) => ({
+const boundUser = (uoaSub: string | null = 'uoa-user') => ({
   channelMembers: [{ channelId }],
   createdAt: timestamp,
   id: userId,
@@ -57,16 +57,29 @@ const unboundUser = {
   updatedAt: timestamp,
 }
 
+type DirectoryFixtureUser = {
+  avatarAttachmentId?: string | null
+  avatarUrl?: string | null
+  channelMembers: { channelId: string }[]
+  createdAt: Date
+  displayName?: string | null
+  email?: string | null
+  id: string
+  organizationMembers?: { deactivatedAt: Date | null; role: string }[]
+  statuses?: unknown[]
+  updatedAt: Date
+}
+
 type AppOptions = {
-  directoryList?: () => Promise<TeamMemberRecord[]>
+  people?: () => Promise<LiveTeamPersonWithName[]>
   externalId?: string | null
   hasIdentity?: boolean
   owner?: boolean
-  users?: unknown[]
+  users?: DirectoryFixtureUser[]
 }
 
 const makeApp = async (options: AppOptions = {}) => {
-  let directoryCalls = 0
+  let rosterCalls = 0
   let userReads = 0
   const actorContext: AuthorizedActionContext = {
     actor: { actorType: 'user', actorId: userId, roles: options.owner === false ? ['member'] : ['owner'] },
@@ -76,42 +89,56 @@ const makeApp = async (options: AppOptions = {}) => {
       ...(options.hasIdentity === false ? {} : { uoaIdentity: identity }),
     },
   }
-  const directory: UoaIdentityDirectory = {
-    invalidateOrganization: () => undefined,
-    list: async () => {
-      directoryCalls += 1
-      return (options.directoryList ?? (async () => [member]))()
-    },
+  const toRecord = (source: DirectoryFixtureUser, person?: LiveTeamPersonWithName) =>
+    UserRecordSchema.parse({
+      activeStatus: null,
+      channelIds: source.channelMembers.map(({ channelId }) => channelId),
+      createdAt: source.createdAt.toISOString(),
+      ...(source.displayName !== undefined ? { displayName: source.displayName } : {}),
+      ...(source.email !== undefined ? { email: source.email } : {}),
+      ...(source.organizationMembers?.[0]?.deactivatedAt
+        ? { deactivatedAt: source.organizationMembers[0].deactivatedAt.toISOString() }
+        : {}),
+      id: source.id,
+      ...(person ? {
+        displayName: person.displayName,
+        email: person.email,
+        role: person.orgRole,
+      } : { role: source.organizationMembers?.[0]?.role ?? 'member' }),
+      updatedAt: source.updatedAt.toISOString(),
+    })
+  const readPeople = async () => {
+    rosterCalls += 1
+    const people = options.people ? await options.people() : [member]
+    if (people.length === 0) return []
+    userReads += 1
+    const users = options.users ?? [boundUser()]
+    const byId = new Map(users.map((source) => [source.id, source]))
+    return people.flatMap((person) => {
+      const source = byId.get(person.userId) ?? {
+        channelMembers: [{ channelId }],
+        createdAt: timestamp,
+        id: person.userId,
+        updatedAt: timestamp,
+      }
+      return [toRecord(source, person)]
+    })
   }
-  const prisma = {
-    organization: {
-      findUnique: async () => ({ externalOrgId: options.externalId === undefined
-        ? externalOrgId
-        : options.externalId }),
-    },
-    user: {
-      findMany: async () => {
-        userReads += 1
-        return options.users ?? [boundUser()]
-      },
-    },
+  const readLocalUsers = async () => {
+    userReads += 1
+    return (options.users ?? [unboundUser]).map((source) => toRecord(source))
   }
   const app = Fastify({ logger: false })
-  registerUserRoutes(app, {
-    MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
-    prisma,
+  registerUserDirectoryRoute(app, {
     requireActorContext: () => actorContext,
-    requireOrgAdmin: (_context, reply) => {
-      if (options.owner !== false) return true
-      reply.code(403).send({ error: { code: 'OWNER_REQUIRED', message: 'Owner access required' } })
-      return false
-    },
-    resolveMembershipRole: (role: string) => role,
-  } as never, directory)
+    isUoaBound: async () => options.externalId !== null,
+    readBoundUsers: readPeople,
+    readLocalUsers,
+  })
   await app.ready()
   return {
     app,
-    calls: () => ({ directory: directoryCalls, users: userReads }),
+    calls: () => ({ roster: rosterCalls, users: userReads }),
   }
 }
 
@@ -120,10 +147,9 @@ test('bound owner receives only UOA-authorized identities with product extension
   const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
 
   assert.equal(response.statusCode, 200)
-  assert.deepEqual(fixture.calls(), { directory: 1, users: 1 })
+  assert.deepEqual(fixture.calls(), { roster: 1, users: 1 })
   assert.deepEqual(response.json().data, [{
     activeStatus: null,
-    avatarUrl: member.avatarImageUrl,
     channelIds: [channelId],
     createdAt: timestamp.toISOString(),
     displayName: member.displayName,
@@ -140,31 +166,29 @@ test('bound owner receives only UOA-authorized identities with product extension
 // only the other person is in, so it must not reach the viewer.
 const otherUserId = '66666666-6666-4666-8666-666666666666'
 const privateChannelId = '77777777-7777-4777-8777-777777777777'
-const viewerMember: TeamMemberRecord = {
-  avatarImageUrl: null,
+const viewerMember: LiveTeamPersonWithName = {
   displayName: 'Viewer Member',
   email: 'viewer@example.test',
   orgRole: 'member',
-  status: 'ACTIVE',
-  uoaSub: 'uoa-viewer',
+  teamRole: 'member',
+  userId,
 }
-const ownerMember: TeamMemberRecord = {
-  avatarImageUrl: 'https://uoa.example/owner.png',
+const ownerMember: LiveTeamPersonWithName = {
   displayName: 'Org Owner',
   email: 'owner@example.test',
   orgRole: 'owner',
-  status: 'ACTIVE',
-  uoaSub: 'uoa-org-owner',
+  teamRole: 'owner',
+  userId: otherUserId,
 }
 
 test('bound member receives the directory view of every colleague', async () => {
   const fixture = await makeApp({
-    directoryList: async () => [viewerMember, ownerMember],
+    people: async () => [viewerMember, ownerMember],
     owner: false,
     users: [
-      { ...boundUser(viewerMember.uoaSub), channelMembers: [{ channelId }] },
+      { ...boundUser('uoa-viewer'), channelMembers: [{ channelId }] },
       {
-        ...boundUser(ownerMember.uoaSub),
+        ...boundUser('uoa-owner'),
         channelMembers: [{ channelId }, { channelId: privateChannelId }],
         id: otherUserId,
       },
@@ -173,11 +197,10 @@ test('bound member receives the directory view of every colleague', async () => 
   const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
 
   assert.equal(response.statusCode, 200)
-  assert.deepEqual(fixture.calls(), { directory: 1, users: 1 })
+  assert.deepEqual(fixture.calls(), { roster: 1, users: 1 })
   const owner = response.json().data.find((user: { id: string }) => user.id === otherUserId)
   assert.deepEqual(owner, {
     activeStatus: null,
-    avatarUrl: ownerMember.avatarImageUrl,
     channelIds: [channelId],
     createdAt: timestamp.toISOString(),
     displayName: ownerMember.displayName,
@@ -248,7 +271,7 @@ test('bound organization requires a current UOA identity', async () => {
 
   assert.equal(response.statusCode, 403)
   assert.equal(response.json().error.code, 'UOA_SESSION_REQUIRED')
-  assert.deepEqual(fixture.calls(), { directory: 0, users: 0 })
+  assert.deepEqual(fixture.calls(), { roster: 0, users: 0 })
   await fixture.app.close()
 })
 
@@ -265,23 +288,23 @@ for (const failure of [
   },
 ]) {
   test(`upstream ${failure.status} never falls back to local identities`, async () => {
-    const fixture = await makeApp({ directoryList: async () => { throw failure.error } })
+    const fixture = await makeApp({ people: async () => { throw failure.error } })
     const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
 
     assert.equal(response.statusCode, failure.status)
     assert.equal(response.json().error.code, failure.code)
-    assert.deepEqual(fixture.calls(), { directory: 1, users: 0 })
+    assert.deepEqual(fixture.calls(), { roster: 1, users: 0 })
     await fixture.app.close()
   })
 }
 
-test('a missing stable subject returns a migration error', async () => {
-  const fixture = await makeApp({ users: [boundUser(null)] })
+test('a live roster with missing profile or role does not fall back to copied user fields', async () => {
+  const fixture = await makeApp({ people: async () => [{ ...member, displayName: null, orgRole: null }] })
   const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
 
-  assert.equal(response.statusCode, 409)
-  assert.equal(response.json().error.code, 'UOA_IDENTITY_MAPPING_REQUIRED')
-  assert.deepEqual(fixture.calls(), { directory: 1, users: 1 })
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(response.json().data, [])
+  assert.deepEqual(fixture.calls(), { roster: 1, users: 0 })
   await fixture.app.close()
 })
 
@@ -292,6 +315,6 @@ test('an unbound organization retains the local directory path', async () => {
   assert.equal(response.statusCode, 200)
   assert.equal(response.json().data[0].displayName, unboundUser.displayName)
   assert.equal(response.json().data[0].email, unboundUser.email)
-  assert.deepEqual(fixture.calls(), { directory: 0, users: 1 })
+  assert.deepEqual(fixture.calls(), { roster: 0, users: 1 })
   await fixture.app.close()
 })

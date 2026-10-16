@@ -1,92 +1,67 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
-import {
-  listUoaUsersForOrganization,
-  UoaIdentityMappingError,
-} from '../src/services/users.js'
+import { listUoaUsersForTeam } from '../src/services/users.js'
 
-const now = new Date('2026-09-10T12:00:00.000Z')
+const organizationId = '11111111-1111-4111-8111-111111111111'
+const teamId = '22222222-2222-4222-8222-222222222222'
+const userId = '33333333-3333-4333-8333-333333333333'
+const channelId = '44444444-4444-4444-8444-444444444444'
+const identity = { organizationId: 'uoa-org', subject: 'uoa-sub', teamId: 'uoa-team', tokenVersion: 3 }
+const now = new Date('2026-10-16T10:00:00.000Z')
 
-const localUser = (overrides: Record<string, unknown> = {}) => ({
-  channelMembers: [{ channelId: '11111111-1111-4111-8111-111111111111' }],
-  createdAt: now,
-  id: '22222222-2222-4222-8222-222222222222',
-  statuses: [],
-  uoaSub: 'uoa-subject-1',
-  updatedAt: now,
-  ...overrides,
-})
-
-test('UOA-backed user selectors read profile and role only from the live directory', async () => {
-  let query: Record<string, unknown> | undefined
+test('selected-team users join only live UOA roster fields to local product data', async () => {
+  let receivedInput: unknown
+  let userQuery: unknown
+  const people: typeof listLiveTeamPeopleWithNames = async (_prisma, input) => {
+    receivedInput = input
+    return [
+      { userId, displayName: null, email: null, orgRole: null, teamRole: 'member' },
+      { userId: '55555555-5555-4555-8555-555555555555', displayName: 'Live name',
+        email: 'live@example.test', orgRole: 'owner', teamRole: 'owner' },
+    ]
+  }
   const prisma = {
-    user: {
-      findMany: async (input: Record<string, unknown>) => {
-        query = input
-        return [localUser({
-          avatarUrl: 'https://stale.example/avatar.png',
-          displayName: 'Stale local name',
-          email: 'stale@example.test',
-          organizationMembers: [{ deactivatedAt: now, role: 'owner' }],
-        })]
-      },
+    user: { findMany: async (query: unknown) => {
+      userQuery = query
+      return [{
+        id: userId,
+        createdAt: now,
+        updatedAt: now,
+        channelMembers: [{ channelId }],
+        statuses: [],
+        email: 'stale-local@example.test',
+        displayName: 'Stale local profile',
+        organizationMembers: [{ role: 'admin' }],
+      }]
+    } },
+  }
+  const result = await listUoaUsersForTeam(prisma as never, {
+    organizationId, teamId, uoaIdentity: identity,
+  }, people)
+
+  assert.deepEqual(receivedInput, { organizationId, teamId, uoaIdentity: identity })
+  assert.deepEqual(userQuery, {
+    where: { id: { in: [userId, '55555555-5555-4555-8555-555555555555'] } },
+    select: {
+      channelMembers: { where: { channel: { organizationId, teamId } }, select: { channelId: true } },
+      createdAt: true,
+      id: true,
+      statuses: { where: { organizationId }, include: { schedules: true, rules: true },
+        orderBy: { createdAt: 'asc' } },
+      updatedAt: true,
     },
-  }
-
-  const result = await listUoaUsersForOrganization(prisma as never, 'org-1', [{
-    avatarImageUrl: 'https://uoa.example/avatar.png',
-    displayName: 'Live UOA name',
-    email: 'live@example.test',
-    orgRole: 'member',
-    status: 'ACTIVE',
-    uoaSub: 'uoa-subject-1',
-  }])
-
-  assert.equal(result.length, 1)
-  assert.deepEqual(result[0], {
-    activeStatus: null,
-    avatarUrl: 'https://uoa.example/avatar.png',
-    channelIds: ['11111111-1111-4111-8111-111111111111'],
-    createdAt: now.toISOString(),
-    displayName: 'Live UOA name',
-    email: 'live@example.test',
-    id: '22222222-2222-4222-8222-222222222222',
-    role: 'member',
-    updatedAt: now.toISOString(),
+    orderBy: { createdAt: 'asc' },
   })
-  const select = query?.select as Record<string, unknown>
-  assert.equal(select.email, undefined)
-  assert.equal(select.displayName, undefined)
-  assert.equal(select.avatarUrl, undefined)
-  assert.equal(select.organizationMembers, undefined)
-})
-
-test('a local principal revoked upstream is absent from UOA-backed selectors', async () => {
-  const prisma = { user: { findMany: async () => [localUser()] } }
-  const result = await listUoaUsersForOrganization(prisma as never, 'org-1', [])
-  assert.deepEqual(result, [])
-})
-
-test('a bound organization with a subjectless legacy principal fails explicitly', async () => {
-  const prisma = {
-    user: { findMany: async () => [localUser({ uoaSub: null })] },
-  }
-
-  await assert.rejects(
-    listUoaUsersForOrganization(prisma as never, 'org-1', []),
-    UoaIdentityMappingError,
-  )
-})
-
-test('an incomplete upstream identity never falls back to copied local profile fields', async () => {
-  const prisma = { user: { findMany: async () => [localUser()] } }
-
-  await assert.rejects(
-    listUoaUsersForOrganization(prisma as never, 'org-1', [{
-      displayName: 'No email or role',
-      uoaSub: 'uoa-subject-1',
-    }]),
-    UoaIdentityMappingError,
-  )
+  assert.deepEqual(result, [{
+    activeStatus: null,
+    channelIds: [channelId],
+    createdAt: now.toISOString(),
+    displayName: null,
+    email: null,
+    id: userId,
+    role: null,
+    updatedAt: now.toISOString(),
+  }], 'sparse UOA data remains null and no copied local profile or role leaks into the response')
 })

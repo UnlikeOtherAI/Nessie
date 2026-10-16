@@ -1,4 +1,5 @@
 import type { ChannelRecord, UserRecord } from '../../../lib/api-client'
+import { memberDisplayName } from '../../../lib/member-display-name'
 
 /**
  * Who a draft addresses, read the way the server reads it.
@@ -47,6 +48,6 @@ export const findMentionedNonMemberIds = (
     .filter((user) =>
       user.id !== input.currentUserId
       && !user.channelIds.includes(input.channelId)
-      && mentionsName(text, user.displayName))
+      && mentionsName(text, memberDisplayName(user.displayName, user.email) ?? ''))
     .map((user) => user.id)
 }
