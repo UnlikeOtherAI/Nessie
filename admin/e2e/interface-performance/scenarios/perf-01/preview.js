@@ -4,7 +4,7 @@ import { resolveAdminPort, resolveApiPort } from '../../../../../scripts/dev-por
 import { prepareTicketFixture } from './tickets.mjs'
 
 const handlers = []
-const context = { addInitScript: async () => undefined,
+const context = { addInitScript: async () => undefined, routeWebSocket: async () => undefined,
   route: async (_pattern, handler) => { handlers.unshift(handler) } }
 const fixture = await prepareTicketFixture({ context, page: { on: () => undefined } })
 const apiPort = resolveApiPort()

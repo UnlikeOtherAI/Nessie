@@ -79,10 +79,16 @@ const assertNoRenderFailures = async ({ fixture }) => {
 }
 
 const dialog = (page) => page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: /^Title/ }) })
-const openDescription = async (page) => {
+const openDescription = async (page, initialText) => {
   await dialog(page).getByTestId('task-description-read').click()
   const editor = dialog(page).getByRole('textbox', { name: 'Description', exact: true })
   await editor.waitFor()
+  // Tiptap schedules its initial selection/focus after mounting. A visible
+  // contenteditable alone can precede that selection and race Playwright fill.
+  await page.waitForFunction(({ text }) => {
+    const field = document.querySelector('[role="textbox"][aria-label="Description"]')
+    return field === document.activeElement && field.textContent === text
+  }, { text: initialText })
   return editor
 }
 const openShellTicket = async (page) => {
@@ -113,7 +119,7 @@ export const scenarios = [
       assert.ok(![...fixture.scripts.keys()].some((path) => /(?:TaskDialog|MarkdownEditor)-/.test(path)))
       await openShellTicket(page)
       await dialog(page).getByRole('textbox', { name: /^Title/ }).fill('Retained startup ticket draft')
-      const editor = await openDescription(page)
+      const editor = await openDescription(page, '')
       await editor.fill('Description retained across dismissal')
       await dialog(page).getByTestId('markdown-editor-image-input').setInputFiles({
         name: 'performance.png', mimeType: 'image/png', buffer: image })
@@ -123,7 +129,7 @@ export const scenarios = [
       await openShellTicket(page)
       assert.equal(await dialog(page).getByRole('textbox', { name: /^Title/ }).inputValue(),
         'Retained startup ticket draft')
-      await openDescription(page)
+      await openDescription(page, 'Description retained across dismissal')
       await dialog(page).getByRole('textbox', { name: 'Description', exact: true })
         .getByText('Description retained across dismissal').waitFor()
       await dialog(page).getByRole('button', { name: 'Create task', exact: true }).click()
@@ -144,14 +150,19 @@ export const scenarios = [
         await page.getByRole('button', { name: 'Open Performance ticket 1', exact: true }).first().click()
       }
       await dialog(page).waitFor()
-      const editor = await openDescription(page)
-      await editor.fill(`Description edited from ${doorway}`)
+      const editor = await openDescription(page, 'Existing description')
+      const replacement = `Description edited from ${doorway}`
+      await editor.fill(replacement)
+      assert.equal(await editor.innerText(), replacement)
+      const saved = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/tasks/${fixture.task.id}`
+        && response.request().method() === 'PATCH' && response.request().postDataJSON()?.detail === replacement)
       await dialog(page).getByRole('button', { name: 'Done', exact: true }).click()
-      await page.waitForFunction(() => document.querySelector('[data-testid="task-description-read"]')?.textContent
-        ?.includes('Description edited'))
+      assert.equal((await saved).status(), 200)
+      await page.waitForFunction((text) => document.querySelector('[data-testid="task-description-read"]')?.textContent
+        === text, replacement)
       await dialog(page).getByRole('button', { name: 'Close', exact: true }).last().click()
       await dialog(page).waitFor({ state: 'hidden' })
-      assert.ok(fixture.updates.some((update) => update.detail === `Description edited from ${doorway}`))
+      assert.ok(fixture.updates.some((update) => update.detail === replacement))
     },
     finalize: assertNoRenderFailures,
   })),
