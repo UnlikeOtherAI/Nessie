@@ -158,6 +158,9 @@ The earlier cold Vite attempts timed out at channel boot and board boot and
 remain preserved, including the completed channel interaction in the latter.
 Members must reach the composer; an admin managing a room without joining must
 read its messages with no composer. The evaluator checks both dispositions.
+Epic capture waits for loaded child rows, checks their IDs against the independent
+visible-kind oracle and scrolls them into view on phone. A section shell or
+loading placeholder alone is insufficient rendered evidence.
 It rejects an
 existing server. Both executables assert the allocated database name before
 writing a fixture; neither is invoked by CI.

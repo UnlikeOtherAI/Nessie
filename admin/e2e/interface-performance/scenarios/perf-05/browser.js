@@ -122,12 +122,19 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             await page.locator(`[data-board-list-item="${s.epicId}"] > .board-list-row`)
               .getByText('Visible performance epic', { exact: true }).click()
             const dialog = page.getByRole('dialog', { name: 'Task details' })
-            await dialog.locator('[data-task-epic-children]').waitFor()
+            const children = dialog.locator('[data-task-epic-children]')
+            const childRows = children.locator('[data-task-epic-ticket]')
+            await childRows.first().waitFor()
+            const epicChildIds = await childRows.evaluateAll((rows) => rows.map((row) => row.dataset.taskEpicTicket))
+            assert.ok(epicChildIds.every((id) => s.expected.some((row) => row.id === id)),
+              'loaded epic children match the independent visible-kind oracle')
+            if (viewport === 'phone') await childRows.first().scrollIntoViewIfNeeded()
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-epic.png`) })
             assert.deepEqual(errors, [])
             await detach()
             report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
               viewerIsChannelMember: entry.viewerIsMember,
+              renderedEpicChildIds: epicChildIds,
               cacheCondition: 'fresh-browser-context', truncated: read.truncated,
               profile: constrained ? 'constrained-4x-80ms-200kBps-owning-interactions' : 'standard',
               sourceBoot: 'unthrottled-before-each-full-page-navigation',
