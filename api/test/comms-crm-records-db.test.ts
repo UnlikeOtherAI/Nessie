@@ -22,15 +22,18 @@ dbTest(
     const user = { id: randomUUID(), uoaSub: `crm-field-person-${suffix}` }
     const externalOrgId = `crm-field-org-${suffix}`
     const org = await prisma.organization.create({
-      data: { name: `CRM record test ${suffix}`, externalOrgId },
+      data: { name: null, externalOrgId },
     })
-    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'CRM' } })
+    const project = await prisma.project.create({ data: { organizationId: org.id, name: null } })
     const team = await prisma.team.create({
-      data: { name: 'Visible', projectId: project.id, externalOrgId, externalTeamId: `visible-${suffix}` },
+      data: { name: null, projectId: project.id, externalOrgId, externalTeamId: `visible-${suffix}` },
     })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    const hiddenProject = await prisma.project.create({ data: { organizationId: org.id, name: null } })
     const hidden = await prisma.team.create({
-      data: { name: 'Hidden', projectId: project.id, externalOrgId, externalTeamId: `hidden-${suffix}` },
+      data: { name: null, projectId: hiddenProject.id, externalOrgId, externalTeamId: `hidden-${suffix}` },
     })
+    await prisma.project.update({ where: { id: hiddenProject.id }, data: { teamId: hidden.id } })
     const authority = await prisma.commsCrmAuthority.create({
       data: {
         organizationId: org.id,
@@ -323,9 +326,11 @@ dbTest(
     })
     assert.equal(changed.statusCode, 409)
     assert.equal(writes.length, 1)
+    const peerProject = await prisma.project.create({ data: { organizationId: org.id, name: null } })
     const peer = await prisma.team.create({
-      data: { name: 'Other visible', projectId: project.id, externalOrgId, externalTeamId: `peer-${suffix}` },
+      data: { name: null, projectId: peerProject.id, externalOrgId, externalTeamId: `peer-${suffix}` },
     })
+    await prisma.project.update({ where: { id: peerProject.id }, data: { teamId: peer.id } })
     // A historical authority reference may be ambiguous even though UOA teams are distinct.
     await prisma.commsCrmAuthority.create({
       data: {

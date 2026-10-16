@@ -122,6 +122,7 @@ test('a cross-org reauthorization lands in the freshly materialized TARGET org',
   assert.equal(response.statusCode, 200)
   assert.equal(spy.cookieIssued, true)
   assert.equal(upstream.billingConfirms, 1)
+  assert.equal(upstream.orgReads > 0, true)
   assert.equal(response.json().data.me.user.id, ALICE.id)
   // The target Organization was materialized and its link CREATED (the claim's
   // first-entry branch), rather than the source link being reused cross-org.
@@ -177,9 +178,16 @@ test('same subject with a newer epoch and an email colliding with another local 
   assert.equal(response.statusCode, 200)
   assert.equal(spy.cookieIssued, true)
   assert.equal(upstream.billingConfirms, 1)
+  assert.equal(upstream.orgReads > 0, true)
+  assert.equal(upstream.rosterReads > 0, true)
   const payload = response.json().data
   assert.equal(payload.token.length > 0, true)
   assert.equal(payload.me.user.id, ALICE.id)
+  assert.equal(
+    spy.calls.includes('user.include.memberships:0:0:0'),
+    true,
+    'a bound recovery user has no synthesized organization, team, or project membership projections',
+  )
   assertNoEmailIdentityTraffic(spy)
 })
 
