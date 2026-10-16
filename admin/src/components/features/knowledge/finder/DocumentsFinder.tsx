@@ -470,12 +470,14 @@ export const DocumentsFinder = ({
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
   const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
+  const activeRead = rootColumnActive || agentsDirectoryActive ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
 
   const statusBar = <FinderStatusStrip
       itemCount={agentsDirectoryActive
         ? rootQuery.data?.agentHomes.length ?? 0
         : virtualColumnKey ? virtualList.length : activeRows.length}
       message={uploads.statusMessage}
+      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
       more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
       selectedCount={selection.ids.length}
       showStorage={orgScope}
