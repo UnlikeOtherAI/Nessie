@@ -88,8 +88,10 @@ export const scenarios = ['member', 'admin'].flatMap((role) => [
     prepare: ({ context }) => installSystemAgentFixture(context, role), finalize: finalize('mine', assistant),
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, '/admin/agents?scope=mine')
+      const row = page.getByRole('button', { name: `Open ${assistant.name}`, exact: true })
+      await row.waitFor()
       assert.equal(await page.getByRole('button', { name: `Open ${builtIn.name}`, exact: true }).count(), 0)
-      await page.getByRole('button', { name: `Open ${assistant.name}`, exact: true }).click()
+      await row.click()
       await checkSettings(page, assistant)
       await clickTab(page, 'Agent sections', 'Instructions')
       await checkInstructions(page, assistant)
