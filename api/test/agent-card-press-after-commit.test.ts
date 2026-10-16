@@ -273,7 +273,7 @@ runDatabaseTest('canonical Send dispatches the exact human email once and cannot
     const card = await loadReadableCard(prisma, { cardId: seed.cardId,
       organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.userId })
     assert.ok(card)
-    const deps = { prisma, encryptionKeyRing: 'test-key', realtimeHub: { publishWs: async () => {} },
+    const deps = { gmailUndoWindowMs: 15_000, prisma, encryptionKeyRing: 'test-key', realtimeHub: { publishWs: async () => {} },
       buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes } as unknown as RouteDeps
     const values = { to: 'recipient@example.test', cc: '', bcc: '', subject: 'Reviewed reply', body: 'Human edited text' }
     let sends = 0

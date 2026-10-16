@@ -32,7 +32,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
-import { readGmailUndoWindowMs } from '../config/gmail-undo-window.js'
+import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import type { RouteDeps } from './types.js'
 
 const AccountParamsSchema = z.object({
@@ -98,7 +98,7 @@ export const requireMailMutationRequest = (
 }
 
 export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const undoWindowMs = readGmailUndoWindowMs()
+  const undoWindowMs = deps.gmailUndoWindowMs
   const { prisma, requireActorContext, requireUserActor } = deps
   const serviceDeps = {
     encryptionSecret: deps.encryptionKeyRing,
@@ -331,7 +331,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
           connectionId: params.accountId,
           draftActionId: body.draftId,
           expectedFingerprint: body.expectedFingerprint,
-          holdMs: undoWindowMs,
+          ...gmailDraftHoldOptions(undoWindowMs),
           organizationId: resolved.mailActor.organizationId,
           teamId: resolved.mailActor.teamId,
           userId: resolved.mailActor.userId,

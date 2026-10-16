@@ -1,5 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
+import { resolveGmailUndoWindowMs } from '../config/gmail-undo-window.js'
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
@@ -78,6 +79,7 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  */
 export const createServerContext = () => {
   const config = loadConfig()
+  const gmailUndoWindowMs = resolveGmailUndoWindowMs(process.env)
   if (!process.env.DATABASE_URL) {
     process.env.DATABASE_URL = config.database.url
   }
@@ -381,6 +383,7 @@ export const createServerContext = () => {
 
   return {
     config,
+    gmailUndoWindowMs,
     prisma,
     databaseUrl,
     authSecret,

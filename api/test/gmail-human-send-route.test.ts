@@ -7,6 +7,7 @@ for (const kind of ['agent', 'agent_credential'] as const) {
   test(`direct Gmail Send refuses ${kind} authority before touching a draft`, async () => {
     const app = Fastify()
     registerGmailDraftRoutes(app, {
+      gmailUndoWindowMs: 15_000,
       prisma: {}, requireActorContext: () => ({ actor: { actorType: kind === 'agent' ? 'agent' : 'user' },
         actionContext: { ...(kind === 'agent_credential' ? { agentCredentialId: 'credential' } : {}) } }),
       requireUserActor: (_actor: unknown, reply: { code: (code: number) => { send: (body: unknown) => void } }) => {
@@ -27,6 +28,7 @@ test('the Mail account Gmail Send route also refuses agent-credential authority'
   const { registerConnectedMailRoutes } = await import('../src/routes/connected-mail.js')
   const app = Fastify()
   registerConnectedMailRoutes(app, {
+    gmailUndoWindowMs: 15_000,
     prisma: {}, requireActorContext: () => ({ actor: { actorType: 'user', actorId: 'owner' },
       tenant: { organizationId: 'org', teamId: 'team' }, actionContext: { agentCredentialId: 'credential' } }),
     requireUserActor: () => true, config: { mode: 'hosted' },
