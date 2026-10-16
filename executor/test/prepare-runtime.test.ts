@@ -39,6 +39,7 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     const bundledExecutor = await readFile(prepared.executorBundlePath, 'utf8')
     assert.match(bundledExecutor, /nessie-executor/)
     assert.match(bundledExecutor, /deeptest-source/)
+    assert.match(bundledExecutor, /deeptest-inference/)
     // One file still: the commands the entry loads on demand, built in and the CLI's, both run from it.
     const packaged = (args: string[]) => spawnSync(process.execPath, [prepared.executorBundlePath, ...args], {
       encoding: 'utf8', env: { ...process.env, NESSIE_EXECUTOR_PACKAGED_CLI: '1' }, timeout: 60_000,
@@ -49,6 +50,9 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     const host = packaged(['coding-session-host'])
     assert.equal(host.status, 1)
     assert.match(host.stderr, /Usage: nessie-executor coding-session-host/u)
+    const inference = packaged(['deeptest-inference'])
+    assert.equal(inference.status, 1)
+    assert.match(inference.stderr, /--inference-grant-file/u)
 
     // The producer and the verifier agree by construction, not by two
     // constants happening to match: ownership is a packaged-install rule, so
