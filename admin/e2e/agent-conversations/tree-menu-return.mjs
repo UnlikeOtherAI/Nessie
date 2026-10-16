@@ -42,6 +42,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await tablet.waitForURL((url) => url.pathname === thread)
   await tablet.goBack()
   await tablet.waitForURL((url) => url.pathname === '/channels')
+  await waitForStackSettled(tablet)
   await shot(tablet, screenshots, 'tree-menu-return', 'tablet-from-room-back')
 
   // On a phone the room's Back doorway reveals the menu before selecting.
@@ -54,6 +55,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await phone.waitForURL((url) => url.pathname === thread)
   await phone.goBack()
   await phone.waitForURL((url) => url.pathname === '/channels')
+  await waitForStackSettled(phone)
   await shot(phone, screenshots, 'tree-menu-return', 'phone-from-room-back')
 
   const home = `/channels/${fixture.dmRoom.id}`
@@ -92,6 +94,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
       await page.goBack()
     }
     await page.waitForURL((url) => url.pathname === '/channels')
+    await waitForStackSettled(page)
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-latest-back`)
   }
 }
