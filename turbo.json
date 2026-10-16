@@ -255,6 +255,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:website-chat-public": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]

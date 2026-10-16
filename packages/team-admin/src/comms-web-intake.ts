@@ -251,6 +251,8 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
         visitorRowId: visitor.id, conversationId: conversation.id,
       }),
       idempotencyKey: `website-chat-crm-capture:${visitor.id}`,
+      // A CRM outage is retried, as the CRM suggestion review's is; a refusal is the job's to settle once.
+      maxAttempts: 12,
     })
   }
   return {

@@ -106,7 +106,13 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number): FastifyReply =
 
 const notFound = (reply: FastifyReply): FastifyReply => sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
 
-export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+/** What the public family uses: the store, the shared limiter, the realtime publisher and this server's drain state. */
+export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'> & {
+  rateLimiter: Pick<RouteDeps['rateLimiter'], 'check'>
+  realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
+}
+
+export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: WebsiteChatPublicDeps): void => {
   const { prisma, rateLimiter, realtimeHub, lifecycle } = deps
 
   app.register(async (scope) => {
