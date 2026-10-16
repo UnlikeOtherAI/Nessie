@@ -62,7 +62,7 @@ export type ThreadSseConnection = {
    * re-authorize theirs. Null when the route registered the connection by
    * thread id alone, in which case no recheck is possible for it.
    */
-  viewer: { organizationId: string; teamId?: string; userId: string } | null
+  viewer: { organizationId: string; teamId?: string; userId: string; uoaIdentity?: UoaSessionIdentity } | null
   /** Resolved once — a thread does not change channels. */
   channelId: string | null
 }
@@ -77,6 +77,7 @@ export type AddThreadSseConnectionInput = {
    * channel event reaches the connection.
    */
   teamId?: string
+  uoaIdentity?: UoaSessionIdentity
   threadId: string
   userId: string
 }

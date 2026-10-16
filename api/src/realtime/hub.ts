@@ -128,7 +128,8 @@ export const createRealtimeHub = async (input: {
       viewer:
         typeof request === 'string'
           ? null
-          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId },
+          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId,
+              uoaIdentity: request.uoaIdentity },
     }
     threadSseConnections.add(connection)
 

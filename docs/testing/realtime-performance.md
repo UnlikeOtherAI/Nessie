@@ -287,6 +287,11 @@ shared strict membership alignment: the old runtime mapping admitted flagged
 mapping nor recipient addressing is claimed to prove selected-team membership.
 Root owns the shared mapping/predicate correction; no second policy is added in
 the delivery owner. Its focused real-provider/DB verification remains pending.
+The thread registration now also retains that original admitted UOA identity
+through the route/input/hub/viewer boundary, as the existing WS and user lanes
+already do. Without it, adding the required team gate would refuse every
+external human thread after admission. No identity is persisted or derived from
+the event payload; injected-route and ordinary-delivery verification are pending.
 
 The calls follow-through now uses one calls-owned resource evaluator inside the
 existing canonical delivery phase for known live/replay/pending calls and the
