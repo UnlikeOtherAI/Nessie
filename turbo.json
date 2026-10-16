@@ -150,6 +150,9 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**", "$TURBO_ROOT$/api/src/services/agent-mail-folders.ts"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/worker#test:agent-email-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:channel-scope": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:clients-ownership": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:clients-email": {
@@ -449,6 +452,12 @@
     },
     "@nessie/api#test:remember-protocol": {
       "dependsOn": ["^build", "@nessie/worker#test:remember-protocol"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "@nessie/api#test:request-failure-contracts": {
+      "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false,
       "outputs": []

@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:agent-email-authority": "node --test --test-concurrency=1 --import tsx src/control/agent-email/authority.test.ts",
     "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/connector-probe-team.test.ts",
     "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx src/run/mcp-toolset.test.ts",
     "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx src/run/deepcrm-catalog-routing.test.ts src/run/deepcrm-fixture-scope.test.ts src/run/deepcrm-toolset.test.ts src/run/pa-tools/connectors-managed.test.ts test/live-acting-member.test.ts test/db/deepcrm-designer-access.test.ts test/agent-protected-access-tools.test.ts",
