@@ -132,6 +132,15 @@ NESSIE_DESKTOP_WINDOWS_SIGNER_EKU=<PROFILE_SPECIFIC_EKU> \
   pnpm --dir desktop run tauri:build:embedded -- --bundles nsis,msi
 ```
 
+Trusted Windows CI prepares .NET 8 and the Microsoft-documented NuGet client
+`Microsoft.ArtifactSigning.Client` 1.0.146 through
+`scripts/prepare-windows-signing.ps1`. Its archive SHA-256 and Microsoft's
+Authenticode signature are checked before the x64 library is selected through
+`NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT`. Download and setup have explicit
+deadlines; signing still requires the existing Azure OIDC identity and profile.
+This avoids WinGet source refresh and MSI installation blocking the serialized
+edge release queue. See [Microsoft's signing setup](https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations).
+
 That variable is the Windows analogue of macOS's
 `NESSIE_DESKTOP_SIGNING_TEAM_ID`: the profile-specific
 `1.3.6.1.4.1.311.97.*` EKU that Azure keeps stable across that profile's daily
