@@ -573,8 +573,11 @@ form Nessie draws — signup forms now, contact forms next.
   origin, per hour, and a failure to record never fails the public request.
 - **The form records `installation`**: when it was first and last seen, and
   up to twenty origins, newest first. Null until the snippet has run.
-- **An installed form is a channel.** Clients › Channels lists it under
-  Websites, after the accounts, named after its site, opening the form. It is
+- **An installed signup form can be a channel, when the team says so.**
+  A signup does not ask to be contacted, so `channel` is off by default and
+  the form's Who joins where group has the switch. A contact form, which does
+  ask, is a channel by default. Clients › Channels lists each channel form
+  under Websites, after the accounts, named after its site, opening the form. It is
   not a `CommsEndpoint` provider: nobody answers on it, so it takes no part in
   the Inbox, and the provider vocabulary stays as it is. The form's own status
   line says where it is live, or that it is on no website yet.
@@ -586,7 +589,7 @@ form Nessie draws — signup forms now, contact forms next.
 
 ### Who builds what
 
-- **Server (Tranche A):** the installation columns and migration, recording on
+- **Server (Tranche A):** the installation columns and `channel` (boolean, default false) with their migration, recording on
   the challenge and post routes, `installation` in every form read, and the
   own list on create.
 - **Embed script (Tranche B):** fetch the challenge on page load.

@@ -125,8 +125,8 @@ export const emptyNewsletterSignupCounts = (): NewsletterSignupCounts =>
  * Where the form was seen live: the first website (its origin, such as
  * `https://nessie.works`) whose page loaded the embed script or sent a signup,
  * and when that page was last seen. Nessie's own hosted page and the admin
- * preview never count. Null until the snippet has run on some site. A form
- * that is installed is one of the team's channels in Clients.
+ * preview never count. Null until the snippet has run on some site. An
+ * installed form is listed under Clients › Channels when its `channel` is on.
  */
 export const NewsletterSignupInstallationSchema = z.object({
   firstSeenAt: z.string().datetime(),
@@ -146,6 +146,11 @@ export const NewsletterSignupFormSchema = z.object({
   buttonLabel: z.string(),
   /** Whether the team's managed challenge (Turnstile or hCaptcha, its own keys) stands before the button. */
   challenge: z.boolean(),
+  /**
+   * Whether the installed form is listed under Clients › Channels. Off by
+   * default: a signup does not ask to be contacted, unlike a contact form.
+   */
+  channel: z.boolean(),
   counts: NewsletterSignupCountsSchema,
   createdAt: z.string().datetime(),
   description: z.string(),
@@ -205,6 +210,7 @@ export type NewsletterSignupFormCreate = z.infer<typeof NewsletterSignupFormCrea
 export const NewsletterSignupFormUpdateSchema = z.object({
   buttonLabel: z.string().trim().min(1).max(NEWSLETTER_SIGNUP_LIMITS.buttonCharacters),
   challenge: z.boolean(),
+  channel: z.boolean(),
   description: z.string().trim().max(NEWSLETTER_SIGNUP_LIMITS.descriptionCharacters),
   fields: NewsletterSignupFieldsSchema,
   language: UiLanguageSchema,
