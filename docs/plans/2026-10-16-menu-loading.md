@@ -206,37 +206,39 @@ do not claim universal zero-body database work or invent substitute titles.
 
 ## MENU-D — Projects and saved-read safety
 
-- [ ] Reproduce the actual paginated Projects directory cache miss in a durable
+- [x] Reproduce the actual paginated Projects directory cache miss in a durable
   regression using the screen's real key factory and response envelope.
-- [ ] Match parameters, cursor, direction and page size correctly.
-- [ ] Restore only eligible product metadata; resolve embedded people from live
+- [x] Match parameters, cursor, direction and page size correctly.
+- [x] Restore only eligible product metadata; resolve embedded people from live
   UOA-backed reads or bounded memory, with explicit shared response schemas.
-- [ ] Audit new/affected snapshot projections recursively for UOA-owned profiles,
+- [x] Audit new/affected snapshot projections recursively for UOA-owned profiles,
   hierarchy, membership and permission copies, including the scope key itself.
-- [ ] Version/invalidate incompatible snapshots; provide no legacy restoration
+- [x] Version/invalidate incompatible snapshots; provide no legacy restoration
   path that reintroduces prohibited values.
-- [ ] Preserve fresh /me validation, selected-team generations, late-write fences,
+- [x] Preserve fresh /me validation, selected-team generations, late-write fences,
   mutation fencing, age/size limits, denial clearing and transient-error recovery.
-- [ ] Clear refused canonical and derived display families synchronously,
+- [x] Clear refused canonical and derived display families synchronously,
   including disk snapshots while a mutation is pending; an immediate reload
   must not restore data whose refusal is already known.
-- [ ] Write no snapshot for 1,000 unrelated query events or unchanged eligible
+- [x] Write no snapshot for 1,000 unrelated query events or unchanged eligible
   projections; preserve bounded renewal after the prior receipt ages.
-- [ ] Test all Channels summary keys against the saved-read contract and verify
+- [x] Test all Channels summary keys against the saved-read contract and verify
   restoration before held network reads finish.
 - [ ] Inspect board/default-board prewarming and start independent reads together
   where measurable, preserving sprint/board entitlement dependencies.
-- [ ] Keep project/board paging, links and destination-specific placeholders sound.
-- [ ] Preserve saved board cards through an explicit product-only display
+- [x] Keep project/board paging, links and destination-specific placeholders sound.
+- [x] Preserve saved board cards through an explicit product-only display
   record: title/id navigation may restore, while body, arbitrary fields, external
   payloads, people and permission fields remain live. Drag/edit require live facts;
   filters must handle unknown metadata without inventing assignments or grants.
-- [ ] Add a narrow metadata snapshot only where the reviewed disclosure contract
+- [x] Add a narrow metadata snapshot only where the reviewed disclosure contract
   permits; do not broaden persistence merely to make a reload look faster.
-- [ ] Run saved-read lifecycle tests and headless directory/board/team-switch flows.
-- [ ] Update the canonical saved-read documentation and broader plan overlap notes.
-- [ ] Produce review PR, migration evidence and screenshots.
-- [ ] Lead independently reviews and integrates the tested SHA.
+- [x] Run saved-read lifecycle tests and headless directory/board/team-switch flows.
+- [x] Update the canonical saved-read documentation and broader plan overlap notes.
+- [x] Produce reviewed source, snapshot-version evidence and screenshots; no worker PR under the current workflow.
+- [x] Lead independently reviews and integrates the tested SHA.
+
+Scoped completion evidence: MENU-D manifest and independent Sol final review linked below. Fresh /me behavior and saved-read fences are verified within the existing authority contract; this does not accept the unresolved organisation-wide membership policy. Independent prewarming timing remains unproven. Final integrated verification and release remain separate open gates.
 
 The existing server profile-mirror migration is tracked in
 [UOA identity authority debt](2026-10-13-uoa-identity-authority-debt.md).
@@ -313,7 +315,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 | MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots/assertions and prior Opus review completed. Initial A+B integrated headless rerun passed at `def2ae6b0`; [preserved proof](../evidence/2026-10-16-menu-loading/INTEGRATED-A-INITIAL/manifest.json). Final C/D combined rerun remains | `1c348375f` |
 | MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be`; correction [#1372](https://github.com/UnlikeOtherAI/Nessie/pull/1372) / `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); correction product `a027297f4`, focused `97cb5305c`, browser `2a60ee33a` | Independent Sol review opened all 34 final frames, verified every manifest hash, and reviewed source/assertions. Root accepted correction; [dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md). Integrated rerun pending | Baseline `1de49ddc6`; correction `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` |
 | MENU-C | [#1374](https://github.com/UnlikeOtherAI/Nessie/pull/1374) / evidence `02b7769af14eba42d9c15629334e31f13f043996`; status product `8b685bd7e`, harness `299bd47da` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-C/MANIFEST.md); 54 accepted PNGs, per-check source SHAs | Source/assertions and all final frames reviewed; 54 hashes verified. False-zero footer correction verified. Exact final-source typecheck and combined rerun pending | `5724eb53ab28abd233bc909625070712712f0c4a` |
-| MENU-D | Pending | Pending | Pending | Pending |
+| MENU-D | Evidence `f2a427f044b9d1d455b4325ecb92addf86ffda7c`; production `01c1b6c0f`; unit/UI `2048fe6aa` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-D/manifest.json); 42 current PNGs at review `5300a76e3` / cold `975c5215c`, supporting board proof separate | All 217 artifact hashes/bytes match; current images and assertions reviewed. Independent [Sol report](../evidence/2026-10-16-menu-loading/independent-sol-final-review.md) accepts integration only. Final combined checks pending | `0aa6aa545`; review `03c580731` |
 
 MENU-A/B/C dispatched from `9696a7830910b372d79786cd8d9fd00cc6d65f45`.
 The user requested notice to the other process; the lead notified
@@ -362,7 +364,7 @@ browser/check gates remain pending; the compiler lane was released afterward.
 Release prerequisite discovered during final review: a fresh UOA organisation
 proof did not centrally refuse a removed selected-team membership. Provisional
 ordinary-team admission correction `b84129505` and focused policy coverage
-`effa140ec` are pushed but not accepted or executed yet. The reused helper's
+`effa140ec` are pushed and their staged regressions passed, but policy acceptance remains blocked. The reused helper's
 existing organisation-wide exception trusts a local flag without fresh UOA
 membership-policy confirmation. Current provisioning creates a real UOA team
 and stores its external binding; the older "nothing written to UOA" standard
