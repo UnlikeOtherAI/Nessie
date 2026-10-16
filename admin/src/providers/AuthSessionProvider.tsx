@@ -30,7 +30,7 @@ import { activateTeamContent, retireTeamContent } from '../lib/team-content-cont
 import { resetScreenBars } from '../navigation/screen-bar'
 import { resetScreenTitles } from '../navigation/screen'
 import { clearBlobCache } from '../lib/blob-cache'
-import { readCacheScope } from './read-cache-policy'
+import { readCacheScope, retireSessionReadSnapshot } from './read-cache-policy'
 import { getSessionClientType } from '../lib/session-client'
 import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
 import i18n from '../i18n/i18n'
@@ -297,6 +297,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   // UnlikeOtherAI's live check, otherwise the session ends with its reason.
   const withholdSelectedContext = useCallback(async (expectedToken: string | null): Promise<void> => {
     if (tokenRef.current !== expectedToken) return
+    retireSessionReadSnapshot(
+      () => window.localStorage, getBaseUrl() || window.location.origin, expectedToken, tokenRef.current,
+    )
     meRef.current = null
     setMe(null)
     setSessionState('loading')
