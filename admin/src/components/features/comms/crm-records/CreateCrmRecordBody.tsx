@@ -7,7 +7,7 @@ import { useCrmIdentity, useCrmRecordSchema, type CrmScope } from '../../../../f
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
-import { CrmRecordForm } from './CrmRecordForm'
+import { CreateCrmRecordForm } from './CreateCrmRecordForm'
 
 /**
  * Nothing can be added to a team that has not chosen where its records are
@@ -41,7 +41,7 @@ export const NoCrmNotice = ({ canConfigure, onLeave, teamId }: {
 }
 
 /**
- * The one record form, for a new record of the team's CRM: it finds the
+ * The record form for a new record of the team's CRM: it finds the
  * team's CRM and that record's fields, and without a CRM says where one is
  * chosen. A dialog supplies the frame around it — its title, and where the
  * buttons go.
@@ -99,7 +99,7 @@ export const CreateCrmRecordBody = ({
             {() =>
               schema ? (
                 <div className={formClassName}>
-                <CrmRecordForm
+                <CreateCrmRecordForm
                   key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${context?.key ?? 'global'}`}
                   beforeActions={beforeActions}
                   draftContext={context?.key}
