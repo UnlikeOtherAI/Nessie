@@ -8,16 +8,18 @@ import {
 import { uoaRoleHoldsCapability } from './uoa-role-capabilities.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import { listOrganisationMembers } from './uoa-org-members.js'
+import { readUoaOrganizationName } from './uoa-org-profile.js'
 import { UoaRosterIdentityError, UoaRosterUnavailableError, type UoaRosterDeps,
 } from './uoa-org-roster.js'
 
 type MemberPage = { items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor?: string | null } }
 
 export type NotificationRecipientsPrisma = Pick<PrismaClient,
-  'organization' | 'organizationMember' | 'organizationPrincipal' | 'team' | 'teamMember' | 'user'>
+  'organization' | 'organizationMember' | 'organizationPrincipal' | 'team' | 'teamMember'>
 
 export type NotificationRosterReaders = {
   readOrganization?: (externalOrgId: string, cursor?: string) => Promise<MemberPage>
+  readOrganizationName?: (externalOrgId: string) => Promise<string>
   readTeam?: (team: { externalOrgId: string; externalTeamId: string }, cursor?: string) => Promise<MemberPage>
 }
 
@@ -27,6 +29,25 @@ export type DomainBackendOrganizationPerson = {
   userId: string
   displayName: string | null
   orgRole: string | null
+}
+
+/** Resolve the organization label from its current owner, with local labels only in local mode. */
+export const resolveDomainBackendOrganizationName = async (
+  prisma: NotificationRecipientsPrisma,
+  input: { organizationId: string },
+  deps: NotificationRecipientDeps = {},
+): Promise<string | null> => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true, name: true },
+  })
+  if (!organization) return null
+  if (!organization.externalOrgId) {
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use a local organization label.')
+    }
+    return organization.name
+  }
+  return (deps.readOrganizationName ?? readUoaOrganizationName)(organization.externalOrgId, deps)
 }
 
 /**
@@ -44,7 +65,7 @@ export const listDomainBackendOrganizationPeopleWithNames = async (
   if (userIds.length === 0) return []
 
   const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId }, select: { externalOrgId: true },
+    where: { id: input.organizationId }, select: { externalOrgId: true, name: true },
   })
   if (!organization) return []
 
@@ -52,10 +73,13 @@ export const listDomainBackendOrganizationPeopleWithNames = async (
     if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
       throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or profile rows.')
     }
-    const users = await prisma.user.findMany({
-      where: { id: { in: userIds } }, select: { displayName: true, id: true },
+    const members = await prisma.organizationMember.findMany({
+      where: { organizationId: input.organizationId, userId: { in: userIds }, deactivatedAt: null },
+      select: { userId: true, user: { select: { displayName: true } } },
     })
-    return users.map((user) => ({ userId: user.id, displayName: user.displayName, orgRole: null }))
+    return members.map((member) => ({
+      userId: member.userId, displayName: member.user.displayName, orgRole: null,
+    }))
   }
 
   const members = await readAllPages(async (cursor) => {
