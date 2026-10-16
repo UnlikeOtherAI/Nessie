@@ -11,8 +11,6 @@ import { verifyProjectionWriteGuards } from './uoa-projection-write-guard-assert
 const DATABASE_URL = process.env.NESSIE_TEST_EMPTY_DATABASE_URL!
 const prismaDir = resolve(import.meta.dirname, '../prisma')
 const prismaCli = createRequire(import.meta.url).resolve('prisma/build/index.js')
-const foreignKeyMigrationSql = readFileSync(
-  join(prismaDir, 'migrations', '20261016110000_organization_principal_product_foreign_keys', 'migration.sql'), 'utf8')
 const hierarchyMigrationSql = readFileSync(
   join(prismaDir, 'migrations', '20261016120000_remove_uoa_hierarchy_name_copies', 'migration.sql'), 'utf8')
 const projectionPreflightSql = readFileSync(
@@ -55,7 +53,6 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   bound: PrincipalFixture
   local: PrincipalFixture
   settingOwnerId: string
-  settingOwnerSubject: string
   agentId: string
   settingId: string
   anchorIds: Map<string, string>
@@ -67,7 +64,6 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
     bound,
     local,
     settingOwnerId,
-    settingOwnerSubject,
     agentId,
     settingId,
     anchorIds,

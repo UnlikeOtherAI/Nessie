@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseOrganizationId } from '@nessie/schemas'
 import type { WsEventMessage } from '@nessie/runtime'
-import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
 
 const organizationId = parseOrganizationId('22222222-2222-4222-8222-222222222222')
 const scopes = [{ kind: 'executor_inventory' as const, organizationId }]

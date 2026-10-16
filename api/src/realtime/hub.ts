@@ -12,8 +12,8 @@ import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canReadSpaceForDocumentLane } from './knowledge-page-entitlement.js'
 import type { DocumentSseConnection } from './document-lane.js'
+import { createWsNotificationDelivery } from './notification-fanout.js'
 import {
-  createWsNotificationDelivery,
   endSseConnectionForShutdown,
   type AddThreadSseConnectionInput,
   type AddUserSseConnectionInput,
@@ -28,10 +28,10 @@ import type { RealtimeFanOutLogger } from './watermark.js'
 // `./notification-delivery.js`; re-exported here because the hub is this
 // module's face — every existing importer keeps its path.
 export {
-  createWsNotificationDelivery,
   shouldDeliverWsNotification,
   type AddThreadSseConnectionInput,
 } from './notification-delivery.js'
+export { createWsNotificationDelivery } from './notification-fanout.js'
 export type { RealtimeFanOutLogger } from './watermark.js'
 
 export type RealtimeHubResourceFactories = {

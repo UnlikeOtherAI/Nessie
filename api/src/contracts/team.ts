@@ -1,7 +1,6 @@
 import {
   AgentIdSchema,
   ChannelDecisionPolicySchema,
-  ChannelIdSchema,
   ProjectIdSchema,
   TeamIdSchema,
   UserIdSchema,

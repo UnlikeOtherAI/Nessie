@@ -6,10 +6,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerThreadRoutes } from '../src/routes/threads.js'
-import {
-  createWsNotificationDelivery,
-  type ThreadSseConnection,
-} from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
+import type { ThreadSseConnection } from '../src/realtime/notification-delivery.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 /**

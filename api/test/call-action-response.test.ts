@@ -56,7 +56,9 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
     await app.close()
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'callId' = ${call.id}`
     await prisma.organization.delete({ where: { id: org.id } }).catch(() => undefined)
-    await prisma.user.deleteMany({ where: { id: { in: [caller.id, decliningInvitee.id, acceptingInvitee.id, outsider.id] } } })
+    await prisma.user.deleteMany({
+      where: { id: { in: [caller.id, decliningInvitee.id, acceptingInvitee.id, outsider.id] } },
+    })
     await prisma.$disconnect()
   })
 

@@ -510,7 +510,10 @@ export type KnowledgeProvider = {
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
   migrateAgentCoreDocuments?: (input: AgentCoreMigrationInput) => Promise<AgentCoreMigrationResult>
   updateAgentCoreDocuments?: (input: AgentCoreDocumentUpdateInput) => Promise<AgentCoreDocumentUpdateResult>
-  createSpace: (input: CreateSpaceInput, validateMembers?: KnowledgeSpaceMemberValidator) => Promise<KnowledgeSpaceRecord>
+  createSpace: (
+    input: CreateSpaceInput,
+    validateMembers?: KnowledgeSpaceMemberValidator,
+  ) => Promise<KnowledgeSpaceRecord>
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
