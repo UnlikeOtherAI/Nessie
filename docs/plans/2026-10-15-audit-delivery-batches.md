@@ -16,6 +16,17 @@ components were correctly skipped. Parent CI38869877333/Test116871548767 and
 DesktopCI38869877279 succeeded. This separate documentation delivery preserves
 the thirteen remediation batches and does not close additional findings.
 
+The documentation merge is also production-confirmed. Main CI 38870086253
+and aggregate Test 116872241655 succeeded. Automatic
+[Deploy 38870449774](https://github.com/UnlikeOtherAI/Nessie/actions/runs/38870449774)
+published all three images: admin 116873128643 at 07:57:41Z, web 116873128860
+at 07:57:51Z, and app 116873128593 at 08:01:12Z. Hetzner job 116874507094
+explicitly deployed 46e7d01bdccd0ad98c9362b2709ca8e692defa23; its
+`Deploy prebuilt images` step succeeded at 08:04:33Z and the job at 08:04:35Z.
+The overall workflow succeeded. Both delivery merges are verified ancestors of
+fetched main 27127a5e24fbbeb46f4233909f471f0d69f7521f. The initial successful
+but skipped Deploy 38870086218 remains recorded as non-production evidence.
+
 Ondrej's current priority is to merge completed work before starting the next
 remediation stage. Finish coherent deliveries and their production evidence;
 then use the remaining dependency and acceptance gaps below as the next-stage
