@@ -140,15 +140,14 @@ export const UserPreferencesSchema = z.object({
 })
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 
-// Avatar precedence (resolved by the client): the UnlikeOtherAI-hosted picture
-// (relayed at GET /api/users/:id/avatar, 404 for an unlinked user) comes first
-// — UOA owns the profile — then `avatarAttachmentId` (a locally uploaded
-// avatar, only reachable in deployments with no UOA), then `avatarUrl` (the
-// provider/Google picture), then initials.
+// UOA profile fields are nullable: an unavailable or erased UOA profile renders
+// neutrally rather than reviving a durable local copy. Avatar precedence for
+// local/non-UOA accounts is local attachment, provider picture, then initials;
+// UOA avatars use GET /api/users/:id/avatar.
 export const MeUserSchema = z.object({
   id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  email: z.string().email().nullable(),
+  displayName: NonEmptyStringSchema.nullable(),
   avatarUrl: z.string().url().optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   pronouns: z.string().optional(),

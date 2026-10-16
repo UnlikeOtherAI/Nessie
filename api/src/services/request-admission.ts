@@ -1,10 +1,6 @@
-import type { NessieConfig } from '@nessie/config'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { PrismaClient } from '@prisma/client'
-import type {
-  AuthorizedActionContext,
-  MeResponse,
-} from '@nessie/schemas'
+import type { PrismaClient, User } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   isSessionTokenRevoked,
@@ -12,10 +8,7 @@ import {
   type SessionTokenClaims,
 } from '../auth/session.js'
 import { sendApiError } from '../lib/api.js'
-import {
-  buildMeResponse,
-  createActorContextFromClaims,
-} from './auth.js'
+import { createActorContextFromClaims } from './auth.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
   authorizeUoaRequest,
@@ -25,12 +18,11 @@ import {
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
   claims: SessionTokenClaims
-  me: MeResponse
+  user: User
 }
 
 type RequestAdmissionDependencies = {
   authSecret: string
-  config: NessieConfig
   getAuthorizationToken: (request: FastifyRequest) => string | null
   isSessionRevokedById: (sessionId: string) => Promise<boolean>
   prisma: PrismaClient
@@ -96,33 +88,46 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
     }
 
-    const membership = await deps.prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: verification.claims.org,
-          userId: verification.claims.sub,
-        },
-      },
-      select: { role: true, deactivatedAt: true },
-    })
-    if (membership?.deactivatedAt) {
-      return reject(403, 'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
-    }
     const organization = await deps.prisma.organization.findUnique({
       where: { id: verification.claims.org },
       select: { externalOrgId: true },
     })
-    if (!membership && organization?.externalOrgId) {
+    if (!organization) {
+      return reject(403, 'ORGANIZATION_ACCESS_REQUIRED', 'This organisation is not available')
+    }
+
+    let membership: { role: string; deactivatedAt: Date | null } | null = null
+    if (organization.externalOrgId) {
+      const identity = verification.claims.uoaIdentity
+      if (!identity || !user.uoaSub || user.uoaSub !== identity.subject) {
+        return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+      }
+    } else {
+      membership = await deps.prisma.organizationMember.findUnique({
+        where: {
+          organizationId_userId: {
+            organizationId: verification.claims.org,
+            userId: verification.claims.sub,
+          },
+        },
+        select: { role: true, deactivatedAt: true },
+      })
+      if (membership?.deactivatedAt) {
+        return reject(403, 'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
+      }
+    }
+
+    if (!membership && !organization.externalOrgId) {
       return reject(
         403,
         'ORGANIZATION_MEMBERSHIP_REQUIRED',
-        'Your membership of this organisation is no longer held by UnlikeOtherAI',
+        'You are not a member of this organisation',
       )
     }
 
     const actorContext = createActorContextFromClaims(verification.claims)
     if (membership) actorContext.actor.roles = [membership.role]
-    if (organization?.externalOrgId) {
+    if (organization.externalOrgId) {
       const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
       if (authorization.status === 'unavailable') {
         return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
@@ -138,7 +143,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     return {
       actorContext,
       claims: verification.claims,
-      me: await buildMeResponse(deps.prisma, user, verification.claims, deps.config),
+      user,
     }
   }
 }

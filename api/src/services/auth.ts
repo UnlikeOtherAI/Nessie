@@ -20,6 +20,15 @@ import {
   refreshStaleUoaTeamDirectory,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
+import {
+  uoaIdentityDirectory,
+  type UoaIdentityDirectory,
+} from './uoa-identity-directory.js'
+import {
+  UoaRosterIdentityError,
+  UoaRosterRejectedError,
+  UoaRosterUnavailableError,
+} from './uoa-org-roster.js'
 
 export const LOCAL_AUTH_PROVIDER_ID = 'local'
 
@@ -332,13 +341,43 @@ export const buildMeResponse = async (
   // Only the UOA freshness read travels through here, and only so a test can
   // pin the upstream it would otherwise reach. Production passes nothing.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
+  identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
 ): Promise<MeResponse> => {
-  // The profile is read straight off the mirror. This used to manufacture a
-  // display name from the email local part and persist it on every call, which
-  // made Nessie a second profile authority; the mirror is now re-synced from
-  // the provider's verified claims at login/switch/refresh instead
-  // (`uoa-profile-mirror.ts`), and a row still named by its email address
-  // renders that way until the provider supplies a name.
+  const externalOrg = claims.providerType === 'uoa'
+    ? await prisma.organization.findUnique({
+        where: { id: claims.org },
+        select: { externalOrgId: true },
+      })
+    : null
+  let currentProfile: { avatarUrl?: string; displayName: string | null; email: string } | null = null
+  if (claims.providerType === 'uoa') {
+    const identity = claims.uoaIdentity
+    if (identity && externalOrg?.externalOrgId) {
+      try {
+        const directory = await identityDirectory.list({
+          externalOrgId: externalOrg.externalOrgId,
+          identity,
+        })
+        const member = directory.find((entry) => entry.uoaSub === identity.subject)
+        if (member?.status === 'ACTIVE' && member.email) {
+          currentProfile = {
+            ...(member.avatarImageUrl ? { avatarUrl: member.avatarImageUrl } : {}),
+            displayName: member.displayName ?? null,
+            email: member.email,
+          }
+        }
+      } catch (error) {
+        // Profile is display data, never an admission dependency. A failed
+        // read renders neutrally; it never revives the durable local copy.
+        if (
+          !(error instanceof UoaRosterUnavailableError)
+          && !(error instanceof UoaRosterRejectedError)
+          && !(error instanceof UoaRosterIdentityError)
+        ) throw error
+      }
+    }
+  }
+
   const [memberships, uoaDirectory] = await Promise.all([
     loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
@@ -354,9 +393,9 @@ export const buildMeResponse = async (
   // demoted owner immediately loses owner-only UI instead of seeing buttons that
   // 403. Fall back to the token claim for actors with no membership in this org.
   const activeOrgId = parseOrganizationId(claims.org)
-  const activeRole = memberships.find(
-    (membership) => membership.organizationId === activeOrgId,
-  )?.role
+  const activeRole = claims.providerType === 'uoa'
+    ? undefined
+    : memberships.find((membership) => membership.organizationId === activeOrgId)?.role
 
   // A session standing in an organisation-wide team keeps the UOA credential
   // of the person's own team, so the directory's "active" row is not the team
@@ -388,11 +427,11 @@ export const buildMeResponse = async (
   return {
     user: {
       id: parseUserId(user.id),
-      email: user.email,
-      displayName: user.displayName,
-      avatarUrl: user.avatarUrl ?? undefined,
-      avatarAttachmentId: user.avatarAttachmentId ?? undefined,
-      pronouns: user.pronouns ?? undefined,
+      email: currentProfile?.email ?? (claims.providerType === 'uoa' ? null : user.email),
+      displayName: currentProfile?.displayName ?? (claims.providerType === 'uoa' ? null : user.displayName),
+      avatarUrl: currentProfile?.avatarUrl ?? (claims.providerType === 'uoa' ? undefined : user.avatarUrl ?? undefined),
+      avatarAttachmentId: claims.providerType === 'uoa' ? undefined : user.avatarAttachmentId ?? undefined,
+      pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
       roleIds: activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
       preferences,

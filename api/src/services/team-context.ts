@@ -51,8 +51,7 @@ export type TeamContext = {
 
 export type TeamIdentityInput = {
   email: string
-  // Only what the provider asserted; absent when it asserted no name. The
-  // profile columns are a mirror of those claims, never Nessie's own record.
+  // Provider claims are transient; UOA-owned profile fields are never stored.
   displayName?: string
   avatarUrl?: string
   /**
@@ -138,7 +137,7 @@ const resolveRecoveryContext = async (
   await lockUserSessions(tx, input.userId)
   const existing = await tx.user.findUnique({
     where: { id: input.userId },
-    select: { id: true },
+    select: { id: true, uoaSub: true },
   })
   if (!existing) {
     return null
@@ -153,6 +152,11 @@ const resolveRecoveryContext = async (
   if (input.recoveryLinkClaim) {
     await input.recoveryLinkClaim(tx, organizationId)
   }
+  await tx.organizationPrincipal.upsert({
+    where: { organizationId_userId: { organizationId, userId: existing.id } },
+    update: {},
+    create: { organizationId, userId: existing.id, uoaSub: existing.uoaSub },
+  })
   const target = input.externalTeamId
     ? await materializeTeamTargetInTransaction(
         tx,
@@ -374,10 +378,9 @@ export const resolveUoaTeamContext = async (
     return null
   }
 
-  // 3. Resolve one stable local principal after validating the target. The
-  // advisory locks (subject + email) close same-principal callback races
-  // across devices/replicas; a UOA email row bound to a different subject
-  // fails closed here with UoaSubjectConflictError before any write.
+  // 3. Resolve one stable local principal after validating the target. UOA
+  // resolution is keyed only by its stable subject; email is used only for
+  // in-memory policy matching and is not an identity join key.
   const principal = await ensureTeamPrincipal(prisma, {
     avatarUrl: input.avatarUrl,
     channelId: target.channelId,

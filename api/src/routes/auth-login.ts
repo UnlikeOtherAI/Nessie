@@ -34,7 +34,6 @@ import {
 } from '../services/uoa-recovery-link.js'
 import { UoaUnrecognizedRoleError } from '../services/uoa-roles.js'
 import { resolveUoaTeamContext } from '../services/team-context.js'
-import { UoaSubjectConflictError } from '../services/team-principal.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
@@ -455,13 +454,6 @@ export const registerAuthLoginRoute = (
             denied ? 'SERVICE_ACCESS_DENIED' : 'SERVICE_ACCESS_UNAVAILABLE',
             denied ? 'Team access was not granted.' : 'Team access cannot be verified right now.',
           )
-          return reply
-        }
-        if (error instanceof UoaSubjectConflictError) {
-          // Identity conflict: the asserted email belongs to a Nessie account
-          // bound to a different UOA subject. Fail closed — never take the
-          // account over, never create a duplicate. Operator resolution only.
-          sendApiError(reply, 409, 'UOA_IDENTITY_CONFLICT', error.message)
           return reply
         }
         if (error instanceof UoaUnrecognizedRoleError) {

@@ -174,10 +174,23 @@ export const registerAuthCoreRoutes = (
     }
     const authenticatedState = await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
+    const me = await buildMeResponse(
+      prisma,
+      authenticatedState.user,
+      authenticatedState.claims,
+      config,
+    )
     // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
     // afresh on every call and never stored.
     const detectedCountry = await visitorCountry(request.ip)
-    return createApiResponse(MeResponseSchema.parse({ ...authenticatedState.me, detectedCountry }))
+    return createApiResponse(MeResponseSchema.parse({
+      ...me,
+      user: {
+        ...me.user,
+        roleIds: authenticatedState.actorContext.actor.roles,
+      },
+      detectedCountry,
+    }))
   })
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
@@ -185,7 +198,7 @@ export const registerAuthCoreRoutes = (
     if (!authenticatedState) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
-    const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
+    const existing = (authenticatedState.user.preferences ?? {}) as Record<string, unknown>
     if (body.theme?.startsWith('custom:')) {
       const actor = authenticatedState.actorContext
       const teamId = actor.tenant.teamId

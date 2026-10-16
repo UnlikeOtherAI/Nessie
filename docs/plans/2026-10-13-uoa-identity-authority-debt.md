@@ -1,24 +1,27 @@
-# Existing UOA identity authority debt
+# UOA identity authority migration
 
-The personal-inference implementation reads only stable UOA references and live
-API-backed authority. It must not depend on the existing durable profile mirrors.
+Status: foundation implemented; A01 remains open until every bound reader and
+writer is cut over and UOA-derived membership rows are removed. The personal-
+inference implementation reads only stable UOA references and live API-backed
+authority. It must not depend on durable profile or membership copies.
 
-`api/prisma/schema.prisma`'s `User` model still stores `email`, `displayName` and
-`avatarUrl` beside `uoaSub`. Its comment calls them a non-authoritative mirror and
-defers removal to Phase 3 of
-[the UOA gap analysis](2026-08-14-uoa-sso-gap-analysis.md).
-`api/src/services/uoa-profile-mirror.ts` still writes that mirror. Calling it
-non-authoritative does not satisfy the sole-identity-authority rule: durable UOA
-profile duplication remains debt.
+The foundation changes `User.email` and `User.displayName` to nullable local-only
+fields, removes UOA profile writes and the profile mirror service, and resolves
+`/api/auth/me` profile data through the bounded UOA identity directory. Its
+immutable migration clears UOA profile values and local credentials from bound
+principals. UOA subject, organisation and team identifiers remain stable
+references. An unresolved UOA profile is nullable in the response; it never
+falls back to a previous local copy.
 
-The required separate repair is an API-backed profile read through a bounded,
-revocation-aware in-memory cache, then an immutable data/schema migration removing
-UOA profile/password duplication and all mirror fallbacks. Retain only stable
-subject/reference and genuinely product-specific extensions. Local credentials
-may remain only for genuinely unbound installs. Read/write authority for UOA
-organisation/team hierarchy and membership must likewise use the UOA API rather
-than a second durable hierarchy or membership source.
+The foundation also adds `OrganizationPrincipal`, a stable product attribution
+anchor containing only the local principal reference and (for bound tenants) the
+UOA subject. It carries no membership, role, profile or activation data. The
+expand migration backfills it from current membership rows, refuses bound rows
+without a stable subject, and keeps it populated through the rolling-deploy
+compatibility trigger.
 
-This existing migration is outside the approved ChatGPT scope. No compatibility
-copy or parallel identity path is added here; its new auth gate already uses the
-proper live API boundary and fails closed when that authority is unavailable.
+Remaining work removes bound-mode membership and hierarchy projections after
+all API, worker, job, realtime, display and UI readers move to the canonical UOA
+API boundaries. The attribution anchor must survive membership removal for
+product and audit records, but its existence never grants access. Genuine
+Nessie-owned project grants remain independent and must be preserved.

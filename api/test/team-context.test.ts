@@ -55,6 +55,7 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
   const teams: Team[] = []
   const channels: Channel[] = []
   const orgMembers: OrgMember[] = []
+  const organizationPrincipals: Array<{ organizationId: string; userId: string; uoaSub: string | null }> = []
   const projectMembers: ProjectMember[] = []
   const teamMembers: TeamMember[] = []
   const channelMembers: ChannelMember[] = []
@@ -171,6 +172,23 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
         return row
       },
     },
+    organizationPrincipal: {
+      upsert: async ({
+        where,
+        create,
+      }: {
+        where: { organizationId_userId: { organizationId: string; userId: string } }
+        create: { organizationId: string; userId: string; uoaSub?: string | null }
+      }) => {
+        const key = where.organizationId_userId
+        const existing = organizationPrincipals.find((entry) =>
+          entry.organizationId === key.organizationId && entry.userId === key.userId)
+        if (existing) return existing
+        const row = { ...create, uoaSub: create.uoaSub ?? null }
+        organizationPrincipals.push(row)
+        return row
+      },
+    },
     policyBinding: {
       // Unique on (policy_rule_id, actor_type, actor_id), which is what makes
       // the seeder's second pass idempotent.
@@ -205,13 +223,13 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
       create: async ({
         data,
       }: {
-        data: { email: string; displayName: string; avatarUrl?: string; uoaSub?: string }
+        data: { email?: string; displayName?: string; avatarUrl?: string; uoaSub?: string }
       }) => {
         const row: User = {
           id: randomUUID(),
-          email: data.email,
+          email: data.email ?? null,
           uoaSub: data.uoaSub ?? null,
-          displayName: data.displayName,
+          displayName: data.displayName ?? null,
           avatarUrl: data.avatarUrl ?? null,
         }
         users.push(row)
@@ -861,7 +879,7 @@ test('a UOA login resolves the principal by subject even after an email change',
   assert.equal(state.users.length, 1)
 })
 
-test('a UOA login adopts a pre-subject email row exactly once', async () => {
+test('a UOA login does not adopt a local principal by email', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId })
 
@@ -870,18 +888,20 @@ test('a UOA login adopts a pre-subject email row exactly once', async () => {
   assert.ok(legacy)
   assert.equal(state.users[0]?.uoaSub, null)
 
-  const adopted = await resolveUoaTeamContext(
+  const uoa = await resolveUoaTeamContext(
     client,
     identityFor('a@x.com', team('ws-eng'), 'uoa-sub-adopted'),
   )
 
-  assert.ok(adopted)
-  assert.equal(adopted!.userId, legacy!.userId)
-  assert.equal(state.users.length, 1)
-  assert.equal(state.users[0]?.uoaSub, 'uoa-sub-adopted')
+  assert.ok(uoa)
+  assert.notEqual(uoa!.userId, legacy!.userId)
+  assert.equal(state.users.length, 2)
+  assert.equal(state.users[0]?.uoaSub, null)
+  assert.equal(state.users[1]?.uoaSub, 'uoa-sub-adopted')
+  assert.equal(state.users[1]?.email, null)
 })
 
-test('a UOA login for an email bound to a different subject fails closed', async () => {
+test('different UOA subjects never join by an equal email address', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId })
 
@@ -890,19 +910,16 @@ test('a UOA login for an email bound to a different subject fails closed', async
     identityFor('a@x.com', team('ws-eng'), 'uoa-sub-original'),
   )
   assert.ok(bound)
-  const membershipCount = state.teamMembers.length
-
-  await assert.rejects(
-    resolveUoaTeamContext(
-      client,
-      identityFor('a@x.com', team('ws-eng'), 'uoa-sub-impostor'),
-    ),
-    (error: Error) => error.name === 'UoaSubjectConflictError',
+  const second = await resolveUoaTeamContext(
+    client,
+    identityFor('a@x.com', team('ws-eng'), 'uoa-sub-other'),
   )
-  // Never taken over, never duplicated, no membership writes for the impostor.
-  assert.equal(state.users.length, 1)
+  assert.ok(second)
+  assert.notEqual(second!.userId, bound!.userId)
+  assert.equal(state.users.length, 2)
   assert.equal(state.users[0]?.uoaSub, 'uoa-sub-original')
-  assert.equal(state.teamMembers.length, membershipCount)
+  assert.equal(state.users[1]?.uoaSub, 'uoa-sub-other')
+  assert.equal(state.users[1]?.email, null)
 })
 
 test('a non-UOA login keeps email keying and never claims a subject', async () => {
