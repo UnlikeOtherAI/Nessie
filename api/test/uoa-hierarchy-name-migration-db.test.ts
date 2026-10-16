@@ -20,8 +20,12 @@ emptyDbTest('clears UOA-owned hierarchy labels and preserves local project names
   await client.query(`CREATE SCHEMA "${schema}"`)
   await client.query(`SET search_path TO "${schema}"`)
   t.after(async () => {
-    await client.query(`DROP SCHEMA "${schema}" CASCADE`)
-    await client.end()
+    await client.query('ROLLBACK').catch(() => undefined)
+    try {
+      await client.query(`DROP SCHEMA "${schema}" CASCADE`)
+    } finally {
+      await client.end()
+    }
   })
 
   await client.query(`

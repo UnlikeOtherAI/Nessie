@@ -77,8 +77,12 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   const successSchema = `uoa_anchor_ok_${suffix}`
   const successClient = await createSchema(successSchema)
   t.after(async () => {
-    await successClient.query(`DROP SCHEMA "${successSchema}" CASCADE`)
-    await successClient.end()
+    await successClient.query('ROLLBACK').catch(() => undefined)
+    try {
+      await successClient.query(`DROP SCHEMA "${successSchema}" CASCADE`)
+    } finally {
+      await successClient.end()
+    }
   })
   const before = prepareMigrations(successSchema, false)
   try {
