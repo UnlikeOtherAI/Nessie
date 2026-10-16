@@ -43,7 +43,9 @@ current-query/current-generation receipt to the existing retained-surface owner.
 QueryCache carries start/clear notifications, including already-stale disabled
 queries and listeners registered before the receipt. Starting the obligation
 marks the existing query stale; clearing republishes its current freshness
-without changing data. The selector never creates a query or authorizes a read.
+without changing data. Manual/targeted cache writes retain the owed full-read
+staleness so revealing a disabled reader still starts its canonical request.
+The selector never creates a query or authorizes a read.
 PERF-07 owns the hook presentation and covered-gap/reveal verification.
 The first history read is allowed to finish; cancelling a later history refresh
 preserves accepted optimistic sends rather than reverting its cache snapshot.
