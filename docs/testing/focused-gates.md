@@ -32,6 +32,11 @@ with exported `DATABASE_URL` and the CI test encryption ring; see
 
 App-connection continuation fairness uses `test:app-recovery-sweep` through Turbo with an exclusive migrated `DATABASE_URL`; see [recovery sweep verification](app-recovery-sweep.md).
 
+Saved-actor app recovery authority and admitted-team probe propagation use
+`test:app-recovery-delivery` on API/MCP-manage/worker through normal Turbo;
+see [the bounded recovery delivery](app-recovery-delivery.md) for exact selection
+and pending acceptance. This gate does not repeat the fairness sweep.
+
 ## Auth, sessions and tenancy
 
 One-off UOA debug login, recipient session ownership, and family logout follow

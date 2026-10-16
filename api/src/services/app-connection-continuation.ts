@@ -1,5 +1,5 @@
 import { announceAppConnectionRequest } from './app-connection-announce.js'
-import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
+import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
 import { announceEndedRun, type CardSweepDeps } from './agent-card-sweep.js'
 import type { EndedCardRun } from './agent-card-expiry.js'
@@ -44,6 +44,7 @@ export const settleAppConnectionRequest = async (
   if (!xero) connected = connected && card?.status === 'ready'
   const teamId = state.success ? state.data.actorContext.tenant.teamId : null
   if (connected && xero && teamId && state.success) {
+    const presenterRead = await prepareAppConnectionPresenterRead(prisma, state.data.actorContext, requestId)
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
       await tx.$queryRaw`SELECT id FROM agent_app_connection_requests WHERE id = ${requestId}::uuid FOR UPDATE`
@@ -75,6 +76,7 @@ export const settleAppConnectionRequest = async (
       })
       const granted = await getAppConnectionRequestPresenter(
         tx as unknown as PrismaClient, state.data.actorContext, requestId,
+        presenterRead,
       )
       if (granted?.status === 'ready') {
         await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
