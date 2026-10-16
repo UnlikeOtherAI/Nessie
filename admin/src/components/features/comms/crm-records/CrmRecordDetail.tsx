@@ -1,5 +1,4 @@
-import { useState, type ReactNode } from 'react'
-import { Notice } from '../../../primitives/Notice'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
@@ -24,13 +23,13 @@ import { CrmRelatedRecords } from './CrmRelatedRecords'
 import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 import { CrmAssignedChannels } from './CrmAssignedChannels'
 import { CrmPersonAffiliations } from './CrmPersonAffiliations'
+import { usePersonRecord } from '../person/usePersonRecord'
 
 export const CrmRecordDetail = ({ below, kind }: {
   /** What another part of Clients knows about this record, drawn under its own details. */
   below?: (recordId: string) => ReactNode
   kind: CrmRecordKind
 }) => {
-  const [saved, setSaved] = useState('')
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const identity = useCrmIdentity()
@@ -80,7 +79,15 @@ export const CrmRecordDetail = ({ below, kind }: {
   const role = Object.entries(catalog.data?.mapping?.objects ?? {}).find(
     ([, id]) => id === detail?.schema.objectId,
   )?.[0]
-  const panels: { value: string; roles?: ClientRelationRole[] }[] = [{ value: 'details' }]
+  // A person's record is the one page about them: who they are in Clients
+  // sits beside what the CRM holds (docs/plans/2026-10-16-clients-people-list.md §2).
+  const person = usePersonRecord({
+    authority: authority && detail && (kind === 'contacts' || role === 'person') ? authority : null,
+    record: detail ? { displayName: detail.record.displayName, id: detail.record.id,
+      objectId: detail.schema.objectId } : null,
+  })
+  const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [{ value: 'details' }]
+  if (person?.sections) panels.push({ value: 'conversations', label: t('contact.sections.conversations') })
   if (role === 'business')
     panels.push(
       { value: 'structure', roles: ['legal_parent'] },
@@ -94,8 +101,8 @@ export const CrmRecordDetail = ({ below, kind }: {
     )
   if (role === 'person') panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
   panels.push({ value: 'relationships' })
+  if (person?.sections) panels.push({ value: 'history', label: t('contact.sections.history') })
   const section = panels.find((panel) => panel.value === params.get('section')) ?? panels[0]!
-  const saveIdentity = `${identity}:${detail?.schema.authorityId}:${detail?.schema.objectId}:${detail?.record.id}`
   const actions = scope
     ? [
         {
@@ -120,6 +127,7 @@ export const CrmRecordDetail = ({ below, kind }: {
         onBack={() => void navigate(objectId && provider && teamId
           ? `/comms/objects/${provider}/${teamId}/${objectId}` : '/comms/customers')}
         actions={actions}
+        leading={person?.leading}
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
       <PageBody>
@@ -150,6 +158,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                   {() =>
                     detail ? (
                       <>
+                        {person?.intro}
                         <TabBar
                           ariaLabel={t('profiles.sections')}
                           idPrefix="client-record"
@@ -157,7 +166,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                           value={section.value}
                           items={panels.map((panel) => ({
                             value: panel.value,
-                            label: t(`profiles.sectionsLabels.${panel.value}`),
+                            label: panel.label ?? t(`profiles.sectionsLabels.${panel.value}`),
                           }))}
                           onChange={(value) =>
                             setParams((previous) => {
@@ -181,19 +190,12 @@ export const CrmRecordDetail = ({ below, kind }: {
                               {role === 'affiliation' ? (
                                 <CrmAffiliationEnd schema={detail.schema} record={detail.record} />
                               ) : null}
-                              {saved === saveIdentity ? (
-                                <Notice tone="success" role="status">
-                                  {t('fields.saved')}
-                                </Notice>
-                              ) : null}
                               <CrmRecordForm
-                                key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.schema.objectId}:${detail.record.id}:${detail.record.version}`}
-                                onSaved={() => setSaved(saveIdentity)}
-                                onDirty={() => setSaved('')}
+                                key={`${identity}:${detail.schema.authorityId}:${detail.schema.objectId}:${detail.record.id}`}
                                 record={detail.record}
                                 schema={detail.schema}
                               />
-                              {(role === 'person' || role === 'business' || role === 'location') && scope ? (
+                              {person ? person.channels : (role === 'business' || role === 'location') && scope ? (
                                 <CrmAssignedChannels
                                   target={{ kind: role, provider: scope.provider,
                                     objectId: detail.schema.objectId, recordId: detail.record.id }}
@@ -202,6 +204,10 @@ export const CrmRecordDetail = ({ below, kind }: {
                               ) : null}
                               {below?.(detail.record.id)}
                             </div>
+                          ) : section.value === 'conversations' && person?.sections ? (
+                            person.sections.conversations
+                          ) : section.value === 'history' && person?.sections ? (
+                            person.sections.history
                           ) : section.value === 'affiliations' && role === 'person' && catalog.data ? (
                             <CrmPersonAffiliations
                               key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.record.id}`}
@@ -246,6 +252,7 @@ export const CrmRecordDetail = ({ below, kind }: {
           }
         </QueryState>
       </PageBody>
+      {person?.dialogs}
     </div>
   )
 }

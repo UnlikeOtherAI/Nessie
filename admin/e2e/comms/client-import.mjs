@@ -1,7 +1,8 @@
 import { clientImportFixture } from './client-import-fixture.mjs'
 import { walkImportEdges } from './client-import-edges.mjs'
 import {
-  assert, called, executes, field, fill, importedFile, openAdd, readFile, reviewTitle, shot, words,
+  assert, called, executes, field, fill, holds, importedFile, openAdd, plain, readFile, reviewTitle, shot, tagged,
+  words,
 } from './client-import-steps.mjs'
 
 /**
@@ -21,7 +22,7 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
   page.on('pageerror', (error) => errors.push(String(error)))
   try {
     const dialog = await openAdd(page, adminUrl)
-    const bounds = await page.getByRole('main').getByRole('button', { name: add.title, exact: true }).boundingBox()
+    const bounds = await page.getByRole('main').getByRole('button', { name: add.title, exact: true }).first().boundingBox()
     assert(bounds.x > 1000 && bounds.y < 140, 'Add contacts is not in the top-right header')
     await shot(page, shots, 'by-hand')
     await dialog.getByRole('tab', { name: add.ways.import, exact: true }).click()
@@ -34,26 +35,53 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     await dialog.getByText('clients.txt', { exact: true }).waitFor()
     await dialog.getByRole('button', { name: add.continue, exact: true }).click()
 
-    // The model could not read the columns: the person maps them, with the importer's own step.
-    await dialog.getByText(imp.modelFailed, { exact: true }).waitFor()
-    const mapped = (number, header) => field(dialog,
-      fill(imp.mapColumn, { number, header: header || fill(imp.unnamedColumn, { number }) }))
-    assert(await mapped(1, 'Name').inputValue() === 'ignore', 'A failed model faked a successful suggestion')
+    // The model could not read the columns: the person says what each one holds.
+    await dialog.getByText(plain(imp.columnsFailed), { exact: true }).waitFor()
+    const column = (index) => holds(dialog, copy, index)
+    assert(await column(0).inputValue() === 'ignore', 'A failed model faked a successful suggestion')
     assert(called(fixture, '/prepare').length === 1, 'The source was not prepared once, unasked')
-    await dialog.getByRole('button', { name: imp.retrySuggestion, exact: true }).click()
-    await dialog.getByText(imp.suggested, { exact: true }).waitFor()
-    await mapped(4, '').selectOption('new')
-    await field(dialog, fill(imp.propertyLabel, { number: 4 })).fill('Preferred language')
+    const proceed = dialog.getByRole('button', { name: add.continue, exact: true })
+    await dialog.getByText(imp.mappingErrors.name, { exact: true }).waitFor()
+    assert(await proceed.isDisabled(), 'Continue was offered with no column holding the name')
+    await shot(page, shots, 'columns-failed')
+    await dialog.getByRole('button', { name: tagged(imp.columnsFailed, 'again'), exact: true }).click()
+    await dialog.getByText(imp.columnsIntro, { exact: true }).waitFor()
+    assert(await column(0).inputValue() === 'existing:name', 'Try again did not put the suggestion in')
+    // A file of two worksheets keeps its worksheet and header row a link away.
+    await dialog.getByRole('button', { name: imp.changeSheet, exact: true }).click()
+    await field(dialog, imp.sheet).waitFor()
+    await dialog.getByRole('button', { name: add.review.back, exact: true }).click()
+    await dialog.getByText(imp.columnsIntro, { exact: true }).waitFor()
+    // A field chosen twice is said in the person's words, and holds Continue back.
+    await column(4).selectOption('existing:email')
+    await dialog.getByText(fill(imp.mappingErrors.twice, { field: 'Email' }), { exact: true }).waitFor()
+    assert(await proceed.isDisabled(), 'Continue was offered with Email chosen for two columns')
+    await column(4).selectOption('ignore')
+    await column(3).selectOption('new')
+    await dialog.getByText(imp.mappingErrors.unnamed, { exact: true }).waitFor()
+    await dialog.getByRole('textbox', {
+      name: fill(imp.newDetailLabel, { column: fill(imp.unnamedColumn, { number: '4' }) }), exact: true,
+    }).fill('Preferred language')
     await dialog.getByText('<script>literal</script>', { exact: true }).waitFor()
     assert(await dialog.locator('script').count() === 0, 'Sample text executed as markup')
     await shot(page, shots, 'columns')
-    await dialog.getByRole('button', { name: imp.review, exact: true }).click()
+    await proceed.click()
 
     // Everyone the file holds, each with a tick; the one who cannot be added says why and has none to give.
     await dialog.getByRole('heading', { name: reviewTitle(copy, 28, 'clients.txt'), exact: true }).waitFor()
-    await dialog.getByText(fill(add.review.blank_one, { shown: '1' }), { exact: true }).waitFor()
+    await dialog.getByText(fill(add.review.blank_one, { shown: '1' }), { exact: false }).waitFor()
     await dialog.getByText(fill(add.review.problems_one, { shown: '1' }), { exact: false }).waitFor()
-    await dialog.getByText(fill(add.review.columnFrom, { field: 'Name', header: 'Name' }), { exact: false }).waitFor()
+    const used = dialog.getByText(fill(add.review.columns, { fields: 'Name, Email, Preferred language' }), { exact: true })
+    assert(await used.getAttribute('title') === fill(add.review.columnsUnused, { headers: 'Name, Internal' }),
+      'The columns left out are not named where a person looks for them')
+    // Changing the columns and going back lands on the same people.
+    await dialog.getByRole('button', { name: add.review.columnsChangeLabel, exact: true }).click()
+    await dialog.getByText(imp.columnsIntro, { exact: true }).waitFor()
+    await dialog.getByRole('button', { name: add.review.back, exact: true }).click()
+    await dialog.getByRole('heading', { name: reviewTitle(copy, 28, 'clients.txt'), exact: true }).waitFor()
+    await dialog.getByRole('button', { name: add.review.showThem, exact: true }).click()
+    await dialog.getByRole('checkbox', { name: 'Person 2', exact: true }).waitFor({ state: 'detached' })
+    await dialog.getByRole('button', { name: add.review.showEveryone, exact: true }).click()
     const refused = dialog.getByRole('checkbox', { name: 'Person 29', exact: true })
     assert(await refused.isDisabled() && !(await refused.isChecked()), 'A row that cannot be added could be ticked')
     await dialog.getByText(imp.errors.invalidEmail, { exact: false }).waitFor()
@@ -113,8 +141,9 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     await table.getByRole('link', { name: 'Imported 3', exact: true }).waitFor({ state: 'detached' })
     assert(fixture.members.get(list.id).length === size - 1, 'Remove did not take the person out of the list')
 
-    // An existing record joins a list from its row in Records.
-    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'Records', exact: true }).click()
+    // An existing person joins a list from their row in People.
+    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'People', exact: true }).click()
+    await page.waitForURL((url) => url.searchParams.get('view') === 'people' && !url.searchParams.has('list'))
     await page.getByRole('main').getByRole('button', {
       name: fill(lists.rowAction, { action: lists.addOne.action, name: 'Imported 3' }), exact: true }).click()
     const adding = page.getByRole('dialog', { name: fill(lists.addOne.title, { name: 'Imported 3' }), exact: true })
@@ -124,6 +153,36 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     assert(fixture.members.get(list.id).includes('imported-3'), 'Add to list did not put the record in the list')
     assert(errors.length === 0, `Add contacts browser errors: ${errors.join('\n')}`)
   } finally { await context.close() }
+}
+
+/** The columns at a laptop's width and a phone's: a phone stacks them, one under another, never sideways. */
+const walkColumnsWidths = async ({ adminUrl, browser, createCommsFixtures, createPage, shots }) => {
+  const copy = words()
+  const { add, imp } = copy
+  for (const width of [1280, 390]) {
+    const fixture = clientImportFixture(createCommsFixtures, { modelFailure: true })
+    const { context, page } = await createPage(browser, fixture, width, 844)
+    try {
+      const dialog = await openAdd(page, adminUrl)
+      await readFile(dialog)
+      await dialog.getByText(plain(imp.columnsFailed), { exact: true }).waitFor()
+      await holds(dialog, copy, 3).selectOption('new')
+      await shot(page, shots, `columns-${width}`)
+      const sideways = await dialog.locator('.admin-expandable-table__viewport')
+        .evaluate((viewport) => viewport.scrollWidth - viewport.clientWidth)
+      assert(sideways <= 1, `${width}px: the columns scroll sideways by ${sideways}px`)
+      const box = await dialog.boundingBox()
+      assert(box.x >= 0 && box.x + box.width <= width + 1, `${width}px: the columns step escapes the viewport`)
+      // However far the columns run, the step scrolls to what is missing and its buttons.
+      await dialog.getByRole('button', { name: add.continue, exact: true }).scrollIntoViewIfNeeded()
+      await shot(page, shots, `columns-${width}-end`)
+      await dialog.getByRole('button', { name: tagged(imp.columnsFailed, 'again'), exact: true }).click()
+      await dialog.getByText(imp.columnsIntro, { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: add.continue, exact: true }).click()
+      await dialog.getByRole('heading', { name: reviewTitle(copy, 8, 'clients.txt'), exact: true }).waitFor()
+      await shot(page, shots, `review-${width}`)
+    } finally { await context.close() }
+  }
 }
 
 /** Pasted text, read into people who join a list the team already has. */
@@ -218,7 +277,7 @@ const walkSources = async ({ adminUrl, browser, createCommsFixtures, createPage,
 
   // A source is drawn only where it has something to say.
   const states = [
-    [{ hubspot: { state: 'is_crm', account: '4455' } }, add.hubspot.sameCrm, add.hubspot.openRecords],
+    [{ hubspot: { state: 'is_crm', account: '4455' } }, add.hubspot.sameCrm, add.hubspot.openPeople],
     [{ hubspot: { state: 'forbidden', account: null } }, add.hubspot.forbidden, null],
     [{ hubspot: { state: 'not_connected', account: null }, superAdmin: true }, add.hubspot.notConnected, add.hubspot.connect],
   ]
@@ -400,7 +459,7 @@ const walkMenu = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     assert(fixture.lists.length === 0, 'Delete did not remove the list')
     assert(await nav.getByRole('link', { name: /Trade fair/ }).count() === 0, 'A deleted list stayed in the menu')
 
-    // A list that is gone says so instead of an empty table.
+    // A list that is gone says so instead of an empty table — at People's older address, which saved links carry.
     await page.goto(`${adminUrl}/comms/customers?view=all&list=${made.id}`, { waitUntil: 'domcontentloaded' })
     await page.getByText(lists.gone, { exact: true }).waitFor()
   } finally { await context.close() }
@@ -408,6 +467,7 @@ const walkMenu = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
 
 export const walkClientImport = async (input) => {
   await walkFile(input)
+  await walkColumnsWidths(input)
   await walkText(input)
   await walkSources(input)
   await walkRecovery(input)
@@ -432,5 +492,5 @@ export const walkClientImport = async (input) => {
       } finally { await screen.context.close() }
     }
   }
-  process.stdout.write('Add contacts passed: file, text, sources, recovery, lists and 7 locales.\n')
+  process.stdout.write('Add contacts passed: file, columns at two widths, text, sources, recovery, lists and 7 locales.\n')
 }

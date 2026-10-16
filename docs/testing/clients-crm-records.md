@@ -12,12 +12,18 @@ cover native structures, relationships, typed fields and recoverable setup.
 
 `pnpm --filter @nessie/admin test:e2e:crm-records` starts the hot-reload admin
 on the worktree's resolved ports, then walks the real router/components with
-intercepted HTTP responses for HubSpot and DeepCRM at 1440 and 390 pixels.
-It covers business creation and changed-key edits, custom definitions and
-values for both kinds, field archive/confirmation, permission refusals,
-same-ID object separation, redaction, legacy-link ambiguity and discovery
-failure/retry. Screenshots use `CRM_SHOTS_DIR`, or the user-state testing
-directory outside the checkout; Chromium runs headless.
+intercepted HTTP responses for HubSpot and DeepCRM at 1280 and 390 pixels.
+It covers business creation and record fields saved as they change: a
+changed-key PATCH on Enter and on leaving a field, the versions read again
+between writes (the fixture refuses a stale record or authority version), a
+change made elsewhere reloading the record with "Updated by someone else just
+now", a DeepCRM confirmation declined and confirmed, a required field held
+with its rule and nothing sent, and a refused long text kept for Retry. It
+also covers custom definitions and values for both kinds, field
+archive/confirmation, permission refusals, same-ID object separation,
+redaction, legacy-link ambiguity and discovery failure/retry. Screenshots
+use `CRM_SHOTS_DIR`, or the user-state testing directory outside the
+checkout; Chromium runs headless.
 An admitted create whose response cannot be confirmed sends one request and
 asks the person to check the CRM before another attempt.
 
@@ -28,13 +34,14 @@ migrated `DATABASE_URL`. The route fixture supplies the admitted human ID and
 UOA subject directly; it stores no human profile or membership copy.
 
 `pnpm --filter @nessie/admin test:e2e:crm-profiles` walks HubSpot and DeepCRM
-at 1440, 820 and 390 pixels. It creates two venues belonging to one business,
-overnight opening hours and a dated closure, concurrent and historical
-affiliations, precise turnover observations and a selected current turnover,
-social profiles, and a custom native record type with an editable field.
-It checks lossless structured values, parent-specific creation drafts,
-relationship replacement recovery after reload, native confirmation, and
-identity changes. Every feature screenshot asserts no horizontal overflow.
+at 1280, 820 and 390 pixels (`CRM_PROFILE_WIDTHS=1280,390` walks only
+those). It creates two venues belonging to one business, overnight opening
+hours and a dated closure, concurrent and historical affiliations, precise
+turnover observations and a selected current turnover, social profiles, and a
+custom native record type with an editable field. It checks lossless
+structured values saved as the composite field is left, parent-specific
+creation drafts, relationship replacement recovery after reload, native
+confirmation, and identity changes. Every feature screenshot asserts no horizontal overflow.
 `CRM_PROFILE_SHOTS_DIR` overrides the user-state screenshot directory.
 
 The same suite exercises reviewed model mappings and setup continuation at

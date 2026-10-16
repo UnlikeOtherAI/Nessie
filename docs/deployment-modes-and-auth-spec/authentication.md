@@ -248,7 +248,7 @@ All deployment modes use JWT for session tokens.
 
 #### Token format
 
-JWT signed with HS256 using a server-side secret.
+HS256 session tokens use a server secret; see [token mechanics](session-tokens.md).
 
 Claims:
 

@@ -185,7 +185,7 @@ export const clientImportFixture = (createCommsFixtures, {
             values: { name: 'Imported client', preferred_language: 'Czech' }, redactedKeys: [] },
         })
       }
-      // The team's CRM records, as the Records view and a list's page read them.
+      // The team's CRM records, as People and the record pickers read them.
       if (pathname === '/api/comms/customers' && method === 'GET') return json(route, {
         records: records.filter((row) => row.recordKey).map((row) => summary(row.recordKey.recordId)),
         scopes: [{ teamId: base.ids.team, provider: 'deepcrm', status: 'ready', nextCursor: null }], nextCursor: null,
@@ -195,6 +195,13 @@ export const clientImportFixture = (createCommsFixtures, {
         if (!ids) return fail(route, 'CONTACT_LIST_NOT_FOUND', 404)
         return json(route, { rows: ids.map((id) => ({ kind: 'record', record: summary(id), seed: id })),
           meta: { hasMore: false, nextCursor: null, prevCursor: null, total: ids.length } })
+      }
+      // People: everyone the imports added, none of whom has written yet; nobody waits outside the CRM.
+      if (pathname === '/api/comms/contacts' && method === 'GET') {
+        const rows = url.searchParams.get('view') === 'unlinked' ? []
+          : records.filter((row) => row.recordKey).map((row) => ({
+            kind: 'record', record: summary(row.recordKey.recordId), seed: row.recordKey.recordId }))
+        return json(route, { rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } })
       }
       // An imported person's record page asks what newsletters know of them: nothing yet.
       if (pathname.startsWith('/api/comms/newsletter/records/') && method === 'GET') {
@@ -296,7 +303,7 @@ export const clientImportFixture = (createCommsFixtures, {
         batch.state = batch.counts.pending > 0 ? 'importing' : batch.counts.uncertain ? 'blocked' : 'completed'
         if (batch.state === 'blocked') batch.notice = { code: 'UNCERTAIN_WRITES', message: 'Unknown record write' }
         if (stopAfterPage && batch.counts.pending > 0) {
-          batch.state = 'blocked'; batch.notice = { code: 'IMPORT_AUTHORITY_CHANGED', message: 'Authority changed' }
+          batch.state = 'blocked'; batch.notice = { code: 'CRM_UNAVAILABLE', message: 'CRM unavailable' }
         }
       } else if (pathname.endsWith('/retry-row')) {
         if (replayWait) await replayWait
