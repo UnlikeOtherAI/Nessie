@@ -304,6 +304,21 @@ databaseTest('Support: one agent per team, reused by a second chat, answering au
         where: { endpointId_agentId: { endpointId: second, agentId } },
       })).mode, 'auto')
 
+      const fin = await fixture.prisma.agent.create({ data: {
+        organizationId: fixture.organizationId, teamId: fixture.teamId, ownerUserId: fixture.adminId,
+        name: 'Fin', role: 'assistant', visibility: 'team',
+      } })
+      const answered = await createChat(app, { label: 'Answered' })
+      await fixture.prisma.commsEndpointAgentAccess.create({ data: {
+        organizationId: fixture.organizationId, endpointId: answered, agentId: fin.id, mode: 'draft',
+        grantedByUserId: fixture.adminId,
+      } })
+      const busy = await app.inject(send('POST', widgetUrl(answered, '/support'), {}))
+      assert.deepEqual([busy.statusCode, busy.json().error.code, busy.json().error.details],
+        [409, 'RESPONDER_EXISTS', { agentName: 'Fin' }])
+      assert.equal((await fixture.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: answered } }))
+        .supportAgentId, null, 'nothing is recorded while another agent answers')
+
       await fixture.prisma.agent.update({ where: { id: agentId }, data: { deletedAt: new Date() } })
       const own = await fixture.prisma.agent.create({ data: {
         organizationId: fixture.organizationId, teamId: fixture.teamId, ownerUserId: fixture.adminId,

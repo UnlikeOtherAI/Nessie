@@ -5,6 +5,8 @@ import type { AuthorizedActionContext, WebsiteChatSupportEnabled } from '@nessie
 import {
   AGENT_MANAGEMENT_ERROR_CODES,
   AgentManagementError,
+  COMMS_RESPONDER_MODES,
+  CommsEndpointAgentError,
   createAgentRecord,
   setCommsEndpointAgentAccess,
   SUPPORT_AGENT_NAME,
@@ -76,6 +78,18 @@ const resolveSupportAgent = (
     ...named.filter((row) => row.endpointId === endpointId),
     ...named.filter((row) => row.endpointId !== endpointId),
   ].flatMap((row) => live.filter((agent) => agent.id === row.supportAgentId))[0]
+  // The offer stands only while nobody else answers; refuse before making an agent nobody may use.
+  const responder = await tx.commsEndpointAgentAccess.findFirst({
+    where: {
+      endpointId, mode: { in: [...COMMS_RESPONDER_MODES] },
+      ...(reusable ? { agentId: { not: reusable.id } } : {}),
+    },
+    select: { agent: { select: { name: true } } },
+  })
+  if (responder) {
+    throw new CommsEndpointAgentError('RESPONDER_EXISTS', `${responder.agent.name} already answers this channel`,
+      { agentName: responder.agent.name })
+  }
 
   let agent: { id: string; name: string }
   let created = false
