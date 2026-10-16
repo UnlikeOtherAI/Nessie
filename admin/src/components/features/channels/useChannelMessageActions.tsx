@@ -25,6 +25,7 @@ export const useChannelMessageActions = (threadId?: string) => {
   })
   const editingContent = editDraft.draft
   const clearEditDraft = editDraft.clear
+  const readEditDraft = editDraft.readDraft
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [pendingDeleteRequiresConfirmation, setPendingDeleteRequiresConfirmation] = useState(false)
 
@@ -50,7 +51,7 @@ export const useChannelMessageActions = (threadId?: string) => {
 
   const submitEdit = useCallback(
     async (messageId: string) => {
-      const next = editingContent.trim()
+      const next = readEditDraft().trim()
       if (!next) {
         return
       }
@@ -63,7 +64,7 @@ export const useChannelMessageActions = (threadId?: string) => {
         setEditingMessageId(null)
       }
     },
-    [clearEditDraft, editingContent, updateMessage],
+    [clearEditDraft, readEditDraft, updateMessage],
   )
 
   // Asking is all this does now. `window.confirm` blocked here and returned the
