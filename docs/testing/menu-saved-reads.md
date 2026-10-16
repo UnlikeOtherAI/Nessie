@@ -91,3 +91,9 @@ remain independent. A 500/transient read keeps successful data and normal rollba
   every mounted fixture response has an explicit contract.
 - Evidence and exact phase/source limitations are recorded in
   [MENU-D evidence](../evidence/2026-10-16-menu-loading/MENU-D/README.md).
+
+The `review` browser phase recaptures settled cold loading, visible Retry with
+the last directory row in view, and the full board journey at both widths. It
+forces the real title input's first layout focus to blur synchronously, asserting
+its initial live value before passive effects, then checks create-draft reopen
+and same-task edit continuity through a live refresh.

@@ -39,7 +39,7 @@ export type ProjectsMenuInput = {
   /** Where a project's row leads: its board on a phone, its overview elsewhere. */
   projectPath: (projectId: string) => string
   projects: readonly ProjectRecord[]
-  projectsState: SidebarMenuChildren
+  projectsState: { status: 'ready' } | Exclude<SidebarMenuChildren, { status: 'ready' }>
   showBoardSelection: boolean
   starredProjectIds: ReadonlySet<string>
   t: TFunction<'shell'>
