@@ -13,6 +13,7 @@ import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavi
 import { whenStackSettled } from '../../src/navigation/transition-state'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
+import { pageCreationContentHash } from '../../src/facades/knowledge/page-creation-recovery-state'
 import '../../src/styles.css'
 
 // Real project Docs provider, Finder, editor and navigation; only API transport
@@ -27,10 +28,20 @@ const space = {
   memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
 } as unknown as KnowledgeSpaceRecord
 const pages: KnowledgePageRecord[] = []
+const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
+  key: string; contentHash: string; parentPageId: string | null
+  createdRevision: number; createdVersionId: string | null
+} }>()
 const writes: { path: string; body: unknown }[] = []
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
   const route = path.split('?')[0]
+  const receiptPrefix = `/api/knowledge-base/spaces/${spaceId}/page-creations/`
+  if (route.startsWith(receiptPrefix)) {
+    const receipt = receipts.get(route.slice(receiptPrefix.length))
+    if (!receipt) throw new ApiClientError('No creation receipt', 'KNOWLEDGE_CREATION_NOT_FOUND', 404)
+    return receipt
+  }
   if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [...pages]
   if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return pages.map(page =>
     KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
@@ -51,13 +62,17 @@ const get = async (path: string) => {
 const client = {
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { total: 0, hasMore: false } }),
-  post: async (path: string, body: SavePageInput) => {
+  post: async (path: string, body: SavePageInput, headers?: Record<string, string>) => {
     writes.push({ path, body })
     if (path === `/api/knowledge-base/projects/${projectId}/documents`) {
       if (refused) { refused = false; throw new ApiClientError('Documents unavailable', 'FAILED', 503) }
       return space
     }
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
+      const key = headers?.['Idempotency-Key']
+      if (!key) throw new Error('Document creation requires its idempotency key')
+      const existing = receipts.get(key)
+      if (existing) return existing.page
       const page = {
         organizationId: projectId, projectId, visibility: 'project', sensitivityTier: 'normal',
         taskId: null, createdBy: projectId, deletedAt: null, revision: 0, childPageIds: [],
@@ -76,6 +91,10 @@ const client = {
         sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
       } satisfies KnowledgePageRecord
       pages.push(page)
+      receipts.set(key, { page, creation: {
+        key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
+        createdRevision: page.revision, createdVersionId: page.latestVersion.id,
+      } })
       return page
     }
     if (path === '/api/alerts/clear') return { count: 0 }
