@@ -3,6 +3,7 @@ import type { OllamaChatEvent } from './ollama-chat.js'
 import { streamOllamaChat } from './ollama-chat.js'
 import { observeOllamaInventory } from './ollama-observed.js'
 import { ChatgptError } from './chatgpt-errors.js'
+import { meetsVersionFloor, type OllamaFetch } from './ollama-client.js'
 
 /** Provider-independent observation consumed by the one signed host loop. */
 export type ObservedInferenceModel = {
@@ -27,6 +28,8 @@ export type LocalInferenceStreamInput = {
   origin: string
   signal: AbortSignal
   think: boolean
+  /** Preserve the owner's Ollama context configuration instead of allocating its architectural maximum. */
+  useModelDefaultContext?: true
 }
 
 export type LocalInferenceBackend = {
@@ -34,9 +37,22 @@ export type LocalInferenceBackend = {
   stream: (input: LocalInferenceStreamInput) => AsyncGenerator<OllamaChatEvent>
 }
 
-export const createOllamaBackend = (origin: string): LocalInferenceBackend => ({
-  observe: async () => (await observeOllamaInventory(origin)).models,
-  stream: (input) => streamOllamaChat({ ...input, origin }),
+export const createOllamaBackend = (origin: string, options: {
+  /** v0.40.0 implements both truncate:false and shift:false, including its native chat renderer. */
+  requireUntruncatedContext?: true
+  fetchImpl?: OllamaFetch
+} = {}): LocalInferenceBackend => ({
+  observe: async () => {
+    const inventory = await observeOllamaInventory(origin, options.fetchImpl)
+    if (options.requireUntruncatedContext && !meetsVersionFloor(inventory.version, '0.40.0')) {
+      throw new Error('Ollama 0.40.0 or later is required to prevent context truncation.')
+    }
+    return inventory.models
+  },
+  stream: (input) => streamOllamaChat({ ...input, origin,
+    ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+    ...(options.requireUntruncatedContext ? { preventContextLoss: true as const } : {}),
+  }),
 })
 
 /** Discovery failures are independent; dispatch always follows the explicit source. */
