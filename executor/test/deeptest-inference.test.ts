@@ -19,6 +19,7 @@ import { saveLocalOpenAiConfig } from '../src/openai-local-config.js'
 import { clearExecutorState, saveExecutorState } from '../src/state-store.js'
 import { normalizeCodingSessionsConfig } from '../src/coding-session/config.js'
 import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
+import { streamOllamaChat } from '../src/ollama-chat.js'
 import { WINDOWS_STATE_HELPER_SKIP } from './windows-prerequisites.js'
 
 const grant: DeepTestInferenceGrant = { executorId: '00000000-0000-4000-8000-000000000005', engines: ['ollama'] }
@@ -116,9 +117,35 @@ test('streamed tool proposals survive an empty terminal stop without hiding phys
     const answer = await backend.chat(chat({ tools: [{ toolName: 'lookup_marker', description: 'Synthetic lookup', inputSchema: {} }] }),
       new AbortController().signal)
     assert.equal(answer.finish_reason, finishReason === 'stop' ? 'tool-call' : finishReason)
-    assert.deepEqual(answer.tool_calls, [{ toolCallId: 'tool1', toolName: 'lookup_marker', arguments: { key: 'test' } }])
+    assert.match(answer.tool_calls[0]!.toolCallId, /^[0-9a-f-]{36}:ollama-1$/u)
+    assert.equal(answer.tool_calls[0]!.toolName, 'lookup_marker')
+    assert.deepEqual(answer.tool_calls[0]!.arguments, { key: 'test' })
     assert.deepEqual(answer.usage, { input_tokens: 3, output_tokens: 2 })
   }
+})
+
+test('separate Ollama tool chunks retain both proposals with unique response-scoped IDs', async () => {
+  const backend = createDeepTestLocalBackend('ollama', {
+    observe: async () => [{ name: 'qwen3.8:27b', manifestDigest: 'a'.repeat(64),
+      capabilities: ['completion', 'tools'], numCtxCap: 262144, remoteHost: null, remoteModel: null, sizeBytes: null }],
+    stream: (input) => streamOllamaChat({ ...input, fetchImpl: async () => new Response([
+      { done: false, message: { tool_calls: [{ function: { name: 'lookup_marker', arguments: { key: 'first' } } }] } },
+      { done: false, message: { tool_calls: [{ function: { name: 'lookup_marker', arguments: { key: 'second' } } }] } },
+      { done: true, done_reason: 'stop', message: { content: '', tool_calls: [] }, prompt_eval_count: 3, eval_count: 2 },
+    ].map((row) => JSON.stringify(row)).join('\n')) }),
+  })
+  const request = chat({ tools: [{ toolName: 'lookup_marker', description: 'Synthetic lookup', inputSchema: {} }] })
+  const answer = await backend.chat(request, new AbortController().signal)
+  assert.equal(answer.finish_reason, 'tool-call')
+  assert.equal(answer.tool_calls.length, 2)
+  assert.match(answer.tool_calls[0]!.toolCallId, /^[0-9a-f-]{36}:ollama-1$/u)
+  const prefix = answer.tool_calls[0]!.toolCallId.slice(0, -1)
+  assert.deepEqual(answer.tool_calls.map((call) => ({ ...call, toolCallId: call.toolCallId.replace(prefix, '') })), [
+    { toolCallId: '1', toolName: 'lookup_marker', arguments: { key: 'first' } },
+    { toolCallId: '2', toolName: 'lookup_marker', arguments: { key: 'second' } },
+  ])
+  const next = await backend.chat(request, new AbortController().signal)
+  assert.notEqual(next.tool_calls[0]!.toolCallId, answer.tool_calls[0]!.toolCallId)
 })
 
 test('changed or remote models fail closed, without switching engines', async () => {

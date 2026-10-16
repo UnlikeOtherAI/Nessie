@@ -64,7 +64,14 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
         if (bytes > 16 * 1024 * 1024) throw new Error('OUTPUT_BYTES_LIMIT')
         if (event.text) result.content = (result.content ?? '') + event.text
         if (event.thinking) result.reasoning = (result.reasoning ?? '') + event.thinking
-        if (event.toolCalls) result.tool_calls = event.toolCalls
+        if (event.toolCalls) {
+          for (const call of event.toolCalls) {
+            // Ollama emits complete calls in separate chunks, whose parser IDs
+            // start at one each time. Scope IDs to this assembled response.
+            result.tool_calls.push(engine === 'ollama'
+              ? { ...call, toolCallId: `${invocation}:ollama-${result.tool_calls.length + 1}` } : call)
+          }
+        }
         if (event.done) {
           completed = true
           result.finish_reason = event.finishReason ?? 'other'
