@@ -48,6 +48,7 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
     'Local-install service authorization; live UOA and HTTP admission are covered separately.',
     'Historical run metadata/basis algorithm executes frozen95fa source with current canonical authority leaves.',
     'Current scalar-v-batch counts are reported separately; neither run probe is historical HTTP timing.',
+    'Pool probe measures transaction request to callback entry, including connection acquisition and the BEGIN roundtrip.',
   ] }
   const explain = (query) => prisma.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query.sql}`, ...query.params)
   const planOf = (result) => result[0]['QUERY PLAN'][0]

@@ -48,6 +48,14 @@ for (const count of [50, 500]) databaseTest(`${count} cards/epic children match 
   await prisma.projectMember.delete({ where: { projectId_userId: { projectId: s.secretProjectId, userId: s.insiderId } } })
   const afterSourceLoss = await listBoardTasksForUser(prisma, s.board, { limit: 600 }, s.viewer())
   assert.equal(afterSourceLoss.tasks.some((task) => s.rows.some((row) => row.kind === 2 && row.id === task.id)), false)
+  await prisma.projectMember.create({ data: { projectId: s.secretProjectId, userId: s.insiderId } })
+  await prisma.organizationMember.update({ where: {
+    organizationId_userId: { organizationId: s.organizationId, userId: s.insiderId },
+  }, data: { deactivatedAt: new Date() } })
+  const afterGranterLoss = await listBoardTasksForUser(prisma, s.board, { limit: 600 }, s.viewer())
+  assert.deepEqual(afterGranterLoss.tasks.filter((task) => task.id !== s.epicId).map((task) => task.id).sort(),
+    s.rows.filter((row) => [0, 9].includes(row.kind)).map((row) => row.id).sort(),
+    'live grant rows cannot outlive the granter\'s membership, including trigger-message shares')
   const hiddenEpic = await prisma.task.create({ data: {
     organizationId: s.organizationId, projectId: s.projectId, title: 'Hidden epic canary',
     typeId: s.epicTypeId, runId: s.rows.find((row) => row.kind === 1)!.runId,
