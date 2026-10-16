@@ -14,7 +14,7 @@
   "currentFolder": "Current folder",
   "items": "Items",
   "empty": "Nothing here yet.",
-  "emptyWritable": "Nothing here yet — use New file, or drop a file to upload.",
+  "emptyWritable": "Nothing here yet — use {{newAction}}, or drop a file to upload.",
   "otherProjectFolders": "Other folders in this project",
   "canEdit": "Can edit",
   "canView": "Can view",

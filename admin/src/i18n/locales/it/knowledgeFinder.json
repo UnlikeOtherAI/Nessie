@@ -14,7 +14,7 @@
   "currentFolder": "Cartella attuale",
   "items": "Elementi",
   "empty": "Qui non c’è ancora nulla.",
-  "emptyWritable": "Qui non c’è ancora nulla — crea un nuovo file o trascinane uno qui.",
+  "emptyWritable": "Qui non c’è ancora nulla — usa {{newAction}} o trascina un file qui.",
   "otherProjectFolders": "Altre cartelle in questo progetto",
   "canEdit": "Può modificare",
   "canView": "Può visualizzare",

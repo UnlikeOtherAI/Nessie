@@ -14,7 +14,7 @@
   "currentFolder": "Dossier actuel",
   "items": "Éléments",
   "empty": "Il n’y a encore rien ici.",
-  "emptyWritable": "Il n’y a encore rien ici — créez un fichier ou déposez-en un ici.",
+  "emptyWritable": "Il n’y a encore rien ici — utilisez {{newAction}} ou déposez un fichier ici.",
   "otherProjectFolders": "Autres dossiers de ce projet",
   "canEdit": "Peut modifier",
   "canView": "Peut consulter",

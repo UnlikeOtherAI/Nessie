@@ -83,7 +83,7 @@ export const registerKnowledgeFinderRoutes = (
     accessPageSpace,
   } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/root', async (request, reply) => {
+  app.get('/api/knowledge-base/root', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // The root is a person's view of their own documents: My Documents, their

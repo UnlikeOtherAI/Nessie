@@ -109,6 +109,7 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   assert.equal(statements.filter(sql => sql.includes('"body"')).length, 1,
     'only the exceptional published-caption batch selects body; historical proofs do not')
   assert.ok(afterQueries < beforeQueries, `${afterQueries} batched queries should replace ${beforeQueries} reads`)
+  assert.ok(afterQueries <= 20, 'the listing has a fixed query budget rather than per-page history reads')
   t.diagnostic(JSON.stringify({ pages: pages.length, revisions: 197,
     before: { ms: baselineMs, queries: beforeQueries, bytes: JSON.stringify(before).length },
     after: { ms: afterMs, queries: afterQueries, bytes: JSON.stringify(listed).length },
@@ -155,6 +156,7 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   assert.equal(statements.filter(sql => sql.includes('"body"')).length, 0,
     'a source-entitled large space never selects version bodies')
   assert.ok(statements.length < largeBeforeQueries)
+  assert.ok(statements.length <= afterQueries, 'adding 256 pages does not grow the authority query count')
   t.diagnostic(JSON.stringify({ largeSpacePages: largeAfter.length,
     before: { ms: largeBeforeMs, queries: largeBeforeQueries },
     after: { ms: largeAfterMs, queries: statements.length }, captionBodyRows: 0,
