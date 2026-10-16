@@ -88,8 +88,7 @@ export const listNativePageSummaries = async (
     }, select: { knowledgeVersionId: true } })
   const releasedCandidates = new Set(grants.map(grant => grant.knowledgeVersionId))
   const captionIds = captionPages.filter(page => viewer && page.publishedVersion
-    && (canReadKnowledgePageVersion(page.publishedVersion, viewer)
-      || releasedCandidates.has(page.publishedVersionId))).map(page => page.publishedVersionId as string)
+    && canReadKnowledgePageVersion(page.publishedVersion, viewer)).map(page => page.publishedVersionId as string)
   const captions = captionIds.length === 0 ? [] : await prisma.knowledgePageVersion.findMany({
     where: { id: { in: captionIds }, page: { organizationId: input.organizationId } },
     include: { basisScopes: true, disclosureSources: true },
@@ -99,12 +98,13 @@ export const listNativePageSummaries = async (
     if (!restricted.has(page.id)) return page
     if (input.publishedProjection === false || !input.disclosureViewer) return null
     const published = page.publishedVersionId ? publishedById.get(page.publishedVersionId) : undefined
-    if (!published) return null
-    const withPublished = { ...page, publishedVersion: published }
-    if (canReadKnowledgePageVersion(published, input.disclosureViewer)) return publishedPageProjection(withPublished)
+    if (published) return publishedPageProjection({ ...page, publishedVersion: published })
+    if (!releasedCandidates.has(page.publishedVersionId)) return null
     // A reviewed project-body release is a separate live authority check. It
     // retains its existing grant/source revalidation; it never authorizes history.
-    return releasedPublishedPage(prisma, withPublished, input.disclosureViewer)
+    // Its exact verified subject supplies the caption; do not load that body
+    // once here and then again inside the canonical live-release operation.
+    return releasedPublishedPage(prisma, page, input.disclosureViewer)
   }))
   const allowed = readable.filter((page): page is KnowledgePageTreeNode => page !== null)
   const children = new Map<string, string[]>()

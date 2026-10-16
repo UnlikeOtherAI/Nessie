@@ -21,8 +21,11 @@ through that same canonical predicate. This is structural row pruning, not a
 second permission rule. The ordinary scale matrix asserts zero returned history
 rows and stable materialized rows/bytes from one to twenty unrestricted revisions;
 database existence checks and required row-fact calculations remain separate work.
-Reviewed project-body releases retain their live grant/source checks. Latest
-uses the same batched authority read without duplicating its row enrichment.
+Reviewed project-body releases retain their live grant/source checks. Their
+captions use the release proof's freshly validated subject,
+avoiding a second copy of that published body in the ordinary caption batch.
+The public worker/email prepared read still returns only the release receipt.
+Latest uses the same batched authority read without duplicating its row enrichment.
 Neither endpoint adds document bodies or identity data to browser persistence.
 Shared-subtree summaries load only the root's id, space, project and lifecycle
 facts before checking its existing share. A shared document root must not cause

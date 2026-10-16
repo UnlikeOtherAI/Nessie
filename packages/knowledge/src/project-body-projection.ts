@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
-import { preparePublishedBodyDisclosureRead, type PublishedBodyDisclosure } from './project-body-disclosure.js'
+import { preparePublishedBodyDisclosureRead, preparePublishedBodyDisclosureSubjectRead,
+  type PublishedBodyDisclosure } from './project-body-disclosure.js'
 import { publishedPageProjection } from './published-page-projection.js'
 import type { KnowledgePageRecord } from './types.js'
 
@@ -21,11 +22,11 @@ export const releasedPublishedPage = async <T extends KnowledgePageRecord>(
   db: PrismaClient, page: T, viewer: DisclosureViewer,
 ): Promise<T | null> => {
   if (!page.publishedVersionId || page.kind !== 'document') return null
-  const read = await preparePublishedBodyDisclosureRead(db, {
+  const read = await preparePublishedBodyDisclosureSubjectRead(db, {
     organizationId: page.organizationId, versionId: page.publishedVersionId, viewer,
   })
-  const release = await read(db)
-  return release ? releasedProjectBodyProjection(page, release) : null
+  const verified = await read(db)
+  return verified ? releasedProjectBodyProjection({ ...page, publishedVersion: verified.version }, verified.release) : null
 }
 
 /** Validate grants before search SQL sees candidate bytes. No raw ancestor ever becomes a candidate. */
