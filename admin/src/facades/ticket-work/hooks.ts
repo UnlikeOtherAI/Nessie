@@ -10,6 +10,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 /**
  * What the project sees of an agent's ticket work
@@ -53,10 +54,12 @@ export const followTicketWorkAfterMove = (queryClient: QueryClient, taskId: stri
 
 export const useTaskTicketWork = (taskId?: string) => {
   const apiClient = useApiClient()
+  const key = taskKeys.work(taskId)
+  const enabled = useLayerRead(key, Boolean(taskId))
   return useQuery<TaskTicketWorkRecord>({
-    queryKey: taskKeys.work(taskId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/tasks/${taskId}/work`),
-    enabled: Boolean(taskId),
+    enabled,
     refetchInterval: (query) =>
       query.state.data?.records.some((record) => record.goalEnabled) ? false
         : query.state.data?.records.some((record) => LIVE.has(record.status)) ? TICKET_WORK_LIVE_POLL_MS : false,
@@ -65,11 +68,13 @@ export const useTaskTicketWork = (taskId?: string) => {
 
 export const useBoardTicketWork = (projectId?: string, boardId?: string) => {
   const apiClient = useApiClient()
+  const key = taskKeys.boardWork(projectId, boardId)
+  const enabled = useLayerRead(key, Boolean(projectId && boardId))
   return useQuery<BoardTicketWorkRecord>({
     placeholderData: keepPreviousData,
-    queryKey: taskKeys.boardWork(projectId, boardId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/projects/${projectId}/boards/${boardId}/ticket-work`),
-    enabled: Boolean(projectId && boardId),
+    enabled,
     // Only live work moves on its own; a pickup follows the viewer's own move.
     refetchInterval: (query) =>
       (query.state.data?.cards ?? []).some((card) => LIVE.has(card.status)) ? BOARD_TICKET_WORK_POLL_MS : false,
@@ -79,10 +84,12 @@ export const useBoardTicketWork = (projectId?: string, boardId?: string) => {
 /** Null data: an ordinary thread. Asked only for a conversation that names a ticket. */
 export const useTicketWorkThreadGate = (threadId: string | null | undefined, enabled: boolean) => {
   const apiClient = useApiClient()
+  const key = threadKeys.ticketWork(threadId ?? undefined)
+  const active = useLayerRead(key, enabled && Boolean(threadId))
   return useQuery<TicketWorkThreadGate | null>({
-    queryKey: threadKeys.ticketWork(threadId ?? undefined),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/threads/${threadId}/ticket-work`),
-    enabled: enabled && Boolean(threadId),
+    enabled: active,
   })
 }
 

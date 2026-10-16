@@ -164,6 +164,19 @@ Proposed focused additions, registered by the root in the existing Turbo gate:
 
 ### Retained query ownership source
 
+Local Minis focused execution on 2026-10-16 used an offline frozen install,
+private dedicated database environment, Prisma generation only, 5 GiB heaps and
+Turbo concurrency one. No migration or database-backed suite ran in that window.
+The normal nine prerequisite builds passed on the first run; later UI/unit runs
+reused those outputs. The admin realtime unit gate passed 51 tests with zero
+failures/skips at `02e11556eb`. Separate fresh processes passed the layer UI
+case and the incoming-call provider case (Accept/Decline crossed with successful
+and failed held A actions while verified B remains actionable). These are local
+rendered/controlled-transport proofs, not actual browser screenshots, server
+authority proof, SQL cost or latency results. Raw logs remain in the assigned
+external `PERF-07` directory: `admin-realtime-unit-02e11556eb.log`,
+`layer-ui-da0a60510d.log` and `incoming-ui-02e11556eb.log`.
+
 The first F21 source tranche extends the existing overlay-layer provider with
 `navigation/layer-read-activity.tsx`. Its registered observer uses the canonical
 team QueryClient and is disabled while the existing layer is covered. A reveal
@@ -172,13 +185,34 @@ No read is cancelled, no stale time is widened, and no cache or team authority
 is introduced. `PhoneNavigationLayer` now gets pull refresh from that actual
 client rather than the static default client.
 
-Registered ownership currently covers `usePagedList`, board definitions/tasks,
-board-source synchronization reads, and the page's active-call poll. Global
-badges/session/revocation remain enabled outside the layer. Other unpaged read
-owners are not yet adopted: the [caller inventory](retained-read-inventory.md)
-now names global/mixed/page/operation readers; idle traces and their remaining
-adoption are open. Unregistered pages retain active-read pull refresh; do not claim complete
-page isolation from this compatibility fallback or three fixture pages.
+Registered ownership covers `usePagedList`, board definitions/tasks and source
+synchronization, the active-call poll, thread history/replies/root/conversation,
+reminders and unread DM bodies, agent read observers, browser read observers,
+ticket work, announcement confirmation and embedded widgets. Global
+badges/session/revocation remain enabled outside the layer. The
+[caller inventory](retained-read-inventory.md) distinguishes these adapters from
+remaining operation readers; idle traces and their remaining adoption are open.
+Explicit pull retains all active reads on the actual team client until
+registration is complete: a partially adopted visible surface must not exclude
+its unregistered details. Covered registered observers stay disabled, while
+global projections can legitimately refresh. No page-only pull saving or
+complete isolation is claimed. The updated mixed-reader layer regression awaits
+rerun; the earlier passed layer result predates this conservative correction.
+
+Covered message lifecycle events retain PERF08's bounded canonical current-record
+read: disclosure/deletion and preview retirement must take effect before reveal.
+These correctness requests remain in burst counts. A known-row watch completion
+skips speculative insertion and starts the existing full scoped reconciliation
+immediately; it adds no target GET and cannot await a hung target/mutation.
+Full completion reconciliation remains necessary for silent metadata writers.
+The message-read owner must preserve required full-read coverage if an earlier
+lifecycle target resumes and cancels that read. That coordinated repair and the
+held-mutation/held-history/never-settling-target regression remain open.
+`retained-domain-reads-ui.test.tsx`
+adds actual thread/browser/ticket observers, shell badge independence, targeted
+body retirement while covered, retained draft/scroll and independent
+completion recovery. Its controlled HTTP fixture is not a server authority proof;
+execution and rendered browser evidence remain pending.
 
 Proposed unit gate additions are `layer-read-activity.test.ts` and the updated
 `pull-to-refresh.test.ts`; the new `layer-read-activity-ui.test.tsx` is rendered
@@ -195,11 +229,25 @@ shell `useAgentRealtime` plus `DashboardRealtimeProvider`, the existing shared
 activity transport, and an actual QueryClient/observer. A controlled socket
 broadcast records cache invalidation actions, query attempts and aborted attempts
 separately, while both legitimate subscribers must remain connected. Its target
-assertion is one refresh; the audited source has two handlers. This test has not
-run, so neither a red reproduction nor a fixed result is claimed. Capture its
-initial red result before changing shared cache ownership. It is a local rendered
-gate, never a CI unit. PERF08's accepted realtime adapter must be integrated
-before modifying that shared owner.
+assertion is one refresh. Actual local Minis execution at `5329d3b74a` reached
+that assertion after all nine normal build prerequisites passed: one broadcast,
+two connected subscribers, two cache invalidations, two query-function attempts
+and one abort. The expected result was one/one/zero, so the rendered test failed
+(one test, zero skips). These are controlled query attempts, not real API timings
+or HTTP measurements. The raw log is `PERF-07/f22-red-5329d3b74a.log` in the
+assigned external evidence directory. No prerequisite/fixture failure is counted
+as this reproduction.
+
+The existing realtime hook now retains per-subscriber liveness while weak
+per-broadcast receipts apply shared cache effects once per QueryClient. Dashboard
+resubscription receipts retain each subscriber's distinct scoped ids. A named
+new-message cache invalidation no longer depends on which subscriber runs first.
+There is no event history, second cache, transport or wire contract. The green
+run at `da0a60510d` passed the same one-test assertion (one invalidation, one
+query-function attempt, zero aborts; zero skips). The isolated layer UI run also
+passed its one three-layer DOM/draft/scroll/global-read case. Broader actual-domain
+and rendered browser evidence remain pending. This is a local
+rendered gate, never a CI unit.
 
 F23 source audit names the existing wire limits before narrowing: `task.updated`
 contains only `taskId` and `status`, while `task.activity` and `board.updated`
@@ -212,7 +260,38 @@ affected keys per burst. Narrow a task-id event only where canonical cached
 metadata proves its owning/affected collections; an unseen task or uncertain
 move/filter membership still needs explicit scoped reconciliation. Cached absence
 is not evidence that a new card cannot enter a board. No task/board wire change,
-writer migration, invalidation consolidation or delta pilot is implemented yet.
+writer migration or delta pilot is implemented.
+
+The task facade now owns a fixed 16 ms hint flush, never reset by arrivals.
+`board.updated` preserves all five existing project families; repeated hints
+coalesce those canonical keys, including overlapping prefixes. `task.activity`
+retains the named task facets and every project named during the window.
+An id/status-only `task.updated` cannot prove a move destination, new parent or
+filter membership, so all collection/epic/presented coverage remains. Only
+independent task-specific checklist/comment/attachment/work reads of other ids
+are excluded. The generation-bound pending state stores ids/keys, not content,
+permissions or a second data cache. It retires on the existing context abort.
+`task-realtime.test.ts` prepares real QueryObserver 1/5/20 separate timer-task
+bursts, unrelated-project/facet preservation, unknown move/epic coverage,
+non-reset flush and retirement assertions. Its run and real HTTP/byte/CPU
+burst measurements remain pending; synchronous source fixtures are not a
+performance result. The F22 rendered fixture now advances this explicit window
+and requires a fresh run; its earlier immutable red/green logs are preserved.
+
+The ordinary-delivery team predicate no longer opts into stored-identity lookup
+when a connection lacks its admitted UOA session identity. The canonical resolver
+still decides local-install admission; an external durable subject link is not a
+live human proof. Generic ordinary WS/user/thread delivery reuse awaits the
+shared strict membership alignment: the old runtime mapping admitted flagged
+`organizationWide` teams from organization proof alone. Neither that inherited
+mapping nor recipient addressing is claimed to prove selected-team membership.
+Root owns the shared mapping/predicate correction; no second policy is added in
+the delivery owner. Its focused real-provider/DB verification remains pending.
+The thread registration now also retains that original admitted UOA identity
+through the route/input/hub/viewer boundary, as the existing WS and user lanes
+already do. Without it, adding the required team gate would refuse every
+external human thread after admission. No identity is persisted or derived from
+the event payload; injected-route and ordinary-delivery verification are pending.
 
 The calls follow-through now uses one calls-owned resource evaluator inside the
 existing canonical delivery phase for known live/replay/pending calls and the

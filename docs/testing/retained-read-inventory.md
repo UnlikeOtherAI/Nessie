@@ -42,39 +42,41 @@ cancelling shared work; reveal marks their key stale before enabling it.
 | `usePagedList` | All callers, including Threads, News archive, contacts/activity and host sessions | Registered common page observer and configured poll |
 | Board definitions/tasks, source sync | Project board/settings/source menus | Primary readers registered |
 | `useActiveCall` | Channel workspace | Page reader registered; global incoming calls separate |
-| Thread messages/replies/root/conversation | Workspace, conversation cards/header, user drawer, Comms sender activity | Remaining observers, including dynamic and optional 10-second polls |
-| Conversation reminders | Header and Details | Remaining 30-second page poll |
-| Unread DM bodies | Unread Messages page | Remaining 15-second page poll; summary stays global |
-| Agent conversations/availability/suggestions/communications | Agent list/home, model/availability controls, communication page and tool rail | Remaining dynamic/shorthand/15/30/60-second observations |
-| Browser thread sessions/session/screenshot | Details/ChatToolDock and AgentScreenViewer | Remaining rail/dynamic/15-second/2-second observations |
-| Ticket work task/board | TicketWorkChip and ProjectBoardTab | Live-work polls remain outside the adopted primary board query |
-| Announcement confirmation | Channel dialog | Remaining open-dialog 10-second observation |
-| Embedded widget | Dashboard widget | Remaining 60-second query |
+| Thread messages/replies/root/conversation | Workspace, conversation cards/header, user drawer, Comms sender activity | Registered observers, including dynamic and optional 10-second polls |
+| Conversation reminders | Header and Details | Registered 30-second page poll |
+| Unread DM bodies | Unread Messages page | Registered 15-second page poll; summary stays global |
+| Agent conversations/availability/suggestions/communications | Agent list/home, model/availability controls, communication page and tool rail | Registered read observers; no imperative mutation or session work paused |
+| Browser thread sessions/session/screenshot | Details/ChatToolDock and AgentScreenViewer | Registered read observers; heartbeat and claims retain their owners |
+| Ticket work task/board | TicketWorkChip and ProjectBoardTab | Registered live-work polls |
+| Announcement confirmation | Channel dialog | Registered open-dialog 10-second observation |
+| Embedded widget | Dashboard widget | Registered 60-second query |
 
 Registration of a primary list does not prove its whole page is covered. Pull
-refresh currently uses registered exact keys, with the existing all-active
-fallback when a layer has none. Test both empty and partially registered pages:
-a paged list must not silently exclude another visible reader the person expects
-that gesture to refresh. Three synthetic fixture pages cannot settle this.
+refresh preserves all-active reads on the actual keyed team client until
+registration is complete. Narrowing as soon as one reader registered silently
+excluded other visible unadapted readers, so both empty and partially registered
+surfaces retain the existing behavior. Covered adapted observers remain disabled;
+global projections can legitimately refresh. No page-only pull saving or complete
+adoption is claimed. The mixed-reader source regression needs its updated run.
 
 PERF08's imperative `refreshThreadMessage` currently reads a named cached row
 even when its observers are disabled. `getObserversCount()` includes retained
 disabled observers, so hook disabling alone does not remove these GETs. Measure
-visible, covered-only and shared-reader events after adopting its accepted seam.
-Any deferral must preserve current-query receipts and stale/reveal reconciliation;
-deletion, disclosure loss and team retirement must not leave an old readable
-body available to paint on reveal. No parallel cache is admitted. Required
+visible, covered-only and shared-reader events. The accepted policy preserves
+these bounded current-record checks while covered, including deletion,
+disclosure loss and preview retirement before reveal. They are correctness work,
+not avoidable polling savings. No parallel cache is admitted. Required
 thread completion/gap reconciliation also remains in the request inventory.
 
 ## Other page and operation observations
 
 | Facade owner | Actual caller/home |
 | --- | --- |
-| Workflow run / task set | Run detail, Designer test run / task-set detail |
-| Agent Store version / App curation / Platform Skill review | Publish page / edit dialog / Platform Skills page |
-| Automatic membership / HubSpot Sync | Their settings panels/pages |
-| Local inference hosts | Connections, computer detail and local-model notices; inspect mixed consumers |
-| Personal automation authorization / trigger activity | Permission control / agent trigger panel |
+| Workflow run / task set | Registered read observers; Run detail, Designer test run / task-set detail. Execution/mutation owners remain independent. |
+| Agent Store version / App curation / Platform Skill review | Registered page/dialog reads; publishing/review execution continues on the server. Platform Skill refusal/authority control remains independent. |
+| Automatic membership / HubSpot Sync | Registered settings reads; server reconciliation is not paused. |
+| Local inference hosts | Registered observers; Connections, computer detail and global model notices retain independent enablement outside layers. |
+| Personal automation authorization / trigger activity | Registered read observers; no trigger execution or local consent operation paused. |
 | Executor view/coding sessions/counts/connection | Session page, computer detail/home, Add Computer |
 | Own executor leases | Lease indicator; trace whether its caller is global before pausing |
 | Kelpie devices/jobs / SMS directory/payment | Kelpie panel/composer / number and application/purchase flows |
@@ -84,6 +86,14 @@ thread completion/gap reconciliation also remains in the request inventory.
 | Import-source sign-in / Meta connect session | Add Contacts / connection flow |
 | Spreadsheet bootstrap / transfer status | Spreadsheet pane/live pane/finder / Finder transfer observation |
 | Chrome cookie import / Ops health | Import dialog / operational health page |
+
+The additional 34 observers above reuse their exact existing keys and enabled
+predicates; query functions, backend execution and summary invalidation keys do
+not change. The workflow/task-set hooks were coordinated with PERF09 before
+editing. These adapters have syntax inspection only; owner lint/types and actual
+covered/reveal requests remain pending. Payment-status POST reads and operation
+foreground watchers are deliberately still under lifecycle audit rather than
+treated as ordinary list polling.
 
 `useTriggerMachineAccess` and the old infinite `useThreadActivity` had no
 external call expression in this pass. `useSpecialistTeam` explicitly disables

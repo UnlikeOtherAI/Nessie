@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AppCurationRecordSchema, type AppCurationRecord, type AppCurationWrite } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -6,7 +7,8 @@ import { appKeys } from './keys'
 
 export const useAppCuration = (appId: string, enabled: boolean) => {
   const client = useApiClient()
-  return useQuery({ queryKey: appKeys.curation(appId), enabled, gcTime: 0, staleTime: 0,
+  const layerEnabled = useLayerRead(appKeys.curation(appId), enabled)
+  return useQuery({ queryKey: appKeys.curation(appId), enabled: layerEnabled, gcTime: 0, staleTime: 0,
     queryFn: () => client.get(`/api/apps/${appId}/curation`, AppCurationRecordSchema),
     refetchInterval: (query) => ['pending', 'checking'].includes(query.state.data?.candidate?.review?.state ?? '')
       ? 2_000 : false,

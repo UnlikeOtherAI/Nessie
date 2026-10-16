@@ -1,7 +1,7 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ThreadMessageRecord } from '../../lib/api-client'
+import { getBaseUrl, type ThreadMessageRecord } from '../../lib/api-client'
 import { readSseStream, type SseFrame } from '../../lib/sse'
 import { threadKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -16,6 +16,7 @@ import {
 } from './thinking'
 import { applyThreadReaction } from './reaction-updates'
 import { createThreadGapRecovery } from './thread-gap-recovery'
+import { hasCachedThreadMessage, reconcileThreadMessages } from './message-updates'
 
 type StreamState = {
   // Documents an agent is writing into this thread. Structural state only —
@@ -53,7 +54,7 @@ const THINKING_EVENT_KINDS: Record<string, ThinkingEntryKind> = {
   'stream.thinking.status': 'status',
 }
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''
+const baseUrl = getBaseUrl()
 
 export const useThreadStream = (threadId?: string): StreamState => {
   const { token } = useAuthSession()
@@ -230,9 +231,10 @@ export const useThreadStream = (threadId?: string): StreamState => {
         // body into the cache would pin a blank message for an entitled reader
         // and never recover, so refetch through the gated list endpoint — which
         // returns the real content, or the withheld placeholder, per viewer.
-        if (data.messageId && data.restricted) {
-          void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
-        } else if (data.messageId && data.content !== undefined) {
+        // A watch completion can name an older row. Its canonical history read
+        // updates that row where it stands; it must not become a newest insertion.
+        if (data.messageId && !hasCachedThreadMessage(queryClient, threadId, data.messageId)
+          && !data.restricted && data.content !== undefined) {
           const historyKey = data.rootMessageId
             ? threadKeys.repliesOf(threadId, data.rootMessageId)
             : threadKeys.messages(threadId)
@@ -259,12 +261,9 @@ export const useThreadStream = (threadId?: string): StreamState => {
         setPendingMessages((current) =>
           current.filter((message) => message.runId !== data.runId),
         )
-        void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
-        if (data.rootMessageId) {
-          void queryClient.invalidateQueries({
-            queryKey: threadKeys.repliesOf(threadId, data.rootMessageId),
-          })
-        }
+        // Silent writers require full scoped coverage independently of a pending
+        // lifecycle target/mutation. The reconciliation owner retains that duty.
+        reconcileThreadMessages(queryClient, threadId)
         return
       }
 

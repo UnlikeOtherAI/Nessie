@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 /**
  * Automatic team access after sign-in — the facade both surfaces read through.
  *
@@ -49,8 +50,9 @@ export const useAutomaticMembership = (
   const apiClient = useApiClient()
   const team = scope === 'team' ? teamId : undefined
 
+  const layerEnabled = useLayerRead(automaticMembershipKeys.forScope(scope, team), enabled)
   return useQuery<AutomaticMembershipResponse>({
-    enabled,
+    enabled: layerEnabled,
     // Never another team's rules while this team's load: each row's toggle and
     // Re-authorize write to the team on screen, so a row carried over from the
     // previous team would act on this one under that one's name.

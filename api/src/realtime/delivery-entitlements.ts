@@ -147,7 +147,9 @@ export const createRealtimeDeliveryEntitlements = (
     if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
     const live = await resolveLiveEntitlements(prisma, {
       organizationId: input.organizationId, userId: input.userId,
-      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }),
+      // A human stream retains the identity proved at admission. A durable
+      // subject link cannot manufacture that missing request/session proof.
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     })
     if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
     if (live.kind !== 'local') return false

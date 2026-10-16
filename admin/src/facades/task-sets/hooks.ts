@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
@@ -15,7 +16,9 @@ import { taskSetKeys } from './keys'
 
 export const useTaskSetProcessors = () => {
   const api = useApiClient()
+  const layerEnabled = useLayerRead(taskSetKeys.processors, true)
   return useQuery({
+    enabled: layerEnabled,
     queryKey: taskSetKeys.processors,
     queryFn: () => api.get('/api/task-sets/processors', TaskSetProcessorOptionSchema.array()),
   })
@@ -23,8 +26,9 @@ export const useTaskSetProcessors = () => {
 
 export const useTaskSet = (id?: string) => {
   const api = useApiClient()
+  const layerEnabled = useLayerRead(taskSetKeys.detail(id), Boolean(id))
   return useQuery({
-    enabled: Boolean(id),
+    enabled: layerEnabled,
     queryKey: taskSetKeys.detail(id),
     refetchInterval: (query) => {
       const set = query.state.data
@@ -39,8 +43,9 @@ export const useTaskSet = (id?: string) => {
 
 export const useTaskSetItem = (setId: string, itemId?: string) => {
   const api = useApiClient()
+  const layerEnabled = useLayerRead(taskSetKeys.item(setId, itemId), Boolean(itemId))
   return useQuery({
-    enabled: Boolean(itemId),
+    enabled: layerEnabled,
     queryKey: taskSetKeys.item(setId, itemId),
     queryFn: () => api.get(`/api/task-sets/${setId}/items/${itemId}`, TaskSetItemRecordSchema),
   })
