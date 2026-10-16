@@ -19,11 +19,9 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
   const prisma = leaseTestPrisma()
   const world = await seedLeaseWorld(prisma, { codingSessions: true, pairingOwner: 'holder', scope: 'private' })
   const team = await prisma.team.findFirstOrThrow({ where: { projectId: world.projectId } })
-  await prisma.teamMember.createMany({ data: [
-    { teamId: team.id, userId: world.holderId, role: 'member' },
-    { teamId: team.id, userId: world.memberId, role: 'member' },
-    { teamId: team.id, userId: world.adminId, role: 'owner' },
-  ] })
+  await prisma.teamMember.update({
+    where: { teamId_userId: { teamId: team.id, userId: world.adminId } }, data: { role: 'owner' },
+  })
   const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
   const now = new Date()
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
