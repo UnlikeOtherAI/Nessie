@@ -691,7 +691,7 @@ selective read of exact published text; hidden draft metadata remains excluded.
 Latest shares the authority projection. Root reads batch existing project
 folders and enter locked provisioning only for missing ones. See
 [Documents menu loading](../../testing/document-menu-loading.md) for the read
-contract, retained legacy-repair prerequisite and focused verification.
+contract, first-use agent-document recovery and focused verification.
 
 ## 8. Rename — reuse, not new
 
