@@ -85,6 +85,9 @@ profile fields. The team-admin gate covers both call-link entitlement modes,
 channel placement, selected-team call-start scope and the profile-free durable
 event payload. The bound API fixture proves both link modes and call start from
 live UOA authority with no local org/team membership projections.
+The headless `@nessie/admin` `test:e2e:incoming-call` flow proves a durable
+null-profile event is hydrated from the live call read before the caller name
+is shown, with screenshots of both states.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 

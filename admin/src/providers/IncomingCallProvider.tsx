@@ -14,6 +14,7 @@ import { IncomingCallDialog, type IncomingCallPresentation } from '../components
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
   initialIncomingCallState,
+  hydrateIncomingCallCaller,
   liveIncomingCalls,
   reduceIncomingCallEvent,
   type IncomingCallState,
@@ -37,6 +38,7 @@ import { useFocusMode } from './FocusModeProvider'
 
 type ReducerAction =
   | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
+  | { type: 'hydrate'; value: Parameters<typeof hydrateIncomingCallCaller>[1] }
   | { type: 'reset' }
 
 type PresentedCall = {
@@ -52,6 +54,7 @@ const initialReducer = (): IncomingCallState => initialIncomingCallState()
 
 const incomingCallReducer = (state: IncomingCallState, action: ReducerAction): IncomingCallState => {
   if (action.type === 'reset') return initialIncomingCallState()
+  if (action.type === 'hydrate') return hydrateIncomingCallCaller(state, action.value)
   return reduceIncomingCallEvent(state, action.value)
 }
 
@@ -164,8 +167,22 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     if (!currentUserId) return
     try {
       const call = await apiClient.get<CallRecord>(`/api/channels/${incoming.channelId}/call`)
-      if (call && call.id === incoming.callId && isLiveInviteFor(call, currentUserId, Date.now())) {
-        setVerifiedSoundCallId(incoming.callId)
+      if (call && call.id === incoming.callId && call.channelId === incoming.channelId) {
+        if (isLiveInviteFor(call, currentUserId, Date.now())) {
+          dispatch({
+            type: 'hydrate',
+            value: {
+              callId: call.id,
+              caller: {
+                avatarUrl: null,
+                displayName: call.startedByDisplayName,
+                id: parseUserId(call.startedById),
+              },
+              revision: call.revision,
+            },
+          })
+          setVerifiedSoundCallId(incoming.callId)
+        }
       }
     } catch {
       // A future event or reconnect will repair an unavailable call lookup.
@@ -187,6 +204,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       void verifyLiveRing(event.data)
     } else if (intent === 'ring') {
       setVerifiedSoundCallId(event.data.callId)
+      void verifyLiveRing(event.data)
     }
   }, [currentUserId, verifyLiveRing])
 
