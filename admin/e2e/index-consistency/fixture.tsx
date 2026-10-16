@@ -64,12 +64,17 @@ const projects = Array.from({ length: count }, (_, index) => ({
     avatarEmoji: null, avatarAttachmentId: null, memberCount: 0, createdAt: stamp,
   } } : {}),
 }))
-const activity = Array.from({ length: count }, (_, index) => ({
-  rootMessageId: id(index), threadId: id(index + 100), threadTitle: `Conversation ${index + 1}`,
-  threadAgentId: null, channelId: id(500), channelLabel: 'Design', replyCount: 0, unread: false,
-  root: { id: id(index), content: `Question ${index + 1}`, createdAt: stamp },
-  latestReply: { id: id(index), content: `Question ${index + 1}`, createdAt: stamp },
-}))
+const activity = Array.from({ length: count }, (_, index) => {
+  const root = { id: id(index), threadId: id(index + 100), userId: id(900), role: 'user',
+    content: `Question ${index + 1}`, createdAt: stamp, attachmentCount: 0, reactions: [], replyCount: 1 }
+  const reply = { ...root, id: id(index + 200), rootMessageId: root.id, userId: id(901),
+    content: `Reply ${index + 1}`, createdAt: '2026-10-02T10:00:01.000Z', replyCount: 0 }
+  return {
+    rootMessageId: root.id, threadId: root.threadId, threadTitle: `Conversation ${index + 1}`,
+    threadAgentId: null, channelId: id(500), channelLabel: 'Design', replyCount: 1, unread: false,
+    root, latestReply: reply, recentReplies: [reply],
+  }
+})
 const syncItems = Array.from({ length: count }, (_, index) => ({
   id: id(index), group: 'contacts', sourceSide: 'hubspot', state: 'review',
   source: { id: String(index), label: `Contact ${index + 1}`, values: { name: `Contact ${index + 1}` },
@@ -91,7 +96,7 @@ const page = (path: string) => {
   const hasMore = offset + limit < count
   const meta = { total: count, hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null }
   if (path.startsWith('/api/threads/activity')) return {
-    data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor, unreadTotal: 0 }, meta,
+    data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor ?? undefined, unreadTotal: 0 }, meta,
   }
   if (path.startsWith('/api/hubspot-sync')) return {
     data: { items: syncItems.slice(offset, offset + limit), nextCursor: meta.nextCursor }, meta,
@@ -108,6 +113,8 @@ const page = (path: string) => {
 const client = {
   getPage: async (path: string) => page(path),
   get: async (path: string) => {
+    if (path === '/api/threads/activity/summary'
+      || path === '/api/direct-messages/unread/summary') return { unreadTotal: 0 }
     if (path.startsWith('/api/hubspot-sync/') && path.includes('/schema?')) return {
       groups: [{ group: 'contacts', deepcrm: [], hubspot: [], errorCode: null }],
     }

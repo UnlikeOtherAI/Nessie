@@ -21,9 +21,18 @@ denied humans. Existing disclosure-grant tests retain ownership of private
 lineage, expiry and granter revocation semantics.
 
 Run package tests through the registered focused Turbo gate with `DATABASE_URL`
-exported for the task's dedicated migrated database. Shared script/Turbo wiring
-is owned by the integration run. Do not run these tests against production or
-the shared development fixture. Cleanup is scoped to the fixture organization.
+exported for the task's dedicated migrated database:
+
+```sh
+pnpm exec turbo run test:interface-performance --filter=@nessie/api --filter=@nessie/runtime --concurrency=1
+```
+
+The admin gate also includes PERF-01's startup tests and runs after that
+predecessor is integrated. Shared script/Turbo wiring is owned by the integration
+run. Do not run these tests against production or the shared development fixture.
+Cleanup is scoped to the fixture organization. The signed-session route test
+uses production token admission, active session/refresh rows and the real routes
+and database; its actor is never supplied by the fixture.
 
 The local headless consumer scenarios are under
 `admin/e2e/interface-performance/scenarios/perf-03/`. They reuse the common
@@ -35,5 +44,16 @@ interaction. Leave it unset when capturing the frozen baseline's known budget.
 
 Real database timing/work/plan evidence and browser screenshots are stored
 outside worktrees under the integration run's durable `PERF-03` directory.
-Measurements remain pending until the shared Maxis lane and dedicated database
-are allocated. No timing claim is inferred from these controlled HTTP fixtures.
+The real database runner is `api/scripts/measure-thread-activity.ts`, invoked
+with `node --import tsx` and an absolute `--evidence` directory. It requires the
+exact allocated database `nessie_interface_perf_20261016_03`. It records five
+warm-ups and 30 alternating service-read samples at 1/25 inbox rows and 400
+replies per root, plus one structural query/materialization comparison with
+hidden replies and grants. The latter is explicitly not a latency sample.
+
+The dedicated database exists. Migration, focused gates, real measurements and
+desktop/phone screenshots remain pending the shared Maxis execution lane.
+No timing claim is inferred from the controlled HTTP fixtures. Existing mock
+consumers carry additive summary responses; index-consistency rows carry the
+rich root and recent replies. The separately owned read-cache fixture requires
+the same two summary responses in its integration change.

@@ -72,6 +72,8 @@ export const createOnboardingFixtures = () => {
       return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
+    if (pathname === '/api/threads/activity/summary'
+      || pathname === '/api/direct-messages/unread/summary') return { unreadTotal: 0 }
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/approvals/pending/count') return { count: 0 }
     if (pathname === '/api/personal-assistant') return null

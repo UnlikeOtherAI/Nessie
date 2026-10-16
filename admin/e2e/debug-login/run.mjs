@@ -71,6 +71,8 @@ const setup = async (authenticated, signedOutEarlier = false) => {
       || path === '/api/announcements/banner') return reply(null)
     if (path === '/api/direct-messages/unread') return reply({ items: [] })
     if (path === '/api/threads/activity') return reply({ hasMore: false, items: [], unreadTotal: 0 })
+    if (path === '/api/threads/activity/summary'
+      || path === '/api/direct-messages/unread/summary') return reply({ unreadTotal: 0 })
     if (path === '/api/news') return reply({ articles: [], notificationsMuted: false, unreadCount: 0 })
     if (path === '/api/alerts/summary') return reply({ assignedWork: { projects: {}, total: 0 },
       knowledge: { projects: {}, total: 0 }, unreadCount: 0 })
