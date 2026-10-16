@@ -9,6 +9,7 @@ import { MailProviderMark } from '../../../components/features/mailbox/MailProvi
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
+  type SidebarMenuChildren,
   type SidebarMenuGroup,
   type SidebarMenuItem,
   type SidebarMenuModel,
@@ -74,7 +75,7 @@ export type ClientsMenuList = { count: number; id: string; name: string }
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
-  stages: ReadonlyArray<{ count: number } & CommsLifecycleStage>
+  stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
   teamId: string
 }
 
@@ -106,6 +107,10 @@ export type ClientsMenuInput = {
    * has a CRM; nothing otherwise (inbox.md §2).
    */
   inboxStages?: ClientsMenuInboxStages | null
+  /** Keep the disclosure reachable before its first read, including when folded. */
+  inboxStageDoorway?: boolean
+  inboxStageState?: Exclude<SidebarMenuChildren, { status: 'ready' }> | undefined
+  recordsStageState?: Exclude<SidebarMenuChildren, { status: 'ready' }> | undefined
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   /** The team's lists, oldest first; absent until the read lands. */
@@ -138,6 +143,9 @@ export const buildClientsMenuModel = ({
   contactCounts,
   counts,
   inboxStages,
+  inboxStageDoorway,
+  inboxStageState,
+  recordsStageState,
   lifecycle,
   lists,
   mailboxes,
@@ -200,11 +208,12 @@ export const buildClientsMenuModel = ({
   // stage of the team's CRM, counting the open conversations it opens, under
   // the accounts. Without an account no conversation can be in a stage, so
   // the rows would open onto nothing.
-  const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0 && accounts.length > 0
+  const hasStageDoorway = inboxStageDoorway || inboxStageState || inboxStages?.stages.length
+  const stageQueues: SidebarMenuItem[] = hasStageDoorway && accounts.length > 0
     ? [{
         id: INBOX_LIFECYCLE_EXPANSION_ID, kind: 'fold', label: t.comms('navigation.lifecycle'),
         indentChildren: true, startsOpen: true,
-        children: { status: 'ready', items: inboxStages.stages.map((stage) =>
+        children: inboxStageState ?? { status: 'ready', items: (inboxStages?.stages ?? []).map((stage) =>
           queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
             stage.count)) },
       }]
@@ -302,10 +311,10 @@ export const buildClientsMenuModel = ({
       ...contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
       expansion: { id: RECORDS_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
         labels: { expand: t.comms('menu.expandRecords'), collapse: t.comms('menu.collapseRecords') } },
-      children: { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
+      children: recordsStageState ?? { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
         ...contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
           { stage: stage.key, team: lifecycle!.teamId, view: 'all' },
-          { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
+          stage.count === undefined ? undefined : { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
         leading: stageMark(stage),
       })) },
     },

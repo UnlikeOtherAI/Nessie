@@ -11,6 +11,7 @@ import {
   CommsConversationCountsSchema,
   CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
+  CommsOverviewStagesSchema,
   CommsOverviewQueueSchema,
   CommsOverviewTeamSchema,
   CommsOverviewTrendSchema,
@@ -146,6 +147,18 @@ export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
     placeholderData: undefined,
     queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
       `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
+    )),
+  })
+}
+
+/** Stage links and labels do not wait for customer-record counts. */
+export const useCommsStages = (teamId: string, enabled = true) => {
+  const api = useApiClient()
+  const identity = useCrmIdentity()
+  return useQuery({
+    queryKey: customerCommsKeys.stages(teamId, identity), enabled,
+    queryFn: async () => CommsOverviewStagesSchema.parse(await api.get(
+      `/api/comms/overview/stages?${withTeam({}, teamId)}`,
     )),
   })
 }
