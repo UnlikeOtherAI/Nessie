@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { renderNewsletterSignupPreviewDocument, type NewsletterSignupForm } from '@nessie/schemas'
+import {
+  renderNewsletterSignupPreviewDocument,
+  type NewsletterChallengeSettings,
+  type NewsletterSignupForm,
+} from '@nessie/schemas'
 
 import { TabBar } from '../../../../primitives/TabBar'
 import { EmailHtmlFrame } from '../email/EmailHtmlFrame'
@@ -19,12 +23,17 @@ const FRAME_WIDTH: Record<Width, number> = { desktop: 640, phone: 390 }
  * the embed code carries and the hosted page shows — so a change to a label,
  * a field or the look is seen here as it is made.
  */
-export const SignupFormPreview = ({ form, teamName }: { form: NewsletterSignupForm; teamName: string }) => {
+export const SignupFormPreview = ({ form, provider, teamName }: {
+  form: NewsletterSignupForm
+  /** The team's managed challenge provider, whose widget the preview draws when the form asks for it. */
+  provider: NewsletterChallengeSettings | null
+  teamName: string
+}) => {
   const { t } = useTranslation('commsNewsletter')
   const [width, setWidth] = useState<Width>('desktop')
   const html = useMemo(
-    () => renderNewsletterSignupPreviewDocument(publicFormView(form, teamName), signupOrigins()),
-    [form, teamName],
+    () => renderNewsletterSignupPreviewDocument(publicFormView(form, teamName, provider), signupOrigins()),
+    [form, provider, teamName],
   )
   const room = useRef<HTMLDivElement>(null)
   const [available, setAvailable] = useState(0)

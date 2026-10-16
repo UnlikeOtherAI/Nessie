@@ -489,7 +489,28 @@
     },
     "loading": "Načítání nastavení…",
     "loadFailed": "Nastavení se nepodařilo načíst.",
-    "saved": "Uloženo."
+    "saved": "Uloženo.",
+    "challenge": {
+      "title": "Spam protection",
+      "help": "Every form has built-in protection: a honeypot, a proof-of-work check, a minimum fill time, rate limits and confirmation by email. If you also want a managed challenge on some forms, enter your own provider's keys here; each form chooses whether to ask it.",
+      "row": "Managed challenge provider",
+      "provider": "Challenge provider",
+      "providerHelp": "Your own account with the provider; Nessie does not share one for every site.",
+      "none": "None",
+      "providers": {
+        "turnstile": "Cloudflare Turnstile",
+        "hcaptcha": "hCaptcha"
+      },
+      "siteKey": "Site key",
+      "siteKeyHelp": {
+        "turnstile": "From the widget in your Cloudflare dashboard. Add every site the form goes on to that widget's hostnames.",
+        "hcaptcha": "From your hCaptcha dashboard. A site key works on any site unless you restrict it there."
+      },
+      "secret": "Secret key",
+      "secretHelp": "Kept sealed and never shown again.",
+      "secretHeld": "A secret is held. Enter a new one only to replace it.",
+      "save": "Save protection"
+    }
   },
   "help": {
     "what": {
@@ -904,7 +925,9 @@
     "NEWSLETTER_SIGNUP_LINK_INVALID": "This link is not valid.",
     "NEWSLETTER_SIGNUP_NOT_FOUND": "This signup does not exist any more.",
     "NEWSLETTER_SIGNUP_NOT_PENDING": "Only somebody still to confirm can be sent the confirmation again.",
-    "NEWSLETTER_SIGNUP_TOO_MANY": "Too many attempts for now. Try again in a few minutes."
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Too many attempts for now. Try again in a few minutes.",
+    "NEWSLETTER_CHALLENGE_FAILED": "The challenge was not passed. Try again.",
+    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "No challenge provider is set up. Enter one under Newsletter settings first."
   },
   "audience": {
     "starting": "Zjišťuje se, kdo e-mail dostane…",
@@ -967,7 +990,54 @@
       "bouncedBody": "Newslettery tuto adresu zkusí znovu. Pokud se pošta zase nedoručí, bude znovu vynechána."
     },
     "undoFailed": "To se nepodařilo. Zkuste to znovu.",
-    "recent": "Poslední doručené newslettery"
+    "recent": "Poslední doručené newslettery",
+    "consent": {
+      "unknown": "The CRM could not say whether they may be sent marketing.",
+      "failed": "That could not be changed. Try again.",
+      "states": {
+        "not_confirmed": "Not confirmed",
+        "confirmed": "Confirmed",
+        "declined": "Declined"
+      },
+      "lines": {
+        "not_confirmed": "Never confirmed that they want marketing from you; newsletters still reach them. Last set {{when}} {{via}}.",
+        "not_confirmedUndated": "Never confirmed that they want marketing from you; newsletters still reach them.",
+        "confirmed": "Confirmed {{when}} {{via}}.",
+        "confirmedUndated": "Confirmed.",
+        "declined": "Declined {{when}} {{via}}; newsletters skip them.",
+        "declinedUndated": "Declined; newsletters skip them."
+      },
+      "via": {
+        "signup_form": "through a signup form",
+        "contact_form": "through a contact form",
+        "unsubscribe": "by unsubscribing",
+        "resubscribe": "by subscribing again",
+        "import": "at import",
+        "manual": "by a colleague"
+      },
+      "actions": {
+        "confirm": "Record consent…",
+        "decline": "Mark as declined",
+        "reset": "Mark as not confirmed"
+      },
+      "confirmDialog": {
+        "title": "Record consent",
+        "lead": "Only when you hold this person's consent to be sent marketing: a signed form, a written request, a ticked box.",
+        "reason": "Where the consent comes from",
+        "reasonHelp": "Kept on the record, for whoever asks later.",
+        "confirm": "Record consent"
+      },
+      "declineDialog": {
+        "title": "Mark as declined?",
+        "body": "Newsletters skip this person from now on, and the CRM's do-not-contact list holds it too.",
+        "confirm": "Mark as declined"
+      },
+      "resetDialog": {
+        "title": "Mark as not confirmed?",
+        "body": "They are no longer marked as having declined, so newsletters reach them again. Nothing is sent to ask them.",
+        "confirm": "Mark as not confirmed"
+      }
+    }
   },
   "door": {
     "sendToList": "Poslat tomuto seznamu newsletter",
@@ -1144,6 +1214,16 @@
         "redirect": "A page on your site",
         "url": "Web address",
         "urlHelp": "Starts with https://. The person is sent there the moment they confirm."
+      },
+      "protection": {
+        "title": "Protection",
+        "help": "Every form already has a honeypot, a proof-of-work check that bots fail silently, a minimum fill time and rate limits, and nobody is on the list before confirming. A managed challenge from a provider is extra, under your own keys.",
+        "challenge": "Managed challenge",
+        "challengeHelp": {
+          "turnstile": "Draws Cloudflare Turnstile above the button, under the site key entered in Settings. Add the site's address to the Turnstile widget in your Cloudflare account.",
+          "hcaptcha": "Draws hCaptcha above the button, under the site key entered in Settings."
+        },
+        "noProvider": "No provider is set up. Enter Turnstile or hCaptcha keys under Newsletter settings to offer a managed challenge."
       }
     },
     "fields": {
@@ -1249,7 +1329,12 @@
       "resent": "The confirmation email to {{email}} is on its way again.",
       "resendFailed": "The confirmation email could not be sent again.",
       "openRecord": "Open the contact",
-      "openRecordNamed": "Open {{name}}"
+      "openRecordNamed": "Open {{name}}",
+      "flags": {
+        "disposable": "Throwaway address",
+        "fast": "Filled in very fast",
+        "repeated": "Seen before today"
+      }
     },
     "public": {
       "missing": "This form does not exist any more. Ask the sender for a new link."

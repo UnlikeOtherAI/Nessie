@@ -9,6 +9,7 @@ import {
   type NewsletterSignupFormCreate,
   type NewsletterSignupFormUpdate,
   type NewsletterSignupPage,
+  type NewsletterConsentUpdate,
   type NewsletterSignupProperty,
 } from '@nessie/schemas'
 
@@ -157,5 +158,18 @@ export const useDeleteSignup = () => {
       api.delete(signupPath(formId, signupId), { delete: true }),
     onError: quiet,
     onSettled: refresh,
+  })
+}
+
+/** A colleague setting whether a person may be sent marketing, as themselves; the record's standing is read again. */
+export const useUpdateNewsletterConsent = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ recordId, update }: { recordId: string; update: NewsletterConsentUpdate }) =>
+      api.put(`/api/comms/newsletter/records/${encodeURIComponent(recordId)}/consent`, update),
+    onError: quiet,
+    onSettled: (_result, _error, { recordId }) =>
+      client.invalidateQueries({ queryKey: commsNewsletterKeys.record(recordId) }),
   })
 }

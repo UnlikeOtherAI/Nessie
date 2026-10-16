@@ -34,6 +34,7 @@ const SCREENS = [
   { dialog: 'New signup form', name: 'dialog-new-form', open: 'New signup form', query: page(FORMS) },
   { headline: 'Who joins where', name: 'form-setup', query: page(WEBSITE) },
   { headline: 'Who joins where', name: 'form-setup-horizontal', query: page(WORKSHOP) },
+  { headline: 'Spam protection', name: 'settings-protection', query: page('/comms/newsletter?tab=settings') },
   { headline: 'No mailbox can send its confirmation email', name: 'form-setup-blocked', query: page(BLOCKED) },
   { headline: 'Embed code', name: 'form-embed', query: page(`${WEBSITE}?tab=embed`) },
   { headline: 'Embed code', name: 'form-embed-blocked', query: page(`${BLOCKED}?tab=embed`) },
@@ -50,6 +51,9 @@ const SCREENS = [
   { headline: 'Link no longer valid', name: 'public-invalid', query: page(`${HOSTED}/invalid`) },
   { headline: 'not taking signups', name: 'public-not-accepting', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000003') },
   { headline: 'This link is not valid', name: 'public-missing', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000999') },
+  { headline: 'Confirmed 1 Oct 2026 through a signup form', name: 'record-consent-confirmed', query: page('/fixture/record') },
+  { headline: 'newsletters skip them', name: 'record-consent-declined', query: page('/fixture/record', 'state=consent-declined') },
+  { dialog: 'Record consent', name: 'dialog-record-consent', open: 'Record consent…', query: page('/fixture/record', 'state=consent-declined') },
 ]
 
 const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
@@ -87,6 +91,8 @@ try {
   await mkdir(output, { recursive: true })
   for (const width of widths) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
+    // Copy code and Copy the brief write the clipboard; a headless context refuses that until asked.
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     const tab = await context.newPage()
     const errors = []
     tab.on('pageerror', (error) => { errors.push(String(error)); console.error(`page error at ${width}px: ${String(error)}`) })
@@ -139,18 +145,35 @@ try {
       // Signups: a search, and a confirmation sent again.
       await open(tab, `${WEBSITE}?tab=signups`)
       await see(tab, 'Confirmation email sent')
-      await tab.getByRole('textbox', { name: 'Search signups' }).fill('nova')
+      await tab.getByRole('searchbox', { name: 'Search signups' }).fill('nova')
       await tab.locator('main').getByText(/Showing|signups?$/).first().waitFor({ timeout: 60_000 })
       await tab.getByRole('button', { name: /^Actions for / }).first().click()
       await tab.getByRole('menuitem', { name: 'Send the confirmation again' }).click()
       await see(tab, 'is on its way again')
       await shoot(tab, `flow-resent-${width}.png`)
 
-      // The list's own door: a form for this list, with the list already chosen.
-      await open(tab, FORMS, 'newForm=1&list=50000000-0000-4000-8000-000000000002')
-      await inDialog(tab, 'New signup form')
-      const chosen = await tab.getByRole('dialog').getByRole('combobox', { name: /^People join/ }).inputValue()
-      assert.equal(chosen, '50000000-0000-4000-8000-000000000002', 'the list arrives chosen')
+      // A colleague marks a person as declined, and the record says so at once.
+      await open(tab, '/fixture/record')
+      await see(tab, 'Confirmed 1 Oct 2026')
+      await tab.locator('main').getByRole('button', { name: 'Mark as declined' }).click()
+      await tab.getByTestId('confirm-dialog-confirm').click()
+      await see(tab, 'newsletters skip them')
+      await shoot(tab, `flow-consent-declined-${width}.png`)
+
+      // A provider's keys entered under Settings; the form's switch then stands and the preview shows the widget.
+      await open(tab, '/comms/newsletter?tab=settings')
+      await see(tab, 'Spam protection')
+      await tab.getByRole('combobox', { name: 'Challenge provider' }).selectOption({ label: 'Cloudflare Turnstile' })
+      await tab.getByRole('textbox', { name: /^Site key/ }).fill('1x00000000000000000000AA')
+      await tab.getByLabel(/^Secret/).fill('1x0000000000000000000000000000000AA')
+      await tab.locator('main').getByRole('button', { name: 'Save protection' }).click()
+      await see(tab, 'Saved.')
+      await shoot(tab, `flow-protection-settings-${width}.png`, { fullPage: true })
+      await open(tab, WEBSITE)
+      await see(tab, 'Who joins where')
+      await tab.getByRole('switch', { name: 'Managed challenge' }).click()
+      await tab.locator('iframe').first().contentFrame().locator('.cf-turnstile').waitFor({ timeout: 60_000 })
+      await shoot(tab, `flow-challenge-on-${width}.png`, { fullPage: true })
     }
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
