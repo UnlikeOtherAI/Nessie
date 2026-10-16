@@ -32,6 +32,8 @@ type FinderStatusBarProps = {
    * is being told to use.
    */
   message?: string | null
+  /** A pending or refused read has no trustworthy item count. */
+  readState?: 'loading' | 'error' | 'ready'
   /** Rows in the active column. */
   itemCount: number
   /** Selected rows in the active column; 0 says nothing. */
@@ -65,17 +67,20 @@ export const FinderStatusBar = ({
   children,
   itemCount,
   message = null,
+  readState = 'ready',
   more = false,
   selectedCount = 0,
   showStorage,
   truncated = false,
 }: FinderStatusBarProps) => (
-  <div className="finder-status-bar text-xs" data-finder-status-bar>
+  <div aria-busy={readState === 'loading'} className="finder-status-bar text-xs" data-finder-status-bar>
     <span
-      className={message ? 'min-w-0 truncate text-[color:var(--danger-text)]' : 'min-w-0 truncate'}
+      className={message || readState === 'error' ? 'min-w-0 truncate text-[color:var(--danger-text)]' : 'min-w-0 truncate'}
       data-finder-status-message={message ? 'true' : undefined}
     >
-      {message ?? itemLine(itemCount, selectedCount, more, truncated)}
+      {message ?? (readState === 'loading' ? finderText('loadingDocuments', 'Loading documents…')
+        : readState === 'error' ? finderText('couldNotLoadYourDocuments', 'Could not load your documents.')
+          : itemLine(itemCount, selectedCount, more, truncated))}
     </span>
     {children ? <span className="min-w-0 flex-1">{children}</span> : null}
     {showStorage ? <StorageUsageMeter /> : null}

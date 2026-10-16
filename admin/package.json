@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "test:e2e:channel-menu-loading": "node e2e/channel-menu-loading/run.mjs",
+    "test:documents-menu-loading": "node scripts/run-tests.mjs unit test/prewarm.test.ts",
+    "test:ui:documents-menu-loading": "node scripts/run-tests.mjs ui test/knowledge-displayed-space.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts",
     "test:live-entitlements": "node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
     "test:ui:live-entitlements": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts",
     "test:e2e:live-entitlements": "node --import tsx e2e/live-entitlements/run.mjs",

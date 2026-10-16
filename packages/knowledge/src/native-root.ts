@@ -5,6 +5,7 @@ import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import { canWriteSpace, type SpaceViewer } from './access.js'
 import { ensureMyDocsSpace, ensureProjectDocumentsSpace } from './provisioning.js'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from './types.js'
+import { mapSpace, spaceInclude } from './native-mappers.js'
 
 /**
  * The Finder's root column in one read: My Documents, one row per project the
@@ -154,11 +155,29 @@ export const buildKnowledgeRoot = async (
     }),
   ])
 
-  // Every listed project gets its Documents folder here rather than on first
-  // open: ensureProjectDocumentsSpace is idempotent and advisory-locked, so a
-  // repeat read finds the row and two concurrent reads cannot double-create.
+  // Existing folders are a single read, including membership facts. Only a
+  // missing folder enters the advisory-locked ensure: concurrent first reads
+  // still cannot create two, while returning users avoid one transaction and
+  // one follow-up space read per project.
+  const existing = projects.length === 0 ? [] : await prisma.knowledgeSpace.findMany({
+    where: {
+      organizationId: input.organizationId,
+      projectId: { in: projects.map((project) => project.id) },
+      visibility: 'project',
+      deletedAt: null,
+      metadata: { path: ['projectDocuments'], equals: true },
+    },
+    include: spaceInclude,
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  })
+  const projectSpaceIdByProjectId = new Map<string, string>()
+  for (const space of existing) {
+    if (!projectSpaceIdByProjectId.has(space.projectId)) {
+      projectSpaceIdByProjectId.set(space.projectId, space.id)
+    }
+  }
   const ensured = await mapInBatches(
-    projects,
+    projects.filter((project) => !projectSpaceIdByProjectId.has(project.id)),
     ROOT_PROVISION_BATCH,
     async (project) => ({
       projectId: project.id,
@@ -169,11 +188,10 @@ export const buildKnowledgeRoot = async (
       })).spaceId,
     }),
   )
-  const projectSpaceIdByProjectId = new Map(
-    ensured.map((entry) => [entry.projectId, entry.spaceId]),
-  )
+  for (const entry of ensured) projectSpaceIdByProjectId.set(entry.projectId, entry.spaceId)
 
   const readableById = new Map(sharedPage.data.map((space) => [space.id, space]))
+  for (const space of existing) readableById.set(space.id, mapSpace(space))
   const projectNames = new Map(projects.map((project) => [project.id, project.name]))
   // A project's Documents space may exist without being in the capped page, so
   // load the ones that belong to a project row directly.
