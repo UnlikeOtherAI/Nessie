@@ -63,6 +63,8 @@ export const RATE_LIMIT_BUCKETS = {
   newsletterSubscribeIp: 'newsletter.subscribe.ip',
   newsletterSubscribeForm: 'newsletter.subscribe.form',
   newsletterSignupAddress: 'newsletter.signup.address',
+  newsletterSubscribePlainIp: 'newsletter.subscribe.plain_ip',
+  newsletterSignupAddressDay: 'newsletter.signup.address_day',
 } as const
 
 export type RateLimitBucketName = keyof typeof RATE_LIMIT_BUCKETS

@@ -4,6 +4,7 @@ import {
   NEWSLETTER_SIGNUP_EMAIL_TAG,
   NEWSLETTER_SIGNUP_WORDS,
   NewsletterSubscribeInputSchema,
+  type NewsletterSignupFlag,
   type NewsletterSignupSource,
   type NewsletterSignupWords,
   type NewsletterSubscribeResult,
@@ -14,14 +15,20 @@ import {
   newsletterSignupFormBlock,
   newsletterSignupFormFields,
   newsletterSignupFormLanguage,
+  newsletterSignupFormManagedChallenge,
   newsletterSignupIsBot,
   readNewsletterSubscribe,
   recordNewsletterSignup,
 } from '@nessie/team-admin'
 
+import { isDisposableEmailDomain } from 'disposable-email-domains-js'
+import { getDomain } from 'tldts'
+
 import { rateLimitForRules, type RateLimitBucketName } from '../../../routes/auth-rate-limit.js'
 import type { RateLimiter } from '../../rate-limit.js'
 import { canonicalizeIpIdentity } from '../../rate-limit-identity.js'
+import { PUBLIC_FORM_FAST_MS, spendPublicFormSolution } from './form-challenge.js'
+import { MANAGED_CHALLENGE_FIELDS, verifyManagedChallenge, type ManagedChallengeFetch } from './managed-challenge.js'
 
 /**
  * A submit to a signup form, from a site or the hosted page
@@ -45,8 +52,14 @@ export type NewsletterSubscribeAnswer = {
 }
 
 export type NewsletterSubscribeDeps = {
+  /** What the proof of work is signed with: the API's own auth secret. */
+  authSecret: string
+  /** Tests answer for Turnstile and hCaptcha here. */
+  fetchImpl?: ManagedChallengeFetch
   prisma: PrismaClient
   rateLimiter: RateLimiter
+  /** The team's managed-challenge secret, unsealed from its reference; null when it is gone. */
+  resolveSecret: (ref: string) => Promise<string | null>
   rules: NessieConfig['api']['rateLimit']
 }
 
@@ -74,12 +87,39 @@ const refused = (
   result: { field, msg: NEWSLETTER_SIGNUP_WORDS[language].errors[error], result: 'error' },
 })
 
+/** A provider's token and an ALTCHA payload are a few kilobytes at most. */
+const CHECK_FIELD_CHARACTERS = 8_192
+
+/** The fields a submit carries for its checks, not for the form: read before the form's own schema. */
+const CHECK_FIELDS = new Set(['altcha', ...Object.values(MANAGED_CHALLENGE_FIELDS)])
+
+const splitChecks = (body: unknown): { checks: Record<string, string>; fields: unknown } => {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { checks: {}, fields: body ?? {} }
+  const checks: Record<string, string> = {}
+  const fields: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(body)) {
+    if (!CHECK_FIELDS.has(key)) fields[key] = value
+    else if (typeof value === 'string' && value.length <= CHECK_FIELD_CHARACTERS) checks[key] = value
+  }
+  return { checks, fields }
+}
+
+/** A throwaway address, by its registrable domain, so a subdomain of one is one too. */
+export const isDisposableAddress = (email: string): boolean => {
+  const domain = email.slice(email.lastIndexOf('@') + 1)
+  const registrable = getDomain(domain)
+  return isDisposableEmailDomain(domain) || (registrable !== null && isDisposableEmailDomain(registrable))
+}
+
 /**
- * One submit, in the plan's order: the form takes signups; the honeypot is
- * empty (a filled one is answered as a success and nothing is kept); the
- * place and the form are within their limits; the address is one a mail
- * server takes; every field is filled as the form asks. Then the address's
- * one row: a new signup, the same one again, or somebody already in.
+ * One submit, in the order its layers meet it (docs/standards/newsletter.md
+ * → "Keeping the forms clean"): the form takes signups; the honeypot is empty
+ * (a filled one is answered as a success and nothing is kept); the place and
+ * the form are within their limits — tighter for a post with no solved
+ * challenge, which is the plain form with no script; the proof of work, when
+ * posted, is genuine, unspent and not too quick; the team's managed
+ * challenge, when the form asks it, passed; the address is one a mail server
+ * takes; every field is filled as the form asks. Then the address's one row.
  */
 export const subscribeToNewsletterForm = async (
   deps: NewsletterSubscribeDeps,
@@ -96,13 +136,16 @@ export const subscribeToNewsletterForm = async (
   const language = newsletterSignupFormLanguage(form)
   const words = NEWSLETTER_SIGNUP_WORDS[language]
   if (newsletterSignupFormBlock(form)) return refused(form.id, language, 'notAccepting')
-  const parsed = NewsletterSubscribeInputSchema.safeParse(input.body ?? {})
+  const { checks, fields } = splitChecks(input.body)
+  const parsed = NewsletterSubscribeInputSchema.safeParse(fields)
   if (!parsed.success) return refused(form.id, language, 'failed')
   const typed = parsed.data
   const accepted = (already: boolean, email: string): NewsletterSubscribeAnswer => ({
     formId: form.id,
     outcome: { already, email, kind: 'accepted' },
-    result: { field: null, msg: already ? words.alreadySubscribed : form.successMessage || words.almostFinished, result: 'success' },
+    result: {
+      field: null, msg: already ? words.alreadySubscribed : form.successMessage || words.almostFinished, result: 'success',
+    },
   })
   if (newsletterSignupIsBot(form.id, typed)) return accepted(false, (typed[NEWSLETTER_SIGNUP_EMAIL_TAG] ?? '').trim())
 
@@ -110,19 +153,49 @@ export const subscribeToNewsletterForm = async (
     const { bucket, rule } = rateLimitForRules(deps.rules, name)
     return !(await deps.rateLimiter.check(bucket, rule, identity)).limited
   }
-  // A place that is over its limit does not spend the form's.
-  if (!await limit('newsletterSubscribeIp', `ip:${canonicalizeIpIdentity(input.ip)}`)
+  const altcha = checks.altcha
+  const place = `ip:${canonicalizeIpIdentity(input.ip)}`
+  // A place that is over its limit does not spend the form's; a challenge never lifts either.
+  if (!await limit(altcha === undefined ? 'newsletterSubscribePlainIp' : 'newsletterSubscribeIp', place)
     || !await limit('newsletterSubscribeForm', `form:${form.id}`)) {
     return refused(form.id, language, 'tooMany')
   }
 
+  const managed = newsletterSignupFormManagedChallenge(form)
+  let fast = false
+  if (altcha !== undefined) {
+    const spent = await spendPublicFormSolution(deps.prisma, { altcha, authSecret: deps.authSecret, formId: form.id })
+    if (!spent.spent) return refused(form.id, language, 'challenge')
+    fast = spent.elapsedMs < PUBLIC_FORM_FAST_MS
+  } else if (managed) {
+    // A form that asks for a managed challenge is never offered to a post that skipped the script.
+    return refused(form.id, language, 'challenge')
+  }
+  const page = newsletterSubscribePage(input.headers, input.adminOrigin)
+  if (managed) {
+    const secret = await deps.resolveSecret(managed.secretRef)
+    const passed = secret !== null && await verifyManagedChallenge({
+      originHost: input.headers.origin ? page.pageOrigin : null,
+      provider: managed.provider,
+      remoteIp: input.ip,
+      secret,
+      siteKey: managed.siteKey,
+      token: checks[MANAGED_CHALLENGE_FIELDS[managed.provider]],
+      ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+    })
+    if (!passed) return refused(form.id, language, 'challenge')
+  }
+
   const reading = readNewsletterSubscribe(newsletterSignupFormFields(form), typed)
   if (reading.kind === 'refused') return refused(form.id, language, reading.refusal, reading.field)
+  const flags: NewsletterSignupFlag[] = [
+    ...(isDisposableAddress(reading.email) ? ['disposable' as const] : []),
+    ...(fast ? ['fast' as const] : []),
+  ]
+  const address = `address:${reading.email}`
   const recorded = await recordNewsletterSignup(deps.prisma, form, {
-    email: reading.email,
-    values: reading.values,
-    ...newsletterSubscribePage(input.headers, input.adminOrigin),
-  }, () => limit('newsletterSignupAddress', `address:${reading.email}`))
+    email: reading.email, flags, values: reading.values, ...page,
+  }, async () => await limit('newsletterSignupAddress', address) && limit('newsletterSignupAddressDay', address))
   if (recorded === 'bounced') return refused(form.id, language, 'email', NEWSLETTER_SIGNUP_EMAIL_TAG)
   if (recorded === 'tooMany') return refused(form.id, language, 'tooMany')
   return accepted(recorded === 'already', reading.email)

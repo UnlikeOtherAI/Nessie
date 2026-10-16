@@ -1,6 +1,7 @@
 import { Prisma, type NewsletterSignup as SignupRow, type PrismaClient } from '@prisma/client'
 import {
   NewsletterSignupBlockSchema,
+  NewsletterSignupFlagSchema,
   NewsletterSignupStateSchema,
   type NewsletterSignup,
   type NewsletterSignupPage,
@@ -70,6 +71,10 @@ const signupView = (
     confirmedAt: row.confirmedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     email: row.email,
+    flags: row.flags.flatMap((flag) => {
+      const parsed = NewsletterSignupFlagSchema.safeParse(flag)
+      return parsed.success ? [parsed.data] : []
+    }),
     formId: row.formId,
     id: row.id,
     name: typedName(values, nameTags),

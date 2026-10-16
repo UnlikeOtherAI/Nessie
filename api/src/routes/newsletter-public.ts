@@ -15,7 +15,10 @@ import {
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { registerNewsletterSignupPublicRoutes } from './newsletter-signup-public.js'
+import {
+  registerNewsletterSignupPublicRoutes,
+  type NewsletterSignupPublicOptions,
+} from './newsletter-signup-public.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -57,7 +60,11 @@ const multipartField = (body: Buffer, contentType: string, name: string): string
   return null
 }
 
-export const registerNewsletterPublicRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerNewsletterPublicRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  options: NewsletterSignupPublicOptions = {},
+): void => {
   const { authSecret, fileService, prisma } = deps
   const gone = (reply: FastifyReply): FastifyReply => reply.code(404).send()
   const linkInvalid = (reply: FastifyReply): FastifyReply =>
@@ -176,5 +183,5 @@ export const registerNewsletterPublicRoutes = (app: FastifyInstance, deps: Route
     )
   })
 
-  registerNewsletterSignupPublicRoutes(app, deps)
+  registerNewsletterSignupPublicRoutes(app, deps, options)
 }

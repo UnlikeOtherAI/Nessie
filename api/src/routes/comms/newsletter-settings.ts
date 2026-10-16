@@ -118,7 +118,7 @@ export const registerCommsNewsletterSettingsRoutes = (
     if (!actor || !body || !scope) return reply
     try {
       if (body.picturesFolder) await requireReadableFolder(actor, body.picturesFolder.spaceId)
-      return createApiResponse(NewsletterSettingsSchema.parse(await updateSettings(prisma, actor, scope, body)))
+      return createApiResponse(NewsletterSettingsSchema.parse(await updateSettings(prisma, actor, scope, body, deps.mcpSecretStore)))
     } catch (error) { return context.fail(reply, error) }
   })
 
