@@ -5,6 +5,7 @@ import { RequestLedger, safeRequestUrl } from '../e2e/interface-performance/harn
 import { compareResults, distribution } from '../e2e/interface-performance/harness/statistics.mjs'
 import { validateScenario } from '../e2e/interface-performance/harness/fixture-contract.mjs'
 import { createDatabaseMeasurement } from '../e2e/interface-performance/harness/database-measurement.mjs'
+import { measureScenario } from '../e2e/interface-performance/harness/browser-measurement.mjs'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import { installBaselineFixture, spaceId } from '../e2e/interface-performance/scenarios/perf-00/baseline-fixture.mjs'
 
@@ -128,4 +129,31 @@ test('the controlled Documents space satisfies the actual public response schema
     data = result.json.data
   } }, request)
   assert.equal(KnowledgeSpaceResponseSchema.parse(data).id, spaceId)
+})
+
+test('repeated warm measurements retire socket observers and count each frame once', async () => {
+  const page = Object.assign(new EventEmitter(), {
+    evaluate: async (_callback: unknown, boundary?: unknown) => boundary ? [] : { timeOrigin: 0, now: 0 },
+    waitForTimeout: async () => {},
+  })
+  let detached = 0
+  const context = { newCDPSession: async () => Object.assign(new EventEmitter(), {
+    send: async () => ({ metrics: [{ name: 'TaskDuration', value: 0 }, { name: 'ScriptDuration', value: 0 }] }),
+    detach: async () => { detached += 1 },
+  }) }
+  for (let index = 0; index < 35; index += 1) {
+    const socket = new EventEmitter()
+    const result = await measureScenario({ page, context, fixture: {}, baseURL: 'http://fixture',
+      profile: 'standard', viewport: 'desktop', scenario: { settleMs: 0, run: async () => {
+        page.emit('websocket', socket)
+        socket.emit('framesent', { payload: 'a' })
+        socket.emit('framereceived', { payload: '👍' })
+      } } })
+    assert.deepEqual(result.traffic, { websocketSent: 1, websocketReceived: 1,
+      websocketBytes: 5, eventSourceMessages: 0 })
+    assert.equal(page.listenerCount('websocket'), 0)
+    assert.equal(socket.listenerCount('framesent'), 0)
+    assert.equal(socket.listenerCount('framereceived'), 0)
+  }
+  assert.equal(detached, 35)
 })
