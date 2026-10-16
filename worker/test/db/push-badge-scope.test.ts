@@ -26,36 +26,41 @@ const readLiveTeams = (localTeamIds: string[]) => async (
 runDatabaseTest('push badge counts current-team messages and alerts only', async () => {
   const prisma = new PrismaClient()
   const externalOrgId = `uoa-org-${randomUUID()}`
-  const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `Badge ${randomUUID()}` },
-  })
-  const recipient = await prisma.user.create({
-    data: { displayName: 'Recipient', email: `badge-${randomUUID()}@example.test` },
-  })
-  const author = await prisma.user.create({
-    data: { displayName: 'Author', email: `badge-author-${randomUUID()}@example.test` },
-  })
-  const makeTeam = async (label: string, externalTeamId: string) => {
-    const anchor = await prisma.project.create({
-      data: { name: `${label} anchor`, organizationId: organization.id },
-    })
-    const team = await prisma.team.create({
-      data: {
-        externalOrgId,
-        externalTeamId,
-        name: label,
-        projectId: anchor.id,
-      },
-    })
-    const project = await prisma.project.create({
-      data: { name: `${label} project`, organizationId: organization.id, teamId: team.id },
-    })
-    return { project, team }
-  }
-  const current = await makeTeam('Current', `team-current-${randomUUID()}`)
-  const sibling = await makeTeam('Sibling', `team-sibling-${randomUUID()}`)
+  let organizationId: string | undefined
+  const userIds: string[] = []
 
   try {
+    const organization = await prisma.organization.create({ data: { externalOrgId } })
+    organizationId = organization.id
+    const recipient = await prisma.user.create({
+      data: { displayName: null, email: null, uoaSub: `recipient-${randomUUID()}` },
+    })
+    const author = await prisma.user.create({
+      data: { displayName: null, email: null, uoaSub: `author-${randomUUID()}` },
+    })
+    userIds.push(recipient.id, author.id)
+    await prisma.organizationPrincipal.createMany({
+      data: [recipient, author].map((user) => ({
+        organizationId: organization.id,
+        userId: user.id,
+        uoaSub: user.uoaSub,
+      })),
+    })
+    const makeTeam = async (label: string, externalTeamId: string) => {
+      const anchor = await prisma.project.create({
+        data: { name: null, organizationId: organization.id },
+      })
+      const team = await prisma.team.create({
+        data: { externalOrgId, externalTeamId, name: null, projectId: anchor.id },
+      })
+      const project = await prisma.project.create({
+        data: { name: `${label} project`, organizationId: organization.id, teamId: team.id },
+      })
+      return { project, team }
+    }
+    const current = await makeTeam('Current', `team-current-${randomUUID()}`)
+    const sibling = await makeTeam('Sibling', `team-sibling-${randomUUID()}`)
+
     for (const project of [current.project, sibling.project]) {
       await prisma.projectMember.create({ data: { projectId: project.id, userId: recipient.id } })
     }
@@ -125,33 +130,43 @@ runDatabaseTest('push badge counts current-team messages and alerts only', async
     )
     assert.equal(revoked, 0, 'a current directory with no entitled teams yields an empty badge')
   } finally {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.deleteMany({ where: { id: { in: [recipient.id, author.id] } } })
-    await prisma.$disconnect()
+    try {
+      if (organizationId) {
+        await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
+      }
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } }).catch(() => undefined)
+    } finally {
+      await prisma.$disconnect()
+    }
   }
 })
 
 runDatabaseTest('local push badge applies the same per-team scope and membership predicate', async () => {
   const prisma = new PrismaClient()
-  const organization = await prisma.organization.create({ data: { name: `Local badge ${randomUUID()}` } })
-  const recipient = await prisma.user.create({
-    data: { displayName: 'Recipient', email: `local-badge-${randomUUID()}@example.test` },
-  })
-  const author = await prisma.user.create({
-    data: { displayName: 'Author', email: `local-badge-author-${randomUUID()}@example.test` },
-  })
-  const makeTeam = async (label: string) => {
-    const anchor = await prisma.project.create({ data: { name: `${label} anchor`, organizationId: organization.id } })
-    const team = await prisma.team.create({ data: { name: label, projectId: anchor.id } })
-    const project = await prisma.project.create({
-      data: { name: `${label} project`, organizationId: organization.id, teamId: team.id },
-    })
-    return { project, team }
-  }
-  const current = await makeTeam('Current')
-  const sibling = await makeTeam('Sibling')
+  let organizationId: string | undefined
+  const userIds: string[] = []
 
   try {
+    const organization = await prisma.organization.create({ data: { name: `Local badge ${randomUUID()}` } })
+    organizationId = organization.id
+    const recipient = await prisma.user.create({
+      data: { displayName: 'Recipient', email: `local-badge-${randomUUID()}@example.test` },
+    })
+    const author = await prisma.user.create({
+      data: { displayName: 'Author', email: `local-badge-author-${randomUUID()}@example.test` },
+    })
+    userIds.push(recipient.id, author.id)
+    const makeTeam = async (label: string) => {
+      const anchor = await prisma.project.create({ data: { name: `${label} anchor`, organizationId: organization.id } })
+      const team = await prisma.team.create({ data: { name: label, projectId: anchor.id } })
+      const project = await prisma.project.create({
+        data: { name: `${label} project`, organizationId: organization.id, teamId: team.id },
+      })
+      return { project, team }
+    }
+    const current = await makeTeam('Current')
+    const sibling = await makeTeam('Sibling')
+
     await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: recipient.id } })
     await prisma.teamMember.create({ data: { teamId: current.team.id, userId: recipient.id } })
     for (const project of [current.project, sibling.project]) {
@@ -203,8 +218,13 @@ runDatabaseTest('local push badge applies the same per-team scope and membership
     await prisma.teamMember.deleteMany({ where: { teamId: current.team.id, userId: recipient.id } })
     assert.equal(await loadPushBadgeCount(prisma as unknown as PushBadgePrisma, input, localDecision), 0)
   } finally {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.deleteMany({ where: { id: { in: [recipient.id, author.id] } } })
-    await prisma.$disconnect()
+    try {
+      if (organizationId) {
+        await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
+      }
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } }).catch(() => undefined)
+    } finally {
+      await prisma.$disconnect()
+    }
   }
 })
