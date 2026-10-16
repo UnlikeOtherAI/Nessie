@@ -131,6 +131,7 @@
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
+    "@nessie/website-chat": "workspace:*",
     "@nessie/worker": "workspace:*",
     "@nessie/xero-connect": "workspace:*",
     "@prisma/client": "^6.17.1",

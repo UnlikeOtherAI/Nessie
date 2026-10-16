@@ -340,6 +340,9 @@ importers:
       '@nessie/team-admin':
         specifier: workspace:*
         version: link:../packages/team-admin
+      '@nessie/website-chat':
+        specifier: workspace:*
+        version: link:../packages/website-chat
       '@nessie/worker':
         specifier: workspace:*
         version: link:../worker
