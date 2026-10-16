@@ -22,5 +22,10 @@ export const validateScenario = (scenario) => {
   if (typeof scenario.prepare !== 'function' || typeof scenario.run !== 'function') {
     throw new Error('Scenario must provide prepare and run functions')
   }
+  for (const [name, minimum] of [['samples', 1], ['warmups', 0]]) {
+    if (scenario[name] !== undefined && (!Number.isInteger(scenario[name]) || scenario[name] < minimum)) {
+      throw new Error(`Scenario ${name} must be an integer >= ${minimum}`)
+    }
+  }
   return scenario
 }

@@ -14,6 +14,7 @@ const { values } = parseArgs({ options: {
   ticket: { type: 'string', default: 'PERF-00' }, mode: { type: 'string', default: 'capture' },
   evidence: { type: 'string' }, baseline: { type: 'string' }, candidate: { type: 'string' },
   samples: { type: 'string', default: '30' }, warmups: { type: 'string', default: '5' },
+  timeout: { type: 'string', default: '60000' },
   profile: { type: 'string', default: 'standard' }, viewport: { type: 'string', default: 'all' },
   scenario: { type: 'string' }, 'base-url': { type: 'string' },
   'baseline-url': { type: 'string' }, 'baseline-revision': { type: 'string' },
@@ -28,18 +29,23 @@ const numeric = (key, minimum) => {
 }
 const samples = numeric('samples', 1)
 const warmups = numeric('warmups', 0)
+const timeout = numeric('timeout', 1)
 assert.ok(['capture', 'compare'].includes(values.mode), 'mode must be capture or compare')
+if (values.mode === 'compare') {
+  assert.ok(values.baseline || values['baseline-url'], 'Compare needs --baseline or --baseline-url')
+}
+if (values['baseline-url']) assert.ok(values['baseline-revision'], 'Alternating runs need --baseline-revision')
 assert.ok(values.evidence && isAbsolute(values.evidence), '--evidence must be an absolute durable directory')
 const evidence = resolve(values.evidence)
 assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'Evidence must live outside this worktree')
 assert.ok(!evidence.replaceAll('\\', '/').includes('/.worktrees/'), 'Evidence cannot live in another worktree')
 assert.ok(profiles[values.profile], 'unknown profile')
 assert.ok(values.viewport === 'all' || VIEWPORTS[values.viewport], 'unknown viewport')
-assert.equal(process.env.NAV_E2E_HEADED, undefined, 'performance evaluations run headless')
+assert.notEqual(process.env.NAV_E2E_HEADED, '1', 'performance evaluations run headless')
 await mkdir(evidence, { recursive: true })
 
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim()
-const revision = values['product-revision'] ?? git('rev-parse', 'HEAD')
+const revision = values['product-revision'] ?? values.candidate ?? git('rev-parse', 'HEAD')
 const report = { schemaVersion: 1, createdAt: new Date().toISOString(),
   evaluatorRevision: git('rev-parse', 'HEAD'), evaluatorTree: git('rev-parse', 'HEAD^{tree}'),
   evaluatorDirty: Boolean(git('status', '--porcelain')), productRevision: revision,
@@ -84,11 +90,17 @@ try {
   const baseURL = values['base-url'] ?? ADMIN_URL
   const html = await fetch(baseURL).then((response) => response.text())
   assert.equal(html.includes('@vite/client'), adminMode() === 'dev', 'Server build mode must match requested mode')
+  if (values['baseline-url']) {
+    const baselineHtml = await fetch(values['baseline-url']).then((response) => response.text())
+    assert.equal(baselineHtml.includes('@vite/client'), adminMode() === 'dev', 'Baseline build mode must match')
+  }
   browser = await launchBrowser()
   report.browser = browser.version()
   const viewports = values.viewport === 'all' ? ['desktop', 'phone'] : [values.viewport]
   for (const scenario of scenarios) for (const viewport of viewports) {
-    for (let index = -warmups; index < samples; index += 1) {
+    const scenarioSamples = scenario.samples ?? samples
+    const scenarioWarmups = scenario.warmups ?? warmups
+    for (let index = -scenarioWarmups; index < scenarioSamples; index += 1) {
       const targets = values['baseline-url']
         ? [{ label: 'baseline', url: values['baseline-url'] }, { label: 'candidate', url: baseURL }]
         : [{ label: 'candidate', url: baseURL }]
@@ -99,7 +111,9 @@ try {
         }, hasTouch: VIEWPORTS[viewport].hasTouch, deviceScaleFactor: 2, locale: 'en-GB' })
         await installLongTaskObserver(context)
         const page = await context.newPage()
-        page.setDefaultTimeout(60_000)
+        const pageErrors = []
+        page.on('pageerror', (error) => pageErrors.push(error.name))
+        page.setDefaultTimeout(timeout)
         page.setDefaultNavigationTimeout(120_000)
         const run = { scenario: scenario.id, ticket: scenario.ticket, fixtureMode: scenario.fixtureMode,
           description: scenario.description, viewport, profile: values.profile, target: target.label,
@@ -108,8 +122,10 @@ try {
         try {
           const fixture = await scenario.prepare({ page, context, baseURL: target.url,
             profile: values.profile, viewport })
+          if (fixture?.evidence) run.fixture = fixture.evidence
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
+          assert.deepEqual(pageErrors, [], 'Scenario must have no browser page errors')
           if (index === 0) await page.screenshot({ path: resolve(evidence,
             `${scenario.id}-${viewport}-${target.label}.png`), animations: 'disabled', fullPage: true })
         } catch (error) {
@@ -118,9 +134,11 @@ try {
           run.errorType = error.name
           await page.screenshot({ path: resolve(evidence, `${scenario.id}-${viewport}-failure.png`) }).catch(() => {})
           console.error(`${scenario.id}/${viewport}/${index}: ${error.name}`)
+          if (scenario.fixtureMode === 'mock-http') console.error(error.message)
           process.exitCode = 1
         } finally {
           report.runs.push(run)
+          run.pageErrorTypes = pageErrors
           await context.close()
           await save()
         }
@@ -131,9 +149,13 @@ try {
   if (values.baseline) {
     const baseline = JSON.parse(await readFile(values.baseline, 'utf8'))
     report.comparison = compareResults(baseline, report)
-    if (values.mode === 'compare') assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
+    if (values.mode === 'compare') {
+      assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
+      assert.equal(baseline.host.hostname, report.host.hostname, 'Compare the same host')
+      assert.equal(baseline.browser, report.browser, 'Compare the same browser version')
+      assert.equal(baseline.protocol.profile, report.protocol.profile, 'Compare the same throttle profile')
+    }
   }
-  if (values.candidate) report.limitations.push('--candidate is metadata only; current checkout supplies candidate code.')
 } finally {
   await save()
   await browser?.close()

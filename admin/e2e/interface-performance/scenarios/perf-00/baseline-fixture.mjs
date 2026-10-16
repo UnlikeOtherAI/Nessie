@@ -7,16 +7,28 @@ const meta = (total) => ({ total, hasMore: false, nextCursor: null, prevCursor: 
 export const spaceId = uid(1)
 
 export const installBaselineFixture = async (context, { threadRows = 1, cards = 50, pages = 100,
-  role = 'admin', team = 'primary', uoa = false } = {}) => {
+  role = 'admin', team = 'primary', uoa = false, products = 0, news = 0 } = {}) => {
   const shell = createReadCacheFixtures({ navigationStyle: 'tree' })
   const teamId = team === 'primary' ? ids.team : uid(2)
   const roots = Array.from({ length: threadRows }, (_, index) => ({
     id: uid(100 + index), threadId: channels[0].defaultThreadId,
     role: 'user', userId: ids.user, content: `Performance question ${index + 1}`,
-    createdAt: at, reactions: [], agentId: null, rootMessageId: null,
+    createdAt: at, reactions: [], agentId: null, rootMessageId: null, attachmentCount: 0,
   }))
   const replies = roots.map((root, index) => ({ ...root, id: uid(200 + index),
     rootMessageId: root.id, content: `Performance answer ${index + 1}` }))
+  const productRows = Array.from({ length: products }, (_, index) => ({
+    id: uid(20_000 + index), slug: `performance-product-${index + 1}`, name: `Performance product ${index + 1}`,
+    accountLink: null, apiBaseUrl: null, authMode: 'oauth_mcp', capabilities: [], category: 'research',
+    createdAt: at, updatedAt: at, defaultInstallState: 'native', healthDetail: null, healthStatus: 'setup_required',
+    launchUrl: null, mcpCatalogEntryId: null, mcpInstallation: null, pluginManifestRef: `performance/${index + 1}`,
+    setupHint: null, sortOrder: index, summary: 'Synthetic service.', teamEnablement: null,
+  }))
+  const articles = Array.from({ length: news }, (_, index) => ({
+    id: uid(21_000 + index), title: `Performance news ${index + 1}`, body: 'Synthetic news article. '.repeat(1000),
+    imageUrl: null, youtubeUrl: null, youtubeId: null, publishedAt: at, publicationVersion: index + 1,
+    createdAt: at, updatedAt: at,
+  }))
   const tasks = Array.from({ length: cards }, (_, index) => ({
     id: uid(300 + index), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
     columnId: '11111111-1111-4111-8111-000000000006', position: index,
@@ -31,7 +43,7 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     id: uid(1000 + index), spaceId, title: `Performance document ${index + 1}`, kind: 'document',
     parentPageId: null, metadata: {}, position: index, status: index % 2 ? 'published' : 'draft',
     labels: [], summary: null, createdAt: at, updatedAt: at, publishedVersionId: null,
-    latestVersion: { id: uid(3000 + index), body: `Draft ${index + 1}: ${'Synthetic document text. '.repeat(30)}`,
+    latestVersion: { id: uid(3000 + index), body: null, bodyIntegrityHash: 'a'.repeat(64),
       createdAt: at, authorType: 'user' }, publishedVersion: null,
     sourceRef: `knowledge:${uid(1000 + index)}`, visibilityReason: 'owner', policyChainTrace: [],
   }))
@@ -39,6 +51,8 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     canWrite: role === 'admin', canManageAccess: role === 'admin', visibility: 'private',
     writeRestricted: false, ownerAgentId: null, ownerUserId: ids.user, projectId: ids.project,
     projectName: 'Delivery', organizationId: ids.org, teamId, metadata: { personal: true },
+    description: null, memberAgentIds: [], memberUserIds: [], sensitivityTier: 'normal',
+    createdBy: ids.user, deletedAt: null, privateToAgentId: null, userId: ids.user, channelId: null, threadId: null,
     createdAt: at, updatedAt: at, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [] }
   await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
   await context.route('**/api/**', async (route, request) => {
@@ -54,10 +68,27 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     }
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
+    if (path === '/api/announcements/banner') return json(null)
+    if (path === '/api/news') return json({ articles, unreadCount: 0, notificationsMuted: false })
+    if (path === '/api/integrations/products') return json(productRows)
+    const product = productRows.find((entry) => path === `/api/integrations/products/${entry.slug}/manifest`)
+    if (product) return json({ apiVersion: 'integrations.nessie.io/v1', kind: 'NessieIntegrationPlugin',
+      manifestRef: product.pluginManifestRef, productSlug: product.slug, name: product.name,
+      version: '0.0.1', vendor: 'Synthetic fixture', install: [{ mode: 'link_out', availability: 'both',
+        label: 'Open', requiredForAgentUse: false, setup: 'Open the team.' }],
+      mcp: { catalogTemplate: null, toolBundleRef: null, tools: [] }, ui: { pages: [], cards: [], controls: [] },
+      artifacts: [], privacy: { dataBoundary: 'none', defaultImportPolicy: 'none', prohibitedByDefault: [] },
+      usage: { ledger: 'none', connectorType: null, costFields: [] }, surfaces: [] })
+    if (team === 'independent' && ['/api/channels', '/api/projects', '/api/favorites', '/api/users',
+      '/api/agents', '/api/agents/all'].includes(path)) return json([])
+    if (team === 'independent' && path === '/api/teams') return json([{ id: teamId,
+      name: 'Independent team', projectIds: [], memberCount: 1, createdAt: at }])
     if (path === '/api/threads/activity') return json({ hasMore: false, unreadTotal: roots.length,
       items: roots.map((root, index) => ({ rootMessageId: root.id, threadId: root.threadId,
         threadTitle: null, threadAgentId: null, channelId: channels[0].id, channelLabel: 'General',
-        root, latestReply: replies[index], replyCount: 1, unread: true })) })
+        root, latestReply: replies[index], recentReplies: [replies[index]], replyCount: 1, unread: true })) })
+    if (path === '/api/threads/activity/summary') return json({ unreadTotal: roots.length })
+    if (path === '/api/direct-messages/unread/summary') return json({ unreadTotal: 0 })
     const root = roots.find((item) => path === `/api/threads/${item.threadId}/messages/${item.id}`)
     if (root) return json({ message: root })
     if (path === `/api/threads/${channels[0].defaultThreadId}/messages` && url.searchParams.has('rootMessageId')) {
@@ -83,6 +114,9 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
       json: { error: { code: 'FORBIDDEN', message: 'Restricted synthetic content' } } })
     return shell.respond(route, request)
   })
-  return { shell, ids, channels, spaceId, rowCounts: { threadRows, cards, pages },
-    proof: 'mock-http', role, team, uoa, restrictedId: uid(9999) }
+  return { shell, ids, channels, spaceId, rowCounts: { threadRows, cards, pages, products, news },
+    proof: 'mock-http', role, team, uoa, restrictedId: uid(9999),
+    evidence: { ids: { ...ids, spaceId, selectedTeamId: teamId, restrictedId: uid(9999) },
+      rowCounts: { threadRows, cards, pages, products, news }, role, team,
+      identityPath: uoa ? 'uoa-shaped-mock-http' : 'local-shaped-mock-http' } }
 }
