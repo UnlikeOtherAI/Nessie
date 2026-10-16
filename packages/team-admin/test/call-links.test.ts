@@ -39,7 +39,10 @@ const fakePrisma = (callProvider = 'google_meet'): PrismaClient => ({
       project: { organization: { externalOrgId: null } } }),
   },
   organization: { findUnique: async () => ({ externalOrgId: null }) },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+  organizationMember: {
+    findUnique: async () => ({ deactivatedAt: null }),
+    findFirst: async () => ({ id: 'organization-member-1' }),
+  },
   teamMember: { findUnique: async () => ({ id: 'team-membership-1' }) },
   commsConnection: {
     updateMany: async () => ({ count: 1 }),
