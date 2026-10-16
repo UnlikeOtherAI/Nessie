@@ -56,7 +56,7 @@ export const registerKnowledgeBodyDisclosureRoutes = (app: FastifyInstance, deps
               projectId: review.projectId,
               userId: actor.actor.actorId,
               selectedTeamId: actor.tenant.teamId ?? null,
-              verifiedTeamIds: request.uoaTeamIds,
+              verifiedLocalTeamIds: actor.tenant.teamId ? [actor.tenant.teamId] : [],
               uoaIdentity: actor.actionContext.uoaIdentity,
             })
             return createApiResponse({ ...review, projectName })
