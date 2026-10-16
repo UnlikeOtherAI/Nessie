@@ -28,10 +28,14 @@ export type KnowledgeVersionRecord = {
   authorId: string
   changeComment: string | null
   createdAt: string
-  sourceRef?: string
-  visibilityReason?: string
-  policyChainTrace?: string[]
+  sourceRef: string
+  visibilityReason: string
+  policyChainTrace: string[]
 }
+
+// Full page responses envelope the page, not its nested versions. The history
+// endpoint envelopes each version instead; keep that stronger contract above.
+type KnowledgeNestedVersion = Omit<KnowledgeVersionRecord, 'sourceRef' | 'visibilityReason' | 'policyChainTrace'>
 
 // Re-exported from the shared contract rather than hand-written: this type was
 // one of three independent spellings of the page kind, and the API's own
@@ -65,8 +69,8 @@ export type KnowledgePageRecord = {
   position: number
   status: 'draft' | 'published' | 'archived'
   labels: string[]
-  latestVersion: KnowledgeVersionRecord | null
-  publishedVersion: KnowledgeVersionRecord | null
+  latestVersion: KnowledgeNestedVersion | null
+  publishedVersion: KnowledgeNestedVersion | null
   publishedVersionId: string | null
   childPageIds?: string[]
   sourceRef: string
