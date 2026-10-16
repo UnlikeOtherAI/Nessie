@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "eval:interface-shell-news": "node --import tsx ../admin/e2e/interface-performance/scenarios/perf-02/database.js",
-    "test:document-directory-performance": "node --test --test-concurrency=1 --import tsx test/knowledge-recent-pages.test.ts test/knowledge-base-routes.test.ts test/knowledge-body-disclosure.test.ts test/knowledge-root-agent-repair.test.ts",
+    "test:document-directory-performance": "node --test --test-concurrency=1 --import tsx test/knowledge-recent-pages.test.ts test/knowledge-base-routes.test.ts test/knowledge-body-disclosure.test.ts test/knowledge-root-agent-repair.test.ts test/knowledge-shared-summaries-db.test.ts",
     "test:pagination-performance": "node --test --test-concurrency=1 --import tsx test/pagination-selector-performance.test.ts test/knowledge-space-list-query.test.ts",
     "test:interface-shell-performance": "node --test --test-concurrency=1 --import tsx test/interface-shell-reads-db.test.ts test/agent-directory-uoa-admission.test.ts test/growing-index-pagination.test.ts",
     "test:directory-board-performance": "node --test --test-concurrency=1 --import tsx test/channel-directory-performance.test.ts test/directory-board-performance.test.ts test/channel-last-message.test.ts test/unread-badges.test.ts test/unread-direct-messages.test.ts test/reply-threads.test.ts test/board-task-disclosure.test.ts test/run-derived-records.test.ts",

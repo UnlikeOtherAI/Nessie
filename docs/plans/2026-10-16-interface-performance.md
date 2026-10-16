@@ -100,6 +100,18 @@ measurement without changing the measured product. Before a worker's final
 evaluation, integrate the published harness contract and any real product
 predecessors. Record its actual base and evaluator revisions in the handoff.
 
+Current follow-ups reuse existing workers. The API auditor owns PERF-04 in
+`perf-20261016-04-documents` from `4f9eb3a32`, using 6014/6015 and the exclusive
+`nessie_interface_perf_20261016_04` database. Its contract/materialization
+checkpoint `865ac70b8` is integrated at `9e2b05486`; index, database, caption
+exception and rendered acceptance remain open. The Threads worker moved to
+`perf-20261016-07-realtime-boards` from `688a1d2d5`, using 6054/6055 and
+`nessie_interface_perf_20261016_07`. It may prepare evals and implement the
+independent bounded replay expiry/reset correction. Cache/retained-screen/board
+consumer edits wait for the accepted MENU-D predecessor; the board delta pilot
+still needs its measured cost gate. No generic delta protocol is admitted by
+this dispatch. Both databases and evidence remain outside worktrees.
+
 Before each dispatch, resolve and include the exact base SHA, execution host,
 absolute worktree path, branch, assigned fixed port pair and evidence location.
 Do not send unresolved placeholders. If a reserved name already belongs to
@@ -874,7 +886,7 @@ the change is simple and introduces no material maintenance burden.
 | F22 | Duplicate realtime invalidation across subscribers | PERF-07 | Reproduce; fix only confirmed duplication | Planned |
 | F23 | Broad board/task invalidation and event bursts | PERF-07 | Implement scoped/coalesced refresh | Planned |
 | F24 | Board snapshots still replace full collections | PERF-07 | Admit bounded delta pilot after measured cost/benefit gate | Planned |
-| F25 | SSE expiry floor missing; cursor not collection proof | PERF-07 | Mandatory protocol correctness | Planned |
+| F25 | SSE expiry floor missing; cursor not collection proof | PERF-07 | Mandatory protocol correctness | Minimal existing-owner replay expiry/reset tranche admitted after source audit; future cursor, empty history, live handoff and old-client checks required; no collection/delta proof claimed |
 | F26 | Docs tree lacks safe metadata snapshot/delta contract | PERF-08 | Extend admitted successful pilot after PERF-04/06/07 | Planned |
 | F27 | Messages invalidate all loaded history pages | PERF-08 | Implement targeted memory updates | Planned |
 | F28 | Further namespace/support-library splitting | PERF-01 | Measure remaining bundle; preserve early diagnostics | Planned |
