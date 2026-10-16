@@ -2,7 +2,7 @@ import type { ExecutorViewerAccess } from '@nessie/schemas'
 
 type ProjectFacts = {
   id: string
-  name: string
+  name: string | null
   visibility: string
   /** Narrowed by the read to the reader's own membership row, if any. */
   members: Array<{ userId: string }>

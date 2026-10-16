@@ -22,6 +22,12 @@ dbTest('sharing grants use by team or project, administration only explicitly or
       { teamId: team.id, userId: world.memberId, role: 'member' },
     ] })
     const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
+    const authorize = async (_tx: Parameters<Parameters<typeof updateExecutorSharing>[3]>[0], input:
+      Parameters<Parameters<typeof updateExecutorSharing>[3]>[1]) => {
+      const roster = await people()
+      const actor = roster.find((person) => person.userId === input.actorUserId)
+      return actor ? { actor, subject: roster.find((person) => person.userId === input.subjectUserId) ?? null } : null
+    }
     await prisma.executorPrivateAssignment.deleteMany({
       where: { executorId: world.executorId, userId: world.holderId },
     })
@@ -30,7 +36,7 @@ dbTest('sharing grants use by team or project, administration only explicitly or
     const manage = (userId: string) => getExecutorForManagement(prisma, world.contextFor(userId), world.executorId)
     const change = (value: Parameters<typeof updateExecutorSharing>[2]['change']) => updateExecutorSharing(
       prisma, world.adminContext, { executorId: world.executorId, teamId: team.id, change: value },
-      people(),
+      authorize,
     )
     const available = (projectId?: string) => resolveExecutorAvailabilityCandidates(prisma, world.memberContext, {
       agentId: world.agentId, operationKeys: LOCAL_APPS, ...(projectId ? { projectId } : {}),
@@ -61,7 +67,7 @@ dbTest('sharing grants use by team or project, administration only explicitly or
     await prisma.project.update({ where: { id: world.projectId }, data: { visibility: 'protected' } })
     const sharing = await getExecutorSharing(prisma, world.adminContext, world.executorId, team.id, await people())
     assert.equal(sharing.ownerUserId, world.adminId)
-    assert.deepEqual(sharing.projects, [{ projectId: world.projectId, name: 'Private project' }])
+    assert.deepEqual(sharing.projects, [{ projectId: world.projectId, name: null }])
     await change({ kind: 'project', projectId: world.projectId, enabled: false })
     assert.equal(await visible(world.memberId), false)
     await change({ kind: 'team', enabled: true })
