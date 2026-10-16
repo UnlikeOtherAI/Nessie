@@ -34,9 +34,13 @@ const report = { evaluatorRevision: execFileSync('git', ['rev-parse', 'HEAD'], {
   encoding: 'utf8', windowsHide: true }).trim(), host: hostSnapshot(), runs: [], preparation: [],
   protocol: { samples, warmups, pages: scales, viewport: values.viewport, alternating: true,
     cache: 'One baseline and one candidate context per scale; history loaded once, reused warm contexts.',
+    focus: 'Each target is brought to foreground before capture; normal focus reconciliation stays enabled. Work crossing the capture boundary is counted.',
     editsPerCycle: 4, measuredEditsPerContext: samples * 4,
     method: 'Four actual composer input events returning the draft to empty, then a fixed up/down scroll. CDP CPU boundaries exclude history preparation.' },
-  limitations: samples < 30 || warmups < 5 ? ['Calibration only: below the warm interaction sample protocol.'] : [],
+  limitations: [
+    'WebSocket observation starts after preparation. Frames on already-open sockets are not retrospectively observed; traffic totals do not prove zero realtime frames.',
+    ...(samples < 30 || warmups < 5 ? ['Calibration only: below the warm interaction sample protocol.'] : []),
+  ],
 }
 const save = async () => {
   report.summary = summarizeRuns(report.runs.filter((run) => run.target === 'candidate'))
@@ -53,29 +57,33 @@ try {
         const viewport = VIEWPORTS[values.viewport]
         const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height },
           hasTouch: viewport.hasTouch, deviceScaleFactor: 2, locale: 'en-GB' })
+        const target = { context, label, baseURL: values[`${label}-url`], errors: [] }
+        targets.push(target)
         await installLongTaskObserver(context)
         const page = await context.newPage()
         page.setDefaultTimeout(30_000)
         page.setDefaultNavigationTimeout(120_000)
-        const errors = []
+        const errors = target.errors
         page.on('pageerror', (error) => errors.push(error.name))
         page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
         const baseURL = values[`${label}-url`]
         const started = performance.now()
-        const fixture = await prepareTypingFixture({ page, context, baseURL }, historyPages)
-        report.preparation.push({ target: label, historyPages, durationMs: performance.now() - started,
-          loadedPages: fixture.loadedPages.size, renderedRows: await page.locator('[data-message-id]').count() })
-        targets.push({ context, page, fixture, label, baseURL, errors })
+        const preparation = { target: label, historyPages, status: 'pending' }
+        report.preparation.push(preparation)
+        try {
+          const fixture = await prepareTypingFixture({ page, context, baseURL }, historyPages)
+          Object.assign(preparation, { status: 'passed', durationMs: performance.now() - started,
+            loadedPages: fixture.loadedPages.size, renderedRows: await page.locator('[data-message-id]').count() })
+          Object.assign(target, { page, fixture })
+        } catch (error) {
+          Object.assign(preparation, { status: 'failed', durationMs: performance.now() - started, errorType: error.name })
+          throw error
+        }
       }
       for (let index = -warmups; index < samples; index += 1) {
         const order = index % 2 ? [...targets].reverse() : targets
         for (const target of order) {
           const { page, context, fixture, label, baseURL, errors } = target
-          await fixture.composer.click()
-          await page.evaluate(() => {
-            window.__perfDateHeadingFormats = 0; window.__perfClockFormats = 0
-            window.__interfacePerformanceLongTasks = []
-          })
           const latencies = []
           const scenario = { settleMs: 0, run: async () => {
             for (let edit = 0; edit < 4; edit += 1) {
@@ -92,14 +100,31 @@ try {
             await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
             await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
           } }
-          const result = await measureScenario({ page, context, fixture, scenario, baseURL,
-            profile: 'standard', viewport: values.viewport })
-          assert.deepEqual(errors, [], 'Warm interactions must not hide browser or caught render errors')
-          report.runs.push({ ...result, scenario: `perf-01-warm-typing-${historyPages}-pages`,
-            viewport: values.viewport, profile: 'standard', target: label, sample: index, warmup: index < 0, status: 'passed',
-            productRevision: values[`${label}-revision`], inputLatenciesMs: latencies,
-            dateHeadingFormats: await page.evaluate(() => window.__perfDateHeadingFormats),
-            rowClockFormats: await page.evaluate(() => window.__perfClockFormats) })
+          let result
+          try {
+            await page.bringToFront()
+            await page.waitForFunction(() => document.visibilityState === 'visible')
+            await fixture.composer.click()
+            await page.evaluate(() => {
+              window.__perfDateHeadingFormats = 0; window.__perfClockFormats = 0
+              window.__interfacePerformanceLongTasks = []
+            })
+            result = await measureScenario({ page, context, fixture, scenario, baseURL,
+              profile: 'standard', viewport: values.viewport })
+            assert.deepEqual(errors, [], 'Warm interactions must not hide browser or caught render errors')
+            report.runs.push({ ...result, scenario: `perf-01-warm-typing-${historyPages}-pages`,
+              viewport: values.viewport, profile: 'standard', target: label, sample: index, warmup: index < 0, status: 'passed',
+              productRevision: values[`${label}-revision`], inputLatenciesMs: latencies,
+              dateHeadingFormats: await page.evaluate(() => window.__perfDateHeadingFormats),
+              rowClockFormats: await page.evaluate(() => window.__perfClockFormats) })
+          } catch (error) {
+            report.runs.push({ ...(error.measurement ?? result), scenario: `perf-01-warm-typing-${historyPages}-pages`,
+              viewport: values.viewport, profile: 'standard', target: label, sample: index, warmup: index < 0,
+              status: 'failed', errorType: error.name, productRevision: values[`${label}-revision`],
+              inputLatenciesMs: latencies, browserErrors: errors })
+            await save()
+            throw error
+          }
           await save()
         }
       }
