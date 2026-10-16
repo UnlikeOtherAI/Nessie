@@ -7,6 +7,7 @@ import {
   peekBlobUrl,
   releaseBlobUrl,
   retainBlobUrl,
+  shareBlobRead,
   storeBlobUrl,
 } from './blob-cache'
 
@@ -179,13 +180,15 @@ export const useAuthedObjectUrlStateFromPath = (
     let held = false
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+    shareBlobRead(cacheKey, context.generation, token, () => fetch(`${getBaseUrl()}${path}`, {
+      headers, signal: context.signal,
+    })
       .then((res) => {
         if (!res.ok || (avatarOverrideOnly && res.headers.get('x-uoa-avatar-source') === 'generated')) {
           throw new Error(String(res.status))
         }
         return res.blob()
-      })
+      }))
       .then((blob) => {
         // A blob: URL inherits the admin origin, so the blob's MIME type drives
         // how an <iframe> renders it. The server echoes the upload's (attacker-

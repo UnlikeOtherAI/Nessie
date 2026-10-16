@@ -243,6 +243,12 @@ and rows reuse date/time formatters for the active locale.
   keyed by token — the bytes stay valid across the 30-minute rotation that
   used to re-fetch every image on screen — and it is cleared with the query
   cache when the session ends.
+    Concurrent misses in `useAuthedObjectUrlFromPath` share one pending blob
+    read for the same path/MIME, admitted content generation and access token.
+    Each mounted reader keeps its own existing object-URL reference; unmounting
+    one does not cancel another. A failed read is removed immediately, with no
+    negative cache or new freshness delay. Rotation, retirement and session clear
+    cannot join or delete a replacement request. No body or token is persisted.
 
 ## 15. Drafts — **built** (step 12)
 

@@ -28,6 +28,11 @@ include bounded inbox reads versus an exhaustive disclosure oracle, real signed
 request admission, body-free summaries and SQL/JavaScript predicate equivalence.
 Run the UI memoization/provider-lifetime files with the existing local `test:ui`
 runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
+The admin unit gate also covers pending blob-read sharing. Run
+`pnpm --filter @nessie/admin test:ui:blob-read-sharing` locally for simultaneous
+mounted readers, surviving observers, MIME pinning and retired-response fences.
+Repeat the affected avatar-bearing desktop/phone flows headlessly and inspect
+their screenshots; the UI suite never runs in CI.
 
 The independent inbox implementation can run `test:thread-inbox-performance`
 through Turbo on admin before the startup product is integrated. This narrower
