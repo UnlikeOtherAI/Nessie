@@ -12,11 +12,8 @@ import {
   buildAgentVisibilityWhere,
   agentWorkingInTeamWhere,
 } from '@nessie/team-admin'
-import {
-  fingerprintMcpToolDescriptor,
-} from '../mcp-tool-grant-fingerprint.js'
+import { mcpRegistryDescriptorName, mcpRegistryDescriptorFingerprint } from '../mcp-registry-descriptor.js'
 import { isMcpOperationAllowed } from '../mcp-tool-access.js'
-import { mcpToolDescriptorAnnotationsFromMetadata } from '../mcp-tool-registry-projection.js'
 
 
 /**
@@ -70,27 +67,10 @@ const jsonRecord = (value: unknown): Record<string, unknown> =>
 const requiresExplicitGrant = (metadata: unknown): boolean =>
   jsonRecord(metadata).requiresExplicitGrant === true
 
-const mcpDescriptorName = (row: AppAccessRegistryRow): string | null => {
-  const configuredName = jsonRecord(row.transportConfig).toolName
-  if (typeof configuredName === 'string' && configuredName.length > 0) {
-    return configuredName
-  }
-  const separator = row.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < row.toolId.length - 1
-    ? row.toolId.slice(separator + 1)
-    : null
-}
-
 const descriptorFingerprint = (row: AppAccessRegistryRow): string | null => {
-  const name = mcpDescriptorName(row)
+  const name = mcpRegistryDescriptorName(row)
   return name
-    ? fingerprintMcpToolDescriptor({
-        annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
-        description: row.description,
-        inputSchema: row.inputSchema,
-        name,
-        outputSchema: row.outputSchema,
-      })
+    ? mcpRegistryDescriptorFingerprint(row, name)
     : null
 }
 

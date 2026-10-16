@@ -138,6 +138,10 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 ## Apps and catalogues
 
+- Persisted connector descriptor names, fingerprints and grant compatibility use
+  `test:registry-descriptor` on MCP-manage/API/worker through Turbo; scope and
+  pending acceptance are recorded in [descriptor delivery](connector-descriptor-delivery.md).
+
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
 
 - Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
