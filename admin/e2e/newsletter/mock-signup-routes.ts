@@ -1,5 +1,6 @@
 import {
   CommsContactListDeleteInputSchema,
+  CommsContactListInputSchema,
   NEWSLETTER_SIGNUP_LIMITS,
   NEWSLETTER_SIGNUP_WORDS,
   NewsletterSignupFormCreateSchema,
@@ -51,6 +52,8 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
   const publicView = (form: NewsletterSignupForm): NewsletterSignupFormPublic => ({
     accepting: form.blocked === null,
     buttonLabel: form.buttonLabel,
+    challenge: form.challenge && state.settings.challenge
+      ? { provider: state.settings.challenge.provider, siteKey: state.settings.challenge.siteKey } : null,
     description: form.description,
     fields: form.fields.map(({ propertyKey: _propertyKey, ...field }) => field),
     id: form.id,
@@ -62,6 +65,13 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
   })
 
   return [
+    // A new form may name a new list in the same dialog; Contacts' own route answers it.
+    route('POST', /^\/api\/comms\/contact-lists$/, ({ body }) => {
+      const input = parse(CommsContactListInputSchema, body, 'List create')
+      const list = { count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
+      state.lists = [...state.lists, list]
+      return created(list)
+    }),
     route('GET', new RegExp(`^${ROOT}$`), () => ({ forms: signup.forms })),
     route('POST', new RegExp(`^${ROOT}$`), ({ body }) => {
       const input = parse(NewsletterSignupFormCreateSchema, body, 'Form create')
@@ -71,6 +81,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
       const form: NewsletterSignupForm = {
         blocked: null,
         buttonLabel: words.button,
+        challenge: false,
         counts: { added: 0, blocked: 0, confirmed: 0, pending: 0 },
         createdAt: NOW_ISO,
         description: '',
@@ -99,6 +110,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
       if (patch.listId !== undefined && !state.lists.some((list) => list.id === patch.listId)) {
         throw new Refusal(404, 'NEWSLETTER_LIST_NOT_FOUND')
       }
+      if (patch.challenge && !state.settings.challenge) throw new Refusal(409, 'NEWSLETTER_CHALLENGE_NOT_CONFIGURED')
       if (patch.fields) {
         const bad = patch.fields.filter((field) =>
           !signup.properties.some((property) => property.key === field.propertyKey))

@@ -14,10 +14,12 @@ import {
   type UiLanguage,
 } from '@nessie/schemas'
 
+import { useNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
 import { useUpdateSignupForm } from '../../../../../facades/comms-newsletter/signup-hooks'
 import { LANGUAGES } from '../../../../../i18n/languages'
 import { ChoiceGroup } from '../../../../shared/ChoiceGroup'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../../shared/SettingsRows'
+import { Switch } from '../../../../primitives/Switch'
 import { useNewsletterRefusal } from '../newsletter-errors'
 import { EMAIL_ADDRESSES_PATH } from '../newsletter-model'
 import { SavedSelect, SavedTextField } from '../SavedFields'
@@ -48,6 +50,9 @@ export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: 
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const update = useUpdateSignupForm()
+  const settings = useNewsletterSettings()
+  const provider = settings.data?.challenge ?? null
+  const [challengeError, setChallengeError] = useState('')
   const words = signupDefaultWords(form.language)
   const [fieldsError, setFieldsError] = useState('')
   const [after, setAfter] = useState<After>(form.redirectUrl === null ? 'page' : 'redirect')
@@ -138,6 +143,26 @@ export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: 
           </SettingsRow>
         </SettingsGroup>
 
+        <SettingsGroup description={t('forms.setup.protection.help')} title={t('forms.setup.protection.title')}>
+          {provider ? (
+            <SettingsRow description={t(`forms.setup.protection.challengeHelp.${provider.provider}`)}
+              title={t('forms.setup.protection.challenge')}>
+              <div className="grid justify-items-end gap-1">
+                <Switch checked={form.challenge} disabled={update.isPending} label={t('forms.setup.protection.challenge')}
+                  onChange={(checked) => {
+                    setChallengeError('')
+                    save({ challenge: checked }).catch((failure: unknown) =>
+                      setChallengeError(refusal(failure, t('errors.notSaved'))))
+                  }} />
+                {challengeError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{challengeError}</p> : null}
+              </div>
+            </SettingsRow>
+          ) : (
+            <SettingsLinkRow description={t('forms.setup.protection.noProvider')} title={t('forms.setup.protection.challenge')}
+              to="/comms/newsletter?tab=settings" />
+          )}
+        </SettingsGroup>
+
         <SettingsGroup description={t('forms.setup.after.help')} title={t('forms.setup.after.title')}>
           <SettingsRow layout="stacked" title={t('forms.setup.after.where')}>
             <div className="grid w-full gap-3">
@@ -174,7 +199,7 @@ export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: 
         </SettingsGroup>
       </div>
       <div className="lg:sticky lg:top-4 lg:self-start">
-        <SignupFormPreview form={form} teamName={teamName} />
+        <SignupFormPreview form={form} provider={provider} teamName={teamName} />
       </div>
     </div>
   )
