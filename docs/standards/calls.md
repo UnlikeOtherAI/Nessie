@@ -49,7 +49,7 @@ older read requests a serialized catch-up. Live frames keep draining meanwhile.
 Per-call revisions and terminal tombstones protect a snapshot from newer live
 updates; an absent snapshot row only removes a call untouched since the read
 started. Account/team/connection retirement aborts and discards late reads.
-Transient errors retain state, while authority/resource 401/403/404 retire it. Old-publisher idless
+Transient errors retain state, while a current-collection 401/403/404 retires it. Old-publisher idless
 frames use call revisions without inventing SSE ids. Neither a cold nor a
 resumed notification proves that a call is still ringing: current invitation
 verification precedes the dialog and sound. The existing dialog and channel
@@ -60,7 +60,10 @@ incoming-route receipt. It verifies announced calls through the existing channel
 and current-call reads, requiring explicit joined membership (the Clients roster
 when its membership flag is inherited) and the current unexpired invite. It
 never treats a resource 404 as missing capability, discovers no unknown call,
-and reconciles absence only for checked calls. The presented URI/profile comes
+and reconciles absence only for checked calls. A scoped resource 404 or the
+existing channel-resource refusal retires only that checked call, so another
+entitled invitation continues. A 401 or admission/unknown 403 still retires the
+scope. The presented URI/profile comes
 from the verified current resource. New clients still require a new server's
 current-invites capability to discover calls lost beyond an old server's replay
 window or cap.

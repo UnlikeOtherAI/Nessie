@@ -108,7 +108,9 @@ Mixed-version functionality has two narrow compatibility paths in source:
   received call announcements through the existing channel and current-call
   routes. Full channel membership, including an explicit joined roster row for
   Clients rooms, and a current unexpired ringing invite are required. Resource
-  404, 401 and 403 remain terminal. Partial reads reconcile only their checked
+  404 and the known channel-resource 403 retire only the checked call; 401 and
+  admission/unknown 403 retire the scope. No resource refusal starts another
+  fallback. Partial reads reconcile only their checked
   call ids and present the fresh proof's body. This discovers no unknown call on
   an old API; the old server's gap-only discovery limitation remains.
 - A new API accepts genuinely NULL-routing legacy call events only through

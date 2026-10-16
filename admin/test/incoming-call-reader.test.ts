@@ -4,6 +4,10 @@ import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import { CallRecordSchema, ChannelRecordSchema, parseUserId, type CallIncomingEvent } from '@nessie/schemas'
 import { createIncomingCallReader, readInvitedIncomingCall } from '../src/facades/calls/incoming-call-reader.js'
 import { asIncomingCall } from '../src/facades/calls/call-presentation.js'
+import { createIncomingCallRecovery } from '../src/facades/calls/incoming-call-recovery.js'
+import { initialIncomingCallState, reconcileIncomingCallSnapshot,
+  reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
+import type { IncomingCallRead } from '../src/facades/calls/incoming-call-reader.js'
 
 const user = parseUserId('70000000-0000-4000-8000-000000000011')
 const id = '70000000-0000-4000-8000-000000000012'
@@ -73,11 +77,48 @@ test('only the exact route-missing receipt permits fallback; authority/resource 
     await assert.rejects(f.read(f.signal), (error) => error === failure)
     assert.equal(f.paths.length, 1)
   }
-  for (const status of [401, 403, 404]) {
+  for (const status of [401, 403]) {
     const refusal = new ApiClientError('Resource refused', 'NOT_FOUND', status)
     const f = fixture((path) => path === '/api/calls/incoming' ? oldRoute(path) : Promise.reject(refusal))
     await assert.rejects(f.read(f.signal), (error) => error === refusal)
     assert.equal(f.paths.length, 2, 'a channel refusal cannot fall through to a call body')
+  }
+})
+
+test('one old API resource refusal retires checked A while entitled B continues through the real recovery reducer', async () => {
+  const other = CallRecordSchema.parse({ ...call, id: '70000000-0000-4000-8000-000000000022',
+    channelId: '70000000-0000-4000-8000-000000000023' })
+  for (const status of [403, 404]) {
+    const f = fixture((path) => {
+      if (path === `/api/channels/${channelId}/call`) {
+        throw new ApiClientError('Call resource refused', status === 403 ? 'CHANNEL_FORBIDDEN' : 'CHANNEL_NOT_FOUND', status)
+      }
+      if (path === `/api/channels/${other.channelId}`) {
+        return { access: 'full', channel: { ...channel, id: other.channelId }, viewerIsMember: true }
+      }
+      if (path === `/api/channels/${other.channelId}/call`) return other
+      return oldRoute(path)
+    }, () => [announcement, asIncomingCall(other)!])
+    let state = initialIncomingCallState()
+    for (const data of [announcement, asIncomingCall(other)!]) state = reduceIncomingCallEvent(state,
+      { event: { event: 'call.incoming', data }, currentUserId: user, now: Date.now() })
+    let applied!: (result: IncomingCallRead) => void
+    let refused!: (error: Error) => void
+    const complete = new Promise<IncomingCallRead>((resolve, reject) => { applied = resolve; refused = reject })
+    const recovery = createIncomingCallRecovery({ isCurrent: () => true, version: () => state.version,
+      load: f.read, apply: (result, startedVersion) => {
+        state = reconcileIncomingCallSnapshot(state, { ...result, startedVersion, currentUserId: user, now: Date.now() })
+        applied(result)
+      }, retire: () => refused(new Error('A resource-specific refusal must not retire B')) })
+    try {
+      recovery.connected({ openedAt: Date.now(), resumed: false })
+      const result = await complete
+      assert.deepEqual(result.checkedCallIds, new Set([id, other.id]))
+      assert.deepEqual([...state.calls.keys()], [other.id])
+      assert.equal(state.calls.get(other.id)?.meetingUri, other.meetingUri)
+      assert.equal(f.paths.filter((path) => path.endsWith(`/channels/${channelId}/call`)).length, 1)
+      assert.ok(f.paths.includes(`/api/channels/${other.channelId}/call`))
+    } finally { recovery.dispose() }
   }
 })
 
@@ -129,13 +170,21 @@ test('push intents reuse joined-current-invite proof; only explicit Accept may r
   assert.equal(denied.paths.length, 1, 'Accept intent cannot bypass joined membership')
 })
 
-test('an aborted resource proof cannot continue after a delayed old-API response', async () => {
+test('a delayed A response from a retired attempt cannot verify A or continue into B', async () => {
   const controller = new AbortController()
+  let release!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  let started!: () => void
+  const requested = new Promise<void>((resolve) => { started = resolve })
   const f = fixture((path) => {
-    if (path === `/api/channels/${channelId}`) controller.abort()
+    if (path === `/api/channels/${channelId}`) { started(); return held.then(() => oldRoute(path)) }
     return oldRoute(path)
-  })
-  await assert.rejects(readInvitedIncomingCall({ api: f.api, userId: user, channelId, callId: id }, controller.signal),
+  }, () => [announcement, { ...announcement, callId: '70000000-0000-4000-8000-000000000022' }])
+  const reading = f.read(controller.signal)
+  await requested
+  controller.abort()
+  release()
+  await assert.rejects(reading,
     (error) => error instanceof DOMException && error.name === 'AbortError')
-  assert.deepEqual(f.paths, [`/api/channels/${channelId}`])
+  assert.deepEqual(f.paths, ['/api/calls/incoming', `/api/channels/${channelId}`])
 })

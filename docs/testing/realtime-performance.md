@@ -57,6 +57,10 @@ Mixed-version source regressions add admin `incoming-call-reader.test.ts` and AP
 `current-call-replay.test.ts`. The former distinguishes the exact unsupported
 endpoint receipt from terminal authority/resource refusals, proves current
 channel/invite verification before presentation and checks partial absence. The
+two-announcement regression passes a revoked A and entitled B through the actual
+recovery controller/reducer, and a held A response is aborted before it can
+verify A or continue to B. Scope refusals remain distinct from checked resource
+absence. These source tests have not run. The
 database test stores payloads from the actual historical single-audience calls
 publisher with NULL routing, prunes a real cursor, and feeds authorized replay
 into an unchanged reducer frozen from `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.

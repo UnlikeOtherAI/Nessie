@@ -55,13 +55,24 @@ export const createIncomingCallReader = (input: {
     // calls, and partial absence is authoritative only for the checked ids.
     const announced = input.announcements()
     const calls: CurrentIncomingCalls = []
+    const checkedCallIds = new Set<string>()
     for (const announcement of announced) {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
-      if (Date.parse(announcement.expiresAt) <= Date.now()) continue
-      const incoming = await readInvitedIncomingCall({ api: input.api, userId: input.userId,
-        callId: announcement.callId, channelId: announcement.channelId }, signal)
-      if (incoming) calls.push(incoming)
+      if (Date.parse(announcement.expiresAt) <= Date.now()) { checkedCallIds.add(announcement.callId); continue }
+      try {
+        const incoming = await readInvitedIncomingCall({ api: input.api, userId: input.userId,
+          callId: announcement.callId, channelId: announcement.channelId }, signal)
+        checkedCallIds.add(announcement.callId)
+        if (incoming) calls.push(incoming)
+      } catch (error) {
+        // These exact resource reads can refuse only this call. Bearer/team
+        // admission, 401 and unknown 403 still retire the whole attempt.
+        if (error instanceof ApiClientError && (error.status === 404
+          || error.status === 403 && error.code === 'CHANNEL_FORBIDDEN')) {
+          checkedCallIds.add(announcement.callId)
+        } else throw error
+      }
     }
-    return { calls, checkedCallIds: new Set(announced.map((call) => call.callId)) }
+    return { calls, checkedCallIds }
   }
 }
