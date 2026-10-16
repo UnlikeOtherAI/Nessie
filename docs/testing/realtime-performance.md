@@ -104,6 +104,17 @@ the original regression stays intact and a queued duplicate control is added.
 No authority decision, reference oracle or timeout is weakened. These repairs'
 API execution remains pending.
 
+Retry `a3e5e3da04` passed all 35 runtime tests and 65/66 API tests with zero skips.
+All original 15 failures were repaired, including the real mixed-scope PostgreSQL
+delivery cases and current-call proofs. The one remaining failure was the new
+queued warning fixture: watermark zero with queued IDs `42,42,11` correctly
+delivers `11` before `42` after sorting, rather than treating `11` as already
+delivered. The corrected fixture first actually delivers `42`, then queues
+`43,42,11`; it requires the new `43` once and both duplicate diagnostics against
+the genuinely delivered `42`. No production ordering or watermark rule changes
+to accommodate the fixture. Both failed attempts remain retained; a clean
+complete retry is still required.
+
 ## Source findings and owners
 
 Current source checkpoints add `realtime-delivery-routing.test.ts` at the

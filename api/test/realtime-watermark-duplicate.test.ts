@@ -182,14 +182,17 @@ test('duplicate live notifications queued during hydration retain the same water
       teamId === fixtureTeamId && selectedTeamId === fixtureTeamId,
   } })
   const written: string[] = []
-  const connection = { ...userConnection(written), hydrating: true }
+  const connection = userConnection(written)
   delivery.userSseConnections.add(connection)
-  for (const id of ['42', '42', '11']) await delivery.deliverNotification(wsNotification(id))
+  await delivery.deliverNotification(wsNotification('42'))
+  assert.equal(connection.lastEventId, 42n, 'the duplicate boundary must come from an actual delivered event')
+  connection.hydrating = true
+  for (const id of ['43', '42', '11']) await delivery.deliverNotification(wsNotification(id))
   await delivery.finishUserHydration(connection)
-  assert.equal(written.length, 1)
-  assert.equal(connection.lastEventId, 42n)
+  assert.equal(written.length, 2, 'the priming event and the genuinely new queued event are delivered once each')
+  assert.equal(connection.lastEventId, 43n)
   assert.deepEqual(warnings.map(({ details }) => [details['lane'], details['eventId'], details['lastEventId']]),
-    [['user', '42', '42'], ['user', '11', '42']])
+    [['user', '11', '42'], ['user', '42', '42']])
 })
 
 /**
