@@ -11,6 +11,12 @@ export const words = (locale = 'en-GB') => {
 }
 export const assert = (value, message) => { if (!value) throw new Error(message) }
 export const fill = (text, values = {}) => text.replace(/{{(\w+)}}/g, (_, key) => values[key] ?? '')
+/** A sentence with a link in it, as the person reads it, and the link's own words. */
+export const plain = (text) => text.replace(/<\/?\w+>/g, '')
+export const tagged = (text, tag) => text.match(new RegExp(`<${tag}>(.*?)</${tag}>`))[1]
+/** The select saying what one source column holds, by its place in the file. */
+export const holds = (dialog, copy, index) =>
+  dialog.getByRole('table', { name: copy.imp.columnsTable }).getByRole('combobox').nth(index)
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export const field = (scope, label) => scope.getByLabel(new RegExp(`^${escape(label)}\\s*\\*?$`))
 export const executes = (fixture) => fixture.importCalls.filter((call) => call.pathname.endsWith('/execute-next-page'))

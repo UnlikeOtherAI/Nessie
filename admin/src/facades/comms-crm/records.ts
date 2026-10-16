@@ -12,7 +12,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
-import { commsCrmKeys } from './keys'
+import { commsCrmKeys, sameRecordAtAnyRevision } from './keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { customerCommsKeys } from '../comms/keys'
 
@@ -76,22 +76,33 @@ export const useCrmRecordSchemas = (scopes: CrmScope[]) => {
     })),
   })
 }
+/**
+ * One record and its fields, read at the CRM's current revision. A write
+ * moves the revision on; while the new revision is read, the same person's
+ * read of the same record at the previous one stays on screen, so a form that
+ * saves as it changes is not taken away under the person typing in it.
+ * Anything else that differs — who is reading, the team, the CRM, the
+ * record — starts from nothing.
+ */
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
+  const queryKey = commsCrmKeys.recordDetail(
+    identity,
+    scope?.kind,
+    scope?.provider,
+    scope?.teamId,
+    id,
+    scope?.objectId,
+    scope?.authorityId,
+    scope?.authorityVersion,
+  )
   return useQuery({
-    queryKey: commsCrmKeys.recordDetail(
-      identity,
-      scope?.kind,
-      scope?.provider,
-      scope?.teamId,
-      id,
-      scope?.objectId,
-      scope?.authorityId,
-      scope?.authorityVersion,
-    ),
+    queryKey,
     enabled: Boolean(scope && id),
-    placeholderData: undefined,
+    placeholderData: (previous, previousQuery) =>
+      scope?.authorityId && previousQuery && sameRecordAtAnyRevision(previousQuery.queryKey, queryKey)
+        ? previous : undefined,
     queryFn: async () =>
       CrmRecordDetailSchema.parse(
         await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`),

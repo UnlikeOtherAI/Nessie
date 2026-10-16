@@ -62,6 +62,7 @@ export const createCrmFixture = (provider) => {
   let ambiguousLegacy = false
   let authorityFailure = false
   let uncertainCreate = false
+  let recordChallenge = false
   const objectIds = {
     contacts: provider === 'hubspot' ? '0-1' : 'obj-person',
     businesses: provider === 'hubspot' ? '0-2' : 'obj-company',
@@ -137,6 +138,17 @@ export const createCrmFixture = (provider) => {
     /** How many contacts are linked to CRM person `record-1`: none, one, or one and a duplicate. */
     setLinkedContacts: (count) => {
       linked = count
+    },
+    /** The next record write is answered with a DeepCRM-style confirmation. */
+    setRecordChallenge: (value) => {
+      recordChallenge = value
+    },
+    /** Somebody else saves the record in the CRM: its version and the authority's revision move on. */
+    changeElsewhere: (kind, values) => {
+      records[kind].values = { ...records[kind].values, ...values }
+      records[kind].displayName = String(records[kind].values[kind === 'contacts' ? name : 'name'])
+      records[kind].version = String(Number(records[kind].version) + 1)
+      revision += 1
     },
     async respond(route, request) {
       const url = new URL(request.url())
@@ -240,6 +252,9 @@ export const createCrmFixture = (provider) => {
           },
         })
       if (path.endsWith('/relations/pending')) return json(route, null)
+      // A person's record page asks what newsletters know of them: nothing here.
+      if (path.startsWith('/api/comms/newsletter/records/') && request.method() === 'GET')
+        return json(route, { recent: [], skipped: [] })
       if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
       const parts = path.split('/')
       const routeKind = parts[4]
@@ -269,6 +284,12 @@ export const createCrmFixture = (provider) => {
           scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }],
           nextCursor: null,
         })
+      if (request.method() === 'GET' && operation === 'schema' && authorityFailure)
+        return route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'CRM_UNAVAILABLE', message: 'CRM_UNAVAILABLE' } }),
+        })
       if (request.method() === 'GET')
         return json(
           route,
@@ -297,13 +318,35 @@ export const createCrmFixture = (provider) => {
       } else if (operation === 'continue') {
         if (!challenge || body.continuation !== 'fixture-sealed' || body.confirmed !== true)
           throw new Error('Invalid confirmation')
-        fields[challenge.kind] = fields[challenge.kind].filter((item) => item.key !== challenge.key)
+        if (challenge.values) {
+          records[challenge.kind].values = { ...records[challenge.kind].values, ...challenge.values }
+          records[challenge.kind].version = String(Number(records[challenge.kind].version) + 1)
+        } else fields[challenge.kind] = fields[challenge.kind].filter((item) => item.key !== challenge.key)
         challenge = null
       } else if (operation === 'fields') {
         if (body.field.key === 'approval_gate') return json(route, { state: 'approval_required' })
         const definition = { ...field(body.field.key, body.field.label, body.field.type), ...body.field }
         fields[kind] = [...fields[kind].filter((item) => item.key !== definition.key), definition]
       } else if (operation === 'records') {
+        // The record's version and the authority's revision a write was judged against must be current.
+        if (request.method() === 'PATCH' && (body.authorityVersion !== String(revision)
+          || body.schemaVersion !== String(revision) || body.version !== records[kind].version)) {
+          const code = body.version === records[kind].version ? 'CRM_AUTHORITY_CHANGED' : 'CRM_RECORD_CHANGED'
+          return route.fulfill({
+            status: 409,
+            contentType: 'application/json',
+            body: JSON.stringify({ error: { code, message: code } }),
+          })
+        }
+        if (request.method() === 'PATCH' && recordChallenge) {
+          recordChallenge = false
+          challenge = { kind, values: body.values }
+          return json(route, {
+            state: 'confirmation',
+            message: 'DeepCRM asks before this change is saved. Save it?',
+            continuation: 'fixture-sealed',
+          })
+        }
         records[kind].values = { ...records[kind].values, ...body.values }
         records[kind].displayName = String(records[kind].values[kind === 'contacts' ? name : 'name'])
         records[kind].version = String(Number(records[kind].version) + 1)

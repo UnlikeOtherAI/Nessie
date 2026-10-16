@@ -4,7 +4,7 @@ import { CommsCustomerImportBatchSchema, type CommsCustomerImportMapping } from 
 
 import { importHasStarted, recoveredImportStep } from '../src/facades/comms-customer-imports/lifecycle'
 import { importContextLost, importErrorKey } from '../src/facades/comms-customer-imports/errors'
-import { completeImportMappings, importMappingProblem } from '../src/facades/comms-customer-imports/mapping'
+import { completeImportMappings, importMappingProblems } from '../src/facades/comms-customer-imports/mapping'
 import { newImportPropertyKey } from '../src/facades/comms-customer-imports/property-key'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import { customerImportApi } from '../src/facades/comms-customer-imports/api'
@@ -32,16 +32,31 @@ test('duplicate and missing headings preserve original column indexes, including
   const mappings = completeImportMappings(batch)
   assert.deepEqual(mappings.map((row) => row.column), [0, 2, 4])
   assert.equal(mappings[1]?.destination.kind, 'ignore')
-  assert.equal(importMappingProblem(batch, mappings), null, 'required property with a default demanded a mapping')
+  assert.deepEqual(importMappingProblems(batch, mappings), [], 'required property with a default demanded a mapping')
 })
 
-test('mapping review refuses required, duplicate and read-only targets before confirmation', () => {
+test('the columns step names the missing name, a field chosen twice, an unnamed detail and an unfillable field', () => {
   const mappings = completeImportMappings(batch)
   const missing: CommsCustomerImportMapping[] = mappings.map((row) => ({ ...row, destination: { kind: 'ignore' } }))
-  assert.equal(importMappingProblem(batch, missing), 'required')
+  assert.deepEqual(importMappingProblems(batch, missing), [{ kind: 'name' }])
+  const needy = { ...batch, properties: batch.properties.map((property) =>
+    property.key === 'stage' ? { ...property, hasDefault: false } : property) }
+  assert.deepEqual(importMappingProblems(needy, missing), [{ kind: 'name' }, { kind: 'needed', field: 'Stage' }])
   const stage = (column: number): CommsCustomerImportMapping => ({ column, destination: { kind: 'existing', key: 'stage' } })
-  assert.equal(importMappingProblem(batch, [...mappings, stage(1), stage(3)]), 'duplicate')
-  assert.equal(importMappingProblem(batch, [mappings[0]!, { column: 4, destination: { kind: 'existing', key: 'derived' } }]), 'invalid')
+  assert.deepEqual(importMappingProblems(batch, [...mappings, stage(1), stage(3), stage(5)]),
+    [{ kind: 'twice', field: 'Stage' }], 'a field chosen three times was named more than once')
+  // Everything still to do is said at once: the name and the field chosen twice together.
+  assert.deepEqual(importMappingProblems(batch, [...missing, stage(1), stage(3)]),
+    [{ kind: 'name' }, { kind: 'twice', field: 'Stage' }])
+  const unnamed: CommsCustomerImportMapping = { column: 4, destination: { kind: 'new', key: '', label: '  ' } }
+  assert.deepEqual(importMappingProblems(batch, [mappings[0]!, unnamed]), [{ kind: 'unnamed' }])
+  const language = (column: number): CommsCustomerImportMapping =>
+    ({ column, destination: { kind: 'new', key: newImportPropertyKey('Language', column), label: 'Language' } })
+  assert.deepEqual(importMappingProblems(batch, [mappings[0]!, language(2)]), [])
+  assert.deepEqual(importMappingProblems(batch, [mappings[0]!, language(2), language(4)]),
+    [{ kind: 'twice', field: 'Language' }], 'two new details of one name were let through as two fields')
+  assert.deepEqual(importMappingProblems(batch, [mappings[0]!, { column: 4, destination: { kind: 'existing', key: 'derived' } }]),
+    [{ kind: 'invalid' }])
 })
 
 test('explicit labels produce schema-valid keys across languages without inferring column meaning', () => {
@@ -103,9 +118,9 @@ test('a name split over two columns is one mapping; every other property still t
     { column: 0, destination: { kind: 'existing', key: 'name' } }, { column: 2, destination: { kind: 'existing', key: 'name' } },
     { column: 4, destination: { kind: 'ignore' } },
   ]
-  assert.equal(importMappingProblem(batch, split), null, 'given and family name in two columns were refused')
+  assert.deepEqual(importMappingProblems(batch, split), [], 'given and family name in two columns were refused')
   const stage = (column: number): CommsCustomerImportMapping => ({ column, destination: { kind: 'existing', key: 'stage' } })
-  assert.equal(importMappingProblem(batch, [split[0]!, stage(2), stage(4)]), 'duplicate')
+  assert.deepEqual(importMappingProblems(batch, [split[0]!, stage(2), stage(4)]), [{ kind: 'twice', field: 'Stage' }])
 })
 
 test('reading another service, pasted text and a spent sign-in each have words of their own', () => {
