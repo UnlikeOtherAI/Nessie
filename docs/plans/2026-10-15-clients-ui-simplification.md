@@ -453,6 +453,7 @@ gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
 | App transport "Save method" | The select saves on choice. |
 | Agent Store listing "Save", item text "Save"/"Cancel" | Listing fields save on blur; the item text saves after rest and on blur (it is a draft under review, not published). |
 | Translation settings and client languages | Already converted by the languages implementer. |
+| Client record Details "Save" and its draft (`crm-records/CrmRecordForm.tsx`) | Each field saves on its own through the record PATCH with the record, authority and schema versions, read again after each write: picks at once, typed and multi-part fields after a rest, on leaving or on Enter. Rules are held on the field; a DeepCRM confirmation shows above the fields with Confirm; a version refusal reloads the record. Adding a record keeps its draft and **Create**. |
 | Dead: `BudgetDialog`, `billing.seats.save`, `sms.saveService/saveAssignment/saveDraft`, `agents.saveChanges`, `channels.settings.save`, `modelTiers.settings.save` | Delete. |
 
 ### 7b. Agents, channels, projects, triggers (tranche S2)
@@ -485,10 +486,6 @@ gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
 
 ### 7d. Left for later
 
-- The CRM record detail form (`crm-records/CrmRecordForm.tsx`) keeps its Save
-  for now: a typed form against an external CRM, with record, authority and
-  schema versions and a server confirmation challenge, whose fields should
-  save one at a time the same way once the per-field write exists.
 - Platform Skills still edits through the page editor's submit path and shows
   "Save version"; it takes the documents' autosave when its editor is unified
   with theirs.
