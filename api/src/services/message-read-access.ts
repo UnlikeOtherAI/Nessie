@@ -1,17 +1,44 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  partitionByDisclosure,
+  resolveGrantedScopeKeysForMessages,
   viewerSatisfiesBasis,
   type DisclosureViewer,
 } from '@nessie/runtime'
 
-import { resolveGrantedScopeKeys } from './disclosure-grants.js'
-
-type DisclosureMessage = {
+export type DisclosureMessage = {
   agentId: string | null
   basisScopes: Array<{ scopeId: string; scopeType: string }>
   disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
   id: string
+}
+
+/** One grant resolution for the whole projection, including mixed destinations. */
+export const evaluateMessagesReadAccess = async (
+  prisma: PrismaClient,
+  input: {
+    messages: readonly { channelId: string; message: DisclosureMessage }[]
+    organizationId: string
+    viewer: DisclosureViewer
+  },
+): Promise<Map<string, MessageReadAccess>> => {
+  const restricted = input.messages.filter(({ message }) =>
+    !viewerSatisfiesBasis(message.basisScopes, input.viewer))
+  const grants = input.viewer.kind === 'user' && restricted.length > 0
+    ? await resolveGrantedScopeKeysForMessages(prisma, {
+      channelId: restricted[0]!.channelId,
+      messages: restricted.map(({ channelId, message }) => ({
+        agentId: message.agentId, basis: message.basisScopes,
+        disclosureSources: message.disclosureSources, destinationChannelId: channelId, messageId: message.id,
+      })),
+      organizationId: input.organizationId,
+      viewerChannelIds: input.viewer.scopes.filter((scope) => scope.scopeType === 'channel')
+        .map((scope) => scope.scopeId),
+      viewerUserId: input.viewer.userId,
+    }) : new Map<string, Set<string>>()
+  return new Map(input.messages.map(({ message }) => [message.id, {
+    readable: viewerSatisfiesBasis(message.basisScopes, input.viewer, grants.get(message.id)),
+    readableWithoutGrant: viewerSatisfiesBasis(message.basisScopes, input.viewer),
+  }]))
 }
 
 export type MessageReadAccess = {
@@ -33,30 +60,9 @@ export const evaluateMessageReadAccess = async (
     viewer: DisclosureViewer
   },
 ): Promise<MessageReadAccess> => {
-  if (
-    input.message.basisScopes.length === 0
-    || partitionByDisclosure([input.message], input.viewer).withheld.length === 0
-  ) {
-    return { readable: true, readableWithoutGrant: true }
-  }
-
-  const grants = input.viewer.kind === 'user'
-    ? await resolveGrantedScopeKeys(prisma, {
-      agentId: input.message.agentId,
-      basis: input.message.basisScopes,
-      channelId: input.channelId,
-      disclosureSources: input.message.disclosureSources,
-      messageId: input.message.id,
-      organizationId: input.organizationId,
-      viewerChannelIds: input.viewer.scopes
-        .filter((scope) => scope.scopeType === 'channel')
-        .map((scope) => scope.scopeId),
-      viewerUserId: input.viewer.userId,
-    })
-    : new Set<string>()
-
-  return {
-    readable: viewerSatisfiesBasis(input.message.basisScopes, input.viewer, grants),
-    readableWithoutGrant: false,
-  }
+  const decisions = await evaluateMessagesReadAccess(prisma, {
+    messages: [{ channelId: input.channelId, message: input.message }],
+    organizationId: input.organizationId, viewer: input.viewer,
+  })
+  return decisions.get(input.message.id)!
 }

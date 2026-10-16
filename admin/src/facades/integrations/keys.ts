@@ -38,6 +38,10 @@ export const integratedProductsKey = (scope: IntegrationQueryScope) => [
   ...scopeParts(scope),
 ] as const
 
+export const productSurfaceDirectoryKey = (scope: IntegrationQueryScope | null) => [
+  ...(scope ? integratedProductsKey(scope) : [...integratedProductsKeyPrefix, 'signed-out']), 'surfaces',
+] as const
+
 export const deepWaterAgentAccessKeyPrefix =
   ['integrations', 'products', 'deep-water', 'agent-access'] as const
 

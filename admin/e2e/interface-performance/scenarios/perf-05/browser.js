@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { hostname } from 'node:os'
+import { isAbsolute, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { PrismaClient } from '@prisma/client'
+import { issueSessionToken } from '../../../../../api/src/auth/session.ts'
+import { seedDirectoryBoardPerformance } from '../../../../../api/test/directory-board-performance-fixture.ts'
+import { launchBrowser, openViewportContext } from '../../../navigation/lib/browser.mjs'
+import { ADMIN_URL, API_URL } from '../../../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../../../navigation/lib/servers.mjs'
+import { RequestLedger } from '../../harness/request-ledger.mjs'
+
+/** Authenticated owning surfaces, real API/database, ordinary Vite hot reload. */
+export const runBrowserEvaluation = async ({ evidence }) => {
+  assert.ok(evidence && isAbsolute(evidence), 'Use an absolute durable evidence path')
+  assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_05')
+  assert.equal(process.env.NESSIE_API_PORT, '6024')
+  assert.equal(process.env.NESSIE_ADMIN_PORT, '6025')
+  process.env.NAV_E2E_ADMIN_MODE = 'dev'
+  process.env.NAV_E2E_HEADED = '0'
+  process.env.NESSIE_AUTH_SECRET ??= 'perf05-synthetic-local-session-authority'
+  const prisma = new PrismaClient()
+  let api, admin, browser, fixture
+  const report = { revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
+    dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
+    host: hostname(), recordedAt: new Date().toISOString(), buildMode: 'source-api-and-vite-dev',
+    proof: 'authenticated-real-api-headless-browser', cells: [], httpReads: [], limitations: [
+      'Synthetic local-install identity uses the real bearer and live refresh-session admission.',
+      'This journey does not claim live external UOA HTTP latency.',
+    ] }
+  const request = async (path, token) => {
+    const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${token}` } })
+    assert.equal(response.status, 200, `${path}: HTTP ${response.status}`)
+    const bytes = Buffer.from(await response.arrayBuffer())
+    report.httpReads.push({ path, status: response.status, responseBodyBytes: bytes.length })
+    return JSON.parse(bytes.toString('utf8')).data
+  }
+  const session = async (s, userId, role) => {
+    const issued = issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
+      sub: userId, roles: [role], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
+    process.env.NESSIE_AUTH_SECRET, 3600)
+    await prisma.refreshToken.create({ data: {
+      expiresAt: new Date(Date.now() + 3600_000), familyId: issued.sessionId,
+      providerId: 'local', providerType: 'local-bootstrap', sessionId: issued.sessionId,
+      tokenHash: randomUUID(), userId,
+    } })
+    return issued.token
+  }
+  try {
+    await mkdir(evidence, { recursive: true })
+    await assertFreshServersAvailable()
+    api = await startApi({ reuseExisting: false })
+    admin = await startAdmin({ reuseExisting: false })
+    assert.equal((await fetch(`${API_URL}/api/health`)).status, 200)
+    assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
+    browser = await launchBrowser()
+    for (const count of [50, 500]) {
+      fixture = await seedDirectoryBoardPerformance(prisma, count)
+      const s = fixture
+      await prisma.message.create({ data: { threadId: s.threadId, role: 'user', userId: s.insiderId,
+        content: 'Performance channel question' } })
+      for (const [role, userId] of [['member', s.outsiderId], ['admin', s.adminId]]) {
+        const token = await session(s, userId, role)
+        const read = await request(`/api/projects/${s.projectId}/boards/${s.board.id}/tasks`, token)
+        const expectedIds = new Set([s.epicId, ...s.expected.map((row) => row.id)])
+        assert.ok(read.tasks.every((task) => expectedIds.has(task.id)))
+        const visibleCard = read.tasks.find((task) => task.id !== s.epicId)
+        assert.ok(visibleCard?.title, 'the admitted page must contain an ordinary readable card')
+        const channels = await request('/api/channels', token)
+        const detail = await request(`/api/channels/${s.channelId}`, token)
+        assert.equal(channels.find((channel) => channel.id === s.channelId)?.lastMessageAt, detail.lastMessageAt)
+        assert.ok(!channels.some((channel) => channel.teamId === s.foreignTeamId))
+        for (const viewport of ['desktop', 'phone']) {
+          const context = await openViewportContext(browser, { name: viewport, token })
+          const { page, errors } = await context.newPage()
+          const ledger = new RequestLedger()
+          const detach = ledger.attach(page)
+          const constrained = count === 50 && role === 'member' && viewport === 'phone'
+          if (constrained) {
+            const cdp = await page.context().newCDPSession(page)
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+            await cdp.send('Network.enable')
+            await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80,
+              downloadThroughput: 200_000, uploadThroughput: 93_750 })
+          }
+          try {
+            await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
+            const channelDoor = page.getByRole('link', { name: detail.label, exact: true })
+              .or(page.getByRole('button', { name: detail.label, exact: true })).filter({ visible: true }).first()
+            await channelDoor.waitFor()
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channels.png`) })
+            await channelDoor.click()
+            await page.getByText('Performance channel question', { exact: true }).waitFor()
+            await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channel.png`) })
+            await page.goto(`${ADMIN_URL}/projects/${s.projectId}/board?board=${s.board.id}&view=list`,
+              { waitUntil: 'domcontentloaded' })
+            await page.locator('[data-board-list]').waitFor()
+            await page.getByText('Visible performance epic', { exact: true }).filter({ visible: true }).first().waitFor()
+            await page.getByText(visibleCard.title, { exact: true }).filter({ visible: true }).first().waitFor()
+            assert.equal(await page.getByText('Performance card 2', { exact: true }).count(), 0, 'restricted run title is absent')
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-board-list.png`) })
+            await page.locator(`[data-board-list-item="${s.epicId}"] > .board-list-row`)
+              .getByText('Visible performance epic', { exact: true }).click()
+            const dialog = page.getByRole('dialog', { name: 'Task details' })
+            await dialog.locator('[data-task-epic-children]').waitFor()
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-epic.png`) })
+            assert.deepEqual(errors, [])
+            await detach()
+            report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
+              cacheCondition: 'fresh-browser-context', truncated: read.truncated,
+              profile: constrained ? 'constrained-4x-80ms-200kBps' : 'standard',
+              requests: ledger.summary(), screenshotsInspected: false })
+          } catch (error) {
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-failure.png`) }).catch(() => {})
+            throw error
+          } finally { await context.close() }
+        }
+      }
+      await fixture.cleanup()
+      fixture = null
+    }
+  } finally {
+    await browser?.close()
+    await stopProcess(admin)
+    await stopProcess(api)
+    await fixture?.cleanup()
+    await prisma.$disconnect()
+    await mkdir(evidence, { recursive: true })
+    await writeFile(resolve(evidence, 'browser.json'), `${JSON.stringify(report, null, 2)}\n`)
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const flag = process.argv.indexOf('--evidence')
+  await runBrowserEvaluation({ evidence: flag < 0 ? undefined : process.argv[flag + 1] })
+}

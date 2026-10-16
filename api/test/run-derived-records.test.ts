@@ -143,7 +143,8 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   const activeRestrictedTask = await prisma.task.create({
     data: { agentId: s.agentId, organizationId: s.organizationId, purpose: 'B-ACTIVE-METADATA-CANARY', runId: activeRestrictedRun.id, status: 'inbox' },
   })
-  const humanTask = await prisma.task.create({ data: { organizationId: s.organizationId, purpose: 'ordinary projectless task', status: 'inbox' } })
+  const humanTask = await prisma.task.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
+    purpose: 'ordinary projectless task', status: 'inbox' } })
   const privateSearchTask = await prisma.task.create({
     data: {
       agentId: s.agentId,
@@ -178,12 +179,13 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   await prisma.planStep.create({ data: { payload: { task: 'B-PRIVATE-STEP-CANARY' }, planId: privatePlan.id, sequence: 1, title: 'B-PRIVATE-STEP-CANARY', type: 'spawn_task' } })
   const publicPlan = await prisma.plan.create({ data: { agentId: s.agentId, channelId: s.channelId, createdByActorId: s.insiderId, createdByActorType: 'user', goal: 'public plan', organizationId: s.organizationId, runId: publicRun.id } })
 
-  const ownerTasks = await listTasks(prisma, s.organizationId, {}, undefined, ownerId, undefined)
+  const visibility = (actorUserId: string) => ({ accessibleProjectIds: [s.projectId], actorUserId, teamId: s.teamId })
+  const ownerTasks = await listTasks(prisma, s.organizationId, {}, visibility(ownerId), ownerId, undefined)
   assert.deepEqual(ownerTasks.map((task) => task.id).sort(), [humanTask.id, publicChildTask.id, publicSearchTask.id, publicTask.id].sort())
-  assert.equal(await getTask(prisma, privateTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal(await getTask(prisma, restrictedPublicTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal(await getTask(prisma, activeRestrictedTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal((await getTask(prisma, publicTask.id, s.organizationId, undefined, ownerId, undefined))?.purpose, 'public task')
+  assert.equal(await getTask(prisma, privateTask.id, s.organizationId, visibility(ownerId), ownerId, undefined), null)
+  assert.equal(await getTask(prisma, restrictedPublicTask.id, s.organizationId, visibility(ownerId), ownerId, undefined), null)
+  assert.equal(await getTask(prisma, activeRestrictedTask.id, s.organizationId, visibility(ownerId), ownerId, undefined), null)
+  assert.equal((await getTask(prisma, publicTask.id, s.organizationId, visibility(ownerId), ownerId, undefined))?.purpose, 'public task')
   const search = await searchTasksForUser(
     prisma,
     s.organizationId,
@@ -192,6 +194,7 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     'run-derived-records-test-secret',
     ownerId,
     undefined,
+    s.teamId,
   )
   assert.deepEqual(search.data.map((task) => task.id), [publicSearchTask.id])
   assert.equal(search.data.some((task) => task.id === privateSearchTask.id), false)
@@ -213,7 +216,7 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   assert.equal(ownerStatus?.activeSubAgents.some((child) => child.taskId === childRestrictedTask.id), false)
   assert.equal(ownerStatus?.activeSubAgents.some((child) => child.taskId === publicChildTask.id), true)
 
-  const sourceAuthorTasks = await listTasks(prisma, s.organizationId, {}, undefined, s.insiderId, undefined)
+  const sourceAuthorTasks = await listTasks(prisma, s.organizationId, {}, visibility(s.insiderId), s.insiderId, undefined)
   assert.equal(sourceAuthorTasks.some((task) => task.id === privateTask.id), true)
   const sourceAuthorSearch = await searchTasksForUser(
     prisma,
@@ -223,6 +226,7 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     'run-derived-records-test-secret',
     s.insiderId,
     undefined,
+    s.teamId,
   )
   assert.equal(
     sourceAuthorSearch.data.some((task) => task.id === privateSearchTask.id),
@@ -238,7 +242,7 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     visibility: { organizationId: s.organizationId, teamId: s.teamId, uoaIdentity: undefined, userId: s.insiderId },
   })
   assert.equal(sourceAuthorActivity?.subAgents.some((child) => child.taskId === childRestrictedTask.id), true)
-  const memberTasks = await listTasks(prisma, s.organizationId, {}, undefined, member.id, undefined)
+  const memberTasks = await listTasks(prisma, s.organizationId, {}, visibility(member.id), member.id, undefined)
   assert.equal(memberTasks.some((task) => task.id === privateTask.id || task.id === restrictedPublicTask.id), false)
   assert.equal(memberTasks.some((task) => task.id === activeRestrictedTask.id), false)
 })

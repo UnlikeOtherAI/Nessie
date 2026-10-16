@@ -10,6 +10,9 @@
     }
   },
   "scripts": {
+    "test:pagination-performance": "node --test --test-concurrency=1 --import tsx test/provider-spaces.test.ts test/team-owned-spaces-db.test.ts test/space-pagination-db.test.ts",
+    "test:document-directory-performance": "node --test --test-concurrency=1 --import tsx test/page-summaries-db.test.ts test/page-summaries-scale-db.test.ts test/page-summary-caption-db.test.ts test/page-summary-releases-db.test.ts test/recent-summary-authority-db.test.ts test/native-root-db.test.ts test/native-recent-pages.test.ts",
+    "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
     "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",
     "test:documents-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/native-create-policy-order.test.ts test/native-page-lock.test.ts test/provider-version-writer.test.ts test/version-events-db.test.ts",
     "test:source-provenance": "node --test --test-concurrency=1 --import tsx test/native-search-hybrid.test.ts test/version-disclosure.test.ts test/version-disclosure-where.test.ts",

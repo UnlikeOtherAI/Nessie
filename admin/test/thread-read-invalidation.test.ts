@@ -11,6 +11,8 @@ test('acknowledgements refresh every unread doorway without invalidating unrelat
   const keys = [
     channelKeys.all,
     threadKeys.unreadDirectMessages,
+    threadKeys.unreadDirectMessageSummary,
+    threadKeys.activitySummary,
     threadKeys.conversation('thread'),
     threadKeys.messages('thread'),
     threadKeys.message('thread', 'root'),

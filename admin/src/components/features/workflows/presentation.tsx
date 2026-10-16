@@ -116,7 +116,7 @@ export const JsonBlock = ({
 export const getWorkflowTemplateLabel = (
   template: WorkflowTemplateRecord | undefined,
   installation: WorkflowInstallationRecord,
-) => template?.name ?? installation.workflowTemplateId.slice(0, 8)
+) => template?.name ?? installation.workflowTemplateName ?? installation.workflowTemplateId.slice(0, 8)
 
 export const getInstallationTone = (
   status: WorkflowInstallationRecord['status'],

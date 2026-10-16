@@ -10,6 +10,8 @@ export const threadKeys = {
   activityRoot: ['threads', 'activity'] as const,
   activity: (unreadOnly = false) =>
     ['threads', 'activity', { unreadOnly }] as const,
+  activitySummary: ['threads', 'activity', 'summary'] as const,
+  unreadDirectMessageSummary: ['threads', 'unread-direct-messages', 'summary'] as const,
   unreadDirectMessages: ['threads', 'unread-direct-messages'] as const,
   // One thread read as a conversation record — the read behind a conversation
   // card and the conversation header's title. Several cards pointing at the

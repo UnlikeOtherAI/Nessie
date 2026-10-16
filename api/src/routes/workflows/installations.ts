@@ -11,10 +11,11 @@ import {
   InstallWorkflowTemplateBodySchema,
   UpdateWorkflowInstallationBodySchema,
   WorkflowInstallationRecordSchema,
+  WorkflowInstallationListQuerySchema,
   WorkflowListQuerySchema,
   WorkflowRunRecordSchema,
 } from '../../contracts/workflows.js'
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../../lib/api.js'
 import { createWorkflowTrigger, listWorkflowInstallationTriggers } from '../../services/triggers.js'
 import {
   WORKFLOW_REFERENCE_ERROR_CODES,
@@ -69,7 +70,10 @@ const sendWorkflowSecretWriteError = (
 const installationIdFrom = (request: { params: unknown }): string =>
   (request.params as { installationId: string }).installationId
 
-export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerWorkflowInstallationRoutes = (
+  app: FastifyInstance,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isWorkflowInstallationAccessibleToActor'>,
+): void => {
   const { prisma, requireActorContext, isWorkflowInstallationAccessibleToActor } = deps
 
   app.post('/api/workflows/:workflowTemplateId/install', async (request, reply) => {
@@ -152,7 +156,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const query = parseInput(WorkflowListQuerySchema, request.query ?? {}, reply)
+    const query = parseInput(WorkflowInstallationListQuerySchema, request.query ?? {}, reply)
     if (!query) {
       return reply
     }
@@ -166,10 +170,13 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       actorContext.tenant.organizationId,
       {
         ...query,
+        // Non-admin agent/service list access is legacy metadata access; its
+        // canonical history gate refuses it, so it must not gain run summaries.
+        includeLatestRun: isWorkflowAdmin(actorContext) || actorContext.actor.actorType === 'user',
         ...(entitlementWhere ? { entitlementWhere } : {}),
       },
     )
-    return createApiResponse(WorkflowInstallationRecordSchema.array().parse(page.data), page.meta)
+    return createApiResponse(parseOutput(WorkflowInstallationRecordSchema.array(), page.data), page.meta)
   })
 
   // W8: pause / resume / disable / re-target. Status was write-once at

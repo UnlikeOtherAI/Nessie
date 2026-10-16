@@ -1,0 +1,25 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildAccessibleThreadWhere, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
+
+import { resolveMessageDisclosureReadModel, type MessageDisclosureReadAuthority } from './message-disclosure-read-model.js'
+
+/** Count rooms with readable unread activity without loading a channel or message body. */
+export const summarizeUnreadDirectMessages = async (
+  prisma: PrismaClient,
+  input: MessageDisclosureReadAuthority & { organizationId: string; teamId: string; userId: string },
+): Promise<{ unreadTotal: number }> => {
+  const threads = await prisma.thread.findMany({
+    where: { AND: [buildAccessibleThreadWhere(input), { channel: { type: 'dm', archivedAt: null } }] },
+    select: { id: true },
+  })
+  if (threads.length === 0) return { unreadTotal: 0 }
+  const scope = Prisma.sql`m.thread_id = ANY(${threads.map((thread) => thread.id)}::uuid[])
+    AND m.deleted_at IS NULL AND m.user_id IS DISTINCT FROM ${input.userId}::uuid`
+  const { readable } = await resolveMessageDisclosureReadModel(prisma, { ...input, scope })
+  const [summary] = await prisma.$queryRaw<Array<{ unread_total: bigint }>>(Prisma.sql`
+    SELECT COUNT(DISTINCT t.channel_id) AS unread_total FROM messages m
+    JOIN threads t ON t.id = m.thread_id ${messageReadStateJoins(input.userId)}
+    WHERE ${scope} AND ${readable} AND ${unreadMessagePredicate(input.userId)}
+  `)
+  return { unreadTotal: Number(summary?.unread_total ?? 0) }
+}

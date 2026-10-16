@@ -140,7 +140,7 @@ const scopeKey = (scope: BasisScopeRow) => `${scope.scopeType}:${scope.scopeId}`
 const resolveGrantPolicies = async (
   prisma: DisclosureAccessPrisma,
   organizationId: string,
-  subjects: readonly DisclosureGrantSubject[],
+  subjects: readonly DisclosureGrantRecord[],
 ): Promise<Map<string, GrantPolicy>> => {
   const channelIds = [...new Set(subjects.flatMap((subject) =>
     subject.basis.filter((scope) => scope.scopeType === 'channel').map((scope) => scope.scopeId)))]
@@ -168,7 +168,7 @@ const resolveGrantPolicies = async (
     if (sources.length > 0) {
       const authorIds = new Set(sources.map((source) => source.sourceAuthorUserId))
       const soleAuthor = authorIds.size === 1 && !authorIds.has(null)
-      policies.set(subject.messageId, {
+      policies.set(subject.key, {
         ...(soleAuthor ? { messageGrantAuthorId: [...authorIds][0] ?? undefined } : {}),
         messageGrantsAllowed: soleAuthor && !hasUnattributedNonPublicChannel,
         scopeGrantsAllowed: false,
@@ -177,7 +177,7 @@ const resolveGrantPolicies = async (
     }
     // A legacy basis with no source author is safe to grant only when every
     // channel it names is demonstrably public. Missing/renamed rows fail closed.
-    policies.set(subject.messageId, hasUnattributedNonPublicChannel
+    policies.set(subject.key, hasUnattributedNonPublicChannel
       ? { messageGrantsAllowed: false, scopeGrantsAllowed: false }
       : { messageGrantsAllowed: true, scopeGrantsAllowed: true })
   }
@@ -234,6 +234,12 @@ export type DisclosureGrantSubject = {
   destinationChannelId?: string
 }
 
+/** Correlation is separate from message identity: a run ledger is not a reply. */
+export type DisclosureGrantRecord = Omit<DisclosureGrantSubject, 'messageId'> & {
+  key: string
+  messageId: string | null
+}
+
 /**
  * Scope keys a viewer holds through a still-valid disclosure grant, for a whole
  * page of messages at once, keyed by message id.
@@ -244,11 +250,11 @@ export type DisclosureGrantSubject = {
  * row at a time cost two round trips per withheld row, in series, on the two
  * most-executed reads in the product.
  */
-export const resolveGrantedScopeKeysForMessages = async (
+export const resolveGrantedScopeKeysForRecords = async (
   prisma: DisclosureAccessPrisma,
   input: {
     channelId: string
-    messages: readonly DisclosureGrantSubject[]
+    records: readonly DisclosureGrantRecord[]
     organizationId: string
     viewerChannelIds: readonly string[]
     viewerUserId: string | null
@@ -256,9 +262,9 @@ export const resolveGrantedScopeKeysForMessages = async (
 ): Promise<Map<string, Set<string>>> => {
   const resolved = new Map<string, Set<string>>()
   const restricted = input.viewerUserId
-    ? input.messages.filter((message) => message.basis.length > 0)
+    ? input.records.filter((message) => message.basis.length > 0)
     : []
-  for (const message of input.messages) resolved.set(message.messageId, new Set<string>())
+  for (const message of input.records) resolved.set(message.key, new Set<string>())
   if (restricted.length === 0 || !input.viewerUserId) return resolved
 
   const policies = await resolveGrantPolicies(prisma, input.organizationId, restricted)
@@ -270,11 +276,11 @@ export const resolveGrantedScopeKeysForMessages = async (
   })
   const { messageGrants, scopeGrants } = await fetchGrantRows(prisma, {
     agentIds: [...new Set(restricted.flatMap((message) =>
-      message.agentId && policies.get(message.messageId)?.scopeGrantsAllowed
+      message.agentId && policies.get(message.key)?.scopeGrantsAllowed
         ? [message.agentId]
         : []))],
     channelIds,
-    messageIds: restricted.map((message) => message.messageId),
+    messageIds: [...new Set(restricted.flatMap((message) => message.messageId ? [message.messageId] : []))],
     organizationId: input.organizationId,
     viewerChannelIds: audienceChannelIds,
     viewerUserId: input.viewerUserId,
@@ -291,11 +297,12 @@ export const resolveGrantedScopeKeysForMessages = async (
   )
 
   for (const message of restricted) {
-    resolved.set(message.messageId, grantedKeysForBasis({
+    resolved.set(message.key, grantedKeysForBasis({
       basis: message.basis,
       granterViewers,
-      messageGrants: messageGrants.filter((grant) => grant.messageId === message.messageId),
-      policy: policies.get(message.messageId)
+      messageGrants: message.messageId === null ? []
+        : messageGrants.filter((grant) => grant.messageId === message.messageId),
+      policy: policies.get(message.key)
         ?? { messageGrantsAllowed: false, scopeGrantsAllowed: false },
       scopeGrants: message.agentId === null
         ? []
@@ -307,6 +314,20 @@ export const resolveGrantedScopeKeysForMessages = async (
   }
   return resolved
 }
+
+/** Existing message boundary; real message ids also key the returned map. */
+export const resolveGrantedScopeKeysForMessages = (
+  prisma: DisclosureAccessPrisma,
+  input: {
+    channelId: string
+    messages: readonly DisclosureGrantSubject[]
+    organizationId: string
+    viewerChannelIds: readonly string[]
+    viewerUserId: string | null
+  },
+): Promise<Map<string, Set<string>>> => resolveGrantedScopeKeysForRecords(prisma, {
+  ...input, records: input.messages.map((message) => ({ ...message, key: message.messageId })),
+})
 
 /**
  * The messages shared into one room, and who shared each: a live message grant
@@ -329,26 +350,29 @@ export const resolveRoomSharedMessages = async (
   const restricted = input.messages.filter((message) => message.basis.length > 0)
   if (restricted.length === 0) return shared
   const now = new Date()
+  const destinationIds = [...new Set(restricted.map((message) => message.destinationChannelId ?? input.channelId))]
   const grants = await prisma.disclosureGrant.findMany({
     where: {
-      audienceId: input.channelId,
+      audienceId: destinationIds.length === 1 ? destinationIds[0] : { in: destinationIds },
       audienceKind: 'channel',
       messageId: { in: restricted.map((message) => message.messageId) },
       organizationId: input.organizationId,
       ...liveGrantFilter(now),
     },
-    select: { grantedByUserId: true, messageId: true },
+    select: { audienceId: true, grantedByUserId: true, messageId: true },
   })
   if (grants.length === 0) return shared
   const [policies, granterViewers] = await Promise.all([
-    resolveGrantPolicies(prisma, input.organizationId, restricted),
+    resolveGrantPolicies(prisma, input.organizationId,
+      restricted.map((message) => ({ ...message, key: message.messageId }))),
     resolveGranterViewers(prisma, input.organizationId, input.channelId,
       grants.map((grant) => grant.grantedByUserId), restricted.flatMap((message) => message.basis)),
   ])
   for (const message of restricted) {
     const policy = policies.get(message.messageId)
     if (!policy) continue
-    for (const grant of grants.filter((row) => row.messageId === message.messageId)) {
+    for (const grant of grants.filter((row) => row.messageId === message.messageId
+      && row.audienceId === (message.destinationChannelId ?? input.channelId))) {
       const covered = grantedKeysForBasis({
         basis: message.basis,
         granterViewers,
@@ -391,44 +415,16 @@ export const resolveGrantedDisclosureScopeKeys = async (
 ): Promise<Set<string>> => {
   if (input.basis.length === 0 || !input.viewerUserId) return new Set<string>()
 
-  const subject: DisclosureGrantSubject = {
+  const subject: DisclosureGrantRecord = {
     agentId: input.agentId,
     basis: input.basis,
     ...(input.disclosureSources ? { disclosureSources: input.disclosureSources } : {}),
-    messageId: input.messageId ?? '__run_basis__',
+    key: 'basis',
+    messageId: input.messageId,
   }
-  const policy = (await resolveGrantPolicies(prisma, input.organizationId, [subject])).get(subject.messageId)
-    ?? { messageGrantsAllowed: false, scopeGrantsAllowed: false }
-  const audienceChannelIds = await readableGrantAudienceChannelIds(prisma, {
-    channelIds: [input.channelId],
-    organizationId: input.organizationId,
-    viewerChannelIds: input.viewerChannelIds,
-  })
-  const { messageGrants, scopeGrants } = await fetchGrantRows(prisma, {
-    agentIds: input.agentId && policy.scopeGrantsAllowed ? [input.agentId] : [],
-    channelIds: [input.channelId],
-    messageIds: input.messageId ? [input.messageId] : [],
-    organizationId: input.organizationId,
-    viewerChannelIds: audienceChannelIds,
-    viewerUserId: input.viewerUserId,
-  })
-  const granterViewers = await resolveGranterViewers(
-    prisma,
-    input.organizationId,
-    input.channelId,
-    [
-      ...messageGrants.map((grant) => grant.grantedByUserId),
-      ...scopeGrants.map((grant) => grant.grantedByUserId),
-    ],
-    input.basis,
-  )
-  return grantedKeysForBasis({
-    basis: input.basis,
-    granterViewers,
-    messageGrants,
-    policy,
-    scopeGrants,
-  })
+  return (await resolveGrantedScopeKeysForRecords(prisma, {
+    ...input, records: [subject],
+  })).get(subject.key) ?? new Set<string>()
 }
 
 /** Revalidates whether a user may see a message's restricted reply at send time. */

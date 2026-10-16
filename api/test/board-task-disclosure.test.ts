@@ -23,6 +23,7 @@ type Seed = {
   organizationId: string
   ownerId: string
   projectId: string
+  teamId: string
   userIds: string[]
 }
 
@@ -44,6 +45,9 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { name: `board-project-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({ data: { name: `board-team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: [owner.id, author.id].map((userId) => ({ teamId: team.id, userId })) })
+  await prisma.projectMember.createMany({ data: [owner.id, author.id].map((userId) => ({ projectId: project.id, userId })) })
   const base = { organizationId: organization.id, projectId: project.id, teamId: team.id, type: 'standard' as const }
   const publicChannel = await prisma.channel.create({
     data: { ...base, label: `work-${short}`, slug: `work-${short}`, visibility: 'public' },
@@ -107,6 +111,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: organization.id,
     ownerId: owner.id,
     projectId: project.id,
+    teamId: team.id,
     userIds: [owner.id, author.id],
   }
 }
@@ -114,7 +119,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
 const actorContextFor = (s: Seed) => ({
   actionContext: { requestId: randomUUID(), uoaIdentity: undefined },
   actor: { actorId: s.ownerId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId: s.organizationId, projectId: s.projectId },
+  tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
 })
 
 runDatabaseTest('the board task list withholds a run-derived task the viewer may not read', async (t) => {

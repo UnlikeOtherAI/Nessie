@@ -15,15 +15,25 @@ import { isUuid } from './task-access.js'
  * reader may read; anything else — an epic of a restricted run, a stale link
  * from before epics, whatever a bug might write — reads as null, and the child
  * sits at the top of that reader's tree. Readability is the caller's rule, a
- * callback: the viewer rule (`canUserReadRunDerivedRecord`) lives in the API,
- * which this package must not import, the precedent `searchProjectTasks`' own
- * `isReadable` set.
+ * callback: the API supplies the runtime's request-owned run reader and the
+ * worker supplies its member gate. This package owns the hierarchy projection,
+ * with the same callback seam as `searchProjectTasks`.
  */
 
 type Db = PrismaClient | Prisma.TransactionClient
 
 /** May the reader open this ticket? Asked of every epic and every ticket counted in one. */
-export type TicketReadable = (ticket: { id: string; runId: string | null }) => Promise<boolean>
+type TicketReadSubject = { id: string; runId: string | null }
+export type TicketReadable<T extends TicketReadSubject = TicketReadSubject> = ((ticket: T) => Promise<boolean>) & {
+  many?: (tickets: readonly T[]) => Promise<boolean[]>
+}
+
+/** A caller with run provenance resolves a whole page before any row is shown. */
+export const readTicketPermissions = <T extends TicketReadSubject>(
+  tickets: readonly T[],
+  isReadable: TicketReadable<T>,
+): Promise<boolean[]> => isReadable.many
+  ? isReadable.many(tickets) : Promise.all(tickets.map(isReadable))
 
 /** The board an epic is read for: its pool decides which epics exist, its columns where each sits. */
 export type EpicBoard = {
@@ -66,7 +76,7 @@ export const listEpicSummaries = async (
     where: { id: { in: ids }, projectId: board.projectId, type: { is: { role: 'epic' } }, AND: [pool] },
     select: summarySelect,
   })
-  const readable = await Promise.all(rows.map(options.isReadable))
+  const readable = await readTicketPermissions(rows, options.isReadable)
   const epics = rows.filter((_, index) => readable[index])
   if (epics.length === 0) return []
   const epicIdList = epics.map((epic) => epic.id)
@@ -80,7 +90,7 @@ export const listEpicSummaries = async (
       select: { taskId: true, columnId: true, position: true },
     }),
   ])
-  const childReadable = await Promise.all(children.map(options.isReadable))
+  const childReadable = await readTicketPermissions(children, options.isReadable)
   const progress = new Map<string, EpicProgress>(epicIdList.map((id) => [id, { total: 0, done: 0 }]))
   children.forEach((child, index) => {
     const tally = child.parentTaskId ? progress.get(child.parentTaskId) : undefined
@@ -118,7 +128,7 @@ export const countEpicTickets = async (
     where: { parentTaskId: epic.id, projectId: epic.projectId },
     select: { id: true, runId: true },
   })
-  return (await Promise.all(children.map(options.isReadable))).filter(Boolean).length
+  return (await readTicketPermissions(children, options.isReadable)).filter(Boolean).length
 }
 
 /** The board a read resolves an epic on, with the columns `listEpicSummaries` places it by. */
@@ -157,7 +167,7 @@ export const projectReadableParents = async <T extends LinkedTicket>(
     where: { id: { in: parentIds }, type: { is: { role: 'epic' } } },
     select: { id: true, projectId: true, boardId: true, runId: true },
   })
-  const readable = await Promise.all(parents.map(options.isReadable))
+  const readable = await readTicketPermissions(parents, options.isReadable)
   const epics = new Map(parents.filter((_, index) => readable[index]).map((parent) => [parent.id, parent]))
   // A null board is its project's default board, on either side of the link.
   const rows = [...tickets, ...epics.values()]

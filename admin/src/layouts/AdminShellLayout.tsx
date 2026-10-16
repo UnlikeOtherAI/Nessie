@@ -58,12 +58,12 @@ import { useScreenBar } from '../navigation/useScreenBar';
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
 import { useAttentionSummary } from '../facades/alerts/hooks';
-import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
+import { useThreadActivitySummary, useThreadActivityEvents } from '../facades/threads/activity-hooks';
 import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
-import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
+import { useUnreadDirectMessageSummary } from '../facades/threads/unread-direct-messages';
 import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
 import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
@@ -148,8 +148,8 @@ const AuthenticatedAdminShellLayout = () => {
   useRecordRecentChannelVisits();
   useAppViewport();
   const attention = useAttentionSummary();
-  const threadActivity = useThreadActivity();
-  const unreadDirectMessages = useUnreadDirectMessages();
+  const threadActivity = useThreadActivitySummary();
+  const unreadDirectMessages = useUnreadDirectMessageSummary();
   useThreadActivityEvents();
   // Mounted once for the whole shell: a `realtime.gap` frame says this
   // connection's replay was cut short, and the answer is one REST bootstrap for
@@ -269,7 +269,7 @@ const AuthenticatedAdminShellLayout = () => {
   useScreenBar(shellBar, { active: navigationLayout === 'split' && nativeShell, layerKey: SHELL_LAYER_KEY });
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
     shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
-    unreadDirectMessageCount: unreadDirectMessages.data?.length ?? 0,
+    unreadDirectMessageCount: unreadDirectMessages.data?.unreadTotal ?? 0,
   });
 
   // A cold start seeds the screens beneath the landed route

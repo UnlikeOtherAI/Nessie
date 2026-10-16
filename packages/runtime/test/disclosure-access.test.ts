@@ -6,9 +6,33 @@ import {
   resolveDisclosureViewer,
   resolveGrantedDisclosureScopeKeys,
   resolveGrantedScopeKeysForMessages,
+  resolveGrantedScopeKeysForRecords,
 } from '../src/disclosure-access.js'
 import { viewerSatisfiesBasis } from '../src/disclosure-predicate.js'
 import { buildGrantPrisma, buildPrisma } from './disclosure-access-fixture.js'
+
+test('a run correlation key equal to a real message id never receives its message grant', async () => {
+  const key = '00000000-0000-4000-8000-000000000001'
+  const { messageGrantQueries, prisma } = buildGrantPrisma({
+    messageGrants: [{ grantedByUserId: 'granter-1', messageId: key }],
+  })
+  const grants = await resolveGrantedScopeKeysForRecords(prisma, {
+    channelId: 'channel-1', organizationId: 'org-1', viewerChannelIds: ['channel-1'], viewerUserId: 'user-1',
+    records: [
+      { key, agentId: 'agent-1', messageId: null, basis: [{ scopeId: 'project-1', scopeType: 'project' }] },
+      { key: 'trigger', agentId: 'agent-1', messageId: key, basis: [{ scopeId: 'project-1', scopeType: 'project' }] },
+    ],
+  })
+  assert.deepEqual([...(grants.get(key) ?? [])], [])
+  assert.deepEqual([...(grants.get('trigger') ?? [])], ['project:project-1'])
+  assert.equal(messageGrantQueries.length, 1)
+  const onlyRun = buildGrantPrisma({ messageGrants: [{ grantedByUserId: 'granter-1', messageId: key }] })
+  await resolveGrantedScopeKeysForRecords(onlyRun.prisma, {
+    channelId: 'channel-1', organizationId: 'org-1', viewerChannelIds: [], viewerUserId: 'user-1',
+    records: [{ key, agentId: null, messageId: null, basis: [{ scopeId: 'project-1', scopeType: 'project' }] }],
+  })
+  assert.equal(onlyRun.messageGrantQueries.length, 0)
+})
 
 test('resolved viewers carry agent scopes for exactly the agents they can see', async () => {
   const { agentQueries, prisma } = buildPrisma(['agent-1', 'agent-2'])

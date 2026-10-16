@@ -1,3 +1,6 @@
+import type { WorkflowRunStatus } from '@nessie/schemas'
+export type { WorkflowRunStatus } from '@nessie/schemas'
+
 export type AgentTriggerRecord = {
   scopeProjectId?: string
   id: string
@@ -44,13 +47,6 @@ export type AgentTriggerActivityRecord = {
   lastFinishedAt: string | null
 }
 
-export type WorkflowRunStatus =
-  | 'pending'
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
-
 export type WorkflowStepRunStatus =
   | 'pending'
   | 'running'
@@ -94,23 +90,7 @@ export type WorkflowTemplateRecord = {
   updatedAt: string
 }
 
-export type WorkflowInstallationRecord = {
-  id: string
-  workflowTemplateId: string
-  workflowTemplateVersion: number
-  organizationId: string
-  channelId?: string | null
-  projectId?: string | null
-  teamId?: string | null
-  status: 'active' | 'paused' | 'draft' | 'disabled'
-  active: boolean
-  resolvedBindings: Record<string, unknown>
-  config: Record<string, unknown>
-  createdByActorType: string
-  createdByActorId: string
-  createdAt: string
-  updatedAt: string
-}
+export type { WorkflowInstallationWireRecord as WorkflowInstallationRecord } from '@nessie/schemas'
 
 export type WorkflowRunRecord = {
   id: string

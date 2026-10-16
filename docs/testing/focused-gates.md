@@ -29,6 +29,44 @@ request admission, body-free summaries and SQL/JavaScript predicate equivalence.
 Run the UI memoization/provider-lifetime files with the existing local `test:ui`
 runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
 
+The independent inbox implementation can run `test:thread-inbox-performance`
+through Turbo on admin before the startup product is integrated. This narrower
+unit gate covers the same thread cache, card presentation and read invalidation
+cases without requiring another ticket's source files. It has normal dependency
+builds and contains no UI tests; the combined gate remains the integrated check.
+
+The shell tranche uses `test:interface-shell-performance` through Turbo on
+admin, API, schemas and team-admin with its isolated database. It covers compact
+agent/product contracts, live signed UOA admission, the News page and attention
+reads, agent visibility and websocket/query-key regressions. The separate
+headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
+they remain outside CI. See [shell read verification](interface-shell-reads.md).
+The local-only `eval:interface-shell-news`, filtered to `@nessie/api`, runs
+the exclusive News 100/1 archive measurement with exported `DATABASE_URL` and
+`-- --evidence <absolute durable directory>`. It refuses CI and populated
+archives, and is separate from ordinary shared-safe database regression tests.
+
+The selector/continuation tranche uses `test:pagination-performance` through
+Turbo on admin, API, schemas, team-admin and knowledge. It covers canonical workflow
+installation contracts, bounded selector queries, guarded whole-set reads and
+task-set continuation/total semantics, exact owning-installation selection and
+latest-run projection/entitlement/SQL shape. Query-key family invariants remain
+in the render-free gate. Run `pagination-list-ui.test.tsx` and
+`workflow-summary-ui.test.tsx` with
+the existing local admin UI runner, and the PERF-09 headless scenarios locally;
+neither belongs in CI. Knowledge checks intersect readability and admitted team
+ownership before both page selection and counting, including reverse/capped
+pages and missing-team refusal. Signed route acceptance also requires the
+reviewed selected-team admission predecessor. See [bounded selectors](bounded-selector-pagination.md).
+
+The independent channel/board tranche uses `test:directory-board-performance`
+through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
+It covers unread/recency query equivalence, run-derived record batches, selected
+team and grant boundaries, board placement and hierarchy reads. It contains no
+browser or React-rendering tests. Its real-database fixture regression injects
+failures after committed setup writes, verifies scoped recovery and foreign
+fixture survival, and repeats normal cleanup. See [the channel/board evaluation](channel-directory-and-board-performance.md).
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
@@ -60,6 +98,21 @@ see [the bounded recovery delivery](app-recovery-delivery.md) for exact selectio
 and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
+
+Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
+safe Documents list projections and paginated saved reads use `test:menu-loading`
+through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
+tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
+remain local and headless. The checklist and exact evidence are in
+[the menu-loading plan](../plans/2026-10-16-menu-loading.md).
+The Documents tranche's admin prewarm and displayed-space/deep-link regressions
+use `test:documents-menu-loading` and local-only
+`test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
+The document-directory performance follow-up uses
+`test:document-directory-performance`, filtered to `@nessie/api` and
+`@nessie/knowledge` with `DATABASE_URL` exported. It covers batched history
+authority, published-only captions, body-free project recency and existing
+root/recent ordering. No rendering tests run in this gate.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

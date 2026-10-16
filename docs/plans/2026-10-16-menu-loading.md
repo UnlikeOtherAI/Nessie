@@ -1,0 +1,322 @@
+# Menu loading: Channels, Clients, Projects and Documents
+
+Status: implementation authorized on 2026-10-16 after the diagnostic report
+and plan review. The human requested a file with checkboxes, parallel workers,
+orchestrator review of every worker PR, and screenshots proving the flows.
+
+This file is the completion ledger. Check an implementation or verification
+box only when its linked evidence exists. A reported pass is not an independently
+reviewed pass. Keep failures and unverified criteria open.
+
+## Outcome and scope
+
+A person reloading Nessie with several people or agents expanded sees the
+previously loaded conversation names as soon as the authenticated app can
+restore eligible reads. A cold branch shows loading immediately. Fresh results
+replace existing rows without losing expansion, scroll position or selection.
+
+The owning surfaces and doorways are the existing Channels menu and conversation
+links, Clients menu/Inbox/Contacts, Projects directory and board links, and the
+shared Documents Finder used by Documents and Project Docs. Reuse those surfaces,
+their query facades, shared menu states and navigation framework.
+
+This run removes unnecessary work and repairs reload continuity. It does not
+add another cache engine or change the intended product capabilities. UOA is
+the sole durable identity, profile, organisation, team and membership authority.
+
+The broader [interface performance plan](2026-10-16-interface-performance.md)
+is a separate planned run. Its PERF-04/06 overlap listing and snapshot concerns:
+that run must adopt the integrated changes here before dispatching those areas.
+Startup assets, Threads inbox, general board SQL, realtime deltas and selector
+pagination remain with that broader plan. Do not dispatch two owners to the
+same files. Its requested model overrides are not assignments for this run.
+
+## Starting evidence
+
+Source audit: `54cc76b27d24f6646d4ee2bfd28772564bfbe940`.
+Integration base advanced to `95fa0a3860ed4042a13acb3bb8db8541eb920fee`;
+the intervening changes added the broader plan only.
+
+| Area | Observed evidence | Limit of the evidence |
+| --- | --- | --- |
+| Channels | 119 recent successful list GETs: median 1,064ms, p95 1,723ms. A previous sample included a 9,676ms request. Profiled paths repeated UOA reads and built unused sidebar fields. | The slow request alone does not identify its cause. |
+| Channels reload | A headless baseline restored six conversation titles while all list responses were held. The branch reports ready while its first read is pending. | The user's particular cache miss is not reproduced yet. |
+| Projects | The real paginated directory key/envelope was rejected by the snapshot projector; the obsolete bare-array key was accepted. Project/board GET medians were approximately 454/514ms. | The sampled timings were not directory timings. |
+| Clients | Inbox list waits for CRM contacts and stage names; names use a reader that also counts stages. Two observed list requests took approximately 1.7–1.9 seconds. | Two requests are not a reliable latency baseline. |
+| Documents | Root reads check/provision project folders and repair missing agent documents. Tree reads fetch versions before stripping the latest body. | Production latency has not been measured. |
+
+- [x] Trace all four loading paths and distinguish required dependencies.
+- [x] Confirm the Projects cache key and response-shape mismatch by execution.
+- [x] Confirm baseline Channels snapshot restoration with held responses.
+- [x] Explain the UOA ownership boundary and existing profile-mirror debt.
+- [ ] Reproduce or account for the user's specific empty-on-reload session.
+- [ ] Capture repeatable, same-host before/after measurements per changed area.
+
+## Orchestration and ownership
+
+The lead owns planning, dispatch, contract decisions, reviews, integration and
+final verification. Workers own substantial implementation tranches, focused
+tests, self-review, documentation and screenshot evidence. The lead does not
+delegate small edits as separate tasks. At most three workers run beside it.
+
+Every worker gets an exclusive branch/worktree from the current integrated base.
+The integration worktree is
+`C:\Users\ondre\Projects\Nessie\.worktrees\channel-history-load`, branch
+`codex/channel-history-load`. The primary checkout remains on main.
+
+| ID | Ownership | Directory under `.worktrees/` | Branch | API/admin ports | Predecessors |
+| --- | --- | --- | --- | --- | --- |
+| MENU-A | Request-scoped UOA proof and Channels sidebar summary/loading | `menu-a-channels` | `codex/menu-a-channels` | 5864/5865 | Plan saved and pushed |
+| MENU-B | Clients stage definitions, independent enrichment and visible loading | `menu-b-clients` | `codex/menu-b-clients` | 5884/5885 | Plan saved and pushed |
+| MENU-C | Documents root provisioning and safe listing projections | `menu-c-documents` | `codex/menu-c-documents` | 5904/5905 | Plan saved and pushed |
+| MENU-D | Projects paged snapshot and UOA-safe saved-read contract | `menu-d-projects` | `codex/menu-d-projects` | 5924/5925 | MENU-A integrated; one worker slot free |
+
+The directory prefix is `C:\Users\ondre\Projects\Nessie\` on each Windows host.
+Dispatch includes exact base SHA, host, worktree, ports and ownership. Check name
+and port availability before allocating; update this registry for substitutions.
+Workers may not edit this ledger or another worktree. Shared changes require
+coordination. MENU-A may propose snapshot wiring but MENU-D owns the final
+`read-cache-policy.ts` / `read-query-cache.ts` contract. Workers own distinct
+schema modules; coordinate shared exports, package scripts, Turbo and focused
+gate wiring through the lead before editing.
+
+User-requested PR reviews are an explicit exception to the default prohibition
+on worker PRs: each worker opens a draft review PR into `codex/channel-history-load`,
+never main. Push every commit immediately. The lead reviews each diff and its
+exact tested SHA, verifies the evidence, requests corrections, then integrates
+the accepted branch. No worker merges its own PR. After all accepted work is
+integrated, the lead opens one final implementation PR into main, waits for the
+required green checks and merges according to the repository workflow.
+
+Check Maxis host and Fedora load before reserving heavy work. Portable builds
+and tests run there by default, with bounded concurrency; no remote heavy work
+is sent to Minis. Local headless UI fixtures can run in the agent's assigned
+local session. Use ChatterBox when available; if unavailable, report that and
+coordinate through collaboration messages. Never use source files as mailboxes.
+Reuse existing services only when their revision and scope match the check.
+Keep fixed ports, verify started services, and do not stop another owner's job.
+
+## MENU-A — UOA request proof and Channels
+
+- [x] Establish one fresh UOA entitlement result per admitted read request and reuse
+  it only for its exact actor, organisation and selected team.
+- [x] Preserve revocation, source/disclosure checks, service/agent distinctions
+  and denial behaviour; add no durable or long-lived permission mirror.
+- [x] Add a typed sidebar summary projection sharing existing selection,
+  authorisation, ordering and cursor logic with the full conversation reader.
+- [x] Exclude preview, run-progress and terminal-outcome work unused by the menu.
+- [x] Give summary and detail records explicit schemas/query identities.
+- [x] Preserve recency, unread indicators, ticket/document grouping and More.
+- [x] Use shared pending/error/empty states; show empty only after success.
+- [x] Retain rows, expansion, selection and scroll during background refresh.
+- [ ] Investigate snapshot eligibility, eviction, flush timing and hydration
+  for the reported reload symptom; hand snapshot changes to MENU-D.
+- [x] Profile larger histories; optimise the broad candidate scan only if
+  measured query work warrants it, with deterministic cursor behaviour.
+- [x] Add focused real-boundary tests and headless reload/navigation cases.
+- [x] Update affected navigation/auth/loading documentation.
+- [x] Produce review PR, screenshot manifest and before/after request evidence.
+- [x] Lead independently reviews and integrates the tested SHA.
+
+Expected improvement is removal of repeated 260–400ms UOA round trips in the
+profiled path plus unused enrichment. This is a hypothesis to measure, not a
+claimed result. Cache restoration and cold-read speed are separate criteria.
+
+## MENU-B — Clients
+
+- [ ] Baseline menu, Inbox and Contacts cold/warm reads and CRM call counts.
+- [x] Separate CRM stage definitions from stage counts through the existing
+  provider boundary, preserving stage style and caller-specific visibility.
+- [x] Use definitions for labels without invoking counted lifecycle summaries.
+- [x] Start independent CRM and database enrichment together; retain genuine
+  message/delivery and selected-stage-filter dependencies.
+- [x] Keep navigation and usable list rows independent of supplementary counts
+  where the contract permits; represent unavailable enrichment accurately.
+- [x] Preserve existing collapsed-section gating; avoid hidden expensive reads.
+- [x] Preserve list identity through refresh and distinguish empty/loading/error.
+- [x] Retain viewer-scoped bounded memory caching and request coalescing.
+- [x] Persist no mail, linked account or CRM/profile copy to the read snapshot.
+- [x] Preserve filters, paging, unread, assignment, preview and message opening.
+- [x] Run focused provider/API tests and headless menu/Inbox/Contacts journeys.
+- [x] Update provider/Clients documentation and produce review PR with screenshots.
+- [x] Lead independently reviews and integrates the tested SHA.
+
+## MENU-C — Documents and Project Docs
+
+- [ ] Baseline root/tree/Latest reads with existing and missing folders, small
+  and large document sets, and multiple page revisions.
+- [ ] Batch-load existing project folders; provision only missing folders through
+  the existing idempotent locked creation path.
+- [ ] Preserve first-use My Documents and reachable project-folder guarantees.
+- [ ] Make completed legacy repair a single canonical, id-only no-op query on
+  normal root reads; preserve the existing synchronous, idempotent retry for
+  genuinely incomplete documents, with selected-team and private-agent gates.
+- [ ] Introduce an explicit metadata-only listing projection shared by tree and
+  Latest consumers, with batched disclosure metadata rather than full-version
+  hydration. Ordinary entitled rows require no version bodies.
+- [ ] Preserve safe published captions, legacy integrity requirements and
+  private-derived disclosure rules; do not expose hidden draft metadata.
+- [ ] Preserve folders, order, shares, children and detail/body opening.
+- [ ] Keep Documents and Project Docs on the same Finder/provider implementation.
+- [ ] Retain only the destination's own data during loading; prevent prior-space
+  placeholder content appearing under a different space.
+- [ ] Measure large spaces before adding bounded folder-level reads; preserve
+  reachability and continuations if pagination is needed.
+- [ ] Keep bodies out of saved reads; coordinate any proposed metadata snapshot
+  with MENU-D before implementation.
+- [ ] Run focused knowledge/API disclosure and provisioning tests plus headless
+  Finder, document-opening and Project Docs journeys.
+- [ ] Update knowledge/provider docs and produce review PR with screenshots.
+- [ ] Lead independently reviews and integrates the tested SHA.
+
+No fire-and-forget repair, hand-editing of stuck jobs or silent truncation may
+substitute for a durable recovery path. If a migration prerequisite is too broad,
+retain that required criterion open and report the measured remaining cost.
+The reviewed repair decision retains synchronous recovery for incomplete rows
+instead of adding a queue or migration. Completed rows avoid hydrating the full
+agent catalog and its profiles, messages, tool calls and runs. This does not
+claim that first-use repair work has been moved off the request path.
+
+Reviewed caption constraint: existing storage has no persisted safe published
+caption. Restricted rows whose title must come from released content may batch
+read the exact published body to derive the existing caption, then omit that body
+from the summary response. Measure and disclose those selective reads separately;
+do not claim universal zero-body database work or invent substitute titles.
+
+## MENU-D — Projects and saved-read safety
+
+- [ ] Reproduce the actual paginated Projects directory cache miss in a durable
+  regression using the screen's real key factory and response envelope.
+- [ ] Match parameters, cursor, direction and page size correctly.
+- [ ] Restore only eligible product metadata; resolve embedded people from live
+  UOA-backed reads or bounded memory, with explicit shared response schemas.
+- [ ] Audit new/affected snapshot projections recursively for UOA-owned profiles,
+  hierarchy, membership and permission copies, including the scope key itself.
+- [ ] Version/invalidate incompatible snapshots; provide no legacy restoration
+  path that reintroduces prohibited values.
+- [ ] Preserve fresh /me validation, selected-team generations, late-write fences,
+  mutation fencing, age/size limits, denial clearing and transient-error recovery.
+- [ ] Clear refused canonical and derived display families synchronously,
+  including disk snapshots while a mutation is pending; an immediate reload
+  must not restore data whose refusal is already known.
+- [ ] Write no snapshot for 1,000 unrelated query events or unchanged eligible
+  projections; preserve bounded renewal after the prior receipt ages.
+- [ ] Test all Channels summary keys against the saved-read contract and verify
+  restoration before held network reads finish.
+- [ ] Inspect board/default-board prewarming and start independent reads together
+  where measurable, preserving sprint/board entitlement dependencies.
+- [ ] Keep project/board paging, links and destination-specific placeholders sound.
+- [ ] Preserve saved board cards through an explicit product-only display
+  record: title/id navigation may restore, while body, arbitrary fields, external
+  payloads, people and permission fields remain live. Drag/edit require live facts;
+  filters must handle unknown metadata without inventing assignments or grants.
+- [ ] Add a narrow metadata snapshot only where the reviewed disclosure contract
+  permits; do not broaden persistence merely to make a reload look faster.
+- [ ] Run saved-read lifecycle tests and headless directory/board/team-switch flows.
+- [ ] Update the canonical saved-read documentation and broader plan overlap notes.
+- [ ] Produce review PR, migration evidence and screenshots.
+- [ ] Lead independently reviews and integrates the tested SHA.
+
+The existing server profile-mirror migration is tracked in
+[UOA identity authority debt](2026-10-13-uoa-identity-authority-debt.md).
+It needs API-backed batch profile reads, consumer migration and immutable removal
+of mirrored SSO fields. This performance run must not extend that debt or claim
+the repository-wide migration completed without doing and verifying it.
+
+## Required evidence for every worker PR
+
+Store shareable screenshots under
+`docs/evidence/2026-10-16-menu-loading/<ticket>/` and commit them with a concise
+manifest. Keep screenshots free of credentials and private production content.
+Use deterministic local fixtures. Raw traces may stay in ignored task output,
+but copy needed durable evidence out before removing the worktree.
+
+Each handoff names its branch, PR, tested code SHA, scenario/route, viewport,
+fixture/live boundary, commands, pass/fail results, omissions and image paths.
+Capture loading with reads held, restored content before responses, settled
+content after refresh, and the affected interaction leading into detail. Cover
+desktop and phone using the existing layout sizes. Include error/retry evidence
+where the behaviour changes. Backend-only changes still need the owning UI
+journey and network evidence; a screenshot is not a latency measurement.
+
+The lead must:
+
+- [ ] Review every worker diff for security, architecture, scope and copy.
+- [ ] Check every UI string's translations and required translation lint.
+- [ ] View each submitted screenshot, check its fixture/route and tested SHA,
+  and inspect the functional assertions behind it.
+- [ ] Re-run the key journey against the integrated tree rather than accepting
+  screenshots from an isolated branch as integration proof.
+- [ ] Check permissions, source disclosure and SQL/CRM request counts with tests;
+  screenshots alone cannot establish these properties.
+- [ ] Verify every worker PR correction before accepting its final revision.
+- [ ] Preserve every requirement and commit during integration.
+
+## Final acceptance and delivery
+
+Run package tests through Turbo with DATABASE_URL exported and the selected
+focused gates from [focused verification](../testing/focused-gates.md).
+Add any missing narrow gate there. Browser/UI checks remain local and headless;
+they do not enter CI. Verify only changed components and their dependencies.
+
+- [ ] Fresh session, warm navigation and reload are measured separately with
+  one and five expanded branches and small/large histories.
+- [ ] Cached eligible names appear before held list responses; fresh results
+  replace them without blanking, scroll jumps or expansion loss.
+- [ ] Cold reads show loading immediately; successful empty, unavailable and
+  retry states remain distinct.
+- [ ] Summary responses omit unused enrichment and avoid repeated same-request
+  UOA authority reads; record before/after timings and sample sizes honestly.
+- [ ] Clients stage labels do not invoke stage counting; slow CRM counts do not
+  block unrelated menu actions or silently change selected-stage filtering.
+- [ ] Project directory snapshots match actual paging keys and persist only
+  eligible product data; legacy forbidden sentinel values do not survive upgrade.
+- [ ] Document listings preserve all entitled pages, safe published captions,
+  shares, ordering and detail opening without full-version/history hydration;
+  selective released-body caption reads are counted and never serialized.
+- [ ] Another account/team, revoked grants, 401/403/404 and late responses cannot
+  restore or retain forbidden data; transient failures preserve permitted reads.
+- [ ] Existing create/open/more/filter/back/retry flows in the four affected
+  surfaces pass integrated regression checks at desktop and phone sizes.
+- [ ] Required focused lint/typechecks/tests and translated UI checks pass.
+- [ ] All worker review PRs are reviewed and integrated; none targets main.
+- [ ] The final PR links this checklist, evidence and measured results, and
+  states any unverified limitation. Required CI checks are green before merge.
+- [ ] Pull main after merge, remove only this run's completed worktrees and
+  safely delete merged branches. Retain and report anything still required.
+
+## Execution ledger
+
+| Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
+| --- | --- | --- | --- | --- |
+| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots and assertions reviewed; cache restoration and integrated/Opus checks remain | `1c348375f` |
+| MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); product `dad573105`, browser `18e272d63` | Code, all 34 screenshots and functional assertions reviewed; integrated/Opus checks remain | `1de49ddc6` |
+| MENU-C | Pending | Pending | Pending | Pending |
+| MENU-D | Pending | Pending | Pending | Pending |
+
+MENU-A/B/C dispatched from `9696a7830910b372d79786cd8d9fd00cc6d65f45`.
+The user requested notice to the other process; the lead notified
+"Nessie general optimisations" of ownership and PERF-04/06 overlap on 2026-10-16.
+ChatterBox is unavailable in this session; direct thread notice was authorized.
+
+MENU-A passed 81 focused tests with zero skips, API/admin typechecks, scoped
+ESLint and seven-locale translation lint. Maxis ran portable checks; Minis ran
+headless desktop/phone flows. The five paired 990-thread samples over the DB
+tunnel were noisy and did not demonstrate a latency improvement (rich median
+338ms, summary 462ms). The established reductions are one canonical UOA read
+per opted-in request and two aggregate reads instead of five rich content reads.
+The candidate scan remains unchanged. MENU-D starts from integrated `1c348375f`.
+
+MENU-B passed 66 focused tests with zero skips, API/admin typechecks, scoped
+ESLint and seven-locale translation lint. Direct local Minis sessions ran these
+checks because the remote worker was not ready. Both loading viewports and four
+existing HubSpot/DeepCRM editor journeys passed. Actual adapters with synthetic
+ten-stage transport used one call per label read instead of eleven; these are
+removed-work measurements, not production timings. The first integrated MENU-A
+browser attempt failed at its initial HTML fetch with ECONNRESET before any
+application assertion; its rerun is queued after the local compiler lane clears.
+CI found one 121-character browser-harness line; `e3c86920d` wraps it without
+changing assertions, and ESLint passed for every changed MENU-A browser file.
+Main-branch delivery remains gated on green integrated CI.
+
+Final integrated evaluation and final main PR: pending.

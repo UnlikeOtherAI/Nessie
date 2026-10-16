@@ -1,3 +1,4 @@
+import { useAgentRecord } from '../../../facades/agents/hooks'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -68,10 +69,12 @@ export const AgentAvatarQuickEdit = ({
   size = 'lg',
 }: AgentAvatarQuickEditProps) => {
   const { t } = useTranslation('agents')
+  const { t: commonT } = useTranslation('common')
   const displayName = agentDisplayName(agent, t)
   const { token } = useAuthSession()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
+  const stored = useAgentRecord(agent.id, open && !avatarContext)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [generated, setGenerated] = useState<GeneratedAgentAvatar | null>(null)
   const [prompt, setPrompt] = useState('')
@@ -80,11 +83,9 @@ export const AgentAvatarQuickEdit = ({
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false)
   const avatarChanges = useAgentAvatarChanges(
     agent.id,
-    avatarContext ?? {
-      name: agent.name,
-      role: agent.role,
-      systemPrompt: agent.systemPrompt ?? '',
-    },
+    avatarContext ?? (stored.data ? {
+      name: stored.data.name, role: stored.data.role, systemPrompt: stored.data.systemPrompt ?? '',
+    } : undefined),
   )
   // The style the server will draw in whether this dialog mentions it or not —
   // it is the same setting the Agent Designer reads in chat — so the control
@@ -121,6 +122,10 @@ export const AgentAvatarQuickEdit = ({
 
   const handleGenerate = async () => {
     setFileError(null)
+    if (!avatarContext && !stored.data) {
+      setFileError(t('detail.loadFailed'))
+      return
+    }
     // Saved BEFORE the generation, because the style is resolved server-side:
     // the picture this press produces is drawn in whatever is stored, so a
     // style typed here that had not landed yet would be ignored and then
@@ -162,7 +167,7 @@ export const AgentAvatarQuickEdit = ({
   }
 
   const previewAgent = { ...agent, ...generated, name: displayName }
-  const error = fileError ?? avatarChanges.error
+  const error = fileError ?? avatarChanges.error ?? (!avatarContext && stored.isError ? t('detail.loadFailed') : null)
 
   return (
     <>
@@ -251,7 +256,7 @@ export const AgentAvatarQuickEdit = ({
               <div className="flex gap-2">
                 <button
                   className="admin-button admin-button-primary flex-1 gap-1.5"
-                  disabled={avatarChanges.busy || writeStyle.isPending}
+                  disabled={avatarChanges.busy || writeStyle.isPending || (!avatarContext && !stored.isSuccess)}
                   onClick={() => void handleGenerate()}
                   type="button"
                 >
@@ -278,6 +283,8 @@ export const AgentAvatarQuickEdit = ({
           )}
 
           {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+          {!avatarContext && stored.isError ? <button className="admin-button admin-button-secondary"
+            onClick={() => void stored.refetch()} type="button">{commonT('retry')}</button> : null}
         </div>
 
         {hasCustom && !generated ? (

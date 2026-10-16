@@ -151,6 +151,9 @@ export const listSpaces = async (
     : null
   const scopeFilters: Prisma.KnowledgeSpaceWhereInput[] = [
     ...(input.projectId ? [{ projectId: input.projectId }] : []),
+    ...(input.teamOwnedOnly
+      ? [input.viewer?.team ? { teamId: input.viewer.team.teamId } : { id: { in: [] } }]
+      : []),
     ...(input.agentOwnedOnly ? [{ ownerAgentId: { not: null } }] : []),
     ...(input.excludeAgentOwned ? [{ ownerAgentId: null }] : []),
     ...(!input.includePersonal && typeof input.viewer?.userId === 'string'

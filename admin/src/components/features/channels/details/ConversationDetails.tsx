@@ -154,7 +154,9 @@ export const ConversationDetails = ({
         )}
         title={title}
       />
-      <PageBody>
+      {section === 'automations' && !adding ? <div className="flex min-h-0 flex-1 flex-col"
+        aria-labelledby={`conversation-details-tab-${section}`}
+        id={`conversation-details-tabpanel-${section}`} role="tabpanel">{body}</div> : <PageBody>
         <div
           aria-labelledby={adding ? undefined : `conversation-details-tab-${section}`}
           id={adding ? undefined : `conversation-details-tabpanel-${section}`}
@@ -162,7 +164,7 @@ export const ConversationDetails = ({
         >
           {body}
         </div>
-      </PageBody>
+      </PageBody>}
     </section>
   )
 

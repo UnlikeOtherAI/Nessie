@@ -3,6 +3,8 @@
 Status: implementation started on 16 October 2026 with the user's authorization.
 The frozen product baseline is `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
 Harness-only evaluator commits are recorded separately from the product tree.
+Measured checkpoints and their proof limits are recorded in the
+[verification notes](../evidence/2026-10-16-interface-performance/checkpoints.md).
 
 An active `Nessie menu` run owns Channels sidebar summaries/UOA request proof,
 Clients menu loading, Documents metadata/disclosure batching (MENU-C), and the
@@ -11,6 +13,17 @@ integrated changes before assigning PERF-04/06 follow-ups. PERF-06 was held
 before any edits. Remaining criteria stay open until measured; another run's
 ownership does not count as completion. The user authorized direct coordination
 of ownership and shared Maxis build/test slots.
+
+The separately authorized [menu-loading run](2026-10-16-menu-loading.md) supplies
+the reviewed Channels/UOA precursor integrated at `64ba603b1`. Its reported
+checks passed; this run's personal rendered acceptance remains open. The same
+run owns Clients, Projects reloads and Documents listing. Reviewed Clients
+`4787c020c` and Documents `02b7769af` are integrated at `1f4a2be71` and
+`3ef734d02`. Their isolated checks are recorded with their source revisions;
+this run's combined checks and personal rendered acceptance remain open.
+Projects saved-read adoption is still blocked on the mutation/refusal regression.
+Dispatch PERF-04's remaining caption/index evaluation and PERF-09's complete
+team-owned-space filter from this adopted Documents base; do not duplicate owners.
 
 Improve cold loading, warm navigation and background efficiency without
 changing product capabilities, weakening authorization or introducing a second
@@ -30,8 +43,10 @@ decoded bytes on 16 October 2026; its deployment SHA was not established.
 Those asset measurements are context, not a substitute for a same-host,
 same-revision baseline. The source imported 357 locale JSON files totaling
 6,534,179 source bytes. A cold 25-row Threads page was statically calculated
-to issue 52 activity/message GETs, excluding other shell work. Authenticated
-timings and SQL plans have not yet been measured.
+to issue 52 activity/message GETs, excluding other shell work. The frozen
+browser fixture measured 51: its owning activity read deduplicates, followed
+by 25 root and 25 history reads. That observation supersedes the static count;
+authenticated latency acceptance remains open.
 
 Existing foundations must be retained: React Query, bounded saved reads,
 prewarming, exact team content generations, shared realtime transport, and
@@ -41,8 +56,9 @@ describes completed work, not a backlog to repeat.
 ## Delivery and dispatch
 
 Use **Sol `gpt-6.1-sol`, reasoning effort `xhigh`**, for every worker below.
-Ten distinct workers cover the audit and pagination follow-up; PERF-00 returns
-for final evaluation. This reaches the repository's ceiling, not a dispatch target.
+The ten ticket assignments below can reuse workers from the audits; PERF-00
+returns for final evaluation. Ten distinct workers is the repository's ceiling,
+not a dispatch target.
 Keep at most three workers active beside the orchestrator. Do not create
 additional workers for individual small edits or for every test.
 
@@ -84,6 +100,20 @@ measurement without changing the measured product. Before a worker's final
 evaluation, integrate the published harness contract and any real product
 predecessors. Record its actual base and evaluator revisions in the handoff.
 
+Current follow-ups reuse existing workers. The API auditor owns PERF-04 in
+`perf-20261016-04-documents` from `4f9eb3a32`, using 6014/6015 and the exclusive
+`nessie_interface_perf_20261016_04` database. Its contract/materialization
+checkpoint `865ac70b8` is integrated at `9e2b05486`; follow-up `3c806445f`
+is integrated at `5c5f153db`. Subtree reads now have one cohesive API service;
+the project-recency authority and temporary index investigators are prepared.
+Index, database, caption exception and rendered acceptance remain open. The Threads worker moved to
+`perf-20261016-07-realtime-boards` from `688a1d2d5`, using 6054/6055 and
+`nessie_interface_perf_20261016_07`. It may prepare evals and implement the
+independent bounded replay expiry/reset correction. Cache/retained-screen/board
+consumer edits wait for the accepted MENU-D predecessor; the board delta pilot
+still needs its measured cost gate. No generic delta protocol is admitted by
+this dispatch. Both databases and evidence remain outside worktrees.
+
 Before each dispatch, resolve and include the exact base SHA, execution host,
 absolute worktree path, branch, assigned fixed port pair and evidence location.
 Do not send unresolved placeholders. If a reserved name already belongs to
@@ -96,7 +126,9 @@ they form the complete worker assignment; the ticket eval is part of the task.
 You are the Sol worker for the ticket named below. Use the exact worktree,
 branch, integrated base SHA, host and ports supplied in your dispatch envelope.
 Read AGENTS.md, docs/architecture.md, docs/standards/testing.md and the routed
-standards for your changes. Read this plan's ticket, common eval protocol and
+standards for your changes. API work must also follow
+docs/standards/api/architecture.md, including dependency direction and narrow
+collaborator types. Read this plan's ticket, common eval protocol and
 finding ledger before implementing. For UI work read skills/ui-design/SKILL.md;
 use the repository's Unslop skill for copy. Preserve the navigation framework,
 shared facades, shared schemas, selected-team isolation and UOA authority.
@@ -613,6 +645,46 @@ coverage. Detect expired replay cursors as well as overflow; recover with a
 fresh entitled snapshot. Reuse existing transport/storage where it can prove
 these properties; document any narrowly necessary new revision/change storage.
 
+Replay must also reuse the current delivery authority. Source review found a
+held user connection can retain a private channel ID after membership removal:
+live delivery denies it after its bounded freshness window, while LISTEN
+recovery previously wrote stored previews directly. Apply the existing
+canonical delivery gates to backlog and pending replay. Proven global session
+and revocation events must still arrive; uncertain legacy scope gets one
+coalesced gap and entitled REST reconciliation. Do not infer authority from
+message text, introduce another policy or perform an authority HTTP request for
+every replayed event. Measure gate/query counts and preserve old gap consumers.
+
+The orchestrator admitted one nullable versioned `delivery_routing` JSONB column
+on the existing realtime event table because its current first-recipient/first-
+channel columns cannot recover the original complete scope set. This is a
+mandatory authorization repair, separate from the conditional board protocol.
+Keep the original routing outside the payload; older readers serialize payloads
+verbatim. Use no default, backfill, index, permission receipt or identity copy.
+Old writers leave NULL; uncertain legacy rows request one entitled reconciliation.
+Compare the complete normalized scope set for new-row idempotency, and never
+upgrade a legacy NULL row from a retry's asserted audience. Apply the additive
+immutable migration before new readers/writers; bound and measure its lock cost.
+Old readers retain their old authorization behavior until replaced, which must
+remain explicit in rollout verification.
+
+The reset and recovery follow-up must preserve delivered progress on replay
+truncation/transient failure, while refusing invalid or expired positions.
+LISTEN recovery during an old hydration snapshot requests at most one serialized
+catch-up read, then a gap if coverage remains uncertain. An established stream
+at zero is not proof that no event expired. React Query invalidation does not
+discover unknown active calls in the separate incoming-call reducer. Propose
+and admit its smallest canonical current-invite bootstrap before changing that
+capability; do not invent event ids or claim query-only recovery covers it.
+The admitted follow-through is a current-incoming-invites read in the existing
+calls service/routes/facade: one coalesced global attach/recovery read, no
+per-page requests or polling. Enforce current selected-team/invite/channel
+authority; subscribe before reading and preserve newer live revisions and
+terminal tombstones. Fence late results across team/account/connection changes.
+Existing idless call frames use revision ordering and verify before sound.
+Thread-stream gaps must also invoke their existing thinking/document bootstrap
+and scoped message/reply refresh; the user-stream query handler cannot do it.
+
 Preserve board pool/sprint/filter/order semantics, moves and access revocation.
 Use content-free hints and currently entitled reads. On access loss remove data
 even when a detail request can no longer return it. Publish the contract for
@@ -641,6 +713,15 @@ Eval:
   between pages, overflow, retention expiry, empty retained history, team switch
   and mixed old/new clients. No advance past unapplied changes; uncertain cursors
   reset explicitly. Replay fallback remains bounded and cannot leak content.
+- Repeated truncated reconnects make forward progress without a new live event.
+  A held old SQL snapshot followed by LISTEN loss/recovery catches the missing
+  event exactly once, with at most two serialized reads. Recovery at unproven
+  zero requests reconciliation. Revoked channel previews and queued events are
+  withheld under the same current delivery/executor rules as live events.
+- New/old writers and readers keep the wire envelope unchanged. Unknown routing
+  versions and legacy NULL rows fail closed; normalized idempotent retries
+  cannot widen routing. An active incoming call is recovered across expiry,
+  truncation and attach races, with late results fenced to the current scope.
 
 ## PERF-08 Document tree deltas and incremental message updates
 
@@ -731,6 +812,20 @@ when required. Never infer that no installation exists from an incomplete page.
 Page channel Automations and resolve names only for displayed references instead
 of draining every workflow template. Keep every entitled option reachable.
 
+The follow-up source review also found that every displayed installation row
+calls useWorkflowInstallationRuns only to display the latest run's status and
+creation time. Reproduce this list-plus-N history fan-out at 25 visible rows.
+If the canonical installation/run read entitlements match, add the smallest
+shared last-run summary to the bounded installation projection, using the
+existing run status vocabulary and deterministic newest ordering. Select only
+the latest needed fields, not run inputs/outputs or whole histories. Reuse
+the current installation/list facade and controls; fetch history at its owning
+detail doorway. Keep run-start/completion/retry invalidation coherent, and
+do not add a new background query, controller or cache framework. Measure
+the database shape so an apparent HTTP saving does not hide full-history
+materialization. Report a concrete cost/authority reason if this small
+projection is not suitable.
+
 Inspect facades/comms-saved-replies/hooks.ts, CommsSavedRepliesPage.tsx and
 SavedReplyPicker.tsx. Replace the eager drain of all 200-row space pages with
 incremental bounded selection using existing controls. Keep options beyond 200
@@ -794,6 +889,11 @@ Eval:
   cursor compatibility cases. Timing is supporting evidence, not an invented gain.
 - Local headless rendered flows and scoped server/schema regressions pass.
   Reuse existing backward-pagination tests; do not rewrite their semantics.
+- Channel Automations' owning list has zero per-row run-history requests before
+  interaction after an admitted summary change. Latest status/time/never-run
+  values match the entitled history for ties and empty histories; run-now and
+  subsequent run updates remain current. Real database evidence shows bounded
+  newest-run projection at 25 rows with long histories, and no input/output text.
 
 ## Final return prompt for PERF-00
 
@@ -825,51 +925,9 @@ not create or merge the PR; the orchestrator owns final delivery.
 
 ## Complete finding ledger
 
-The orchestrator fills disposition, commit and eval evidence as work lands.
-Mandatory findings cannot be closed as deferred. Conditional rows require
-the bounded investigation described above; a small benefit is sufficient when
-the change is simple and introduces no material maintenance burden.
-
-| ID | Finding | Owner | Admission | Disposition and evidence |
-| --- | --- | --- | --- | --- |
-| F01 | All locales eager in startup | PERF-01 | Implement | Implementation pushed in 246e64eb4; measurement and visual acceptance pending |
-| F02 | Ticket/editor eager through shell and chat | PERF-01 | Implement | Implementation pushed in 246e64eb4; entry-point and visual acceptance pending |
-| F03 | GeoJS blocks unsupported-language startup | PERF-01 | Measure; retain language semantics | Planned |
-| F04 | Feed/date derivation repeats on composer updates | PERF-01 | Implement cheap stable derivation | Implementation pushed in 246e64eb4; real-flow CPU evaluation pending |
-| F05 | Long histories may need row memoization/virtualization | PERF-01 | Profile after F04; avoid broad rewrite without gain | Planned |
-| F06 | Snapshot rewrites on unrelated query activity | PERF-06 | Implement dirty projection writes | MENU-D owns implementation; PERF-06 adoption review/evals pending |
-| F07 | Persistent UOA profiles/hierarchy/permissions and scope | PERF-06 | Mandatory authority correction and migration | MENU-D owns implementation; recursive migration and race proof pending |
-| F08 | Threads list then two reads per card | PERF-03 | Implement | Worker implementing; no accepted measurement yet |
-| F09 | Full thread/DM payloads for global badges | PERF-03 | Implement | Worker implementing; no accepted measurement yet |
-| F10 | Entire followed reply history before activity pagination | PERF-03 | Implement correct bounded/batched strategy | Worker implementing; exact disclosure oracle/DB evidence pending |
-| F11 | Overlapping full agent directories with prompts/policies | PERF-02 | Implement | Planned |
-| F12 | Full news archive repeatedly read by global notification | PERF-02 | Implement | Planned |
-| F13 | Closed bell polls rows | PERF-02 | Implement | Planned |
-| F14 | Product catalogue to per-product manifest waterfall | PERF-02 | Implement compact projection | Planned |
-| F15 | Cold channel directory/detail request race | PERF-02 | Measure; preserve fast direct/integrated links | Planned |
-| F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | MENU-C owns implementation; exact-caption body-read exception requires independent review and measured disposition |
-| F17 | Latest documents index/order mismatch | PERF-04 | EXPLAIN and adopt only if worthwhile | Planned |
-| F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Planned |
-| F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Planned |
-| F20 | Board task ordering index mismatch | PERF-05 | EXPLAIN competing indexes after query fixes | Planned |
-| F21 | Covered retained screens refresh as active observers | PERF-07 | Implement navigation-aware activity | Planned |
-| F22 | Duplicate realtime invalidation across subscribers | PERF-07 | Reproduce; fix only confirmed duplication | Planned |
-| F23 | Broad board/task invalidation and event bursts | PERF-07 | Implement scoped/coalesced refresh | Planned |
-| F24 | Board snapshots still replace full collections | PERF-07 | Admit bounded delta pilot after measured cost/benefit gate | Planned |
-| F25 | SSE expiry floor missing; cursor not collection proof | PERF-07 | Mandatory protocol correctness | Planned |
-| F26 | Docs tree lacks safe metadata snapshot/delta contract | PERF-08 | Extend admitted successful pilot after PERF-04/06/07 | Planned |
-| F27 | Messages invalidate all loaded history pages | PERF-08 | Implement targeted memory updates | Planned |
-| F28 | Further namespace/support-library splitting | PERF-01 | Measure remaining bundle; preserve early diagnostics | Planned |
-| F29 | Remaining polling cadence | PERF-02/07 | Measure after projections/events; preserve recovery | Planned |
-| F30 | Workflow selectors truncate at 100; Designer can duplicate an existing installation | PERF-09 | Mandatory complete lookup and bounded selector correction | Planned |
-| F31 | Saved Replies drains all spaces before showing options | PERF-09/04 | Implement incremental selection; preserve all entitled options | Planned |
-| F32 | Task-set disclosure filtering makes positional labels/empty states misleading | PERF-09 | Mandatory truthful continuation and page-local presentation | Planned |
-| F33 | Filtered task-set item total reports unfiltered set size | PERF-09 | Mandatory matching total or explicit omission | Planned |
-| F34 | Intentional whole-set drains lack continuation validation | PERF-09 | Implement small validator for named concrete consumers | Planned |
-| F35 | Contacts hides offset paging behind opaque tokens | PERF-09 | Measure depth/mutation behavior; migrate only if justified | Planned |
-| F36 | Other cursor formats and provider envelopes differ | PERF-09 | Retain intentional protocols/adapters; no generic rewrite | Planned decision |
-| F37 | Equivalent filter objects may create different serialized query keys | PERF-09 | Reproduce duplicate work; canonicalize only if cheap and useful | Planned |
-| F38 | Abandoned GET/page reads cannot pass an AbortSignal | PERF-07 | Measure; add small transport plumbing only if useful | Planned |
+The [finding ledger](2026-10-16-interface-performance/findings.md) records all
+40 findings, their owning tickets, adoption decisions and remaining evidence.
+It is part of this plan and must be audited before final acceptance.
 
 ## Integration and completion
 

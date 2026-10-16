@@ -98,7 +98,7 @@ export const listProjectTasks = async (
       ],
     },
     include: projectTaskInclude,
-    orderBy: { updatedAt: 'desc' },
+    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: 200,
   })
   return mapProjectTasksWithCounts(prisma, tasks)

@@ -3,6 +3,9 @@ import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import { canReadAgentMailbox } from './agent-mailbox-access.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { searchSafeRunWhere } from './run-derived-record-access.js'
+
+export { createRunDerivedRecordReader } from './run-derived-record-access.js'
 
 import {
   canUserReadDisclosureBasis,
@@ -175,12 +178,7 @@ export const runIsSearchSafe = async (
   return Boolean(await prisma.run.findFirst({
     where: {
       id: runId,
-      thread: { channel: { visibility: 'public' } },
-      NOT: [
-        { basisScopes: { some: {} } },
-        { triggerMessage: { basisScopes: { some: {} } } },
-        { triggerMessage: { disclosureSources: { some: {} } } },
-      ],
+      ...searchSafeRunWhere,
     },
     select: { id: true },
   }))

@@ -10,13 +10,15 @@ import {
 } from './fixtures.mjs'
 
 const artifacts = process.env.NESSIE_DOCUMENT_READER_ARTIFACTS_DIR ?? resolve('e2e/screenshots/document-reader')
+const widths = process.env.NESSIE_DOCUMENT_READER_WIDTHS?.split(',').map(Number) ?? [390, 1280]
+assert.ok(widths.length > 0 && widths.every(width => [390, 1280].includes(width)), 'Select 390 or 1280px viewports')
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
-  for (const width of [390, 1280]) {
+  for (const width of widths) {
     const context = await browser.newContext({ hasTouch: width < 1024, viewport: { width, height: 900 } })
     const fixture = await installDocumentFixtures(context)
     const page = await context.newPage()
@@ -54,6 +56,11 @@ try {
       assert.ok(sourceBox && sourceBox.y >= 0 && sourceBox.y + sourceBox.height <= 900, 'Source link is within the viewport')
       await page.screenshot({ animations: 'disabled', path: resolve(artifacts, `report-sources-${width}.png`), fullPage: true })
       if (width < 1024) await sources.getByRole('button', { name: 'Close', exact: true }).click()
+      const finalReference = reader.locator('.admin-message-markdown')
+        .getByRole('link', { name: 'https://example.org/hotel', exact: true })
+      await finalReference.scrollIntoViewIfNeeded()
+      await finalReference.click({ trial: true })
+      await page.screenshot({ animations: 'disabled', path: resolve(artifacts, `final-reference-${width}.png`), fullPage: true })
       await page.reload({ waitUntil: 'domcontentloaded' })
       await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
       await page.goBack()
@@ -74,7 +81,7 @@ try {
       await page.screenshot({ path: resolve(artifacts, `markdown-${width}.png`), fullPage: true })
       await page.getByRole('button', { name: 'Edit document', exact: true }).click()
       assert.equal(await page.getByRole('textbox', { name: 'Markdown source' }).inputValue(), markdown)
-      await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await page.getByRole('button', { name: 'Done', exact: true }).click()
       await page.goto(`${ADMIN_URL}${path}/${htmlId}?view=tree`)
       await current.getByRole('heading', { name: 'Rich text section' }).waitFor()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)

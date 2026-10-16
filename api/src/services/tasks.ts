@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { createRunDerivedRecordReader } from '@nessie/runtime'
 import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
@@ -15,6 +16,7 @@ import {
   listProjectTasks,
   loadEpicBoard,
   projectReadableParents,
+  readTicketPermissions,
   projectTicketActors,
   searchProjectTasks,
   searchProjectTasksHybrid,
@@ -34,7 +36,6 @@ import {
   type TicketSearchFilters,
 } from '@nessie/team-admin'
 
-import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read.js'
 import { organizationPersonNames } from './organization-person-names.js'
 
 // These route-facing names keep their established API while the work itself is
@@ -65,13 +66,15 @@ export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer 
  * progress, and a child's link to it, never reveal a ticket this viewer could
  * not open (docs/standards/ticket-types-and-epics.md → "Reads").
  */
-export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
-  (ticket) => canUserReadRunDerivedRecord(prisma, {
-    organizationId: viewer.organizationId,
-    runId: ticket.runId,
-    uoaIdentity: viewer.uoaIdentity,
-    userId: viewer.userId,
-  })
+export const taskReadableBy = (
+  prisma: PrismaClient,
+  viewer: TaskViewer,
+  options: { searchSafe?: boolean } = {},
+): TicketReadable => {
+  const reader = createRunDerivedRecordReader(prisma, { ...viewer, ...options })
+  const many: NonNullable<TicketReadable['many']> = (tickets) => reader.readMany(tickets.map((ticket) => ticket.runId))
+  return Object.assign(async (ticket: Parameters<TicketReadable>[0]) => (await many([ticket]))[0]!, { many })
+}
 
 /**
  * A task record as this viewer may read it: its `parentTaskId` only when it
@@ -82,8 +85,9 @@ export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
   prisma: PrismaClient,
   task: T,
   viewer: TaskViewer,
+  isReadable = taskReadableBy(prisma, viewer),
 ): Promise<T> => {
-  const projected = await projectReadableParents(prisma, [task], { isReadable: taskReadableBy(prisma, viewer) })
+  const projected = await projectReadableParents(prisma, [task], { isReadable })
   const readable = projected[0] ?? task
   return (await projectTicketActors(prisma, [readable], {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
@@ -104,7 +108,7 @@ export const listTasks = async (
   const isReadable = taskReadableBy(prisma, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
   })
-  const readable = await Promise.all(tasks.map(isReadable))
+  const readable = await readTicketPermissions(tasks, isReadable)
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
@@ -138,7 +142,7 @@ export const listBoardTasksForUser = async (
     if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
   }
   const isReadable = taskReadableBy(prisma, viewer)
-  const readable = await Promise.all(tasks.map(isReadable))
+  const readable = await readTicketPermissions(tasks, isReadable)
   const visible = tasks.filter((_, index) => readable[index])
   const homes = new Map<string, typeof visible>()
   for (const task of visible) {
@@ -165,11 +169,14 @@ export const getTask = async (
   visibility: ProjectTaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  isReadable = taskReadableBy(prisma, {
+    organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+  }),
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
   const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
-  if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
-  return projectTaskForViewer(prisma, task, viewer)
+  if (!task || !(await isReadable(task))) return null
+  return projectTaskForViewer(prisma, task, viewer, isReadable)
 }
 
 /**
@@ -182,13 +189,14 @@ export const describeTaskPlacement = async (
   prisma: PrismaClient,
   task: ProjectTaskRecord,
   viewer: TaskViewer,
+  isReadable = taskReadableBy(prisma, viewer),
 ) => {
   const boardPlacement = await resolveProjectTaskDetailPlacement(prisma, task)
   const board = boardPlacement ? await loadEpicBoard(prisma, boardPlacement.boardId) : null
   const isEpic = task.type?.role === 'epic'
   const epicIds = [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])]
   const epics = board
-    ? await listEpicSummaries(prisma, board, epicIds, { isReadable: taskReadableBy(prisma, viewer) })
+    ? await listEpicSummaries(prisma, board, epicIds, { isReadable })
     : []
   const parent = epics.find((epic) => epic.id === task.parentTaskId) ?? null
   return {
@@ -208,13 +216,13 @@ export const getTaskDetail = async (
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
 ) => {
-  const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity)
+  const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
+  const isReadable = taskReadableBy(prisma, viewer)
+  const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, isReadable)
   if (!task) return null
   return {
     ...task,
-    ...(await describeTaskPlacement(prisma, task, {
-      organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-    })),
+    ...(await describeTaskPlacement(prisma, task, viewer, isReadable)),
   }
 }
 
@@ -240,22 +248,13 @@ export const searchTasksForUser = async (
     queryEmbedding: number[] | null
   } = { embeddingModel: null, mode: 'fulltext', queryEmbedding: null },
 ) => {
+  const isReadable = taskReadableBy(prisma, { organizationId, teamId, uoaIdentity, userId }, { searchSafe: true })
   const canonical = filters.boardId ? await linearReadableProjectIds(prisma, filters.boardId, {
     organizationId, userId, teamId, isOrganizationAdmin: accessibleProjectIds === 'all' }) : undefined
   const options = {
     ...(canonical ? { projectIds: canonical } : accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
     continuation: { secret: cursorSecret, userId },
-    isReadable: async (task: ProjectTaskRecord) => (
-      await runIsSearchSafe(prisma, task.runId)
-      && canUserReadRunDerivedRecord(prisma, {
-        organizationId,
-        // A search row is never basis-bearing (`runIsSearchSafe`), so no
-        // team-scoped basis is left to judge: the no-team id is exact here.
-        runId: task.runId,
-        uoaIdentity,
-        userId,
-      })
-    ),
+    isReadable,
   }
   // Managed board membership and its canonical access predicate must be applied before paging.
   // The general hybrid index has no board-membership filter.
@@ -275,8 +274,7 @@ export const searchTasksForUser = async (
     : await searchProjectTasks(prisma, organizationId, filters, options)
   // Once per page: a result's epic is named only when this viewer can read it.
   const data = await projectReadableParents(prisma, page.data, {
-    isReadable: async (ticket) => (await runIsSearchSafe(prisma, ticket.runId))
-      && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
+    isReadable,
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,
     personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) }) }

@@ -78,6 +78,47 @@ const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   return found
 }
 
+test('stage doorways survive a folded cold read and labels do not need counts', () => {
+  const cold = items(build({ inboxStageDoorway: true }), 'inbox')
+    .find((item) => item.id === 'inbox-lifecycle')
+  assert.ok(cold?.kind === 'fold')
+  assert.equal(cold.children.status, 'ready')
+  const model = build({ inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
+    lifecycle: { teamId: 'product', stages: [{ key: 'lead', label: 'Lead' }] } })
+  assert.equal(named(rows(model, 'inbox'), 'inbox-stage:lead').count, undefined)
+  assert.equal(named(rows(model, 'contacts'), 'stage:lead').count, undefined)
+})
+
+test('stage pending and unavailable states use the shared menu status while other links work', () => {
+  const retry = () => undefined
+  const unavailable = { status: 'error' as const, message: 'Stages unavailable.', retryLabel: 'Retry', onRetry: retry }
+  const model = build({ inboxStageState: { status: 'loading', label: 'Loading stages…' }, recordsStageState: unavailable })
+  const fold = items(model, 'inbox').find((item) => item.id === 'inbox-lifecycle')
+  assert.ok(fold?.kind === 'fold')
+  assert.equal(fold.children.status, 'loading')
+  assert.equal(named(rows(model, 'inbox'), 'view:all').to, '/comms/inbox?view=all')
+  const records = named(rows(model, 'contacts'), 'contacts:records')
+  assert.equal(records.children, unavailable)
+  assert.equal(named(rows(model, 'contacts'), 'contacts:all').to, '/comms/customers?view=all')
+})
+
+test('a transient stage refresh keeps links beside Retry, while a refusal replaces them', () => {
+  const input = { inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
+    lifecycle: { teamId: 'product', stages: [{ key: 'lead', label: 'Lead' }] } }
+  const error = { status: 'error' as const, message: 'Couldn’t refresh stages.', retryLabel: 'Retry', onRetry: () => undefined }
+  const retained = build({ ...input, inboxStageState: { ...error, retainRows: true },
+    recordsStageState: { ...error, retainRows: true } })
+  assert.ok(named(rows(retained, 'inbox'), 'inbox-stage:lead'))
+  assert.ok(named(rows(retained, 'contacts'), 'stage:lead'))
+  const refusal = { status: 'denied' as const, message: 'You don’t have access to these stages.' }
+  const denied = build({ ...input, inboxStageState: refusal, recordsStageState: refusal })
+  assert.equal(rows(denied, 'inbox').some((row) => row.id === 'inbox-stage:lead'), false)
+  assert.equal(rows(denied, 'contacts').some((row) => row.id === 'stage:lead'), false)
+  const fold = items(denied, 'inbox').find((item) => item.id === 'inbox-lifecycle')
+  assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
+  assert.deepEqual(fold.children.items, [{ id: 'inbox-stages:denied', kind: 'note', tone: 'error', text: refusal.message }])
+})
+
 test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')

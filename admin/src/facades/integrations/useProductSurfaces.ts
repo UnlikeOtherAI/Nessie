@@ -1,16 +1,12 @@
 import { useMemo } from 'react'
-import { useQueries } from '@tanstack/react-query'
 import type {
   ChatAssistantSurface,
   DocumentsSectionSurface,
-  IntegratedProductResponse,
-  IntegrationPluginManifest,
+  ProductSurfaceDirectoryEntry,
   ProductSurface,
   ProductSurfaceRequirement,
 } from '@nessie/schemas'
-import { integrationManifestKey } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useIntegratedProducts } from './hooks'
+import { useProductSurfaceDirectory } from './hooks'
 
 // A surface resolved against a live product record, carrying the product's
 // identity so the shell can render + navigate without re-joining data.
@@ -30,7 +26,7 @@ export type ProductSurfaceRegistry = {
 // is ANDed; an omitted clause is not checked. This is the single gate that
 // makes a surface appear only for an activated product.
 const meetsRequirements = (
-  product: IntegratedProductResponse,
+  product: ProductSurfaceDirectoryEntry,
   requires: ProductSurfaceRequirement,
 ): boolean => {
   if (requires.linked && product.accountLink?.status !== 'linked') return false
@@ -42,16 +38,14 @@ const meetsRequirements = (
   return true
 }
 
-const collect = (
-  products: IntegratedProductResponse[],
-  manifestBySlug: Map<string, IntegrationPluginManifest>,
+export const collectProductSurfaces = (
+  products: ProductSurfaceDirectoryEntry[],
 ): Omit<ProductSurfaceRegistry, 'isLoading'> => {
   const chatAssistants: ResolvedChatAssistantSurface[] = []
   const documentsSections: ResolvedDocumentsSectionSurface[] = []
 
   for (const product of products) {
-    const manifest = manifestBySlug.get(product.slug)
-    const surfaces: ProductSurface[] = manifest?.surfaces ?? []
+    const surfaces: ProductSurface[] = product.surfaces
     for (const surface of surfaces) {
       if (!meetsRequirements(product, surface.requires)) continue
       const base = { productSlug: product.slug, productName: product.name }
@@ -78,44 +72,12 @@ const collect = (
   return { chatAssistants, documentsSections }
 }
 
-// The single seam the shell reads to know which product surfaces are live.
-// Joins the integrated-products list (activation state) with each product's
-// plugin manifest (declared surfaces), gates each surface by `requires`, and
-// returns the resolved surfaces grouped by where they mount.
+// One bounded discovery request carries the declarations and their existing
+// activation facts; owning Apps screens still read the full catalogue/manifest.
 export const useProductSurfaces = (): ProductSurfaceRegistry => {
-  const apiClient = useApiClient()
-  const productsQuery = useIntegratedProducts()
-  const products = useMemo(() => productsQuery.data ?? [], [productsQuery.data])
-
-  const manifestQueries = useQueries({
-    queries: products.map((product) => ({
-      queryKey: integrationManifestKey(product.slug),
-      queryFn: () =>
-        apiClient.get<IntegrationPluginManifest>(
-          `/api/integrations/products/${product.slug}/manifest`,
-        ),
-      staleTime: 5 * 60_000,
-    })),
-  })
-
-  const manifestSignature = manifestQueries
-    .map((query) => query.data?.manifestRef ?? '')
-    .join('|')
-  const manifestsLoading = manifestQueries.some((query) => query.isLoading)
-
-  return useMemo(() => {
-    const manifestBySlug = new Map<string, IntegrationPluginManifest>()
-    for (const query of manifestQueries) {
-      if (query.data) manifestBySlug.set(query.data.productSlug, query.data)
-    }
-    return {
-      ...collect(products, manifestBySlug),
-      isLoading: productsQuery.isLoading || manifestsLoading,
-    }
-    // Keyed on `manifestSignature` (stable manifest content) rather than the
-    // per-render `manifestQueries` identity, plus the loading flags: useQueries
-    // hands back a new array every render, so depending on it would make this
-    // memo recompute unconditionally.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, manifestSignature, manifestsLoading, productsQuery.isLoading])
+  const productsQuery = useProductSurfaceDirectory()
+  return useMemo(() => ({
+    ...collectProductSurfaces(productsQuery.data ?? []),
+    isLoading: productsQuery.isLoading,
+  }), [productsQuery.data, productsQuery.isLoading])
 }

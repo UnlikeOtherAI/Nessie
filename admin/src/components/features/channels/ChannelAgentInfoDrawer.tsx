@@ -1,3 +1,4 @@
+import { useAgentRecord } from '../../../facades/agents/hooks'
 import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -9,6 +10,7 @@ import type {
 } from '../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
+import { QueryState } from '../../shared/QueryState'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelAgentGlyph } from './ChannelAgentGlyph'
@@ -128,6 +130,7 @@ export const ChannelAgentInfoDrawer = ({
   token,
 }: ChannelAgentInfoDrawerProps) => {
   const { t } = useTranslation('channels')
+  const { t: agentsT } = useTranslation('agents')
   const {
     message,
     setMessage,
@@ -175,6 +178,7 @@ export const ChannelAgentInfoDrawer = ({
     [agents],
   )
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const detail = useAgentRecord(selectedAgentRecord?.id)
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord
@@ -329,11 +333,14 @@ export const ChannelAgentInfoDrawer = ({
                 {t('agentInfo.close')}
               </button>
             </div>
-            {agent.systemPrompt ? (
+            <QueryState className="mt-4 text-xs" errorLabel={agentsT('detail.loadFailed')}
+              loadingLabel={agentsT('detail.loading')} query={detail}>
+              {() => detail.data?.systemPrompt ? (
               <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
-                {agent.systemPrompt}
+                {detail.data.systemPrompt}
               </p>
-            ) : null}
+              ) : null}
+            </QueryState>
             <button
               className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
               onClick={() => onOpenActivity(agent.id)}

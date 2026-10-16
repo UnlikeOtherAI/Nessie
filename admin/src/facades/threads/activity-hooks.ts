@@ -1,44 +1,34 @@
 import { invalidateThreadReadProjections } from './read-invalidation'
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import {
+  ThreadActivityResponseSchema, ThreadActivitySummarySchema,
+  type ThreadActivitySummary, type ThreadActivityWireRecord, type ThreadActivityWireResponse,
+} from '@nessie/schemas'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
 
-export type ThreadActivity = {
-  rootMessageId: string
-  threadId: string
-  /**
-   * The container thread's own title when it is a conversation with an agent,
-   * null for a room's General thread — so the inbox can name the conversation
-   * a reply happened inside rather than only the room
-   * (docs/plans/2026-09-08-agent-conversations.md).
-   */
-  threadTitle: string | null
-  /** The agent that thread is with, null for a General thread. */
-  threadAgentId: string | null
-  channelId: string
-  channelLabel: string
-  root: { id: string; content: string; createdAt: string; author?: { displayName: string }; agentId?: string }
-  latestReply: { id: string; content: string; createdAt: string; author?: { displayName: string }; agentId?: string }
-  replyCount: number
-  unread: boolean
-}
-
-export type ThreadActivityResponse = {
-  hasMore: boolean
-  items: ThreadActivity[]
-  nextCursor?: string
-  unreadTotal: number
-}
+export type ThreadActivity = ThreadActivityWireRecord
+export type ThreadActivityResponse = ThreadActivityWireResponse
 
 type ThreadActivityCache = InfiniteData<ThreadActivityResponse>
+
+export const useThreadActivitySummary = () => {
+  const apiClient = useApiClient()
+  return useQuery<ThreadActivitySummary>({
+    queryKey: threadKeys.activitySummary,
+    queryFn: () => apiClient.get('/api/threads/activity/summary', ThreadActivitySummarySchema),
+    refetchInterval: 15_000,
+  })
+}
 
 /** The owning Inbox pages; compact badges keep their bounded unread projection. */
 export const useThreadActivityPage = (unreadOnly: boolean) => usePagedList<ThreadActivity, ThreadActivityResponse>({
   preferenceKey: 'inbox-threads', backward: 'trail', path: '/api/threads/activity',
   queryKey: threadKeys.activity(unreadOnly), items: (data) => data.items,
+  schema: ThreadActivityResponseSchema,
   params: { unread: unreadOnly ? 'true' : undefined }, scope: String(unreadOnly), refetchInterval: 15_000,
 })
 
@@ -109,7 +99,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
       if (cursor) query.set('cursor', cursor)
       if (unreadOnly) query.set('unread', 'true')
       const suffix = query.size > 0 ? `?${query.toString()}` : ''
-      return apiClient.get(`/api/threads/activity${suffix}`)
+      return apiClient.get(`/api/threads/activity${suffix}`, ThreadActivityResponseSchema)
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
     // SSE provides immediacy; the modest refresh also reconciles a channel
@@ -140,11 +130,14 @@ const ACTIVITY_EVENTS = new Set([
   'message.deleted',
   'message.reply',
   'message.reply.meta',
+  'message.disclosure.changed',
 ])
+const ACTIVITY_CONTENT_EVENTS = new Set(['message.updated', 'message.reaction', 'conversation.updated'])
 const UNREAD_DIRECT_MESSAGE_EVENTS = new Set([
   'message.deleted',
   'message.new',
   'message.reply',
+  'message.disclosure.changed',
   'thread.read',
 ])
 
@@ -183,6 +176,12 @@ export const useThreadActivityEvents = (): void => {
         // saved boundary, so retain only page one before refetching rather than
         // flattening stale pages into duplicates.
         void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
+      }
+      if (ACTIVITY_CONTENT_EVENTS.has(frame.event)) {
+        // Rich inbox messages now belong to the page projection. A body,
+        // reaction or title edit changes that page without moving its cursor.
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+          predicate: (query) => query.queryKey[2] !== threadKeys.activitySummary[2] })
       }
       if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) {
         void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })

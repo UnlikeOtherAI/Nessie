@@ -1,11 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { WorkflowInstallationRecordSchema } from '@nessie/schemas'
 import {
   useStartWorkflowRun,
   useUpdateWorkflowInstallation,
-  useWorkflowInstallationRuns,
-  useWorkflowInstallations,
-  useWorkflowTemplates,
 } from '../../../facades/workflows/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -16,6 +14,12 @@ import {
   getInstallationTone,
 } from '../workflows/presentation'
 import { formatRelativeTime } from '../../../i18n/formatters'
+import type { WorkflowInstallationRecord } from '../../../lib/api-client'
+import { usePagedList } from '../../../facades/pagination/usePagedList'
+import { workflowKeys } from '../../../facades/workflows/keys'
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { QueryState } from '../../shared/QueryState'
+import { PageBody, PageFooter } from '../../shared/PageBody'
 
 /**
  * W20 — the channel Automations tab: the doorway from the place a person is
@@ -27,24 +31,26 @@ import { formatRelativeTime } from '../../../i18n/formatters'
 
 const InstallationAutomationRow = ({
   installationId,
+  workflowTemplateId,
   channelId,
   name,
   status,
   canPause,
+  lastRun,
 }: {
   installationId: string
+  workflowTemplateId: string
   channelId: string
   name: string
   status: 'active' | 'disabled' | 'draft' | 'paused'
   canPause: boolean
+  lastRun: WorkflowInstallationRecord['latestRun']
 }) => {
   const { t, i18n } = useTranslation('channels')
   const navigate = useNavigate()
   const { pushToast } = useToasts()
   const startRun = useStartWorkflowRun()
   const updateInstallation = useUpdateWorkflowInstallation()
-  const { data: runs = [] } = useWorkflowInstallationRuns(installationId)
-  const lastRun = runs[0]
 
   const runNow = () => {
     startRun.mutate(
@@ -75,20 +81,22 @@ const InstallationAutomationRow = ({
   }
 
   return (
-    <div className="admin-card flex items-center gap-3 p-3" data-testid="channel-automation-row">
+    <div className="admin-card flex items-center gap-3 p-3" data-testid="channel-automation-row"
+      data-installation-id={installationId}>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate text-sm font-semibold text-[var(--tx)]">{name}</span>
           <Pill tone={getInstallationTone(status)}>{t(`child.automation.status.${status}`)}</Pill>
         </div>
-        <div className="mt-1 text-xs text-[color:var(--tx3)]">
+        {lastRun !== undefined ? <div className="mt-1 text-xs text-[color:var(--tx3)]"
+          data-testid="channel-automation-last-run">
           {lastRun
             ? t('child.automation.lastRun', {
               status: t(`child.automation.runStatus.${lastRun.status}`),
               time: formatRelativeTime(lastRun.createdAt, i18n.language),
             })
             : t('child.automation.neverRun')}
-        </div>
+        </div> : null}
       </div>
       <div className="flex items-center gap-2">
         <button
@@ -114,7 +122,8 @@ const InstallationAutomationRow = ({
         <button
           className="rounded-md px-2 py-1.5 text-xs font-semibold text-[color:var(--tx3)] hover:text-[var(--tx)]"
           onClick={() =>
-            navigate(`/admin/automations?tab=workflows&installation=${encodeURIComponent(installationId)}`)
+            navigate('/admin/automations?' + new URLSearchParams({ tab: 'workflows',
+              template: workflowTemplateId, installation: installationId }))
           }
           type="button"
         >
@@ -131,39 +140,38 @@ export const ChannelAutomationsPanel = ({ channelId }: { channelId: string }) =>
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
-  const { data: installations = [], isLoading } = useWorkflowInstallations(true, channelId)
-  const { data: templates = [] } = useWorkflowTemplates()
-  const templateNameById = new Map(templates.map((template) => [template.id, template.name]))
+  const { t: commonT } = useTranslation('common')
+  const installations = usePagedList<WorkflowInstallationRecord>({
+    preferenceKey: 'channel-automations', paramPrefix: 'automations-', scope: channelId,
+    path: '/api/workflow-installations', params: { channelId }, queryKey: workflowKeys.installationsForChannel(channelId),
+    schema: WorkflowInstallationRecordSchema.array(),
+  })
 
-  if (isLoading) {
-    return <div className="p-5 text-sm text-[color:var(--tx3)]">{t('child.automation.loading')}</div>
-  }
-
-  if (installations.length === 0) {
-    return (
-      <div className="p-5">
+  return <div className="flex min-h-0 flex-1 flex-col" data-testid="channel-automations-panel">
+    <PageBody>
+      <QueryState query={installations.query} loadingLabel={t('child.automation.loading')}
+        errorLabel={commonT('forms.actionFailed')}>
+        {() => installations.items.length === 0 ?
         <div className="rounded-xl border border-dashed border-[color:var(--sep)] bg-[var(--scrim-weak)] p-8 text-center">
           <div className="text-sm font-semibold text-[var(--tx)]">{t('child.automation.emptyTitle')}</div>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[color:var(--tx3)]">
             {t('child.automation.emptyDescription')}
           </p>
         </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="grid gap-3 p-5" data-testid="channel-automations-panel">
-      {installations.map((installation) => (
+      : <div className="grid gap-3">{installations.items.map((installation) => (
         <InstallationAutomationRow
           key={installation.id}
           installationId={installation.id}
+          workflowTemplateId={installation.workflowTemplateId}
+          lastRun={installation.latestRun}
           channelId={channelId}
-          name={templateNameById.get(installation.workflowTemplateId) ?? t('child.automation.workflow')}
+          name={installation.workflowTemplateName ?? t('child.automation.workflow')}
           status={installation.status}
           canPause={isWorkflowAdmin}
         />
-      ))}
-    </div>
-  )
+      ))}</div>}
+      </QueryState>
+    </PageBody>
+    <PageFooter><PaginationFooter {...installations} /></PageFooter>
+  </div>
 }

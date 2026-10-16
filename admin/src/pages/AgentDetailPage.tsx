@@ -4,7 +4,7 @@ import { AgentPage } from '../components/features/agents/page/AgentPage'
 import { NewAgentFlow } from '../components/features/agents/page/NewAgentFlow'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useAgents } from '../facades/agents/hooks'
+import { useAgentRecord } from '../facades/agents/hooks'
 import { useAgentPreviewDoorway } from '../facades/channels/dm-navigation'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useTranslation } from 'react-i18next'
@@ -27,10 +27,8 @@ export const AgentDetailPage = () => {
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
   const { agentId } = useParams<{ agentId?: string }>()
-  // `scope: 'all'` so a built-in agent (or a helper another agent started)
-  // resolves too — the same list the Agents page renders.
-  const agentsQuery = useAgents({ scope: 'all' })
-  const agent = agentId ? agentsQuery.data?.find((candidate) => candidate.id === agentId) : undefined
+  const agentsQuery = useAgentRecord(agentId)
+  const agent = agentsQuery.data
   const onBack = () => {
     if (navigation) {
       navigation.performBack()

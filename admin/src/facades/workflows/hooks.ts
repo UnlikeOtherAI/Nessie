@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { WorkflowInstallationRecordSchema, WorkflowInstallationSelectorSchema,
+  type WorkflowInstallationSelector } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
-import { MAX_PAGE_LIMIT } from '@nessie/schemas'
 import type {
   AgentTriggerRecord,
   WorkflowInstallationRecord,
@@ -11,27 +13,18 @@ import type {
 } from '../../lib/api-client'
 import { workflowKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { readWorkflowInventory } from './inventory'
 
 /**
- * The whole set, for a picker or a panel — not a browsed list.
- *
- * `PaginationFooter` and `usePagedList` cover a list a person reads a page at
- * a time; this covers the callers that need every option to choose from, where
- * a missing row is a wrong answer rather than a shorter screen. It asks for
- * `MAX_PAGE_LIMIT` explicitly because the shared contract's default is 25, and
- * these endpoints previously returned up to 200 — a picker that silently
- * dropped its 26th option would be a correctness bug, not a layout one.
- *
- * The ceiling is real: past 100 these callers need their own paging, or the
- * API needs the scoping filter that would make each set small. Both are noted
- * in the content-system plan.
+ * Trigger setup needs a complete catalogue. Preserve metadata while following
+ * its bounded pages; failure is never represented as a partial option set.
  */
 export const useWorkflowTemplates = (enabled = true) => {
   const apiClient = useApiClient()
 
   return useQuery<WorkflowTemplateRecord[]>({
     queryKey: workflowKeys.templates,
-    queryFn: () => apiClient.get(`/api/workflows?limit=${MAX_PAGE_LIMIT}`),
+    queryFn: () => readWorkflowInventory<WorkflowTemplateRecord>(apiClient, '/api/workflows'),
     enabled,
   })
 }
@@ -47,6 +40,23 @@ export const useWorkflowTemplate = (
     queryKey: workflowKeys.template(workflowTemplateId),
     queryFn: () => apiClient.get(`/api/workflows/${workflowTemplateId}`),
     enabled: enabled && Boolean(workflowTemplateId),
+  })
+}
+
+/** Resolve an explicit URL selection outside the current page, without enlarging that page. */
+export const useWorkflowInstallation = (selection: Partial<WorkflowInstallationSelector>, enabled = true) => {
+  const apiClient = useApiClient()
+  return useQuery<WorkflowInstallationRecord | null>({
+    queryKey: workflowKeys.installation(selection.installationId, selection.workflowTemplateId),
+    queryFn: async () => {
+      const selector = WorkflowInstallationSelectorSchema.parse(selection)
+      const params = new URLSearchParams({ ...selector, limit: '1' })
+      const page = await apiClient.getPage<WorkflowInstallationRecord[]>(`/api/workflow-installations?${params}`,
+        WorkflowInstallationRecordSchema.array())
+      return page.data.find(row => row.id === selector.installationId
+        && row.workflowTemplateId === selector.workflowTemplateId) ?? null
+    },
+    enabled: enabled && Boolean(selection.installationId && selection.workflowTemplateId),
   })
 }
 
@@ -109,16 +119,9 @@ export const useWorkflowInstallations = (enabled = true, channelId?: string) => 
   const apiClient = useApiClient()
 
   return useQuery<WorkflowInstallationRecord[]>({
-    placeholderData: keepPreviousData,
     queryKey: workflowKeys.installationsForChannel(channelId),
-    // Whole-set read, same reasoning as `useWorkflowTemplates` above.
-    queryFn: () =>
-      apiClient.get(
-        channelId
-          ? `/api/workflow-installations?channelId=${encodeURIComponent(channelId)}`
-            + `&limit=${MAX_PAGE_LIMIT}`
-          : `/api/workflow-installations?limit=${MAX_PAGE_LIMIT}`,
-      ),
+    queryFn: () => readWorkflowInventory<WorkflowInstallationRecord>(apiClient, '/api/workflow-installations',
+      channelId ? { channelId } : {}),
     enabled,
   })
 }
@@ -269,8 +272,8 @@ export const useWorkflowRun = (
   pollWhileActive = false,
 ) => {
   const apiClient = useApiClient()
-
-  return useQuery<WorkflowRunDetail>({
+  const queryClient = useQueryClient()
+  const query = useQuery<WorkflowRunDetail>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.run(workflowRunId),
     queryFn: () => apiClient.get(`/api/workflow-runs/${workflowRunId}`),
@@ -282,6 +285,14 @@ export const useWorkflowRun = (
         }
       : undefined,
   })
+  const runId = query.data?.run.id
+  const status = query.data?.run.status
+  useEffect(() => {
+    // The existing owning run read/poll observed a transition. Re-read list
+    // summaries through their current entitlement rather than copying a full run.
+    if (runId && status) void queryClient.invalidateQueries({ queryKey: workflowKeys.installationLists })
+  }, [queryClient, runId, status])
+  return query
 }
 
 export const useStartWorkflowRun = () => {
@@ -298,6 +309,7 @@ export const useStartWorkflowRun = () => {
         { input: input.input },
       ),
     onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: workflowKeys.installationLists })
       void queryClient.invalidateQueries({
         queryKey: workflowKeys.installationRuns(variables.installationId),
       })

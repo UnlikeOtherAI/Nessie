@@ -7,6 +7,7 @@ import { KnowledgeConflictError } from './errors.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
+import { listNativePageSummaries } from './native-page-summaries.js'
 import { searchNativePages } from './native-search.js'
 import { searchNativePagesHybrid } from './native-search-hybrid.js'
 import {
@@ -269,6 +270,7 @@ export const createNativeKnowledgeProvider = (
   getPage: fetchPage.bind(null, prisma),
   getSpace: (organizationId, spaceId) => getSpace(prisma, organizationId, spaceId),
   listPages: (input) => listPages(prisma, input),
+  listPageSummaries: (input) => listNativePageSummaries(prisma, input),
   migrateAgentCoreDocuments: (input) => migrateAgentCoreDocuments(prisma, options, input),
   updateAgentCoreDocuments: (input) => updateAgentCoreDocuments(prisma, options, input),
   listRecentPages: (input) => listNativeRecentPages(prisma, input),

@@ -210,6 +210,12 @@ test('every family root is the exact prefix its own children are built from', ()
   const workflowKeys = familyNamed('workflowKeys') as {
     run: (id: string) => readonly unknown[]
     runs: readonly string[]
+    installations: readonly string[]
+    installationLists: readonly string[]
+    installationsForChannel: (id: string) => readonly unknown[]
+    installationRuns: (id: string) => readonly unknown[]
+    installationTriggers: (id: string) => readonly unknown[]
+    installation: (id: string, templateId: string) => readonly unknown[]
   }
 
   assert.deepEqual(appKeys.detail('slug').slice(0, appKeys.all.length), [...appKeys.all])
@@ -218,6 +224,14 @@ test('every family root is the exact prefix its own children are built from', ()
     ['dashboards', 'widget-data', 'w-1'],
   )
   assert.deepEqual(workflowKeys.run('r-1').slice(0, workflowKeys.runs.length), [...workflowKeys.runs])
+  const lists = workflowKeys.installationLists
+  assert.deepEqual(lists.slice(0, workflowKeys.installations.length), [...workflowKeys.installations])
+  assert.deepEqual(workflowKeys.installationsForChannel('channel').slice(0, lists.length), [...lists])
+  for (const key of [workflowKeys.installationRuns('installation'), workflowKeys.installationTriggers('installation'),
+    workflowKeys.installation('installation', 'template')]) {
+    assert.deepEqual(key.slice(0, workflowKeys.installations.length), [...workflowKeys.installations])
+    assert.notDeepEqual(key.slice(0, lists.length), [...lists], 'summary refresh must not select a detail or history key')
+  }
 })
 
 /**

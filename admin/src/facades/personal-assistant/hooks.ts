@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { PersonalAssistantShellStateResponseSchema } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
   ChannelRecord,
@@ -23,7 +24,7 @@ export const usePersonalAssistant = (enabled = true) => {
   return useQuery<PersonalAssistantStateResponse | null>({
     enabled,
     queryKey: personalAssistantKeys.all,
-    queryFn: () => apiClient.get('/api/personal-assistant'),
+    queryFn: () => apiClient.get('/api/personal-assistant', PersonalAssistantShellStateResponseSchema.nullable()),
     retry: false,
     staleTime: 30_000,
   })

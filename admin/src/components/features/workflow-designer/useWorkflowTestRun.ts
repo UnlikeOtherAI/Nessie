@@ -5,10 +5,10 @@ import {
   useInstallWorkflowTemplate,
   useRecordWorkflowStepSamples,
   useStartWorkflowRun,
-  useWorkflowInstallations,
   useWorkflowRun,
 } from '../../../facades/workflows/hooks'
-import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useApiClient } from '../../../providers/ApiClientProvider'
+import { findWorkflowTestInstallation } from '../../../facades/workflows/test-installation'
 import type {
   WorkflowStepRunRecord,
   WorkflowTemplateRecord,
@@ -39,8 +39,7 @@ export const useWorkflowTestRun = ({
   workflowTemplateId,
 }: UseWorkflowTestRunInput) => {
   const { t } = useTranslation('workflows')
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const installationsQuery = useWorkflowInstallations(isOrganizationAdmin)
+  const api = useApiClient()
   const installTemplate = useInstallWorkflowTemplate()
   const startRun = useStartWorkflowRun()
 
@@ -105,17 +104,7 @@ export const useWorkflowTestRun = ({
         return
       }
 
-      const installations = installationsQuery.data ?? []
-      const existing =
-        installations.find(
-          (entry) =>
-            entry.workflowTemplateId === templateId &&
-            entry.active &&
-            entry.status === 'active',
-        ) ??
-        installations.find(
-          (entry) => entry.workflowTemplateId === templateId && entry.active,
-        )
+      const existing = await findWorkflowTestInstallation(api, templateId)
 
       const installation =
         existing ?? (await installTemplate.mutateAsync({ workflowTemplateId: templateId }))
@@ -131,8 +120,8 @@ export const useWorkflowTestRun = ({
       setIsStarting(false)
     }
   }, [
+    api,
     installTemplate,
-    installationsQuery.data,
     persistWorkflow,
     startRun,
     t,

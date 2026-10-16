@@ -1,26 +1,16 @@
 import {
   AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, WorkflowStepBranchSchema,
+  WorkflowInstallationStatusSchema, WorkflowConcurrencySchema, WorkflowRunStatusSchema,
+  WorkflowInstallationSelectorSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
 
-export const WorkflowInstallationStatusSchema = z.enum([
-  'draft',
-  'active',
-  'paused',
-  'disabled',
-])
-export type WorkflowInstallationStatus = z.infer<typeof WorkflowInstallationStatusSchema>
-
-export const WorkflowRunStatusSchema = z.enum([
-  'pending',
-  'running',
-  'completed',
-  'failed',
-  'cancelled',
-])
-export type WorkflowRunStatus = z.infer<typeof WorkflowRunStatusSchema>
+export {
+  WorkflowInstallationStatusSchema, WorkflowConcurrencySchema, WorkflowInstallationRecordSchema,
+  WorkflowRunStatusSchema, type WorkflowRunStatus, type WorkflowInstallationStatus, type WorkflowInstallationRecord,
+} from '@nessie/schemas'
 
 export const WorkflowStepRunStatusSchema = z.enum([
   'pending',
@@ -121,36 +111,6 @@ export const CreateWorkflowTemplateBodySchema = z.object({
 
 export const UpdateWorkflowTemplateBodySchema = CreateWorkflowTemplateBodySchema
 
-// W26: { limit, onOverlap } — parseWorkflowConcurrency in team-admin
-// supplies the defaults at enforcement time, so an empty object is valid.
-export const WorkflowConcurrencySchema = z
-  .object({
-    limit: z.number().int().min(1).max(100).optional(),
-    onOverlap: z.enum(['skip', 'queue', 'parallel']).optional(),
-  })
-  .default({})
-
-export const WorkflowInstallationRecordSchema = z.object({
-  id: z.string().uuid(),
-  workflowTemplateId: z.string().uuid(),
-  workflowTemplateVersion: z.number().int().positive(),
-  organizationId: OrganizationIdSchema,
-  projectId: z.string().uuid().nullish(),
-  teamId: z.string().uuid().nullish(),
-  channelId: ChannelIdSchema.nullish(),
-  status: WorkflowInstallationStatusSchema,
-  active: z.boolean(),
-  resolvedBindings: z.record(z.unknown()).default({}),
-  config: z.record(z.unknown()).default({}),
-  // W26: overlap policy, defaulting to { limit: 1, onOverlap: 'skip' }.
-  concurrency: WorkflowConcurrencySchema,
-  createdByActorType: NonEmptyStringSchema,
-  createdByActorId: NonEmptyStringSchema,
-  createdAt: TimestampSchema,
-  updatedAt: TimestampSchema,
-})
-export type WorkflowInstallationRecord = z.infer<typeof WorkflowInstallationRecordSchema>
-
 export const InstallWorkflowTemplateBodySchema = z.object({
   channelId: ChannelIdSchema.optional(),
   active: z.boolean().optional(),
@@ -193,7 +153,13 @@ export const WorkflowListQuerySchema = z.object({
    * page. Scoping the question server-side is the fix; grouping a page of
    * rows the client happens to hold never was one.
    */
-  workflowTemplateId: z.string().uuid().optional(),
+  workflowTemplateId: WorkflowInstallationSelectorSchema.shape.workflowTemplateId.optional(),
+})
+
+export const WorkflowInstallationListQuerySchema = WorkflowListQuerySchema.extend({
+  installationId: WorkflowInstallationSelectorSchema.shape.installationId.optional(),
+}).refine(query => !query.installationId || Boolean(query.workflowTemplateId), {
+  path: ['workflowTemplateId'], message: 'An exact installation selection requires its owning template',
 })
 
 export const WorkflowRunRecordSchema = z.object({

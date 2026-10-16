@@ -10,7 +10,7 @@ import {
   WorkflowTemplateVersionConflictError,
 } from '@nessie/team-admin'
 import { buildPage, decodeKeysetCursor, resolvePageLimit } from '@nessie/schemas'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, WorkflowRunStatus, WorkflowRunSummary } from '@nessie/schemas'
 
 import type { WorkflowGraph, WorkflowInstallationRecord, WorkflowTemplateRecord } from '../contracts/workflows.js'
 import {
@@ -246,23 +246,48 @@ export const updateWorkflowInstallation = async (
   })
 }
 
+/** One lateral latest-row lookup per displayed ID in one SQL statement; no history hydration. */
+const latestRunsForInstallations = async (
+  prisma: Pick<PrismaClient, '$queryRaw'>, organizationId: string, installationIds: string[],
+): Promise<Map<string, WorkflowRunSummary | null>> => {
+  if (!installationIds.length) return new Map()
+  const rows = await prisma.$queryRaw<Array<{
+    installationId: string; status: WorkflowRunStatus | null; createdAt: Date | null
+  }>>(Prisma.sql`
+    SELECT selected.id AS "installationId", latest.status, latest.created_at AS "createdAt"
+    FROM unnest(${installationIds}::uuid[]) AS selected(id)
+    LEFT JOIN LATERAL (
+      SELECT status, created_at FROM workflow_runs
+      WHERE organization_id = ${organizationId}::uuid AND installation_id = selected.id
+      ORDER BY created_at DESC, id DESC LIMIT 1
+    ) AS latest ON true
+  `)
+  return new Map<string, WorkflowRunSummary | null>(rows.map(row => [row.installationId,
+    row.status !== null && row.createdAt !== null
+      ? { status: row.status, createdAt: row.createdAt.toISOString() } : null]))
+}
+
 export const listWorkflowInstallations = async (
   prisma: PrismaClient,
   organizationId: string,
   input: WorkflowListInput & {
     channelId?: string
+    installationId?: string
     // W19: entitlement fragment from workflow-entitlement.ts; undefined means
     // "no additional filter" (owners/admins).
     entitlementWhere?: Prisma.WorkflowInstallationWhereInput
+    /** Only when list admission also grants the canonical per-installation history read. */
+    includeLatestRun?: boolean
     workflowTemplateId?: string
   } = {},
 ): Promise<WorkflowListPage<WorkflowInstallationRecord>> => {
   const limit = resolvePageLimit(input.limit)
   const where: Prisma.WorkflowInstallationWhereInput = {
     organizationId,
+    ...(input.installationId ? { id: input.installationId } : {}),
     ...(input.channelId ? { channelId: input.channelId } : {}),
     ...(input.workflowTemplateId ? { workflowTemplateId: input.workflowTemplateId } : {}),
-    ...(input.entitlementWhere ?? {}),
+    ...(input.entitlementWhere ? { AND: [input.entitlementWhere] } : {}),
   }
   // Counted against the same filters (including the W19 entitlement
   // fragment) but before the cursor clause, exactly like listAuditLogs.
@@ -289,15 +314,20 @@ export const listWorkflowInstallations = async (
       ? [{ createdAt: 'asc' }, { id: 'asc' }]
       : [{ createdAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
-    include: { workflowTemplate: { select: { bindingSchema: true } } },
+    include: { workflowTemplate: { select: { bindingSchema: true, name: true } } },
   })
 
   const page = buildPage({ direction: input.direction, hasCursor: Boolean(parsed), limit, rows: installations, total })
+  const latestRuns = input.includeLatestRun
+    ? await latestRunsForInstallations(prisma, organizationId, page.data.map(installation => installation.id))
+    : undefined
   return {
     data: page.data.map((installation) =>
       mapWorkflowInstallation({
         ...installation,
         bindingSchema: installation.workflowTemplate.bindingSchema,
+        workflowTemplateName: installation.workflowTemplate.name,
+        ...(latestRuns ? { latestRun: latestRuns.get(installation.id) } : {}),
       }),
     ),
     meta: page.meta,
