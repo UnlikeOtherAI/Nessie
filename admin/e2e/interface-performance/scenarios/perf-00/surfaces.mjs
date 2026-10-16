@@ -16,20 +16,25 @@ export const scenarios = [
     await channelReady(page)
     await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
   }),
-  scenario('saved-read-reload', 'Reload after eligible board snapshot is saved', async ({ page }) => {
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
+  scenario('saved-read-reload', 'Saved board paints while its live revalidation is held', async ({ page, fixture }) => {
+    try {
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
+      assert.ok(fixture.pending.some((path) => path.includes('/boards/') && path.endsWith('/tasks')))
+    } finally { fixture.release() }
   }, { prepare: async ({ context, page, baseURL }) => {
     // Reuse the existing cache fixture so its exact saved-read contract stays owned there.
     const { createReadCacheFixtures } = await import('../../../read-cache/fixtures.mjs')
     const fixture = createReadCacheFixtures()
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
     await context.route('**/api/**', fixture.respond)
+    await context.route('**/api/announcements/banner', (route) => route.fulfill({ json: { data: null } }))
     await go(page, baseURL, `/projects/${ids.project}/board`)
     await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
     await page.waitForFunction(() => Object.keys(localStorage)
       .filter((key) => key.split(':').at(-1)?.startsWith('nessie.read-cache.'))
       .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
+    fixture.hold()
     return fixture
   } }),
   scenario('warm-navigation', 'Return to General through its link after visiting Planning', async ({ page, viewport }) => {
