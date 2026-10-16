@@ -7,6 +7,11 @@ product doorway is proposed. This document records source checkpoints and
 controlled admin results separately from pending real API/DB/browser evidence.
 No board delta protocol is admitted.
 
+The [browser evidence recipe](realtime-performance-browser.md) lists the
+controlled 50/500-card event cells and the separate real owning-surface
+acceptance flows. Its commands and unexecuted fixtures are not reported as
+completed browser proof.
+
 The exclusive worktree is `perf-20261016-07-realtime-boards`, branch
 `perf/20261016-07-realtime-boards`, with API/admin ports `6054`/`6055` and dedicated
 database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
