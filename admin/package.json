@@ -92,6 +92,7 @@
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
     "test:e2e:app-auth-recovery": "node e2e/app-auth-recovery/run.mjs",
     "test:e2e:session-team-recovery": "node e2e/session-team-recovery/run.mjs",
+    "test:e2e:selected-team-recovery": "node e2e/selected-team-recovery/run.mjs",
     "test:e2e:admission-recovery": "node e2e/admission-recovery/run.mjs",
     "test:e2e:app-transport-recovery": "node e2e/app-transport-recovery/run.mjs",
     "test:e2e:app-curation": "node e2e/app-curation/run.mjs",
