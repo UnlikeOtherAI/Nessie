@@ -120,7 +120,8 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
     teamId: otherTeam.id, type: 'dm', visibility: 'private',
   } })
   const otherPublicChannel = await prisma.channel.create({ data: {
-    label: 'Other team public room', organizationId: organization.id, projectId: otherProject.id,
+    label: 'Other team public room', slug: `other-public-${suffix}`,
+    organizationId: organization.id, projectId: otherProject.id,
     teamId: otherTeam.id, type: 'standard', visibility: 'public',
   } })
   const privateAgent = await prisma.agent.create({ data: {
