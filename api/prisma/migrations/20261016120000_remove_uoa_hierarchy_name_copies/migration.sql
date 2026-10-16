@@ -7,6 +7,42 @@ ALTER TABLE organizations ALTER COLUMN name DROP NOT NULL;
 ALTER TABLE teams ALTER COLUMN name DROP NOT NULL;
 ALTER TABLE projects ALTER COLUMN name DROP NOT NULL;
 
+-- The historical UOA materializers create a new Project + Team pair and bind
+-- the Project back to that Team. Refuse rows that no longer satisfy that
+-- ownership shape instead of guessing which bound project name is a copy.
+DO $$
+DECLARE
+  ambiguous record;
+BEGIN
+  SELECT team.id AS team_id, team.project_id, project.team_id AS project_team_id
+    INTO ambiguous
+    FROM teams AS team
+    JOIN projects AS project ON project.id = team.project_id
+   WHERE team.external_team_id IS NOT NULL
+     AND project.team_id IS NOT NULL
+     AND project.team_id <> team.id
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION
+      'remove_uoa_hierarchy_name_copies: bound team % points at project % owned by team %; resolve ambiguous anchor ownership before retrying',
+      ambiguous.team_id, ambiguous.project_id, ambiguous.project_team_id;
+  END IF;
+
+  SELECT team.project_id, count(*) AS team_count
+    INTO ambiguous
+    FROM teams AS team
+   WHERE team.external_team_id IS NOT NULL
+   GROUP BY team.project_id
+  HAVING count(*) > 1
+   LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION
+      'remove_uoa_hierarchy_name_copies: project % is referenced by % bound teams; resolve ambiguous anchor ownership before retrying',
+      ambiguous.project_id, ambiguous.team_count;
+  END IF;
+END;
+$$;
+
 UPDATE organizations
 SET name = NULL
 WHERE external_org_id IS NOT NULL
@@ -17,9 +53,9 @@ SET name = NULL
 WHERE external_team_id IS NOT NULL
   AND name IS NOT NULL;
 
--- The first local project is a Nessie implementation detail for its UOA team,
--- not a UOA project. Remove the copied name there as well, leaving genuinely
--- Nessie-owned project names alone.
+-- The historical UOA materializers create a new Project + Team pair. The
+-- Team.project_id row is therefore the UOA label copy; separate projects in
+-- the same team are product-owned and keep their names.
 UPDATE projects AS project
 SET name = NULL
 FROM teams AS team

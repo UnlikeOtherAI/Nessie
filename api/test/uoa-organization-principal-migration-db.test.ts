@@ -19,6 +19,8 @@ const anchorPreflightSql = anchorMigrationSql.match(/DO \$\$[\s\S]*?END \$\$;/)?
 assert.ok(anchorPreflightSql, 'the anchor migration has a preflight assertion block')
 const foreignKeyMigrationSql = readFileSync(
   join(prismaDir, 'migrations', '20261016110000_organization_principal_product_foreign_keys', 'migration.sql'), 'utf8')
+const hierarchyMigrationSql = readFileSync(
+  join(prismaDir, 'migrations', '20261016120000_remove_uoa_hierarchy_name_copies', 'migration.sql'), 'utf8')
 
 const migrationUrl = (schema: string): string => {
   const url = new URL(DATABASE_URL!)
@@ -194,6 +196,51 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     INSERT INTO organization_principals (id, organization_id, user_id, uoa_sub)
     VALUES ($1, $2, $3, $4)`, [settingAnchorId, bound.organizationId, settingOwnerId, settingOwnerSubject])
 
+  // Populate actual pre-cutover Prisma Organization/Project/Team rows in the
+  // full baseline schema. The UOA anchor project is created by the historical
+  // team materializer; a second project in that same team is a genuine product
+  // project and must retain its own name.
+  const boundProjectId = randomUUID()
+  const boundTeamId = randomUUID()
+  const productProjectId = randomUUID()
+  const localProjectId = randomUUID()
+  const localTeamId = randomUUID()
+  await successClient.query(`
+    INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, 'UOA Team Label', $2, now(), now()),
+           ($3, 'Genuine same-team product project', $2, now(), now()),
+           ($4, 'Local Project Name', $5, now(), now())`,
+  [boundProjectId, bound.organizationId, productProjectId, localProjectId, local.organizationId])
+  await successClient.query(`
+    INSERT INTO teams
+      (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+    VALUES ($1, 'UOA Team Label', $2, $3, $4, now(), now()),
+           ($5, 'Local Team Name', $6, NULL, NULL, now(), now())`,
+  [boundTeamId, boundProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`, localTeamId, localProjectId])
+  await successClient.query(`
+    UPDATE projects SET team_id = $2 WHERE id = $1;
+    UPDATE projects SET team_id = $2 WHERE id = $3;
+    UPDATE projects SET team_id = $4 WHERE id = $5`,
+  [boundProjectId, boundTeamId, productProjectId, localTeamId, localProjectId])
+  await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, localTeamId])
+  await assert.rejects(
+    successClient.query(hierarchyMigrationSql),
+    /resolve ambiguous anchor ownership before retrying/i,
+    'hierarchy migration refuses a bound team whose anchor project is assigned to another team',
+  )
+  await successClient.query('ROLLBACK')
+  const rejectedUpgradeState = await successClient.query(`
+    SELECT project.name, column_info.is_nullable
+    FROM projects AS project
+    CROSS JOIN information_schema.columns AS column_info
+    WHERE project.id = $1
+      AND column_info.table_schema = $2
+      AND column_info.table_name = 'projects'
+      AND column_info.column_name = 'name'`, [boundProjectId, successSchema])
+  assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'UOA Team Label', is_nullable: 'NO' },
+    'failed preflight rolls back earlier DDL and does not clear hierarchy labels')
+  await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, boundTeamId])
+
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
     `product attribution FK migration failed:\n${foreignKeyMigration.stdout}\n${foreignKeyMigration.stderr}`)
@@ -227,6 +274,36 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   ]])
   assert.equal(foreignKeys.rows.length, 9)
   assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
+
+  const hierarchyOrganizations = await successClient.query(
+    `SELECT organization_id, name FROM organizations WHERE id = ANY($1::uuid[]) ORDER BY id`,
+    [[bound.organizationId, local.organizationId]])
+  assert.deepEqual(hierarchyOrganizations.rows.map((row) => row.name).sort(),
+    [null, `Org local-${suffix}`].sort(),
+    'the actual upgrade clears only the UOA organization label')
+  const hierarchyTeams = await successClient.query(
+    `SELECT id, name, external_team_id FROM teams WHERE id = ANY($1::uuid[]) ORDER BY id`,
+    [[boundTeamId, localTeamId]])
+  assert.deepEqual(hierarchyTeams.rows.map((row) => row.name).sort(), [null, 'Local Team Name'].sort(),
+    'the actual upgrade clears only the UOA team label')
+  const hierarchyProjects = await successClient.query(
+    `SELECT id, name, team_id FROM projects WHERE id = ANY($1::uuid[])`,
+    [[boundProjectId, productProjectId, localProjectId]])
+  const projectNameById = new Map(hierarchyProjects.rows.map((row) => [row.id, row.name]))
+  assert.equal(projectNameById.get(boundProjectId), null,
+    'the actual upgrade clears the historically fabricated UOA team anchor')
+  assert.equal(projectNameById.get(productProjectId), 'Genuine same-team product project',
+  'the actual upgrade clears the materialized UOA anchor but preserves a separate same-team product project')
+  assert.equal(projectNameById.get(localProjectId), 'Local Project Name',
+    'the actual upgrade preserves unbound local project names')
+  await assert.rejects(
+    successClient.query(`UPDATE projects SET name = 'copied again' WHERE id = $1`, [boundProjectId]),
+    (error: { code?: string }) => error.code === '23514',
+    'the actual upgrade installs the bound anchor project name guard',
+  )
+  await successClient.query(`UPDATE projects SET name = 'Product rename' WHERE id = $1`, [productProjectId])
+  assert.equal((await successClient.query(`SELECT name FROM projects WHERE id = $1`, [productProjectId])).rows[0].name,
+    'Product rename', 'the actual upgrade keeps names writable on genuine same-team projects')
 
   await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
     [bound.organizationId, [bound.userId, settingOwnerId]])

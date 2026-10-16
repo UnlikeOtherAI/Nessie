@@ -48,6 +48,18 @@ Database checks prevent bound organization/team labels from being written
 again; triggers also prevent a bound team's anchor project from reacquiring a
 copied label while preserving names on genuine Nessie projects.
 
+The anchor-project cleanup follows the historical materialization contract:
+`team-target.ts` created a new project and then a team that referenced that
+project, while `createTeamEnvironmentInTransaction` created the project first,
+bound its `team_id` back to the newly created team, and was also used by the
+UOA organization-wide-team path. No production path was found that binds an
+existing user-created project to a UOA team. The migration refuses a bound
+team whose referenced project is owned by a different team or is shared by
+multiple bound teams; it changes no labels before this preflight succeeds.
+The full baseline upgrade test exercises a named product project in the same
+bound team as the separate anchor, plus a contradictory cross-team anchor that
+must roll the migration back before labels or nullability change.
+
 Remaining work removes bound-mode membership and role projections after all
 API, worker, job, realtime, display and UI readers move to the canonical UOA
 API boundaries. The `organization_members`, `team_members`, and UOA-derived
