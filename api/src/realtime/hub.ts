@@ -34,6 +34,41 @@ export {
 } from './notification-delivery.js'
 export type { RealtimeFanOutLogger } from './watermark.js'
 
+export type RealtimeHubResourceFactories = {
+  createPool: typeof createPgPool
+  createTransport: (
+    pool: ConstructorParameters<typeof PgRealtimeTransport>[0],
+    databaseUrl: string,
+  ) => PgRealtimeTransport
+}
+
+const closeFailedRealtimeHubConstruction = async (
+  pool: ReturnType<typeof createPgPool>,
+  transport: PgRealtimeTransport | undefined,
+  cause: unknown,
+): Promise<never> => {
+  const cleanupErrors: unknown[] = []
+  if (transport) {
+    try {
+      await transport.close()
+    } catch (cleanupError) {
+      cleanupErrors.push(cleanupError)
+    }
+  }
+  try {
+    await pool.end()
+  } catch (cleanupError) {
+    cleanupErrors.push(cleanupError)
+  }
+  if (cleanupErrors.length > 0) {
+    throw new AggregateError(
+      [cause, ...cleanupErrors],
+      'Realtime hub construction failed and cleanup reported errors.',
+      { cause },
+    )
+  }
+  throw cause
+}
 
 export const createRealtimeHub = async (input: {
   canAccessChannelEvent?: (input: {
@@ -59,37 +94,20 @@ export const createRealtimeHub = async (input: {
   poolMax: number
   poolMin: number
   prisma: PrismaClient
-}) => {
-  const pool = createPgPool(input.databaseUrl, {
+}, resourceFactories: Partial<RealtimeHubResourceFactories> = {}) => {
+  const pool = (resourceFactories.createPool ?? createPgPool)(input.databaseUrl, {
     max: input.poolMax,
     min: input.poolMin,
   })
-  const transport = new PgRealtimeTransport(pool, input.databaseUrl)
-  const {
-    deliverNotification,
-    documentConnections,
-    threadSseConnections,
-    userSseConnections,
-    wsConnections,
-  } = createWsNotificationDelivery({
-    ...input,
-    entitlements: {
-      ...createRealtimeDeliveryEntitlements(input.prisma),
-      // Lives here rather than in `delivery-entitlements.ts` because it needs
-      // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
-      // every-version-readable rule the page routes already enforce. The lane
-      // memoises it for 5 s per connection.
-      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page),
-    },
-  })
-
-  const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
-    createConnectionHydration({
-      logger: input.logger,
-      threadSseConnections,
-      transport,
-      userSseConnections,
-    })
+  let transport!: PgRealtimeTransport
+  let deliverNotification!: ReturnType<typeof createWsNotificationDelivery>['deliverNotification']
+  let documentConnections!: ReturnType<typeof createWsNotificationDelivery>['documentConnections']
+  let threadSseConnections!: ReturnType<typeof createWsNotificationDelivery>['threadSseConnections']
+  let userSseConnections!: ReturnType<typeof createWsNotificationDelivery>['userSseConnections']
+  let wsConnections!: ReturnType<typeof createWsNotificationDelivery>['wsConnections']
+  let hydrateThreadConnection!: ReturnType<typeof createConnectionHydration>['hydrateThreadConnection']
+  let hydrateUserConnection!: ReturnType<typeof createConnectionHydration>['hydrateUserConnection']
+  let resyncRegisteredConnections!: ReturnType<typeof createConnectionHydration>['resyncRegisteredConnections']
 
   // A dropped LISTEN re-listens by itself, which restores future notifications
   // and nothing else: the connections this replica is already holding are kept
@@ -97,9 +115,40 @@ export const createRealtimeHub = async (input: {
   // fetches what the gap swallowed (horizontal-scaling audit 2.2). This is the
   // half that closes it — every registered connection is re-read from its own
   // watermark as soon as the LISTEN comes back.
-  await transport.listen(deliverNotification, {
-    onListenRecovered: resyncRegisteredConnections,
-  })
+  try {
+    transport = (resourceFactories.createTransport
+      ?? ((createdPool, databaseUrl) => new PgRealtimeTransport(createdPool, databaseUrl)))(pool, input.databaseUrl)
+    const delivery = createWsNotificationDelivery({
+      ...input,
+      entitlements: {
+        ...createRealtimeDeliveryEntitlements(input.prisma),
+        // Lives here rather than in `delivery-entitlements.ts` because it needs
+        // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
+        // every-version-readable rule the page routes already enforce. The lane
+        // memoises it for 5 s per connection.
+        canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page),
+      },
+    })
+    deliverNotification = delivery.deliverNotification
+    documentConnections = delivery.documentConnections
+    threadSseConnections = delivery.threadSseConnections
+    userSseConnections = delivery.userSseConnections
+    wsConnections = delivery.wsConnections
+    const hydration = createConnectionHydration({
+      logger: input.logger,
+      threadSseConnections,
+      transport,
+      userSseConnections,
+    })
+    hydrateThreadConnection = hydration.hydrateThreadConnection
+    hydrateUserConnection = hydration.hydrateUserConnection
+    resyncRegisteredConnections = hydration.resyncRegisteredConnections
+    await transport.listen(deliverNotification, {
+      onListenRecovered: resyncRegisteredConnections,
+    })
+  } catch (error) {
+    return closeFailedRealtimeHubConstruction(pool, transport, error)
+  }
 
   const addThreadSseConnection = async (
     request: string | AddThreadSseConnectionInput,
@@ -218,8 +267,20 @@ export const createRealtimeHub = async (input: {
       userSseConnections.clear()
       wsConnections.clear()
       documentConnections.clear()
-      await transport.close()
-      await pool.end()
+      const errors: unknown[] = []
+      try {
+        await transport.close()
+      } catch (error) {
+        errors.push(error)
+      }
+      try {
+        await pool.end()
+      } catch (error) {
+        errors.push(error)
+      }
+      if (errors.length > 0) {
+        throw new AggregateError(errors, 'Realtime hub resources failed to close.')
+      }
     },
     /**
      * End every live stream this replica is serving, so `app.close()` has only

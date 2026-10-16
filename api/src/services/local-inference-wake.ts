@@ -136,11 +136,31 @@ export const createLocalInferenceRelayHub = (input: {
     async close() {
       clearInterval(timer)
       unsubscribe()
-      for (const host of [...hosts]) host.close(1001, 'Server restarting.')
-      for (const close of [...workers]) close(1001, 'Server restarting.')
+      const errors: unknown[] = []
+      for (const host of [...hosts]) {
+        try {
+          host.close(1001, 'Server restarting.')
+        } catch (error) {
+          errors.push(error)
+        }
+      }
+      for (const close of [...workers]) {
+        try {
+          close(1001, 'Server restarting.')
+        } catch (error) {
+          errors.push(error)
+        }
+      }
       hosts.clear()
       workers.clear()
-      await input.listener.close()
+      try {
+        await input.listener.close()
+      } catch (error) {
+        errors.push(error)
+      }
+      if (errors.length > 0) {
+        throw new AggregateError(errors, 'Local inference relay resources failed to close.')
+      }
     },
   }
 }

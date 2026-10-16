@@ -20,7 +20,7 @@ import {
   type LocalInferenceFrameChannel,
   type QueueSubscription,
 } from '@nessie/runtime'
-import { getPrismaClient } from '@nessie/db'
+import { acquirePrismaClientLease, type PrismaClientLease } from '@nessie/db'
 import { localCdpProviderFromEnv, releaseSessionsForRun, type CloudBrowserDeps } from '@nessie/browser-cloud'
 import { captureTabsForRun } from './run/browser-cloud/tab-capture.js'
 import { setCloudBrowserReleaseHook } from './run/browser-cloud/release-hook.js'
@@ -30,6 +30,7 @@ import {
   memoiseShutdown,
   resolveRunConcurrency,
   startQueueReconcileSweep,
+  type TeardownStep,
 } from './lifecycle.js'
 import { createLocalInferenceChannelClient } from './local-inference-channel-client.js'
 import { createClientsIdentityTransport } from './run/clients-identity-transport.js'
@@ -53,11 +54,6 @@ if (!process.env.DATABASE_URL) {
 }
 const databaseUrl = process.env.DATABASE_URL
 
-const prisma = getPrismaClient({
-  connectionLimit: config.database.poolMax,
-  log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
-})
-
 /**
  * The package entry, so a cross-package test reaches these through
  * `@nessie/worker`'s `dist` export rather than a relative path into
@@ -76,19 +72,41 @@ export {
 const isMainModule = (): boolean =>
   Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]!).href
 
-export const startWorker = async (
-  options: {
-    standalone?: boolean
-    /**
-     * The API's own frame relay, when the API embeds this worker in local
-     * mode. A standalone worker instead opens the internal channel to every
-     * API replica named by `NESSIE_API_INTERNAL_ORIGINS`.
-     */
-    localInferenceFrames?: LocalInferenceFrameChannel
-    /** Embedded API executor; standalone workers use the authenticated internal route. */
-    clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
-  } = {},
+type StartWorkerOptions = {
+  standalone?: boolean
+  /**
+   * The API's own frame relay, when the API embeds this worker in local
+   * mode. A standalone worker instead opens the internal channel to every
+   * API replica named by `NESSIE_API_INTERNAL_ORIGINS`.
+   */
+  localInferenceFrames?: LocalInferenceFrameChannel
+  /** Embedded API executor; standalone workers use the authenticated internal route. */
+  clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
+}
+
+export const startWorker = async (options: StartWorkerOptions = {}): Promise<{ stop: () => Promise<void> }> => {
+  const prismaLease = acquirePrismaClientLease({
+    connectionLimit: config.database.poolMax,
+    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+  })
+  const startupTeardown: TeardownStep[] = [{
+    close: () => prismaLease.release(),
+    label: 'prisma client lease',
+  }]
+  try {
+    return await startWorkerRuntime(options, prismaLease, startupTeardown)
+  } catch (cause) {
+    await closeTransportsWithDeadline([...startupTeardown].reverse())
+    throw cause
+  }
+}
+
+const startWorkerRuntime = async (
+  options: StartWorkerOptions,
+  prismaLease: PrismaClientLease,
+  startupTeardown: TeardownStep[],
 ): Promise<{ stop: () => Promise<void> }> => {
+  const prisma = prismaLease.client
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
@@ -108,12 +126,17 @@ export const startWorker = async (
     max: config.database.poolMax,
     min: config.database.poolMin,
   })
+  startupTeardown.push({ close: () => pool.end(), label: 'postgres pool' })
   // The process's one LISTEN connection for wake-ups: queue topics and
   // local-inference attempt facts. Closed last, after the drain.
   const pgListener = createPgListener(databaseUrl)
+  startupTeardown.push({ close: () => pgListener.close(), label: 'postgres listener' })
   const frameChannelClient = options.localInferenceFrames || !internalService.serviceSecret
     ? null
     : createLocalInferenceChannelClient({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
+  if (frameChannelClient) {
+    startupTeardown.push({ close: async () => frameChannelClient.close(), label: 'local inference channel' })
+  }
   const localInferenceFrames = options.localInferenceFrames ?? frameChannelClient
   if (!localInferenceFrames) throw new Error('NESSIE_INTERNAL_SERVICE_SECRET is required with NESSIE_API_INTERNAL_ORIGINS.')
   const clientsIdentityOperation = options.clientsIdentityOperation ?? (internalService.serviceSecret
@@ -125,6 +148,7 @@ export const startWorker = async (
   // `nessie_queue` notifications rather than polling.
   const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+  startupTeardown.push({ close: () => realtimeTransport.close(), label: 'realtime transport' })
   // Same chokepoint the api builds (api/src/index.ts) — the worker only ever
   // reads bytes back out (knowledge.extract), it never stores/deletes, but the
   // guardrail is "route all blob file work through FileService", not "only
@@ -183,6 +207,7 @@ export const startWorker = async (
         : undefined,
     systemComponent: 'worker-model-service',
   })
+  startupTeardown.push({ close: async () => modelClient.close(), label: 'model client' })
   // Vault access for personal model subscriptions. Null when the deployment
   // has not configured the dedicated subscription vault project, which makes
   // every subscription-routed run refuse in words rather than fall back to the
@@ -233,6 +258,7 @@ export const startWorker = async (
   })
 
   const abortController = new AbortController()
+  startupTeardown.push({ close: async () => abortController.abort(), label: 'worker abort controller' })
   // Identity is per process, not per host. `HOSTNAME` is unset outside a
   // container — every local worker then shared the label `local-worker` and
   // renewed the others' execution leases — and unique per boot inside one,
@@ -242,6 +268,10 @@ export const startWorker = async (
   // Every subscription's handle, so `stop()` can drain them: no new claims,
   // then wait for the jobs already in flight before anything is closed.
   const subscriptions: QueueSubscription[] = []
+  startupTeardown.push({
+    close: () => drainQueueSubscriptions(subscriptions),
+    label: 'queue subscriptions',
+  })
   const subscribe: PgQueueProvider['subscribe'] = (topic, handler, subscribeOptions) => {
     const subscription = queueProvider.subscribe(topic, handler, subscribeOptions)
     subscriptions.push(subscription)
@@ -306,6 +336,7 @@ export const startWorker = async (
     metaConfigured: clients.metaConfigured,
     prisma, realtimeTransport,
   })
+  startupTeardown.push({ close: async () => clientsSweeps.stop(), label: 'client sweeps' })
   const sweeps = startWorkerSweeps({
     abortSignal: abortController.signal,
     automaticMembershipEnabled,
@@ -317,13 +348,16 @@ export const startWorker = async (
     realtimeTransport,
     runnerLabelPrefix,
   })
+  startupTeardown.push({ close: async () => sweeps.stop(), label: 'worker sweeps' })
   // DeepCRM's tool list, re-read as each team's sync identity every six hours;
   // what changed is announced on the organisation lane and in the owners' bell.
   const deepCrmToolsSweep = startDeepCrmToolsSweep({
     connection: deepCrm, pool, prisma, realtime: realtimeTransport,
   })
+  startupTeardown.push({ close: async () => deepCrmToolsSweep.stop(), label: 'DeepCRM sweep' })
   // Catches only what a lost notification left behind; never the pace of a job.
   const queueReconcileSweep = startQueueReconcileSweep(() => queueProvider.reconcile())
+  startupTeardown.push({ close: async () => clearInterval(queueReconcileSweep), label: 'queue reconcile sweep' })
   const deepWater = startDeepWaterWorker({
     abortSignal: abortController.signal,
     embeddingModel: modelClient.embeddingModel ?? null,
@@ -334,6 +368,7 @@ export const startWorker = async (
     realtime: realtimeTransport,
     subscribe,
   })
+  startupTeardown.push({ close: async () => deepWater.stop(), label: 'DeepWater worker' })
 
   console.log(
     JSON.stringify(
@@ -394,13 +429,14 @@ export const startWorker = async (
     // row lock its successor now holds — would keep the process alive until the
     // platform SIGKILLed it, defeating the bound the settle window exists to
     // provide.
-    await closeTransportsWithDeadline([
+    const transports = [
       { close: async () => frameChannelClient?.close(), label: 'local inference channel' },
       { close: () => pgListener.close(), label: 'postgres listener' },
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
       { close: () => pool.end(), label: 'postgres pool' },
-      { close: () => prisma.$disconnect(), label: 'prisma client' },
-    ])
+      { close: () => prismaLease.release(), label: 'prisma client lease' },
+    ]
+    await closeTransportsWithDeadline(transports)
   })
 
   if (standalone) {

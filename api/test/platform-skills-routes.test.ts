@@ -3,7 +3,6 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { disconnectPrismaClient } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerPlatformSkillRoutes } from '../src/routes/platform-skills.js'
 import { createServerContext } from '../src/lib/server-context.js'
@@ -86,6 +85,6 @@ dbTest('platform management denies every draft/history doorway without the live 
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }
     await prisma.user.deleteMany({ where: { id: { in: [operatorId, otherId] } } })
-    await app.close(); await prisma.$disconnect(); await disconnectPrismaClient()
+    await app.close(); await prisma.$disconnect(); await server.disconnectPrismaClient()
   }
 })

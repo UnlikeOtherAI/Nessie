@@ -7,7 +7,7 @@ import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { getPrismaClient, retainPrismaClientLease } from '@nessie/db'
 import {
   ensureBootstrapToken,
   type BootstrapTokenState,
@@ -81,10 +81,6 @@ export const createServerContext = () => {
     process.env.DATABASE_URL = config.database.url
   }
   const databaseUrl = process.env.DATABASE_URL
-  const prisma = getPrismaClient({
-    connectionLimit: config.database.poolMax,
-    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
-  })
 
   /**
    * Base domain for team hostnames, e.g. `nessie.works`, so a team lives at
@@ -145,6 +141,12 @@ export const createServerContext = () => {
     )
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
+  // Validate every fallible configuration value before acquiring the shared
+  // Prisma client, so a refused boot never leaves a client without an owner.
+  const prisma = getPrismaClient({
+    connectionLimit: config.database.poolMax,
+    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+  })
 
   /**
    * The install's owner-bootstrap token, read from Postgres so every replica
@@ -377,6 +379,7 @@ export const createServerContext = () => {
     return false
   }
 
+  const prismaLease = retainPrismaClientLease(prisma)
   return {
     config,
     gmailUndoWindowMs,
@@ -411,7 +414,8 @@ export const createServerContext = () => {
     // rest of the TTL on the very replica that performed the revocation.
     invalidateSessionRevocationCache: isSessionRevokedById.invalidate,
     rateLimiter,
-    disconnectPrismaClient,
+    disconnectPrismaClient: prismaLease.release,
+    retainPrismaClient: prismaLease.retain,
     ...requestHelpers,
     requireProjectModifier,
   }
