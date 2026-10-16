@@ -100,7 +100,9 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
     id: webIds.endpoint, label: scenario.label, provider: 'web', teamId: '88888888-8888-4888-8888-888888888888',
     address: scenario.limits.allowedDomains[0] ?? '', mailboxConnectionId: null,
     status: scenario.removed ? 'disconnected' : 'active', canRead: true, canReply: !scenario.removed, canSync: false,
-    canManage: true, historyComplete: true, historyTruncated: false, activatedAt: NOW,
+    canManage: true, historyComplete: true, historyTruncated: false,
+    // The server stamps activation when it first sees the code load on an allowed website.
+    activatedAt: scenario.seen.lastSeenAt,
     health: 'healthy', syncHealthCode: 'healthy', lastSyncAttemptAt: NOW, lastSyncedAt: NOW,
     repliesEnabled: !scenario.removed, canDisconnect: false, canManageAgents: !scenario.removed, connection: null,
     roomChannelId: scenario.agents.length > 0 ? '77777777-7777-4777-8777-777777777779' : null, commentsAllowed: false,

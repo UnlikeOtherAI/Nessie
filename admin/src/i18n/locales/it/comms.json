@@ -168,7 +168,9 @@
     "monitorHelp": "Nessie legge la casella condivisa con l’accesso di questa persona. Scegli qualcuno che resta nel team.",
     "accessHelp": "Chi risponde legge e risponde. I manager cambiano anche chi ha accesso e come è configurato il canale.",
     "choosePerson": "Scegli una persona",
-    "webNoSite": "Nessun sito ancora"
+    "webNoSite": "Nessun sito ancora",
+    "webWaiting": "In attesa del codice sul tuo sito",
+    "webLive": "Attivo"
   },
   "sync": {
     "action": "Sincronizza",
@@ -723,7 +725,9 @@
         "add": "Aggiungi canale",
         "askAdmin": "I canali li aggiunge un amministratore. Chiedi al tuo di collegarne uno.",
         "mailboxFirst": "Per l’email, collega prima una casella condivisa in",
-        "companyConnections": "Connessioni aziendali"
+        "companyConnections": "Connessioni aziendali",
+        "webWaiting": "{{label}} è in attesa del suo codice sul tuo sito.",
+        "webFinish": "Completa la configurazione"
       },
       "answer": {
         "title": "Decidi chi risponde",

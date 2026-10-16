@@ -168,7 +168,9 @@
     "monitorHelp": "Nessie lee el buzón compartido con el acceso de esta persona. Elige a alguien que se quede en el equipo.",
     "accessHelp": "Quienes responden leen y contestan. Los gestores además cambian quién tiene acceso y cómo está configurado el canal.",
     "choosePerson": "Elige una persona",
-    "webNoSite": "Aún sin sitio web"
+    "webNoSite": "Aún sin sitio web",
+    "webWaiting": "Esperando el código en tu web",
+    "webLive": "Activo"
   },
   "sync": {
     "action": "Sincronizar",
@@ -723,7 +725,9 @@
         "add": "Añadir canal",
         "askAdmin": "Los canales los añade un administrador. Pídele al tuyo que conecte uno.",
         "mailboxFirst": "Para usar el correo, conecta primero un buzón compartido en",
-        "companyConnections": "Conexiones de la empresa"
+        "companyConnections": "Conexiones de la empresa",
+        "webWaiting": "{{label}} está esperando su código en tu web.",
+        "webFinish": "Terminar la configuración"
       },
       "answer": {
         "title": "Decide quién responde",

@@ -168,7 +168,9 @@
     "monitorHelp": "Nessie liest das geteilte Postfach mit dem Zugang dieser Person. Wählen Sie jemanden, der im Team bleibt.",
     "accessHelp": "Antwortende lesen und antworten. Manager ändern außerdem, wer Zugang hat und wie der Kanal eingerichtet ist.",
     "choosePerson": "Person wählen",
-    "webNoSite": "Noch keine Website"
+    "webNoSite": "Noch keine Website",
+    "webWaiting": "Wartet auf den Code auf Ihrer Website",
+    "webLive": "Live"
   },
   "sync": {
     "action": "Synchronisieren",
@@ -723,7 +725,9 @@
         "add": "Kanal hinzufügen",
         "askAdmin": "Kanäle fügt eine Administratorin oder ein Administrator hinzu. Bitten Sie darum, einen zu verbinden.",
         "mailboxFirst": "Für E-Mail verbinden Sie zuerst ein geteiltes Postfach unter",
-        "companyConnections": "Unternehmensverbindungen"
+        "companyConnections": "Unternehmensverbindungen",
+        "webWaiting": "{{label}} wartet auf seinen Code auf Ihrer Website.",
+        "webFinish": "Einrichtung abschließen"
       },
       "answer": {
         "title": "Entscheiden, wer antwortet",

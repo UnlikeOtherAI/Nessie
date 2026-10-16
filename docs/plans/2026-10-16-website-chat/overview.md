@@ -103,7 +103,7 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 | Organisation owner or admin | Admin › Clients › Channels › Add channel › **Website chat** | Creates the widget (name, first domain), lands on its page |
 | Channel manager | the widget's page (`/comms/accounts/:id`, a `web` endpoint) | Designs the bubble with a live preview, sets the visitor's first screen, adds people and an agent, picks the folders, sets domains and limits, copies the snippet or the AI instructions, sees where it is live |
 | Responder | Clients › Inbox | A web conversation like any other, named by the visitor's name, else "Website visitor"; the page they wrote from in Customer details |
-| Everyone on the team | Clients › Dashboard, the setup guide, the menu's Accounts | The channel counts as a channel: the guide's step 1 is done, the menu lists it with the speech-bubble mark |
+| Everyone on the team | Clients › Dashboard, the setup guide, the menu's Accounts | Once Nessie has seen the code load on an allowed website, the channel counts as a Clients channel: the guide's step 1 is done and the menu lists it with the speech-bubble mark. Until then the guide's step 1 names it as waiting for its code, with Finish setting up |
 | A visitor | the team's website | The bubble, the panel, their conversation, resumed on reload in the same browser |
 
 ## Built here

@@ -99,6 +99,7 @@ const walkChannels = async (h) => {
   const { page } = h
   await h.goto('/comms/accounts')
   await page.getByRole('main').getByText('No website yet', { exact: true }).first().waitFor()
+  await page.getByRole('main').getByText('Waiting for the code on your website').first().waitFor()
   assert(await page.locator('aside [data-provider="web"], aside svg').count() > 0, 'the list draws the web mark')
   await h.shot('channels', 'list')
   await headerAction(page, 'Add channel')

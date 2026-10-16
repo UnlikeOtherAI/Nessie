@@ -11,6 +11,14 @@ import { EndpointHealthLabel } from './ChannelIncomingSection'
 
 const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
+  if (isWebsiteChatProvider(endpoint.provider) && endpoint.status !== 'disconnected') {
+    // A website chat is a working channel once Nessie has seen its code load on an allowed site.
+    return (
+      <div className={`mt-1 text-xs ${endpoint.activatedAt ? 'text-[color:var(--tx3)]' : 'text-[color:var(--warning-text)]'}`}>
+        {endpoint.activatedAt ? t('accounts.webLive') : t('accounts.webWaiting')}
+      </div>
+    )
+  }
   if (!isMetaProvider(endpoint.provider)) {
     return <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</div>
   }

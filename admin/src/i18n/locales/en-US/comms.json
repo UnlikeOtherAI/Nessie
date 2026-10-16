@@ -168,7 +168,9 @@
     "monitorHelp": "Nessie reads the shared mailbox with this person's access. Choose someone who stays on the team.",
     "accessHelp": "Responders read and answer. Managers also change who has access and how the channel is set up.",
     "choosePerson": "Choose a person",
-    "webNoSite": "No website yet"
+    "webNoSite": "No website yet",
+    "webWaiting": "Waiting for the code on your website",
+    "webLive": "Live"
   },
   "sync": {
     "action": "Sync",
@@ -723,7 +725,9 @@
         "add": "Add channel",
         "askAdmin": "An administrator adds channels. Ask yours to connect one.",
         "mailboxFirst": "To use email, connect a shared mailbox first in",
-        "companyConnections": "Company connections"
+        "companyConnections": "Company connections",
+        "webWaiting": "{{label}} is waiting for its code on your website.",
+        "webFinish": "Finish setting up"
       },
       "answer": {
         "title": "Decide who answers",

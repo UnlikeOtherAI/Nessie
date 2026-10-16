@@ -12,10 +12,16 @@ Status: built here, 16 October 2026, against
   list-beside-detail frame, with Back to Channels, because designing a
   bubble beside a live preview needs the width a side pane cannot give.
 - **Doorways:** Add channel › **Website chat** card (creates and opens the
-  page); the Channels list row; the Clients setup guide's step 1 (a
-  website chat is a channel); the Clients menu › Inbox › Accounts row with
-  the speech-bubble mark; Customer details on a web conversation names the
-  page the visitor wrote from.
+  page); the Channels list row, which says "Waiting for the code on your
+  website" until the code is seen and "Live" after; the Clients setup
+  guide's step 1, which lists a waiting chat with Finish setting up; once
+  installed, the Clients menu › Inbox › Accounts row with the speech-bubble
+  mark; Customer details on a web conversation names the page the visitor
+  wrote from.
+- **Installed is what makes it a Clients channel.** The endpoint exists from
+  creation, because the snippet needs its key, but `useCommsTeams` leaves a
+  `web` endpoint out of every Clients surface until its `activatedAt` is set
+  — which the server does on the first config load from an allowed origin.
 
 ## Add channel › Website chat
 
