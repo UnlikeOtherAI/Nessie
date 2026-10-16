@@ -43,13 +43,13 @@ const typeBadge = (attachment: AttachmentViewRecord): string | null =>
  * before thumbnails existed have none (there is no backfill), so an image
  * without one falls back to the original and everything else to a chip.
  */
-const AttachmentPreview = ({
+const AttachmentPreview = <T extends AttachmentViewRecord,>({
   attachment,
   onOpen,
   token,
 }: {
-  attachment: AttachmentViewRecord
-  onOpen?: (attachment: AttachmentViewRecord) => void
+  attachment: T
+  onOpen?: (attachment: T) => void
   token: string | null
 }) => {
   const { t } = useTranslation('common')
@@ -204,13 +204,13 @@ export const useMessageAttachments = (messageId: string | null): AttachmentRecor
   return attachments
 }
 
-export const MessageAttachments = ({
+export const MessageAttachments = <T extends AttachmentViewRecord,>({
   attachments,
   onOpenAttachment,
   omitAttachmentId,
 }: {
-  attachments: AttachmentViewRecord[]
-  onOpenAttachment?: (attachment: AttachmentViewRecord) => void
+  attachments: T[]
+  onOpenAttachment?: (attachment: T) => void
   /** Render this attachment at its owning surface instead of duplicating it here. */
   omitAttachmentId?: string | null
 }) => {
