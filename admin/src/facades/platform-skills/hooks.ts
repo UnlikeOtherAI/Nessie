@@ -1,4 +1,4 @@
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 import { useEffect } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'

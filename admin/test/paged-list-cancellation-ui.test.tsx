@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { usePagedList } from '../src/facades/pagination/usePagedList'
-import { LayerReadActivityProvider } from '../src/navigation/layer-read-activity'
+import { LayerReadActivityProvider } from '../src/providers/LayerReadActivityProvider'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 
 type Attempt = { filter: string; aborted: boolean; completed: boolean; release: () => void }

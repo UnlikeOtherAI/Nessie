@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from 'react'
-import { LayerReadActivityProvider } from './layer-read-activity'
+import { LayerReadActivityProvider } from '../providers/LayerReadActivityProvider'
 
 /**
  * Which navigation-stack layer an overlay was opened from, so it can follow

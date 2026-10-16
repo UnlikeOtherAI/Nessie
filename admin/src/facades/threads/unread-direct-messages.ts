@@ -7,7 +7,7 @@ import type {
 } from '../../lib/api-client'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 export const useUnreadDirectMessageSummary = () => {
   const apiClient = useApiClient()

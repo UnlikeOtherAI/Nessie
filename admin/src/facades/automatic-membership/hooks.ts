@@ -1,4 +1,4 @@
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 /**
  * Automatic team access after sign-in — the facade both surfaces read through.
  *

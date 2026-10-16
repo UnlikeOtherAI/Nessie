@@ -1,4 +1,4 @@
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { WorkflowInstallationRecordSchema, WorkflowInstallationSelectorSchema,

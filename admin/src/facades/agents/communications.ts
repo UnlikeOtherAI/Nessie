@@ -8,7 +8,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from './keys'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 export const communicationHistoryPath = (agentId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}/communications`

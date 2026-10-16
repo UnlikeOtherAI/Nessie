@@ -16,7 +16,7 @@ import { taskKeys } from '../tasks/keys'
 import { boardSourceKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 export type {
   BoardSourceProviderMethods,

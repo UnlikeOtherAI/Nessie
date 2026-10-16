@@ -24,7 +24,7 @@ test('three retained layers pause polls, reveal once and preserve DOM while glob
   const { createPortal } = await import('react-dom')
   const { QueryClient, QueryClientProvider, useQuery } = await import('@tanstack/react-query')
   const { OverlayLayerProvider } = await import('../src/navigation/overlay-layer.js')
-  const { useLayerRead, useLayerRefresh } = await import('../src/navigation/layer-read-activity.js')
+  const { useLayerRead, useLayerRefresh } = await import('../src/providers/LayerReadActivityProvider.js')
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   const counts = new Map<string, number>()
   const layers = Array.from({ length: 3 }, (_, index) => {
