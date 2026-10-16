@@ -39,9 +39,10 @@ Selected-team filtering remains explicit in the space/disclosure viewers:
 canonical organisation-wide entitlement resolution does not accept a local
 team parameter.
 
-Root reads batch-load existing project Documents spaces with membership facts.
 Summary HTTP adapters validate the shared output contract with `parseOutput`;
 an invalid server projection is a server failure, not a 400 input refusal.
+
+Root reads batch-load existing project Documents spaces with membership facts.
 Only missing folders use the existing advisory-locked ensure, so first-use and
 concurrent reads still produce a reachable folder. My Documents keeps its
 locked ensure. The bounded legacy agent-core repair uses the canonical agent
@@ -49,6 +50,16 @@ entitlement predicate in one id-only query for missing/incomplete migration
 markers. A completed team never hydrates the agent catalogue, profiles, runs
 or tool calls. Incomplete agents keep the same idempotent synchronous repair;
 a storage failure remains incomplete and the next doorway retries it.
+
+The project dashboard's bounded Recent Documents read also uses
+`listPageSummaries` for the returned IDs, with published projection and row-fact
+enrichment disabled. It requires complete retained-history authority for the
+existing unversioned titles, exactly as Latest does; it does not substitute a
+published caption into that list. The response and project access gate are
+unchanged. Detail and per-page history reads no longer run to authorize those
+five rows. Verify this follow-up through `test:document-directory-performance`
+on the API and knowledge packages; its combined database/rendered acceptance
+is recorded separately from the original menu tranche.
 
 Queries keep the destination's own cache while refreshing. A different space,
 page or history has no previous-target placeholder. Loading, empty and retry
