@@ -151,7 +151,10 @@ calls the unchanged native provider plus the API's own `filterReadablePages`
 access reader with a real locally resolved member viewer. Build the knowledge
 and team-admin dependency closures first through Turbo. Its four scale
 cells are 100/1,000 pages × 1/20 revisions, with actual Prisma query-event counts
-and the page selection's ANALYZE/BUFFERS plan. The report labels this as a
+and the page selection's ANALYZE/BUFFERS plan. Half the pages publish revision
+one; the remainder are drafts, and the 20-revision cells retain a newer draft.
+Provider result bytes and returned version-body counts are labeled separately
+from HTTP transfer. The report labels this as a
 service read; it proves hydration work with local membership, not live
 authentication, team authorization, UOA admission or HTTP latency. Domain API
 gates supply those proofs separately. One count sample is not a 30-sample
@@ -174,6 +177,8 @@ the real hot-reload routes and controls using the same fixture. A remote run
 needs a local SSH forward to that loopback port. `/health` explicitly identifies
 the synthetic HTTP fixture. Stop it before using that port for the real API or
 for timed sampling. It adds no product route or UI.
+`--reuse` may adopt an existing admin only after its frozen revision and mode
+have been verified; without it the review entry refuses an occupied admin port.
 
 Proposed parent-owned wiring:
 

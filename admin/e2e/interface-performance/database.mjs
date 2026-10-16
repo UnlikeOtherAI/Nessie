@@ -96,6 +96,13 @@ try {
         })))
       await prisma.knowledgePageVersion.createMany({ data: versions, skipDuplicates: true })
     }
+    const publishedIds = pageRows.filter((_page, index) => index % 2 === 0).map((page) => page.id)
+    await prisma.$executeRaw`
+      UPDATE knowledge_pages p
+      SET published_version_id = v.id, status = 'published'
+      FROM knowledge_page_versions v
+      WHERE v.page_id = p.id AND v.version_number = 1 AND p.id = ANY(${publishedIds}::uuid[])
+    `
     const input = { organizationId: ids.organization, spaceId }
     await provider.listPages(input)
     capturePlan = true
@@ -106,11 +113,13 @@ try {
     assert.ok(tree.value.every((page) => page.latestVersion?.body === null))
     const disclosure = await meter.measure(() => access.filterReadablePages(viewer, tree.value, true))
     assert.equal(disclosure.value.filter(Boolean).length, pages)
-    report.fixture.rows.push({ spaceId, pages, revisionsPerPage: revisions, versions: pages * revisions })
+    report.fixture.rows.push({ spaceId, pages, published: publishedIds.length,
+      draft: pages - publishedIds.length, revisionsPerPage: revisions, versions: pages * revisions })
     report.samples.push({ pages, revisionsPerPage: revisions, n: 1,
       tree: tree.measurement, disclosure: disclosure.measurement,
-      metadataResponseBytes: Buffer.byteLength(JSON.stringify(tree.value)),
-      retainedResponseBodies: tree.value.filter((page) => page.latestVersion?.body !== null).length })
+      providerResultBytes: Buffer.byteLength(JSON.stringify(tree.value)),
+      returnedVersionBodies: tree.value.reduce((count, page) => count + [page.latestVersion, page.publishedVersion]
+        .filter((version) => typeof version?.body === 'string').length, 0) })
     if (pageQuery) {
       // pg preserves PostgreSQL's contextual parameter inference here. Replaying
       // ORM UUID bindings through Prisma's raw-string API changes them to text.
