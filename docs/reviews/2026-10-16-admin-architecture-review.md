@@ -428,7 +428,9 @@ Verification runs through the [focused gates](../testing/focused-gates.md#admin-
   at four viewport/palette combinations, routed tool feedback, avatar rendering
   and shared local-inference/Computer controls. Composer uploads survive reload
   and safe send retry; Gmail and mailbox attachments cover upload, removal,
-  reload and send at both widths. Screenshots are inspected and
+  reload and send at both widths. A real PostgreSQL HTTP regression also checks
+  regular and organisation-wide team creation counts against their member rows.
+  Screenshots are inspected and
   retained outside the worktree under `~/.nessie/testing/admin-1377/` (the
   live-entitlements journey retains its separate timestamped evidence folder).
 - **Scope limitation:** the unfiltered navigation-forms fixture also exercises

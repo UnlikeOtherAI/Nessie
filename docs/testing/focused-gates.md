@@ -178,7 +178,9 @@ Callback URL redaction, public signed intake, bounded ZIP previews and Ledger ac
 ## Admin architecture boundaries
 
 Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
-`DATABASE_URL` exported and concurrency 1. It covers public policy action serialization, wire response rejection,
+`DATABASE_URL` exported and concurrency 1. The API task requires a real migrated PostgreSQL database: it creates isolated
+fixtures and verifies regular and organisation-wide team creation responses.
+It also covers public policy action serialization, wire response rejection,
 identity-snapshot migration, in-memory entitlement retirement, route dispatch, key families and registry totality.
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
