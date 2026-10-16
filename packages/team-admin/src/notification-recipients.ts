@@ -82,12 +82,13 @@ export const listDomainBackendOrganizationPeopleWithNames = async (
     }))
   }
 
-  const members = await readAllPages(async (cursor) => {
-    const page = await listOrganisationMembers(organization.externalOrgId!, {
+  const readOrganization = deps.readOrganization ?? (async (externalOrgId: string, cursor?: string) => {
+    const page = await listOrganisationMembers(externalOrgId, {
       limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}),
     }, deps)
     return { items: page.items, meta: page.meta }
   })
+  const members = await readAllPages((cursor) => readOrganization(organization.externalOrgId!, cursor))
   const selected = new Set(userIds)
   const principals = await prisma.organizationPrincipal.findMany({
     where: { organizationId: input.organizationId,
