@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+
+const frames = (page) => page.evaluate(async () => {
+  for (let index = 0; index < 16; index++) await new Promise(requestAnimationFrame)
+})
+const position = (page, key) => page.locator('[data-virtual-transcript]').evaluate((node, selected) => {
+  let owner = node.parentElement
+  while (owner && !/(auto|scroll)/.test(getComputedStyle(owner).overflowY)) owner = owner.parentElement
+  const top = owner.getBoundingClientRect().top
+  const row = [...node.children].find((entry) => selected ? entry.dataset.transcriptKey === selected
+    : entry.getBoundingClientRect().bottom > top)
+  return { key: row?.dataset.transcriptKey, offset: row ? row.getBoundingClientRect().top - top : null,
+    top: owner.scrollTop, distance: owner.scrollHeight - owner.scrollTop - owner.clientHeight }
+}, key)
+const checkAnchor = async (page, before) => {
+  const after = await position(page, before.key)
+  assert.ok(after.offset !== null && Math.abs(after.offset - before.offset) < 4,
+    `mail keeps its keyed reading anchor: ${JSON.stringify({ before, after })}`)
+}
+const open = async (browser, width, path) => {
+  const page = await browser.newPage({ viewport: { width, height: 844 } })
+  page.setDefaultTimeout(30_000)
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript(() => localStorage.setItem('nessie.language', 'en-GB'))
+  await page.goto(`${ADMIN_URL}/e2e/chat-virtualization/${path}`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+  await page.locator('[data-transcript-index]').first().waitFor({ timeout: 180_000 })
+  await frames(page)
+  return { page, errors }
+}
+export const runMailScopes = async (browser, directory) => {
+  for (const width of [1280, 390]) {
+    for (const mode of ['mail', 'connected']) {
+      console.log(`mail scope opening ${width}px ${mode}`)
+      const { page, errors } = await open(browser, width, `adapters.html?mode=${mode}`)
+      assert.equal((await position(page)).top, 0, 'mail arrives at the first message')
+      const id = '10000000-0000-4000-8000-000000000100'
+      const row = page.locator(`[data-transcript-key="${id}"]`)
+      const jump = async () => {
+        await row.waitFor(); await frames(page)
+      }
+      await jump()
+      await row.getByRole('button', { name: 'Load images', exact: true }).click()
+      await frames(page)
+      const originalFrame = await row.locator('iframe').elementHandle()
+      const before = await position(page)
+      await page.evaluate(() => window.__adapterFixture.prepend(5)); await frames(page)
+      await checkAnchor(page, before)
+      assert.equal(await row.locator('iframe').evaluate((node, old) => node === old, originalFrame), true)
+      assert.equal(await row.getByRole('button', { name: 'Load images', exact: true }).count(), 0,
+        'prepended history preserves the per-message remote image choice')
+      await page.evaluate(() => window.__adapterFixture.dropFirst()); await frames(page)
+      await checkAnchor(page, before)
+      assert.equal(await row.locator('iframe').evaluate((node, old) => node === old, originalFrame), true)
+      await page.evaluate(() => window.__adapterFixture.append()); await frames(page)
+      await checkAnchor(page, before)
+      await page.locator('[data-virtual-transcript]').evaluate((node) => {
+        let owner = node.parentElement
+        while (owner && !/(auto|scroll)/.test(getComputedStyle(owner).overflowY)) owner = owner.parentElement
+        owner.scrollTop = 0
+      }); await frames(page)
+      await page.evaluate(() => window.__adapterFixture.long('10000000-0000-4000-8000-000000000002'))
+      await frames(page)
+      assert.equal((await position(page)).top, 0, 'reading a prepended row releases the old prepend anchor')
+      await page.screenshot({ path: resolve(directory, `${width}-${mode}-scope.png`) })
+      await page.evaluate(() => window.__adapterFixture.account()); await frames(page)
+      assert.equal(await originalFrame.evaluate((node) => node.isConnected), false, 'account owner change resets rows')
+      assert.equal((await position(page)).top, 0)
+      await jump()
+      await row.getByRole('button', { name: 'Load images', exact: true }).click(); await frames(page)
+      const accountFrame = await row.locator('iframe').elementHandle()
+      await page.evaluate(() => window.__adapterFixture.reset()); await frames(page)
+      assert.equal(await accountFrame.evaluate((node) => node.isConnected), false, 'true conversation change resets rows')
+      assert.equal((await position(page)).top, 0)
+      await jump()
+      assert.equal(await row.getByRole('button', { name: 'Load images', exact: true }).count(), 1)
+      assert.deepEqual(errors, [])
+      await page.close()
+      console.log(`mail scope PASS ${width}px ${mode}: prepend, delete, reader choice, account and conversation reset`)
+    }
+    const { page, errors } = await open(browser, width, 'index.html?mail')
+    await page.evaluate(() => window.__virtualFixture.jump('message-150')); await frames(page)
+    const before = await position(page)
+    await page.evaluate(() => window.__virtualFixture.prepend()); await frames(page)
+    await checkAnchor(page, before)
+    await page.evaluate(() => window.__virtualFixture.append()); await frames(page)
+    await checkAnchor(page, before)
+    await page.evaluate(() => window.__virtualFixture.end()); await frames(page)
+    await page.evaluate(() => window.__virtualFixture.append()); await frames(page)
+    assert.ok((await position(page)).distance > 40, 'mail does not follow appended content even from the bottom')
+    assert.deepEqual(errors, [])
+    await page.close()
+    console.log(`mail policy PASS ${width}px generic follow=false prepend and append`)
+  }
+}

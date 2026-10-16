@@ -10,6 +10,8 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { EmailMessageAttachments } from '../mailbox/EmailMessageAttachments'
 
 type ConnectedMailConversationProps = {
+  /** Stable source/account/folder/thread owner; message slices do not define identity. */
+  scopeKey: string
   conversation: ConnectedMailConversation
   onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
   ownAddress?: string
@@ -20,6 +22,7 @@ type ConnectedMailConversationProps = {
  * HTML rendering path. */
 export const ConnectedMailConversationView = ({
   conversation,
+  scopeKey,
   onReply,
   ownAddress,
 }: ConnectedMailConversationProps) => {
@@ -31,7 +34,7 @@ export const ConnectedMailConversationView = ({
     {conversation.earlierMessagesMayExist ? (
       <p className="mb-3 text-xs text-[color:var(--tx3)]">{t('compose.earlier')}</p>
     ) : null}
-      <VirtualTranscript list items={conversation.messages} scopeKey={conversation.messages[0]?.id ?? 'connected-mail'}
+      <VirtualTranscript list items={conversation.messages} scopeKey={scopeKey}
         follow={false} gap={16} itemKey={(message) => message.id} renderItem={(message, index) => {
         const sender = message.from ? splitMailSender(message.from) : null
         const all = ownAddress ? mailReplyRecipients(message, ownAddress, 'all') : null

@@ -135,7 +135,7 @@
     "test:e2e:run-stop": "node e2e/run-stop/run.mjs",
     "test:e2e:chat-virtualization": "node e2e/chat-virtualization/run.mjs",
     "test:chat-virtualization": "node scripts/run-tests.mjs unit test/chat-virtualization.test.ts test/thread-message-history.test.ts",
-    "test:ui:chat-virtualization": "node scripts/run-tests.mjs ui test/chat-history-scroll.test.ts test/virtual-transcript-memory.test.ts",
+    "test:ui:chat-virtualization": "node scripts/run-tests.mjs ui test/chat-history-scroll.test.ts test/virtual-transcript-memory.test.ts test/mailbox-workspace.test.ts",
     "test:e2e:collapsible-messages": "node e2e/collapsible-messages/run.mjs",
     "test:e2e:spreadsheet-shell": "node e2e/spreadsheet-shell/run.mjs",
     "test:e2e:spreadsheets": "node e2e/spreadsheets/run.mjs",

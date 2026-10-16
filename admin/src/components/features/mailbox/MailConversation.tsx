@@ -9,6 +9,7 @@ import { EmailMessageAttachments } from './EmailMessageAttachments'
 import { useAttachmentViewer, type ViewableAttachment } from '../../shared/AttachmentViewer'
 
 type MailConversationProps = {
+  scopeKey: string
   messages: readonly EmailMessageRecord[]
   thread?: Pick<MailboxThreadSummary, 'subject'>
   messageActions?: (message: EmailMessageRecord) => ReactNode
@@ -16,7 +17,9 @@ type MailConversationProps = {
 }
 
 /** The thread reader is data-only so every entitled mail source shares it. */
-export const MailConversation = ({ messages, thread, messageActions, token = null }: MailConversationProps) => {
+export const MailConversation = ({
+  scopeKey, messages, thread, messageActions, token = null,
+}: MailConversationProps) => {
   const { t } = useTranslation('mailConnections')
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   return (
@@ -26,7 +29,7 @@ export const MailConversation = ({ messages, thread, messageActions, token = nul
     data-testid="mailbox-reading-pane"
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}
-      <VirtualTranscript list items={messages} scopeKey={messages[0]?.id ?? 'mail'} follow={false} gap={16}
+      <VirtualTranscript list items={messages} scopeKey={scopeKey} follow={false} gap={16}
         itemKey={(message) => message.id} renderItem={(message, index) => (
         <MailMessage last={index === messages.length - 1} actions={messageActions?.(message)}
           key={message.id} message={message}
