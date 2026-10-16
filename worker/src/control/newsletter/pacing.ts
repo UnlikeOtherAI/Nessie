@@ -89,3 +89,44 @@ export const NEWSLETTER_STALLED_AFTER_MS = 10 * 60_000
 
 /** How often each worker looks for scheduled campaigns that are due and for stalled ones. */
 export const NEWSLETTER_SWEEP_INTERVAL_MS = 60_000
+
+/**
+ * A signup's confirmation email that could not be handed over — a mail
+ * server's "not now", a connection that failed, a mailbox that needs a person
+ * — is tried again after a minute, then two, four and so on, never more than
+ * six hours apart, for one day. After that the signup waits, still pending,
+ * for the person to fill in the form again or the team to send it again
+ * (docs/standards/newsletter.md → "Signup forms").
+ */
+export const SIGNUP_CONFIRMATION_FIRST_RETRY_MS = 60_000
+export const SIGNUP_CONFIRMATION_MAX_RETRY_MS = 6 * 60 * 60_000
+export const SIGNUP_CONFIRMATION_RETRY_FOR_MS = 24 * 60 * 60_000
+
+const signupRetryStepMs = (attempt: number): number =>
+  Math.min(SIGNUP_CONFIRMATION_MAX_RETRY_MS, SIGNUP_CONFIRMATION_FIRST_RETRY_MS * 2 ** Math.max(0, attempt - 1))
+
+/**
+ * The wait after the job's `attempt`-th try, or null once a day of waiting is
+ * spent. The queue counts the tries (`QueueJob.attempt`), so nothing is
+ * stored to do this; the last wait is cut to what is left of the day.
+ */
+export const signupConfirmationRetryMs = (attempt: number): number | null => {
+  let waited = 0
+  for (let tried = 1; tried < attempt; tried += 1) waited += signupRetryStepMs(tried)
+  const left = SIGNUP_CONFIRMATION_RETRY_FOR_MS - waited
+  return left > 0 ? Math.min(signupRetryStepMs(attempt), left) : null
+}
+
+/**
+ * A signup claimed longer ago than this was left by a worker that is gone,
+ * and the next job may take it over. One message on one connection — the
+ * dial, the greeting, the sign-in and the message's own steps, each read cut
+ * to `NEWSLETTER_MAIL_READ_TIMEOUT_MS` — is answered or abandoned well inside it.
+ */
+export const SIGNUP_CONFIRMATION_STALE_CLAIM_MS = 5 * 60_000
+
+/** An expired signup is forgotten when nothing has written to it for this long. */
+export const SIGNUP_EXPIRED_KEPT_DAYS = 90
+
+/** How many signups one sweep pass expires, and how many it forgets: bounded statements, every minute. */
+export const SIGNUP_SWEEP_BATCH = 500

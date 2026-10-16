@@ -1,10 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
-import { NEWSLETTER_SEND_TOPIC, NewsletterSendJobSchema } from '@nessie/schemas'
+import {
+  NEWSLETTER_SEND_TOPIC,
+  NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
+  NewsletterSendJobSchema,
+  NewsletterSignupConfirmationJobSchema,
+} from '@nessie/schemas'
 import { newsletterOrigins } from '@nessie/team-admin'
 
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
 import { NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
 import { sendNewsletterBatch } from './send-batch.js'
+import { sendNewsletterSignupConfirmation } from './signup-confirmation.js'
 import { sweepNewsletterCampaigns } from './sweep.js'
 
 /**
@@ -37,9 +43,36 @@ export const registerNewsletterSendSubscription = (
 }
 
 /**
- * Every worker looks for due and stalled campaigns on its own timer. The
- * sweep's writes are the claim (see `sweep.ts`), so there is no leader and no
- * job in between.
+ * A signup form's confirmation emails, one job per email. A form's mailbox
+ * sends one message per job, so the topic takes the queue's default of one
+ * job at a time in each worker.
+ */
+export const registerNewsletterSignupConfirmationSubscription = (
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+): void => {
+  const { abortSignal, config, encryptionKeyRing, prisma, subscribe } = deps
+  subscribe(
+    NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
+    async (job) => {
+      // The API verifies the confirmation link with this secret; see the send subscription above.
+      const secret = config.auth.secret
+      if (!secret) throw new Error('Signup forms need NESSIE_AUTH_SECRET: the confirmation link is signed with it.')
+      await sendNewsletterSignupConfirmation({
+        encryptionSecret: encryptionKeyRing,
+        origins: () => newsletterOrigins(config),
+        prisma,
+        secret,
+      }, NewsletterSignupConfirmationJobSchema.parse(job.payload), { attempt: job.attempt, enqueuedAt: job.enqueuedAt })
+    },
+    { signal: abortSignal },
+  )
+}
+
+/**
+ * Every worker looks for due and stalled campaigns, and for signups nobody
+ * confirmed, on its own timer. The sweep's writes are the claim (see
+ * `sweep.ts` and `signup-sweep.ts`), so there is no leader and no job in
+ * between.
  */
 export const startNewsletterSweep = (deps: {
   abortSignal: AbortSignal
