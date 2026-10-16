@@ -340,10 +340,10 @@ try {
         scenario: 'exact project paging, Retry, safe cards/detail, account isolation and refusal reload', passed: true })
       console.log(`read-cache: ${name} menu, project directory, safe cards, detail and account isolation passed`)
     } catch (error) {
-      console.error('dialog lifecycle', await page.evaluate(() => ({
+      console.error('dialog lifecycle', JSON.stringify(await page.evaluate(() => ({
         url: location.href, changes: window.menuDialogChanges,
         dialogs: [...document.querySelectorAll('[role="dialog"]')].map((node) => node.outerHTML.slice(-2500)),
-      })))
+      })), null, 2))
       await shot('failure')
       console.error({ errors, pending: fixture.pending, recent: fixture.calls.slice(-20), saved: await saved(page) })
       throw error
