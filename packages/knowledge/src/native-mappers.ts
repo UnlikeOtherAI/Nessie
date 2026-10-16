@@ -45,7 +45,10 @@ export const versionInclude = {
 type VersionRow = Prisma.KnowledgePageVersionGetPayload<{ include: typeof versionInclude }>
 // Mapping needs the disclosure facts, never relation bookkeeping columns.
 // Full readers and metadata projections share this exact fail-closed mapper.
-type VersionMappingRow = Omit<VersionRow, 'basisScopes' | 'disclosureSources'> & {
+type VersionMappingRow = Pick<VersionRow,
+  | 'id' | 'pageId' | 'versionNumber' | 'body' | 'bodyRef' | 'attachmentId' | 'sourceContentHash'
+  | 'trust' | 'origin' | 'authorType' | 'authorId' | 'changeComment' | 'createdAt'
+> & {
   basisScopes: Array<Pick<VersionRow['basisScopes'][number], 'scopeId' | 'scopeType'>>
   disclosureSources: Array<Pick<VersionRow['disclosureSources'][number], 'sourceAuthorUserId' | 'sourceChannelId'>>
 }

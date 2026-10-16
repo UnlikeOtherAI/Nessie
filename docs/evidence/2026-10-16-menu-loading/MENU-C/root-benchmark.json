@@ -1,0 +1,73 @@
+{
+  "baselineRef": "9696a7830910b372d79786cd8d9fd00cc6d65f45",
+  "projects": 32,
+  "firstUse": {
+    "label": "after-missing",
+    "ms": 263.6919000000007,
+    "queries": 239,
+    "advisoryLocks": 33
+  },
+  "samples": [
+    {
+      "label": "before-existing",
+      "ms": 147.1828000000005,
+      "queries": 141,
+      "advisoryLocks": 33
+    },
+    {
+      "label": "after-existing",
+      "ms": 90.61520000000019,
+      "queries": 15,
+      "advisoryLocks": 1
+    },
+    {
+      "label": "before-existing",
+      "ms": 159.10780000000068,
+      "queries": 141,
+      "advisoryLocks": 33
+    },
+    {
+      "label": "after-existing",
+      "ms": 72.46500000000015,
+      "queries": 15,
+      "advisoryLocks": 1
+    },
+    {
+      "label": "before-existing",
+      "ms": 172.57899999999972,
+      "queries": 141,
+      "advisoryLocks": 33
+    },
+    {
+      "label": "after-existing",
+      "ms": 64.49080000000049,
+      "queries": 15,
+      "advisoryLocks": 1
+    },
+    {
+      "label": "before-existing",
+      "ms": 107.3810999999996,
+      "queries": 141,
+      "advisoryLocks": 33
+    },
+    {
+      "label": "after-existing",
+      "ms": 49.61230000000069,
+      "queries": 15,
+      "advisoryLocks": 1
+    },
+    {
+      "label": "before-existing",
+      "ms": 123.4989000000005,
+      "queries": 141,
+      "advisoryLocks": 33
+    },
+    {
+      "label": "after-existing",
+      "ms": 63.84020000000055,
+      "queries": 15,
+      "advisoryLocks": 1
+    }
+  ],
+  "boundary": "Direct native root service; live UOA and legacy agent repair are excluded."
+}
