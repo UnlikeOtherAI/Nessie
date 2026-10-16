@@ -121,7 +121,7 @@ export const createPhoneNavigationStack = <Payload>(
   const screen = requireScreen(pathname, layout)
   const landed = toStackEntry(pathname, screen, payload)
   if (!seed) return { currentIndex: 0, entries: [landed] }
-  const seededPaths = returnTo
+  const seededPaths = layout === 'single' && returnTo
     ? [returnTo]
     : origin && isCrossSectionOrigin(pathname, origin)
       ? [origin]
@@ -194,8 +194,9 @@ export const advancePhoneNavigationStack = <Payload>(
   // place in the section's route hierarchy.
   const routeIndex = routeIndexOf(stack)
   const current = stack.entries[routeIndex]
-  if (returnTo && !(current?.pathname === pathname && routeIndex === 1
-    && stack.entries[0]?.pathname === returnTo)) {
+  const alreadyMenuStack = current?.pathname === pathname && (layout === 'split'
+    || (routeIndex === 1 && stack.entries[0]?.pathname === returnTo))
+  if (returnTo && !alreadyMenuStack) {
     return createPhoneNavigationStack(pathname, payload, layout, seed, undefined, returnTo)
   }
   if (!current || screen.section !== current.section) {
