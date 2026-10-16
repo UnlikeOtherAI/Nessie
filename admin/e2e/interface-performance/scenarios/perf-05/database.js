@@ -170,6 +170,15 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
 }
 
 const investigateIndexes = async (prisma, s, report) => {
+  // A 500-card owning board must remain cheap when other projects have work.
+  // Without background rows a table-wide scan over 501 tasks cannot reveal a
+  // missing project-first index. These rows belong to the independent team.
+  const backgroundTasks = 20_000
+  for (let offset = 0; offset < backgroundTasks; offset += 1000) await prisma.task.createMany({
+    data: Array.from({ length: 1000 }, () => ({ organizationId: s.organizationId,
+      projectId: s.foreignProjectId, teamId: s.foreignTeamId, title: 'Synthetic independent-team background task',
+      updatedAt: new Date('2026-10-16T08:00:00Z'), status: 'inbox' })),
+  })
   const explicit = await prisma.board.create({ data: { organizationId: s.organizationId,
     projectId: s.projectId, name: 'Explicit performance board' } })
   const sprint = await prisma.iteration.create({ data: { organizationId: s.organizationId,
@@ -212,6 +221,7 @@ const investigateIndexes = async (prisma, s, report) => {
     return result
   }
   report.indexes.push({ candidate: 'existing indexes', plans: await readPlans(), taskRows: 501,
+    independentTeamBackgroundTasks: backgroundTasks,
     timestampUpdate50Rows: await writePlan() })
   const indexes = [
     ['perf05_candidate_project_recency', 'project_id, updated_at DESC, id DESC'],
