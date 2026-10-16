@@ -21,10 +21,10 @@ type AudienceChannel = {
   teamId: string
   project: {
     teamId: string | null
-    team: { externalTeamId: string | null; organizationWide?: boolean } | null
+    team: { externalTeamId: string | null } | null
   } | null
   organization: { externalOrgId: string | null }
-  team: { externalTeamId: string | null; organizationWide?: boolean }
+  team: { externalTeamId: string | null }
 }
 
 /**
@@ -38,19 +38,17 @@ export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project
     ? {
         externalTeamId: channel.project.team?.externalTeamId ?? null,
         id: channel.project.teamId,
-        organizationWide: channel.project.team?.organizationWide ?? false,
       }
     : {
         externalTeamId: channel.team.externalTeamId,
         id: channel.teamId,
-        organizationWide: channel.team.organizationWide ?? false,
       }
 
 }
 
 /** The select every reader of `announcementAudienceTeam` needs on a channel's project. */
 export const announcementAudienceProjectSelect = {
-  select: { teamId: true, team: { select: { externalTeamId: true, organizationWide: true } } },
+  select: { teamId: true, team: { select: { externalTeamId: true } } },
 } as const
 
 const listAllPages = async (
