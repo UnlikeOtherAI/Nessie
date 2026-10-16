@@ -23,6 +23,11 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, userId: user.id },
   })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
   await prisma.userAlert.create({
     data: {
       eventKey: `team-invite:${suffix}`,
@@ -31,18 +36,11 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
         inviteId: `invite-${suffix}`,
         organizationId: `uoa-org-${suffix}`,
         teamId: `uoa-team-${suffix}`,
-        teamName: 'Engineering',
       },
       organizationId: organization.id,
       userId: user.id,
     },
   })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
-    await prisma.$disconnect()
-  })
-
   const where = visibleUserAlertWhere({
     organizationId: organization.id,
     userId: user.id,
@@ -67,10 +65,15 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   const externalOrgId = `uoa-alert-org-${suffix}`
   const externalTeamId = `uoa-alert-team-${suffix}`
   const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `bound alert ${suffix}` },
+    data: { externalOrgId, name: null },
   })
   const user = await prisma.user.create({
     data: { displayName: 'Bound invitee', email: `bound-alert-${suffix}@example.test` },
+  })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
   })
   const project = await prisma.project.create({ data: { name: `anchor ${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({
@@ -172,12 +175,6 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
       userId: user.id,
     },
   })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
-    await prisma.$disconnect()
-  })
-
   const input = {
     organizationId: organization.id,
     teamId: team.id,
