@@ -113,6 +113,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
   connectivity; Start's initial retry timestamp alone is not that proof.
   Phase names identify a timed-out wait. These checks do not require an installer.
 
+- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
+
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](executor-chatgpt-backend.md).

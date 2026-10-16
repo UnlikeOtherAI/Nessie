@@ -57,7 +57,7 @@ export const CommsContactListRowSchema = z.discriminatedUnion('kind', [
 ])
 
 export const CommsContactListQuerySchema = ListQuerySchema.extend({   // api.ts:65-72
-  view: z.enum(['all', 'suggestions']).default('all'),
+  view: z.enum(['people', 'unlinked', 'all', 'suggestions']).default('people'),  // §2; `all` reads as `people`
   teamId: z.string().uuid().optional(),
   endpointId: z.string().uuid().optional(),
   stage: z.string().max(100).optional(),   // requires teamId
@@ -190,8 +190,8 @@ typecheck from a path this wave does not own. The API serves neither.
 
 | Method and path | Standing | Answers |
 | --- | --- | --- |
-| `GET /api/comms/contacts` | team visible | `CommsContactListResponse`. `view=suggestions` is served by the suggestions route below; the list route refuses it with 400. `stage` without `teamId` → 400. A `teamId` outside the visible set → 404. |
-| `GET /api/comms/contacts/counts?teamId=` | team visible | `{ all: number; suggestions: number }`, contacts without `mergedIntoId`, open suggestions |
+| `GET /api/comms/contacts` | team visible | `CommsContactListResponse`. `view=people` (the default; `all` is read as it) is the selected team's CRM people, joined to their contacts; `view=unlinked` is the contacts with no active record link (below). `view=suggestions` is served by the suggestions route below; the list route refuses it with 400. `stage` without `teamId` → 400; `stage` or `listId` with `view=unlinked` → 400. A `teamId` outside the visible set → 404. |
+| `GET /api/comms/contacts/counts?teamId=` | team visible | `{ all: number; unlinked: number; suggestions: number }`: contacts without `mergedIntoId`; of those, the ones with no active record link (0 in a team without a CRM); open suggestions |
 | `GET /api/comms/contacts/:id` | team visible | `CommsContactDetail`; runs `evaluateSuggestionsForContact` under the caller ([suggestions](suggestions.md) §2) before answering, which also enqueues the judge job with the caller's origin for identities whose `judgedAt` is null |
 | `GET /api/comms/contacts/search?teamId=&q=` | team visible | up to 10 `CommsContactSummary` for the Merge into… picker |
 | `PUT /api/comms/contacts/:id/record-link` | act | links (replacing an active link to the same authority); body `CommsContactLinkInput`; the record is read live first; 201 with `CommsContactRecordLink` |
@@ -229,6 +229,26 @@ stream by stream id — the stream `commsConversationSummary`
 (`api/src/services/comms/conversation-summary.ts`) names the customer and the
 network by — so the Inbox row's `provider`, `latestMessage`, `contactId`,
 `customerSeed` and label always describe the same stream.
+
+**As built (People list, [2026-10-16](../../2026-10-16-clients-people-list.md) §1, §5):**
+`view=people` is one read. In a team with a CRM it is that CRM's people page,
+read under the viewer exactly as `GET /api/comms/customers` reads one team
+(`provider.list`, `q` as the CRM's query, the provider's cursor passed
+through, `prevCursor` null and no `total`), each record joined to the contact
+whose active `CommsContactRecordLink` in that authority names it — the
+contact must belong to the team and not be merged; when two do, the one
+linked first shows it. A linked record is a `contact` row (the summary
+`loadContactSummaries` builds, its record read through the minute-long reader
+cache), an unlinked one a `record` row. `sort` does not apply: the rows are in
+the provider's order. A lifecycle stage (`stage`) and a contact list
+(`listId`) are read as before, through the same join (`loadRecordContacts`,
+`services/comms/contacts/read.ts`). A team without a CRM, and a read narrowed
+to one account (`endpointId`), answer the contacts read instead — the offset
+cursor, the local search and `sort` — because only contacts reached anyone.
+`view=unlinked` is that contacts read narrowed to contacts with no active
+record link, and answers an empty page in a team without a CRM, as its count
+does. A CRM that cannot be read fails the People page through
+`sendCustomerProviderError`, as a lifecycle stage does.
 
 ## 3. Errors
 
