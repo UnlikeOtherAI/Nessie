@@ -238,7 +238,7 @@ do not claim universal zero-body database work or invent substitute titles.
 - [x] Produce reviewed source, snapshot-version evidence and screenshots; no worker PR under the current workflow.
 - [x] Lead independently reviews and integrates the tested SHA.
 
-Scoped completion evidence: MENU-D manifest and independent Sol final review linked below. Fresh /me behavior and saved-read fences are verified within the existing authority contract; the historical local-flag authority gap is addressed by the strict repair below, whose final rendered acceptance is still pending. Independent prewarming timing remains unproven. Final integrated verification and release remain separate open gates.
+Scoped completion evidence: MENU-D manifest and independent Sol final review linked below. Fresh /me behavior and saved-read fences are verified within the existing authority contract; the historical local-flag authority gap is addressed by the verified strict repair below. Independent prewarming timing remains unproven. Final integrated verification and release remain separate open gates.
 
 The existing server profile-mirror migration is tracked in
 [UOA identity authority debt](2026-10-13-uoa-identity-authority-debt.md).
@@ -391,8 +391,8 @@ The earlier whole-migration/product-choice hold is withdrawn: fresh exact UOA te
 - [x] Fence refresh completion: a remembered refused B is forgotten and cannot repeatedly mint B. Forget only the refused remembered selection, validate the canonical UOA-issued source context against fresh exact roster, and recover through the existing validated UOA context branch with its new rotating cookie. This is authoritative source recovery, never an arbitrary local target fallback. Preserve valid rotated source material; only a definitive source refusal follows existing reauthentication/revocation. An unavailable post-rotation proof must preserve the new handle for recovery.
 - [x] Verify local no-IdP and delegated agent/voice authority remain unchanged; strict bound-team checks also apply wherever the shared admission predicate is already used.
 - [x] Cover missing/cross-org/unbound/system-managed binding, malformed/missing/empty roster, stale local roles/projections, valid creator/member, next-request removal/restoration, no resource/root read before refusal, identity-only receipt isolation, safe /me/profile/org/recovery and remembered-B refresh-loop fencing.
-- [ ] Run only affected focused API/domain checks and scoped types in an agreed bounded lane; use real isolated DATABASE_URL and record zero-skip coverage. Run existing headless recovery flows only where the changed transport/UI contract requires them.
-- [ ] Update affected standards, debt-plan scope, menu ledger and review evidence; commit/push coherent checkpoints and provide exact source/test results for sibling adoption. No PR/main merge/promotion until final verification and review.
+- [x] Run only affected focused API/domain checks and scoped types in an agreed bounded lane; use real isolated DATABASE_URL and record zero-skip coverage. Run existing headless recovery flows only where the changed transport/UI contract requires them.
+- [x] Update affected standards, debt-plan scope, menu ledger and review evidence; commit/push coherent checkpoints and provide exact source/test results for sibling adoption. No PR/main merge/promotion until final verification and review.
 
 Production contract checkpoint bd2e5ae4a passed scoped TypeScript/TSX ESLint;
 focused runtime/types pending. Follow-up preserves real UOA external-ID picker
@@ -407,10 +407,26 @@ The real recovery evaluation found denied B disk reads surviving a held startup 
 - [x] Review the key-builder reuse and current-token race contract before implementation.
 - [x] Implement and verify exact scoped disk retirement and repeated null-generation fencing.
 - [x] Prove malformed/stale tokens, other origins/subjects/teams, drafts and credentials are preserved.
-- [ ] Rerun the strict actual-provider startup/held-refresh/late-response browser regression.
+- [x] Rerun the strict actual-provider startup/held-refresh/late-response browser regression.
 
 Frozen pre-correction source `5bac587eb` passed 64 API tests with zero skips and 40/40 scoped type tasks (9 cached, 19m27.631s). Its API transport-isolation limitation remains explicit until the fixture follow-up; this type result predates the startup correction.
 
 ### Strict repair focused verification
 
-[SELECTED-TEAM proof](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/README.md) records final unit/API/type source `577271dc23`, production startup correction `878e8dedaf`, exact commands and private-safe database coverage. API 64 + admin 30 passed with zero skips; unchanged client-core 19 pass is reused by exact package tree. API/admin owner types passed 40/40 tasks (38 cached). These verify the checked source/contract criteria; actual-provider rendered recovery remains open until its full both-width evaluation and independent reconciliation complete. Earlier failed fixture attempts and pre-correction proof remain diagnostic, not final acceptance. The historical whole-migration/product-choice hold is withdrawn; the separate A01 debt plan remains open. No final PR/promotion/merge is authorized by this local proof.
+[SELECTED-TEAM proof](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/README.md) records final unit/API/type source `577271dc23`, production startup correction `878e8dedaf`, exact commands and private-safe database coverage. API 64 + admin 30 passed with zero skips; unchanged client-core 19 pass is reused by exact package tree. API/admin owner types passed 40/40 tasks (38 cached). These verify the checked source/contract criteria; actual-provider rendered recovery now passed its full both-width evaluation and independent reconciliation, as recorded below. Earlier failed fixture attempts and pre-correction proof remain diagnostic, not final acceptance. The historical whole-migration/product-choice hold is withdrawn; the separate A01 debt plan remains open. No final PR/promotion/merge is authorized by this local proof.
+
+### Final rendered recovery and brief audit
+
+[The selected-team recovery manifest](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/rendered-proof/manifest.json) pins run `6ef79cc9ea`, product `878e8dedaf` and evidence `dacf73fd169e80d67b5d2ba09113d240505c6c00`: 14/14 ALL cases, both widths, 50 accepted images, 54 artifact hashes/byte lengths matched, eight authorized late B HTTP 200 receipts, zero unexpected routes/caught React errors. Startup and resume remove B UI/disk while A proof is held; 503 retains valid rotating source material and 401 signs out. Strict unit/API/type proof is `577271dc23`; all changed production inputs match the accepted runtime correction. Independent report `dca4dc164e` accepts local source/brief/security/architecture/rendered reconciliation for final PR preparation. It does not accept CI, release, broader A01 migration or cleanup.
+
+The full brief audit retains the original-session reproduction limit, unmeasured production latency/prewarming criteria, human live-profile boundary and adjacent PERF-04/PERF-09 ownership. Prior 250-test/182-frame menu proof remains scoped to product `03c580731`; new 94-test/50-frame recovery proof does not relabel it as a latest-head rerun. All worker source histories and B/C scoped scripts/schema exports are retained. The final single PR, exact-head required CI, official branch promotion and post-delivery cleanup remain open. No agent PR or main push has been created.
+
+### Final CI expectation reconciliation
+
+CI `38961530228` found three stale tests, corrected without production changes:
+Finder pending/error and empty-state source contracts, the canonical UOA reader
+inventory, and reduced-role disk absence followed by newly entitled-only persistence.
+The [focused reconciliation](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/ci-correction/README.md)
+passed 37 tests, zero failures/cancellations/skips, 12 tasks (9 cached). Earlier local
+oracle/encoding failures are retained. Required CI on the final pushed head remains
+open; this local pass does not mark release or cleanup complete.

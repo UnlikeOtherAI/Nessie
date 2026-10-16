@@ -8,7 +8,7 @@
     "test:menu-loading": "node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-policy.test.ts test/read-cache-events.test.ts test/query-key-invariants.test.ts test/prewarm.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/sidebar-dm-conversations.test.ts test/team-invitation-cache.test.ts test/board-assignee-filter.test.ts test/board-list-tree.test.ts test/managed-board-moves.test.ts test/projects-menu-model.test.ts",
     "test:ui:menu-loading": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts test/saved-product-read.test.ts",
     "test:e2e:channel-menu-loading": "node e2e/channel-menu-loading/run.mjs",
-    "test:documents-menu-loading": "node scripts/run-tests.mjs unit test/prewarm.test.ts",
+    "test:documents-menu-loading": "node scripts/run-tests.mjs unit test/prewarm.test.ts test/knowledge-finder-tree.test.ts",
     "test:ui:documents-menu-loading": "node scripts/run-tests.mjs ui test/knowledge-displayed-space.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts",
     "test:live-entitlements": "node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
     "test:ui:live-entitlements": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts",

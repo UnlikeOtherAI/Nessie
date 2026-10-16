@@ -85,24 +85,15 @@ server output as an internal 500. The primitive matches canonical commit
 The route regression uses the real API error handler to distinguish invalid
 provider output (500) from malformed caller query input (400).
 
-The provisional UOA human request admission correction checks the session's selected team against the
-fresh organisation proof before any route or `me` response runs. Ordinary teams
-require their exact external team ID in live membership; stale team roles do
-not grant entry. The existing selected-team admission policy preserves the
-documented organisation-wide team rule and rejects missing, unbound,
-system-managed, or wrong-organisation ordinary teams. Local authentication and
-separate delegated/device credential admission are unchanged. The HTTP proof
-test covers a successful UOA response with removed team membership, next-request
-restoration, organisation-wide entry, and global revocation.
-
-This correction is not accepted for release: the helper's organisation-wide
-exception trusts a local flag plus organisation proof without confirming the
-selected team's current UOA membership policy. The current provisioning path
-does create a real UOA team and stores its external binding; older documentation
-saying nothing is written to UOA is stale. Legacy unbound inventory is unknown.
-Final delivery is blocked on the authority trace and a reviewed prerequisite plan;
-no compatibility exemption or recovery bypass is approved. The ordinary bound
-team guard remains provisional while that prerequisite is resolved.
+UOA selected-team admission now requires the exact bound external team in a fresh
+UOA roster, including locally flagged organisation-wide teams. Local role projections
+and flags grant no content access. Typed organisation/identity recovery admission
+cannot mint a product read receipt or a normal `me` response for a denied team.
+The completed bounded repair and source-credential recovery contract are documented
+in [selected-team admission](selected-team-admission.md), with focused and rendered
+proof under `docs/evidence/2026-10-16-menu-loading/SELECTED-TEAM/`. The earlier
+provisional exception and migration hold are superseded; broader identity debt
+remains separate from this strict admission correction.
 
 The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
 It still uses its full page/history access path and integrity contract; moving
