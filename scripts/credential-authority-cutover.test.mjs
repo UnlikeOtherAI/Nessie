@@ -13,7 +13,7 @@ test('UOA membership preflight refuses ambiguity before draining or migrating', 
   const redeploy = fs.readFileSync('infrastructure/compose/redeploy.sh', 'utf8');
   const preflightAt = redeploy.indexOf('Checking UOA membership data before any replica drain');
   const drainAt = redeploy.indexOf('Draining every API and worker replica');
-  const migrationAt = redeploy.indexOf('Applying database migrations');
+  const migrationAt = redeploy.indexOf('pnpm --filter @nessie/api prisma:migrate:deploy');
   assert.ok(preflightAt >= 0 && preflightAt < drainAt && drainAt < migrationAt,
     'the preflight must precede both the compatibility drain and migrate deploy');
   const preflightBlock = redeploy.slice(preflightAt, drainAt);
@@ -21,7 +21,7 @@ test('UOA membership preflight refuses ambiguity before draining or migrating', 
     'reported ambiguity exits before control reaches the drain');
   assert.match(preflightBlock, /uoa-membership-deploy-preflight\.sql/,
     'deploy runs the baseline-compatible read-only preflight');
-  assert.match(redeploy.slice(drainAt, migrationAt), /migrate:deploy/,
+  assert.match(redeploy.slice(drainAt, migrationAt), /Applying database migrations/,
     'a passing preflight keeps the existing single migration deployment path');
 });
 
