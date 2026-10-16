@@ -259,8 +259,13 @@ control reads of 2/1/1 and retained the existing empty-directory key format.
 Full desktop/phone captures contain 26 controlled cells. Retain failed attempts
 beside the final report, with each report's source revision and host; a green
 mounted or SQL test does not replace those rendered doorways. The existing
-five-minute/no-window-focus query policy is retained; no unobserved background
-completion feed or new poller is introduced.
+five-minute/no-window-focus query policy is retained. The visible channel page
+uses the existing 1,500 ms active-run cadence only while its projected page
+contains pending or running work. Terminal, unknown, never-run, empty and error
+pages do not poll; existing layer and foreground guards remain in force.
+It refetches one bounded page, without run-history readers or a new stream.
+Controlled browser cases hold the immediate mutation response at Pending,
+then observe Running and Completed on the same tab and verify polling stops.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
 or SQL work. Record conditional decisions from measurements; do not replace
 other cursor families for uniformity.

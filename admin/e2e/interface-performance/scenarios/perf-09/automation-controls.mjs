@@ -51,6 +51,16 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
       await first.getByRole('button', { name: 'Resume', exact: true }).click()
       await first.getByRole('button', { name: 'Pause', exact: true }).waitFor()
     } else assert.equal(await owner.getByTestId('channel-automation-pause').count(), 0)
+    // The immediate mutation read is held at Pending; no run-detail observer is mounted.
+    fixture.rows[0].latestRun.status = 'running'
+    await first.getByTestId('channel-automation-last-run').filter({ hasText: 'Last run: Running' }).waitFor()
+    fixture.rows[0].latestRun.status = 'completed'
+    await first.getByTestId('channel-automation-last-run').filter({ hasText: 'Last run: Completed' }).waitFor()
+    const terminalReads = fixture.reads.filter(read => read.path === '/api/workflow-installations').length
+    await page.waitForTimeout(3200)
+    assert.equal(fixture.reads.filter(read => read.path === '/api/workflow-installations').length, terminalReads,
+      'a terminal-only page does not continue polling')
+    assert.equal(fixture.reads.filter(read => read.path.endsWith('/runs')).length, 0)
     for (let pageNumber = 1; pageNumber <= 5; pageNumber++) {
       await owner.getByRole('button', { name: 'Next page', exact: true }).click()
       await owner.locator(`[data-installation-id="${fixture.rows[25 * pageNumber].id}"]`).waitFor()
@@ -110,6 +120,7 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
   finalize: ({ result, fixture }) => {
     result.assertions = { role, sharedTemplate, projectedLastRun: true, preInteractionRunHistoryReads: 0,
       runNowRefresh: true, pauseControls: role === 'admin', owningHistoryDoorway: true,
+      terminalOnSameMountedTab: true, terminalStopsPagePoll: true,
       owningTemplatePager: role === 'admin' && sharedTemplate, delayedPrerequisitePage: sharedTemplate,
       delayedTemplateCatalogue: role === 'admin',
       postInteractionHistoryRequests: fixture.reads.filter(read => read.path.endsWith('/runs')).length }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { hashKey, useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { hashKey, useQuery, type UseQueryOptions, type UseQueryResult } from '@tanstack/react-query'
 import {
   DEFAULT_PAGE_LIMIT,
   type PaginationMeta,
@@ -96,7 +96,7 @@ type UsePagedListOptions<TData, TItem> = {
    * people change under the reader (the Clients lists poll as the Inbox does).
    */
   structuralSharing?: (previous: unknown, next: PagedResponse<TData>) => PagedResponse<TData>
-  refetchInterval?: number
+  refetchInterval?: UseQueryOptions<PagedResponse<TData>>['refetchInterval']
   /** Identifies the record a prefixed cursor belongs to, when one screen switches records. */
   scope?: string
   /** Path without a query string, e.g. `/api/audit`. */

@@ -17,6 +17,19 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { readWorkflowInventory } from './inventory'
 import { usePagedList } from '../pagination/usePagedList'
 
+const ACTIVE_RUN_REFETCH_MS = 1500
+
+/** One visible bounded page stays current only while its projected work is active. */
+export const useChannelWorkflowInstallations = (channelId: string) =>
+  usePagedList<WorkflowInstallationRecord>({
+    preferenceKey: 'channel-automations', paramPrefix: 'automations-', scope: channelId,
+    path: '/api/workflow-installations', params: { channelId }, queryKey: workflowKeys.installationsForChannel(channelId),
+    schema: WorkflowInstallationRecordSchema.array(),
+    refetchInterval: query => query.state.status === 'error' ? false
+      : query.state.data?.data.some(row => row.latestRun?.status === 'pending' || row.latestRun?.status === 'running')
+        ? ACTIVE_RUN_REFETCH_MS : false,
+  })
+
 /** The root list and a visible owning column observe one bounded template page. */
 export const useWorkflowTemplatesPage = (enabled = true) =>
   usePagedList<WorkflowTemplateRecord>({ preferenceKey: 'workflow-templates', enabled,
@@ -313,7 +326,7 @@ export const useWorkflowRun = (
     refetchInterval: pollWhileActive
       ? (query) => {
           const status = query.state.data?.run.status
-          return status === 'pending' || status === 'running' ? 1500 : false
+          return status === 'pending' || status === 'running' ? ACTIVE_RUN_REFETCH_MS : false
         }
       : undefined,
   })
