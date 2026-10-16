@@ -125,21 +125,21 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 ## MENU-B — Clients
 
 - [ ] Baseline menu, Inbox and Contacts cold/warm reads and CRM call counts.
-- [ ] Separate CRM stage definitions from stage counts through the existing
+- [x] Separate CRM stage definitions from stage counts through the existing
   provider boundary, preserving stage style and caller-specific visibility.
-- [ ] Use definitions for labels without invoking counted lifecycle summaries.
-- [ ] Start independent CRM and database enrichment together; retain genuine
+- [x] Use definitions for labels without invoking counted lifecycle summaries.
+- [x] Start independent CRM and database enrichment together; retain genuine
   message/delivery and selected-stage-filter dependencies.
-- [ ] Keep navigation and usable list rows independent of supplementary counts
+- [x] Keep navigation and usable list rows independent of supplementary counts
   where the contract permits; represent unavailable enrichment accurately.
-- [ ] Preserve existing collapsed-section gating; avoid hidden expensive reads.
-- [ ] Preserve list identity through refresh and distinguish empty/loading/error.
-- [ ] Retain viewer-scoped bounded memory caching and request coalescing.
-- [ ] Persist no mail, linked account or CRM/profile copy to the read snapshot.
-- [ ] Preserve filters, paging, unread, assignment, preview and message opening.
-- [ ] Run focused provider/API tests and headless menu/Inbox/Contacts journeys.
-- [ ] Update provider/Clients documentation and produce review PR with screenshots.
-- [ ] Lead independently reviews and integrates the tested SHA.
+- [x] Preserve existing collapsed-section gating; avoid hidden expensive reads.
+- [x] Preserve list identity through refresh and distinguish empty/loading/error.
+- [x] Retain viewer-scoped bounded memory caching and request coalescing.
+- [x] Persist no mail, linked account or CRM/profile copy to the read snapshot.
+- [x] Preserve filters, paging, unread, assignment, preview and message opening.
+- [x] Run focused provider/API tests and headless menu/Inbox/Contacts journeys.
+- [x] Update provider/Clients documentation and produce review PR with screenshots.
+- [x] Lead independently reviews and integrates the tested SHA.
 
 ## MENU-C — Documents and Project Docs
 
@@ -281,7 +281,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 | Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
 | --- | --- | --- | --- | --- |
 | MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots and assertions reviewed; cache restoration and integrated/Opus checks remain | `1c348375f` |
-| MENU-B | Pending | Pending | Pending | Pending |
+| MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); product `dad573105`, browser `18e272d63` | Code, all 34 screenshots and functional assertions reviewed; integrated/Opus checks remain | `1de49ddc6` |
 | MENU-C | Pending | Pending | Pending | Pending |
 | MENU-D | Pending | Pending | Pending | Pending |
 
@@ -297,5 +297,17 @@ tunnel were noisy and did not demonstrate a latency improvement (rich median
 338ms, summary 462ms). The established reductions are one canonical UOA read
 per opted-in request and two aggregate reads instead of five rich content reads.
 The candidate scan remains unchanged. MENU-D starts from integrated `1c348375f`.
+
+MENU-B passed 66 focused tests with zero skips, API/admin typechecks, scoped
+ESLint and seven-locale translation lint. Direct local Minis sessions ran these
+checks because the remote worker was not ready. Both loading viewports and four
+existing HubSpot/DeepCRM editor journeys passed. Actual adapters with synthetic
+ten-stage transport used one call per label read instead of eleven; these are
+removed-work measurements, not production timings. The first integrated MENU-A
+browser attempt failed at its initial HTML fetch with ECONNRESET before any
+application assertion; its rerun is queued after the local compiler lane clears.
+CI found one 121-character browser-harness line; `e3c86920d` wraps it without
+changing assertions, and ESLint passed for every changed MENU-A browser file.
+Main-branch delivery remains gated on green integrated CI.
 
 Final integrated evaluation and final main PR: pending.
