@@ -13,6 +13,7 @@ import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWri
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 import { listLiveTeamPeople, listLiveTeamPeopleWithNames } from './live-team-people.js'
+import { PreparedLiveTeamPeopleError } from './prepared-live-team-people.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string }
 
@@ -31,7 +32,10 @@ export const listAssignableProjectTaskUsers = async (
     : [])
 
 export type ProjectTaskAssignmentAttention = (
-  tx: Prisma.TransactionClient,
+  tx: Pick<Prisma.TransactionClient,
+    '$executeRaw' | 'organization' | 'organizationMember' | 'organizationPrincipal'
+    | 'productAccountLink' | 'project' | 'projectMember' | 'team' | 'teamMember' | 'userAlert'
+  >,
   input: {
     actorUserId: string
     assigneeUserId: string | null
@@ -39,6 +43,7 @@ export type ProjectTaskAssignmentAttention = (
     organizationId: string
     projectId: string | null
     taskId: string
+    teamId: string | null
   },
 ) => Promise<void>
 
@@ -52,7 +57,9 @@ export const assignProjectTask = async (
     assigneeUserId?: string | null
     assigneeAgentId?: string | null
     actorContext: AuthorizedActionContext
-    assignmentAttention?: ProjectTaskAssignmentAttention
+    prepareAssignmentAttention?: (
+      assigneeUserId: string | null,
+    ) => Promise<ProjectTaskAssignmentAttention>
     /** Set when an agent assigns; see `TaskActor`. */
     agentId?: string | null
     unattended?: boolean
@@ -139,6 +146,24 @@ export const assignProjectTask = async (
     if (outcome && 'error' in outcome) return outcome
   }
 
+  const restoredIdentity = clearLocalWorker && link?.remoteAssigneeExternalId
+    ? await prisma.boardSourceIdentityLink.findFirst({
+        where: {
+          organizationId: link.source.organizationId, provider: link.source.provider,
+          externalTenantKey: externalTenantKeyFor(link.source), externalUserId: link.remoteAssigneeExternalId,
+        },
+        select: { userId: true, agentId: true },
+      })
+    : null
+  const preparedAssigneeUserId = userId ?? restoredIdentity?.userId ?? null
+
+  // Provider writes can take longer than the one-use roster receipt lifetime.
+  // Refresh the authority read after external work and immediately before the
+  // locked mutation; the callback itself performs no network work in the tx.
+  const assignmentAttention = input.prepareAssignmentAttention
+    ? await input.prepareAssignmentAttention(preparedAssigneeUserId)
+    : undefined
+
   let nextStatus: TaskStatus | undefined = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
   const task = await prisma.$transaction(async (tx) => {
     await lockTicketForWork(tx, input.taskId)
@@ -150,6 +175,10 @@ export const assignProjectTask = async (
         },
         select: { userId: true, agentId: true },
       }) : null
+      if (identity?.userId !== restoredIdentity?.userId
+        || identity?.agentId !== restoredIdentity?.agentId) {
+        throw new PreparedLiveTeamPeopleError('binding_changed')
+      }
       userId = identity?.userId ?? null
       if (userId && !currentTeamUserIds.has(userId)) userId = null
       nextAgentId = identity?.agentId ?? null
@@ -196,9 +225,10 @@ export const assignProjectTask = async (
     })
     await applyTicketWorkAssignment(tx, { taskId: input.taskId, assigneeAgentId: clearLocalWorker ? null : nextAgentId,
       by: input.actorContext.actor.actorId })
-    await input.assignmentAttention?.(tx, {
+    await assignmentAttention?.(tx, {
       actorUserId: input.actorContext.actor.actorId, assigneeUserId: userId, eventKey: `task-assigned:${event.id}`,
       organizationId: input.organizationId, projectId: existing.projectId, taskId: existing.id,
+      teamId: input.actorContext.tenant.teamId ?? null,
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })

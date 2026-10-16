@@ -3,7 +3,6 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   detectSecrets,
-  isAdminActor,
   parseOrganizationId,
   parseThreadId,
   parseUserId,

@@ -396,6 +396,9 @@ the run's `ToolCall` and the rows themselves.
 shared `@nessie/team-admin` task operations, so a ticket changed in chat has
 the same validation, lifecycle event, assignment attention, and board placement
 as one changed by clicking.
+Assignment alerts use the exact team's current live roster; API and worker
+callers prepare that audience before the write and recheck its one-use receipt
+inside the task transaction.
 
 `ticket_checklist_read` (Checklist), `ticket_checklist_apply` (Checklist — Create),
 and `ticket_checklist_step_update` (Checklist — Edit) use the same project gate.

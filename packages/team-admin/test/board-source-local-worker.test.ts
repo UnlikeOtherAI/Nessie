@@ -75,10 +75,16 @@ runDatabaseTest('clearing local work restores provider owner without writeback o
   const { taskId } = await mirror(prisma, s)
   assert.ok(!('error' in await assignWorker(prisma, s, taskId)))
   const work = await startWork(prisma, s, taskId)
+  let preparedAssigneeUserId: string | null = null
   const result = await assignProjectTask(prisma, {
     taskId, organizationId: s.organizationId, actorContext: actor(s), origin: { kind: 'session' },
+    prepareAssignmentAttention: async (assigneeUserId) => {
+      preparedAssigneeUserId = assigneeUserId
+      return async () => {}
+    },
   }, { apply: async () => { assert.fail('Clearing local work must not clear provider owner') } })
   assert.ok(!('error' in result))
+  assert.equal(preparedAssigneeUserId, s.userId)
   assert.equal(result.assigneeUserId, s.userId)
   assert.equal(result.assigneeAgentId, null)
   assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId } })).localAgentAssignment, false)
@@ -172,7 +178,7 @@ runDatabaseTest('assignment failure rolls back local marker, event and work tear
   await assert.rejects(assignProjectTask(prisma, {
     taskId, organizationId: s.organizationId, actorContext: actor(s),
     assigneeAgentId: s.agentId, origin: { kind: 'session' },
-    assignmentAttention: async () => { throw new Error('attention failed') },
+    prepareAssignmentAttention: async () => async () => { throw new Error('attention failed') },
   }), /attention failed/)
   assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeUserId, s.userId)
   assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId } })).localAgentAssignment, false)

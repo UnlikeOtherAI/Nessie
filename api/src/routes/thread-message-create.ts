@@ -5,7 +5,6 @@ import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runt
 import {
   CHAT_MESSAGE_MAX_CHARS,
   detectSecrets,
-  isAdminActor,
   parseAgentId,
   parseUserId,
   PERSON_MESSAGE_AUTHORSHIP,

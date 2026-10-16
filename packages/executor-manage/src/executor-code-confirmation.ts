@@ -13,7 +13,7 @@ import type { PairingAudit } from './executor-code-pairing.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 
 export type PairingNames = (executor: Executor) => Promise<{
-  organization: { id: string; name: string }; team: { id: string; name: string } | null
+  organization: { id: string; name: string | null }; team: { id: string; name: string | null } | null
 }>
 
 const claimFor = async (
