@@ -12,7 +12,7 @@ import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '.
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
-import { organizationPersonNames } from '../services/organization-person-names.js'
+import { teamPersonNames } from '../services/team-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
 
@@ -54,8 +54,10 @@ export const registerAlertRoutes = (
       throw error
     }
     const result = await listUserAlerts(prisma, {
-      personNames: organizationPersonNames(prisma, {
+      personNames: teamPersonNames(prisma, {
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       }),
       currentTeamIds,
