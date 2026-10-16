@@ -100,6 +100,7 @@ export const runAgentReadTool = async (
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   })
   if (!result) {
     throw new Error('Agent not found, or you cannot reach it.')
@@ -181,6 +182,7 @@ export const runAgentUpdateTool = async (
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   })
   if (!existing) {
     throw new Error('Agent not found, or you cannot reach it.')

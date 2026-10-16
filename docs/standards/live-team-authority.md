@@ -19,6 +19,10 @@ subjects join only to existing `OrganizationPrincipal` rows; that stable
 product reference does not establish membership. Names, email, avatar and
 roles are ephemeral fields from that same live roster. A missing profile field
 stays null, and a UOA subject without an existing product reference is omitted.
+`listLiveTeamPeopleWithNames` requires the caller's admitted `uoaIdentity` by
+default. A caller may resolve the stored session identity only by explicitly
+setting `allowStoredIdentity: true` for server-owned background work; a bare
+local `userId` never opts a reader into background authorization.
 
 The team directory includes only teams whose organization and team bindings
 form a complete matching pair and whose external team ID appears in the
@@ -35,6 +39,19 @@ creation, then rechecks that the local team and organization bindings did not
 change inside the write transaction. Genuinely unbound installs retain their
 local organization and team membership rules.
 
+Agent owner labels and lifecycle state follow the same boundary. Lists and
+details resolve owners from the selected team's current UOA roster in bound
+mode, and from `OrganizationMember` plus `User` only in a genuine local
+install. A bound owner missing from the live team is unknown; local profile
+rows cannot make that person active or supply a display name. Write responses
+that include an owner hydrate after their database transaction ends. Agent
+Store review is a distinct server-owned read: it uses the configured
+domain-backend organization and people reads, validates the organization
+binding, and joins existing principal references. Local names require an
+active same-organization member in a genuine local install. It never borrows a
+reviewer identity or reads local person or organization profiles in a bound
+organization.
+
 ## Background notification recipients
 
 Machine-generated notices use the configured read-only UOA domain-backend mode
@@ -46,6 +63,9 @@ authorizes a human management operation, borrows a human subject assertion, or
 replaces an actor-attributed job's real authorizer. A provider failure or
 incomplete roster propagates so the worker can retry rather than send to a
 partial audience.
+
+Knowledge publication attention resolves the space's owning team before any
+viewer or roster read. A space with no owning team yields no notification.
 
 ## Prepared roster receipts
 

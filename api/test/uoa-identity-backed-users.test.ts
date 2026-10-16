@@ -38,10 +38,10 @@ test('selected-team users join only live UOA roster fields to local product data
     } },
   }
   const result = await listUoaUsersForTeam(prisma as never, {
-    organizationId, teamId, uoaIdentity: identity,
+    organizationId, teamId, userId, uoaIdentity: identity,
   }, people)
 
-  assert.deepEqual(receivedInput, { organizationId, teamId, uoaIdentity: identity })
+  assert.deepEqual(receivedInput, { organizationId, teamId, userId, uoaIdentity: identity })
   assert.deepEqual(userQuery, {
     where: { id: { in: [userId, '55555555-5555-4555-8555-555555555555'] } },
     select: {

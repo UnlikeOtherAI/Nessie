@@ -177,6 +177,7 @@ export const createThreadMessage = async (
     ? await listLiveTeamPeopleWithNames(prisma, {
       organizationId: thread.channel.organizationId,
       teamId: channelRoomTeamId(thread.channel),
+      userId: input.userId,
       uoaIdentity: input.actorContext?.actionContext.uoaIdentity,
     })
     : []

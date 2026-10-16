@@ -1,48 +1,35 @@
 import type { Prisma } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
+import { clientsConversationStillPaused } from './user-alert-client-visibility.js'
+import {
+  alertTeamIds,
+  authorityMatchesAlertReader,
+  alertProjectIds,
+  alertTaskSetIds,
+  emptyAlertAudience,
+  localOrganizationMemberWhere,
+  organizationAdminRecipientWhere,
+  type UserAlertVisibilityInput,
+} from './user-alert-authority.js'
+import { billingAlertVisibilityWhere } from './user-alert-billing-visibility.js'
+import { publishedKnowledgeAlertWhere, sharedKnowledgeAlertScope } from './user-alert-knowledge-visibility.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
-  knowledgeSpaceInTeamWhere,
-  NO_SELECTED_TEAM_ID,
   taskInTeamWhere,
+  workflowInstallationInTeamWhere,
 } from './team-scope.js'
 
+export type { UserAlertCurrentAuthority, UserAlertTeamProductScope } from './user-alert-authority.js'
+export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-client-visibility.js'
+
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
-
-/**
- * The pause each conversation reason of a `clients_attention` alert stands
- * for, as `CommsConversation.automationPausedReason` records it: an agent's
- * handover is `agent`; a reply limit or a grantor who no longer manages the
- * channel is `limit` or `authority`. A person's own takeover (`person`)
- * alerts nobody. The writer and the bell read this one table.
- */
-export const CLIENTS_ATTENTION_PAUSE_REASONS = {
-  agent_needs_help: ['agent'],
-  auto_replies_paused: ['limit', 'authority'],
-} as const satisfies Record<'agent_needs_help' | 'auto_replies_paused', readonly string[]>
-
-/** A conversation still paused for `reason`'s pause, with nobody assigned. */
-const clientsConversationStillPaused = (
-  reason: keyof typeof CLIENTS_ATTENTION_PAUSE_REASONS,
-): Prisma.UserAlertWhereInput => ({
-  metadata: { path: ['reason'], equals: reason },
-  commsConversation: {
-    is: {
-      assignedUserId: null,
-      automationPausedAt: { not: null },
-      automationPausedReason: { in: [...CLIENTS_ATTENTION_PAUSE_REASONS[reason]] },
-    },
-  },
-})
 
 /**
  * A durable alert row is not proof that its recipient can still see its
  * source. Every list, count, read, and delivery caller uses this predicate so
  * revoked access and superseded work leave no stale attention behind.
  */
-export const visibleUserAlertWhere = (input: {
-  organizationId: string
+export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
   /**
    * The reader's selected team. A mention, an assigned ticket or a workflow
    * approval of another team is not in this team's inbox. Absent only for the
@@ -51,42 +38,60 @@ export const visibleUserAlertWhere = (input: {
    * surfaces only for a space in it (docs/standards/team-model.md).
    */
   teamId?: string
-  userId: string
-}): Prisma.UserAlertWhereInput => ({
+}): Prisma.UserAlertWhereInput => {
+  const visibleTeamIds = alertTeamIds(input)
+  const visibleProjectIds = alertProjectIds(input)
+  const visibleTaskSetIds = alertTaskSetIds(input)
+  const hasTeamProductScope = input.teamProductScopes !== undefined
+    || input.currentAuthority?.teamProductScopes !== undefined
+  const visibleBudgetScopes: Prisma.BudgetAlertWhereInput[] | undefined = visibleTeamIds
+    ? [
+        { scopeType: 'organization' as const, scopeId: input.organizationId },
+        ...visibleTeamIds.map((teamId) => ({ scopeType: 'team' as const, scopeId: teamId })),
+        ...(visibleProjectIds.length > 0
+          ? [{ scopeType: 'project' as const, scopeId: { in: [...visibleProjectIds] } }]
+          : []),
+      ]
+    : undefined
+  return ({
+  ...(authorityMatchesAlertReader(input) ? {} : { AND: [emptyAlertAudience] }),
   organizationId: input.organizationId,
   userId: input.userId,
-  user: {
-    organizationMembers: {
-      some: { deactivatedAt: null, organizationId: input.organizationId },
-    },
-  },
+  ...(input.currentAuthority ? {} : { user: localOrganizationMemberWhere(input.organizationId) }),
   OR: [
     {
       kind: 'task_set_health',
       taskSet: { is: {
         organizationId: input.organizationId, ownerUserId: input.userId,
+        ...(hasTeamProductScope ? { id: { in: [...visibleTaskSetIds] } } : {}),
         OR: [{ status: 'blocked' }, { status: 'waiting', offlineSince: { not: null } }, { deliveryStatus: 'blocked' }],
       } },
     },
     {
       // A mention surfaces while its recipient can read the room: as a member,
       // or — for an open channel (public, not a DM, not a system conversation)
-      // — as any active member of the organisation, which the outer clause
-      // already requires. A private channel's alert to a non-member never
+      // — as any current member of the organisation, which the outer clause
+      // establishes from local membership or fresh UOA admission. A private channel's alert to a non-member never
       // surfaces, even if one were written.
       kind: 'mention',
       channel: {
         is: {
           organizationId: input.organizationId,
-          ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
-          OR: [
-            { members: { some: { userId: input.userId } } },
-            {
-              deletedAt: null,
-              systemChannelType: null,
-              type: { not: 'dm' },
-              visibility: 'public',
-            },
+          AND: [
+            ...(input.teamId
+              ? [channelInTeamWhere(input.teamId)]
+              : input.currentAuthority
+                ? [{ OR: (visibleTeamIds ?? []).map((teamId) => channelInTeamWhere(teamId)) }]
+                : []),
+            { OR: [
+              { members: { some: { userId: input.userId } } },
+              {
+                deletedAt: null,
+                systemChannelType: null,
+                type: { not: 'dm' },
+                visibility: 'public',
+              },
+            ] },
           ],
         },
       },
@@ -95,7 +100,11 @@ export const visibleUserAlertWhere = (input: {
       kind: 'task_assigned',
       task: {
         is: {
-          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+          ...(input.teamId
+            ? { AND: [taskInTeamWhere(input.teamId)] }
+            : input.currentAuthority
+              ? { AND: [{ OR: input.currentAuthority.localTeamIds.map(taskInTeamWhere) }] }
+              : {}),
           archivedAt: null,
           assigneeUserId: input.userId,
           organizationId: input.organizationId,
@@ -109,18 +118,18 @@ export const visibleUserAlertWhere = (input: {
       // exactly as the other kinds revalidate their resource: once somebody
       // repairs it the alert stops surfacing, the same way a completed task's
       // does. Deletion is handled by the FK cascade, and the outer clause
-      // already scopes the recipient to an active membership of the alert's
+      // scopes the recipient to an active local membership or matching live UOA audience of the alert's
       // organisation.
       kind: 'trigger_health',
       trigger: {
         is: {
           status: { in: ['error', 'needs_reauthorization'] },
-          ...(input.teamId ? { OR: [
-            { agent: { is: { teamId: input.teamId } } },
-            { targetChannel: { is: { teamId: input.teamId } } },
-            { workflowInstallation: { is: { teamId: input.teamId } } },
-            { scopeProject: { is: { teamId: input.teamId } } },
-          ] } : {}),
+          ...(visibleTeamIds ? { OR: visibleTeamIds.flatMap((teamId) => [
+            { agent: { is: { teamId } } },
+            { targetChannel: { is: channelInTeamWhere(teamId) } },
+            { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
+            { scopeProject: { is: { OR: [{ teamId }, { teamId: null, teams: { some: { id: teamId } } }] } } },
+          ]) } : {}),
         },
       },
     },
@@ -141,16 +150,15 @@ export const visibleUserAlertWhere = (input: {
               agent: { is: { deletedAt: null } },
               standingPolicies: { none: { status: { in: ['preparing', 'live'] } } },
               type: 'ticket_changed',
+              ...(visibleTeamIds ? { OR: visibleTeamIds.flatMap((teamId) => [
+                { agent: { is: { teamId } } },
+                { targetChannel: { is: channelInTeamWhere(teamId) } },
+                { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
+              ]) } : {}),
             },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -162,14 +170,11 @@ export const visibleUserAlertWhere = (input: {
       // the row away.
       kind: 'budget_alert',
       AND: [
-        { budgetAlert: { is: { organizationId: input.organizationId } } },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        { budgetAlert: { is: {
+          organizationId: input.organizationId,
+          ...(visibleBudgetScopes ? { OR: visibleBudgetScopes } : {}),
+        } } },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -182,16 +187,13 @@ export const visibleUserAlertWhere = (input: {
       AND: [
         {
           productTeamEnablement: {
-            is: { enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm' },
-          },
-        },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
+            is: {
+              enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm',
+              ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
             },
           },
         },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -208,17 +210,12 @@ export const visibleUserAlertWhere = (input: {
               enabled: true,
               organizationId: input.organizationId,
               productSlug: 'deep-crm',
+              ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
               metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
             },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -232,24 +229,14 @@ export const visibleUserAlertWhere = (input: {
           automaticMembershipRule: {
             is: {
               healthState: 'needs_reauthorization',
-              ...(input.teamId ? { teamId: input.teamId } : {}),
+              ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
             },
           },
         },
         // Repair permission is live, not something the alert remembered when
         // it was created. A demoted administrator must not retain a durable
         // doorway into a rule they can no longer re-authorize.
-        {
-          user: {
-            organizationMembers: {
-              some: {
-                deactivatedAt: null,
-                organizationId: input.organizationId,
-                role: { in: ['owner', 'admin'] },
-              },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -265,6 +252,9 @@ export const visibleUserAlertWhere = (input: {
           healthState: {
             in: ['needs_reauthorization', 'owner_inactive', 'misconfigured', 'error'],
           },
+          ...(visibleTeamIds ? { project: { is: { OR: visibleTeamIds.flatMap((teamId) => [
+            { teamId }, { teamId: null, teams: { some: { id: teamId } } },
+          ]) } } } : {}),
         },
       },
     },
@@ -277,7 +267,9 @@ export const visibleUserAlertWhere = (input: {
       // own team (`approvalInTeamWhere`), as the approvals list does.
       kind: 'approval_requested',
       approvalRequest: {
-        is: { status: 'pending', ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId)] } : {}) },
+        is: { status: 'pending', ...(visibleTeamIds
+          ? { OR: visibleTeamIds.map((teamId) => approvalInTeamWhere(teamId)) }
+          : {}) },
       },
     },
     {
@@ -287,26 +279,15 @@ export const visibleUserAlertWhere = (input: {
       // original audience after membership changes.
       kind: 'workflow_run_failed',
       AND: [
-        { workflowRun: { is: { status: 'failed' } } },
+        { workflowRun: { is: {
+          status: 'failed',
+          ...(visibleTeamIds ? { installation: { is: {
+            OR: visibleTeamIds.map((teamId) => workflowInstallationInTeamWhere(teamId)),
+          } } } : {}),
+        } } },
         {
           OR: [
-            {
-              workflowRun: {
-                is: {
-                  organization: {
-                    is: {
-                      members: {
-                        some: {
-                          deactivatedAt: null,
-                          role: { in: ['owner', 'admin'] },
-                          userId: input.userId,
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
+            organizationAdminRecipientWhere(input),
             {
               workflowRun: {
                 is: {
@@ -321,6 +302,11 @@ export const visibleUserAlertWhere = (input: {
                 is: {
                   installation: {
                     is: {
+                      ...(input.teamId
+                        ? workflowInstallationInTeamWhere(input.teamId)
+                        : input.currentAuthority
+                          ? { OR: (visibleTeamIds ?? []).map((teamId) => workflowInstallationInTeamWhere(teamId)) }
+                          : {}),
                       channel: {
                         is: {
                           OR: [
@@ -343,29 +329,31 @@ export const visibleUserAlertWhere = (input: {
       // relation check keeps a concurrent source deletion from leaking a stale
       // bell item through a read/count/write query.
       kind: 'call_missed',
-      call: { is: {} },
+      call: { is: {
+        ...(input.teamId ? { channel: { is: channelInTeamWhere(input.teamId) } }
+          : input.currentAuthority ? { OR: (visibleTeamIds ?? []).map((teamId) => ({
+            channel: { is: channelInTeamWhere(teamId) },
+          })) } : {}),
+      } },
     },
     {
       // Invitations live in UOA, so there is no local relation to revalidate.
       // Every verified /org/me read at login and token rotation reconciles
       // these rows, and acceptance deletes one immediately. The outer user
-      // membership clause still requires an active membership in whichever
+      // scope still requires an active local member or a matching current UOA audience in whichever
       // organisation currently owns the recipient's bell.
       kind: 'team_invitation',
+      ...(input.teamId && input.currentAuthority
+        ? input.currentAuthority.selectedExternalTeamId
+          ? { metadata: { path: ['teamId'], equals: input.currentAuthority.selectedExternalTeamId } }
+          : { userId: { in: [] } }
+        : input.currentAuthority
+          ? { OR: input.currentAuthority.externalTeamIds.map((teamId) => ({
+            metadata: { path: ['teamId'], equals: teamId },
+          })) }
+          : {}),
     },
-    {
-      kind: 'knowledge_published',
-      knowledgePage: {
-        is: {
-          deletedAt: null,
-          organizationId: input.organizationId,
-          status: 'published',
-          space: {
-            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? NO_SELECTED_TEAM_ID }),
-          },
-        },
-      },
-    },
+    publishedKnowledgeAlertWhere(input),
     {
       // Somebody handed this person one of their own documents. Revalidated
       // against the live share row rather than against the space: the whole
@@ -374,16 +362,7 @@ export const visibleUserAlertWhere = (input: {
       // these. Revoking the share — or archiving the page — stops the bell row
       // surfacing on the next read, with nothing to remember to delete.
       kind: 'knowledge_shared',
-      knowledgePage: {
-        is: {
-          deletedAt: null,
-          organizationId: input.organizationId,
-          status: { not: 'archived' },
-          shares: { some: { granteeUserId: input.userId } },
-          // A share never reaches across teams.
-          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID) },
-        },
-      },
+      knowledgePage: { is: sharedKnowledgeAlertScope(input) },
     },
     {
       // A Clients channel that needs reconnecting, or a conversation an agent
@@ -400,6 +379,7 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: { not: 'disconnected' },
           grants: { some: { userId: input.userId } },
+          ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
         },
       },
       OR: [
@@ -452,7 +432,7 @@ export const visibleUserAlertWhere = (input: {
               listing: {
                 is: {
                   organizationId: input.organizationId,
-                  ...(input.teamId ? { teamId: input.teamId } : {}),
+                  ...(visibleTeamIds ? { teamId: { in: [...visibleTeamIds] } } : {}),
                 },
               },
             },
@@ -467,26 +447,10 @@ export const visibleUserAlertWhere = (input: {
       kind: 'sms_application_decision',
       AND: [
         { smsApplication: { is: { business: { is: { organizationId: input.organizationId } } } } },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
-    {
-      // Customer billing is a UOA authority. These rows remain visible only
-      // to their recipient in the exact team currently selected.
-      kind: { in: ['billing_attention', 'billing_funding_request'] },
-      billingTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
-      billingTeam: {
-        is: {
-          members: { some: { userId: input.userId } },
-          project: { is: { organizationId: input.organizationId } },
-        },
-      },
-    },
+    billingAlertVisibilityWhere(input),
   ],
-})
+  })
+}

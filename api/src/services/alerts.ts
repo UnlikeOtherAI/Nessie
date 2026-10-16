@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { visibleUserAlertWhere } from '@nessie/db'
+import {
+  visibleUserAlertWhere,
+  type UserAlertCurrentAuthority,
+  type UserAlertTeamProductScope,
+} from '@nessie/db'
 import {
   AgentStoreAlertReasonSchema,
   buildPage,
@@ -12,6 +16,15 @@ import {
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
+
+type AlertVisibilityInput = {
+  organizationId: string
+  teamId: string
+  userId: string
+  currentTeamIds?: string[]
+  currentAuthority?: UserAlertCurrentAuthority
+  teamProductScopes?: readonly UserAlertTeamProductScope[]
+}
 
 import {
   BillingAttentionKindSchema,
@@ -213,7 +226,7 @@ const mapAlertRecord = (
 
 const unreadCount = (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[] },
+  input: AlertVisibilityInput,
 ): Promise<number> =>
   prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
@@ -241,6 +254,8 @@ export const listUserAlerts = async (
     personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
+    currentAuthority?: UserAlertCurrentAuthority
+    teamProductScopes?: readonly UserAlertTeamProductScope[]
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
@@ -332,7 +347,7 @@ const finalizeAttentionSummary = (
 
 export const getAttentionSummary = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[] },
+  input: AlertVisibilityInput,
 ): Promise<{
   assignedWork: AttentionSummarySection
   knowledge: AttentionSummarySection
@@ -382,6 +397,8 @@ export const markUserAlertsRead = async (
     currentTeamIds?: string[]
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
+    currentAuthority?: UserAlertCurrentAuthority
+    teamProductScopes?: readonly UserAlertTeamProductScope[]
   },
 ): Promise<MarkUserAlertsReadResult> => {
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface

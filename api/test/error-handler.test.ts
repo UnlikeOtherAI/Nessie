@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { ToolDescriptorSchema } from '../src/contracts/tools.js'
+import { UoaRosterIdentityError, UoaRosterUnavailableError } from '../src/services/uoa-org-roster.js'
 
 import { parseApiResponse, parseInput } from '../src/lib/api.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
@@ -31,6 +32,14 @@ const buildTestApp = (logs?: string[]) => {
 
   app.get('/bug', () => {
     throw new Error('a token abc123 leaked into this message')
+  })
+
+  app.get('/uoa-roster-unavailable', () => {
+    throw new UoaRosterUnavailableError('upstream private detail')
+  })
+
+  app.get('/uoa-roster-identity', () => {
+    throw new UoaRosterIdentityError('upstream identity detail')
   })
 
   app.get('/fastify-client-error', () => {
@@ -104,6 +113,24 @@ test('setErrorHandler never echoes the original message for an unclassified erro
     const body = response.json() as { error: { code: string; message: string } }
     assert.equal(body.error.code, 'INTERNAL_ERROR')
     assert.ok(!body.error.message.includes('abc123'))
+  } finally {
+    await app.close()
+  }
+})
+
+test('known UOA reader failures map to retryable 503 or denied 403 without exposing upstream details', async () => {
+  const app = buildTestApp()
+  try {
+    const unavailable = await app.inject({ method: 'GET', url: '/uoa-roster-unavailable' })
+    assert.equal(unavailable.statusCode, 503)
+    assert.equal(unavailable.headers['retry-after'], '5')
+    assert.equal(unavailable.json().error.code, 'UOA_DIRECTORY_UNAVAILABLE')
+    assert.ok(!unavailable.body.includes('upstream private detail'))
+
+    const denied = await app.inject({ method: 'GET', url: '/uoa-roster-identity' })
+    assert.equal(denied.statusCode, 403)
+    assert.equal(denied.json().error.code, 'SCOPE_ENTITLEMENT_DENIED')
+    assert.ok(!denied.body.includes('upstream identity detail'))
   } finally {
     await app.close()
   }

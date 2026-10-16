@@ -56,6 +56,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.organizationMember.create({
     data: { organizationId: org.id, role: 'owner', userId: user.id },
   })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const space = await prisma.knowledgeSpace.create({
     data: {
       createdBy: user.id,
@@ -228,6 +229,34 @@ runDatabaseTest('a read-only credential is refused before any summary is read', 
     const batches = await prisma.spreadsheetOpBatch.count({ where: { pageId: created.pageId } })
     const afterRefusal = await prisma.spreadsheetOpBatch.count({ where: { pageId: created.pageId } })
     assert.equal(batches, afterRefusal)
+  } finally {
+    await cleanup(s)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('spreadsheet version history resolves human authors from the owning team', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const context = contextFor(s)
+    const created = await tool('nessie_sheet_create').run(context, {
+      spaceId: s.spaceId,
+      title: 'Author projection',
+    }) as { pageId: string }
+    await tool('nessie_sheet_versions').run(context, {
+      pageId: created.pageId,
+      action: 'save',
+      comment: 'A named checkpoint',
+      requestId: 'author-checkpoint',
+    })
+
+    const versions = await tool('nessie_sheet_versions').run(context, {
+      pageId: created.pageId,
+      action: 'list',
+    }) as { versions: Array<{ author: { id: string; name: string | null } }> }
+    assert.ok(versions.versions.some((version) =>
+      version.author.id === s.userId && version.author.name === 'Mira'))
   } finally {
     await cleanup(s)
     await prisma.$disconnect()

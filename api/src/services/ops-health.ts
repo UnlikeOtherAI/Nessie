@@ -9,6 +9,9 @@ import type {
 import { RATE_LIMIT_BUCKETS, rateLimitForRules } from './rate-limit-policy.js'
 import type { RateLimiter } from './rate-limit.js'
 
+export type OpsHealthRateLimiter = Pick<RateLimiter, 'snapshot' | 'windowSummary'>
+export type OpsHealthConfig = { api: Pick<NessieConfig['api'], 'rateLimit'> }
+
 // The worker refreshes heartbeatAt on its runner rows every 30s (worker/src/index.ts
 // -> registerExecutionRunners), unconditionally — it writes heartbeatAt on every
 // upsert regardless of whether a provider (docker/gcloud) probe succeeds; only the
@@ -86,7 +89,7 @@ const getQueueCounts = async (prisma: PrismaClient) => {
  * incident is the first one.
  */
 const activeRateLimitBuckets = (
-  summaries: Awaited<ReturnType<RateLimiter['windowSummary']>>,
+  summaries: Awaited<ReturnType<OpsHealthRateLimiter['windowSummary']>>,
 ): OpsRateLimit['deploymentWide']['buckets'] =>
   (summaries ?? [])
     .filter((summary) => summary.hits > 0)
@@ -112,7 +115,7 @@ const activeRateLimitBuckets = (
  * here — and a bucket that lost its rule is a compile error there, not a silent
  * gap here.
  */
-const configuredRateLimitRules = (config: NessieConfig) =>
+const configuredRateLimitRules = (config: OpsHealthConfig) =>
   (Object.keys(RATE_LIMIT_BUCKETS) as Array<keyof typeof RATE_LIMIT_BUCKETS>)
     .map((name) => rateLimitForRules(config.api.rateLimit, name))
     // A bucket with no rule cannot have a window read for it, and a health
@@ -141,13 +144,13 @@ const emptyInstanceStats = (): OpsRateLimit['thisInstance'] => ({
 export const getOpsHealth = async (
   prisma: PrismaClient,
   organizationId: string,
-  rateLimiter?: RateLimiter,
+  rateLimiter?: OpsHealthRateLimiter,
   /**
    * Needed only to know which buckets exist and what each one's limit is; the
    * counts themselves come from `rate_limit_buckets`. Omitted (a caller that
    * has no config to hand) means no bucket list, so no deployment-wide read.
    */
-  config?: NessieConfig,
+  config?: OpsHealthConfig,
 ): Promise<OpsHealthResponse> => {
   const rateLimitSummaries = rateLimiter && config
     ? await rateLimiter.windowSummary(configuredRateLimitRules(config))
