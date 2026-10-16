@@ -236,7 +236,10 @@ that the UI has one semantic owner.
 ## Architecture audit implementation
 
 The team directory uses `TeamDirectoryRecordSchema`, including deployment call
-availability and explicit external management. Attachment fetch, progress
+availability and explicit external management. Creation reads the new team’s
+actual member count, including organisation-wide membership, for the same
+directory response. `api/src/routes/team-directory.ts` owns these HTTP routes;
+`teams.ts` composes it with the other team operations. Attachment fetch, progress
 upload and JSON reads use the shared `AttachmentRecordSchema`; multipart
 transport keeps its specialized progress/abort lifecycle.
 
