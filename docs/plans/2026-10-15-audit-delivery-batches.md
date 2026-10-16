@@ -65,9 +65,9 @@ findings,2 closed and103 open.
 N-42's source reconciliation below found its original fairness loop and tests
 already on main, with a remaining saved-actor and selected-team recovery group.
 The bounded source/test checkpoint is now reviewed and frozen as recorded below.
-The first focused allocation stopped on a new worker-fixture typing error and
-all children were released. The reviewed fixture correction is frozen; the same
-owner received a separate allocation for the remaining API/worker checks.
+The corrected delivery has accepted local proof and all runtime is released.
+[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is open and attached
+on exact14602ad78; parent delivery CI is running and Desktop CI has passed.
 Preserve newer main contracts and do not repeat completed comparisons.
 
 | Next-stage work | Prerequisite and expected result |
@@ -203,7 +203,38 @@ available/5,787 MiB free swap, zero pressure and 100% sampled idle. A separate
 allocation to the same owner selects only API/worker tests, then conditional
 typechecks and actual prerequisite worker build. START acknowledgment confirms
 the exact clean freeze, prior owned roots absent and original SSH preserved.
-Results remain pending; no passing retry or broader acceptance is claimed.
+The accepted results and release are recorded below; broader acceptance is not claimed.
+
+### N-42 accepted local proof and PR 1357
+
+[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is OPEN/ATTACHED from
+`fix/sol-audit-app-recovery-integration-20261016`, frozen exact
+`14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b` / tree
+`280d4c963c606a6863bca3a521751620d775dd3f`. The twelfth actual submitted body
+is preserved as `.codex-pr-app-recovery-body.md`; production is pending.
+
+Parent accepted API 5/5 (including real PostgreSQL recovery, sibling-team refusal
+and exactly-once catch-up) plus worker 2/2, zero failures/skips/cancellations:
+37/37 Turbo tasks, 34 cached, 38.633s. MCP's 11/11 unchanged-input pass is retained
+without repetition. Normal API/worker typechecks passed 36/36, 33 cached, 1m22.75s.
+Worker build actually ran as API's prerequisite, cache miss `ee8147fa0aa36b44`;
+actual compilers were MCP `6b30d38b5a5a4b24`, worker `d24c353d507e0371`
+and API `869afaca5fad29fc`. Provisioning remains source/compiler coverage only.
+
+Parent independently matched all nine raw artifact sizes/hashes, manifest
+1,432 bytes/SHA-256 `9f348015aed8e98bcb60bd9cfe54cd4c35cc2734b4a653fe04cd10ffa6896661`,
+and read raw passes/results plus explicit all-child release at 01:49:10 UTC,
+follow-up 01:49:39 UTC. All 24 observed identities were gone, roots/wrappers and
+remaining/listener arrays empty; original SSH identities/listeners remained.
+Reviewed guide-only `7a9f9acd6f2532916882606c386e4b20ce31e235` was integrated
+without deleting the first failure record or moving the delivery head.
+
+Parent delivery CI `38836820217` is running on exact146; Desktop
+`38836820048` succeeded. Wait for all twelve current-head required checks and
+the actual parent-run aggregate Test before merging in the same turn. Owner
+runs sharing the SHA are not substitute proof. All Nessie runtime is released;
+no local repeat or new allocation is needed. Automatic production verification
+and fetched deployed main ancestry follow merge; N-42 remains open.
 
 ### Source reconciliation: N-41 shutdown barrier
 

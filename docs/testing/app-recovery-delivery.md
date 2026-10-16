@@ -91,10 +91,10 @@ credential resolution: the admitted channel team overrides a stale saved team;
 a sibling admitted team never borrows that override, and no admitted team
 refuses before credential reads. A controlled stop at secret resolution prevents
 provider/network work. Installation/provisioning propagation is source-reviewed
-and awaits compiler acceptance only; this worker fixture does not execute that
+and now has compiler acceptance below; this worker fixture does not execute that
 installation flow.
 
-## Missing acceptance — all new-tree gates UNRUN
+## Planned acceptance at the source-only checkpoint
 
 After parent review/integration/freeze and a fresh sole runtime allocation,
 export an exclusive migrated `DATABASE_URL`, UTC and the hosted test encryption
@@ -124,9 +124,10 @@ establish new-tree acceptance. The unchanged fairness fixtures have historical
 See [the sweep guide](app-recovery-sweep.md) for its later combined delivery
 proof; neither implementation nor verification is repeated here.
 
-All new-tree tests, typechecks, required worker build, generation, installation,
-database, server, browser, provider, native and live UOA acceptance are **UNRUN**.
-This phase reads no credentials or capacity and claims no runtime allocation,
+At initial assembly all new-tree tests, typechecks, required worker build,
+generation, installation, database, server, browser, provider, native and live
+UOA acceptance were **UNRUN**. That source-only phase read no credentials or
+capacity and claimed no runtime allocation,
 production delivery or broader canonical proof. Prior branches, raw failures,
 generated-client backup and outputs remain preserved.
 
@@ -189,5 +190,62 @@ blobs and API/MCP test/task inputs remain `c94c04106`-identical.
 The unchanged MCP 11/11 proof remains accepted at its original inputs. Pending
 separate parent review/freeze and allocation, select only API/worker
 `test:app-recovery-delivery`, then their normal typechecks and matching worker
-prerequisite build. These missing checks remain **UNRUN** for the corrected
-candidate; the source-only correction performs no runtime operation or retry.
+prerequisite build. These missing checks were **UNRUN** at the corrected source
+checkpoint; that correction performed no runtime operation or retry.
+
+## Separately allocated corrected-tree acceptance
+
+The 2026-10-16 native Maxis allocation froze
+`14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b`, tree
+`280d4c963c606a6863bca3a521751620d775dd3f`. Source stayed tracked-clean
+throughout. The existing exclusive boundary database/admin URL and hosted ring
+were kept only in process environment, with UTC, serial concurrency, max 5120 MiB,
+normal installed/generated prerequisites and normal Turbo cache behavior.
+
+Only the missing API/worker tests were selected; MCP's unchanged-input **11/11**
+from `c94c04106` was accepted separately and was **not rerun**. The two exact
+allocated commands were:
+
+```sh
+pnpm exec turbo run test:app-recovery-delivery --filter=@nessie/api --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/worker --concurrency=1
+```
+
+| Gate | Result | Turbo tasks/cache | Elapsed |
+| --- | --- | --- | --- |
+| API/worker focused tests | API 5/5, worker 2/2; zero failed/skipped/cancelled; exit 0 | 37/37 successful, 34 cached | 38.633s |
+| API/worker typechecks | Exit 0 | 36/36 successful, 33 cached | 1m22.75s |
+
+The real PostgreSQL recovery case executed without a skip in 17,588.9829 ms;
+API runner duration was 25,624.6337 ms, worker 3,659.0237 ms. The reviewed
+success-only teardown completed; no manual cleanup or failed-row deletion ran.
+MCP authority transport remains controlled; no live UOA/provider proof is claimed.
+
+The normal API `^build` prerequisite actually compiled worker after cache miss
+`ee8147fa0aa36b44`, satisfying its changed-source build requirement without a
+separate build. Actual compiler executions were API `869afaca5fad29fc`, worker
+`d24c353d507e0371` and MCP dependency `6b30d38b5a5a4b24`, all cache misses.
+Provisioning propagation remains source-reviewed/compiler-covered only; the
+worker caller fixture does not execute installation or contact a provider.
+
+The first failure and all outputs remain preserved. New raw evidence is in the
+same external `app-recovery-delivery-20261016` area:
+
+- `gate-14602ad78-tests.log`: 17,883 bytes; SHA-256
+  `9cc999d5e191270420619ec9ac9e7985eff85afaa3f1ee7ed0e421127e73e14f`.
+- `gate-14602ad78-typecheck.log`: 16,214 bytes; SHA-256
+  `9db003fbbcba22fdbeaae6d1975ce83b3300a9f157acbdfacc2d0d2e1e761cb4`.
+- `gate-14602ad78-release.json`: 1,298 bytes; SHA-256
+  `a862fce4f0f2a1cb4484263e1115bd54279f537ffcd153f77a5600fedee6b92a`.
+
+`gate-14602ad78-artifacts.manifest.json` records all nine raw sizes/hashes,
+including exit results, configuration availability and PID/parent/creation
+baselines/observations. At 01:49:10.0072657 UTC all 24 observed identities had
+exited: zero owned roots/wrappers, observed/recursive descendants, new engines
+or owned listeners remained. The 01:49:39.9392046 UTC follow-up was empty.
+Original SSH 35564/50340 retained their creation identities and 55446/55456
+listeners. The parent received explicit all-child release before this guide-only
+evidence edit on a separate branch; delivery remains frozen at `14602ad78`.
+No install, generation, migration, extra suite, fairness repeat, browser, native,
+server or live UOA/provider operation ran. This proves the scoped delivery only,
+not broader canonical acceptance or production promotion.
