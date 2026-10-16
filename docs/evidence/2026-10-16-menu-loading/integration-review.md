@@ -98,6 +98,15 @@ separate Latest latency baseline is claimed, so that baseline checkbox stays ope
 
 ## Evidence and limits
 
+The Channels runner now verifies `/@vite/client` in its first actual
+Playwright-loaded document, matching the reviewed Projects harness boundary.
+The shared `startAdmin` full-HTTP readiness check remains. The redundant
+post-Chromium Node fetch was removed without adding a retry, fallback or ignored
+exception. Controlled Projects diagnostics returned healthy responses through
+pooled and independent requests and did not reproduce the earlier reset; its
+cause remains unproved. Final browser navigation and application assertions
+remain strict.
+
 The prior successful A+B integrated browser output at `def2ae6b0` is preserved
 unchanged in [INTEGRATED-A-INITIAL](INTEGRATED-A-INITIAL/manifest.json). It does
 not replace the final combined-tree run. No production latency gain is claimed.
