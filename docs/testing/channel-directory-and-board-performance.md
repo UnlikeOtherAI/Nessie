@@ -92,3 +92,11 @@ sessions to open Channels, a channel, the board List view and an epic's dialog
 at 1280 and 390 px, including one constrained CPU/network case. It rejects an
 existing server. Both executables assert the allocated database name before
 writing a fixture; neither is invoked by CI.
+
+Pass `--manual-review` to the browser evaluator to retain its final 500-card
+fixture and healthy servers after the automated journeys. It prints only
+resource/user IDs and the release-marker path, never a bearer token. A reviewer
+can issue an in-memory synthetic session using the same local session helper,
+drive the owning routes, then create the named `review-complete` marker. The
+evaluator cleans its exact fixture and stops both servers only after that
+explicit release. The marker records release, not visual acceptance.

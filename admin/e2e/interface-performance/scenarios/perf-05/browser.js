@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
@@ -14,7 +15,7 @@ import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '
 import { RequestLedger } from '../../harness/request-ledger.mjs'
 
 /** Authenticated owning surfaces, real API/database, ordinary Vite hot reload. */
-export const runBrowserEvaluation = async ({ evidence }) => {
+export const runBrowserEvaluation = async ({ evidence, manualReview = false }) => {
   assert.ok(evidence && isAbsolute(evidence), 'Use an absolute durable evidence path')
   assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_05')
   assert.equal(process.env.NESSIE_API_PORT, '6024')
@@ -71,7 +72,9 @@ export const runBrowserEvaluation = async ({ evidence }) => {
         const visibleCard = read.tasks.find((task) => task.id !== s.epicId)
         assert.ok(visibleCard?.title, 'the admitted page must contain an ordinary readable card')
         const channels = await request('/api/channels', token)
-        const detail = await request(`/api/channels/${s.channelId}`, token)
+        const entry = await request(`/api/channels/${s.channelId}`, token)
+        assert.equal(entry.access, 'full')
+        const detail = entry.channel
         assert.equal(channels.find((channel) => channel.id === s.channelId)?.lastMessageAt, detail.lastMessageAt)
         assert.ok(!channels.some((channel) => channel.teamId === s.foreignTeamId))
         for (const viewport of ['desktop', 'phone']) {
@@ -121,6 +124,17 @@ export const runBrowserEvaluation = async ({ evidence }) => {
           } finally { await context.close() }
         }
       }
+      if (manualReview && count === 500) {
+        report.manualReview = { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId,
+          channelId: s.channelId, boardId: s.board.id, epicId: s.epicId, memberId: s.outsiderId, adminId: s.adminId,
+          adminUrl: ADMIN_URL, apiUrl: API_URL, releaseFile: resolve(evidence, 'review-complete') }
+        await writeFile(resolve(evidence, 'browser.json'), `${JSON.stringify(report, null, 2)}\n`)
+        console.log(`PERF05_MANUAL_REVIEW_READY ${JSON.stringify(report.manualReview)}`)
+        // Keep this exact fixture and both owning servers until the reviewer
+        // explicitly releases them. The marker carries no session material.
+        while (!existsSync(report.manualReview.releaseFile)) await new Promise((done) => setTimeout(done, 1000))
+        report.manualReview.releasedAt = new Date().toISOString()
+      }
       await fixture.cleanup()
       fixture = null
     }
@@ -137,5 +151,6 @@ export const runBrowserEvaluation = async ({ evidence }) => {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const flag = process.argv.indexOf('--evidence')
-  await runBrowserEvaluation({ evidence: flag < 0 ? undefined : process.argv[flag + 1] })
+  await runBrowserEvaluation({ evidence: flag < 0 ? undefined : process.argv[flag + 1],
+    manualReview: process.argv.includes('--manual-review') })
 }
