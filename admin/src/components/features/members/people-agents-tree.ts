@@ -12,13 +12,13 @@ import type { AgentRecord } from '../../../lib/api-client'
  * structure — see docs/plans/2026-08-29-people-and-their-agents.md.
  */
 
-export type PeopleAgentsPerson = {
-  member: TeamMemberRecord
+export type PeopleAgentsPerson<TMember extends { userId?: string } = TeamMemberRecord> = {
+  member: TMember
   agents: AgentRecord[]
 }
 
-export type PeopleAgentsTree = {
-  people: PeopleAgentsPerson[]
+export type PeopleAgentsTree<TMember extends { userId?: string } = TeamMemberRecord> = {
+  people: PeopleAgentsPerson<TMember>[]
   /**
    * Agents nobody stewards. A deliberate state rather than only missing
    * history: a null owner is "team-owned", and every member entitled to such an
@@ -49,11 +49,11 @@ const isSystemAgent = (agent: AgentRecord): boolean =>
 const isSpawnedWorker = (agent: AgentRecord): boolean =>
   Boolean(agent.parentAgentId)
 
-export const buildPeopleAgentsTree = (
-  members: readonly TeamMemberRecord[],
+export const buildPeopleAgentsTree = <TMember extends { userId?: string }>(
+  members: readonly TMember[],
   agents: readonly AgentRecord[],
   input: { pausedPrivateAgentCount?: number } = {},
-): PeopleAgentsTree => {
+): PeopleAgentsTree<TMember> => {
   const byOwner = new Map<string, AgentRecord[]>()
   const teamOwned: AgentRecord[] = []
   const system: AgentRecord[] = []

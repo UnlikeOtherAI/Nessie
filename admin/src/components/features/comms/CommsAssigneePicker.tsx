@@ -65,11 +65,12 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
     for (const person of people) {
       if (person.id === myId && canTakeIt) continue
       const state = presenceOf(person.id)?.state ?? 'offline'
+      const name = person.displayName ?? t('common:unknownUser')
       items.push({
-        kind: 'radio', id: person.id, label: person.displayName, checked: person.id === holder,
+        kind: 'radio', id: person.id, label: name, checked: person.id === holder,
         leading: (
           <>
-            {avatar(person.id, person.displayName, 20)}
+            {avatar(person.id, name, 20)}
             <span className="sr-only">{t(`dashboard.members.status.${state}`)}</span>
           </>
         ),
@@ -81,7 +82,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       onSelect: () => { if (holder !== null) assign(null) },
     })
   }
-  const holderName = conversation.assignedUserLabel ?? ''
+  const holderName = conversation.assignedUserLabel ?? t('common:unknownUser')
   const face = holder
     ? avatar(holder, holderName, 20, 'var(--main)')
     : <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
