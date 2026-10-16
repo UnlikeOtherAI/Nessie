@@ -1,0 +1,211 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { hostname } from 'node:os'
+import { isAbsolute, resolve } from 'node:path'
+import { performance } from 'node:perf_hooks'
+import { pathToFileURL } from 'node:url'
+import { Prisma, PrismaClient } from '@prisma/client'
+import { canUserReadRunDerivedRecord, createRunDerivedRecordReader } from '../../../../../packages/runtime/src/run-disclosure.ts'
+import { loadUnreadCountsByThread, unreadMessagePredicate } from '../../../../../packages/team-admin/src/message-unread.ts'
+import { loadLastMessageAtByChannel } from '../../../../../packages/team-admin/src/channel-records.ts'
+import { seedDirectoryBoardPerformance } from '../../../../../api/test/directory-board-performance-fixture.ts'
+import { createDatabaseMeasurement } from '../../harness/database-measurement.mjs'
+
+const percentile = (values, fraction) => values.slice().sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1]
+const summary = (values) => ({ n: values.length, median: percentile(values, 0.5), p95: percentile(values, 0.95) })
+const json = (value) => JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? Number(item) : item, 2)
+const oldUnread = (threadId, userId) => Prisma.sql`
+  SELECT t.id AS thread_id, COUNT(m.id) FILTER (WHERE ${unreadMessagePredicate(userId)}) AS unread_count
+  FROM threads t LEFT JOIN messages m ON m.thread_id = t.id
+  LEFT JOIN thread_read_states trs ON trs.thread_id = m.thread_id AND trs.user_id = ${userId}::uuid
+  LEFT JOIN message_conversation_read_states mcrs ON mcrs.user_id = ${userId}::uuid
+    AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
+  WHERE t.id = ${threadId}::uuid GROUP BY t.id
+`
+const oldRecency = (channelId) => Prisma.sql`
+  SELECT t.channel_id, MAX(m.created_at) AS last_message_at
+  FROM messages m JOIN threads t ON t.id = m.thread_id
+  WHERE t.channel_id = ${channelId}::uuid GROUP BY t.channel_id
+`
+
+/** Real isolated PostgreSQL work/count evaluation. Elapsed tunnel time is not API latency. */
+export const runDatabaseEvaluation = async ({ evidence }) => {
+  assert.ok(evidence && isAbsolute(evidence), 'Use an absolute durable evidence path')
+  assert.ok(process.env.DATABASE_URL, 'Export the dedicated database privately')
+  assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_05')
+  const connection = new URL(process.env.DATABASE_URL)
+  connection.searchParams.set('connection_limit', '4')
+  connection.searchParams.set('pool_timeout', '60')
+  const prisma = new PrismaClient({ datasources: { db: { url: connection.toString() } },
+    log: [{ emit: 'event', level: 'query' }] })
+  const meter = createDatabaseMeasurement(prisma)
+  let captured = []
+  let capture = false
+  prisma.$on('query', (event) => {
+    if (capture && (event.query.includes('unread_count') || event.query.includes('last_message_at'))) {
+      captured.push({ sql: event.query, params: JSON.parse(event.params) })
+    }
+  })
+  const report = { schemaVersion: 1, host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'],
+    { encoding: 'utf8' }).trim(), proof: 'real-postgres-service-read', recordedAt: new Date().toISOString(),
+  connectionLimit: 4, channels: [], cards: [], indexes: [], limitations: [
+    'Database transport uses the scoped Maxis-to-Minis SSH tunnel; elapsed client time is not API latency.',
+    'SQL execution medians/p95 use five warmups and 30 alternating EXPLAIN ANALYZE samples per query pair.',
+    'Card counts use one warmed sample per path. Pool acquisition probes are separate from query counts.',
+    'Local-install service authorization; live UOA and HTTP admission are covered separately.',
+  ] }
+  const explain = (query) => prisma.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query.sql}`, ...query.params)
+  const planOf = (result) => result[0]['QUERY PLAN'][0]
+  const cleanups = []
+  const persist = async () => {
+    await mkdir(evidence, { recursive: true })
+    await writeFile(resolve(evidence, 'database.json'), `${json(report)}\n`)
+  }
+  try {
+    for (const count of [50, 500]) {
+      const s = await seedDirectoryBoardPerformance(prisma, count)
+      cleanups.push(s.cleanup)
+      const own = s.rows.filter((row) => row.kind !== 8)
+      const runIds = own.map((row) => row.kind === 9 ? null : row.runId)
+      const baseline = () => Promise.all(runIds.map((runId) => canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
+      const candidate = () => createRunDerivedRecordReader(prisma, s.viewer()).readMany(runIds)
+      const expected = own.map((row) => [0, 2, 6, 9].includes(row.kind))
+      for (const read of [baseline, candidate]) assert.deepEqual(await read(), expected)
+      const before = await meter.measure(baseline)
+      const after = await meter.measure(candidate)
+      assert.deepEqual(before.value, after.value)
+      const probes = { baseline: [], candidate: [] }
+      for (let sample = 0; sample < 5; sample++) for (const [name, read] of sample % 2
+        ? [['candidate', candidate], ['baseline', baseline]] : [['baseline', baseline], ['candidate', candidate]]) {
+        const reading = read()
+        const started = performance.now()
+        const acquiring = prisma.$transaction(async () => performance.now() - started)
+        const [, wait] = await Promise.all([reading, acquiring])
+        probes[name].push(wait)
+      }
+      report.cards.push({ count, comparedCards: own.length, distinctRuns: own.filter((row) => row.kind !== 9).length,
+        foreignRunReferences: s.rows.filter((row) => row.kind === 8).length,
+        baseline: before.measurement, candidate: after.measurement,
+        poolAcquisitionProbeMs: { baseline: summary(probes.baseline), candidate: summary(probes.candidate) },
+        decisionBytes: { baseline: Buffer.byteLength(JSON.stringify(before.value)),
+          candidate: Buffer.byteLength(JSON.stringify(after.value)) } })
+      if (count === 500) await investigateIndexes(prisma, s, report)
+      await persist()
+      console.log(`PERF-05 ${count} cards: SQL ${before.measurement.queryCount} -> ${after.measurement.queryCount}`)
+    }
+    const s = await seedDirectoryBoardPerformance(prisma, 50)
+    cleanups.push(s.cleanup)
+    const roots = Array.from({ length: 100 }, () => randomUUID())
+    const start = new Date('2026-10-16T08:00:00Z')
+    await prisma.message.createMany({ data: roots.map((id) => ({ id, threadId: s.threadId,
+      role: 'user', userId: s.insiderId, content: 'Synthetic root', createdAt: start })) })
+    for (const scale of [1000, 10000, 100000]) {
+      const existing = scale === 1000 ? 0 : scale / 10
+      await prisma.$executeRaw(Prisma.sql`
+        INSERT INTO messages (id, thread_id, root_message_id, role, content, created_at)
+        SELECT gen_random_uuid(), ${s.threadId}::uuid,
+          (ARRAY[${Prisma.join(roots.map((id) => Prisma.sql`${id}::uuid`))}])[1 + (seq % 100)],
+          'assistant', 'Synthetic historical reply', ${start}::timestamp + seq * interval '1 millisecond'
+        FROM generate_series(${existing + 1}::int, ${scale}::int) seq
+      `)
+      const cursor = new Date(start.getTime() + scale * 0.99)
+      await prisma.threadReadState.upsert({ where: { threadId_userId: { threadId: s.threadId, userId: s.outsiderId } },
+        create: { threadId: s.threadId, userId: s.outsiderId, lastReadAt: cursor }, update: { lastReadAt: cursor } })
+      for (const [index, rootMessageId] of roots.slice(0, 10).entries()) {
+        const lastReadAt = new Date(start.getTime() + scale * (index === 0 ? 0.95 : 0.995))
+        await prisma.messageConversationReadState.upsert({ where: {
+          rootMessageId_userId: { rootMessageId, userId: s.outsiderId } },
+        create: { rootMessageId, userId: s.outsiderId, lastReadAt }, update: { lastReadAt } })
+      }
+      await prisma.$executeRawUnsafe('ANALYZE messages')
+      const beforeUnread = oldUnread(s.threadId, s.outsiderId)
+      const beforeRecency = oldRecency(s.channelId)
+      capture = true
+      captured = []
+      const unread = await loadUnreadCountsByThread(prisma, [s.threadId], s.outsiderId)
+      const recency = await loadLastMessageAtByChannel(prisma, [s.channelId], { includeDeleted: true })
+      await meter.measure(async () => undefined)
+      capture = false
+      const afterUnread = captured.find((query) => query.sql.includes('unread_count'))
+      const afterRecency = captured.find((query) => query.sql.includes('last_message_at'))
+      assert.ok(afterUnread && afterRecency)
+      assert.equal(Number((await prisma.$queryRaw(beforeUnread))[0].unread_count), unread.get(s.threadId))
+      assert.equal((await prisma.$queryRaw(beforeRecency))[0].last_message_at.toISOString(), recency.get(s.channelId))
+      const cell = { messages: scale + roots.length, rootOverrides: 10, unread: unread.get(s.threadId), queries: [] }
+      for (const [name, beforeQuery, afterQuery] of [
+        ['unread', { sql: beforeUnread.text, params: beforeUnread.values }, afterUnread],
+        ['recency', { sql: beforeRecency.text, params: beforeRecency.values }, afterRecency],
+      ]) {
+        const times = { baseline: [], candidate: [] }
+        const plans = {}
+        for (let sample = -5; sample < 30; sample++) for (const [kind, query] of sample % 2
+          ? [['candidate', afterQuery], ['baseline', beforeQuery]] : [['baseline', beforeQuery], ['candidate', afterQuery]]) {
+          const plan = planOf(await explain(query))
+          if (sample >= 0) times[kind].push(plan['Execution Time'])
+          plans[kind] = plan
+        }
+        cell.queries.push({ name, sql: { baseline: beforeQuery.sql, candidate: afterQuery.sql }, plans,
+          executionMs: { baseline: summary(times.baseline), candidate: summary(times.candidate) } })
+      }
+      report.channels.push(cell)
+      await persist()
+      console.log(`PERF-05 ${scale} history rows: cursor/recency equality and plans recorded`)
+    }
+  } finally {
+    for (const cleanup of cleanups.reverse()) await cleanup()
+    await persist()
+    await prisma.$disconnect()
+  }
+}
+
+const investigateIndexes = async (prisma, s, report) => {
+  const explicit = await prisma.board.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, name: 'Explicit performance board' } })
+  const sprint = await prisma.iteration.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, name: 'Performance sprint', position: 0 } })
+  await prisma.task.updateMany({ where: { id: { in: s.rows.slice(0, 100).map((row) => row.id) } },
+    data: { boardId: explicit.id } })
+  await prisma.task.updateMany({ where: { id: { in: s.rows.slice(0, 25).map((row) => row.id) } },
+    data: { iterationId: sprint.id } })
+  await prisma.$executeRawUnsafe('ANALYZE tasks')
+  const pool = (boardId, isDefault) => isDefault
+    ? Prisma.sql`(board_id = ${boardId}::uuid OR board_id IS NULL)` : Prisma.sql`board_id = ${boardId}::uuid`
+  const queries = [
+    ['default including NULL', pool(s.board.id, true), Prisma.empty],
+    ['explicit', pool(explicit.id, false), Prisma.empty],
+    ['explicit sprint', pool(explicit.id, false), Prisma.sql`AND iteration_id = ${sprint.id}::uuid`],
+    ['explicit no sprint', pool(explicit.id, false), Prisma.sql`AND iteration_id IS NULL`],
+  ].map(([name, boardFilter, iteration]) => ({ name, query: Prisma.sql`
+    SELECT * FROM tasks WHERE project_id = ${s.projectId}::uuid AND ${boardFilter} ${iteration}
+    ORDER BY updated_at DESC, id DESC LIMIT 501
+  ` }))
+  const readPlans = async () => {
+    const plans = []
+    for (const { name, query } of queries) plans.push({ name, plan: (await prisma.$queryRawUnsafe(
+      `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query.text}`, ...query.values))[0]['QUERY PLAN'][0] })
+    return plans
+  }
+  report.indexes.push({ candidate: 'existing indexes', plans: await readPlans(), taskRows: 501 })
+  const indexes = [
+    ['perf05_candidate_project_recency', 'project_id, updated_at DESC, id DESC'],
+    ['perf05_candidate_board_recency', 'board_id, updated_at DESC, id DESC'],
+    ['perf05_candidate_board_iteration_recency', 'board_id, iteration_id, updated_at DESC, id DESC'],
+  ]
+  for (const [name, columns] of indexes) {
+    const started = performance.now()
+    await prisma.$executeRawUnsafe(`CREATE INDEX CONCURRENTLY ${name} ON tasks (${columns})`)
+    try {
+      await prisma.$executeRawUnsafe('ANALYZE tasks')
+      const size = await prisma.$queryRawUnsafe('SELECT pg_relation_size($1::regclass) AS bytes', name)
+      report.indexes.push({ candidate: name, columns, createElapsedMs: performance.now() - started,
+        bytes: Number(size[0].bytes), plans: await readPlans() })
+    } finally { await prisma.$executeRawUnsafe(`DROP INDEX CONCURRENTLY ${name}`) }
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const flag = process.argv.indexOf('--evidence')
+  await runDatabaseEvaluation({ evidence: flag < 0 ? undefined : process.argv[flag + 1] })
+}

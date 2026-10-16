@@ -10,6 +10,7 @@ import { boardTaskPoolWhere } from './board-placement.js'
 import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { isUuid } from './task-access.js'
+import { readTicketPermissions, type TicketReadable } from './task-hierarchy-reads.js'
 import {
   cursorFilterKey, parseCursor, searchAnchor, decodeSearchAnchor, encodeSearchAnchor, searchOrder,
   searchCursorWhere, type SearchAnchor, type TicketSearchCursor,
@@ -103,7 +104,7 @@ export type SearchProjectTasksOptions = {
   /** The caller's explicit project entitlement; undefined means all org projects. */
   projectIds?: string[]
   /** Run-derived records pass the caller's canonical disclosure decision here. */
-  isReadable: (task: ProjectTaskRecord) => Promise<boolean>
+  isReadable: TicketReadable<ProjectTaskRecord>
   /** Human paging binds a hidden-candidate continuation to this exact viewer. */
   continuation?: { secret: string; userId: string }
 }
@@ -265,7 +266,7 @@ export const searchProjectTasks = async (
     scanned += tasks.length
     if (tasks.length < take) exhausted = true
     const candidates = tasks.map(mapProjectTask)
-    const permitted = await Promise.all(candidates.map((task) => options.isReadable(task)))
+    const permitted = await readTicketPermissions(candidates, options.isReadable)
     for (const [index, task] of candidates.entries()) {
       if (permitted[index]) readable.push(task)
       if (readable.length > limit) break

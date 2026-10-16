@@ -271,7 +271,7 @@ export const listBoardTasks = async (
       AND: [managed?.where ?? boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
     },
     include: projectTaskInclude,
-    orderBy: { updatedAt: 'desc' },
+    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: options.limit + 1,
   })
   const truncated = tasks.length > options.limit

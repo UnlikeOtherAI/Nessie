@@ -254,6 +254,15 @@ an epic's tickets. Readability is always the caller's callback — the API's
 `canUserReadRunDerivedRecord` (`taskReadableBy`), the worker tools' member gate
 — the precedent `searchProjectTasks`' own `isReadable` set.
 
+The API's `taskReadableBy` also supplies a batch callback. Hierarchy readers
+ask it once for each parent/child collection through `readTicketPermissions`;
+the same request-owned run reader serves cards, epics and progress children.
+Repeated run ids reuse a decision inside that read, while the next request
+resolves live viewer and grantor access again. Native tickets short-circuit.
+The source run's channel is bounded to the selected team independently of the
+ticket's project. Board and ordinary task reads break activity-time ties by
+`id DESC` before the read cap; column placement continues to own render order.
+
 - **A link names only a readable epic of the ticket's own board.** Every read
   — the board read, a ticket's detail, a search page, `GET /api/tasks`, a
   tool's answer — projects `parentTaskId` only when it names a readable
