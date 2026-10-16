@@ -14,7 +14,8 @@ export const CLOSED_PAUSE_MS = 60_000
 export const RETRY_MS = 5_000
 
 export type Poller = {
-  watch(conversation: WebsiteChatConversationRef): void
+  /** Polls from `cursor` — where the conversation's copy ends — or from the beginning when null. */
+  watch(conversation: WebsiteChatConversationRef, cursor?: string | null): void
   stop(): void
   /** Ends a closed-panel pause early. */
   wake(): void
@@ -41,8 +42,12 @@ export const createPoller = (input: {
       wakeSleeper = finish
     })
 
-  const run = async (conversation: WebsiteChatConversationRef, mine: number): Promise<void> => {
-    let cursor: string | null = null
+  const run = async (
+    conversation: WebsiteChatConversationRef,
+    mine: number,
+    from: string | null,
+  ): Promise<void> => {
+    let cursor: string | null = from
     while (mine === generation) {
       try {
         const wait = input.isOpen() ? OPEN_WAIT_MS : CLOSED_WAIT_MS
@@ -60,7 +65,7 @@ export const createPoller = (input: {
   }
 
   return {
-    watch: (conversation) => {
+    watch: (conversation, cursor = null) => {
       if (
         current
         && current.conversationId === conversation.conversationId
@@ -69,7 +74,7 @@ export const createPoller = (input: {
       current = conversation
       generation += 1
       wakeSleeper?.()
-      void run(conversation, generation)
+      void run(conversation, generation, cursor)
     },
     stop: () => {
       current = null

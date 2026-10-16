@@ -10,6 +10,7 @@ const message = (id: string, author: WebsiteChatMessage['author'], authorName: s
 const conversation = (messages: WebsiteChatMessage[]): WebsiteChatConversation => ({
   conversationId: 'c1',
   visitorToken: 't1',
+  cursor: null,
   state: 'open',
   handling: 'agent',
   messages,

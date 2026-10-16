@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { WEBSITE_CHAT_MARKS, type WebsiteChatIcon, type WebsiteChatMark } from '@nessie/schemas'
-import { WEBSITE_CHAT_MARK_PATHS } from '@nessie/website-chat'
+import { WEBSITE_CHAT_MARK_PATHS, textOnAccent } from '@nessie/website-chat'
 
 import { Icon } from '../../../primitives/icons'
 import { EmojiField } from '../../../shared/EmojiField'
-import { markForeground } from './website-chat-snippet'
 
 /**
  * The bubble's mark: the six the widget draws, painted on the chosen colour
@@ -18,7 +17,7 @@ export const WebsiteChatMarkPicker = ({ accent, onChange, value }: {
   value: WebsiteChatIcon
 }) => {
   const { t } = useTranslation('websiteChat')
-  const foreground = markForeground(accent)
+  const foreground = textOnAccent(accent)
   const choose = (name: WebsiteChatMark) => onChange({ kind: 'mark', name })
   return (
     <div className="flex flex-wrap items-center gap-2">

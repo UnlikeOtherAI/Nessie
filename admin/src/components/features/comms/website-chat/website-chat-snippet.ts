@@ -34,21 +34,6 @@ export const isHttpUrl = (value: string): boolean => {
   }
 }
 
-/**
- * The widget's own rule for what it writes on the accent: white, or the
- * near-black when the colour is light enough that white would vanish on it.
- * Drawn here too so the mark picker paints each choice as the bubble will.
- */
-export const markForeground = (accent: string): string => {
-  const channel = (hex: string): number => {
-    const value = parseInt(hex, 16) / 255
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-  }
-  const luminance = 0.2126 * channel(accent.slice(1, 3)) + 0.7152 * channel(accent.slice(3, 5))
-    + 0.0722 * channel(accent.slice(5, 7))
-  return luminance > 0.55 ? '#0b172a' : '#ffffff'
-}
-
 /** "5 minutes ago", in the reader's language, for a moment on the page. */
 export const describeMomentAgo = (iso: string, locale: string, now = Date.now()): string => {
   const seconds = Math.round((Date.parse(iso) - now) / 1000)

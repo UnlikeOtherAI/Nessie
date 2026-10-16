@@ -146,7 +146,7 @@ export const WIDGET_STYLES = `
 .powered a:hover { text-decoration: underline; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-@container (max-width: 479px) {
+@container (max-width: 419px) {
   .nc[data-corner] .panel { inset: 0; width: auto; max-width: none; height: auto; border-radius: 0;
     transform-origin: center bottom; }
   .nc[data-open="true"] .bubble { visibility: hidden; }

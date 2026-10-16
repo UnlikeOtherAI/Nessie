@@ -75,5 +75,7 @@ export type DemoScript = readonly DemoScriptTurn[]
 export { mountWebsiteChat } from './widget/mount.js'
 /** The six marks as path data on a 24 × 24 grid, drawn as 2 px outline strokes; the admin's picker draws the same. */
 export { WEBSITE_CHAT_MARK_PATHS } from './widget/marks.js'
+/** White, or the near-black, on a given accent; the admin's picker paints its choices with the same rule. */
+export { textOnAccent } from './widget/contrast.js'
 export { createApiTransport } from './transport/api.js'
 export { createDemoTransport, DEFAULT_DEMO_SCRIPT } from './transport/demo.js'

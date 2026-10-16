@@ -18,8 +18,7 @@ import type { WebsiteChatEditor } from './useWebsiteChatEditor'
 export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor }) => {
   const { t } = useTranslation('websiteChat')
   const intake = editor.draft.intake
-  const set = (partial: Partial<WebsiteChatIntake>, timing: 'now' | 'rest' = 'now') =>
-    editor.change('intake', partial, timing)
+  const set = (partial: Partial<WebsiteChatIntake>) => editor.change('intake', partial)
   const asks = WebsiteChatAskSchema.options.map((value) => ({ label: t(`intake.asks.${value}`), value }))
   const askStrip = (field: 'name' | 'email', value: WebsiteChatAsk) => (
     <TabBar
@@ -44,7 +43,7 @@ export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor
           <Switch
             checked={consent.required}
             label={t('intake.consent')}
-            onChange={(required) => set({ consent: { ...consent, required } })}
+            onChange={(required) => editor.changeConsent({ required })}
           />
         </SettingsRow>
         {consent.required ? (
@@ -53,7 +52,7 @@ export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor
               <TextSetting
                 label={t('intake.consentText')}
                 maxLength={300}
-                onCommit={(text) => set({ consent: { ...consent, text: text.trim() } }, 'rest')}
+                onCommit={(text) => editor.changeConsent({ text: text.trim() }, 'rest')}
                 onFlush={editor.flush}
                 rule={t('look.required')}
                 validate={(value) => value.trim().length > 0}
@@ -64,7 +63,7 @@ export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor
               <TextSetting
                 inputMode="url"
                 label={t('intake.consentUrl')}
-                onCommit={(value) => set({ consent: { ...consent, url: value.trim() || null } }, 'rest')}
+                onCommit={(value) => editor.changeConsent({ url: value.trim() || null }, 'rest')}
                 onFlush={editor.flush}
                 placeholder="https://"
                 rule={t('intake.consentUrlInvalid')}

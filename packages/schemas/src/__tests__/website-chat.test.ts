@@ -42,6 +42,12 @@ describe('website chat contract', () => {
     }
   })
 
+  it('links the terms to a web address only', () => {
+    assert.ok(WebsiteChatIntakeSchema.safeParse({ consent: { required: true, text: 'Agree?', url: 'https://x.test/terms' } }).success)
+    assert.equal(WebsiteChatIntakeSchema.safeParse({ consent: { required: true, text: 'Agree?', url: 'javascript:alert(1)' } }).success, false)
+    assert.equal(WebsiteChatIntakeSchema.safeParse({ consent: { required: true, text: 'Agree?', url: 'data:text/html,hi' } }).success, false)
+  })
+
   it('refuses a patch that names what it does not own', () => {
     assert.ok(WebsiteChatWidgetPatchSchema.safeParse({ revision: 3, appearance: { accent: '#ff2e8b' } }).success)
     assert.ok(WebsiteChatWidgetPatchSchema.safeParse({ revision: 3, answerSources: [{ spaceId: 'x' }] }).success === false)

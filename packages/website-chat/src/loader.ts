@@ -1,4 +1,4 @@
-import { bootLoader, type NessieChatGlobal } from './loader/boot.js'
+import { bootLoader, storageOrNone, type NessieChatGlobal } from './loader/boot.js'
 import { createApiTransport } from './transport/api.js'
 import { mountWebsiteChat } from './widget/mount.js'
 
@@ -27,7 +27,7 @@ void bootLoader({
       config,
       transport,
       pageUrl: location.href,
-      storage: localStorage,
+      storage: storageOrNone(window),
     }),
   info: (line) => console.info(line),
 })
