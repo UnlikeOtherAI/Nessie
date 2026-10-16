@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { loadCatalog, translationNamespaces } from '../src/i18n/catalogs'
+import { catalogLoaders, loadCatalog, translationNamespaces } from '../src/i18n/catalogs'
 import i18n, { initializeLocalization, prepareLanguage } from '../src/i18n/i18n'
 import { LANGUAGES } from '../src/i18n/languages'
 
@@ -8,6 +8,19 @@ test('catalog loading deduplicates concurrent callers for the same language', as
   const first = loadCatalog('it')
   assert.equal(first, loadCatalog('it'))
   assert.equal((await first).channels.messageFeed.today, 'Oggi')
+})
+
+test('an unavailable language chunk can be retried without changing the active language', async () => {
+  const original = catalogLoaders.it
+  const previous = i18n.language
+  catalogLoaders.it = async () => { throw new Error('Synthetic offline chunk') }
+  try {
+    await assert.rejects(prepareLanguage('it'), /Synthetic offline chunk/)
+    assert.equal(i18n.language, previous)
+  } finally {
+    catalogLoaders.it = original
+  }
+  assert.equal((await loadCatalog('it')).channels.messageFeed.today, 'Oggi')
 })
 
 test('all seven languages load completely before the visible language changes', async () => {

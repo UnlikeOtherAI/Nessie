@@ -75,14 +75,27 @@ const openDescription = async (page) => {
   return editor
 }
 const openShellTicket = async (page) => {
-  await page.getByRole('button', { name: 'Create new', exact: true }).filter({ visible: true }).first().click()
-  await page.getByRole('button', { name: /Ticket Add a ticket to a project board/ }).click()
+  if (page.viewportSize().width < 640) {
+    await page.waitForFunction(() => typeof window.__nessieCreateFromPhoneMenu === 'function')
+    await page.evaluate(() => window.__nessieCreateFromPhoneMenu('ticket'))
+  } else {
+    await page.getByRole('button', { name: 'Create new', exact: true }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: /Ticket Add a ticket to a project board/ }).click()
+  }
   await dialog(page).waitFor()
 }
 
 export const scenarios = [
   { id: 'perf-01-shell-ticket-draft-upload', ticket: 'PERF-01', fixtureMode: 'mock-http',
-    description: 'Create-menu ticket retains a dismissed description/image draft and submits it once', prepare,
+    description: 'Desktop/native-phone Create ticket retains a dismissed description/image draft and submits it once',
+    prepare: async (input) => {
+      const fixture = await prepare(input)
+      if (input.viewport === 'phone') await input.context.addInitScript(() => {
+        window.ReactNativeWebView = { postMessage: () => undefined }
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
+      })
+      return fixture
+    },
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, `/channels/${channels[0].id}`)
       await page.getByText('A ticket from this conversation', { exact: true }).waitFor()
@@ -114,7 +127,11 @@ export const scenarios = [
     description: `${doorway} ticket edits through the shared dialog/editor`, prepare,
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, doorway === 'board' ? `/projects/${ids.project}/board` : `/channels/${channels[0].id}`)
-      await page.getByRole('button', { name: 'Open Performance ticket 1', exact: true }).first().click()
+      if (doorway === 'board') {
+        await page.locator('[data-kanban-card]').filter({ hasText: 'Performance ticket 1' }).first().click()
+      } else {
+        await page.getByRole('button', { name: 'Open Performance ticket 1', exact: true }).first().click()
+      }
       await dialog(page).waitFor()
       const editor = await openDescription(page)
       await editor.fill(`Description edited from ${doorway}`)
