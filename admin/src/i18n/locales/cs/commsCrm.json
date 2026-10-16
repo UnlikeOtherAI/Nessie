@@ -107,10 +107,11 @@
     "alsoOn": "Také přes: {{channels}}"
   },
   "contacts": {
-    "title": "Kontakty",
-    "tableLabel": "Kontakty",
-    "search": "Hledat kontakty",
+    "title": "Lidé",
+    "tableLabel": "Lidé",
+    "search": "Hledat lidi",
     "searchPlaceholder": "Jména, adresy a čísla",
+    "searchPlaceholderCrm": "Jména, e-maily a telefonní čísla",
     "team": "Tým",
     "allTeams": "Všechny týmy",
     "sort": {
@@ -128,14 +129,7 @@
       "lifecycle": "Fáze životního cyklu",
       "email": "E-mail",
       "phone": "Telefon",
-      "crm": "CRM",
       "open": "Otevřené"
-    },
-    "crm": {
-      "linked": "Propojeno",
-      "notLinked": "Nepropojeno",
-      "suggested": "Navrženo",
-      "recordOnly": "Jen záznam"
     },
     "unavailable": "Nedostupné",
     "noChannels": "Žádné kanály",
@@ -149,9 +143,11 @@
       "endpoint": "Přišlo přes {{name}}",
       "unknownAccount": "účet, který nevidíte"
     },
-    "empty": "Zatím žádné kontakty. Kontakt je každý, kdo napíše na připojený kanál, nebo někdo, koho přidáte.",
+    "empty": "Zatím tu nikdo není. Přidejte lidi ručně, nebo importujte seznam.",
+    "emptyNoCrm": "Zatím žádné kontakty. Kontakt je každý, kdo napíše na připojený kanál. Jeho údaje uchovávají záznamy o zákaznících.",
     "connectChannel": "Připojit kanál",
     "noMatch": "Žádné kontakty neodpovídají. Hledá se ve jménech z kanálů, adresách a číslech.",
+    "noMatchCrm": "Ve vašem CRM nikdo neodpovídá. Hledá se podle jmen, e-mailů a telefonních čísel.",
     "loadFailed": "Kontakty se nepodařilo načíst.",
     "retry": "Zkusit znovu"
   },
@@ -343,13 +339,6 @@
       "businesses": "Firma, které prodáváte: zájemce nebo klient. Její lidé a místa se k ní propojí.",
       "location": "Místo, které firma má: obchod, kancelář, provozovna."
     }
-  },
-  "records": {
-    "title": "Záznamy",
-    "empty": "Zatím žádné záznamy. Přidejte kontakt nebo naimportujte seznam.",
-    "loadFailed": "Záznamy se nepodařilo načíst.",
-    "unavailable": "Záznamy nejsou dostupné pro: {{teams}}.",
-    "chooseTeamToContinue": "Vyberte tým, abyste viděli další stránky jeho záznamů."
   },
   "businesses": {
     "title": "Firmy",
@@ -970,8 +959,8 @@
       "forbidden": "Importovat z HubSpotu může jen vlastník nebo správce týmu.",
       "which": "Které kontakty",
       "all": "Všechny kontakty",
-      "sameCrm": "Vaše kontakty z HubSpotu už v Nessie jsou, v části Záznamy. Není co importovat.",
-      "openRecords": "Otevřít Záznamy"
+      "sameCrm": "Vaše kontakty z HubSpotu už v Nessie jsou, v části Lidé. Není co importovat.",
+      "openPeople": "Otevřít Lidi"
     },
     "paste": {
       "label": "Text, ve kterém jsou lidé",
@@ -1109,7 +1098,18 @@
     },
     "empty": "V tomto seznamu zatím nikdo není.",
     "gone": "Tento seznam už neexistuje.",
-    "openAll": "Otevřít všechny kontakty",
+    "openAll": "Otevřít Lidi",
     "addTo": "Přidat lidi do seznamu {{list}}"
+  },
+  "unlinked": {
+    "title": "Zatím nejsou v CRM",
+    "description": "Napsali vám, ale ve vašem CRM pro ně zatím není žádná osoba. Propojte každého se správnou osobou, nebo ji vytvořte.",
+    "link": "Propojit",
+    "create": "Vytvořit osobu",
+    "showAll": "Zobrazit všechny ({{count}})",
+    "maybe": "Možná <strong>{{name}}</strong> ({{provider}})",
+    "search": "Hledat kontakty",
+    "empty": "Každý, kdo vám napsal, už je ve vašem CRM.",
+    "linkFailed": "Osoba je v CRM, ale kontakt {{contact}} se s ní nepodařilo propojit. Vyberte ji zde a dokončete to."
   }
 }

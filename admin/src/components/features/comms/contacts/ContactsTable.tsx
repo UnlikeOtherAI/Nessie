@@ -1,4 +1,4 @@
-import type { CommsContactListRow } from '@nessie/schemas'
+import type { CommsContactListRow, CommsCustomerKey } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -7,6 +7,7 @@ import type { CommsTeam } from '../../../../facades/comms/teams'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { commsInboxPath } from '../inbox-criteria'
+import { contactPath } from './contact-presentation'
 import { ProviderMarks } from './ProviderMarks'
 
 type Row = CommsContactListRow
@@ -25,13 +26,16 @@ export const contactRowRecordId = (row: Row): string | null =>
   row.kind === 'record' ? row.record.key.recordId
     : row.kind === 'missing' ? row.key.recordId : row.recordLink?.key.recordId ?? null
 
-const contactPath = (id: string, link = false) =>
-  `/comms/customers/${encodeURIComponent(id)}${link ? '?link=1' : ''}`
+const personPath = ({ provider, recordId, teamId }: CommsCustomerKey) =>
+  `/comms/customers/${provider}/${encodeURIComponent(teamId)}/${encodeURIComponent(recordId)}`
 
-const recordPath = (row: Extract<Row, { kind: 'record' }>) => {
-  const { provider, recordId, teamId } = row.record.key
-  return `/comms/customers/${provider}/${encodeURIComponent(teamId)}/${encodeURIComponent(recordId)}`
-}
+/**
+ * Where a row's name opens: the person's page whenever there is a person to
+ * open (plan §4), the contact's own page for a contact with none.
+ */
+const rowPath = (row: Exclude<Row, { kind: 'missing' }>): string =>
+  row.kind === 'record' ? personPath(row.record.key)
+    : row.recordLink?.status === 'ready' ? personPath(row.recordLink.key) : contactPath(row.id)
 
 /** One thing a row offers beyond opening it: joining a list, or leaving the one on screen. */
 export type ContactRowAction = {
@@ -42,23 +46,34 @@ export type ContactRowAction = {
   onPress: (row: Row, name: string) => void
 }
 
+/** A team as the table names it; a CRM record's key carries the team's id in the CRM. */
+export type ContactsTableTeam = CommsTeam & { externalTeamId?: string | null }
+
 /**
- * The Contacts table (surfaces.md §2): one row per person, or — in a
- * lifecycle stage or a list — per CRM record, joined to its contact when one
- * is linked. The column set is the same for all; the row's kind decides each
- * cell. A list member the reader's CRM access hides, or the CRM cannot give
- * right now, keeps its row and says which, so a list never looks shorter than
- * it is. Below `sm` every column but Open folds into the name cell.
+ * The People table (docs/plans/2026-10-16-clients-people-list.md §1): one row
+ * per CRM person, joined to the contact whose record link names it — a person
+ * nobody has written as yet says so in Channels — or, without a CRM and in
+ * Not in your CRM yet, one per contact. The column set is the same for all;
+ * the row's kind decides each cell. A list member the reader's CRM access
+ * hides, or the CRM cannot give right now, keeps its row and says which, so a
+ * list never looks shorter than it is. Below `sm` every column but Open folds
+ * into the name cell, and the row's actions with it.
  */
-export const ContactsTable = ({ action, empty, loading, rows, teams }: {
-  action?: ContactRowAction | undefined
+export const ContactsTable = ({ actions = [], empty, label, loading, note, rows, teams }: {
+  /** What a row offers beyond opening it, each where it applies. */
+  actions?: ContactRowAction[]
   empty: ReactNode
+  /** The table's name for assistive technology. */
+  label: string
   loading: boolean
+  /** A line under a row's name, where the row has one to say. */
+  note?: (row: Row) => ReactNode
   rows: Row[]
-  teams: CommsTeam[]
+  teams: ContactsTableTeam[]
 }) => {
   const { t } = useTranslation('commsCrm')
-  const teamName = (teamId: string) => teams.length > 1 ? teams.find((team) => team.id === teamId)?.name : undefined
+  const teamName = (teamId: string) => teams.length > 1
+    ? teams.find((team) => team.id === teamId || team.externalTeamId === teamId)?.name : undefined
   const nameOf = (row: Row): string => row.kind === 'contact' ? row.label
     : row.kind === 'record' ? row.record.displayName : t(`lists.missing.${row.status}`)
 
@@ -72,25 +87,22 @@ export const ContactsTable = ({ action, empty, loading, rows, teams }: {
     (row.kind === 'record' ? row.record.emails[0] : row.kind === 'contact' ? row.email : null) ?? DASH
   const phone = (row: Row) =>
     (row.kind === 'record' ? row.record.phones[0] : row.kind === 'contact' ? row.phone : null) ?? DASH
-  const crmLabel = (row: Row): string => row.kind !== 'contact' ? t('contacts.crm.recordOnly')
-    : row.recordLink ? t('contacts.crm.linked')
-      : row.hasOpenSuggestion ? t('contacts.crm.suggested') : t('contacts.crm.notLinked')
-  const crm = (row: Row): ReactNode => row.kind === 'contact' && !row.recordLink ? (
-    <Link className="text-[color:var(--lnk)] hover:underline" to={contactPath(row.id, true)}>{crmLabel(row)}</Link>
-  ) : crmLabel(row)
   const channels = (row: Row): ReactNode => row.kind === 'contact'
     ? <ProviderMarks channels={row.channels} />
     : <span className="text-[color:var(--tx3)]">{t('contacts.noChannels')}</span>
-  const actionButton = (row: Row, className: string): ReactNode => action?.applies(row) ? (
-    <button
-      aria-label={t('lists.rowAction', { action: action.label, name: nameOf(row) })}
-      className={className}
-      onClick={() => action.onPress(row, nameOf(row))}
-      type="button"
-    >
-      {action.label}
-    </button>
-  ) : null
+  const actionButtons = (row: Row, className: string): ReactNode => actions
+    .filter((action) => action.applies(row))
+    .map((action) => (
+      <button
+        aria-label={t('lists.rowAction', { action: action.label, name: nameOf(row) })}
+        className={className}
+        key={action.label}
+        onClick={() => action.onPress(row, nameOf(row))}
+        type="button"
+      >
+        {action.label}
+      </button>
+    ))
 
   const nameCell = (row: Row) => {
     const label = nameOf(row)
@@ -111,21 +123,21 @@ export const ContactsTable = ({ action, empty, loading, rows, teams }: {
           ) : (
             <Link
               className="block truncate font-medium text-[color:var(--tx)] hover:underline"
-              to={row.kind === 'contact' ? contactPath(row.id) : recordPath(row)}
+              to={rowPath(row)}
             >
               {label}
             </Link>
           )}
           {team ? <div className="truncate text-xs text-[color:var(--tx3)]">{team}</div> : null}
+          {note?.(row) ?? null}
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[color:var(--tx3)] sm:hidden">
             {row.kind === 'missing' ? null : (
               <>
                 {channels(row)}
-                <span>{crm(row)}</span>
                 {folded.map((value) => <span className="min-w-0 max-w-full truncate" key={value}>{value}</span>)}
               </>
             )}
-            {actionButton(row, 'text-[color:var(--lnk)] hover:underline')}
+            {actionButtons(row, 'text-[color:var(--lnk)] hover:underline')}
           </div>
         </div>
       </div>
@@ -134,7 +146,7 @@ export const ContactsTable = ({ action, empty, loading, rows, teams }: {
 
   const truncated = (value: string) => <span className="block truncate" title={value}>{value}</span>
   // A fixed layout: Name and Email share what the fixed columns leave, and a
-  // long address truncates rather than pushing CRM and Open off the table.
+  // long address truncates rather than pushing Phone and Open off the table.
   const columns: Array<DataTableColumn<Row>> = [
     { header: t('contacts.columns.name'), key: 'name', render: nameCell },
     {
@@ -151,10 +163,6 @@ export const ContactsTable = ({ action, empty, loading, rows, teams }: {
       render: (row) => truncated(phone(row)),
     },
     {
-      header: t('contacts.columns.crm'), key: 'crm', secondary: true, width: '7rem',
-      render: (row) => row.kind === 'missing' ? null : crm(row),
-    },
-    {
       align: 'right', header: t('contacts.columns.open'), key: 'open', width: '4.5rem',
       render: (row) => row.kind === 'contact' && row.openConversations > 0 ? (
         <Link
@@ -166,10 +174,14 @@ export const ContactsTable = ({ action, empty, loading, rows, teams }: {
         </Link>
       ) : null,
     },
-    ...(action ? [{
-      align: 'right' as const, compact: true, header: action.label, headerSrOnly: true, key: 'action', secondary: true,
-      width: '7.5rem',
-      render: (row: Row) => actionButton(row, 'admin-button admin-button-secondary admin-button-compact'),
+    ...(actions.length > 0 ? [{
+      align: 'right' as const, compact: true, header: actions.map((action) => action.label).join(', '),
+      headerSrOnly: true, key: 'action', secondary: true, width: actions.length > 1 ? '13rem' : '7.5rem',
+      render: (row: Row) => (
+        <span className="inline-flex justify-end gap-1.5">
+          {actionButtons(row, 'admin-button admin-button-secondary admin-button-compact')}
+        </span>
+      ),
     }] : []),
   ]
 
@@ -178,7 +190,7 @@ export const ContactsTable = ({ action, empty, loading, rows, teams }: {
       columns={columns}
       empty={empty}
       expandable={false}
-      label={t('contacts.tableLabel')}
+      label={label}
       layout="fixed"
       loading={loading}
       rowKey={rowKey}
