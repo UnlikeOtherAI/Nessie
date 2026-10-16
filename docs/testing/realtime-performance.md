@@ -3,22 +3,26 @@
 PERF-07 starts from product/evaluator commit `688a1d2d5`. Its owning surfaces
 are the existing project board, dashboard and retained navigation layers;
 replay recovery belongs to the shell's existing shared event stream. No new
-product doorway is proposed. This document records an audit and verification
-design, not completed execution or an admitted board delta protocol.
+product doorway is proposed. This document records source checkpoints and
+controlled admin results separately from pending real API/DB/browser evidence.
+No board delta protocol is admitted.
 
 The exclusive worktree is `perf-20261016-07-realtime-boards`, branch
 `perf/20261016-07-realtime-boards`, with API/admin ports `6054`/`6055` and dedicated
 database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
 the checkout at `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07`.
-Portable execution is reserved on Maxis; no installs, migrations, tests, builds,
-servers or timing runs have started for this ticket.
+Portable execution is reserved on Maxis. A granted direct Minis lane completed
+an offline install, Prisma generation and focused admin builds/tests recorded
+below. No PERF-07 database migration, API server, real browser or timing run has
+started; those remain separately scheduled acceptance work.
 
 ## Source findings and owners
 
 Current source checkpoints add `realtime-delivery-routing.test.ts` at the
 runtime owner, `realtime-replay-authorization.test.ts` at the API delivery owner,
-and `thread-gap-recovery.test.ts` at the actual thread consumer. They are gate
-proposals for root wiring, not executed checks. The API test covers full original
+and `thread-gap-recovery.test.ts` at the actual thread consumer. Root has wired
+their focused gates. Controlled admin results are recorded below; API/runtime
+execution remains pending. The API source covers full original
 channel scope refusal, NULL legacy coalescing, internal scan/delivered separation,
 five-second revocation, live ordering, retired connections, auth control, idless
 old publishers and the executor resource seam.
@@ -60,7 +64,8 @@ channel/invite verification before presentation and checks partial absence. The
 two-announcement regression passes a revoked A and entitled B through the actual
 recovery controller/reducer, and a held A response is aborted before it can
 verify A or continue to B. Scope refusals remain distinct from checked resource
-absence. These source tests have not run. The
+absence. Admin reader/recovery controls passed within the 51-test zero-skip gate
+at `02e11556eb`; the API database cases have not run. The
 database test stores payloads from the actual historical single-audience calls
 publisher with NULL routing, prunes a real cursor, and feeds authorized replay
 into an unchanged reducer frozen from `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
@@ -68,7 +73,8 @@ It covers an unexpired ring and accepted/ended outage transitions, original
 payloads/ids, current selected-team/membership/invite denials, mismatched facts,
 unknown routing and the five-second proof bound. A 5,000 same-call fixture checks
 one calls query with fixed relation loads using a fixed semantic clock; it is
-not a latency sample or a distinct-scope cost result. All are unexecuted.
+not a latency sample or a distinct-scope cost result. The database cases remain
+unexecuted.
 
 Refused cursors now return bounded retained cold candidates after an id-less
 reset gap. Unknown legacy remains withheld; only the audited calls exception
@@ -77,7 +83,10 @@ client against an old API nor an old client beyond the 5,000 cap gains a new
 unknown-call discovery capability. Old-server privacy and the canonical UOA
 selected-team authority disposition remain explicit release boundaries.
 
-| Finding | Existing owner | Audit result and verification boundary |
+The following table records the initial audit at `688a1d2d5`, not the current
+implementation status. Later checkpoints and executed controls follow below.
+
+| Finding | Existing owner | Initial audit result and verification boundary |
 | --- | --- | --- |
 | F21 covered refresh | `navigation/overlay-layer.tsx`, `PhoneNavigationLayer.tsx`, `NestedStage.tsx` | `useLayerCovered` already detects hidden/inert retained layers. Page observers remain mounted; activity must extend this owner. Implementation waits for accepted MENU-D cache/lifetime source. |
 | F22 duplicate cache work | `facades/agents/realtime.ts`, `activity-socket.ts` | The shell and shell-mounted `DashboardRealtimeProvider` both call `useAgentRealtime`. Each received message runs the same invalidator in both hooks. Source evidence is not a runtime request count; reproduce with a real query client before changing ownership. |
@@ -101,12 +110,13 @@ do not share one mutation transaction, and team-only notifications are currently
 rowless live hints (`resolveWsOrganizationId` requires a channel or user scope).
 No consumer may treat that global sequence as complete board change coverage.
 
-Replay hydration currently writes stored user events directly, unlike live
+At that audit base, replay hydration wrote stored user events directly, unlike live
 delivery's entitlement gates. Initial channel subscriptions are selected-team
 scoped, but historical recipient-only rows do not carry an explicit selected
 team or full publication scope. Unknown historical authority must not be
 reconstructed from prose or guessed from a resource id. The smallest replay
-authorization seam and legacy-row disposition require root review.
+authorization seam and legacy-row disposition were subsequently reviewed and
+implemented; their actual server/runtime execution remains pending.
 
 ## Independent replay correction
 
@@ -313,6 +323,19 @@ per-connection team-count, retained identity, missing-team/auth-control,
 unaddressed-routing and held team/channel retirement controls. Its controlled
 collaborator counts are not SQL/UOA/HTTP timings; execution and real-provider/
 DB measurement remain pending.
+The original-scope PostgreSQL control creates a local person with current
+membership in both teams and both private rooms. The existing joined-room
+reader independently proves B readable when B is selected and absent under A.
+The actual production channel/team predicates then gate original user-plus-B
+channel/team scopes on WS, live SSE, stored-routing replay and both durable and
+idless pending drains. A user-plus-A channel/team control and existing user-only/
+organization-plus-user hints must succeed; another recipient must not. Mixed
+A/B channel scopes cannot skip B's check. A channel-A plus explicit team-B audience without a recipient
+also must fail, while ordinary channel-A publication remains deliverable. This
+uses the same selected-team predicate before either resource/recipient success,
+without changing original agent/org routing semantics. These are source-prepared
+local authority controls, not executed SQL/UOA/session evidence. Calls and DeepWater already publish
+separate user/channel audiences rather than relying on recipient bypass.
 The thread registration now also retains that original admitted UOA identity
 through the route/input/hub/viewer boundary, as the existing WS and user lanes
 already do. Without it, adding the required team gate would refuse every

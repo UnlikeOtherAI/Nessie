@@ -965,6 +965,13 @@ Facts not restated there:
   `deactivatedAt: null`). A deactivated member's open stream stops within one
   window, at the cost of at most one extra membership query per window per
   connection.
+- Explicit realtime recipients restrict addressing; they do not bypass an
+  original channel, dashboard or selected-team scope. Delivery checks those
+  resource scopes before recipient success on live, replay and pending drains.
+  Existing user-only and organization-plus-user hints keep their recipient
+  audience; no resource ownership is inferred from payload text. Executor
+  custody remains a direct authority check on every status event, independently
+  of the selected-team gate's five-second bound.
 
 ## Agent queue history
 

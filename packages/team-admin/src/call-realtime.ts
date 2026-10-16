@@ -67,8 +67,8 @@ const userScope = (call: CallRealtimeRecord, userId: string) => [{
 /**
  * Starts with exactly one channel publication for the banner, then one
  * separate user-scoped incoming publication per invitee. Scopes must never be
- * combined: historical replay rows retain only the first scope and the hub
- * prioritises user delivery over a sibling channel scope. New rows retain the
+ * combined: historical replay rows retain only the first scope and older hubs
+ * prioritised user delivery over a sibling channel scope. New rows retain the
  * original full set internally; each call event still has exactly one audience.
  */
 export const publishCallStartedRealtime = async (
