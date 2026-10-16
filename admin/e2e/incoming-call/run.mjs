@@ -49,9 +49,14 @@ console.log(`Evidence: ${output}`)
 const unexpected = []
 let streamConnections = 0
 let callReads = 0
-let releaseCallRead
+let sentRing = false
+const heldCallReads = new Set()
 let holdCallRead = true
-const heldCallRead = new Promise((done) => { releaseCallRead = done })
+const releaseCallReads = () => {
+  holdCallRead = false
+  for (const release of heldCallReads) release()
+  heldCallReads.clear()
+}
 const json = (response, data, status = 200) => {
   if (response.destroyed) return
   response.writeHead(status, { 'content-type': 'application/json' })
@@ -67,12 +72,16 @@ const waitFor = async (predicate, message) => {
 }
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://fixture').pathname
-  if (path === '/api/auth/me' && request.method === 'GET') return json(response, makeMe('member'))
+  if (path === '/api/auth/me' && request.method === 'GET') {
+    sentRing = false
+    return json(response, makeMe('member'))
+  }
   if (path === '/api/events/stream' && request.method === 'GET') {
     streamConnections += 1
     response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' })
-    if (streamConnections === 1) {
-      response.write(`id: call-profile-1\nevent: call.incoming\ndata: ${JSON.stringify({
+    if (!sentRing) {
+      sentRing = true
+      response.write(`id: 1\nevent: call.incoming\ndata: ${JSON.stringify({
         type: 'event', event: 'call.incoming', data: incoming, ts: startedAt,
       })}\n\n`)
     }
@@ -80,7 +89,7 @@ const server = createServer(async (request, response) => {
   }
   if (path === `/api/channels/${channelId}/call` && request.method === 'GET') {
     callReads += 1
-    if (holdCallRead) await heldCallRead
+    if (holdCallRead) await new Promise((done) => { heldCallReads.add(done) })
     return json(response, liveCall)
   }
   unexpected.push({ method: request.method, path })
@@ -111,13 +120,41 @@ try {
     assert.equal(callReads, 1, 'the durable null-profile ring triggered the live call read')
     await page.screenshot({ path: resolve(output, 'durable-null-profile-ring.png'), fullPage: true })
 
-    holdCallRead = false
-    releaseCallRead()
+    releaseCallReads()
     await page.getByText(`${liveName} started a call`, { exact: true }).waitFor()
     assert.equal(streamConnections >= 1, true)
     assert.deepEqual(errors, [])
     assert.deepEqual(unexpected, [])
     await page.screenshot({ path: resolve(output, 'current-live-profile.png'), fullPage: true })
+
+    holdCallRead = true
+    sentRing = false
+    const switchedContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB',
+      reducedMotion: 'reduce', timezoneId: 'UTC' })
+    try {
+      await switchedContext.addInitScript(() => {
+        const token = 'incoming-call-profile-fixture'
+        localStorage.setItem('nessie.admin.token', token)
+        localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'imported' }))
+      })
+      const switchedPage = await switchedContext.newPage()
+      switchedPage.on('pageerror', (error) => errors.push(error.message))
+      await switchedPage.goto(`${ADMIN_URL}/e2e/incoming-call/index.html`, { waitUntil: 'domcontentloaded' })
+      await switchedPage.getByText('Unknown user started a call', { exact: true }).waitFor()
+      await waitFor(() => callReads === 2, 'the second ring did not request its current call record')
+      await switchedPage.getByRole('button', { name: 'Switch selected team', exact: true }).click()
+      await switchedPage.getByLabel('Selected team').getByText('88888888-8888-4888-8888-888888888888', { exact: true }).waitFor()
+      await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
+      releaseCallReads()
+      await switchedPage.waitForTimeout(150)
+      assert.equal(await switchedPage.getByRole('dialog').count(), 0,
+        'a held old-team profile read cannot restore a ring after the same user switches teams')
+      assert.deepEqual(errors, [])
+      await switchedPage.screenshot({ path: resolve(output, 'same-user-team-switch-fences-ring.png'), fullPage: true })
+    } finally {
+      releaseCallReads()
+      await switchedContext.close()
+    }
     await writeFile(resolve(output, 'results.json'), JSON.stringify({
       callReads, errors, liveName, streamConnections, unexpected,
     }, null, 2))
@@ -130,8 +167,7 @@ try {
     }, null, 2))
     throw error
   } finally {
-    holdCallRead = false
-    releaseCallRead()
+    releaseCallReads()
     await context.close()
   }
 } finally {
