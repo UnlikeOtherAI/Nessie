@@ -4,6 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import {
   CallLinkError,
   CallLinkProviderSchema,
+  listLiveTeamPeopleWithNames,
   publishCallStartedRealtime,
   publishCallTransitionRealtime,
   startCallForUser,
@@ -21,6 +22,7 @@ import {
   endCall,
   getCallInOrganization,
   getLiveCallForChannel,
+  hydrateCallRecordPeople,
   mapCallRecord,
   respondToCallInviteAction,
 } from '../services/calls.js'
@@ -53,9 +55,12 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     getVisibleChannel,
   } = deps
 
-  const publishStarted = async (callId: string): Promise<void> => {
+  const publishStarted = async (
+    callId: string,
+    uoaIdentity: NonNullable<ReturnType<typeof requireActorContext>>['actionContext']['uoaIdentity'],
+  ): Promise<void> => {
     try {
-      await publishCallStartedRealtime(prisma, realtimeHub, callId)
+      await publishCallStartedRealtime(prisma, realtimeHub, callId, { uoaIdentity })
     } catch (error) {
       app.log.error({ callId, err: error }, '[calls] failed to publish call start')
     }
@@ -69,6 +74,19 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     } catch (error) {
       app.log.error({ callId, err: error }, '[calls] failed to publish call transition')
     }
+  }
+
+  const hydrateCallPeople = async (
+    call: Awaited<ReturnType<typeof mapCallRecord>>,
+    actorContext: NonNullable<ReturnType<typeof requireActorContext>>,
+  ) => {
+    const people = await listLiveTeamPeopleWithNames(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
+    return hydrateCallRecordPeople(call, people)
   }
 
   const requireMemberCall = async (userId: string, organizationId: string, callId: string, teamId: string) => {
@@ -94,8 +112,8 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         },
         { callLink: { encryptionSecret: encryptionKeyRing } },
       )
-      const call = CallRecordSchema.parse(mapCallRecord(created))
-      await publishStarted(call.id)
+      const call = CallRecordSchema.parse(await hydrateCallPeople(mapCallRecord(created), actorContext))
+      await publishStarted(call.id, actorContext.actionContext.uoaIdentity)
       return reply.code(201).send(createApiResponse(call))
     } catch (error) {
       if (error instanceof CallStartError) {
@@ -129,7 +147,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       }
       try {
         const result = await transition(prisma, callId, actorContext.actor.actorId)
-        const call = CallRecordSchema.parse(result.call)
+        const call = CallRecordSchema.parse(await hydrateCallPeople(result.call, actorContext))
         if (result.changed) {
           await publishTransition(call.id, [actorContext.actor.actorId])
         }
@@ -189,7 +207,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
     try {
       const result = await cancelCall(prisma, callId, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(result.call)
+      const call = CallRecordSchema.parse(await hydrateCallPeople(result.call, actorContext))
       await publishTransition(call.id, call.invites.filter((invite) => invite.state === 'cancelled').map((invite) => invite.userId))
       return createApiResponse(call)
     } catch (error) {
@@ -218,7 +236,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
     try {
       const result = await endCall(prisma, liveCall.id, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(result.call)
+      const call = CallRecordSchema.parse(await hydrateCallPeople(result.call, actorContext))
       const ringingInviteeIds = call.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId)
       await publishTransition(call.id, ringingInviteeIds)
       return createApiResponse(call)
@@ -242,6 +260,6 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     const result = await getLiveCallForChannel(prisma, channelId)
-    return createApiResponse(result ? CallRecordSchema.parse(result) : null)
+    return createApiResponse(result ? CallRecordSchema.parse(await hydrateCallPeople(result, actorContext)) : null)
   })
 }

@@ -1,18 +1,19 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseChannelId, parseUserId } from '@nessie/schemas'
 import { enqueueCallRingCancellation } from '@nessie/team-admin'
+import type { LiveTeamPersonWithName } from '@nessie/team-admin'
 import type { CallRecord } from '../contracts/team.js'
 type DbClient = PrismaClient | Prisma.TransactionClient
 
 const callInclude = {
   channel: { select: { label: true } },
-  startedBy: { select: { displayName: true } },
+  startedBy: { select: { id: true } },
   invites: {
-    include: { user: { select: { displayName: true, id: true } } },
+    include: { user: { select: { id: true } } },
     orderBy: { userId: 'asc' },
   },
   participants: {
-    include: { user: { select: { displayName: true, id: true } } },
+    include: { user: { select: { id: true } } },
     orderBy: { joinedAt: 'asc' },
   },
 } satisfies Prisma.CallInclude
@@ -38,24 +39,44 @@ export const mapCallRecord = (call: CallWithPeople): CallRecord => ({
   meetingUri: call.meetingUri,
   status: call.status as CallStatus,
   startedById: parseUserId(call.startedById),
-  startedByDisplayName: call.startedBy.displayName,
+  startedByDisplayName: null,
   startedAt: call.startedAt.toISOString(),
   ringExpiresAt: call.ringExpiresAt?.toISOString() ?? null,
   endedAt: call.endedAt?.toISOString() ?? null,
   revision: call.revision,
   participants: call.participants.map((participant) => ({
     userId: parseUserId(participant.userId),
-    displayName: participant.user.displayName,
+    displayName: null,
     joinedAt: participant.joinedAt.toISOString(),
     leftAt: participant.leftAt?.toISOString() ?? null,
   })),
   invites: call.invites.map((invite) => ({
     userId: parseUserId(invite.userId),
-    displayName: invite.user.displayName,
+    displayName: null,
     state: invite.state as CallRecord['invites'][number]['state'],
     respondedAt: invite.respondedAt?.toISOString() ?? null,
   })),
 })
+
+/** Attach only the current selected-team profile projection to a call DTO. */
+export const hydrateCallRecordPeople = (
+  call: CallRecord,
+  people: readonly Pick<LiveTeamPersonWithName, 'userId' | 'displayName'>[],
+): CallRecord => {
+  const names = new Map(people.map((person) => [person.userId, person.displayName]))
+  return {
+    ...call,
+    startedByDisplayName: names.get(call.startedById) ?? null,
+    participants: call.participants.map((person) => ({
+      ...person,
+      displayName: names.get(person.userId) ?? null,
+    })),
+    invites: call.invites.map((person) => ({
+      ...person,
+      displayName: names.get(person.userId) ?? null,
+    })),
+  }
+}
 
 const loadCall = async (prisma: DbClient, callId: string): Promise<CallWithPeople> => {
   const call = await prisma.call.findUnique({ where: { id: callId }, include: callInclude })

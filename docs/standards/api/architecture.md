@@ -206,6 +206,14 @@ material, never a local credential or profile/membership authority.
 Project membership is Nessie-owned: remove UOA-derived projection rows as part
 of the authority migration without deleting genuine product project grants.
 
+Human names and avatars in call records and incoming-call events are nullable
+read-time projections from the current selected-team roster. The canonical
+wire schema is `@nessie/schemas`; API and worker callers provide the current
+actor identity to the shared roster reader. Durable voice transcripts use the
+product speaker label `You`, not a copied UOA profile value. An absent person
+has no current profile projection, and a roster outage remains an authority
+read failure rather than a reason to fall back to a stored profile.
+
 The selected team is the data boundary. Inside it, the established resource
 predicate decides what the caller may see; a session's ambient project does not
 silently filter the result. Preserve the distinction between the selected human

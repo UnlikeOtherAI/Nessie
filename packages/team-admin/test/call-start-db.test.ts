@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { CallStartError, startCallForUser } from '../src/index.js'
+import { CallStartError, publishCallStartedRealtime, startCallForUser } from '../src/index.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -44,6 +44,10 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       { organizationId: org.id, userId: invitee.id },
     ],
   })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: user.id, role: 'member' },
+    { teamId: team.id, userId: invitee.id, role: 'member' },
+  ] })
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
@@ -127,4 +131,32 @@ runDatabaseTest('startCallForUser keeps a Personal Assistant channel invisible t
     }, jitsi),
     (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
   )
+})
+
+runDatabaseTest('incoming call events hydrate the caller from the current selected-team roster', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  const call = await startCallForUser(prisma, {
+    actingUserId: fixture.userId,
+    channelId: fixture.channelId,
+  }, jitsi)
+  const events: Array<{ event: string; data: unknown }> = []
+  t.after(async () => {
+    await cleanup(prisma, fixture)
+    await prisma.$disconnect()
+  })
+
+  await publishCallStartedRealtime(prisma, {
+    publishWs: async (_scopes, event) => {
+      events.push(event)
+    },
+  }, call.id)
+
+  const incoming = events.find((event) => event.event === 'call.incoming')
+  assert.ok(incoming)
+  assert.deepEqual(incoming.data.caller, {
+    id: fixture.userId,
+    displayName: 'Caller',
+    avatarUrl: null,
+  })
 })

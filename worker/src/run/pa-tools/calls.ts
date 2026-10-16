@@ -129,7 +129,9 @@ export const runCallStartTool = async (
     // best effort; durable ring jobs created by startCallForUser still deliver
     // the actual calls when a realtime publication is temporarily unavailable.
     try {
-      await publishCallStartedRealtime(context.prisma, context.realtimeTransport, call.id)
+      await publishCallStartedRealtime(context.prisma, context.realtimeTransport, call.id, {
+        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+      })
     } catch {
       // Keep the committed call and its ring jobs, matching the REST route.
     }
