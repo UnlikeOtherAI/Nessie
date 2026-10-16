@@ -177,6 +177,9 @@ User-alert list, summary, read, and badge predicates use the current actor and
 selected-team audience, including project budget and task-set scopes. Verify
 the database predicate with
 `DATABASE_URL=… pnpm exec turbo run test:user-alert-visibility --filter=@nessie/db`.
+This gate includes current UOA authority for bound billing attention and
+agent-owned published-space alerts, plus local-mode and revoked/cross-team
+visibility cases.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
