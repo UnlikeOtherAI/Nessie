@@ -121,6 +121,21 @@ export type NewsletterSignupCounts = z.infer<typeof NewsletterSignupCountsSchema
 export const emptyNewsletterSignupCounts = (): NewsletterSignupCounts =>
   ({ added: 0, blocked: 0, confirmed: 0, pending: 0 })
 
+/**
+ * Where the form was seen live: the first website (its origin, such as
+ * `https://nessie.works`) whose page loaded the embed script or sent a signup,
+ * and when that page was last seen. Nessie's own hosted page and the admin
+ * preview never count. Null until the snippet has run on some site. An
+ * installed form is listed under Clients › Channels when its `channel` is on.
+ */
+export const NewsletterSignupInstallationSchema = z.object({
+  firstSeenAt: z.string().datetime(),
+  lastSeenAt: z.string().datetime(),
+  /** Every origin the snippet has run on, newest first; the first is the one the channel is named after. */
+  origins: z.array(z.string().url()).min(1).max(20),
+}).strict()
+export type NewsletterSignupInstallation = z.infer<typeof NewsletterSignupInstallationSchema>
+
 /** Why a form is not taking signups right now: it names no list, or no mailbox can send its confirmation email. */
 export const NewsletterSignupFormBlockSchema = z.enum(['noList', 'noSender'])
 export type NewsletterSignupFormBlock = z.infer<typeof NewsletterSignupFormBlockSchema>
@@ -131,11 +146,18 @@ export const NewsletterSignupFormSchema = z.object({
   buttonLabel: z.string(),
   /** Whether the team's managed challenge (Turnstile or hCaptcha, its own keys) stands before the button. */
   challenge: z.boolean(),
+  /**
+   * Whether the installed form is listed under Clients › Channels. Off by
+   * default: a signup does not ask to be contacted, unlike a contact form.
+   */
+  channel: z.boolean(),
   counts: NewsletterSignupCountsSchema,
   createdAt: z.string().datetime(),
   description: z.string(),
   fields: NewsletterSignupFieldsSchema,
   id: z.string().uuid(),
+  /** Where the snippet has run; null until it has run on some website. */
+  installation: NewsletterSignupInstallationSchema.nullable(),
   /** The language the form's fixed words, its confirmation email and its pages are in. */
   language: UiLanguageSchema,
   /** The list people join; null when the list was deleted since. */
@@ -171,10 +193,15 @@ export const NewsletterSignupRedirectSchema = z.string().trim().max(NEWSLETTER_S
     }
   }, 'A web address, starting with https://')
 
+/**
+ * A new form joins people to a list of its own unless the team picks an
+ * existing one: with `listId` null the server creates a contact list named
+ * after the form, so the form is the list's one source of contacts.
+ */
 export const NewsletterSignupFormCreateSchema = z.object({
   /** The form's words start in this language; the server fills title, button and the email field from it. */
   language: UiLanguageSchema,
-  listId: z.string().uuid(),
+  listId: z.string().uuid().nullable(),
   name: FormNameSchema,
 }).strict()
 export type NewsletterSignupFormCreate = z.infer<typeof NewsletterSignupFormCreateSchema>
@@ -183,6 +210,7 @@ export type NewsletterSignupFormCreate = z.infer<typeof NewsletterSignupFormCrea
 export const NewsletterSignupFormUpdateSchema = z.object({
   buttonLabel: z.string().trim().min(1).max(NEWSLETTER_SIGNUP_LIMITS.buttonCharacters),
   challenge: z.boolean(),
+  channel: z.boolean(),
   description: z.string().trim().max(NEWSLETTER_SIGNUP_LIMITS.descriptionCharacters),
   fields: NewsletterSignupFieldsSchema,
   language: UiLanguageSchema,
