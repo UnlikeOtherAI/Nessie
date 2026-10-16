@@ -82,6 +82,9 @@ restores titles, placement, labels and stable product-assignment references.
 The existing board/cards accept a full-or-summary display type; full task DTOs
 stay strict. Excerpts, arbitrary fields, profiles and permissions wait for the
 live read. Cards open normal detail by ID; drag/edit waits for live facts.
+Epic API headings may contain purpose excerpts, so saved epic titles come only
+from matching cards' actual titles. Other saved epic headings show translated
+loading text until the live read answers; hierarchy and progress still restore.
 Unknown remote/unassigned filters show loading or unavailable/Retry until the
 live read answers, rather than claiming there are no matching cards.
 Knowledge bodies, linked accounts, mail, credentials and authority are never

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
-import { BoardTaskRecordSchema } from '@nessie/schemas'
+import { BoardTaskRecordSchema, SavedBoardCardsSchema } from '@nessie/schemas'
 import { agentKeys } from '../src/facades/agents/keys'
 import { channelKeys } from '../src/facades/channels/keys'
 import { organizationKeys } from '../src/facades/organization/keys'
@@ -118,4 +118,15 @@ test('board card metadata cannot hydrate a full task or copy body/profile/permis
   assert.equal(projectCachedRead(taskKeys.forBoard(id(1), id(9)), {
     tasks: [full], truncated: false, epics: [],
   }), undefined)
+  const epic = { id: id(14), title: forbidden,
+    type: { id: id(15), name: 'Epic', systemNameKey: 'epic', role: 'epic', color: '#8b5cf6', icon: 'epic' },
+    status: 'in_progress', archivedAt: null, columnId: id(13), progress: { total: 3, done: 1 } }
+  const withEpics = SavedBoardCardsSchema.parse({ tasks: [full], truncated: false,
+    epics: [epic, { ...epic, id: full.id }] })
+  assert.equal(withEpics.epics[0]!.title, undefined, 'an API display title may contain a purpose excerpt')
+  assert.equal(withEpics.epics[1]!.title, full.title, 'only actual card titles can supply saved epic titles')
+  assert.deepEqual(withEpics.epics[0]!.progress, epic.progress, 'hierarchy/progress survives without a title')
+  assert(!JSON.stringify(withEpics).includes(forbidden))
+  assert.deepEqual(SavedBoardCardsSchema.parse(JSON.parse(JSON.stringify(withEpics))), withEpics,
+    'a real disk round trip cannot revive the API display title')
 })

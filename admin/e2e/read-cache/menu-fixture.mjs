@@ -27,7 +27,11 @@ export const menuSavedReadFixture = () => {
   const pending = []
   const calls = []
   const directoryRequests = []
+  const epic = { id: uuid(700), title: privateBody,
+    type: { id: uuid(701), name: 'Epic', systemNameKey: 'epic', role: 'epic', color: '#8b5cf6', icon: 'epic' },
+    status: 'in_progress', archivedAt: null, columnId: board.columns[0].id, progress: { total: 1, done: 0 } }
   const currentTask = () => ({ ...task, title: revision ? 'Updated delivery ticket' : task.title,
+    parentTaskId: epic.id,
     assigneeUserId: ids.user, assigneeName: profileName, ownerName: profileName,
     purpose: privateBody, detail: privateBody, fieldValues: { [uuid(400)]: { displayName: profileName } } })
   const respond = async (route) => {
@@ -68,7 +72,7 @@ export const menuSavedReadFixture = () => {
     if (path.includes('/boards/') && path.endsWith('/tasks')) {
       if (taskStatus !== 200) return route.fulfill({ status: taskStatus,
         json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
-      return json({ tasks: [currentTask()], truncated: false, epics: [] })
+      return json({ tasks: [currentTask()], truncated: false, epics: [epic] })
     }
     if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
