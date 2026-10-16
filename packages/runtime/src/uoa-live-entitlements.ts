@@ -162,10 +162,10 @@ const identityFromStoredLink = async (
 }
 
 /**
- * The local teams a live `/org/me` answer places the person in: the teams UOA
- * lists, and — because an organisation-wide team admits everyone in the
- * organisation, and this answer has just proved that membership — every
- * organisation-wide team of the organisation (docs/standards/team-model.md).
+ * Translate actual UOA membership to exact local, non-system team bindings.
+ * A local organizationWide flag grants no UOA membership. Hidden home teams
+ * remain resources inside their owning real team's project, not selectable
+ * human memberships (docs/standards/team-model.md).
  */
 const localTeamIds = async (
   prisma: UoaLiveEntitlementsPrisma,
@@ -173,14 +173,13 @@ const localTeamIds = async (
   externalOrgId: string,
   externalTeamIds: readonly string[],
 ): Promise<string[]> => {
+  if (externalTeamIds.length === 0) return []
   const teams = await prisma.team.findMany({
     where: {
       externalOrgId,
+      externalTeamId: { in: [...externalTeamIds] },
       project: { organizationId },
-      OR: [
-        ...(externalTeamIds.length > 0 ? [{ externalTeamId: { in: [...externalTeamIds] } }] : []),
-        { organizationWide: true, systemManaged: false },
-      ],
+      systemManaged: false,
     },
     select: { id: true },
   })
