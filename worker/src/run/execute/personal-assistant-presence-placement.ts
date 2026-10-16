@@ -1,4 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
+import {
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import type { RunContext } from './types.js'
 
@@ -19,6 +25,8 @@ export class PersonalAssistantPresencePlacementError extends Error {
 export const assertPersonalAssistantPresenceRunPlacement = async (
   prisma: PrismaClient,
   context: RunContext,
+  uoaIdentity?: UoaSessionIdentity,
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<void> => {
   const principalUserId = context.run.principalUserId
   if (!principalUserId) return
@@ -34,6 +42,30 @@ export const assertPersonalAssistantPresenceRunPlacement = async (
     throw new PersonalAssistantPresencePlacementError()
   }
 
+  const organization = await prisma.organization.findUnique({
+    where: { id: context.channel.organizationId }, select: { externalOrgId: true },
+  })
+  if (organization?.externalOrgId && !uoaIdentity) {
+    throw new PersonalAssistantPresencePlacementError()
+  }
+  const authority = await resolveLiveEntitlementDecision(prisma, {
+    organizationId: context.channel.organizationId,
+    userId: principalUserId,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
+  }, deps)
+  if (authority.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+  if (authority.status !== 'allowed') throw new PersonalAssistantPresencePlacementError()
+
+  const owningTeamId = context.channel.owningTeamId ?? context.channel.teamId
+  let hasTeamEntitlement = false
+  if (authority.entitlements.kind === 'uoa') {
+    hasTeamEntitlement = authority.entitlements.teamIds.includes(owningTeamId)
+  } else {
+    hasTeamEntitlement = Boolean(await prisma.teamMember.findUnique({
+      where: { teamId_userId: { teamId: owningTeamId, userId: principalUserId } },
+      select: { userId: true },
+    }))
+  }
   const binding = await prisma.agentBinding.findFirst({
     where: {
       agentId: source?.id ?? context.agent.id,
@@ -46,15 +78,7 @@ export const assertPersonalAssistantPresenceRunPlacement = async (
     },
     select: { id: true },
   })
-  const activeMembership = await prisma.organizationMember.findFirst({
-    where: {
-      deactivatedAt: null,
-      organizationId: context.channel.organizationId,
-      userId: principalUserId,
-    },
-    select: { id: true },
-  })
-  if (!binding || !activeMembership) {
+  if (!binding || !hasTeamEntitlement) {
     throw new PersonalAssistantPresencePlacementError()
   }
 }

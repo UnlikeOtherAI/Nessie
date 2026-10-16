@@ -110,6 +110,10 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
         assert.deepEqual(where, { organizationId, userId: { in: [userId] } })
         return [{ deactivatedAt: null, user: { id: userId, displayName: 'Local owner' } }]
       },
+      findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
+        where.organizationId === organizationId && where.userId === userId
+          ? { id: '00000000-0000-4000-8000-000000000099' }
+          : null,
     },
     project: { findFirst: async () => ({ id: projectId }), findMany: async () => [{ id: projectId }] },
     projectMember: { findMany: async () => [{ projectId }] },
@@ -129,12 +133,6 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     },
     knowledgePageVersion: {
       findFirst: async () => null,
-    },
-    organizationMember: {
-      findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
-        where.organizationId === organizationId && where.userId === userId
-          ? { id: '00000000-0000-4000-8000-000000000099' }
-          : null,
     },
     toolRegistryEntry: {
       findMany: async () => [],

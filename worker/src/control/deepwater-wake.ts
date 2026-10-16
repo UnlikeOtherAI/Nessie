@@ -1,10 +1,18 @@
 import { createHash } from 'node:crypto'
 
-import type { Prisma } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { claimThreadRunOrPend } from '@nessie/db'
 import {
   insertMessageBasis,
   insertMessageDisclosureSources,
+  QueueRetryAfterError,
+  PreparedUoaReadExpired,
+  prepareUoaEntitlementRead,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type PreparedUoaEntitlementRead,
+  type ResolveLiveEntitlementsDeps,
+  type UoaDelegatedIdentitySettings,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
 import {
@@ -27,6 +35,43 @@ import { deepWaterReplyRoot } from './deepwater-messages.js'
  */
 
 type Tx = Prisma.TransactionClient
+
+export type DeepWaterWakeAuthorization = (
+  | { kind: 'ready'; read: PreparedUoaEntitlementRead | null }
+  | { kind: 'unreachable' }
+  | { kind: 'retry' }
+) & { [preparedSettings]?: UoaDelegatedIdentitySettings | null }
+
+const preparedSettings = Symbol('deepwater wake delegated identity settings')
+
+/** Prepare UOA before the run lock; the bounded opaque receipt is rechecked inside the transaction. */
+export const prepareDeepWaterWakeAuthorization = async (
+  prisma: PrismaClient,
+  run: DeepWaterBriefRun,
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<DeepWaterWakeAuthorization> => {
+  if (!run.requestedByUserId || !run.uoaIdentity) return { kind: 'unreachable' }
+  try {
+    const read = await prepareUoaEntitlementRead(prisma, {
+      organizationId: run.organizationId,
+      userId: run.requestedByUserId,
+      uoaIdentity: run.uoaIdentity,
+    }, deps)
+    const authorization: DeepWaterWakeAuthorization = { kind: 'ready', read }
+    if (deps.settings !== undefined) {
+      Object.defineProperty(authorization, preparedSettings, { value: deps.settings })
+    }
+    return authorization
+  } catch (error) {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') {
+      return { kind: 'unreachable' }
+    }
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
+      return { kind: 'retry' }
+    }
+    throw error
+  }
+}
 
 /** Formatted as the channel-policy kickoff id (`orchestrate-kickoff.ts`). */
 export const deepWaterWakeKickoffId = (
@@ -56,10 +101,44 @@ export const wakeDeepWaterAgent = async (
   tx: Tx,
   run: DeepWaterBriefRun,
   input: { agentId: string; kind: DeepWaterDeliveryKind; turnId: string | null; content: string },
+  authorization: DeepWaterWakeAuthorization,
 ): Promise<DeepWaterWakeOutcome> => {
   if (!run.threadId || !run.channelId) return unreachable('no origin thread')
   if (!run.requestedByUserId || !run.uoaIdentity) return unreachable('no requester identity')
-  const [thread, agent, membership, binding, channelMember] = await Promise.all([
+  if (authorization.kind === 'retry') {
+    throw new QueueRetryAfterError('DeepWater requester authority is temporarily unavailable.', 20_000)
+  }
+  if (authorization.kind === 'unreachable') return unreachable('requester is no longer entitled')
+  let authority: Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
+  try {
+    authority = await resolveLiveEntitlementDecision(tx, {
+      organizationId: run.organizationId,
+      userId: run.requestedByUserId,
+      uoaIdentity: run.uoaIdentity,
+    }, {
+      preparedUoaRead: authorization.read,
+      ...(preparedSettings in authorization ? { settings: authorization[preparedSettings] } : {}),
+    })
+  } catch (error) {
+    if (error instanceof PreparedUoaReadExpired) {
+      throw new QueueRetryAfterError('DeepWater requester authority receipt expired.', 20_000, { cause: error })
+    }
+    throw error
+  }
+  if (authority.status === 'unavailable') {
+    throw new QueueRetryAfterError('DeepWater requester authority is temporarily unavailable.', 20_000)
+  }
+  if (authority.status !== 'allowed') {
+    return unreachable('requester no longer belongs to the origin team')
+  }
+  const hasTeamEntitlement = authority.entitlements.kind === 'uoa'
+    ? authority.entitlements.teamIds.includes(run.teamId)
+    : Boolean(await tx.teamMember.findUnique({
+      where: { teamId_userId: { teamId: run.teamId, userId: run.requestedByUserId } },
+      select: { userId: true },
+    }))
+  if (!hasTeamEntitlement) return unreachable('requester no longer belongs to the origin team')
+  const [thread, agent, binding, channelMember] = await Promise.all([
     tx.thread.findFirst({
       where: {
         id: run.threadId,
@@ -72,10 +151,6 @@ export const wakeDeepWaterAgent = async (
       where: { id: input.agentId, organizationId: run.organizationId },
       select: { agentKind: true },
     }),
-    tx.organizationMember.findFirst({
-      where: { organizationId: run.organizationId, userId: run.requestedByUserId, deactivatedAt: null },
-      select: { id: true },
-    }),
     tx.agentBinding.findFirst({
       where: { agentId: input.agentId, channelId: run.channelId },
       select: { id: true },
@@ -87,7 +162,6 @@ export const wakeDeepWaterAgent = async (
   ])
   if (!thread) return unreachable('origin thread gone')
   if (!agent) return unreachable('agent gone')
-  if (!membership) return unreachable('requester inactive')
   // The same two gates a trigger fire applies (`trigger-run.ts`): a shared
   // agent answers only where it is still bound — the Personal Assistant is its
   // owner's delegate, placed by presence, which the run itself re-checks — and

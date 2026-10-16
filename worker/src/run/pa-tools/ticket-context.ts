@@ -1,10 +1,12 @@
-import { privateTicketAuthorityFor } from './private-ticket-authority.js'
-import { isAdminRole } from '@nessie/schemas'
+import { projectInTeamWhere } from '@nessie/db'
 
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
+  listDomainBackendTeamPeople,
   getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
+import { isAdminRole } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { isTicketWorkRun, TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../execute/ticket-work-setup.js'
@@ -255,20 +257,35 @@ export const assertProjectWriteDestination = async (
   })
   const projectMemberIds = new Set(members.map(({ userId }) => userId))
   const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
-  const organizationMembers = await context.prisma.organizationMember.findMany({
-    where: { deactivatedAt: null, organizationId: input.organizationId },
-    select: { role: true, userId: true },
+  // A project reader is considered only while they belong to this exact team.
+  // Organization roles never expand a project's audience across teams.
+  const teamId = resolveRunTeamId(context)
+  const teamPeople = teamId
+    ? await listDomainBackendTeamPeople(context.prisma, {
+      organizationId: input.organizationId, teamId,
+    })
+    : []
+  if (!teamId) throw new Error('I cannot copy restricted research into this shared project.')
+  const project = await context.prisma.project.findFirst({
+    where: {
+      id: input.projectId,
+      organizationId: input.organizationId,
+      deletedAt: null,
+      AND: [projectInTeamWhere(teamId)],
+    },
+    select: { visibility: true },
   })
-  const readers = organizationMembers.filter(({ role, userId }) => (
-    isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
+  if (!project) throw new Error('I cannot copy restricted research into this shared project.')
+  const localReaders = new Set([...projectMemberIds, ...taskUserIds])
+  const readers = teamPeople.filter(({ orgRole, userId }) => (
+    isAdminRole(orgRole) || project.visibility === 'public' || localReaders.has(userId)
   ))
-  // Each reader is asked inside the run's team, the team the project is in.
-  const inTeam = actorContextInTeam(context.actorContext, resolveRunTeamId(context))
+  const inTeam = actorContextInTeam(context.actorContext, teamId)
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
-    const visible = await Promise.all(readers.map(async ({ role, userId }) => (
+    const visible = await Promise.all(readers.map(async ({ orgRole, userId }) => (
       isAgentAccessibleToActor(context.prisma, {
         ...inTeam,
-        actor: { ...inTeam.actor, actorId: userId, roles: [role] },
+        actor: { ...inTeam.actor, actorId: userId, roles: orgRole ? [orgRole] : [] },
       }, agentId)
     )))
     return !visible.includes(false)

@@ -42,7 +42,7 @@ import {
   storeDeepWaterArtifacts,
   type DeepWaterImportDeps,
 } from './deepwater-report-import.js'
-import { wakeDeepWaterAgent } from './deepwater-wake.js'
+import { prepareDeepWaterWakeAuthorization, wakeDeepWaterAgent } from './deepwater-wake.js'
 
 /**
  * Delivering a finished research exactly once (Water plan amendments N3): the
@@ -112,6 +112,10 @@ const deliverFailure = async (
 ): Promise<DeepWaterDeliveryResult> => {
   const failureCode = terminal.errorCode ?? terminal.status
   const topic = deepWaterTopicPreview(run)
+  const wakeAuthorization = run.originKind === 'agent' && run.originAgentId
+    ? await prepareDeepWaterWakeAuthorization(deps.prisma, run)
+    : { kind: 'unreachable' as const }
+  if (wakeAuthorization.kind === 'retry') return 'retry'
   return runDeepWaterTransaction(deps, async (tx, announce) => {
     const claimed = await claimDeepWaterDelivery(tx, {
       organizationId: run.organizationId,
@@ -126,7 +130,7 @@ const deliverFailure = async (
         kind: 'failed',
         turnId: null,
         content: failedKickoff({ topic, failureCode }),
-      })
+      }, wakeAuthorization)
       if (wake.kind !== 'unreachable') {
         await recordMessage(tx, run, { wakeMessageId: wake.kickoffId })
         return 'delivered'
@@ -235,6 +239,10 @@ export const deliverDeepWaterResearch = async (
 
   const topic = deepWaterTopicPreview(run)
   const sourceCount = report.references.length
+  const wakeAuthorization = run.originKind === 'agent' && run.originAgentId
+    ? await prepareDeepWaterWakeAuthorization(deps.prisma, run)
+    : { kind: 'unreachable' as const }
+  if (wakeAuthorization.kind === 'retry') return 'retry'
   return runDeepWaterTransaction(deps, async (tx, announce) => {
     const claimed = await claimDeepWaterDelivery(tx, {
       organizationId: run.organizationId,
@@ -258,7 +266,7 @@ export const deliverDeepWaterResearch = async (
         kind: 'completed',
         turnId: null,
         content: completedKickoff({ sourceCount, pageId: page.pageId, reportKind: report.reportKind }),
-      })
+      }, wakeAuthorization)
       if (wake.kind !== 'unreachable') {
         await recordMessage(tx, run, { wakeMessageId: wake.kickoffId })
         return 'delivered'
