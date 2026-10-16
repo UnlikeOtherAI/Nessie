@@ -236,9 +236,11 @@ test("Artifact Signing tool setup refuses an unpinned archive or unsigned librar
         ` : ""}
         & ${quote(resolve(repositoryDirectory, "scripts/prepare-windows-signing.ps1"))} -DestinationDirectory ${quote(join(directory, scenario))}
       `;
-      const result = spawnSync(join(process.env.SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"), [
+      // Match the release shell; Windows PowerShell cannot use CI's Core module path.
+      const result = spawnSync("pwsh", [
         "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", fixture,
       ], { encoding: "utf8", timeout: 20_000, env: { ...process.env, GITHUB_ENV: envFile } });
+      assert.ifError(result.error);
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, scenario === "hash" ? /pinned SHA-256/ : /valid Microsoft signature/);
       assert.equal(await readFile(envFile, "utf8"), "", "an untrusted tool must never enter the signing environment");
