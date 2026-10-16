@@ -19,9 +19,6 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     await row.waitFor({ timeout: 30_000 })
     await row.click()
     await page.waitForURL((url) => url.pathname === thread)
-    console.log('TREE DEBUG opened', viewport, await page.evaluate(() => ({
-      url: location.pathname, history: history.state, length: history.length,
-    })))
     await waitForStackSettled(page)
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-conversation`)
     if (viewport === 'phone') {
@@ -31,27 +28,33 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     } else {
       await page.goBack()
     }
-    await page.waitForURL((url) => url.pathname === '/channels', { timeout: 10_000 }).catch(async () => {
-      console.log('TREE DEBUG after back', viewport, await page.evaluate(() => ({
-        url: location.pathname, history: history.state, length: history.length,
-      })))
-      throw new Error(`Back reached ${page.url()} at ${viewport}`)
-    })
+    await page.waitForURL((url) => url.pathname === '/channels')
     await waitForStackSettled(page)
     assert.equal(await page.getByTestId('agent-session-sidebar-row').filter({ hasText: title }).count() > 0,
       true, `the ${viewport} menu keeps the selected conversation in its tree`)
   })
 
-  // A phone can open the same tree in a drawer over an existing conversation.
+  // A menu choice from another room still puts the menu one browser Back away.
+  const tablet = gallery.pages.tablet
+  await goto(tablet, `/channels/${fixture.privateRoom.id}`)
+  await openAgentTree(tablet, fixture.agent.id)
+  await tablet.getByTestId('agent-session-sidebar-row').filter({ hasText: title }).last().click()
+  await tablet.waitForURL((url) => url.pathname === thread)
+  await tablet.goBack()
+  await tablet.waitForURL((url) => url.pathname === '/channels')
+  await shot(tablet, screenshots, 'tree-menu-return', 'tablet-from-room-back')
+
+  // On a phone the room's Back doorway reveals the menu before selecting.
   const phone = gallery.pages.phone
   await goto(phone, `/channels/${fixture.privateRoom.id}`)
-  await phone.getByRole('button', { name: 'Open navigation' }).last().click()
+  await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
+  await phone.waitForURL((url) => url.pathname === '/channels')
   await openAgentTree(phone, fixture.agent.id)
   await phone.getByTestId('agent-session-sidebar-row').filter({ hasText: title }).last().click()
   await phone.waitForURL((url) => url.pathname === thread)
   await phone.goBack()
   await phone.waitForURL((url) => url.pathname === '/channels')
-  await shot(phone, screenshots, 'tree-menu-return', 'phone-from-drawer-back')
+  await shot(phone, screenshots, 'tree-menu-return', 'phone-from-room-back')
 
   const home = `/channels/${fixture.dmRoom.id}`
   await goto(phone, home)
@@ -59,13 +62,22 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await latest.waitFor({ timeout: 30_000 })
   await latest.click()
   assert.equal(await latest.getAttribute('aria-checked'), 'true')
-  await goto(phone, '/channels')
-  const agentRow = phone.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
-    hasText: fixture.agent.name,
-  }).first()
-  await agentRow.click()
-  await phone.waitForURL((url) => url.pathname === thread)
-  await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
-  await phone.waitForURL((url) => url.pathname === '/channels')
-  await shot(phone, screenshots, 'tree-menu-return', 'phone-latest-back')
+  for (const viewport of ['desktop', 'tablet', 'phone']) {
+    const page = gallery.pages[viewport]
+    await goto(page, '/channels')
+    const agentRow = page.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
+      hasText: fixture.agent.name,
+    }).first()
+    await agentRow.click()
+    await page.waitForURL((url) => url.pathname === thread)
+    if (viewport === 'phone') {
+      await page.getByRole('button', { name: 'Back to Channels' }).last().click()
+    } else if (viewport === 'desktop') {
+      await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    } else {
+      await page.goBack()
+    }
+    await page.waitForURL((url) => url.pathname === '/channels')
+    await shot(page, screenshots, 'tree-menu-return', `${viewport}-latest-back`)
+  }
 }
