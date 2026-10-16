@@ -1,5 +1,4 @@
 import type { Prisma } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 import { clientsConversationStillPaused } from './user-alert-client-visibility.js'
 import {
   alertTeamIds,
@@ -11,11 +10,11 @@ import {
   organizationAdminRecipientWhere,
   type UserAlertVisibilityInput,
 } from './user-alert-authority.js'
+import { billingAlertVisibilityWhere } from './user-alert-billing-visibility.js'
+import { publishedKnowledgeAlertWhere, sharedKnowledgeAlertScope } from './user-alert-knowledge-visibility.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
-  knowledgeSpaceInTeamWhere,
-  NO_SELECTED_TEAM_ID,
   taskInTeamWhere,
   workflowInstallationInTeamWhere,
 } from './team-scope.js'
@@ -349,29 +348,12 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
           ? { metadata: { path: ['teamId'], equals: input.currentAuthority.selectedExternalTeamId } }
           : { userId: { in: [] } }
         : input.currentAuthority
-          ? { OR: input.currentAuthority.teamIds.map((teamId) => ({
+          ? { OR: input.currentAuthority.externalTeamIds.map((teamId) => ({
             metadata: { path: ['teamId'], equals: teamId },
           })) }
           : {}),
     },
-    {
-      kind: 'knowledge_published',
-      knowledgePage: {
-        is: {
-          deletedAt: null,
-          organizationId: input.organizationId,
-          status: 'published',
-          space: {
-            is: input.teamId
-              ? visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId })
-              : input.currentAuthority
-                ? { OR: input.currentAuthority.localTeamIds.map((teamId) =>
-                  visibleKnowledgeSpaceWhere({ ...input, teamId })) }
-                : visibleKnowledgeSpaceWhere({ ...input, teamId: NO_SELECTED_TEAM_ID }),
-          },
-        },
-      },
-    },
+    publishedKnowledgeAlertWhere(input),
     {
       // Somebody handed this person one of their own documents. Revalidated
       // against the live share row rather than against the space: the whole
@@ -380,20 +362,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       // these. Revoking the share — or archiving the page — stops the bell row
       // surfacing on the next read, with nothing to remember to delete.
       kind: 'knowledge_shared',
-      knowledgePage: {
-        is: {
-          deletedAt: null,
-          organizationId: input.organizationId,
-          status: { not: 'archived' },
-          shares: { some: { granteeUserId: input.userId } },
-          // A share never reaches across teams.
-          space: { is: input.teamId
-            ? knowledgeSpaceInTeamWhere(input.teamId)
-            : input.currentAuthority
-              ? { OR: (visibleTeamIds ?? []).map((teamId) => knowledgeSpaceInTeamWhere(teamId)) }
-              : knowledgeSpaceInTeamWhere(NO_SELECTED_TEAM_ID) },
-        },
-      },
+      knowledgePage: { is: sharedKnowledgeAlertScope(input) },
     },
     {
       // A Clients channel that needs reconnecting, or a conversation an agent
@@ -481,18 +450,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
         organizationAdminRecipientWhere(input),
       ],
     },
-    {
-      // Customer billing is a UOA authority. These rows remain visible only
-      // to their recipient in the exact team currently selected.
-      kind: { in: ['billing_attention', 'billing_funding_request'] },
-      billingTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
-      billingTeam: {
-        is: {
-          members: { some: { userId: input.userId } },
-          project: { is: { organizationId: input.organizationId } },
-        },
-      },
-    },
+    billingAlertVisibilityWhere(input),
   ],
   })
 }
