@@ -53,7 +53,7 @@ export const assertTaskSetActor = async (
       where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
       select: { id: true, externalOrgId: true, externalTeamId: true },
     }) : null
-    if (decision.entitlements.kind !== 'uoa' || !team
+    if (decision.entitlements.kind !== 'uoa' || !teamId || !team
       || team.externalOrgId !== organization.externalOrgId || !team.externalTeamId
       || !decision.entitlements.teamIds.includes(teamId)) {
       throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
