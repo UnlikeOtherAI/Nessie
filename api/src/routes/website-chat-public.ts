@@ -46,7 +46,7 @@ import {
   snapshotOf,
   type AutoAgent,
 } from '../services/comms/website-chat-public/responder.js'
-import { visitorFactsFor } from '../services/comms/website-chat-public/start-input.js'
+import { isWidgetChosenId, visitorFactsFor } from '../services/comms/website-chat-public/start-input.js'
 import {
   loadPublicWidget,
   stampRefusedOrigin,
@@ -204,13 +204,13 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Rout
     })
 
     scope.post(`${BASE}/conversations`, { ...ROUTE, bodyLimit: BODY_LIMIT }, async (request, reply) => {
-      const { widget } = admission(request)
+      const { widget, origin } = admission(request)
       const input = parseInput(WebsiteChatStartInputSchema, request.body, reply)
       if (!input) return reply
       const now = new Date()
       const agent = await findAutoAgent(prisma, widget)
       const availability = await readAvailability(prisma, { ...widget, agent, now })
-      const checked = visitorFactsFor(input, widget.intake, availability)
+      const checked = visitorFactsFor(input, { intake: widget.intake, availability, origin })
       if ('refused' in checked) {
         const { code, message, field } = checked.refused
         return sendApiError(reply, 400, code, message, field)
@@ -243,6 +243,9 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Rout
       if (!found) return reply
       const input = parseInput(WebsiteChatVisitorMessageInputSchema, request.body, reply)
       if (!input) return reply
+      if (!isWidgetChosenId(input.clientId)) {
+        return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Not a message id this chat makes', 'clientId')
+      }
       const limit = await countVisitorMessage(rateLimiter, found.conversationId)
       if (limit.limited) return tooMany(reply, limit.retryAfterSeconds)
       const result = await intakeCommsWebMessage(prisma, {
