@@ -77,6 +77,44 @@ same-key observers and mounted covered readers. Its optional client argument
 adds no wire/version requirement. Migration verification uses the existing
 Prisma CLI and immutable ledger, not a second schema authority.
 
+## First current-main backend execution
+
+Direct Minis execution at `4c07f82dc1` preserved all 35 normal prerequisite
+cache hits, with DB07, the CI fixture encryption ring, UTC and concurrency one.
+Runtime passed 35/35 and team-admin passed 1/1 with zero skips. API completed
+45/60 passes and 15 failures, with zero skips; its complete failed attempt is
+retained as `backend-realtime-4c07f82dc1-attempt1.{json,log}`. Initial CPU was
+100% with external compilers; none was launched by this cached test chain.
+Elapsed time is not accepted performance evidence, and no failure is attributed
+to load without its own proof.
+
+The failures expose two real channel fixtures missing the now-required standard
+slug, a nonexistent fixture-only `parseDashboardId` import, nine LISTEN fixtures
+using `node:test.mock.method` against Prisma's virtual method descriptors, and
+three outdated/missing watermark or query-shape checks. The repairs use truthful
+slugs and separate projects with their actual selected-team ownership, replace
+only the declared fake Prisma query methods with restorable values, and retain
+the validated-cursor SQL contract. The old idless fixture is an `alert.read`;
+its assertion now names that event, with real entitled idless-call delivery
+added to the actual calls fixture rather than bypassing call resource authority.
+The user write-owner extraction had also lost the existing duplicate-live-event
+warning. It now reuses the canonical watermark logger for direct and queued
+live duplicates, preserving event IDs, delivered watermarks and replay behavior;
+the original regression stays intact and a queued duplicate control is added.
+No authority decision, reference oracle or timeout is weakened. These repairs'
+API execution remains pending.
+
+Retry `a3e5e3da04` passed all 35 runtime tests and 65/66 API tests with zero skips.
+All original 15 failures were repaired, including the real mixed-scope PostgreSQL
+delivery cases and current-call proofs. The one remaining failure was the new
+queued warning fixture: watermark zero with queued IDs `42,42,11` correctly
+delivers `11` before `42` after sorting, rather than treating `11` as already
+delivered. The corrected fixture first actually delivers `42`, then queues
+`43,42,11`; it requires the new `43` once and both duplicate diagnostics against
+the genuinely delivered `42`. No production ordering or watermark rule changes
+to accommodate the fixture. Both failed attempts remain retained; a clean
+complete retry is still required.
+
 ## Source findings and owners
 
 Current source checkpoints add `realtime-delivery-routing.test.ts` at the

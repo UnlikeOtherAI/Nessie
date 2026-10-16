@@ -23,7 +23,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
-import test, { mock } from 'node:test'
+import test from 'node:test'
 
 import { PrismaClient, type Prisma } from '@prisma/client'
 import {
@@ -172,31 +172,43 @@ const userEvent = (id: bigint): RealtimeReplayEvent => ({
 
 const buildHub = async () => {
   const prisma = new PrismaClient({ datasourceUrl: DATABASE_URL })
+  // Prisma delegates expose virtual descriptors, so node:test.mock.method
+  // cannot replace them. Assign only these declared query methods and restore
+  // their actual values; the production entitlement path still executes.
+  const replace = <TArgs extends unknown[]>(delegate: object, name: string,
+    implementation: (...args: TArgs) => unknown) => {
+    const original = Reflect.get(delegate, name)
+    assert.equal(typeof original, 'function')
+    assert.equal(Reflect.set(delegate, name, implementation), true)
+    return () => { Reflect.set(delegate, name, original) }
+  }
   // This transport-wiring fixture has no real database. Supply the explicit
   // local membership predicates its newly rechecked user streams now require;
   // these are not UOA/SQL authority proof or a production authorization seam.
-  const membership = mock.method(prisma.organizationMember, 'findFirst',
+  const membership = replace(prisma.organizationMember, 'findFirst',
     async (args: Prisma.OrganizationMemberFindFirstArgs) => {
       assert.equal(args.where?.organizationId, fixtureOrganizationId)
       assert.equal(args.where?.userId, fixtureUserId)
       return { id: 'local-fixture-member' }
     })
-  const organization = mock.method(prisma.organization, 'findUnique',
+  const organization = replace(prisma.organization, 'findUnique',
     async (args: Prisma.OrganizationFindUniqueArgs) => {
       assert.equal(args.where.id, fixtureOrganizationId)
       return { externalOrgId: null }
     })
-  const team = mock.method(prisma.team, 'findFirst', async (args: Prisma.TeamFindFirstArgs) => {
+  const team = replace(prisma.team, 'findFirst', async (args: Prisma.TeamFindFirstArgs) => {
     assert.equal(args.where?.id, fixtureTeamId)
+    assert.equal(args.where?.systemManaged, false)
     assert.deepEqual(args.where?.project, { organizationId: fixtureOrganizationId })
     return { id: fixtureTeamId }
   })
-  const role = mock.method(prisma.organizationMember, 'findUnique',
+  const role = replace(prisma.organizationMember, 'findUnique',
     async (args: Prisma.OrganizationMemberFindUniqueArgs) => {
-      assert.deepEqual(args.where.organizationId_userId, { organizationId: fixtureOrganizationId, userId: fixtureUserId })
+      assert.deepEqual(args.where.organizationId_userId,
+        { organizationId: fixtureOrganizationId, userId: fixtureUserId })
       return { role: 'member' }
     })
-  const member = mock.method(prisma.teamMember, 'count', async (args: Prisma.TeamMemberCountArgs) => {
+  const member = replace(prisma.teamMember, 'count', async (args: Prisma.TeamMemberCountArgs) => {
     assert.deepEqual(args.where, { teamId: fixtureTeamId, userId: fixtureUserId })
     return 1
   })
@@ -209,7 +221,7 @@ const buildHub = async () => {
   return { ...hub, close: async () => {
     try { await hub.close() }
     finally {
-      for (const method of [membership, organization, team, role, member]) method.mock.restore()
+      for (const restore of [membership, organization, team, role, member]) restore()
       await prisma.$disconnect()
     }
   } }

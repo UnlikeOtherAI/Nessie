@@ -175,6 +175,26 @@ test('a duplicate user notification at the watermark is skipped and warned about
   assert.equal(warnings[1]!.details['eventId'], '11')
 })
 
+test('duplicate live notifications queued during hydration retain the same watermark diagnostics', async () => {
+  const { logger, warnings } = recordingLogger()
+  const delivery = createWsNotificationDelivery({ logger, entitlements: {
+    canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+      teamId === fixtureTeamId && selectedTeamId === fixtureTeamId,
+  } })
+  const written: string[] = []
+  const connection = userConnection(written)
+  delivery.userSseConnections.add(connection)
+  await delivery.deliverNotification(wsNotification('42'))
+  assert.equal(connection.lastEventId, 42n, 'the duplicate boundary must come from an actual delivered event')
+  connection.hydrating = true
+  for (const id of ['43', '42', '11']) await delivery.deliverNotification(wsNotification(id))
+  await delivery.finishUserHydration(connection)
+  assert.equal(written.length, 2, 'the priming event and the genuinely new queued event are delivered once each')
+  assert.equal(connection.lastEventId, 43n)
+  assert.deepEqual(warnings.map(({ details }) => [details['lane'], details['eventId'], details['lastEventId']]),
+    [['user', '11', '42'], ['user', '42', '42']])
+})
+
 /**
  * The other half of the same rule: what the watermark must *not* judge.
  *
@@ -208,7 +228,7 @@ test('an id-less user notification is delivered live and never touches the water
     !written[1]!.includes('id:'),
     `an id-less notification must not write an id: line, got ${JSON.stringify(written[1])}`,
   )
-  assert.match(written[1]!, /event: call\.incoming/)
+  assert.match(written[1]!, /event: alert\.read/)
   assert.equal(
     connection.lastEventId,
     42n,

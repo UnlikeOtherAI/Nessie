@@ -2,7 +2,7 @@ import { createRealtimeDeliveryRouting, type RealtimeReplayEvent, type WsEventMe
 import type { WsScope } from '@nessie/schemas'
 import type { UserSseConnection } from './notification-delivery.js'
 import { isWsNotificationAddressed } from './ws-delivery-authorization.js'
-import type { RealtimeFanOutLogger } from './watermark.js'
+import { createWatermarkDuplicateWarning, type RealtimeFanOutLogger } from './watermark.js'
 import type { CurrentCallDelivery } from '../services/current-call-delivery.js'
 import { formatRealtimeGapEvent } from './notification-delivery.js'
 
@@ -24,6 +24,13 @@ export const createUserReplayDelivery = (input: {
   shouldDeliverEvent: (connection: UserSseConnection, message: WsEventMessage, scopes: WsScope[]) => Promise<boolean>
 }) => {
   const queues = new WeakMap<UserSseConnection, Promise<void>>()
+  const warnDuplicate = createWatermarkDuplicateWarning(input.logger)
+  const skipDuplicateLiveEvent = (connection: UserSseConnection, event: RealtimeReplayEvent): boolean => {
+    if (event.id > connection.lastEventId) return false
+    warnDuplicate({ lane: 'user', userId: connection.userId,
+      eventId: event.id.toString(), lastEventId: connection.lastEventId.toString() })
+    return true
+  }
   const alive = (connection: UserSseConnection) => input.connections.has(connection)
     && !connection.response.writableEnded
 
@@ -76,6 +83,7 @@ export const createUserReplayDelivery = (input: {
       connection.pendingLive = []
       batch.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
       for (const event of batch) {
+        if (skipDuplicateLiveEvent(connection, event)) continue
         uncertain = await deliverReplayEvent(connection, event) === 'uncertain' || uncertain
         connection.scannedEventId = event.id > (connection.scannedEventId ?? 0n)
           ? event.id : connection.scannedEventId
@@ -103,6 +111,7 @@ export const createUserReplayDelivery = (input: {
         if (replay) connection.pending.push(replay)
         else (connection.pendingLive ??= []).push(event)
       } else if (replay) {
+        if (skipDuplicateLiveEvent(connection, replay)) return
         await deliverReplayEvent(connection, replay, true)
       } else await deliverLiveOnly(connection, event, true)
       if (!connection.hydrating && alive(connection)

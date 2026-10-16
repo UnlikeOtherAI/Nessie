@@ -32,24 +32,31 @@ databaseTest('current invitations match independent existing membership reads wi
   const caller = await prisma.user.create({ data: { displayName: 'Local caller', email: `${randomUUID()}@local.test` } })
   const reader = await prisma.user.create({ data: { displayName: 'Local invitee', email: `${randomUUID()}@local.test` } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'current calls' } })
+  const siblingProject = await prisma.project.create({ data: { organizationId: org.id, name: 'sibling calls' } })
   const otherProject = await prisma.project.create({ data: { organizationId: other.id, name: 'other calls' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'selected' } })
-  const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'other selected' } })
+  const otherTeam = await prisma.team.create({ data: { projectId: siblingProject.id, name: 'other selected' } })
   const foreignTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'foreign' } })
   t.after(async () => {
     try {
+      await prisma.project.updateMany({ where: { organizationId: { in: [org.id, other.id] } }, data: { teamId: null } })
       await prisma.organization.deleteMany({ where: { id: { in: [org.id, other.id] } } })
       await prisma.team.deleteMany({ where: { id: { in: [team.id, otherTeam.id, foreignTeam.id] } } })
       await prisma.user.deleteMany({ where: { id: { in: [caller.id, reader.id] } } })
     } finally { await prisma.$disconnect() }
   })
+  for (const [projectId, teamId] of [[project.id, team.id], [siblingProject.id, otherTeam.id],
+    [otherProject.id, foreignTeam.id]] as const) {
+    await prisma.project.update({ where: { id: projectId }, data: { teamId } })
+  }
   const candidates: { id: string; channelId: string; current: boolean }[] = []
   const create = async (options: { joined?: boolean; teamId?: string; organizationId?: string;
     deleted?: boolean; expired?: boolean; status?: string; inviteState?: string } = {}) => {
     const foreign = options.organizationId === other.id
     const channel = await prisma.channel.create({ data: {
       organizationId: options.organizationId ?? org.id, teamId: options.teamId ?? team.id,
-      projectId: foreign ? otherProject.id : project.id, label: `call ${candidates.length}`, visibility: 'public',
+      projectId: foreign ? otherProject.id : options.teamId === otherTeam.id ? siblingProject.id : project.id,
+      label: `call ${candidates.length}`, slug: `call-${candidates.length}`, visibility: 'public',
       ...(options.deleted ? { deletedAt: new Date() } : {}),
       members: { create: options.joined === false ? [] : [{ userId: reader.id }] },
     } })
