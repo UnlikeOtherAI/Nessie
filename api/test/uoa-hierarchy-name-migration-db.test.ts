@@ -33,6 +33,7 @@ emptyDbTest('clears UOA-owned hierarchy labels and preserves local project names
   const localOrg = randomUUID()
   const boundProject = randomUUID()
   const boundRealProject = randomUUID()
+  const legacyBoundProject = randomUUID()
   const localProject = randomUUID()
   const boundTeam = randomUUID()
   const legacyBoundTeam = randomUUID()
@@ -45,16 +46,19 @@ emptyDbTest('clears UOA-owned hierarchy labels and preserves local project names
   await client.query(`INSERT INTO organizations VALUES ($1, NULL, 'Local Company Name')`, [localOrg])
   await client.query(`INSERT INTO projects VALUES ($1, NULL, 'UOA Team Name')`, [boundProject])
   await client.query(`INSERT INTO projects VALUES ($1, $2, 'Real Nessie Project')`, [boundRealProject, boundTeam])
+  await client.query(`INSERT INTO projects VALUES ($1, NULL, 'Legacy UOA Team Name')`, [legacyBoundProject])
   await client.query(`INSERT INTO projects VALUES ($1, NULL, 'Nessie Project Name')`, [localProject])
   await client.query(`INSERT INTO teams VALUES ($1, $2, $3, 'UOA Team Name')`, [
     boundTeam, boundProject, externalTeamId,
   ])
   await client.query(`INSERT INTO teams VALUES ($1, $2, $3, 'UOA Team Name')`, [
-    legacyBoundTeam, boundRealProject, 'uoa-workspace-legacy-reference',
+    legacyBoundTeam, legacyBoundProject, 'uoa-workspace-legacy-reference',
   ])
   await client.query(`INSERT INTO teams VALUES ($1, $2, NULL, 'Local Team Name')`, [
     localTeam, localProject,
   ])
+  await client.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundProject, boundTeam])
+  await client.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundRealProject, boundTeam])
 
   await client.query(migrationSql)
 
@@ -73,7 +77,9 @@ emptyDbTest('clears UOA-owned hierarchy labels and preserves local project names
   assert.equal((await client.query('SELECT name FROM projects WHERE id = $1', [boundProject])).rows[0].name, null,
     'the bound team anchor project does not store a copied UOA label')
   assert.equal((await client.query('SELECT name FROM projects WHERE id = $1', [boundRealProject])).rows[0].name,
-    'Real Nessie Project', 'a genuine Nessie project name survives even when referenced by a legacy non-anchor field')
+    'Real Nessie Project', 'a genuine Nessie project name survives beside the anchor in the same team')
+  assert.equal((await client.query('SELECT name FROM projects WHERE id = $1', [legacyBoundProject])).rows[0].name,
+    null, 'a legacy anchor without the team_id back-reference is still removed by its direct Team.project_id owner')
   assert.equal((await client.query('SELECT name FROM projects WHERE id = $1', [localProject])).rows[0].name,
     'Nessie Project Name', 'unbound local project names survive')
   const nullableNames = await client.query(`
