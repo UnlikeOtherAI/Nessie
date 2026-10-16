@@ -177,6 +177,19 @@ export const mcpRoleFromRoles = (roles: readonly string[] | undefined): McpUserA
   return roles.includes('viewer') ? 'viewer' : null
 }
 
+/** UOA organization roles have their own vocabulary; team `lead` never grants org-admin access. */
+export const mcpOrganizationRoleFromUoa = (role: string | undefined): McpUserAccess['role'] => {
+  switch (role) {
+    case 'owner':
+    case 'admin':
+    case 'member':
+    case 'viewer':
+      return role
+    default:
+      return null
+  }
+}
+
 export const resolveMcpUserAccess = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -198,7 +211,7 @@ export const resolveMcpUserAccess = async (
     select: { role: true, deactivatedAt: true },
   }) : null
   const role = bound
-    ? entitlements?.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : null
+    ? entitlements?.kind === 'uoa' ? mcpOrganizationRoleFromUoa(entitlements.organizationRole) : null
     : localModeAllowed && membership && !membership.deactivatedAt ? membership.role : null
   if (!organization || role === null) {
     return { role: null, teamIds: [], projectIds: [], channelIds: [],
