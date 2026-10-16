@@ -67,7 +67,7 @@ later real restoration retries. Definitive source 401 signs out. Only a successf
 A SessionPayload can activate A, whose product reads remain separately held.
 Unknown fixture routes and caught React exceptions fail the evaluation. This
 browser proof does not establish real UOA/cookie rotation behavior; the API unit
-and PostgreSQL gates own that boundary. Execution remains pending until logged.
+and PostgreSQL gates own that boundary. Final rendered results are recorded below.
 
 ## First focused verification attempt
 
@@ -87,4 +87,22 @@ At `c6c17bc70`, all four previously refused login routes returned 200 after corr
 
 ## Startup retirement
 
-A known unproved session is withheld before renewal even on a fresh document with no mounted query-cache listener. The current expected credential's structural subject/org/team claims are used only to delete its exact existing origin-scoped product read snapshot. This does not verify a bearer or grant content. No other subject/team/origin snapshot, draft or credential is removed. Malformed/opaque hints do nothing. Explicit retirement also aborts the initial null generation, fencing pre-admission late work. The real browser startup failure is retained by the recovery evaluation; corrected runtime proof is pending.
+A known unproved session is withheld before renewal even on a fresh document with no mounted query-cache listener. The current expected credential's structural subject/org/team claims are used only to delete its exact existing origin-scoped product read snapshot. This does not verify a bearer or grant content. No other subject/team/origin snapshot, draft or credential is removed. Malformed/opaque hints do nothing. Explicit retirement also aborts the initial null generation, fencing pre-admission late work. The real browser startup failure is retained by the recovery evaluation; the corrected startup assertion passed in the final rendered run below.
+
+## Rendered verification result
+
+The default ALL evaluation at `6ef79cc9eab68fe98b70eb759f65b151f3834099`
+passed 14/14 scenarios at 1280×800 and 390×844, with 50 original settled PNGs,
+zero unknown fixture routes and zero caught React exceptions. The real startup
+snapshot-retirement failure is retained separately; production repair
+`878e8dedaf` passed the unchanged startup assertion. Eight held, pre-denial
+admitted B reads actually completed HTTP 200; B UI/disk remained absent after
+completion while A proof was still held. Resource 403, typed/generic Me 401,
+source 401/503, valid B and actual UOA picker/settings doorways all passed.
+
+See [the rendered evidence ledger](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/rendered-proof/README.md)
+for exact commands, package-output provenance, auth counts, per-image hashes and
+limits. This is synthetic HTTP around the real application, not live UOA/cookie
+rotation or production latency proof. Source401 frames prove signout/no product
+content, not external sign-in availability. Historical partial results and the
+separate two-case doorway preflight are not the accepted default ALL inventory.

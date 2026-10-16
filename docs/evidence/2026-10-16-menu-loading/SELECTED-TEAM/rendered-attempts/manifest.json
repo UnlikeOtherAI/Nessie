@@ -1,62 +1,125 @@
 {
-  "complete": false,
-  "finding": "Startup /me401 with held canonical refresh hides B UI but leaves the already-saved scoped B product snapshot. Assertion retained; owner fix pending.",
+  "status": "historical-diagnostics",
+  "startupFindingFixedBy": "878e8dedafaa747978f3fdd5abaa70a2adb72029",
   "artifacts": [
     {
       "path": "4c26-startup-disk-failure.png",
+      "source": "4c26d23d0bc1d30afe7f6671942f9bbdd5e6b80d",
+      "status": "diagnostic-not-accepted",
       "bytes": 6537,
-      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
-      "source": "4c26d23d0b",
-      "status": "diagnostic-not-accepted"
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880"
     },
     {
       "path": "4c26-startup-disk-refusal.log",
+      "source": "4c26d23d0bc1d30afe7f6671942f9bbdd5e6b80d",
+      "status": "diagnostic-not-accepted",
       "bytes": 9819,
-      "sha256": "459447d51e76bff4abd6fe77e6858b8abec93187454a44b313b26747ed99fb19",
-      "source": "4c26d23d0b",
-      "status": "diagnostic-not-accepted"
+      "sha256": "459447d51e76bff4abd6fe77e6858b8abec93187454a44b313b26747ed99fb19"
+    },
+    {
+      "path": "592d-partial-results.json",
+      "source": "592dd19f82c763849ea11795c1ee991f934e8ffc",
+      "status": "diagnostic-not-accepted",
+      "bytes": 1807,
+      "sha256": "cf845f4da759e372420b65b2440a0bb68553e0debc251bf09cab3cb609f461b5"
+    },
+    {
+      "path": "592d-partial-team-contracts.log",
+      "source": "592dd19f82c763849ea11795c1ee991f934e8ffc",
+      "status": "diagnostic-not-accepted",
+      "bytes": 48850,
+      "sha256": "d90ffdb0f45d2ec0b083241fdeb331ace484c3f593db328e2c26ebd5e656ed41"
+    },
+    {
+      "path": "592d-team-contract-failure.png",
+      "source": "592dd19f82c763849ea11795c1ee991f934e8ffc",
+      "status": "diagnostic-not-accepted",
+      "bytes": 61207,
+      "sha256": "71b45832a605a50914acba583810f9861fa2709d529db5ccde0ad4a5ba4b17d4"
     },
     {
       "path": "5bac-import-failure.png",
-      "bytes": 4714,
-      "sha256": "3eab349ebf404dae5a2a20d041325042a032d46aeab4b9730d8f8962686fb9b0",
       "source": "5bac587eb2e6a65908c3205714a0f40a99fc9ec0",
-      "status": "diagnostic-not-accepted"
+      "status": "diagnostic-not-accepted",
+      "bytes": 4714,
+      "sha256": "3eab349ebf404dae5a2a20d041325042a032d46aeab4b9730d8f8962686fb9b0"
     },
     {
       "path": "5bac-preferences-failure.png",
-      "bytes": 37885,
-      "sha256": "2788d04a4566a4c1390a2c3c6f9db875fd74c68fb43578914a722f264e451129",
       "source": "5bac587eb2e6a65908c3205714a0f40a99fc9ec0",
-      "status": "diagnostic-not-accepted"
+      "status": "diagnostic-not-accepted",
+      "bytes": 37885,
+      "sha256": "2788d04a4566a4c1390a2c3c6f9db875fd74c68fb43578914a722f264e451129"
     },
     {
       "path": "5bac-preferences-mismatch.log",
-      "bytes": 22427,
-      "sha256": "ac6957a6edea3565df3bed99729605dd5ee9fb852fdfa30e33a9acc22a571ec5",
       "source": "5bac587eb2e6a65908c3205714a0f40a99fc9ec0",
-      "status": "diagnostic-not-accepted"
+      "status": "diagnostic-not-accepted",
+      "bytes": 22427,
+      "sha256": "ac6957a6edea3565df3bed99729605dd5ee9fb852fdfa30e33a9acc22a571ec5"
     },
     {
       "path": "5bac-startup-import.log",
-      "bytes": 1492,
-      "sha256": "a8314bf46cf3f6338add79f548b62473fd867f6f4c1210b2dd2c2b06cd529332",
       "source": "5bac587eb2e6a65908c3205714a0f40a99fc9ec0",
-      "status": "diagnostic-not-accepted"
+      "status": "diagnostic-not-accepted",
+      "bytes": 1492,
+      "sha256": "a8314bf46cf3f6338add79f548b62473fd867f6f4c1210b2dd2c2b06cd529332"
+    },
+    {
+      "path": "8aaa-brand-logo-failure.png",
+      "source": "8aaa8a79e6c189c882031c8d05469fd99d56a284",
+      "status": "diagnostic-not-accepted",
+      "bytes": 176232,
+      "sha256": "7e4987e05d3fa0b4305f7ebe16b756beb11240a0b711f807468ead3be67ba406"
+    },
+    {
+      "path": "8aaa-partial-brand-logo.log",
+      "source": "8aaa8a79e6c189c882031c8d05469fd99d56a284",
+      "status": "diagnostic-not-accepted",
+      "bytes": 10740,
+      "sha256": "a18cfa80aa6fc1304e4b4139c6c40c2af7960e6649e6cbe3ddece72d2269159e"
+    },
+    {
+      "path": "8aaa-partial-results.json",
+      "source": "8aaa8a79e6c189c882031c8d05469fd99d56a284",
+      "status": "diagnostic-not-accepted",
+      "bytes": 1066,
+      "sha256": "244091a56c175bd0592c8dbd88f56f20cc987b63d4b86b1250d65c53e5c0684c"
     },
     {
       "path": "client-core-artifact-copy.json",
-      "bytes": 5491,
-      "sha256": "9efb5443d342781239c813ba481d27c5be02c6cd377be61d506513ee15340739",
       "source": "5bac587eb2e6a65908c3205714a0f40a99fc9ec0",
-      "status": "diagnostic-not-accepted"
+      "status": "diagnostic-not-accepted",
+      "bytes": 5491,
+      "sha256": "9efb5443d342781239c813ba481d27c5be02c6cd377be61d506513ee15340739"
+    },
+    {
+      "path": "ef519-partial-results.json",
+      "source": "ef519c01240c5d7eb9d06891b0a8b351965373b0",
+      "status": "diagnostic-not-accepted",
+      "bytes": 25625,
+      "sha256": "1486395990ae8361908b8070eaa8d56b0964b9269ef3e83a32a3d0591a4bc189"
+    },
+    {
+      "path": "ef519-rail-selector-failure.png",
+      "source": "ef519c01240c5d7eb9d06891b0a8b351965373b0",
+      "status": "diagnostic-not-accepted",
+      "bytes": 61279,
+      "sha256": "3d96420900e6eb18af127f1667ba8de6c07bc6fee249b3322a76b2301152893c"
+    },
+    {
+      "path": "ef519-rail-selector-host-contract.log",
+      "source": "ef519c01240c5d7eb9d06891b0a8b351965373b0",
+      "status": "diagnostic-not-accepted",
+      "bytes": 55427,
+      "sha256": "6bfba390634da84f515097afe09d479bb483e0904ae88a513fa34cee14860ca1"
     },
     {
       "path": "schema-artifact-copy.json",
-      "bytes": 116456,
-      "sha256": "a213c631df25b554f514dc27a5ba0e671e1b4136535b614bab64ce061c419aee",
       "source": "5bac587eb2e6a65908c3205714a0f40a99fc9ec0",
-      "status": "diagnostic-not-accepted"
+      "status": "diagnostic-not-accepted",
+      "bytes": 116456,
+      "sha256": "a213c631df25b554f514dc27a5ba0e671e1b4136535b614bab64ce061c419aee"
     }
   ]
 }
