@@ -48,6 +48,7 @@ const buildApp = async (rows: ReturnType<typeof connectionRow>[]) => {
     requireActorContext: () => ({
       actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
       tenant: { organizationId, teamId: '00000000-0000-4000-8000-000000000002' },
+      actionContext: { requestId: 'board-source-connection-test' },
     }),
     requireUserActor: () => true,
   } as unknown as RouteDeps)
