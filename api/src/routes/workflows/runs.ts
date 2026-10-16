@@ -56,7 +56,9 @@ const requireWorkflowRunReadAccess = async (
   return true
 }
 
-export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerWorkflowRunRoutes = (
+  app: FastifyInstance, deps: Pick<RouteDeps, 'prisma' | 'requireActorContext'>,
+): void => {
   const { prisma, requireActorContext } = deps
 
   // W29: cross-installation "what failed" feed. Entitlement-scoped exactly

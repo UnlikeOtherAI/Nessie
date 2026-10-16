@@ -39,7 +39,8 @@ The focused files are:
   Deliberately conflicting service authority fragments must also intersect,
   rather than overwrite, organisation, primary-key, template and channel filters.
   A foreign installing team with a visible selected-team channel must be absent
-  from both the list/summary and the canonical history route, for member/admin.
+  from the list/summary, canonical history route and global run feed, for
+  member/admin. The feed must still include an admitted matching run and count.
   Actor admission is supplied here, not signed or live UOA.
 - `packages/team-admin/test/task-set-pagination.test.ts`: real PostgreSQL,
   live local membership/source disclosure, empty candidate continuation and

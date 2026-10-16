@@ -7,6 +7,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, WorkflowInstallationRecordSchema } from '@nessie/schemas'
 import { canActorReadWorkflowInstallation } from '@nessie/team-admin'
 import { registerWorkflowInstallationRoutes } from '../src/routes/workflows/installations.js'
+import { registerWorkflowRunRoutes } from '../src/routes/workflows/runs.js'
 import { listWorkflowInstallations } from '../src/services/workflow-templates.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -43,6 +44,7 @@ dbTest('25 displayed installations project bounded newest run summaries with can
   }
   registerWorkflowInstallationRoutes(app, { prisma, requireActorContext: () => actor,
     isWorkflowInstallationAccessibleToActor: (context, id) => canActorReadWorkflowInstallation(prisma, context, id) })
+  registerWorkflowRunRoutes(app, { prisma, requireActorContext: () => actor })
   t.after(async () => {
     await app.close()
     await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -195,6 +197,10 @@ dbTest('25 displayed installations project bounded newest run summaries with can
     assert.equal((await history(mismatchedId)).statusCode, 404, 'canonical history refuses another installing team')
     assert.deepEqual((await exact(mismatchedId)).data, [],
       'a visible channel must not disclose a foreign-team installation or its run summary')
+    const globalRuns = await app.inject({ url: '/api/workflow-runs?status=cancelled&limit=25' })
+    assert.equal(globalRuns.statusCode, 200, globalRuns.body)
+    assert.deepEqual(globalRuns.json().data, [], 'the same installation authority also scopes the global run feed')
+    assert.equal(globalRuns.json().meta.total, 0)
     actor = AuthorizedActionContextSchema.parse({ ...actor, tenant: { ...actor.tenant, teamId: foreignTeamId } })
     assert.deepEqual(await read(), [])
     assert.equal((await read(foreignChannelId))[0]?.latestRun?.status, latest.get(foreignId)!.status)
@@ -215,6 +221,10 @@ dbTest('25 displayed installations project bounded newest run summaries with can
   assert.deepEqual((await read())[0]?.latestRun, { status: 'pending', createdAt: newerAt.toISOString() })
   await prisma.workflowRun.delete({ where: { id: newerId } })
   assert.equal((await read())[0]?.latestRun?.status, 'cancelled')
+  const admittedRuns = await app.inject({ url: '/api/workflow-runs?status=cancelled&limit=25' })
+  assert.equal(admittedRuns.statusCode, 200, admittedRuns.body)
+  assert.deepEqual(admittedRuns.json().data.map((row: { id: string }) => row.id), [runId])
+  assert.equal(admittedRuns.json().meta.total, 1, 'the feed still includes the matching admitted run')
   const noChannel = await app.inject({ url: `/api/workflow-installations?workflowTemplateId=${templateId}&limit=100` })
   assert.ok(noChannel.json().data.some((row: { id: string }) => row.id === noChannelId))
   assert.equal((await history(noChannelId)).statusCode, 200)
