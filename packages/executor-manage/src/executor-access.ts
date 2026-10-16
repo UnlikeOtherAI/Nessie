@@ -1,7 +1,10 @@
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveLiveEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import {
+  hasLiveTeamEntitlement, prepareUoaEntitlementRead, resolveLiveEntitlements,
+  type LiveEntitlements, type PreparedUoaEntitlementRead,
+} from '@nessie/runtime'
 
 export type ExecutorHumanAccess = {
   organizationRole: string | null
@@ -18,33 +21,64 @@ type ExecutorAccessRow = {
 export const requireHumanActor = (actorContext: AuthorizedActionContext): string | null =>
   actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null
 
+export type ExecutorAuthorizationRead = PreparedUoaEntitlementRead | null
+export type ExecutorAuthorizationContext = {
+  authorizationRead: ExecutorAuthorizationRead
+  uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
+}
+
+export type ExecutorAuthorizationSubject = {
+  organizationId: string
+  userId: string
+  uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
+}
+
+export const prepareExecutorAuthorizationReadForSubject = async (
+  prisma: PrismaClient,
+  subject: ExecutorAuthorizationSubject,
+  allowStoredIdentity = false,
+): Promise<ExecutorAuthorizationRead> => prepareUoaEntitlementRead(prisma, {
+  ...subject,
+  ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+})
+
+/** Call before a transaction/lock, then pass only this opaque receipt to its authorization checks. */
+export const prepareExecutorAuthorizationRead = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+): Promise<ExecutorAuthorizationRead> => {
+  const userId = requireHumanActor(actorContext)
+  if (!userId) return null
+  return prepareExecutorAuthorizationReadForSubject(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    userId,
+  })
+}
+
+/** Explicit server-owned background mode, for an already-attributed human run. */
+export const prepareStoredExecutorAuthorizationRead = async (
+  prisma: PrismaClient,
+  subject: Pick<ExecutorAuthorizationSubject, 'organizationId' | 'userId'>,
+): Promise<ExecutorAuthorizationRead> => prepareExecutorAuthorizationReadForSubject(prisma, subject, true)
+
 export const resolveExecutorActorEntitlements = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: { organizationId: string; userId: string; uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity'] },
+  preparedRead?: ExecutorAuthorizationRead,
 ): Promise<LiveEntitlements> => resolveLiveEntitlements(prisma, {
-  allowStoredIdentity: !input.uoaIdentity,
   organizationId: input.organizationId,
   uoaIdentity: input.uoaIdentity,
   userId: input.userId,
-})
+}, preparedRead !== undefined ? { preparedUoaRead: preparedRead } : {})
 
 export const executorHasLiveTeamEntitlement = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  input: { organizationId: string; teamId: string; userId: string },
-  entitlements: LiveEntitlements,
-): Promise<boolean> => {
-  const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { id: true },
-  })
-  if (!team || entitlements.kind === 'denied') return false
-  return entitlements.kind === 'uoa'
-    ? entitlements.teamIds.includes(input.teamId)
-    : Boolean(await prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-      select: { userId: true },
-    }))
-}
+  input: { organizationId: string; teamId: string; userId: string;
+    uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity'] },
+  preparedRead?: ExecutorAuthorizationRead,
+): Promise<boolean> => hasLiveTeamEntitlement(prisma, input,
+  preparedRead !== undefined ? { preparedUoaRead: preparedRead } : {})
 
 export const isOrganizationManager = (role: ExecutorHumanAccess['organizationRole']): boolean =>
   isAdminRole(role)
@@ -54,12 +88,18 @@ export const resolveExecutorHumanAccess = async (
   organizationId: string,
   userId: string,
   executor: ExecutorAccessRow,
-  verifiedEntitlements?: LiveEntitlements,
+  preparedRead?: ExecutorAuthorizationRead,
+  uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity'],
 ): Promise<ExecutorHumanAccess> => {
   // OrganizationMember remains a valid authority only for a genuinely
   // unbound local install. Bound tenants are answered by a fresh /org/me read;
   // no local role or activation projection can overrule that answer.
-  const entitlements = verifiedEntitlements ?? await resolveExecutorActorEntitlements(prisma, { organizationId, userId })
+  const isTransaction = !('$transaction' in prisma)
+  const entitlements = await resolveExecutorActorEntitlements(
+    prisma,
+    { organizationId, userId, uoaIdentity },
+    preparedRead !== undefined ? preparedRead : isTransaction ? null : undefined,
+  )
   const [localMembership, privateAssignment, projectMembership] = await Promise.all([
     entitlements.kind === 'local'
       ? prisma.organizationMember.findUnique({

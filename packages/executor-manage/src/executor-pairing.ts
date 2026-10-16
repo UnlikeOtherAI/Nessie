@@ -15,6 +15,7 @@ import type { z } from 'zod'
 
 import {
   canManageExecutor,
+  prepareExecutorAuthorizationRead,
   requireHumanActor,
   resolveExecutorHumanAccess,
 } from './executor-access.js'
@@ -213,6 +214,7 @@ export const confirmExecutorEnrollment = async (
   if (!managed) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
   }
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${input.executorId}`}, 0))
@@ -232,6 +234,8 @@ export const confirmExecutorEnrollment = async (
           actorContext.tenant.organizationId,
           actorUserId,
           executor,
+          authorizationRead,
+          actorContext.actionContext.uoaIdentity,
         )
       : null
     if (!executor || !access || !canManageExecutor(executor, access)) {

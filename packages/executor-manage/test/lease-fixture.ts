@@ -14,6 +14,7 @@ import {
   createExecutorConversationLeaseInTransaction,
   ensureExecutorLogicalTools,
   EXECUTOR_LOCAL_APPS_OPERATION_KEYS,
+  prepareExecutorAuthorizationRead,
   resolveExecutorAvailabilityCandidates,
 } from '../src/index.js'
 
@@ -229,11 +230,12 @@ export const launchLocalApps = async (world: LeaseWorld) => {
   })
   const candidate = availability.candidates[0]
   if (!candidate) throw new Error(`No local-apps candidate: ${JSON.stringify(availability.explanations)}`)
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, world.holderContext)
   return prisma.$transaction(async (tx) => {
     const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
       actorUserId: world.holderId, candidateHandle: candidate.handle,
       operationKeys: LOCAL_APPS as never, runId: run.id,
-    })
+    }, { authorizationRead, uoaIdentity: world.holderContext.actionContext.uoaIdentity })
     const lease = await createExecutorConversationLeaseInTransaction(tx, {
       actorContext: world.holderContext, agentId: world.agentId,
       bindingIds: bindings.map((binding) => binding.bindingId), executorId: world.executorId,

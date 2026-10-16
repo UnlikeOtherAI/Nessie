@@ -129,7 +129,9 @@ test('a payload carries exactly the context its binding pins, or none', () => {
 dbTest('the pairing owner of a private executor drives the bridge, stamped with the binding’s own owner', async () => {
   await withWorld({ pairingOwner: 'holder', scope: 'private' }, async (world) => {
     const { bindingId, runId } = await launchedCall(world)
-    const current = await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, bindingId))
+    const current = await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+      tx, bindingId, { authorizationRead: null },
+    ))
     assert.deepEqual(current.owner, { actorUserId: world.holderId, agentId: world.agentId }, 'from the consumed candidate')
 
     const owner = { actorUserId: world.holderId, agentId: world.agentId }

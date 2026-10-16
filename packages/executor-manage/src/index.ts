@@ -2,6 +2,12 @@ export * from './executor-status-realtime.js'
 export { executorAccessVerificationBinding } from './executor-access-verification.js'
 export * from './executor-session-views.js'
 export * from './executor-session-shares.js'
+export {
+  prepareExecutorAuthorizationRead, prepareExecutorAuthorizationReadForSubject,
+  prepareStoredExecutorAuthorizationRead,
+  type ExecutorAuthorizationRead, type ExecutorAuthorizationSubject,
+  type ExecutorAuthorizationContext,
+} from './executor-access.js'
 
 export {
   canManagePrivateAssignments,

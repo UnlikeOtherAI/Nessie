@@ -9,6 +9,8 @@ import {
 
 import {
   canManageExecutor,
+  prepareExecutorAuthorizationRead,
+  type ExecutorAuthorizationRead,
   requireHumanActor,
   resolveExecutorHumanAccess,
 } from './executor-access.js'
@@ -45,6 +47,7 @@ export const requireManagedExecutor = async (
   prisma: ExecutorMutationClient,
   actorContext: AuthorizedActionContext,
   executorId: string,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<ManagedExecutor> => {
   const actorUserId = requireHumanActor(actorContext)
   const executor = actorUserId
@@ -68,6 +71,8 @@ export const requireManagedExecutor = async (
     executor.organizationId,
     actorUserId,
     executor,
+    authorizationRead,
+    actorContext.actionContext.uoaIdentity,
   )
   if (!canManageExecutor(executor, access)) {
     throw new ExecutorError(
@@ -169,8 +174,9 @@ export const setPrivateAssignmentInTransaction = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: PrivateAssignmentMutation,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<number> => {
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const executor = await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
   const existing = await tx.executorPrivateAssignment.findFirst({
     where: input.assignment.principalKind === 'user'
       ? { executorId: executor.id, principalKind: 'user', userId: input.assignment.userId }
@@ -237,10 +243,13 @@ export const setPrivateAssignment = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: PrivateAssignmentMutation,
-): Promise<number> => prisma.$transaction(async (tx) => {
+): Promise<number> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  return prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
-  return setPrivateAssignmentInTransaction(tx, actorContext, input)
-})
+  return setPrivateAssignmentInTransaction(tx, actorContext, input, authorizationRead)
+  })
+}
 
 export type PrivateAssignmentRemoval = {
   executorId: string
@@ -251,8 +260,9 @@ export const removePrivateAssignmentInTransaction = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: PrivateAssignmentRemoval,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<number> => {
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const executor = await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
   const existing = await tx.executorPrivateAssignment.findFirst({
     where: input.principal.principalKind === 'user'
       ? { executorId: executor.id, principalKind: 'user', userId: input.principal.userId }
@@ -296,10 +306,13 @@ export const removePrivateAssignment = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: PrivateAssignmentRemoval,
-): Promise<number> => prisma.$transaction(async (tx) => {
+): Promise<number> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  return prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
-  return removePrivateAssignmentInTransaction(tx, actorContext, input)
-})
+  return removePrivateAssignmentInTransaction(tx, actorContext, input, authorizationRead)
+  })
+}
 
 export type AgentOperationGrantMutation = {
   executorId: string
@@ -312,8 +325,9 @@ export const setExecutorAgentOperationGrantInTransaction = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: AgentOperationGrantMutation,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<number> => {
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const executor = await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
   const operationKey = ImplementedExecutorOperationKeySchema.safeParse(input.operationKey)
   if (!operationKey.success) {
     throw new ExecutorError(
@@ -364,10 +378,13 @@ export const setExecutorAgentOperationGrant = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: AgentOperationGrantMutation,
-): Promise<number> => prisma.$transaction(async (tx) => {
+): Promise<number> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  return prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
-  return setExecutorAgentOperationGrantInTransaction(tx, actorContext, input)
-})
+  return setExecutorAgentOperationGrantInTransaction(tx, actorContext, input, authorizationRead)
+  })
+}
 
 /**
  * The executor's live policy, defined exactly as enforcement defines it: the
@@ -512,8 +529,9 @@ export const setExecutorAgentWholeSuiteGrantInTransaction = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: AgentExecutorGrantMutation,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<number> => {
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const executor = await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
   const actorUserId = requireHumanActor(actorContext)
   if (!actorUserId) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Human access required.')
@@ -571,7 +589,10 @@ export const setExecutorAgentWholeSuiteGrant = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: AgentExecutorGrantMutation,
-): Promise<number> => prisma.$transaction(async (tx) => {
+): Promise<number> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  return prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
-  return setExecutorAgentWholeSuiteGrantInTransaction(tx, actorContext, input)
-})
+  return setExecutorAgentWholeSuiteGrantInTransaction(tx, actorContext, input, authorizationRead)
+  })
+}

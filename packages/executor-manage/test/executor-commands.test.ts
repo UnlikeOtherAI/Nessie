@@ -477,12 +477,14 @@ test('dispatch rechecks the private user and agent assignments held by a binding
     assertExecutorCommandBindingCurrent(
       currentBindingPrisma(true) as never,
       bindingId,
+      { authorizationRead: null },
     ),
   )
   await assert.rejects(
     assertExecutorCommandBindingCurrent(
       currentBindingPrisma(false) as never,
       bindingId,
+      { authorizationRead: null },
     ),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
@@ -493,6 +495,7 @@ test('an ordinary workspace review does not require a coding session', async () 
     assertExecutorCommandBindingCurrent(
       currentBindingPrisma(true, 'workspace.review') as never,
       bindingId,
+      { authorizationRead: null },
     ),
   )
 })
@@ -513,7 +516,7 @@ test('delivery fences a browser command after its session is stopped', async () 
     },
   })
   await assert.rejects(
-    assertExecutorCommandBindingCurrent(client as unknown as never, bindingId),
+    assertExecutorCommandBindingCurrent(client as unknown as never, bindingId, { authorizationRead: null }),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   assert.equal(reads, 2)
@@ -522,21 +525,21 @@ test('delivery fences a browser command after its session is stopped', async () 
 test('only browser.open can consume its own pending browser session', async () => {
   const client = currentBindingPrisma(true, 'browser.open', 'pending') as never
   await assert.rejects(
-    assertExecutorCommandBindingCurrent(client, bindingId),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   await assert.doesNotReject(
-    assertExecutorCommandBindingCurrent(client, bindingId, { allowPendingBrowserOpen: true }),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, { allowPendingBrowserOpen: true }),
   )
 })
 
 test('only coding.launch can consume its own pending coding session', async () => {
   const client = currentBindingPrisma(true, 'coding.launch', 'pending') as never
   await assert.rejects(
-    assertExecutorCommandBindingCurrent(client, bindingId),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   await assert.doesNotReject(
-    assertExecutorCommandBindingCurrent(client, bindingId, { allowPendingCodingLaunch: true }),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, { allowPendingCodingLaunch: true }),
   )
 })

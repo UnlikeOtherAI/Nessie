@@ -8,6 +8,7 @@ import {
   confirmExecutorAccessChange,
   ensureExecutorLogicalTools,
   pollExecutorCommand,
+  prepareExecutorAuthorizationRead,
   prepareExecutorAccessChange,
   recordExecutorCommandReceipt,
   resolveExecutorAvailabilityCandidates,
@@ -103,10 +104,11 @@ export const launchLocalApps = async (
   })
   const candidate = availability.candidates[0]
   assert.ok(candidate, JSON.stringify(availability.explanations))
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actor)
   await prisma.$transaction((tx) => bindExecutorCandidateBundleInTransaction(tx, {
     actorUserId: input.userId, candidateHandle: candidate.handle,
     operationKeys: ['mcp.tools', 'mcp.call'], runId: input.runId,
-  }))
+  }, { authorizationRead, uoaIdentity: actor.actionContext.uoaIdentity }))
 }
 
 /** What the daemon received: the model's `args`, and the `owner` the worker stamped when it stamped one. */

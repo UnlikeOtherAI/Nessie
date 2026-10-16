@@ -18,6 +18,7 @@ import {
   canManageExecutor,
   canViewExecutor,
   isOrganizationManager,
+  prepareExecutorAuthorizationRead,
   requireHumanActor,
   resolveExecutorHumanAccess,
   type ExecutorHumanAccess,
@@ -153,17 +154,19 @@ const assertCreateScopeEntitlement = async (
       'A human organization member must create an executor in the active organization.',
     )
   }
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   const entitlements = await resolveExecutorActorEntitlements(prisma, {
     organizationId: input.scope.organizationId,
     userId: actorUserId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
-  })
+  }, authorizationRead)
   if (entitlements.kind === 'denied'
     || (actorContext.tenant.teamId && !await executorHasLiveTeamEntitlement(prisma, {
       organizationId: input.scope.organizationId,
       teamId: actorContext.tenant.teamId,
       userId: actorUserId,
-    }, entitlements))) {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, authorizationRead))) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The pairing user is not an active organization member.',
@@ -289,6 +292,7 @@ export const getExecutorForUser = async (
 ): Promise<{ executor: ExecutorRecord; access: ExecutorHumanAccess } | null> => {
   const userId = requireHumanActor(actorContext)
   if (!userId) return null
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   const executor = await prisma.executor.findFirst({
     where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null,
       AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)] },
@@ -300,6 +304,8 @@ export const getExecutorForUser = async (
     actorContext.tenant.organizationId,
     userId,
     executor,
+    authorizationRead,
+    actorContext.actionContext.uoaIdentity,
   )
   if (!canViewExecutor(executor, access)) return null
   return { executor: recordFromRow(executor, userId), access }

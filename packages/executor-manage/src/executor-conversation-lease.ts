@@ -6,7 +6,9 @@ import type {
   ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
 
-import { canManageExecutor, requireHumanActor, resolveExecutorHumanAccess } from './executor-access.js'
+import {
+  canManageExecutor, prepareExecutorAuthorizationRead, requireHumanActor, resolveExecutorHumanAccess,
+} from './executor-access.js'
 import {
   requestExecutorCodingSessionClosesInTransaction,
   withdrawExecutorCodingSessionClosesInTransaction,
@@ -365,7 +367,9 @@ export const endExecutorConversationLease = async (
   actorContext: AuthorizedActionContext,
   input: { leaseId: string },
   now = new Date(),
-): Promise<{ ended: boolean; lease: ExecutorLeaseRef }> => prisma.$transaction(async (tx) => {
+): Promise<{ ended: boolean; lease: ExecutorLeaseRef }> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  return prisma.$transaction(async (tx) => {
   const actorUserId = requireHumanActor(actorContext)
   const lease = actorUserId
     ? await tx.executorConversationLease.findFirst({
@@ -383,6 +387,7 @@ export const endExecutorConversationLease = async (
   if (lease.actorUserId !== actorUserId) {
     const access = await resolveExecutorHumanAccess(
       tx, actorContext.tenant.organizationId, actorUserId, lease.executor,
+      authorizationRead, actorContext.actionContext.uoaIdentity,
     )
     if (!canManageExecutor(lease.executor, access)) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor lease not found.')
@@ -401,7 +406,8 @@ export const endExecutorConversationLease = async (
       actorUserId: lease.actorUserId, id: lease.id, organizationId: lease.organizationId, threadId: lease.threadId,
     },
   }
-})
+  })
+}
 
 /**
  * The live leases on one executor, under the caller's executor lock. A

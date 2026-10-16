@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 import type { Prisma } from '@prisma/client'
 import { ExecutorSharingUpdateSchema, ExecutorSharingViewSchema } from '@nessie/schemas'
-import { getExecutorSharing, updateExecutorSharing } from '@nessie/executor-manage'
+import { getExecutorSharing, prepareExecutorAuthorizationRead, updateExecutorSharing } from '@nessie/executor-manage'
 import {
   consumePreparedLiveTeamPeople, listLiveTeamPeopleWithNames, prepareLiveTeamPeopleWithNames,
 } from '@nessie/team-admin'
@@ -50,6 +50,7 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
         userId: actor.actor.actorId,
         uoaIdentity: actor.actionContext.uoaIdentity,
       })
+      const authorizationRead = await prepareExecutorAuthorizationRead(deps.prisma, actor)
       const authorizeCurrentTeamPeople = async (tx: Prisma.TransactionClient, input: {
         actorUserId: string
         organizationId: string
@@ -68,7 +69,8 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
           subject: people.find((person) => person.userId === input.subjectUserId) ?? null,
         }
       }
-      const endedLeases = await updateExecutorSharing(deps.prisma, actor, { ...params, ...body }, authorizeCurrentTeamPeople)
+      const endedLeases = await updateExecutorSharing(deps.prisma, actor, { ...params, ...body },
+        authorizationRead, authorizeCurrentTeamPeople)
       await notifyExecutorLeaseChanges(deps, request.log, endedLeases)
       await notifyExecutorStatus(deps, request.log, params.executorId, actor.tenant.organizationId)
       return createApiResponse({ updated: true })

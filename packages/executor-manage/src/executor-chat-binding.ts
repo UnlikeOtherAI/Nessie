@@ -3,6 +3,7 @@ import { isPersonAuthoredMessageMetadata, type RunExecuteJobPayload } from '@nes
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
+import { prepareExecutorAuthorizationRead } from './executor-access.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { ExecutorError } from './executor-errors.js'
 
@@ -59,9 +60,10 @@ export const bindChatExecutors = async (
   for (const candidate of availability.candidates) {
     if (!operationKeys.every((key) => candidate.operationKeys.includes(key))) continue
     try {
+      const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actor)
       await prisma.$transaction((tx) => bindExecutorCandidateBundleInTransaction(tx, {
         actorUserId: userId, candidateHandle: candidate.handle, operationKeys, runId,
-      }))
+      }, { authorizationRead, uoaIdentity: actor.actionContext.uoaIdentity }))
       bound = true
     } catch (error) {
       // A disconnect or access removal between discovery and binding affects

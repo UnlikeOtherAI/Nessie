@@ -8,6 +8,7 @@ import {
   confirmExecutorAccessChange,
   confirmExecutorEnrollment,
   bindExecutorCandidate,
+  prepareExecutorAuthorizationRead,
   createExecutor,
   ExecutorError,
   getExecutorAccessChangeForUser,
@@ -192,12 +193,13 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     }
     const { runId } = request.params as { runId: string }
     try {
+      const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
       const binding = await bindExecutorCandidate(prisma, {
         actorUserId: actorContext.actor.actorId,
         candidateHandle: body.candidateHandle,
         operationKey: body.operationKey,
         runId,
-      })
+      }, { authorizationRead, uoaIdentity: actorContext.actionContext.uoaIdentity })
       return createApiResponse(ExecutorRunBindSchema.parse({
         bindingId: binding.bindingId,
         capabilityRevision: binding.capabilityRevision,

@@ -13,7 +13,11 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
-import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
+import {
+  executorHasLiveTeamEntitlement, type ExecutorAuthorizationContext,
+} from './executor-access.js'
+
+export type ExecutorBindingAuthorization = ExecutorAuthorizationContext
 
 export type ExecutorBindingInput = {
   actorUserId: string
@@ -153,6 +157,7 @@ const candidateError = (code: 'CANDIDATE_EXPIRED' | 'CANDIDATE_INVALID', message
 export const bindExecutorCandidateInTransaction = async (
   tx: Prisma.TransactionClient,
   input: ExecutorBindingInput,
+  authorization: ExecutorBindingAuthorization,
   now = new Date(),
   consumeCandidate = true,
   allowIsolatedBundle = false,
@@ -223,7 +228,7 @@ export const bindExecutorCandidateInTransaction = async (
   await lockExecutor(tx, candidate.executorId)
   // The executor lock makes all below reads coherent with management changes,
   // descriptor review, daemon fencing, and other bindings for this machine.
-  const [executor, capabilityRevision, run, entitlements, logicalTools] = await Promise.all([
+  const [executor, capabilityRevision, run, logicalTools] = await Promise.all([
     tx.executor.findUnique({
       where: { id: candidate.executorId },
       include: {
@@ -251,9 +256,6 @@ export const bindExecutorCandidateInTransaction = async (
         } } } },
       },
     }),
-    resolveExecutorActorEntitlements(tx, {
-      organizationId: candidate.executor.organizationId, userId: candidate.actorUserId,
-    }),
     ensureExecutorLogicalTools(tx, candidate.executor.organizationId),
   ])
   if (
@@ -268,7 +270,8 @@ export const bindExecutorCandidateInTransaction = async (
       organizationId: candidate.executor.organizationId,
       teamId: channelRoomTeamId(run.thread.channel),
       userId: candidate.actorUserId,
-    }, entitlements))
+      uoaIdentity: authorization.uoaIdentity,
+    }, authorization.authorizationRead))
     || !executor
     || !capabilityRevision
   ) {
@@ -357,9 +360,10 @@ export const bindExecutorCandidateInTransaction = async (
 export const bindExecutorCandidate = async (
   prisma: PrismaClient,
   input: ExecutorBindingInput,
+  authorization: ExecutorBindingAuthorization,
   now = new Date(),
 ): Promise<ExecutorBindingRecord> =>
-  prisma.$transaction((tx) => bindExecutorCandidateInTransaction(tx, input, now))
+  prisma.$transaction((tx) => bindExecutorCandidateInTransaction(tx, input, authorization, now))
 
 /**
  * Consume one opaque availability choice for a small, exact operation bundle.
@@ -371,6 +375,7 @@ export const bindExecutorCandidate = async (
 export const bindExecutorCandidateBundleInTransaction = async (
   tx: Prisma.TransactionClient,
   input: ExecutorBindingBundleInput,
+  authorization: ExecutorBindingAuthorization,
   now = new Date(),
 ): Promise<ExecutorBindingRecord[]> => {
   const candidateHandle = ExecutorCandidateHandleSchema.parse(input.candidateHandle)
@@ -435,6 +440,7 @@ export const bindExecutorCandidateBundleInTransaction = async (
     bindings.push(await bindExecutorCandidateInTransaction(
       tx,
       { ...input, candidateHandle, operationKey },
+      authorization,
       now,
       false,
       browserRequested || codingRequested || commandRequested,
