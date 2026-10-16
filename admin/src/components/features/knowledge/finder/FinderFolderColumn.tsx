@@ -368,7 +368,7 @@ export const FinderFolderHost = ({
         spaceId,
       })}
       dropTargetId={drag.dropTargetKey}
-      emptyLabel={canWrite ? t('emptyWritable') : t('empty')}
+      emptyLabel={canWrite ? t('emptyWritable', { newAction: t('new') }) : t('empty')}
       query={query}
       leadingRows={siblingSpaces.length > 0
         ? (

@@ -182,7 +182,7 @@ export const useRenamePage = () => {
         revision === undefined ? undefined : { 'If-Match': String(revision) },
       ),
     onMutate: async ({ pageId, spaceId, title }) => {
-      const key = knowledgeKeys.pages(spaceId)
+      const key = knowledgeKeys.pageSummaries(spaceId)
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<KnowledgePageRecord[]>(key)
       if (previous) {
@@ -237,7 +237,7 @@ export const useMovePages = () => {
       return moved
     },
     onMutate: async ({ pageIds, parentPageId, spaceId }) => {
-      const key = knowledgeKeys.pages(spaceId)
+      const key = knowledgeKeys.pageSummaries(spaceId)
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<KnowledgePageRecord[]>(key)
       if (previous) {

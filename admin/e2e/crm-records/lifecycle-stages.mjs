@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { createCrmFixture } from './fixtures.mjs'
+import { strictClientsFixture, observeClientsPage, assertClientsProof } from '../comms/clients-proof.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -15,6 +16,13 @@ const until = async (check, message) => {
   }
   assert.fail(message)
 }
+const closed = (page) => page.locator('[role="dialog"]').filter({ hasText: 'Edit lifecycle stages' })
+  .waitFor({ state: 'detached' })
+const settled = (editor) => editor.evaluate(async (node) => {
+  const animations = node.parentElement.getAnimations({ subtree: true })
+  await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)))
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+})
 
 const shots = process.env.CRM_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-lifecycle', 'screenshots')
 await mkdir(shots, { recursive: true })
@@ -23,7 +31,8 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
   await warmAdmin(browser, '/comms/customers')
   for (const provider of ['deepcrm', 'hubspot']) for (const width of [1280, 390]) {
-    const fixture = createCrmFixture(provider)
+    const proof = strictClientsFixture(createCrmFixture(provider))
+    const { fixture } = proof
     const fieldKey = provider === 'deepcrm' ? 'lifecycle_stage' : 'lifecyclestage'
     fixture.fields.contacts.push({ key: fieldKey, label: 'Lifecycle', description: '', type: 'select', multiple: false,
       required: false, readOnly: false, custom: false, archivable: false, hasDefault: false,
@@ -31,18 +40,17 @@ try {
     fixture.records.contacts.values[fieldKey] = 'lead'
     const originalRespond = fixture.respond.bind(fixture)
     fixture.respond = (route, request) => {
-      if (new URL(request.url()).pathname === '/api/comms/overview/lifecycle') {
+      if (new URL(request.url()).pathname === '/api/comms/overview/stages') {
         const field = fixture.fields.contacts.find((item) => item.key === fieldKey)
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: {
-          state: 'ready', teamId: fixture.ids.team, provider, total: 1,
-          stages: field.options.map(({ value, ...option }) => ({ ...option, key: value, count: value === 'lead' ? 1 : 0 })),
+          state: 'ready', teamId: fixture.ids.team, provider,
+          stages: field.options.map(({ value, ...option }) => ({ ...option, key: value })),
         } }) })
       }
       return originalRespond(route, request)
     }
     const { context, page } = await createCommsPage(browser, fixture, width, 900)
-    const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    const errors = observeClientsPage(page)
     try {
       await page.goto(`${adminUrl}/comms/customers?view=people`, { waitUntil: 'domcontentloaded' })
       const select = page.getByRole('combobox', { name: 'Lifecycle stage', exact: true })
@@ -97,7 +105,7 @@ try {
       await editor.getByRole('status').filter({ hasText: /Saving…|Saved/ }).waitFor()
       await page.screenshot({ path: join(shots, `${provider}-${width}-autosaved.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Close', exact: true }).click()
-      await editor.waitFor({ state: 'hidden' })
+      await closed(page)
       assert.equal(stages()[0].value, 'lead', 'renaming changed the stage identity')
       assert.deepEqual(stages().map(({ label, icon, color }) => ({ label, icon, color: color ?? null })).slice(0, 1),
         [{ label: 'Trial', icon: 'star', color: '#123456' }])
@@ -134,14 +142,15 @@ try {
         'A list with no stage was sent instead of held')
       await page.screenshot({ path: join(shots, `${provider}-${width}-held.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Close', exact: true }).click()
-      await editor.waitFor({ state: 'hidden' })
+      await closed(page)
       await select.selectOption('__edit_lifecycle__')
       await editor.getByRole('button', { name: 'Qualified', exact: true }).waitFor()
       assert.equal(await editor.getByRole('button', { name: /^Remove / }).count(), 1, 'The held removal was kept')
+      await settled(editor)
       await page.screenshot({ path: join(shots, `${provider}-${width}-saved.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Close', exact: true }).click()
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'horizontal overflow')
-      assert.deepEqual(errors, [])
+      assertClientsProof(proof, errors)
       console.log(`${provider} ${width}px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed`)
     } finally { await context.close() }
   }

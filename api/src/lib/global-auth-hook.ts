@@ -15,6 +15,7 @@ import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
 import { resolvePublicOrigin } from './public-origin.js'
 import type { ServerContext } from './server-context.js'
+import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
@@ -65,6 +66,9 @@ export const registerGlobalAuthHook = (
   app: FastifyInstance,
   { authenticateRequest, authorizeUoaRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
 ): void => {
+  app.addHook('onResponse', async (request) => {
+    retireRequestUoaRead(request.actorContext)
+  })
   // The API-wide per-IP check, built here from the shared limiter and the
   // thresholds in config. It is bound at registration rather than handed in
   // pre-built so there is exactly one place that decides which bucket governs

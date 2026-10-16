@@ -82,7 +82,7 @@ export const readUoaOrganizationRoleContext = async (
     payload = await readUoaOrgMe(delegatedSettings(), assertionIdentity, {
       fetchImpl: deps.fetchImpl,
       resolveHost: deps.resolveHost,
-    })
+    }, deps.uoaReadScope)
   } catch (error) {
     throw toRosterError(error)
   }

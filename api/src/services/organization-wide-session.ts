@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { enterOrganizationWideTeam } from '@nessie/team-admin'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { assertUoaSessionAdmission, UoaSessionAdmissionError } from './uoa-session-admission.js'
+import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 import {
   readEnteredOrganizationWideTeam,
@@ -33,7 +36,9 @@ export const resolveEnteredOrganizationWideTeam = async (
     organizationId: string | null
     sessionId: string
     userId: string
+    identity?: UoaSessionIdentity
   },
+  authorize?: typeof authorizeUoaRequest,
 ): Promise<EnteredOrganizationWideTeam | null> => {
   const teamId = await readEnteredOrganizationWideTeam(prisma, input.sessionId)
   if (!teamId) return null
@@ -48,6 +53,16 @@ export const resolveEnteredOrganizationWideTeam = async (
   const organizationId = team?.project.organizationId
   if (!organizationId || (input.organizationId !== null && organizationId !== input.organizationId)) {
     return forget()
+  }
+  if (input.organizationId !== null) {
+    try {
+      await assertUoaSessionAdmission(prisma, {
+        organizationId, teamId, providerType: 'uoa', uoaIdentity: input.identity,
+      }, authorize)
+    } catch (error) {
+      if (error instanceof UoaSessionAdmissionError && error.reason === 'refused') return forget()
+      throw error
+    }
   }
   const entered = await enterOrganizationWideTeam(prisma, {
     organizationId,

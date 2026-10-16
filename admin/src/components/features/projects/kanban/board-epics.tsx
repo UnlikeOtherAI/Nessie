@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { EpicProgress, EpicSummary } from '@nessie/schemas'
+import type { EpicProgress, BoardEpicDisplayRecord } from '@nessie/schemas'
 
 import { Icon } from '../../../primitives/icons'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
@@ -12,9 +12,11 @@ import { TaskTypeMark } from '../../../shared/TaskTypeMark'
  * read itself left out — and an epic's card its progress. Outside a board
  * (a ticket card in chat) there are none, and nothing is drawn.
  */
-const BoardEpicsContext = createContext<ReadonlyMap<string, EpicSummary>>(new Map())
+const BoardEpicsContext = createContext<ReadonlyMap<string, BoardEpicDisplayRecord>>(new Map())
 
-export const BoardEpicsProvider = ({ children, epics }: { children: ReactNode; epics: readonly EpicSummary[] }) => {
+export const BoardEpicsProvider = ({ children, epics }: {
+  children: ReactNode; epics: readonly BoardEpicDisplayRecord[]
+}) => {
   const byId = useMemo(() => new Map(epics.map((epic) => [epic.id as string, epic])), [epics])
   return <BoardEpicsContext.Provider value={byId}>{children}</BoardEpicsContext.Provider>
 }
@@ -22,7 +24,7 @@ export const BoardEpicsProvider = ({ children, epics }: { children: ReactNode; e
 export const useBoardEpics = () => useContext(BoardEpicsContext)
 
 /** The board read's summary of this epic, or null. */
-export const useBoardEpic = (epicId: string | null | undefined): EpicSummary | null => {
+export const useBoardEpic = (epicId: string | null | undefined): BoardEpicDisplayRecord | null => {
   const epics = useContext(BoardEpicsContext)
   return epicId ? epics.get(epicId) ?? null : null
 }
@@ -30,7 +32,9 @@ export const useBoardEpic = (epicId: string | null | undefined): EpicSummary | n
 /** What an epic is called on a row that names it. */
 export const useEpicTitle = () => {
   const { t } = useTranslation('projects')
-  return (epic: Pick<EpicSummary, 'title'>): string => epic.title ?? t('task.untitled')
+  const { t: commonT } = useTranslation('common')
+  return (epic: Pick<BoardEpicDisplayRecord, 'title'>): string =>
+    epic.title === undefined ? commonT('loading') : epic.title ?? t('task.untitled')
 }
 
 /**
@@ -38,7 +42,7 @@ export const useEpicTitle = () => {
  * only — a control inside the card's own button would nest one interactive
  * element in another; the epic is one tap away in the child's dialog.
  */
-export const EpicChip = ({ epic }: { epic: EpicSummary }) => {
+export const EpicChip = ({ epic }: { epic: BoardEpicDisplayRecord }) => {
   const { t } = useTranslation('projects')
   const title = useEpicTitle()(epic)
   return (
