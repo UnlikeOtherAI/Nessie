@@ -92,6 +92,7 @@ export const findOrCreateDmChannel = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
+        defaultTitleKind: 'direct_message',
         label,
         type: 'dm',
         organizationId: input.organizationId,
@@ -174,6 +175,7 @@ export const createGroupFromDm = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
+        defaultTitleKind: 'group_conversation',
         label,
         type: 'dm',
         organizationId: dmChannel.organizationId,
@@ -369,6 +371,7 @@ export const findOrCreatePrivateConversationChannel = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
+        defaultTitleKind: 'group_conversation',
         label,
         type: 'dm',
         organizationId: input.organizationId,

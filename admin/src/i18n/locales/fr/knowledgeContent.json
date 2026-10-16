@@ -215,7 +215,8 @@
     "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez.",
     "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié.",
     "reviewUnnamed": "Laisser le projet lire ceci",
-    "titleUnnamed": "Laisser tout le monde dans le projet lire cette version ?"
+    "titleUnnamed": "Laisser tout le monde dans le projet lire cette version ?",
+    "projectUnavailable": "Nom du projet indisponible"
   },
   "spaceNameRequired": "Un espace a besoin d’un nom. D’ici là, il garde l’ancien.",
   "folderNameRequired": "Un dossier a besoin d’un nom. D’ici là, il garde l’ancien."

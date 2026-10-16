@@ -56,6 +56,11 @@ export type PersonalAssistantPresenceParticipant = z.infer<
 export const ChannelRecordSchema = z.object({
   /** Integrated conversation: access and lifetime belong to this dashboard. */
   dashboardId: z.string().uuid().nullish(),
+  /**
+   * A localized candidate title supplied by Nessie at creation. Absent/null
+   * means preserve and render `label` as a user-authored or legacy title.
+   */
+  defaultTitleKind: z.enum(['direct_message', 'group_conversation']).nullable().optional(),
   /** Clients owns navigation for this internal activity room. */
   clientsEndpointId: z.string().uuid().optional(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),

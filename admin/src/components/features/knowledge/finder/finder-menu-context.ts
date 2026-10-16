@@ -36,9 +36,9 @@ export const spaceAccessSummary = (
       memberCount: 0,
       mode: 'project',
       projectId: space.projectId,
-      // The space is named after the project it documents, so the row's own
-      // name is the project's name until the read-out's own fetch says better.
-      projectName: space.name,
+      // Keep project identity separate from its Documents folder label. A
+      // cleared UOA project name stays unavailable here.
+      projectName: null,
     }
   }
   if (space.ownerAgentId) {

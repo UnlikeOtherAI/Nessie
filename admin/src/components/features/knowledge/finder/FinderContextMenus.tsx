@@ -177,7 +177,7 @@ export const useFinderMenus = ({
         access,
         kind: 'readout',
         pageId: page?.id,
-        projectName: space?.name ?? null,
+        projectName: null,
         spaceId: space?.id,
       })
     }

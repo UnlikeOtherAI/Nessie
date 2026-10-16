@@ -71,8 +71,9 @@ export const transferAudienceLine = (
   }
   if (destination.role === 'personal') return finderText('transferAudiencePersonal', 'Only you will see {{subject}}.', { subject })
   if (destination.role === 'project' || destination.visibility === 'project') {
-    const project = destination.projectName ?? destination.name
-    return finderText('transferAudienceProject', 'Everyone in the project {{name}} will see {{subject}}.', { name: project, subject })
+    return destination.projectName
+      ? finderText('transferAudienceProject', 'Everyone in the project {{name}} will see {{subject}}.', { name: destination.projectName, subject })
+      : finderText('transferAudienceProjectUnavailable', 'Everyone in this project will see {{subject}}; its name is unavailable.', { subject })
   }
   if (destination.visibility === 'organization') {
     return finderText('transferAudienceOrg', 'Everyone in the organisation will see {{subject}}.', { subject })

@@ -69,6 +69,8 @@ export type RunOutcome = z.infer<typeof RunOutcomeSchema>
 export const AgentConversationChannelSchema = z.object({
   id: ChannelIdSchema,
   label: NonEmptyStringSchema,
+  /** Present only for new product-generated conversation defaults. */
+  defaultTitleKind: z.enum(['direct_message', 'group_conversation']).nullable().optional(),
   type: z.enum(['standard', 'dm']),
   systemChannelType: SystemChannelTypeSchema.nullable(),
   /** Null for a standalone channel or a DM — there is no project to name. */

@@ -56,9 +56,11 @@ export const sharedSearchSentence = (): string =>
  * has equal rights — so there is nothing here to hand out, and saying so is
  * the whole job of this dialog.
  */
-export const projectReadout = (projectName: string): AccessReadout => ({
+export const projectReadout = (projectName: string | null): AccessReadout => ({
   body: finderText('projectReadoutBody', 'Access follows the project’s membership. To change who can see these documents, add or remove people in the project — there is no separate sharing for a project’s documents.'),
-  headline: finderText('projectReadoutHeadline', 'Everyone in the project {{projectName}} can see this.', { projectName }),
+  headline: projectName
+    ? finderText('projectReadoutHeadline', 'Everyone in the project {{projectName}} can see this.', { projectName })
+    : finderText('projectReadoutHeadlineUnavailable', 'Everyone in this project can see this; its name is unavailable.'),
 })
 
 /** A shared folder (an ad-hoc space): its visibility, plus whoever was added. */
@@ -73,7 +75,9 @@ export const spaceReadout = (input: {
       case 'organization':
         return finderText('visibilityOrganisation', 'Everyone in the organisation can see this.')
       case 'project':
-        return finderText('visibilityProject', 'Everyone in the project {{projectName}} can see this.', { projectName: input.projectName ?? 'this folder belongs to' })
+        return input.projectName
+          ? finderText('visibilityProject', 'Everyone in the project {{projectName}} can see this.', { projectName: input.projectName })
+          : finderText('visibilityProjectUnavailable', 'Everyone in this project can see this; its name is unavailable.')
       case 'team':
         return finderText('visibilityTeam', 'Everyone on the team can see this.')
       case 'channel':

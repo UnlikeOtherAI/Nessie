@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import type { ChannelRecord } from '../../../../lib/api-client'
+import { channelDisplayTitle } from '../../../../lib/channel-display-title'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { channelRoomControls } from '../channel-room-controls'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
@@ -71,6 +72,10 @@ export const DetailsGeneral = ({
   threadId,
 }: DetailsGeneralProps) => {
   const { t } = useTranslation('channels')
+  const displayTitle = channelDisplayTitle(channel, {
+    directMessage: t('child.info.directMessage'),
+    groupConversation: t('child.info.groupConversation'),
+  })
   const room = isRoom(channel)
   // The one rule for whether a room can be changed by this reader.
   const canManage = channelRoomControls({
@@ -85,12 +90,12 @@ export const DetailsGeneral = ({
           color="var(--accent)"
           fallback={{ kind: 'icon', icon: <GroupConversationMark /> }}
           imageUrl={null}
-          label={channel.label}
+          label={displayTitle}
           size={48}
         />
         <div className="min-w-0">
           <p className="truncate text-base font-semibold text-[color:var(--tx)]">
-            {room ? `#${channel.label}` : channel.label}
+            {room ? `#${channel.label}` : displayTitle}
           </p>
           <p className="text-xs text-[color:var(--tx3)]">{kindLine(channel, peopleCount, agentCount, t)}</p>
         </div>

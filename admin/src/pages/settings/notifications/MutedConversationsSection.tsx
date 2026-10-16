@@ -1,9 +1,10 @@
 import type { ChannelRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
+import { channelDisplayTitle } from '../../../lib/channel-display-title'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { Row, RowList } from '../../../components/shared/RowList'
 
-export type MutedConversation = Pick<ChannelRecord, 'id' | 'label' | 'muted' | 'type'>
+export type MutedConversation = Pick<ChannelRecord, 'defaultTitleKind' | 'id' | 'label' | 'muted' | 'type'>
 
 /**
  * The conversations the viewer has muted, by name. A change still saving is
@@ -19,8 +20,10 @@ export const mutedConversations = <T extends MutedConversation>(
     .sort((left, right) => left.label.localeCompare(right.label))
 
 /** A conversation as its own list names it: a channel with `#`, a direct message by its name. */
-export const conversationName = (channel: Pick<ChannelRecord, 'label' | 'type'>): string =>
-  channel.type === 'dm' ? channel.label : `#${channel.label}`
+export const conversationName = (
+  channel: Pick<ChannelRecord, 'defaultTitleKind' | 'label' | 'type'>,
+  labels: { directMessage: string; groupConversation: string },
+): string => channel.type === 'dm' ? channelDisplayTitle(channel, labels) : `#${channel.label}`
 
 type MutedConversationsListProps = {
   conversations: readonly MutedConversation[]
@@ -39,6 +42,11 @@ type MutedConversationsListProps = {
  */
 export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: MutedConversationsListProps) => {
   const { t } = useTranslation('settings')
+  const { t: channelsT } = useTranslation('channels')
+  const titleLabels = {
+    directMessage: channelsT('child.info.directMessage'),
+    groupConversation: channelsT('child.info.groupConversation'),
+  }
   return conversations.length === 0 ? (
     <EmptyState>{t('notifications.mutedEmpty')}</EmptyState>
   ) : (
@@ -48,10 +56,10 @@ export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: M
         return (
           <Row
             key={conversation.id}
-            title={conversationName(conversation)}
+            title={conversationName(conversation, titleLabels)}
             trailing={(
               <button
-                aria-label={t('notifications.unmuteLabel', { name: conversationName(conversation) })}
+                aria-label={t('notifications.unmuteLabel', { name: conversationName(conversation, titleLabels) })}
                 className="admin-button admin-button-secondary admin-button-compact"
                 disabled={pending}
                 onClick={() => onUnmute(conversation.id)}

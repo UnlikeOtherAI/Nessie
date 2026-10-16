@@ -80,6 +80,7 @@ type SidebarNavProps = {
 export const SidebarNav = (props: SidebarNavProps) => {
   const { t: shell } = useTranslation('shell');
   const { t: agents } = useTranslation('agents');
+  const { t: channels } = useTranslation('channels');
   const { t: common } = useTranslation('common');
   const { t: conversations } = useTranslation('agentConversations');
   const { pathname } = useLocation();
@@ -141,7 +142,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
     // A picture fills the box the menu keeps for it: 20px, 22px under a finger.
     picture: nativeTouchShell ? 22 : 20,
     selectedThreadId: parseThreadIdFromPath(pathname) ?? null,
-    t: { agents, common, conversations, shell },
+    t: { agents, channels, common, conversations, shell },
     token,
     touch: nativeTouchShell,
   });

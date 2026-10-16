@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { ChannelRecordSchema } from '../src/contracts/team.js'
 
 import {
   createGroupFromDm,
@@ -43,6 +44,7 @@ const localTeamBinding = {
 
 type ChannelUpsertArgs = {
   create: {
+    defaultTitleKind: 'direct_message' | 'group_conversation'
     dmKey: string
     label: string
     members: { create: Array<{ userId: string }> }
@@ -91,6 +93,7 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
         return {
           archivedAt: null,
           createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          defaultTitleKind: args.create.defaultTitleKind,
           description: null,
           dmKey: args.create.dmKey,
           id: channelId,
@@ -126,8 +129,12 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
     teamId,
   })
 
-  assert.equal(channel?.id, channelId)
-  assert.equal(channel?.label, 'Direct Message')
+  assert.ok(channel)
+  assert.equal(channel.id, channelId)
+  assert.equal(channel.label, 'Direct Message')
+  assert.equal(channel.defaultTitleKind, 'direct_message')
+  assert.equal(ChannelRecordSchema.parse(channel).defaultTitleKind, 'direct_message')
+  assert.equal(upsertArgs?.create.defaultTitleKind, 'direct_message')
   assert.equal(upsertArgs?.create.dmKey, `${organizationId}:${teamId}:${userId}:${userId}`)
   assert.deepEqual(upsertArgs?.create.members.create, [{ userId }])
   assert.equal(upsertArgs?.create.projectId, projectId)

@@ -8,6 +8,7 @@ import type {
   ThreadMessageRecord,
 } from '../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
+import { channelDisplayTitle } from '../../../lib/channel-display-title'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
@@ -101,8 +102,8 @@ const buildAddressedMessage = (rawText: string, agent: AgentRecord): string => {
   return `@${agent.name} ${text}`
 }
 
-const channelLabel = (channel: ChannelRecord): string =>
-  channel.type === 'dm' ? channel.label : `#${channel.label}`
+const channelLabel = (channel: ChannelRecord, labels: { directMessage: string; groupConversation: string }): string =>
+  channel.type === 'dm' ? channelDisplayTitle(channel, labels) : `#${channel.label}`
 
 const isPersonalAssistantPresence = (
   participant: ChannelAgentParticipant,
@@ -389,7 +390,9 @@ export const ChannelAgentInfoDrawer = ({
             mentionRef={mentionRef}
             message={message}
             placeholder={t('channels.messageAgentInChannel', {
-              agent: agent.name, channel: channelLabel(activeChannel),
+              agent: agent.name, channel: channelLabel(activeChannel, {
+                directMessage: t('child.info.directMessage'), groupConversation: t('child.info.groupConversation'),
+              }),
             })}
             onChangeMessage={setMessage}
             onInsertAtSign={() => mentionRef.current?.insertAtSign()}

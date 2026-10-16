@@ -364,5 +364,9 @@
   "transferRefusalTaskBound": "A task-bound file cannot be moved.",
   "transferRefusalSpreadsheetCopy": "Copy spreadsheets one at a time.",
   "transferRefusalWiderAudience": "This move would make the content visible to more people.",
-  "transferProgress": "{{done}} of {{total}}"
+  "transferProgress": "{{done}} of {{total}}",
+  "projectReadoutHeadlineUnavailable": "Everyone in this project can see this; its name is unavailable.",
+  "projectUnavailable": "Project name unavailable",
+  "visibilityProjectUnavailable": "Everyone in this project can see this; its name is unavailable.",
+  "transferAudienceProjectUnavailable": "Everyone in this project will see {{subject}}; its name is unavailable."
 }
