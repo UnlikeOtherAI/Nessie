@@ -1,0 +1,105 @@
+
+> @nessie/admin@0.0.0 test:e2e:read-cache C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/read-cache/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 527 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+  ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+  ➜  Network: http://172.28.0.1:5925/
+[admin] 19:11:27 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:11:27 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 19:11:40 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:11:40 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:11:47 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:11:47 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 19:11:56 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:11:56 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:02 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:02 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+[admin] 19:12:09 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+19:12:09 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+read-cache: desktop menu, project directory, safe cards, detail and account isolation passed
+[admin] 19:12:21 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:21 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 19:12:33 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:33 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:39 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:39 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 19:12:50 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:50 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:55 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:12:55 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+[admin] 19:13:02 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 19:13:02 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+read-cache: phone menu, project directory, safe cards, detail and account isolation passed

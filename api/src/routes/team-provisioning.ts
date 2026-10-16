@@ -273,7 +273,7 @@ export const registerTeamProvisioningRoutes = (
    * `requireActorContext`, so a revoked account cannot mint tenancies) and a
    * linked UOA subject to own the result.
    */
-  app.post('/api/teams/organizations', async (request, reply) => {
+  app.post('/api/teams/organizations', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -658,7 +658,7 @@ export const registerTeamProvisioningRoutes = (
     }
   })
 
-  app.get('/api/teams/slug-available', async (request, reply) => {
+  app.get('/api/teams/slug-available', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -687,7 +687,7 @@ export const registerTeamProvisioningRoutes = (
     }
   })
 
-  app.post('/api/teams/teams', async (request, reply) => {
+  app.post('/api/teams/teams', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -703,7 +703,10 @@ export const registerTeamProvisioningRoutes = (
     const body = parseInput(CreateTeamBodySchema, request.body, reply)
     if (!body) return reply
 
-    const team = await resolveUoaRosterTeam(prisma, {
+    const sourceIdentity = actorContext.actionContext.uoaIdentity
+    const team = sourceIdentity ? {
+      externalOrgId: sourceIdentity.organizationId, externalTeamId: sourceIdentity.teamId,
+    } : await resolveUoaRosterTeam(prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId,
     })

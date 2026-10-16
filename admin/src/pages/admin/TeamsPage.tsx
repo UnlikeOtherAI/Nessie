@@ -56,9 +56,9 @@ export const TeamsPage = () => {
                   <div className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="break-words font-medium">{team.name}</span>
-                      {team.organizationWide ? <OrganizationWideMarker /> : null}
+                      {team.organizationWide && !team.externallyManaged ? <OrganizationWideMarker /> : null}
                     </span>
-                    {team.organizationWide ? <span className="block text-xs text-[color:var(--tx3)]">
+                    {team.organizationWide && !team.externallyManaged ? <span className="block text-xs text-[color:var(--tx3)]">
                       {t('adminPages.everyoneInOrganization')}
                     </span> : team.memberCount === undefined ? null : <span className="block text-xs text-[color:var(--tx3)]">
                       {t('adminPages.memberCount', { count: team.memberCount })}

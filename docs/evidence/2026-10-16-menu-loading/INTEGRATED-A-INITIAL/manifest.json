@@ -1,0 +1,79 @@
+{
+  "testedCodeSha": "def2ae6b07c1dfa9ea47ec7d4c5bb60c03da614e",
+  "sourceWorktree": "channel-history-load",
+  "sourceOutput": ".nessie/integrated-menu-a",
+  "host": "MINIS Windows 11",
+  "browser": "headless Chromium",
+  "apiPort": 5844,
+  "adminPort": 5845,
+  "boundary": "actual Vite admin with deterministic held HTTP fixtures",
+  "command": "pnpm --filter @nessie/admin test:e2e:channel-menu-loading",
+  "reportedExitCode": 0,
+  "note": "Root verified both widths and all assertions. This preserved prior A+B integration proof predates C/D; final combined-tree verification remains required.",
+  "files": [
+    {
+      "file": "desktop-back-to-menu.png",
+      "sha256": "53cee9394071118725cb21dfd1fa986f7d520fc8d8f02eecb93645c71f85a31b"
+    },
+    {
+      "file": "desktop-cold-loading.png",
+      "sha256": "0b81fd231f8ed848c7e6b0798ef8e6b776b054fe1facd8f9c5a792df2b6d2f2c"
+    },
+    {
+      "file": "desktop-conversation-open.png",
+      "sha256": "8e95149dd0817ba2293df58a981cf9b1518254e01c86301dc6a44833164f64d0"
+    },
+    {
+      "file": "desktop-error-retry.png",
+      "sha256": "f14a7fa5a361238d6217b374b5692e408277f78275751ba0feab43b1ccb1dc5f"
+    },
+    {
+      "file": "desktop-more.png",
+      "sha256": "ac90a5f8c8d5dd3134d55f3694f86d8c46deb486fe7680536ffe07c8d895068c"
+    },
+    {
+      "file": "desktop-refresh-held.png",
+      "sha256": "abd225813299c61b988cd18c64617c6f09313c876b8e2323665e1b7cd05de28e"
+    },
+    {
+      "file": "desktop-settled.png",
+      "sha256": "abd225813299c61b988cd18c64617c6f09313c876b8e2323665e1b7cd05de28e"
+    },
+    {
+      "file": "phone-back-to-menu.png",
+      "sha256": "aac96e38295e16684f1a4348b1f494f2b9922d1148a1ca238cd1e2aeb88314e5"
+    },
+    {
+      "file": "phone-cold-loading.png",
+      "sha256": "cd1da67218b12d0128044bdaf57d20979fc895db09c973f1786db6631b426b0e"
+    },
+    {
+      "file": "phone-conversation-open.png",
+      "sha256": "cf523e558ba310fe46c9cca2c09454aa05101be9d407b7c4fea4090a4f174f72"
+    },
+    {
+      "file": "phone-error-retry.png",
+      "sha256": "7b2a5de5e531ab38b8cadc262bc6c5b8ec1a34b6d6cd97e3b6db94ea27e83739"
+    },
+    {
+      "file": "phone-more.png",
+      "sha256": "4fac43a1605fc05efffe8f27652cd6a37ad6dc8c8530e5b0adedd9dd8c42234b"
+    },
+    {
+      "file": "phone-refresh-held.png",
+      "sha256": "c005efa29e2cbcf272724394d8941ca7986ec9bda642cb276a9c8625f1d95851"
+    },
+    {
+      "file": "phone-settled.png",
+      "sha256": "c005efa29e2cbcf272724394d8941ca7986ec9bda642cb276a9c8625f1d95851"
+    },
+    {
+      "file": "results.json",
+      "sha256": "a5f743ad4917d06c0926b48510a0b95ec6006aab2778ab1d085fa2a05165004b"
+    },
+    {
+      "file": "run.log",
+      "sha256": "c6c8810c07963fedbc78fe84cf6eb669b1fc7777c8d23a4cf1987e578df6d938"
+    }
+  ]
+}

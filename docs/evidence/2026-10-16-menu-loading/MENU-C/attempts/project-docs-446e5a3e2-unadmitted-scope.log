@@ -1,0 +1,47 @@
+Project Docs journey: columns, 1280px
+NEW DOCUMENT
+Location
+/
+Email decisions
+Something went wrong. Try again.
+1
+2
+[[ ]]
+
+
+
+
+Cancel
+Save as draft
+Publish
+{
+  state: {
+    writes: [ [Object] ],
+    pages: [],
+    spaceId: '70000000-0000-4000-8000-000000000002',
+    projectId: '70000000-0000-4000-8000-000000000001',
+    settled: undefined
+  },
+  layers: [
+    [
+      'current',
+      '/projects/70000000-0000-4000-8000-000000000001/docs'
+    ]
+  ]
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('heading', { name: 'Email approval decisions', exact: true }).last() to be visible
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin\e2e\project-docs\run.mjs:45:97 {
+  log: [
+    "  - waiting for getByRole('heading', { name: 'Email approval decisions', exact: true }).last() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0

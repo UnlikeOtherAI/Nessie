@@ -44,6 +44,15 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
+safe Documents list projections and paginated saved reads use `test:menu-loading`
+through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
+tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
+remain local and headless. The checklist and exact evidence are in
+[the menu-loading plan](../plans/2026-10-16-menu-loading.md).
+The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
+use `test:documents-menu-loading` and local-only
+`test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
 Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
 expired-token exact-session logout, live revocation, UOA admission and Gmail
 RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
@@ -208,6 +217,19 @@ reload and send without unrelated mail workflows. Contextual menu history uses
 with a real migrated test database. The current-team relay and generated-image
 fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
+## Selected-team admission and recovery
+
+Run `test:selected-team-admission` through Turbo on API, admin and client-core
+with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It
+covers exact UOA team admission, real Me/HTTP refusal before resource reads,
+identity-only receipt isolation, actual PostgreSQL refresh rotation with refused
+remembered selection and preserved source credential, explicit target switching,
+local-mode controls, shared renewal mapping and admin mutation replay fences.
+The existing real-app headless recovery flow remains local only; prove denied B
+is retired while A renewal is held/unavailable, then only fresh A can activate.
+See [selected-team recovery](selected-team-admission.md).
+
+Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 ## Chat transcripts
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and

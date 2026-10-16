@@ -1,4 +1,3 @@
-import { ProjectRecordSchema, BoardRecordSchema } from '@nessie/schemas'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
@@ -13,15 +12,6 @@ import { taskKeys } from '../src/facades/tasks/keys.js'
 import { agentKeys } from '../src/facades/agents/keys.js'
 import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window.js'
 import { favoriteKeys } from '../src/facades/favorites/keys.js'
-
-// Generic cache-engine fixture: production persists only favorite references.
-const engineProjection: typeof projectCachedRead = (key, data) => {
-  const schema = JSON.stringify(key) === JSON.stringify(projectKeys.all) ? ProjectRecordSchema.array()
-    : JSON.stringify(key) === JSON.stringify(projectKeys.boards(project.id)) ? BoardRecordSchema.array() : null
-  if (!schema) return projectCachedRead(key, data)
-  const result = schema.safeParse(data)
-  return result.success ? result.data : undefined
-}
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -42,7 +32,7 @@ const project = {
 const harness = (storage = createStore(), now = NOW) => {
   const queryClient = client()
   const cache = createReadQueryCache({
-    queryClient, storage: () => storage, project: engineProjection, now: () => now,
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => now,
   })
   cache.start()
   cache.activate('account-a')
@@ -55,7 +45,7 @@ const save = () => {
   return state.storage
 }
 
-test('the generic cache engine hydrates an explicitly permitted record and revalidates even Infinity-fresh reads', async () => {
+test('reload renders the exact cached project immediately and revalidates even Infinity-fresh reads', async () => {
   const { cache, queryClient } = harness(save())
   let resolve: ((data: typeof project[]) => void) | undefined
   const observer = new QueryObserver(queryClient, {
@@ -89,7 +79,7 @@ test('snapshots exclude private content, membership decisions and malformed reco
   queryClient.clear()
 })
 
-test('private conversation rows require a fresh read, while favorite references restore', () => {
+test('an agent DM\'s summary restores by name only, as the first page of the same list', () => {
   const agentId = '33333333-3333-4333-8333-333333333333'
   const channelId = '44444444-4444-4444-8444-444444444444'
   const conversation = {
@@ -103,7 +93,7 @@ test('private conversation rows require a fresh read, while favorite references 
     },
     lastRunOutcome: null, ticket: null, document: null, createdAt: '2026-09-26T00:00:00.000Z',
   }
-  const sidebarKey = agentKeys.roomConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
+  const sidebarKey = agentKeys.sidebarConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
   const pages = (page: number) => ({
     data: [conversation], meta: { hasMore: page === 0, nextCursor: page === 0 ? 'next' : null, prevCursor: null },
   })
@@ -124,8 +114,15 @@ test('private conversation rows require a fresh read, while favorite references 
   assert.ok(!raw.includes('Private'), 'no preview, progress line, suggestion or search reaches the disk')
 
   const reloaded = harness(first.storage)
-  assert.equal(reloaded.queryClient.getQueryData(sidebarKey), undefined)
-  assert.ok(!raw.includes(conversation.title), 'private titles are not saved')
+  const restored = reloaded.queryClient.getQueryData(sidebarKey) as {
+    pages: Array<{ data: Array<typeof conversation>, meta: unknown }>, pageParams: unknown[]
+  }
+  assert.equal(restored.pages.length, 1)
+  assert.deepEqual(restored.pageParams, [undefined])
+  assert.equal(restored.pages[0]?.data[0]?.title, 'Quarterly numbers')
+  assert.equal(restored.pages[0]?.data[0]?.unreadCount, 2)
+  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, undefined)
+  assert.equal(restored.pages[0]?.data[0]?.activeRun, undefined)
   assert.deepEqual(reloaded.queryClient.getQueryData(favoriteKeys.all),
     [{ targetId: agentId, targetType: 'agent', createdAt: '2026-09-26T00:00:00.000Z' }])
   reloaded.cache.stop()
@@ -168,7 +165,8 @@ test('server denial removes stale content and its disk copy; a network failure p
     }))
     assert.equal(queryClient.getQueryData(projectKeys.all) !== undefined, status === 500)
     cache.stop()
-    assert.equal(JSON.parse(storage.getItem(READ_CACHE_KEY)!).entries.length, status === 500 ? 1 : 0)
+    const raw = storage.getItem(READ_CACHE_KEY)
+    assert.equal(raw ? JSON.parse(raw).entries.length : 0, status === 500 ? 1 : 0)
     queryClient.clear()
   }
 })
@@ -176,7 +174,7 @@ test('server denial removes stale content and its disk copy; a network failure p
 test('storage denial never prevents live query use', () => {
   const queryClient = client()
   const cache = createReadQueryCache({
-    queryClient, project: engineProjection,
+    queryClient, project: projectCachedRead,
     storage: () => { throw new Error('storage denied') }, now: () => NOW,
   })
   cache.start()
@@ -204,18 +202,19 @@ test('quota failure removes the old snapshot while memory remains usable', () =>
   const storage = save()
   const queryClient = client()
   const cache = createReadQueryCache({
-    queryClient, now: () => NOW, project: engineProjection,
+    queryClient, now: () => NOW, project: projectCachedRead,
     storage: () => ({ ...storage, setItem: () => { throw new Error('quota exceeded') } }),
   })
   cache.activate('account-a')
+  queryClient.setQueryData(projectKeys.all, [{ ...project, name: 'Changed before quota failure' }], { updatedAt: NOW })
   cache.flush()
   assert.equal(storage.getItem(READ_CACHE_KEY), null)
-  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project])
+  assert.equal((queryClient.getQueryData(projectKeys.all) as typeof project[])[0]?.name, 'Changed before quota failure')
   cache.stop()
   queryClient.clear()
 })
 
-test('scope contains stable references only; live admission owns entitlement retirement', () => {
+test('scope follows server, person, tenant and entitlements, but ignores token rotation and display names', () => {
   const me = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false, displayName: 'First' },
     context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
@@ -226,7 +225,5 @@ test('scope contains stable references only; live admission owns entitlement ret
   assert.notEqual(readCacheScope('https://server-b', me), scope)
   assert.notEqual(readCacheScope('https://server-a', { ...me, user: { ...me.user, id: 'other' as never } }), scope)
   assert.notEqual(readCacheScope('https://server-a', { ...me, context: { ...me.context, teamId: 'other' as never } }), scope)
-  assert.equal(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
-  assert.equal(scope.includes('member'), false)
-  assert.equal(scope.includes('project'), false)
+  assert.notEqual(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
 })

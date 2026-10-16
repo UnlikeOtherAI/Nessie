@@ -1,0 +1,355 @@
+• turbo 2.9.5
+
+   • Packages in scope: @nessie/admin, @nessie/api
+   • Running typecheck, @nessie/admin#test:clients-lifecycle in 2 packages
+   • Remote caching disabled, using shared worktree cache
+
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/push:typecheck: cache hit, replaying logs 3b38d1a5b6010f6a
+@nessie/push:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/push:typecheck: 
+@nessie/push:typecheck: > @nessie/push@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\push
+@nessie/push:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/push:typecheck: 
+@nessie/schemas:build: cache hit, replaying logs f4f9deffe75cef8e
+@nessie/schemas:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@nessie/connectors:typecheck: cache hit, replaying logs e86c5a3edc0d1f95
+@nessie/connectors:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/connectors:typecheck: 
+@nessie/connectors:typecheck: > @nessie/connectors@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\connectors
+@nessie/connectors:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/connectors:typecheck: 
+@nessie/config:typecheck: cache hit, replaying logs b568aea13bb1d2da
+@nessie/config:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:typecheck: 
+@nessie/config:typecheck: > @nessie/config@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\nsf-server\packages\config
+@nessie/config:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/config:typecheck: 
+@nessie/sign-in-surface:typecheck: cache hit, replaying logs c17d1624029f2af0
+@nessie/sign-in-surface:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/sign-in-surface:typecheck: 
+@nessie/sign-in-surface:typecheck: > @nessie/sign-in-surface@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\sign-in-surface
+@nessie/sign-in-surface:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/sign-in-surface:typecheck: 
+@nessie/screen-bar:typecheck: cache hit, replaying logs 5ce973ec4bdf6792
+@nessie/screen-bar:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/screen-bar:typecheck: 
+@nessie/screen-bar:typecheck: > @nessie/screen-bar@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\screen-bar
+@nessie/screen-bar:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit
+@nessie/screen-bar:typecheck: 
+@nessie/schemas:typecheck: cache miss, executing fa26e5e6b17ebc83
+@nessie/schemas:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:typecheck: 
+@nessie/schemas:typecheck: > @nessie/schemas@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/schemas:typecheck: 
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:typecheck: cache hit, replaying logs add419578493ae34
+@unlikeotherai/billing-statement-protocol:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: > @unlikeotherai/billing-statement-protocol@5.8.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\nsf-server\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:typecheck: > tsc -p tsconfig.json
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@nessie/screen-bar:build: cache hit, replaying logs d35fdb65ff3ad34d
+@nessie/screen-bar:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/screen-bar:build: 
+@nessie/screen-bar:build: > @nessie/screen-bar@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\screen-bar
+@nessie/screen-bar:build: > tsx scripts/generate-artifacts.mjs --check
+@nessie/screen-bar:build: 
+@nessie/spreadsheet:build: cache hit, replaying logs 0e0b65f4dbea636e
+@nessie/spreadsheet:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/db:build: cache hit, replaying logs 240f4eb382ac9fcd
+@nessie/db:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/client-core:build: cache hit, replaying logs 8efe366d00eb802f
+@nessie/client-core:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/client-core:build: 
+@nessie/client-core:build: > @nessie/client-core@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\client-core
+@nessie/client-core:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/client-core:build: 
+@nessie/spreadsheet:typecheck: cache miss, executing 2643082bfeb3c751
+@nessie/spreadsheet:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:typecheck: 
+@nessie/spreadsheet:typecheck: > @nessie/spreadsheet@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/spreadsheet:typecheck: 
+@nessie/client-core:typecheck: cache miss, executing 29f0581e2eb1f53a
+@nessie/client-core:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/client-core:typecheck: 
+@nessie/client-core:typecheck: > @nessie/client-core@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\client-core
+@nessie/client-core:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/client-core:typecheck: 
+@nessie/db:typecheck: cache miss, executing ebdb7477a0af9e22
+@nessie/db:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:typecheck: 
+@nessie/db:typecheck: > @nessie/db@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/db:typecheck: 
+@nessie/local-inference-host:typecheck: cache miss, executing a27a55e16483d365
+@nessie/local-inference-host:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/local-inference-host:typecheck: 
+@nessie/local-inference-host:typecheck: > @nessie/local-inference-host@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\local-inference-host
+@nessie/local-inference-host:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/local-inference-host:typecheck: 
+@nessie/retrieval:typecheck: cache miss, executing 9f1271dab4e08e96
+@nessie/retrieval:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/retrieval:typecheck: 
+@nessie/retrieval:typecheck: > @nessie/retrieval@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\retrieval
+@nessie/retrieval:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/retrieval:typecheck: 
+@nessie/runtime:build: cache hit, replaying logs acc1f756e9cb30d8
+@nessie/runtime:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/runtime:typecheck: cache miss, executing 1e734c163f94e046
+@nessie/runtime:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:typecheck: 
+@nessie/runtime:typecheck: > @nessie/runtime@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/runtime:typecheck: 
+@nessie/mock-llm:build: cache hit, replaying logs c968f701705bdaf8
+@nessie/mock-llm:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/xero-connect:typecheck: cache miss, executing a9bc66ee7556f4b7
+@nessie/xero-connect:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/xero-connect:typecheck: 
+@nessie/xero-connect:typecheck: > @nessie/xero-connect@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\xero-connect
+@nessie/xero-connect:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/xero-connect:typecheck: 
+@nessie/executor-manage:typecheck: cache miss, executing 8d55e9c6c8d77e57
+@nessie/executor-manage:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/executor-manage:typecheck: 
+@nessie/executor-manage:typecheck: > @nessie/executor-manage@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\executor-manage
+@nessie/executor-manage:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/executor-manage:typecheck: 
+@nessie/comms-meta:typecheck: cache miss, executing 83e8ff750b7cc159
+@nessie/comms-meta:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-meta:typecheck: 
+@nessie/comms-meta:typecheck: > @nessie/comms-meta@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-meta
+@nessie/comms-meta:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-meta:typecheck: 
+@nessie/model-subscriptions:typecheck: cache miss, executing 78ea8c5a3ab5ef7e
+@nessie/model-subscriptions:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/model-subscriptions:typecheck: 
+@nessie/model-subscriptions:typecheck: > @nessie/model-subscriptions@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\model-subscriptions
+@nessie/model-subscriptions:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/model-subscriptions:typecheck: 
+@nessie/mcp-client:typecheck: cache miss, executing 8c7029b616c697c0
+@nessie/mcp-client:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mcp-client:typecheck: 
+@nessie/mcp-client:typecheck: > @nessie/mcp-client@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-client
+@nessie/mcp-client:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mcp-client:typecheck: 
+@nessie/agent-mail:typecheck: cache miss, executing eeaefb3e536700b8
+@nessie/agent-mail:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/agent-mail:typecheck: 
+@nessie/agent-mail:typecheck: > @nessie/agent-mail@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\agent-mail
+@nessie/agent-mail:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/agent-mail:typecheck: 
+@nessie/browser-cloud:typecheck: cache miss, executing 1d10c4943b0ce260
+@nessie/browser-cloud:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/browser-cloud:typecheck: 
+@nessie/browser-cloud:typecheck: > @nessie/browser-cloud@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\browser-cloud
+@nessie/browser-cloud:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/browser-cloud:typecheck: 
+@nessie/board-sources:typecheck: cache miss, executing e632cf751506df85
+@nessie/board-sources:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-sources:typecheck: 
+@nessie/board-sources:typecheck: > @nessie/board-sources@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-sources
+@nessie/board-sources:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-sources:typecheck: 
+@nessie/comms-connect:typecheck: cache miss, executing ac0072a513a308a5
+@nessie/comms-connect:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-connect:typecheck: 
+@nessie/comms-connect:typecheck: > @nessie/comms-connect@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-connect
+@nessie/comms-connect:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-connect:typecheck: 
+@nessie/mock-llm:typecheck: cache miss, executing 452e589135faa940
+@nessie/mock-llm:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:typecheck: 
+@nessie/mock-llm:typecheck: > @nessie/mock-llm@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mock-llm:typecheck: 
+@nessie/memory:typecheck: cache miss, executing 674c9fd0ed6093bb
+@nessie/memory:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/memory:typecheck: 
+@nessie/memory:typecheck: > @nessie/memory@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\memory
+@nessie/memory:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/memory:typecheck: 
+@nessie/admin:test:clients-lifecycle: cache bypass, force executing 4aa75142d78233c2
+@nessie/admin:test:clients-lifecycle:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:test:clients-lifecycle: 
+@nessie/admin:test:clients-lifecycle: > @nessie/admin@0.0.0 test:clients-lifecycle C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin
+@nessie/admin:test:clients-lifecycle: > node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/comms-refresh.test.ts test/query-key-invariants.test.ts
+@nessie/admin:test:clients-lifecycle: 
+@nessie/admin:test:clients-lifecycle: ✔ stage doorways survive a folded cold read and labels do not need counts (9.3011ms)
+@nessie/admin:test:clients-lifecycle: ✔ stage pending and unavailable states use the shared menu status while other links work (1.9074ms)
+@nessie/admin:test:clients-lifecycle: ✔ a transient stage refresh keeps links beside Retry, while a refusal replaces them (4.1723ms)
+@nessie/admin:test:clients-lifecycle: ✔ Clients keeps work destinations; configuration belongs to Admin (1.8404ms)
+@nessie/admin:test:clients-lifecycle: ✔ Contacts has a separately actionable plus, including while the section is closed (1.3262ms)
+@nessie/admin:test:clients-lifecycle: ✔ the team’s lists stand under People with their counts, each with its own menu (2.8684ms)
+@nessie/admin:test:clients-lifecycle: ✔ Inbox holds the three views, teams and accounts (1.3472ms)
+@nessie/admin:test:clients-lifecycle: ✔ Inbox destinations carry their own marks; each network picture names its provider (3.5373ms)
+@nessie/admin:test:clients-lifecycle: ✔ Newsletter is a section of its own after Inbox: Campaigns, Performance and Settings (3.01ms)
+@nessie/admin:test:clients-lifecycle: ✔ queues count open conversations only above zero, and only once in All (1.3721ms)
+@nessie/admin:test:clients-lifecycle: ✔ one team lists no Teams heading, and no account no Accounts heading (0.7149ms)
+@nessie/admin:test:clients-lifecycle: ✔ Mailboxes is a last section of its own, drawn only for a reader with a mailbox (1.8173ms)
+@nessie/admin:test:clients-lifecycle: ✔ Mailboxes opens on All, then each mailbox with its service mark; one that cannot be read says why (1.2422ms)
+@nessie/admin:test:clients-lifecycle: ✔ Mailboxes has a separately actionable plus that opens the connect chooser (0.7315ms)
+@nessie/admin:test:clients-lifecycle: ✔ only destinations matching the current URL are selected (24.2443ms)
+@nessie/admin:test:clients-lifecycle: ✔ People replaces All and Records: one uncounted row that owns the stages, collapsed (1.1634ms)
+@nessie/admin:test:clients-lifecycle: ✔ the Inbox lists the team’s lifecycle stages as queues under its accounts (2.0881ms)
+@nessie/admin:test:clients-lifecycle: ✔ without stages to list — the Inbox folded, no CRM, or no account — there is no Lifecycle heading (1.4578ms)
+@nessie/admin:test:clients-lifecycle: ✔ merge suggestions stands under Contacts only while there is one to answer (1.7988ms)
+@nessie/admin:test:clients-lifecycle: ✔ Not in your CRM yet stands under People while there is someone to link, where there is a CRM (3.5299ms)
+@nessie/admin:test:clients-lifecycle: ✔ without one team’s stages People has no children and nothing is counted (0.9ms)
+@nessie/admin:test:clients-lifecycle: ✔ the visible Contacts list alone is selected; its section header never navigates (6.9678ms)
+@nessie/admin:test:clients-lifecycle: ✔ Businesses is a section like Contacts: every business, then their locations (0.9101ms)
+@nessie/admin:test:clients-lifecycle: ✔ Accounts and Inbox Lifecycle use independent small folds and actionable news badges (1.069ms)
+@nessie/admin:test:clients-lifecycle: ✔ only transient refresh failures preserve the same query rows (0.3276ms)
+@nessie/admin:test:clients-lifecycle: ✔ access refusals are distinct from retryable read failures (0.2976ms)
+@nessie/admin:test:clients-lifecycle: ✔ provider unavailable keeps the last stage result; removed configuration replaces it (6.4442ms)
+@nessie/admin:test:clients-lifecycle: ✔ the key modules are enumerated from the facades, not from one module (0.3683ms)
+@nessie/admin:test:clients-lifecycle: ✔ every key family is reachable from its own root (3.8325ms)
+@nessie/admin:test:clients-lifecycle: ✔ no exception outlives its reason (0.803ms)
+@nessie/admin:test:clients-lifecycle: ✔ every family root is the exact prefix its own children are built from (0.2746ms)
+@nessie/admin:test:clients-lifecycle: ✔ no two facades claim the same key (3.1809ms)
+@nessie/admin:test:clients-lifecycle: ✔ a facade declares its key family in keys.ts and nowhere else (170.4969ms)
+@nessie/admin:test:clients-lifecycle: ✔ no raw query-key literal outside a key module (1620.4154ms)
+@nessie/admin:test:clients-lifecycle: ✔ the raw-key scan detects a literal when one is present (0.3579ms)
+@nessie/admin:test:clients-lifecycle: ✔ ticket comments, attachments and labels are reachable from their roots (0.3163ms)
+@nessie/admin:test:clients-lifecycle: ℹ tests 36
+@nessie/admin:test:clients-lifecycle: ℹ suites 0
+@nessie/admin:test:clients-lifecycle: ℹ pass 36
+@nessie/admin:test:clients-lifecycle: ℹ fail 0
+@nessie/admin:test:clients-lifecycle: ℹ cancelled 0
+@nessie/admin:test:clients-lifecycle: ℹ skipped 0
+@nessie/admin:test:clients-lifecycle: ℹ todo 0
+@nessie/admin:test:clients-lifecycle: ℹ duration_ms 9387.6093
+@nessie/board-source-trello:typecheck: cache miss, executing 7200545edf46b74a
+@nessie/board-source-trello:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-trello:typecheck: 
+@nessie/board-source-trello:typecheck: > @nessie/board-source-trello@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-trello
+@nessie/board-source-trello:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-trello:typecheck: 
+@nessie/board-source-jira:typecheck: cache miss, executing 9bbbc74d23b82c52
+@nessie/board-source-jira:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-jira:typecheck: 
+@nessie/board-source-jira:typecheck: > @nessie/board-source-jira@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-jira
+@nessie/board-source-jira:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-jira:typecheck: 
+@nessie/board-source-linear:typecheck: cache miss, executing 8cb406ff04f66c0a
+@nessie/board-source-linear:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-linear:typecheck: 
+@nessie/board-source-linear:typecheck: > @nessie/board-source-linear@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-linear
+@nessie/board-source-linear:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-linear:typecheck: 
+@nessie/board-source-github:typecheck: cache miss, executing ad3c12cce3ac5dc7
+@nessie/board-source-github:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-github:typecheck: 
+@nessie/board-source-github:typecheck: > @nessie/board-source-github@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-github
+@nessie/board-source-github:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-github:typecheck: 
+@nessie/comms-google:typecheck: cache miss, executing d492509695f1fe3a
+@nessie/comms-google:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-google:typecheck: 
+@nessie/comms-google:typecheck: > @nessie/comms-google@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-google
+@nessie/comms-google:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-google:typecheck: 
+@nessie/comms-microsoft:typecheck: cache miss, executing 13acf08c3647fbea
+@nessie/comms-microsoft:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-microsoft:typecheck: 
+@nessie/comms-microsoft:typecheck: > @nessie/comms-microsoft@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-microsoft
+@nessie/comms-microsoft:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-microsoft:typecheck: 
+@nessie/comms-slack:typecheck: cache miss, executing 53296c570d45d1ce
+@nessie/comms-slack:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-slack:typecheck: 
+@nessie/comms-slack:typecheck: > @nessie/comms-slack@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-slack
+@nessie/comms-slack:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-slack:typecheck: 
+@nessie/admin:typecheck: cache miss, executing 3289e7ce786e62f7
+@nessie/admin:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:typecheck: 
+@nessie/admin:typecheck: > @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin
+@nessie/admin:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/admin:typecheck: 
+@nessie/knowledge:typecheck: cache miss, executing 8a8be9e91dd45b83
+@nessie/knowledge:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/knowledge:typecheck: 
+@nessie/knowledge:typecheck: > @nessie/knowledge@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/knowledge:typecheck: 
+@nessie/board-source-providers:typecheck: cache miss, executing 4be869ef3c55c620
+@nessie/board-source-providers:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-providers:typecheck: 
+@nessie/board-source-providers:typecheck: > @nessie/board-source-providers@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-providers
+@nessie/board-source-providers:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-providers:typecheck: 
+@nessie/comms-providers:typecheck: cache miss, executing 5b0e1c1a6b449f33
+@nessie/comms-providers:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-providers:typecheck: 
+@nessie/comms-providers:typecheck: > @nessie/comms-providers@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-providers
+@nessie/comms-providers:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-providers:typecheck: 
+@nessie/team-admin:typecheck: cache miss, executing bba0e82f025b8f54
+@nessie/team-admin:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/team-admin:typecheck: 
+@nessie/team-admin:typecheck: > @nessie/team-admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/team-admin:typecheck: 
+@nessie/mcp-manage:typecheck: cache miss, executing fcb4aab99e8d9811
+@nessie/mcp-manage:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mcp-manage:typecheck: 
+@nessie/mcp-manage:typecheck: > @nessie/mcp-manage@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-manage
+@nessie/mcp-manage:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mcp-manage:typecheck: 
+@nessie/dashboard:typecheck: cache miss, executing dc8980f12e790ff5
+@nessie/dashboard:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/dashboard:typecheck: 
+@nessie/dashboard:typecheck: > @nessie/dashboard@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\dashboard
+@nessie/dashboard:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/dashboard:typecheck: 
+@nessie/worker:typecheck: cache miss, executing cbd53bf6d167e012
+@nessie/worker:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/worker:typecheck: 
+@nessie/worker:typecheck: > @nessie/worker@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\worker
+@nessie/worker:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/worker:typecheck: 
+@nessie/api:typecheck: cache miss, executing 12adf1ee56fbeaf7
+@nessie/api:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/api:typecheck: 
+@nessie/api:typecheck: > @nessie/api@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\api
+@nessie/api:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/api:typecheck: 
+
+ Tasks:    50 successful, 50 total
+Cached:    15 cached, 50 total
+  Time:    16m44.588s 
+

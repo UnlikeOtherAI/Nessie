@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { retireIdentityReadSnapshots } from '../src/lib/read-cache-migration'
+import { purgeLegacyReadSnapshots } from '../src/lib/read-query-cache'
 import { projectCachedRead, readCacheScope } from '../src/providers/read-cache-policy'
 import { makeMe } from '../e2e/live-entitlements/data'
 import { userKeys } from '../src/facades/users/keys'
@@ -15,9 +15,9 @@ test('identity directories and embedded profile projections are never written to
     agentKeys.allScopes, projectKeys.directory, projectKeys.all]) {
     assert.equal(projectCachedRead(key, [profile]), undefined, JSON.stringify(key))
   }
-  const scope = JSON.parse(readCacheScope('https://api.example', makeMe()))
-  assert.deepEqual(scope, ['https://api.example', makeMe().user.id,
-    makeMe().context.organizationId, makeMe().context.teamId])
+  const scope = readCacheScope('https://api.example', makeMe())
+  assert.match(scope, /^[a-f0-9]{64}$/u)
+  for (const value of [makeMe().user.id, 'person@example.test', 'owner']) assert(!scope.includes(value))
 })
 
 test('migration deletes legacy snapshots in every account/team slot and preserves drafts and preferences', () => {
@@ -27,8 +27,8 @@ test('migration deletes legacy snapshots in every account/team slot and preserve
   const values = new Map([...legacy, ...retained].map((key) => [key, 'saved']))
   const storage = { get length() { return values.size }, key: (index: number) => [...values.keys()][index] ?? null,
     removeItem: (key: string) => { values.delete(key) } }
-  retireIdentityReadSnapshots(storage)
+  purgeLegacyReadSnapshots(storage)
   assert.deepEqual([...values.keys()], retained)
-  retireIdentityReadSnapshots(storage)
+  purgeLegacyReadSnapshots(storage)
   assert.deepEqual([...values.keys()], retained, 'migration is idempotent')
 })

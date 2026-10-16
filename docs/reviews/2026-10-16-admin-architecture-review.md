@@ -399,9 +399,11 @@ source paths in those maps are historical evidence, not current import guidance.
   required management and call-availability decorations. Shared attachment
   contracts validate JSON, multipart fetch and progress-upload responses.
   Version-1 read snapshots are purged across account/team slots. Version 2
-  persists favorite references only; directory/entity reads require fresh API
-  admission after reload. Drafts, preferences and server-owned grants keep
-  their owners. Live entitlement changes independently retire in-memory reads.
+  persists explicit product-only projections behind fresh session admission
+  and an opaque admission digest; human profiles, membership hierarchy and
+  permission fields stay live. Canonical refusals retire saved families.
+  Drafts, preferences and server-owned grants keep their owners. Live
+  entitlement changes independently retire in-memory reads.
 - **Facades and ownership (A04, A09, A10):** Ops, policy, billing and tool-feedback
   operations have domain owners. Data-aware avatars and lifecycle hooks leave
   primitives; reused local-inference sections leave page-private directories.

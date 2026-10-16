@@ -1,0 +1,15 @@
+{
+  "phase": "cold",
+  "results": [
+    {
+      "viewport": "desktop",
+      "scenario": "held agent loading marker visible after settled navigation",
+      "passed": true
+    },
+    {
+      "viewport": "phone",
+      "scenario": "held agent loading marker visible after settled navigation",
+      "passed": true
+    }
+  ]
+}
