@@ -34,10 +34,14 @@ const iterations: unknown[] = []
 const client = {
   getPage: async (path: string) => {
     calls.push(path)
-    if (path.startsWith('/api/knowledge-base/spaces')) return { data: [
-      { id: id(501), name: 'Foreign space', teamId: id(903), canWrite: false },
-      { id: id(502), name: 'Selected space', teamId: id(902), canWrite: true },
-    ], meta: { nextCursor: null } }
+    if (path.startsWith('/api/knowledge-base/spaces')) {
+      const scoped = new URL(path, location.origin).searchParams.get('teamOwnedOnly') === 'true'
+      const data = [
+        ...(!scoped ? [{ id: id(501), name: 'Foreign space', teamId: id(903), canWrite: false }] : []),
+        { id: id(502), name: 'Selected space', teamId: id(902), canWrite: true },
+      ]
+      return { data, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: data.length } }
+    }
     if (!path.startsWith('/api/policy/rules')) throw new Error(`Unhandled ${path}`)
     const query = new URLSearchParams(path.split('?')[1]); const limit = Number(query.get('limit') ?? 25)
     const cursor = Number(query.get('cursor') ?? 0)

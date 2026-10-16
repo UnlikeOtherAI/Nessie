@@ -55,6 +55,8 @@ type UsePagedListOptions<TData, TItem> = {
    * the page rather than claiming a range.
    */
   backward?: 'server' | 'trail'
+  /** Candidate filtering can shorten a page even when the server supports Previous. */
+  labelMode?: 'range' | 'page'
   /** Extract rows from an otherwise paged response. Arrays need no extractor. */
   items?: (data: TData) => TItem[]
   /**
@@ -141,6 +143,7 @@ const buildSearch = (
 
 export const usePagedList = <TItem, TData = TItem[]>({
   backward = 'server',
+  labelMode,
   enabled = true,
   gcTime,
   items: selectItems,
@@ -298,7 +301,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
     items,
     // A forward-only list's pages vary in length, so `page * limit` is not
     // where this page starts: it says only how many rows it holds.
-    label: trailed ? t('pagination.onPage', { count: items.length }) : items.length === 0
+    label: trailed || labelMode === 'page' ? t('pagination.onPage', { count: items.length }) : items.length === 0
       ? total === undefined ? t('pagination.empty') : t('pagination.emptyOf', { total })
       : t(total === undefined ? 'pagination.range' : 'pagination.rangeOf', {
           start: page * limit + 1, end: page * limit + items.length, total,
