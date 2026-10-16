@@ -274,7 +274,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
 
   const hierarchyOrganizations = await successClient.query(
-    `SELECT organization_id, name FROM organizations WHERE id = ANY($1::uuid[]) ORDER BY id`,
+    `SELECT id, name FROM organizations WHERE id = ANY($1::uuid[]) ORDER BY id`,
     [[bound.organizationId, local.organizationId]])
   assert.deepEqual(hierarchyOrganizations.rows.map((row) => row.name).sort(),
     [null, `Org local-${suffix}`].sort(),
