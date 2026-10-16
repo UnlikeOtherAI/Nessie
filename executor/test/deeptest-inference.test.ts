@@ -103,6 +103,24 @@ test('local inference reuses the selected backend, preserves tool usage, and has
   assert.equal(observed, 2)
 })
 
+test('streamed tool proposals survive an empty terminal stop without hiding physical limits', async () => {
+  for (const finishReason of ['stop', 'length', 'other'] as const) {
+    const backend = createDeepTestLocalBackend('ollama', {
+      observe: async () => [{ name: 'qwen3.8:27b', manifestDigest: 'a'.repeat(64),
+        capabilities: ['completion', 'tools'], numCtxCap: 262144, remoteHost: null, remoteModel: null, sizeBytes: null }],
+      stream: async function* () {
+        yield { done: false, toolCalls: [{ toolCallId: 'tool1', toolName: 'lookup_marker', arguments: { key: 'test' } }] }
+        yield { done: true, finishReason, inputTokens: 3, outputTokens: 2 }
+      },
+    })
+    const answer = await backend.chat(chat({ tools: [{ toolName: 'lookup_marker', description: 'Synthetic lookup', inputSchema: {} }] }),
+      new AbortController().signal)
+    assert.equal(answer.finish_reason, finishReason === 'stop' ? 'tool-call' : finishReason)
+    assert.deepEqual(answer.tool_calls, [{ toolCallId: 'tool1', toolName: 'lookup_marker', arguments: { key: 'test' } }])
+    assert.deepEqual(answer.usage, { input_tokens: 3, output_tokens: 2 })
+  }
+})
+
 test('changed or remote models fail closed, without switching engines', async () => {
   let reads = 0
   let generations = 0

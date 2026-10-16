@@ -72,6 +72,10 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
         }
       }
       if (!completed) throw new Error('INFERENCE_INCOMPLETE')
+      // Ollama can stream tool proposals before an empty terminal `stop` line.
+      // Classify the completed response from all retained calls, while leaving
+      // physical length/errors incomplete rather than treating them as tools.
+      if (result.tool_calls.length > 0 && result.finish_reason === 'stop') result.finish_reason = 'tool-call'
       const verified = (await eligible()).some((model) =>
         model.name === selected.name && model.manifestDigest === selected.manifestDigest)
       if (!verified || signal.aborted) throw new Error(signal.aborted ? 'CANCELLED' : 'MODEL_CHANGED')
