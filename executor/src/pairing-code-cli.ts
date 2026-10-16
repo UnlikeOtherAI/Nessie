@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline/promises'
 import { approveExecutorPairingOrigin } from '@nessie/schemas'
 
 import {
-  cancelPairingCode, pairingCodeStatus, startPairingCode, type PairingCodeView,
+  cancelPairingCode, pairingCodeStatus, pairingOperationKeys, startPairingCode, type PairingCodeView,
 } from './pairing-code.js'
 import { localDevelopmentApiOrigin } from './pairing-origin.js'
 import { defaultExecutorWorkspaceFolders } from './default-workspace-folders.js'
@@ -135,12 +135,18 @@ export const runPairingCodeCli = async (
       })
       if (!approved.ok) throw new Error(approved.reason)
       const workspace = value(args, '--workspace')
+      const operations = value(args, '--operations')
+      if (operations !== undefined && args.includes('--pairing-input-stdin')) {
+        throw new Error('Choose operations in the pairing input or the command, not both.')
+      }
       const input = args.includes('--pairing-input-stdin') ? await stdin() : {
         ...(workspace ? { workspaceRoot: workspace } : {}), replace: args.includes('--replace'),
+        ...(operations !== undefined ? { operationKeys: operations.split(',').map((entry) => entry.trim()) } : {}),
       }
+      const operationKeys = pairingOperationKeys(input.operationKeys)
       const workspaceFolders = await requestedFolders(input)
       view = await startPairingCode({
-        apiBaseUrl: approved.origin, replace: input.replace === true, stateDir: directory, workspaceFolders,
+        apiBaseUrl: approved.origin, operationKeys, replace: input.replace === true, stateDir: directory, workspaceFolders,
       })
       if (!json && process.stdin.isTTY) {
         const terminal = createInterface({ input: process.stdin, output: process.stdout })
@@ -149,7 +155,7 @@ export const runPairingCodeCli = async (
             show(view)
             if ((await terminal.question('Replace this pairing? Type yes to continue: ')).trim().toLowerCase() !== 'yes') return true
             view = await startPairingCode({
-              apiBaseUrl: approved.origin, replace: true, stateDir: directory, workspaceFolders,
+              apiBaseUrl: approved.origin, operationKeys, replace: true, stateDir: directory, workspaceFolders,
             })
           }
           show(view)

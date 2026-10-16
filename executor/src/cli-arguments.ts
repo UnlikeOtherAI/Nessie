@@ -75,7 +75,8 @@ export type ParsedCommand =
 
 const usage = (): never => {
   throw new Error(
-    'Usage: nessie-executor login --api <nessie|deeptest|https://your-nessie.example> [--workspace <folder>]\n'
+    'Usage: nessie-executor login --api <nessie|deeptest|https://your-nessie.example> [--workspace <folder>] '
+    + '[--operations file.list,file.read]\n'
     + '       nessie-executor teams [--json] [--state-root <path>]\n'
     + '       nessie-executor unpair (--executor <uuid>|--state-dir <owner-only-path>) [--json]\n'
     + '       nessie-executor daemon --executor <uuid>\n'
