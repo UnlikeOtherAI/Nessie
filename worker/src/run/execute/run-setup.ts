@@ -116,6 +116,12 @@ export const prepareRunExecution = async (
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),
     organizationId: context.channel.organizationId,
+    profileAudience: {
+      teamId: viewer.kind === 'user' || viewer.kind === 'agent' ? viewer.teamId ?? null : null,
+      userId: viewer.kind === 'user' ? viewer.userId : null,
+      ...(payload.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: payload.actorContext.actionContext.uoaIdentity } : {}),
+    },
     runId: context.run.id,
     threadId: context.run.threadId,
     ...(context.emailTriggerReply ? { withholdConversation: true } : {}),
