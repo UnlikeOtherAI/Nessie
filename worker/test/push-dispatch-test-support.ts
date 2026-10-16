@@ -135,12 +135,16 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
     },
     channel: {
       // The room's own team, inside which a recipient's reach is judged.
+      findMany: async () => state.channel ? [{ id: 'channel-1' }] : [],
       findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false } }),
       findUnique: async () => state.channel
         ? { teamId: 'team-1', project: { channelRoot: true }, ...state.channel }
         : null,
     },
-    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
+    project: {
+      findMany: async () => [],
+      findUnique: async () => ({ teamId: 'team-1', teams: [] }),
+    },
     announcementDelivery: {
       findMany: async () => state.announcementDeliveries ?? [],
     },
@@ -161,7 +165,9 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         }),
       }),
     },
-    teamMember: { findMany: async () => [], count: async () => 1 },
+    teamMember: { findMany: async () => [{ teamId: 'team-1' }], count: async () => 1 },
+    thread: { findMany: async () => [] },
+    taskSet: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     organizationMember: {
       findFirst: async ({ where }: { where: { userId: string } }) =>
