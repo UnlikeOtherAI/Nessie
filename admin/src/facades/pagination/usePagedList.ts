@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { hashKey, useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   DEFAULT_PAGE_LIMIT,
   type PaginationMeta,
@@ -181,7 +181,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
 
   // Serialised so the query key and the reset check both compare by value; two
   // objects with the same filters are the same page of the same list.
-  const paramsKey = JSON.stringify(params)
+  const paramsKey = hashKey([params])
 
   const query = useQuery<PagedResponse<TData>>({
     enabled,

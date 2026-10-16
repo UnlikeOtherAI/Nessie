@@ -59,7 +59,10 @@ The focused files are:
   admission is supplied; this does not prove signed HTTP or live UOA admission.
 - `admin/test/pagination-list-ui.test.tsx`: local-only mounted hook/footer
   behavior, page-local labels, server Previous, Back, remount, page-size reset,
-  deleted boundaries and a retired team's late response.
+  deleted boundaries and a retired team's late response. The owning template
+  reaches installation 137, retains its admitted count/selection on reload and
+  falls back to a page-local label when the server omits the total. Two mounted
+  hooks with reordered equivalent filters use one real loopback HTTP request.
 - `admin/test/workflow-summary-ui.test.tsx`: local-only mounted mutation and
   observed run-status invalidation. Real QueryClient observers keep two list
   queries, owning/unrelated histories, an unrelated trigger read and selected
@@ -126,6 +129,31 @@ uses the actual page-key factory and React Query, recording current serialized
 filter permutations and a sorted control; it does not claim those permutations
 occur at a particular frequency in current screens. Neither driver adopts a
 cursor migration or canonicalization automatically.
+
+At `2cf50c0e7` on Maxis, the Contacts driver completed 30 samples per
+scale/sort/depth after five warmups. Both depths aggregate all 1,000/10,000
+contacts and 2,000/20,000 identities. The deep final sort emits 1,000/10,000
+rows rather than 25; at 10,000 its quicksort uses 1,088 KiB rather than the
+shallow top-N sort's 26/27 KiB, without temporary spill. The underlying
+10,000-row plans have the same 625/671 shared-buffer hits for last-seen/name
+respectively. Stable ID ties pass. Inserting before the boundary duplicates
+one row, and deleting before it skips one row, for each sort. These concurrent
+mutation limits are retained and recorded in `contacts/contact-depth.json`.
+No latency is accepted during the overlapping PERF08 job. The measured
+disposition is to retain Contacts' existing offset cursor: changing it alone
+does not remove the full aggregate/count work, while nullable aggregate sorts,
+old cursor compatibility and Previous would require a larger redesign.
+
+The original query-key experiment at that same revision records two reads and
+two cache entries for a constructed filter permutation, against one sorted
+control read (`query-keys/query-key-order.json`, n=1). This is not a claim about
+the frequency of such permutations in product screens. The admitted small fix
+uses existing TanStack `hashKey([params])` within `usePagedList`; it changes
+neither the request URL nor the key factory or cursor protocols. Array order,
+undefined/absent properties and JSON Date semantics retain the existing hash
+behavior. The mounted HTTP regression records the actual hook's two-to-one
+request reduction. The standalone driver retains the former serialization as
+an explicit control and records the candidate separately.
 
 For this run the dedicated database is `nessie_interface_perf_20261016_09`,
 API/admin ports are 6044/6045, and durable evidence belongs under

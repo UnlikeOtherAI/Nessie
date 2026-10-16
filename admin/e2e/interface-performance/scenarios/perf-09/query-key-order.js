@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { QueryClient } from '@tanstack/react-query'
+import { hashKey, QueryClient } from '@tanstack/react-query'
 import { paginationKeys } from '../../../../src/lib/query-keys.ts'
 import { REPO_ROOT } from '../../../navigation/lib/config.mjs'
 
@@ -39,17 +39,25 @@ const experiment = async serialize => {
   } finally { client.clear() }
 }
 
-const current = await experiment(JSON.stringify)
+const before = await experiment(JSON.stringify)
+const current = await experiment(params => hashKey([params]))
 const control = await experiment(canonical)
-assert.equal(current.transportReads, 2)
+assert.equal(before.transportReads, 2)
+assert.equal(current.transportReads, 1)
 assert.equal(control.transportReads, 1)
-const report = { schemaVersion: 1, createdAt: new Date().toISOString(), host: hostname(), productRevision: revision,
+assert.equal(hashKey([{ q: undefined }]), hashKey([{}]), 'absent and undefined filters remain equivalent')
+assert.equal(hashKey([{ at: new Date('2026-10-16T09:00:00Z') }]), hashKey([{ at: '2026-10-16T09:00:00.000Z' }]),
+  'Date retains JSON timestamp semantics')
+assert.notEqual(hashKey([{ ids: ['a', 'b'] }]), hashKey([{ ids: ['b', 'a'] }]), 'array order remains meaningful')
+const report = { schemaVersion: 2, createdAt: new Date().toISOString(), host: hostname(), productRevision: revision,
   evaluatorRevision: revision, proof: 'actual-query-key-factory-and-react-query-cache-controlled-read', n: 1,
-  fixture: { first, reordered, queryStrings: [queryString(first), queryString(reordered)] }, current, control,
-  limitations: ['Uses the current usePagedList JSON serialization and actual page-key factory; no mounted hook or HTTP server.',
+  fixture: { first, reordered, queryStrings: [queryString(first), queryString(reordered)] }, before, current, control,
+  semantics: { undefinedEqualsAbsent: true, dateEqualsJsonTimestamp: true, arrayOrderPreserved: true },
+  limitations: ['Uses the actual page-key factory with former JSON serialization and the admitted existing TanStack hash.',
+    'This standalone driver has no mounted hook or HTTP server; pagination-list-ui.test.tsx supplies that separate proof.',
     'A constructed permutation proves avoidable duplicate cache reads, not its frequency in current product callers.',
-    'The sorted serialization is an experiment control, not a proposed general query-key platform or shipped change.',
-    'No latency claim. Conditional canonicalization still requires the scoped product decision.'] }
+    'The sorted serialization is only an experiment control; production uses TanStack hashKey, without changing server URLs.',
+    'No latency claim.'] }
 await mkdir(values.evidence, { recursive: true })
 await writeFile(resolve(values.evidence, 'query-key-order.json'), `${JSON.stringify(report, null, 2)}\n`)
-console.log('PERF-09 query-key order: current 2 reads; sorted control 1 read (controlled case only)')
+console.log('PERF-09 query-key order: former 2 reads; current and sorted control 1 read (controlled case only)')
