@@ -480,7 +480,7 @@ dbTest('a resend goes to the people the original missed: who did not open it, wh
   const unopened = await make({ newPeople: false, unopened: true })
   assert.deepEqual((await f.audience(unopened.id)).at(-1), {
     looked: 2, recipients: 1, state: 'ready', total: 2,
-    skipped: { bounced: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 1 },
+    skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 1 },
   })
   assert.deepEqual(await recipients(unopened.id), [['r4@example.test', 'r4', 'pending']])
   assert.equal(f.crm.calls.length, 0)
@@ -489,7 +489,7 @@ dbTest('a resend goes to the people the original missed: who did not open it, wh
   const joined = await make({ newPeople: true, unopened: false })
   assert.deepEqual((await f.audience(joined.id)).at(-1), {
     looked: 3, recipients: 2, state: 'ready', total: 3,
-    skipped: { bounced: 0, duplicate: 0, noEmail: 1, unreadable: 0, unsubscribed: 0 },
+    skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 1, unreadable: 0, unsubscribed: 0 },
   })
   assert.deepEqual(await recipients(joined.id), [['r4@example.test', 'r8', 'pending'], ['r6@example.test', 'r6', 'pending']])
 
