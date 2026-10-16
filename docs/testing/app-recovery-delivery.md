@@ -176,3 +176,18 @@ their creation identities and 55446/55456 listeners. The parent received explici
 all-child release before this guide-only edit on a separate evidence branch.
 The delivery branch remains frozen at `c94c04106`; failed outputs and all earlier
 artifacts remain preserved.
+
+## Source-only fixture correction after the first attempt
+
+The first allocation at `c94c04106` passed MCP-manage 11/11 but stopped on
+TS2345 in the new worker no-team fixture; its full failure/release evidence is
+preserved independently on `f742ed699`. The fixture now reuses its context's
+already branded organization ID instead of rebuilding it from a plain string.
+This single-field correction adds no cast or production change. All twelve production
+blobs and API/MCP test/task inputs remain `c94c04106`-identical.
+
+The unchanged MCP 11/11 proof remains accepted at its original inputs. Pending
+separate parent review/freeze and allocation, select only API/worker
+`test:app-recovery-delivery`, then their normal typechecks and matching worker
+prerequisite build. These missing checks remain **UNRUN** for the corrected
+candidate; the source-only correction performs no runtime operation or retry.

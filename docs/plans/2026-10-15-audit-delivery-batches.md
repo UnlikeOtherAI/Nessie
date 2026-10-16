@@ -66,7 +66,8 @@ N-42's source reconciliation below found its original fairness loop and tests
 already on main, with a remaining saved-actor and selected-team recovery group.
 The bounded source/test checkpoint is now reviewed and frozen as recorded below.
 The first focused allocation stopped on a new worker-fixture typing error and
-all children are released. The same owner is preparing a source-only correction.
+all children were released. The reviewed fixture correction is frozen; the same
+owner received a separate allocation for the remaining API/worker checks.
 Preserve newer main contracts and do not repeat completed comparisons.
 
 | Next-stage work | Prerequisite and expected result |
@@ -189,7 +190,20 @@ See [the retained failure](../testing/app-recovery-delivery.md#first-allocated-a
 The same owner has source-only authority to use the fixture's already branded
 organisation ID. After reviewing that freeze and fresh capacity, run only missing
 API/worker tasks and compilers; preserve MCP's pass for unchanged inputs.
-No retry is allocated. Failed outputs remain; API never created PostgreSQL rows.
+That first allocation ended without a retry; API never created PostgreSQL rows.
+
+Corrected freeze `14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b`, tree
+`280d4c963c606a6863bca3a521751620d775dd3f`, changes only the branded
+worker fixture field and guide (17 additions/one deletion). Parent reviewed it,
+fast-forwarded/pushed the identical delivery branch and integrated the correction
+here while preserving the separate failure guide. All production and MCP inputs
+remain unchanged, so the MCP 11/11 pass is retained without repeating its task.
+Fresh capacity 01:45:29-30 UTC: MAXIS 25.60 GiB free/CPU 2%; Fedora 9,505 MiB
+available/5,787 MiB free swap, zero pressure and 100% sampled idle. A separate
+allocation to the same owner selects only API/worker tests, then conditional
+typechecks and actual prerequisite worker build. START acknowledgment confirms
+the exact clean freeze, prior owned roots absent and original SSH preserved.
+Results remain pending; no passing retry or broader acceptance is claimed.
 
 ### Source reconciliation: N-41 shutdown barrier
 
@@ -268,150 +282,8 @@ N-37 connector descriptor checkpoint from its recorded paths and dependencies.
 
 ### Remaining delivery: N-37 persisted connector descriptors
 
-Parent reconciled recorded checkpoint `c6d75b46791e9d0409d577684aed48b355df89bb`
-(owner `7a74cd57a`) at canonical `b7bee325b7e530bf439ceefa2b0b1249bf943a29`
-against fetched main `7951897749ead23e79833cfa56e5cf9d60d0e5fe`.
-Unlike N-30/N-31, this component has an unshipped source delta: one shared
-descriptor converter and its four existing callers. Its extraction is six
-production paths, with no new surface, grant, schema or upstream UOA dependency.
-
-| Production path | Canonical blob | Main blob / extraction |
-| --- | --- | --- |
-| `packages/mcp-manage/src/mcp-registry-descriptor.ts` | `fce4e65ff408acbd5a2ac9f6a7b4e191c928516c` | Absent; add the converter |
-| `packages/mcp-manage/src/index.ts` | `ba4baeee4b1102d1309634d942b77158602ab1c8` | `7ddc521d6076b70fa699accbf4a1e42c84b67c89`; add only the descriptor export |
-| `api/src/services/app-connection-request-presenter.ts` | `28616f5fb9c0c8f50be6458f73c6bb0e4f035c69` | `91a85a4181ad75e4a5f844f330bceab6d716ed0c`; replace only descriptor conversion |
-| `packages/mcp-manage/src/apps/app-agent-access.ts` | `3c02b2f50e70f26cd757df6dcd45ee421362d0f5` | `b0379a9c1ea0b721919bf7039713042646c9a520`; replace descriptor conversion |
-| `packages/mcp-manage/src/agent-tool-policy-registry.ts` | `fc2b70462bc0a84206a97ac53809d8502f52cc69` | `0eabb0d77622552cb4f44e4c7bf092f53d869c78`; replace only descriptor conversion |
-| `worker/src/run/mcp-registry-row.ts` | `ff412e343dff9ea76d995a55227b0a5e79197f24` | `89c8f6b08a42df16bf83b969d72f73a82d6c4593`; retain the existing adapter exports |
-
-Three direct primitives are identical on both trees: `mcp-tool-grant-fingerprint.ts`
-(`407520cc6a05979207e27b6a57a052e21ceb269c`), `mcp-tool-registry-projection.ts`
-(`a722cd23a6baf8d948e575bc12c281cc7d555bf5`) and `mcp-tool-access.ts`
-(`536f46ac3e7c6bd26c748b58f885012a70ed6af9`). The converter retains configured
-tool-name precedence, the existing last-colon fallback, malformed/null handling,
-namespaced descriptor annotations and the same fingerprint inputs. Apps,
-connection cards, grant creation and worker dispatch remain its consumers.
-
-Preserve main's presenter entitlement/recovery signature and policy transaction
-structure. The canonical `prepareAppConnectionPresenterRead`/`entitlementDeps`,
-`setAgentToolPoliciesForRegistryEntriesInTransaction` and separate
-`agent-tool-catalog-access` export are outside this extraction. Copying those
-whole files would mix separate checkpoints into the descriptor refactor.
-
-Missing acceptance is a reviewed extraction freeze, focused name/fingerprint
-compatibility coverage and current consumer checks for Apps access, request-card
-availability, protected grants and worker tool availability, including stale
-descriptor refusal. Existing candidate tests are `app-agent-access-explicit-grant`,
-`app-connection-request-presenter`, `protected-mcp-tool-grants` and `mcp-toolset`.
-The prior MCP 11-case boundary task selects instance/probe tests, and the prior
-worker 16-case task selects agent configuration/catalogue/access tests; neither
-is fresh acceptance of this extracted descriptor component. Normal changed-package
-typechecks and the required worker build remain unrun for the new delivery.
-No browser surface changed. Required PR CI, merge and actual production promotion
-follow accepted local proof; no issue closure follows source reconciliation alone.
-
-The existing Boundary owner was sent this source-only extraction and focused
-proof-preparation task in its existing worktree, preserving its dashboard branch
-and artifacts. The request is not an owner acknowledgement or runtime allocation.
-Tests, compilers, builds, installation, generation, databases and servers remain
-unallocated until parent review of a clean pushed freeze, prior all-child release
-and fresh combined Maxis/Fedora capacity. All Nessie runtime slots remain released.
-
-The owner subsequently pushed source freeze
-`84192ee6bd93053dcd07c072701c78dc749af984`, tree
-`54e0a82ea2a0627374b564bf371c37942ba11801`, directly atop the reviewed main
-`7951897749ead23e79833cfa56e5cf9d60d0e5fe`. Parent reviewed all14 paths:
-six production paths, two test files, three package manifests, one Turbo task
-and two documentation paths. The shared helper is the exact recorded blob.
-Independent suffix comparisons confirm the complete presenter reader/signature,
-policy batch transaction, Apps access body and worker registry/scope reader match
-main. The separate canonical entitlement/transaction changes were not extracted.
-
-Seven new descriptor test groups cover exact configured names, malformed names,
-the fixed legacy digest, namespaced annotations, all five descriptor inputs,
-stale/denied grants and historic metadata. The existing request-card case now
-checks configured-name precedence and stale-description refusal. Existing Apps,
-protected-grant and worker consumer tests are selected without altering them.
-The task retains normal `^build`, disables test caching and uses serial file
-execution. Owner static ESLint/diff/Markdown/discovery checks passed; tests,
-compilers and builds remain unrun and are not inferred from those checks.
-
-Parent integrates the reviewed test/task additions and
-[delivery guide](../testing/connector-descriptor-delivery.md) into canonical,
-whose descriptor implementation already exists, preserving its later contracts.
-The additional `focused-gates.md` signpost belongs to the newer main documentation
-and remains in the delivery tree; canonical uses this plan's guide link.
-The first bounded Maxis allocation on exact84192ee6/tree54e0a82e stopped at a
-new fixture expectation: absent output schema was incorrectly equated with
-explicit null. MCP ran11 cases,10pass/1fail/0skip; Turbo33/35tasks,2cached,4m44s.
-MCP build executed cache miss160fcdf4b9b920ee; API/worker tests and worker build
-were not reached, and typechecks never started. The unchanged main fingerprint
-primitive omits undefined object keys and retains explicit null. Parent verified
-all8 raw artifact lengths/hashes and read the failure and explicit ALL-CHILD
-release00:06:56.4073699Z/followup00:07:12.2964632Z: all16 observed identities
-gone, roots/wrappers/listeners empty, original SSH35564/50340 intact.
-
-Guide-only failure evidence2e79aa4316604dd9988d57a6dda747c8d070852d remains on a
-separate preserved branch. The same owner then pushed source-only correction
-`66e4118dd32ff47928c7bc089940d3c36d78dc84`, tree
-`3d5b5bb1ab883321992f62212738a2490a0afc6d`. Only the new test and guide changed;
-all6 production blobs match84192. Parent independently computed both fixed
-legacy digests, reviewed all9 malformed-metadata cases against both output
-forms and their explicit distinction, and integrated the exact test/guide blobs.
-Configured-name, annotation and stale-grant assertions remain intact. The guide
-retains failed evidence and marks the corrected candidate UNRUN.
-
-The separate allocation on exact66e4118/tree3d5 passed after fresh combined
-Maxis/Fedora capacity and a clean pushed source freeze. Focused tests passed
-47/47 (MCP11, API11, worker25), zero failures/skips/cancellations: normal Turbo
-38/38tasks,32cached,1m19.7s. API/worker typecheck passed36/36tasks,4cached,5m37.44s.
-Worker build actually compiled through API's normal `^build` prerequisite at
-cache miss3aaf58f563569f01. MCP/worker/API compilers actually ran at
-fb2cdd36a3554beb/a99e7c6bb93bc06a/76cbfc7182b5c3b9 respectively. Normal
-dependencies/generated client/cache and serial5120MiB limits were retained.
-
-Parent verified all9 raw artifact sizes/hashes, both exit0 results and explicit
-ALL-CHILD00:22:23.5285702Z/followup00:22:40.1671786Z: all26 observed PID/creation
-identities gone, roots/wrappers/recursive children/engines/listeners empty,
-original SSH35564/50340 and55446/55456 preserved. Manifest1432bytesSHA
-`bdd999f3ab3db6038c84a302a5a254f57d1add79ed19de1983394c1b2dc92b12`.
-Guide-only evidence42edb3179aaf7c21687de851a5fd6b7443bea2ef was reviewed and
-integrated without changing frozen delivery66. Failed84192 evidence remains
-intact. This accepts selected controlled fixtures and changed-package compilers,
-not live DB/UOA/provider or broader canonical execution. All runtime is released.
-[PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) is open and attached
-from parent `fix/sol-audit-descriptor-integration-20261016`, frozen at the exact
-accepted66e4118/tree3d5. The actual eleventh body is preserved as
-`.codex-pr-descriptor-body.md`. Delivery CI38829377066 and Desktop38829377070
-started00:25:16Z on that head and remain pending. Owner CI38828061043 shares
-the SHA; its passing check names cannot replace the delivery run's actual
-aggregate Test. Require all12 current-head checks and actual delivery Test,
-merge in the same turn when green, then verify automatic publication/deploy
-and main ancestry. No new head push, local repeat or runtime allocation is
-needed. N-37 and the overall issue counts remain open and unchanged.
-
-At 2026-10-16 00:53:22 UTC, PR1356 merged as
-`38f67cb479a709b99fd1b35eb62aa9159382b82a` after all twelve current-head checks
-passed on exact66/tree3d5. Parent delivery CI38829377066 succeeded, including
-all eight test legs and actual aggregate Test116751687841; Desktop38829377070
-succeeded. Parent verified the current checks and merged in the same turn,
-then fetched exact origin/main38f67cb47 and verified merge ancestry.
-Main CI38832052892 is in progress and automatic Deploy38832052742 is queued.
-Production remains pending actual three image publications, the Hetzner
-Deploy prebuilt images step, overall success and deployed-main ancestry.
-Next follow only automatic promotion; completed delivery CI/Desktop and local
-gates must not repeat. All runtime remains released, with no issue closure.
-
-Automatic Deploy38832052742 then completed SUCCESS. Actual admin116752871873,
-web116752871910 and app116752871930 publication jobs and their Publish verified
-CI image steps all succeeded; app step00:57:04Z/job00:57:06Z.
-Actual Hetzner116753884343 explicitly deployed merge38f67cb479a709b99fd1b35eb62aa9159382b82a:
-Deploy prebuilt images step SUCCESS01:00:56Z, job SUCCESS01:00:59Z.
-At01:03Z parent fetched exactorigin/main38f67cb47 and verified deployed ancestry.
-PR1356 is production-confirmed, completing all eleven submitted batches.
-No further polling of its main CI, delivery CI/Desktop or deployment is needed.
-The next source-only N-41 checkpoint is scoped above; broader canonical
-acceptance and issue-level closure remain open.
+The complete source, failure, accepted-proof, merge and production record is
+preserved in [delivery history](2026-10-15-audit-delivery-history.md#remaining-delivery-n-37-persisted-connector-descriptors).
 
 ### Delivered next-stage component: N-38 dashboard request typing
 
