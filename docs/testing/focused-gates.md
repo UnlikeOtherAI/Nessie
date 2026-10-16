@@ -29,6 +29,12 @@ request admission, body-free summaries and SQL/JavaScript predicate equivalence.
 Run the UI memoization/provider-lifetime files with the existing local `test:ui`
 runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
 
+The independent inbox implementation can run `test:thread-inbox-performance`
+through Turbo on admin before the startup product is integrated. This narrower
+unit gate covers the same thread cache, card presentation and read invalidation
+cases without requiring another ticket's source files. It has normal dependency
+builds and contains no UI tests; the combined gate remains the integrated check.
+
 The independent channel/board tranche uses `test:directory-board-performance`
 through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
 It covers unread/recency query equivalence, run-derived record batches, selected
