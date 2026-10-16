@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks'
 import { pathToFileURL } from 'node:url'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { canUserReadRunDerivedRecord, createRunDerivedRecordReader } from '../../../../../packages/runtime/src/run-disclosure.ts'
-import { loadUnreadCountsByThread, unreadMessagePredicate } from '../../../../../packages/team-admin/src/message-unread.ts'
+import { loadUnreadCountsByThread } from '../../../../../packages/team-admin/src/message-unread.ts'
 import { loadLastMessageAtByChannel } from '../../../../../packages/team-admin/src/channel-records.ts'
 import { seedDirectoryBoardPerformance } from '../../../../../api/test/directory-board-performance-fixture.ts'
 import { createDatabaseMeasurement } from '../../harness/database-measurement.mjs'
@@ -17,20 +17,6 @@ import { loadFrozenRunAlgorithm } from './frozen-algorithm.js'
 const percentile = (values, fraction) => values.slice().sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1]
 const summary = (values) => ({ n: values.length, median: percentile(values, 0.5), p95: percentile(values, 0.95) })
 const json = (value) => JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? Number(item) : item, 2)
-const oldUnread = (threadId, userId) => Prisma.sql`
-  SELECT t.id AS thread_id, COUNT(m.id) FILTER (WHERE ${unreadMessagePredicate(userId)}) AS unread_count
-  FROM threads t LEFT JOIN messages m ON m.thread_id = t.id
-  LEFT JOIN thread_read_states trs ON trs.thread_id = m.thread_id AND trs.user_id = ${userId}::uuid
-  LEFT JOIN message_conversation_read_states mcrs ON mcrs.user_id = ${userId}::uuid
-    AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
-  WHERE t.id = ${threadId}::uuid GROUP BY t.id
-`
-const oldRecency = (channelId) => Prisma.sql`
-  SELECT t.channel_id, MAX(m.created_at) AS last_message_at
-  FROM messages m JOIN threads t ON t.id = m.thread_id
-  WHERE t.channel_id = ${channelId}::uuid GROUP BY t.channel_id
-`
-
 /** Real isolated PostgreSQL work/count evaluation. Elapsed tunnel time is not API latency. */
 export const runDatabaseEvaluation = async ({ evidence }) => {
   assert.ok(evidence && isAbsolute(evidence), 'Use an absolute durable evidence path')
@@ -128,9 +114,13 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
         create: { rootMessageId, userId: s.outsiderId, lastReadAt }, update: { lastReadAt } })
       }
       await prisma.$executeRawUnsafe('ANALYZE messages')
-      const beforeUnread = oldUnread(s.threadId, s.outsiderId)
-      const beforeRecency = oldRecency(s.channelId)
       capture = true
+      captured = []
+      const oldCounts = await frozen.unread(prisma, [s.threadId], s.outsiderId)
+      const oldActivity = await frozen.recency(prisma, [s.threadId])
+      await meter.measure(async () => undefined)
+      const beforeUnread = captured.find((query) => query.sql.includes('unread_count'))
+      const beforeRecency = captured.find((query) => query.sql.includes('last_message_at'))
       captured = []
       const unread = await loadUnreadCountsByThread(prisma, [s.threadId], s.outsiderId)
       const recency = await loadLastMessageAtByChannel(prisma, [s.channelId], { includeDeleted: true })
@@ -138,13 +128,13 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       capture = false
       const afterUnread = captured.find((query) => query.sql.includes('unread_count'))
       const afterRecency = captured.find((query) => query.sql.includes('last_message_at'))
-      assert.ok(afterUnread && afterRecency)
-      assert.equal(Number((await prisma.$queryRaw(beforeUnread))[0].unread_count), unread.get(s.threadId))
-      assert.equal((await prisma.$queryRaw(beforeRecency))[0].last_message_at.toISOString(), recency.get(s.channelId))
+      assert.ok(beforeUnread && beforeRecency && afterUnread && afterRecency)
+      assert.equal(oldCounts.get(s.threadId), unread.get(s.threadId))
+      assert.equal(oldActivity.get(s.threadId), recency.get(s.channelId))
       const cell = { messages: scale + roots.length, rootOverrides: 10, unread: unread.get(s.threadId), queries: [] }
       for (const [name, beforeQuery, afterQuery] of [
-        ['unread', { sql: beforeUnread.text, params: beforeUnread.values }, afterUnread],
-        ['recency', { sql: beforeRecency.text, params: beforeRecency.values }, afterRecency],
+        ['unread', beforeUnread, afterUnread],
+        ['recency', beforeRecency, afterRecency],
       ]) {
         const times = { baseline: [], candidate: [] }
         const plans = {}
