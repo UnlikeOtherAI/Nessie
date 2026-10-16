@@ -22,9 +22,6 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
   await prisma.teamMember.update({
     where: { teamId_userId: { teamId: team.id, userId: world.adminId } }, data: { role: 'owner' },
   })
-  await prisma.teamMember.update({
-    where: { teamId_userId: { teamId: team.id, userId: world.holderId } }, data: { role: 'admin' },
-  })
   const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
   const now = new Date()
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
