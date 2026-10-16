@@ -75,7 +75,8 @@ export const installSpaces = async (context, { composer = false, writableLast = 
 export const installAutomations = async (context, { role = 'admin', sharedTemplate = false } = {}) => {
   const shell = await installBaselineFixture(context, { uoa: true, role })
   const reads = []
-  const rows = Array.from({ length: 137 }, (_, index) => ({ id: uid(110_000 + index),
+  const rows = Array.from({ length: 137 }, (_, index) => ({
+    id: sharedTemplate ? `${String(110_000 + index).padStart(8, '0')}-0000-4000-8000-000000000001` : uid(110_000 + index),
     workflowTemplateId: uid(sharedTemplate ? 120_000 : 120_000 + index),
     workflowTemplateName: sharedTemplate ? 'Shared workflow' : `Automation ${String(index + 1).padStart(3, '0')}`,
     workflowTemplateVersion: 1, organizationId: ids.org, projectId: ids.project, teamId: ids.team,

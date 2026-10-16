@@ -33,6 +33,7 @@ type WorkflowTemplateDetailProps = {
   /** Whether the visual designer can open here; a phone offers no way into it. */
   canEdit: boolean
   installations: WorkflowInstallationRecord[]
+  installationsTotal?: number
   isInstalling: boolean
   onInstall: () => void
   onEdit: () => void
@@ -53,6 +54,7 @@ const STEP_TYPE_ICONS: Record<string, IconDefinition> = {
 export const WorkflowTemplateDetail = ({
   canEdit,
   installations,
+  installationsTotal,
   isInstalling,
   onInstall,
   onEdit,
@@ -149,8 +151,10 @@ export const WorkflowTemplateDetail = ({
       <section>
         <div className="flex items-baseline justify-between gap-3">
           <SectionLabel>{t('installations')}</SectionLabel>
-          <div className="text-xs text-[color:var(--tx3)]">
-            {t('total', { count: installations.length })}
+          <div className="text-xs text-[color:var(--tx3)]" data-testid="workflow-template-installation-total">
+            {installationsTotal === undefined
+              ? t('common:pagination.onPage', { count: installations.length })
+              : t('total', { count: installationsTotal })}
           </div>
         </div>
         {installations.length === 0 ? (

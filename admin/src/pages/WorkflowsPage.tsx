@@ -247,12 +247,16 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       'template',
       <ColumnBrowserColumn
         key={`template-${selectedTemplate.id}`}
+        footer={<div data-testid="workflow-template-installation-pagination">
+          <PaginationFooter {...installationsList} />
+        </div>}
         onBack={() => updateParams({ template: null })}
         showBack
         title={selectedTemplate.name}
       >
         <WorkflowTemplateDetail
           installations={selectedTemplateInstallations}
+          installationsTotal={installationsList.total}
           isInstalling={installWorkflowTemplate.isPending}
           onInstall={() =>
             installWorkflowTemplate.mutate(

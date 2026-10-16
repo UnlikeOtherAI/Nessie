@@ -95,6 +95,9 @@ use the installation's canonical display name. A second fixture gives one
 template 137 installations and opens installation 137 with one exact, template-
 bound `limit=1` read rather than a drain. Both selections survive a reload,
 and neither changes the displayed list page or its count.
+The template's owning installation footer must also reach all 137 siblings,
+show the admitted total rather than the first-page size, preserve an explicit
+installation selection, and keep the last page on reload.
 
 The API summary test records route/service counts, payload bytes and a real SQL
 plan; its explicit former-reader loop is not a browser latency comparison.
