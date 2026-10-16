@@ -129,13 +129,16 @@ const seed = async (
   }
 }
 
-const seedBoundIdentityTeams = async (prisma: PrismaClient, onOrganization: (id: string) => void) => {
+const seedBoundIdentityTeams = async (
+  prisma: PrismaClient,
+  onCreated: (organizationId: string, userId?: string) => void,
+) => {
   const suffix = randomUUID()
   const externalOrgId = `uoa-org-${suffix}`
   const organization = await prisma.organization.create({
     data: { externalOrgId, name: null },
   })
-  onOrganization(organization.id)
+  onCreated(organization.id)
   const createTeam = async (externalTeamId: string) => {
     const anchor = await prisma.project.create({
       data: { name: null, organizationId: organization.id },
@@ -156,9 +159,11 @@ const seedBoundIdentityTeams = async (prisma: PrismaClient, onOrganization: (id:
   const userA = await prisma.user.create({
     data: { displayName: null, email: null, uoaSub: subjectA },
   })
+  onCreated(organization.id, userA.id)
   const userB = await prisma.user.create({
     data: { displayName: null, email: null, uoaSub: subjectB },
   })
+  onCreated(organization.id, userB.id)
   await prisma.organizationPrincipal.createMany({ data: [
     { organizationId: organization.id, uoaSub: subjectA, userId: userA.id },
     { organizationId: organization.id, uoaSub: subjectB, userId: userB.id },
@@ -267,8 +272,12 @@ runDatabaseTest('an upstream assignee is matched to a colleague by email', async
 runDatabaseTest('bound source mappings use current exact-team UOA emails, not copied profile emails', async () => {
   const prisma = new PrismaClient()
   let organizationId: string | undefined
+  const userIds: string[] = []
   try {
-    const seeded = await seedBoundIdentityTeams(prisma, id => { organizationId = id })
+    const seeded = await seedBoundIdentityTeams(prisma, (id, userId) => {
+      organizationId = id
+      if (userId) userIds.push(userId)
+    })
     const externalTeamA = `uoa-team-a-${seeded.tenant.externalTenantKey.slice('workspace-'.length)}`
     const externalTeamB = `uoa-team-b-${seeded.tenant.externalTenantKey.slice('workspace-'.length)}`
     const rosterDeps = {
@@ -318,6 +327,7 @@ runDatabaseTest('bound source mappings use current exact-team UOA emails, not co
     ])
   } finally {
     if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
+    if (userIds.length > 0) await prisma.user.deleteMany({ where: { id: { in: userIds } } })
     await prisma.$disconnect()
   }
 })

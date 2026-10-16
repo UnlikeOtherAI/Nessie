@@ -63,6 +63,7 @@ export const registerBoardWatcherRoutes = (
         boardId: board.id,
         organizationId: board.organizationId,
         userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
       })),
     )
   })
@@ -85,6 +86,7 @@ export const registerBoardWatcherRoutes = (
       boardId: board.id,
       organizationId: board.organizationId,
       addedByUserId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       watchers: body.watchers,
     })
     if (isBoardWatcherError(result)) {
