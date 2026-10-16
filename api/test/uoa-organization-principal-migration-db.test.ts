@@ -140,6 +140,18 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.equal(preservedMembership.rows[0].role, 'owner')
   assert.ok(preservedMembership.rows[0].deactivated_at, 'the live-membership projection remains intact for the dependent cutover')
 
+  const agentId = randomUUID()
+  const settingId = randomUUID()
+  await successClient.query(`
+    INSERT INTO agents (id, name, organization_id, owner_user_id, updated_at)
+    VALUES ($1, 'Retained owner agent', $2, $3, now())`,
+  [agentId, bound.organizationId, bound.userId])
+  await successClient.query(`
+    INSERT INTO scoped_settings
+      (id, organization_id, scope, user_id, key, value, updated_by_user_id, updated_at)
+    VALUES ($1, $2, 'user', $3, 'retained.preference', '"kept"'::jsonb, $3, now())`,
+  [settingId, bound.organizationId, bound.userId])
+
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
     `product attribution FK migration failed:\n${foreignKeyMigration.stdout}\n${foreignKeyMigration.stderr}`)
@@ -174,6 +186,23 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   ]])
   assert.equal(foreignKeys.rows.length, 10)
   assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
+
+  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = $2`,
+    [bound.organizationId, bound.userId])
+  const retainedProducts = await successClient.query(`
+    SELECT 'agent' AS kind, id FROM agents WHERE id = $1
+    UNION ALL
+    SELECT 'setting' AS kind, id FROM scoped_settings WHERE id = $2`, [agentId, settingId])
+  assert.deepEqual(
+    retainedProducts.rows.map((row) => row.kind).sort(),
+    ['agent', 'setting'],
+    'product-owned rows survive removal of the bound membership after their FKs move to the anchor',
+  )
+  const retainedAnchor = await successClient.query(`
+    SELECT id, uoa_sub FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
+  [bound.organizationId, bound.userId])
+  assert.deepEqual([retainedAnchor.rows[0]?.id, retainedAnchor.rows[0]?.uoa_sub],
+    [anchorIds.get(bound.userId), `subject-${suffix}`])
 
   await assert.rejects(
     successClient.query(`UPDATE users SET uoa_sub = 'replacement-subject' WHERE id = $1`, [bound.userId]),
