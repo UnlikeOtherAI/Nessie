@@ -88,7 +88,9 @@ export const NewsletterConsentStateSchema = z.enum(NEWSLETTER_CONSENT_STATES)
 export type NewsletterConsentState = z.infer<typeof NewsletterConsentStateSchema>
 
 /** What moved the consent last: the person's own act on a form or a page, an import, or a colleague. */
-export const NEWSLETTER_CONSENT_SOURCES = ['signup_form', 'unsubscribe', 'resubscribe', 'import', 'manual'] as const
+export const NEWSLETTER_CONSENT_SOURCES = [
+  'signup_form', 'contact_form', 'unsubscribe', 'resubscribe', 'import', 'manual',
+] as const
 export const NewsletterConsentSourceSchema = z.enum(NEWSLETTER_CONSENT_SOURCES)
 export type NewsletterConsentSource = z.infer<typeof NewsletterConsentSourceSchema>
 
@@ -402,7 +404,29 @@ export const NewsletterFollowUpSchema = z.object({
 }).strict()
 export type NewsletterFollowUp = z.infer<typeof NewsletterFollowUpSchema>
 
+/** A managed challenge a team may put on its forms under its own keys; the secret is held sealed, never read back. */
+export const NewsletterChallengeProviderSchema = z.enum(['turnstile', 'hcaptcha'])
+export type NewsletterChallengeProvider = z.infer<typeof NewsletterChallengeProviderSchema>
+
+export const NewsletterChallengeSettingsSchema = z.object({
+  provider: NewsletterChallengeProviderSchema,
+  /** Whether a secret is held; the secret itself is never answered. */
+  secretSet: z.boolean(),
+  siteKey: z.string().min(1).max(200),
+}).strict()
+export type NewsletterChallengeSettings = z.infer<typeof NewsletterChallengeSettingsSchema>
+
+export const NewsletterChallengeSettingsUpdateSchema = z.object({
+  provider: NewsletterChallengeProviderSchema,
+  /** Written when given; absent keeps the secret already held. */
+  secret: z.string().min(1).max(500).optional(),
+  siteKey: z.string().trim().min(1).max(200),
+}).strict()
+export type NewsletterChallengeSettingsUpdate = z.infer<typeof NewsletterChallengeSettingsUpdateSchema>
+
 export const NewsletterSettingsSchema = z.object({
+  /** Null until the team enters a provider's keys. */
+  challenge: NewsletterChallengeSettingsSchema.nullable(),
   followUp: NewsletterFollowUpSchema,
   /** Null until the team chooses one, or when the chosen folder is gone. */
   picturesFolder: NewsletterPicturesFolderSchema.nullable(),
@@ -412,6 +436,8 @@ export const NewsletterSettingsSchema = z.object({
 export type NewsletterSettings = z.infer<typeof NewsletterSettingsSchema>
 
 export const NewsletterSettingsUpdateSchema = z.object({
+  /** Null removes the provider; a form that asked for a challenge then stops asking. */
+  challenge: NewsletterChallengeSettingsUpdateSchema.nullable(),
   defaultAgentId: z.string().uuid().nullable(),
   picturesFolder: z.object({ pageId: z.string().uuid(), spaceId: z.string().uuid() }).strict().nullable(),
   postalAddress: z.string().trim().max(NEWSLETTER_LIMITS.postalAddressCharacters),
@@ -463,6 +489,10 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_AGENT_NOT_ALLOWED',
   'NEWSLETTER_AUDIENCE_NOT_READY',
   'NEWSLETTER_CAMPAIGN_NOT_FOUND',
+  /** The managed challenge's token was missing, wrong, spent or for another site. */
+  'NEWSLETTER_CHALLENGE_FAILED',
+  /** A form asked for a managed challenge while the team has entered no provider. */
+  'NEWSLETTER_CHALLENGE_NOT_CONFIGURED',
   'NEWSLETTER_CONTENT_CONFLICT',
   /** Signup forms (newsletter-signup.ts): a field names a property the CRM has not got, or cannot ask for. */
   'NEWSLETTER_FORM_FIELD_INVALID',

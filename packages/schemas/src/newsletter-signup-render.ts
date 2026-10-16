@@ -1,3 +1,4 @@
+import type { NewsletterChallengeProvider } from './newsletter.js'
 import {
   NEWSLETTER_SIGNUP_EMAIL_TAG,
   NEWSLETTER_SIGNUP_PUBLIC_PATHS,
@@ -52,7 +53,9 @@ export type NewsletterSignupEmbedConfig = {
 export const newsletterSignupEmbedConfig = (form: NewsletterSignupFormPublic): NewsletterSignupEmbedConfig => {
   const words = NEWSLETTER_SIGNUP_WORDS[form.language]
   return {
-    fields: form.fields.map((field) => ({ kind: field.kind, label: field.label, required: field.required, tag: field.tag })),
+    fields: form.fields.map((field) => ({
+      kind: field.kind, label: field.label, required: field.required, tag: field.tag,
+    })),
     id: form.id,
     successMessage: form.successMessage || words.almostFinished,
     words: { email: words.errors.email, failed: words.errors.failed, required: words.errors.required },
@@ -88,6 +91,7 @@ const CLASSIC_CSS = [
   '#nessie_embed_signup .button{display:inline-block;height:44px;padding:0 20px;border:0;border-radius:8px;'
   + 'background:#0b172a;color:#fff;font:inherit;font-weight:600;cursor:pointer}',
   '#nessie_embed_signup .button:disabled{opacity:.6;cursor:default}',
+  '#nessie_embed_signup .nessie-challenge{margin:0 0 14px}',
 ].join('\n')
 
 /** The horizontal look: the fields and the button on one row, for a footer; the words above them keep the width. */
@@ -110,6 +114,24 @@ export const renderNewsletterSignupStyles = (style: NewsletterSignupFormStyle): 
 const INPUT_TYPES: Record<Exclude<NewsletterSignupFieldKind, 'choice'>, string> = {
   email: 'email', phone: 'tel', text: 'text',
 }
+
+/**
+ * The managed challenges a team may put on a form, under its own keys: the
+ * widget each draws above the button, and the script that drives it. The
+ * provider adds its own response field to the form, so the script posts it
+ * as any other field.
+ */
+export const NEWSLETTER_CHALLENGE_WIDGETS: Record<
+  NewsletterChallengeProvider, { className: string; script: string }
+> = {
+  hcaptcha: { className: 'h-captcha', script: 'https://js.hcaptcha.com/1/api.js' },
+  turnstile: { className: 'cf-turnstile', script: 'https://challenges.cloudflare.com/turnstile/v0/api.js' },
+}
+
+const renderChallenge = (challenge: NewsletterSignupFormPublic['challenge']): string[] => (challenge
+  ? [`<div class="nessie-challenge ${NEWSLETTER_CHALLENGE_WIDGETS[challenge.provider].className}"`
+    + ` data-sitekey="${esc(challenge.siteKey)}"></div>`]
+  : [])
 
 const renderField = (field: NewsletterSignupFormPublic['fields'][number]): string => {
   const id = `nessie-${field.tag}`
@@ -149,6 +171,7 @@ export const renderNewsletterSignupMarkup = (
     ...(form.description ? [`<p class="nessie-description">${esc(form.description)}</p>`] : []),
     `<div class="indicates-required"><span class="asterisk">*</span> ${esc(words.indicatesRequired)}</div>`,
     ...form.fields.map(renderField),
+    ...renderChallenge(form.challenge),
     '<div id="nessie-responses" class="clear">',
     '<div class="response" id="nessie-error-response" style="display:none" role="alert"></div>',
     '<div class="response" id="nessie-success-response" style="display:none" role="status"></div>',
@@ -165,14 +188,23 @@ export const renderNewsletterSignupMarkup = (
   return lines.join('\n')
 }
 
-/** The two script tags a snippet ends with: the script itself, and this form's config pushed to it. */
+/** The scripts a form needs, by address, in order: the managed challenge's when it has one, then Nessie's own. */
+export const newsletterSignupScriptUrls = (
+  form: Pick<NewsletterSignupFormPublic, 'challenge'>,
+  origins: Pick<NewsletterSignupOrigins, 'api'>,
+): string[] => [
+  ...(form.challenge ? [NEWSLETTER_CHALLENGE_WIDGETS[form.challenge.provider].script] : []),
+  newsletterSignupScriptUrl(origins),
+]
+
+/** The script tags a snippet ends with: the scripts themselves, and this form's config pushed to Nessie's. */
 export const renderNewsletterSignupScripts = (
   form: NewsletterSignupFormPublic,
   origins: Pick<NewsletterSignupOrigins, 'api'>,
 ): string => {
   // `</` cannot appear inside an inline script; a label that held it would end the script early.
   const config = JSON.stringify(newsletterSignupEmbedConfig(form)).replaceAll('</', '<\\/')
-  return `<script src="${esc(newsletterSignupScriptUrl(origins))}" async></script>\n`
+  return newsletterSignupScriptUrls(form, origins).map((url) => `<script src="${esc(url)}" async defer></script>\n`).join('')
     + `<script>(window.nessieSignup=window.nessieSignup||[]).push(${config});</script>`
 }
 

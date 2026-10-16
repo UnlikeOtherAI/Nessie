@@ -41,6 +41,7 @@ export const forms = (): NewsletterSignupForm[] => [
   NewsletterSignupFormSchema.parse({
     blocked: null,
     buttonLabel: 'Subscribe',
+    challenge: false,
     counts: { added: 312, blocked: 1, confirmed: 3, pending: 7 },
     createdAt: '2026-04-02T09:00:00.000Z',
     description: 'One email a month: new beans, what is brewing and the odd invitation. No spam, ever.',
@@ -66,6 +67,7 @@ export const forms = (): NewsletterSignupForm[] => [
   NewsletterSignupFormSchema.parse({
     blocked: null,
     buttonLabel: 'Keep me posted',
+    challenge: false,
     counts: { added: 41, blocked: 0, confirmed: 0, pending: 2 },
     createdAt: '2026-09-18T14:30:00.000Z',
     description: '',
@@ -84,6 +86,7 @@ export const forms = (): NewsletterSignupForm[] => [
   NewsletterSignupFormSchema.parse({
     blocked: 'noSender',
     buttonLabel: 'Subscribe',
+    challenge: false,
     counts: { added: 0, blocked: 0, confirmed: 0, pending: 0 },
     createdAt: at(25),
     description: '',
@@ -114,6 +117,7 @@ export const signupsFor = (form: NewsletterSignupForm): NewsletterSignup[] => {
       confirmedAt: state === 'added' || state === 'confirmed' || state === 'blocked' ? at(minutesAgo - 20) : null,
       createdAt: created,
       email: person.email,
+      flags: index % 7 === 2 ? ['disposable', 'fast'] : index % 11 === 5 ? ['repeated'] : [],
       formId: form.id,
       id: id('9', index + 1),
       name: form.fields.some((field) => field.tag === 'FNAME') ? person.name.split(' ')[0] ?? '' : '',
