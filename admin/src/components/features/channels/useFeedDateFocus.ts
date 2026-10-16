@@ -6,9 +6,12 @@ export const useFeedDateFocus = (scopeKey: string) => {
   const [focus, setFocus] = useState<{ scope: string; key: string } | null>(null)
   const focusedDateKey = focus?.scope === scopeKey ? focus.key : null
   const remember = useCallback((target: EventTarget | null) => {
-    const key = target instanceof HTMLElement && dateFocusRef.current?.contains(target) ? target.closest<HTMLElement>('[data-feed-date-key]')?.dataset.feedDateKey : null
+    const key = target instanceof Element && dateFocusRef.current?.contains(target) ? target.closest<HTMLElement>('[data-feed-date-key]')?.dataset.feedDateKey : null
     setFocus((current) => key ? current?.scope === scopeKey && current.key === key ? current : { scope: scopeKey, key }
       : null)
+  }, [scopeKey])
+  useLayoutEffect(() => {
+    setFocus((current) => current?.scope === scopeKey ? current : null)
   }, [scopeKey])
   useEffect(() => {
     if (!focusedDateKey) return
