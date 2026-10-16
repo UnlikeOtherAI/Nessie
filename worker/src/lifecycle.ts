@@ -208,41 +208,57 @@ export type TeardownResult = {
   timedOut: boolean
 }
 
-// The teardown, under a hard deadline. Steps run in order — the ordering above
-// this call is what matters (nothing closes while a handler is still inside its
-// settle window), and the ordering between transports is preserved here — but
-// the whole sequence shares one budget, so a straggler already written off
-// cannot hold shutdown open past the platform's grace.
+// The teardown, under a hard deadline. Steps finish in order while time remains.
+// If one hangs, every remaining close is still attempted once at the deadline:
+// in an embedded worker there is no process exit to release its Prisma lease.
+// The whole sequence shares one budget, so a straggler cannot hold shutdown
+// open past the platform's grace.
 //
-// A step that rejects is logged and does not stop the ones after it: a failed
-// close and a hung close both leave the process exiting, and the remaining
-// transports still deserve the attempt.
+// A step that rejects is logged and does not stop the ones after it. A hung
+// close must not strand later resources in an embedded worker either.
 export const closeTransportsWithDeadline = async (
   steps: readonly TeardownStep[],
   options: { timeoutMs?: number } = {},
 ): Promise<TeardownResult> => {
   const timeoutMs = options.timeoutMs ?? DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS
   const unfinished = new Set(steps.map((step) => step.label))
+  const started = new Map<number, Promise<void>>()
 
-  const closed = (async () => {
-    for (const step of steps) {
+  const closeOnce = (index: number): Promise<void> => {
+    const existing = started.get(index)
+    if (existing) return existing
+    const step = steps[index]!
+    const closing = (async () => {
       try {
         await step.close()
       } catch (error) {
         console.error(`[worker.teardown] ${step.label} failed to close`, error)
+      } finally {
+        unfinished.delete(step.label)
       }
-      unfinished.delete(step.label)
+    })()
+    started.set(index, closing)
+    return closing
+  }
+
+  const closed = (async () => {
+    for (let index = 0; index < steps.length; index += 1) {
+      await closeOnce(index)
     }
   })()
 
   const timedOut = await raceDeadline(closed, timeoutMs)
   if (timedOut) {
+    const unfinishedAtDeadline = [...unfinished]
+    for (let index = 0; index < steps.length; index += 1) {
+      if (!started.has(index)) void closeOnce(index)
+    }
     console.warn(
       `[worker.teardown] hard deadline of ${timeoutMs}ms ended the shutdown with `
-      + `${[...unfinished].join(', ')} still closing; a handler written off at the settle `
-      + 'window is holding a client that will never come back, so the process exits now '
-      + 'rather than being killed by the platform.',
+      + `${unfinishedAtDeadline.join(', ')} unfinished; remaining close attempts were started `
+      + 'without waiting.',
     )
+    return { timedOut, unfinished: unfinishedAtDeadline }
   }
 
   return { timedOut, unfinished: [...unfinished] }

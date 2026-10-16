@@ -265,26 +265,25 @@ describe('startDeadQueueJobSweep', () => {
 })
 
 describe('closeTransportsWithDeadline', () => {
-  test('returns within its deadline even when a client is never released', async () => {
+  test('attempts the Prisma release when an earlier transport exceeds the deadline', async () => {
     const warnings: string[] = []
     const originalWarn = console.warn
     console.warn = (...args: unknown[]): void => {
       warnings.push(String(args[0]))
     }
-    let prismaClosed = false
+    let prismaReleases = 0
+    let finishPoolClose = (): void => undefined
+    const poolClose = new Promise<void>((resolve) => { finishPoolClose = resolve })
 
     try {
       const started = Date.now()
       const result = await closeTransportsWithDeadline(
         [
           { close: async () => undefined, label: 'realtime transport' },
-          // `pool.end()` resolves only when every checked-out client is back. A
-          // handler already written off at the settle window — parked on a row
-          // lock its successor now holds — never returns its one, so an
-          // unbounded await here is where SIGTERM used to stop until the
-          // platform SIGKILLed the process.
-          { close: () => new Promise<void>(() => undefined), label: 'postgres pool' },
-          { close: async () => { prismaClosed = true }, label: 'prisma client' },
+          // A checked-out client can keep pool.end() pending after the deadline.
+          // The worker must still release its Prisma lease in an embedded API.
+          { close: () => poolClose, label: 'postgres pool' },
+          { close: async () => { prismaReleases += 1 }, label: 'prisma client lease' },
         ],
         { timeoutMs: 120 },
       )
@@ -292,9 +291,9 @@ describe('closeTransportsWithDeadline', () => {
 
       assert.deepEqual(result, {
         timedOut: true,
-        unfinished: ['postgres pool', 'prisma client'],
+        unfinished: ['postgres pool', 'prisma client lease'],
       })
-      assert.equal(prismaClosed, false, 'the sequence ran past the transport that hung')
+      assert.equal(prismaReleases, 1, 'the hung pool prevented the worker lease from being released')
       assert.ok(elapsed >= 100, `teardown gave up after ${elapsed}ms, before its deadline`)
       // Without the deadline this never returns at all; the bound is the fix.
       assert.ok(elapsed < 5_000, `teardown took ${elapsed}ms — the deadline did not hold`)
@@ -304,7 +303,11 @@ describe('closeTransportsWithDeadline', () => {
           && line.includes('postgres pool')),
         `the deadline was not logged plainly; saw ${JSON.stringify(warnings)}`,
       )
+      finishPoolClose()
+      await delay(0)
+      assert.equal(prismaReleases, 1, 'the ordered close replayed a lease release after the timeout')
     } finally {
+      finishPoolClose()
       console.warn = originalWarn
     }
   })
