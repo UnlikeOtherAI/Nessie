@@ -13,7 +13,9 @@ uncommitted edits. Work merged by another session is not part of that diff.
 Run focused tests and build the dependencies they need; do not compile,
 package, install or visually test an unchanged app as a generic completion gate.
 An explicit user request for a build, release or broader evaluation supplies
-its own scope.
+its own scope. The per-feature focused gates and headless journeys are listed
+by area in [focused gates](../testing/focused-gates.md); a new gate is added
+there, not to `AGENTS.md`.
 
 Native compilation and installer verification require changes to the native
 component's source, packaging, build recipe or toolchain dependencies. An agent

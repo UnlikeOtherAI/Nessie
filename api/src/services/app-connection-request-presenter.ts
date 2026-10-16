@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  fingerprintMcpToolDescriptor,
+  mcpRegistryDescriptorName,
+  mcpRegistryDescriptorFingerprint,
   isMcpOperationAllowed,
-  mcpToolDescriptorAnnotationsFromMetadata,
   storeCatalogWhere,
 } from '@nessie/mcp-manage'
 import {
@@ -29,15 +29,6 @@ type ProjectedTool = {
   transportConfig: unknown
 }
 
-const descriptorName = (entry: Pick<ProjectedTool, 'toolId' | 'transportConfig'>): string | null => {
-  const configured = record(entry.transportConfig).toolName
-  if (typeof configured === 'string' && configured.length > 0) return configured
-  const separator = entry.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < entry.toolId.length - 1
-    ? entry.toolId.slice(separator + 1)
-    : null
-}
-
 const toolIsAvailableToAgent = (
   entry: ProjectedTool,
   toolPolicy: unknown,
@@ -45,15 +36,9 @@ const toolIsAvailableToAgent = (
   agentId: string,
   scopeType: string,
 ): boolean => {
-  const name = descriptorName(entry)
+  const name = mcpRegistryDescriptorName(entry)
   if (!name) return false
-  const fingerprint = fingerprintMcpToolDescriptor({
-    annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-    description: entry.description,
-    inputSchema: entry.inputSchema,
-    name,
-    outputSchema: entry.outputSchema,
-  })
+  const fingerprint = mcpRegistryDescriptorFingerprint(entry, name)
   return isMcpOperationAllowed(record(toolPolicy) as Record<string, boolean>, entry.id, scopeType,
     entry.metadata, grants.filter((grant) => grant.toolId === entry.id).map((grant) => ({ ...grant, agentId })),
     agentId, fingerprint)

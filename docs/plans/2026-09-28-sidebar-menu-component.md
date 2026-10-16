@@ -215,7 +215,7 @@ rows that still work.
 `more` is the rest of a list cut short, one press away. It was a link to the
 page that listed everything; since the Channels menu's conversations became
 Tree's own list (2026-09-29, the
-[navigation style plan](2026-09-29-navigation-style-preference.md)) it is a
+[navigation style plan](../done/2026-09-29-navigation-style-preference.md)) it is a
 press that loads more of the same list in place — "Load more" — drawn as a
 button in the same row and press classes, with `aria-disabled` while `busy`
 so a keyboard reader keeps focus on it. Nothing links to "the rest" any more.

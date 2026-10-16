@@ -16,7 +16,7 @@
   // `choice` is what they picked, `applied` is what was last on screen, and
   // `css` is the organisation palette's rule — a hint only, replaced by the
   // API's answer on every load.
-  // docs/plans/2026-09-05-organisation-custom-theme.md §4.2
+  // docs/done/2026-09-05-organisation-custom-theme.md §4.2
   var choice = null
   var applied = null
   var css = null

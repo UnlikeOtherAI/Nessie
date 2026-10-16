@@ -111,7 +111,7 @@ longer narrows *what is read*.
   the database test `worker/test/db/agent-card-chat-answer-window.test.ts`
   (its card-answer assertions are kept under the widened window), and the
   references in `docs/standards/reply-threads.md` and
-  `docs/plans/2026-08-07-images-in-agent-context.md`.
+  `docs/done/2026-08-07-images-in-agent-context.md`.
 
 ### Rendering the structure
 

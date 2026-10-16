@@ -32,13 +32,13 @@ export const registerDashboardSourcesRoutes = (
   const { egressPolicy, credentials } = deps
 
   app.get('/api/dashboard-sources', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     return createApiResponse(await listDashboardSources(context))
   })
 
   app.post('/api/dashboard-sources', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(CreateSourceBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -51,7 +51,7 @@ export const registerDashboardSourcesRoutes = (
   })
 
   app.post('/api/dashboard-sources/import', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(ImportStaticSourceBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -79,7 +79,7 @@ export const registerDashboardSourcesRoutes = (
   })
 
   app.post('/api/dashboard-sources/probe', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(ProbeBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -92,7 +92,7 @@ export const registerDashboardSourcesRoutes = (
   })
 
   app.put('/api/dashboard-sources/:id/credential', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply

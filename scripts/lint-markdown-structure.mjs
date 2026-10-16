@@ -5,6 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const MAX_LINES = 1000;
+// AGENTS.md is loaded into every agent session, so on a branch it stops short
+// of the hard cap: the author who pushes it past the branch cap routes a
+// section out while the change is still theirs (AGENTS.md → "Documentation &
+// Goals"), and the gap to the hard cap absorbs concurrent merges — in the week
+// of 2026-10-12 main's Lint went red three times at 1001–1006 lines while
+// every branch had been green on its own.
+const BRANCH_LIMITS = new Map([['AGENTS.md', 950]]);
+const ON_MAIN = process.env.GITHUB_REF_NAME === 'main';
 const BASELINE_PATH = path.join(process.cwd(), '.markdown-doc-structure-baseline.json');
 
 function fail(message) {
@@ -95,12 +103,20 @@ function main() {
 
   for (const file of markdownFiles) {
     const lines = markdownLineCount(file);
-    if (lines > MAX_LINES && !baseline.has(file)) {
-      const overviewPath = expectedOverviewPath(file);
-      violations.push(
-        `${file}: ${lines} lines (limit ${MAX_LINES}); split into ${overviewPath} plus chapter files`,
-      );
+    const limit = ON_MAIN ? MAX_LINES : (BRANCH_LIMITS.get(file) ?? MAX_LINES);
+    if (lines <= limit || baseline.has(file)) {
+      continue;
     }
+    if (BRANCH_LIMITS.has(file)) {
+      violations.push(
+        `${file}: ${lines} lines (limit ${limit}${ON_MAIN ? '' : ' on a branch'}); route a section to docs/ with a one-sentence signpost (AGENTS.md → "Documentation & Goals")`,
+      );
+      continue;
+    }
+    const overviewPath = expectedOverviewPath(file);
+    violations.push(
+      `${file}: ${lines} lines (limit ${MAX_LINES}); split into ${overviewPath} plus chapter files`,
+    );
   }
 
   const overviewFiles = markdownFiles.filter((file) => path.basename(file) === 'overview.md');

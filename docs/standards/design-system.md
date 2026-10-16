@@ -103,7 +103,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   There is no lock — an organisation theme is a default, never a mandate, since
   forcing one takes High Contrast away from the person who needs it. Full
   design, formulas and contrast floors:
-  [docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md).
+  [docs/done/2026-09-05-organisation-custom-theme.md](../done/2026-09-05-organisation-custom-theme.md).
 - **Document titles** use the self-hosted Source Serif 4 variable font at
   regular (400) weight by default. Uploaded custom themes may select another
   built-in font family through their validated typography settings; personal
@@ -354,7 +354,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   resolves from its **id** through `providers/AgentIdentityProvider.tsx`, since
   `GET /api/agents` omits `systemManaged` agents — which is why the Personal
   Assistant was a portrait in the sidebar and a `⚡` in the thread panel; see
-  [identity avatars](../plans/2026-09-02-identity-avatars.md).
+  [identity avatars](../done/2026-09-02-identity-avatars.md).
 - **One actor name, and it is never an id.** The two governance surfaces —
   `/approvals` ("which agent is asking") and the audit log on
   `/admin/security` ("which agent did this")

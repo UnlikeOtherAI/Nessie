@@ -26,7 +26,7 @@ import { SwitchRow } from '../../../components/shared/SwitchRow'
 
 /**
  * Where an organisation's colours are authored
- * (docs/plans/2026-09-05-organisation-custom-theme.md §7).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §7).
  *
  * Four seeds; the other forty-eight tokens are derived by `@nessie/schemas` so
  * the API and this screen cannot disagree about what the palette is. Colours
