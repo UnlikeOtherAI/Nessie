@@ -119,7 +119,7 @@ export const readCacheScope = (baseUrl: string, me: MeResponse): string => JSON.
  * cannot restore a snapshot written under the prior local grant.
  */
 export const readCacheScopeForSession = (baseUrl: string, me: MeResponse): string =>
-  me.auth.providerType === 'uoa' ? '' : JSON.stringify([
+  me.auth?.providerId !== 'local' || me.auth?.providerType !== 'local-bootstrap' ? '' : JSON.stringify([
     'local-install',
     readCacheScope(baseUrl, me),
     me.user.roleIds,

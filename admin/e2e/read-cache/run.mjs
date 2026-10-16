@@ -7,9 +7,34 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, createReadCacheFixtures, ids, RECENT_CONVERSATIONS, sidebar } from './fixtures.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
-const savedKeys = (page) => page.evaluate(() => {
-  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v2') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
-}).catch(() => 'page closed')
+const readCacheKey = (page, userId = ids.user) => page.evaluate(({ userId, orgId, teamId }) => {
+  const prefix = 'nessie.content.v1:'
+  const suffix = ':nessie.read-cache.v2'
+  return Object.keys(localStorage).find((key) => {
+    if (!key.startsWith(prefix) || !key.endsWith(suffix)) return false
+    try {
+      const scope = JSON.parse(decodeURIComponent(key.slice(prefix.length, -suffix.length)))
+      return Array.isArray(scope) && scope[1] === userId && scope[2] === orgId && scope[3] === teamId
+    } catch { return false }
+  }) ?? null
+}, { userId, orgId: ids.org, teamId: ids.team })
+const waitForSnapshot = (page, expected, userId = ids.user) => page.waitForFunction(({ userId, orgId, teamId, expected }) => {
+  const prefix = 'nessie.content.v1:'
+  const suffix = ':nessie.read-cache.v2'
+  const key = Object.keys(localStorage).find((candidate) => {
+    if (!candidate.startsWith(prefix) || !candidate.endsWith(suffix)) return false
+    try {
+      const scope = JSON.parse(decodeURIComponent(candidate.slice(prefix.length, -suffix.length)))
+      return Array.isArray(scope) && scope[1] === userId && scope[2] === orgId && scope[3] === teamId
+    } catch { return false }
+  })
+  return Boolean(key && localStorage.getItem(key)?.includes(expected))
+}, { userId, orgId: ids.org, teamId: ids.team, expected })
+const snapshotText = async (page, userId = ids.user) =>
+  page.evaluate((key) => localStorage.getItem(key) ?? '', await readCacheKey(page, userId))
+const savedKeys = async (page) => page.evaluate((key) => {
+  try { return JSON.parse(localStorage.getItem(key) ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
+}, await readCacheKey(page)).catch(() => 'page closed')
 const sidebarText = (page) => page.locator('.admin-sidebar-nav .admin-sidebar-scroll').innerText()
 
 /**
@@ -35,16 +60,19 @@ const sidebarReload = async (browser) => {
     assert.ok(fixture.conversationQueries.some((query) =>
       query.includes(`channelId=${sidebar.dmId}`) && query.includes('limit=15')), 'the tree asks for the DM\'s own first fifteen')
     await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
-    await page.waitForFunction((last) => [`Saved conversation ${last}`, 'Jakub Rafaj', 'Chief technology officer']
-      .every((text) => localStorage.getItem('nessie.read-cache.v2')?.includes(text)), RECENT_CONVERSATIONS)
+    await waitForSnapshot(page, `Saved conversation ${RECENT_CONVERSATIONS}`)
+    const scopedReadKey = await readCacheKey(page)
+    assert.ok(scopedReadKey, 'the snapshot uses the selected-team scoped storage key')
+    await page.waitForFunction((key) => ['Jakub Rafaj', 'Chief technology officer']
+      .every((text) => localStorage.getItem(key)?.includes(text)), scopedReadKey)
       .catch(async (error) => {
         const storage = await page.evaluate(() => ({
-          keys: Object.keys(localStorage), snapshot: localStorage.getItem('nessie.read-cache.v2'),
+          keys: Object.keys(localStorage),
         }))
-        throw new Error(`${error.message}\nread cache storage: ${JSON.stringify(storage)}`)
+        throw new Error(`${error.message}\ncanonical read cache key: ${scopedReadKey}\nread cache storage: ${JSON.stringify(storage)}`)
       })
     const settled = await sidebarText(page)
-    assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v2') ?? '')).includes('Preview 1'),
+    assert.ok(!(await snapshotText(page)).includes('Preview 1'),
       'a conversation preview never reaches the disk')
 
     fixture.holdAll()
@@ -139,7 +167,7 @@ try {
       await go(`/projects/${ids.project}/board`)
       await page.getByText('Saved delivery ticket', { exact: true }).waitFor({ timeout: 120_000 })
       console.log(`read-cache: ${name} initial board rendered`)
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v2')?.includes('Saved delivery ticket'))
+      await waitForSnapshot(page, 'Saved delivery ticket')
       fixture.hold()
       fixture.update()
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -174,13 +202,14 @@ try {
 
       await go(`/projects/${ids.project}/board`)
       await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v2')?.includes('Updated delivery ticket'))
+      await waitForSnapshot(page, 'Updated delivery ticket')
       fixture.switchUser()
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByText('Loading boards…', { exact: true }).waitFor()
       assert.equal(await page.getByText('Updated delivery ticket', { exact: true }).count(), 0,
         'a different authenticated person cannot see the prior snapshot')
+      assert.equal(await snapshotText(page), '', 'the prior selected-team read snapshot is purged on authority switch')
       fixture.release()
       await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
       assert.deepEqual(errors, [])

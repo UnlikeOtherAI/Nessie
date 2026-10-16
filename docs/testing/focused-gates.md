@@ -111,10 +111,14 @@ provider availability and directory ownership flags, use
 `test:team-api-record-contract` on API, admin and schemas through Turbo with
 `DATABASE_URL` exported. Run client-core typecheck through Turbo to verify the
 established `TeamRecord` alias remains inferred from the API response schema.
-Browser identity snapshots, including the cross-scope purge of old profile and
-entitlement copies while preserving product drafts, use `test:identity-consumers`
-on admin through Turbo. Run the headless `test:e2e:read-cache` journey after
-changes to cache activation or reload behavior. Team picker and UOA team-create
+Browser read snapshots persist only for the canonical `local` /
+`local-bootstrap` provider contract. Bound, external, unknown and missing
+provenance use live reads; an authority or selected-team retirement purges all
+scoped v1/v2 snapshots while preserving product drafts. Verify this policy and
+the safe projection with `test:identity-consumers` on admin through Turbo. Run
+the headless `test:e2e:read-cache` journey after changes to cache activation or
+reload behavior; it checks the selected-team scoped storage key and account
+switch purge. Team picker and UOA team-create
 dialog behavior use `test:identity-consumers` and `test:ui:identity-consumers`;
 run the headless tenant/team destination flow when those user journeys change.
 API `/me`, live user directories, refresh-bound roster consumption, and project
