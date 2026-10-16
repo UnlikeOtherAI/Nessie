@@ -1,5 +1,8 @@
-import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import { compactVerify, errors, jwtVerify, SignJWT } from 'jose'
+import { z } from 'zod'
 import {
+  AuthProviderResponseTypeSchema,
   UoaSessionIdentitySchema,
   type AuthProviderResponseType,
   type UoaSessionIdentity,
@@ -31,13 +34,39 @@ type VerificationResult =
   | { ok: true; claims: SessionTokenClaims }
   | { ok: false; code: 'TOKEN_EXPIRED' | 'TOKEN_INVALID'; message: string }
 
-const encodeBase64Url = (value: string): string => Buffer.from(value).toString('base64url')
-const decodeBase64Url = (value: string): string => Buffer.from(value, 'base64url').toString()
+// Keep UTF-8 secret bytes compatible with existing HMAC tokens. Import once per
+// configured secret, including concurrent first requests; never fetch a key.
+// eslint-disable-next-line no-restricted-syntax -- Bounded derived key material, never session or identity authority.
+const signingKeys = new Map<string, Promise<CryptoKey>>()
+const getSigningKey = (secret: string): Promise<CryptoKey> => {
+  let key = signingKeys.get(secret)
+  if (!key) {
+    key = crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
+    if (signingKeys.size >= 4) signingKeys.delete(signingKeys.keys().next().value!)
+    signingKeys.set(secret, key)
+    void key.catch(() => { if (signingKeys.get(secret) === key) signingKeys.delete(secret) })
+  }
+  return key
+}
 
-const signTokenValue = (value: string, secret: string): string =>
-  createHmac('sha256', secret).update(value).digest('base64url')
+const SessionClaimsSchema = z.object({
+  exp: z.number().finite(),
+  iat: z.number().finite(),
+  org: z.string().min(1),
+  proj: z.string().min(1),
+  providerId: z.string().min(1),
+  providerType: AuthProviderResponseTypeSchema,
+  roles: z.array(z.string()),
+  sid: z.string().min(1),
+  sub: z.string().min(1),
+  team: z.string().min(1),
+  pv: z.string().optional(),
+  tv: z.number().int().nonnegative().safe().optional(),
+  uoaIdentity: UoaSessionIdentitySchema.optional(),
+}).passthrough().refine((claims) => claims.uoaIdentity === undefined || claims.providerType === 'uoa')
 
-export const issueSessionToken = (
+export const issueSessionToken = async (
   input: SessionTokenInput,
   secret: string,
   ttlSeconds: number,
@@ -45,14 +74,14 @@ export const issueSessionToken = (
   // the access token's `sid` stays stable across a login's rotation chain
   // (keeps session listing/revocation and session-scoped state coherent).
   sessionId?: string,
-): {
+): Promise<{
   // The claims the token carries, returned so a caller never has to verify a
   // token it has just signed to recover them (2026-09-05 review, FO3-8).
   claims: SessionTokenClaims
   expiresAt: string
   sessionId: string
   token: string
-} => {
+}> => {
   const issuedAt = Math.floor(Date.now() / 1000)
   const claims: SessionTokenClaims = {
     ...input,
@@ -61,13 +90,13 @@ export const issueSessionToken = (
     sid: sessionId ?? randomUUID(),
   }
 
-  const header = encodeBase64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-  const payload = encodeBase64Url(JSON.stringify(claims))
-  const signature = signTokenValue(`${header}.${payload}`, secret)
+  const token = await new SignJWT(claims)
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .sign(await getSigningKey(secret))
 
   return {
     claims,
-    token: `${header}.${payload}.${signature}`,
+    token,
     expiresAt: new Date(claims.exp * 1000).toISOString(),
     sessionId: claims.sid,
   }
@@ -86,56 +115,38 @@ export const isSessionTokenRevoked = (
   currentTokenVersion: number,
 ): boolean => (claims.tv ?? 0) !== currentTokenVersion
 
-const verifySessionTokenValue = (
+const verifySessionTokenValue = async (
   token: string,
   secret: string,
   allowExpired: boolean,
-): VerificationResult => {
-  const [header, payload, signature] = token.split('.')
-
-  if (!header || !payload || !signature) {
-    return { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' }
-  }
-
-  const expectedSignature = signTokenValue(`${header}.${payload}`, secret)
-  const actualSignatureBuffer = Buffer.from(signature)
-  const expectedSignatureBuffer = Buffer.from(expectedSignature)
-
-  if (
-    actualSignatureBuffer.length !== expectedSignatureBuffer.length ||
-    !timingSafeEqual(actualSignatureBuffer, expectedSignatureBuffer)
-  ) {
-    return { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' }
-  }
-
+): Promise<VerificationResult> => {
+  const invalid = { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' } as const
+  if (token.split('.').length !== 3) return invalid
   try {
-    const claims = JSON.parse(decodeBase64Url(payload)) as SessionTokenClaims
-    if (!allowExpired && claims.exp <= Math.floor(Date.now() / 1000)) {
-      return { ok: false, code: 'TOKEN_EXPIRED', message: 'Session expired' }
-    }
-    if (
-      claims.uoaIdentity !== undefined
-      && (
-        claims.providerType !== 'uoa'
-        || !UoaSessionIdentitySchema.safeParse(claims.uoaIdentity).success
-      )
-    ) {
-      return { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' }
-    }
-
-    return { ok: true, claims }
-  } catch {
-    return { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session token' }
+    const key = await getSigningKey(secret)
+    // Logout deliberately ignores the access TTL, but still verifies the exact
+    // signed bytes and the same claim shape before identifying a session.
+    const verified = allowExpired
+      ? await compactVerify(token, key, { algorithms: ['HS256'] })
+      : await jwtVerify(token, key, { algorithms: ['HS256'], requiredClaims: ['exp', 'iat'] })
+    if (verified.protectedHeader.alg !== 'HS256' || verified.protectedHeader.typ !== 'JWT'
+      || verified.protectedHeader.b64 !== undefined || verified.protectedHeader.crit !== undefined) return invalid
+    const claims = SessionClaimsSchema.safeParse(allowExpired
+      ? JSON.parse(new TextDecoder().decode(verified.payload as Uint8Array)) : verified.payload)
+    return claims.success ? { ok: true, claims: claims.data } : invalid
+  } catch (error) {
+    return error instanceof errors.JWTExpired
+      ? { ok: false, code: 'TOKEN_EXPIRED', message: 'Session expired' } : invalid
   }
 }
 
 export const verifySessionToken = (
   token: string,
   secret: string,
-): VerificationResult => verifySessionTokenValue(token, secret, false)
+): Promise<VerificationResult> => verifySessionTokenValue(token, secret, false)
 
 /** Logout authenticates an exact old session even after its access TTL ends. */
 export const verifySessionTokenForLogout = (
   token: string,
   secret: string,
-): VerificationResult => verifySessionTokenValue(token, secret, true)
+): Promise<VerificationResult> => verifySessionTokenValue(token, secret, true)
