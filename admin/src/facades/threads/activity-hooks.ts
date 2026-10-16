@@ -126,11 +126,14 @@ const ACTIVITY_EVENTS = new Set([
   'message.deleted',
   'message.reply',
   'message.reply.meta',
+  'message.disclosure.changed',
 ])
+const ACTIVITY_CONTENT_EVENTS = new Set(['message.updated', 'message.reaction', 'conversation.updated'])
 const UNREAD_DIRECT_MESSAGE_EVENTS = new Set([
   'message.deleted',
   'message.new',
   'message.reply',
+  'message.disclosure.changed',
   'thread.read',
 ])
 
@@ -169,6 +172,12 @@ export const useThreadActivityEvents = (): void => {
         // saved boundary, so retain only page one before refetching rather than
         // flattening stale pages into duplicates.
         void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
+      }
+      if (ACTIVITY_CONTENT_EVENTS.has(frame.event)) {
+        // Rich inbox messages now belong to the page projection. A body,
+        // reaction or title edit changes that page without moving its cursor.
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+          predicate: (query) => query.queryKey[2] !== threadKeys.activitySummary[2] })
       }
       if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) {
         void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })

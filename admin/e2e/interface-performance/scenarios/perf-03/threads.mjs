@@ -57,7 +57,9 @@ export const scenarios = [1, 25].map((rows) => ({
     const activity = gets.filter((request) => request.url.startsWith('/api/threads/activity')
       || request.url.startsWith('/api/direct-messages/unread'))
     const cardReads = gets.filter((request) => /^\/api\/threads\/[^/]+\/messages(?:\/|\?|$)/.test(request.url))
-    result.threadBudget = { activityAndSummaryAttempts: activity.length, perCardRootOrHistoryAttempts: cardReads.length }
+    result.threadBudget = {
+      activityAndSummaryAttempts: activity.length, perCardRootOrHistoryAttempts: cardReads.length,
+    }
     if (process.env.PERF03_ASSERT_BOUNDED === '1') {
       assert.ok(activity.length <= 3, `Expected at most 3 activity/summary reads, got ${activity.length}`)
       assert.equal(cardReads.length, 0)

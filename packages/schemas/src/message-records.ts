@@ -69,4 +69,3 @@ export const ThreadMessageRecordSchema = z.object({
   canShareStanding: z.boolean().optional(),
 })
 export type ThreadMessageRecord = z.infer<typeof ThreadMessageRecordSchema>
-

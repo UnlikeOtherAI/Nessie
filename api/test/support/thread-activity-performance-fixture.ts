@@ -59,14 +59,15 @@ export const seedThreadActivityPerformance = async (
     if (restricted && rootIndex === 0) restrict(rootId, false)
     for (let index = 0; index < replies; index += 1) {
       const id = randomUUID()
-      const own = restricted && (rootIndex === 2 || index % 5 === 0)
+      const own = restricted && (rootIndex === 2 || index % 5 === 0
+        || (rootIndex === 6 && index >= replies - 4))
       messageRows.push({ id, rootMessageId: rootId, threadId: thread.id,
         userId: users[own ? 0 : 1]!.id, role: restricted && index % 19 === 0 ? 'system' : 'user',
         content: `Reply ${rootIndex}/${index} ` + 'x'.repeat(options.bodyBytes ?? 256),
         createdAt: new Date(base + Math.floor(rootIndex / 2) * 1_000 + Math.floor(index / 2)),
         ...(restricted && index % 23 === 0 ? { deletedAt: new Date(base) } : {}),
       })
-      if (restricted && ((rootIndex === 7 && index < 205) || index >= replies - 7)) {
+      if (restricted && (rootIndex === 7 || (rootIndex !== 6 && index >= replies - 7))) {
         restrict(id, rootIndex === 7 || (rootIndex === 5 && index === replies - 1))
       }
     }

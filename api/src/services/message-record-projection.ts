@@ -222,7 +222,8 @@ export const projectMessageRecords = async (
   const provisional = partitionByDisclosure(messages, viewer)
   const channelFor = (row: MessageWithReactions) => input.channelsByThreadId?.get(row.threadId) ?? input.channel
   const grantChannelId = messages.map((row) => channelFor(row)?.id).find(Boolean) ?? null
-  const sharedHere = viewer.kind === 'user' && grantChannelId
+  const organizationId = input.organizationId ?? messages.map((row) => channelFor(row)?.organizationId).find(Boolean)
+  const sharedHere = viewer.kind === 'user' && grantChannelId && organizationId
     ? await resolveRoomSharedMessages(prisma, {
       channelId: grantChannelId,
       messages: provisional.visible
@@ -231,7 +232,7 @@ export const projectMessageRecords = async (
           agentId: row.agentId, basis: row.basisScopes, disclosureSources: row.disclosureSources,
           destinationChannelId: channelFor(row)?.id, messageId: row.id,
         })),
-      organizationId: input.organizationId ?? input.channel?.organizationId ?? '',
+      organizationId,
     }) : new Map<string, string>()
   // One batched resolution for the whole page. Resolving grants row by row cost
   // two round trips per withheld row, in series, on the product's most-executed
