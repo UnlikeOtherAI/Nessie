@@ -72,7 +72,7 @@ export const scenarios = [
       }
       assert.equal(await selected.locator('option:enabled').count(), 1)
       assert.equal(await selected.inputValue(), fixture.spaces.at(-1).id)
-      await dialog.getByRole('textbox', { name: 'Reply title *', exact: true }).fill('Reviewed team guidance')
+      await dialog.getByRole('textbox', { name: 'Reply title*', exact: true }).fill('Reviewed team guidance')
       assert.equal(await dialog.getByRole('button', { name: 'Save draft', exact: true }).isEnabled(), true)
       for (const name of fixture.forbiddenNames) assert.equal(await dialog.getByText(name, { exact: true }).count(), 0)
       await previous(owner).click()
