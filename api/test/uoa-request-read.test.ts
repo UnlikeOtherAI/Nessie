@@ -14,6 +14,7 @@ import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.j
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 import { clearUoaTeamDirectoryCache, readUoaTeamDirectory } from '../src/services/uoa-directory-cache.js'
 import { clearUoaDirectoryRefreshState } from '../src/services/uoa-directory-refresh.js'
+import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
 const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -118,6 +119,30 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
   const next = await app.inject({ url: '/api/proof', headers })
   assert.equal(next.statusCode, 403)
   assert.equal(calls, 11)
+})
+
+test('selected-team admission requires an admitted exact binding, not local roles', async () => {
+  const queries: unknown[] = []
+  let team: { externalTeamId: string | null; organizationWide: boolean } | null = null
+  const prisma = { team: { findFirst: async (query: unknown) => {
+    queries.push(query)
+    return team
+  } } } as unknown as PrismaClient
+  const allowed = { status: 'allowed' as const, role: 'owner', externalTeamIds: [identity.teamId],
+    teamRoles: { [identity.teamId]: 'owner' } }
+  assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId: id }, allowed), false)
+  assert.equal(queries.length, 0)
+  const input = { organizationId: id, teamId: id }
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), false)
+  assert.deepEqual(queries[0], { where: { id, project: { organizationId: id }, systemManaged: false },
+    select: { externalTeamId: true, organizationWide: true } })
+  team = { externalTeamId: null, organizationWide: false }
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), false)
+  team = { externalTeamId: 'another-team', organizationWide: false }
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), false)
+  team = { externalTeamId: identity.teamId, organizationWide: false }
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), true)
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: [] }), false)
 })
 
 test('request proof binds the original actor, organisation, selected team and identity', () => {
