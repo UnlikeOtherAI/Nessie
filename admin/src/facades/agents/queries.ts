@@ -33,6 +33,9 @@ export type AgentListScope = 'all' | 'visible'
 
 export type PausedPrivateAgentCount = { count: number }
 
+export const isVisibleAgent = (agent: Pick<AgentDirectoryRecord, 'systemManaged' | 'agentKind'>): boolean =>
+  !agent.systemManaged && agent.agentKind !== 'personal_assistant'
+
 /** One compact entitled superset shared by shell identities and placement. */
 export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope }) => {
   const apiClient = useApiClient()
@@ -42,8 +45,7 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
     queryFn: () => apiClient.get('/api/agents/directory', AgentDirectoryRecordSchema.array()),
     enabled: options?.enabled ?? true,
   })
-  const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter((agent) =>
-    !agent.systemManaged && agent.agentKind !== 'personal_assistant'), [query.data, scope])
+  const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter(isVisibleAgent), [query.data, scope])
   return { ...query, data }
 }
 

@@ -144,7 +144,7 @@ try {
               .scrollIntoViewIfNeeded()
             await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
           }
-          for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
+          for (const path of ['/api/agents/directory', '/api/channels', ...agents.map((agent) =>
             `/api/agents/${agent.id}/conversation-summaries`)]) {
             assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
           }
