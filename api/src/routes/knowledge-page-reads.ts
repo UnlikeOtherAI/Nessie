@@ -63,7 +63,8 @@ export const registerKnowledgePageReadRoutes = (
       ? KnowledgePageSummarySchema.parse(attachPageEnvelope(page, decision)) : attachPageEnvelope(page, decision)))
   }
   app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
-  app.get('/api/knowledge-base/spaces/:spaceId/page-summaries', listSpacePages(true))
+  app.get('/api/knowledge-base/spaces/:spaceId/page-summaries',
+    { config: { reuseUoaRead: true } }, listSpacePages(true))
 
   app.post('/api/knowledge-base/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

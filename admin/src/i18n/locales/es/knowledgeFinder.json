@@ -14,7 +14,7 @@
   "currentFolder": "Carpeta actual",
   "items": "Elementos",
   "empty": "Aquí todavía no hay nada.",
-  "emptyWritable": "Aquí todavía no hay nada: crea un archivo o arrastra uno aquí.",
+  "emptyWritable": "Aquí todavía no hay nada: usa {{newAction}} o arrastra un archivo aquí.",
   "otherProjectFolders": "Otras carpetas de este proyecto",
   "canEdit": "Puede editar",
   "canView": "Puede ver",

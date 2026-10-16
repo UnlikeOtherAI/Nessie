@@ -16,6 +16,10 @@ and all bodies, storage refs and version comments are removed from the response.
 Reviewed project-body releases retain their live grant/source checks. Latest
 uses the same batched authority read without duplicating its row enrichment.
 Neither endpoint adds document bodies or identity data to browser persistence.
+The finite root and summary GETs reuse admission's request-bound canonical UOA
+proof in their viewer assembly. Writes, body/history reads and other unflagged
+routes retain fresh reads. Publisher/source grant authority remains independent;
+the request proof is retired at the response and never enters a DTO or queue.
 
 Root reads batch-load existing project Documents spaces with membership facts.
 Only missing folders use the existing advisory-locked ensure, so first-use and
@@ -29,6 +33,8 @@ a storage failure remains incomplete and the next doorway retries it.
 Queries keep the destination's own cache while refreshing. A different space,
 page or history has no previous-target placeholder. Loading, empty and retry
 states remain the shared Finder states.
+Successful empty trees show the existing empty label in the reading pane.
+Writable empty folders name the actual translated New action.
 
 ## Verification
 

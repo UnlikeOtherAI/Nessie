@@ -17,6 +17,7 @@ import {
   canManageKnowledgeSpaceAccess,
 } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -222,6 +223,23 @@ const makeApp = (
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   return { app, auditLogs, calls }
 }
+
+test('only finite Documents root and summary routes opt into admission proof reuse', async t => {
+  const app = Fastify()
+  t.after(() => app.close())
+  const opted = new Set<string>()
+  app.addHook('onRoute', route => {
+    const methods = Array.isArray(route.method) ? route.method : [route.method]
+    if (methods.includes('GET') && route.config?.reuseUoaRead === true) opted.add(route.url)
+  })
+  const deps = { prisma: {}, knowledgeProvider: makeProvider([]), requireActorContext: () => actorContext } as never
+  registerKnowledgeBaseRoutes(app, deps)
+  registerKnowledgeFinderRoutes(app, deps)
+  await app.ready()
+  assert.deepEqual([...opted].sort(), [
+    '/api/knowledge-base/root', '/api/knowledge-base/spaces/:spaceId/page-summaries',
+  ])
+})
 
 test('knowledge routes deny before provider mutation when policy denies', async () => {
   const { app, auditLogs, calls } = makeApp('deny')
