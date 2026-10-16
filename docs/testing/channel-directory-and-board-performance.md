@@ -34,7 +34,8 @@ an exported dedicated migrated `DATABASE_URL`, `TZ=UTC`,
 `TURBO_FORCE=true`, and the standard test encryption ring where required:
 
 - API: `test/channel-directory-performance.test.ts`,
-  `test/directory-board-performance.test.ts`, `test/channel-last-message.test.ts`,
+  `test/directory-board-performance.test.ts`, `test/directory-board-performance-fixture.test.ts`,
+  `test/channel-last-message.test.ts`,
   `test/unread-badges.test.ts`, `test/run-derived-records.test.ts` and the
   existing task epic route tests.
 - Runtime: `test/run-derived-record-access.test.ts` and
@@ -57,6 +58,9 @@ injects faults after committed base-user, admin-user and independent-team
 binding writes and verifies a separate fixture survives unchanged. Earlier
 failed setup remains preserved: the SQL evaluator records a read-only inventory
 of preexisting fixture organizations and the actual task-table row count.
+The base disclosure seed keeps its existing two-argument call boundary and
+returned IDs for disclosure, history, unread and run-derived test callers.
+Its new optional scope lets the larger board fixture own all users together.
 
 The 2026-10-16 Maxis checkpoint at `b7a162032` used the freshly migrated
 `nessie_interface_perf_20261016_05` database. The focused Turbo gate passed
