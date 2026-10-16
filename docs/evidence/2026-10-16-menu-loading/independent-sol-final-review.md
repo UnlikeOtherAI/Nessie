@@ -3,6 +3,72 @@
 Review status: **blocked on UOA authority scope and unresolved final proof**.
 No release approval is recorded here.
 
+## D correction source review (2026-10-16)
+
+Reviewed exact correction head
+`ae09c717ea017948385063fb8db539f27ca2ae6f`, whose product change is
+`164bb90e4a1518f3168ed338643428f59835728c`, through `git show` without merging D.
+The review worktree was clean and fast-forwarded to accepted staging
+`398f31d19` first. The later D head changes line endings only (`git diff -w`
+against the product commit has no change). No test, compiler, server or browser
+was run by this reviewer. Corrected-source focused tests/types and targeted
+desktop/phone browser proof are pending; older `694df35e8` or `cc71d6c11`
+passes do not verify this production correction.
+
+No concrete new production defect was found in this correction. Source review
+supports these changes, subject to the verification gaps below:
+
+- `TaskDialog.tsx:64` now owns a `TaskDialogEditor` keyed by the actual task id,
+  with a stable `new` key in create mode. Changing a closed empty editor to an
+  existing task mounts that task's `useDraft` and autosave baseline from its
+  real record before the Dialog's layout-focus effects can blur an empty title.
+  It does not defer or weaken title validation. A same-id record refresh keeps
+  the mounted editor and unsaved draft instead of remounting it. Create-mode
+  persistence still uses the existing `draftKey`/`useDraft` storage path;
+  no second draft store is introduced. Close/reopen of a task still uses the
+  existing explicit open reset, and changing actual task id resets editor-owned
+  state as intended.
+- `ProjectsSidebarNav.tsx:112` declares ready when rows exist or the read
+  succeeded. With no rows, an error uses shared error/Retry and an unresolved
+  read uses shared loading. `buildProjectsMenuModel.tsx:133` emits the empty note
+  only for successful-empty ready state. The directory doorway remains among
+  loading/error items, and the shared renderer retains supplied rows. Known
+  denial clearing remains owned by the previously reviewed canonical cache
+  fence; a saved display row is still not a permission.
+- `ProjectDirectoryPage.tsx:39` places retained-content refresh failure/Retry
+  before `PageBody`, a shrinking flex sibling outside its overflow scroller.
+  The inner QueryState suppresses only the retained-data error branch so rows
+  remain visible. Cold/error reads still use the existing shared QueryState.
+  This does not add a second directory implementation or a new UI action.
+- The correction retains strict unexpected-route collection, caught React
+  exception failure, typed fixture contracts, actual task URL/live GET/detail
+  assertions, held transition/refusal/rollback/immediate-reload proof and
+  absence-of-profile/body checks. It does not bypass a validation or replace
+  the real mutation hook with a test-only writer.
+
+Two concrete **verification gaps**, sent to D before its rerun, remain open:
+
+1. `admin/e2e/read-cache/run.mjs:228` waits for the dialog/body before checking
+   the title and manually focusing/Tab-blurring it. This checks the settled
+   rendered title and ordinary blur; it does not deterministically drive the
+   first layout blur before the old passive reset, nor create-draft reopen and
+   same-task unsaved-edit continuity. `resetAutosave` clears `titleHeld`, so a
+   later assertion alone is not a reliable oracle for a transient first-layout
+   failure. Add a focused rendered lifecycle regression or explicitly retain
+   those timing/continuity criteria as pending. Confidence: high (source order).
+2. `admin/e2e/read-cache/run.mjs:167` checks the Retry bounding box after
+   `Project 25.waitFor()`. Playwright visibility does not scroll an offscreen
+   node into the viewport. No explicit final-row scroll or actual PageBody
+   `scrollTop` assertion establishes the claimed scrolled-last-row condition.
+   Deliberately scroll that scroller, verify nonzero offset, then check Retry
+   remains in view. The production placement is correct; the existing assertion
+   overstates its proof. Confidence: high (harness source).
+
+These are evidence gaps, not claims that the corrected product failed. D's
+focused verification and final integrated screenshot/full-flow review remain
+separate gates. The UOA authority scope decision elsewhere in this report is
+still unresolved and this source review grants no PR/release acceptance.
+
 The first combined source review is pinned to
 `8009233f5e7c9ed98b0ea9eab8448c453219c6bf` (MENU-A/B/C).
 MENU-D source was separately inspected at `694df35e8`; its final accepted
