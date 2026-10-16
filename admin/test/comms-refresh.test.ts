@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
 import { QueryClient } from '@tanstack/react-query'
-import { retainCommsReadAfterError } from '../src/facades/comms/refresh'
+import { commsReadAccessDenied, retainCommsReadAfterError } from '../src/facades/comms/refresh'
 import { fetchCommsStages } from '../src/facades/comms/overview'
 import { customerCommsKeys } from '../src/facades/comms/keys'
 
@@ -17,6 +17,17 @@ test('only transient refresh failures preserve the same query rows', () => {
   }
   assert.equal(retainCommsReadAfterError({ ...rows, data: undefined, error: new TypeError('Network error') }), false)
   assert.equal(retainCommsReadAfterError({ ...rows, isError: false, error: null }), false)
+})
+
+test('access refusals are distinct from retryable read failures', () => {
+  for (const status of [401, 403, 404]) {
+    assert.equal(commsReadAccessDenied({ isError: true, error: new ApiClientError('Refused', undefined, status) }), true)
+  }
+  for (const status of [400, 429, 503]) {
+    assert.equal(commsReadAccessDenied({ isError: true, error: new ApiClientError('Failed', undefined, status) }), false)
+  }
+  assert.equal(commsReadAccessDenied({ isError: false, error: new ApiClientError('Refused', undefined, 403) }), false)
+  assert.equal(commsReadAccessDenied({ isError: true, error: new TypeError('Network error') }), false)
 })
 
 test('provider unavailable keeps the last stage result; removed configuration replaces it', async () => {

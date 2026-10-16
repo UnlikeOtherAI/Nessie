@@ -151,7 +151,8 @@
     "connectChannel": "Conectar un canal",
     "noMatch": "Ningún contacto coincide. La búsqueda incluye los nombres de los canales, las direcciones y los números.",
     "loadFailed": "No se pudieron cargar los contactos.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "refreshFailed": "No se pudieron actualizar los contactos. Se muestra la última lista cargada."
   },
   "suggestions": {
     "title": "Sugerencias de fusión",

@@ -105,14 +105,18 @@ test('stage pending and unavailable states use the shared menu status while othe
 test('a transient stage refresh keeps links beside Retry, while a refusal replaces them', () => {
   const input = { inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
     lifecycle: { teamId: 'product', stages: [{ key: 'lead', label: 'Lead' }] } }
-  const error = { status: 'error' as const, message: 'Stages unavailable.', retryLabel: 'Retry', onRetry: () => undefined }
+  const error = { status: 'error' as const, message: 'Couldn’t refresh stages.', retryLabel: 'Retry', onRetry: () => undefined }
   const retained = build({ ...input, inboxStageState: { ...error, retainRows: true },
     recordsStageState: { ...error, retainRows: true } })
   assert.ok(named(rows(retained, 'inbox'), 'inbox-stage:lead'))
   assert.ok(named(rows(retained, 'contacts'), 'stage:lead'))
-  const denied = build({ ...input, inboxStageState: error, recordsStageState: error })
+  const refusal = { status: 'denied' as const, message: 'You don’t have access to these stages.' }
+  const denied = build({ ...input, inboxStageState: refusal, recordsStageState: refusal })
   assert.equal(rows(denied, 'inbox').some((row) => row.id === 'inbox-stage:lead'), false)
   assert.equal(rows(denied, 'contacts').some((row) => row.id === 'stage:lead'), false)
+  const fold = items(denied, 'inbox').find((item) => item.id === 'inbox-lifecycle')
+  assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
+  assert.deepEqual(fold.children.items, [{ id: 'inbox-stages:denied', kind: 'note', tone: 'error', text: refusal.message }])
 })
 
 test('Clients keeps work destinations; configuration belongs to Admin', () => {
