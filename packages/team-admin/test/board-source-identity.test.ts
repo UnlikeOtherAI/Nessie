@@ -129,6 +129,57 @@ const seed = async (
   }
 }
 
+const seedBoundIdentityTeams = async (prisma: PrismaClient, onOrganization: (id: string) => void) => {
+  const suffix = randomUUID()
+  const externalOrgId = `uoa-org-${suffix}`
+  const organization = await prisma.organization.create({
+    data: { externalOrgId, name: null },
+  })
+  onOrganization(organization.id)
+  const createTeam = async (externalTeamId: string) => {
+    const anchor = await prisma.project.create({
+      data: { name: null, organizationId: organization.id },
+    })
+    const team = await prisma.team.create({
+      data: { externalOrgId, externalTeamId, name: null, projectId: anchor.id },
+    })
+    await prisma.project.update({ where: { id: anchor.id }, data: { teamId: team.id } })
+    const project = await prisma.project.create({
+      data: { name: `Board ${externalTeamId}`, organizationId: organization.id, teamId: team.id },
+    })
+    return { teamId: team.id, projectId: project.id }
+  }
+  const teamA = await createTeam(`uoa-team-a-${suffix}`)
+  const teamB = await createTeam(`uoa-team-b-${suffix}`)
+  const subjectA = `subject-a-${suffix}`
+  const subjectB = `subject-b-${suffix}`
+  const userA = await prisma.user.create({
+    data: { displayName: null, email: null, uoaSub: subjectA },
+  })
+  const userB = await prisma.user.create({
+    data: { displayName: null, email: null, uoaSub: subjectB },
+  })
+  await prisma.organizationPrincipal.createMany({ data: [
+    { organizationId: organization.id, uoaSub: subjectA, userId: userA.id },
+    { organizationId: organization.id, uoaSub: subjectB, userId: userB.id },
+  ] })
+  return {
+    externalOrgId,
+    organizationId: organization.id,
+    teamA,
+    teamB,
+    userAId: userA.id,
+    userBId: userB.id,
+    subjectA,
+    subjectB,
+    tenant: {
+      organizationId: organization.id,
+      provider: 'linear' as const,
+      externalTenantKey: `workspace-${suffix}`,
+    },
+  }
+}
+
 const viewerOf = (seeded: Seed, userId: string, isOrganizationAdmin = false) => ({
   isOrganizationAdmin,
   organizationId: seeded.organizationId,
@@ -209,6 +260,64 @@ runDatabaseTest('an upstream assignee is matched to a colleague by email', async
     assert.equal(task.status, 'assigned')
   } finally {
     await cleanup(prisma, seeded)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('bound source mappings use current exact-team UOA emails, not copied profile emails', async () => {
+  const prisma = new PrismaClient()
+  let organizationId: string | undefined
+  try {
+    const seeded = await seedBoundIdentityTeams(prisma, id => { organizationId = id })
+    const externalTeamA = `uoa-team-a-${seeded.tenant.externalTenantKey.slice('workspace-'.length)}`
+    const externalTeamB = `uoa-team-b-${seeded.tenant.externalTenantKey.slice('workspace-'.length)}`
+    const rosterDeps = {
+      uoaConfigured: true,
+      readTeam: async (team: { externalOrgId: string; externalTeamId: string }) => {
+        assert.equal(team.externalOrgId, seeded!.externalOrgId)
+        assert.ok([externalTeamA, externalTeamB].includes(team.externalTeamId))
+        return {
+          items: team.externalTeamId === externalTeamA
+            ? [{ uoaSub: seeded!.subjectA, email: 'current-a@example.test', status: 'ACTIVE' }]
+            : [{ uoaSub: seeded!.subjectB, email: 'current-b@example.test', status: 'ACTIVE' }],
+          meta: { hasMore: false, nextCursor: null },
+        }
+      },
+    }
+
+    const autoMatched = await autoMatchIdentitiesByEmail(prisma, seeded.tenant, [
+      { externalUserId: 'provider-a', displayName: null, email: 'CURRENT-A@example.test' },
+      // A stale local profile value must not become a match in a bound tenant.
+      { externalUserId: 'provider-b', displayName: null, email: 'stale-b@example.test' },
+    ], { teamId: seeded.teamA.teamId, rosterDeps })
+    assert.deepEqual(autoMatched.map(({ externalUserId, userId }) => ({ externalUserId, userId })), [
+      { externalUserId: 'provider-a', userId: seeded.userAId },
+    ])
+
+    // A deliberate provider-tenant mapping remains durable for Team B, but it
+    // cannot become a Team A assignee through the shared tenant key.
+    await prisma.boardSourceIdentityLink.create({ data: {
+      organizationId: seeded.organizationId,
+      provider: 'linear',
+      externalTenantKey: seeded.tenant.externalTenantKey,
+      externalUserId: 'provider-b-manual',
+      externalDisplayName: 'Provider B',
+      matchedBy: 'manual',
+      userId: seeded.userBId,
+    } })
+    const teamAProjection = await loadIdentityLinks(prisma, seeded.tenant, seeded.teamA.teamId, rosterDeps)
+    const teamBProjection = await loadIdentityLinks(prisma, seeded.tenant, seeded.teamB.teamId, rosterDeps)
+    assert.equal(teamAProjection.has('provider-b-manual'), false)
+    assert.equal(teamBProjection.get('provider-b-manual')?.userId, seeded.userBId)
+    assert.equal(await prisma.boardSourceIdentityLink.count({ where: {
+      organizationId: seeded.organizationId, externalUserId: 'provider-b-manual', userId: seeded.userBId,
+    } }), 1)
+    assert.deepEqual(await prisma.user.findMany({ where: { id: { in: [seeded.userAId, seeded.userBId] } },
+      select: { email: true, displayName: true } }), [
+      { email: null, displayName: null }, { email: null, displayName: null },
+    ])
+  } finally {
+    if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.$disconnect()
   }
 })
