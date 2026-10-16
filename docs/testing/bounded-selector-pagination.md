@@ -35,6 +35,8 @@ The focused files are:
   insertion/deletion. Exact-ID selection also checks an installation beyond
   its template's first page, the owning-template intersection, missing/invalid
   IDs, revoked channel membership and selected-team refusals before count/page.
+  Deliberately conflicting service authority fragments must also intersect,
+  rather than overwrite, organisation, primary-key, template and channel filters.
   Actor admission is supplied here, not signed or live UOA.
 - `packages/team-admin/test/task-set-pagination.test.ts`: real PostgreSQL,
   live local membership/source disclosure, empty candidate continuation and
@@ -55,7 +57,14 @@ The focused files are:
   behavior, page-local labels, server Previous, Back, remount, page-size reset,
   deleted boundaries and a retired team's late response.
 - `admin/test/workflow-summary-ui.test.tsx`: local-only mounted mutation and
-  observed run-status invalidation, without adding a background history reader.
+  observed run-status invalidation. Real QueryClient observers keep two list
+  queries, owning/unrelated histories, an unrelated trigger read and selected
+  record active. A status transition refetches only lists; Run now additionally
+  refetches its exact history once; lifecycle invalidation still reaches the
+  selected record. These are controlled cache-read counts, not HTTP timings.
+- `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
+  inside the existing family but does not include history, trigger or selected
+  record keys. It remains a render-free unit check.
 
 Run non-rendering files through the parent's `test:pagination-performance`
 Turbo task with only the affected package filters and the allocated

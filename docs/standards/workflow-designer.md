@@ -252,10 +252,14 @@ agent/service metadata reads omit it. An absent summary is unknown, including
 older servers; `null` means the entitled read found no run. The panel never
 mounts a per-row history reader to fill an omitted summary.
 
-Run now, pause/resume, cancel and retry invalidate the existing installation
-query family. An observed status change in the owning run-detail reader also
-invalidates that family. Both the former row queries and the bounded list
-inherit the application's five-minute stale time and disabled window-focus
+Installation lists have a nested `workflowKeys.installationLists` prefix inside
+the existing installation query family. Run now refreshes that list prefix and
+its exact installation history. An observed status change in the owning
+run-detail reader refreshes only the list prefix, without refetching unrelated
+histories, triggers or selected records. Existing pause/resume, cancel and retry
+retain their broader family invalidation, including selected detail reads.
+Both the former row queries and the bounded list inherit the application's
+five-minute stale time and disabled window-focus
 refetch. There is no new polling or completion event for unobserved background
 runs; those retain the existing freshness limit.
 
@@ -268,6 +272,7 @@ If the explicit installation is outside its template's current page, one
 `installationId` + `workflowTemplateId` lookup on the existing installation
 list uses `limit=1`. The shared selector schema validates both identifiers;
 the same selected-team/channel entitlement intersects the primary-key and
-owning-template predicates before count and page reads. Missing, revoked or
-mismatched selections remain missing. The selected record is never appended
+owning-template predicates with `AND` before count and page reads; an authority
+fragment cannot replace an explicit filter or organisation scope. Missing,
+revoked or mismatched selections remain missing. The selected record is never appended
 to the ordinary list page, so its pager and count retain their meaning.

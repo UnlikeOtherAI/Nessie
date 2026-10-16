@@ -122,7 +122,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     params: { workflowTemplateId: selectedTemplateId },
     paramPrefix: 'installations-',
     path: '/api/workflow-installations',
-    queryKey: workflowKeys.installations,
+    queryKey: workflowKeys.installationLists,
   })
   const installations = installationsList.items
   const requestedInstallation = useWorkflowInstallation({ installationId: selectedInstallationId,

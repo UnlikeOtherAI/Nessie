@@ -287,7 +287,7 @@ export const listWorkflowInstallations = async (
     ...(input.installationId ? { id: input.installationId } : {}),
     ...(input.channelId ? { channelId: input.channelId } : {}),
     ...(input.workflowTemplateId ? { workflowTemplateId: input.workflowTemplateId } : {}),
-    ...(input.entitlementWhere ?? {}),
+    ...(input.entitlementWhere ? { AND: [input.entitlementWhere] } : {}),
   }
   // Counted against the same filters (including the W19 entitlement
   // fragment) but before the cursor clause, exactly like listAuditLogs.
