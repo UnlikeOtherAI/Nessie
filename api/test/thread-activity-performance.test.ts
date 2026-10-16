@@ -52,15 +52,26 @@ const comparable = (result: Awaited<ReturnType<typeof exhaustiveThreadActivity>>
 })
 
 databaseTest('bounded Threads pages match an independent exhaustive disclosure oracle', { timeout: 180_000 }, async (t) => {
+  const started = performance.now()
+  const phase = (name: string) => t.diagnostic(`oracle phase ${name}: ${Math.round(performance.now() - started)}ms`)
   const prisma = new PrismaClient()
+  phase('seed started')
   const fixture = await seedThreadActivityPerformance(prisma)
-  t.after(async () => { await fixture.cleanup(); await prisma.$disconnect() })
+  t.after(async () => {
+    phase('cleanup started')
+    try { await fixture.cleanup() } finally { await prisma.$disconnect() }
+    phase('cleanup completed')
+  })
+  phase('seed completed')
   for (const userId of fixture.users.map((user) => user.id)) {
+    phase(`DM oracle started for ${userId === fixture.input.userId ? 'member' : 'admin'}`)
     assert.equal((await summarizeUnreadDirectMessages(prisma, { ...fixture.input, userId })).unreadTotal,
       await exhaustiveDirectMessageCount(prisma, { ...fixture.input, userId }))
     // Evaluate the frozen full-history oracle once for this immutable state.
     // Slice its already ordered result independently of the candidate SQL.
+    phase('frozen activity oracle started')
     const reference = await exhaustiveThreadActivity(prisma, { ...fixture.input, userId, limit: 200 })
+    phase('candidate pagination started')
     assert.equal(reference.meta.hasMore, false)
     for (const limit of [1, 25]) {
       const input = { ...fixture.input, userId, limit }
@@ -103,6 +114,7 @@ databaseTest('bounded Threads pages match an independent exhaustive disclosure o
       if (limit === 25) assert.equal(seen.size, reference.data.items.length)
     }
   }
+  phase('read, mute, follow and team changes started')
   const ownLatest = (await listThreadActivity(prisma, fixture.input)).data.items
     .find((item) => item.rootMessageId === fixture.rootIds[6])!
   assert.ok(ownLatest.recentReplies.every((reply) => reply.userId === fixture.input.userId))
@@ -137,6 +149,7 @@ databaseTest('bounded Threads pages match an independent exhaustive disclosure o
   }))
   assert.equal((await listThreadActivity(prisma, { ...fixture.input, teamId: fixture.teams[1]!.id }))
     .data.items.every((item) => fixture.channels.slice(2).some((channel) => channel.id === item.channelId)), true)
+  phase('assertions completed')
 })
 
 databaseTest('badge projections are body-free, constant-sized and fail closed for a bound identity', async (t) => {

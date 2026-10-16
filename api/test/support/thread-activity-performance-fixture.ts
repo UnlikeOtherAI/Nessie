@@ -99,6 +99,8 @@ export const seedThreadActivityPerformance = async (
       await prisma.thread.deleteMany({ where: { channel: { organizationId: organization.id } } })
       await prisma.channel.deleteMany({ where: { organizationId: organization.id } })
       await prisma.teamMember.deleteMany({ where: { teamId: { in: teams.map((team) => team.id) } } })
+      await prisma.project.updateMany({ where: { id: { in: projects.map((project) => project.id) } },
+        data: { teamId: null } })
       await prisma.team.deleteMany({ where: { id: { in: teams.map((team) => team.id) } } })
       await prisma.project.deleteMany({ where: { id: { in: projects.map((project) => project.id) } } })
       await prisma.organization.delete({ where: { id: organization.id } })
