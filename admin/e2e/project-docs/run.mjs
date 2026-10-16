@@ -63,6 +63,8 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+    await page.getByText('Nothing here yet.', { exact: true }).waitFor()
+    assert.equal(await page.getByText(/use New/).count(), 0, 'read-only emptiness never names an unavailable action')
     await page.screenshot({ path: resolve(output, `readonly-${width}.png`) })
     assert.deepEqual(errors, [])
     await context.close()
