@@ -64,6 +64,7 @@ const seed = async (
   // assigned to them, but cannot edit the board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `dispatch-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
   })
