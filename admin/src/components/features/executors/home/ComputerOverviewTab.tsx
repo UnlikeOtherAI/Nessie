@@ -58,7 +58,9 @@ export const ComputerOverviewTab = ({
       : t('overview.whoOwner', { owner: sharing?.owner })
   const projects = sharing?.projects.length
     ? t('overview.whoProjects', {
-      names: sharing.projects.map((entry) => entry.name ?? words.privateProject()).join(', '),
+      names: sharing.projects.map((entry) => entry.nameRedacted
+        ? words.privateProject()
+        : entry.name ?? words.projectUnavailable()).join(', '),
     }) : ''
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

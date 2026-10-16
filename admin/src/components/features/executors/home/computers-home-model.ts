@@ -18,7 +18,7 @@ export type ComputerAccess =
   | { kind: 'yours' }
   | { by: string; kind: 'person' }
   | { kind: 'team' }
-  | { kind: 'project'; name: string | null }
+  | { kind: 'project'; name: string | null; nameRedacted: boolean }
 
 export type ComputerSummary = {
   access: ComputerAccess
