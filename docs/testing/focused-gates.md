@@ -72,6 +72,11 @@ on admin through Turbo. Run the headless `test:e2e:read-cache` journey after
 changes to cache activation or reload behavior. Team picker and UOA team-create
 dialog behavior use `test:identity-consumers` and `test:ui:identity-consumers`;
 run the headless tenant/team destination flow when those user journeys change.
+API `/me`, live user directories, refresh-bound roster consumption, and project
+grants against exact UOA team membership use `test:identity-readers-delivery`
+through Turbo on API. Nullable project labels in computer sharing preserve the
+unavailable state in `test:identity-consumers`; run the existing headless
+executor sharing journey for the edited overview and People tabs.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate

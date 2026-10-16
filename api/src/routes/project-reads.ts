@@ -22,7 +22,9 @@ import {
 
 import { ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
 import type { RouteDeps } from './types.js'
+import { sendMemberManagementError } from './member-management-errors.js'
 
 const toProjectRecord = mapProjectRecord
 
@@ -35,7 +37,7 @@ const liveBoundPeople = async (
   })
   if (!organization?.externalOrgId) return null
   const identity = actorContext.actionContext.uoaIdentity
-  if (!identity) return []
+  if (!identity) throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
   return listLiveTeamPeopleWithNames(prisma, {
     organizationId: actorContext.tenant.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
@@ -57,7 +59,7 @@ const refreshDirectoryPeople = async (
       const person = byId.get(member.userId)
       return person ? [{
         avatarAttachmentId: null,
-        avatarUrl: null,
+        avatarUrl: person.avatarImageUrl,
         displayName: person.displayName,
         userId: member.userId,
       }] : []
@@ -118,7 +120,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }, query)
-    const entries = await refreshDirectoryPeople(prisma, actorContext, page.data)
+    let entries: ProjectDirectoryEntry[]
+    try {
+      entries = await refreshDirectoryPeople(prisma, actorContext, page.data)
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries), page.meta)
   })
 
@@ -145,7 +153,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         query: query.query,
       },
     )
-    const refreshed = await refreshDirectoryPeople(prisma, actorContext, entries)
+    let refreshed: ProjectDirectoryEntry[]
+    try {
+      refreshed = await refreshDirectoryPeople(prisma, actorContext, entries)
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(refreshed))
   })
 
@@ -204,7 +218,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     // Deactivated people are dropped: a `ProjectMember` row outlives the
     // person's access, and a name on a list is a disclosure of its own.
-    const livePeople = await liveBoundPeople(prisma, actorContext)
+    let livePeople: Awaited<ReturnType<typeof liveBoundPeople>>
+    try {
+      livePeople = await liveBoundPeople(prisma, actorContext)
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     const activeIds = livePeople === null
       ? new Set((await prisma.organizationMember.findMany({
           where: { organizationId: actorContext.tenant.organizationId, deactivatedAt: null },
@@ -222,7 +242,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         userId: parseUserId(member.userId),
       } : {
         avatarAttachmentId: null,
-        avatarUrl: null,
+        avatarUrl: live?.avatarImageUrl ?? null,
         displayName: live?.displayName ?? null,
         userId: parseUserId(member.userId),
       }]

@@ -1,5 +1,5 @@
 import type { PrismaClient, User } from '@prisma/client'
-import { enterOrganizationWideTeam, resolveTeamProject } from '@nessie/team-admin'
+import { enterOrganizationWideTeam, resolveProjectAccess, resolveTeamProject } from '@nessie/team-admin'
 
 import type { SessionTokenClaims } from '../auth/session.js'
 import { rememberEnteredOrganizationWideTeam } from './auth-session-registry.js'
@@ -123,9 +123,17 @@ export const switchActorContext = async (
   }
 
   const teamAnchorProject = projectId === team?.projectId
-  const requiresProjectGrant = !targetIsUoaBound || !teamAnchorProject
+  const boundProjectAccess = targetIsUoaBound && !teamAnchorProject
+    ? await resolveProjectAccess(prisma, {
+      isOrganizationAdmin: input.currentRoles.some(role => role === 'owner' || role === 'admin'),
+      organizationId,
+      teamId,
+      userId,
+    }, projectId)
+    : null
+  const requiresLocalProjectGrant = !targetIsUoaBound
   const [projectMember, teamMember] = await Promise.all([
-    requiresProjectGrant
+    requiresLocalProjectGrant
       ? prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } })
       : Promise.resolve(null),
     targetIsUoaBound
@@ -133,7 +141,8 @@ export const switchActorContext = async (
       : prisma.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } } }),
   ])
   if (!project || project.deletedAt || project.organizationId !== organizationId || !team || !ownership
-    || (requiresProjectGrant && !projectMember)
+    || (requiresLocalProjectGrant && !projectMember)
+    || (boundProjectAccess !== null && boundProjectAccess !== 'full')
     || (!targetIsUoaBound && !teamMember)) {
     throw new ActorContextSwitchError(
       'NOT_A_MEMBER',

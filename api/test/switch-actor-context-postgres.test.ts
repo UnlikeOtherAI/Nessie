@@ -309,6 +309,24 @@ dbTest('a UOA team grant does not open another private project in that team', as
       teamId: externalTeamId,
       tokenVersion: 0,
     }
+    const anchorSession = await switchTo(prisma, fixture, {
+      providerType: 'uoa', uoaIdentity: identity,
+    })
+    assert.equal(anchorSession.session.claims.proj, fixture.projectId,
+      'the UOA team anchor does not require its retired ProjectMember projection')
+    const publicProject = await prisma.project.create({
+      data: {
+        name: `public-${randomUUID()}`,
+        organizationId: fixture.organizationId,
+        teamId: fixture.teamId,
+        visibility: 'public',
+      },
+    })
+    const publicSession = await switchTo(prisma, fixture, {
+      providerType: 'uoa', uoaIdentity: identity, projectId: publicProject.id,
+    })
+    assert.equal(publicSession.session.claims.proj, publicProject.id,
+      'public projects use the canonical project-access decision inside the selected team')
     await assert.rejects(
       switchTo(prisma, fixture, { providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id }),
       (error: unknown) => error instanceof ActorContextSwitchError && error.code === 'NOT_A_MEMBER',

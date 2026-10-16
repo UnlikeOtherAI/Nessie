@@ -3,6 +3,7 @@ import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isOpenMentionChannel } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { UoaRosterIdentityError } from './uoa-org-roster.js'
 
 /**
  * Before a draft that @mentions people is sent, the composer asks which of
@@ -82,7 +83,9 @@ export const resolveChannelMentionAudience = async (
   let activeIds: Set<string>
   if (organization?.externalOrgId) {
     const uoaIdentity = actorContext.actionContext.uoaIdentity
-    if (!uoaIdentity) return none
+    if (!uoaIdentity) {
+      throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
+    }
     const people = await listLiveTeamPeopleWithNames(prisma, {
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

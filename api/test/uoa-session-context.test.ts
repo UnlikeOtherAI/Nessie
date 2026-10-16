@@ -253,9 +253,17 @@ const resolveContext = (fake: FakeBindingPrisma, identity = IDENTITY) =>
 const advanceContext = (
   fake: FakeBindingPrisma,
   input: Parameters<typeof advanceUoaLocalSessionBinding>[1],
-) => advanceUoaLocalSessionBinding(fake.asClient(), {
-  ...input,
-  readTeamPeople: fake.readTeamPeople,
+) => advanceUoaLocalSessionBinding(fake.asClient(), input, fake.readTeamPeople)
+
+const preparedRoster = async (fake: FakeBindingPrisma, identity = IDENTITY) => ({
+  organizationId: '00000000-0000-4000-8000-000000000040',
+  people: await fake.readTeamPeople(fake.asClient(), {
+    organizationId: '00000000-0000-4000-8000-000000000040',
+    teamId: '00000000-0000-4000-8000-000000000020',
+    userId: USER_ID,
+    uoaIdentity: identity,
+  }),
+  teamId: '00000000-0000-4000-8000-000000000020',
 })
 
 test('resolves the exact UOA-bound Nessie team and live role', async () => {
@@ -346,7 +354,8 @@ test('an ordinary refresh adopts a successor that drifted to another team', asyn
 
   const context = await advanceUoaLocalSessionBindingInTransaction(
     fake.asClient() as never,
-    { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID, readTeamPeople: fake.readTeamPeople },
+    { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID,
+      preparedBindingRoster: await preparedRoster(fake, nextIdentity) },
   )
 
   // The local binding is re-derived from the successor's own team and the
@@ -372,7 +381,8 @@ test('an adopted team that maps to no local team still fails closed', async () =
   await assert.rejects(
     advanceUoaLocalSessionBindingInTransaction(
       fake.asClient() as never,
-      { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID },
+      { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID,
+        preparedBindingRoster: await preparedRoster(fake, nextIdentity) },
     ),
     UoaLocalSessionBindingError,
   )

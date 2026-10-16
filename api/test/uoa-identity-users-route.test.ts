@@ -5,7 +5,8 @@ import Fastify from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { LiveTeamPersonWithName } from '@nessie/team-admin'
 
-import { registerUserRoutes } from '../src/routes/users.js'
+import { UserRecordSchema } from '../src/contracts/users-presence.js'
+import { registerUserDirectoryRoute } from '../src/routes/users-directory.js'
 import {
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
@@ -34,7 +35,7 @@ const member: LiveTeamPersonWithName = {
   userId,
 }
 
-const boundUser = (uoaSub: string | null = member.uoaSub) => ({
+const boundUser = (uoaSub: string | null = 'uoa-user') => ({
   channelMembers: [{ channelId }],
   createdAt: timestamp,
   id: userId,
@@ -56,12 +57,25 @@ const unboundUser = {
   updatedAt: timestamp,
 }
 
+type DirectoryFixtureUser = {
+  avatarAttachmentId?: string | null
+  avatarUrl?: string | null
+  channelMembers: { channelId: string }[]
+  createdAt: Date
+  displayName?: string | null
+  email?: string | null
+  id: string
+  organizationMembers?: { deactivatedAt: Date | null; role: string }[]
+  statuses?: unknown[]
+  updatedAt: Date
+}
+
 type AppOptions = {
   people?: () => Promise<LiveTeamPersonWithName[]>
   externalId?: string | null
   hasIdentity?: boolean
   owner?: boolean
-  users?: unknown[]
+  users?: DirectoryFixtureUser[]
 }
 
 const makeApp = async (options: AppOptions = {}) => {
@@ -75,35 +89,52 @@ const makeApp = async (options: AppOptions = {}) => {
       ...(options.hasIdentity === false ? {} : { uoaIdentity: identity }),
     },
   }
-  const prisma = {
-    organization: {
-      findUnique: async () => ({ externalOrgId: options.externalId === undefined
-        ? externalOrgId
-        : options.externalId }),
-    },
-    user: {
-      findMany: async () => {
-        userReads += 1
-        return options.users ?? [boundUser()]
-      },
-    },
-  }
-  const readTeamPeople = async () => {
+  const toRecord = (source: DirectoryFixtureUser, person?: LiveTeamPersonWithName) =>
+    UserRecordSchema.parse({
+      activeStatus: null,
+      channelIds: source.channelMembers.map(({ channelId }) => channelId),
+      createdAt: source.createdAt.toISOString(),
+      ...(source.displayName !== undefined ? { displayName: source.displayName } : {}),
+      ...(source.email !== undefined ? { email: source.email } : {}),
+      ...(source.organizationMembers?.[0]?.deactivatedAt
+        ? { deactivatedAt: source.organizationMembers[0].deactivatedAt.toISOString() }
+        : {}),
+      id: source.id,
+      ...(person ? {
+        displayName: person.displayName,
+        email: person.email,
+        role: person.orgRole,
+      } : { role: source.organizationMembers?.[0]?.role ?? 'member' }),
+      updatedAt: source.updatedAt.toISOString(),
+    })
+  const readPeople = async () => {
     rosterCalls += 1
-    return options.people ? options.people() : [member]
+    const people = options.people ? await options.people() : [member]
+    if (people.length === 0) return []
+    userReads += 1
+    const users = options.users ?? [boundUser()]
+    const byId = new Map(users.map((source) => [source.id, source]))
+    return people.flatMap((person) => {
+      const source = byId.get(person.userId) ?? {
+        channelMembers: [{ channelId }],
+        createdAt: timestamp,
+        id: person.userId,
+        updatedAt: timestamp,
+      }
+      return [toRecord(source, person)]
+    })
+  }
+  const readLocalUsers = async () => {
+    userReads += 1
+    return (options.users ?? [unboundUser]).map((source) => toRecord(source))
   }
   const app = Fastify({ logger: false })
-  registerUserRoutes(app, {
-    MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
-    prisma,
+  registerUserDirectoryRoute(app, {
     requireActorContext: () => actorContext,
-    requireOrgAdmin: (_context, reply) => {
-      if (options.owner !== false) return true
-      reply.code(403).send({ error: { code: 'OWNER_REQUIRED', message: 'Owner access required' } })
-      return false
-    },
-    resolveMembershipRole: (role: string) => role,
-  } as never, readTeamPeople)
+    isUoaBound: async () => options.externalId !== null,
+    readBoundUsers: readPeople,
+    readLocalUsers,
+  })
   await app.ready()
   return {
     app,
@@ -155,9 +186,9 @@ test('bound member receives the directory view of every colleague', async () => 
     people: async () => [viewerMember, ownerMember],
     owner: false,
     users: [
-      { ...boundUser(viewerMember.uoaSub), channelMembers: [{ channelId }] },
+      { ...boundUser('uoa-viewer'), channelMembers: [{ channelId }] },
       {
-        ...boundUser(ownerMember.uoaSub),
+        ...boundUser('uoa-owner'),
         channelMembers: [{ channelId }, { channelId: privateChannelId }],
         id: otherUserId,
       },

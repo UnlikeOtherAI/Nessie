@@ -342,7 +342,10 @@ export const buildMeResponse = async (
       })
     : null
   let currentProfile: {
-    displayName: string | null; email: string | null; orgRole: string | null
+    avatarImageUrl: string | null
+    displayName: string | null
+    email: string | null
+    orgRole: string | null
   } | null = null
   if (claims.providerType === 'uoa') {
     const identity = claims.uoaIdentity
@@ -356,6 +359,7 @@ export const buildMeResponse = async (
         const person = people.find((entry) => entry.userId === user.id)
         if (person) {
           currentProfile = {
+            avatarImageUrl: person.avatarImageUrl,
             displayName: person.displayName,
             email: person.email,
             orgRole: person.orgRole,
@@ -421,7 +425,9 @@ export const buildMeResponse = async (
       id: parseUserId(user.id),
       email: currentProfile?.email ?? (claims.providerType === 'uoa' ? null : user.email),
       displayName: currentProfile?.displayName ?? (claims.providerType === 'uoa' ? null : user.displayName),
-      avatarUrl: claims.providerType === 'uoa' ? undefined : user.avatarUrl ?? undefined,
+      avatarUrl: claims.providerType === 'uoa'
+        ? currentProfile?.avatarImageUrl ?? undefined
+        : user.avatarUrl ?? undefined,
       avatarAttachmentId: claims.providerType === 'uoa' ? undefined : user.avatarAttachmentId ?? undefined,
       pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
       roleIds: claims.providerType === 'uoa' ? (activeRole ? [activeRole] : [])

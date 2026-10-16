@@ -40,6 +40,7 @@ export const useComputerWords = () => {
       access.kind === 'yours' ? t('access.yours')
         : access.kind === 'person' ? t('access.person', { name: access.by })
           : access.kind === 'team' ? t('access.team', { team: teamName })
-            : t('access.project', { project: access.name }),
+            : t('access.project', { project: access.name ?? t('access.privateProject') }),
+    privateProject: () => t('access.privateProject'),
   }
 }

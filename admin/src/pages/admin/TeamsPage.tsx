@@ -60,7 +60,9 @@ export const TeamsPage = () => {
                     {team.organizationWide ? <span className="block text-xs text-[color:var(--tx3)]">
                       {t('adminPages.everyoneInOrganization')}
                     </span> : team.memberCount === undefined ? null : <span className="block text-xs text-[color:var(--tx3)]">
-                      {t('adminPages.memberCount', { count: team.memberCount })}
+                      {team.memberCount === null
+                        ? t('adminPages.memberCountUnavailable')
+                        : t('adminPages.memberCount', { count: team.memberCount })}
                     </span>}
                   </div>
                 </div>

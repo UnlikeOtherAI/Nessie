@@ -15,6 +15,7 @@ import {
   listLiveTeamPeopleWithNames,
   mapChannelRecord,
 } from '@nessie/team-admin'
+import { UoaRosterIdentityError } from './uoa-org-roster.js'
 
 /**
  * Reading ONE channel, including one the caller is not in.
@@ -117,7 +118,9 @@ const materialiseRoster = async (
   })
   if (organization?.externalOrgId) {
     const uoaIdentity = viewer.actorContext?.actionContext.uoaIdentity
-    if (!uoaIdentity) return []
+    if (!uoaIdentity) {
+      throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
+    }
     const people = await listLiveTeamPeopleWithNames(prisma, {
       organizationId: viewer.organizationId,
       teamId: viewer.teamId,
@@ -128,7 +131,7 @@ const materialiseRoster = async (
       const live = liveById.get(member.userId)
       return live ? [{
         avatarAttachmentId: null,
-        avatarUrl: null,
+        avatarUrl: live.avatarImageUrl,
         displayName: live.displayName,
         userId: parseUserId(member.userId),
       }] : []

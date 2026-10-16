@@ -3,7 +3,11 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { UoaRefreshBindingError } from './refresh-token-uoa.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
-import { advanceUoaLocalSessionBindingInTransaction } from './uoa-session-context.js'
+import {
+  advanceUoaLocalSessionBindingInTransaction,
+  prepareUoaLocalSessionBindingRoster,
+  UoaLocalSessionBindingError,
+} from './uoa-session-context.js'
 import { syncUoaDirectoryAfterSessionCommit } from './uoa-session-context.js'
 import {
   refreshUoaSession,
@@ -136,11 +140,29 @@ export const createUoaRefreshCallbacks = (
     const savedLocale = await readUoaLocale(input.accessToken)
     return typeof savedLocale === 'string' ? { locale: savedLocale } : {}
   },
+  prepareUoaSessionBinding: async (input: {
+    nextIdentity: UoaSessionIdentity
+    previousIdentity: UoaSessionIdentity
+    userId: string
+  }) => prepareUoaLocalSessionBindingRoster(prisma, {
+    identity: input.nextIdentity,
+    previousIdentity: input.previousIdentity,
+    userId: input.userId,
+  }),
   advanceUoaSessionBinding: async (
-    input: Parameters<typeof advanceUoaLocalSessionBindingInTransaction>[1],
+    input: Omit<Parameters<typeof advanceUoaLocalSessionBindingInTransaction>[1], 'preparedBindingRoster'>
+      & { preparedBindingRoster?: Parameters<typeof advanceUoaLocalSessionBindingInTransaction>[1]['preparedBindingRoster'] },
     transaction: Parameters<typeof advanceUoaLocalSessionBindingInTransaction>[0],
   ) => {
-    await advanceUoaLocalSessionBindingInTransaction(transaction, input)
+    if (!input.preparedBindingRoster) {
+      throw new UoaLocalSessionBindingError(
+        'The UnlikeOtherAI session roster was not prepared before the refresh transaction.',
+      )
+    }
+    await advanceUoaLocalSessionBindingInTransaction(transaction, {
+      ...input,
+      preparedBindingRoster: input.preparedBindingRoster,
+    })
   },
   afterUoaSessionBinding: async (input: {
     nextIdentity: UoaSessionIdentity

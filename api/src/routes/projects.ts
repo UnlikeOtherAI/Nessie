@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import {
   createProjectForUser,
   deleteProject,
@@ -20,6 +21,7 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { sendMemberManagementError } from './member-management-errors.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
 
@@ -33,12 +35,9 @@ const toProjectRecord = mapProjectRecord
  *
  * One kind of project is not Nessie's: the anchor project `createTeamEnvironment`
  * fabricates for a UOA-bound team (`Team.projectId`). Sign-in writes its
- * `ProjectMember` rows from the verified team membership
- * (`ensureTeamMemberships`), re-projects their role (`projectUoaRoles`) and
- * removes them when UOA withdraws the team (`reconcileUoaAuthority`).
- * A local write there would fight that projection — a removal undone at the next
- * login, an addition surviving as a second authority UOA never granted — so it
- * is refused, and the team's membership is the place to change it.
+ * `ProjectMember` is removed as a grant for this anchor; the live team binding
+ * is its access proof. A local write there would invent membership UOA never
+ * granted, so it is refused and the team's membership is changed at UOA.
  */
 const projectMembershipSelect = {
   id: true,
@@ -338,14 +337,38 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // `userId` is raw request body. Confirm it is an active member of this
     // organisation so a foreign-tenant or deactivated id cannot be written into
     // the membership table.
-    const targetIsOrgMember = await prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: actorContext.tenant.organizationId,
-        userId: body.userId,
-      },
+    const organization = await prisma.organization.findUnique({
+      where: { id: actorContext.tenant.organizationId },
+      select: { externalOrgId: true },
     })
-    if (targetIsOrgMember === 0) {
+    let targetIsInScope = false
+    if (organization?.externalOrgId) {
+      const identity = actorContext.actionContext.uoaIdentity
+      if (!identity) {
+        sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', 'Sign in with UnlikeOtherAI to verify team access.')
+        return reply
+      }
+      try {
+        const people = await listLiveTeamPeopleWithNames(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          uoaIdentity: identity,
+        })
+        targetIsInScope = people.some((person) => person.userId === body.userId)
+      } catch (error) {
+        if (sendMemberManagementError(request, reply, error, 'team')) return reply
+        throw error
+      }
+    } else {
+      targetIsInScope = await prisma.organizationMember.count({
+        where: {
+          deactivatedAt: null,
+          organizationId: actorContext.tenant.organizationId,
+          userId: body.userId,
+        },
+      }) > 0
+    }
+    if (!targetIsInScope) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'User is not a member of this organization')
       return reply
     }
