@@ -29,6 +29,12 @@ request admission, body-free summaries and SQL/JavaScript predicate equivalence.
 Run the UI memoization/provider-lifetime files with the existing local `test:ui`
 runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
 
+The independent channel/board tranche uses `test:directory-board-performance`
+through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
+It covers unread/recency query equivalence, run-derived record batches, selected
+team and grant boundaries, board placement and hierarchy reads. It contains no
+browser or React-rendering tests. See [the channel/board evaluation](channel-directory-and-board-performance.md).
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
