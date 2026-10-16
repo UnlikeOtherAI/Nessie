@@ -11,11 +11,12 @@ dbTest('each listed computer says how its reader reaches it, naming only what th
   const team = await prisma.team.findFirstOrThrow({ where: { projectId: world.projectId } })
   try {
     await prisma.project.update({ where: { id: world.projectId }, data: { teamId: team.id, name: 'Website relaunch' } })
-    await prisma.teamMember.createMany({ data: [
-      { teamId: team.id, userId: world.adminId, role: 'owner' },
-      { teamId: team.id, userId: world.holderId, role: 'admin' },
-      { teamId: team.id, userId: world.memberId, role: 'member' },
-    ] })
+    await prisma.teamMember.update({
+      where: { teamId_userId: { teamId: team.id, userId: world.adminId } }, data: { role: 'owner' },
+    })
+    await prisma.teamMember.update({
+      where: { teamId_userId: { teamId: team.id, userId: world.holderId } }, data: { role: 'admin' },
+    })
     const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
     const authorize = async (_tx: Parameters<Parameters<typeof updateExecutorSharing>[4]>[0], input:
       Parameters<Parameters<typeof updateExecutorSharing>[4]>[1]) => {
