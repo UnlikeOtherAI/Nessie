@@ -35,7 +35,7 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
   const organizationId = organization?.id
   useEffect(() => {
     if (organization) {
-      setName(organization.name)
+      setName(organization.name ?? '')
     }
     // `organization` is read at this render, never a dependency — see above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,9 +54,10 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
   const commit = () => {
     if (!organization) return
     const next = name.trim()
-    // An organisation always has a name: an emptied field goes back to the one it has.
+    // An empty field returns to the verified label when one is available. A
+    // UOA label may be unavailable while the directory cache is cold.
     if (!next || next === organization.name) {
-      if (!next) setName(organization.name)
+      if (!next) setName(organization.name ?? '')
       return
     }
     setName(next)
@@ -87,7 +88,7 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') commit()
                   }}
-                  placeholder={t('organization.organisationName')}
+                  placeholder={organization?.name ?? t('settingsGate.scopeUnavailable')}
                   value={name}
                 />
               </FormField>

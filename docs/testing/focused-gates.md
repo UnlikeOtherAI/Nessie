@@ -75,11 +75,22 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 UOA identity attribution backfill and the product-FK cutover use
 `NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
 test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
-dedicated scratch database: the test creates two isolated schemas, migrates one
-successfully and one through the expected ambiguous-subject refusal, then drops
-both schemas. It verifies bound profile erasure from pre-migration NOT NULL
-columns, unbound local retention, anchor stability across the FK migration,
-and tenant/subject immutability.
+dedicated scratch database: one isolated schema covers a successful Prisma
+upgrade, an ambiguous-subject preflight refusal, and a deliberately orphaned
+attribution that must roll back the multi-statement FK cutover. It verifies bound profile
+erasure from pre-migration NOT NULL columns, unbound local retention, anchor
+stability, tenant/subject immutability, restoration of earlier FKs and product
+rows after a later FK refusal, and that bound UOA labels are cleared while local
+team names and Nessie-owned project names are preserved. The hierarchy-name
+case starts from pre-cutover NOT NULL name columns, verifies they accept NULL,
+rejects bound label rewrites and binding a named project as a team anchor, and
+preserves genuine names even when legacy `Team.project_id` references them.
+`organization-rename-uoa.test.ts` checks that accepted
+organization renames update only the bounded UOA directory and that a cold
+directory returns a null label. The team-admin project-structure database test
+checks directory labels hydrate bound teams and cold misses remain null through
+`DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
+--filter=@nessie/team-admin`.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

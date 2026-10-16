@@ -1,9 +1,11 @@
 # UOA identity authority migration
 
-Status: foundation implemented; A01 remains open until every bound reader and
-writer is cut over and UOA-derived membership rows are removed. The personal-
-inference implementation reads only stable UOA references and live API-backed
-authority. It must not depend on durable profile or membership copies.
+Status: identity/attribution foundation and hierarchy-label cleanup are
+implemented. A01 remains open until every bound reader and writer is cut over,
+UOA-derived membership/role rows stop being written and are removed, and bound
+hierarchy access has no durable projection. The personal-inference
+implementation reads only stable UOA references and live API-backed authority.
+It must not depend on durable profile, membership, role, or hierarchy copies.
 
 The foundation changes `User.email` and `User.displayName` to nullable local-only
 fields, removes UOA profile writes and the profile mirror service, and resolves
@@ -28,14 +30,31 @@ proof.
 Product-owned foreign keys now target that anchor, preserving owner and actor
 attribution when UOA membership changes. The cutover covers agents, model
 subscriptions, scoped settings, cloud browser connections, browser cookie
-imports, agent browser principals and logins, mailbox connections, personal
-browser access grants, and local inference custodians. These relations preserve
-attribution only and do not grant access.
+imports, agent browser principals and logins, mailbox connections, and local
+inference custodians. These relations preserve attribution only and do not
+grant access. The historical browser personal-access-grant table was dropped
+before this cutover and is not in the current FK inventory.
 
-Remaining work removes bound-mode membership and hierarchy projections after
-all API, worker, job, realtime, display and UI readers move to the canonical UOA
-API boundaries. The `organization_members` table and its role/deactivation
-consumers are still present; the attribution FK cutover does not remove them.
+Bound organization, team, and team-anchor project names are nullable and contain
+no copied or generated fallback label. The hierarchy-name migration clears
+previous UOA names while preserving unbound names and genuinely Nessie-owned
+project names. Login, token refresh, and rename return UOA's live names or keep
+them in the bounded in-memory directory cache; a cold cache never reconstructs
+the provider directory from local membership rows. The same migration is
+registered as deploy-incompatible because old API replicas require and rewrite
+copied labels during the migration window. Bound consumers must return an
+explicit unavailable result when no live or fresh cached UOA label exists.
+Database checks prevent bound organization/team labels from being written
+again; triggers also prevent a bound team's anchor project from reacquiring a
+copied label while preserving names on genuine Nessie projects.
+
+Remaining work removes bound-mode membership and role projections after all
+API, worker, job, realtime, display and UI readers move to the canonical UOA
+API boundaries. The `organization_members`, `team_members`, and UOA-derived
+`project_members` rows and their consumers are still present; the attribution
+FK cutover and label cleanup do not remove them. `organizationWide` also still
+needs an explicit upstream authority contract before local projection can be
+removed.
 The attribution anchor must survive membership removal for product and audit
 records, but its existence never grants access. Genuine Nessie-owned project
 grants remain independent and must be preserved.

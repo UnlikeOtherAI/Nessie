@@ -138,5 +138,13 @@
   {
     "migration": "20261015184000_drop_inert_crm_suggestion_preference",
     "reason": "Drops the CRM suggestion preference table and created_automatically column selected by the previous generated client. Drain old API and worker replicas before this migration to prevent P2022 failures during the switch."
+  },
+  {
+    "migration": "20261016100000_organization_principal_attribution",
+    "reason": "Clears bound-user email/display_name and local credentials after dropping profile nullability. Previous API clients still serialize those fields as required and would fail on bound-user reads, so drain old API replicas before migration."
+  },
+  {
+    "migration": "20261016120000_remove_uoa_hierarchy_name_copies",
+    "reason": "Clears nullable bound organization/team/anchor-project names. Previous API replicas still require and write UOA directory names during login, refresh and rename, so drain old API replicas before migration."
   }
 ]

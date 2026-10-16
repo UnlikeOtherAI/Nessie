@@ -82,15 +82,8 @@ test('account-link sync updates every first-party product under one transaction'
   clearUoaTeamDirectoryCache()
   const persistedMetadata: Array<Record<string, unknown>> = []
   const statements: string[] = []
-  const orgNameWrites: Array<{ where: unknown; data: unknown }> = []
   let transactionCalls = 0
   const prisma = {
-    organization: {
-      updateMany: async (input: { where: unknown; data: unknown }) => {
-        orgNameWrites.push(input)
-        return { count: 1 }
-      },
-    },
     $queryRaw: async (query: unknown) => {
       assert.match(sqlText(query), /ORDER BY "slug" ASC/)
       return [{ slug: 'deep-water' }, { slug: 'nessie' }]
@@ -130,12 +123,8 @@ test('account-link sync updates every first-party product under one transaction'
     readUoaTeamDirectory(syncInput.userId),
     syncInput.teamDirectory,
   )
-  // Organization.name is a non-authoritative mirror of UOA's orgName: the
-  // directory-carried name is written onto the matching externalOrgId row.
-  assert.deepEqual(orgNameWrites, [{
-    where: { externalOrgId: 'uoa-org', name: { not: 'Example organization' } },
-    data: { name: 'Example organization' },
-  }])
+  // The verified directory remains in memory only; this path writes no
+  // provider-owned organization or team labels to durable rows.
   clearUoaTeamDirectoryCache()
   for (const statement of statements) {
     assert.match(statement, /"uoa_sub" = EXCLUDED\."uoa_sub"/)

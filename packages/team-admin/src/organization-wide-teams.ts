@@ -133,7 +133,7 @@ export const createTeamEnvironmentInTransaction = async (
   input: {
     externalOrgId?: string | null
     externalTeamId?: string | null
-    name: string
+    name: string | null
     organizationId: string
     organizationWide?: boolean
   },

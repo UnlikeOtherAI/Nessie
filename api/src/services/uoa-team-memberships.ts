@@ -39,13 +39,14 @@ const TEAM_READ_CONCURRENCY = 4
 export type BoundTeam = {
   externalTeamId: string
   id: string
-  name: string
 }
 
 export type UoaTeamMembershipInput = {
   externalOrgId: string
   identity: UoaSessionIdentity
   teams: readonly BoundTeam[]
+  /** Labels from the actor's verified bounded UOA directory; absent means unavailable. */
+  labels?: ReadonlyMap<string, string>
 }
 
 type TeamPage = UoaRosterPage<TeamMemberRecord, unknown>
@@ -154,12 +155,16 @@ export const createUoaTeamMembershipDirectory = (
         for (const member of rosters[index] ?? []) {
           if (member.status === 'REMOVED') continue
           const teams = memberships.get(member.uoaSub) ?? []
-          teams.push({ id: team.id, name: team.name, ...(member.teamRole ? { role: member.teamRole } : {}) })
+          teams.push({
+            id: team.id,
+            name: input.labels?.get(team.externalTeamId) ?? null,
+            ...(member.teamRole ? { role: member.teamRole } : {}),
+          })
           memberships.set(member.uoaSub, teams)
         }
       })
     }
-    for (const teams of memberships.values()) teams.sort((left, right) => left.name.localeCompare(right.name))
+    for (const teams of memberships.values()) teams.sort((left, right) => left.id.localeCompare(right.id))
     return memberships
   }
 
@@ -168,9 +173,11 @@ export const createUoaTeamMembershipDirectory = (
       // The team list is part of the key: a team materialised, renamed or
       // removed locally is a different question.
       const teamsKey = [...input.teams]
-        .map((team) => `${team.id}:${team.externalTeamId}:${team.name}`)
+        .map((team) => `${team.id}:${team.externalTeamId}`)
         .sort()
         .join('\u0001')
+        + '\u0002'
+        + [...(input.labels ?? new Map())].map(([id, label]) => `${id}:${label}`).sort().join('\u0001')
       return cache.read(
         liveCacheKey(input.externalOrgId, input.identity, teamsKey),
         input.externalOrgId,
