@@ -140,7 +140,16 @@ export type WebsiteChatSeen = z.infer<typeof WebsiteChatSeenSchema>
 /** What the admin page reads: the whole widget, with its revision for autosave patches. */
 export const WebsiteChatWidgetSchema = z.object({
   endpointId: z.string().uuid(),
-  /** The public key the snippet carries: `wc_` + 24 url-safe characters. Not a secret; rotating it retires old embeds. */
+  /** The channel's name, renamed from the page's title. */
+  label: z.string().min(1),
+  /** The endpoint's team, for the panel's header in the preview. */
+  teamName: z.string(),
+  /** The organisation's built-in Support agent, the one-press responder; null where the blueprint is absent. */
+  supportAgent: z.object({ agentId: z.string().uuid(), name: z.string() }).strict().nullable(),
+  /**
+   * The public key the snippet carries: `wc_` + 24 url-safe characters. Not a
+   * secret; rotating it retires old embeds.
+   */
   key: z.string().min(1),
   /** The one script URL to embed, derived from the API's public origin. */
   scriptUrl: z.string().url(),
@@ -157,6 +166,7 @@ export type WebsiteChatWidget = z.infer<typeof WebsiteChatWidgetSchema>
 /** One autosave patch: whatever changed, with the revision the page last read. */
 export const WebsiteChatWidgetPatchSchema = z.object({
   revision: z.number().int().min(0),
+  label: z.string().trim().min(1).max(80).optional(),
   appearance: WebsiteChatAppearanceSchema.partial().optional(),
   intake: WebsiteChatIntakeSchema.partial().optional(),
   limits: WebsiteChatLimitsSchema.partial().optional(),
