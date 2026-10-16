@@ -22,6 +22,7 @@ import {
 } from './uoa-request-authorization.js'
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from './request-uoa-read.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
+import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
@@ -128,6 +129,13 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       let authorization: Awaited<ReturnType<typeof authorize>>
       try {
         authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity, { uoaReadScope })
+        if (authorization.status === 'allowed'
+          && !(await admitsUoaSelectedTeam(deps.prisma, {
+            organizationId: verification.claims.org, teamId: verification.claims.team,
+          }, authorization))) {
+          retireRequestUoaRead(actorContext)
+          return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+        }
       } catch (error) {
         retireRequestUoaRead(actorContext)
         throw error
