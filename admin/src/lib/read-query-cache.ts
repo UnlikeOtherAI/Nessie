@@ -171,10 +171,13 @@ export const createReadQueryCache = ({
   return {
     activate,
     clear: () => {
+      const hadAdmittedScope = scope !== null || boundSession
       scope = null
       cancelSave()
-      try { purgeAll?.() } catch { /* Storage is optional. */ }
-      remove()
+      if (hadAdmittedScope) {
+        try { purgeAll?.() } catch { /* Storage is optional. */ }
+        remove()
+      }
       boundSession = false
     },
     flush,

@@ -338,6 +338,17 @@ test('a proven local install restores its selected-team safe read snapshot after
   second.clear()
 })
 
+test('retiring a query state before any authority was admitted keeps saved local reads available', () => {
+  const storage = save()
+  const queryClient = client()
+  const cache = createReadQueryCache({ queryClient, storage: () => storage,
+    project: projectCachedRead, purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
+  cache.clear()
+  assert.ok(storage.getItem(READ_CACHE_KEY), 'an initial empty-context cleanup is not an authority switch')
+  cache.stop()
+  queryClient.clear()
+})
+
 test('only the canonical local-bootstrap provider grants disk persistence', () => {
   const base = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false },
