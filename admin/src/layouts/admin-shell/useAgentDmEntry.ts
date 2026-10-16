@@ -5,7 +5,7 @@ import { useLatestAgentConversation } from '../../facades/agents/hooks'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
 import { menuReturnState } from '../../navigation/menu-return'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 /** Where a Channels menu row lands, on every layout. */
 export const useAgentDmEntry = (input: {

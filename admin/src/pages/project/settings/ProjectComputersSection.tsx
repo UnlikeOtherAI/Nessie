@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ComputersTable } from '../../../components/features/executors/home/ComputersTable'
 import { useComputerSummaries } from '../../../components/features/executors/home/useComputersHomeData'
 import { Popover } from '../../../components/overlays/Popover'
@@ -80,7 +81,7 @@ export const ProjectComputersSection = ({ projectId }: { projectId: string }) =>
   const { t } = useTranslation('projects')
   const { t: words } = useTranslation('computersHome')
   const { me } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const executorsQuery = useExecutors(projectId)
   const summaries = useComputerSummaries()

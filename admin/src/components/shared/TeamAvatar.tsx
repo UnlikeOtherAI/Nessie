@@ -1,6 +1,6 @@
-import { useTeamAvatarUrl, type TeamAvatarSource } from '../../lib/team-avatar'
-export { TEAM_AVATAR_PATH, teamAvatarPath } from '../../lib/team-avatar'
-import { IdentityTile } from './IdentityTile'
+import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
+import type { TeamAvatarSource } from '../../lib/team-avatar'
+import { IdentityTile } from '../primitives/IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'
 
 type TeamAvatarProps = TeamAvatarSource & {

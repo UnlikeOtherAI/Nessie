@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   useKnowledgeRoot,
@@ -69,7 +70,7 @@ export const DocumentsFinder = ({
   const knowledge = useKnowledge()
   const selectedSpace = knowledge.selectedSpace
   const { pathname, search } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const single = useNavigationLayout() === 'single'
 
   const orgScope = scope.kind === 'org'

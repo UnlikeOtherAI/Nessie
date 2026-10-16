@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import {
   AgentCardMessageMetadataSchema,
@@ -9,7 +10,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useNavigate } from 'react-router-dom'
+
 
 import {
   useAgentCard,
@@ -111,7 +112,7 @@ export const AgentCardMessage = ({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
   const cardId = parsed.success ? parsed.data.agentCard.cardId : undefined
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
   const query = useAgentCard(cardId)
   const respond = useRespondToAgentCard()

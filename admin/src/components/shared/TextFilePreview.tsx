@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAuthedTextFromPath } from '../../lib/uploads'
+import { useAuthedTextFromPath } from '../../hooks/useAuthedFile'
 import { QueryState } from './QueryState'
 
 /**

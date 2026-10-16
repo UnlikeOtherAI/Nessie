@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TeamAvatar } from '../../../components/primitives/TeamAvatar'
+import { TeamAvatar } from '../../../components/shared/TeamAvatar'
 import { useCurrentOrganization } from '../../../facades/organization/hooks'
 import {
   useRemoveTeamAvatar,

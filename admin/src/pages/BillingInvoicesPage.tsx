@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { downloadBillingInvoiceDocument } from '../facades/billing/document-download'
+import { useBillingInvoiceReads } from '../facades/billing/document-reads'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
@@ -7,13 +8,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { PageBody } from '../components/shared/PageBody'
-import { billingApiUrl, useBillingLocale } from '../facades/billing/presentation'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { billingKeys } from '../facades/billing/keys'
-import { useUoaBillingCapability } from '../facades/billing/hooks'
-import { getBaseUrl } from '../lib/api-client'
-import { assertCurrentTeamContent } from '../lib/team-content-context'
-import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 
@@ -21,16 +16,12 @@ const currentMonth = () => new Date().toISOString().slice(0, 7)
 
 export const BillingInvoicesPage = () => {
   const { t } = useTranslation('billing')
-  const locale = useBillingLocale()
-  const api = useApiClient()
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
-  const capability = useUoaBillingCapability()
-  const scopeKey = JSON.stringify({ scope: capability.data?.scope ?? null, locale })
-  const canRead = capability.data?.canManageBilling === true
   const [month, setMonth] = useState(currentMonth)
   const [cursor, setCursor] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const { capability, scopeKey, canRead, list, detail } = useBillingInvoiceReads(month, cursor, selectedId)
   const [pages, setPages] = useState<{
     key: string; invoices: BillingCustomerInvoicesListV1['invoices']
   }>({ key: '', invoices: [] })
@@ -41,22 +32,6 @@ export const BillingInvoicesPage = () => {
   const currentView = useRef(viewKey)
   currentView.current = viewKey
   const invoices = pages.key === key ? pages.invoices : []
-  const list = useQuery<BillingCustomerInvoicesListV1>({
-    enabled: canRead,
-    queryKey: billingKeys.invoices(scopeKey, month, cursor),
-    queryFn: () => api.get(billingApiUrl(`/api/billing/invoices?${new URLSearchParams({
-      charge_month: month, ...(cursor ? { cursor } : {}),
-    })}`, locale)),
-    retry: false,
-  })
-  const detail = useQuery<BillingCustomerInvoiceDetailV1>({
-    enabled: canRead && selectedId !== null,
-    queryKey: billingKeys.invoice(scopeKey, month, selectedId),
-    queryFn: () => api.get(billingApiUrl(`/api/billing/invoices/detail?${new URLSearchParams({
-      invoice_id: selectedId ?? '', charge_month: month,
-    })}`, locale)),
-    retry: false,
-  })
 
   useEffect(() => {
     setCursor(null)
@@ -85,20 +60,9 @@ export const BillingInvoicesPage = () => {
     setDownloading(true)
     setDownloadError(false)
     try {
-      assertCurrentTeamContent(context)
-      const response = await fetch(`${getBaseUrl()}/api/billing/invoices/download`, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ invoice_id: invoice.invoice_id,
-          document_id: invoice.document.document_id }),
-        signal: context.signal,
-      })
-      assertCurrentTeamContent(context)
-      if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/pdf') {
-        throw new Error('Legal invoice unavailable')
-      }
-      const blob = await response.blob()
-      assertCurrentTeamContent(context)
+      const blob = await downloadBillingInvoiceDocument(
+        invoice.invoice_id, invoice.document.document_id, { token, context },
+      )
       if (currentView.current !== requestedView) return
       const href = URL.createObjectURL(blob)
       const anchor = document.createElement('a')

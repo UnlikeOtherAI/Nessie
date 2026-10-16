@@ -132,7 +132,7 @@ const { LocalBackProvider, useLocalBackSnapshot } = await import(
 type BackOwner = { id: string; label: string; onBack: () => void } | null
 
 const { usePhoneNavigation } = await import(
-  '../../src/layouts/admin-shell/PhoneNavigationProvider'
+  '../../src/navigation/PhoneNavigationContext'
 )
 
 // The stages the detail screen renders. A page keeps every stage mounted and

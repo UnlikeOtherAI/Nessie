@@ -5,7 +5,7 @@ import { PageHeaderActionMenu } from '../../components/shared/PageHeaderActionMe
 import { toPublishedBar } from '../../components/shared/screen-bar-actions'
 import { NAV_ITEMS } from '../../navigation/nav-items'
 import { useNavLabel } from '../../navigation/useNavLabel'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 type Props = {
   anchorRef: RefObject<HTMLButtonElement | null>

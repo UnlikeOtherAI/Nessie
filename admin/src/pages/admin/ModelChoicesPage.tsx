@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import { ModelChoicesScreen } from '../../components/features/inference-models/home/ModelChoicesScreen'
 import { draftWrite, type TiersDraft } from '../../components/features/model-tiers/model-tiers-draft'
@@ -22,7 +23,7 @@ type EditorProps = { modelsScope: ModelsScope; scope: AdminScope; scopeValue: st
  */
 export const ModelChoicesEditor = ({ modelsScope, scope, scopeValue }: EditorProps) => {
   const { t: tiersT } = useTranslation('modelTiers')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const scopeKind = scope.kind === 'team' ? 'team' : 'organization'
   const teamId = scope.kind === 'team' ? scope.teamId : undefined
   const settings = useModelTierSettings(scopeKind, teamId)

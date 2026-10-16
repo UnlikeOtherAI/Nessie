@@ -1,5 +1,5 @@
-import { useAuthedObjectUrl } from '../../lib/uploads'
-import { IdentityTile } from './IdentityTile'
+import { useAuthedObjectUrl } from '../../hooks/useAuthedFile'
+import { IdentityTile } from '../primitives/IdentityTile'
 
 type ProjectAvatarProps = {
   avatarAttachmentId?: string | null

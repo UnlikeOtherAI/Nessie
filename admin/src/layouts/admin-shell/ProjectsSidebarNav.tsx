@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useProjectDocumentsMenu } from '../../components/features/knowledge/finder/project-documents-menu'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
@@ -43,7 +44,7 @@ export const ProjectsSidebarNav = ({
   const { t } = useTranslation('shell')
   const { t: tProjects } = useTranslation('projects')
   const { t: tCommon } = useTranslation('common')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { search } = useLocation()
   const { token } = useAuthSession()
   const boardSettingsMatch = /^\/projects\/[^/]+\/boards\/([^/]+)\/settings$/.exec(pathname)

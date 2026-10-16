@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import {
   PlatformSkillIdParamsSchema, PlatformSkillPageParamsSchema, type PlatformSkill, type PlatformSkillPage,
 } from '@nessie/schemas'
@@ -59,7 +60,7 @@ export const PlatformSkillsPage = () => {
 
 const PlatformSkillsWorkspace = () => {
   const { t } = useTranslation('platformSkills')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const locationRef = useRef(location)
   locationRef.current = location

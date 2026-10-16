@@ -1,9 +1,11 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { downloadAuthedPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
@@ -52,7 +54,7 @@ export const FileNodeViewer = ({
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
   const titlePreviewKind = previewKindForFilename(page.title)

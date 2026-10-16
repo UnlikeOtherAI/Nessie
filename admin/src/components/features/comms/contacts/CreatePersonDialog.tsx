@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import { useAssignContactToPerson } from '../../../../facades/comms-contacts/assignment'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
@@ -21,7 +22,7 @@ export type CreatePersonFor = { contactId: string; label: string; teamId: string
  */
 export const CreatePersonDialog = ({ contact, onClose }: { contact: CreatePersonFor; onClose: () => void }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const authorities = useCustomerAuthorities()
   const authority = authorities.data?.authorities.find((row) => row.teamId === contact.teamId)

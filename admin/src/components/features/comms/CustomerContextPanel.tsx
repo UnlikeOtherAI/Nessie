@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { useContact, useManagesEndpoint } from '../../../facades/comms-contacts/hooks'
 import { useCommsConversation } from '../../../facades/comms/hooks'
@@ -27,7 +28,7 @@ const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot'
 export const CustomerContextPanel = ({ conversationId }: { conversationId: string }) => {
   const { t, i18n } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [, setParams] = useSearchParams()
   const conversation = useCommsConversation(conversationId)
   // Re-read each minute, so "Last active 5 min ago" ages while the panel stays open.
