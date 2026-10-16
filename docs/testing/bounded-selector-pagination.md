@@ -48,6 +48,13 @@ The focused files are:
 - `api/test/knowledge-space-list-query.test.ts`: the spaces-specific query
   schema, explicit true/false flag, unchanged cursor/direction/personal/project
   inputs and the existing 200-row limit; query IDs grant no authority.
+- `api/test/knowledge-spaces-uoa-admission-db.test.ts`: the actual spaces HTTP
+  route, session verifier, signed mocked UOA transport, canonical admission and
+  native PostgreSQL provider. Member/admin, two teams, 237 owned spaces, tied
+  boundaries, both directions, caps, removal/restoration and an unbound selected
+  team are covered. Local/token owner roles cannot replace the fresh UOA role.
+  Retirement must refuse before provider/resource SQL, and every request must
+  share one fresh `/org/me` response. This is a mock upstream, not live UOA.
 - `packages/knowledge/test/provider-spaces.test.ts`: the same ownership
   intersection in both SQL inputs, existing internal scope composition and a
   no-team refusal predicate, including system/bypass viewers.

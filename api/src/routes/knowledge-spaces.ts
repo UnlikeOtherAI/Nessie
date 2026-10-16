@@ -9,7 +9,7 @@ import { attachSpaceEnvelope, canViewerReachProject, canManageKnowledgeSpaceAcce
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 
 export const registerKnowledgeSpaceRoutes = (
-  app: FastifyInstance, deps: KnowledgeRouteDeps,
+  app: FastifyInstance, deps: Pick<KnowledgeRouteDeps, 'prisma' | 'requireActorContext'>,
   access: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
   const { prisma, requireActorContext } = deps
