@@ -8,7 +8,7 @@ import {
   type BrowserSessionRefusal,
 } from '@nessie/browser-cloud'
 import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { isBrowserWriteTool } from '../execute/private-conversation-write-gate.js'
 import type { RunContext } from '../execute/types.js'
@@ -89,6 +89,7 @@ export const browserWriteTarget = async (
 export const runBrowserWriteTarget = async (
   prisma: PrismaClient,
   context: RunContext,
+  actorContext: AuthorizedActionContext,
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<{ kind: BrowserSessionKind; ownerUserId: string | null } | null> =>
@@ -99,6 +100,6 @@ export const runBrowserWriteTarget = async (
       channel: context.channel,
       prisma,
       run: context.run,
-      actorContext: context.actorContext,
+      actorContext,
     }, toolName, args)
     : null

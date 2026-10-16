@@ -237,15 +237,14 @@ const resolveAttention = async (
   if (alert.kind === 'call_missed') {
     const call = alert.call
     if (!call || !alert.channelId || !alert.threadId) return null
-    if (!await hasCurrentTeamEntitlement(prisma, alert.organizationId,
-      call.channel.project?.teamId ?? call.channel.teamId, alert.userId)) return null
     const teamId = call.channel.project?.teamId ?? call.channel.teamId
-    const names = teamId ? await currentTeamPersonNames(prisma, {
+    if (!teamId || !await hasCurrentTeamEntitlement(prisma, alert.organizationId, teamId, alert.userId)) return null
+    const names = await currentTeamPersonNames(prisma, {
       organizationId: alert.organizationId,
       teamId,
       readerUserId: alert.userId,
       personUserIds: [call.startedBy.id],
-    }) : new Map<string, string | null>()
+    })
     const caller = names.get(call.startedBy.id) ?? 'Someone'
     return {
       alert,

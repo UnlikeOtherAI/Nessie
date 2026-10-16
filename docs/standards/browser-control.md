@@ -64,7 +64,11 @@ authority. The Browser switch still uses `browser_open` as its one explicit
 grant, re-read on every call. Personal/session ownership, selected-team access,
 human control, secure-entry scrubbing, private-conversation disclosure, the
 cross-origin approval and standing-ticket confinement apply to the new tool.
-Unknown gestures still throw the product's fatal error; the proxy never retries
+The private-source write preflight chooses its browser target with the admitted
+tool actor's UOA identity, matching the browser tool's own session choice. A
+bound team's personal session cannot be inferred from a stored identity when
+that current actor identity names another team. Unknown gestures still throw
+the product's fatal error; the proxy never retries
 them or tells the model that they failed safely.
 
 Session open/close, sign-in handoff, secure-entry cards and downloads remain
