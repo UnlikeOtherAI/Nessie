@@ -33,7 +33,11 @@ export type NewsletterChallengeStored = {
  * key, and a secret already sealed (`secretRef`), or null to keep the one held
  * for the same provider.
  */
-export type NewsletterChallengeWrite = { provider: NewsletterChallengeProvider; secretRef: string | null; siteKey: string }
+export type NewsletterChallengeWrite = {
+  provider: NewsletterChallengeProvider
+  secretRef: string | null
+  siteKey: string
+}
 
 export type NewsletterSettingsWrite = Omit<NewsletterSettingsUpdate, 'challenge'> & {
   challenge?: NewsletterChallengeWrite | null
@@ -193,6 +197,13 @@ export const updateNewsletterSettings = async (
     }
     if (patch.picturesFolder && !await findNewsletterPicturesFolder(tx, scope, patch.picturesFolder)) {
       throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
+    }
+    // With no provider left, the team's forms stop asking for one.
+    if (patch.challenge === null) {
+      await tx.newsletterSignupForm.updateMany({
+        where: { organizationId: scope.organizationId, teamId: scope.teamId, challenge: true },
+        data: { challenge: false },
+      })
     }
     const changes = {
       ...await challengeChanges(tx, current, patch.challenge),

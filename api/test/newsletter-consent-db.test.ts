@@ -113,7 +113,8 @@ dbTest('the audience leaves out whoever declined, and says how many', async (t) 
   f.consent.set('r3', { at: null, source: null, state: 'not_confirmed' })
   const list = await f.list()
   await f.prisma.commsContactListMember.createMany({ data: ['r1', 'r2', 'r3'].map((providerRecordId, index) => ({
-    addedAt: new Date(Date.now() - 60_000 + index * 1000), authorityId: f.authority.id, listId: list.id, providerRecordId,
+    addedAt: new Date(Date.now() - 60_000 + index * 1000), authorityId: f.authority.id, listId: list.id,
+    providerRecordId,
   })) })
   const created = await f.send('POST', `${ROOT}/campaigns`, { listId: list.id, name: 'October', start: { kind: 'blank' } })
   const campaign = NewsletterCampaignSchema.parse(created.json().data)

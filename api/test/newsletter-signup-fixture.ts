@@ -2,6 +2,8 @@ import { randomInt, randomUUID } from 'node:crypto'
 import type test from 'node:test'
 
 import cors from '@fastify/cors'
+import { solveChallenge } from 'altcha-lib'
+import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 import multipart from '@fastify/multipart'
 import { Prisma, PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
@@ -25,6 +27,7 @@ import { commsAdminBaseUrl } from '../src/routes/comms/oauth-config.js'
 import { registerNewsletterPublicRoutes } from '../src/routes/newsletter-public.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { CustomerProviderError, type CustomerProvider } from '../src/services/comms/customer-provider.js'
+import { issuePublicFormChallenge } from '../src/services/comms/newsletter/form-challenge.js'
 import { createRateLimiter, type RateLimitRule } from '../src/services/rate-limit.js'
 import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'
 
@@ -63,8 +66,11 @@ export const CRM_PROPERTIES: CommsCustomerImportProperty[] = [
   property('computed', 'text', { writable: false }),
 ]
 
-export type SignupRules = Partial<Record<'newsletterSignupAddress' | 'newsletterSubscribeForm' | 'newsletterSubscribeIp',
-  RateLimitRule>>
+export type SignupRules = Partial<Record<'newsletterSignupAddress' | 'newsletterSignupAddressDay'
+  | 'newsletterSubscribeForm' | 'newsletterSubscribeIp' | 'newsletterSubscribePlainIp', RateLimitRule>>
+
+/** What the stub Turnstile and hCaptcha answer, and what they were asked. */
+export type Siteverify = { answer: Record<string, unknown> | 'down'; asked: Array<{ body: URLSearchParams; url: string }> }
 
 export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRules } = {}) => {
   const prisma = new PrismaClient()
@@ -73,8 +79,10 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
   const authority = await seed.authority(seed.teamA, 'deepcrm')
   await seed.authority(seed.teamB, 'deepcrm')
   const consent = new Map<string, NewsletterConsent>()
-  const consentWrites: Array<{ email: string; reason: string | null; recordId: string; state: NewsletterConsentState }> = []
+  type ConsentWrite = { email: string; reason: string | null; recordId: string; state: NewsletterConsentState }
+  const consentWrites: ConsentWrite[] = []
   const world = { crmDown: false, properties: CRM_PROPERTIES }
+  const siteverify: Siteverify = { answer: { success: true }, asked: [] }
   const plain = crm.provider
   const provider: CustomerProvider = {
     ...plain,
@@ -120,8 +128,10 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
         publicUrl: API_ORIGIN,
         rateLimit: {
           newsletterSignupAddress: { max: 1, windowMs: 5 * 60_000 },
+          newsletterSignupAddressDay: { max: 5, windowMs: 86_400_000 },
           newsletterSubscribeForm: minute,
           newsletterSubscribeIp: minute,
+          newsletterSubscribePlainIp: minute,
           ...input.rules,
         },
       },
@@ -132,7 +142,13 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
   registerCommsNewsletterRoutes(app, deps, { resolveProvider: async () => provider })
-  registerNewsletterPublicRoutes(app, deps)
+  registerNewsletterPublicRoutes(app, deps, {
+    challengeFetch: async (url, init) => {
+      siteverify.asked.push({ body: new URLSearchParams(String(init?.body)), url: String(url) })
+      if (siteverify.answer === 'down') throw new Error('no answer')
+      return Response.json(siteverify.answer)
+    },
+  })
 
   const signupIds = async () => (await prisma.newsletterSignup.findMany({
     where: { organizationId: seed.organizationId }, select: { id: true },
@@ -169,9 +185,14 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
       username: 'news', status: 'active',
     } }),
     /** A form through the routes, then the settings a suite names. */
-    form: async (patch: Record<string, unknown> = {}, input: { language?: string; listId?: string } = {}) => {
-      const listId = input.listId ?? (await helpers.list()).id
-      const created = await send('POST', `${ROOT}/forms`, { language: input.language ?? 'en-GB', listId, name: 'Footer' })
+    form: async (
+      patch: Record<string, unknown> = {},
+      input: { language?: string; listId?: string | null; name?: string } = {},
+    ) => {
+      const listId = input.listId === undefined ? (await helpers.list()).id : input.listId
+      const created = await send('POST', `${ROOT}/forms`, {
+        language: input.language ?? 'en-GB', listId, name: input.name ?? 'Footer',
+      })
       if (created.statusCode !== 201) throw new Error(`form not created: ${created.body}`)
       const form = NewsletterSignupFormSchema.parse(created.json().data)
       if (Object.keys(patch).length === 0) return form
@@ -202,12 +223,26 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
       prisma.newsletterSignup.findUnique({ where: { formId_email: { email, formId } } }),
     jobs: (topic: string, where: { signupId?: string; teamId?: string; email?: string }) =>
       prisma.queueJob.findMany({
-        where: { topic, AND: Object.entries(where).map(([key, value]) => ({ payload: { path: [key], equals: value } })) },
+        where: {
+          topic, AND: Object.entries(where).map(([key, value]) => ({ payload: { path: [key], equals: value } })),
+        },
         orderBy: { enqueuedAt: 'asc' },
       }),
     confirmations: (signupId: string) => helpers.jobs(NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC, { signupId }),
-    consentJobs: (email: string, teamId = seed.teamA) => helpers.jobs(NEWSLETTER_CONSENT_WRITE_TOPIC, { email, teamId }),
+    consentJobs: (email: string, teamId = seed.teamA) =>
+      helpers.jobs(NEWSLETTER_CONSENT_WRITE_TOPIC, { email, teamId }),
     token: (signupId: string) => issueNewsletterSignupToken(signupId, AUTH_SECRET),
+    /**
+     * A solved proof of work for the form, as the embed script posts it,
+     * issued `issuedAgoMs` ago (a quick one: the work is the test's, not a bot's).
+     */
+    altcha: async (formId: string, issuedAgoMs = 6_000) => {
+      const challenge = await issuePublicFormChallenge(AUTH_SECRET, formId, Date.now() - issuedAgoMs,
+        { cost: 1, counter: 3 })
+      const solution = await solveChallenge({ challenge, deriveKey })
+      if (!solution) throw new Error('the test challenge was not solved')
+      return Buffer.from(JSON.stringify({ challenge, solution })).toString('base64')
+    },
     /** As if the address's confirmation-email window had passed. */
     forgetAddress: async (email: string) => {
       const bucket = 'newsletter.signup.address'
@@ -226,6 +261,7 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
     authority,
     consent,
     consentWrites,
+    siteverify,
     crm,
     get,
     place,
