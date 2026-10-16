@@ -106,7 +106,7 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
     const { issueSessionToken } = await import(pathToFileURL(
       resolve(config.repoRoot, 'api', 'dist', 'auth', 'session.js'),
     ).href)
-    return issueSessionToken({
+    return (await issueSessionToken({
       org: input.organizationId,
       proj: input.projectId,
       providerId: 'uoa',
@@ -116,7 +116,7 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
       team: input.teamId,
       tv: input.owner.tokenVersion,
       uoaIdentity: identity,
-    }, config.authSecret, 60 * 60, claims.sid).token
+    }, config.authSecret, 60 * 60, claims.sid)).token
   }
 
   return { bindOwner, environment, identity }

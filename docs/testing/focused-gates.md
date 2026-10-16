@@ -188,6 +188,11 @@ This gate includes current UOA authority for bound billing attention and
 agent-owned published-space alerts, plus local-mode and revoked/cross-team
 visibility cases.
 
+Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
+expired-token exact-session logout, live revocation, UOA admission and Gmail
+RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
+a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spec/session-tokens.md).
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
@@ -268,6 +273,14 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
 
+- Windows service recovery fixtures use `cargo test --manifest-path
+  executor/service-windows/Cargo.toml` on Windows. Select
+  `recovery_retries_an_offline_connect` as the test-name filter for repeated
+  offline/recovery/shutdown regression runs. The fixture waits for the failed
+  connect child to be observed and its future backoff scheduled before restoring
+  connectivity; Start's initial retry timestamp alone is not that proof.
+  Phase names identify a timed-out wait. These checks do not require an installer.
+
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](../standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](../standards/agent-voice.md).
 
 Run Stop/Pause cancel dispatched executor commands through signed control checks;
@@ -316,3 +329,14 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+
+## Chat transcripts
+
+`@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
+scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
+headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
+reset, long histories and first-message mail arrival. For a scoped mail/date
+follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
+`--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
+scope reset. See
+[chat virtualization](../standards/chat-virtualization.md).
