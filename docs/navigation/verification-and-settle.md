@@ -63,12 +63,10 @@ a check that read the screen at animation end would read the fallback.
 
 Where it runs:
 
-- **CI** — the `navigation-e2e` job in `.github/workflows/ci.yml`: Postgres 16
-  + pgvector, `prisma migrate deploy`, a built admin bundle
-  (`NAV_E2E_ADMIN_MODE=preview`), `pnpm exec playwright-core install
-  --with-deps chromium`, and the frames uploaded as the
-  `navigation-transition-frames` artifact.
-- **Locally** — `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:navigation`.
+- **Locally, headless** — `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:navigation`.
+  Browser and native UI suites do not run in GitHub Actions; follow the
+  [testing standard](../standards/testing.md#verification-scope). There is no
+  `navigation-e2e` CI job or CI transition-frame artifact.
   Useful switches: `--case=phone-push` / `--viewport=phone` to narrow,
   `CHROMIUM_PATH` to name a browser binary, `NAV_E2E_ADMIN_MODE=preview` to
   serve `admin/dist` instead of the dev server, `NAV_E2E_SERVER_LOGS=1` to see
@@ -91,11 +89,11 @@ the browser suite is what sees it.
 
 ### Gates — **built** (step 15)
 
-The framework stays the only way because a second one cannot compile, lint or
-test green. Each gate below ships with an allowlist that only ever shrinks —
-seeded from real offenders at the time the gate landed, deleted line by line
-as the parallel conversion work lands elsewhere, never regrown, never a flag
-day.
+The gates below enforce specific parts of the framework. They do not yet
+enforce imperative route-action ownership: the `navigate()` restriction stays
+off until the controller's push operation and caller migration are complete.
+Where a gate has an allowlist, it names existing exceptions and shrinks as
+those callers are migrated; it must not grow to admit a new parallel mechanism.
 
 | gate | mechanism | allowlist lives in |
 | --- | --- | --- |
