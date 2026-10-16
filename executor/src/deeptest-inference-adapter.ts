@@ -90,10 +90,12 @@ export const serveDeepTestInferenceAdapter = async (
     return next
   }, await createDeepTestInferenceBackends(stateDir, grant))
   const close = () => adapter.close()
-  input.once('end', close); input.once('close', close); output.once('close', close); output.once('error', close)
-  process.once('SIGINT', close); process.once('SIGTERM', close)
+  const stop = () => { close(); input.destroy() }
+  input.once('end', close); input.once('close', close); output.once('close', stop); output.once('error', stop)
+  process.once('SIGINT', stop); process.once('SIGTERM', stop)
   let pending = Buffer.alloc(0)
   const send = async (response: DeepTestInferenceResponse) => {
+    if (output.destroyed) return
     let line = `${JSON.stringify(response)}\n`
     if (Buffer.byteLength(line, 'utf8') > 20 * 1024 * 1024) line = `${JSON.stringify(failure(response.request_id, 'OUTPUT_BYTES_LIMIT'))}\n`
     if (!output.write(line)) await new Promise<void>((resolve, reject) => {
@@ -123,7 +125,7 @@ export const serveDeepTestInferenceAdapter = async (
     if (error instanceof Error && error.message === 'FRAME_TOO_LARGE') await send(failure('invalid', 'FRAME_TOO_LARGE'))
     else throw error
   } finally {
-    close(); input.off('end', close); input.off('close', close); output.off('close', close); output.off('error', close)
-    process.off('SIGINT', close); process.off('SIGTERM', close)
+    close(); input.off('end', close); input.off('close', close); output.off('close', stop); output.off('error', stop)
+    process.off('SIGINT', stop); process.off('SIGTERM', stop)
   }
 }

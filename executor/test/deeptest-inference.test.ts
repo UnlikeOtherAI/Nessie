@@ -122,7 +122,7 @@ test('owner grants are independent, configuration-pinned and removed when a pair
   const directory = await mkdtemp(join(tmpdir(), 'nessie-inference-grant-'))
   try {
     await saveExecutorState(directory, { apiBaseUrl: 'https://api.nessie.example', executorId: grant.executorId,
-      machinePrivateKey: 'private', machinePublicKey: 'public', workspaceFolders: [],
+      machinePrivateKey: 'private', machinePublicKey: 'public', workspaceFolders: [{ name: 'fixture', path: directory }],
       descriptor: { operationKeys: [], profiles: [], revision: 1,
         limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65536, maxSessions: 1 } } })
     const path = await publishDeepTestInferenceGrant(directory, ['ollama'], true)

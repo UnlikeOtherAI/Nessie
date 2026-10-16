@@ -334,6 +334,14 @@ active inference. CLI stderr is drained without retention, and the temporary
 directory is removed after the child stops. DeepTest's project retention and
 deletion contract remains authoritative for any account-visible result.
 
+The owner-invoked `executor/scripts/deeptest-inference-smoke.ts --model
+<installed Ollama model> --confirm-local-inference` creates a temporary synthetic
+pairing, exercises the real grant publisher and native hello/models/chat path,
+then revokes and deletes it. Run it with the repository's `tsx` loader; on
+Windows use the installed executor Node runtime with
+`NESSIE_EXECUTOR_PACKAGED_CLI=1` so its adjacent helper verifies actual DACLs.
+It never touches an existing pairing or selects a paid coding engine.
+
 ## Local source and test grants
 
 DeepTest may read one locally approved workspace and, under a separate grant,
