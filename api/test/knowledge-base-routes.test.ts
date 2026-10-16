@@ -18,6 +18,7 @@ import {
 } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -406,6 +407,28 @@ test('Finder summary route uses its typed provider read after the space gate, wi
   assert.equal(page.latestVersion.body, null)
   assert.equal('basisScopes' in page.latestVersion, false, 'internal authority metadata does not cross the wire')
   await app.close()
+})
+
+test('Finder invalid internal output is 500 while malformed input remains 400', async t => {
+  let summaryReads = 0
+  const { app } = makeApp('allow', {
+    listPageSummaries: async () => {
+      summaryReads += 1
+      return [{ ...makePage(), title: null } as never]
+    },
+  })
+  t.after(() => app.close())
+  registerApiErrorHandler(app)
+  const url = `/api/knowledge-base/spaces/${spaceId}/page-summaries`
+  const malformed = await app.inject({ method: 'GET', url: `${url}?includeArchived=invalid` })
+  assert.equal(malformed.statusCode, 400)
+  assert.equal(malformed.json().error.code, 'VALIDATION_ERROR')
+  assert.equal(summaryReads, 0, 'invalid input never reaches the provider')
+  const internal = await app.inject({ method: 'GET', url })
+  assert.equal(internal.statusCode, 500)
+  assert.equal(internal.json().error.code, 'INTERNAL_ERROR')
+  assert.equal(internal.body.includes('title'), false, 'internal schema details do not leak')
+  assert.equal(summaryReads, 1)
 })
 
 test('Finder summaries refuse a missing space before querying any page metadata', async () => {
