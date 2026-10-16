@@ -13,7 +13,7 @@ import {
   websiteChatApp,
   withWebsiteChatFixture,
   type WebsiteChatFixture,
-} from './website-chat-fixture.js'
+} from './website-chat-admin-fixture.js'
 
 /*
  * The website chat's admin routes (docs/plans/2026-10-16-website-chat/api.md →
