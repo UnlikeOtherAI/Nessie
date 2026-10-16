@@ -3,45 +3,48 @@ import type { FastifyInstance } from 'fastify'
 export type AppResourceOwner = {
   /** Register cleanup immediately after acquisition; returns a transfer handle. */
   own: (close: () => void | Promise<void>) => () => void
-  /** Attach the final app close hook after route/plugin cleanup hooks are registered. */
+  /** Register the app close hook before plugins so Fastify's LIFO hooks run it last. */
   attach: () => void
   close: () => Promise<void>
 }
+
+export type AppConstructionPhase = 'plugins' | 'credential-separation' | 'routes' | 'maintenance'
 
 type OwnedResource = { close: () => void | Promise<void>; active: boolean }
 
 /** One reverse-order shutdown stack for the resources owned by one Fastify app. */
 export const createAppResourceOwner = (app: FastifyInstance): AppResourceOwner => {
   const resources: OwnedResource[] = []
-  let closed = false
+  let closePromise: Promise<void> | undefined
   let attached = false
 
-  const close = async (): Promise<void> => {
-    if (closed) return
-    closed = true
-    const errors: unknown[] = []
-    for (const resource of [...resources].reverse()) {
-      if (!resource.active) continue
-      resource.active = false
-      try {
-        await resource.close()
-      } catch (error) {
-        errors.push(error)
+  const close = (): Promise<void> => {
+    closePromise ??= (async () => {
+      const errors: unknown[] = []
+      for (const resource of [...resources].reverse()) {
+        if (!resource.active) continue
+        resource.active = false
+        try {
+          await resource.close()
+        } catch (error) {
+          errors.push(error)
+        }
       }
-    }
-    if (errors.length > 0) throw new AggregateError(errors, 'One or more API app resources failed to close.')
+      if (errors.length > 0) throw new AggregateError(errors, 'One or more API app resources failed to close.')
+    })()
+    return closePromise
   }
 
   return {
     own(closeResource) {
-      if (closed) throw new Error('Cannot add an API app resource after shutdown has started.')
+      if (closePromise) throw new Error('Cannot add an API app resource after shutdown has started.')
       const resource = { close: closeResource, active: true }
       resources.push(resource)
       return () => { resource.active = false }
     },
     attach() {
       if (attached) return
-      if (closed) throw new Error('Cannot attach an API app resource owner after shutdown has started.')
+      if (closePromise) throw new Error('Cannot attach an API app resource owner after shutdown has started.')
       attached = true
       app.addHook('onClose', close)
     },
@@ -88,4 +91,13 @@ export const withAppConstructionCleanup = async <T>(
   } catch (error) {
     return closeAfterConstructionFailure(app, owner, error)
   }
+}
+
+export const startOwnedEmbeddedWorker = async <T extends { stop: () => Promise<void> }>(
+  owner: AppResourceOwner,
+  start: () => Promise<T>,
+): Promise<T> => {
+  const worker = await start()
+  owner.own(() => worker.stop())
+  return worker
 }

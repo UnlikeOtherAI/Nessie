@@ -220,7 +220,13 @@ through construction must release resources acquired earlier, including failures
 before `buildApp` returns. Stop background producers before closing resources
 they consume, preserve drain/readiness behaviour and do not double-close shared
 pools. The app's resource owner closes handles once in reverse acquisition
-order; resources that take ownership of a passed handle close it exactly once.
+order; Fastify runs close hooks LIFO, so the owner hook is registered before
+plugins and routes and runs after their hooks. The shared Prisma client uses
+retained leases: each app releases its own lease, and the pool closes after the
+last app/context borrower releases. Resources that take ownership of a passed
+handle close it exactly once. An embedded worker borrows the API's Prisma
+client; its stop drains and closes worker transports, then the API lease closes
+the shared Prisma pool.
 No new module-scope mutable authority or uncoordinated periodic job is allowed;
 follow [horizontal scaling](../horizontal-scaling/overview.md).
 Read environment/configuration at the owning adapter boundary; business

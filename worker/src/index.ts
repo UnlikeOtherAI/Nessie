@@ -394,13 +394,16 @@ export const startWorker = async (
     // row lock its successor now holds — would keep the process alive until the
     // platform SIGKILLed it, defeating the bound the settle window exists to
     // provide.
-    await closeTransportsWithDeadline([
+    const transports = [
       { close: async () => frameChannelClient?.close(), label: 'local inference channel' },
       { close: () => pgListener.close(), label: 'postgres listener' },
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
       { close: () => pool.end(), label: 'postgres pool' },
-      { close: () => prisma.$disconnect(), label: 'prisma client' },
-    ])
+    ]
+    // An embedded worker borrows the API's Prisma singleton; only the API
+    // owner may disconnect it after this worker has drained and stopped.
+    if (standalone) transports.push({ close: () => prisma.$disconnect(), label: 'prisma client' })
+    await closeTransportsWithDeadline(transports)
   })
 
   if (standalone) {

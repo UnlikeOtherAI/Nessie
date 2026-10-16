@@ -6,7 +6,7 @@ import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { getPrismaClient, retainPrismaClientLease } from '@nessie/db'
 import {
   ensureBootstrapToken,
   type BootstrapTokenState,
@@ -382,6 +382,7 @@ export const createServerContext = () => {
     return false
   }
 
+  const prismaLease = retainPrismaClientLease(prisma)
   return {
     config,
     prisma,
@@ -415,7 +416,8 @@ export const createServerContext = () => {
     // rest of the TTL on the very replica that performed the revocation.
     invalidateSessionRevocationCache: isSessionRevokedById.invalidate,
     rateLimiter,
-    disconnectPrismaClient,
+    disconnectPrismaClient: prismaLease.release,
+    retainPrismaClient: prismaLease.retain,
     ...requestHelpers,
     requireProjectModifier,
   }

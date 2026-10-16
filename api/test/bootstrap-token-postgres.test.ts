@@ -123,15 +123,20 @@ runPristineDatabaseTest(
     process.env.NESSIE_AUTH_SECRET ??= 'ab'.repeat(32)
     const { createServerContext } = await import('../src/lib/server-context.js')
     const prisma = new PrismaClient()
+    const contexts: Array<ReturnType<typeof createServerContext>> = []
     t.after(async () => {
       await clearBootstrapTokens(prisma)
       await prisma.$disconnect()
+      await Promise.all(contexts.map((context) => context.disconnectPrismaClient()))
     })
     await clearBootstrapTokens(prisma)
     assert.equal(await prisma.user.count(), 0, 'bootstrap only arms on an install with no users')
 
-    const first = await createServerContext().resolveBootstrapState()
-    const second = await createServerContext().resolveBootstrapState()
+    const firstContext = createServerContext()
+    const secondContext = createServerContext()
+    contexts.push(firstContext, secondContext)
+    const first = await firstContext.resolveBootstrapState()
+    const second = await secondContext.resolveBootstrapState()
 
     assert.ok(first, 'an install with no users arms bootstrap mode')
     assert.equal(second?.token, first.token)

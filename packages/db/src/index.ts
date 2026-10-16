@@ -186,6 +186,14 @@ export type DbClientOptions = {
 }
 
 let client: PrismaClient | null = null
+let clientLeaseCount = 0
+let disconnectPromise: Promise<void> | undefined
+
+export type PrismaClientLease = {
+  client: PrismaClient
+  retain: () => PrismaClientLease
+  release: () => Promise<void>
+}
 
 const withConnectionLimit = (url: string, limit: number): string => {
   const parsed = new URL(url)
@@ -214,12 +222,51 @@ export const getPrismaClient = (options: DbClientOptions = {}): PrismaClient => 
   return client
 }
 
-export const disconnectPrismaClient = async (): Promise<void> => {
-  if (client) {
-    await client.$disconnect()
-    client = null
+const disconnectSharedPrismaClient = async (): Promise<void> => {
+  if (!client || clientLeaseCount > 0) return
+  if (!disconnectPromise) {
+    const disconnecting = client
+    disconnectPromise = (async () => {
+      await disconnecting.$disconnect()
+      if (client === disconnecting) client = null
+    })().finally(() => { disconnectPromise = undefined })
+  }
+  await disconnectPromise
+}
+
+const createClientLease = (leasedClient: PrismaClient): PrismaClientLease => {
+  if (disconnectPromise) throw new Error('Cannot lease the shared Prisma client while it is disconnecting.')
+  if (client !== leasedClient) throw new Error('Cannot lease a Prisma client that is no longer the shared client.')
+  clientLeaseCount += 1
+  let released = false
+  let releasePromise: Promise<void> | undefined
+  const release = (): Promise<void> => {
+    releasePromise ??= (async () => {
+      released = true
+      clientLeaseCount -= 1
+      if (clientLeaseCount === 0) await disconnectSharedPrismaClient()
+    })()
+    return releasePromise
+  }
+  return {
+    client: leasedClient,
+    retain: () => {
+      if (released) throw new Error('Cannot retain a released Prisma client lease.')
+      return createClientLease(leasedClient)
+    },
+    release,
   }
 }
+
+/** Hold the process-shared Prisma pool until this lease and its retained leases release. */
+export const acquirePrismaClientLease = (options: DbClientOptions = {}): PrismaClientLease =>
+  createClientLease(getPrismaClient(options))
+
+export const retainPrismaClientLease = (prisma: PrismaClient): PrismaClientLease =>
+  createClientLease(prisma)
+
+/** A caller with no lease may request shutdown; active holders defer it to release. */
+export const disconnectPrismaClient = disconnectSharedPrismaClient
 export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
 export { mcpInstanceReachWhere, type McpInstanceReach } from './mcp-instance-reach.js'
 

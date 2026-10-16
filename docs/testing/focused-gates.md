@@ -21,10 +21,11 @@ The gate's parser and baseline regressions run with
 `node --test scripts/lint-api-architecture.test.mjs`.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,
-readiness/drain behaviour and maintenance shutdown use
-`test:app-lifecycle` through Turbo on `@nessie/api` with `DATABASE_URL`
-exported. Its resource-boundary fixtures use fakes and open no database
-listeners.
+Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
+and maintenance shutdown use `test:app-lifecycle` through Turbo on `@nessie/api`
+with `DATABASE_URL` exported. It builds the real composition root with an
+unopened Prisma client, real `pg.Pool` objects and a passive realtime transport;
+no database connection or LISTEN client is opened.
 
 ## Runs, budgets and recovery
 

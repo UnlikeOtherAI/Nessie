@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { catalogContentDigest } from '@nessie/runtime'
-import { disconnectPrismaClient } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { AppCurationWriteSchema } from '@nessie/schemas'
 import { appConfigurationIdentity, appContentSnapshot } from '@nessie/mcp-manage'
@@ -151,6 +150,6 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     await prisma.catalogContentReview.deleteMany({ where: { id: { in: reviewIds } } })
     if (foreignOrg) await prisma.organization.delete({ where: { id: foreignOrg } })
     await prisma.user.deleteMany({ where: { id: { in: [userId, otherId] } } })
-    await app.close(); await prisma.$disconnect(); await disconnectPrismaClient()
+    await app.close(); await prisma.$disconnect(); await server.disconnectPrismaClient()
   }
 })
