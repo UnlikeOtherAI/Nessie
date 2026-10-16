@@ -24,12 +24,16 @@ import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
  * behind someone else's.
  */
 
-const withFixture = (name: string, body: (fixture: WatchFixture, t: TestContext) => Promise<void>): void => {
+const withFixture = (
+  name: string,
+  body: (fixture: WatchFixture, t: TestContext) => Promise<void>,
+  options: { bound?: boolean } = {},
+): void => {
   runDatabaseTest(name, async (t) => {
     const probe = new PrismaClient()
     await assertGlobalQueuesQuiet(probe)
     await probe.$disconnect()
-    const fixture = await seedWatchFixture({ bound: name.startsWith('bound ') })
+    const fixture = await seedWatchFixture(options)
     t.after(() => fixture.cleanup())
     await body(fixture, t)
   })
@@ -54,6 +58,23 @@ const jobOf = async (fixture: WatchFixture, key: string) => {
 
 withFixture('bound DeepWater wakes use exact live UOA teams and retry without writes on expired or unavailable reads', async (fixture, t) => {
   const { prisma, ids, identity } = fixture
+  assert.notEqual(ids.organization, identity.organizationId)
+  assert.notEqual(ids.team, identity.teamId)
+  assert.equal(await prisma.organizationMember.count({ where: { organizationId: ids.organization } }), 0)
+  assert.equal(await prisma.teamMember.count({ where: { teamId: ids.team } }), 0)
+  assert.equal(await prisma.projectMember.count({ where: { projectId: ids.project } }), 0)
+  assert.equal(await prisma.organizationPrincipal.count({
+    where: { organizationId: ids.organization, userId: ids.requester, uoaSub: identity.subject },
+  }), 1)
+  assert.deepEqual(await prisma.user.findUniqueOrThrow({
+    where: { id: ids.requester }, select: { displayName: true, email: true, avatarImageUrl: true },
+  }), { displayName: null, email: null, avatarImageUrl: null })
+  assert.deepEqual(await prisma.organization.findUniqueOrThrow({
+    where: { id: ids.organization }, select: { externalOrgId: true, name: true },
+  }), { externalOrgId: identity.organizationId, name: null })
+  assert.deepEqual(await prisma.team.findUniqueOrThrow({
+    where: { id: ids.team }, select: { externalOrgId: true, externalTeamId: true, name: true },
+  }), { externalOrgId: identity.organizationId, externalTeamId: identity.teamId, name: null })
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const exported = privateKey.export({ type: 'pkcs8', format: 'pem' })
   const settings: UoaDelegatedIdentitySettings = {
@@ -144,7 +165,7 @@ withFixture('bound DeepWater wakes use exact live UOA teams and retry without wr
     )), QueueRetryAfterError)
     assert.deepEqual(await snapshot(), beforeExpiredWake)
   }
-})
+}, { bound: true })
 
 withFixture('a wake an idle agent starts at once is its run\'s trigger, so a replay is a duplicate', async (fixture) => {
   const { prisma, ids } = fixture
