@@ -46,3 +46,12 @@ test('a new location or retired team drops a queued action', async () => {
     assert.deepEqual(h.calls, [], mode)
   }
 })
+
+test('the shared dispatcher retains the caller-bound relative-router adapter', () => {
+  const h = harness()
+  const calls: unknown[][] = []
+  const caller = ((...args: unknown[]) => { calls.push(args) }) as NavigateFunction
+  h.open('details', { relative: 'route', replace: true, state: { from: 'row' } }, caller)
+  assert.deepEqual(h.calls, [], 'the shell router binding must not resolve the caller relative path')
+  assert.deepEqual(calls, [['details', { relative: 'route', replace: true, state: { from: 'row' } }]])
+})

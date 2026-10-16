@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import type { BackAction } from './back'
 import type { NavSectionId } from './nav-items'
 import type { RedirectOptions, RedirectTarget } from './redirect'
-import type { RouteOpener } from './route-action'
+import type { RouteDispatcher } from './route-action'
 
 export type BackOptions = {
   // An explicit return address wins over history: it is the one case where
@@ -24,7 +24,7 @@ export type NavigationHistory = {
 }
 
 export type PhoneNavigationApi = {
-  open: RouteOpener
+  open: RouteDispatcher
   // Run Back for the current location through the one resolver.
   performBack: () => void
   // The route's own Back — its parent, popping real history when the ledger's
