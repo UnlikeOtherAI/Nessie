@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+
+const selector = '[data-testid="channel-content-scroll"]'
+
+// Preparation only: wait for actual measured placement, not an arbitrary delay.
+export const settleTranscript = page => page.evaluate(async selector => {
+  const owner = document.querySelector(selector)
+  if (!owner) throw new Error('The channel scroll owner is missing')
+  let previous = ''; let stable = 0
+  for (let frame = 0; frame < 240; frame++) {
+    await new Promise(requestAnimationFrame)
+    const rows = [...owner.querySelectorAll('[data-message-id]')]
+    const state = JSON.stringify([owner.scrollTop, owner.scrollHeight, owner.clientHeight,
+      rows.map(row => [row.dataset.messageId, row.getBoundingClientRect().top, row.getBoundingClientRect().height])])
+    stable = state === previous ? stable + 1 : 0
+    if (stable >= 8) return
+    previous = state
+  }
+  throw new Error('The measured transcript did not settle')
+}, selector)
+
+export const transcriptSnapshot = page => page.locator(selector).evaluate(owner => ({
+  top: owner.scrollTop, height: owner.scrollHeight, viewportHeight: owner.clientHeight,
+  windowed: owner.querySelector('[data-virtual-transcript]')?.getAttribute('data-transcript-windowed') ?? null,
+  mountedIds: [...owner.querySelectorAll('[data-message-id]')].map(row => row.dataset.messageId),
+}))
+
+export const scrollTranscriptEdge = async (page, edge) => {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.locator(selector).evaluate((owner, edge) => {
+      owner.scrollTop = edge === 'start' ? 0 : owner.scrollHeight
+      owner.dispatchEvent(new Event('scroll'))
+    }, edge)
+    await settleTranscript(page)
+    const state = await transcriptSnapshot(page)
+    const distance = edge === 'start' ? state.top : state.height - state.top - state.viewportHeight
+    if (Math.abs(distance) <= 2) return state
+  }
+  assert.fail(`The transcript did not reach its ${edge} edge`)
+}
+
+// The server returning a page does not prove the client retained its rows.
+// Traverse the real scroll owner and validate every actual mounted message.
+export const verifyHistoryTraversal = async (page, fixture) => {
+  const started = performance.now()
+  const seen = new Set()
+  const expected = fixture.rows
+  let steps = 0
+  let state = await scrollTranscriptEdge(page, 'start')
+  while (steps <= expected.size) {
+    const mounted = await page.locator(selector).evaluate(owner => [...owner.querySelectorAll('[data-message-id]')]
+      .map(row => ({ id: row.dataset.messageId, paragraphs: [...row.querySelectorAll('p')].map(node => node.textContent) })))
+    assert.equal(new Set(mounted.map(row => row.id)).size, mounted.length, 'Mounted message IDs are unique')
+    for (const row of mounted) {
+      assert.ok(expected.has(row.id), `Unexpected mounted message ${row.id}`)
+      assert.ok(row.paragraphs.includes(expected.get(row.id).content), `Exact saved text renders for ${row.id}`)
+      seen.add(row.id)
+    }
+    if (seen.size === expected.size) break
+    assert.ok(state.height - state.top - state.viewportHeight > 2, 'Reached the end before every loaded row rendered')
+    await page.locator(selector).evaluate(owner => { owner.scrollTop += Math.max(1, owner.clientHeight * 0.75) })
+    await settleTranscript(page)
+    state = await transcriptSnapshot(page)
+    steps += 1
+  }
+  assert.deepEqual([...seen].sort(), [...expected.keys()].sort(), 'Every logical history message rendered during traversal')
+  const digest = createHash('sha256').update(JSON.stringify([...seen].sort()
+    .map(id => [id, expected.get(id).content]))).digest('hex')
+  return { logicalMessages: seen.size, exactTextSha256: digest, scrollSteps: steps,
+    durationMs: performance.now() - started, method: 'Actual scroll traversal and exact mounted message IDs/text.' }
+}
+
+export const revealHistoryEdge = async (page, id, edge) => {
+  await scrollTranscriptEdge(page, edge)
+  const row = page.locator(`${selector} [data-message-id="${id}"]`)
+  await row.waitFor()
+  await row.scrollIntoViewIfNeeded()
+  await settleTranscript(page)
+  assert.equal(await row.evaluate(node => {
+    const owner = node.closest('[data-testid="channel-content-scroll"]').getBoundingClientRect()
+    const bounds = node.getBoundingClientRect()
+    return bounds.bottom > owner.top && bounds.top < owner.bottom
+  }), true, 'The requested history row is physically visible')
+  return row
+}
+
+export const rememberMountedRows = page => page.locator(selector).evaluate(owner => {
+  window.__perfMountedRows = [...owner.querySelectorAll('[data-message-id]')]
+    .map(node => ({ id: node.dataset.messageId, node }))
+  const before = { mountedIds: window.__perfMountedRows.map(row => row.id), viewportHeight: owner.clientHeight }
+  const violations = new Set()
+  const check = () => {
+    if (owner.clientHeight !== before.viewportHeight) violations.add('viewport changed')
+    const current = [...owner.querySelectorAll('[data-message-id]')]
+    if (current.length !== before.mountedIds.length
+      || current.some((node, index) => node !== window.__perfMountedRows[index]?.node)) violations.add('mounted window changed')
+  }
+  const mutations = new MutationObserver(check)
+  const resize = new ResizeObserver(check)
+  mutations.observe(owner, { childList: true, subtree: true })
+  resize.observe(owner)
+  window.__perfStopMountedRowObservation = () => {
+    check(); mutations.disconnect(); resize.disconnect()
+    return [...violations]
+  }
+  return before
+})
+
+export const assertMountedRowsUnchanged = async (page, before) => {
+  const current = await page.locator(selector).evaluate(owner => ({
+    violations: window.__perfStopMountedRowObservation(),
+    viewportHeight: owner.clientHeight,
+    mountedIds: [...owner.querySelectorAll('[data-message-id]')].map(row => row.dataset.messageId),
+    sameNodes: window.__perfMountedRows.every(({ id, node }) => node.isConnected
+      && owner.querySelector(`[data-message-id="${id}"]`) === node),
+  }))
+  assert.deepEqual(current.violations, [], 'No transient viewport/window change occurs inside the stable editor interval')
+  assert.equal(current.viewportHeight, before.viewportHeight, 'The editor interval keeps the physical viewport stable')
+  assert.deepEqual(current.mountedIds, before.mountedIds, 'The editor interval keeps the same mounted window')
+  assert.equal(current.sameNodes, true, 'Already-mounted rows retain their actual DOM nodes')
+  return current
+}
