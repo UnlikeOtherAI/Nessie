@@ -59,6 +59,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   } }) as unknown as BoardSourceAdapter)
   let actorId = owner.id
   let selectedTeam = team.id
+  let selectedOrganization = org.id
   let actorType = 'user'
   let onDestinationRead: (() => Promise<void>) | null = null
   const observed = db.$extends({ query: { board: { async findMany({ args, query }) {
@@ -67,7 +68,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   } } } }) as unknown as PrismaClient
   registerLinearBoardRoutes(app, { prisma: observed, encryptionKeyRing: keyRing,
     requireActorContext: () => ({ actor: { actorId, actorType, roles: ['owner'] },
-      tenant: { organizationId: org.id, teamId: selectedTeam }, actionContext: {} }),
+      tenant: { organizationId: selectedOrganization, teamId: selectedTeam }, actionContext: {} }),
     isProjectAccessibleToActor: async () => true,
   } as unknown as RouteDeps)
   const url = `/api/projects/${project.id}/sources/${source.id}/linear-boards`
@@ -176,14 +177,34 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   assert.equal(reads, priorReads, 'revocation stops the saved credential before provider access')
   await db.organizationMember.update({ where: { organizationId_userId: {
     organizationId: org.id, userId: owner.id } }, data: { deactivatedAt: null } })
-  const externalOrgId = randomUUID()
-  const externalTeamId = randomUUID()
-  const uoaSub = `linear-owner-${owner.id}`
-  await db.organization.update({ where: { id: org.id }, data: { externalOrgId, name: null } })
-  await db.team.update({ where: { id: team.id }, data: { externalOrgId, externalTeamId, name: null } })
-  await db.user.update({ where: { id: owner.id }, data: { uoaSub, email: null, displayName: null } })
-  await db.organizationPrincipal.create({ data: { organizationId: org.id, userId: owner.id, uoaSub } })
-  const missingUoaIdentity = await app.inject({ method: 'GET', url })
+  const externalOrgId = `linear-org-${randomUUID()}`
+  const externalTeamId = `linear-team-${randomUUID()}`
+  const boundUserId = randomUUID()
+  const uoaSub = `linear-owner-${boundUserId}`
+  const boundOrg = await db.organization.create({ data: { externalOrgId, name: null } })
+  const boundOwner = await db.user.create({ data: { id: boundUserId, uoaSub } })
+  await db.organizationPrincipal.create({ data: { organizationId: boundOrg.id, userId: boundOwner.id, uoaSub } })
+  await db.productAccountLink.create({ data: { organizationId: boundOrg.id, userId: boundOwner.id,
+    productSlug: 'nessie', status: 'linked', activeOrgId: externalOrgId, activeTeamId: externalTeamId,
+    uoaSub, uoaTokenVersion: 1 } })
+  const boundAnchor = await db.project.create({ data: { organizationId: boundOrg.id, name: null } })
+  const boundTeam = await db.team.create({ data: { projectId: boundAnchor.id, name: null,
+    externalOrgId, externalTeamId } })
+  await db.project.update({ where: { id: boundAnchor.id }, data: { teamId: boundTeam.id } })
+  const boundConnection = await db.boardSourceConnection.create({ data: { organizationId: boundOrg.id,
+    ownerUserId: boundOwner.id, provider: 'linear', externalAccountId: randomUUID(), authMethod: 'api_key',
+    credential: { create: { accessTokenCiphertext: sealSecret(keyRing, 'synthetic-bound-key', 'board-source.credential') } },
+  } })
+  const boundSource = await db.boardSource.create({ data: { organizationId: boundOrg.id,
+    projectId: boundAnchor.id, connectionId: boundConnection.id, provider: 'linear', name: 'Bound source',
+    container: { teamId: 'KM' }, containerKey: 'KM', createdByUserId: boundOwner.id } })
+  actorId = boundOwner.id
+  selectedTeam = boundTeam.id
+  selectedOrganization = boundOrg.id
+  const missingUoaIdentity = await app.inject({ method: 'GET',
+    url: `/api/projects/${boundAnchor.id}/sources/${boundSource.id}/linear-boards` })
   assert.equal(missingUoaIdentity.statusCode, 403, missingUoaIdentity.body)
   assert.equal(reads, priorReads, 'a bound UOA organization cannot fall back to native membership')
+  await db.organization.delete({ where: { id: boundOrg.id } })
+  await db.user.delete({ where: { id: boundOwner.id } })
 })

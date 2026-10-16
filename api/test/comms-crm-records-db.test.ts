@@ -28,9 +28,12 @@ dbTest(
     const team = await prisma.team.create({
       data: { name: null, projectId: project.id, externalOrgId, externalTeamId: `visible-${suffix}` },
     })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    const hiddenProject = await prisma.project.create({ data: { organizationId: org.id, name: null } })
     const hidden = await prisma.team.create({
-      data: { name: null, projectId: project.id, externalOrgId, externalTeamId: `hidden-${suffix}` },
+      data: { name: null, projectId: hiddenProject.id, externalOrgId, externalTeamId: `hidden-${suffix}` },
     })
+    await prisma.project.update({ where: { id: hiddenProject.id }, data: { teamId: hidden.id } })
     const authority = await prisma.commsCrmAuthority.create({
       data: {
         organizationId: org.id,
