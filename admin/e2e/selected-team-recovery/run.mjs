@@ -86,7 +86,8 @@ try {
           await verifyTeamDoorways({ page, fixture, name, shot })
           assert.deepEqual(fixture.unexpected, [])
           assert.deepEqual(errors, [])
-          results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture), unexpected: fixture.unexpected, caughtErrors: errors })
+          results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture),
+            unexpected: fixture.unexpected, caughtErrors: errors })
           continue
         }
         fixture.holdRenewal(scenario === 'unavailable' ? 503 : scenario === 'forbidden' ? 401 : 200)
@@ -161,7 +162,8 @@ try {
         }
         assert.deepEqual(fixture.unexpected, [])
         assert.deepEqual(errors, [])
-        results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture), refreshCalls: countRefresh(fixture), lateReceipt,
+        results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture),
+          refreshCalls: countRefresh(fixture), lateReceipt,
           unexpected: fixture.unexpected, caughtErrors: errors })
       } catch (error) {
         await shot('failure').catch(() => undefined)
