@@ -342,6 +342,6 @@
     "saved": "Guardado",
     "failed": "No se pudo guardar.",
     "retry": "Reintentar",
-    "conflict": "Alguien más lo acaba de actualizar."
+    "conflict": "Alguien lo acaba de actualizar"
   }
 }

@@ -159,8 +159,13 @@ the row badge).
   window of its own is never left unreviewed; its key collapses into any
   window a save already opened.
 - **When the job fires** (`dispatchDocumentChange`,
-  `worker/src/control/document-trigger-dispatch.ts`) it reads the page's
-  newest version (`fireOn: save`) or its published one (`publish`). The
+  `worker/src/control/document-trigger-dispatch.ts`) it first seals the
+  page's open version — a person's autosaves replace the version they are
+  writing until it is sealed (`packages/knowledge/src/version-collapse.ts`),
+  and sealing under the same page row lock means the version a review reads,
+  and the marker the next one starts from, is never replaced under it — then
+  reads the page's newest version (`fireOn: save`) or its published one
+  (`publish`). The
   **marker** is the highest `toVersionNumber` among this trigger's deliveries
   for the page that moved it — delivered ones, and `agent_edits_only` skips
   (`loadMarker`); a skip for lost access, a narrower page, the wake limit, a

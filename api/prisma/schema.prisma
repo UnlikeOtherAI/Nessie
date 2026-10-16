@@ -8386,6 +8386,13 @@ model KnowledgePage {
   // on the per-version row and cannot serve an `If-Match`, so the auto-saving
   // editor needs a current-revision column here.
   revision Int @default(0)
+  // The version a person's autosaving editor is still writing into. Later
+  // saves of theirs replace it while it stays the newest, unreferenced and
+  // inside the quiet window; Publish, leaving the editor or "Name this
+  // version…" seal it by clearing this. No foreign key: a replaced version is
+  // deleted and this moves to its successor in the same transaction
+  // (`packages/knowledge/src/version-collapse.ts`).
+  openVersionId String? @map("open_version_id") @db.Uuid
 
   visibility      ThoughtVisibility @default(project)
   sensitivityTier SensitivityTier   @default(normal) @map("sensitivity_tier")
@@ -9943,6 +9950,10 @@ model Dashboard {
   /// Optimistic concurrency: a stale editor loses rather than silently
   /// overwriting an agent that moved a widget a second ago.
   revision     Int     @default(1)
+  /// The version a person's layout autosaves still collapse into until they
+  /// leave edit mode or stop for ten minutes (packages/dashboard
+  /// `dashboard-layout-versions.ts`). Cleared when that arrangement is sealed.
+  openVersionId String? @map("open_version_id") @db.Uuid
 
   createdByType DashboardAuthorType @map("created_by_type")
   createdBy     String              @map("created_by")

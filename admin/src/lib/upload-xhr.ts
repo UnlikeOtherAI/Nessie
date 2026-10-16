@@ -1,16 +1,24 @@
+import { ApiClientError } from '@nessie/client-core'
 import { ApiErrorSchema, type ApiResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 
 export type UploadProgress = { loaded: number; total: number; pct: number }
 
-const uploadErrorMessage = (responseText: string, fallback: string): string => {
+/**
+ * A refused upload is the same `ApiClientError` a JSON request would raise, so
+ * a caller can tell a revision conflict from any other refusal by its code.
+ */
+const uploadError = (status: number, responseText: string, fallback: string): Error => {
   try {
     const parsed = ApiErrorSchema.safeParse(JSON.parse(responseText))
-    if (parsed.success) return parsed.data.error.message
+    if (parsed.success) {
+      const { code, details, message } = parsed.data.error
+      return new ApiClientError(message, code, status, details)
+    }
   } catch {
     // Non-JSON upstream errors retain their response text below.
   }
-  return responseText || fallback
+  return new Error(responseText || fallback)
 }
 
 /** Thrown into the result promise when the caller aborts the upload. */
@@ -90,7 +98,7 @@ export const startFileUpload = <T>({
         }
         return
       }
-      reject(new Error(uploadErrorMessage(xhr.responseText, `${xhr.status} ${xhr.statusText}`)))
+      reject(uploadError(xhr.status, xhr.responseText, `${xhr.status} ${xhr.statusText}`))
     }
     xhr.onerror = () => reject(new Error('Upload failed'))
     // `abort()` fires this, never `onerror`: a cancelled upload is not a

@@ -14,6 +14,9 @@ PageEditor keeps a save attempt tied to its mounted, uncovered editor and
 submitted words. Typing remains available; a late acknowledgment cannot clear
 newer words, a different destination or a replacement editor. Ordinary owning
 success still clears its draft and closes. Errors remain beside the title.
+That is the submitting editor — a new page, and Platform Skills. An existing
+Documents page autosaves instead (`PageAutosaveEditor`), so it keeps no local
+draft and has no Save version to own.
 
 Native creation persists a UUID and the exact original input in the scoped
 draft, verifies local durability before sending and resolves unknown outcomes
@@ -54,7 +57,10 @@ explicit dummy database; this is not PostgreSQL authority proof.
   actual PageEditor late-save ownership; native lost-create/reload/newer words,
   lost-publish/location-only retry and quota/same-key retry; the recovered
   page's real publication action and published-body review/share dialog;
-  standalone Edit, late acknowledgments and replacement editor ownership.
+  the standalone existing page's autosave: If-Match and `version: false` on
+  every save, a late acknowledgment that never draws back newer words, a stale
+  save that reloads the page with "Updated by someone else just now", and
+  "Name this version…" and Done each sending `version: true`.
 - Existing real Platform Skills router journey with
   `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` checks its separate delayed-create,
   delayed-edit, cancel/reopen, exact known-page revision and replacement draft.

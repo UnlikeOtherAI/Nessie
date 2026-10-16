@@ -52,9 +52,9 @@ The current base owns these direct registrations, not the old 56-route snapshot:
 | Owning source | Direct methods/paths | Disposition |
 | --- | --- | --- |
 | Agents | 15 | Exact callbacks moved into responsibility owners |
-| Dashboards | 27 | Exact callbacks moved or retained in the core owner |
+| Dashboards | 28 | Exact callbacks moved or retained in the core owner; one seal route added for layout versions |
 | Knowledge mutations | 5 | Entire accepted source retained byte-for-byte |
-| Total | 47 | Same method/path set and exact registration/callback source |
+| Total | 48 | Same method/path set and exact registration/callback source |
 
 Existing child registrars are outside these direct counts; their calls and
 ordering are compared too. The source-only command is:
@@ -97,7 +97,7 @@ pnpm exec turbo run test:route-size-boundaries --filter=@nessie/api --concurrenc
 ```
 
 It retains normal `^build`, uncached results and declared database/TZ/hosted
-fixture-ring environment. It selects the new 42-endpoint registration/auth
+fixture-ring environment. It selects the 43-endpoint registration/auth
 barrier and per-request dashboard context tests, plus existing agent avatar,
 selected-team binding and protected creation guard fixtures. These are Fastify
 HTTP/in-memory regression cases; they do not claim PostgreSQL or browser

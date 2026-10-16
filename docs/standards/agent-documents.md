@@ -40,9 +40,19 @@ invariant so the files are legible to people and tools. Core files inherit the
 home's project, visibility and sensitivity, remain at its top level, and cannot
 be archived, moved, renamed, rescoped, or replaced with a non-Markdown file.
 Content edits append an immutable file version through `FileService`; broad
-notebook write access is never enough to edit core instructions. The same
-`assertAgentFieldAuthority` decision behind the agent page's own writes governs
-every core writer.
+notebook write access is never enough to edit core instructions. The agent
+page saves each field as it is committed, so `PUT /api/agents/:id` treats an
+instruction edit as an autosave: inside ten quiet minutes it replaces the
+published version the same person wrote last, under a new id and the same
+version number, rather than adding one per blur, and the replaced bytes are
+deleted through `FileService` after the commit. A version a run has pinned in
+`RunCoreDocumentSnapshot` (or that anything else names by id) is never
+replaced, and a field resent unchanged writes nothing.
+`instructionsVersion: true` — what leaving the Instructions tab sends — seals
+the open version, so the next edit starts another. Learning after a run and
+every other writer still append (`packages/knowledge/src/version-collapse.ts`). The same
+`assertAgentFieldAuthority` decision behind the agent page's Save governs every
+core writer.
 
 Creation, clone, the human Documents route, the Knowledge root repair pass and
 run admission all enter the same idempotent `ensureCanonicalAgentCore` seam.
