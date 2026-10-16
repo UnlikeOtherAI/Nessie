@@ -15,9 +15,9 @@ export const countPausedPrivateAgents = async (
   prisma.agent.count({
     where: {
       organizationId,
-      ownerMembership: { deactivatedAt: { not: null } },
       parentAgentId: null,
       visibility: 'private',
+      triggers: { some: { healthReason: 'private_agent_owner_deactivated', enabled: false } },
     },
   })
 

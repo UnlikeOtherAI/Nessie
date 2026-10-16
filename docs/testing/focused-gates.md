@@ -78,8 +78,8 @@ API `/me`, live user directories, refresh-bound roster consumption, and project
 grants against exact UOA team membership use `test:identity-readers-delivery`
 through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
-selected-team DM recipients, and live author hydration for thread reads and
-activity.
+selected-team DM recipients, private-agent owner admission, and live author
+hydration for thread reads and activity.
 Knowledge page-share recipients are checked against the exact selected-team
 roster in that gate via `knowledge-shares.test.ts`; a same-organization person
 outside the selected team is refused.

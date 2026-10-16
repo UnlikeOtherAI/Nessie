@@ -72,6 +72,13 @@ const seed = async (label: string): Promise<Seed> => {
   const team = await prisma.team.create({
     data: { name: `${label} team`, projectId: project.id },
   })
+  await prisma.teamMember.createMany({
+    data: [ownerUserId, otherMemberUserId, orgOwnerUserId].map((userId) => ({
+      teamId: team.id,
+      userId,
+      role: 'member' as const,
+    })),
+  })
   const agent = await createAgentRecord(prisma, {
     name: 'Pirate',
     organizationId,
@@ -226,6 +233,32 @@ dbTest('nobody but its owner resolves a private agent, and nothing is written', 
       null,
     )
     assert.equal(await channelCount(context), before, 'no stray room is left behind')
+  } finally {
+    await teardown(context)
+  }
+})
+
+dbTest('a private agent owner cannot open its home from a different selected team', async () => {
+  const context = await seed('private-agent-address-team-boundary')
+  const { agentId, organizationId, ownerUserId, prisma, teamId } = context
+
+  try {
+    const project = await prisma.project.create({
+      data: { name: 'Other team project', organizationId },
+    })
+    const otherTeam = await prisma.team.create({
+      data: { name: 'Other selected team', projectId: project.id },
+    })
+    await prisma.teamMember.create({
+      data: { teamId: otherTeam.id, userId: ownerUserId, role: 'member' },
+    })
+    const before = await channelCount(context)
+    assert.deepEqual(await resolveHomeAgentConversation(prisma, {
+      agentIds: [agentId], organizationId, teamId: otherTeam.id,
+      userId: ownerUserId, userIds: [],
+    }), { kind: 'none' })
+    assert.equal(await channelCount(context), before)
+    assert.notEqual(otherTeam.id, teamId)
   } finally {
     await teardown(context)
   }

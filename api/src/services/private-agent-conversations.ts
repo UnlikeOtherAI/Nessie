@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { privateAgentHomeKey } from '@nessie/schemas'
+import { privateAgentHomeKey, type UoaSessionIdentity } from '@nessie/schemas'
 import { buildOwnedAgentWhere } from '@nessie/db'
+import { hasLiveTeamEntitlement } from '@nessie/runtime'
 import {
   channelTeamInclude,
   ensurePrivateAgentHome,
@@ -63,6 +64,8 @@ export const resolvePrivateAgentConversation = async (
     organizationId: string
     /** The caller's session team: where a home missing its channel is re-provisioned. */
     teamId: string
+    /** Current admitted identity; required to prove bound owner membership live. */
+    uoaIdentity?: UoaSessionIdentity
     userId: string
     userIds: string[]
   },
@@ -71,12 +74,25 @@ export const resolvePrivateAgentConversation = async (
   if (agentIds.length === 0) {
     return { kind: 'none' }
   }
+  const ownerIsCurrentTeamMember = await hasLiveTeamEntitlement(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  })
+  if (!ownerIsCurrentTeamMember) return { kind: 'none' }
+
   const agent = await prisma.agent.findFirst({
     where: {
-      ...buildOwnedAgentWhere({ organizationId: input.organizationId, userId: input.userId }),
+      ...buildOwnedAgentWhere({
+        organizationId: input.organizationId,
+        userId: input.userId,
+        uoaMembershipVerified: true,
+      }),
       deletedAt: null,
       id: { in: agentIds },
       organizationId: input.organizationId,
+      teamId: input.teamId,
       systemManaged: false,
       visibility: 'private',
     },
