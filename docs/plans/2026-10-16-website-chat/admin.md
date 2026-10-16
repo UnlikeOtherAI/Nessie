@@ -133,7 +133,7 @@ Rows in one `SettingsGroup`:
 
 - The snippet in a code block with **Copy code**:
   ```html
-  <script src="https://api.nessie.works/widget/v1/chat.js" data-key="wc_…" async></script>
+  <script src="https://api.nessie.works/api/widget/v1/chat.js" data-key="wc_…" async></script>
   ```
   and the one sentence: "Paste it before `</body>` on every page that
   should show the bubble."

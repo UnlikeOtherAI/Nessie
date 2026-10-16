@@ -111,13 +111,14 @@
       "optional": "Optional",
       "required": "Required"
     },
-    "emailHelp": "A visitor who gives an email becomes a person in Records, with the conversation on their timeline.",
     "consent": "Ask visitors to agree to your terms",
     "consentHelp": "They tick a box before their first message goes.",
     "consentText": "The sentence",
     "consentUrl": "Link to the terms",
     "consentUrlHelp": "Optional. Shown as \"Read them\".",
-    "consentUrlInvalid": "Enter a full address starting with https://."
+    "consentUrlInvalid": "Enter a full address starting with https://.",
+    "emailHelpAs": "A visitor who gives an email is added to Records as {{name}}, with the conversation on their timeline.",
+    "emailHelpNoIdentity": "Their email comes with the conversation in the Inbox."
   },
   "answers": {
     "title": "Who answers",

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { McpToolResult } from '@nessie/mcp-client'
-import { createDeepCrmImportProvider, deepCrmImportProperties } from '../src/services/comms/deepcrm-import.js'
-import { createHubSpotImportProvider, hubSpotImportProperties } from '../src/services/comms/hubspot-import.js'
-import { createHubSpotCustomerProvider } from '../src/services/comms/hubspot-customer.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
-import { CustomerImportWriteError } from '../src/services/comms/customer-import/write-errors.js'
+import { createDeepCrmImportProvider, deepCrmImportProperties } from '@nessie/team-admin'
+import { createHubSpotImportProvider, hubSpotImportProperties } from '@nessie/team-admin'
+import { createHubSpotCustomerProvider } from '@nessie/team-admin'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { CustomerImportWriteError } from '@nessie/team-admin'
 
 const result = (structuredContent: Record<string, unknown>, extra: Partial<McpToolResult> = {}): McpToolResult =>
   ({ content: [], isError: false, structuredContent, ...extra })

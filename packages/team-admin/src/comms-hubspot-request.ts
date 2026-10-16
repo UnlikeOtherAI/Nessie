@@ -1,5 +1,5 @@
 import { safeFetch } from '@nessie/runtime'
-import { CustomerProviderError } from './customer-provider.js'
+import { CustomerProviderError } from './comms-customer-provider.js'
 
 export const HUBSPOT_API_VERSION = '2026-09'
 

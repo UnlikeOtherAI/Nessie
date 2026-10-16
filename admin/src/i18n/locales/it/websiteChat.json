@@ -111,13 +111,14 @@
       "optional": "Facoltativo",
       "required": "Obbligatorio"
     },
-    "emailHelp": "Un visitatore che lascia un’email diventa una persona nelle Schede, con la conversazione nella sua cronologia.",
     "consent": "Chiedi ai visitatori di accettare le tue condizioni",
     "consentHelp": "Spuntano una casella prima che parta il loro primo messaggio.",
     "consentText": "La frase",
     "consentUrl": "Link alle condizioni",
     "consentUrlHelp": "Facoltativo. Mostrato come «Leggili».",
-    "consentUrlInvalid": "Inserisci un indirizzo completo che inizi con https://."
+    "consentUrlInvalid": "Inserisci un indirizzo completo che inizi con https://.",
+    "emailHelpAs": "Un visitatore che lascia l'email viene aggiunto alle Schede a nome di {{name}}, con la conversazione nella sua cronologia.",
+    "emailHelpNoIdentity": "La sua email arriva con la conversazione nella posta in arrivo."
   },
   "answers": {
     "title": "Chi risponde",
