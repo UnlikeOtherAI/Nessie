@@ -426,6 +426,12 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_AUDIENCE_NOT_READY',
   'NEWSLETTER_CAMPAIGN_NOT_FOUND',
   'NEWSLETTER_CONTENT_CONFLICT',
+  /** Signup forms (newsletter-signup.ts): a field names a property the CRM has not got, or cannot ask for. */
+  'NEWSLETTER_FORM_FIELD_INVALID',
+  'NEWSLETTER_FORM_LIMIT',
+  /** The form has no list or no mailbox, or is gone: the public routes' one refusal. */
+  'NEWSLETTER_FORM_NOT_ACCEPTING',
+  'NEWSLETTER_FORM_NOT_FOUND',
   'NEWSLETTER_LIST_NOT_FOUND',
   'NEWSLETTER_NOBODY_TO_SEND_TO',
   'NEWSLETTER_NOT_DRAFT',
@@ -437,6 +443,13 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_PICTURE_UNAVAILABLE',
   'NEWSLETTER_SCHEDULE_IN_PAST',
   'NEWSLETTER_SENDER_UNAVAILABLE',
+  /** The confirmation link names nobody, or a signup that expired. */
+  'NEWSLETTER_SIGNUP_LINK_INVALID',
+  'NEWSLETTER_SIGNUP_NOT_FOUND',
+  /** Only a pending signup's confirmation email is sent again. */
+  'NEWSLETTER_SIGNUP_NOT_PENDING',
+  /** Too many submits from one place, or for one address, for now. */
+  'NEWSLETTER_SIGNUP_TOO_MANY',
   'NEWSLETTER_TEMPLATE_LIMIT',
   'NEWSLETTER_TEMPLATE_NOT_FOUND',
   'NEWSLETTER_TEST_NO_ADDRESS',
