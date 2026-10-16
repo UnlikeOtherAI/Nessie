@@ -17,6 +17,15 @@ Human DMs remain single conversations, without the agent-only expandable thread
 list. Their profile labels wait for live people reads; the browser fixture proves
 that boundary separately from the five restored titles under each of five agents.
 
+The Projects sidebar carries the canonical query state into the existing shared
+loading/error renderer. Only a successful empty read declares an empty team;
+cached project rows remain visible during refreshes. Task detail mounts its
+stateful editor by the actual task identity, so its initial focused title is
+seeded from the live task before layout focus/blur can validate it. New-task
+draft persistence and same-task reopen behavior remain unchanged.
+Transient directory errors keep the existing QueryState notice and Retry outside
+the scrolling saved rows, so recovery stays visible on long pages.
+
 Board definitions and current prewarming remain eligible. Full board task DTOs
 stay live. A dedicated saved-card query retains typed product titles,
 placement, labels, priorities and stable assignment references. The board and

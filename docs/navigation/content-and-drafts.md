@@ -302,6 +302,11 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   `detectSecrets` scanner counts as empty and is deleted rather than written —
   the composer already refuses to send a credential, and the disk is the one
   place that refusal must also hold.
+- **An existing ticket's editor starts at its live task identity.** Its stateful
+  draft editor is keyed by task ID before layout focus/blur runs; an empty draft
+  from a closed create dialog must not validate against a newly opened ticket.
+  The same task keeps its editor state, while new-task drafts retain their
+  existing local persistence.
 - **Save buttons go where a server flush is not possible.** A **create** form
   cannot flush before its required fields are valid (the task dialog, a new
   agent, a new page — leaving keeps the local draft), and the **trigger
