@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createFileService, getStorage } from '@nessie/runtime'
 import { sendDraftForUser } from '@nessie/team-admin'
 import Fastify from 'fastify'
 import { resolveGmailUndoWindowMs } from '../src/config/gmail-undo-window.js'
@@ -33,6 +34,8 @@ databaseTest('successful Gmail Send route passes its resolved hold to the send a
   }
   const deps: GmailDraftRouteDeps = {
     allowedCorsOrigins: new Set(), config: { mode: 'hosted' }, encryptionKeyRing: 'test-key',
+    fileService: createFileService({ maxUploadBytes: 1024,
+      prisma, storage: getStorage({ localPath: `/tmp/gmail-undo-${randomUUID()}`, provider: 'filesystem' }) }),
     gmailUndoWindowMs: resolveGmailUndoWindowMs({}), isJsonContentType: () => true,
     parseHeaderValue: (value) => typeof value === 'string' ? value : null,
     prisma, requireActorContext: () => actorContext, requireUserActor: () => true, sendGmailDraft,

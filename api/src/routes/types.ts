@@ -78,6 +78,7 @@ export type RouteDeps = ServerContext & {
 export type GmailDraftRouteDeps = Pick<RouteDeps,
   | 'allowedCorsOrigins'
   | 'encryptionKeyRing'
+  | 'fileService'
   | 'gmailUndoWindowMs'
   | 'isJsonContentType'
   | 'parseHeaderValue'
