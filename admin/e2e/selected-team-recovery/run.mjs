@@ -159,6 +159,9 @@ try {
           unexpected: fixture.unexpected, caughtErrors: errors })
       } catch (error) {
         await shot('failure').catch(() => undefined)
+        results.push({ viewport: name, scenario, passed: false, error: String(error),
+          refreshCalls: countRefresh(fixture), unexpected: fixture.unexpected, caughtErrors: errors })
+        await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ complete: false, results }, null, 2))
         console.error(JSON.stringify({ viewport: name, scenario, calls: fixture.calls,
           unknown: fixture.unexpected, errors, url: page.url() }))
         throw error
@@ -168,7 +171,7 @@ try {
       }
     }
   }
-  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ results }, null, 2))
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ complete: true, results }, null, 2))
   console.log(`Selected-team recovery: ${results.length} scenarios passed; ${output}`)
 } finally {
   await browser.close()
