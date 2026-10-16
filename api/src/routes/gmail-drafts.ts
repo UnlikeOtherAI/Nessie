@@ -7,7 +7,6 @@ import {
   listSendAuthorizations,
   readDraftForUser,
   revokeSendAuthorization,
-  sendDraftForUser,
   undoHeldSend,
   updateDraftForUser,
   SEND_GRANT_DURATIONS,
@@ -21,7 +20,7 @@ import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
-import type { RouteDeps } from './types.js'
+import type { GmailDraftRouteDeps } from './types.js'
 
 /**
  * The owner-gated draft surface behind the in-chat card.
@@ -105,7 +104,7 @@ const statusForDraftError = (code: GmailDraftError['code']): number => {
 const requireDraftUndoRequest = (
   request: FastifyRequest,
   reply: Parameters<typeof sendApiError>[0],
-  deps: RouteDeps,
+  deps: GmailDraftRouteDeps,
 ): boolean => {
   const origin = deps.parseHeaderValue(request.headers.origin)
   if (!origin || !isOriginAllowed({
@@ -123,7 +122,7 @@ const requireDraftUndoRequest = (
 
 export const registerGmailDraftRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: GmailDraftRouteDeps,
 ): void => {
   const undoWindowMs = deps.gmailUndoWindowMs
   const { prisma, requireActorContext, encryptionKeyRing } = deps
@@ -259,7 +258,7 @@ export const registerGmailDraftRoutes = (
     const body = parseInput(SendSchema, request.body ?? {}, reply)
     if (!body) return reply
     try {
-      const result = await sendDraftForUser(
+      const result = await deps.sendGmailDraft(
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,

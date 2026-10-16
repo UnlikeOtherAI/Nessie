@@ -55,6 +55,7 @@ type ResponseDeps = Pick<
   RouteDeps,
   | "encryptionKeyRing"
   | "gmailUndoWindowMs"
+  | "sendGmailDraft"
   | "buildChannelRealtimeScopes"
   | "mcpSecretStore"
   | "messageMemoryCaptureConfig"

@@ -21,7 +21,6 @@ import {
   readConnectedMailConversation,
   readConnectedMailAttachment,
   sendConnectedMailboxMail,
-  sendDraftForUser,
   updateDraftForUser,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -327,7 +326,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
         }
         const body = parseInput(ConnectedMailGmailDraftSendInputSchema, request.body, reply)
         if (!body) return reply
-        const result = await sendDraftForUser(prisma, {
+        const result = await deps.sendGmailDraft(prisma, {
           connectionId: params.accountId,
           draftActionId: body.draftId,
           expectedFingerprint: body.expectedFingerprint,

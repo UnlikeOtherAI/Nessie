@@ -4,11 +4,12 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
+import { sendDraftForUser } from '@nessie/team-admin'
 import Fastify from 'fastify'
 
 import { sealSecret } from '@nessie/comms-connect'
 import { loadReadableCard } from '../src/services/agent-cards.js'
-import { sendMailComposeCard, MailComposeCardSendError } from '../src/services/mail-compose-card-send.js'
+import { sendMailComposeCard, MailComposeCardSendError, type MailComposeCardSendDeps } from '../src/services/mail-compose-card-send.js'
 import { cancelMailComposeCard } from '../src/services/mail-compose-card-cancel.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
@@ -312,5 +313,49 @@ runDatabaseTest('canonical Send dispatches the exact human email once and cannot
     await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'needs_reauthorization' } })
     await assert.rejects(sendMailComposeCard(deps, card, actorContext, values, transport), MailComposeCardSendError)
     assert.equal(sends, 1)
+  })
+})
+
+runDatabaseTest('a successful Gmail compose card send receives the app-resolved undo window', async (t) => {
+  await withSeed(t, async (prisma, seed) => {
+    const connection = await prisma.commsConnection.create({ data: {
+      organizationId: seed.organizationId, teamId: seed.teamId, ownerUserId: seed.userId,
+      provider: 'google', externalTenantId: 'google-user', externalUserId: 'sender@example.test',
+      grantedScopes: ['https://www.googleapis.com/auth/gmail.compose'],
+    } })
+    await prisma.agentCard.update({ where: { id: seed.cardId }, data: {
+      mailCompose: { source: 'gmail', accountId: connection.id }, spec: {
+        ...CARD_SPEC, service: { key: 'mail', label: 'Mail' },
+        actions: [{ key: 'send', label: 'Send', style: 'primary', submits: true }],
+      },
+    } })
+    await prisma.gmailDraftAction.create({ data: {
+      organizationId: seed.organizationId, ownerUserId: seed.userId, connectionId: connection.id,
+      clientRequestId: seed.cardId, contentFingerprint: 'f'.repeat(64),
+    } })
+    const actorContext: AuthorizedActionContext = {
+      actionContext: { requestId: randomUUID() },
+      actor: { actorId: seed.userId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
+    }
+    const card = await loadReadableCard(prisma, { cardId: seed.cardId,
+      organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.userId })
+    assert.ok(card)
+    const holds: (number | undefined)[] = []
+    const sendGmailDraft: typeof sendDraftForUser = async (_client, input) => {
+      holds.push(input.holdMs)
+      const sendAfter = new Date('2026-10-16T10:00:27.500Z')
+      return { status: 'held', sendAfter, action: {
+        id: input.draftActionId, providerDraftId: null, revision: 1, state: 'sending',
+        contentFingerprint: 'f'.repeat(64), connectionId: connection.id, ownerUserId: seed.userId, sendAfter,
+      } }
+    }
+    const deps: MailComposeCardSendDeps = { gmailUndoWindowMs: 27_500, sendGmailDraft, prisma, encryptionKeyRing: 'test-key',
+      realtimeHub: { publishWs: async () => {} },
+      buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes }
+    await sendMailComposeCard(deps, card, actorContext,
+      { to: 'recipient@example.test', cc: '', bcc: '', subject: 'Reviewed reply', body: 'Human edited text' })
+    assert.deepEqual(holds, [27_500])
+    assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })).status, 'resolved')
   })
 })
