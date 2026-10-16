@@ -31,7 +31,7 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     id: uid(1000 + index), spaceId, title: `Performance document ${index + 1}`, kind: 'document',
     parentPageId: null, metadata: {}, position: index, status: index % 2 ? 'published' : 'draft',
     labels: [], summary: null, createdAt: at, updatedAt: at, publishedVersionId: null,
-    latestVersion: { id: uid(3000 + index), body: `Draft ${index + 1}: ${'Synthetic document text. '.repeat(30)}`,
+    latestVersion: { id: uid(3000 + index), body: null, bodyIntegrityHash: 'a'.repeat(64),
       createdAt: at, authorType: 'user' }, publishedVersion: null,
     sourceRef: `knowledge:${uid(1000 + index)}`, visibilityReason: 'owner', policyChainTrace: [],
   }))

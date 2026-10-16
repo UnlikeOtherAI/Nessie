@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 export const scenarios = [{
   id: 'perf-00-measurement-proof', ticket: 'PERF-00', fixtureMode: 'mock-http',
+  samples: 1, warmups: 0,
   description: 'Instrument self-check: duplicate, canceled and delayed required requests',
   prepare: async ({ context }) => {
     await context.route('**/interface-performance-proof', (route) => route.fulfill({

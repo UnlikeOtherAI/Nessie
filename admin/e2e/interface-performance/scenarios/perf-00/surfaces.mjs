@@ -25,7 +25,9 @@ export const scenarios = [
     await context.route('**/api/**', fixture.respond)
     await go(page, baseURL, `/projects/${ids.project}/board`)
     await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
-    await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Saved delivery ticket'))
+    await page.waitForFunction(() => Object.keys(localStorage)
+      .filter((key) => key.startsWith('nessie.read-cache.'))
+      .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
     return fixture
   } }),
   scenario('warm-navigation', 'Use the Channels link after visiting a board', async ({ page }) => {
@@ -42,7 +44,7 @@ export const scenarios = [
   scenario('idle-shell', 'Closed bell traffic after channel readiness, 60 seconds', async ({ page, baseURL }) => {
     await go(page, baseURL, `/channels/${channels[0].id}`)
     await channelReady(page)
-  }, { idleMs: 60_000 }),
+  }, { idleMs: 60_000, samples: 1, warmups: 0 }),
   ...[1, 25].map((threadRows) => scenario(`threads-${threadRows}`, `${threadRows} inbox cards fully rendered`,
     async ({ page, baseURL }) => {
       await go(page, baseURL, '/threads')
