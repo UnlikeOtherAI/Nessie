@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { parseSystemHomeKey, privateAgentHomeKey } from '@nessie/schemas'
+import { hasLiveTeamEntitlement, prepareUoaEntitlementRead, type PreparedUoaEntitlementRead,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { parseSystemHomeKey, privateAgentHomeKey, type UoaSessionIdentity } from '@nessie/schemas'
 
 /**
  * The only home surfaces that can carry a person's temporary browser state.
@@ -10,7 +12,8 @@ import { parseSystemHomeKey, privateAgentHomeKey } from '@nessie/schemas'
  */
 export type PrivateBrowserHomeDatabase = Pick<
   PrismaClient,
-  'agent' | 'agentBinding' | 'channelMember' | 'organizationMember' | 'thread'
+  'agent' | 'agentBinding' | 'channelMember' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'team' | 'teamMember' | 'thread'
 >
 
 export type PrivateBrowserHome = {
@@ -18,6 +21,57 @@ export type PrivateBrowserHome = {
   organizationId: string
   threadId: string
   userId: string
+  uoaIdentity?: UoaSessionIdentity
+  preparedUoaRead?: PreparedUoaEntitlementRead | null
+  entitlementDeps?: ResolveLiveEntitlementsDeps
+}
+
+type BrowserTeamAuthorityInput = {
+  organizationId: string
+  teamId: string
+  userId: string
+  uoaIdentity?: UoaSessionIdentity
+  preparedUoaRead?: PreparedUoaEntitlementRead | null
+  entitlementDeps?: ResolveLiveEntitlementsDeps
+}
+
+/**
+ * Current exact-team authority for browser state. A bound human request must
+ * carry its admitted UOA identity; a prepared receipt is accepted only when a
+ * caller has deliberately prepared it before entering a transaction/lock.
+ */
+export const hasBrowserCloudTeamAuthority = async (
+  prisma: PrivateBrowserHomeDatabase | Prisma.TransactionClient,
+  input: BrowserTeamAuthorityInput,
+): Promise<boolean> => {
+  const team = await prisma.team.findFirst({
+    where: { id: input.teamId, project: { organizationId: input.organizationId } },
+    select: { externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
+  })
+  if (!team) return false
+  const externalOrgId = team.project.organization.externalOrgId
+  const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  if ((!externalOrgId && hasTeamBinding)
+    || (externalOrgId && (team.externalOrgId !== externalOrgId || !team.externalTeamId))) return false
+  if (input.uoaIdentity && (!externalOrgId || input.uoaIdentity.organizationId !== externalOrgId
+    || input.uoaIdentity.teamId !== team.externalTeamId)) return false
+  if (externalOrgId && !input.uoaIdentity) return false
+  const isTransaction = !('$transaction' in prisma)
+  let preparedUoaRead = input.preparedUoaRead
+  if (externalOrgId && input.uoaIdentity && !preparedUoaRead && !isTransaction) {
+    preparedUoaRead = await prepareUoaEntitlementRead(prisma, {
+      organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+    }, input.entitlementDeps)
+  }
+  if (externalOrgId && !preparedUoaRead && isTransaction) return false
+  return hasLiveTeamEntitlement(prisma, {
+    organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  }, {
+    ...input.entitlementDeps,
+    ...(preparedUoaRead ? { preparedUoaRead } : {}),
+  })
 }
 
 
@@ -29,14 +83,7 @@ export const isPrivateBrowserHome = async (
   prisma: PrivateBrowserHomeDatabase | Prisma.TransactionClient,
   input: PrivateBrowserHome,
 ): Promise<boolean> => {
-  const [membership, thread, identity] = await Promise.all([
-    prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    }),
+  const [thread, identity] = await Promise.all([
     prisma.thread.findFirst({
       where: { id: input.threadId, channel: { organizationId: input.organizationId } },
       select: {
@@ -58,8 +105,16 @@ export const isPrivateBrowserHome = async (
       select: { agentKind: true, ownerUserId: true, systemManaged: true, systemSlug: true, visibility: true },
     }),
   ])
-  if (membership !== 1 || !thread || thread.channel.type !== 'dm'
+  if (!thread || thread.channel.type !== 'dm'
     || thread.channel.visibility !== 'private' || thread.channel._count.members !== 1) return false
+
+  const teamId = thread.channel.project?.teamId
+  if (!teamId || !await hasBrowserCloudTeamAuthority(prisma, {
+    organizationId: input.organizationId, teamId, userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),
+    ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
+  })) return false
 
   const [member, binding] = await Promise.all([
     prisma.channelMember.count({ where: { channelId: thread.channel.id, userId: input.userId } }),

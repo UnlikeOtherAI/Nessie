@@ -239,10 +239,9 @@ const displayNameOf = async (
 ): Promise<string | null> => {
   if (actorType === 'agent') {
     const agent = await deps.prisma.agent.findUnique({ where: { id }, select: { name: true } })
-    return agent?.name ?? 'Agent'
+    return agent?.name ?? null
   }
-  const user = await deps.prisma.user.findUnique({ where: { id }, select: { displayName: true } })
-  return user?.displayName ?? 'Someone'
+  return null
 }
 
 // ------------------------------------------------------------------------ read

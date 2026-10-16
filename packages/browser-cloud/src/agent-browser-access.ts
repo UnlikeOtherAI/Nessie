@@ -1,6 +1,9 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PreparedUoaEntitlementRead, ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
+import { hasBrowserCloudTeamAuthority } from './private-browser-home.js'
 
 /**
  * What a login store's sign-ins permit.
@@ -49,7 +52,9 @@ export const loginStatusOf = (row: {
   unconfirmedLoginCount: row.logins.filter((login) => login.teamShareConfirmedAt === null).length,
 })
 
-type BrowserAccessDatabase = Pick<PrismaClient, 'agentBrowser' | 'agentBrowserLogin'>
+type BrowserAccessDatabase = Pick<PrismaClient,
+  'agentBrowser' | 'agentBrowserLogin' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'team' | 'teamMember'>
 
 export const loadAgentBrowserLoginStatus = async (
   prisma: BrowserAccessDatabase,
@@ -69,7 +74,7 @@ export const loadAgentBrowserLoginStatus = async (
  * confirmed it (`userId`, the signer) and when.
  */
 export const recordAgentBrowserLogin = async (
-  prisma: BrowserAccessDatabase & Pick<PrismaClient, 'teamMember'>,
+  prisma: BrowserAccessDatabase | Prisma.TransactionClient,
   input: {
     agentBrowserId: string
     organizationId: string
@@ -77,6 +82,9 @@ export const recordAgentBrowserLogin = async (
     userId: string
     /** The signer's explicit "shared with the whole team" confirmation. */
     sharedWithTeamConfirmed?: boolean
+    uoaIdentity?: UoaSessionIdentity
+    preparedUoaRead?: PreparedUoaEntitlementRead | null
+    entitlementDeps?: ResolveLiveEntitlementsDeps
   },
 ): Promise<void> => {
   const browser = await prisma.agentBrowser.findFirst({
@@ -94,8 +102,13 @@ export const recordAgentBrowserLogin = async (
         + 'Confirm that it is shared with the whole team first.',
       )
     }
-    const member = await prisma.teamMember.count({ where: { teamId: browser.teamId, userId: input.userId } })
-    if (member === 0) {
+    const member = browser.teamId !== null && await hasBrowserCloudTeamAuthority(prisma, {
+      organizationId: input.organizationId, teamId: browser.teamId, userId: input.userId,
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+      ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),
+      ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
+    })
+    if (!member) {
       throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'This browser is no longer available.')
     }
     await prisma.agentBrowserLogin.create({

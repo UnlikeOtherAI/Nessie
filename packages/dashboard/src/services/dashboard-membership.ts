@@ -13,8 +13,10 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import { canReadKnowledgePageVersion } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewerAuthority } from '@nessie/runtime'
+import { isUoaDeploymentConfigured, liveEntitlementsMatchReader, resolveDisclosureViewer, resolveLiveEntitlements,
+  type DisclosureViewerAuthority, type LiveEntitlements } from '@nessie/runtime'
 import { projectOwningTeamId } from '@nessie/team-admin'
 import type { DashboardActor, DashboardMembership } from '../index.js'
 import { resolveDashboardAccess } from '../access.js'
@@ -36,16 +38,47 @@ export const createDashboardMembership = (
     isProjectInSelectedTeam: async (projectId) => Boolean(options.authority.teamId)
       && (await prisma.project.count({ where: { id: projectId, deletedAt: null, channelRoot: false } })) > 0
       && await projectOwningTeamId(prisma, projectId) === options.authority.teamId,
-    isProjectMember: async (userId, projectId) =>
-      (await prisma.projectMember.count({ where: { userId, projectId } })) > 0,
+    isProjectMember: async (userId, projectId) => {
+      const teamId = await projectOwningTeamId(prisma, projectId)
+      if (!teamId || teamId !== options.authority.teamId
+        || !await membership.isTeamMember(userId, teamId)) return false
+      return (await prisma.projectMember.count({ where: { userId, projectId } })) > 0
+    },
 
-    isTeamMember: async (userId, teamId) =>
-      (await prisma.teamMember.count({ where: { userId, teamId } })) > 0,
+    isTeamMember: async (userId, teamId) => {
+      if (!options.authority.teamId || teamId !== options.authority.teamId) return false
+      const team = await prisma.team.findFirst({
+        where: { id: teamId }, select: { project: { select: {
+          organizationId: true, organization: { select: { externalOrgId: true } },
+        } } },
+      })
+      if (!team) return false
+      const organizationId = team.project.organizationId
+      if (team.project.organization.externalOrgId) {
+        const live = options.authority.liveEntitlements
+          && liveEntitlementsMatchReader(options.authority.liveEntitlements, organizationId, userId, teamId)
+          ? options.authority.liveEntitlements
+          : await resolveLiveEntitlements(prisma, {
+            organizationId, userId,
+            uoaIdentity: options.authority.uoaIdentity,
+            allowStoredIdentity: options.authority.allowStoredUoaIdentity,
+          })
+        return live.kind === 'uoa' && live.teamIds.includes(teamId)
+      }
+      if (isUoaDeploymentConfigured()) return false
+      const memberCount = await prisma.teamMember.count({ where: { userId, teamId,
+        team: { project: { organizationId } } } })
+      const currentOrganization = await prisma.organization.findUnique({ where: { id: organizationId },
+        select: { externalOrgId: true } })
+      if (!currentOrganization || currentOrganization.externalOrgId || isUoaDeploymentConfigured()) return false
+      return memberCount > 0
+    },
 
     isChannelMember: async (userId, channelId) => {
       const channel = await prisma.channel.findFirst({
         where: { id: channelId, deletedAt: null },
-        select: { dashboardId: true, organizationId: true, projectId: true },
+        select: { dashboardId: true, organizationId: true, projectId: true,
+          organization: { select: { externalOrgId: true } } },
       })
       if (!channel || !channel.projectId || !options.authority.teamId) return false
       const team = await prisma.team.count({ where: { id: options.authority.teamId,
@@ -53,15 +86,26 @@ export const createDashboardMembership = (
           { projects: { some: { organizationId: channel.organizationId } } }],
       } })
       if (!team) return false
+      let entitlements: LiveEntitlements | undefined
+      if (channel.organization.externalOrgId) {
+        entitlements = options.authority.liveEntitlements
+          && liveEntitlementsMatchReader(options.authority.liveEntitlements, channel.organizationId, userId,
+            options.authority.teamId)
+          ? options.authority.liveEntitlements
+          : await resolveLiveEntitlements(prisma, {
+            organizationId: channel.organizationId, userId, uoaIdentity: options.authority.uoaIdentity,
+            allowStoredIdentity: options.authority.allowStoredUoaIdentity,
+          })
+        if (entitlements.kind !== 'uoa' || !entitlements.teamIds.includes(options.authority.teamId)) return false
+      } else if (isUoaDeploymentConfigured()) {
+        return false
+      }
       if (channel.dashboardId) {
-        const actor = await resolveDashboardActor(prisma, { userId, organizationId: channel.organizationId })
+        const actor = await resolveDashboardActor(prisma, { userId, organizationId: channel.organizationId,
+          uoaIdentity: options.authority.uoaIdentity,
+          allowStoredUoaIdentity: options.authority.allowStoredUoaIdentity, liveEntitlements: entitlements })
         if (!actor) return false
-        const entitlements = options.authority.liveEntitlements ?? await resolveLiveEntitlements(prisma, {
-          organizationId: channel.organizationId, userId, uoaIdentity: options.authority.uoaIdentity,
-          allowStoredIdentity: options.authority.allowStoredUoaIdentity,
-        })
-        if (entitlements.kind === 'denied') return false
-        if (entitlements.kind === 'uoa') {
+        if (entitlements?.kind === 'uoa') {
           if (!entitlements.teamIds.includes(options.authority.teamId)) return false
           const role = entitlements.organizationRole
           actor.role = role === 'owner' || role === 'admin' ? role : 'member'
@@ -82,7 +126,12 @@ export const createDashboardMembership = (
       // A room is in its project's team; a team's channel root (its shared rooms
       // and direct messages) carries its team like any project.
       if (await projectOwningTeamId(prisma, channel.projectId) !== options.authority.teamId) return false
-      return (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
+      const memberCount = await prisma.channelMember.count({ where: { userId, channelId } })
+      const currentOrganization = await prisma.organization.findUnique({ where: { id: channel.organizationId },
+        select: { externalOrgId: true } })
+      if (!currentOrganization || currentOrganization.externalOrgId !== channel.organization.externalOrgId) return false
+      if (channel.organization.externalOrgId) return memberCount > 0
+      return memberCount > 0 && !isUoaDeploymentConfigured()
     },
 
     /**
@@ -140,33 +189,10 @@ export const createDashboardMembership = (
      * removed from a channel revokes a channel grant on the next read.
      */
     subjectsForActor: async (actor: DashboardActor) => {
-      if (options.authority.uoaIdentity || options.authority.liveEntitlements?.kind === 'uoa'
-        || options.authority.liveEntitlements?.kind === 'denied') {
-        const viewer = await resolveDisclosureViewer(prisma, actor.organizationId, actor.userId, options.authority)
-        if (viewer.kind !== 'user') return []
-        return [...viewer.scopes.map((scope) => ({ type: scope.scopeType, id: scope.scopeId })),
-          ...(actor.agentId ? [{ type: 'agent', id: actor.agentId }] : [])]
-      }
-      const [projects, teams, channels] = await Promise.all([
-        prisma.projectMember.findMany({
-          where: { userId: actor.userId },
-          select: { projectId: true },
-        }),
-        prisma.teamMember.findMany({ where: { userId: actor.userId }, select: { teamId: true } }),
-        prisma.channelMember.findMany({
-          where: { userId: actor.userId },
-          select: { channelId: true },
-        }),
-      ])
-
-      const subjects = [
-        { type: 'user', id: actor.userId },
-        ...projects.map((row) => ({ type: 'project', id: row.projectId })),
-        ...teams.map((row) => ({ type: 'team', id: row.teamId })),
-        ...channels.map((row) => ({ type: 'channel', id: row.channelId })),
-      ]
-      if (actor.agentId) subjects.push({ type: 'agent', id: actor.agentId })
-      return subjects
+      const viewer = await resolveDisclosureViewer(prisma, actor.organizationId, actor.userId, options.authority)
+      if (viewer.kind !== 'user') return []
+      return [...viewer.scopes.map((scope) => ({ type: scope.scopeType, id: scope.scopeId })),
+        ...(actor.agentId ? [{ type: 'agent', id: actor.agentId }] : [])]
     },
   }
   return membership
@@ -181,8 +207,27 @@ export const createDashboardMembership = (
  */
 export const resolveDashboardActor = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  input: { organizationId: string; userId: string; agentId?: string },
+  input: { organizationId: string; userId: string; agentId?: string; uoaIdentity?: UoaSessionIdentity;
+    allowStoredUoaIdentity?: boolean; liveEntitlements?: LiveEntitlements },
 ): Promise<DashboardActor | null> => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return null
+  if (organization.externalOrgId) {
+    const entitlements = input.liveEntitlements
+      && liveEntitlementsMatchReader(input.liveEntitlements, input.organizationId, input.userId)
+      ? input.liveEntitlements
+      : await resolveLiveEntitlements(prisma, {
+        organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+        allowStoredIdentity: input.allowStoredUoaIdentity,
+      })
+    if (entitlements.kind !== 'uoa') return null
+    return { userId: input.userId, organizationId: input.organizationId,
+      role: entitlements.organizationRole === 'owner' || entitlements.organizationRole === 'admin'
+        ? entitlements.organizationRole : 'member', ...(input.agentId ? { agentId: input.agentId } : {}) }
+  }
+  if (isUoaDeploymentConfigured()) return null
   const member = await prisma.organizationMember.findFirst({
     where: {
       organizationId: input.organizationId,
@@ -192,6 +237,9 @@ export const resolveDashboardActor = async (
     select: { role: true },
   })
   if (!member) return null
+  const currentOrganization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (!currentOrganization || currentOrganization.externalOrgId || isUoaDeploymentConfigured()) return null
 
   const role = member.role === 'owner' || member.role === 'admin' ? member.role : 'member'
   return {

@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { KnowledgeConflictError } from './errors.js'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
+import { KnowledgeConflictError, KnowledgeSpaceMemberAuthorityError } from './errors.js'
 import { readableKnowledgeSpaceWhere } from './access.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
 import { clampLimit, parseCursor, trimPage } from './pagination.js'
@@ -8,6 +9,7 @@ import type {
   KnowledgeSpaceRecord,
   ListSpacesInput,
   UpdateSpaceInput,
+  KnowledgeSpaceMemberValidator,
 } from './types.js'
 
 const assertAgentsBelongToOrg = async (
@@ -29,10 +31,26 @@ const assertAgentsBelongToOrg = async (
 }
 
 const assertUsersBelongToOrg = async (
-  client: PrismaClient | Prisma.TransactionClient,
+  client: Prisma.TransactionClient,
   organizationId: string,
+  teamId: string | null,
   userIds: string[],
+  validateMembers?: KnowledgeSpaceMemberValidator,
 ): Promise<void> => {
+  const organization = await client.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new KnowledgeConflictError('Knowledge space organization is unavailable')
+  if (organization.externalOrgId) {
+    if (!teamId || !validateMembers || !Object.isFrozen(validateMembers)) {
+      throw new KnowledgeSpaceMemberAuthorityError('required')
+    }
+    await validateMembers.validateInTransaction(client, {
+      organizationId, teamId, memberUserIds: userIds,
+    })
+    return
+  }
+  if (isUoaDeploymentConfigured()) throw new KnowledgeSpaceMemberAuthorityError('required')
   const found = await client.organizationMember.findMany({
     where: {
       organizationId,
@@ -54,14 +72,15 @@ const assertProjectBelongsToOrg = async (
   client: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
   projectId: string,
-): Promise<void> => {
+): Promise<{ teamId: string | null }> => {
   const project = await client.project.findFirst({
     where: { id: projectId, organizationId },
-    select: { id: true },
+    select: { id: true, teamId: true },
   })
   if (!project) {
     throw new KnowledgeConflictError('Knowledge space project does not belong to this organization')
   }
+  return { teamId: project.teamId }
 }
 
 export const archiveSpace = async (
@@ -91,40 +110,49 @@ export const archiveSpace = async (
 export const createSpace = async (
   prisma: PrismaClient,
   input: CreateSpaceInput,
+  validateMembers?: KnowledgeSpaceMemberValidator,
 ): Promise<KnowledgeSpaceRecord> => {
   const memberUserIds = Array.from(new Set(input.memberUserIds ?? []))
   const memberAgentIds = Array.from(new Set(input.memberAgentIds ?? []))
-  await assertProjectBelongsToOrg(prisma, input.organizationId, input.projectId)
-  if (memberUserIds.length > 0) await assertUsersBelongToOrg(prisma, input.organizationId, memberUserIds)
-  if (memberAgentIds.length > 0) await assertAgentsBelongToOrg(prisma, input.organizationId, memberAgentIds)
-  const space = await prisma.knowledgeSpace.create({
-    data: {
-      name: input.name,
-      description: input.description ?? null,
-      metadata: input.metadata as Prisma.InputJsonValue,
-      organizationId: input.organizationId,
-      projectId: input.projectId,
-      teamId: input.teamId ?? null,
-      channelId: input.channelId ?? null,
-      threadId: input.threadId ?? null,
-      userId: input.userId ?? null,
-      visibility: input.visibility ?? 'project',
-      writeRestricted: input.writeRestricted ?? false,
-      sensitivityTier: input.sensitivityTier ?? 'normal',
-      privateToAgentId: input.privateToAgentId ?? null,
-      createdBy: input.createdBy,
-      members: memberUserIds.length || memberAgentIds.length
-        ? {
-            create: [
-              ...memberUserIds.map((userId) => ({ userId, organizationId: input.organizationId })),
-              ...memberAgentIds.map((agentId) => ({ agentId, organizationId: input.organizationId })),
-            ],
-          }
-        : undefined,
-    },
-    include: spaceInclude,
+  return prisma.$transaction(async (tx) => {
+    const project = await assertProjectBelongsToOrg(tx, input.organizationId, input.projectId)
+    if (input.teamId && input.teamId !== project.teamId) {
+      throw new KnowledgeConflictError('Knowledge space team does not match its project')
+    }
+    const teamId = input.teamId ?? project.teamId
+    if (memberUserIds.length > 0) {
+      await assertUsersBelongToOrg(tx, input.organizationId, teamId, memberUserIds, validateMembers)
+    }
+    if (memberAgentIds.length > 0) await assertAgentsBelongToOrg(tx, input.organizationId, memberAgentIds)
+    const space = await tx.knowledgeSpace.create({
+      data: {
+        name: input.name,
+        description: input.description ?? null,
+        metadata: input.metadata as Prisma.InputJsonValue,
+        organizationId: input.organizationId,
+        projectId: input.projectId,
+        teamId,
+        channelId: input.channelId ?? null,
+        threadId: input.threadId ?? null,
+        userId: input.userId ?? null,
+        visibility: input.visibility ?? 'project',
+        writeRestricted: input.writeRestricted ?? false,
+        sensitivityTier: input.sensitivityTier ?? 'normal',
+        privateToAgentId: input.privateToAgentId ?? null,
+        createdBy: input.createdBy,
+        members: memberUserIds.length || memberAgentIds.length
+          ? {
+              create: [
+                ...memberUserIds.map((userId) => ({ userId, organizationId: input.organizationId })),
+                ...memberAgentIds.map((agentId) => ({ agentId, organizationId: input.organizationId })),
+              ],
+            }
+          : undefined,
+      },
+      include: spaceInclude,
+    })
+    return mapSpace(space)
   })
-  return mapSpace(space)
 }
 
 export const getSpace = async (
@@ -198,11 +226,12 @@ export const updateSpace = async (
   organizationId: string,
   spaceId: string,
   input: UpdateSpaceInput,
+  validateMembers?: KnowledgeSpaceMemberValidator,
 ): Promise<KnowledgeSpaceRecord | null> => {
   const space = await prisma.$transaction(async (tx) => {
     const existing = await tx.knowledgeSpace.findFirst({
       where: { id: spaceId, organizationId, deletedAt: null },
-      select: { id: true },
+      select: { id: true, projectId: true, teamId: true },
     })
     if (!existing) return null
     const data = {
@@ -226,7 +255,9 @@ export const updateSpace = async (
     }
     if (input.memberUserIds !== undefined) {
       const memberUserIds = Array.from(new Set(input.memberUserIds))
-      if (memberUserIds.length > 0) await assertUsersBelongToOrg(tx, organizationId, memberUserIds)
+      if (memberUserIds.length > 0) await assertUsersBelongToOrg(tx, organizationId,
+        existing.teamId ?? (await assertProjectBelongsToOrg(tx, organizationId, existing.projectId)).teamId,
+        memberUserIds, validateMembers)
       await tx.knowledgeSpaceMember.deleteMany({ where: { spaceId, userId: { not: null } } })
       if (memberUserIds.length) {
         await tx.knowledgeSpaceMember.createMany({

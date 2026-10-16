@@ -1,0 +1,52 @@
+# UOA resource-reader cutover inventory
+
+This review records the identity-authority reader changes across browser-cloud,
+dashboard, MCP, model subscriptions, knowledge and agent visibility. Bound
+organizations resolve current human membership and role through the canonical
+runtime/UOA authority. Persisted references remain product attribution and
+actual Nessie grants; unbound installs retain their documented local identity
+path. A null live display name is unavailable, not a cue to reuse a local
+profile copy.
+
+## Package coverage
+
+| Area | Current behavior | Classification |
+| --- | --- | --- |
+| Browser cloud | Session, login, cookie and private-home operations verify the exact selected team with current runtime authority; UOA reads are prepared before transactions and rechecked inside them. | Browser account/session rows and user/team/project/channel shares remain Nessie-owned. The local `OrganizationMember` read in `connection-directory.ts` is only reached for a runtime `local` entitlement. |
+| Dashboard | Actor standing, dashboard membership and attachment visibility use live UOA authority for bound tenants and the exact project/team boundary. Reused entitlements must match organization, reader and selected team; configured UOA cannot fall back to local rows in an unbound tenant. | Dashboard records, project/channel grants and private-agent custody remain product-owned. |
+| MCP manage | User access takes current selected-team identity; bound role/team membership comes from UOA while projects/channels remain actual Nessie grants. App-connect and recovery paths carry admitted or explicitly stored identity. A recovery offer skips only explicit denial; unavailable or unexpected authority errors propagate to retry. Bound DeepCRM notices enumerate current org administrators intersected with the exact team via `listNotificationOrganizationAdmins`. | MCP installations, credentials, tool grants and product scope grants remain local. Unbound local organization/team membership remains supported only when UOA is not configured. A missing bound request identity fails closed. |
+| Model subscriptions | Subscription reads and spend/credential admission check current owner standing through runtime; API callers supply request identity and server-owned workers use the explicit stored-identity mode. | Subscription ownership, credential pointers and agent grants are product data, not UOA membership copies. |
+| Knowledge | Human spreadsheet version/journal identity is a stable author reference with nullable live display; default version comments no longer persist the author's display name. Bound space user grants require a frozen per-operation exact-team validator: the caller prepares the canonical UOA roster before the write transaction and the validator consumes/rechecks it inside that transaction. Knowledge performs no UOA request under locks and never impersonates each recipient. | Page/space/project/channel grants and agent names remain product-owned. `space-viewer.ts` already obtains the `uoaMembershipVerified` flag only from canonical live entitlements and keeps the local membership branch separate. |
+| Agent visibility | `buildOwnedAgentWhere` no longer depends on the removed membership relation. Bound callers must supply the verified-live provenance; local visibility requires an active same-org member in an unbound organization. | Private-agent ownership and product agent access remain intact. `api/src/services/private-agent-conversations.ts` still needs to supply current verified provenance for its bound read; this is an API-owned follow-up. |
+
+## Caller handoffs and remaining acceptance
+
+The changed contracts are caller-facing: APIs must pass the admitted
+`uoaIdentity` to MCP, dashboard, browser-cloud and model-subscription reads;
+workers must pass request identity for user-driven operations and use stored
+identity only for server-owned work. API/admin work owns live profile hydration
+for nullable spreadsheet and project labels. Spreadsheet `sheet_versions`
+requires a request-scoped `resolveHumanAuthorNames` capability on
+`SheetToolContext`; API and worker compositions bind it to the current
+actor and exact owning team rather than storing request identity on the shared
+spreadsheet service. Without a live reader, history returns a null name and
+does not fall back to durable profile fields. Worker run/browser-cloud callers
+carry identity and prepared authority through their existing lock boundaries.
+The knowledge-spaces API caller must prepare and pass the immutable member
+validator for bound create/update operations with nonempty `memberUserIds`; the
+worker's current space creation path has no user grants. A validator is per
+operation and may not be stored on the shared provider.
+
+The reader tranche does not remove legacy membership projection rows. Final
+projection cleanup and write guards remain a separate migration after all API,
+worker and browser consumers have cut over. Historical user-authored channel
+titles are product content and are not identity fallback data. A real bound
+executor integration fixture with distinct external organization/team IDs,
+live roster membership, ignored stale local projections and cross-team denial
+is still required before A01 is complete.
+
+Focused verification uses the existing Turbo tasks: `test:identity-readers-delivery`
+on MCP-manage, `test:browser-control` on browser-cloud/runtime/worker, package
+`test` on dashboard, knowledge and db, and `test:model-discovery` on
+model-subscriptions. PostgreSQL suites require an exported dedicated
+`DATABASE_URL`; package tests are not run directly outside Turbo.

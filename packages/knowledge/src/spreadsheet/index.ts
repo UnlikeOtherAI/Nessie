@@ -72,6 +72,7 @@ export {
 } from './agent-filters.js'
 export {
   listSpreadsheetVersions,
+  type SpreadsheetHumanAuthorNameReader,
   restoreSpreadsheetVersionForTool,
   saveSpreadsheetVersion,
   type SpreadsheetVersionSummary,

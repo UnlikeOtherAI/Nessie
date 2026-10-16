@@ -17,6 +17,7 @@ import {
 } from '@nessie/browser-cloud'
 import type { Prisma } from '@prisma/client'
 import { BrowserTabHandleSchema, type AgentCardSpec } from '@nessie/schemas'
+import { prepareUoaEntitlementRead } from '@nessie/runtime'
 
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
 import {
@@ -132,7 +133,8 @@ const sessionStore = async (tx: Prisma.TransactionClient, sessionId: string) => 
 const answererRefusal = async (
   tx: Prisma.TransactionClient,
   context: BrowserToolContext,
-  input: { requesterId: string; store: Awaited<ReturnType<typeof sessionStore>> },
+  input: { requesterId: string; store: Awaited<ReturnType<typeof sessionStore>>;
+    preparedUoaRead: import('@nessie/runtime').PreparedUoaEntitlementRead | null },
 ): Promise<BrowserToolOutcome | null> => {
   const { store } = input
   if (!store.agentBrowserId) {
@@ -149,6 +151,9 @@ const answererRefusal = async (
     organizationId: context.channel.organizationId,
     threadId: context.run.threadId,
     userId: input.requesterId,
+    ...(context.actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+    preparedUoaRead: input.preparedUoaRead,
   }))) {
     return {
       output: 'This is the team browser in a shared conversation. A password belongs to one person, so ask for it '
@@ -189,11 +194,17 @@ export const runSecretRequest = async (
   const session = await liveSession(deps, context, kind)
   if (!session.ok) return session.result
   try {
+    const uoaIdentity = context.actorContext.actionContext.uoaIdentity
+    const preparedUoaRead = await prepareUoaEntitlementRead(deps.prisma, {
+      organizationId: context.actorContext.tenant.organizationId,
+      userId: requesterId,
+      ...(uoaIdentity ? { uoaIdentity } : {}),
+    }, context.kelpieAccessDeps)
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
     if (!cdp) return LOST
     const asked = await withLockedLiveSession(deps, context, kind, session.sessionId, async (fresh, tx) => {
       const store = await sessionStore(tx, fresh.sessionId)
-      const refusal = await answererRefusal(tx, context, { requesterId, store })
+      const refusal = await answererRefusal(tx, context, { requesterId, store, preparedUoaRead })
       if (refusal) return refusal
       if (args.ref === undefined && !(await onTab(tx, { cdp, sessionId: fresh.sessionId, tab: tab.tab }))) {
         return missingTab(tab.tab)

@@ -1,11 +1,11 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, type UoaSessionIdentity } from '@nessie/schemas'
+import { isUoaDeploymentConfigured, resolveLiveEntitlements } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   CapabilityPurposeDescriptorSchema,
   type CapabilityPurposeDescriptor,
   McpServerAuthConfigSchema,
-  ORGANIZATION_ADMIN_ROLES,
   type AuthorizedActionContext,
   type McpCatalogAuthMethod,
   type McpCatalogProtocol,
@@ -126,21 +126,33 @@ export type CatalogView = 'store' | 'mine' | 'queue' | 'all'
 
 
 /**
- * DB-authoritative admin check for contexts whose JWT roles may be absent or
- * stale (the personal assistant derives its acting-user context in the
- * worker). Falls back to the membership row.
+ * Current authority for contexts whose JWT roles may be absent or stale (the
+ * personal assistant derives its acting-user context in the worker). Bound
+ * organizations use UOA; only an unbound local install reads local membership.
  */
 export const isAdminUser = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  uoaIdentity?: UoaSessionIdentity,
 ): Promise<boolean> => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return false
+  if (organization.externalOrgId) {
+    if (!uoaIdentity) return false
+    const authority = await resolveLiveEntitlements(prisma, { organizationId, userId, uoaIdentity })
+    return authority.kind === 'uoa'
+      && (authority.organizationRole === 'owner' || authority.organizationRole === 'admin')
+  }
+  if (isUoaDeploymentConfigured()) return false
   const membership = await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   })
-  if (!membership || membership.deactivatedAt) return false
-  return ORGANIZATION_ADMIN_ROLES.has(membership.role)
+  return Boolean(membership && !membership.deactivatedAt
+    && (membership.role === 'owner' || membership.role === 'admin'))
 }
 
 /**

@@ -6,7 +6,7 @@ import {
   CloudBrowserError,
   CloudBrowserUnknownOutcomeError,
 } from './errors.js'
-import type { BrowserViewport } from '@nessie/schemas'
+import type { BrowserViewport, UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   openCloudBrowserSession,
@@ -192,6 +192,7 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
   teamId: string
   threadId: string
   userId: string
+  uoaIdentity?: UoaSessionIdentity
 }): Promise<void> => {
   if (input.cookies.length === 0) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED, 'Choose at least one site to import.')
@@ -206,6 +207,7 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
     organizationId: input.organizationId,
     serviceHint: `Chrome import approved for ${selectedSites}`,
     userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   })
 
   let session: Awaited<ReturnType<typeof openImportSession>> | null = null

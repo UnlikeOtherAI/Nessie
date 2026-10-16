@@ -26,16 +26,23 @@ export type SpreadsheetVersionSummary = {
   id: string
   number: number
   at: string
-  author: { type: string; name: string }
+  author: { id: string; type: string; name: string | null }
   comment: string | null
   agent?: string
 }
+
+export type SpreadsheetHumanAuthorNameReader = (input: {
+  organizationId: string
+  pageId: string
+  authorUserIds: readonly string[]
+}) => Promise<ReadonlyMap<string, string | null>>
 
 const VERSION_PAGE = 50
 
 export const listSpreadsheetVersions = async (
   deps: SpreadsheetServiceDeps,
   input: SpreadsheetRef & { limit?: number },
+  readHumanAuthorNames: SpreadsheetHumanAuthorNameReader,
 ): Promise<{ versions: SpreadsheetVersionSummary[] }> => {
   const rows = await deps.prisma.knowledgePageVersion.findMany({
     where: { pageId: input.pageId, page: { organizationId: input.organizationId } },
@@ -51,26 +58,19 @@ export const listSpreadsheetVersions = async (
     },
   })
 
-  const userIds = rows.filter((row) => row.authorType === 'user').map((row) => row.authorId)
   const agentIds = rows.filter((row) => row.authorType === 'agent').map((row) => row.authorId)
-  const [users, agents] = await Promise.all([
-    userIds.length
-      ? deps.prisma.user.findMany({
-        where: { id: { in: [...new Set(userIds)] } },
-        select: { id: true, displayName: true },
-      })
-      : [],
-    agentIds.length
-      ? deps.prisma.agent.findMany({
-        where: { id: { in: [...new Set(agentIds)] } },
-        select: { id: true, name: true },
-      })
-      : [],
-  ])
-  const names = new Map<string, string>([
-    ...users.map((user) => [user.id, user.displayName ?? 'Someone'] as const),
-    ...agents.map((agent) => [agent.id, agent.name] as const),
-  ])
+  const agents = agentIds.length
+    ? await deps.prisma.agent.findMany({
+      where: { id: { in: [...new Set(agentIds)] } },
+      select: { id: true, name: true },
+    })
+    : []
+  const names = new Map<string, string>(agents.map((agent) => [agent.id, agent.name] as const))
+  const humanAuthorIds = [...new Set(rows.filter((row) => row.authorType === 'user').map((row) => row.authorId))]
+  const humanNames = humanAuthorIds.length
+    ? await readHumanAuthorNames({ organizationId: input.organizationId, pageId: input.pageId,
+      authorUserIds: humanAuthorIds })
+    : new Map<string, string | null>()
 
   return {
     versions: rows.map((row) => ({
@@ -78,8 +78,10 @@ export const listSpreadsheetVersions = async (
       number: row.versionNumber,
       at: row.createdAt.toISOString(),
       author: {
+        id: row.authorId,
         type: row.authorType,
-        name: names.get(row.authorId) ?? (row.authorType === 'agent' ? 'Agent' : 'Someone'),
+        name: row.authorType === 'agent' ? names.get(row.authorId) ?? null
+          : row.authorType === 'user' ? humanNames.get(row.authorId) ?? null : null,
       },
       comment: row.changeComment,
       ...(row.authorType === 'agent'
@@ -100,7 +102,7 @@ export const saveSpreadsheetVersion = async (
   input: SpreadsheetRef & { comment?: string | null },
 ): Promise<{ versionId: string; seq: number; comment: string }> => {
   const comment = (input.comment ?? '').trim()
-    || `saved by ${who.actor.displayName}`
+    || 'Saved version'
   const snapshot = await createSpreadsheetSnapshot(deps, {
     organizationId: input.organizationId,
     pageId: input.pageId,

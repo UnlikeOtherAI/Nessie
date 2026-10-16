@@ -27,6 +27,7 @@ import {
   listSpreadsheetVersions,
   restoreSpreadsheetVersionForTool,
   saveSpreadsheetVersion,
+  type SpreadsheetHumanAuthorNameReader,
 } from './agent-versions.js'
 import type { KnowledgePageRecord } from '../types.js'
 import type { SpreadsheetServiceDeps, SpreadsheetWriteActor } from './deps.js'
@@ -123,6 +124,8 @@ export type SheetToolContext = {
   attribution: LedgerAttribution
   /** `toolCallId` for a builtin, the caller's `requestId` for MCP. */
   clientOpId: string
+  /** Request-scoped current profile read for human version authors. */
+  resolveHumanAuthorNames: SpreadsheetHumanAuthorNameReader
 }
 
 const str = (value: unknown): string | undefined =>
@@ -275,7 +278,7 @@ export const runSheetPageTool = async (
       }) as unknown as Record<string, unknown>
 
     case 'sheet_versions':
-      return versionsForTool(deps, who, ref, args)
+      return versionsForTool(deps, who, ref, args, context.resolveHumanAuthorNames)
 
     default:
       throw invalidRequest(`\`${String(toolId)}\` does not act on an existing spreadsheet`)
@@ -365,13 +368,14 @@ const versionsForTool = async (
   who: SpreadsheetEditActor,
   ref: { organizationId: string; pageId: string },
   args: Record<string, unknown>,
+  readHumanAuthorNames: SpreadsheetHumanAuthorNameReader,
 ): Promise<Record<string, unknown>> => {
   const action = args.action ?? 'list'
   if (action === 'list') {
     return listSpreadsheetVersions(deps, {
       ...ref,
       ...(num(args.limit) === undefined ? {} : { limit: num(args.limit) as number }),
-    })
+    }, readHumanAuthorNames)
   }
   if (action === 'save') {
     return saveSpreadsheetVersion(deps, who, { ...ref, comment: str(args.comment) ?? null })

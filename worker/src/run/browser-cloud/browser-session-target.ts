@@ -8,6 +8,7 @@ import {
   type BrowserSessionRefusal,
 } from '@nessie/browser-cloud'
 import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { isBrowserWriteTool } from '../execute/private-conversation-write-gate.js'
 import type { RunContext } from '../execute/types.js'
@@ -20,6 +21,8 @@ export type RunBrowserFacts = {
   channel: { id: string; organizationId: string }
   prisma: PrismaClient
   run: { id: string; principalUserId?: string | null; threadId: string }
+  actorContext?: { actionContext: { uoaIdentity?: UoaSessionIdentity } }
+  uoaIdentity?: UoaSessionIdentity
 }
 
 /** The kind a call named, if it named a valid one. */
@@ -41,15 +44,18 @@ export const verbArguments = (args: Record<string, unknown>): Record<string, unk
 export const chooseRunBrowserSession = async (
   facts: RunBrowserFacts,
   requested: BrowserSessionKind | null,
-): Promise<BrowserSessionChoice | BrowserSessionRefusal> =>
-  chooseBrowserSession(facts.prisma, {
+): Promise<BrowserSessionChoice | BrowserSessionRefusal> => {
+  const uoaIdentity = facts.uoaIdentity ?? facts.actorContext?.actionContext.uoaIdentity
+  return chooseBrowserSession(facts.prisma, {
     organizationId: facts.channel.organizationId,
     agentId: facts.agentId,
     channelId: facts.channel.id,
     threadId: facts.run.threadId,
     personUserId: await resolveBrowserPrincipal(facts),
     requested,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
   })
+}
 
 /**
  * Which session a browser write targets, for the private-conversation gate:
@@ -93,5 +99,6 @@ export const runBrowserWriteTarget = async (
       channel: context.channel,
       prisma,
       run: context.run,
+      actorContext: context.actorContext,
     }, toolName, args)
     : null

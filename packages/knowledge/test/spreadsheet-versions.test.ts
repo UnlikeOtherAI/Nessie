@@ -17,9 +17,11 @@ import {
   completeSpreadsheetImport,
   describeDestructiveOperation,
   listSpreadsheetBatches,
+  listSpreadsheetVersions,
   readSpreadsheetRange,
   restoreSpreadsheetVersion,
   restructureSpreadsheet,
+  saveSpreadsheetVersion,
   SPREADSHEET_ICALC_MIME,
   SPREADSHEET_XLSX_MIME,
 } from '../src/spreadsheet/index.js'
@@ -138,6 +140,29 @@ dbTest('a named version carries the xlsx, the engine bytes and the text projecti
       reason: 'named',
       changeComment: 'named: before the rewrite',
     })
+
+    const history = await listSpreadsheetVersions(service,
+      { organizationId: seed.organizationId, pageId: page.id }, async () => new Map())
+    assert.deepEqual(history.versions[0]?.author, { id: seed.userId, type: 'user', name: null },
+      'without a current reader, history does not fall back to a stored profile snapshot')
+    const liveHistory = await listSpreadsheetVersions(service,
+      { organizationId: seed.organizationId, pageId: page.id }, async (input) => {
+        assert.deepEqual(input, { organizationId: seed.organizationId, pageId: page.id,
+          authorUserIds: [seed.userId] })
+        return new Map([[seed.userId, 'Current Sheet Tester']])
+      })
+    assert.deepEqual(liveHistory.versions[0]?.author,
+      { id: seed.userId, type: 'user', name: 'Current Sheet Tester' },
+      'the caller may hydrate the stable author reference from its current selected-team roster')
+
+    const saved = await saveSpreadsheetVersion(service, {
+      actor: userActor(seed), attribution: attributionFor(seed),
+    }, { organizationId: seed.organizationId, pageId: page.id })
+    assert.equal(saved.comment, 'Saved version')
+    const savedRow = await seed.prisma.knowledgePageVersion.findUniqueOrThrow({
+      where: { id: saved.versionId }, select: { changeComment: true },
+    })
+    assert.equal(savedRow.changeComment, 'Saved version', 'the default comment stores no display name')
 
     const version = await seed.prisma.knowledgePageVersion.findUniqueOrThrow({
       where: { id: snapshot.versionId },
