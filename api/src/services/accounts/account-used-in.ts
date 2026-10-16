@@ -127,7 +127,11 @@ const ticketsUsedIn = async (
     where: { connectionId },
   })
   const byId = new Map(sources.map((source) => [source.project.id, source.project]))
-  const projects = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name))
+  const projects = [...byId.values()].sort((a, b) => {
+    if (a.name === null) return b.name === null ? 0 : 1
+    if (b.name === null) return -1
+    return a.name.localeCompare(b.name)
+  })
   const visible = accessibleProjectIds === 'all'
     ? projects
     : projects.filter((project) => accessibleProjectIds.includes(project.id))

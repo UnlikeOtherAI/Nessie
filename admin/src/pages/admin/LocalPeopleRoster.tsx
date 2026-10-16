@@ -51,7 +51,8 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
    * A no-IdP install is the authority for its own people, so the
    * people-and-their-agents tree renders with local rows as the source. One
    * join, one renderer, two authoritative sources — never a second
-   * implementation of the view. The agents, like the paused and unowned
+   * implementation of the view. Local principals stay local; they are not
+   * adapted into UOA subjects. The agents, like the paused and unowned
    * buckets, describe the organisation, so they belong to its scope only: an
    * agent record names no team, and a team's roster listing a person's agents
    * from another team would say they work there.
@@ -59,7 +60,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
   const agentsQuery = useAgents({ enabled: scope === 'organization', scope: 'all' })
   const pausedPrivateAgentCount = usePausedPrivateAgentCount(isOrganizationAdmin && scope === 'organization')
   const tree = buildPeopleAgentsTree(
-    roster.items.map((person) => ({ displayName: person.displayName, uoaSub: person.userId, userId: person.userId })),
+    roster.items,
     Array.isArray(agentsQuery.data) ? agentsQuery.data : [],
     { pausedPrivateAgentCount: scope === 'organization' ? pausedPrivateAgentCount.data?.count ?? 0 : 0 },
   )

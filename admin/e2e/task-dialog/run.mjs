@@ -628,7 +628,23 @@ try {
     })
     const commentFile = dialog.getByRole('button', { name: 'View render-trace.png' })
     await commentFile.scrollIntoViewIfNeeded()
+    const comment = dialog.getByTestId('task-comments').locator('li[data-comment-id]').nth(1)
+    const image = comment.getByRole('img', { name: 'render-trace.png' })
+    await image.waitFor()
+    assert.match(await image.getAttribute('src'), /^blob:/, 'the comment image uses the authenticated thumbnail preview')
+    const pdfDownload = comment.getByRole('button', { name: /performance-profile\.pdf/ })
+    await pdfDownload.waitFor()
+    const providerLink = comment.getByRole('link', { name: 'Linear reference.txt ↗' })
+    await providerLink.waitFor()
+    assert.equal(await providerLink.getAttribute('href'), 'https://linear.app/acme/issue/ENG-142')
+    assert.equal(await providerLink.getAttribute('target'), '_blank')
+    await settled(page)
+    await page.screenshot({ path: shot('14-comment-attachment-renderers.png') })
     await assertViewerOwnsBack(page, commentFile, { label: "a comment's file" })
+    const downloadReady = page.waitForEvent('download')
+    await pdfDownload.click()
+    assert.equal((await downloadReady).suggestedFilename(), 'performance-profile.pdf',
+      'a local PDF without a thumbnail keeps the canonical download action')
     await page.close()
   }
 

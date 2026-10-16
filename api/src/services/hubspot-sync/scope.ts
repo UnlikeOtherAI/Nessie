@@ -15,7 +15,7 @@ export type SyncScope = {
   actor: AuthorizedActionContext
   team: {
     id: string
-    name: string
+    name: string | null
     projectId: string
     externalOrgId: string | null
     externalTeamId: string | null

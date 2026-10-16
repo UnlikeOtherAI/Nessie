@@ -21,6 +21,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
   hiddenSlot?: string | null
 }) => {
   const { t } = useTranslation('auth')
+  const { t: common } = useTranslation('common')
   const { switchAccount } = useAuthSession()
   const navigate = useNavigate()
   const accounts = useSignedInAccounts({ enabled })
@@ -67,14 +68,14 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
                   or initials. */}
               <UserAvatar
                 avatarUrl={account.user.avatarUrl}
-                displayName={account.user.displayName}
+                displayName={account.user.displayName ?? common('unknownUser')}
                 size={32}
                 token={null}
                 userId={account.user.id}
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-[color:var(--tx)]">
-                  {account.user.displayName}
+                  {account.user.displayName ?? common('unknownUser')}
                 </span>
                 <span className="block truncate text-xs text-[color:var(--tx3)]">
                   {account.user.email ?? t('accounts.emailUnavailable')}

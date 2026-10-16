@@ -14,7 +14,10 @@ import {
   type DeepCrmApprovalPresser,
   type ResumeApprovalResult,
 } from './approval-resume.js'
-import { createKnowledgePublicationAttention } from './push-attention.js'
+import {
+  createKnowledgePublicationAttention,
+  prepareTeamAttentionAudience,
+} from './push-attention.js'
 
 // The minimal shape runApprovalEffect needs from an approval row — matches
 // the return of approvals.ts's mapApproval structurally, so callers can pass
@@ -57,11 +60,13 @@ const runKnowledgePagePublishEffect = async (
   }
   const { pageId, versionId } = parsed.data
 
+  const publicationAudience = await prepareTeamAttentionAudience(prisma, actorContext)
+  if (!publicationAudience) throw new Error('Knowledge publication requires a human team audience')
   // The publication's attention, and the quiet window of any document
   // trigger that fires on publish — the knowledge routes' own publish hooks.
   const provider = createNativeKnowledgeProvider(prisma, {
     onPagePublished: async (tx, event) => {
-      await createKnowledgePublicationAttention(tx, event)
+      await createKnowledgePublicationAttention(tx, event, publicationAudience)
       await documentTriggerOnPagePublished(tx, event)
     },
   })

@@ -260,7 +260,7 @@ export const RecipientBar = ({
                 <UserAvatar
                   avatarAttachmentId={option.user.avatarAttachmentId ?? undefined}
                   avatarUrl={option.user.avatarUrl ?? undefined}
-                  displayName={option.user.displayName}
+                  displayName={option.user.displayName ?? t('unknownUser', { ns: 'common' })}
                   size={24}
                   token={token}
                   userId={option.user.id}

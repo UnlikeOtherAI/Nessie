@@ -84,7 +84,7 @@ export type AutomaticMembershipDomainRecord = {
 /** A team the organisation surface offers as a checkbox. */
 export type AutomaticMembershipTeamOption = {
   id: string
-  name: string
+  name: string | null
 }
 
 export type AutomaticMembershipPermissions = {

@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
-
 import { PrismaClient } from '@prisma/client'
 import type { LiveEntitlementDecision, ResolveLiveEntitlementsInput } from '@nessie/runtime'
 
@@ -117,14 +115,14 @@ runDatabaseTest('push badge counts current-team messages and alerts only', async
 
     const input = { organizationId: organization.id, userId: recipient.id }
     const scoped = await loadPushBadgeCount(
-      prisma as unknown as PushBadgePrisma,
+      prisma,
       input,
       readLiveTeams([current.team.id]),
     )
     assert.equal(scoped, 3, 'one public and one member-only private message plus one current-team task')
 
     const revoked = await loadPushBadgeCount(
-      prisma as unknown as PushBadgePrisma,
+      prisma,
       input,
       readLiveTeams([]),
     )
@@ -213,10 +211,10 @@ runDatabaseTest('local push badge applies the same per-team scope and membership
       entitlements: { kind: 'local', organizationId: input.organizationId, userId: input.userId },
     })
     const input = { organizationId: organization.id, userId: recipient.id }
-    assert.equal(await loadPushBadgeCount(prisma as unknown as PushBadgePrisma, input, localDecision), 2)
+    assert.equal(await loadPushBadgeCount(prisma, input, localDecision), 2)
 
     await prisma.teamMember.deleteMany({ where: { teamId: current.team.id, userId: recipient.id } })
-    assert.equal(await loadPushBadgeCount(prisma as unknown as PushBadgePrisma, input, localDecision), 0)
+    assert.equal(await loadPushBadgeCount(prisma, input, localDecision), 0)
   } finally {
     try {
       if (organizationId) {

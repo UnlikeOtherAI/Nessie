@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parseThreadId } from '@nessie/schemas'
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -9,7 +10,7 @@ const messages: ThreadMessageRecord[] = ['first', 'second'].map((id) => ({
   createdAt: '2026-09-29T10:00:00Z',
   id,
   role: 'user',
-  threadId: 'message-actions-fixture',
+  threadId: parseThreadId('00000000-0000-4000-8000-000000000001'),
   userId: 'viewer',
 }))
 

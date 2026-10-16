@@ -5,11 +5,6 @@ import type { PrismaClient } from '@prisma/client'
 
 import { handleTriggerHealthAlert } from '../src/control/trigger-health-dispatch.js'
 
-const ENCRYPTION_KEY_RING = {
-  activeVersion: 'test-key',
-  keys: { 'test-key': 'test-at-rest-encryption-root' },
-} as const
-
 const organizationId = '10000000-0000-4000-8000-000000000001'
 const triggerId = '10000000-0000-4000-8000-000000000002'
 const privateOwnerId = '10000000-0000-4000-8000-000000000003'

@@ -117,6 +117,11 @@ through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
 selected-team DM recipients, private-agent owner admission, and live author
 hydration for thread reads and activity.
+Announcement recipient persistence and first-visit materialization across
+distinct local UUIDs and UOA subjects use
+`test:announcement-audience-materialization` on API through Turbo with an
+exported `DATABASE_URL`; it also proves exact-team refusal and that bound
+identity and hierarchy labels are not copied into local profile rows.
 Knowledge page-share recipients are checked against the exact selected-team
 roster in that gate via `knowledge-shares.test.ts`; a same-organization person
 outside the selected team is refused.

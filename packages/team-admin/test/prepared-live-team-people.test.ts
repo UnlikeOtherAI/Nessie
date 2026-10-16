@@ -152,6 +152,24 @@ test('bound prepared roster allows the target team when active team differs and 
   })
 })
 
+test('bound prepared roster tolerates last-seen active-org/team changes in another session family', async () => {
+  await withRosterSettings(async () => {
+    const db = boundPrisma()
+    const receipt = await prepareLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    }, uoaDeps)
+
+    // Another family may update these UI hints while this request waits for its transaction lock.
+    db.state.link.activeOrgId = 'another-family-org'
+    db.state.link.activeTeamId = 'another-family-team'
+    const people = await consumePreparedLiveTeamPeople(db, receipt, {
+      organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user', uoaIdentity: { ...uoaIdentity },
+    })
+
+    assert.deepEqual(people.map(({ userId }) => userId), ['actor-user', 'target-user'])
+  })
+})
+
 test('bound prepared roster accepts only the exact validated previous-to-next refresh transition', async () => {
   await withRosterSettings(async () => {
     const db = boundPrisma('uoa-org-next')
@@ -184,12 +202,10 @@ test('bound prepared roster accepts only the exact validated previous-to-next re
   })
 })
 
-test('bound prepared roster rejects revoked or moved actor links at consumption', async () => {
+test('bound prepared roster rejects revoked or remapped actor links at consumption', async () => {
   await withRosterSettings(async () => {
     for (const changed of [
       { status: 'revoked' },
-      { activeOrgId: 'other-org' },
-      { activeTeamId: 'other-team' },
       { uoaSub: 'other-subject' },
     ]) {
       const db = boundPrisma()

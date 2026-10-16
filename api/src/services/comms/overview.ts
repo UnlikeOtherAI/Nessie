@@ -150,7 +150,7 @@ const loadCommsRoster = async (
     }, actor)
     for (const member of members) {
       bySubject.set(member.uoaSub, {
-        label: member.displayName ?? member.email ?? member.uoaSub,
+        label: member.displayName ?? member.email ?? null,
       })
     }
   }

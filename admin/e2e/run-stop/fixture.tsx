@@ -1,4 +1,5 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { parseAgentId, parseThreadId } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -98,8 +99,8 @@ const LivenessFixture = () => {
   })
   const react = (emoji: string) => setMessages([{
     content: 'ahoj, mrkneš na to?', createdAt: '2026-09-27T10:00:00Z', id: 'message',
-    role: 'user', threadId: 'liveness', userId: 'me',
-    reactions: [{ agentId: cto.id, createdAt: '2026-09-27T10:00:00Z', emoji, id: 'reaction', messageId: 'message' }],
+    role: 'user', threadId: parseThreadId(RUN_THREAD), userId: 'me',
+    reactions: [{ agentId: parseAgentId(cto.id), createdAt: '2026-09-27T10:00:00Z', emoji, id: 'reaction', messageId: 'message' }],
   }])
   return <section aria-label="Immediate feedback" className="grid gap-1">
     <button onClick={markSent}>Send message</button>

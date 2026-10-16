@@ -301,6 +301,13 @@ Claims:
   change, deactivation, and user-wide revocation take a separate per-user lock
   before sorted family locks. This fixed order prevents a second API replica
   from issuing a session after revocation or racing logout past a rotation
+- **issuance fence:** local password issuance rechecks the exact password hash
+  and active membership in an unbound organization under the per-user lock.
+  UOA issuance instead locks and rechecks the linked Nessie account reference,
+  stable subject, current UOA epoch, OrganizationPrincipal, and the exact
+  external team-to-local-team binding. It does not require copied local member
+  rows; the active org/team columns on the product link remain last-seen
+  metadata, not session authority.
 - **reuse detection:** presenting an already-revoked token after that 60-second grace, or presenting a token whose replacement chain is missing, cyclic, cross-family, or does not match the derived token hash, revokes the entire family and forces re-login
 - **UOA renewal:** a new UOA login must return an opaque refresh credential and
   nonnegative `tv`. Nessie encrypts the upstream credential with AES-256-GCM in

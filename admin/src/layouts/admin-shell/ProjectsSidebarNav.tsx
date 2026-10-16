@@ -41,6 +41,7 @@ export const ProjectsSidebarNav = ({
   toggleStarredCollapsed,
 }: ProjectsSidebarNavProps) => {
   const { t } = useTranslation('shell')
+  const { t: projectsT } = useTranslation('projects')
   const navigate = useNavigate()
   const { search } = useLocation()
   const { token } = useAuthSession()
@@ -105,6 +106,7 @@ export const ProjectsSidebarNav = ({
     picture: isReactNativeWebView() ? 22 : 20,
     projectPath: (projectId) =>
       (phoneLayout ? `/projects/${projectId}/board` : `/projects/${projectId}`),
+    projectNameUnavailable: projectsT('projectSettings.projectNameUnavailable'),
     projects,
     showBoardSelection: Boolean(boardSettingsMatch || boardWorkMatch),
     starredProjectIds,

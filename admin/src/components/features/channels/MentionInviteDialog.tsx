@@ -11,9 +11,10 @@ export const mentionInviteCopy = (
   prompt: MentionInvitePrompt,
   t: TranslateInviteCopy,
   locale: string,
+  unknownUser: string,
 ) => {
   const names = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' })
-    .format(prompt.outsiders.map((person) => person.displayName))
+    .format(prompt.outsiders.map((person) => person.displayName ?? unknownUser))
   const count = prompt.outsiders.length
   return {
     title: t('child.mentionInvite.title', { count, names, channel: prompt.channelLabel }),
@@ -31,7 +32,8 @@ export const MentionInviteDialogBody = ({
   prompt: MentionInvitePrompt
 }) => {
   const { t, i18n } = useTranslation('channels')
-  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language)
+  const { t: common } = useTranslation('common')
+  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language, common('unknownUser'))
   return (
     <>
       <p className="text-sm text-[color:var(--tx2)]">{copy.body}</p>
@@ -58,9 +60,10 @@ export const MentionInviteDialogBody = ({
 export const MentionInviteDialog = ({ controller }: { controller: MentionInviteController }) => {
   const cancelRef = useRef<HTMLButtonElement>(null)
   const { t, i18n } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
   const { prompt, pending } = controller
   if (!prompt) return null
-  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language)
+  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language, common('unknownUser'))
 
   return (
     <Dialog

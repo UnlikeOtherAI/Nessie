@@ -19,7 +19,7 @@ export type LocalPasswordLoginFailure = {
 
 export type LocalPasswordLoginSuccess = {
   kind: 'authenticated'
-  user: Awaited<ReturnType<typeof loadSessionUserByEmail>> & {}
+  user: NonNullable<Awaited<ReturnType<typeof loadSessionUserByEmail>>> & { passwordHash: string }
   session: Awaited<ReturnType<ReturnType<typeof createSessionIssuers>['buildLocalSession']>>
   claims: SessionTokenClaims
 }
@@ -81,5 +81,10 @@ export const authenticateLocalPassword = async (
     ledgerIdentity: deps.ledgerIdentity, modelClient: deps.modelClient,
     organizationId: actorContext.tenant.organizationId, prisma: deps.prisma,
   })
-  return { kind: 'authenticated', user, session, claims: session.claims }
+  return {
+    kind: 'authenticated',
+    user: { ...user, passwordHash: user.passwordHash },
+    session,
+    claims: session.claims,
+  }
 }

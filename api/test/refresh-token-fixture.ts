@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import {
@@ -298,8 +298,10 @@ export class FakeRefreshTokenPrisma {
     }
   }
 
-  async $queryRaw(): Promise<unknown[]> {
-    return []
+  async $queryRaw<T = unknown>(query: Prisma.Sql): Promise<T[]> {
+    return query.sql.includes('product_account_links')
+      ? [{ id: 'linked-uoa-account' } as T]
+      : []
   }
 
   findByHash(tokenHash: string): StoredRefreshToken | undefined {

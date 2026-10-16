@@ -135,7 +135,6 @@ export const toMemberDirectoryView = (
     }))
 }
 
-/**
 type LiveTeamPeopleReader = typeof listLiveTeamPeopleWithNames
 
 /**
