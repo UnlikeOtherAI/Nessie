@@ -12,6 +12,17 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## Interface loading
+
+Run `test:interface-performance` through Turbo with filters for the changed
+packages and `DATABASE_URL` exported. It covers render-free measurement and
+domain contract regressions, with normal dependency builds and no cached DB
+passes. The separate local headless `@nessie/admin
+test:e2e:interface-performance` command records request/byte/readiness and CPU
+comparisons with desktop/phone screenshots. Host-sensitive timing and rendered
+flows never run in CI. See [the evaluation protocol](interface-performance.md)
+for frozen revisions, scenario ownership, real DB evidence and durable paths.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
