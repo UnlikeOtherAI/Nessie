@@ -41,6 +41,10 @@ agent/product contracts, live signed UOA admission, the News page and attention
 reads, agent visibility and websocket/query-key regressions. The separate
 headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
 they remain outside CI. See [shell read verification](interface-shell-reads.md).
+The local-only `eval:interface-shell-news`, filtered to `@nessie/api`, runs
+the exclusive News 100/1 archive measurement with exported `DATABASE_URL` and
+`-- --evidence <absolute durable directory>`. It refuses CI and populated
+archives, and is separate from ordinary shared-safe database regression tests.
 
 The selector/continuation tranche uses `test:pagination-performance` through
 Turbo on admin, API, schemas and team-admin. It covers canonical workflow
