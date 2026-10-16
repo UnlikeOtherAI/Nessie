@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { createFileService, getStorage, resolveLiveEntitlements, type PinnedFetch } from '@nessie/runtime'
@@ -16,6 +16,7 @@ import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.j
 import { RateLimiter } from '../src/services/rate-limit.js'
 import { clearUoaDirectoryRefreshState } from '../src/services/uoa-directory-refresh.js'
 import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
+import { createAuthSessionRevocationChecker } from '../src/services/auth-session-registry.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -83,7 +84,20 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
   ].map(row => ({ ...row, organizationId, projectId: projects[0], createdBy: randomUUID() })) })
   let selected = 0, role = 'member', roster = [...externalTeams], upstreamCalls = 0, providerReads = 0
   const queries: string[] = []
-  prisma.$on('query', event => queries.push(event.query))
+  let finishMarker: (() => void) | null = null
+  prisma.$on('query', event => {
+    queries.push(event.query)
+    if (event.query.includes('AS spaces_admission_log_marker')) finishMarker?.()
+  })
+  const drain = async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const logged = new Promise<void>((resolve, reject) => {
+      finishMarker = resolve
+      timer = setTimeout(() => reject(new Error('Spaces admission query log did not drain')), 10_000)
+    })
+    try { await prisma.$queryRaw(Prisma.sql`SELECT 1 AS spaces_admission_log_marker`); await logged }
+    finally { clearTimeout(timer); finishMarker = null }
+  }
   const transport = { resolveHost: async () => ['93.184.216.34'], fetchImpl: (async (url, init) => {
     upstreamCalls++
     assert.equal(new URL(url).pathname, '/org/me')
@@ -103,8 +117,9 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
   }) as PinnedFetch }
   const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
   const secret = 'synthetic-pagination-session-secret'
+  const checkSessionRevocation = createAuthSessionRevocationChecker(prisma)
   const admission = createRequestAdmission({ authSecret: secret, config, getAuthorizationToken, prisma,
-    isSessionRevokedById: async () => false, uoaDirectoryRefreshDeps: transport,
+    isSessionRevokedById: checkSessionRevocation, uoaDirectoryRefreshDeps: transport,
     authorizeUoaRequest: (org, identity, scope) => authorizeUoaRequest(org, identity, { ...scope, ...transport }) })
   const limiter = new RateLimiter(prisma)
   t.mock.method(limiter, 'guard', async () => ({ allowed: true as const }))
@@ -128,16 +143,17 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
     reply.code(401).send(); return null
   } }, access)
   const sid = randomUUID()
+  await prisma.authSession.create({ data: { id: sid, userId } })
   await prisma.refreshToken.create({ data: { userId, familyId: sid, sessionId: sid,
     tokenHash: randomUUID(), providerId: 'uoa', providerType: 'uoa', expiresAt: new Date(Date.now() + 60_000) } })
-  const get = async (params: Record<string, string> = {}, team = teams[selected]!) => {
+  const get = async (params: Record<string, string> = {}, team = teams[selected]!, upstreamReads = 1) => {
     const token = issueSessionToken({ sub: userId, org: organizationId, proj: projects[selected]!, team,
       roles: ['owner'], providerId: 'uoa', providerType: 'uoa', tv: 0,
       uoaIdentity: { organizationId: externalOrgId, teamId: externalTeams[selected]!, subject, tokenVersion: 7 } }, secret, 60, sid).token
     const before = upstreamCalls
     const response = await app.inject({ url: '/api/knowledge-base/spaces?' +
       new URLSearchParams({ teamOwnedOnly: 'true', limit: '25', ...params }), headers: { authorization: `Bearer ${token}` } })
-    assert.equal(upstreamCalls - before, 1, 'each finite spaces request shares exactly one fresh /org/me proof')
+    assert.equal(upstreamCalls - before, upstreamReads, 'each admitted finite request shares one fresh /org/me proof')
     return response
   }
   for (role of ['member', 'admin']) for (selected of [0, 1]) {
@@ -156,8 +172,10 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
     }
     const admittedReads = providerReads
     roster = externalTeams.filter((_, index) => index !== selected)
+    await drain()
     queries.length = 0
     const removed = await get()
+    await drain()
     assert.equal(removed.statusCode, 403, removed.body)
     assert.equal(providerReads, admittedReads)
     assert.ok(!queries.some(query => query.includes('knowledge_spaces')), 'retirement refuses before resource SQL')
@@ -169,4 +187,10 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
     assert.equal((await get({}, missingTeamId)).statusCode, 403, 'an unbound selected team is not an org-wide fallback')
     assert.equal(providerReads, noTeamReads)
   }
+  selected = 0
+  const beforeRevoked = providerReads
+  await prisma.authSession.update({ where: { id: sid }, data: { revokedAt: new Date() } })
+  checkSessionRevocation.invalidate(sid)
+  assert.equal((await get({}, teams[0]!, 0)).statusCode, 401, 'the real registered session revocation also refuses')
+  assert.equal(providerReads, beforeRevoked)
 })

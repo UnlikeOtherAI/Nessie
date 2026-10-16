@@ -54,7 +54,11 @@ The focused files are:
   boundaries, both directions, caps, removal/restoration and an unbound selected
   team are covered. Local/token owner roles cannot replace the fresh UOA role.
   Retirement must refuse before provider/resource SQL, and every request must
-  share one fresh `/org/me` response. This is a mock upstream, not live UOA.
+  share one fresh `/org/me` response. A marker receipt drains Prisma query
+  events around the refusal. The real registered-session revocation checker is
+  used, including its explicit local invalidation; the rate limiter is stubbed.
+  This is a mock upstream and route injection, not live UOA or a transport/rate
+  limiting evaluation of the full deployed application.
 - `packages/knowledge/test/provider-spaces.test.ts`: the same ownership
   intersection in both SQL inputs, existing internal scope composition and a
   no-team refusal predicate, including system/bypass viewers.
