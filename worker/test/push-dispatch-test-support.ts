@@ -172,7 +172,16 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         : null,
     },
     teamMember: {
-      findMany: async () => [{ teamId: 'team-1' }],
+      findMany: async () => state.members.map((member) => ({
+        teamId: 'team-1', role: 'member', user: {
+          id: member.userId,
+          displayName: member.userId,
+          email: null,
+          avatarUrl: null,
+          avatarAttachmentId: null,
+          organizationMembers: [{ role: 'member' }],
+        },
+      })),
       findUnique: async ({ where }: { where: { teamId_userId: { teamId: string; userId: string } } }) =>
         where.teamId_userId.teamId === 'team-1'
         && (state.activeOrganizationMemberIds === undefined

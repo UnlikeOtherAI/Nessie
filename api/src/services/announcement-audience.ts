@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
   channelRoomTeamId,
   enqueueQueueJob,
@@ -13,6 +13,8 @@ import { resolveLocalUserIdsByUoaSub, resolveUoaSubByLocalUserId } from '@nessie
 import {
   listTeamMembers,
   withUoaRosterSubjectAssertion,
+  type UoaRosterListQuery,
+  type UoaRosterTeam,
 } from './uoa-org-roster.js'
 
 export type AnnouncementRecipient =
@@ -22,6 +24,14 @@ export type AnnouncementRecipient =
 export class AnnouncementAudienceIncompleteError extends Error {}
 export class AnnouncementMembershipUnavailableError extends Error {}
 export class AnnouncementMembershipDeniedError extends Error {}
+
+export type AnnouncementAudienceDeps = {
+  resolveEntitlementDeps?: ResolveLiveEntitlementsDeps
+  readTeamMembers?: (
+    team: UoaRosterTeam,
+    query: UoaRosterListQuery,
+  ) => Promise<{ items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor: string | null } }>
+}
 
 type AudienceChannel = {
   organizationId: string
@@ -87,6 +97,7 @@ export const listAnnouncementRecipients = async (
   channel: AudienceChannel,
   actorContext: AuthorizedActionContext,
   authorUserId: string,
+  deps: AnnouncementAudienceDeps = {},
 ): Promise<AnnouncementRecipient[]> => {
   const externalOrgId = channel.organization.externalOrgId
   if (externalOrgId) {
@@ -99,11 +110,13 @@ export const listAnnouncementRecipients = async (
     if (!authorSubject) throw new Error('Announcement author has no UOA principal binding')
     if (!audienceTeam.externalTeamId) throw new Error('Announcement team has no UOA team binding')
     const team = { externalOrgId, externalTeamId: audienceTeam.externalTeamId }
-    const roster = await listAllPages((cursor) => listTeamMembers(
-      team,
-      { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-      withUoaRosterSubjectAssertion(team, identity),
-    ))
+    const roster = await listAllPages((cursor) => deps.readTeamMembers
+      ? deps.readTeamMembers(team, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) })
+      : listTeamMembers(
+        team,
+        { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
+        withUoaRosterSubjectAssertion(team, identity),
+      ))
     if (roster.some((member) => member.status !== 'ACTIVE')) {
       throw new AnnouncementAudienceIncompleteError('UOA returned an incomplete active announcement roster')
     }
@@ -192,6 +205,7 @@ export const persistAnnouncementAudience = async (
 export const materializeAnnouncementAlerts = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
+  deps: AnnouncementAudienceDeps = {},
 ): Promise<void> => {
   const identity = actorContext.actionContext.uoaIdentity
   if (!identity || actorContext.actor.actorType !== 'user') return
@@ -212,7 +226,7 @@ export const materializeAnnouncementAlerts = async (
   // `teamIds` is the current, verified set of local team bindings. Comparing
   // UOA's external ids to ChannelRoom's local UUID silently rejected every
   // valid bound announcement when the identifiers differed.
-  const audience = await currentAnnouncementAudience(prisma, actorContext)
+  const audience = await currentAnnouncementAudience(prisma, actorContext, deps)
   const currentTeamIds = audience.teamIds
   const rows = deliveries.filter((delivery) => {
     const channel = delivery.message.thread.channel
@@ -248,6 +262,7 @@ export const materializeAnnouncementAlerts = async (
 export const currentAnnouncementAudience = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
+  deps: AnnouncementAudienceDeps = {},
 ): Promise<{
   teamIds: string[]
   teamProductScopes: UserAlertTeamProductScope[]
@@ -259,7 +274,7 @@ export const currentAnnouncementAudience = async (
     organizationId, userId,
     ...(actorContext.actionContext.uoaIdentity
       ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
-  })
+  }, deps.resolveEntitlementDeps)
   if (decision.status === 'unavailable') throw new AnnouncementMembershipUnavailableError()
   if (decision.status === 'denied') throw new AnnouncementMembershipDeniedError()
   if (decision.entitlements.kind === 'uoa') {
