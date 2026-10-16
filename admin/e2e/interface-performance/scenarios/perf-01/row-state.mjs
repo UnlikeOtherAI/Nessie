@@ -15,7 +15,8 @@ export const scenarios = [{ id: 'perf-01-row-local-edit-state', ticket: 'PERF-01
   prepare: async input => {
     const fixture = await prepareTypingFixture(input, 1)
     await input.context.route(new RegExp(`${messagePath}$`), route => route.request().method() === 'GET'
-      ? route.fulfill({ json: { data: fixture.rows.get(targetId) } }) : route.fallback())
+      ? route.fulfill({ json: { data: { message: fixture.rows.get(targetId), viewerFollowing: false } } })
+      : route.fallback())
     return fixture
   },
   run: async ({ page, fixture }) => {
