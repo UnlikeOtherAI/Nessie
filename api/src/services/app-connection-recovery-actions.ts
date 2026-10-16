@@ -6,7 +6,7 @@ import { canStartOAuthForInstance, healthcheckInstance, mcpRoleFromRoles,
 import type { AppConnectContext } from '@nessie/mcp-manage'
 import { isAdminActor } from '@nessie/schemas'
 import { isJsonRecord } from '@nessie/runtime'
-import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
+import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 import { loadRecoverableAppDependencies } from './app-connection-recovery-state.js'
 import { reauthorizeAgentTrigger } from './trigger-reauthorize.js'
 import { dispatchAgentTrigger } from './trigger-dispatch.js'
@@ -22,10 +22,11 @@ function refuse(message: string): never {
 export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
   context: AppConnectContext, requestId: string, secret: string,
 ): Promise<void> => {
+  const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
   const instance = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${context.actorContext.actor.actorId}:${requestId}`}, 0))`
     const client = tx as unknown as PrismaClient
-    const card = await getAppConnectionRequestPresenter(client, context.actorContext, requestId)
+    const card = await getAppConnectionRequestPresenter(client, context.actorContext, requestId, presenterRead)
     if (!card || card.status !== 'needs_secret') refuse('This connection is not waiting for a credential.')
     const request = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
     const selected = request.mcpInstanceId ? await tx.mcpServerInstance.findFirst({
@@ -47,7 +48,7 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
     return selected
   })
   const probeOptions = { secretResolver: context.secretResolver, managerFactory: context.managerFactory,
-    probeUserId: context.actorContext.actor.actorId }
+    probeUserId: context.actorContext.actor.actorId, probeTeamId: context.actorContext.tenant.teamId }
   const healthy = instance.scopeType === 'user'
     ? (await testInstance(prisma, instance.organizationId, instance.id, probeOptions)).lifecycleState === 'active'
     : (await healthcheckInstance(prisma, instance.organizationId, instance.id, probeOptions)).healthy
@@ -72,28 +73,33 @@ export const resumeAppConnectionRecovery = async (
   const request = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
   if (!request.mcpInstanceId || !request.recoveryCredentialRef) refuse('This is not a connection recovery card.')
   const instanceId = request.mcpInstanceId
-  const ref = await resolveCredentialRef(prisma, instanceId, { userId, organizationId: actor.tenant.organizationId })
+  const teamId = selectedTeamIdOf(actor.tenant)
+  const ref = await resolveCredentialRef(prisma, instanceId, {
+    userId, organizationId: actor.tenant.organizationId, teamId,
+  })
   const health = await healthcheckInstance(prisma, actor.tenant.organizationId, instanceId, {
-    probeUserId: userId, secretResolver: context.secretResolver, managerFactory: context.managerFactory,
+    probeUserId: userId, probeTeamId: teamId,
+    secretResolver: context.secretResolver, managerFactory: context.managerFactory,
   })
   if (!ref || !health.healthy) refuse('This app is still unavailable. Its routines remain paused.')
+  const presenterRead = await prepareAppConnectionPresenterRead(prisma, actor, requestId)
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${userId}:${requestId}`}, 0))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`mcp-health:${instanceId}:${ref}`}, 0))`
     const client = tx as unknown as PrismaClient
-    const live = await getAppConnectionRequestPresenter(client, actor, requestId)
+    const live = await getAppConnectionRequestPresenter(client, actor, requestId, presenterRead)
     if (!live) refuse('Your access to this recovery card changed.')
     if (live.recovery?.resumedAt) return { resumedCount: 0 }
     if (live.action !== 'resume') refuse('This connection changed. Reload its card.')
     const currentRef = await resolveCredentialRef(client, instanceId, {
-      userId, organizationId: actor.tenant.organizationId,
+      userId, organizationId: actor.tenant.organizationId, teamId,
     })
     if (ref !== currentRef) {
       refuse('This connection changed during verification. Try again.')
     }
     const dependencies = await loadRecoverableAppDependencies(client, {
       instanceId, credentialRef: request.recoveryCredentialRef!, organizationId: actor.tenant.organizationId,
-      userId, threadId: request.threadId,
+      userId, threadId: request.threadId, teamId: selectedTeamIdOf(actor.tenant),
     })
     for (const dependency of dependencies) {
       const trigger = dependency.trigger

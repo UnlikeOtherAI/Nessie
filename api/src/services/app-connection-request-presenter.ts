@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { prepareUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
   mcpRegistryDescriptorName,
   mcpRegistryDescriptorFingerprint,
@@ -18,6 +19,20 @@ const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown>
     : {}
+
+/** Prepare remote recovery authority before the caller takes claim/grant locks. */
+export const prepareAppConnectionPresenterRead = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, requestId: string,
+): Promise<ResolveLiveEntitlementsDeps> => {
+  const request = await prisma.agentAppConnectionRequest.findFirst({ where: { id: requestId,
+    organizationId: actor.tenant.organizationId, requestedByUserId: actor.actor.actorId },
+  select: { recoveryCredentialRef: true } })
+  if (!request?.recoveryCredentialRef) return {}
+  return { preparedUoaRead: await prepareUoaEntitlementRead(prisma, {
+    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  }) }
+}
 
 type ProjectedTool = {
   description: string
@@ -56,6 +71,7 @@ export const getAppConnectionRequestPresenter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   requestId: string,
+  entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<AppSetupCardPresenter | null> => {
   if (actorContext.actor.actorType !== 'user') return null
 
@@ -172,7 +188,7 @@ export const getAppConnectionRequestPresenter = async (
   }))
 
   const recoveryState = request.recoveryCredentialRef
-    ? await getAppConnectionRecoveryState(prisma, actorContext, request) : null
+    ? await getAppConnectionRecoveryState(prisma, actorContext, request, entitlementDeps) : null
   if (request.recoveryCredentialRef && !recoveryState) return null
 
   const projectedTools = request.mcpInstance?.toolRegistryEntries ?? []
