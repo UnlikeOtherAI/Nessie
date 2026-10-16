@@ -10,8 +10,10 @@ export const admitsUoaSelectedTeam = async (
   if (authorization.status !== 'allowed' || !input.teamId) return false
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId }, systemManaged: false },
-    select: { externalTeamId: true, organizationWide: true },
+    select: { externalTeamId: true },
   })
-  return Boolean(team && (team.organizationWide || team.externalTeamId
-    && authorization.externalTeamIds?.includes(team.externalTeamId)))
+  // `organizationWide` is a Nessie content-sharing setting, not a UOA
+  // membership grant. A bound team is admitted only by its exact live UOA
+  // team binding; an absent binding or roster membership fails closed.
+  return Boolean(team?.externalTeamId && authorization.externalTeamIds?.includes(team.externalTeamId))
 }

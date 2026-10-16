@@ -12,8 +12,8 @@ const localUser = (overrides: Record<string, unknown> = {}) => ({
   channelMembers: [{ channelId: '11111111-1111-4111-8111-111111111111' }],
   createdAt: now,
   id: '22222222-2222-4222-8222-222222222222',
+  organizationPrincipals: [{ uoaSub: 'uoa-subject-1' }],
   statuses: [],
-  uoaSub: 'uoa-subject-1',
   updatedAt: now,
   ...overrides,
 })
@@ -60,6 +60,9 @@ test('UOA-backed user selectors read profile and role only from the live directo
   assert.equal(select.displayName, undefined)
   assert.equal(select.avatarUrl, undefined)
   assert.equal(select.organizationMembers, undefined)
+  assert.deepEqual(select.organizationPrincipals, {
+    where: { organizationId: 'org-1' }, select: { uoaSub: true }, take: 1,
+  })
 })
 
 test('a local principal revoked upstream is absent from UOA-backed selectors', async () => {
@@ -70,7 +73,7 @@ test('a local principal revoked upstream is absent from UOA-backed selectors', a
 
 test('a bound organization with a subjectless legacy principal fails explicitly', async () => {
   const prisma = {
-    user: { findMany: async () => [localUser({ uoaSub: null })] },
+    user: { findMany: async () => [localUser({ organizationPrincipals: [{ uoaSub: null }] })] },
   }
 
   await assert.rejects(

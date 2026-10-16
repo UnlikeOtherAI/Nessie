@@ -13,7 +13,14 @@ export const mapTeamDirectoryApiRecords = (
   callProviderAvailability: TeamCallProviderAvailability,
 ) => parseApiResponse(
   TeamApiRecordSchema.array(),
-  teams.map((team) => ({ ...team, callProviderAvailability })),
+  teams.map((team) => {
+    const { organizationWide, ...record } = team
+    return {
+      ...record,
+      ...(!team.externallyManaged ? { organizationWide } : {}),
+      callProviderAvailability,
+    }
+  }),
 )
 
 /** Local team creation cannot write inside a UOA-bound organization. */

@@ -1,13 +1,14 @@
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { z } from 'zod'
 
-export const READ_CACHE_KEY = 'nessie.read-cache.v1'
+export const READ_CACHE_KEY = 'nessie.read-cache.v2'
+const LEGACY_READ_CACHE_KEY = 'nessie.read-cache.v1'
 export const READ_CACHE_MAX_AGE = 24 * 60 * 60 * 1000
 export const READ_CACHE_MAX_CHARS = 1_000_000
 const MAX_ENTRIES = 60
 
 const SnapshotSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   scope: z.string(),
   entries: z.array(z.object({
     key: z.array(z.unknown()),
@@ -17,18 +18,51 @@ const SnapshotSchema = z.object({
 })
 type Entry = z.infer<typeof SnapshotSchema>['entries'][number]
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+type ReadCacheStorageInventory = Pick<Storage, 'length' | 'key' | 'removeItem'>
+
+const isReadCacheKey = (key: string, versions: readonly string[]): boolean =>
+  versions.some((version) => key === version
+    || key.startsWith('nessie.content.v1:') && key.endsWith(`:${version}`))
+
+/** Remove only old read snapshots across all account scopes; product state remains untouched. */
+export const purgeLegacyReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
+  purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY])
+}
+
+/** Remove snapshots that may contain bound identity data, including historical scoped copies. */
+export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
+  purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])
+}
+
+const purgeReadCacheKeys = (storage: ReadCacheStorageInventory, versions: readonly string[]): void => {
+  try {
+    for (let index = storage.length - 1; index >= 0; index -= 1) {
+      const key = storage.key(index)
+      if (key && isReadCacheKey(key, versions)) storage.removeItem(key)
+    }
+  } catch { /* Browser storage is optional; live reads remain authoritative. */ }
+}
 
 /** A disk snapshot of selected React Query reads, never a second live store. */
 export const createReadQueryCache = ({
   queryClient,
   storage,
   project,
+  purgeLegacy = () => storage().removeItem(LEGACY_READ_CACHE_KEY),
+  purgeAll = () => {
+    storage().removeItem(LEGACY_READ_CACHE_KEY)
+    storage().removeItem(READ_CACHE_KEY)
+  },
   now = Date.now,
 }: {
   queryClient: QueryClient
   storage: () => Store
   // An explicit allowlist also validates and strips unknown wire fields.
   project: (key: QueryKey, data: unknown) => unknown | undefined
+  // Legacy storage is global to this browser and may contain inactive account snapshots.
+  purgeLegacy?: () => void
+  // Used for sessions that must never hydrate or retain a durable read snapshot.
+  purgeAll?: () => void
   now?: () => number
 }) => {
   let scope: string | null = null
@@ -49,7 +83,7 @@ export const createReadQueryCache = ({
     if (queryClient.isMutating()) { timer = setTimeout(flush, 1_000); return }
     try {
       const entries: Entry[] = []
-      let size = JSON.stringify({ version: 1, scope, entries: [] }).length
+      let size = JSON.stringify({ version: 2, scope, entries: [] }).length
       const queries = queryClient.getQueryCache().getAll()
         .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
       for (const query of queries) {
@@ -66,7 +100,7 @@ export const createReadQueryCache = ({
         entries.push(entry)
         size += length
       }
-      storage().setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope, entries }))
+      storage().setItem(READ_CACHE_KEY, JSON.stringify({ version: 2, scope, entries }))
     } catch {
       // Quota/private mode must never block navigation or retain an older file.
       remove()
@@ -95,14 +129,21 @@ export const createReadQueryCache = ({
   }
 
   const activate = (nextScope: string) => {
-    if (scope === nextScope) return
+    if (scope === nextScope && nextScope !== '') return
     cancelSave()
+    try { purgeLegacy() } catch { /* Storage is optional. */ }
     // A scope change is an entitlement boundary, not just a new disk label.
     // Pending reads must not refill this client with the old scope's content.
     if (scope !== null) {
       scope = null
       void queryClient.cancelQueries()
       queryClient.clear()
+    }
+    if (!nextScope) {
+      scope = null
+      try { purgeAll() } catch { /* Storage is optional. */ }
+      remove()
+      return
     }
     scope = nextScope
     try {

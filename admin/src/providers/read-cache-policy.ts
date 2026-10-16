@@ -1,18 +1,13 @@
 import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationRecordSchema,
-  AgentRecordSchema,
   BoardRecordSchema,
   BoardTasksResponseSchema,
-  ChannelRecordSchema,
   FavoriteRecordSchema,
-  OrganizationSummarySchema,
   PaginationMetaSchema,
   PersonalAssistantStateResponseSchema,
-  ProjectDirectoryEntrySchema,
   ProjectRecordSchema,
   TeamApiRecordSchema,
-  UserRecordSchema,
   type AgentConversationRecord,
   type MeResponse,
 } from '@nessie/schemas'
@@ -35,11 +30,14 @@ const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
  * network answers, rather than growing it row by row as each read lands.
  */
 const sidebarReadSchema = (key: QueryKey): z.ZodTypeAny | undefined => {
-  if (same(key, agentKeys.all) || same(key, agentKeys.allScopes)) return AgentRecordSchema.array()
+  // People and agent rows can contain live UOA labels, avatars and
+  // membership-derived owner state. They must be fetched from the API each
+  // session rather than restored from browser storage.
+  if (same(key, agentKeys.all) || same(key, agentKeys.allScopes)) return undefined
   if (same(key, favoriteKeys.all)) return FavoriteRecordSchema.array()
-  if (same(key, userKeys.all)) return UserRecordSchema.array()
+  if (same(key, userKeys.all)) return undefined
   if (same(key, personalAssistantKeys.all)) return PersonalAssistantStateResponseSchema.nullable()
-  if (same(key, organizationKeys.current)) return OrganizationSummarySchema
+  if (same(key, organizationKeys.current)) return undefined
   return undefined
 }
 
@@ -82,10 +80,14 @@ const projectRoomConversations = (key: QueryKey, data: unknown): unknown | undef
 
 /** Project/channel/team directories, project boards and board cards. */
 const directoryReadSchema = (key: QueryKey): z.ZodTypeAny | undefined => {
-  if (same(key, channelKeys.all)) return ChannelRecordSchema.array()
+  // Channel and project labels can contain UOA-owned hierarchy names and
+  // project directories can nest live people. Team ownership/provider flags
+  // remain useful to cache, but a bound team's live name is redacted.
+  if (same(key, channelKeys.all)
+    || same(key, projectKeys.directory)) return undefined
   if (same(key, projectKeys.all)) return ProjectRecordSchema.array()
-  if (same(key, projectKeys.directory)) return ProjectDirectoryEntrySchema.array()
-  if (same(key, teamKeys.all)) return TeamApiRecordSchema.array()
+  if (same(key, teamKeys.all)) return z.array(TeamApiRecordSchema).transform((teams) =>
+    teams.map((team) => team.externallyManaged ? { ...team, name: null } : team))
   if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) {
     return BoardRecordSchema.array()
   }
@@ -110,18 +112,18 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
 
 /** Only called with the live /me response, before authenticated children render. */
 export const readCacheScope = (baseUrl: string, me: MeResponse): string => JSON.stringify([
-  baseUrl,
-  me.user.id,
-  me.context.organizationId,
-  me.context.projectId,
-  me.context.teamId,
-  [...me.user.roleIds].sort(),
-  me.user.superAdmin,
-  (me.memberships ?? []).map((membership) => [
-    membership.organizationId,
-    membership.role,
-    membership.projects.map((project) => [
-      project.projectId, project.teams.map((team) => [team.teamId, team.organizationWide ?? false]).sort(),
-    ]).sort(),
-  ]).sort(),
+  baseUrl, me.user.id, me.context.organizationId, me.context.projectId, me.context.teamId,
 ])
+
+/**
+ * Bound identity and entitlement-backed reads are always fetched from UOA/API.
+ * Local installations keep entitlement-sensitive disk scopes so a role reduction
+ * cannot restore a snapshot written under the prior local grant.
+ */
+export const readCacheScopeForSession = (baseUrl: string, me: MeResponse): string =>
+  me.auth.providerType === 'uoa' ? '' : JSON.stringify([
+    readCacheScope(baseUrl, me),
+    me.user.roleIds,
+    me.user.superAdmin,
+    me.memberships ?? [],
+  ])

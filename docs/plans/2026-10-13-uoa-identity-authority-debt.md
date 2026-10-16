@@ -60,6 +60,22 @@ The full baseline upgrade test exercises a named product project in the same
 bound team as the separate anchor, plus a contradictory cross-team anchor that
 must roll the migration back before labels or nullability change.
 
+The API selected-team admission no longer treats `Team.organizationWide` as a
+bound membership grant. A bound team requires its exact verified
+`externalTeamId` in the current UOA roster, even when the Nessie sharing flag
+is set; a missing binding fails closed. UOA has no matching org-wide field.
+Operators must preflight each legacy bound org-wide team against a current
+UOA directory, confirm a unique one-to-one team id, then manage its members in
+UOA. No bulk UOA membership mutation or local identity guess is part of this
+cutover.
+
+The next API/browser slice also removes durable invitation label snapshots.
+Migration `20261016130000_uoa_invitation_attention_references` scrubs existing
+`UserAlert` metadata to stable invite/org/team references and prevents those
+alerts from regaining UOA labels, inviter identity or expiry. Browser read
+snapshots are disabled for UOA sessions; the v1 cache key is retired, and the
+remaining local read cache excludes profile and hierarchy-label DTOs.
+
 Remaining work removes bound-mode membership and role projections after all
 API, worker, job, realtime, display and UI readers move to the canonical UOA
 API boundaries. The `organization_members`, `team_members`, and UOA-derived

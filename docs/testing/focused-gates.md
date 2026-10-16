@@ -62,6 +62,12 @@ provider availability and directory ownership flags, use
 `test:team-api-record-contract` on API, admin and schemas through Turbo with
 `DATABASE_URL` exported. Run client-core typecheck through Turbo to verify the
 established `TeamRecord` alias remains inferred from the API response schema.
+Browser identity snapshots, including the cross-scope purge of old profile and
+entitlement copies while preserving product drafts, use `test:identity-consumers`
+on admin through Turbo. Run the headless `test:e2e:read-cache` journey after
+changes to cache activation or reload behavior. Team picker and UOA team-create
+dialog behavior use `test:identity-consumers` and `test:ui:identity-consumers`;
+run the headless tenant/team destination flow when those user journeys change.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate
@@ -104,6 +110,11 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+Invitation attention keeps stable references in alerts and hydrates current UOA
+labels at read time. Run `test:uoa-invitation-attention` on API through Turbo
+with `DATABASE_URL` exported; the immutable alert scrub proof also requires
+`NESSIE_TEST_EMPTY_DATABASE_URL` pointing to a dedicated scratch database.
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 

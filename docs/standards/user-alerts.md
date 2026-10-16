@@ -21,8 +21,8 @@ unavailable, malformed, incomplete, duplicate or conflicting target data fails
 the whole page (503). Both success and failure use `private, no-store`.
 
 `teamName`, `orgName` and `invitedBy` may be null. A complete valid response
-without an invitation retains the admitted row, stable invitation/org/team ids
-and expiry with null labels. Missing stored labels never erase valid action
+without an invitation retains the admitted row and stable invitation/org/team
+references with null labels. Missing stored labels never erase valid action
 references. The bell is the owning surface and invitation row its doorway;
 consumers must render nullable labels without inventing a person or name.
 This read-only projection is separate from the existing invitation lifecycle
@@ -133,10 +133,10 @@ the invitation's own organisation. An invitation routinely arrives from an
 organisation the recipient does not belong to yet, and `visibleUserAlertWhere`
 requires an active membership of the row's organisation — so filing one under
 the inviting organisation creates a row nobody can ever see. The invitation's
-own organisation travels in the row's metadata (`organizationId`, and `orgName`
-when UOA supplies it), which is what the switcher, bell and `/alerts` name on
-the row so two organisations that both own a "General" can be told apart.
-Acceptance posts that metadata organisation to
+own organisation and team travel as stable references in the row's metadata
+(`organizationId`, `teamId` and `inviteId`). Hierarchy labels, inviter identity
+and expiry are resolved from the current UOA directory and never copied into
+the alert. Acceptance posts that metadata organisation to
 `POST /api/team/invitations/:inviteId/accept`, which never reads the session's
 active organisation.
 

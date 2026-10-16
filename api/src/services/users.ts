@@ -160,7 +160,10 @@ export const listUoaUsersForOrganization = async (
   directoryMembers: readonly TeamMemberRecord[],
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
-    where: { organizationMembers: { some: { organizationId } } },
+    // Principal references establish attribution for this organisation. The
+    // live UOA directory below decides who is an active member; local
+    // OrganizationMember projections do not decide whether a person appears.
+    where: { organizationPrincipals: { some: { organizationId } } },
     select: {
       channelMembers: {
         where: { channel: { organizationId } },
@@ -168,20 +171,24 @@ export const listUoaUsersForOrganization = async (
       },
       createdAt: true,
       id: true,
+      organizationPrincipals: {
+        where: { organizationId },
+        select: { uoaSub: true },
+        take: 1,
+      },
       statuses: {
         where: { organizationId },
         include: { schedules: true, rules: true },
         orderBy: { createdAt: 'asc' },
       },
-      uoaSub: true,
       updatedAt: true,
     },
     orderBy: { createdAt: 'asc' },
   })
-  const unbound = users.filter((user) => user.uoaSub === null)
+  const unbound = users.filter((user) => !user.organizationPrincipals[0]?.uoaSub)
   if (unbound.length > 0) {
     throw new UoaIdentityMappingError(
-      `${unbound.length} local principal(s) have no UOA subject in this bound organisation`,
+      `${unbound.length} principal(s) have no UOA subject in this bound organisation`,
     )
   }
 
@@ -195,7 +202,8 @@ export const listUoaUsersForOrganization = async (
     directoryBySubject.set(member.uoaSub, member)
   }
   return users.flatMap((user) => {
-    const member = user.uoaSub ? directoryBySubject.get(user.uoaSub) : undefined
+    const subject = user.organizationPrincipals[0]?.uoaSub
+    const member = subject ? directoryBySubject.get(subject) : undefined
     // UOA no longer reports this local row as an active organisation member.
     // It must disappear from product selectors even while later slices retain
     // the local row for product history and authorization migration.

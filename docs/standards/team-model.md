@@ -140,8 +140,8 @@ section below, or another standard, says "organisation-wide" or "any
 organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
-**An organisation-wide team is the one sanctioned way to share content with
-the whole organisation** (decided 2026-10-02). It is a team like any other —
+**An unbound local organisation-wide team is the one sanctioned way to share
+content with the whole local organisation** (decided 2026-10-02). It is a team like any other —
 its own boundary, nothing of it appears inside another team, and its
 projects, rooms and conversations are read through the same predicates as
 every team's, with no arm of its own. Only an organisation owner or admin can
@@ -157,24 +157,27 @@ a **locked** channel shows a lock and only the people invited or added to it
 see its contents; a **mandatory** one reaches everyone. An organisation-wide
 team adds no channel rule of its own.
 
-The organisation-wide toggle is Nessie's own and needs nothing new from the
-SSO: who is in the organisation, and who administers it, are facts the SSO
-already supplies, and an organisation-wide team admits exactly those people.
-Nothing of it is written to UOA (`packages/team-admin/src/organization-wide-teams.ts`).
-Membership is projected into the `TeamMember`/`ProjectMember` rows every
-predicate reads — for everyone at creation, then per person at sign-in, local
-user creation, token rotation, local role change or reactivation, and entry —
-with the organisation role as the team role. A local deactivation deletes the
-rows, UOA reconciliation withdraws them once UOA places the person in no team
-of the organisation, and they never keep an organisation membership alive.
-Entering through `switch-context` creates the person's home there as any team
-switch does. A UOA session enters on the organisation its credential proves;
-the credential stays on the person's own team, so the session remembers the
-team (`AuthSession.organizationWideTeamId`) for a refresh to re-enter, until a
-switch through UOA. Live entitlements and bound mandatory announcements count
-the organisation. People see the create dialog's
-switch, an *Organisation-wide* mark in the picker, Admin › Teams and the team's
-page, and People saying everyone is in it.
+The organisation-wide toggle is Nessie's own; UOA has no matching field or
+organisation-wide membership grant. It is available only in an unbound local
+install, where Nessie may project its local organisation members into the team.
+A UOA-bound team is listed and admitted only through the exact UOA team named
+by `Team.externalTeamId`; local `organizationWide` metadata cannot grant access,
+roles or a display claim. The UOA team-creation relay refuses an
+`organizationWide` request before creating anything upstream. Existing bound
+teams carrying that legacy flag are not listed or admitted through it. A
+missing or unverified team binding fails closed. Before enabling UOA membership
+for a bound local team, an operator must enumerate every bound local team,
+compare its external organisation and team references against a fresh UOA
+directory, and refuse duplicate or missing mappings. Operators then attach
+only verified existing UOA team ids and manage membership/roles in UOA; this
+migration does not bulk-edit provider memberships or infer identity from local
+rows.
+
+Product content in a local organisation-wide team remains scoped to that team.
+`organizationWide` does not bypass its ordinary team predicate. Unbound local
+behavior and local member management remain unchanged. Bound UOA team creation
+has no organisation-wide option, and stale local flags are omitted from the
+UOA team picker and directory response.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
@@ -706,9 +709,8 @@ than a fabricated or stale database label.
 
 **Creating** an organisation or team happens in-app against UOA's org API
 rather than by redirecting a person into its chooser for a second interactive
-login; the local rows are still born only in `materializeUoaTeam`, from what
-the silent switch grant proved — an organisation-wide team excepted
-(§"Which door creates a team")
+login; bound local rows are born only in `materializeUoaTeam`, from what
+the silent switch grant proved (§"Which door creates a team")
 ([docs/plans/2026-09-02-in-app-organisation-creation.md](../plans/2026-09-02-in-app-organisation-creation.md)).
 The same materialization provisions Nessie's own agents for the person who
 entered — the Personal Assistant and every global agent, one row per
@@ -854,10 +856,9 @@ that relays, `POST /api/teams/teams`. A team is a UOA team; a locally created
 one there would be a level of the hierarchy UOA has never heard of, holding
 `TeamMember` rows nothing upstream authorized.
 
-All three doors take `organizationWide` for an owner or admin only. Through the
-relay it is the one team whose local row is not born in materialization: once
-UOA has created it, `materializeOrganizationWideTeam` writes the row with its
-flag and projects the organisation, and the creator's switch joins that row.
+The local `POST /api/teams` door and `team_create` tool accept
+`organizationWide` for an owner or admin only. The UOA team-creation relay has
+no equivalent provider grant and refuses this option without creating a team.
 
 ## What Nessie must not store
 

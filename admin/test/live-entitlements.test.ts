@@ -122,14 +122,14 @@ test('a queued old-session echo cannot reset content admitted after switching cr
   } finally { client.clear() }
 })
 
-test('organizationWide membership changes belong to the existing entitlement scope', async () => {
+test('entitlement changes reset live queries without serializing membership into the cache scope', async () => {
   const current = makeMe('member')
   const next = makeMe('member', true)
   const unspecified = makeMe('member')
   unspecified.memberships![0]!.projects[0]!.teams[0]!.organizationWide = undefined
   assert.equal(readCacheScope('https://app.example', current),
     readCacheScope('https://app.example', unspecified))
-  assert.notEqual(readCacheScope('https://app.example', current), readCacheScope('https://app.example', next))
+  assert.equal(readCacheScope('https://app.example', current), readCacheScope('https://app.example', next))
   let resets = 0
   await createSessionQueryBoundary({
     readCurrentMe: () => current, cacheScope: (me) => readCacheScope('https://app.example', me),

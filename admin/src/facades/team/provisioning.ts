@@ -36,8 +36,6 @@ type CreateInput = {
   name: string
   slug?: string
   idempotencyKey: string
-  /** A team only: everyone in the organisation is in it (owners and admins only). */
-  organizationWide?: boolean
   /** An organisation only: its billing region, set once UOA has created it. */
   region?: BillingRegionV1
 }
