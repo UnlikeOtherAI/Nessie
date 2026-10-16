@@ -81,6 +81,8 @@ Newsletter campaigns, sending, tracking and the email builder follow
 [newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
 through Turbo with `DATABASE_URL` exported, and the local headless
 `test:e2e:newsletter` screens and journeys.
+The signup forms' embed script and its route also run alone, with no database:
+`pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
 
 ## Documents and knowledge
 
