@@ -1,5 +1,6 @@
+import { useAppendOnlyTranscriptKeys } from '../../../../hooks/useAppendOnlyTranscriptKeys'
 import { VirtualTranscript } from '../../../primitives/VirtualTranscript'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage, DesignerChatError } from '../../../../facades/designer/hooks'
 import { useAgentDesignerAgent } from '../../../../facades/designer/agent-designer-identity'
@@ -97,6 +98,9 @@ export const DesignerChat = ({
   const agentDesigner = useAgentDesignerAgent()
   const designer = identity ? identity.agent : agentDesigner
   const designerName = identity ? identity.name : agentDesigner ? agentDisplayName(agentDesigner, t) : t('designer.chat.name')
+  const transcript = useAppendOnlyTranscriptKeys(messages)
+  const visibleMessages = useMemo(() => messages.map((message, index) => ({ message, index, key: transcript.keys[index]! }))
+    .filter(({ message }) => message.content.trim() !== ''), [messages, transcript.keys])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -207,9 +211,9 @@ export const DesignerChat = ({
                     ].join('\n\n')}
             </div>
           </div>
-          <VirtualTranscript items={messages} scopeKey={designer?.id ?? designerName} gap={12}
-            itemKey={(_, index) => `designer:${index}`}
-            renderItem={(msg, i) => msg.content.trim() ? (
+          <VirtualTranscript items={visibleMessages} scopeKey={`${designer?.id ?? designerName}:${transcript.scope}`} gap={12}
+            itemKey={(entry) => entry.key}
+            renderItem={({ message: msg, index: i }) => (
               <div
                 className={[
                   'max-w-[90%] rounded-xl px-3 py-2 text-sm',
@@ -220,7 +224,6 @@ export const DesignerChat = ({
                         'bg-[color:var(--panel)] text-[color:var(--tx)]',
                       ].join(' '),
                 ].join(' ')}
-                key={i}
               >
                 <div>
                   <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}
@@ -232,7 +235,7 @@ export const DesignerChat = ({
                     msg.role === 'assistant' && <span className="streaming-dot" />}
                 </div>
               </div>
-            ) : null}
+            )}
             footer={thinking ? <ThinkingIndicator status={status} /> : undefined} />
         </div>
 

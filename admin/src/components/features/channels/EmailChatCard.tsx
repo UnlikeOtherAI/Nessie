@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -40,7 +41,7 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
   const previewId = useId()
   const address = { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder }
   const conversation = useConnectedMailConversation(address, threadId)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState(`email-chat:${threadId}:expanded`, false)
   const [open, setOpen] = useState(false)
   const [checking, setChecking] = useState(false)
   // A failed refresh must hide cached mail, including an already-open reader.
