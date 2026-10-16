@@ -210,7 +210,7 @@ operation error, records structured secondary/cleanup failures and remaining
 owned identifiers, and attempts evidence persistence after disconnection. It
 does not persist raw driver messages or stacks. A persistence failure is also
 reported on stderr without replacing the original fault.
-Failure-path execution remains part of the pending isolated evaluation. Use a
+Failure-path execution uses a
 real separate PostgreSQL transaction holding an old snapshot to force bounded
 concurrent-index lock failure; keep the snapshot held through the failed index
 cleanup attempt. Verify that fixture cleanup, evidence persistence and every
@@ -224,11 +224,39 @@ case against the real investigator. It checks the primary PostgreSQL error,
 the independent failed index drop, completed fixture/disconnect outcomes, no
 remaining driver connections and absence of the exact owned organisations.
 It then releases its own snapshot and removes only the reported owned index.
+At `8390063ff6`, this probe passed on Maxis: the primary concurrent build and
+its independent cleanup drop both returned PostgreSQL `55P03`, while fixture
+cleanup and all three disconnects completed. The observer confirmed zero driver
+connections and zero of the five exact owned organisations after cleanup. The
+probe then released its own snapshot and removed the reported residual index.
 The standalone `latest-fixture-faults.js` driver also interrupts the actual seed
 after a committed organisation insert and after its twenty project/team links.
 It uses Prisma's extension to reject the response after the real write, then
 calls the actual fixture cleanup and verifies only those owned rows are gone.
 Run it with the same private database and absolute `--evidence` arguments.
+
+The controlled index read sequence at `660a337abe` preserved the same fifty
+ordered rows in every case. All three existing-index controls used 311 shared
+buffer hits for the global page query and 313 for sparse project access; the
+partial candidate used 127 and 90. Project-only work stayed at 304. These are
+root plan totals, not endpoint totals; body-size enrichment remained separate.
+The partial index occupied 2,441,216 bytes versus 2,973,696 for the full candidate
+on the 50,000-page fixture. Both separate held-snapshot probes observed the
+concurrent build's granted table lock and a successful one-row write. Sequential
+rolled-back thousand-row update WAL was descriptive because physical states
+changed; it does not isolate a causal write-cost delta.
+
+The orchestrator admitted the additive `knowledge_pages_active_updated_idx`
+implementation after those work/storage measurements and the cleanup-failure
+proof. Migration `20261016180000_knowledge_pages_active_updated_index` contains
+one `CREATE INDEX CONCURRENTLY`, with the exact active/nonfolder predicate from
+Latest. Its organisation/recency prefix serves global and sparse access; the
+existing project-leading index remains. Active edits update this index and
+archive/delete/folder predicate crossings change membership, across all tenants.
+Prisma's schema records it as a SQL-only partial index, not an inaccurate full
+index declaration. The standalone `latest-migration.js` upgrades only the
+allocated database, checks the deployed valid/ready definition, ordered results
+and all three predicate crossings. Execution results remain pending.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
