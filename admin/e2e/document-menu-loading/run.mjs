@@ -33,11 +33,13 @@ try {
     let held = new Promise(resolve => { release = resolve })
     let holdSpace = spaceId
     let refuse = false
+    let empty = false
     await context.route('**/api/knowledge-base/spaces/*/page-summaries', async route => {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
       if (path === `/api/knowledge-base/spaces/${holdSpace}/page-summaries`) await held
       if (refuse) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporarily unavailable' } } })
+      if (empty) return route.fulfill({ status: 200, json: { data: [] } })
       return route.fallback()
     })
     const current = page.locator('[data-phone-navigation-layer="current"]')
@@ -48,6 +50,10 @@ try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
       await current.getByText(/Loading(?: documents)?…/).first().waitFor()
       assert.equal(await row(folderId).count(), 0, 'cold tree has no fabricated rows')
+      if (width >= 1024) {
+        assert.match(await current.locator('[data-finder-status-bar]').innerText(), /Loading documents…/)
+        assert.doesNotMatch(await current.locator('[data-finder-status-bar]').innerText(), /0 items/)
+      }
       await capture('cold-loading')
       release()
       await row(folderId).waitFor()
@@ -81,11 +87,20 @@ try {
       holdSpace = null
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
       await current.getByRole('button', { name: 'Retry', exact: true }).first().waitFor()
+      if (width >= 1024) {
+        assert.match(await current.locator('[data-finder-status-bar]').innerText(), /load your documents/)
+        assert.doesNotMatch(await current.locator('[data-finder-status-bar]').innerText(), /0 items/)
+      }
       await capture('error-retry')
       refuse = false
       await current.getByRole('button', { name: 'Retry', exact: true }).first().click()
       await row(folderId).waitFor()
       await capture('retry-ready')
+      empty = true
+      await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
+      await current.getByText('Nothing here yet.', { exact: true }).first().waitFor()
+      if (width >= 1024) assert.match(await current.locator('[data-finder-status-bar]').innerText(), /0 items/)
+      await capture('successful-empty')
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [])
       results.push({ width, reads, passed: true })

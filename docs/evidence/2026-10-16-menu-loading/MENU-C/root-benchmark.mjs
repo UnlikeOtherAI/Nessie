@@ -11,6 +11,9 @@ import { Prisma, PrismaClient } from '@prisma/client'
 assert(process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.includes('menu_loading'))
 const baselineRef = process.argv[2]
 assert(baselineRef, 'Pass the exact pre-change Git revision')
+const candidateRef = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+assert.equal(execFileSync('git', ['diff', '--name-only', 'HEAD', '--', 'packages/knowledge/src', 'packages/schemas/src'],
+  { encoding: 'utf8' }).trim(), '', 'Commit product source before recording its benchmark revision')
 const folder = resolve('.nessie')
 await mkdir(folder, { recursive: true })
 const baselineFile = resolve(folder, 'menu-c-root-baseline.ts')
@@ -72,7 +75,7 @@ try {
   }
   // Random fixture ids are unnecessary evidence. Keep counts and timings.
   const withoutIds = ({ ids: _ids, ...row }) => row
-  const evidence = { baselineRef, projects: 32, firstUse: withoutIds(firstUse), samples: rows.map(withoutIds),
+  const evidence = { baselineRef, candidateRef, projects: 32, firstUse: withoutIds(firstUse), samples: rows.map(withoutIds),
     boundary: 'Direct native root service; live UOA and legacy agent repair are excluded.' }
   await writeFile(resolve('docs/evidence/2026-10-16-menu-loading/MENU-C/root-benchmark.json'),
     `${JSON.stringify(evidence, null, 2)}\n`)
