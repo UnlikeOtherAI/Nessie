@@ -126,7 +126,8 @@ try {
       assert.equal(await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().isVisible(), false,
         'the selected stage did not narrow the Inbox')
       await shot('inbox-stage-filter')
-      await page.goto(`${adminUrl}/comms/inbox?view=all`, { waitUntil: 'domcontentloaded' })
+      await page.getByRole('button', { name: 'Remove filter: Stage: Lead', exact: true }).click()
+      await page.waitForURL((url) => url.pathname === '/comms/inbox' && !url.searchParams.has('stage'))
       const row = page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first()
       await row.waitFor()
       holdRefresh = true
@@ -152,7 +153,10 @@ try {
       await page.getByRole('button', { name: 'Assignee: Unassigned', exact: true }).click()
       await page.getByRole('menuitem', { name: 'Assign to me', exact: true }).click()
       await page.getByRole('button', { name: 'Assignee: Alex Example', exact: true }).waitFor()
-      if (width === 390) await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+      if (width === 390) {
+        await page.getByRole('link', { name: 'Clients', exact: true }).click()
+        await page.waitForURL((url) => url.pathname === '/comms')
+      }
       const stageAlert = menu.getByRole('alert').filter({ hasText: 'Lifecycle stages could not be loaded.' }).first()
       await stageAlert.waitFor()
       await lead.waitFor()
@@ -170,7 +174,8 @@ try {
       await stageAlert.getByRole('button', { name: 'Retry', exact: true }).click()
       await stageAlert.waitFor({ state: 'detached' })
       await lead.waitFor()
-      await page.goto(`${adminUrl}/comms/customers?view=all`, { waitUntil: 'domcontentloaded' })
+      await menu.locator('a[href="/comms/customers?view=all"]').click()
+      await page.waitForURL((url) => url.pathname === '/comms/customers')
       await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
       await shot('contacts-settled')
       failContacts = true
