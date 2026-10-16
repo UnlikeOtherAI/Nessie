@@ -39,6 +39,8 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     canWrite: role === 'admin', canManageAccess: role === 'admin', visibility: 'private',
     writeRestricted: false, ownerAgentId: null, ownerUserId: ids.user, projectId: ids.project,
     projectName: 'Delivery', organizationId: ids.org, teamId, metadata: { personal: true },
+    description: null, memberAgentIds: [], memberUserIds: [], sensitivityTier: 'normal',
+    createdBy: ids.user, deletedAt: null, privateToAgentId: null, userId: ids.user, channelId: null, threadId: null,
     createdAt: at, updatedAt: at, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [] }
   await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
   await context.route('**/api/**', async (route, request) => {
