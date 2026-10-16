@@ -483,6 +483,20 @@ gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
 | Dashboard "Edit layout → Done" | Layout saves at the end of each drag or resize with `If-Match`; a `DashboardVersion` is minted when the person leaves edit mode or after ten quiet minutes. "Done" only leaves edit mode. |
 | Spreadsheet "Save version" | Stays: it names a restore point; cells already persist. |
 
+### 7d. Left for later
+
+- The CRM record detail form (`crm-records/CrmRecordForm.tsx`) keeps its Save
+  for now: a typed form against an external CRM, with record, authority and
+  schema versions and a server confirmation challenge, whose fields should
+  save one at a time the same way once the per-field write exists.
+- Platform Skills still edits through the page editor's submit path and shows
+  "Save version"; it takes the documents' autosave when its editor is unified
+  with theirs.
+- Clients › Contacts and Contacts › Records remain two lists of people (see
+  "The journeys" above); merging them is its own piece of work.
+- The "Send to the chat" receipt of a thought-process steer is still returned
+  by the server though the client no longer reads it.
+
 ## Specs amended by this change
 
 - [Inbox §5 Composer](2026-09-28-comms/inbox.md) — the toolbar, the ✨ menu,
