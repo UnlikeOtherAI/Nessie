@@ -182,10 +182,10 @@ databaseTest('real UOA admission and disclosure share a request proof and rechec
     '/api/direct-messages/unread/summary']) {
     const before = calls
     const retired = await get(url)
-    assert.equal(retired.statusCode, 200, retired.body)
+    assert.equal(retired.statusCode, 403, retired.body)
     assert.equal(calls, before + 1, 'each next request rechecks the retired team with one live signed read')
-    assert.deepEqual(retired.json().data, url.includes('?') ? { items: [], unreadTotal: 0 } : { unreadTotal: 0 })
-    if (url.includes('?')) assert.equal(retired.json().meta.hasMore, false)
+    assert.equal(retired.json().error.code, 'UOA_SELECTED_TEAM_REQUIRED')
+    assert.equal(retired.json().data, undefined)
     assert.equal(retired.body.includes('Reply '), false)
     assert.equal(retired.body.includes('Root '), false)
     for (const rootId of fixture.rootIds) assert.equal(retired.body.includes(rootId), false)

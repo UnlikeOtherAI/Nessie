@@ -56,7 +56,7 @@ The local `perf-01-row-local-edit-state` browser scenario records clock work for
 twenty edits to the oldest of fifty actual rows. It also cancels and reopens the
 retained draft, then checks the exact latest PATCH content and rendered result.
 Root's pre-fix two-width run on `4b5fb620b5` passed its original cancel oracle
-and measured 1,960 desktop / 2,058 phone clock calls across all49 unrelated
+and measured 1,960 desktop / 2,058 phone clock calls across all 49 unrelated
 rows. Raw JSON, original PNGs and the unsuccessful earlier contenteditable
 oracle remain in `F05/editor-state-before-fixed` and `F05/editor-state-before-ecfb7acebd`
 outside worktrees. Both successful baseline PNGs were personally inspected.
