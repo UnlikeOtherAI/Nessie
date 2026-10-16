@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { claimError } from '../lib/claimed-errors'
 import { usePatchQueue } from './usePatchQueue'
 
 export type AutosaveState = 'idle' | 'saving' | 'saved' | 'failed'
@@ -39,6 +40,8 @@ export const useAutosave = <Patch extends object>(
       setState('saved')
     },
     (patch, cause) => {
+      // The status line says it; the app-wide toast must not say it again.
+      claimError(cause)
       failed.current = patch
       setError(cause)
       setState('failed')
