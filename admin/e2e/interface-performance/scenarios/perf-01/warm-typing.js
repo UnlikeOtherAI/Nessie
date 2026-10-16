@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util'
 import { launchBrowser } from '../../../navigation/lib/browser.mjs'
 import { VIEWPORTS, REPO_ROOT } from '../../../navigation/lib/config.mjs'
 import { hostSnapshot, installLongTaskObserver, measureScenario } from '../../harness/browser-measurement.mjs'
-import { summarizeRuns } from '../../harness/statistics.mjs'
+import { distribution, summarizeRuns } from '../../harness/statistics.mjs'
 import { prepareTypingFixture } from './typing.mjs'
 
 const { values } = parseArgs({ options: { evidence: { type: 'string' },
@@ -30,8 +30,9 @@ for (const url of [values['baseline-url'], values['candidate-url']]) {
   assert.ok(!(await fetch(url).then((response) => response.text())).includes('@vite/client'), 'Use production previews')
 }
 await mkdir(values.evidence, { recursive: true })
-const report = { evaluatorRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT,
-  encoding: 'utf8', windowsHide: true }).trim(), host: hostSnapshot(), runs: [], preparation: [],
+const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim()
+const report = { evaluatorRevision: git('rev-parse', 'HEAD'), evaluatorTree: git('rev-parse', 'HEAD^{tree}'),
+  evaluatorDirty: Boolean(git('status', '--porcelain')), host: hostSnapshot(), runs: [], preparation: [],
   protocol: { samples, warmups, pages: scales, viewport: values.viewport, alternating: true,
     cache: 'One baseline and one candidate context per scale; history loaded once, reused warm contexts.',
     focus: 'Each target is brought to foreground before capture; normal focus reconciliation stays enabled. Work crossing the capture boundary is counted.',
@@ -45,6 +46,16 @@ const report = { evaluatorRevision: execFileSync('git', ['rev-parse', 'HEAD'], {
 const save = async () => {
   report.summary = summarizeRuns(report.runs.filter((run) => run.target === 'candidate'))
   report.baselineSummary = summarizeRuns(report.runs.filter((run) => run.target === 'baseline'))
+  report.interactions = Object.fromEntries(['baseline', 'candidate'].map((target) => [target,
+    Object.fromEntries(scales.map((pages) => {
+      const rows = report.runs.filter((run) => run.target === target && !run.warmup && run.status === 'passed'
+        && run.scenario === `perf-01-warm-typing-${pages}-pages`)
+      return [pages, { cycles: rows.length, inputFrameMs: distribution(rows.flatMap((run) => run.inputLatenciesMs)),
+        scriptDurationMs: distribution(rows.map((run) => run.cpu.scriptDurationMs)),
+        taskDurationMs: distribution(rows.map((run) => run.cpu.taskDurationMs)),
+        dateHeadingFormats: distribution(rows.map((run) => run.dateHeadingFormats)),
+        rowClockFormats: distribution(rows.map((run) => run.rowClockFormats)) }]
+    }))]))
   await writeFile(resolve(values.evidence, 'warm-typing.json'), `${JSON.stringify(report, null, 2)}\n`)
 }
 const browser = await launchBrowser()
@@ -73,7 +84,7 @@ try {
         })
         const baseURL = values[`${label}-url`]
         const started = performance.now()
-        const preparation = { target: label, historyPages, status: 'pending', events: target.events }
+        const preparation = { target: label, historyPages, status: 'pending', events: target.events, browserErrors: errors }
         report.preparation.push(preparation)
         try {
           const fixture = await prepareTypingFixture({ page, context, baseURL }, historyPages)
@@ -95,6 +106,7 @@ try {
         const order = index % 2 ? [...targets].reverse() : targets
         for (const target of order) {
           const { page, context, fixture, label, baseURL, errors } = target
+          const host = hostSnapshot()
           const latencies = []
           const scenario = { settleMs: 0, run: async () => {
             for (let edit = 0; edit < 4; edit += 1) {
@@ -125,13 +137,13 @@ try {
             assert.deepEqual(errors, [], 'Warm interactions must not hide browser or caught render errors')
             report.runs.push({ ...result, scenario: `perf-01-warm-typing-${historyPages}-pages`,
               viewport: values.viewport, profile: 'standard', target: label, sample: index, warmup: index < 0, status: 'passed',
-              productRevision: values[`${label}-revision`], inputLatenciesMs: latencies,
+              host, productRevision: values[`${label}-revision`], inputLatenciesMs: latencies,
               dateHeadingFormats: await page.evaluate(() => window.__perfDateHeadingFormats),
               rowClockFormats: await page.evaluate(() => window.__perfClockFormats) })
           } catch (error) {
             report.runs.push({ ...(error.measurement ?? result), scenario: `perf-01-warm-typing-${historyPages}-pages`,
               viewport: values.viewport, profile: 'standard', target: label, sample: index, warmup: index < 0,
-              status: 'failed', errorType: error.name, productRevision: values[`${label}-revision`],
+              status: 'failed', host, errorType: error.name, productRevision: values[`${label}-revision`],
               inputLatenciesMs: latencies, browserErrors: errors })
             await save()
             throw error
