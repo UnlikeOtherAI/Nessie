@@ -54,6 +54,7 @@ import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './ag
 type ResponseDeps = Pick<
   RouteDeps,
   | "encryptionKeyRing"
+  | "gmailUndoWindowMs"
   | "buildChannelRealtimeScopes"
   | "mcpSecretStore"
   | "messageMemoryCaptureConfig"
