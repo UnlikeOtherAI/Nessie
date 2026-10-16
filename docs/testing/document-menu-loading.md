@@ -104,8 +104,10 @@ pins and lost publisher standing; the API shared-root fixture refuses full-page
 hydration while checking historical-source denial and share revocation.
 Their test files are `page-summaries-scale-db.test.ts`,
 `page-summary-caption-db.test.ts`, `page-summary-releases-db.test.ts` and
-`knowledge-shared-summaries-db.test.ts`. They remain unverified until the scoped
-Turbo gate executes them against the allocated migrated database.
+`knowledge-shared-summaries-db.test.ts`. The scoped Turbo gate at `437ef16fc6`
+passed 17 knowledge, 34 API and six worker tests on Maxis against the allocated
+migrated database, with zero skips. Rendered and quiet-window latency acceptance
+remain separate.
 `recent-summary-authority-db.test.ts` separately exercises the project
 dashboard's exact provider read chain with an older restricted revision under
 an unrestricted latest revision, and counts its body-free history proof.
@@ -134,6 +136,45 @@ the provenance; this is not a whole historical module graph or HTTP baseline.
 The comparison records actual materialized bodies/rows/bytes, query counts and
 matching captions. It never substitutes ordinary-page query counts for release
 cost. Run with the same private allocated database and absolute `--evidence`.
+
+At `8390063ff6` on Maxis, this frozen-algorithm/current-authority comparison
+preserved exact literal captions and ids. One released page at one revision
+went from 39 to 34 SQL calls and four to one materialized bodies
+(139,408 to 34,852 body bytes). Four pages at one revision went from 117 to 100
+calls and sixteen to four bodies (557,632 to 139,408 bytes). Four pages at twenty
+restricted revisions retained 117 versus 100 calls, while body materialization
+fell from 92 to four rows (650,224 to 139,408 bytes). Candidate summary responses
+contained no body text. The earlier same-path candidate measured two bodies per
+exception; returning the already verified subject from the canonical proof
+removed its extra read. The public receipt-only wrapper stayed unchanged.
+
+The remaining local cost is twelve fixed queries plus twenty-two per released
+page, versus fourteen fixed queries for the ordinary scale fixture. Current
+grant/publisher/source facts are checked by their canonical owners. Reusing
+their request-scoped facts would require a separate freshness design; this
+change does not add one. For an all-released directory the bound is linear in
+the qualifying page count, with one full published body per page. Hiding those
+captions would change fidelity; storing another caption would introduce a new
+durable projection and invalidation burden. The proposed exception preserves
+the prior published caption using the same fresh proof, with no persisted copy.
+Its explicit acceptance remains the orchestrator's decision.
+
+The ordinary 100/1,000-page by 1/20-revision matrix at `437ef16fc6` made fourteen
+SQL calls and materialized zero body text in all four cells. One thousand pages
+returned 2,500 Prisma result rows at both revision counts (1,392,401 versus
+1,393,401 JSON bytes), replacing the earlier 3,500/22,500-row history projection.
+Only history carrying basis or disclosure-source authority is materialized;
+older restricted-history denial tests remain in the same gate. This does not
+claim that PostgreSQL avoids inspecting historical rows or body storage.
+
+The standalone `row-facts.js` compares the actual captured scalar-size query
+against an evaluation-only selector at 1,000 pages with one/twenty revisions.
+It records full warm `EXPLAIN (ANALYZE, BUFFERS)` plans and checks published,
+NULL-body publication, no-version and foreign-pointer fallback behavior. Its
+candidate chooses an own-page publication id before a newest-version id, then
+computes `octet_length` only for that selected row. A missing publication row
+cannot be persisted under the existing foreign key. This is a physical-work
+proposal; no production rewrite is implied until reviewed.
 
 The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.js`
 investigation uses the allocated `nessie_interface_perf_20261016_04` database.
