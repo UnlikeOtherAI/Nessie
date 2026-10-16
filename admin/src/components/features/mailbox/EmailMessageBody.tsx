@@ -1,5 +1,4 @@
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage, EmailMessageRecord } from '@nessie/schemas'
