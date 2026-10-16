@@ -1,3 +1,4 @@
+import { virtualTranscriptFor } from '../../../lib/virtual-transcript'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 /** One chat scroll policy for individual conversations and sender histories. */
@@ -12,6 +13,10 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
   useLayoutEffect(() => {
     const element = scroller.current
     if (!element) return
+    if (virtualTranscriptFor(element)) {
+      previousHeight.current = null
+      return
+    }
     if (rendered.current !== identity) {
       rendered.current = identity
       previousHeight.current = null
@@ -26,7 +31,9 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
     const element = scroller.current
     if (!element || typeof ResizeObserver === 'undefined') return undefined
     const observer = new ResizeObserver(() => {
-      if (nearBottom.current && previousHeight.current === null) element.scrollTop = element.scrollHeight
+      if (!virtualTranscriptFor(element) && nearBottom.current && previousHeight.current === null) {
+        element.scrollTop = element.scrollHeight
+      }
     })
     observer.observe(element)
     if (content.current) observer.observe(content.current)
@@ -44,7 +51,11 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
     },
     scrollToBottom: () => {
       nearBottom.current = true
-      if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight
+      if (scroller.current) {
+        const transcript = virtualTranscriptFor(scroller.current)
+        if (transcript) transcript.scrollToEnd()
+        else scroller.current.scrollTop = scroller.current.scrollHeight
+      }
     },
     onScroll: () => {
     const element = scroller.current

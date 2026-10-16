@@ -209,7 +209,7 @@ export const seedFixture = async (pipeline, seedScope, ensurePersonalAssistantBo
 }
 
 /** A session token for one of the fixture's people, exactly as the API mints one. */
-export const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
+export const tokenFor = async (issueSessionToken, user, scope) => (await issueSessionToken({
   org: scope.organizationId,
   proj: scope.projectId,
   providerId: 'local',
@@ -218,7 +218,7 @@ export const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
   sub: user.id,
   team: scope.teamId,
   tv: 0,
-}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId).token
+}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId)).token
 
 /**
  * The doorway message production writes, planted in a room both people can
