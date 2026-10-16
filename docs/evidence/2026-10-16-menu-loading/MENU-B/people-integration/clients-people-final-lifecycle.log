@@ -1,0 +1,58 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-lifecycle C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/crm-records/lifecycle-stages.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 627 ms
+
+[admin]   ➜  Local:   http://localhost:5885/
+  ➜  Network: http://192.168.1.165:5885/
+  ➜  Network: http://192.168.56.1:5885/
+  ➜  Network: http://172.28.0.1:5885/
+[admin] The request id "C:\Users\ondre\Projects\Nessie\package.json" is outside of Vite serving allow list.
+[admin] 
+- C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients
+
+Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+
+[admin] 22:17:55 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:17:55 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:18:02 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:18:02 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+deepcrm 1280px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+[admin] 22:18:24 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:18:24 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+deepcrm 390px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+[admin] 22:18:49 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:18:49 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:18:58 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:18:58 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+hubspot 1280px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+[admin] 22:19:21 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:19:21 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+hubspot 390px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed
+Screenshots: C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\.nessie\clients-people-final-lifecycle
