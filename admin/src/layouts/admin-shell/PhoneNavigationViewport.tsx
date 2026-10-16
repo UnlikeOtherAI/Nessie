@@ -36,6 +36,7 @@ import { NestedStageHostContext, type NestedStageHost } from '../../navigation/N
 import { haptic } from '../../lib/haptics'
 import { announceScreen, blurBeforePush, layerHoldsFocus, settleFocus } from '../../navigation/settle'
 import { resolveBack } from '../../navigation/back'
+import { readMenuReturnTo } from '../../navigation/menu-return'
 import { usePhoneBackSwipeGesture } from './usePhoneBackSwipe'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { usePhoneNavigation } from './PhoneNavigationProvider'
@@ -90,7 +91,8 @@ export const PhoneNavigationViewport = ({
   seed,
 }: PhoneNavigationViewportProps) => {
   const navigate = useNavigate()
-  const { key: locationKey } = useLocation()
+  const { key: locationKey, state: locationState } = useLocation()
+  const menuReturnTo = readMenuReturnTo(pathname, locationState)
   const navigation = usePhoneNavigation()
   // Subscribing here re-arms the gesture when an owner registers or leaves.
   useLocalBackSnapshot()
@@ -113,7 +115,7 @@ export const PhoneNavigationViewport = ({
       kind: 'screen',
       locationContext,
       screen: children,
-    }, layout, seedEntries)
+    }, layout, seedEntries, undefined, menuReturnTo ?? undefined)
   }
   const [stack, setStack] = useState<Stack>(initialStack.current)
   const stackRef = useRef(stack)
@@ -199,7 +201,9 @@ export const PhoneNavigationViewport = ({
     const committed = committedPhoneNavigationRoute(current)
     const payload: LayerPayload = { kind: 'screen', locationContext, screen: children }
     if (committed.pathname === pathname) {
-      commitStack(refreshPhoneNavigationRoute(current, payload))
+      commitStack(menuReturnTo
+        ? advancePhoneNavigationStack(current, pathname, payload, layout, seedEntries, menuReturnTo)
+        : refreshPhoneNavigationRoute(current, payload))
       return
     }
 
@@ -211,7 +215,7 @@ export const PhoneNavigationViewport = ({
     if (running) finishTransition(running.id)
     const base = stackRef.current
     const direction = getPhoneNavigationDirection(committed.pathname, pathname, layout)
-    let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries)
+    let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries, menuReturnTo ?? undefined)
     const suppressed = suppressNextRouteAnimation.current === pathname
     suppressNextRouteAnimation.current = null
 
@@ -242,6 +246,7 @@ export const PhoneNavigationViewport = ({
     finishTransition,
     layout,
     locationContext,
+    menuReturnTo,
     pathname,
     seedEntries,
     startTransition,

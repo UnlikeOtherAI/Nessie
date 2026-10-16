@@ -217,7 +217,14 @@ holds until Load more is pressed, then holds; closing the row forgets it. Until
 the DM holds a conversation the tree is its **New conversation** row alone,
 and that row leads to the DM's session home instead of opening an empty thread
 — the home is where a first conversation starts; standing on it already, the
-press goes nowhere. An empty list is an empty page, never a 404, for any agent the reader
+press goes nowhere. Selecting a tree child or **New conversation** from the
+Channels menu carries that menu as its return address. Back and the edge swipe
+return directly to the menu on a phone, even when the menu was opened over an
+Agent detail or another conversation; the desktop and iPad history controls
+use the same return address. The agent row does this too when **Start with the
+latest conversation** opens the latest thread. Conversations opened from the
+room itself still return to the room. An empty list is an empty page, never a
+404, for any agent the reader
 may be told exists: `listAgentConversationsForUser` and `startAgentConversation`
 ask one question (`isAgentVisibleForConversations` — the agent entitlement, or
 the caller's own DM with the agent), because the entitlement alone refuses

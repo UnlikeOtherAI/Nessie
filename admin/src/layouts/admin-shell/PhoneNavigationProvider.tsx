@@ -23,6 +23,7 @@ import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
+import { readMenuReturnTo } from '../../navigation/menu-return'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
@@ -185,6 +186,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         // received no second render to correct the label.
         owners: localBack,
         ledger: target === current ? currentLedger() : null,
+        state: target === current ? stateRef.current.location.state : null,
       })
       if (action?.kind === 'route') {
         const translationKey = routeBackLabelKey(action.label)
@@ -212,6 +214,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
           ledger: currentLedger(),
           owners: null,
           pathname: stateRef.current.location.pathname,
+          state: stateRef.current.location.state,
         })
         if (action) performBackAction(action)
       },
@@ -230,12 +233,17 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
       },
       redirect,
       history: {
-        canBack: canGoBack(ledger),
+        canBack: canGoBack(ledger) || readMenuReturnTo(location.pathname, location.state) !== null,
         canForward: canGoForward(ledger),
         goBack: () => {
           const owner = localBack?.active ?? null
           if (owner) {
             owner.onBack()
+            return
+          }
+          if (readMenuReturnTo(stateRef.current.location.pathname, stateRef.current.location.state)) {
+            const action = resolveBackAction()
+            if (action) performBackAction(action)
             return
           }
           if (canGoBack(currentLedger())) void stateRef.current.navigate(-1)
@@ -259,7 +267,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         else select()
       },
     }
-  }, [ledger, localBack, redirect, t])
+  }, [ledger, localBack, location.pathname, location.state, redirect, t])
 
   return (
     <PhoneNavigationContext.Provider value={value}>

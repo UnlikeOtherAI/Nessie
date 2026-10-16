@@ -45,6 +45,7 @@ import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
+import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
 
 const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
   import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'agent-conversations',
@@ -741,6 +742,10 @@ const main = async () => {
       'the first conversation holds nothing the second was told')
     assert.equal(betaFeed.includes(ALPHA_QUESTION), false,
       'the second conversation holds nothing the first was told')
+
+    await exerciseTreeMenuReturn({
+      fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
+    })
 
     await gallery.capture('start-two', async (page, viewport) => {
       await goto(page, `${room}/threads/${betaThreadId}`)
