@@ -65,8 +65,8 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
     '/api/teams/team%2Fwith%20spaces/avatar',
   )
 
-  const avatar = readFileSync(`${sourceRoot}/lib/team-avatar.ts`, 'utf8')
-  const tile = readFileSync(`${sourceRoot}/components/primitives/TeamAvatar.tsx`, 'utf8')
+  const avatar = readFileSync(`${sourceRoot}/hooks/useTeamAvatarUrl.ts`, 'utf8')
+  const tile = readFileSync(`${sourceRoot}/components/shared/TeamAvatar.tsx`, 'utf8')
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
   // The public UOA URL is passed through unchanged; see team-avatar-shell.test.ts
