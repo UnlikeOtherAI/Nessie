@@ -1,0 +1,149 @@
+# The server side — channel, public API, intake, boundaries
+
+Status: specification, 16 October 2026. Not built. Shapes are in
+`packages/schemas/src/website-chat.ts`; this chapter says what each route
+does and what the server enforces. Everything reuses the Clients machinery
+a Meta channel uses ([clients-meta-channels.md](../../standards/clients-meta-channels.md));
+where this chapter is silent, that standard is the rule.
+
+## Data
+
+- `CommsEndpointProvider` gains `web`. A widget's endpoint has
+  `externalAccountId = key`, `label` the channel name, `address` the first
+  allowed domain or `—`, `status = active` from creation (there is nothing
+  to connect), no mailbox and no Page connection (the CHECK admits a third
+  kind: neither).
+- `CommsWebsiteChatWidget` — 1:1 with the endpoint: `key` (unique;
+  `wc_` + 24 url-safe chars), `appearance`, `intake`, `limits` (JSON
+  validated by the schemas on every write), `answerSources`
+  (`spaceId[]`, each a knowledge space of the endpoint's team),
+  `lastSeenAt`, `lastSeenOrigin`, `refusedOrigin`, `refusedAt`,
+  `autoRepliesDay` + `autoRepliesCount` (the UTC-day budget), `revision`.
+- `CommsWebsiteChatVisitor` — one per `(widget, visitorId)`:
+  `visitorId`, `tokenHash`, `name`, `email`, `consentAcceptedAt`,
+  `consentUrl`, `firstPageUrl`, `userAgent`, `createdAt`. A visitor's
+  stream is `CommsStream` with `externalStreamId = visitorId`,
+  `customerAddress = email ?? 'web:' + visitorId`, `customerDisplayName =
+  name`; its identity is a `CommsContactIdentity` with provider `web`,
+  `senderKey = visitorId`, and when an email was given a second `email`
+  identity on the same contact, so the Inbox groups them.
+- A web conversation's `CommsConversation` carries nothing new; the page
+  URL is on the visitor and shown in Customer details.
+
+## Admin routes (session, channel manager; organisation admin to create)
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `POST /api/comms/website-chat` | `WebsiteChatCreateInputSchema` | `WebsiteChatCreateResponseSchema`; creates the endpoint and the widget with schema defaults, the first domain in `allowedDomains` when given |
+| `GET /api/comms/website-chat/:endpointId` | — | `WebsiteChatWidgetSchema`, `scriptUrl` = `NESSIE_API_PUBLIC_URL + '/widget/v1/chat.js'` |
+| `PATCH /api/comms/website-chat/:endpointId` | `WebsiteChatWidgetPatchSchema` | the widget; `409 REVISION_STALE` when `revision` is behind, with the live widget in `details` |
+| `POST /api/comms/website-chat/:endpointId/key` | `{}` | `WebsiteChatKeyRotationSchema`; the old key answers `404` from then on |
+| `DELETE /api/comms/website-chat/:endpointId` | `{ remove: true }` | `{ removed: true }`; the endpoint is disconnected, conversations stay in the Inbox |
+| `GET /api/comms/website-chat/:endpointId/folder-candidates` | — | `{ spaces: { spaceId, name, visibility }[] }` — the team's knowledge spaces the manager may read, for **Answers from these folders** |
+
+Every write takes the endpoint's advisory lock, validates with the
+schemas, advances `revision`, records a `CommsActivity`
+(`website_chat_changed`, with the keys that changed, never the values),
+and — for `answerSources`, `limits` or a key rotation — advances the send
+fence of the endpoint's conversations so a run that read the old
+boundaries cannot send under them.
+
+## Public routes (no session; the origin check on every one)
+
+Base `/api/widget/v1/:key`. The route config is `public: true` as the
+newsletter unsubscribe routes are. Every request must carry an `Origin`
+(browsers always do on cross-origin `fetch`); its hostname is compared by
+label with `limits.allowedDomains` (`*.a.b` matches `x.a.b`, never `a.b`
+and never `xa.b`). A mismatch is `403 ORIGIN_NOT_ALLOWED`, stamps
+`refusedOrigin/At` once per hour, and sets no CORS headers. A match sets
+`Access-Control-Allow-Origin` to exactly that origin and `Vary: Origin`.
+CORS for these routes is decided here, not by the admin-origin policy.
+
+| Route | Body | Answer |
+| --- | --- | --- |
+| `GET /config` | — | `WebsiteChatPublicConfigSchema`; stamps `lastSeenAt/Origin` at most once a minute; `availability` is `leave_message` when the channel has no responder agent in `auto` and no person with a responder grant has been online in the last 10 minutes |
+| `POST /conversations` | `WebsiteChatStartInputSchema` | `WebsiteChatConversationSchema` with a fresh `visitorToken` (random 32 bytes, stored hashed, bound to `visitorId` and the conversation); the first message is stored and intake runs |
+| `GET /conversations/:id` | bearer token | the conversation (last 200 messages) or `404` when the token does not match |
+| `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` | `WebsiteChatMessageSchema`; `clientId` is unique per conversation and a repeat answers the stored message |
+| `GET /conversations/:id/events?after=<cursor>&wait=<ms≤25000>` | bearer token | `{ events, cursor }`; holds up to `wait` for the first event; typing events come from the reader's existing typing route (`services/comms/typing.ts`) and the agent's run start |
+| `GET /widget/v1/chat.js` (no key) | — | the built loader, `Cache-Control: public, max-age=3600`, `ETag` of the build |
+
+Fixed limits (`WEBSITE_CHAT_FIXED_LIMITS`), answered with `429` and a
+`Retry-After`: 10 messages a minute per conversation, 20 new
+conversations an hour per client address (the proxy's `X-Forwarded-For`,
+as the rate limiter already reads it), 3 open conversations per
+visitor. A message over 2000 characters is `400`. Nothing here ever logs
+a message body.
+
+## Intake
+
+Inside one transaction under the endpoint's lock, as a Meta message
+([clients-meta-channels.md](../../standards/clients-meta-channels.md) → Receiving):
+
+1. Find or create the visitor row, the stream, the contact identity
+   (`web`), the email identity when an email is given, the conversation.
+2. Store the message (`direction = inbound`, `provider message id =
+   clientId`), reopen the conversation to Needs reply, advance revision
+   and fence, run `onEligibleInbound` — which queues the agent wake
+   exactly as it does for every channel.
+3. After commit, when an email was given and the team has a CRM: through
+   the team's `CustomerProvider`, `findByIdentity({ email })`; create the
+   person when none (DeepCRM: `source: 'inbound'` beside name and email —
+   `create` gains an optional `source`); log an inbound `message` activity
+   ("Website chat on <host>", `external_ref = conversationId`); when
+   consent was accepted, add a note with the terms URL, the time and the
+   page. Link the contact to the record through the existing record link.
+   A CRM that is unavailable leaves the message in the Inbox and the link
+   to be made later from Customer details, as every channel does.
+
+## Replies and events
+
+- A person's reply through the Inbox composer and an agent's
+  `clients_reply` go through `claimCommsReply` as every channel's do;
+  the `web` send is a store write that becomes a `message` event for the
+  visitor's long-poll. There is no provider to call, so a send never
+  settles `delivery_unknown`: it is `sent` on commit.
+- **Resolve** emits a `state: resolved` event. A visitor's later message
+  on a resolved conversation starts a new one.
+- **Hand-over** (`clients_handover`, take-over, a limit) emits
+  `handling: person` or `waiting`; **Resume auto replies** emits
+  `handling: agent`.
+
+## The public-run boundary
+
+At run setup for a wake whose conversation is on a `web` endpoint:
+
+- the toolset is `clients_read`, `clients_reply`, `clients_handover` and
+  the knowledge read tools, and nothing else — not the agent's policy,
+  not a project's lent tools;
+- the knowledge read tools take a `spaceIds` fence from
+  `answerSources`; a read outside it is refused in words
+  (`FOLDER_NOT_ON_THIS_CHANNEL`) and is never offered as a result;
+- the system facts name the channel's folders ("Answers from: Help
+  centre, Pricing") and that the reader is an anonymous website visitor;
+- `claimCommsReply` counts the widget's `autoRepliesPerDay` beside the
+  per-conversation caps; reaching it, or `autoRepliesPaused`, pauses the
+  conversation's automation, emits `handling: waiting` and writes one
+  `clients_attention` alert for the channel's managers, once per UTC day.
+
+This is the one place the boundary is enforced; the admin page describes
+it and nothing else re-derives it.
+
+## Removal
+
+`DELETE` disconnects the endpoint (`status = disconnected`), keeps the
+widget row so the page can still show what it was, and the public routes
+answer `404` for its key. Conversations stay readable in the Inbox.
+
+## Tests to write
+
+- `api/test/website-chat-public.test.ts`: origin matching by label (the
+  `evil-nessie.works` case, `*.` cases), the fixed limits, the token
+  binding, a repeated `clientId`, `leave_message` from presence.
+- `api/test/website-chat-intake.test.ts` (Postgres): visitor, stream,
+  identities, conversation, the wake queued in the transaction, the CRM
+  path with a fake provider that records `source`, the activity and the
+  note.
+- `worker/test/db/website-chat-wake.test.ts`: the boundary (see
+  [support-agent.md](support-agent.md)).
+- Upgrade path: the `web` enum value and the two tables.
