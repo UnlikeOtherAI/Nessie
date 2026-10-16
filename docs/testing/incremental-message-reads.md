@@ -104,7 +104,7 @@ for known lifecycle events and client mutations, never all `stream.done` events.
 
 ## Focused verification
 
-Proposed focused Turbo gate inputs (registration belongs to the integration owner):
+The `test:incremental-message-reads` Turbo gate includes:
 
 - Admin unit: `test/thread-message-updates.test.ts`,
   `test/thread-message-update-races.test.ts`,
@@ -166,6 +166,7 @@ not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
 ## Evidence status
 
 Source implementation and regression/evaluation modules are prepared. The shared
+gate is registered by the integration owner after adopting `ebc0e14075`. The
 heavy lane has not yet been granted: no install, compiler, package test,
 PostgreSQL migration/evaluation, dev server or browser was run for this tranche.
 Minis source checks passed: ESLint on all 20 changed/new TypeScript files

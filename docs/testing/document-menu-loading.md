@@ -118,9 +118,9 @@ Prisma values, not PostgreSQL protocol bytes or physical reads. Response bytes
 include the established null body/reference/comment placeholders. Ordinary rows
 must materialize zero version text. Required size/indexing queries may compute
 `octet_length(body)` inside PostgreSQL; that is separate database work and must
-not be described as zero body storage access. Published-only caption reads are
-an explicit exception proposal, pending measured fidelity/cost evidence and the
-orchestrator's acceptance. No caption is persisted as another authority.
+not be described as zero body storage access. The orchestrator accepted the
+published-only caption exception after the measured fidelity/cost comparison
+and personal real-API browser review below. No caption is persisted as another authority.
 
 The literal oracle records the frozen reference revision and expected outcomes
 without invoking the candidate projection to decide those expectations. The
@@ -155,9 +155,10 @@ their request-scoped facts would require a separate freshness design; this
 change does not add one. For an all-released directory the bound is linear in
 the qualifying page count, with one full published body per page. Hiding those
 captions would change fidelity; storing another caption would introduce a new
-durable projection and invalidation burden. The proposed exception preserves
+durable projection and invalidation burden. The accepted exception preserves
 the prior published caption using the same fresh proof, with no persisted copy.
-Its explicit acceptance remains the orchestrator's decision.
+This exception is limited to freshly verified published-only subjects; it does
+not permit hydrating ordinary history or weakening current authority checks.
 
 The ordinary 100/1,000-page by 1/20-revision matrix at `437ef16fc6` made fourteen
 SQL calls and materialized zero body text in all four cells. One thousand pages
@@ -343,6 +344,22 @@ Vite modules fetched across full navigations and reloads. They are source-loop
 reachability context, not an API call budget or production transfer comparison.
 Subsequent harness output separately retains the shared ledger's safe API/stream
 records; credentials, request bodies and response contents are never persisted.
+
+Root separately drove the retained real-API fixture through
+`scenarios/perf-04/root-review.js` at driver `a2d7e09815`, served source
+`79b08b791c0518899289ca8cc81795acf0b17f63` and tree
+`55f35fc50af10d4a94f8c85be0a254b88a0c8168`. All four member/admin ×
+1280/390 cells passed, and root opened and inspected all 24 original PNGs.
+Latest, the scrolled released caption, Finder reader, project Docs deep reload,
+and Recent's doorway use the existing surfaces. Each reader assertion waits
+for its real paragraph, not only its heading; captures wait for the existing
+navigation stack to settle and assert no document overflow. Earlier root r1
+captures that still showed a loading body remain retained as weaker evidence.
+The [root review inventory](../evidence/2026-10-16-interface-performance/root-document-review.json)
+records source/driver pins, screenshot hashes, exact HTTP facts and zero page
+errors. Representative originals are retained beside it. This is rendered and
+HTTP correctness acceptance with local session bootstrap, not a signed external
+UOA rejection test, cold production bundle test or elapsed-time improvement.
 
 Post-migration verification at `f06a430a81` passed the same uncached 57 tests
 across API/knowledge/worker, plus all 36 normal API/knowledge Turbo lint tasks.

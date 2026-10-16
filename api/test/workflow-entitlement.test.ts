@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { auditWorkflowMutation, WORKFLOW_SECRET_REDACTION } from '@nessie/team-admin'
+import { workflowInstallationInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 
@@ -163,7 +164,9 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
   // An owner's filter is every channel of the selected team, not every channel,
   // and only that team's channel-less installations.
   assert.deepEqual(await workflowInstallationEntitlementFilter(prisma, owner), {
-    OR: [{ channelId: null, teamId: seed.teamId }, { channelId: { in: [seed.channelId] } }],
+    AND: [workflowInstallationInTeamWhere(seed.teamId), {
+      OR: [{ channelId: null, teamId: seed.teamId }, { channelId: { in: [seed.channelId] } }],
+    }],
   })
 
   // W0 interaction: the widened reader still gets redacted bindings.
