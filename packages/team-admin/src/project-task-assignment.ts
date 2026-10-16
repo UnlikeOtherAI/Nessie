@@ -57,6 +57,7 @@ export const assignProjectTask = async (
     assigneeAgentId?: string | null
     actorContext: AuthorizedActionContext
     assignmentAttention?: ProjectTaskAssignmentAttention
+    prepareAssignmentAttention?: () => Promise<ProjectTaskAssignmentAttention>
     /** Set when an agent assigns; see `TaskActor`. */
     agentId?: string | null
     unattended?: boolean
@@ -143,6 +144,13 @@ export const assignProjectTask = async (
     if (outcome && 'error' in outcome) return outcome
   }
 
+  // Provider writes can take longer than the one-use roster receipt lifetime.
+  // Refresh the authority read after external work and immediately before the
+  // locked mutation; the callback itself performs no network work in the tx.
+  const assignmentAttention = input.prepareAssignmentAttention
+    ? await input.prepareAssignmentAttention()
+    : input.assignmentAttention
+
   let nextStatus: TaskStatus | undefined = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
   const task = await prisma.$transaction(async (tx) => {
     await lockTicketForWork(tx, input.taskId)
@@ -200,7 +208,7 @@ export const assignProjectTask = async (
     })
     await applyTicketWorkAssignment(tx, { taskId: input.taskId, assigneeAgentId: clearLocalWorker ? null : nextAgentId,
       by: input.actorContext.actor.actorId })
-    await input.assignmentAttention?.(tx, {
+    await assignmentAttention?.(tx, {
       actorUserId: input.actorContext.actor.actorId, assigneeUserId: userId, eventKey: `task-assigned:${event.id}`,
       organizationId: input.organizationId, projectId: existing.projectId, taskId: existing.id,
       teamId: input.actorContext.tenant.teamId ?? null,

@@ -381,9 +381,6 @@ export const runTicketAssignTool = async (
   const args = AssignInput.parse(input)
   const member = await resolveActingMember(context)
   await projectTicketFor(context, member, args.ticketId)
-  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
-    context.prisma, member.actorContext, args.assigneeUserId ?? null,
-  )
   const assigned = await assignProjectTask(
     context.prisma,
     {
@@ -392,7 +389,9 @@ export const runTicketAssignTool = async (
       assigneeAgentId: args.assigneeAgentId,
       organizationId: member.organizationId,
       actorContext: member.actorContext,
-      assignmentAttention,
+      prepareAssignmentAttention: () => prepareProjectTaskAssignmentAttention(
+        context.prisma, member.actorContext, args.assigneeUserId ?? null,
+      ),
       ...ticketEventAuthorFor(context),
     },
     writeBackFor(context),

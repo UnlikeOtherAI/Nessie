@@ -326,12 +326,11 @@ export const assignTask = async (
   input: Parameters<typeof assignProjectTask>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<Awaited<ReturnType<typeof assignProjectTask>>> => {
-  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
-    prisma, input.actorContext, input.assigneeUserId,
-  )
   return assignProjectTask(
     prisma,
-    { ...input, assignmentAttention },
+    { ...input, prepareAssignmentAttention: () => prepareProjectTaskAssignmentAttention(
+      prisma, input.actorContext, input.assigneeUserId,
+    ) },
     createBoardSourceWriteBack({ prisma, encryptionSecret }),
   )
 }
