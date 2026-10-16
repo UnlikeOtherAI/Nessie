@@ -36,6 +36,8 @@ export const menuSavedReadFixture = () => {
   let taskStatus = 200
   let transitionBarrier = null
   let releaseTransition
+  let patchBarrier = null
+  let releasePatch
   let summariesOnly = false
   let user = null
   const pending = []
@@ -140,13 +142,24 @@ export const menuSavedReadFixture = () => {
         json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
       return json({ tasks: [currentTask()], truncated: false, epics: [epic] })
     }
-    if (path === `/api/tasks/${task.id}/transition`) {
+    if (path === `/api/tasks/${task.id}/transition` && route.request().method() === 'POST') {
       pending.push(path)
       if (transitionBarrier) await transitionBarrier
       return route.fulfill({ status: 503,
         json: { error: { code: 'TRANSITION_REJECTED', message: 'Transition rejected' } } })
     }
-    if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
+    if (path === `/api/tasks/${task.id}` && route.request().method() === 'PATCH') {
+      const patch = route.request().postDataJSON()
+      if (Object.keys(patch).length !== 1 || typeof patch.title !== 'string') {
+        unexpected.push(`PATCH ${path} unsupported payload`)
+        return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_PATCH' } } })
+      }
+      if (patchBarrier) await patchBarrier
+      detailTitle = patch.title
+      detailRevision += 1
+      return json(currentTask())
+    }
+    if (path === `/api/tasks/${task.id}` && route.request().method() === 'GET') return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
     if (path === `/api/tasks/${task.id}/work`) return json(TaskTicketWorkRecordSchema.parse({
       records: [], lastSkip: null, history: [], viewerCanEditBoard: true,
@@ -170,6 +183,8 @@ export const menuSavedReadFixture = () => {
     release: () => { barrier = null; release?.() },
     fail: (code = 503) => { status = code }, recover: () => { status = 200 },
     failTasks: (code = 503) => { taskStatus = code }, recoverTasks: () => { taskStatus = 200 },
+    holdPatch: () => { patchBarrier = new Promise((done) => { releasePatch = done }) },
+    releasePatch: () => { patchBarrier = null; releasePatch?.() },
     holdTransition: () => { transitionBarrier = new Promise((done) => { releaseTransition = done }) },
     failTransition: () => { transitionBarrier = null; releaseTransition?.() },
     update: () => { revision++ }, switchUser: () => { user = uuid(999) },
