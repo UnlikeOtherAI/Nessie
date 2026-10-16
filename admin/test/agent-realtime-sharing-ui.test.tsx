@@ -65,7 +65,8 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
   const api = createApiClient({ baseUrl: dom.window.location.origin, token: session.token })
   const attempts: { aborted: boolean; finish: () => void }[] = []
   client.setQueryData(key, [])
-  const observer = new QueryObserver(client, { queryKey: key, queryFn: ({ signal }) => new Promise<never[]>((resolve) => {
+  const observer = new QueryObserver(client, { queryKey: key,
+    queryFn: ({ signal }) => new Promise<never[]>((resolve) => {
     const attempt = { aborted: false, finish: () => resolve([]) }
     signal.addEventListener('abort', () => { attempt.aborted = true }, { once: true })
     attempts.push(attempt)
