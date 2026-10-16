@@ -318,10 +318,10 @@ dbTest('a UOA team grant does not open another private project in that team', as
     const privateProject = await prisma.project.create({
       data: {
         name: `private-${randomUUID()}`, organizationId: fixture.organizationId,
-        teamId: fixture.teamId, visibility: 'private',
+        teamId: fixture.teamId, visibility: 'protected',
       },
     })
-    assert.equal(privateProject.visibility, 'private')
+    assert.equal(privateProject.visibility, 'protected')
     const identity = {
       ...binding,
       tokenVersion: 0,
