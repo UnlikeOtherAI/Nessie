@@ -250,6 +250,9 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
   ): Promise<boolean> => {
     const viewer = connection.viewer
     if (!viewer) return true
+    if (!viewer.teamId || !await gatesFor(connection, viewer).team(`${viewer.organizationId}:${viewer.teamId}`)) {
+      return false
+    }
     if (connection.channelId === null) {
       connection.channelId =
         (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
@@ -272,6 +275,11 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
         : connection.scopes.some((scope) => scope.kind === 'channel' && scope.channelId === channelId),
       dashboard: () => false,
     })
+    // Recipient addressing is not fresh selected-team authority. Ordinary
+    // session streams keep their original admitted identity for this same
+    // canonical check; auth-control delivery has its independent lane.
+    if (!connection.teamId || !await gates.team(`${connection.organizationId}:${connection.teamId}`)) return false
+    if (retired.has(connection)) return false
     const allowed = await shouldDeliverWsNotification({
       connectionScopes: connection.scopes,
       notificationScopes: scopes,

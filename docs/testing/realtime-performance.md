@@ -281,17 +281,29 @@ and requires a fresh run; its earlier immutable red/green logs are preserved.
 The ordinary-delivery team predicate no longer opts into stored-identity lookup
 when a connection lacks its admitted UOA session identity. The canonical resolver
 still decides local-install admission; an external durable subject link is not a
-live human proof. Generic ordinary WS/user/thread delivery reuse awaits the
-shared strict membership alignment: the old runtime mapping admitted flagged
-`organizationWide` teams from organization proof alone. Neither that inherited
-mapping nor recipient addressing is claimed to prove selected-team membership.
-Root owns the shared mapping/predicate correction; no second policy is added in
-the delivery owner. Its focused real-provider/DB verification remains pending.
+live human proof. Root's strict runtime mapping is adopted at `9cb96aa85a`:
+flagged `organizationWide` teams require their actual external team membership.
+Ordinary WS/user delivery now checks the existing selected-team gate before
+recipient addressing; non-null thread viewers use it before the channel gate.
+Auth control, trusted internal viewer-null thread registration and background
+publishers retain their existing paths. These ordinary routes reject agent/voice
+credential prefixes at the global boundary and accept normal admitted sessions.
+No second membership policy is added. Mechanical fixture migrations and the
+focused real-provider/DB delivery verification remain pending.
 The thread registration now also retains that original admitted UOA identity
 through the route/input/hub/viewer boundary, as the existing WS and user lanes
 already do. Without it, adding the required team gate would refuse every
 external human thread after admission. No identity is persisted or derived from
 the event payload; injected-route and ordinary-delivery verification are pending.
+
+The actual retained-domain run at clean `9cb96aa85a` passed the covered polling,
+targeted body retirement, mixed pull and hung-target completion recovery checks,
+then failed exactly at the held gap/reveal body assertion: the old readable body
+was still rendered before the current HTTP response settled. One test failed,
+zero skipped; all nine normal build prerequisites passed. The untouched RED log
+is `PERF-07/retained-domain-red-9cb96aa85a-attempt1.log`. It is not a fixture or
+prerequisite failure. The pure required-read selector and thread presentation
+repair are separately reviewed; no green gap/reveal result is claimed yet.
 
 The calls follow-through now uses one calls-owned resource evaluator inside the
 existing canonical delivery phase for known live/replay/pending calls and the
