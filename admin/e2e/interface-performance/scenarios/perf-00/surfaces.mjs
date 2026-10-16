@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { channels, ids, installBaselineFixture, spaceId } from './baseline-fixture.mjs'
+import { channels, ids, installBaselineFixture, installIdleActivitySocket, spaceId, uid } from './baseline-fixture.mjs'
 
 const go = async (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
 const channelReady = (page) => page.getByText('General saved message', { exact: true }).waitFor()
@@ -27,6 +27,7 @@ export const scenarios = [
     const { createReadCacheFixtures } = await import('../../../read-cache/fixtures.mjs')
     const fixture = createReadCacheFixtures()
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
+    await installIdleActivitySocket(context)
     await context.route('**/api/**', fixture.respond)
     await context.route('**/api/announcements/banner', (route) => route.fulfill({ json: { data: null } }))
     await go(page, baseURL, `/projects/${ids.project}/board`)
@@ -92,7 +93,7 @@ export const scenarios = [
   ...[100, 1000].map((pages) => scenario(`documents-${pages}`, `${pages}-record Documents tree`,
     async ({ page, baseURL }) => {
       await go(page, baseURL, `/knowledge-base/spaces/${spaceId}?view=tree`)
-      await page.getByText('Performance document 1', { exact: true }).filter({ visible: true }).first().waitFor()
+      await page.locator(`[data-finder-row="${uid(1000)}"]`).filter({ visible: true }).first().waitFor()
     }, { prepare: ({ context }) => installBaselineFixture(context, { pages }) })),
   scenario('agents', 'Agents directory with one long-prompt fixture', async ({ page, baseURL }) => {
     await go(page, baseURL, '/admin/agents')

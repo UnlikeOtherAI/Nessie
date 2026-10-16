@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -112,11 +113,19 @@ try {
         await installLongTaskObserver(context)
         const page = await context.newPage()
         const pageErrors = []
+        const consoleErrors = []
         page.on('pageerror', (error) => pageErrors.push(error.name))
+        page.on('console', (message) => {
+          if (message.type() !== 'error') return
+          consoleErrors.push({ type: message.type(),
+            fingerprint: createHash('sha256').update(message.text()).digest('hex'),
+            ...(scenario.fixtureMode === 'mock-http' ? { text: message.text() } : {}) })
+        })
         page.setDefaultTimeout(timeout)
         page.setDefaultNavigationTimeout(120_000)
         const run = { scenario: scenario.id, ticket: scenario.ticket, fixtureMode: scenario.fixtureMode,
           description: scenario.description, viewport, profile: values.profile, target: target.label,
+          viewportSettings: { ...VIEWPORTS[viewport], deviceScaleFactor: 2, locale: 'en-GB' },
           productRevision: target.label === 'baseline' ? values['baseline-revision'] : revision,
           sample: index, warmup: index < 0, status: 'running', host: hostSnapshot() }
         try {
@@ -126,6 +135,9 @@ try {
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
           assert.deepEqual(pageErrors, [], 'Scenario must have no browser page errors')
+          assert.deepEqual(consoleErrors, [], 'Scenario must have no browser console errors')
+          assert.equal(await page.getByRole('heading', { name: /^(Something went wrong|Nessie has been updated)$/ })
+            .count(), 0, 'Scenario must not finish on the router error boundary')
           if (index === 0) await page.screenshot({ path: resolve(evidence,
             `${scenario.id}-${viewport}-${target.label}.png`), animations: 'disabled', fullPage: true })
         } catch (error) {
@@ -139,6 +151,7 @@ try {
         } finally {
           report.runs.push(run)
           run.pageErrorTypes = pageErrors
+          run.consoleErrors = consoleErrors
           await context.close()
           await save()
         }

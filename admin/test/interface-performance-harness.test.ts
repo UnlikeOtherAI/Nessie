@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EventEmitter } from 'node:events'
 import { RequestLedger, safeRequestUrl } from '../e2e/interface-performance/harness/request-ledger.mjs'
-import { distribution } from '../e2e/interface-performance/harness/statistics.mjs'
+import { compareResults, distribution } from '../e2e/interface-performance/harness/statistics.mjs'
 import { validateScenario } from '../e2e/interface-performance/harness/fixture-contract.mjs'
 import { createDatabaseMeasurement } from '../e2e/interface-performance/harness/database-measurement.mjs'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
@@ -41,6 +41,16 @@ test('distribution uses all samples and nearest-rank p95', () => {
   assert.deepEqual(distribution(Array.from({ length: 30 }, (_, index) => index + 1)),
     { n: 30, median: 15.5, p95: 29, min: 1, max: 30 })
   assert.equal(distribution([]).median, null)
+})
+
+test('the comparison flags a tail-only regression and a newly blocking task', () => {
+  const summary = (p95: number, task: number) => ({ 'cold/desktop/standard': {
+    readyMs: { n: 30, median: 1000, p95 }, decodedBytes: { median: 100 }, longestTaskMs: { p95: task },
+  } })
+  const comparison = compareResults({ summary: summary(1000, 40) }, { summary: summary(1100, 60) })
+  assert.equal(comparison['cold/desktop/standard'].medianChangeMs, 0)
+  assert.equal(comparison['cold/desktop/standard'].regressionNeedsInvestigation, true)
+  assert.equal(comparison['cold/desktop/standard'].newLongTask, true)
 })
 
 test('scenario contract requires an explicit proof boundary and readiness action', () => {
@@ -108,7 +118,7 @@ test('a rejected marker releases measurement ownership and removes the pending d
 
 test('the controlled Documents space satisfies the actual public response schema', async () => {
   let respond: (route: unknown, request: unknown) => Promise<unknown>
-  const context = { addInitScript: async () => {},
+  const context = { addInitScript: async () => {}, routeWebSocket: async () => {},
     route: async (_pattern: string, handler: typeof respond) => { respond = handler } }
   await installBaselineFixture(context)
   let data: unknown
