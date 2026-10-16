@@ -390,7 +390,15 @@ const startWorkerRuntime = async (
   // rejection that ends the process mid-drain.
   let removeStandaloneSignalHandlers = (): void => undefined
   const stop = memoiseShutdown(async () => {
-    removeStandaloneSignalHandlers()
+    try {
+      await stopWorkerRuntime()
+    } finally {
+      // Keep both handlers installed through the entire drain. A second signal
+      // must join the memoised shutdown, not take Node's default exit path.
+      removeStandaloneSignalHandlers()
+    }
+  })
+  const stopWorkerRuntime = async (): Promise<void> => {
     // Drain before anything closes (audit 5.1): `stop()` used to abort and end
     // the pool while a handler was still running, so a long run died
     // mid-inference with its terminal writes throwing on a closed pool.
@@ -439,7 +447,7 @@ const startWorkerRuntime = async (
       { close: () => prismaLease.release(), label: 'prisma client lease' },
     ]
     await closeTransportsWithDeadline(transports)
-  })
+  }
 
   if (standalone) {
     // `.catch` before `.finally`, not a bare floating promise: a shutdown that
@@ -455,8 +463,8 @@ const startWorkerRuntime = async (
 
     const onSigint = (): void => shutdown('SIGINT')
     const onSigterm = (): void => shutdown('SIGTERM')
-    process.once('SIGINT', onSigint)
-    process.once('SIGTERM', onSigterm)
+    process.on('SIGINT', onSigint)
+    process.on('SIGTERM', onSigterm)
     removeStandaloneSignalHandlers = () => {
       process.off('SIGINT', onSigint)
       process.off('SIGTERM', onSigterm)

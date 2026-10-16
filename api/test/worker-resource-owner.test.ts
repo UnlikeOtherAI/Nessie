@@ -84,8 +84,14 @@ test('standalone signal ownership does not disconnect the API-owned Prisma clien
       })
       assert.equal(process.listenerCount('SIGINT'), sigintCount + 1)
       assert.equal(process.listenerCount('SIGTERM'), sigtermCount + 1)
-      await standalone.stop()
-      await standalone.stop()
+      const firstStop = standalone.stop()
+      // A second signal during the drain must still reach the worker handler;
+      // otherwise Node takes its default exit path before teardown completes.
+      assert.equal(process.listenerCount('SIGINT'), sigintCount + 1)
+      assert.equal(process.listenerCount('SIGTERM'), sigtermCount + 1)
+      const secondStop = standalone.stop()
+      assert.equal(secondStop, firstStop)
+      await firstStop
       assert.equal(disconnect.calls(), 0)
       assert.equal(process.listenerCount('SIGINT'), sigintCount)
       assert.equal(process.listenerCount('SIGTERM'), sigtermCount)
