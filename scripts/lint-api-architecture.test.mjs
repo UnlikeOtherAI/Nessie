@@ -10,7 +10,12 @@ async function fixture(files) {
   const apiRoot = path.join(root, 'api')
   await mkdir(path.join(apiRoot, 'src'), { recursive: true })
   await writeFile(path.join(apiRoot, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: { module: 'NodeNext', moduleResolution: 'NodeNext' },
+    compilerOptions: {
+      module: 'NodeNext',
+      moduleResolution: 'NodeNext',
+      baseUrl: '.',
+      paths: { '@api/*': ['src/*'] },
+    },
     include: ['src/**/*.ts'],
   }))
   for (const [name, source] of Object.entries(files)) {
@@ -21,14 +26,18 @@ async function fixture(files) {
   return { apiRoot, cleanup: () => rm(root, { recursive: true, force: true }) }
 }
 
-test('reports new service-to-route edges even when they are type-only', async () => {
+test('resolves aliased type imports, import types, re-exports and dynamic imports', async () => {
   const sample = await fixture({
-    'services/consumer.ts': "import type { RouteDeps } from '../routes/types.js'\nexport type ConsumerDeps = RouteDeps\n",
+    'services/consumer.ts': "export type { RouteDeps as AliasDeps } from '@api/routes/types.js'\ntype InlineDeps = import('@api/routes/types.js').RouteDeps\nvoid import('@api/routes/runtime.js')\n",
     'routes/types.ts': 'export type RouteDeps = { requestId: string }\n',
+    'routes/runtime.ts': 'export const ready = true\n',
   })
   try {
     const result = await analyzeApi(sample.apiRoot)
-    assert.deepEqual(result.forbiddenEdges, [{ from: 'services/consumer.ts', to: 'routes/types.ts', importKind: 'type' }])
+    assert.deepEqual(result.forbiddenEdges, [
+      { from: 'services/consumer.ts', to: 'routes/runtime.ts', importKind: 'value' },
+      { from: 'services/consumer.ts', to: 'routes/types.ts', importKind: 'type' },
+    ])
     assert.deepEqual(result.valueCycles, [])
   } finally {
     await sample.cleanup()
@@ -56,12 +65,12 @@ test('reports value import cycles and ignores a type-only cycle', async () => {
 
 test('rejects a growing baseline and a stale baseline entry', () => {
   const baseline = {
-    forbiddenEdges: [{ from: 'services/old.ts', to: 'routes/types.ts', importKind: 'type', reason: 'legacy' }],
+    forbiddenEdges: [{ from: 'services/agent-card-executor-review.ts', to: 'routes/types.ts', importKind: 'type', reason: 'legacy' }],
     valueCycles: [],
   }
   const actual = {
     forbiddenEdges: [
-      { from: 'services/old.ts', to: 'routes/types.ts', importKind: 'type' },
+      { from: 'services/agent-card-executor-review.ts', to: 'routes/types.ts', importKind: 'type' },
       { from: 'services/new.ts', to: 'routes/types.ts', importKind: 'type' },
     ],
     valueCycles: [{ edges: [{ from: 'services/a.ts', to: 'services/b.ts' }, { from: 'services/b.ts', to: 'services/a.ts' }] }],
@@ -76,10 +85,43 @@ test('rejects a growing baseline and a stale baseline entry', () => {
   assert.match(stale[0], /stale baseline edge/)
 })
 
-test('requires an ownership annotation for each baseline exception', () => {
+test('rejects source and baseline growing together beyond the immutable seed', () => {
+  const oldEdge = { from: 'services/agent-card-executor-review.ts', to: 'routes/types.ts', importKind: 'type' }
+  const newEdge = { from: 'services/new.ts', to: 'routes/types.ts', importKind: 'type' }
+  const newCycle = { edges: [
+    { from: 'services/a.ts', to: 'services/b.ts' },
+    { from: 'services/b.ts', to: 'services/a.ts' },
+  ] }
   const errors = compareBaseline(
-    { forbiddenEdges: [{ from: 'services/old.ts', to: 'routes/types.ts', importKind: 'type' }], valueCycles: [] },
-    { forbiddenEdges: [{ from: 'services/old.ts', to: 'routes/types.ts', importKind: 'type' }], valueCycles: [] },
+    { forbiddenEdges: [oldEdge, newEdge], valueCycles: [newCycle] },
+    {
+      forbiddenEdges: [{ ...oldEdge, reason: 'legacy' }, { ...newEdge, reason: 'new exception' }],
+      valueCycles: [{ ...newCycle, reason: 'new cycle exception' }],
+    },
+  )
+  assert.equal(errors.length, 2)
+  assert.ok(errors.some((error) => /baseline edge exceeds the immutable legacy seed/.test(error)))
+  assert.ok(errors.some((error) => /baseline cycle exceeds the immutable legacy seed/.test(error)))
+})
+
+test('fails when the TypeScript configuration has parse diagnostics', async () => {
+  const sample = await fixture({ 'services/consumer.ts': 'export const ready = true\n' })
+  try {
+    const configPath = path.join(sample.apiRoot, 'tsconfig.json')
+    const invalidConfig = JSON.parse(await (await import('node:fs/promises')).readFile(configPath, 'utf8'))
+    invalidConfig.compilerOptions.noSuchOption = true
+    await writeFile(configPath, JSON.stringify(invalidConfig))
+    await assert.rejects(() => analyzeApi(sample.apiRoot), /Unknown compiler option/)
+  } finally {
+    await sample.cleanup()
+  }
+})
+
+test('requires an ownership annotation for each baseline exception', () => {
+  const seededEdge = { from: 'services/agent-card-executor-review.ts', to: 'routes/types.ts', importKind: 'type' }
+  const errors = compareBaseline(
+    { forbiddenEdges: [seededEdge], valueCycles: [] },
+    { forbiddenEdges: [seededEdge], valueCycles: [] },
   )
   assert.equal(errors.length, 1)
   assert.match(errors[0], /needs an ownership reason/)
