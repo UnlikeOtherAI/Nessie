@@ -39,5 +39,10 @@ generation passed from schema SHA256
 `B6C01D34AC118180B0AAE71B042A52A1F10598442584445BF49E137BA15AE618` and
 lock `56B47348B1EE435F229E2CEBA2E97D6DF7395683E716D72BC739776C525331C7`.
 
-Scoped API/admin typechecks are pending. No production latency claim follows
-from this focused verification.
+Scoped API/admin typechecks passed on the same frozen source: exit 0, 40/40
+Turbo tasks, 6 cached, 7m34.27s. Both owner checks executed; dependency checks
+followed their normal prerequisite chain, concurrency 1 and bounded 5 GiB heaps.
+Command: `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --concurrency=1`.
+The Maxis lane was released immediately afterward. No production latency claim
+follows from this focused verification. Corrected MENU-D production remains
+unintegrated and needs its own relevant follow-up checks.
