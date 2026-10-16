@@ -92,7 +92,12 @@ Turbo on admin, API, schemas, team-admin and knowledge. It covers canonical work
 installation contracts, bounded selector queries, guarded whole-set reads and
 task-set continuation/total semantics, exact owning-installation selection and
 latest-run projection/entitlement/SQL shape. Query-key family invariants remain
-in the render-free gate. Run `pagination-list-ui.test.tsx` and
+in the render-free gate. Its signed spaces HTTP case executes canonical session
+and selected-team admission, signed UOA transport and real PostgreSQL/provider
+pagination, including membership removal/restoration and refusal before resource
+SQL. The route registration test bounds finite request-proof reuse. Existing
+saved-directory key policy and Details viewport rules run in the admin leg.
+Run `pagination-list-ui.test.tsx` and
 `workflow-summary-ui.test.tsx` with
 the existing local admin UI runner, and the PERF-09 headless scenarios locally;
 neither belongs in CI. Knowledge checks intersect readability and admitted team
