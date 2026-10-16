@@ -1096,6 +1096,7 @@
     "linkToPerson": "Link to a person",
     "createPerson": "Create a person",
     "createTitle": "Create a person",
+    "creating": "Creating…",
     "createLead": "This contact's emails and numbers are linked to the new person.",
     "linking": "Linking emails and numbers to {{name}}…",
     "linkFailed": "{{name}} is in your CRM now, but this contact's emails and numbers weren't linked. Use Link to a person to try again.",

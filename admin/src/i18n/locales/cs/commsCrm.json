@@ -1110,6 +1110,7 @@
     "linkToPerson": "Propojit s osobou",
     "createPerson": "Vytvořit osobu",
     "createTitle": "Vytvořit osobu",
+    "creating": "Vytvářím…",
     "createLead": "E-maily a čísla tohoto kontaktu se propojí s novou osobou.",
     "linking": "Propojuji e-maily a čísla s osobou {{name}}…",
     "linkFailed": "{{name}} je teď ve vašem CRM, ale e-maily a čísla tohoto kontaktu se nepropojily. Zkuste to znovu přes Propojit s osobou.",

@@ -358,9 +358,10 @@ the contact's page forwards to the person page (§3b); on the person page a
 Change that points the address elsewhere takes its row off the page.
 
 **Create a person**, `CreatePersonDialog`, `?create=person` on the contact
-page (§3b). The CRM's add-a-person form (`CreateCrmRecordDialog`, unchanged
-form) titled "Create a person", with "This contact's emails and numbers are
-linked to the new person." and the name prefilled with the contact's label.
+page (§3b). The CRM's person form (`CreateCrmRecordBody`, the one record
+form) in a dialog titled "Create a person", with "This contact's emails and
+numbers are linked to the new person.", the name prefilled with the contact's
+label, and its own **Cancel** · **Create a person**.
 Once the record exists, each of the contact's addresses that is not linked
 yet — or every address, when all of them point elsewhere — is linked to it
 through the ordinary assignment write, one at a time, each judged against a

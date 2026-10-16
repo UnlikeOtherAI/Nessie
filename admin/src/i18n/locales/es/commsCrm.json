@@ -1096,6 +1096,7 @@
     "linkToPerson": "Vincular a una persona",
     "createPerson": "Crear una persona",
     "createTitle": "Crear una persona",
+    "creating": "Creando…",
     "createLead": "Los correos y números de este contacto se vinculan a la nueva persona.",
     "linking": "Vinculando correos y números a {{name}}…",
     "linkFailed": "{{name}} ya está en tu CRM, pero los correos y números de este contacto no se vincularon. Usa Vincular a una persona para intentarlo de nuevo.",

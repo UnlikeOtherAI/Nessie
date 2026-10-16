@@ -1096,6 +1096,7 @@
     "linkToPerson": "Mit einer Person verknüpfen",
     "createPerson": "Person anlegen",
     "createTitle": "Person anlegen",
+    "creating": "Wird angelegt…",
     "createLead": "Die E-Mails und Nummern dieses Kontakts werden mit der neuen Person verknüpft.",
     "linking": "E-Mails und Nummern werden mit {{name}} verknüpft…",
     "linkFailed": "{{name}} ist jetzt in Ihrem CRM, aber die E-Mails und Nummern dieses Kontakts wurden nicht verknüpft. Versuchen Sie es mit „Mit einer Person verknüpfen“ erneut.",
