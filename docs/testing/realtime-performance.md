@@ -278,6 +278,16 @@ burst measurements remain pending; synchronous source fixtures are not a
 performance result. The F22 rendered fixture now advances this explicit window
 and requires a fresh run; its earlier immutable red/green logs are preserved.
 
+The ordinary-delivery team predicate no longer opts into stored-identity lookup
+when a connection lacks its admitted UOA session identity. The canonical resolver
+still decides local-install admission; an external durable subject link is not a
+live human proof. Generic ordinary WS/user/thread delivery reuse awaits the
+shared strict membership alignment: the old runtime mapping admitted flagged
+`organizationWide` teams from organization proof alone. Neither that inherited
+mapping nor recipient addressing is claimed to prove selected-team membership.
+Root owns the shared mapping/predicate correction; no second policy is added in
+the delivery owner. Its focused real-provider/DB verification remains pending.
+
 The calls follow-through now uses one calls-owned resource evaluator inside the
 existing canonical delivery phase for known live/replay/pending calls and the
 producer-proven legacy wrapper. Original facts are evaluated every time against
