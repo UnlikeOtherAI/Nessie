@@ -15,7 +15,8 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { AddMemberBodySchema, CreateTeamBodySchema, ListTeamsQuerySchema } from '../contracts/team.js'
 import {
   DeploymentModelCatalogQuerySchema,
   DeploymentModelRecordSchema,
@@ -196,7 +197,8 @@ export const registerTeamRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as { projectId?: string }
+    const query = parseInput(ListTeamsQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
     // The shared reader, so the `project_list` tool resolves a team name to the
     // same ids this page shows. Provider *availability* is a deployment fact the
     // API owns, so it is decorated here rather than baked into the record.
@@ -220,21 +222,10 @@ export const registerTeamRoutes = (
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const body = request.body as {
-      name?: string
-      organizationWide?: unknown
-      projectId?: string
-    } | undefined
-    if (body?.organizationWide !== undefined && typeof body.organizationWide !== 'boolean') {
-      sendApiError(reply, 400, 'INVALID_INPUT', 'organizationWide must be a boolean')
-      return reply
-    }
+    const body = parseInput(CreateTeamBodySchema, request.body, reply)
+    if (!body) return reply
     // An organisation-wide team is built with its own project, so it names none.
     const organizationWide = body?.organizationWide === true
-    if (!body?.name || (!organizationWide && !body?.projectId)) {
-      sendApiError(reply, 400, 'INVALID_INPUT', 'name and projectId are required')
-      return reply
-    }
 
     // The same function the `team_create` tool calls, including the
     // project-belongs-to-this-organisation check behind the 404 and the
@@ -292,11 +283,8 @@ export const registerTeamRoutes = (
       teamId,
     })) return reply
 
-    const body = request.body as { userId?: string; role?: string } | undefined
-    if (!body?.userId) {
-      sendApiError(reply, 400, 'USER_ID_REQUIRED', 'userId is required')
-      return reply
-    }
+    const body = parseInput(AddMemberBodySchema, request.body, reply)
+    if (!body) return reply
 
     const role = resolveMembershipRole(body.role)
     if (!role) {
@@ -458,7 +446,7 @@ export const registerTeamRoutes = (
         ...(query.provider ? { provider: query.provider } : {}),
       })
       return createApiResponse(
-        DeploymentModelRecordSchema.array().parse(page.data),
+        parseApiResponse(DeploymentModelRecordSchema.array(), page.data),
         page.meta,
       )
     } catch (error) {
@@ -483,7 +471,7 @@ export const registerTeamRoutes = (
         model: body.model,
         provider: body.provider,
       })
-      return createApiResponse(DeploymentModelRecordSchema.parse(record))
+      return createApiResponse(parseApiResponse(DeploymentModelRecordSchema, record))
     } catch (error) {
       if (sendTeamModelCatalogError(reply, error)) return reply
       throw error
@@ -507,7 +495,7 @@ export const registerTeamRoutes = (
         ...(body.model ? { model: body.model } : {}),
         ...(body.provider ? { provider: body.provider } : {}),
       })
-      return createApiResponse(SetDeploymentModelsEnabledResultSchema.parse(result))
+      return createApiResponse(parseApiResponse(SetDeploymentModelsEnabledResultSchema, result))
     } catch (error) {
       if (sendTeamModelCatalogError(reply, error)) return reply
       throw error

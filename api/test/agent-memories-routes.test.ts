@@ -392,7 +392,11 @@ test('the source callback refuses a forged or stale proof, an unknown person and
   const strangerHash = rememberRequestHash(stranger)
   assert.equal((await call(signAsRemember({ ...claims, requestHash: strangerHash, sub: 'uoa-sub-nobody' }),
     { ...stranger, requestHash: strangerHash })).statusCode, 403, 'nobody here signs in as that subject')
-  assert.equal((await call(signAsRemember(claims), { binding })).statusCode, 400)
+  const malformed = await call(signAsRemember(claims), { binding })
+  assert.equal(malformed.statusCode, 400)
+  const malformedBody = malformed.json() as { error: { code: string; details?: unknown } }
+  assert.equal(malformedBody.error.code, 'VALIDATION_ERROR')
+  assert.ok(malformedBody.error.details)
 })
 
 test('learned history passes a bounded limit and cursor to Remember without disclosing totals', async () => {

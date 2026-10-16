@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { isSelectedTeam, projectInTeamWhere } from '@nessie/db'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
   prepareUoaEntitlementRead, PreparedUoaReadExpired, soleReaderOfChannel,
+  UoaEntitlementAuthorizationError,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { EmailTriggerReplyScopeSchema, isAdminRole, capabilityIsGranted, resolveMailAutomationAction,
   type AuthorizedActionContext,
@@ -35,7 +36,7 @@ export const requireEmailReplyOwner = async (
   const decision = await resolveLiveEntitlementDecision(prisma, {
     organizationId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, deps)
-  if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+  if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
   if (decision.status !== 'allowed') throw new EmailTriggerReplyError()
   const live = decision.entitlements
   const member = live.kind === 'local' ? await prisma.organizationMember.findUnique({ where: {

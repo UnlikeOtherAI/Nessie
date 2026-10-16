@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ApiErrorSchema } from './api.js'
 import { PaginationParamsSchema } from './api.js'
 
 /**
@@ -206,6 +207,16 @@ export const RememberSourceAuthorizationRequestSchema = z.object({
   sources: z.array(RememberSourceSchema).max(1000),
 }).strict()
 export type RememberSourceAuthorizationRequest = z.infer<typeof RememberSourceAuthorizationRequestSchema>
+
+/** Successful response from Nessie's signed Remember source-authority callback. */
+export const RememberSourceAuthorizationResponseSchema = z.object({
+  decisionToken: z.string().min(1),
+}).strict()
+export type RememberSourceAuthorizationResponse = z.infer<typeof RememberSourceAuthorizationResponseSchema>
+
+/** Failure envelope used by the callback; statuses remain part of the HTTP protocol. */
+export const RememberSourceAuthorizationErrorSchema = ApiErrorSchema
+export type RememberSourceAuthorizationError = z.infer<typeof RememberSourceAuthorizationErrorSchema>
 
 export const RememberSourceDecisionSchema = z.object({
   admission: RememberAdmissionAuthoritySchema.nullable(),

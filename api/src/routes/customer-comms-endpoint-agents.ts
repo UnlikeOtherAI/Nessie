@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { PreparedUoaReadExpired, prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { PreparedUoaReadExpired, prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import {
   CommsAccountActivitySchema, CommsActivityHistorySchema, PaginationParamsSchema,
   CommsEndpointAgentCandidatesSchema,
@@ -31,10 +32,10 @@ const RemoveInputSchema = z.object({ remove: z.literal(true) }).strict()
 
 const refused = (reply: FastifyReply, error: unknown) => {
   if (error instanceof PreparedUoaReadExpired
-    || error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+    || error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
     return sendApiError(reply, 503, 'AUTHORIZATION_UNAVAILABLE', 'Account authority must be refreshed. Try again.')
   }
-  if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') {
+  if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') {
     return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
   }
   if (error instanceof CommsEndpointAgentError) {
@@ -153,7 +154,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
           if (locked.teamId !== actor.tenant.teamId) return false
           const current = await authorizeCommsEndpointReader(tx as typeof prisma, locked.id,
             actor.actor.actorId, readerAuthority)
-          if (current === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+          if (current === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
           return current === 'allowed'
         } } : {}),
       }))

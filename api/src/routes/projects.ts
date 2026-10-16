@@ -10,13 +10,15 @@ import {
 } from '@nessie/team-admin'
 
 import {
+  AddMemberBodySchema,
   CreateProjectBodySchema,
   ProjectMemberRecordSchema,
+  ProjectMemberParamsSchema,
   ProjectRecordSchema,
   UpdateProjectBodySchema,
 } from '../contracts/team.js'
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
@@ -96,7 +98,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    return createApiResponse(ProjectMemberRecordSchema.array().parse(project.members.map((m) => ({
+    return createApiResponse(parseApiResponse(ProjectMemberRecordSchema.array(), project.members.map((m) => ({
       userId: m.userId,
       displayName: m.user.displayName,
       email: m.user.email,
@@ -111,25 +113,22 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const body = CreateProjectBodySchema.safeParse(request.body)
-    if (!body.success) {
-      sendApiError(reply, 400, 'PROJECT_TEAM_REQUIRED', 'A project name and an existing team are required')
-      return reply
-    }
+    const body = parseInput(CreateProjectBodySchema, request.body, reply)
+    if (!body) return reply
 
     // The same function the `project_create` tool calls: the creator's
     // membership row and the default board columns are written in one place.
     let project
     try {
       project = await createProjectForUser(prisma, {
-        name: body.data.name,
+        name: body.name,
         organizationId: actorContext.tenant.organizationId,
         selectedTeamId: selectedTeamIdOf(actorContext.tenant),
-        teamId: body.data.teamId,
+        teamId: body.teamId,
         userId: actorContext.actor.actorId,
         // Defaulting is `createProjectForUser`'s, not the route's, so the
         // Agent Designer's `project_create` tool lands on the same `public`.
-        ...(body.data.visibility === undefined ? {} : { visibility: body.data.visibility }),
+        ...(body.visibility === undefined ? {} : { visibility: body.visibility }),
       })
     } catch (error) {
       if (error instanceof ProjectValidationError) {
@@ -148,7 +147,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     })
 
     return reply.code(201).send(
-      createApiResponse(ProjectRecordSchema.parse(project)),
+      createApiResponse(parseApiResponse(ProjectRecordSchema, project)),
     )
   })
 
@@ -247,7 +246,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
     })
 
-    return createApiResponse(ProjectRecordSchema.parse(toProjectRecord(updatedProject)))
+    return createApiResponse(parseApiResponse(ProjectRecordSchema, toProjectRecord(updatedProject)))
   })
 
   app.delete('/api/projects/:projectId', async (request, reply) => {
@@ -312,11 +311,8 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     // `role` is still accepted and stored, but it grants nothing: every member
     // of a project has the same rights in it (`canModifyProject`).
-    const body = request.body as { userId?: string; role?: string } | undefined
-    if (!body?.userId) {
-      sendApiError(reply, 400, 'USER_ID_REQUIRED', 'userId is required')
-      return reply
-    }
+    const body = parseInput(AddMemberBodySchema, request.body, reply)
+    if (!body) return reply
 
     const role = resolveMembershipRole(body.role)
     if (!role) {
@@ -371,7 +367,9 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   app.delete('/api/projects/:projectId/members/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, userId } = request.params as { projectId: string; userId: string }
+    const params = parseInput(ProjectMemberParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, userId } = params
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
 
     const project = await prisma.project.findFirst({
