@@ -127,10 +127,10 @@ const ChannelAgentPanelReady = ({
 // This panel owns instructions and editable tool switches. A directory row
 // must never initialize those controls with absent configuration.
 export const ChannelAgentPanel = (props: Parameters<typeof ChannelAgentPanelReady>[0]) => {
-  const { t } = useTranslation('agents')
+  const { t: agentsT } = useTranslation('agents')
   const detail = useAgentRecord(props.agent.id)
-  return <QueryState emptyLabel={t('detail.notFound')} errorLabel={t('detail.loadFailed')}
-    loadingLabel={t('detail.loading')} query={detail}>
+  return <QueryState emptyLabel={agentsT('detail.notFound')} errorLabel={agentsT('detail.loadFailed')}
+    loadingLabel={agentsT('detail.loading')} query={detail}>
     {() => detail.data ? <ChannelAgentPanelReady {...props} agent={detail.data} /> : null}
   </QueryState>
 }

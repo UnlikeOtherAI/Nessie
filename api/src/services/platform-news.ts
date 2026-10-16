@@ -5,8 +5,10 @@ import {
   type PaginationParams,
 } from '@nessie/schemas'
 
+type NewsReadDb = Pick<PrismaClient, 'platformNewsArticle' | 'platformNewsReadState'>
+
 /** No article content enters the globally observed attention read. */
-export const readNewsAttention = async (prisma: PrismaClient, userId: string) => {
+export const readNewsAttention = async (prisma: NewsReadDb, userId: string) => {
   const state = await prisma.platformNewsReadState.findUnique({ where: { userId } })
   const [newest, unreadCount] = await Promise.all([
     prisma.platformNewsArticle.findFirst({
@@ -27,7 +29,7 @@ export const NEWS_ARTICLE_PAGE_SELECT = {
 
 // Publication versions, rather than creation dates, order an archive containing
 // republished drafts. The opaque cursor is that existing unique sequence value.
-export const readNewsPage = async (prisma: PrismaClient, query: PaginationParams) => {
+export const readNewsPage = async (prisma: Pick<NewsReadDb, 'platformNewsArticle'>, query: PaginationParams) => {
   const limit = resolvePageLimit(query.limit)
   const backward = query.direction === 'backward'
   const version = query.cursor ? Number(query.cursor) : null

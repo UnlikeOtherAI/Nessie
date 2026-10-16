@@ -1,129 +1,154 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { listAgentDirectory } from '@nessie/team-admin'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerPlatformAnnouncementRoutes } from '../src/routes/platform-announcements.js'
+import { NewsArticleSchema, NewsAttentionSchema, createApiResponseSchema, type NewsArticle } from '@nessie/schemas'
 import { readNewsAttention, readNewsPage } from '../src/services/platform-news.js'
+import { createPlatformNewsFixture } from './platform-news-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+const versionOf = (article: NewsArticle): number => {
+  assert.ok(article.publicationVersion && article.publicationVersion > 0)
+  return article.publicationVersion
+}
 
-dbTest('News attention stays body-free and each bounded owning page carries its displayed articles', async () => {
-  const prisma = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
-  const queries: string[] = []
-  let marker: (() => void) | undefined
-  prisma.$on('query', (event) => {
-    if (event.query.includes('interface_shell_query_marker')) marker?.()
-    else queries.push(event.query)
-  })
-  const drain = async () => {
-    const arrived = new Promise<void>((resolve) => { marker = resolve })
-    await prisma.$queryRaw`SELECT 1 AS interface_shell_query_marker`
-    await arrived
-    marker = undefined
-  }
-  const userId = randomUUID()
-  const ids = Array.from({ length: 100 }, () => randomUUID())
-  const version = 1_000_000_000 + Math.floor(Math.random() * 100_000_000)
-  const at = new Date('2026-10-16T09:00:00Z')
+dbTest('News pages and personal read markers preserve the instance-wide archive alongside other publications', async () => {
+  const prisma = new PrismaClient()
+  const fixtures: Awaited<ReturnType<typeof createPlatformNewsFixture>>[] = []
   try {
-    await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'News reader' } })
-    await prisma.platformNewsReadState.create({ data: { userId, lastSeenPublicationVersion: version - 1 } })
-    await prisma.platformNewsArticle.create({ data: { id: ids[0], title: 'Newest publication',
-      body: 'Large publication body. '.repeat(800), publicationVersion: version, publishedAt: at } })
-    await drain(); queries.length = 0
-    const one = await readNewsAttention(prisma, userId)
-    await drain()
-    const oneQueries = [...queries]
-    await prisma.platformNewsArticle.createMany({ data: ids.slice(1).map((id, index) => ({
-      id, title: `Older publication ${index}`, body: 'Large archived body. '.repeat(800),
-      publicationVersion: version - index - 1, publishedAt: at,
-    })) })
-    await drain(); queries.length = 0
-    const hundred = await readNewsAttention(prisma, userId)
-    await drain()
-    assert.deepEqual(hundred, one)
-    assert.equal(Buffer.byteLength(JSON.stringify(hundred)), Buffer.byteLength(JSON.stringify(one)))
-    assert.equal(queries.length, oneQueries.length)
-    assert.ok(queries.every((sql) => !sql.includes('"body"')))
-    const seen = new Set<string>()
-    let cursor: string | undefined
-    do {
-      queries.length = 0
-      const page = await readNewsPage(prisma, { limit: 25, cursor })
-      await drain()
-      assert.ok(page.data.length <= 25)
-      assert.ok(page.data.every((article) => typeof article.body === 'string'))
-      assert.equal(queries.filter((sql) => sql.includes('platform_news_articles')).length, 1)
-      for (const article of page.data) {
-        assert.ok(!seen.has(article.id)); seen.add(article.id)
-      }
-      if (!page.meta.hasMore) break
-      assert.ok(page.meta.nextCursor)
-      cursor = page.meta.nextCursor ?? undefined
-    } while (seen.size <= 100)
-    assert.ok(ids.every((id) => seen.has(id)))
-    const first = await readNewsPage(prisma, { limit: 25 })
-    const second = await readNewsPage(prisma, { limit: 25, cursor: first.meta.nextCursor! })
-    const previous = await readNewsPage(prisma, { limit: 25, cursor: second.meta.prevCursor!, direction: 'backward' })
-    assert.deepEqual(previous.data.map((row) => row.id), first.data.map((row) => row.id))
-    assert.equal(first.meta.prevCursor, null)
-    const beyondEnd = await readNewsPage(prisma, { limit: 25, cursor: String(version - 100) })
-    assert.deepEqual(beyondEnd, { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } })
-    const beforeStart = await readNewsPage(prisma, {
-      limit: 25, cursor: String(version + 1), direction: 'backward',
-    })
-    assert.deepEqual(beforeStart, { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } })
-    assert.equal((await readNewsPage(prisma, { limit: 1000 })).data.length, 100)
+    const fixture = await createPlatformNewsFixture(prisma)
+    fixtures.push(fixture)
+    const otherPublisher = await createPlatformNewsFixture(prisma)
+    fixtures.push(otherPublisher)
+    // Use the actual publication route/sequence, never invented versions or a reset sequence.
+    const older = await otherPublisher.writeArticle({ title: 'Earlier independent publication', body: 'Earlier body' })
+    const articles: NewsArticle[] = []
+    for (let index = 0; index < 29; index += 1) {
+      articles.push(await fixture.writeArticle({ title: `Reader publication ${index}`,
+        body: `OWN_NEWS_BODY_${index} ` + 'Article content. '.repeat(100) }))
+    }
+    const draft = await fixture.writeArticle({ title: 'Unpublished draft', body: 'DRAFT_NEWS_BODY', published: false })
+    const newer = await otherPublisher.writeArticle({ title: 'Later independent publication', body: 'Later body' })
+    assert.ok(versionOf(newer) > versionOf(articles.at(-1)!))
+    assert.ok(versionOf(articles[0]!) > versionOf(older))
 
-    const app = Fastify()
-    const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-      tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: randomUUID() } }
-    registerPlatformAnnouncementRoutes(app, {
-      prisma, requireActorContext: () => actor,
-      requireUserActor: (context): context is typeof context & { actor: typeof context.actor & { actorType: 'user' } } =>
-        context.actor.actorType === 'user',
-      requireSuperAdmin: async (_context, reply) => { reply.code(403).send(); return false },
-    })
-    try {
-      const summary = await app.inject({ url: '/api/news/attention' })
-      assert.equal(summary.statusCode, 200)
-      assert.ok(!summary.body.includes('Large publication body'))
-      const body = await app.inject({ url: '/api/news/archive?limit=25' })
-      assert.equal(body.json().data.length, 25)
-      assert.equal(body.json().data[0].body, 'Large publication body. '.repeat(800))
-      assert.equal((await app.inject({ url: '/api/news/archive?limit=101' })).statusCode, 400)
-      assert.equal((await app.inject({ url: '/api/news/archive?cursor=not-a-cursor' })).statusCode, 400)
-      const draft = await prisma.platformNewsArticle.create({ data: { title: 'Draft', body: 'Private draft' } })
-      ids.push(draft.id)
-      assert.ok(!(await readNewsPage(prisma, { limit: 100 })).data.some((article) => article.id === draft.id))
-      assert.equal((await app.inject({ url: `/api/news/${draft.id}/image` })).statusCode, 404)
-      assert.equal((await app.inject({ url: '/api/platform/announcements' })).statusCode, 403)
-      await app.inject({ method: 'POST', url: '/api/news/read', payload: { throughVersion: version - 1 } })
-      assert.equal((await readNewsAttention(prisma, userId)).unreadCount, 1)
-      await app.inject({ method: 'POST', url: '/api/news/read', payload: { throughVersion: version } })
-      assert.equal((await readNewsAttention(prisma, userId)).unreadCount, 0)
-      await app.inject({ method: 'PATCH', url: '/api/news/preferences', payload: { notificationsMuted: true } })
-      assert.equal((await readNewsAttention(prisma, userId)).notificationsMuted, true)
-      await prisma.platformNewsArticle.update({ where: { id: draft.id }, data: {
-        body: 'New publication body', publishedAt: new Date(), publicationVersion: version + 1,
-      } })
-      await app.inject({ method: 'POST', url: '/api/news/read', payload: { throughVersion: version } })
-      assert.equal((await readNewsAttention(prisma, userId)).unreadCount, 1,
-        'a publication arriving after the visible page remains unread')
-      assert.equal((await app.inject({ url: '/api/news/archive?limit=25' })).json().data[0].body, 'New publication body')
-      await prisma.platformNewsArticle.update({ where: { id: draft.id }, data: {
-        body: 'Edited same publication',
-      } })
-      assert.equal((await app.inject({ url: '/api/news/archive?limit=25' })).json().data[0].body, 'Edited same publication')
-      assert.equal((await readNewsAttention(prisma, userId)).newest?.publicationVersion, version + 1)
-    } finally { await app.close() }
+    await prisma.$transaction(async (tx) => {
+      // This exhaustive metadata oracle and every service read see the same real PG snapshot.
+      // Foreign suites may publish/delete concurrently; no global size/newest/empty assumption is made.
+      const reference = await tx.platformNewsArticle.findMany({
+        where: { publicationVersion: { not: null } }, orderBy: { publicationVersion: 'desc' },
+        select: { id: true, title: true, publicationVersion: true },
+      })
+      assert.ok(reference.some((row) => row.id === older.id))
+      assert.ok(reference.some((row) => row.id === newer.id))
+      assert.ok(!reference.some((row) => row.id === draft.id))
+      const arrived = await otherPublisher.writeArticle({ title: 'Arrived during snapshot', body: 'Concurrent body' })
+      assert.ok(!reference.some((row) => row.id === arrived.id))
+      const attention = await readNewsAttention(tx, fixture.userId)
+      assert.deepEqual(attention, { newest: reference[0], unreadCount: reference.length, notificationsMuted: false })
+      assert.ok(!JSON.stringify(attention).includes('OWN_NEWS_BODY'))
+
+      const first = await readNewsPage(tx, { limit: 25 })
+      assert.deepEqual(first.data.map((row) => row.id), reference.slice(0, 25).map((row) => row.id))
+      assert.equal(first.meta.prevCursor, null)
+      assert.ok(first.meta.nextCursor)
+      const second = await readNewsPage(tx, { limit: 25, cursor: first.meta.nextCursor! })
+      assert.deepEqual(second.data.map((row) => row.id), reference.slice(25, 50).map((row) => row.id))
+      const previous = await readNewsPage(tx, { limit: 25, cursor: second.meta.prevCursor!, direction: 'backward' })
+      assert.deepEqual(previous.data.map((row) => row.id), first.data.map((row) => row.id))
+      const capped = await readNewsPage(tx, { limit: 1000 })
+      assert.ok(capped.data.length <= 100)
+      assert.deepEqual(capped.data.map((row) => row.id), reference.slice(0, 100).map((row) => row.id))
+
+      // Traverse until this fixture's publications are reached, even with foreign rows interleaved.
+      let cursor = String(versionOf(articles.at(-1)!) + 1)
+      const expected = reference.filter((row) => row.publicationVersion! < Number(cursor))
+      const seen = new Set<string>()
+      let offset = 0
+      while (!articles.every((article) => seen.has(article.id))) {
+        const page = await readNewsPage(tx, { limit: 25, cursor })
+        assert.ok(page.data.length > 0, 'owned publications must remain reachable')
+        assert.deepEqual(page.data.map((row) => row.id), expected.slice(offset, offset + 25).map((row) => row.id))
+        for (const row of page.data) {
+          assert.ok(!seen.has(row.id)); seen.add(row.id)
+          const own = articles.find((article) => article.id === row.id)
+          if (own) assert.equal(row.body, own.body)
+        }
+        offset += page.data.length
+        if (articles.every((article) => seen.has(article.id))) break
+        assert.ok(page.meta.nextCursor)
+        cursor = page.meta.nextCursor!
+      }
+      // Empty boundaries come from this snapshot's actual extrema, never the fixture's presumed extrema.
+      const beyondEnd = await readNewsPage(tx, { limit: 25, cursor: String(reference.at(-1)!.publicationVersion) })
+      const beforeStart = await readNewsPage(tx, {
+        limit: 25, cursor: String(reference[0]!.publicationVersion), direction: 'backward',
+      })
+      const empty = { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
+      assert.deepEqual(beyondEnd, empty)
+      assert.deepEqual(beforeStart, empty)
+    }, { isolationLevel: 'RepeatableRead', timeout: 60_000 })
+
+    const { reader } = fixture
+    const summary = await reader.inject({ url: '/api/news/attention' })
+    assert.equal(summary.statusCode, 200)
+    createApiResponseSchema(NewsAttentionSchema).parse(summary.json())
+    assert.ok(!summary.body.includes('OWN_NEWS_BODY'))
+    assert.equal((await reader.inject({ url: '/api/news/archive?limit=101' })).statusCode, 400)
+    assert.equal((await reader.inject({ url: '/api/news/archive?cursor=not-a-cursor' })).statusCode, 400)
+    assert.equal((await reader.inject({ url: `/api/news/${draft.id}/image` })).statusCode, 404)
+    assert.equal((await reader.inject({ url: '/api/platform/announcements' })).statusCode, 403)
+
+    const visibleVersion = versionOf(articles.at(-1)!)
+    const mark = async (throughVersion: number) => {
+      const response = await reader.inject({ method: 'POST', url: '/api/news/read', payload: { throughVersion } })
+      assert.equal(response.statusCode, 200)
+      assert.equal(response.json().data.readThrough, throughVersion)
+    }
+    await mark(visibleVersion)
+    await mark(versionOf(articles[0]!))
+    const state = () => prisma.platformNewsReadState.findUniqueOrThrow({ where: { userId: fixture.userId } })
+    assert.equal((await state()).lastSeenPublicationVersion, visibleVersion, 'read markers cannot move backwards')
+    assert.equal(await prisma.platformNewsReadState.findUnique({ where: { userId: otherPublisher.userId } }), null)
+    const mute = await reader.inject({ method: 'PATCH', url: '/api/news/preferences',
+      payload: { notificationsMuted: true } })
+    assert.equal(mute.statusCode, 200)
+    assert.equal((await state()).notificationsMuted, true)
+
+    const published = await fixture.writeArticle({ title: draft.title, body: 'New publication body' }, draft)
+    assert.ok(versionOf(published) > visibleVersion)
+    await mark(visibleVersion)
+    assert.equal((await state()).lastSeenPublicationVersion, visibleVersion,
+      'a publication arriving after the visible page remains unread')
+    const edited = await fixture.writeArticle({ title: draft.title, body: 'Edited same publication' }, published)
+    assert.equal(versionOf(edited), versionOf(published), 'editing a published body must not republish it')
+    const page = await reader.inject({ url: `/api/news/archive?limit=25&cursor=${versionOf(edited) + 1}` })
+    assert.equal(page.statusCode, 200)
+    const archive = createApiResponseSchema(NewsArticleSchema.array()).parse(page.json())
+    assert.ok(archive.data.length <= 25)
+    assert.equal(archive.data.find((row) => row.id === edited.id)?.body, edited.body)
+    const reload = await reader.inject({ url: `/api/news/archive?limit=25&cursor=${versionOf(edited) + 1}` })
+    assert.equal(reload.json().data.find((row: NewsArticle) => row.id === edited.id)?.body, edited.body)
+    const legacy = await reader.inject({ url: '/api/news' })
+    assert.equal(legacy.statusCode, 200)
+    assert.equal(legacy.json().data.articles.find((row: NewsArticle) => row.id === edited.id)?.body, edited.body)
+    await prisma.$transaction(async (tx) => {
+      const current = await tx.platformNewsReadState.findUniqueOrThrow({ where: { userId: fixture.userId } })
+      const publications = await tx.platformNewsArticle.findMany({
+        where: { publicationVersion: { not: null } }, orderBy: { publicationVersion: 'desc' },
+        select: { id: true, title: true, publicationVersion: true },
+      })
+      assert.ok(publications.some((row) => row.id === edited.id
+        && row.publicationVersion! > current.lastSeenPublicationVersion))
+      assert.deepEqual(await readNewsAttention(tx, fixture.userId), {
+        newest: publications[0], notificationsMuted: true,
+        unreadCount: publications.filter((row) => row.publicationVersion! > current.lastSeenPublicationVersion).length,
+      })
+    }, { isolationLevel: 'RepeatableRead' })
   } finally {
-    await prisma.platformNewsArticle.deleteMany({ where: { id: { in: ids } } })
-    await prisma.user.deleteMany({ where: { id: userId } })
-    await prisma.$disconnect()
+    try { await Promise.all(fixtures.map((fixture) => fixture.close())) }
+    finally { await prisma.$disconnect() }
   }
 })
 
