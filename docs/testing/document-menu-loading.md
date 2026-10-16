@@ -306,14 +306,22 @@ server output as an internal 500. The primitive matches canonical commit
 The route regression uses the real API error handler to distinguish invalid
 provider output (500) from malformed caller query input (400).
 
-The reviewed selected-team predecessor at `17a89afadf` requires the exact live
-external team and organisation binding, including flagged teams; local flags
-grant no exception. Its canonical organisation-purpose recovery strips product
-scope and freshly proves the source before restoring Me/content. See
-[selected-team admission and recovery](selected-team-admission.md) for the
-owning contract and focused evaluations. The separate durable identity/hierarchy
-debt program does not replace this strict request boundary. Scoped predecessor
-acceptance does not establish the final combined performance run or release CI.
+UOA selected-team admission now requires the exact bound external team in a fresh
+UOA roster, including locally flagged organisation-wide teams. Local role projections
+and flags grant no content access. Typed organisation/identity recovery admission
+cannot mint a product read receipt or a normal `me` response for a denied team.
+The completed bounded repair and source-credential recovery contract are documented
+in [selected-team admission](selected-team-admission.md), with focused and rendered
+proof under `docs/evidence/2026-10-16-menu-loading/SELECTED-TEAM/`. The earlier
+provisional exception and migration hold are superseded; broader identity debt
+remains separate from this strict admission correction.
+Scoped predecessor acceptance does not establish the final combined performance
+run or release CI.
+
+The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
+It still uses its full page/history access path and integrity contract; moving
+its metadata authority read onto this projection is an adjacent follow-up with
+no latency improvement claimed by this tranche.
 
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and

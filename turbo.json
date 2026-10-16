@@ -26,6 +26,12 @@
     "test:ui:realtime-layer-performance": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
     },
+    "test:ui:startup-performance": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:ui:pagination-performance": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "test:ui:paged-read-cancellation-performance": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
     },

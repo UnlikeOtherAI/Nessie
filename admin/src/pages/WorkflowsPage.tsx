@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import type { WorkflowRunRecord, WorkflowTemplateRecord } from '../lib/api-client'
 import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate,
-  useWorkflowTemplateInstallations } from '../facades/workflows/hooks'
+  useWorkflowTemplateInstallations, useWorkflowTemplatesPage } from '../facades/workflows/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
@@ -88,15 +88,10 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   // W19: template authoring stays admin-gated; the member-facing read surface
   // is the installations list (entitlement-scoped server-side) plus the
   // failed-runs triage view.
-  const templatesList = usePagedList<WorkflowTemplateRecord>({ preferenceKey: 'workflow-templates',
-    enabled: isWorkflowAdmin,
-    paramPrefix: 'templates-',
-    path: '/api/workflows',
-    queryKey: workflowKeys.templates,
-  })
+  const templatesList = useWorkflowTemplatesPage(isWorkflowAdmin && !selectedInstallationId)
   const templates = templatesList.items
   const requestedTemplate = useWorkflowTemplate(selectedTemplateId,
-    isWorkflowAdmin && templatesList.query.isSuccess && Boolean(selectedTemplateId)
+    isWorkflowAdmin && !selectedInstallationId && templatesList.query.isSuccess && Boolean(selectedTemplateId)
       && !templates.some(template => template.id === selectedTemplateId))
   const failedRunsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-failed-runs',
     params: { status: 'failed' },
@@ -253,6 +248,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       <WorkflowInstallationColumn
         key={`installation-${selectedInstallationId}`}
         installationId={selectedInstallationId}
+        canReadTemplate={isWorkflowAdmin}
         workflowTemplateId={selectedTemplateId}
         onBack={() => updateParams({ installation: null, run: null })}
         onSelectRun={setSelectedRunId}

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { WorkflowInstallationRecordSchema } from '@nessie/schemas'
 import {
+  useChannelWorkflowInstallations,
   useStartWorkflowRun,
   useUpdateWorkflowInstallation,
 } from '../../../facades/workflows/hooks'
@@ -15,8 +15,6 @@ import {
 } from '../workflows/presentation'
 import { formatRelativeTime } from '../../../i18n/formatters'
 import type { WorkflowInstallationRecord } from '../../../lib/api-client'
-import { usePagedList } from '../../../facades/pagination/usePagedList'
-import { workflowKeys } from '../../../facades/workflows/keys'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
 import { PageBody, PageFooter } from '../../shared/PageBody'
@@ -142,11 +140,7 @@ export const ChannelAutomationsPanel = ({ channelId }: { channelId: string }) =>
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const { t: commonT } = useTranslation('common')
-  const installations = usePagedList<WorkflowInstallationRecord>({
-    preferenceKey: 'channel-automations', paramPrefix: 'automations-', scope: channelId,
-    path: '/api/workflow-installations', params: { channelId }, queryKey: workflowKeys.installationsForChannel(channelId),
-    schema: WorkflowInstallationRecordSchema.array(),
-  })
+  const installations = useChannelWorkflowInstallations(channelId)
 
   return <div className="flex min-h-0 flex-1 flex-col" data-testid="channel-automations-panel">
     <PageBody>

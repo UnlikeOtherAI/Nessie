@@ -16,7 +16,12 @@ The focused files are:
 
 - `admin/test/pagination-continuation.test.ts`: complete workflow/category
   inventories, template-filtered Designer lookup beyond 100, missing metadata
-  and cyclic tokens, and empty continuing pages.
+  and cyclic tokens, and empty continuing pages. The real client also rejects
+  malformed installation items with the canonical shared array schema before
+  the caller can infer that an installation is missing.
+  Lookup failures use the existing translated action-error toast because the
+  shared screen header intentionally hides its eyebrow status. Mutation errors
+  continue through their existing MutationCache toast owner.
 - `admin/test/comms-saved-replies-import.test.ts`: import reconciliation and
   zero writes after incomplete existing-inventory reads.
 - `packages/schemas/src/__tests__/workflow-installation.test.ts`: old response
@@ -88,6 +93,11 @@ The focused files are:
   installation 137 inside its visible owning layer while the covered parent
   remains a passive canonical observer. The template's visible owner fetches
   Next once and updates that same canonical page, without a second parent fetch.
+  The installation owner also reads its bounded template page and the explicit
+  missing-page template only for an administrator. A delayed catalogue cannot
+  disable that dependency. Listed templates need no extra exact read; members
+  read neither template endpoint. A refusal retains canonical Retry, and a
+  mismatched template ID cannot supply metadata or enable dependent history.
 - `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
   inside the existing family but does not include history, trigger or selected
   record keys. It remains a render-free unit check.
@@ -154,6 +164,12 @@ uses the actual page-key factory and React Query, recording current serialized
 filter permutations and a sorted control; it does not claim those permutations
 occur at a particular frequency in current screens. Neither driver adopts a
 cursor migration or canonicalization automatically.
+The driver saves raw proof before deleting its completed synthetic owner by
+its allocated IDs. Cleanup verifies anchor ownership and refuses pending or
+processing fixture work; it never removes a live startup reconciliation.
+`api/test/contact-depth-fixture-cleanup-db.test.ts` checks real PostgreSQL
+cascades, idempotence, mismatched anchors, live-work refusal and an unrelated
+owner's retained contact/identity and project/team rows.
 
 At `2cf50c0e7` on Maxis, the Contacts driver completed 30 samples per
 scale/sort/depth after five warmups. Both depths aggregate all 1,000/10,000
@@ -195,11 +211,19 @@ that opens it. Parent observers used to compose deeper columns are explicitly
 disabled for fetching and observe the same canonical query keys. No separate
 cache or activity override is introduced. The controlled same-template journey
 delays its prerequisite page by 150 ms to reproduce this ordering deterministically.
+Administrator journeys also delay the template catalogue by 250 ms while
+retaining zero first-page and one missing-page exact-template read.
 An existing exact-read error remains closed even if the current page contains
 the row. The existing QueryState Retry performs that canonical exact read and
 recovers when access returns; no timestamp arbitration or second freshness
 policy chooses between the two results. Both a genuinely fresh successful page
 after an older refusal and an older cached page before a newer 403 are covered.
+The same visible installation column owns the administrator's template metadata:
+one canonical bounded catalogue page, then one exact lookup only when its
+explicit template is absent. Its body waits for that admitted metadata. Members
+continue to use the installation's live display label without either template
+read. The parent's template observers are passive while that installation is
+selected; they reuse the same query keys for column composition.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
@@ -241,8 +265,13 @@ control reads of 2/1/1 and retained the existing empty-directory key format.
 Full desktop/phone captures contain 26 controlled cells. Retain failed attempts
 beside the final report, with each report's source revision and host; a green
 mounted or SQL test does not replace those rendered doorways. The existing
-five-minute/no-window-focus query policy is retained; no unobserved background
-completion feed or new poller is introduced.
+five-minute/no-window-focus query policy is retained. The visible channel page
+uses the existing 1,500 ms active-run cadence only while its projected page
+contains pending or running work. Terminal, unknown, never-run, empty and error
+pages do not poll; existing layer and foreground guards remain in force.
+It refetches one bounded page, without run-history readers or a new stream.
+Controlled browser cases hold the immediate mutation response at Pending,
+then observe Running and Completed on the same tab and verify polling stops.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
 or SQL work. Record conditional decisions from measurements; do not replace
 other cursor families for uniformity.

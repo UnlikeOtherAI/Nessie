@@ -14,6 +14,7 @@ import { selectPendingForRoot } from '../../../../facades/threads/thinking'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
 import { readFocusComposerIntent } from '../../agents/conversations/conversation-intent'
+import { readMenuRootHold } from '../../../../navigation/menu-return'
 import {
   type ChannelAgentParticipant,
   type MessageUserIdentity,
@@ -223,10 +224,11 @@ export const useChannelMessageSurface = ({
   }, [activeChannelId, activeChannelThreadId, isExternalAgentActiveChannel, syncExternalAgentMutate])
 
   useEffect(() => {
-    if (!phoneLayout && !isComposeRoute && !channelId && activeChannel) {
+    if (!phoneLayout && !isComposeRoute && !channelId && activeChannel
+      && !readMenuRootHold(location.state)) {
       redirect(`/channels/${activeChannel.id}`)
     }
-  }, [activeChannel, channelId, isComposeRoute, phoneLayout, redirect])
+  }, [activeChannel, channelId, isComposeRoute, location.state, phoneLayout, redirect])
 
   const hasRespondingAgent = boundAgents.length > 0
     || (activeChannel?.personalAssistantPresences?.length ?? 0) > 0

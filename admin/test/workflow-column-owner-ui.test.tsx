@@ -7,7 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { WorkflowInstallationRecord, WorkflowTemplateRecord } from '../src/lib/api-client'
-import { useWorkflowInstallation, useWorkflowTemplateInstallations } from '../src/facades/workflows/hooks'
+import { useWorkflowInstallation, useWorkflowTemplate, useWorkflowTemplateInstallations } from '../src/facades/workflows/hooks'
 import { LayerReadActivityProvider } from '../src/providers/LayerReadActivityProvider'
 import { WorkflowInstallationColumn } from '../src/components/features/workflows/WorkflowInstallationColumn'
 import { WorkflowTemplateColumn } from '../src/components/features/workflows/WorkflowTemplateColumn'
@@ -29,7 +29,7 @@ const rows: WorkflowInstallationRecord[] = Array.from({ length: 137 }, (_, index
 
 const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (view: {
   container: HTMLElement; settle: () => Promise<void>
-}) => Promise<void>, options: { cachedExactError?: boolean; cachedPage?: boolean } = {}) => {
+}) => Promise<void>, options: { cachedExactError?: boolean; cachedPage?: boolean; get?: ApiClient['get'] } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://fixture.test/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -55,13 +55,15 @@ const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (v
   const Parent = () => {
     const page = useWorkflowTemplateInstallations(template.id, false)
     const selected = useWorkflowInstallation({ installationId: rows[136].id, workflowTemplateId: template.id }, false)
+    const selectedTemplate = useWorkflowTemplate(template.id, false)
     return <><output data-testid="passive-page">{page.items[0]?.id}</output>
       <output data-testid="passive-selection">{selected.data?.id}</output>
+      <output data-testid="passive-template">{selectedTemplate.data?.id}</output>
       <LayerReadActivityProvider covered={false}>{column}</LayerReadActivityProvider></>
   }
   const router = createMemoryRouter([{ path: '/', element:
     <LayerReadActivityProvider covered><Parent /></LayerReadActivityProvider> }], { initialEntries: ['/'] })
-  const api = { get: async () => [], getPage: read } as unknown as ApiClient
+  const api = { get: options.get ?? (async () => []), getPage: read } as unknown as ApiClient
   const settle = async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)) }) }
   try {
     await act(async () => root.render(<QueryClientProvider client={client}>
@@ -79,6 +81,115 @@ const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (v
     dom.window.close()
   }
 }
+
+test('the installation owner resolves a missing-page template after its delayed catalogue', async () => {
+  const reads: string[] = []
+  let release: () => void = () => {}
+  const delayed = new Promise<void>(resolve => { release = resolve })
+  const read = (async (path: string) => {
+    reads.push(path)
+    const url = new URL(path, 'https://fixture.test')
+    if (url.pathname === '/api/workflows') {
+      await delayed
+      return { data: [], meta: { hasMore: false } }
+    }
+    return { data: url.pathname.endsWith('/runs') ? [] : [rows[136]], meta: { hasMore: false } }
+  }) as ApiClient['getPage']
+  const get = (async (path: string) => {
+    if (!path.startsWith('/api/workflows/')) return []
+    reads.push(path)
+    assert.equal(path, `/api/workflows/${template.id}`)
+    return template
+  }) as ApiClient['get']
+  await withColumn(read, <WorkflowInstallationColumn canReadTemplate installationId={rows[136].id}
+    workflowTemplateId={template.id} onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+    assert.equal(reads.filter(path => new URL(path, 'https://fixture.test').pathname === '/api/workflows').length, 1)
+    assert.equal(reads.filter(path => path === `/api/workflows/${template.id}`).length, 0)
+    assert.ok(!view.container.textContent!.includes('Runs'), 'author metadata resolves before the dependent body')
+    await act(async () => release())
+    for (let attempt = 0; attempt < 100 &&
+      view.container.querySelector('[data-testid="passive-template"]')?.textContent !== template.id; attempt++) {
+      await view.settle()
+    }
+    await view.settle()
+    assert.equal(view.container.querySelector('[data-testid="passive-template"]')?.textContent, template.id)
+    assert.equal(reads.filter(path => path === `/api/workflows/${template.id}`).length, 1)
+    assert.equal(reads.filter(path => path.includes('/runs?')).length, 1)
+  }, { get })
+})
+
+test('a listed template needs no exact read and a member reads neither template endpoint', async () => {
+  for (const canReadTemplate of [true, false]) {
+    const reads: string[] = []
+    const read = (async (path: string) => {
+      reads.push(path)
+      const url = new URL(path, 'https://fixture.test')
+      return { data: url.pathname === '/api/workflows' ? [template]
+        : url.pathname.endsWith('/runs') ? [] : [rows[136]], meta: { hasMore: false } }
+    }) as ApiClient['getPage']
+    const get = (async (path: string) => {
+      assert.ok(!path.startsWith('/api/workflows/'), 'a present template never needs a separate exact read')
+      return []
+    }) as ApiClient['get']
+    await withColumn(read, <WorkflowInstallationColumn canReadTemplate={canReadTemplate}
+      installationId={rows[136].id} workflowTemplateId={template.id}
+      onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+      for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) {
+        await view.settle()
+      }
+      assert.match(view.container.textContent!, /Runs/)
+      assert.equal(reads.filter(path => new URL(path, 'https://fixture.test').pathname === '/api/workflows').length,
+        canReadTemplate ? 1 : 0)
+      assert.equal(reads.filter(path => path.includes('/runs?')).length, 1)
+    }, { get })
+  }
+})
+
+test('a refused owning template withholds dependent content until its canonical Retry succeeds', async () => {
+  let restored = false, exactReads = 0, historyReads = 0
+  const read = (async (path: string) => {
+    const url = new URL(path, 'https://fixture.test')
+    if (url.pathname.endsWith('/runs')) historyReads++
+    return { data: url.pathname === '/api/workflows' || url.pathname.endsWith('/runs') ? [] : [rows[136]],
+      meta: { hasMore: false } }
+  }) as ApiClient['getPage']
+  const get = (async (path: string) => {
+    if (!path.startsWith('/api/workflows/')) return []
+    assert.equal(path, `/api/workflows/${template.id}`)
+    exactReads++
+    if (!restored) throw new ApiClientError('Access refused', 'POLICY_DENIED', 403)
+    return template
+  }) as ApiClient['get']
+  await withColumn(read, <WorkflowInstallationColumn canReadTemplate installationId={rows[136].id}
+    workflowTemplateId={template.id} onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+    for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Retry'); attempt++) await view.settle()
+    assert.match(view.container.textContent!, /Workflows could not be loaded/)
+    assert.equal(historyReads, 0)
+    restored = true
+    const retry = Array.from(view.container.querySelectorAll('button')).find(button => button.textContent === 'Retry')!
+    await act(async () => retry.click())
+    for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) await view.settle()
+    assert.match(view.container.textContent!, /Runs/)
+    assert.equal(exactReads, 2)
+    assert.equal(historyReads, 1)
+  }, { get })
+})
+
+test('an exact template response for another ID never supplies the owning installation metadata', async () => {
+  let historyReads = 0
+  const read = (async (path: string) => {
+    const url = new URL(path, 'https://fixture.test')
+    if (url.pathname.endsWith('/runs')) historyReads++
+    return { data: url.pathname === '/api/workflows' ? [] : [rows[136]], meta: { hasMore: false } }
+  }) as ApiClient['getPage']
+  const get = (async () => ({ ...template, id: '70000000-0000-4000-8000-000000000099' })) as ApiClient['get']
+  await withColumn(read, <WorkflowInstallationColumn canReadTemplate installationId={rows[136].id}
+    workflowTemplateId={template.id} onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+    await view.settle()
+    assert.ok(!view.container.textContent!.includes('Runs'))
+    assert.equal(historyReads, 0)
+  }, { get })
+})
 
 test('a visible installation owner resolves ID137 after its covered parent receives a delayed page', async () => {
   const reads: string[] = []

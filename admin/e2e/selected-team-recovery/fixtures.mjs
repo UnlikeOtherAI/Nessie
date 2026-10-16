@@ -1,10 +1,17 @@
+import { readFile } from 'node:fs/promises'
 import { menuSavedReadFixture, ids } from '../read-cache/menu-fixture.mjs'
 
 export const teamA = '22222222-2222-4222-8222-222222222222'
-export const tokenB = 'selected-team-renewable-B'
-export const tokenA = 'selected-team-canonical-A'
+// Structural scope hints match real bearer claims; only HTTP/provider success admits content.
+const jwt = (team) => `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${
+  Buffer.from(JSON.stringify({ sub: ids.user, org: ids.org, team, exp: Math.floor(Date.now() / 1000) + 3600 }))
+    .toString('base64url')}.synthetic-fixture-signature`
+export const tokenB = jwt(ids.team)
+export const tokenA = jwt(teamA)
 export const cookieName = 'selected-team-fixture-source'
 export const label = (team) => team === teamA ? 'Proved A project' : 'Selected B project'
+const credits = JSON.parse(await readFile(new URL(
+  '../../../packages/billing-statement-protocol/fixtures/billing-credits-v1.example.json', import.meta.url)))
 const at = '2026-10-16T12:00:00.000Z'
 export const externalOrg = 'uoa-fixture-org'
 export const externalA = 'uoa-source-A'
@@ -37,9 +44,11 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
   const calls = []
   let denied = false
   let generic401 = false
+  let preferences = { navigationStyle: 'tree' }
   let outcome = 200
   let renewal = null
   let late = null
+  let lateEntered = null
   let holdA = false
   const pendingA = []
   const error = (route, status, code) => route.fulfill({ status, json: { error: { ...(code ? { code } : {}), message: code ?? 'Authentication required' } } })
@@ -52,14 +61,27 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     const call = { method: request.method(), path, team, cursor: url.searchParams.get('cursor'), settled: false }
     calls.push(call)
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
+    if (path === '/api/brand/logo' && request.method() === 'GET') return error(route, 404, 'BRAND_LOGO_NOT_FOUND')
     if (path === '/api/auth/me' && request.method() === 'GET') {
       if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
-      return json(me(team, doorways))
+      return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
     }
+    if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
+      preferences = { ...preferences, ...request.postDataJSON() }
+      return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
+    }
+    if (path === '/api/billing/credits' && request.method() === 'GET') return json({ ...credits,
+      storefront: { ...credits.storefront, identifier: 'nessie' },
+      subject: { ...credits.subject, user_id: ids.user, organisation_id: ids.org, team_id: team },
+    })
     if (doorways && path === '/api/auth/uoa/team' && request.method() === 'POST') {
       call.body = request.postDataJSON()
       return json({ token: tokenA, me: me(teamA, true) })
     }
+    if (doorways && path === '/api/workflow-runs' && request.method() === 'GET'
+      && url.searchParams.get('status') === 'failed') return json([])
+    if (doorways && path === '/api/hosts/address' && request.method() === 'GET'
+      && [ids.team, teamA, externalA, externalB].includes(url.searchParams.get('teamId'))) return json({ url: null })
     if (doorways && path === '/api/auth/providers') return json([{ providerId: 'uoa', type: 'uoa',
       label: 'UnlikeOtherAI', enabled: true, configured: true }])
     if (doorways && path === '/api/organizations/current') return json({ id: ids.org, name: 'Fixture organisation',
@@ -85,7 +107,11 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     if (path === '/api/projects' || path === '/api/projects/directory') {
       // Only the already-started authorized read may finish late; new B reads are refused.
       if (denied && team !== teamA) return error(route, 403, 'UOA_SELECTED_TEAM_REQUIRED')
-      if (team !== teamA && late && call.cursor) await late.promise
+      if (team !== teamA && late && call.cursor) {
+        call.authorizedBeforeDenial = true
+        lateEntered.release()
+        await late.promise
+      }
       if (team === teamA && holdA) { const gate = deferred(); pendingA.push(gate); await gate.promise }
       const project = { id: ids.project, organizationId: ids.org, name: label(team), description: 'Fixture product work',
         visibility: 'public', avatarEmoji: null, avatarAttachmentId: null, memberCount: 1, createdAt: at }
@@ -100,7 +126,8 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
   }
   return { respond, calls, unexpected: base.unexpected,
     deny: (generic = false) => { denied = true; generic401 = generic },
-    holdLate: () => { late = deferred() },
+    holdLate: () => { late = deferred(); lateEntered = deferred() },
+    waitForLate: () => lateEntered.promise,
     releaseLate: () => late?.release(),
     holdRenewal: (status = 200) => { outcome = status; renewal = deferred() },
     releaseRenewal: () => { renewal?.release(); renewal = null },

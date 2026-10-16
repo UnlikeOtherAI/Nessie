@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { WorkflowRunRecord } from '../../../lib/api-client'
-import { useWorkflowInstallation, useWorkflowTemplateInstallations } from '../../../facades/workflows/hooks'
+import { useWorkflowInstallation, useWorkflowTemplate, useWorkflowTemplateInstallations,
+  useWorkflowTemplatesPage } from '../../../facades/workflows/hooks'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { workflowKeys } from '../../../facades/workflows/keys'
 import { ColumnBrowserColumn } from '../../shared/column-browser/ColumnBrowserColumn'
@@ -12,11 +13,13 @@ import { WorkflowInstallationDetail } from './WorkflowInstallationDetail'
 type Props = Omit<ComponentProps<typeof WorkflowInstallationDetail>, 'installation' | 'runsList'> & {
   installationId: string
   workflowTemplateId?: string
+  canReadTemplate?: boolean
   onBack: () => void
 }
 
 /** An explicit URL opens its owning stage before dependent metadata has arrived. */
-export const WorkflowInstallationColumn = ({ installationId, workflowTemplateId, onBack, ...props }: Props) => {
+export const WorkflowInstallationColumn = ({ installationId, workflowTemplateId, canReadTemplate = false,
+  onBack, ...props }: Props) => {
   const { t } = useTranslation('workflows')
   const { t: tCommon } = useTranslation('common')
   const inventory = useWorkflowTemplateInstallations(workflowTemplateId)
@@ -24,23 +27,35 @@ export const WorkflowInstallationColumn = ({ installationId, workflowTemplateId,
     && row.workflowTemplateId === workflowTemplateId)
   const exact = useWorkflowInstallation({ installationId, workflowTemplateId },
     inventory.query.isSuccess && !visible)
+  const catalogue = useWorkflowTemplatesPage(canReadTemplate)
+  const listedTemplate = catalogue.items.find(row => row.id === workflowTemplateId)
+  const exactTemplate = useWorkflowTemplate(workflowTemplateId,
+    canReadTemplate && catalogue.query.isSuccess && !listedTemplate)
+  const selectedTemplate = exactTemplate.isError ? undefined : listedTemplate
+    ?? (exactTemplate.data?.id === workflowTemplateId ? exactTemplate.data : undefined)
+  const templateSource = catalogue.query.isSuccess ? exactTemplate : catalogue.query
+  const templateReady = !canReadTemplate || Boolean(selectedTemplate)
   // A refused exact read remains closed until its canonical Retry succeeds.
   const installation = exact.isError ? undefined : visible ?? exact.data
+  const readyInstallation = templateReady ? installation : undefined
   const runs = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
-    enabled: Boolean(installation), path: `/api/workflow-installations/${installationId}/runs`,
+    enabled: Boolean(readyInstallation), path: `/api/workflow-installations/${installationId}/runs`,
     paramPrefix: 'runs-', queryKey: workflowKeys.installationRuns(installationId),
   })
-  const source = inventory.query.isSuccess ? exact : inventory.query
+  const source = inventory.query.isError ? inventory.query : exact.isError ? exact
+    : !templateReady ? templateSource : inventory.query.isSuccess ? exact : inventory.query
+  const isEmpty = !workflowTemplateId || (!installation && exact.isSuccess)
+    || (canReadTemplate && templateSource.isSuccess && !selectedTemplate)
   return <ColumnBrowserColumn showBack onBack={onBack}
     title={t('installationTitle', { id: installationId.slice(0, 8) })}
-    footer={installation ? <PaginationFooter {...runs} /> : undefined}>
+    footer={readyInstallation ? <PaginationFooter {...runs} /> : undefined}>
     <QueryState errorLabel={t('loadWorkflowsError')} loadingLabel={tCommon('loading')}
       emptyLabel={tCommon('pagination.empty')}
-      isEmpty={!workflowTemplateId || (!installation && exact.isSuccess)}
+      isEmpty={isEmpty}
       query={{ isError: source.isError, refetch: source.refetch,
-        isLoading: Boolean(workflowTemplateId) && !installation && !source.isError && !source.isSuccess }}>
-      {() => installation
-        ? <WorkflowInstallationDetail {...props} installation={installation} runsList={runs} /> : null}
+        isLoading: Boolean(workflowTemplateId) && !readyInstallation && !source.isError && !isEmpty }}>
+      {() => readyInstallation ? <WorkflowInstallationDetail {...props} installation={readyInstallation}
+        template={canReadTemplate ? selectedTemplate : props.template} runsList={runs} /> : null}
     </QueryState>
   </ColumnBrowserColumn>
 }

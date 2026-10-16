@@ -10,6 +10,10 @@ import { cookieName, label, recoveryFixture, teamA, tokenA, tokenB } from './fix
 import { ids } from '../read-cache/menu-fixture.mjs'
 
 const output = resolve(process.env.SELECTED_TEAM_RECOVERY_EVIDENCE_DIR ?? 'e2e/screenshots/selected-team-recovery')
+const phase = process.env.SELECTED_TEAM_RECOVERY_PHASE ?? 'all'
+assert(['all', 'doorways'].includes(phase), 'SELECTED_TEAM_RECOVERY_PHASE must be all or doorways')
+const scenarios = phase === 'doorways' ? ['doorways']
+  : ['resume', 'startup', 'unavailable', 'forbidden', 'resource', 'generic401', 'doorways']
 const results = []
 const disk = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
@@ -17,6 +21,9 @@ const waitSavedB = (page) => page.waitForFunction((text) => Object.keys(localSto
   key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key)?.includes(text)), label(ids.team))
 const generation = (page) => page.evaluate(() => window.__nessieContentGeneration)
 const resume = (page) => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+const authReceipts = (fixture) => ({ initialRoute: '/projects/directory',
+  meCalls: fixture.calls.filter((call) => call.path === '/api/auth/me').length,
+  authRequests: fixture.calls.filter((call) => call.path.startsWith('/api/auth/')) })
 const countRefresh = (fixture) => fixture.calls.filter((call) => call.path === '/api/auth/refresh').length
 const table = (page) => page.getByRole('table').filter({ visible: true })
 const row = (page, team) => table(page).getByText(label(team), { exact: true })
@@ -32,7 +39,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
-    for (const scenario of ['resume', 'startup', 'unavailable', 'forbidden', 'resource', 'generic401', 'doorways']) {
+    for (const scenario of scenarios) {
       const fixture = recoveryFixture({ doorways: scenario === 'doorways' })
       const context = await browser.newContext({ viewport })
       await context.addCookies([{ name: cookieName, value: 'source-A-original', url: ADMIN_URL, httpOnly: true, sameSite: 'Lax' }])
@@ -83,7 +90,8 @@ try {
           await verifyTeamDoorways({ page, fixture, name, shot })
           assert.deepEqual(fixture.unexpected, [])
           assert.deepEqual(errors, [])
-          results.push({ viewport: name, scenario, passed: true, unexpected: fixture.unexpected, caughtErrors: errors })
+          results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture),
+            unexpected: fixture.unexpected, caughtErrors: errors })
           continue
         }
         fixture.holdRenewal(scenario === 'unavailable' ? 503 : scenario === 'forbidden' ? 401 : 200)
@@ -95,6 +103,8 @@ try {
             && new URL(request.url()).searchParams.has('cursor'))
           await page.getByRole('button', { name: 'Next page', exact: true }).filter({ visible: true }).click()
           lateRequest = await pending
+          await fixture.waitForLate()
+          assert(fixture.calls.some((call) => call.authorizedBeforeDenial), 'server admitted old B read before denial')
         }
         fixture.deny(scenario === 'generic401')
         const renewalStarted = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/refresh')
@@ -120,7 +130,12 @@ try {
           if (response) await response.finished()
           lateReceipt = response ? `HTTP ${response.status()}` : lateRequest.failure()?.errorText
           assert(lateReceipt, 'late B request must actually finish or abort before no-revival proof')
+          if (response) assert.equal(response.status(), 200, 'captured authorized old B read is not a new refusal')
         }
+        // Inspect the late callback while A proof is still held, before A apply could clear anything.
+        assert(!(await page.locator('body').innerText()).includes(label(ids.team)))
+        assert(!(await disk(page)).includes(label(ids.team)))
+        assert.equal(await row(page, teamA).count(), 0)
         const unavailableResponse = scenario === 'unavailable'
           ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 503)
           : null
@@ -155,10 +170,14 @@ try {
         }
         assert.deepEqual(fixture.unexpected, [])
         assert.deepEqual(errors, [])
-        results.push({ viewport: name, scenario, passed: true, refreshCalls: countRefresh(fixture), lateReceipt,
+        results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture),
+          refreshCalls: countRefresh(fixture), lateReceipt,
           unexpected: fixture.unexpected, caughtErrors: errors })
       } catch (error) {
         await shot('failure').catch(() => undefined)
+        results.push({ viewport: name, scenario, passed: false, ...authReceipts(fixture), error: String(error),
+          refreshCalls: countRefresh(fixture), unexpected: fixture.unexpected, caughtErrors: errors })
+        await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, complete: false, results }, null, 2))
         console.error(JSON.stringify({ viewport: name, scenario, calls: fixture.calls,
           unknown: fixture.unexpected, errors, url: page.url() }))
         throw error
@@ -168,7 +187,7 @@ try {
       }
     }
   }
-  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ results }, null, 2))
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, complete: true, results }, null, 2))
   console.log(`Selected-team recovery: ${results.length} scenarios passed; ${output}`)
 } finally {
   await browser.close()

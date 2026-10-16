@@ -26,8 +26,10 @@ The admin gate includes locale loading, feed derivation, eager import boundaries
 native locale publication and thread cache/read invalidation. API/runtime legs
 include bounded inbox reads versus an exhaustive disclosure oracle, real signed
 request admission, body-free summaries and SQL/JavaScript predicate equivalence.
-Run the UI memoization/provider-lifetime files with the existing local `test:ui`
-runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
+Run `test:ui:startup-performance --filter=@nessie/admin` through Turbo locally
+for the memoized feed, locale-loading lifetime and presence-lookup regressions.
+It uses the existing UI runner and normal `^build` prerequisites in a fresh
+process, outside the non-UI gate and CI. A DB leg with skips is not accepted coverage.
 The admin unit gate also covers pending blob-read sharing. Run
 `pnpm --filter @nessie/admin test:ui:blob-read-sharing` locally for simultaneous
 mounted readers, surviving observers, MIME pinning and retired-response fences.
@@ -115,10 +117,14 @@ and selected-team admission, signed UOA transport and real PostgreSQL/provider
 pagination, including membership removal/restoration and refusal before resource
 SQL. The route registration test bounds finite request-proof reuse. Existing
 saved-directory key policy and Details viewport rules run in the admin leg.
-Run `pnpm --filter @nessie/admin test:ui:pagination-performance` locally for
+Run `pnpm exec turbo run test:ui:pagination-performance --filter=@nessie/admin` locally for
 `pagination-list-ui.test.tsx`, `workflow-summary-ui.test.tsx` and
-`workflow-column-owner-ui.test.tsx`, and the PERF-09 headless scenarios locally;
-neither belongs in CI. Knowledge checks intersect readability and admitted team
+`workflow-column-owner-ui.test.tsx`, followed by
+`workflow-summary-freshness-ui.test.tsx` in its own existing-runner process so
+the query observer first loads after browser globals. The latter exercises the
+real bounded foreground interval, terminal/error stops, layer reveal and retired
+responses. Run the PERF-09 headless scenarios locally too; neither belongs in CI.
+Knowledge checks intersect readability and admitted team
 ownership before both page selection and counting, including reverse/capped
 pages and missing-team refusal. Signed route acceptance also requires the
 reviewed selected-team admission predecessor. See [bounded selectors](bounded-selector-pagination.md).
@@ -169,7 +175,7 @@ through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
 tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
 remain local and headless. The checklist and exact evidence are in
 [the menu-loading plan](../plans/2026-10-16-menu-loading.md).
-The Documents tranche's admin prewarm and displayed-space/deep-link regressions
+The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
 use `test:documents-menu-loading` and local-only
 `test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
 The document-directory performance follow-up uses
@@ -190,6 +196,8 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 

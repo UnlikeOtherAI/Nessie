@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { ApiClient } from '@nessie/client-core'
+import { createServer } from 'node:http'
+import { ApiClientError, createApiClient, type ApiClient } from '@nessie/client-core'
 import type { PaginationMeta } from '@nessie/schemas'
 import { createPageContinuation, IncompleteInventoryError } from '../src/facades/pagination/continuation'
 import { readSkillCategories } from '../src/facades/platform-skills/category-reads'
@@ -60,6 +61,35 @@ test('Designer never treats failed continuation as evidence that an install is m
   const api = { getPage: async () => { reads++; return { data: [], meta: meta('same') } } } as unknown as ApiClient
   await assert.rejects(findWorkflowTestInstallation(api, 'saved-template'), IncompleteInventoryError)
   assert.equal(reads, 2)
+})
+
+test('Designer rejects malformed installation items through the real response validator', async () => {
+  const templateId = 'e9000000-0000-4000-8000-000000000201'
+  const row = { id: 'e9000000-0000-4000-8000-000000000202', workflowTemplateId: templateId,
+    workflowTemplateVersion: 1, organizationId: 'e9000000-0000-4000-8000-000000000203',
+    active: true, status: 'active', createdAt: '2026-10-16T09:00:00Z', updatedAt: '2026-10-16T09:00:00Z',
+    createdByActorId: 'fixture-subject', createdByActorType: 'user' }
+  let item: Record<string, unknown> = row
+  const server = createServer((_request, response) => {
+    response.setHeader('content-type', 'application/json')
+    response.end(JSON.stringify({ data: [item], meta: meta(null) }))
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    const address = server.address()
+    assert.ok(address && typeof address !== 'string')
+    const api = createApiClient({ baseUrl: `http://127.0.0.1:${address.port}`, token: null })
+    assert.equal((await findWorkflowTestInstallation(api, templateId))?.id, row.id,
+      'older valid responses keep the shared schema defaults')
+    for (const missing of ['active', 'workflowTemplateId']) {
+      item = { ...row }
+      delete item[missing]
+      await assert.rejects(findWorkflowTestInstallation(api, templateId), error =>
+        error instanceof ApiClientError && error.code === 'INVALID_RESPONSE', missing)
+    }
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+  }
 })
 
 test('both skill-category entry points follow empty pages and reject missing metadata', async () => {

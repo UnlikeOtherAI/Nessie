@@ -97,9 +97,9 @@ test('stage pending and unavailable states use the shared menu status while othe
   assert.ok(fold?.kind === 'fold')
   assert.equal(fold.children.status, 'loading')
   assert.equal(named(rows(model, 'inbox'), 'view:all').to, '/comms/inbox?view=all')
-  const records = named(rows(model, 'contacts'), 'contacts:records')
-  assert.equal(records.children, unavailable)
-  assert.equal(named(rows(model, 'contacts'), 'contacts:all').to, '/comms/customers?view=all')
+  const people = named(rows(model, 'contacts'), 'contacts:people')
+  assert.equal(people.children, unavailable)
+  assert.equal(people.to, '/comms/customers?view=people')
 })
 
 test('a transient stage refresh keeps links beside Retry, while a refusal replaces them', () => {
