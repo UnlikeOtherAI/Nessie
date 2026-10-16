@@ -67,6 +67,9 @@ export const createRealtimeHub = async (input: {
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
   const {
     deliverNotification,
+    deliverUserReplayEvent,
+    finishUserHydration,
+    threadConnectionStillEntitled,
     documentConnections,
     threadSseConnections,
     userSseConnections,
@@ -86,6 +89,9 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
+      deliverUserReplayEvent,
+      finishUserHydration,
+      threadConnectionStillEntitled,
       threadSseConnections,
       transport,
       userSseConnections,

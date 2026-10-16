@@ -1,8 +1,8 @@
 # Replay authorization: review proposal
 
 This PERF-07 design was admitted for source implementation after review. The
-additive routing column and runtime writer/reader are implemented; execution
-and API delivery integration remain pending. It is not a board delta protocol.
+additive routing column, runtime writer/reader and shared API delivery seam are
+implemented; execution remains pending. It is not a board delta protocol.
 
 ## Existing behavior and the concrete failure
 
@@ -99,6 +99,31 @@ authority collaborators. Pending events retain original routing too. Await the
 ordered drain, account for events queued while checks await, and emit at most
 one gap per hydration for uncertain coverage. Do not invent a delivered id
 for a withheld row or label a gap as committed collection coverage.
+
+The source now extracts the existing policy and connection-local gates into
+`api/src/realtime/ws-delivery-authorization.ts`. Live, replay and pending user
+events await that same decision, including the executor-resource check. The
+user delivery owner serializes each live connection before asynchronous gates,
+retains full original scopes in pending events, queues old-publisher idless
+frames during hydration, and rechecks registration before a late write. The
+auth control lane remains independent of queued content. Executor questions
+use the same existing 5-second gate bound; no entitlement window is widened.
+
+`scannedEventId` is internal read progress only. Withheld rows never write an
+SSE id, change `lastEventId`, or acknowledge applied client state. It prevents
+repeat scans during recovery on one held connection. A new connection with no
+subsequently delivered event can scan the same entirely withheld prefix again,
+bounded to the page cap; no post-REST acknowledgement protocol is invented.
+One coalesced gap requests current entitled state. This cannot promise that
+every historical notification survives; reducer-owned current calls need the
+admitted exact incoming-invites bootstrap as well.
+
+Thread gaps now invoke their actual consumer's existing thinking/document
+bootstraps and scoped message/reply invalidation. The source coalesces overlapping
+gaps and fences retired streams. Neither that code nor the delivery regressions
+has been executed yet. The authorization extraction follows an actual shared
+authority/lifetime seam, not a physical-line-count split. Existing code-line
+caps and owner checks still need ESLint execution.
 
 Do not trade a replay leak for an authorization storm. Record predicate, DB
 and provider-call counts for a 5,000-event same-scope replay and distinct-scope

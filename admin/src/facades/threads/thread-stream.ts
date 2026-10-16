@@ -15,6 +15,7 @@ import {
   type ThreadThinking,
 } from './thinking'
 import { applyThreadReaction } from './reaction-updates'
+import { createThreadGapRecovery } from './thread-gap-recovery'
 
 type StreamState = {
   // Documents an agent is writing into this thread. Structural state only —
@@ -126,10 +127,18 @@ export const useThreadStream = (threadId?: string): StreamState => {
       }
     }
 
+    const recoverGap = createThreadGapRecovery({
+      isCurrent: () => !cancelled && isCurrentTeamContent(context),
+      queryClient,
+      refreshDocuments: () => documentsRef.current.bootstrapDocuments(),
+      refreshThinking: () => activeController ? bootstrapThinking(activeController.signal) : Promise.resolve(),
+      threadId,
+    })
     const handleFrame = (frame: SseFrame) => {
       if (cancelled || !isCurrentTeamContent(context)) {
         return
       }
+      if (recoverGap(frame)) return
 
       // Track Last-Event-ID for reconnection
       if (frame.id) {

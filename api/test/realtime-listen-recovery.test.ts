@@ -39,6 +39,8 @@ import { parseAgentId, parseOrganizationId, parseRunId, parseUserId } from '@nes
 import { createRealtimeHub } from '../src/realtime/hub.js'
 
 const DATABASE_URL = 'postgresql://unused:unused@127.0.0.1:1/unused'
+const fixtureOrganizationId = parseOrganizationId(randomUUID())
+const fixtureUserId = parseUserId(randomUUID())
 
 type Recorder = {
   frames: () => string[]
@@ -163,7 +165,8 @@ const userEvent = (id: bigint): RealtimeReplayEvent => ({
   eventType: 'alert.created',
   id,
   payload: { data: {}, event: 'alert.created', ts: new Date().toISOString(), type: 'event' },
-  recipientUserId: null,
+  recipientUserId: fixtureUserId,
+  deliveryRouting: { version: 1, scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }] },
 })
 
 const buildHub = async () => {
@@ -246,9 +249,9 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId: fixtureOrganizationId,
+          scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }],
+          userId: fixtureUserId,
         },
         recorder.sink,
       )
@@ -319,9 +322,9 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId: fixtureOrganizationId,
+          scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }],
+          userId: fixtureUserId,
         },
         recorder.sink,
       )
@@ -350,8 +353,8 @@ test('a forged future resume never suppresses queued or subsequent live events',
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const organizationId = parseOrganizationId(randomUUID())
-      const userId = parseUserId(randomUUID())
+      const organizationId = fixtureOrganizationId
+      const userId = fixtureUserId
       const request = { kind: 'user' as const, channelIds: [], organizationId, userId,
         scopes: [{ kind: 'user' as const, organizationId, userId }] }
       const opening = hub.addSseConnection(request, recorder.sink, '9223372036854775807')
@@ -382,7 +385,7 @@ test('a malformed resume signals a gap without a database bigint conversion', as
     try {
       const recorder = createRecorder()
       const connection = await hub.addSseConnection({ kind: 'user', channelIds: [],
-        organizationId: randomUUID(), scopes: [], userId: randomUUID() }, recorder.sink, '9'.repeat(100_000))
+        organizationId: randomUUID(), scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }], userId: randomUUID() }, recorder.sink, '9'.repeat(100_000))
       assert.equal(recorder.frames().length, 1)
       assert.ok(recorder.frames()[0]!.includes('replay_cursor_invalid'))
       assert.equal(recorder.frames()[0]!.includes('id:'), false)
@@ -406,8 +409,8 @@ test('LISTEN recovery during an old SQL snapshot serializes catch-up before pend
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const organizationId = parseOrganizationId(randomUUID())
-      const userId = parseUserId(randomUUID())
+      const organizationId = fixtureOrganizationId
+      const userId = fixtureUserId
       const scopes = [{ kind: 'user' as const, organizationId, userId }]
       const opening = hub.addSseConnection({ kind: 'user', channelIds: [],
         organizationId, userId, scopes }, recorder.sink)

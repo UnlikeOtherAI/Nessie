@@ -1,15 +1,15 @@
-import type { PgRealtimeTransport, RealtimeReplayPage } from '@nessie/runtime'
+import type { PgRealtimeTransport, RealtimeReplayEvent, RealtimeReplayPage } from '@nessie/runtime'
 import type { RealtimeGapData } from '@nessie/schemas'
 
 import {
   formatRealtimeGapEvent,
   formatSseEvent,
-  formatUserSseEvent,
   type ThreadSseConnection,
   type SseConnection,
   type UserSseConnection,
 } from './notification-delivery.js'
 import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
+import type { UserReplayVerdict } from './user-replay-delivery.js'
 
 /**
  * Reading a registered connection up to the head of the log, from its own
@@ -53,50 +53,36 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
  * `hydrating` in the registry receives nothing and grows `pending` without
  * bound, which is a worse outcome than the gap the re-read was closing.
  */
-const finishThreadHydration = (connection: ThreadSseConnection): void => {
-  while (connection.pending.length > 0) {
-    const batch = connection.pending
-    connection.pending = []
-    batch.sort((left, right) => left.sequence - right.sequence)
-
-    for (const notification of batch) {
-      if (notification.sequence <= connection.lastSequence) {
-        continue
-      }
-
-      connection.response.write(formatSseEvent(notification))
-      connection.lastSequence = notification.sequence
-    }
-  }
-  connection.hydrating = false
-}
-
-const finishUserHydration = (connection: UserSseConnection): void => {
-  while (connection.pending.length > 0) {
-    const batch = connection.pending
-    connection.pending = []
-    batch.sort((left, right) => (left.id < right.id ? -1 : 1))
-
-    for (const event of batch) {
-      if (event.id <= connection.lastEventId) {
-        continue
-      }
-
-      connection.response.write(formatUserSseEvent(event))
-      connection.lastEventId = event.id
-    }
-  }
-  connection.hydrating = false
-}
-
 export const createConnectionHydration = (input: {
+  deliverUserReplayEvent: (connection: UserSseConnection, event: RealtimeReplayEvent) => Promise<UserReplayVerdict>
+  finishUserHydration: (connection: UserSseConnection) => Promise<boolean>
   logger?: RealtimeFanOutLogger
+  threadConnectionStillEntitled: (connection: ThreadSseConnection) => Promise<boolean>
   threadSseConnections: Set<ThreadSseConnection>
   transport: Pick<PgRealtimeTransport, 'listRealtimeEventsAfter' | 'listThreadEvents'>
   userSseConnections: Set<UserSseConnection>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
   const recoveryRequested = new WeakSet<SseConnection>()
+  const userAlive = (connection: UserSseConnection) => input.userSseConnections.has(connection)
+    && !connection.response.writableEnded
+  const threadAlive = (connection: ThreadSseConnection) => input.threadSseConnections.has(connection)
+    && !connection.response.writableEnded
+  const finishThreadHydration = async (connection: ThreadSseConnection): Promise<void> => {
+    while (threadAlive(connection) && connection.pending.length > 0) {
+      const batch = connection.pending
+      connection.pending = []
+      batch.sort((left, right) => left.sequence - right.sequence)
+      for (const notification of batch) {
+        if (notification.sequence <= connection.lastSequence) continue
+        if (await input.threadConnectionStillEntitled(connection) && threadAlive(connection)) {
+          connection.response.write(formatSseEvent(notification))
+          connection.lastSequence = notification.sequence
+        }
+      }
+    }
+    connection.hydrating = false
+  }
 
   // A LISTEN recovery can land after the SQL snapshot but before its promise
   // resolves. Serialize one catch-up, rather than assume that old read saw the
@@ -118,6 +104,7 @@ export const createConnectionHydration = (input: {
       for (const event of backlog) {
         if (event.sequence <= connection.lastSequence) continue
 
+        if (!(await input.threadConnectionStillEntitled(connection)) || !threadAlive(connection)) continue
         if (!LIVE_ONLY_THREAD_EVENTS.has(event.event)) {
           connection.response.write(formatSseEvent({ kind: 'sse', ...event }))
         }
@@ -125,9 +112,11 @@ export const createConnectionHydration = (input: {
         connection.lastSequence = event.sequence
       }
     })
-    if (recoveryRequested.delete(connection)) connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
+    if (recoveryRequested.delete(connection) && threadAlive(connection)) {
+      connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
+    }
 
-    finishThreadHydration(connection)
+    await finishThreadHydration(connection)
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
@@ -136,7 +125,9 @@ export const createConnectionHydration = (input: {
     let gapSent = false
     const recovered = await replayWithRecovery(connection, async () => {
       const resume = connection.resumeCursor
-      const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n : connection.lastEventId
+      const scanned = connection.scannedEventId ?? 0n
+      const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n
+        : scanned > connection.lastEventId ? scanned : connection.lastEventId
       const backlog: RealtimeReplayPage = resume?.kind === 'invalid'
         ? { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
         : await input.transport.listRealtimeEventsAfter({
@@ -145,9 +136,11 @@ export const createConnectionHydration = (input: {
           organizationId: connection.organizationId,
           userId: connection.userId,
         })
+      if (!userAlive(connection)) return
       // Live events were queued from zero, not judged against an untrusted
       // header. Only a validated prior position may now discard duplicates.
-      connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
+      if (resume) connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
+      connection.scannedEventId = backlog.cursorReset ? 0n : afterEventId
       delete connection.resumeCursor
       if (backlog.cursorReset && !gapSent) {
         // Refuse the old cursor before any new replay progress or pending frame.
@@ -157,8 +150,10 @@ export const createConnectionHydration = (input: {
       for (const event of backlog.events) {
         if (event.id <= connection.lastEventId) continue
 
-        connection.response.write(formatUserSseEvent(event))
-        connection.lastEventId = event.id
+        if (await input.deliverUserReplayEvent(connection, event) === 'uncertain') {
+          gapReason ??= 'replay_scope_missing'
+        }
+        connection.scannedEventId = event.id
       }
       if (backlog.truncated) gapReason ??= 'replay_truncated'
     })
@@ -166,9 +161,10 @@ export const createConnectionHydration = (input: {
     if (recoveringWithoutPosition || stillUncertain || recovered && connection.lastEventId === 0n) {
       gapReason ??= 'replay_unavailable'
     }
-    if (gapReason && !gapSent) connection.response.write(formatRealtimeGapEvent(gapReason))
-
-    finishUserHydration(connection)
+    if (userAlive(connection) && await input.finishUserHydration(connection)) gapReason ??= 'replay_scope_missing'
+    if (gapReason && !gapSent && userAlive(connection)) {
+      connection.response.write(formatRealtimeGapEvent(gapReason))
+    }
   }
 
   /**
@@ -200,7 +196,12 @@ export const createConnectionHydration = (input: {
         // Never rethrow: one unreadable connection must not cost the rest of
         // the replica its recovery. Live delivery is restored for this one
         // either way, leaving it exactly as behind as it was before the attempt.
-        finishThreadHydration(connection)
+        if (threadAlive(connection)) connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
+        try { await finishThreadHydration(connection) } catch {
+          input.threadSseConnections.delete(connection)
+          connection.pending = []
+          connection.response.end?.()
+        }
         logger.warn(
           { err: String(error), lane: 'thread', threadId: connection.threadId },
           'realtime backlog re-read after LISTEN recovery failed for a connection',
@@ -217,8 +218,13 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
-        connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
-        finishUserHydration(connection)
+        if (userAlive(connection)) connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
+        try { await input.finishUserHydration(connection) } catch {
+          input.userSseConnections.delete(connection)
+          connection.pending = []
+          connection.pendingLive = []
+          connection.response.end?.()
+        }
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },
           'realtime backlog re-read after LISTEN recovery failed for a connection',

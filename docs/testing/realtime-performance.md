@@ -15,6 +15,21 @@ servers or timing runs have started for this ticket.
 
 ## Source findings and owners
 
+Current source checkpoints add `realtime-delivery-routing.test.ts` at the
+runtime owner, `realtime-replay-authorization.test.ts` at the API delivery owner,
+and `thread-gap-recovery.test.ts` at the actual thread consumer. They are gate
+proposals for root wiring, not executed checks. The API test covers full original
+channel scope refusal, NULL legacy coalescing, internal scan/delivered separation,
+five-second revocation, live ordering, retired connections, auth control, idless
+old publishers and the executor resource seam.
+
+Real PostgreSQL cost evidence must include sparse first/secondary audiences in
+a large same-org log and a small target among unrelated organizations, for cold,
+empty and resumed reads. `LIMIT 5001` bounds returned candidates, not scanned
+rows or JSON scope iterations. Capture `EXPLAIN (ANALYZE, BUFFERS)` plus actual
+predicate/DB/UOA counts for 5,000 same-scope and distinct-scope events. No index
+or favorable performance claim is admitted without that measurement.
+
 | Finding | Existing owner | Audit result and verification boundary |
 | --- | --- | --- |
 | F21 covered refresh | `navigation/overlay-layer.tsx`, `PhoneNavigationLayer.tsx`, `NestedStage.tsx` | `useLayerCovered` already detects hidden/inert retained layers. Page observers remain mounted; activity must extend this owner. Implementation waits for accepted MENU-D cache/lifetime source. |
