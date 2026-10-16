@@ -49,6 +49,14 @@ independent oracle declares expected visible kinds before invoking the reader;
 epic progress counts only those kinds. Unread regression compares every row
 against an exhaustive in-memory cursor oracle, including legacy cursors.
 
+The 2026-10-16 Maxis checkpoint at `b7a162032` used the freshly migrated
+`nessie_interface_perf_20261016_05` database. The focused Turbo gate passed
+20 API, 24 runtime and 25 team-admin cases, with no failures or skips. Its
+first attempt exposed the synthetic board's missing required position; the
+fixture was corrected and both logs retained. The normal prerequisite
+typecheck chain also passed all 36 tasks. These are behavior/type results,
+not latency measurements. Evidence is under `verification-20261016` below.
+
 SQL measurement, conditional task-index investigation, write/locking costs and
 headless rendered-flow evidence remain required before adoption. Store them
 outside worktrees at
