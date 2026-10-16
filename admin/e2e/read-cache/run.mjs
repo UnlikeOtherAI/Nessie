@@ -136,8 +136,15 @@ const classicDm = async (browser) => {
   await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
   try {
     await page.goto(`${ADMIN_URL}/channels/${sidebar.dmId}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
-    await page.getByTestId('agent-conversations-column').getByText('Saved conversation 20', { exact: true })
-      .waitFor({ timeout: 60_000 })
+    try {
+      await page.getByTestId('agent-conversations-column').getByText('Saved conversation 20', { exact: true })
+        .waitFor({ timeout: 60_000 })
+    } catch (error) {
+      await page.screenshot({ path: resolve(output, 'classic-dm-failure.png') })
+      throw new Error(`${error.message}\nfixture calls: ${JSON.stringify(fixture.calls.slice(-25))}`
+        + `\nconversation queries: ${JSON.stringify(fixture.conversationQueries)}`
+        + `\nbody: ${(await page.locator('main').innerText()).slice(0, 1800)}`)
+    }
     assert.equal(await page.getByRole('button', { name: 'Expand conversations with CTO' }).count(), 0,
       'the DM\'s row in the menu has nothing under it')
     assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0, 'and the menu lists no conversation')
