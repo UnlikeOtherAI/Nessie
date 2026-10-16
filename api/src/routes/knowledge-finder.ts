@@ -147,7 +147,7 @@ export const registerKnowledgeFinderRoutes = (
         projectId: id,
         userId: actorContext.actor.actorId,
         selectedTeamId: actorContext.tenant.teamId ?? null,
-        verifiedTeamIds: request.uoaTeamIds,
+        verifiedLocalTeamIds: actorContext.tenant.teamId ? [actorContext.tenant.teamId] : [],
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       }),
     ] as const)))

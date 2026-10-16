@@ -3,6 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { liveBoundProjectLabel } from '../src/services/uoa-project-label.js'
+import type { UoaDirectoryReader } from '../src/services/uoa-project-label.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -22,7 +23,7 @@ dbTest('bound anchor labels resolve through the current UOA directory on a cold 
   }
   try {
     await prisma.organization.create({
-      data: { id: organizationId, name: 'UOA label test', externalOrgId },
+      data: { id: organizationId, name: null, externalOrgId },
     })
     await prisma.project.create({
       data: { id: projectId, organizationId, name: null },
@@ -38,7 +39,7 @@ dbTest('bound anchor labels resolve through the current UOA directory on a cold 
     })
 
     let directoryReads = 0
-    const readDirectory = async (_prisma: PrismaClient, _userId: string, session: {
+    const readDirectory: UoaDirectoryReader = async (_prisma: PrismaClient, _userId: string, session: {
       providerType: string
       organizationId: string
       identity: typeof identity
@@ -62,7 +63,7 @@ dbTest('bound anchor labels resolve through the current UOA directory on a cold 
       projectId,
       userId,
       selectedTeamId: localTeamId,
-      verifiedTeamIds: [externalTeamId],
+      verifiedLocalTeamIds: [localTeamId],
       uoaIdentity: identity,
     }
 
