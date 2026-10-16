@@ -97,4 +97,3 @@ export const OpsHealthResponseSchema = z.object({
   rateLimit: OpsRateLimitSchema,
 })
 export type OpsHealthResponse = z.infer<typeof OpsHealthResponseSchema>
-

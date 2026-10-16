@@ -63,4 +63,3 @@ export const useBillingInvoiceReads = (month: string, cursor: string | null, sel
   })
   return { capability, scopeKey, canRead, list, detail }
 }
-
