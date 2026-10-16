@@ -67,6 +67,9 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await phone.waitForFunction(() => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true')
   for (const viewport of ['desktop', 'tablet', 'phone']) {
     const page = gallery.pages[viewport]
+    page.on('console', (message) => {
+      if (message.text().startsWith('ENTRY DEBUG')) console.log(viewport, message.text())
+    })
     // On wide layouts Channels restores its active room. Enter from another
     // room: pressing the already-active DM deliberately opens its home so
     // the switch remains reachable even when this preference is on.
