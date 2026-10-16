@@ -34,7 +34,7 @@ const checkInstructions = async (page, agent) => {
   await noOperationalPresentation(page)
 }
 
-const finalize = ({ fixture, result }) => {
+const finalize = (tab, agent) => ({ fixture, result }) => {
   const operational = fixture.reads.filter(({ path }) => /\/(status|activity|children)$/.test(path))
   assert.deepEqual(operational, [], 'configuration must not request closed global operational reads')
   const detail = fixture.reads.filter(({ path }) => [builtIn.id, assistant.id]
@@ -44,6 +44,12 @@ const finalize = ({ fixture, result }) => {
     assert.ok(configurationFields.every((field) => row.keys.includes(field)))
     assert.ok(operationalFields.every((field) => !row.keys.includes(field)))
   }
+  const lists = fixture.reads.filter(({ path }) => path === '/api/agents')
+  assert.ok(lists.length > 0, 'use the actual owning list')
+  for (const row of lists) {
+    assert.equal(row.listTab, tab, 'request the canonical owning tab')
+    assert.deepEqual(row.ids, [agent.id], 'no cross-tab system row can manufacture a doorway')
+  }
   result.systemConfigurationProof = { reads: fixture.reads,
     operationalReads: operational.length, fullConfigurationReads: detail.length,
     fullVoiceOwner: 'Separate real-PG PA state/broker-input control; no live voice-provider call here.' }
@@ -52,7 +58,7 @@ const finalize = ({ fixture, result }) => {
 export const scenarios = ['member', 'admin'].flatMap((role) => [
   { id: `perf-02-built-in-config-${role}`, ticket: 'PERF-02', fixtureMode: 'mock-http',
     description: 'Built-in table, actual channel drawer, configuration tabs and reload preserve truthful absence',
-    prepare: ({ context }) => installSystemAgentFixture(context, role), finalize,
+    prepare: ({ context }) => installSystemAgentFixture(context, role), finalize: finalize('built-in', builtIn),
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, `/channels/${channels[0].id}`)
       await page.getByText('Designer public conversation answer', { exact: true }).waitFor()
@@ -68,6 +74,7 @@ export const scenarios = ['member', 'admin'].flatMap((role) => [
       await go(page, baseURL, '/admin/agents?scope=built-in')
       const row = page.getByRole('button', { name: `Open ${builtIn.name}`, exact: true })
       await row.waitFor()
+      assert.equal(await page.getByRole('button', { name: `Open ${assistant.name}`, exact: true }).count(), 0)
       await noOperationalPresentation(page)
       await row.click()
       await checkSettings(page, builtIn)
@@ -78,9 +85,10 @@ export const scenarios = ['member', 'admin'].flatMap((role) => [
     } },
   { id: `perf-02-pa-config-${role}`, ticket: 'PERF-02', fixtureMode: 'mock-http',
     description: 'Cold compact PA shell and full owning instructions/manner/voice configuration remain distinct',
-    prepare: ({ context }) => installSystemAgentFixture(context, role), finalize,
+    prepare: ({ context }) => installSystemAgentFixture(context, role), finalize: finalize('mine', assistant),
     run: async ({ page, baseURL, fixture }) => {
-      await go(page, baseURL, '/admin/agents?scope=built-in')
+      await go(page, baseURL, '/admin/agents?scope=mine')
+      assert.equal(await page.getByRole('button', { name: `Open ${builtIn.name}`, exact: true }).count(), 0)
       await page.getByRole('button', { name: `Open ${assistant.name}`, exact: true }).click()
       await checkSettings(page, assistant)
       await clickTab(page, 'Agent sections', 'Instructions')

@@ -33,15 +33,20 @@ export const installSystemAgentFixture = async (context, role) => {
   await context.route('**/api/**', async (route, request) => {
     const url = new URL(request.url())
     const path = url.pathname
-    const read = { path, method: request.method(), keys: null, bytes: null }
+    const read = { path, method: request.method(), listTab: url.searchParams.get('listTab'),
+      keys: null, ids: null, bytes: null }
     reads.push(read)
     const json = (data, meta) => {
-      Object.assign(read, { keys: Object.keys(data ?? {}), bytes: Buffer.byteLength(JSON.stringify(data)) })
+      Object.assign(read, { keys: Object.keys(data ?? {}), ids: Array.isArray(data) ? data.map(({ id }) => id) : null,
+        bytes: Buffer.byteLength(JSON.stringify(data)) })
       return route.fulfill({ json: { data, ...(meta ? { meta } : {}) } })
     }
     if (path === '/api/agents/directory') return json([builtIn, assistant])
-    if (path === '/api/agents') return json(url.searchParams.get('listTab') === 'built-in' ? [builtIn, assistant] : [],
-      { hasMore: false, nextCursor: null, prevCursor: null })
+    if (path === '/api/agents') {
+      const tab = url.searchParams.get('listTab')
+      return json(tab === 'built-in' ? [builtIn] : tab === 'mine' ? [assistant] : [],
+        { hasMore: false, nextCursor: null, prevCursor: null })
+    }
     if (path === '/api/personal-assistant' || path === '/api/personal-assistant/bootstrap') return json(paState)
     if (path === '/api/agents/models') return json([model])
     if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
