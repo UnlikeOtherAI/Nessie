@@ -12,7 +12,7 @@ import { isAgentStoreReviewer, type AgentStoreDeps } from '../authority.js'
 import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from '../catalogue/items.js'
 import { presentSubmissionListing, submissionAvatarPath } from '../catalogue/presenter.js'
 import { AgentStoreError } from '../errors.js'
-import { listDomainBackendOrganizationPeopleWithNames } from '../notification-recipients.js'
+import { listDomainBackendOrganizationPeopleWithNames } from '../../notification-recipients.js'
 import {
   FINDING_DECISION_SELECT,
   FINDING_ITEM_SELECT,
