@@ -144,11 +144,12 @@ export const processBoardSourceWebhook = async (
       provider: source.provider,
       stateMapping: parseStateMapping(source.stateMapping),
       fieldMappings: parseFieldMappings(source.fieldMappings),
-      identityByExternalUserId: await loadIdentityLinks(prisma, tenant),
+      identityByExternalUserId: await loadIdentityLinks(prisma, tenant, source.project.teamId),
     }
     // The same rule as a sync page: a reassignment upstream to somebody we can
     // recognise by email resolves on the delivery that carried it.
-    await autoMatchItemAssignees(prisma, tenant, items, applyContext.identityByExternalUserId)
+    await autoMatchItemAssignees(prisma, tenant, source.project.teamId,
+      items, applyContext.identityByExternalUserId)
 
     const events: BoardWatchEvent[] = []
     const applyItem = createInboundItemApplier(prisma, applyContext)
@@ -170,7 +171,9 @@ export const processBoardSourceWebhook = async (
 
     // The re-read issue carries its comments and files, applied whatever the
     // item's own outcome was: a `Comment` delivery changes no issue field.
-    for (const taskId of await applyPageActivity(deps, applyContext, tenant, adapter, { items })) {
+    for (const taskId of await applyPageActivity(
+      deps, applyContext, tenant, source.project.teamId, adapter, { items },
+    )) {
       touched.add(taskId)
     }
     await finishActivity(deps, applyContext, adapter, context, touched)
@@ -234,6 +237,9 @@ const findSourcesForDelivery = async (
       healthState: { not: 'paused' },
       ...(containerKey ? { containerKey } : {}),
     },
-    include: { connection: { select: { externalTenantId: true } } },
+    include: {
+      connection: { select: { externalTenantId: true } },
+      project: { select: { teamId: true } },
+    },
     take: 20,
   })

@@ -39,7 +39,11 @@ class AlreadyApplied extends Error {
 class ManagedMoveRefusal extends Error {
   constructor(readonly result: ProjectTaskMoveError) { super('Managed move refused') }
 }
-const sourceInclude = { board: { select: { archivedAt: true } } } as const
+const sourceInclude = {
+  board: { select: { archivedAt: true } },
+  connection: { select: { externalTenantId: true } },
+  project: { select: { teamId: true } },
+} as const
 const taskInclude = { board: { select: { archivedAt: true } } } as const
 const rejected = (code: string, detail: string): BoardSourceWriteBackError =>
   ({ error: 'SOURCE_REJECTED', code, detail })
@@ -88,6 +92,7 @@ export const moveManagedLinearTask = async (
     const assertSource = (source: typeof first.source) => {
       if (source.connectionId !== context.connectionId || source.provider !== context.provider
         || source.projectId !== first.source.projectId || source.boardId !== first.source.boardId
+        || source.project.teamId !== first.source.project.teamId
         || source.containerKey !== first.source.containerKey
         || JSON.stringify(source.container) !== JSON.stringify(first.source.container)) {
         throw new ManagedMoveRefusal(rejected('LINEAR_CONNECTION_CHANGED',
@@ -255,6 +260,11 @@ export const moveManagedLinearTask = async (
           ...(input.actorId ? { uoaIdentity: input.actorContext?.actionContext.uoaIdentity }
             : { allowStoredIdentity: true }),
         }) : null
+        const identityByExternalUserId = await loadIdentityLinks(prisma, {
+          organizationId: first.source.organizationId,
+          provider: 'linear',
+          externalTenantKey: externalTenantKeyFor(first.source),
+        }, first.source.project.teamId)
         return await prisma.$transaction(async tx => {
           await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
           await lockTaskRows(tx, [input.taskId, ...(first.task.parentTaskId ? [first.task.parentTaskId] : []),
@@ -307,9 +317,7 @@ export const moveManagedLinearTask = async (
             const outcome = await applyInboundItemInTransaction(prisma, tx, { ...source,
               stateMapping: parseStateMapping(source.stateMapping),
               fieldMappings: parseFieldMappings(source.fieldMappings),
-              identityByExternalUserId: await loadIdentityLinks(tx as PrismaClient, {
-                organizationId: source.organizationId,
-                provider: 'linear', externalTenantKey: externalTenantKeyFor(source) }) },
+              identityByExternalUserId },
             effect.echo, source, link, authority, true, beforeApply)
             if (!('taskId' in outcome) || outcome.taskId !== input.taskId) {
               throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',

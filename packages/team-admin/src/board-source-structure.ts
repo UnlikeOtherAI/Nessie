@@ -196,7 +196,7 @@ export const createBoardSource = async (
       projectId: input.projectId, organizationId: input.organizationId, archivedAt: null,
       ...(input.boardId ? { id: input.boardId } : { isDefault: true }),
     },
-    select: { id: true },
+    select: { id: true, project: { select: { teamId: true } } },
   })
   if (!board) return { error: 'BOARD_NOT_FOUND' }
   const connection = await prisma.boardSourceConnection.findFirst({
@@ -247,6 +247,7 @@ export const createBoardSource = async (
       displayName: member.displayName,
       email: member.email ?? null,
     })),
+    { teamId: board.project.teamId },
   )
 
   const source = await prisma.boardSource.create({

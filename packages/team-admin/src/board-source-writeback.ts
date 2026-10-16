@@ -96,7 +96,10 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
       where: { taskId },
       include: {
         task: { select: { boardId: true, board: { select: { archivedAt: true } } } },
-        source: { include: { connection: { select: { externalTenantId: true } } } },
+        source: { include: {
+          connection: { select: { externalTenantId: true } },
+          project: { select: { teamId: true } },
+        } },
       },
     })
     // Not mirrored: nothing to write back, and the caller proceeds normally.
@@ -222,7 +225,7 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
           organizationId: source.organizationId,
           provider: source.provider,
           externalTenantKey: externalTenantKeyFor(source),
-        }),
+        }, source.project.teamId),
       },
       echo,
     )

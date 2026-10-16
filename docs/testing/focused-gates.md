@@ -301,7 +301,7 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Human attribution labels come only from the selected team's current live roster; local membership remains install-owned.
 
-- Live assignee lists and task assignment use the selected team's current UOA roster; `test:ticket-source-work` through Turbo covers the local attribution anchor and provider-worker lifecycle with `DATABASE_URL` exported. Knowledge-page sharing maps known roster refusal and outage separately, with unknown reader defects left as server errors; `test:identity-readers-delivery` covers that route contract.
+- Live assignee lists, provider identity email matching, and task assignment use the exact owning team's current UOA roster; `test:ticket-source-work` through Turbo covers local attribution and provider-worker lifecycle, while `test:live-team-people` covers the shared domain-backend roster projection. Run both through Turbo with `DATABASE_URL` exported. Knowledge-page sharing maps known roster refusal and outage separately, with unknown reader defects left as server errors; `test:identity-readers-delivery` covers that route contract.
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 
