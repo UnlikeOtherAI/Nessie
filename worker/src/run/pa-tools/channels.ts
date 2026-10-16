@@ -305,7 +305,7 @@ export const runChannelJoinTool = async (
   }
   const channelId = ChannelIdSchema.parse(input.channelId)
 
-  const channel = await context.prisma.channel.findUnique({
+  const channel = await context.prisma.channel.findFirst({
     where: {
       ...buildVisibleChannelWhere(organizationId, userId, teamId),
       id: channelId,

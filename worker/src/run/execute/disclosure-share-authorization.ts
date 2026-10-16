@@ -36,6 +36,7 @@ export const maybeAuthorizeDisclosureShare = async (input: {
   const request = await input.prisma.message.findFirst({
     where: { id: input.triggerMessageId ?? '', threadId: input.context.run.threadId },
     select: {
+      id: true,
       agentId: true,
       content: true,
       metadata: true,
@@ -61,6 +62,7 @@ export const maybeAuthorizeDisclosureShare = async (input: {
     destination = await resolveMessageDestination({
       actorContext: input.actorContext,
       channel: {
+        id: input.context.channel.id,
         organizationId: parseOrganizationId(input.context.channel.organizationId),
         owningTeamId: input.context.channel.owningTeamId ?? null,
       },
