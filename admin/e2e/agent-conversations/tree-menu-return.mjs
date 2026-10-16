@@ -74,8 +74,16 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     const agentRow = page.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
       hasText: fixture.agent.name,
     }).first()
+    const latestRead = page.waitForResponse((response) => response.request().method() === 'GET'
+      && new URL(response.url()).pathname === `/api/agents/${fixture.agent.id}/conversations`
+      && new URL(response.url()).searchParams.get('channelId') === fixture.dmRoom.id,
+    { timeout: 15_000 }).catch(() => null)
+    console.log('LATEST DEBUG before', viewport, page.url())
     await agentRow.click()
-    await page.waitForURL((url) => url.pathname === thread)
+    const answer = await latestRead
+    console.log('LATEST DEBUG read', viewport, answer?.status(), answer ? (await answer.text()).slice(0, 700) : null,
+      'after', page.url())
+    await page.waitForURL((url) => url.pathname === thread, { timeout: 10_000 })
     if (viewport === 'phone') {
       await page.getByRole('button', { name: 'Back to Channels' }).last().click()
     } else if (viewport === 'desktop') {
