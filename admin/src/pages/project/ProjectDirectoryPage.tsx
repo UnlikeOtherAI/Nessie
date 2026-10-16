@@ -36,6 +36,13 @@ export const ProjectDirectoryPage = () => {
         subtitle={t('directory.subtitle')}
         title={t('directory.title')}
       />
+      {directoryQuery.query.data && directoryQuery.query.isError ? (
+        <div className="shrink-0 px-4 py-2">
+          <QueryState errorLabel={t('directory.error')} loadingLabel={t('directory.loading')} query={directoryQuery.query}>
+            {() => null}
+          </QueryState>
+        </div>
+      ) : null}
       <PageBody>
         <QueryState
           errorLabel={t('directory.error')}
@@ -64,11 +71,6 @@ export const ProjectDirectoryPage = () => {
               )
           }}
         </QueryState>
-        {directoryQuery.query.data && directoryQuery.query.isError ? (
-          <QueryState errorLabel={t('directory.error')} loadingLabel={t('directory.loading')} query={directoryQuery.query}>
-            {() => null}
-          </QueryState>
-        ) : null}
       </PageBody>
       <PageFooter><PaginationFooter {...directoryQuery} /></PageFooter>
     </div>

@@ -7,6 +7,7 @@ import {
   type SidebarMenuItem,
   type SidebarMenuModel,
   type SidebarMenuRow,
+  type SidebarMenuChildren,
 } from '../../../components/shared/sidebar-menu'
 import type { ProjectRecord } from '../../../lib/api-client'
 import type { ProjectListId } from './project-section-items'
@@ -38,6 +39,7 @@ export type ProjectsMenuInput = {
   /** Where a project's row leads: its board on a phone, its overview elsewhere. */
   projectPath: (projectId: string) => string
   projects: readonly ProjectRecord[]
+  projectsState: SidebarMenuChildren
   showBoardSelection: boolean
   starredProjectIds: ReadonlySet<string>
   t: TFunction<'shell'>
@@ -128,7 +130,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
   const unstarredProjects = projects.filter((project) => !starredProjectIds.has(project.id))
 
   const listed: SidebarMenuItem[] = [
-    ...(projects.length === 0
+    ...(projects.length === 0 && input.projectsState.status === 'ready'
       ? [{ id: 'empty', kind: 'note' as const, text: t('projects.empty'), tone: 'quiet' as const }]
       // Empty when every project is starred — they are all in Starred above,
       // so there is nothing left to say here.
@@ -171,7 +173,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       // Titled as Channels' Projects is, so its rows keep the same room.
       header: { collapsible: false, label: t('navigation.projects') },
       id: 'projects',
-      items: { items: listed, status: 'ready' },
+      items: { ...input.projectsState, items: listed },
     },
   ]
 

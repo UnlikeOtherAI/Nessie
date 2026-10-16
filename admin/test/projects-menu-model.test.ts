@@ -64,6 +64,7 @@ const build = (overrides: Partial<ProjectsMenuInput> = {}, calls: Calls = []): S
     picture: 20,
     projectPath: (projectId) => `/projects/${projectId}`,
     projects: [project('delivery'), project('website'), project('research')],
+    projectsState: { status: 'ready' },
     showBoardSelection: false,
     starredProjectIds: new Set(),
     t: i18n.getFixedT('en-GB', 'shell'),
@@ -77,6 +78,18 @@ const group = (model: SidebarMenuModel, id: string): SidebarMenuGroup => {
   assert.ok(found, `the menu has no ${id} group`)
   return found
 }
+
+test('unresolved projects use the shared loading state; only a successful empty read declares empty', () => {
+  const pending = group(build({ projects: [], projectsState: { status: 'loading', label: 'Loading projects…' } }), 'projects')
+  assert.equal(pending.items.status, 'loading')
+  assert(!pending.items.items?.some((item) => item.id === 'empty'))
+  assert(pending.items.items?.some((item) => item.id === 'directory'))
+  const empty = group(build({ projects: [], projectsState: { status: 'ready' } }), 'projects')
+  assert.equal(empty.items.status, 'ready')
+  assert(empty.items.items?.some((item) => item.id === 'empty'))
+  const retained = group(build({ projectsState: { status: 'loading', label: 'Loading projects…' } }), 'projects')
+  assert(retained.items.items?.some((item) => item.id === 'project:delivery'))
+})
 
 const itemsOf = (held: SidebarMenuGroup['items'] | SidebarMenuRow['children']): SidebarMenuItem[] => {
   assert.ok(held && !isSidebarBranch(held) && held.status === 'ready', 'the list is there to read')
