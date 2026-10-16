@@ -7,6 +7,7 @@ import {
   VoiceAssistantRepliesResponseSchema,
   VoiceSendToAssistantRequestSchema,
   VoiceSendToAssistantResponseSchema,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -202,6 +203,8 @@ export const registerVoiceConversationRoutes = (
         organizationId: actorContext.tenant.organizationId,
         threadId: session.threadId,
         viewerUserId: actorContext.actor.actorId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
       })
 
       return createApiResponse(VoiceAssistantRepliesResponseSchema.parse({ replies }))
@@ -233,25 +236,30 @@ const handoffResponse = (
  * one lane would silently lose the other half of the time, and a lost answer
  * is an answer the call never speaks.
  */
-const readAssistantReplies = async (
+export const readAssistantReplies = async (
   prisma: Parameters<typeof listThreadMessages>[0],
   input: {
     anchor: { createdAt: Date; id: string; rootMessageId: string | null }
     organizationId: string
     threadId: string
     viewerUserId: string
+    teamId: string
+    uoaIdentity?: UoaSessionIdentity
   },
+  readMessages = listThreadMessages,
 ): Promise<{ createdAt: string; messageId: string; text: string }[]> => {
   const shared = {
     after: input.anchor.createdAt.toISOString(),
     limit: REPLY_PAGE_SIZE,
     organizationId: input.organizationId,
     viewerUserId: input.viewerUserId,
+    teamId: input.teamId,
+    uoaIdentity: input.uoaIdentity,
   }
   const replyRoot = input.anchor.rootMessageId ?? input.anchor.id
   const [topLevel, inReplyThread] = await Promise.all([
-    listThreadMessages(prisma, input.threadId, shared),
-    listThreadMessages(prisma, input.threadId, { ...shared, rootMessageId: replyRoot }),
+    readMessages(prisma, input.threadId, shared),
+    readMessages(prisma, input.threadId, { ...shared, rootMessageId: replyRoot }),
   ])
 
   return [...topLevel.data, ...inReplyThread.data]

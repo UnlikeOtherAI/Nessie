@@ -14,6 +14,11 @@ browser suites these entries name are catalogued in
 
 ## Runs, budgets and recovery
 
+Native voice provisioning proof, live UOA selected-team admission, retryable
+voice-hook outages and both assistant-reply disclosure lanes use
+`test:voice-authority` through Turbo on API, runtime and team-admin with an
+exclusive migrated `DATABASE_URL`; see [voice authority](voice-authority.md).
+
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
