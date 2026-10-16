@@ -118,6 +118,79 @@ test('the installation owner resolves a missing-page template after its delayed 
   }, { get })
 })
 
+test('a listed template needs no exact read and a member reads neither template endpoint', async () => {
+  for (const canReadTemplate of [true, false]) {
+    const reads: string[] = []
+    const read = (async (path: string) => {
+      reads.push(path)
+      const url = new URL(path, 'https://fixture.test')
+      return { data: url.pathname === '/api/workflows' ? [template]
+        : url.pathname.endsWith('/runs') ? [] : [rows[136]], meta: { hasMore: false } }
+    }) as ApiClient['getPage']
+    const get = (async (path: string) => {
+      assert.ok(!path.startsWith('/api/workflows/'), 'a present template never needs a separate exact read')
+      return []
+    }) as ApiClient['get']
+    await withColumn(read, <WorkflowInstallationColumn canReadTemplate={canReadTemplate}
+      installationId={rows[136].id} workflowTemplateId={template.id}
+      onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+      for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) {
+        await view.settle()
+      }
+      assert.match(view.container.textContent!, /Runs/)
+      assert.equal(reads.filter(path => new URL(path, 'https://fixture.test').pathname === '/api/workflows').length,
+        canReadTemplate ? 1 : 0)
+      assert.equal(reads.filter(path => path.includes('/runs?')).length, 1)
+    }, { get })
+  }
+})
+
+test('a refused owning template withholds dependent content until its canonical Retry succeeds', async () => {
+  let restored = false, exactReads = 0, historyReads = 0
+  const read = (async (path: string) => {
+    const url = new URL(path, 'https://fixture.test')
+    if (url.pathname.endsWith('/runs')) historyReads++
+    return { data: url.pathname === '/api/workflows' || url.pathname.endsWith('/runs') ? [] : [rows[136]],
+      meta: { hasMore: false } }
+  }) as ApiClient['getPage']
+  const get = (async (path: string) => {
+    if (!path.startsWith('/api/workflows/')) return []
+    assert.equal(path, `/api/workflows/${template.id}`)
+    exactReads++
+    if (!restored) throw new ApiClientError('Access refused', 'POLICY_DENIED', 403)
+    return template
+  }) as ApiClient['get']
+  await withColumn(read, <WorkflowInstallationColumn canReadTemplate installationId={rows[136].id}
+    workflowTemplateId={template.id} onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+    for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Retry'); attempt++) await view.settle()
+    assert.match(view.container.textContent!, /Workflows could not be loaded/)
+    assert.equal(historyReads, 0)
+    restored = true
+    const retry = Array.from(view.container.querySelectorAll('button')).find(button => button.textContent === 'Retry')!
+    await act(async () => retry.click())
+    for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) await view.settle()
+    assert.match(view.container.textContent!, /Runs/)
+    assert.equal(exactReads, 2)
+    assert.equal(historyReads, 1)
+  }, { get })
+})
+
+test('an exact template response for another ID never supplies the owning installation metadata', async () => {
+  let historyReads = 0
+  const read = (async (path: string) => {
+    const url = new URL(path, 'https://fixture.test')
+    if (url.pathname.endsWith('/runs')) historyReads++
+    return { data: url.pathname === '/api/workflows' ? [] : [rows[136]], meta: { hasMore: false } }
+  }) as ApiClient['getPage']
+  const get = (async () => ({ ...template, id: '70000000-0000-4000-8000-000000000099' })) as ApiClient['get']
+  await withColumn(read, <WorkflowInstallationColumn canReadTemplate installationId={rows[136].id}
+    workflowTemplateId={template.id} onBack={() => {}} onSelectRun={() => {}} templates={[]} />, async view => {
+    await view.settle()
+    assert.ok(!view.container.textContent!.includes('Runs'))
+    assert.equal(historyReads, 0)
+  }, { get })
+})
+
 test('a visible installation owner resolves ID137 after its covered parent receives a delayed page', async () => {
   const reads: string[] = []
   let release: () => void = () => {}

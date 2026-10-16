@@ -17,6 +17,12 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { readWorkflowInventory } from './inventory'
 import { usePagedList } from '../pagination/usePagedList'
 
+/** The root list and a visible owning column observe one bounded template page. */
+export const useWorkflowTemplatesPage = (enabled = true) =>
+  usePagedList<WorkflowTemplateRecord>({ preferenceKey: 'workflow-templates', enabled,
+    paramPrefix: 'templates-', path: '/api/workflows', queryKey: workflowKeys.templates,
+  })
+
 /** One canonical page, observed by its visible column and passive composition readers. */
 export const useWorkflowTemplateInstallations = (workflowTemplateId?: string, enabled = true) =>
   usePagedList<WorkflowInstallationRecord>({ preferenceKey: 'workflow-installations',

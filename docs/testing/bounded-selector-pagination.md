@@ -90,6 +90,11 @@ The focused files are:
   installation 137 inside its visible owning layer while the covered parent
   remains a passive canonical observer. The template's visible owner fetches
   Next once and updates that same canonical page, without a second parent fetch.
+  The installation owner also reads its bounded template page and the explicit
+  missing-page template only for an administrator. A delayed catalogue cannot
+  disable that dependency. Listed templates need no extra exact read; members
+  read neither template endpoint. A refusal retains canonical Retry, and a
+  mismatched template ID cannot supply metadata or enable dependent history.
 - `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
   inside the existing family but does not include history, trigger or selected
   record keys. It remains a render-free unit check.
@@ -202,6 +207,12 @@ the row. The existing QueryState Retry performs that canonical exact read and
 recovers when access returns; no timestamp arbitration or second freshness
 policy chooses between the two results. Both a genuinely fresh successful page
 after an older refusal and an older cached page before a newer 403 are covered.
+The same visible installation column owns the administrator's template metadata:
+one canonical bounded catalogue page, then one exact lookup only when its
+explicit template is absent. Its body waits for that admitted metadata. Members
+continue to use the installation's live display label without either template
+read. The parent's template observers are passive while that installation is
+selected; they reuse the same query keys for column composition.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
