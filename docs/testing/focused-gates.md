@@ -22,6 +22,15 @@ The gate's parser and baseline regressions run with
 
 ## Runs, budgets and recovery
 
+Request validation, safe server response-schema failures, project/team member
+bodies, Remember's signed callback wire errors and typed authority refusals use
+`test:request-failure-contracts` through Turbo on API with an exclusive migrated
+`DATABASE_URL`; it intentionally avoids the broad worker test prerequisite.
+The worker's mail authority typed-failure adapter is covered by
+`test:agent-email-authority` through Turbo on worker with `DATABASE_URL` exported.
+The runtime's typed UOA denial/outage contract is covered by
+`test:linear-managed` through Turbo on runtime with `DATABASE_URL` exported.
+
 Native voice provisioning proof, live UOA selected-team admission, retryable
 voice-hook outages and both assistant-reply disclosure lanes use
 `test:voice-authority` through Turbo on API, runtime and team-admin with an
