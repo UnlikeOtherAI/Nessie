@@ -248,7 +248,10 @@ export const NewsletterSignupSchema = z.object({
   email: z.string(),
   formId: z.string().uuid(),
   id: z.string().uuid(),
-  /** What they typed into the name fields, joined; empty when the form asks for none. The record is the person once added. */
+  /**
+   * What they typed into the name fields, joined; empty when the form asks for
+   * none. The record is the person once added.
+   */
   name: z.string(),
   /** Where the form was on: the page's origin, for a team with several sites. Null when unknown. */
   pageOrigin: z.string().nullable(),
