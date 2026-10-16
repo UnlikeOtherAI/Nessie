@@ -28,6 +28,13 @@ import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledg
 import { truncate } from './tool-output.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+import {
+  NO_FOLDERS_ON_THIS_CHANNEL,
+  websiteChatAnswerSpaceIds,
+  websiteChatHasNoFolders,
+  websiteChatSpaceAllowed,
+  websiteChatSpaceRefusal,
+} from './knowledge-website-chat-scope.js'
 
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-page-gate.js'
 
@@ -107,6 +114,12 @@ export const runKbSearchTool = async (
     throw new Error('query is required.')
   }
 
+  // A website visitor's wake searches only its channel's folders, inside the query.
+  const fence = websiteChatAnswerSpaceIds(context)
+  const outsideFolders = websiteChatHasNoFolders(context) ? NO_FOLDERS_ON_THIS_CHANNEL
+    : input.spaceId ? websiteChatSpaceRefusal(context, input.spaceId) : null
+  if (outsideFolders) return { inputSummary: `query=${query}`, outputPreview: outsideFolders, toolName: 'kb_search' }
+
   const organizationId = String(context.channel.organizationId)
   const limit = clampKbSearchLimit(input.limit)
   const { disclosureViewer, viewer, reviewedInstructionAgentIds } = await resolveKnowledgeAccessViewers(context)
@@ -122,6 +135,7 @@ export const runKbSearchTool = async (
     viewer,
     projectId: input.projectId,
     spaceId: input.spaceId,
+    ...(fence ? { spaceIds: fence } : {}),
     taskId: input.taskId,
     limit,
   })
@@ -129,7 +143,9 @@ export const runKbSearchTool = async (
   const provider = createNativeKnowledgeProvider(context.prisma)
   const readableHits = (
     await Promise.all(result.data.map(async (hit) => {
-      if (!emailReplyKnowledgePageAllowed(context, hit.page)) return null
+      if (!websiteChatSpaceAllowed(context, hit.page.spaceId) || !emailReplyKnowledgePageAllowed(context, hit.page)) {
+        return null
+      }
       const space = await provider.getSpace(organizationId, hit.page.spaceId)
       if (!space || !emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)) return null
       const page = await readableKnowledgePage(provider, hit.page, disclosureViewer, publishedOnly)
@@ -288,7 +304,7 @@ const runKbListByTaskTool = async (
       space = await provider.getSpace(organizationId, page.spaceId)
       spaceCache.set(page.spaceId, space)
     }
-    if (space && emailReplyKnowledgeSpaceAllowed(context, space)
+    if (space && websiteChatSpaceAllowed(context, space.id) && emailReplyKnowledgeSpaceAllowed(context, space)
       && canReadSpace(space, viewer) && emailReplyKnowledgePageAllowed(context, page)) {
       const readable = await readableKnowledgePage(provider, page, disclosureViewer, publishedOnly)
       if (readable && (!context.runContext?.emailTriggerReply || readable.publishedVersion
@@ -328,6 +344,10 @@ export const runKbListTool = async (
   context: BuiltinToolRuntimeContext,
   input: { spaceId?: string; taskId?: string; publishedOnly?: boolean },
 ): Promise<ToolExecutionResult> => {
+  const inputSummary = input.taskId ? `taskId=${input.taskId}` : input.spaceId ? `spaceId=${input.spaceId}` : 'spaces'
+  const outsideFolders = websiteChatHasNoFolders(context) ? NO_FOLDERS_ON_THIS_CHANNEL
+    : input.spaceId && !input.taskId ? websiteChatSpaceRefusal(context, input.spaceId) : null
+  if (outsideFolders) return { inputSummary, outputPreview: outsideFolders, toolName: 'kb_list' }
   const organizationId = String(context.channel.organizationId)
   const provider = createNativeKnowledgeProvider(context.prisma)
   const { disclosureViewer, viewer, reviewedInstructionAgentIds } = await resolveKnowledgeAccessViewers(context)
@@ -346,14 +366,19 @@ export const runKbListTool = async (
     if (scope && !scope.projectId) {
       return { inputSummary: 'spaces', outputPreview: 'No additional project documents were reviewed.', toolName: 'kb_list' }
     }
-    const result = await provider.listSpaces({
-      includePersonal: !scope,
-      ...(scope ? { projectId: scope.projectId, excludeAgentOwned: true } : {}),
-      limit: MAX_LIST_SPACES,
-      organizationId,
-      viewer,
-    })
-    const spaces = result.data.filter(space => emailReplyKnowledgeSpaceAllowed(context, space))
+    // A website visitor's wake lists its channel's folders, and only the ones it may read.
+    const fence = websiteChatAnswerSpaceIds(context)
+    const candidates = fence
+      ? (await Promise.all(fence.map((id) => provider.getSpace(organizationId, id))))
+        .filter((space): space is KnowledgeSpaceRecord => space !== null && canReadSpace(space, viewer))
+      : (await provider.listSpaces({
+        includePersonal: !scope,
+        ...(scope ? { projectId: scope.projectId, excludeAgentOwned: true } : {}),
+        limit: MAX_LIST_SPACES,
+        organizationId,
+        viewer,
+      })).data
+    const spaces = candidates.filter(space => emailReplyKnowledgeSpaceAllowed(context, space))
     if (spaces.length === 0) {
       return {
         inputSummary: 'spaces',
