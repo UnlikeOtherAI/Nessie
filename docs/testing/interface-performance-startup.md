@@ -215,6 +215,13 @@ typecheck and dependency gates. It invokes Vite's normal production API with a
 read-only `generateBundle` observer. `startup-modules.json` ranks tree-shaken,
 pre-minification module lengths and records static/dynamic chunk edges. Those
 module lengths are a cost ranking, not independently attributable gzip bytes.
+`remaining-startup-cost.js --module-audit ABSOLUTE/startup-modules.json
+--build-manifest ABSOLUTE/bundle.json --product-revision BUILT_SHA --evidence
+ABSOLUTE_DIRECTORY` analyzes saved normal-build metadata without rebuilding.
+It hashes both inputs, separates static output sizes from module rankings,
+lists the six selected catalog chunks and measures the complete product-pinned
+fallback JSON in isolation. That isolated gzip is neither an additive piece of
+the entry nor a claimed namespace-splitting saving.
 
 ## Recorded evidence and limits
 
