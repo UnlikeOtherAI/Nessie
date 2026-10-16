@@ -58,6 +58,14 @@ export const RATE_LIMIT_BUCKETS = {
   // authenticated, so it is limited per account as well as per IP.
   voiceTranscriptionIp: 'voice.transcription.ip',
   voiceTranscriptionAccount: 'voice.transcription.account',
+  // Newsletter signup forms are handler-applied: the submit answers a refusal
+  // in the form's own words, with 200, as the embed script expects.
+  newsletterSubscribeIp: 'newsletter.subscribe.ip',
+  newsletterSubscribeForm: 'newsletter.subscribe.form',
+  newsletterSignupAddress: 'newsletter.signup.address',
+  newsletterSubscribePlainIp: 'newsletter.subscribe.plain_ip',
+  newsletterSignupAddressDay: 'newsletter.signup.address_day',
+  newsletterChallengeIp: 'newsletter.challenge.ip',
 } as const
 
 export type RateLimitBucketName = keyof typeof RATE_LIMIT_BUCKETS

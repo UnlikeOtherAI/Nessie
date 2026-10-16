@@ -1,8 +1,8 @@
 import type { SecretResolver } from '@nessie/mcp-manage'
 import type { CommsCrmAuthority, PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, CommsCustomerKey, CommsCustomerSummary } from '@nessie/schemas'
+import type { AuthorizedActionContext, CommsCustomerKey } from '@nessie/schemas'
 
-import { CustomerProviderError, type CustomerProvider } from '../customer-provider.js'
+import { CustomerProviderError, type CustomerProvider, type CustomerRecord } from '../customer-provider.js'
 import {
   customerViewer,
   resolveCustomerProvider,
@@ -19,7 +19,7 @@ import {
  */
 
 export type ContactRecordRead =
-  | { status: 'ready'; record: CommsCustomerSummary }
+  | { status: 'ready'; record: CustomerRecord }
   | { status: 'restricted' }
   | { status: 'unavailable'; reason: 'UNAVAILABLE' | 'UPSTREAM_ERROR' | 'INVALID_RESPONSE' }
 

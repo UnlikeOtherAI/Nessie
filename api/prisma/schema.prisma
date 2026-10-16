@@ -14230,6 +14230,11 @@ model NewsletterSettings {
   picturesSpaceId      String?  @map("pictures_space_id") @db.Uuid
   picturesFolderPageId String?  @map("pictures_folder_page_id") @db.Uuid
   postalAddress        String   @default("") @map("postal_address")
+  /// The team's own managed challenge for its forms: turnstile | hcaptcha; the CHECK constraint is the vocabulary.
+  challengeProvider    String?  @map("challenge_provider")
+  challengeSiteKey     String?  @map("challenge_site_key")
+  /// The provider's secret, by reference into the sealed secret store; never read back to anybody.
+  challengeSecretRef   String?  @map("challenge_secret_ref")
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
 
@@ -14301,6 +14306,14 @@ model NewsletterSignupForm {
   successMessage     String   @default("") @map("success_message")
   /// Where the confirmation link lands; null for Nessie's own page.
   redirectUrl        String?  @map("redirect_url")
+  /// Whether the team's managed challenge stands before the button.
+  challenge          Boolean  @default(false)
+  /// Whether the installed form is listed under Clients › Channels; off by default.
+  channel            Boolean  @default(false)
+  /// Where the snippet has run on a real page: first and last seen, and up to twenty origins newest first.
+  installedFirstSeenAt DateTime? @map("installed_first_seen_at")
+  installedLastSeenAt  DateTime? @map("installed_last_seen_at")
+  installedOrigins     String[]  @default([]) @map("installed_origins")
   createdByUserId    String?  @map("created_by_user_id") @db.Uuid
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
@@ -14345,8 +14358,10 @@ model NewsletterSignup {
   addedByUserId      String?   @map("added_by_user_id") @db.Uuid
   authorityId        String?   @map("authority_id") @db.Uuid
   providerRecordId   String?   @map("provider_record_id")
-  /// approvalRequired | denied | invalid | noList, while `blocked`.
+  /// approvalRequired | denied | duplicate | invalid | noList | unavailable, while `blocked`.
   blockedCode        String?   @map("blocked_code")
+  /// What the intake noticed (disposable | fast | repeated), for the person reading the list; never a refusal.
+  flags              String[]  @default([])
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
@@ -14360,4 +14375,17 @@ model NewsletterSignup {
   @@index([teamId, email])
   @@index([state, createdAt])
   @@map("newsletter_signups")
+}
+
+/// A proof-of-work challenge a public form's submit spent, by the challenge's
+/// own signature: one spent is refused the next time, until it would have
+/// expired anyway and the sweep forgets it. No form is named: every public
+/// form spends challenges from the one table.
+model PublicFormChallenge {
+  signature String   @id
+  expiresAt DateTime @map("expires_at")
+  usedAt    DateTime @default(now()) @map("used_at")
+
+  @@index([expiresAt])
+  @@map("public_form_challenges")
 }
