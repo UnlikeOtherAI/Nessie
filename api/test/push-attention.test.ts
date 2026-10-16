@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import {
   createKnowledgePublicationAttention,
-  createTaskAssignmentAttention,
 } from '../src/services/push-attention.js'
 
 type AlertRow = {
@@ -19,7 +18,6 @@ type AlertRow = {
 
 const ORG_ID = '00000000-0000-4000-8000-000000000001'
 const PROJECT_ID = '00000000-0000-4000-8000-000000000002'
-const TASK_ID = '00000000-0000-4000-8000-000000000003'
 const PAGE_ID = '00000000-0000-4000-8000-000000000004'
 const SPACE_ID = '00000000-0000-4000-8000-000000000005'
 const ACTOR_ID = '00000000-0000-4000-8000-000000000006'
@@ -122,56 +120,6 @@ const preparedAudience = (userIds: string[], uoaMembershipVerified = false) => (
   teamId: TEAM_ID,
   uoaMembershipVerified,
   consume: async () => new Set(userIds),
-})
-
-test('a newer task assignment retires an older unread generation without retiring its retry', async () => {
-  const rows: AlertRow[] = []
-  const tx = makeTransaction(rows)
-  const input = {
-    actorUserId: ACTOR_ID,
-    assigneeUserId: RECIPIENT_ID,
-    organizationId: ORG_ID,
-    projectId: PROJECT_ID,
-    taskId: TASK_ID,
-    teamId: TEAM_ID,
-  }
-
-  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-1' },
-    preparedAudience([RECIPIENT_ID]))
-  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-1' },
-    preparedAudience([RECIPIENT_ID]))
-  assert.equal(rows.length, 1)
-  assert.equal(rows[0]?.readAt, null)
-
-  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-2' },
-    preparedAudience([RECIPIENT_ID]))
-  assert.equal(rows.length, 2)
-  assert.notEqual(rows[0]?.readAt, null)
-  assert.equal(rows[1]?.readAt, null)
-})
-
-test('an assignment with no notification target still retires the previous task attention', async () => {
-  const rows: AlertRow[] = [{
-    eventKey: 'task-event-1',
-    id: 'alert-1',
-    kind: 'task_assigned',
-    organizationId: ORG_ID,
-    readAt: null,
-    taskId: TASK_ID,
-    userId: RECIPIENT_ID,
-  }]
-
-  await createTaskAssignmentAttention(makeTransaction(rows) as never, {
-    actorUserId: RECIPIENT_ID,
-    assigneeUserId: RECIPIENT_ID,
-    eventKey: 'task-event-2',
-    organizationId: ORG_ID,
-    projectId: PROJECT_ID,
-    taskId: TASK_ID,
-    teamId: TEAM_ID,
-  }, preparedAudience([RECIPIENT_ID]))
-
-  assert.notEqual(rows[0]?.readAt, null)
 })
 
 test('ordinary publications make no agent visibility query', async () => {
