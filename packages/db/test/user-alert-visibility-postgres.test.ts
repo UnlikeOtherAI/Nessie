@@ -61,6 +61,61 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
   assert.equal(await prisma.userAlert.count({ where }), 0)
 })
 
+runDatabaseTest('a verified bound alert reader does not require a mirrored organization member', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const externalOrgId = `uoa-alert-org-${suffix}`
+  const externalTeamId = `uoa-alert-team-${suffix}`
+  const organization = await prisma.organization.create({
+    data: { externalOrgId, name: `bound alert ${suffix}` },
+  })
+  const user = await prisma.user.create({
+    data: { displayName: 'Bound invitee', email: `bound-alert-${suffix}@example.test` },
+  })
+  const project = await prisma.project.create({ data: { name: `anchor ${suffix}`, organizationId: organization.id } })
+  const team = await prisma.team.create({
+    data: { externalOrgId, externalTeamId, name: null, projectId: project.id },
+  })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.userAlert.create({
+    data: {
+      eventKey: `team-invite:${suffix}`,
+      kind: 'team_invitation',
+      metadata: { inviteId: `invite-${suffix}`, organizationId: externalOrgId, teamId: externalTeamId },
+      organizationId: organization.id,
+      userId: user.id,
+    },
+  })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
+
+  const input = {
+    organizationId: organization.id,
+    teamId: team.id,
+    userId: user.id,
+    currentAuthority: {
+      kind: 'uoa' as const,
+      organizationId: organization.id,
+      userId: user.id,
+      selectedTeamId: team.id,
+      selectedExternalTeamId: externalTeamId,
+      teamIds: [externalTeamId],
+      localTeamIds: [team.id],
+      organizationRole: 'member',
+    },
+  }
+  assert.equal(await prisma.organizationMember.count({
+    where: { organizationId: organization.id, userId: user.id },
+  }), 0)
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere(input) }), 1)
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ ...input,
+    currentAuthority: { ...input.currentAuthority, selectedTeamId: randomUUID() },
+  }) }), 0, 'a live decision from another selected team cannot be reused')
+})
+
 runDatabaseTest('local inference health remains private to the current host custodian', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()

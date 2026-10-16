@@ -11,7 +11,7 @@ import {
 import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
-  currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
+  AnnouncementMembershipDeniedError, currentAnnouncementAudience, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
 import { teamPersonNames } from '../services/team-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
@@ -43,13 +43,16 @@ export const registerAlertRoutes = (
       limit = parsed
     }
 
-    let currentTeamIds: string[]
+    let audience: Awaited<ReturnType<typeof currentAnnouncementAudience>>
     try {
       await materializeAnnouncementAlerts(prisma, actorContext)
-      currentTeamIds = await currentAnnouncementTeamIds(prisma, actorContext)
+      audience = await currentAnnouncementAudience(prisma, actorContext)
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
+      }
+      if (error instanceof AnnouncementMembershipDeniedError) {
+        return sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'This team access is unavailable.')
       }
       throw error
     }
@@ -60,7 +63,8 @@ export const registerAlertRoutes = (
         userId: actorContext.actor.actorId,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       }),
-      currentTeamIds,
+      currentTeamIds: audience.teamIds,
+      currentAuthority: audience.currentAuthority,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
@@ -77,18 +81,22 @@ export const registerAlertRoutes = (
   app.get('/api/alerts/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    let currentTeamIds: string[]
+    let audience: Awaited<ReturnType<typeof currentAnnouncementAudience>>
     try {
       await materializeAnnouncementAlerts(prisma, actorContext)
-      currentTeamIds = await currentAnnouncementTeamIds(prisma, actorContext)
+      audience = await currentAnnouncementAudience(prisma, actorContext)
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
       }
+      if (error instanceof AnnouncementMembershipDeniedError) {
+        return sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'This team access is unavailable.')
+      }
       throw error
     }
     const summary = await getAttentionSummary(prisma, {
-      currentTeamIds,
+      currentTeamIds: audience.teamIds,
+      currentAuthority: audience.currentAuthority,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
@@ -109,17 +117,21 @@ export const registerAlertRoutes = (
 
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
-    let currentTeamIds: string[]
+    let audience: Awaited<ReturnType<typeof currentAnnouncementAudience>>
     try {
-      currentTeamIds = await currentAnnouncementTeamIds(prisma, actorContext)
+      audience = await currentAnnouncementAudience(prisma, actorContext)
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
       }
+      if (error instanceof AnnouncementMembershipDeniedError) {
+        return sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'This team access is unavailable.')
+      }
       throw error
     }
     const result = await markUserAlertsRead(prisma, {
-      currentTeamIds,
+      currentTeamIds: audience.teamIds,
+      currentAuthority: audience.currentAuthority,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId,

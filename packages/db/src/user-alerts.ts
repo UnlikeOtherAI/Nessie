@@ -10,6 +10,53 @@ import {
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
+/** Current request authority, projected from one canonical live UOA result by the API. */
+export type UserAlertCurrentAuthority = Readonly<{
+  kind: 'uoa'
+  organizationId: string
+  userId: string
+  selectedTeamId: string | null
+  selectedExternalTeamId: string | null
+  teamIds: readonly string[]
+  localTeamIds: readonly string[]
+  organizationRole: string
+}>
+
+type UserAlertVisibilityInput = {
+  organizationId: string
+  teamId?: string
+  userId: string
+  currentAuthority?: UserAlertCurrentAuthority
+}
+
+const emptyAlertAudience: Prisma.UserAlertWhereInput = { userId: { in: [] } }
+
+const authorityMatchesAlertReader = (input: UserAlertVisibilityInput): boolean => {
+  const authority = input.currentAuthority
+  if (!authority) return true
+  return authority.kind === 'uoa'
+    && authority.organizationId === input.organizationId
+    && authority.userId === input.userId
+    && (input.teamId === undefined
+      ? authority.selectedTeamId === null
+      : authority.selectedTeamId === input.teamId
+        && authority.selectedExternalTeamId !== null
+        && authority.teamIds.includes(authority.selectedExternalTeamId))
+}
+
+const organizationAdminRecipientWhere = (
+  input: UserAlertVisibilityInput,
+): Prisma.UserAlertWhereInput => {
+  if (input.currentAuthority) {
+    return ['owner', 'admin'].includes(input.currentAuthority.organizationRole)
+      ? { userId: input.userId }
+      : emptyAlertAudience
+  }
+  return { user: { organizationMembers: { some: {
+    deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] },
+  } } } }
+}
+
 /**
  * The pause each conversation reason of a `clients_attention` alert stands
  * for, as `CommsConversation.automationPausedReason` records it: an agent's
@@ -41,8 +88,7 @@ const clientsConversationStillPaused = (
  * source. Every list, count, read, and delivery caller uses this predicate so
  * revoked access and superseded work leave no stale attention behind.
  */
-export const visibleUserAlertWhere = (input: {
-  organizationId: string
+export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
   /**
    * The reader's selected team. A mention, an assigned ticket or a workflow
    * approval of another team is not in this team's inbox. Absent only for the
@@ -51,15 +97,15 @@ export const visibleUserAlertWhere = (input: {
    * surfaces only for a space in it (docs/standards/team-model.md).
    */
   teamId?: string
-  userId: string
 }): Prisma.UserAlertWhereInput => ({
+  ...(authorityMatchesAlertReader(input) ? {} : emptyAlertAudience),
   organizationId: input.organizationId,
   userId: input.userId,
-  user: {
+  ...(input.currentAuthority ? {} : { user: {
     organizationMembers: {
       some: { deactivatedAt: null, organizationId: input.organizationId },
     },
-  },
+  } }),
   OR: [
     {
       kind: 'task_set_health',
@@ -71,8 +117,8 @@ export const visibleUserAlertWhere = (input: {
     {
       // A mention surfaces while its recipient can read the room: as a member,
       // or — for an open channel (public, not a DM, not a system conversation)
-      // — as any active member of the organisation, which the outer clause
-      // already requires. A private channel's alert to a non-member never
+      // — as any current member of the organisation, which the outer clause
+      // establishes from local membership or fresh UOA admission. A private channel's alert to a non-member never
       // surfaces, even if one were written.
       kind: 'mention',
       channel: {
@@ -95,7 +141,11 @@ export const visibleUserAlertWhere = (input: {
       kind: 'task_assigned',
       task: {
         is: {
-          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+          ...(input.teamId
+            ? { AND: [taskInTeamWhere(input.teamId)] }
+            : input.currentAuthority
+              ? { AND: [{ OR: input.currentAuthority.localTeamIds.map(taskInTeamWhere) }] }
+              : {}),
           archivedAt: null,
           assigneeUserId: input.userId,
           organizationId: input.organizationId,
@@ -109,7 +159,7 @@ export const visibleUserAlertWhere = (input: {
       // exactly as the other kinds revalidate their resource: once somebody
       // repairs it the alert stops surfacing, the same way a completed task's
       // does. Deletion is handled by the FK cascade, and the outer clause
-      // already scopes the recipient to an active membership of the alert's
+      // scopes the recipient to an active local membership or matching live UOA audience of the alert's
       // organisation.
       kind: 'trigger_health',
       trigger: {
@@ -144,13 +194,7 @@ export const visibleUserAlertWhere = (input: {
             },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -163,13 +207,7 @@ export const visibleUserAlertWhere = (input: {
       kind: 'budget_alert',
       AND: [
         { budgetAlert: { is: { organizationId: input.organizationId } } },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -185,13 +223,7 @@ export const visibleUserAlertWhere = (input: {
             is: { enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm' },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -212,13 +244,7 @@ export const visibleUserAlertWhere = (input: {
             },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -239,17 +265,7 @@ export const visibleUserAlertWhere = (input: {
         // Repair permission is live, not something the alert remembered when
         // it was created. A demoted administrator must not retain a durable
         // doorway into a rule they can no longer re-authorize.
-        {
-          user: {
-            organizationMembers: {
-              some: {
-                deactivatedAt: null,
-                organizationId: input.organizationId,
-                role: { in: ['owner', 'admin'] },
-              },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
@@ -290,23 +306,7 @@ export const visibleUserAlertWhere = (input: {
         { workflowRun: { is: { status: 'failed' } } },
         {
           OR: [
-            {
-              workflowRun: {
-                is: {
-                  organization: {
-                    is: {
-                      members: {
-                        some: {
-                          deactivatedAt: null,
-                          role: { in: ['owner', 'admin'] },
-                          userId: input.userId,
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
+            organizationAdminRecipientWhere(input),
             {
               workflowRun: {
                 is: {
@@ -349,7 +349,7 @@ export const visibleUserAlertWhere = (input: {
       // Invitations live in UOA, so there is no local relation to revalidate.
       // Every verified /org/me read at login and token rotation reconciles
       // these rows, and acceptance deletes one immediately. The outer user
-      // membership clause still requires an active membership in whichever
+      // scope still requires an active local member or a matching current UOA audience in whichever
       // organisation currently owns the recipient's bell.
       kind: 'team_invitation',
     },
@@ -361,7 +361,12 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: 'published',
           space: {
-            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? NO_SELECTED_TEAM_ID }),
+            is: input.teamId
+              ? visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId })
+              : input.currentAuthority
+                ? { OR: input.currentAuthority.localTeamIds.map((teamId) =>
+                  visibleKnowledgeSpaceWhere({ ...input, teamId })) }
+                : visibleKnowledgeSpaceWhere({ ...input, teamId: NO_SELECTED_TEAM_ID }),
           },
         },
       },
@@ -467,13 +472,7 @@ export const visibleUserAlertWhere = (input: {
       kind: 'sms_application_decision',
       AND: [
         { smsApplication: { is: { business: { is: { organizationId: input.organizationId } } } } },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        organizationAdminRecipientWhere(input),
       ],
     },
     {
