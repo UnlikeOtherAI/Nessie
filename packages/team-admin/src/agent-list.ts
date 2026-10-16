@@ -1,11 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord,
+  type UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   buildAccessibleChannelWhere,
   mapAgentRecord,
 } from './agent-record.js'
+import { resolveAgentOwnerProfiles } from './agent-owner-read.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
@@ -39,6 +41,7 @@ export type AgentEntitlementScope = {
    * lists are that team's (docs/standards/team-model.md).
    */
   teamId: string
+  uoaIdentity?: UoaSessionIdentity
   userId: string
 }
 
@@ -129,6 +132,21 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
   } satisfies Prisma.AgentInclude
 }
 
+const mapAgentRecords = async (
+  prisma: PrismaClient,
+  rows: Parameters<typeof mapAgentRecord>[0][],
+  scope: AgentEntitlementScope,
+): Promise<AgentRecord[]> => {
+  const owners = await resolveAgentOwnerProfiles(prisma, {
+    organizationId: scope.organizationId,
+    ownerUserIds: rows.flatMap((row) => row.ownerUserId ? [row.ownerUserId] : []),
+    teamId: scope.teamId,
+    ...(scope.uoaIdentity ? { uoaIdentity: scope.uoaIdentity } : {}),
+  })
+  return rows.map((row) => mapAgentRecord(row,
+    row.ownerUserId ? owners.get(row.ownerUserId) : null))
+}
+
 export const listAgentsForUser = async (
   prisma: PrismaClient,
   userId: string,
@@ -136,12 +154,14 @@ export const listAgentsForUser = async (
   teamId: string,
   includeUnbound: boolean,
   includeSystemManaged = false,
+  uoaIdentity?: UoaSessionIdentity,
 ): Promise<AgentRecord[]> => {
   const scope: AgentEntitlementScope = {
     includeSystemManaged,
     includeUnbound,
     organizationId,
     teamId,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
     userId,
   }
   const agents = await prisma.agent.findMany({
@@ -150,7 +170,7 @@ export const listAgentsForUser = async (
     orderBy: { createdAt: 'asc' },
   })
 
-  return agents.map(mapAgentRecord)
+  return mapAgentRecords(prisma, agents, scope)
 }
 
 /**
@@ -167,7 +187,7 @@ export const findEntitledAgent = async (
     where: { ...buildAgentEntitlementWhere(scope), id: agentId },
     include: agentEntitlementInclude(scope),
   })
-  return agent ? mapAgentRecord(agent) : null
+  return agent ? (await mapAgentRecords(prisma, [agent], scope))[0] ?? null : null
 }
 
 /** The index is bounded; full selector catalogues keep using listAgentsForUser. */
@@ -196,5 +216,5 @@ export const listAgentsPage = async (
       take: limit + 1, orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { meta: page.meta, data: page.data.map(mapAgentRecord) }
+  return { meta: page.meta, data: await mapAgentRecords(prisma, page.data, scope) }
 }

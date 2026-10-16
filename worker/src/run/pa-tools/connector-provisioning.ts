@@ -283,7 +283,7 @@ export const runConnectorAuthorizeTool = async (
     ctx.userId,
     instance,
     selectedTeamIdOf(ctx.actorContext.tenant),
-    ctx.access.role,
+    ctx.actorContext.actionContext.uoaIdentity,
   )
   if (!allowed) {
     return {

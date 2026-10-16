@@ -12,6 +12,7 @@ import { isAgentStoreReviewer, type AgentStoreDeps } from '../authority.js'
 import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from '../catalogue/items.js'
 import { presentSubmissionListing, submissionAvatarPath } from '../catalogue/presenter.js'
 import { AgentStoreError } from '../errors.js'
+import { listDomainBackendOrganizationPeopleWithNames } from '../notification-recipients.js'
 import {
   FINDING_DECISION_SELECT,
   FINDING_ITEM_SELECT,
@@ -56,7 +57,7 @@ const SUBMISSION_SELECT = {
   counts: true,
   description: true,
   id: true,
-  listing: { select: { id: true, organization: { select: { name: true } }, slug: true, status: true } },
+  listing: { select: { id: true, organization: { select: { id: true, name: true } }, slug: true, status: true } },
   name: true,
   number: true,
   publishedAt: true,
@@ -78,16 +79,31 @@ const submittedAtOf = (row: { submittedAt: Date | null }): string => {
   return row.submittedAt.toISOString()
 }
 
-/** Who sent each, by their name now: a person is named from their record when read, never stored. */
-const senderNames = async (prisma: PrismaClient, rows: readonly SubmissionRow[]): Promise<Map<string, string | null>> => {
-  const ids = [...new Set(rows.flatMap((row) => row.submittedByUserId ?? []))]
-  if (ids.length === 0) return new Map()
-  const users = await prisma.user.findMany({ select: { displayName: true, id: true }, where: { id: { in: ids } } })
-  return new Map(users.map((user) => [user.id, user.displayName]))
+/** Who sent each, by their current identity: bound names come from UOA's backend roster. */
+const senderNames = async (
+  prisma: PrismaClient,
+  rows: readonly SubmissionRow[],
+): Promise<Map<string, string | null>> => {
+  const byOrganization = new Map<string, Set<string>>()
+  for (const row of rows) {
+    if (!row.submittedByUserId) continue
+    const ids = byOrganization.get(row.listing.organization.id) ?? new Set<string>()
+    ids.add(row.submittedByUserId)
+    byOrganization.set(row.listing.organization.id, ids)
+  }
+  const names = new Map<string, string | null>()
+  await Promise.all([...byOrganization].map(async ([organizationId, userIds]) => {
+    const people = await listDomainBackendOrganizationPeopleWithNames(prisma, {
+      organizationId, userIds: [...userIds],
+    })
+    for (const person of people) names.set(`${organizationId}:${person.userId}`, person.displayName)
+  }))
+  return names
 }
 
 const senderOf = (names: ReadonlyMap<string, string | null>, row: SubmissionRow): string | null =>
-  (row.submittedByUserId ? names.get(row.submittedByUserId) : undefined) ?? null
+  (row.submittedByUserId
+    ? names.get(`${row.listing.organization.id}:${row.submittedByUserId}`) : undefined) ?? null
 
 const keptCountOf = async (prisma: PrismaClient, row: SubmissionRow): Promise<number> => {
   const [items, decisions] = await Promise.all([

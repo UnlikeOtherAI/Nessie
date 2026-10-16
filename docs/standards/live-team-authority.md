@@ -39,6 +39,16 @@ creation, then rechecks that the local team and organization bindings did not
 change inside the write transaction. Genuinely unbound installs retain their
 local organization and team membership rules.
 
+Agent owner labels and lifecycle state follow the same boundary. Lists and
+details resolve owners from the selected team's current UOA roster in bound
+mode, and from `OrganizationMember` plus `User` only in a genuine local
+install. A bound owner missing from the live team is unknown; local profile
+rows cannot make that person active or supply a display name. Write responses
+that include an owner hydrate after their database transaction ends. Agent
+Store review is a distinct server-owned read: it uses the configured
+domain-backend organization roster and joins existing principal references,
+never a borrowed reviewer identity or a local profile in bound organizations.
+
 ## Background notification recipients
 
 Machine-generated notices use the configured read-only UOA domain-backend mode
