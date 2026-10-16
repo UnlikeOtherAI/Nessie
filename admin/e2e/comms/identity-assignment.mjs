@@ -393,7 +393,7 @@ const run = async () => {
         assert.equal(await create.getByLabel(/^Name\s*\*?$/).inputValue(), 'Casey Morgan',
           'The new person is named after the contact')
         await capture(creator.page, '36-create-person-desktop')
-        await create.getByRole('button', { name: 'Add contact', exact: true }).click()
+        await create.getByRole('button', { name: 'Create a person', exact: true }).click()
         await onPersonPage(creator.page, creating, 'created-business')
         assert.deepEqual(creating.writes.map((write) =>
           [write.id, write.body.target?.kind, write.body.target?.recordId]),

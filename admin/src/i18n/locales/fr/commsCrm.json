@@ -1096,6 +1096,7 @@
     "linkToPerson": "Associer à une personne",
     "createPerson": "Créer une personne",
     "createTitle": "Créer une personne",
+    "creating": "Création…",
     "createLead": "Les e-mails et numéros de ce contact sont associés à la nouvelle personne.",
     "linking": "Association des e-mails et numéros à {{name}}…",
     "linkFailed": "{{name}} est maintenant dans votre CRM, mais les e-mails et numéros de ce contact n’ont pas été associés. Utilisez Associer à une personne pour réessayer.",
