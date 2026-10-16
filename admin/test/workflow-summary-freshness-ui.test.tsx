@@ -104,8 +104,10 @@ test('active workflow pages refresh one bounded read, pause with their layer and
       await render(true)
       await stopped()
       status = 'completed'
+      const coveredReads = reads()
       await render(false)
       await settle(() => current.items[0]?.latestRun?.status === 'completed')
+      assert.equal(reads(), coveredReads + 1, 'reveal refreshes only its one bounded owning page')
       await stopped()
       for (const terminal of ['failed', 'cancelled'] as const) {
         status = terminal
