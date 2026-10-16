@@ -305,12 +305,16 @@ test('Fastify constructor failure releases the internally owned context', async 
 test('the real embedded worker stop leaves its API-owned Prisma client usable', {
   skip: !process.env.DATABASE_URL,
 }, async () => {
-  const keys = ['NESSIE_MODE', 'NESSIE_AUTH_SECRET', 'NESSIE_DB_URL', 'NESSIE_STORAGE_PROVIDER']
+  const keys = [
+    'NESSIE_MODE', 'NESSIE_AUTH_SECRET', 'NESSIE_DB_URL', 'NESSIE_STORAGE_PROVIDER',
+    'OPENAI_API_KEY', 'OPENAI_CHAT_API_KEY',
+  ]
   const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]))
   process.env.NESSIE_MODE = 'local'
   process.env.NESSIE_AUTH_SECRET = 'embedded-worker-lifecycle-test-secret'
   process.env.NESSIE_DB_URL = process.env.DATABASE_URL
   process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+  process.env.OPENAI_API_KEY = 'embedded-worker-lifecycle-test-key'
   const context = createServerContext()
   let stop: (() => Promise<void>) | undefined
   let restoreDisconnect: (() => void) | undefined
