@@ -121,6 +121,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     enabled: Boolean(selectedTemplateId),
     params: { workflowTemplateId: selectedTemplateId },
     paramPrefix: 'installations-',
+    scope: selectedTemplateId,
     path: '/api/workflow-installations',
     queryKey: workflowKeys.installationLists,
   })

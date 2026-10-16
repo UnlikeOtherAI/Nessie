@@ -101,6 +101,8 @@ and neither changes the displayed list page or its count.
 The template's owning installation footer must also reach all 137 siblings,
 show the admitted total rather than the first-page size, preserve an explicit
 installation selection, and keep the last page on reload.
+The existing list `scope` binds that cursor to its selected template; switching
+templates cannot carry the previous template's boundary into the next list.
 
 The API summary test records route/service counts, payload bytes and a real SQL
 plan; its explicit former-reader loop is not a browser latency comparison.
@@ -154,6 +156,16 @@ undefined/absent properties and JSON Date semantics retain the existing hash
 behavior. The mounted HTTP regression records the actual hook's two-to-one
 request reduction. The standalone driver retains the former serialization as
 an explicit control and records the candidate separately.
+
+F36 retains the intentional protocols. Conversation history continues through
+the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
+its scroll/older-message behavior. CRM lifecycle contacts pass the provider's
+opaque cursor through `listLifecycleContacts` in
+`api/src/services/comms/contacts/list.ts`; local offsets do not replace it.
+Collection changes/deltas are synchronization checkpoints with their owning
+revision, deletion and reset contracts, rather than user-visible page positions.
+The strict continuation validator is limited to the explicitly named whole-set
+inventory readers above. It is not applied to history or delta protocols.
 
 For this run the dedicated database is `nessie_interface_perf_20261016_09`,
 API/admin ports are 6044/6045, and durable evidence belongs under
