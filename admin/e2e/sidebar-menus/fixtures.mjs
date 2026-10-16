@@ -478,7 +478,7 @@ export const createSidebarMenuFixtures = ({
     }
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
 
-    const listed = /^\/api\/agents\/([^/]+)\/conversations$/u.exec(path)
+    const listed = /^\/api\/agents\/([^/]+)\/(?:conversations|conversation-summaries)$/u.exec(path)
     if (listed) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
