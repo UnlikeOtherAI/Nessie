@@ -83,12 +83,15 @@ const resolveBudgetScope = async (
       },
     })
     if (!project) throw new Error('Budget project is missing from its organization.')
-    const anchorTeam = project.teams.find((team) => Boolean(
+    const teamId = project.teamId ?? (project.teams.length === 1 ? project.teams[0]?.id : undefined)
+    if (!teamId) throw new Error('Budget project has no owning team.')
+    if (!project.teamId && project.teams.length > 1) {
+      throw new Error('Budget project has more than one possible owning team.')
+    }
+    const boundHierarchy = project.teams.some((team) => Boolean(
       project.organization.externalOrgId || team.externalOrgId || team.externalTeamId,
     ))
-    const teamId = project.teamId ?? anchorTeam?.id
-    if (!teamId) throw new Error('Budget project has no owning team.')
-    return { teamId, boundHierarchy: Boolean(anchorTeam) }
+    return { teamId, boundHierarchy }
   }
   const organization = await prisma.organization.findUnique({
     where: { id: payload.organizationId }, select: { externalOrgId: true },

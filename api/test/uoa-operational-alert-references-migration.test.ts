@@ -63,6 +63,9 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   const localProject = randomUUID()
   const ruleId = randomUUID()
   const domainId = randomUUID()
+  const localTeamId = randomUUID()
+  const localRuleId = randomUUID()
+  const localDomainId = randomUUID()
   await client.query(`
     INSERT INTO organizations (id, name, external_org_id, updated_at)
     VALUES ($1, NULL, 'uoa-org-1', now()), ($2, 'Local org', NULL, now())`, [boundOrg, localOrg])
@@ -71,7 +74,9 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   ])
   await client.query(`
     INSERT INTO projects (id, name, organization_id, updated_at)
-    VALUES ($1, NULL, $2, now()), ($3, 'Nessie project', $2, now())`, [boundProject, boundOrg, localProject])
+    VALUES ($1, NULL, $2, now()), ($3, 'Nessie project', $4, now())`, [
+    boundProject, boundOrg, localProject, localOrg,
+  ])
   await client.query(`
     INSERT INTO teams (id, name, project_id, external_org_id, external_team_id, updated_at)
     VALUES ($1, NULL, $2, 'uoa-org-1', 'uoa-team-1', now())`, [boundTeam, boundProject])
@@ -84,13 +89,43 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
       (id, domain_id, team_id, created_scope, authorized_by_uoa_sub, authorized_token_version,
        authorized_team_id, authorized_at)
     VALUES ($1, $2, $3, 'organization', 'uoa-admin', 1, 'uoa-team-1', now())`, [ruleId, domainId, boundTeam])
+  await client.query(`
+    INSERT INTO teams (id, name, project_id, updated_at)
+    VALUES ($1, 'Local team', $2, now())`, [localTeamId, localProject])
+  await client.query(`
+    INSERT INTO automatic_membership_domains
+      (id, organization_id, domain, status, challenge, challenge_issued_at, challenge_expires_at)
+    VALUES ($1, $2, 'local.example.test', 'active', 'local-challenge', now(), now() + interval '1 day')`, [
+    localDomainId, localOrg,
+  ])
+  await client.query(`
+    INSERT INTO automatic_membership_rules
+      (id, domain_id, team_id, created_scope, authorized_by_uoa_sub, authorized_token_version,
+       authorized_team_id, authorized_at)
+    VALUES ($1, $2, $3, 'organization', 'uoa-admin', 1, 'uoa-team-1', now())`, [
+    localRuleId, localDomainId, localTeamId,
+  ])
 
   const healthAlertId = randomUUID()
+  const orphanHealthAlertId = randomUUID()
+  const foreignRuleAlertId = randomUUID()
   await client.query(`
     INSERT INTO user_alerts (id, organization_id, user_id, kind, metadata, read_at, event_key)
     VALUES ($1, $2, $3, 'automatic_membership_health', $4::jsonb, now(), 'health:1')`, [
     healthAlertId, boundOrg, userId,
     JSON.stringify({ ruleId, teamName: 'Copied UOA team', reason: 'Needs repair' }),
+  ])
+  await client.query(`
+    INSERT INTO user_alerts (id, organization_id, user_id, kind, metadata, event_key)
+    VALUES ($1, $2, $3, 'automatic_membership_health', $4::jsonb, 'health:orphan')`, [
+    orphanHealthAlertId, boundOrg, userId, JSON.stringify({ teamName: 'Orphan UOA team' }),
+  ])
+  await client.query(`
+    INSERT INTO user_alerts (id, organization_id, user_id, kind, metadata, event_key)
+    VALUES ($1, $2, $3, 'automatic_membership_health', $4::jsonb, 'health:foreign-rule')`, [
+    foreignRuleAlertId, localOrg, userId, JSON.stringify({
+      ruleId, teamName: 'Local team label', reason: 'Needs repair',
+    }),
   ])
   const queueRows = [
     { scopeType: 'organization', scopeId: boundOrg, organizationId: boundOrg,
@@ -122,6 +157,13 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   assert.deepEqual(alert.rows[0].metadata, { reason: 'Needs repair' })
   assert.equal(alert.rows[0].event_key, 'health:1')
   assert.ok(alert.rows[0].read_at)
+  const orphanAlert = await client.query('SELECT metadata FROM user_alerts WHERE id = $1', [orphanHealthAlertId])
+  assert.deepEqual(orphanAlert.rows[0].metadata, {})
+  const foreignAlert = await client.query(
+    'SELECT automatic_membership_rule_id, metadata FROM user_alerts WHERE id = $1', [foreignRuleAlertId],
+  )
+  assert.equal(foreignAlert.rows[0].automatic_membership_rule_id, null)
+  assert.deepEqual(foreignAlert.rows[0].metadata, { teamName: 'Local team label', reason: 'Needs repair' })
 
   const jobs = await client.query('SELECT id, payload FROM queue_jobs WHERE id = ANY($1::uuid[]) ORDER BY id', [queueIds])
   const byId = new Map(jobs.rows.map((row) => [row.id, row.payload as Record<string, unknown>]))
@@ -160,4 +202,19 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   ])
   const legacyJob = await client.query('SELECT payload FROM queue_jobs WHERE id = $1', [legacyJobId])
   assert.deepEqual(legacyJob.rows[0].payload, byId.get(teamId!))
+  const legacyOrphanTeamJob = { ...queueRows[1], scopeId: randomUUID(), scopeName: 'Old team label' }
+  const legacyOrphanTeamJobId = randomUUID()
+  await client.query('INSERT INTO queue_jobs (id, topic, payload) VALUES ($1, $2, $3::jsonb)', [
+    legacyOrphanTeamJobId, 'budget.alert-dispatch', JSON.stringify(legacyOrphanTeamJob),
+  ])
+  const scrubbedOrphanTeamJob = await client.query('SELECT payload FROM queue_jobs WHERE id = $1', [
+    legacyOrphanTeamJobId,
+  ])
+  const expectedOrphanTeamJob = { ...legacyOrphanTeamJob }
+  delete expectedOrphanTeamJob.scopeName
+  expectedOrphanTeamJob.scopeLabel = 'Team budget'
+  expectedOrphanTeamJob.reason = 'A budget alert needs review.'
+  assert.deepEqual(scrubbedOrphanTeamJob.rows[0].payload, {
+    ...expectedOrphanTeamJob,
+  })
 })

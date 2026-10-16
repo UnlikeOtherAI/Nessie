@@ -76,3 +76,43 @@ test('a bound UOA outage propagates instead of falling back to copied local admi
   }), /UOA unavailable/)
   assert.equal(localMembershipRead, false)
 })
+
+test('bound automatic-membership repair alerts reach only active org admins in the rule team', async () => {
+  let recorded: Array<{ userId: string }> = []
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    team: { findFirst: async () => ({ externalOrgId: 'uoa-org-1', externalTeamId: 'uoa-team-1' }) },
+    organizationPrincipal: { findMany: async () => [
+      { userId: 'admin-in-team', uoaSub: 'subject-in-team' },
+      { userId: 'admin-elsewhere', uoaSub: 'subject-elsewhere' },
+    ] },
+    userAlert: { createMany: async ({ data }: { data: Array<{ userId: string }> }) => {
+      recorded = data
+      return { count: data.length }
+    } },
+  } as unknown as PrismaClient
+
+  const created = await alertAutomaticMembershipHealth(prisma, {
+    healthRevision: 9,
+    organizationId: 'organization-1',
+    reason: 'The authorizing administrator no longer has access.',
+    ruleId: 'rule-1',
+    teamId: 'team-1',
+  }, {
+    uoaConfigured: true,
+    readOrganization: async () => ({ items: [
+      { uoaSub: 'subject-in-team', orgRole: 'admin', status: 'ACTIVE' },
+      { uoaSub: 'subject-elsewhere', orgRole: 'owner', status: 'ACTIVE' },
+    ], meta: { hasMore: false } }),
+    readTeam: async (team) => {
+      assert.equal(team.externalOrgId, 'uoa-org-1')
+      assert.equal(team.externalTeamId, 'uoa-team-1')
+      return { items: [
+        { uoaSub: 'subject-in-team', teamRole: 'admin', status: 'ACTIVE' },
+      ], meta: { hasMore: false } }
+    },
+  })
+
+  assert.equal(created, 1)
+  assert.deepEqual(recorded, [{ userId: 'admin-in-team' }])
+})
