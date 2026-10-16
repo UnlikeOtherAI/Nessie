@@ -113,7 +113,7 @@ export const listContacts = async (
   const limit = query.limit ?? DEFAULT_PAGE_LIMIT
   if (query.stage) return listLifecycleContacts(deps, actor, scope, { ...query, teamId: query.teamId!, limit })
   const offset = decodeCursor(query.cursor)
-  if (offset === null) throw new ContactActionError(400, 'VALIDATION_ERROR', 'Invalid contact cursor')
+  if (offset === null) throw new ContactActionError('VALIDATION_ERROR', 'Invalid contact cursor')
   if (query.listId) {
     return listContactListRows(deps, actor, scope, { listId: query.listId, offset, limit, cursorAt: encodeCursor })
   }
@@ -148,7 +148,7 @@ const listLifecycleContacts = async (
 ): Promise<CommsContactListResponse> => {
   const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
     .find((row) => row.teamId === query.teamId)
-  if (!authority) throw new ContactActionError(404, 'CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
+  if (!authority) throw new ContactActionError('CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
   const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
   const page = await provider.listByLifecycle({
     stage: query.stage!, limit: query.limit, ...(query.cursor ? { cursor: query.cursor } : {}),
