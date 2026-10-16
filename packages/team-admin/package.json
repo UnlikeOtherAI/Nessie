@@ -16,7 +16,7 @@
   "scripts": {
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
     "test:uoa-team-directory": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/project-structure-db.test.ts",
-    "test:live-team-people": "node --test --test-concurrency=1 --import tsx test/live-team-people.test.ts test/organization-wide-teams-bound-uoa.test.ts",
+    "test:live-team-people": "node --test --test-concurrency=1 --import tsx test/live-team-people.test.ts test/organization-wide-teams-bound-uoa.test.ts test/resource-authority-uoa.test.ts",
     "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-consent.test.ts test/send-authorization.test.ts test/gmail-drafts.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/agent-store-snapshot-config.test.ts",

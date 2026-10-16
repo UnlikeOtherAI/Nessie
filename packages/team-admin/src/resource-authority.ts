@@ -69,12 +69,10 @@ export const canModifyProject = async (
  * Whether a person can edit a project's boards right now — the question a
  * ticket trigger asks of whoever moved, created or commented on a ticket
  * before it lets that start or steer an agent's work
- * (docs/standards/ticket-work.md). `canModifyProject` over the live
- * membership row: a deactivated member, or someone no longer in the
- * organisation, edits nothing. The worker asks it after the request has gone,
- * so it reads the row; a REST caller also passes the request's own verified
- * role (`isOrganizationAdmin`, see `ChannelModifier`), so a UOA demotion that
- * has not reached the local row yet is not board-editor standing.
+ * (docs/standards/ticket-work.md). `canModifyProject` over current authority.
+ * A background local-mode caller checks its local membership row; a REST
+ * caller passes its request-admitted live UOA admin decision, so stale local
+ * identity rows cannot deny or grant board access.
  *
  * A REST caller also passes its selected `teamId`, so a project of another team
  * is no board of theirs. The worker's ticket-work machinery decides after the
@@ -85,14 +83,24 @@ export const canMemberEditProjectBoards = async (
   prisma: ProjectAccessReader,
   input: { organizationId: string; userId: string; projectId: string; isOrganizationAdmin?: boolean; teamId?: string },
 ): Promise<boolean> => {
-  const [member, teamId] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-      select: { role: true, deactivatedAt: true },
-    }),
-    input.teamId ?? projectOwningTeamId(prisma, input.projectId),
-  ])
-  if (!member || member.deactivatedAt || !teamId) return false
+  const teamId = input.teamId ?? await projectOwningTeamId(prisma, input.projectId)
+  if (!teamId) return false
+  // Request admission already resolved a bound caller's current UOA org role
+  // and exact selected-team membership. A copied local OrgMember row is neither
+  // a prerequisite nor an override for that live decision.
+  if (input.isOrganizationAdmin !== undefined) {
+    return canModifyProject(prisma, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      teamId,
+      isOrganizationAdmin: input.isOrganizationAdmin,
+    }, input.projectId)
+  }
+  const member = await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+    select: { role: true, deactivatedAt: true },
+  })
+  if (!member || member.deactivatedAt) return false
   return canModifyProject(prisma, {
     organizationId: input.organizationId,
     userId: input.userId,
