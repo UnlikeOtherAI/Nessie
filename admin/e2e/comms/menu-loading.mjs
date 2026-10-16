@@ -83,7 +83,10 @@ try {
       await lead.click()
       await page.waitForURL((url) => url.searchParams.get('stage') === 'lead')
       await page.getByText('Morgan Ruiz', { exact: true }).waitFor()
-      assert.equal(await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).count(), 0,
+      await page.waitForTimeout(300)
+      assert(fixture.calls.some((call) => call.pathname === '/api/comms/conversations'
+        && new URLSearchParams(call.search).get('stage') === 'lead'), 'the list request lost the selected stage')
+      assert.equal(await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().isVisible(), false,
         'the selected stage did not narrow the Inbox')
       await shot('inbox-stage-filter')
       await page.goto(`${adminUrl}/comms/inbox?view=all`, { waitUntil: 'domcontentloaded' })
