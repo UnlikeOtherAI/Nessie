@@ -7,11 +7,10 @@ import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directo
 const identity = { organizationId: 'org', subject: 'viewer', teamId: 'team', tokenVersion: 1 }
 const prisma = {
   organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
-  user: { findMany: async (input: { select: Record<string, unknown>; where: unknown }) => {
-    assert.deepEqual(input.select, { id: true, uoaSub: true }, 'bound people never select a local profile')
-    assert.deepEqual(input.where, { id: { in: ['owner', 'former'] },
-      organizationMembers: { some: { organizationId: 'local' } } })
-    return [{ id: 'owner', uoaSub: 'subject' }, { id: 'former', uoaSub: 'removed' }]
+  organizationPrincipal: { findMany: async (input: { select: Record<string, unknown>; where: unknown }) => {
+    assert.deepEqual(input.select, { userId: true, uoaSub: true }, 'bound people are enumerated through stable principal references')
+    assert.deepEqual(input.where, { organizationId: 'local', userId: { in: ['owner', 'former'] }, uoaSub: { not: null } })
+    return [{ userId: 'owner', uoaSub: 'subject' }, { userId: 'former', uoaSub: 'removed' }]
   } },
 } as unknown as PrismaClient
 

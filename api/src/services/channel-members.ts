@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { canModifyChannel, isGroupDm, loadTeamProjectScope } from '@nessie/team-admin'
+import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
 
 import { emitAuditEvent } from './audit.js'
 
@@ -36,6 +36,7 @@ type MemberChangeChannel = {
   systemChannelType: string | null
   dashboardId: string | null
   type: string
+  teamId: string
 }
 
 const loadChannelForMemberChange = async (
@@ -53,6 +54,7 @@ const loadChannelForMemberChange = async (
       systemChannelType: true,
       dashboardId: true,
       type: true,
+      teamId: true,
       visibility: true,
       dmKey: true,
       members: {
@@ -77,6 +79,7 @@ const loadChannelForMemberChange = async (
     systemChannelType: channel.systemChannelType,
     dashboardId: channel.dashboardId,
     type: channel.type,
+    teamId: channel.teamId,
   }
 }
 
@@ -132,12 +135,27 @@ export const addMemberToChannel = async (
   )
   if (refusal) return refusal
 
-  // The channel is already proven to be in this organisation, so the target is
-  // checked against the same one: a cross-org user can never be added.
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: actorContext.tenant.organizationId, userId: input.userId },
+  // UOA membership is exact-team authority. Local installs retain their
+  // existing organization-member eligibility rule.
+  const organization = await prisma.organization.findUnique({
+    where: { id: actorContext.tenant.organizationId },
+    select: { externalOrgId: true },
   })
-  if (!isOrgMember) return { kind: 'target_not_in_organization' }
+  if (organization?.externalOrgId) {
+    const teamPeople = await listLiveTeamPeople(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: resolved.channel.teamId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
+    if (!teamPeople.some(({ userId }) => userId === input.userId)) {
+      return { kind: 'target_not_in_organization' }
+    }
+  } else {
+    const isOrgMember = await prisma.organizationMember.count({
+      where: { organizationId: actorContext.tenant.organizationId, userId: input.userId },
+    })
+    if (!isOrgMember) return { kind: 'target_not_in_organization' }
+  }
 
   await prisma.channelMember.upsert({
     where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },

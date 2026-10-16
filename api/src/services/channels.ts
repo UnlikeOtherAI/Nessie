@@ -185,22 +185,22 @@ export const listChannelsForUser = async (
 
   // `viewerCanManage` mirrors `canModifyChannel` (`@nessie/team-admin`), batched
   // rather than looked up per row: the viewer's channel membership is already
-  // loaded above, so only the organisation role (one row for this viewer) and
-  // — for the direct messages on this page, which keep their own rule — the
-  // team roles across their distinct teams are fetched, once each, instead of
-  // once per channel.
+  // loaded above. Local installs read roles from their local membership rows;
+  // bound organisations use the UOA roles admitted into this action context.
   const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
-  const [organization, viewerOrgMember, viewerTeamMembers] = await Promise.all([
-    prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    }),
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  const isUoaBound = organization?.externalOrgId !== null && organization?.externalOrgId !== undefined
+  const [viewerOrgMember, viewerTeamMembers] = await Promise.all([
     viewer.isOrganizationAdmin !== undefined
+      || isUoaBound
       ? Promise.resolve(null)
       : prisma.organizationMember.findFirst({
         where: { organizationId, userId },
         select: { role: true },
       }),
-    teamIds.length === 0
+    isUoaBound || teamIds.length === 0
       ? Promise.resolve([])
       : prisma.teamMember.findMany({
         where: { userId, teamId: { in: teamIds } },
@@ -211,7 +211,9 @@ export const listChannelsForUser = async (
     !organization?.externalOrgId && isAdminRole(viewerOrgMember?.role)
   )
   const viewerTeamRoleByTeamId = new Map(
-    viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role]),
+    isUoaBound
+      ? Object.entries(viewer.actorContext?.actionContext.uoaTeamRoles ?? {})
+      : viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role] as const),
   )
   const viewerMayModify = (channel: (typeof channels)[number]): boolean => {
     if (channel.systemChannelType) return false

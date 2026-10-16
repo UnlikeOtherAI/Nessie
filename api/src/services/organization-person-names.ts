@@ -15,9 +15,11 @@ export const organizationPersonNames = (
     where: { id: input.organizationId }, select: { externalOrgId: true },
   })
   if (!organization) return new Map()
-  const where = { id: { in: ids }, organizationMembers: { some: { organizationId: input.organizationId } } }
   if (!organization.externalOrgId) {
-    const people = await prisma.user.findMany({ where, select: { id: true, displayName: true } })
+    const people = await prisma.user.findMany({
+      where: { id: { in: ids }, organizationMembers: { some: { organizationId: input.organizationId } } },
+      select: { id: true, displayName: true },
+    })
     return new Map(people.map((person) => [person.id, person.displayName]))
   }
   if (!input.uoaIdentity || input.uoaIdentity.organizationId !== organization.externalOrgId) {
@@ -25,11 +27,14 @@ export const organizationPersonNames = (
   }
   const [members, references] = await Promise.all([
     directory.list({ externalOrgId: organization.externalOrgId, identity: input.uoaIdentity }),
-    prisma.user.findMany({ where, select: { id: true, uoaSub: true } }),
+    prisma.organizationPrincipal.findMany({
+      where: { organizationId: input.organizationId, userId: { in: ids }, uoaSub: { not: null } },
+      select: { userId: true, uoaSub: true },
+    }),
   ])
   const namesBySubject = new Map(members.map((member) => [member.uoaSub, member.displayName]))
   return new Map(references.flatMap((person) => {
     const name = person.uoaSub ? namesBySubject.get(person.uoaSub) : undefined
-    return name ? [[person.id, name] as const] : []
+    return name ? [[person.userId, name] as const] : []
   }))
 }

@@ -74,8 +74,9 @@ dialog behavior use `test:identity-consumers` and `test:ui:identity-consumers`;
 run the headless tenant/team destination flow when those user journeys change.
 API `/me`, live user directories, refresh-bound roster consumption, and project
 grants against exact UOA team membership use `test:identity-readers-delivery`
-through Turbo on API. Nullable project labels in computer sharing preserve the
-unavailable state in `test:identity-consumers`; run the existing headless
+through Turbo on API. That gate also verifies stable-principal name hydration
+and exact-team channel-member admission. Nullable project labels in computer
+sharing preserve the unavailable state in `test:identity-consumers`; run the existing headless
 executor sharing journey for the edited overview and People tabs.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
