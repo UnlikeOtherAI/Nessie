@@ -149,7 +149,8 @@ export const mapWorkflowInstallation = (
 ): WorkflowInstallationRecord => ({
   id: installation.id,
   workflowTemplateId: installation.workflowTemplateId,
-  ...(installation.workflowTemplateName === undefined ? {} : { workflowTemplateName: installation.workflowTemplateName }),
+  ...(installation.workflowTemplateName === undefined ? {}
+    : { workflowTemplateName: installation.workflowTemplateName }),
   workflowTemplateVersion: installation.workflowTemplateVersion,
   organizationId: parseOrganizationId(installation.organizationId),
   projectId: installation.projectId ?? undefined,
