@@ -65,5 +65,10 @@ remain independent. A 500/transient read keeps successful data and normal rollba
 - Local headless `@nessie/admin test:e2e:read-cache` uses synthetic HTTP data,
   including held canonical reads. It does not establish production latency or
   server-side entitlements.
+- `MENU_SAVED_READ_PHASE=board` resumes the real board/card, task detail,
+  transition refusal/rollback, unknown-filter, account and directory-refusal
+  journeys at both widths. Results explicitly name the phase; it does not claim
+  the earlier agents/directory-paging phases passed. The default `all` runs every
+  journey and remains the combined verification command.
 - Evidence will be committed under
   `docs/evidence/2026-10-16-menu-loading/MENU-D/` with its tested source SHA.
