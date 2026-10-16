@@ -218,3 +218,22 @@ The parent received explicit all-child release before this guide-only edit on
 a separate evidence branch; the delivery branch stays frozen at `66e4118dd`.
 No install, generation, migration, database cleanup, extra suite, browser,
 native or provider work ran during this allocation.
+
+## PR delivery — merged, production promotion pending
+
+[PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) merged at
+2026-10-16 00:53:22 UTC as `38f67cb479a709b99fd1b35eb62aa9159382b82a`.
+All twelve current-head required checks passed on the accepted
+`66e4118dd32ff47928c7bc089940d3c36d78dc84` / tree
+`3d5b5bb1ab883321992f62212738a2490a0afc6d` before the same-turn merge.
+Parent delivery CI `38829377066` succeeded, including all eight test legs and
+its actual aggregate Test `116751687841`; Desktop `38829377070` also succeeded.
+The owner run sharing the source SHA was not used as substitute Test evidence.
+
+Parent fetched exact `origin/main` at the merge SHA and verified ancestry.
+Main CI `38832052892` is in progress; automatic Deploy `38832052742` is queued.
+Production remains pending until the selected SHA's three actual image
+publication jobs/steps and Hetzner `Deploy prebuilt images` step succeed,
+with overall workflow success and deployed-main ancestry verified.
+No delivery-head push, repeated local gate, new allocation or manual workflow
+action was needed. N-37 remains open pending issue-level reconciliation.
