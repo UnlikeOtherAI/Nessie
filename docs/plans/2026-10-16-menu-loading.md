@@ -166,29 +166,29 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 
 - [ ] Baseline root/tree/Latest reads with existing and missing folders, small
   and large document sets, and multiple page revisions.
-- [ ] Batch-load existing project folders; provision only missing folders through
+- [x] Batch-load existing project folders; provision only missing folders through
   the existing idempotent locked creation path.
-- [ ] Preserve first-use My Documents and reachable project-folder guarantees.
-- [ ] Make completed legacy repair a single canonical, id-only no-op query on
+- [x] Preserve first-use My Documents and reachable project-folder guarantees.
+- [x] Make completed legacy repair a single canonical, id-only no-op query on
   normal root reads; preserve the existing synchronous, idempotent retry for
   genuinely incomplete documents, with selected-team and private-agent gates.
-- [ ] Introduce an explicit metadata-only listing projection shared by tree and
+- [x] Introduce an explicit metadata-only listing projection shared by tree and
   Latest consumers, with batched disclosure metadata rather than full-version
   hydration. Ordinary entitled rows require no version bodies.
-- [ ] Preserve safe published captions, legacy integrity requirements and
+- [x] Preserve safe published captions, legacy integrity requirements and
   private-derived disclosure rules; do not expose hidden draft metadata.
-- [ ] Preserve folders, order, shares, children and detail/body opening.
-- [ ] Keep Documents and Project Docs on the same Finder/provider implementation.
-- [ ] Retain only the destination's own data during loading; prevent prior-space
+- [x] Preserve folders, order, shares, children and detail/body opening.
+- [x] Keep Documents and Project Docs on the same Finder/provider implementation.
+- [x] Retain only the destination's own data during loading; prevent prior-space
   placeholder content appearing under a different space.
-- [ ] Measure large spaces before adding bounded folder-level reads; preserve
+- [x] Measure large spaces before adding bounded folder-level reads; preserve
   reachability and continuations if pagination is needed.
-- [ ] Keep bodies out of saved reads; coordinate any proposed metadata snapshot
+- [x] Keep bodies out of saved reads; coordinate any proposed metadata snapshot
   with MENU-D before implementation.
-- [ ] Run focused knowledge/API disclosure and provisioning tests plus headless
+- [x] Run focused knowledge/API disclosure and provisioning tests plus headless
   Finder, document-opening and Project Docs journeys.
-- [ ] Update knowledge/provider docs and produce review PR with screenshots.
-- [ ] Lead independently reviews and integrates the tested SHA.
+- [x] Update knowledge/provider docs and produce review PR with screenshots.
+- [x] Lead independently reviews and integrates the tested SHA.
 
 No fire-and-forget repair, hand-editing of stuck jobs or silent truncation may
 substitute for a durable recovery path. If a migration prerequisite is too broad,
@@ -312,7 +312,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 | --- | --- | --- | --- | --- |
 | MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots/assertions and prior Opus review completed. Initial A+B integrated headless rerun passed at `def2ae6b0`; [preserved proof](../evidence/2026-10-16-menu-loading/INTEGRATED-A-INITIAL/manifest.json). Final C/D combined rerun remains | `1c348375f` |
 | MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be`; correction [#1372](https://github.com/UnlikeOtherAI/Nessie/pull/1372) / `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); correction product `a027297f4`, focused `97cb5305c`, browser `2a60ee33a` | Independent Sol review opened all 34 final frames, verified every manifest hash, and reviewed source/assertions. Root accepted correction; [dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md). Integrated rerun pending | Baseline `1de49ddc6`; correction `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` |
-| MENU-C | Pending | Pending | Pending | Pending |
+| MENU-C | [#1374](https://github.com/UnlikeOtherAI/Nessie/pull/1374) / evidence `02b7769af14eba42d9c15629334e31f13f043996`; status product `8b685bd7e`, harness `299bd47da` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-C/MANIFEST.md); 54 accepted PNGs, per-check source SHAs | Source/assertions and all final frames reviewed; 54 hashes verified. False-zero footer correction verified. Exact final-source typecheck and combined rerun pending | `5724eb53ab28abd233bc909625070712712f0c4a` |
 | MENU-D | Pending | Pending | Pending | Pending |
 
 MENU-A/B/C dispatched from `9696a7830910b372d79786cd8d9fd00cc6d65f45`.
