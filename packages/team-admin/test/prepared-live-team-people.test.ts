@@ -35,7 +35,7 @@ test('prepared exact-team roster is one-use, actor-bound and rechecks local memb
   const db = localPrisma()
   const receipt = await prepareLiveTeamPeopleWithNames(db, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
-  })
+  }, { uoaConfigured: false })
   const people = await consumePreparedLiveTeamPeople(db, receipt, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
   })
@@ -47,7 +47,7 @@ test('prepared exact-team roster is one-use, actor-bound and rechecks local memb
 
   const otherReceipt = await prepareLiveTeamPeopleWithNames(db, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
-  })
+  }, { uoaConfigured: false })
   await assert.rejects(consumePreparedLiveTeamPeople(db, otherReceipt, {
     organizationId: 'org', teamId: 'other-team', userId: 'actor',
   }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'invalid')
@@ -57,7 +57,7 @@ test('prepared exact-team roster rejects a changed team binding on consumption',
   const db = localPrisma()
   const receipt = await prepareLiveTeamPeopleWithNames(db, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
-  })
+  }, { uoaConfigured: false })
   db.setBoundTeam(true)
   await assert.rejects(consumePreparedLiveTeamPeople(db, receipt, {
     organizationId: 'org', teamId: 'team', userId: 'actor',
@@ -86,25 +86,32 @@ const uoaDeps: UoaRosterDeps = {
   resolveHost: async () => ['8.8.8.8'],
 }
 
-const boundPrisma = () => {
+const boundPrisma = (targetOrgId = 'uoa-org') => {
   const state = {
     link: { status: 'linked', activeOrgId: 'uoa-org', activeTeamId: 'active-other-team',
       uoaSub: 'actor-sub', uoaTokenVersion: 5 },
+    links: new Map<string, { status: string; activeOrgId: string; activeTeamId: string;
+      uoaSub: string; uoaTokenVersion: number }>(),
     principals: [
       { userId: 'actor-user', uoaSub: 'actor-sub' },
       { userId: 'target-user', uoaSub: 'target-sub' },
     ],
   }
   const db = {
-    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    organization: { findUnique: async (query: { where: { id: string } }) => ({
+      externalOrgId: query.where.id === 'source-local-org' ? 'uoa-org' : targetOrgId,
+    }) },
     organizationMember: { findMany: async () => [] },
-    organizationPrincipal: { findMany: async (query: { where: { uoaSub?: { in: string[] }; userId?: { in: string[] } } }) =>
-      state.principals.filter(({ userId, uoaSub }) => query.where.uoaSub
+    organizationPrincipal: { findMany: async (query: {
+      where: { uoaSub?: { in: string[] }; userId?: { in: string[] } }
+    }) => state.principals.filter(({ userId, uoaSub }) => query.where.uoaSub
         ? query.where.uoaSub.in.includes(uoaSub)
         : query.where.userId?.in.includes(userId)) },
-    productAccountLink: { findUnique: async () => ({ ...state.link }) },
-    team: { findFirst: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'target-team',
-      project: { organization: { externalOrgId: 'uoa-org' } } }) },
+    productAccountLink: { findUnique: async (query: {
+      where: { organizationId_userId_productSlug: { organizationId: string } }
+    }) => ({ ...(state.links.get(query.where.organizationId_userId_productSlug.organizationId) ?? state.link) }) },
+    team: { findFirst: async () => ({ externalOrgId: targetOrgId, externalTeamId: 'target-team',
+      project: { organization: { externalOrgId: targetOrgId } } }) },
     teamMember: { findMany: async () => [] },
     state,
   } as unknown as LiveTeamPeoplePrisma & { organizationMember: unknown; state: typeof state }
@@ -122,7 +129,7 @@ const withRosterSettings = async (run: () => Promise<void>): Promise<void> => {
   }
 }
 
-test('bound prepared roster binds request identity, permits the exact target team when active team differs, and rechecks link epoch', async () => {
+test('bound prepared roster allows the target team when active team differs and rechecks link epoch', async () => {
   await withRosterSettings(async () => {
     const db = boundPrisma()
     const mutableIdentity = { ...uoaIdentity }
@@ -147,12 +154,14 @@ test('bound prepared roster binds request identity, permits the exact target tea
 
 test('bound prepared roster accepts only the exact validated previous-to-next refresh transition', async () => {
   await withRosterSettings(async () => {
-    const db = boundPrisma()
+    const db = boundPrisma('uoa-org-next')
     const previous = { ...uoaIdentity, teamId: 'previous-team', tokenVersion: 4 }
-    const next = { ...uoaIdentity, teamId: 'active-other-team', tokenVersion: 5 }
-    db.state.link.activeTeamId = previous.teamId
-    db.state.link.uoaTokenVersion = previous.tokenVersion
-    const identityTransition = { from: previous, to: next }
+    const next = { ...uoaIdentity, organizationId: 'uoa-org-next', teamId: 'next-active-team', tokenVersion: 5 }
+    db.state.links.set('source-local-org', { status: 'linked', activeOrgId: previous.organizationId,
+      activeTeamId: previous.teamId, uoaSub: previous.subject, uoaTokenVersion: previous.tokenVersion })
+    db.state.links.set('local-org', { status: 'linked', activeOrgId: next.organizationId,
+      activeTeamId: next.teamId, uoaSub: next.subject, uoaTokenVersion: next.tokenVersion })
+    const identityTransition = { from: previous, fromOrganizationId: 'source-local-org', to: next }
     const receipt = await prepareLiveTeamPeopleWithNames(db, {
       organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
       uoaIdentity: next, identityTransition,
@@ -167,7 +176,7 @@ test('bound prepared roster accepts only the exact validated previous-to-next re
       organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
       uoaIdentity: next, identityTransition,
     }, uoaDeps)
-    db.state.link.uoaTokenVersion = 5
+    db.state.links.get('source-local-org')!.uoaTokenVersion = 5
     await assert.rejects(consumePreparedLiveTeamPeople(db, invalidTransition, {
       organizationId: 'local-org', teamId: 'local-team', userId: 'actor-user',
       uoaIdentity: next, identityTransition,

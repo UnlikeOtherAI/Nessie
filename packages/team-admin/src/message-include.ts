@@ -1,4 +1,7 @@
 import { Prisma } from '@prisma/client'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames, type LiveTeamPeoplePrisma } from './live-team-people.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 
 /**
  * The shape a message row is read in, wherever a message row is written.
@@ -12,18 +15,13 @@ import { Prisma } from '@prisma/client'
  * bottom of its messaging stack.
  */
 
-// Hydrate every message with its reactions and the authoring user's identity so
-// the client can render the real sender name + avatar without a second lookup.
-// `select` keeps the user payload to just the avatar-source fields.
+// The author id is a stable product reference. Bound identity/profile fields
+// are hydrated from the current UOA roster after the message query.
 export const messageInclude = {
   reactions: true,
   user: {
     select: {
       id: true,
-      email: true,
-      displayName: true,
-      avatarUrl: true,
-      avatarAttachmentId: true,
     },
   },
   // Disclosure basis: zero rows means unrestricted, which is the common case.
@@ -38,3 +36,44 @@ export const messageInclude = {
 export type MessageWithReactions = Prisma.MessageGetPayload<{
   include: typeof messageInclude
 }>
+
+export type MessageAuthorProfile = {
+  id: string
+  displayName: string | null
+  email: string | null
+  avatarUrl?: string | null
+  avatarAttachmentId?: string | null
+}
+
+export type MessageWithLiveAuthor<T extends { user: { id: string } | null }> =
+  Omit<T, 'user'> & { user: MessageAuthorProfile | null }
+
+/** Hydrate author profiles from the exact current team, never a bound User copy. */
+export const hydrateMessageAuthors = async <T extends { user: { id: string } | null }>(
+  prisma: LiveTeamPeoplePrisma,
+  messages: readonly T[],
+  input: { organizationId: string; teamId: string; userId?: string; uoaIdentity?: UoaSessionIdentity },
+  deps: UoaRosterDeps = {},
+): Promise<Array<MessageWithLiveAuthor<T>>> => {
+  if (messages.length === 0) return []
+  const authors = await listLiveTeamPeopleWithNames(prisma, input, deps)
+  const byUserId = new Map(authors.map((author) => [author.userId, author]))
+  return messages.map((message) => {
+    if (!message.user) return { ...message, user: null }
+    const author = byUserId.get(message.user.id)
+    return {
+      ...message,
+      user: author ? {
+        id: author.userId,
+        displayName: author.displayName,
+        email: author.email,
+        avatarUrl: author.avatarImageUrl,
+        ...(author.avatarAttachmentId ? { avatarAttachmentId: author.avatarAttachmentId } : {}),
+      } : {
+        id: message.user.id,
+        displayName: null,
+        email: null,
+      },
+    }
+  }) as Array<MessageWithLiveAuthor<T>>
+}

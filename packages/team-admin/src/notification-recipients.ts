@@ -1,6 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import type { TeamMemberRecord } from '@nessie/schemas'
-import { NESSIE_ORGANIZATION_MANAGE_CAPABILITY, NESSIE_UOA_ROLE_GRANTS } from './organization-administration-authority.js'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
+import {
+  NESSIE_ORGANIZATION_MANAGE_CAPABILITY,
+  NESSIE_UOA_ROLE_GRANTS,
+} from './organization-administration-authority.js'
 import { uoaRoleHoldsCapability } from './uoa-role-capabilities.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import { listOrganisationMembers } from './uoa-org-members.js'
@@ -34,6 +38,9 @@ export const listNotificationTeamPeople = async (
     if (team.externalOrgId !== null || team.externalTeamId !== null) {
       throw new UoaRosterIdentityError('The selected team has an UnlikeOtherAI binding without a bound organization.')
     }
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or team membership rows.')
+    }
     const members = await prisma.teamMember.findMany({
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
@@ -44,7 +51,9 @@ export const listNotificationTeamPeople = async (
   if (team.externalOrgId !== organization.externalOrgId || !team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has an incomplete or mismatched UnlikeOtherAI binding.')
   }
-  const readTeam = deps.readTeam ?? (async (target: { externalOrgId: string; externalTeamId: string }, cursor?: string) => {
+  const readTeam = deps.readTeam ?? (async (
+    target: { externalOrgId: string; externalTeamId: string }, cursor?: string,
+  ) => {
     const page = await listTeamMembers(target, { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) }, deps)
     return { items: page.items, meta: page.meta }
   })
@@ -92,6 +101,9 @@ export const listNotificationOrganizationAdmins = async (
     if (team && (team.externalOrgId !== null || team.externalTeamId !== null)) {
       throw new UoaRosterIdentityError('The selected team has an UnlikeOtherAI binding without a bound organization.')
     }
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or team membership rows.')
+    }
     const admins = await prisma.organizationMember.findMany({
       where: { organizationId: input.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
       select: { userId: true },
@@ -118,7 +130,9 @@ export const listNotificationOrganizationAdmins = async (
     }, deps)
     return { items: page.items, meta: page.meta }
   })
-  const readTeam = deps.readTeam ?? (async (team: { externalOrgId: string; externalTeamId: string }, cursor?: string) => {
+  const readTeam = deps.readTeam ?? (async (
+    team: { externalOrgId: string; externalTeamId: string }, cursor?: string,
+  ) => {
     const page = await listTeamMembers(team, {
       limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}),
     }, deps)
