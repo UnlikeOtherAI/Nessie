@@ -146,7 +146,7 @@ databaseTest('signed HTTP single-message reads share fresh UOA admission and ref
   const claims = { sub: f.input.userId, org: f.input.organizationId, proj: f.channels[0]!.projectId!,
     team: f.input.teamId, roles: ['owner'], providerId: 'uoa', providerType: 'uoa' as const, tv: 0,
     uoaIdentity: identity }
-  const session = issueSessionToken(claims, secret, 60)
+  const session = await issueSessionToken(claims, secret, 60)
   await recordAuthSession(prisma, { sessionId: session.sessionId, userId: f.input.userId })
   await prisma.refreshToken.create({ data: { userId: f.input.userId, sessionId: session.sessionId,
     familyId: randomUUID(), tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
@@ -182,7 +182,7 @@ databaseTest('signed HTTP single-message reads share fresh UOA admission and ref
   assert.equal((await get(threadId, temporary.id)).statusCode, 404)
   const foreignId = f.rootIds.at(-1)!
   assert.equal((await get(f.threads[2]!.id, foreignId)).statusCode, 404, 'token owner cannot cross selected teams')
-  const switched = issueSessionToken({ ...claims, team: f.teams[1]!.id,
+  const switched = await issueSessionToken({ ...claims, team: f.teams[1]!.id,
     uoaIdentity: { ...identity, teamId: otherTeam } }, secret, 60, session.sessionId)
   assert.equal((await get(f.threads[2]!.id, foreignId, switched.token)).statusCode, 200)
   selectedTeamHeld = false

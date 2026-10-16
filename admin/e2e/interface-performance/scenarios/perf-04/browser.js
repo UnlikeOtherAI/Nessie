@@ -53,7 +53,7 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
     const s = fixture
     const sessions = new Map()
     for (const [role, userId] of [['member', s.outsiderId], ['admin', s.adminId]]) {
-      const session = issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
+      const session = await issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
         sub: userId, roles: [role], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
       process.env.NESSIE_AUTH_SECRET, 3600)
       await prisma.refreshToken.create({ data: { expiresAt: new Date(Date.now() + 3600_000),

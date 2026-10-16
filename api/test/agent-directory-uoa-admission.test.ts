@@ -96,7 +96,8 @@ test('real signed HTTP admission and compact/detail reads share fresh UOA proof;
         assert.equal(query.where.OR.length, role === 'admin' ? 3 : 2, 'fresh UOA role replaces local/token owner')
         assert.ok(!('ownerMembership' in query.select))
         assert.ok(!('systemPrompt' in query.select))
-        const { systemPrompt: _prompt, effort: _effort, ...directoryRow } = row()
+        const directoryRow = Object.fromEntries(Object.entries(row())
+          .filter(([key]) => key !== 'systemPrompt' && key !== 'effort'))
         return [directoryRow]
       },
       findFirst: async (query: { where: Prisma.AgentWhereInput; include: Prisma.AgentInclude }) => {
@@ -128,10 +129,11 @@ test('real signed HTTP admission and compact/detail reads share fresh UOA proof;
     } => context.actor.actorType === 'user',
   })
   t.after(() => app.close())
-  const get = (path: string) => {
-    const token = issueSessionToken({ sub: userId, org: organizationId, proj: id(5), team: teamIds[selectedTeam]!,
+  const get = async (path: string) => {
+    const token = (await issueSessionToken({ sub: userId, org: organizationId,
+      proj: id(5), team: teamIds[selectedTeam]!,
       roles: ['owner'], providerId: 'uoa', providerType: 'uoa', tv: 0,
-      uoaIdentity: { ...identity, teamId: externalTeams[selectedTeam]! } }, secret, 60).token
+      uoaIdentity: { ...identity, teamId: externalTeams[selectedTeam]! } }, secret, 60)).token
     return app.inject({ url: path, headers: { authorization: `Bearer ${token}` } })
   }
   for (selectedTeam = 0; selectedTeam < 2; selectedTeam += 1) {

@@ -1,3 +1,4 @@
+import { virtualTranscriptFor } from '../lib/virtual-transcript'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /**
@@ -64,7 +65,9 @@ export const useStickToBottom = (
 
   const scrollToBottom = useCallback(() => {
     if (container) {
-      container.scrollTop = container.scrollHeight
+      const transcript = virtualTranscriptFor(container)
+      if (transcript) transcript.scrollToEnd()
+      else container.scrollTop = container.scrollHeight
     }
   }, [container])
 
@@ -144,6 +147,13 @@ export const useStickToBottom = (
     const pageArrived = (olderContent?.pageCount ?? -1) > snapshot.pageCount
     if (!pageArrived && olderContent?.hasMore) return
 
+    // TanStack owns keyed prepend compensation for measured transcripts.
+    if (virtualTranscriptFor(container)) {
+      prependSnapshotRef.current = null
+      if (olderContent?.hasMore && pageArrived && olderContent.itemCount === snapshot.itemCount
+        && container.scrollTop <= HISTORY_TOP_THRESHOLD_PX) queueMicrotask(loadOlder)
+      return
+    }
     let addedHeight = container.scrollHeight - snapshot.scrollHeight
     const currentAnchor = snapshot.anchor?.isConnected
       ? snapshot.anchor
@@ -215,7 +225,7 @@ export const useStickToBottom = (
     // Content height covers new/edited rows and late-loading media; container
     // height covers window resizes and the composer growing with attachments.
     const observer = new ResizeObserver(() => {
-      if (pinnedRef.current) {
+      if (pinnedRef.current && !virtualTranscriptFor(container)) {
         scrollToBottom()
       }
     })

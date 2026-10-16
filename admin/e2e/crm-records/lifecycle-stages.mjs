@@ -51,7 +51,7 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     try {
-      await page.goto(`${adminUrl}/comms/customers?view=all`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`${adminUrl}/comms/customers?view=people`, { waitUntil: 'domcontentloaded' })
       const select = page.getByRole('combobox', { name: 'Lifecycle stage', exact: true })
       await select.waitFor()
       await select.selectOption('lead')
@@ -118,8 +118,8 @@ try {
       if (width === 1280) {
         const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
         assert.equal(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count(), 1,
-          'Only the Inbox folds its stages under Lifecycle; Contacts keeps them under Records')
-        const records = menu.getByRole('button', { name: 'Expand records', exact: true })
+          'Only the Inbox folds its stages under Lifecycle; Contacts keeps them under People')
+        const records = menu.getByRole('button', { name: 'Show lifecycle stages', exact: true })
         await records.waitFor()
         assert.equal(await records.getAttribute('aria-expanded'), 'false')
         await records.click()
@@ -128,7 +128,7 @@ try {
         assert.equal(await stage.locator('svg[data-icon="star"]').count(), 1)
         assert.equal(await stage.locator('.clients-lifecycle-icon').evaluate((node) => getComputedStyle(node).color), 'rgb(18, 52, 86)')
         await page.reload({ waitUntil: 'domcontentloaded' })
-        await menu.getByRole('button', { name: 'Collapse records', exact: true }).waitFor()
+        await menu.getByRole('button', { name: 'Hide lifecycle stages', exact: true }).waitFor()
       }
       await select.selectOption('__edit_lifecycle__')
       editor = page.getByRole('dialog', { name: 'Edit lifecycle stages', exact: true })

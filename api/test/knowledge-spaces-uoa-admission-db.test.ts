@@ -148,10 +148,10 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
   await prisma.refreshToken.create({ data: { userId, familyId: sid, sessionId: sid,
     tokenHash: randomUUID(), providerId: 'uoa', providerType: 'uoa', expiresAt: new Date(Date.now() + 60_000) } })
   const get = async (params: Record<string, string> = {}, team = teams[selected]!, upstreamReads = 1) => {
-    const token = issueSessionToken({ sub: userId, org: organizationId, proj: projects[selected]!, team,
+    const token = (await issueSessionToken({ sub: userId, org: organizationId, proj: projects[selected]!, team,
       roles: ['owner'], providerId: 'uoa', providerType: 'uoa', tv: 0,
       uoaIdentity: { organizationId: externalOrgId, teamId: externalTeams[selected]!, subject, tokenVersion: 7 },
-    }, secret, 60, sid).token
+    }, secret, 60, sid)).token
     const before = upstreamCalls
     const response = await app.inject({ url: '/api/knowledge-base/spaces?' +
       new URLSearchParams({ teamOwnedOnly: 'true', limit: '25', ...params }),

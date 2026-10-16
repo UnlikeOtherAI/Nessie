@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../primitives/transcript-row-state'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { holdNativeChromeSuspended } from '../../navigation/full-bleed-layers'
 import { useLocalBack } from '../../navigation/LocalBackContext'
@@ -89,6 +90,7 @@ export const useOverlay = ({
   // OverlayPortal hides it through the same hook.
   const covered = useOverlayLayerCovered()
   const live = open && !covered
+  useTranscriptRowRetention(open || closing)
 
   // The live handler and the live dismiss gate ride in refs so the callback
   // handed to the a11y hook stays stable: call sites rebuild `onClose` on

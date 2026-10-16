@@ -16,6 +16,8 @@ on:
       - ".github/workflows/windows-edge.yml"
       - ".github/workflows/desktop-windows.yml"
       - "scripts/release-components.mjs"
+      - "scripts/prepare-windows-signing.ps1"
+      - "scripts/sign-windows-artifact.ps1"
       - "desktop/**"
       - "executor/**"
       - "assets/**"

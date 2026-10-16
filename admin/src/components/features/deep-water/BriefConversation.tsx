@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefMessageView, DeepWaterBriefView } from '@nessie/schemas'
@@ -112,13 +113,14 @@ export const BriefConversation = ({
 
   return (
     <div className="flex min-h-0 flex-col gap-3" data-testid="research-brief-conversation">
-      <div aria-live="polite" className="flex max-h-[22rem] min-h-[8rem] flex-col gap-2 overflow-y-auto pr-1">
+      <div className="flex max-h-[22rem] min-h-[8rem] flex-col gap-2 overflow-y-auto pr-1">
         {brief.status === 'drafting' && brief.messages.length === 0 && !replying ? (
           <p className="text-sm text-[color:var(--tx3)]">
             {t('conversation.plannerIntro', { planner: brief.planner.displayName })}
           </p>
         ) : null}
-        {brief.messages.map((entry) => (
+        <VirtualTranscript items={brief.messages} scopeKey={brief.id} gap={8}
+          itemKey={(entry) => entry.id} renderItem={(entry) => (
           <MessageRow
             key={entry.id}
             message={entry}
@@ -126,15 +128,15 @@ export const BriefConversation = ({
             plannerName={brief.planner.displayName}
             resolveName={resolveName}
           />
-        ))}
-        {replying ? (
+        )} footer={replying ? (
           <p className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-replying">
             {t('conversation.replying', { planner: brief.planner.displayName })}
             {elapsed ? <span className="ml-1 tabular-nums text-[color:var(--tx3)]">{elapsed}</span> : null}
           </p>
-        ) : null}
+        ) : undefined} />
       </div>
 
+      <div aria-live="polite" className="sr-only">{brief.messages.at(-1)?.content ?? ''}</div>
       {turn.status === 'failed' ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--danger-text)]" role="alert">
           <span>{t('conversation.plannerFailed')}</span>

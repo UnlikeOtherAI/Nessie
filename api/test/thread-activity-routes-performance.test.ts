@@ -37,7 +37,7 @@ databaseTest('real signed-session HTTP admission bounds inbox reads to the selec
     proj: fixture.channels[0]!.projectId!, team: fixture.input.teamId,
     roles: ['member'], providerId: 'local', providerType: 'local-bootstrap' as const, tv: 0,
   }
-  const session = issueSessionToken(claims, secret, 60)
+  const session = await issueSessionToken(claims, secret, 60)
   await recordAuthSession(prisma, { sessionId: session.sessionId, userId: fixture.input.userId })
   await prisma.refreshToken.create({ data: {
     userId: fixture.input.userId, sessionId: session.sessionId, familyId: randomUUID(),
@@ -75,7 +75,7 @@ databaseTest('real signed-session HTTP admission bounds inbox reads to the selec
     assert.deepEqual(Object.keys(summary.json().data), ['unreadTotal'])
     assert.equal((await app.inject({ url })).statusCode, 401)
   }
-  const switched = issueSessionToken({ ...claims, team: fixture.teams[1]!.id }, secret, 60, session.sessionId)
+  const switched = await issueSessionToken({ ...claims, team: fixture.teams[1]!.id }, secret, 60, session.sessionId)
   const sibling = await get('/api/threads/activity?limit=25', switched.token)
   assert.equal(sibling.statusCode, 200, sibling.body)
   assert.equal(sibling.json().data.items.length, 2)
@@ -138,7 +138,7 @@ databaseTest('real UOA admission and disclosure share a request proof and rechec
   const claims = { sub: fixture.input.userId, org: fixture.input.organizationId,
     proj: fixture.channels[0]!.projectId!, team: fixture.input.teamId, roles: ['member'],
     providerId: 'uoa', providerType: 'uoa' as const, tv: 0, uoaIdentity: identity }
-  const session = issueSessionToken(claims, secret, 60)
+  const session = await issueSessionToken(claims, secret, 60)
   await recordAuthSession(prisma, { sessionId: session.sessionId, userId: fixture.input.userId })
   await prisma.refreshToken.create({ data: { userId: fixture.input.userId, sessionId: session.sessionId,
     familyId: randomUUID(), tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
@@ -196,7 +196,7 @@ databaseTest('real UOA admission and disclosure share a request proof and rechec
   assert.equal(restored.statusCode, 200, restored.body)
   assert.equal(calls, beforeRestored + 1)
   assert.ok(restored.json().data.items.length > 0)
-  const switched = issueSessionToken({ ...claims, team: fixture.teams[1]!.id,
+  const switched = await issueSessionToken({ ...claims, team: fixture.teams[1]!.id,
     uoaIdentity: { ...identity, teamId: otherTeam } }, secret, 60, session.sessionId)
   const sibling = await get('/api/threads/activity?limit=25', switched.token)
   assert.equal(sibling.statusCode, 200, sibling.body)
