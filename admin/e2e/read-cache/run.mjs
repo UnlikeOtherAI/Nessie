@@ -8,7 +8,7 @@ import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } fro
 
 const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
 const phase = process.env.MENU_SAVED_READ_PHASE ?? 'all'
-assert(['all', 'board', 'review'].includes(phase), 'MENU_SAVED_READ_PHASE must be all, board or review')
+assert(['all', 'board', 'review', 'cold'].includes(phase), 'MENU_SAVED_READ_PHASE must be all, board, review or cold')
 const results = []
 const saved = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
@@ -96,10 +96,21 @@ try {
         await go('/channels')
         assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
           'the actual browser document is served by this worktree Vite source server')
-        await page.getByRole('status').filter({ hasText: 'Loading' }).first().waitFor()
+        const coldLoading = page.locator(`#sidebar-agent-sessions-${agents[0].id}`).getByRole('status')
+        await coldLoading.waitFor()
+        await coldLoading.scrollIntoViewIfNeeded()
         assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
         await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+        const coldBounds = await coldLoading.boundingBox()
+        assert(coldBounds && coldBounds.y >= 0 && coldBounds.y + coldBounds.height <= page.viewportSize().height)
+        assert(fixture.pending.includes(`/api/agents/${agents[0].id}/conversation-summaries`))
         await shot('cold-held')
+        if (phase === 'cold') {
+          assert.deepEqual(errors, [])
+          assert.deepEqual(fixture.unexpected, [])
+          results.push({ viewport: name, scenario: 'held agent loading marker visible after settled navigation', passed: true })
+          continue
+        }
         fixture.release()
         await visible(page, 'Colleague 5 conversation 1').waitFor()
         await visible(page, 'Jakub Rafaj').waitFor()
