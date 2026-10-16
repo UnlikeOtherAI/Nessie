@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from 'pg'
-import { SseEventSchema, type SseEvent, type WsScope } from '@nessie/schemas'
+import { SseEventSchema, type RealtimeGapData, type SseEvent, type WsScope } from '@nessie/schemas'
 
 export type ThreadStreamEventRow = {
   created_at: Date
@@ -287,10 +287,12 @@ export type RealtimeReplayEvent = {
 export type RealtimeReplayPage = {
   events: RealtimeReplayEvent[]
   truncated: boolean
+  /** No history is trustworthy from this resume point; clear it before live handoff. */
+  cursorReset?: Extract<RealtimeGapData['reason'], 'replay_cursor_unavailable' | 'replay_cursor_invalid'>
 }
 
 export type RealtimeEventRow = {
-  id: bigint | number
+  id: bigint | number | string
   organization_id: string
   channel_id: string | null
   recipient_user_id: string | null

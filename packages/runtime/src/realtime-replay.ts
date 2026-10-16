@@ -1,0 +1,76 @@
+import type { Pool } from 'pg'
+import { mapRealtimeEventRow, type RealtimeEventRow, type RealtimeReplayPage } from './realtime-publish.js'
+
+const MAX_REPLAY_EVENTS = 5_000
+const MAX_EVENT_ID = 9_223_372_036_854_775_807n
+export const REALTIME_EVENT_RETENTION_MS = 24 * 60 * 60 * 1000
+
+export type RealtimeResumeCursor =
+  | { kind: 'cold' }
+  | { kind: 'resume'; eventId: bigint }
+  | { kind: 'invalid' }
+
+/** Bound work before BigInt construction and reject values PostgreSQL cannot represent. */
+export const parseRealtimeResumeCursor = (value: string | undefined): RealtimeResumeCursor => {
+  if (value === undefined || value === '') return { kind: 'cold' }
+  if (value.length > 32) return { kind: 'invalid' }
+  const trimmed = value.trim()
+  if (!trimmed) return { kind: 'cold' }
+  if (trimmed.length > 19 || !/^\d+$/.test(trimmed)) return { kind: 'invalid' }
+  const eventId = BigInt(trimmed)
+  if (eventId > MAX_EVENT_ID) return { kind: 'invalid' }
+  return eventId === 0n ? { kind: 'cold' } : { kind: 'resume', eventId }
+}
+
+/** Compatibility for notification ids; connection admission also retains the invalid/cold distinction. */
+export const parseLastRealtimeEventId = (value: string | undefined): bigint => {
+  const cursor = parseRealtimeResumeCursor(value)
+  return cursor.kind === 'resume' ? cursor.eventId : 0n
+}
+
+export type RealtimeReplayInput = {
+  afterEventId: bigint
+  channelIds: string[]
+  organizationId: string
+  userId: string
+}
+
+/**
+ * Cursor validation and MAX+1 replay share one MVCC statement. A prune cannot
+ * delete the resume row between an existence probe and the history read.
+ * Unknown authority/position requests REST recovery, even with an empty log.
+ */
+export const listRealtimeEventsAfterCursor = async (
+  pool: Pick<Pool, 'query'>,
+  input: RealtimeReplayInput,
+): Promise<RealtimeReplayPage> => {
+  if (input.afterEventId < 0n || input.afterEventId > MAX_EVENT_ID) {
+    return { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
+  }
+  type ReplayRow = Omit<RealtimeEventRow, 'id'> & { cursor_valid: boolean; id: string | null }
+  const result = await pool.query<ReplayRow>(`
+    WITH cursor_state AS (
+      SELECT $2::bigint = 0 OR EXISTS (
+        SELECT 1 FROM realtime_events
+        WHERE id = $2 AND organization_id = $1
+          AND (channel_id = ANY($3::uuid[]) OR recipient_user_id = $4)
+          AND created_at >= statement_timestamp() - make_interval(secs => $6)
+      ) AS valid
+    ), page AS (
+      SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+      FROM realtime_events, cursor_state
+      WHERE cursor_state.valid AND organization_id = $1 AND id > $2
+        AND (channel_id = ANY($3::uuid[]) OR recipient_user_id = $4)
+      ORDER BY id ASC LIMIT $5
+    )
+    SELECT cursor_state.valid AS cursor_valid, page.*
+    FROM cursor_state LEFT JOIN page ON TRUE ORDER BY page.id ASC
+  `, [input.organizationId, input.afterEventId, input.channelIds, input.userId,
+    MAX_REPLAY_EVENTS + 1, REALTIME_EVENT_RETENTION_MS / 1000])
+  if (!result.rows[0]?.cursor_valid) {
+    return { events: [], truncated: false, cursorReset: 'replay_cursor_unavailable' }
+  }
+  const rows = result.rows.flatMap((row) => row.id === null ? [] : [{ ...row, id: row.id }])
+  return { events: rows.slice(0, MAX_REPLAY_EVENTS).map(mapRealtimeEventRow),
+    truncated: rows.length > MAX_REPLAY_EVENTS }
+}

@@ -2,9 +2,11 @@ import {
   parseLastRealtimeEventId,
   type RealtimeNotificationPayload,
   type RealtimeReplayEvent,
+  type RealtimeResumeCursor,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import { ExecutorStatusChangedSchema, REALTIME_GAP_EVENT,
+  type RealtimeGapData, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -83,6 +85,8 @@ export type UserSseConnection = {
   channelIds: Set<string>
   hydrating: boolean
   lastEventId: bigint
+  /** Untrusted only until first hydration validates it; never the live watermark. */
+  resumeCursor?: RealtimeResumeCursor
   organizationId: string
   pending: RealtimeReplayEvent[]
   response: SseResponseSink
@@ -200,10 +204,10 @@ export const formatLiveUserSseEvent = (message: WsEventMessage) =>
  * re-read; an older client that has never heard of it ignores an unknown event
  * name and is no worse off than it is today.
  */
-export const REALTIME_GAP_EVENT = 'realtime.gap'
+export { REALTIME_GAP_EVENT }
 
-export const formatRealtimeGapEvent = () =>
-  `event: ${REALTIME_GAP_EVENT}\ndata: {"reason":"replay_truncated"}\n\n`
+export const formatRealtimeGapEvent = (reason: RealtimeGapData['reason'] = 'replay_truncated') =>
+  `event: ${REALTIME_GAP_EVENT}\ndata: ${JSON.stringify({ reason })}\n\n`
 
 // The last frame a draining replica writes to an SSE stream. `retry:` resets
 // the EventSource reconnection time to 2 s for any native-EventSource client;

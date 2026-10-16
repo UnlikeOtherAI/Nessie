@@ -25,10 +25,11 @@ import { randomUUID } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import {
   PgRealtimeTransport,
   type RealtimeListenOptions,
+  type RealtimeNotificationPayload,
   type RealtimeReplayEvent,
   type RealtimeReplayPage,
   type ThreadStreamEvent,
@@ -66,11 +67,14 @@ const createRecorder = (): Recorder => {
  * hook the way a reconnect does.
  */
 type Harness = {
+  emit: (notification: RealtimeNotificationPayload) => Promise<void>
+  holdUserReplay: () => () => void
   listenOptions: () => RealtimeListenOptions | undefined
   pushThreadEvent: (event: ThreadStreamEvent) => void
   pushUserEvent: (event: RealtimeReplayEvent) => void
   restore: () => void
   truncateNextUserReplay: (value: boolean) => void
+  resetNextUserReplay: (reason: RealtimeReplayPage['cursorReset']) => void
 }
 
 const installTransportStubs = (): Harness => {
@@ -84,13 +88,17 @@ const installTransportStubs = (): Harness => {
   const threadEvents: ThreadStreamEvent[] = []
   const userEvents: RealtimeReplayEvent[] = []
   let capturedOptions: RealtimeListenOptions | undefined
+  let onNotification: ((payload: RealtimeNotificationPayload) => void | Promise<void>) | undefined
   let truncated = false
+  let cursorReset: RealtimeReplayPage['cursorReset']
+  let userRead: Promise<void> | undefined
 
   prototype.listen = async function stubListen(
-    _handler,
+    handler,
     options: RealtimeListenOptions = {},
   ): Promise<void> {
     capturedOptions = options
+    onNotification = handler
   }
   prototype.listThreadEvents = async function stubListThreadEvents(
     threadId: string,
@@ -103,13 +111,21 @@ const installTransportStubs = (): Harness => {
   prototype.listRealtimeEventsAfter = async function stubListRealtimeEventsAfter(input: {
     afterEventId: bigint
   }): Promise<RealtimeReplayPage> {
+    await userRead
     return {
-      events: userEvents.filter((event) => event.id > input.afterEventId),
+      events: cursorReset ? [] : userEvents.filter((event) => event.id > input.afterEventId),
       truncated,
+      ...(cursorReset ? { cursorReset } : {}),
     }
   }
 
   return {
+    emit: async (notification) => { await onNotification?.(notification) },
+    holdUserReplay: () => {
+      let release!: () => void
+      userRead = new Promise<void>((resolve) => { release = resolve })
+      return release
+    },
     listenOptions: () => capturedOptions,
     pushThreadEvent: (event) => threadEvents.push(event),
     pushUserEvent: (event) => userEvents.push(event),
@@ -117,6 +133,7 @@ const installTransportStubs = (): Harness => {
     truncateNextUserReplay: (value) => {
       truncated = value
     },
+    resetNextUserReplay: (reason) => { cursorReset = reason },
   }
 }
 
@@ -142,13 +159,16 @@ const userEvent = (id: bigint): RealtimeReplayEvent => ({
   recipientUserId: null,
 })
 
-const buildHub = async () =>
-  createRealtimeHub({
+const buildHub = async () => {
+  const prisma = new PrismaClient({ datasourceUrl: DATABASE_URL })
+  const hub = await createRealtimeHub({
     databaseUrl: DATABASE_URL,
     poolMax: 1,
     poolMin: 0,
-    prisma: {} as unknown as PrismaClient,
+    prisma,
   })
+  return { ...hub, close: async () => { try { await hub.close() } finally { await prisma.$disconnect() } } }
+}
 
 test('a LISTEN reconnect re-reads the thread backlog for a connection already registered', async () => {
   const harness = installTransportStubs()
@@ -315,4 +335,53 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
   } finally {
     harness.restore()
   }
+})
+
+test('a forged future resume never suppresses queued or subsequent live events', async () => {
+  const harness = installTransportStubs()
+  const release = harness.holdUserReplay()
+  harness.resetNextUserReplay('replay_cursor_unavailable')
+  try {
+    const hub = await buildHub()
+    try {
+      const recorder = createRecorder()
+      const organizationId = parseOrganizationId(randomUUID())
+      const userId = parseUserId(randomUUID())
+      const request = { kind: 'user' as const, channelIds: [], organizationId, userId,
+        scopes: [{ kind: 'user' as const, organizationId, userId }] }
+      const opening = hub.addSseConnection(request, recorder.sink, '9223372036854775807')
+      const emit = (id: string) => harness.emit({ kind: 'ws', eventId: id,
+        message: { type: 'event', event: 'alert.created', data: {}, ts: new Date().toISOString() },
+        scopes: request.scopes })
+      await emit('12')
+      await emit('11')
+      assert.deepEqual(recorder.frames(), [], 'live frames wait while the supplied resume is validated')
+      release()
+      const connection = await opening
+      assert.deepEqual(recorder.frames().map((frame) => frame.split('\n')[0]), [
+        'event: realtime.gap', 'id: 11', 'id: 12',
+      ])
+      assert.ok(recorder.frames()[0]!.includes('replay_cursor_unavailable'))
+      await emit('13')
+      await emit('13')
+      assert.equal(recorder.frames().length, 4, 'subsequent live delivery works and duplicates stay suppressed')
+      assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 13n)
+    } finally { await hub.close() }
+  } finally { release(); harness.restore() }
+})
+
+test('a malformed resume signals a gap without a database bigint conversion', async () => {
+  const harness = installTransportStubs()
+  try {
+    const hub = await buildHub()
+    try {
+      const recorder = createRecorder()
+      const connection = await hub.addSseConnection({ kind: 'user', channelIds: [],
+        organizationId: randomUUID(), scopes: [], userId: randomUUID() }, recorder.sink, '9'.repeat(100_000))
+      assert.equal(recorder.frames().length, 1)
+      assert.ok(recorder.frames()[0]!.includes('replay_cursor_invalid'))
+      assert.equal(recorder.frames()[0]!.includes('id:'), false)
+      assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 0n)
+    } finally { await hub.close() }
+  } finally { harness.restore() }
 })

@@ -44,10 +44,13 @@ const waitFor = async (condition: () => boolean): Promise<void> => {
 
 // Each connection delivers exactly one frame with an increasing id, then
 // holds the stream open until aborted.
-const stubStream = (): { opened: Opened[]; restore: () => void } => {
+const stubStream = (options: { allowLateFrames?: boolean } = {}): {
+  opened: Opened[]; emit: (wire: string, connection?: number) => void; restore: () => void
+} => {
   const opened: Opened[] = []
   const encoder = new TextEncoder()
   let nextId = 41
+  const streams: ReadableStreamDefaultController<Uint8Array>[] = []
   const originalFetch = globalThis.fetch
   globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
     const headers = new Headers(init?.headers)
@@ -59,18 +62,21 @@ const stubStream = (): { opened: Opened[]; restore: () => void } => {
     const id = nextId
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
+        streams.push(controller)
         controller.enqueue(encoder.encode(`id: ${id}\nevent: message.new\ndata: {}\n\n`))
         init?.signal?.addEventListener('abort', () => {
-          controller.error(new DOMException('aborted', 'AbortError'))
+          if (!options.allowLateFrames) controller.error(new DOMException('aborted', 'AbortError'))
         })
       },
     })
     return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } })
   }) as typeof fetch
   return {
+    emit: (wire, connection = streams.length - 1) => streams[connection]?.enqueue(encoder.encode(wire)),
     opened,
     restore: () => {
       globalThis.fetch = originalFetch
+      for (const stream of streams) { try { stream.close() } catch { /* Already aborted. */ } }
     },
   }
 }
@@ -217,4 +223,43 @@ test('a replaced team content context reopens the stream for the next subscriber
     restore()
     forgetEventStreamPosition()
   }
+})
+
+test('an id-less replay gap clears resume before the same admitted session reconnects', async () => {
+  const { opened, emit, restore } = stubStream()
+  const received: Received = []
+  let leave: (() => void) | undefined
+  try {
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
+    await waitFor(() => received.length === 1)
+    emit('event: realtime.gap\ndata: {"reason":"replay_cursor_unavailable"}\n\n')
+    await waitFor(() => received.length === 2)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 2 }), recorder(received))
+    await waitFor(() => received.length === 3)
+    assert.equal(opened[1]?.lastEventId, null, 'renewal cannot keep retrying the invalid or expired cursor')
+    assert.equal(received[2]?.connection.resumed, false)
+  } finally { leave?.(); restore(); forgetEventStreamPosition() }
+})
+
+test('a gap from a stopped connection cannot clear its successor generation resume', async () => {
+  const { opened, emit, restore } = stubStream({ allowLateFrames: true })
+  const received: Received = []
+  let leave: (() => void) | undefined
+  try {
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
+    await waitFor(() => received.length === 1)
+    leave()
+    activateTeamContent({ apiOrigin: 'http://nessie.test', organizationId: 'org-1', teamId: 'team-2', userId: 'user-1' })
+    leave = attachEventStream(tokenFor({ ...baseClaims, team: 'team-2', iat: 2 }), recorder(received))
+    await waitFor(() => received.length === 2)
+    // Simulate a buffered frame flushing after the old fetch was aborted.
+    emit('event: realtime.gap\ndata: {"reason":"replay_cursor_unavailable"}\n\n', 0)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.equal(received.length, 2, 'a retired connection cannot bootstrap the replacement cache')
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, team: 'team-2', iat: 3 }), recorder(received))
+    await waitFor(() => received.length === 3)
+    assert.equal(opened[2]?.lastEventId, '43')
+  } finally { leave?.(); restore(); forgetEventStreamPosition() }
 })

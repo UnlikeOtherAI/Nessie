@@ -41,17 +41,17 @@ test('realtime replay query returns only accessible channel events after the cur
         string[],
         string,
       ]
+      const visible = (row: ReplayTestRow) => row.payloadOrganizationId === rowOrganizationId
+        && ((row.channelId !== null && channelIds.includes(row.channelId)) || row.recipientUserId === recipientUserId)
+      const cursorValid = afterEventId === 0n || rows.some((row) => row.id === afterEventId && visible(row))
       return {
         rows: rows
           .filter((row) => row.id > afterEventId)
-          .filter((row) =>
-            (row.channelId !== null && channelIds.includes(row.channelId))
-            || row.recipientUserId === recipientUserId,
-          )
-          .filter((row) => row.payloadOrganizationId === rowOrganizationId)
+          .filter(visible)
           .sort((left, right) => (left.id < right.id ? -1 : 1))
           .map((row) => ({
-            id: row.id,
+            cursor_valid: cursorValid,
+            id: row.id.toString(),
             organization_id: row.payloadOrganizationId,
             channel_id: row.channelId,
             recipient_user_id: row.recipientUserId,
@@ -81,7 +81,7 @@ test('realtime replay query returns only accessible channel events after the cur
   // 5001, not 5000: the row past the cap is asked for so a page that ended *on*
   // the cap can be told from one the cap cut short. It is counted, never
   // delivered — see `listRealtimeEventsAfterCursor`.
-  assert.deepEqual(capturedParams, [organizationId, 2n, [channelA, channelB], userId, 5001])
+  assert.deepEqual(capturedParams, [organizationId, 2n, [channelA, channelB], userId, 5001, 86400])
 })
 
 test('realtime membership resolution returns the union of channel scopes', async () => {
@@ -118,6 +118,7 @@ test('realtime membership resolution returns the union of channel scopes', async
             { kind: 'channel', channelId },
           ],
     organizationId,
+    teamId: '00000000-0000-4000-8000-000000000004',
     userId,
   })
 

@@ -1,4 +1,4 @@
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import type { PgRealtimeTransport, RealtimeReplayPage } from '@nessie/runtime'
 
 import {
   formatRealtimeGapEvent,
@@ -121,12 +121,20 @@ export const createConnectionHydration = (input: {
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
-    const backlog = await input.transport.listRealtimeEventsAfter({
-      afterEventId: connection.lastEventId,
-      channelIds: [...connection.channelIds],
-      organizationId: connection.organizationId,
-      userId: connection.userId,
-    })
+    const resume = connection.resumeCursor
+    const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n : connection.lastEventId
+    const backlog: RealtimeReplayPage = resume?.kind === 'invalid'
+      ? { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
+      : await input.transport.listRealtimeEventsAfter({
+        afterEventId,
+        channelIds: [...connection.channelIds],
+        organizationId: connection.organizationId,
+        userId: connection.userId,
+      })
+    // Live events were queued from zero, not judged against an untrusted
+    // header. Only a validated prior position may now discard duplicates.
+    connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
+    delete connection.resumeCursor
     for (const event of backlog.events) {
       if (event.id <= connection.lastEventId) {
         continue
@@ -136,15 +144,11 @@ export const createConnectionHydration = (input: {
       connection.lastEventId = event.id
     }
 
-    if (backlog.truncated) {
-      // The replay cap cut this one short, so the client is behind by an
-      // unknown amount and cannot find out on its own: its `Last-Event-ID` now
-      // points at the last row it received, and every live event that follows
-      // carries the watermark further past what the cap withheld. Replay is
-      // `id > watermark`, so a later reconnect will not return them either.
-      // The frame carries no `id:` — it is not an event and must not move that
-      // watermark — and the client answers it by re-reading over REST.
-      connection.response.write(formatRealtimeGapEvent())
+    if (backlog.cursorReset || backlog.truncated) {
+      // An unavailable resume point and a capped replay are distinct reasons
+      // for the same entitled REST recovery. This control frame carries no
+      // event id and cannot invent a delivered position or collection proof.
+      connection.response.write(formatRealtimeGapEvent(backlog.cursorReset ?? 'replay_truncated'))
     }
 
     finishUserHydration(connection)
@@ -196,6 +200,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
+        connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
         finishUserHydration(connection)
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },

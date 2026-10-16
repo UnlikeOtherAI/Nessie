@@ -1,0 +1,137 @@
+# Realtime and retained-screen verification
+
+PERF-07 starts from product/evaluator commit `688a1d2d5`. Its owning surfaces
+are the existing project board, dashboard and retained navigation layers;
+replay recovery belongs to the shell's existing shared event stream. No new
+product doorway is proposed. This document records an audit and verification
+design, not completed execution or an admitted board delta protocol.
+
+The exclusive worktree is `perf-20261016-07-realtime-boards`, branch
+`perf/20261016-07-realtime-boards`, with API/admin ports `6054`/`6055` and dedicated
+database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
+the checkout at `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07`.
+Portable execution is reserved on Maxis; no installs, migrations, tests, builds,
+servers or timing runs have started for this ticket.
+
+## Source findings and owners
+
+| Finding | Existing owner | Audit result and verification boundary |
+| --- | --- | --- |
+| F21 covered refresh | `navigation/overlay-layer.tsx`, `PhoneNavigationLayer.tsx`, `NestedStage.tsx` | `useLayerCovered` already detects hidden/inert retained layers. Page observers remain mounted; activity must extend this owner. Implementation waits for accepted MENU-D cache/lifetime source. |
+| F22 duplicate cache work | `facades/agents/realtime.ts`, `activity-socket.ts` | The shell and shell-mounted `DashboardRealtimeProvider` both call `useAgentRealtime`. Each received message runs the same invalidator in both hooks. Source evidence is not a runtime request count; reproduce with a real query client before changing ownership. |
+| F23 broad task refresh | `facades/agents/realtime.ts`, task/project key owners | `task.updated` invalidates all tasks and presented tasks; `board.updated` invalidates five project families. Verify affected mounted keys and requests for one edit and a same-tick 100-event burst before and after narrowing/coalescing. |
+| F24 collection replacement | `facades/boards/hooks.ts`, canonical board read/command owners | `fetchBoardTasks` reads the full entitled board response. A new delta protocol is not admitted. Measure after cheap coherence fixes first. |
+| F25 replay gap | runtime replay/publish owners and API connection hydration | Replay checks only `id > cursor` and a 5,001-row overflow probe. It does not establish retained cursor validity or distinguish an unavailable resume point from an empty catch-up. Hub initialization adopts an untrusted header as its live duplicate watermark. |
+| F29 polling | existing page facade hooks and global shell hooks | Classify actual page/global reads and collect a 60-second idle trace with deterministic clock coverage. A longer stale time is not a coherence fix. |
+| F38 abandoned reads | canonical API client, query observers and team generation | Measure actual abandoned attempts first. Add signal plumbing only for a small demonstrated saving; a disappearing observer must not cancel another observer's shared read. |
+
+`PhoneNavigationLayer.refreshVisiblePage` currently refetches every active
+query on the shared client. Retained observers count as active, so this is not
+proof of visible-page refresh scope. The existing pull-to-refresh gesture and
+navigation ownership stay in place; page/global query activity must supply
+the missing distinction without a second route or lifetime framework.
+
+The replay transport holds a transaction advisory lock before allocating ids
+through commit, per organization for durable user events and per thread for
+thread events. That orders publication within those spans. It does **not** make
+the id a board collection revision: board/task changes and their notifications
+do not share one mutation transaction, and team-only notifications are currently
+rowless live hints (`resolveWsOrganizationId` requires a channel or user scope).
+No consumer may treat that global sequence as complete board change coverage.
+
+Replay hydration currently writes stored user events directly, unlike live
+delivery's entitlement gates. Initial channel subscriptions are selected-team
+scoped, but historical recipient-only rows do not carry an explicit selected
+team or full publication scope. Unknown historical authority must not be
+reconstructed from prose or guessed from a resource id. The smallest replay
+authorization seam and legacy-row disposition require root review.
+
+## Independent replay correction
+
+Root admitted the expiry/reset tranche. Its source reuses `realtime.gap` and
+ordinary entitled REST recovery, with no board delta contract or durable
+permission cache. It is implemented but unexecuted while Maxis is allocated
+to preceding work:
+
+- Validate a nonzero resume point in the same database statement/snapshot as
+  the bounded replay. Require a retained, in-window event in the current
+  organization/audience. A missing, expired, foreign or future cursor requests
+  recovery even when retained history is empty.
+- Keep empty/zero cold start distinct from a malformed nonempty header. Bound
+  decimal parsing to PostgreSQL's bigint domain; do not send overflow values to
+  the query or use an invented numeric sentinel.
+- Queue live events while validating the initial resume. An untrusted header
+  must never suppress pending/live delivery. Adopt only a validated position;
+  otherwise reset bookkeeping and send the existing id-less gap frame.
+- Clear the current client's resume position on a gap. Existing clients already
+  bootstrap by event name and ignore the reason; preserve that compatibility.
+  Never invent a delivered event id to move a client's cursor.
+- Preserve the 5,000-event bound and explicit overflow recovery. Reauthorize
+  historical data through its existing authority owner or omit uncertain
+  payloads and request a fresh entitled snapshot. This authorization extension
+  is admitted separately but remains open at this checkpoint.
+
+Cursor validation uses the same existing channel/user columns as durable
+publication and replay. Every durable live user-lane id originates from a
+channel or recipient scope; organization-, team- and dashboard-only publishes
+are rowless and cannot establish a cursor. Known channel and recipient resume
+origins have explicit no-gap regressions. Losing a cursor's channel is a
+conservative reset after an authority change, not evidence for accepting a
+foreign cursor. The new parser checks length before constructing a bigint.
+
+The replay query must have one MVCC view of cursor validity and its rows. A
+separate "does the cursor exist" query followed by replay admits a pruning
+race. Publication order, pending-live ordering and LISTEN reconnection must
+retain their existing owners. The gap remains a loss-of-confidence signal,
+not proof that a REST snapshot and the event log share a collection watermark.
+
+Proposed focused additions, registered by the root in the existing Turbo gate:
+
+| Package | Regression files and cases |
+| --- | --- |
+| runtime | Added `realtime-replay-cursor.test.ts`: PostgreSQL valid/empty/pruned/expired/foreign/future cursors, current channel/recipient origins, large bigint precision, cold/invalid parsing and a retained-snapshot/prune commit race. Retain `realtime-replay-truncation`, publish-order, prune-cadence and rolling notification compatibility tests. |
+| API | Extended `realtime-listen-recovery.test.ts`: actual hub queue/live delivery after a forged future cursor, ordered pending drain, duplicate suppression and id-less invalid-cursor recovery. `user-event-stream.test.ts` retains a truthful query fake. Canonical replay entitlement/privacy tests remain open. |
+| admin | Extended event-stream rotation/gap tests: clearing invalid resume on recovery, unchanged old-client name-only bootstrap, and a late retired-generation frame cannot clear its successor's cursor. No browser tests enter CI. |
+
+## Board admission and rendered evaluations
+
+After accepted MENU-D source is integrated, reproduce the complete shell plus
+dashboard subscriber composition with ordinary members/admins in two independent
+teams, restricted cards and a controlled UOA path. Record calls to invalidation,
+actual attempted/completed requests and transferred bytes separately. Coalescing
+must retain all legitimate subscribers and affect at most one refresh action per
+key per burst; unrelated boards must remain unchanged.
+
+Measure 50- and 500-card boards after scoped invalidation, with ordinary and
+run-derived cards, default/explicit/sprint boards, epics, one edit and 100 events.
+Capture full-response bytes, queries/materialized rows, CPU and readiness for
+the existing path. A delta feasibility report must inventory every writer,
+including human/API, worker/provider, moves, filter exits, grants and deletions.
+An estimated compact payload is an upper-bound opportunity, not implemented
+protocol or measured database savings.
+
+Root admits a small domain-owned pilot only when measured representative savings
+clear the common threshold: at least 10% relevant median/p95 latency or 25%
+transfer/database work/main-thread CPU, and the protocol's migration, storage,
+writer coverage and maintenance cost are justified. No new revision migration
+or generalized synchronization layer is authorized by this investigation.
+PERF-08 document deltas require an admitted, successful board pilot.
+
+Browser evaluations must use desktop and phone, plus a recorded constrained
+CPU/network profile. Use five warm-ups and 30 alternating samples for each main
+latency comparison; record build SHA/tree, evaluator revision, production/dev
+mode, host/load, cache condition and all aborted/retried attempts. Real API/DB
+proof is separate from controlled HTTP request/rendering fixtures.
+
+The retained-screen journey covers three covered layers: page polls stop,
+global unread/session/revocation continue, one reveal reconciliation shows
+current data, drafts/scroll survive, and pull-to-refresh reaches only its
+owning visible content. Reconnect before/after retention and empty history,
+duplicate/out-of-order frames, bootstrap/live races, team switch and mixed
+clients must converge to fresh entitled reads without exposing revoked data.
+The root must independently drive and inspect the final desktop/phone flows.
+
+Expiry/reset source and its regressions are prepared. Their focused execution,
+the additional replay authorization repair, all retained-screen/consumer changes,
+measurements and rendered acceptance criteria remain open. No source inspection
+or unexecuted test is reported as a runtime pass.

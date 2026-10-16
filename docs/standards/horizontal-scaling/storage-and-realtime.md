@@ -282,6 +282,33 @@ tell a page that *ended* on the cap from one it *cut* — and write one id-less
 sweep retains both logs on one window, cadence row and leader; 2.3 left
 `thread_stream_events` unpruned, and it needs an index the other does not.
 
+**A user-lane resume point must still be available in the admitted audience.**
+The runtime's `realtime-replay.ts` validates a nonzero cursor and reads its
+bounded page in one database statement, so a retention sweep cannot split the
+two decisions. A cursor absent from the retained organization/audience, older
+than the retention window, or beyond the log requires `realtime.gap` with
+`replay_cursor_unavailable`, including when the retained log is empty.
+Malformed or out-of-bigint-range input uses `replay_cursor_invalid`; empty/zero
+still means cold start. The gap contract has one schema owner in
+`@nessie/schemas` and retains its id-less name for older reason-agnostic clients.
+
+The hub queues initial live arrivals from zero while it validates the supplied
+resume, rather than installing an untrusted header as its duplicate watermark.
+Only a validated prior position can discard pending duplicates. A refused
+position resets server bookkeeping, signals REST recovery and opens live
+delivery normally; it cannot permanently suppress legitimate lower ids. The
+admin clears the matching current generation's resume position on that gap,
+and records an ordinary frame's id after its subscriber fanout completes.
+Lost LISTEN recovery also signals an unavailable replay instead of silently
+claiming it caught up.
+
+This transport sequence orders durable publication within its scope. It does
+not prove that a board mutation and its event committed together, that a board
+collection is complete, or that all writers are represented. Team-only board
+hints remain rowless; a collection delta protocol needs its own reviewed
+coverage and snapshot contract. Verification and remaining replay authorization
+work are tracked in [realtime performance](../../testing/realtime-performance.md).
+
 **Resuming a stream is not the same as replaying every row, and the difference
 has to be stated or it gets mistaken for data loss.** A reconnect with a
 `Last-Event-ID` replays `thread_stream_events` from that watermark — except for

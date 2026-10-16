@@ -16,6 +16,7 @@ import {
 
 import { useEffect, useRef } from 'react'
 import { decodeJwtPayload } from '@nessie/client-core'
+import { REALTIME_GAP_EVENT } from '@nessie/schemas'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -124,10 +125,13 @@ const openConnection = (token: string): ActiveConnection => {
           // A stopped connection may still flush a frame its successor has
           // already replayed; it must not move the shared cursor back.
           if (cancelled || !isCurrentTeamContent(context)) return
-          if (frame.id) {
-            lastEventId = frame.id
+          if (frame.event === REALTIME_GAP_EVENT && scope !== null && scope === lastEventScope) {
+            lastEventId = ''
           }
           await fanout.deliver(frame, connection)
+          if (frame.id && !cancelled && isCurrentTeamContent(context) && scope === lastEventScope) {
+            lastEventId = frame.id
+          }
         })
       } catch {
         // Dropped mid-stream. The response itself was a readable stream, so

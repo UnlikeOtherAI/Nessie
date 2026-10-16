@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   createPgPool,
   PgRealtimeTransport,
-  parseLastRealtimeEventId,
+  parseRealtimeResumeCursor,
   type ThreadStreamEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
@@ -141,7 +141,8 @@ export const createRealtimeHub = async (input: {
       kind: 'user',
       channelIds: new Set(request.channelIds),
       hydrating: true,
-      lastEventId: parseLastRealtimeEventId(lastEventId),
+      lastEventId: 0n,
+      resumeCursor: parseRealtimeResumeCursor(lastEventId),
       organizationId: request.organizationId,
       pending: [],
       response,
