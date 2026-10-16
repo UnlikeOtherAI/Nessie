@@ -164,7 +164,11 @@
     "handoverReferenceHelp": "Poznámka pro záznam: kdo přechod schválil, nebo číslo tiketu. Nejméně 8 znaků.",
     "monitorHelp": "Nessie čte sdílenou schránku s přístupem této osoby. Vyberte někoho, kdo v týmu zůstává.",
     "accessHelp": "Odpovídající čtou a odpovídají. Správci navíc mění, kdo má přístup a jak je kanál nastavený.",
-    "choosePerson": "Vyberte osobu"
+    "choosePerson": "Vyberte osobu",
+    "websites": {
+      "title": "Websites",
+      "seen": "Signup form · seen {{when}}"
+    }
   },
   "sync": {
     "action": "Synchronizovat",

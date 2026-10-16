@@ -51,6 +51,7 @@ const SCREENS = [
   { headline: 'Link no longer valid', name: 'public-invalid', query: page(`${HOSTED}/invalid`) },
   { headline: 'not taking signups', name: 'public-not-accepting', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000003') },
   { headline: 'This link is not valid', name: 'public-missing', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000999') },
+  { headline: 'acmecoffee.co.uk', name: 'channels-websites', query: page('/fixture/channels') },
   { headline: 'Confirmed 1 Oct 2026 through a signup form', name: 'record-consent-confirmed', query: page('/fixture/record') },
   { headline: 'newsletters skip them', name: 'record-consent-declined', query: page('/fixture/record', 'state=consent-declined') },
   { dialog: 'Record consent', name: 'dialog-record-consent', open: 'Record consent…', query: page('/fixture/record', 'state=consent-declined') },
@@ -111,14 +112,14 @@ try {
     }
 
     if (flow) {
-      // A first form, into a list named here; it opens on its own page with the preview drawn.
+      // A first form, into a list of its own named after it; it opens on its own page with the preview drawn.
       await open(tab, FORMS, 'state=empty')
       await see(tab, 'Let people sign up themselves')
       await tab.locator('main').getByRole('button', { name: 'New signup form' }).click()
       const dialog = tab.getByRole('dialog')
       await dialog.getByRole('textbox', { name: /^Name/ }).fill('Spring fair')
-      await dialog.getByRole('combobox', { name: /^People join/ }).selectOption({ label: 'A new list…' })
-      await dialog.getByRole('textbox', { name: /^Name of the new list/ }).fill('Spring fair visitors')
+      await dialog.getByRole('combobox', { name: /^People join/ }).getByRole('option', { name: 'Its own new list: Spring fair' })
+        .waitFor({ state: 'attached', timeout: 60_000 })
       await dialog.getByRole('button', { name: 'Create form' }).click()
       await see(tab, 'Who joins where')
       await shoot(tab, `flow-created-${width}.png`, { fullPage: true })
@@ -142,11 +143,21 @@ try {
       await see(tab, 'Option C')
       await shoot(tab, `flow-embed-brief-${width}.png`, { fullPage: true })
 
-      // Signups: a search, and a confirmation sent again.
+      // Signups: a search narrows the list. The search is debounced, so wait for fewer rows.
       await open(tab, `${WEBSITE}?tab=signups`)
       await see(tab, 'Confirmation email sent')
+      const menus = 'main button[aria-label^="Actions for "]'
+      const before = await tab.locator(menus).count()
       await tab.getByRole('searchbox', { name: 'Search signups' }).fill('nova')
-      await tab.locator('main').getByText(/Showing|signups?$/).first().waitFor({ timeout: 60_000 })
+      await tab.waitForFunction(([selector, count]) => {
+        const shown = document.querySelectorAll(selector).length
+        return shown > 0 && shown < count
+      }, [menus, before], { timeout: 60_000 })
+      await shoot(tab, `flow-searched-${width}.png`)
+
+      // Only people still to confirm can be sent the email again, so that list is opened for it.
+      await open(tab, `${WEBSITE}?tab=signups&show=pending`)
+      await see(tab, 'Confirmation email sent')
       await tab.getByRole('button', { name: /^Actions for / }).first().click()
       await tab.getByRole('menuitem', { name: 'Send the confirmation again' }).click()
       await see(tab, 'is on its way again')
@@ -169,7 +180,8 @@ try {
       await tab.locator('main').getByRole('button', { name: 'Save protection' }).click()
       await see(tab, 'Saved.')
       await shoot(tab, `flow-protection-settings-${width}.png`, { fullPage: true })
-      await open(tab, WEBSITE)
+      // A page load starts the fixture afresh, so the form is opened with the provider already saved.
+      await open(tab, WEBSITE, 'state=challenge-set')
       await see(tab, 'Who joins where')
       await tab.getByRole('switch', { name: 'Managed challenge' }).click()
       await tab.locator('iframe').first().contentFrame().locator('.cf-turnstile').waitFor({ timeout: 60_000 })

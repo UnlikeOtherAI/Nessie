@@ -73,15 +73,37 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
       return created(list)
     }),
     route('GET', new RegExp(`^${ROOT}$`), () => ({ forms: signup.forms })),
+    // The Channels page: one email account, beside which the installed forms stand as websites.
+    route('GET', /^\/api\/comms\/endpoints$/, () => ({
+      availableMailboxes: [],
+      endpoints: [{
+        activatedAt: '2026-03-01T09:00:00.000Z', address: 'hello@acmecoffee.cz', canDisconnect: false, canManage: true,
+        canManageAgents: true, canRead: true, canReply: true, canSync: true, connection: null, health: 'healthy',
+        historyComplete: true, historyTruncated: false, id: '90000000-0000-4000-8000-000000000001', label: 'Acme Coffee',
+        lastSyncAttemptAt: NOW_ISO, lastSyncedAt: NOW_ISO, mailboxConnectionId: '90000000-0000-4000-8000-000000000002',
+        provider: 'email', repliesEnabled: true, status: 'active', syncHealthCode: 'healthy',
+        teamId: '90000000-0000-4000-8000-000000000003',
+      }],
+    })),
     route('POST', new RegExp(`^${ROOT}$`), ({ body }) => {
       const input = parse(NewsletterSignupFormCreateSchema, body, 'Form create')
-      if (!state.lists.some((list) => list.id === input.listId)) throw new Refusal(404, 'NEWSLETTER_LIST_NOT_FOUND')
+      if (input.listId !== null && !state.lists.some((list) => list.id === input.listId)) {
+        throw new Refusal(404, 'NEWSLETTER_LIST_NOT_FOUND')
+      }
       if (signup.forms.length >= NEWSLETTER_SIGNUP_LIMITS.formsPerTeam) throw new Refusal(409, 'NEWSLETTER_FORM_LIMIT')
+      // No list chosen: the form gets one of its own, named after it, as the server does.
+      let listId = input.listId
+      if (listId === null) {
+        const own = { count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
+        state.lists = [...state.lists, own]
+        listId = own.id
+      }
       const words = NEWSLETTER_SIGNUP_WORDS[input.language]
       const form: NewsletterSignupForm = {
         blocked: null,
         buttonLabel: words.button,
         challenge: false,
+        channel: false,
         counts: { added: 0, blocked: 0, confirmed: 0, pending: 0 },
         createdAt: NOW_ISO,
         description: '',
@@ -89,8 +111,9 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
           help: '', kind: 'email', label: words.emailLabel, options: [], propertyKey: 'email', required: true, tag: 'EMAIL',
         }],
         id: nextId(state, '8'),
+        installation: null,
         language: input.language,
-        listId: input.listId,
+        listId,
         name: input.name,
         redirectUrl: null,
         sender: SENDERS[0] ?? null,
