@@ -39,6 +39,7 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     const bundledExecutor = await readFile(prepared.executorBundlePath, 'utf8')
     assert.match(bundledExecutor, /nessie-executor/)
     assert.match(bundledExecutor, /deeptest-source/)
+    assert.match(bundledExecutor, /deeptest-inference/)
     // One file still: the commands the entry loads on demand, built in and the CLI's, both run from it.
     const packaged = (args: string[]) => spawnSync(process.execPath, [prepared.executorBundlePath, ...args], {
       encoding: 'utf8', env: { ...process.env, NESSIE_EXECUTOR_PACKAGED_CLI: '1' }, timeout: 60_000,
