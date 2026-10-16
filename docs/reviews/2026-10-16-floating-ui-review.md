@@ -36,6 +36,16 @@ pointer behavior. Both Apps captures reported zero page errors. The fixture
 is a source-only preview of the existing AppCard and AppsCatalogue; these are
 not screenshots of a production account. All PNGs were visually inspected.
 
+[Isolated Floating UI comparison](floating-ui-20261016/app-status-390-floating-diagnostic.png)
+is explicitly labelled **DIAGNOSTIC ONLY — not shipped**. In the same synthetic
+fixture, a copy of the existing tooltip was portalled to the document body and
+positioned with the installed `@floating-ui/dom`'s `computePosition`, `offset(8)`,
+`flip({ padding: 8 })` and `shift({ padding: 8 })`, using `strategy: 'fixed'`
+and `placement: 'top'`. Its measured left becomes 8 px and right 234.969 px,
+making the whole explanation visible. This comparison changes no production
+code and proves no exclusive need for a new dependency: Nessie's existing
+portal and collision arithmetic can address the same defect.
+
 The immediate cause is `HoverHint.tsx:86`: `bottom-full`, `left-1/2` and
 `-translate-x-1/2` place a fixed-width explanation above a mark without
 viewport collision handling. `AppCard.tsx:106` uses it for connection status.
