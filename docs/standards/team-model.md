@@ -343,10 +343,10 @@ and two of them have their own causes:
   cannot commit without a Project to hang from. The phantom project is forced,
   not chosen. (`Channel.projectId` is non-nullable too, so a channel compels one
   independently.)
-- **Half caused by the FK.** That fabricated project *exists* because of the FK,
-  and used to *share the team's name* because `createTeamEnvironment`
-  handed one name to both rows. The hierarchy-name migration now clears only
-  that bound team anchor label; genuine Nessie project names stay product-owned.
+- **Half caused by the FK.** That fabricated project exists because of the FK
+  and used to share UOA's label because materialization created the project/team
+  pair together. The migration preflights that pairing before clearing the
+  anchor label; separate named projects in the same team remain product-owned.
 
 Two more defects are commonly filed with these and do **not** follow from the
 direction, though inverting it happens to resolve both:
