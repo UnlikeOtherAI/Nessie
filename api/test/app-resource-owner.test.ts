@@ -114,30 +114,6 @@ const withLocalApiEnvironment = async (run: () => Promise<void>): Promise<void> 
   }
 }
 
-const withWorkerLifecycleEnvironment = async (run: () => Promise<void>): Promise<void> => {
-  const keys = [
-    'NESSIE_MODE', 'NESSIE_AUTH_SECRET', 'NESSIE_DB_URL', 'NESSIE_STORAGE_PROVIDER',
-    'NESSIE_WORKER_RUN_CONCURRENCY', 'OPENAI_API_KEY', 'OPENAI_CHAT_API_KEY', 'NESSIE_MODEL_API_KEY',
-  ]
-  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]))
-  process.env.NESSIE_MODE = 'local'
-  process.env.NESSIE_AUTH_SECRET = 'embedded-worker-lifecycle-test-secret'
-  process.env.NESSIE_DB_URL = process.env.DATABASE_URL
-  process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
-  process.env.OPENAI_API_KEY = 'embedded-worker-lifecycle-test-key'
-  delete process.env.OPENAI_CHAT_API_KEY
-  delete process.env.NESSIE_MODEL_API_KEY
-  try {
-    await run()
-  } finally {
-    for (const key of keys) {
-      const value = previous[key]
-      if (value === undefined) delete process.env[key]
-      else process.env[key] = value
-    }
-  }
-}
-
 const buildWithResources = (
   context: ReturnType<typeof createServerContext>,
   events: string[],
@@ -323,99 +299,6 @@ test('Fastify constructor failure releases the internally owned context', async 
     }), /fastify constructor failed/u)
     assert.notEqual(getPrismaClient(), prisma)
     await disconnectPrismaClient()
-  })
-})
-
-test('the real worker-only stop disconnects its Prisma client once', {
-  skip: !process.env.DATABASE_URL,
-}, async () => {
-  await withWorkerLifecycleEnvironment(async () => {
-    await disconnectPrismaClient()
-    const worker = await import('@nessie/worker')
-    const prisma = getPrismaClient()
-    const disconnect = prisma.$disconnect.bind(prisma)
-    let disconnectCalls = 0
-    prisma.$disconnect = async () => {
-      disconnectCalls += 1
-      await disconnect()
-    }
-    try {
-      await prisma.$queryRaw`SELECT 1`
-      const embedded = await worker.startWorker({
-        localInferenceFrames: { watch: () => () => undefined },
-      })
-      await embedded.stop()
-      assert.equal(disconnectCalls, 1)
-    } finally {
-      prisma.$disconnect = disconnect
-      await disconnectPrismaClient()
-    }
-  })
-})
-
-test('a failed worker startup releases its Prisma lease', {
-  skip: !process.env.DATABASE_URL,
-}, async () => {
-  await withWorkerLifecycleEnvironment(async () => {
-    await disconnectPrismaClient()
-    const worker = await import('@nessie/worker')
-    const prisma = getPrismaClient()
-    const disconnect = prisma.$disconnect.bind(prisma)
-    let disconnectCalls = 0
-    prisma.$disconnect = async () => {
-      disconnectCalls += 1
-      await disconnect()
-    }
-    const previousConcurrency = process.env.NESSIE_WORKER_RUN_CONCURRENCY
-    process.env.NESSIE_WORKER_RUN_CONCURRENCY = '0'
-    try {
-      await assert.rejects(() => worker.startWorker({
-        localInferenceFrames: { watch: () => () => undefined },
-      }), /NESSIE_WORKER_RUN_CONCURRENCY must be a positive integer/u)
-      assert.equal(disconnectCalls, 1)
-    } finally {
-      if (previousConcurrency === undefined) delete process.env.NESSIE_WORKER_RUN_CONCURRENCY
-      else process.env.NESSIE_WORKER_RUN_CONCURRENCY = previousConcurrency
-      prisma.$disconnect = disconnect
-      await disconnectPrismaClient()
-    }
-  })
-})
-
-test('the embedded worker releases its Prisma lease while the API owner keeps the client usable', {
-  skip: !process.env.DATABASE_URL,
-}, async () => {
-  await withWorkerLifecycleEnvironment(async () => {
-    await disconnectPrismaClient()
-    const context = createServerContext()
-    let stop: (() => Promise<void>) | undefined
-    let restoreDisconnect: (() => void) | undefined
-    try {
-      const worker = await import('@nessie/worker')
-      const prisma = context.prisma
-      const disconnect = prisma.$disconnect.bind(prisma)
-      let disconnectCalls = 0
-      prisma.$disconnect = async () => {
-        disconnectCalls += 1
-        await disconnect()
-      }
-      restoreDisconnect = () => { prisma.$disconnect = disconnect }
-      await prisma.$queryRaw`SELECT 1`
-      const embedded = await worker.startWorker({
-        localInferenceFrames: { watch: () => () => undefined },
-      })
-      stop = embedded.stop
-      await embedded.stop()
-      assert.equal(disconnectCalls, 0)
-      await prisma.$queryRaw`SELECT 1`
-      assert.equal(context.prisma, prisma)
-      await context.disconnectPrismaClient()
-      assert.equal(disconnectCalls, 1)
-    } finally {
-      if (stop) await stop()
-      restoreDisconnect?.()
-      await context.disconnectPrismaClient()
-    }
   })
 })
 

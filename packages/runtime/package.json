@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:app-lifecycle": "node --test --test-concurrency=1 --import tsx test/postgres-listener-close-race.test.ts test/pg-listener.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-authorization-rejection.test.ts",
     "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx test/uoa-org-me-readers.test.ts test/uoa-org-me.test.ts",
     "test:source-provenance": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts",

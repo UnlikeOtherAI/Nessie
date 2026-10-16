@@ -25,11 +25,24 @@ access-check HTTP contracts use `test:api-transport-contracts` on API through
 Turbo with `DATABASE_URL` exported.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,
-Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
-and maintenance shutdown use `test:app-lifecycle` through Turbo on `@nessie/api`
-with `DATABASE_URL` exported. It builds the real composition root with an
-unopened Prisma client, real `pg.Pool` objects and a passive realtime transport;
-no database connection or LISTEN client is opened.
+Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour,
+maintenance shutdown and PostgreSQL listener cancellation use `test:app-lifecycle`
+through Turbo on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` with an
+exclusive migrated `DATABASE_URL` exported. The worker cases also cover repeated
+same/mixed shutdown signals and bounded nacks and handler settlement.
+The app-construction cases use an unopened Prisma
+client, real `pg.Pool` objects and a passive realtime transport; worker
+ownership cases start the real worker against the isolated migrated database,
+including standalone signal handling, repeated stop and rollback after later
+startup resources have been acquired.
+The source-only `test:app-lifecycle-unit` task on `@nessie/worker` covers drain
+deadlines, teardown attempts and signal joining independently of API builds.
+It imports only Node values and the worker lifecycle module; its runtime type
+import is erased, so this task consumes no sibling `dist` and needs no
+prerequisite builds. The worker database-backed gate explicitly builds runtime
+and its dependencies, which supply its queue provider; it consumes no other
+worker dependency. The API lifecycle gate retains `^build`, including the real
+worker build for its ownership tests.
 
 ## Runs, budgets and recovery
 
@@ -196,6 +209,8 @@ through Turbo with `DATABASE_URL` exported, and the local headless
 `test:e2e:newsletter` screens and journeys.
 
 ## Documents and knowledge
+
+Spreadsheet actor-reference/profile projection uses `test:spreadsheet-actor-authority` on `@nessie/knowledge` through Turbo. It verifies that persisted human references carry no copied display name and product-owned agent labels remain available.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
 

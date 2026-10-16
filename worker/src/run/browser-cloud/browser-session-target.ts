@@ -25,6 +25,13 @@ export type RunBrowserFacts = {
   uoaIdentity?: UoaSessionIdentity
 }
 
+type BrowserWriteContext = {
+  agent: Pick<RunContext['agent'], 'id' | 'visibility' | 'ownerUserId'>
+  channel: Pick<RunContext['channel'], 'id' | 'organizationId'>
+  consumedSources: Pick<RunContext['consumedSources'], 'privateConversationSources'>
+  run: Pick<RunContext['run'], 'id' | 'principalUserId' | 'threadId'>
+}
+
 /** The kind a call named, if it named a valid one. */
 export const requestedSessionKind = (args: Record<string, unknown>): BrowserSessionKind | null =>
   isBrowserSessionKind(args.session) ? args.session : null
@@ -88,7 +95,8 @@ export const browserWriteTarget = async (
  */
 export const runBrowserWriteTarget = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: BrowserWriteContext,
+  actorContext: NonNullable<RunBrowserFacts['actorContext']>,
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<{ kind: BrowserSessionKind; ownerUserId: string | null } | null> =>
@@ -99,6 +107,6 @@ export const runBrowserWriteTarget = async (
       channel: context.channel,
       prisma,
       run: context.run,
-      actorContext: context.actorContext,
+      actorContext,
     }, toolName, args)
     : null

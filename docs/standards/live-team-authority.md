@@ -64,6 +64,9 @@ replaces an actor-attributed job's real authorizer. A provider failure or
 incomplete roster propagates so the worker can retry rather than send to a
 partial audience.
 
+Knowledge publication attention resolves the space's owning team before any
+viewer or roster read. A space with no owning team yields no notification.
+
 ## Prepared roster receipts
 
 An operation that must use live roster results after acquiring a database

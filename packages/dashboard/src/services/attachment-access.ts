@@ -387,13 +387,20 @@ export const canAccessAttachment = async (
       })
     if (entitlements.kind === 'denied'
       || entitlements.kind === 'uoa' && !entitlements.teamIds.includes(input.teamId)) return false
+    const isOrganizationAdmin = entitlements.kind === 'uoa'
+      ? isAdminRole(entitlements.organizationRole)
+      : entitlements.kind === 'local'
+        ? isAdminRole((await prisma.organizationMember.findFirst({
+          where: { organizationId: input.organizationId, userId: input.userId, deactivatedAt: null,
+            organization: { externalOrgId: null } },
+          select: { role: true },
+        }))?.role)
+        : false
     return isTaskAccessibleToUser(prisma, {
       organizationId: input.organizationId,
       teamId: input.teamId,
       userId: input.userId,
-      isOrganizationAdmin: entitlements.kind === 'uoa'
-        ? isAdminRole(entitlements.organizationRole)
-        : isAdminRole(entitlements.organizationRole),
+      isOrganizationAdmin,
     }, attachment.taskId)
   }
   // Knowledge-base blobs (drawer attachments or file-node version objects) are

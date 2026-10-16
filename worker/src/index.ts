@@ -28,6 +28,7 @@ import {
   closeTransportsWithDeadline,
   drainQueueSubscriptions,
   memoiseShutdown,
+  registerStandaloneShutdownSignals,
   resolveRunConcurrency,
   startQueueReconcileSweep,
   type TeardownStep,
@@ -388,7 +389,17 @@ const startWorkerRuntime = async (
   // a second drain and a second `pool.end()` — pg rejects that one, and the
   // signal handler's floating promise turned the rejection into an unhandled
   // rejection that ends the process mid-drain.
+  let removeStandaloneSignalHandlers = (): void => undefined
   const stop = memoiseShutdown(async () => {
+    try {
+      await stopWorkerRuntime()
+    } finally {
+      // Keep both handlers installed through the entire drain. A second signal
+      // must join the memoised shutdown, not take Node's default exit path.
+      removeStandaloneSignalHandlers()
+    }
+  })
+  const stopWorkerRuntime = async (): Promise<void> => {
     // Drain before anything closes (audit 5.1): `stop()` used to abort and end
     // the pool while a handler was still running, so a long run died
     // mid-inference with its terminal writes throwing on a closed pool.
@@ -405,17 +416,23 @@ const startWorkerRuntime = async (
     clientsSweeps.stop()
     deepCrmToolsSweep.stop()
     deepWater.stop()
-    const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
-    if (timedOut) {
+    const { abandonTimedOut, settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
+    if (timedOut && !abandonTimedOut) {
       console.warn(
         '[worker.drain] deadline reached with handlers still in flight; their jobs were '
-        + 'released so another worker can claim them now.',
+        + 'abandoned and release was attempted before closing the pool.',
+      )
+    }
+    if (abandonTimedOut) {
+      console.warn(
+        '[worker.drain] deadline nacks did not finish within the settle window; '
+        + 'job release is unconfirmed and remaining claims may wait for their lock to expire.',
       )
     }
     if (settleTimedOut) {
       console.warn(
-        '[worker.drain] an abandoned handler was still writing when its settle window '
-        + 'expired; the pool closes under it and its last writes are lost.',
+        '[worker.drain] an abandoned handler did not finish before the settle window '
+        + 'expired; teardown may close a transport it still needs.',
       )
     }
     // Only once the drain is over — including the settle window above. Nothing
@@ -437,22 +454,10 @@ const startWorkerRuntime = async (
       { close: () => prismaLease.release(), label: 'prisma client lease' },
     ]
     await closeTransportsWithDeadline(transports)
-  })
+  }
 
   if (standalone) {
-    // `.catch` before `.finally`, not a bare floating promise: a shutdown that
-    // throws must be logged and still exit, never surface as an unhandled
-    // rejection that kills the process ahead of its own teardown.
-    const shutdown = (signal: string): void => {
-      void stop()
-        .catch((error: unknown) => {
-          console.error(`[worker.shutdown] ${signal} shutdown failed`, error)
-        })
-        .finally(() => process.exit(0))
-    }
-
-    process.once('SIGINT', () => shutdown('SIGINT'))
-    process.once('SIGTERM', () => shutdown('SIGTERM'))
+    removeStandaloneSignalHandlers = registerStandaloneShutdownSignals(stop)
   }
 
   return { stop }

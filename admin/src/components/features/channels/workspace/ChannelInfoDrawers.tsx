@@ -58,7 +58,7 @@ export const ChannelInfoDrawers = ({
   onCloseUser,
   onOpenActivity,
 }: ChannelInfoDrawersProps) => {
-  const { t } = useTranslation(['channels', 'common'])
+  const { t } = useTranslation('common')
   const meAvatar: AvatarSources = {
     avatarUrl: me.user.avatarUrl,
     avatarAttachmentId: me.user.avatarAttachmentId,
@@ -72,7 +72,7 @@ export const ChannelInfoDrawers = ({
         agent={selectedMessageAgent}
         agents={agents}
         meAvatar={meAvatar}
-        meDisplayName={me.user.displayName ?? t('common:unknownUser')}
+        meDisplayName={me.user.displayName ?? t('unknownUser')}
         meUserId={me.user.id}
         mentionEntities={mentionEntities}
         pendingMessages={pendingMessages}
@@ -88,7 +88,7 @@ export const ChannelInfoDrawers = ({
       <ChannelUserInfoDrawer
         agents={agents}
         meAvatar={meAvatar}
-        meDisplayName={me.user.displayName ?? t('common:unknownUser')}
+        meDisplayName={me.user.displayName ?? t('unknownUser')}
         meUserId={me.user.id}
         target={selectedMessageUser}
         token={token}

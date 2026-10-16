@@ -36,7 +36,7 @@ repository interface for each model without a concrete boundary it serves.
 | Location | Responsibility | Boundary |
 | --- | --- | --- |
 | `api/src/index.ts`, `register-api-routes.ts` | Construct resources, select adapters and register surfaces | Application wiring; not a home for business rules |
-| `api/src/lifecycle.ts` | Per-app draining and standalone signal handling | The process entry point owns exit and signals |
+| `api/src/lifecycle.ts` | Per-app draining and API shutdown state | The process entry point owns API exit and signals |
 | `api/src/routes/` | Authentication handoff, request parsing, service calls, HTTP mapping, streams | Fastify request/reply types remain here or in transport-specific `lib` modules |
 | `api/src/mcp/` | MCP protocol adaptation and dispatch | Use the same domain operations and authority as HTTP |
 | `api/src/services/` | API-owned use cases, integrations and read models | No imports from `routes/`, `index.ts` or the route registry, including types |
@@ -45,6 +45,12 @@ repository interface for each model without a concrete boundary it serves.
 | `api/src/auth/`, `db/`, `queue/`, `realtime/` | Named infrastructure adapters | Keep domain decisions with their domain owner |
 | `packages/` | Concepts used by multiple applications or transports with an established package owner | Never import API or worker application source upwards |
 | `worker/` | Background execution | The API's documented local-mode worker startup is composition, not permission to import worker internals into services |
+
+The worker has its own shutdown boundary in `worker/src/index.ts`. Each worker
+start retains a Prisma lease for its lifetime, including when embedded in the
+API; worker shutdown releases that lease after draining worker resources. The
+standalone worker entry point owns OS signal policy. This keeps signal
+registration separate from the worker's reusable stop operation.
 
 Follow the existing package's public exports. Do not import another application's
 `src` files or reach around a package's export boundary. Avoid value-import
@@ -236,9 +242,15 @@ order; Fastify runs close hooks LIFO, so the owner hook is registered before
 plugins and routes and runs after their hooks. The shared Prisma client uses
 retained leases: each app releases its own lease, and the pool closes after the
 last app/context borrower releases. Resources that take ownership of a passed
-handle close it exactly once. An embedded worker borrows the API's Prisma
-client; its stop drains and closes worker transports, then the API lease closes
-the shared Prisma pool.
+handle close it exactly once. Each worker start also retains its own Prisma
+lease, including an embedded worker using the API's client. Worker stop drains
+and closes worker resources before releasing that lease; the pool closes only
+when the last app or worker lease is released. The standalone worker entry
+point owns OS signal policy, while the worker stop operation is reusable by
+the API and other callers. Signal handlers must remain installed until the
+memoized drain completes so another signal joins the same shutdown. This
+keeps a second signal from bypassing the in-flight shutdown. The focused worker
+lifecycle gate covers repeated and mixed signals during drain.
 No new module-scope mutable authority or uncoordinated periodic job is allowed;
 follow [horizontal scaling](../horizontal-scaling/overview.md).
 Read environment/configuration at the owning adapter boundary; business

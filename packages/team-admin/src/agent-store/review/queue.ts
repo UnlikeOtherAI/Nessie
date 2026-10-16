@@ -15,7 +15,7 @@ import { AgentStoreError } from '../errors.js'
 import {
   listDomainBackendOrganizationPeopleWithNames,
   resolveDomainBackendOrganizationName,
-} from '../notification-recipients.js'
+} from '../../notification-recipients.js'
 import {
   FINDING_DECISION_SELECT,
   FINDING_ITEM_SELECT,
