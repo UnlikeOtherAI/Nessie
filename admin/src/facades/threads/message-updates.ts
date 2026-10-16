@@ -8,6 +8,15 @@ import { fetchThreadMessage, replaceThreadMessageInPages, type ThreadMessagePage
 import { cancelThreadReads, restartThreadReadsAfterBurst } from './message-read-reconciliation'
 
 type MessageDetail = { message: ThreadMessageRecord }
+type ReadFence = {
+  query: Query
+  data: unknown
+  dataUpdateCount: number
+  errorUpdateCount: number
+  promise: Query['promise']
+  fetchStatus: Query['state']['fetchStatus']
+}
+const MAX_TARGETED_READ_ATTEMPTS = 3
 type PendingRead = {
   context: TeamContentContext
   revision: number
@@ -86,32 +95,57 @@ const previewContains = (value: unknown, threadId: string, messageId: string | n
     || item.rootMessageId === messageId || item.latestReply.id === messageId
     || item.recentReplies.some((row) => row.id === messageId)))
 }
-const retirePreviews = (client: QueryClient, threadId: string, messageId: string | null, error: Error): void => {
-  for (const query of client.getQueryCache().findAll({ queryKey: threadKeys.activityRoot })) {
-    const data = query.state.data as { data?: unknown; pages?: unknown[] } | undefined
-    if (previewContains(data, threadId, messageId) || previewContains(data?.data, threadId, messageId)
-      || data?.pages?.some((page) => previewContains(page, threadId, messageId))) refuseQuery(query, error)
-  }
+const previewQueryContains = (query: Query, threadId: string, messageId: string | null): boolean => {
+  const data = query.state.data as { data?: unknown; pages?: unknown[] } | undefined
+  return previewContains(data, threadId, messageId) || previewContains(data?.data, threadId, messageId)
+    || data?.pages?.some((page) => previewContains(page, threadId, messageId)) === true
 }
 
-const reconcileWithheldPreviews = (client: QueryClient, threadId: string, messageId: string): void => {
-  const queries = client.getQueryCache().findAll({ queryKey: threadKeys.activityRoot }).filter((query) => {
-    const data = query.state.data as { data?: unknown; pages?: unknown[] } | undefined
-    return previewContains(data, threadId, messageId) || previewContains(data?.data, threadId, messageId)
-      || data?.pages?.some((page) => previewContains(page, threadId, messageId))
-  })
-  for (const query of queries) {
+const affectedReads = (client: QueryClient, threadId: string, messageId: string | null): Query[] => {
+  const messageReads = messageQueries(client, threadId).filter((query) => messageId === null
+    || rowsOf(query).some((row) => row.id === messageId)
+    || query.queryHash === hashKey(threadKeys.message(threadId, messageId))
+    || query.queryHash === hashKey(threadKeys.repliesOf(threadId, messageId)))
+  const previews = client.getQueryCache().findAll({ queryKey: threadKeys.activityRoot }).filter((query) =>
+    previewQueryContains(query, threadId, messageId))
+  return [...messageReads, ...previews]
+}
+const captureReads = (queries: Query[]): ReadFence[] => queries.map((query) => ({
+  query, data: query.state.data, dataUpdateCount: query.state.dataUpdateCount,
+  errorUpdateCount: query.state.errorUpdateCount, promise: query.promise, fetchStatus: query.state.fetchStatus,
+}))
+const isCurrentRead = (client: QueryClient, fence: ReadFence): boolean =>
+  client.getQueryCache().get(fence.query.queryHash) === fence.query
+  && fence.query.state.data === fence.data && fence.query.state.dataUpdateCount === fence.dataUpdateCount
+  && fence.query.state.errorUpdateCount === fence.errorUpdateCount && fence.query.promise === fence.promise
+  && fence.query.state.fetchStatus === fence.fetchStatus
+const isCurrentReadSet = (client: QueryClient, fences: ReadFence[], queries: Query[]): boolean => {
+  const current = new Set(queries)
+  return current.size === fences.length && fences.every((fence) =>
+    current.has(fence.query) && isCurrentRead(client, fence))
+}
+
+const reconcileWithheldPreviews = (client: QueryClient, threadId: string, fences: ReadFence[]): void => {
+  const queries: Query[] = []
+  for (const fence of fences) {
+    const { query } = fence
+    if (query.queryKey[1] === threadId || !isCurrentRead(client, fence)) continue
     void query.cancel({ revert: false, silent: true })
     query.setState({ data: undefined, dataUpdatedAt: 0, status: 'pending', fetchStatus: 'idle', error: null })
+    queries.push(query)
   }
   restartThreadReadsAfterBurst(client, queries)
 }
 
-const retireMessage = (client: QueryClient, threadId: string, messageId: string, error: ApiClientError): void => {
+const retireMessage = (
+  client: QueryClient, threadId: string, messageId: string, error: ApiClientError, fences: ReadFence[],
+): void => {
   const threadRefused = error.status === 401 || error.status === 403 || error.code === 'THREAD_NOT_FOUND'
   const detailKey = threadKeys.message(threadId, messageId)
-  for (const query of messageQueries(client, threadId)) {
-    if (threadRefused || hashKey(query.queryKey) === hashKey(detailKey)
+  for (const fence of fences) {
+    const { query } = fence
+    if (!isCurrentRead(client, fence)) continue
+    if (query.queryKey[1] !== threadId || threadRefused || hashKey(query.queryKey) === hashKey(detailKey)
       || hashKey(query.queryKey) === hashKey(threadKeys.repliesOf(threadId, messageId))) {
       refuseQuery(query, error)
     } else if (query.queryKey[2] !== detailKey[2]) {
@@ -119,7 +153,6 @@ const retireMessage = (client: QueryClient, threadId: string, messageId: string,
         replaceThreadMessageInPages(current, messageId, null))
     }
   }
-  retirePreviews(client, threadId, threadRefused ? null : messageId, error)
 }
 
 /**
@@ -140,7 +173,9 @@ export const refreshThreadMessage = (
   if (state.pending) return state.pending
   const current = () => isCurrentTeamContent(state.context) && [...state.readers].some((reader) => reader())
   state.pending = Promise.resolve().then(async () => {
+    let attempts = 0
     while (current()) {
+      if (attempts >= MAX_TARGETED_READ_ATTEMPTS) { reconcileThreadMessages(client, threadId); return }
       await Promise.allSettled([...state.mutations])
       if (!current()) return
       let queries = messageQueries(client, threadId)
@@ -160,25 +195,28 @@ export const refreshThreadMessage = (
       if (previous?.role === 'system') { reconcileThreadMessages(client, threadId); return }
       await cancelThreadReads(queries.filter((query) => rowsOf(query).some((row) => row.id === messageId)))
       if (!current()) return
+      const targetReads = captureReads(affectedReads(client, threadId, messageId))
+      const threadReads = captureReads(affectedReads(client, threadId, null))
+      attempts += 1
       try {
         const response = await fetchThreadMessage(apiClient, threadId, messageId)
         if (!current()) return
         if (revision !== state.revision || state.mutations.size > 0) continue
+        // Every copy has its own receipt. A newer detail read (even deeply
+        // equal data), new cache surface or replaced Query supersedes this GET.
+        if (!isCurrentReadSet(client, targetReads, affectedReads(client, threadId, messageId))) continue
         const message = ThreadMessageRecordSchema.parse(response.message)
         if (message.id !== messageId || message.threadId !== threadId
           || message.createdAt !== previous?.createdAt || message.rootMessageId !== previous?.rootMessageId
             && (message.rootMessageId ?? null) !== (previous?.rootMessageId ?? null)) {
-          restartThreadReadsAfterBurst(client, messageQueries(client, threadId))
+          restartThreadReadsAfterBurst(client, threadReads.filter((fence) =>
+            fence.query.queryKey[1] === threadId && isCurrentRead(client, fence)).map((fence) => fence.query))
           return
         }
-        // Cache writes elsewhere may have accepted a newer optimistic value
-        // while this GET ran. Its owner, not this older read, settles that value.
-        const latest = messageQueries(client, threadId).flatMap(rowsOf).find((row) => row.id === messageId)
-        if (latest !== previous) {
-          reconcileThreadMessages(client, threadId)
-          return
-        }
-        for (const query of messageQueries(client, threadId)) {
+        for (const fence of targetReads) {
+          const { query } = fence
+          if (query.queryKey[1] !== threadId || !isCurrentRead(client, fence)
+            || !rowsOf(query).some((row) => row.id === messageId)) continue
           if (query.queryKey[2] === threadKeys.message(threadId, messageId)[2]) {
             client.setQueryData<MessageDetail>(query.queryKey, (data) => data?.message.id === messageId
               ? { ...data, message: { ...message,
@@ -189,24 +227,34 @@ export const refreshThreadMessage = (
               replaceThreadMessageInPages(data, messageId, message))
           }
         }
-        if (message.restricted || message.deletedAt) reconcileWithheldPreviews(client, threadId, messageId)
+        if (message.restricted || message.deletedAt) reconcileWithheldPreviews(client, threadId, targetReads)
         if (refreshRoot && message.rootMessageId && hasCachedThreadMessage(client, threadId, message.rootMessageId)) {
           await refreshThreadMessage(client, apiClient, threadId, message.rootMessageId, current, false)
         }
+        if (!current()) return
+        if (revision !== state.revision || state.mutations.size > 0) continue
         return
       } catch (error) {
         if (!current()) return
         if (revision !== state.revision || state.mutations.size > 0) continue
+        const threadRefused = error instanceof ApiClientError
+          && (error.status === 401 || error.status === 403 || error.code === 'THREAD_NOT_FOUND')
+        const fences = threadRefused ? threadReads : targetReads
+        const currentReads = affectedReads(client, threadId, threadRefused ? null : messageId)
+        if (!isCurrentReadSet(client, fences, currentReads)) continue
         if (error instanceof ApiClientError && [401, 403, 404].includes(error.status)) {
-          retireMessage(client, threadId, messageId, error)
+          retireMessage(client, threadId, messageId, error, fences)
           if (error.code === 'MESSAGE_NOT_FOUND' && refreshRoot && previous?.rootMessageId
             && hasCachedThreadMessage(client, threadId, previous.rootMessageId)) {
             await refreshThreadMessage(client, apiClient, threadId, previous.rootMessageId, current, false)
           }
+          if (!current()) return
+          if (revision !== state.revision || state.mutations.size > 0) continue
         } else {
           // Transient/provider/output failures preserve content and retry through
           // the existing entitled scoped query, never a successful empty result.
-          restartThreadReadsAfterBurst(client, messageQueries(client, threadId))
+          restartThreadReadsAfterBurst(client, threadReads.filter((fence) =>
+            fence.query.queryKey[1] === threadId && isCurrentRead(client, fence)).map((fence) => fence.query))
         }
         return
       }

@@ -18,9 +18,20 @@ all cursors. It does not reuse the newest-message insertion function for edits.
 Concurrent event requests share their pending read. A later event or local
 mutation supersedes an earlier response and obtains the current canonical row
 after the write settles. Reactions supersede pending full-record reads as well.
+Each affected cached copy has an exact Query-instance receipt covering its data,
+successful/error update counters and pending-read identity. All receipts are
+checked before any publication or refusal, including newly added/replaced
+queries and deeply equal newer successful reads. A newer restricted detail
+projection cannot be overwritten by an older readable history response. An old
+refusal cannot clear a newer successful or replacement query. Conflicts obtain
+a fresh targeted read, limited to three attempts per pending message owner before existing scoped
+reconciliation; continuous churn cannot create an unbounded read loop. Deferred
+reconciliation retains exact Query objects, so a removed query's timer cannot
+invalidate a replacement with the same key. Reply events/mutations received
+while a root refresh is pending are rechecked afterward and read again.
 The first history read is allowed to finish; cancelling a later history refresh
 preserves accepted optimistic sends rather than reverting its cache snapshot.
-Unknown rows, changed structural placement, uncoordinated newer cache writes,
+Unknown rows, changed structural placement, repeatedly conflicting cache writes,
 system ticket-event rows and transient/output failures retain scoped history
 reconciliation. None creates a record from event fields.
 
@@ -109,6 +120,14 @@ team membership, upstream denial/unavailability and missing/deleted root ids.
 Worker PostgreSQL checks actual target publication after committed edit/delete
 and a same-author foreign-team denial. Unit tests cover failures without publish,
 target scopes, content-free events and exact reaction removal.
+
+The held-response unit regressions also cover readable/restricted projections
+across existing and newly mounted detail queries, a deeply equal newer success,
+stale 403/404 refusals against newer successes and same-generation replacement
+history/detail queries, and event/mutation v2 while the reply's root read is
+held. They require a fresh targeted follow-up and preserve all loaded cursors.
+Continuous competing reads assert bounded work and scoped recovery; a deferred
+retry cannot invalidate a replacement query merely because its key is the same.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance -- --ticket PERF-08` harness:

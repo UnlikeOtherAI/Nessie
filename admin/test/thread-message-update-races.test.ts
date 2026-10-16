@@ -174,3 +174,198 @@ test('a retry queued before retirement cannot suppress the new generation retry'
     assert.equal(f.client.getQueryState(f.key)!.isInvalidated, true)
   } finally { f.close() }
 })
+
+for (const newerRestricted of [true, false]) for (const detail of ['existing', 'new']) {
+  test(`a held ${newerRestricted ? 'readable' : 'restricted'} response cannot replace a newer ${detail} detail`, async () => {
+    const f = seed()
+    const old = deferred()
+    const fresh = deferred()
+    const detailKey = threadKeys.message(threadId, f.target.id)
+    if (detail === 'existing') f.client.setQueryData(detailKey, { message: f.target })
+    const newer = message(1, newerRestricted ? { content: '', restricted: true, reactions: [] }
+      : { content: 'Newer entitled detail B' })
+    const older = message(1, newerRestricted ? { content: 'Old entitled body A' }
+      : { content: '', restricted: true, reactions: [] })
+    let reads = 0
+    try {
+      const pending = refreshThreadMessage(f.client, api(() => ++reads === 1 ? old.promise : fresh.promise),
+        threadId, f.target.id)
+      await tick()
+      await f.client.fetchQuery({ queryKey: detailKey, staleTime: 0, queryFn: async () => ({ message: newer }) })
+      assert.equal(row(f), f.target, 'history still carries A when the independent detail read accepts B')
+      old.resolve({ message: older })
+      await tick()
+      assert.equal(reads, 2, 'the conflicting response requires one fresh entitled read')
+      assert.equal(f.client.getQueryData<{ message: ThreadMessageRecord }>(detailKey)!.message.content, newer.content)
+      assert.equal(row(f), f.target, 'no surface is patched before the entire receipt set is accepted')
+      fresh.resolve({ message: newer })
+      await pending
+      assert.equal(row(f).content, newer.content)
+      assert.equal(row(f).restricted, newer.restricted)
+      assert.deepEqual(f.client.getQueryData<ThreadMessagePages>(f.key)!.pageParams, f.original.pageParams)
+    } finally { f.close() }
+  })
+}
+
+test('a deeply equal newer successful detail read still supersedes the older incremental receipt', async () => {
+  const f = seed()
+  const old = deferred()
+  const fresh = deferred()
+  const detailKey = threadKeys.message(threadId, f.target.id)
+  f.client.setQueryData(detailKey, { message: f.target })
+  const before = f.client.getQueryData(detailKey)
+  const count = f.client.getQueryState(detailKey)!.dataUpdateCount
+  let reads = 0
+  try {
+    const pending = refreshThreadMessage(f.client, api(() => ++reads === 1 ? old.promise : fresh.promise),
+      threadId, f.target.id)
+    await tick()
+    await f.client.fetchQuery({ queryKey: detailKey, staleTime: 0,
+      queryFn: async () => ({ message: { ...f.target } }) })
+    assert.equal(f.client.getQueryData(detailKey), before, 'TanStack structural sharing reuses the same data')
+    assert.equal(f.client.getQueryState(detailKey)!.dataUpdateCount, count + 1)
+    old.resolve({ message: { ...f.target, content: 'Superseded older body' } })
+    await tick()
+    assert.equal(reads, 2)
+    assert.equal(f.client.getQueryData(detailKey), before)
+    assert.equal(row(f).content, f.target.content)
+    fresh.resolve({ message: f.target })
+    await pending
+    assert.equal(row(f).content, f.target.content)
+  } finally { f.close() }
+})
+
+for (const status of [403, 404]) {
+  test(`a late ${status} cannot retire a newer successful detail read on the same Query`, async () => {
+    const f = seed()
+    const old = deferred()
+    const fresh = deferred()
+    const detailKey = threadKeys.message(threadId, f.target.id)
+    f.client.setQueryData(detailKey, { message: f.target })
+    const newer = { ...f.target, content: 'Newly accepted canonical detail' }
+    let reads = 0
+    try {
+      const pending = refreshThreadMessage(f.client, api(() => ++reads === 1 ? old.promise : fresh.promise),
+        threadId, f.target.id)
+      await tick()
+      await f.client.fetchQuery({ queryKey: detailKey, staleTime: 0, queryFn: async () => ({ message: newer }) })
+      old.reject(new ApiClientError('Old refusal', status === 403 ? 'FORBIDDEN' : 'MESSAGE_NOT_FOUND', status))
+      await tick()
+      assert.equal(reads, 2)
+      assert.equal(f.client.getQueryData<{ message: ThreadMessageRecord }>(detailKey)!.message.content, newer.content)
+      assert.equal(row(f), f.target, 'an old thread refusal cannot clear still-current history')
+      fresh.resolve({ message: newer })
+      await pending
+      assert.equal(row(f).content, newer.content)
+    } finally { f.close() }
+  })
+}
+
+for (const surface of ['history', 'detail'] as const) for (const outcome of [200, 403, 404]) {
+  test(`a late ${outcome} cannot write into a same-generation replacement ${surface} Query`, async () => {
+    const f = seed()
+    const old = deferred()
+    const fresh = deferred()
+    const detailKey = threadKeys.message(threadId, f.target.id)
+    f.client.setQueryData(detailKey, { message: f.target })
+    const key = surface === 'history' ? f.key : detailKey
+    const replaced = f.client.getQueryCache().find({ queryKey: key, exact: true })!
+    const replacementData = f.client.getQueryData(key)
+    let reads = 0
+    try {
+      const pending = refreshThreadMessage(f.client, api(() => ++reads === 1 ? old.promise : fresh.promise),
+        threadId, f.target.id)
+      await tick()
+      f.client.removeQueries({ queryKey: key, exact: true })
+      f.client.setQueryData(key, replacementData)
+      const replacement = f.client.getQueryCache().find({ queryKey: key, exact: true })!
+      assert.notEqual(replacement, replaced)
+      assert.equal(replacement.state.data, replaced.state.data, 'the data reference itself can be identical')
+      if (outcome === 200) old.resolve({ message: { ...f.target, content: 'Superseded old response' } })
+      else old.reject(new ApiClientError('Old refusal', outcome === 403 ? 'FORBIDDEN' : 'MESSAGE_NOT_FOUND', outcome))
+      await tick()
+      assert.equal(reads, 2)
+      assert.equal(replacement.state.data, replacementData)
+      assert.equal(replacement.state.status, 'success', 'an old refusal cannot retire a replacement')
+      assert.equal(row(f).content, f.target.content)
+      fresh.resolve({ message: { ...f.target, content: 'Current canonical body' } })
+      await pending
+      assert.equal(row(f).content, 'Current canonical body')
+      assert.equal(f.client.getQueryData<{ message: ThreadMessageRecord }>(detailKey)!.message.content,
+        'Current canonical body')
+    } finally { f.close() }
+  })
+}
+
+for (const change of ['event', 'mutation'] as const) {
+  test(`a reply ${change} arriving during its root read gets a bounded follow-up`, async () => {
+    const f = fixture()
+    const root = message(60, { replyCount: 20, unreadReplyCount: 5 })
+    const replies = pages(20, root.id)
+    const reply = replies.pages.at(-1)!.data[0]!
+    const replyKey = threadKeys.repliesOf(threadId, root.id)
+    f.client.setQueryData(threadKeys.messages(threadId), { pages: [{ data: [root] }], pageParams: [undefined] })
+    f.client.setQueryData(replyKey, replies)
+    f.client.setQueryData(threadKeys.message(threadId, root.id), { message: root })
+    const heldRoot = deferred()
+    const write = Promise.withResolvers<void>()
+    let replyReads = 0
+    let rootReads = 0
+    const transport = api(async (path) => path.endsWith(root.id)
+      ? ++rootReads === 1 ? heldRoot.promise : { message: { ...root, unreadReplyCount: 3 } }
+      : { message: { ...reply, content: `Reply version ${++replyReads}` } })
+    try {
+      const first = refreshThreadMessage(f.client, transport, threadId, reply.id)
+      await tick()
+      assert.equal(rootReads, 1)
+      assert.equal(replyReads, 1)
+      const mutation = change === 'mutation'
+        ? runThreadMessageMutation(f.client, threadId, reply.id, () => write.promise) : Promise.resolve()
+      const second = refreshThreadMessage(f.client, transport, threadId, reply.id)
+      assert.equal(first, second, 'the changed reply joins the pending owner while the root is held')
+      heldRoot.resolve({ message: { ...root, unreadReplyCount: 4 } })
+      if (change === 'mutation') {
+        await tick()
+        assert.equal(replyReads, 1, 'the follow-up must wait for the newer write')
+        write.resolve()
+      }
+      await mutation
+      await Promise.all([first, second])
+      assert.equal(replyReads, 2)
+      assert.equal(rootReads, 2)
+      const current = f.client.getQueryData<ThreadMessagePages>(replyKey)!
+      assert.equal(current.pages.at(-1)!.data[0]!.content, 'Reply version 2')
+      assert.deepEqual(current.pageParams, replies.pageParams)
+      assert.equal(f.client.getQueryState(replyKey)!.isInvalidated, false, 'no full reply-history reconciliation')
+    } finally { f.close() }
+  })
+}
+
+test('continuous competing successful reads bound targeted retries and retain scoped recovery', async () => {
+  const f = seed()
+  const detailKey = threadKeys.message(threadId, f.target.id)
+  f.client.setQueryData(detailKey, { message: f.target })
+  let reads = 0
+  try {
+    await refreshThreadMessage(f.client, api(async () => {
+      reads += 1
+      f.client.setQueryData(detailKey, { message: f.target })
+      return { message: { ...f.target, content: 'A continuously superseded body' } }
+    }), threadId, f.target.id)
+    assert.ok(reads > 1 && reads <= 3, 'churn cannot keep issuing one-message reads indefinitely')
+    assert.equal(row(f).content, f.target.content)
+    await settled()
+    assert.equal(f.client.getQueryState(f.key)!.isInvalidated, true)
+  } finally { f.close() }
+})
+
+test('a deferred reconciliation cannot invalidate a replacement Query with the same key', async () => {
+  const f = seed()
+  try {
+    reconcileThreadMessages(f.client, threadId)
+    f.client.removeQueries({ queryKey: f.key, exact: true })
+    f.client.setQueryData(f.key, f.original)
+    await settled()
+    assert.equal(f.client.getQueryState(f.key)!.isInvalidated, false)
+  } finally { f.close() }
+})
