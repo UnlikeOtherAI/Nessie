@@ -6,7 +6,6 @@ import {
   consumePreparedLiveTeamPeople,
   prepareLiveTeamPeopleWithNames,
   PreparedLiveTeamPeopleError,
-  type PreparedLiveTeamPeopleRead,
 } from './prepared-live-team-people.js'
 import type { ProjectTaskAssignmentAttention } from './project-task-assignment.js'
 
