@@ -263,6 +263,8 @@ lives in provider hooks, with domain reads still in their facades.
 
 Ops health, access-policy commands, billing documents and system tool feedback
 have facade-owned queries/commands, keys, response contracts and invalidation.
+Policy directory responses expose public `import`/`export` actions rather than
+Prisma enum implementation names.
 Data-aware ProjectAvatar and TeamAvatar live in shared UI and render the
 existing IdentityTile; authenticated file and avatar React lifecycles live in
 hooks. The reused local-inference sections have one feature owner. Connection
