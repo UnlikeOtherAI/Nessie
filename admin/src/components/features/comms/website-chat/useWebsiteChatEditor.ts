@@ -85,7 +85,10 @@ export const useWebsiteChatEditor = (endpointId: string, server: WebsiteChatWidg
   const autosave = useAutosave<FlatPatch>(
     async (flat) => {
       const next = await patchWidget.mutateAsync({ revision: draftRef.current.revision, ...nestWebsiteChatPatch(flat) })
-      for (const key of Object.keys(flat)) delete pending.current[key]
+      // A key typed into again while this request ran holds a newer value, which the next request carries.
+      for (const [key, value] of Object.entries(flat)) {
+        if (pending.current[key] === value) delete pending.current[key]
+      }
       setDraft(overlay(next, pending.current))
       setConflict(false)
     },
