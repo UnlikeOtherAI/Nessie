@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { teamAvatarPath } from '../src/lib/team-avatar.js'
+import { teamAvatarPath } from '../src/hooks/useTeamAvatarUrl.js'
 import { placePopover } from '../src/components/overlays/placePopover.js'
 import { teamSwitchFailureMessage } from '../src/layouts/admin-shell/team-switch-message.js'
 

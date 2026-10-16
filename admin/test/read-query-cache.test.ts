@@ -212,7 +212,7 @@ test('quota failure removes the old snapshot while memory remains usable', () =>
   queryClient.clear()
 })
 
-test('scope follows server, person, tenant and entitlements, but ignores token rotation and display names', () => {
+test('scope contains stable references only; live admission owns entitlement retirement', () => {
   const me = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false, displayName: 'First' },
     context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
@@ -223,5 +223,7 @@ test('scope follows server, person, tenant and entitlements, but ignores token r
   assert.notEqual(readCacheScope('https://server-b', me), scope)
   assert.notEqual(readCacheScope('https://server-a', { ...me, user: { ...me.user, id: 'other' as never } }), scope)
   assert.notEqual(readCacheScope('https://server-a', { ...me, context: { ...me.context, teamId: 'other' as never } }), scope)
-  assert.notEqual(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
+  assert.equal(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
+  assert.equal(scope.includes('member'), false)
+  assert.equal(scope.includes('project'), false)
 })

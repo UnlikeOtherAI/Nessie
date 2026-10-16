@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useNavigate } from 'react-router-dom'
+
 import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
 import {
@@ -112,7 +113,7 @@ export const ApprovalGate = ({
   const grant = useGrantFromApproval()
   const [duration, setDuration] = useState<ApprovalDuration>('30d')
   const [showDetails, setShowDetails] = useState(false)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const resolveActor = useActorNames({ people: false })
 
   if (!gate) return messageContent

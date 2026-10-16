@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { PageBody } from '../../shared/PageBody'
 import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../shared/HelpRail'
@@ -15,7 +16,7 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.num
   tabs?: ReactNode; help?: string
 }) => {
   const { t } = useTranslation('sms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const rail = useHelpRail('sms-' + help)
   return <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="sms-help" onClose={() => rail.setOpen(false)}>

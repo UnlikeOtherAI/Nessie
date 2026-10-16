@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAgentRealtime, useAgents } from '../../facades/agents/hooks';
 import { useChannels } from '../../facades/channels/hooks';
-import { useNavigateToDm } from '../../facades/channels/dm-navigation';
+import { useNavigateToDm } from '../../providers/useDirectConversationNavigation';
 import { useFavorites, useSetFavorite } from '../../facades/favorites/hooks';
 import { useProductSurfaces } from '../../facades/integrations/useProductSurfaces';
 import {
@@ -42,7 +43,7 @@ import {
  */
 export const useAdminShell = () => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useOpenRoute();
   const { logout, me, sessionState, token } = useAuthSession();
   useExecutorRealtime(token, me?.context.organizationId);
   const { data: channels = [] } = useChannels();

@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useLatestAgentConversation } from '../../facades/agents/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
@@ -25,7 +26,7 @@ export const useAgentDmEntry = (input: {
   channels: readonly ChannelRecord[]
   currentChannelId: string | undefined
 }) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const latestConversation = useLatestAgentConversation()
   const pressRef = useRef(0)
   const { agentIdByDmChannelId, channels, currentChannelId } = input

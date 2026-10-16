@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useScreenBarLayer } from '../../navigation/ScreenBarLayer'
 import { useScreenBar } from '../../navigation/useScreenBar'
 import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
@@ -107,7 +108,7 @@ export const ScreenHeader = ({
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const shell = useShellState()
   const Heading = role === 'panel' ? 'h2' : 'h1'
   const layout = useNavigationLayout()

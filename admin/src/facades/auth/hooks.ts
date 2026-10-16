@@ -258,3 +258,6 @@ export const useRemoveMyUoaAvatar = () => {
     onSuccess: () => bumpMyAvatarRevision(queryClient),
   })
 }
+
+export const isSuperAdminSession = (me: MeResponse | null): boolean => me?.user.superAdmin ?? false
+export const useIsSuperAdmin = (): boolean => isSuperAdminSession(useAuthSession().me)

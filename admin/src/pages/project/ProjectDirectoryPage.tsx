@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type { ProjectDirectoryEntry } from '@nessie/schemas'
 
@@ -24,7 +25,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  */
 export const ProjectDirectoryPage = () => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t: commonT } = useTranslation('common')
   const directoryQuery = useProjectDirectory()
 

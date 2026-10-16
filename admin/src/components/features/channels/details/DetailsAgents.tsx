@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useBindAgent, useCloneAgent, useUnbindAgent } from '../../../../facades/agents/hooks'
 import { agentBindingRefusalKey } from '../../../../facades/agents/binding-refusal'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -46,7 +47,7 @@ export const DetailsAgents = ({
   personalAssistantPresences,
 }: DetailsAgentsProps) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const bindAgent = useBindAgent()
   const unbindAgent = useUnbindAgent()
   const cloneAgent = useCloneAgent()

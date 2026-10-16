@@ -12,7 +12,7 @@ import { CommentThread } from '../comments/CommentThread'
 import { useAnnotationActions } from '../comments/useAnnotationActions'
 import { useAnnotationAuthors } from '../comments/useAnnotationAuthors'
 import { RichTextContent, type SelectionPoint } from '../RichTextContent'
-import { usePopoverPlacement } from '../../../../lib/popover-placement-hook'
+import { usePopoverPlacement } from '../../../../hooks/usePopoverPlacement'
 import type { NoteAnchorInput } from './note-highlight-extension'
 
 const RIGHT_CARD_CLASS = [

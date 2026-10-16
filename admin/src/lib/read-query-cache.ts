@@ -1,13 +1,13 @@
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { z } from 'zod'
 
-export const READ_CACHE_KEY = 'nessie.read-cache.v1'
+export const READ_CACHE_KEY = 'nessie.read-cache.v2'
 export const READ_CACHE_MAX_AGE = 24 * 60 * 60 * 1000
 export const READ_CACHE_MAX_CHARS = 1_000_000
 const MAX_ENTRIES = 60
 
 const SnapshotSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   scope: z.string(),
   entries: z.array(z.object({
     key: z.array(z.unknown()),
@@ -49,7 +49,7 @@ export const createReadQueryCache = ({
     if (queryClient.isMutating()) { timer = setTimeout(flush, 1_000); return }
     try {
       const entries: Entry[] = []
-      let size = JSON.stringify({ version: 1, scope, entries: [] }).length
+      let size = JSON.stringify({ version: 2, scope, entries: [] }).length
       const queries = queryClient.getQueryCache().getAll()
         .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
       for (const query of queries) {
@@ -66,7 +66,7 @@ export const createReadQueryCache = ({
         entries.push(entry)
         size += length
       }
-      storage().setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope, entries }))
+      storage().setItem(READ_CACHE_KEY, JSON.stringify({ version: 2, scope, entries }))
     } catch {
       // Quota/private mode must never block navigation or retain an older file.
       remove()

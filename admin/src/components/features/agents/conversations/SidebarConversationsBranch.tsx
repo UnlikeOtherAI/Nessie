@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
@@ -53,7 +54,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   params: { agentId, agentName, channelId, selected },
 }) => {
   const { t } = useTranslation('agentConversations')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pathname } = useLocation()
   const start = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)

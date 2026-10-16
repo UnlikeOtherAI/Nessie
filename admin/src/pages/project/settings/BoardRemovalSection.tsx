@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import type { RemoveBoardBody } from '@nessie/schemas'
 import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
@@ -19,7 +20,7 @@ export const BoardRemovalSection = ({ board, boards, projectId }: {
   projectId: string
 }) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const remove = useRemoveBoard(projectId)
   const [step, setStep] = useState<'closed' | 'choice' | 'confirm'>('closed')
   const [action, setAction] = useState<RemoveBoardBody['action']>(board.archivedAt ? 'delete' : 'archive')

@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   createContext,
   useCallback,
@@ -7,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import type { DeepWaterBriefOriginRequest } from '@nessie/schemas'
 import {
   RESEARCH_INTENT,
@@ -133,7 +134,7 @@ export const ResearchBriefHost = ({
  */
 export const useResearchBriefDoorway = () => {
   const host = useContext(ResearchBriefHostContext)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   return useMemo(() => ({
     open: (run: { id: string; origin: { channelId: string | null } }) => {
       if (host) host.open(run.id)

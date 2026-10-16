@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useStartChannelConversation } from '../facades/channels/hooks'
@@ -43,7 +44,7 @@ import {
 export const ChannelConversationComposePage = () => {
   const { t } = useTranslation('channels')
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const phoneLayout = usePhoneLayout()
   const { me, token } = useAuthSession()
   const startConversation = useStartChannelConversation()

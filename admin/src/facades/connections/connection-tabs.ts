@@ -1,6 +1,6 @@
 import { CommsProviderSchema } from '@nessie/schemas'
 
-import type { CommsProvider } from '../../../lib/api-client'
+import type { CommsProvider } from '../../lib/api-client'
 
 /**
  * Connected accounts' tabs, grouped by what an account is for rather than by

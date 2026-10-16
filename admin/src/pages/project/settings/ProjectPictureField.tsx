@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '../../../components/overlays/Popover'
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import { AvatarUploadPanel } from '../../../components/shared/AvatarUploadPanel'
 import { EmojiPickerPanel } from '../../../components/shared/EmojiPickerPanel'
 import { uploadAttachment } from '../../../lib/uploads'

@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   MailSurfaceDoorwayMetadataSchema,
@@ -5,7 +6,7 @@ import {
   type ConnectedMailThreadSummary,
   type MailSurfaceDoorwayMetadata,
 } from '@nessie/schemas'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -172,7 +173,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   // rebuilt the storage key on every parent re-render.
   const { t } = useTranslation('channels')
   const doorway = useMemo(() => readMailSurfaceDoorway(metadata), [metadata])
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const openMailSettings = useOpenMailSettings()
   const layout = useNavigationLayout()
   const accounts = useConnectedMailAccounts(Boolean(doorway))

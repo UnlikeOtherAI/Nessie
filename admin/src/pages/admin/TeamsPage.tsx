@@ -1,12 +1,13 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useTranslation } from 'react-i18next'
-import { TeamAvatar } from '../../components/primitives/TeamAvatar'
+import { TeamAvatar } from '../../components/shared/TeamAvatar'
 import { QueryState } from '../../components/shared/QueryState'
 import { DataTable } from '../../components/shared/DataTable'
 import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
@@ -27,7 +28,7 @@ export const TeamsPage = () => {
   const canManage = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const teams = useTeams()
   const rows = (teams.data ?? []).filter((team) => canManage || team.id === me?.context.teamId)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [pageSize, setPageSize] = usePageSizePreference('teams')
   const [requestedPage, setPage] = useState(0)
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))

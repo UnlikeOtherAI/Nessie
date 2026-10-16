@@ -266,3 +266,11 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   mobile step (`navigation/pull-to-refresh.ts`).
 - Pinned by `admin/test/navigation-interruption.test.ts` and
   `admin/test/pull-to-refresh.test.ts`.
+
+The route-action import gate is enabled: production callers use `useOpenRoute`,
+`useRedirect` or declarative links. `pnpm lint:navigation-surfaces` runs the
+composition parser, omitted-module/unsupported-syntax fixtures, import-gate
+fixtures and browser-prerequisite reporting checks. The navigation runner
+reports BLOCKED with exit 2 when PostgreSQL is absent/unreachable or no case
+matches; pass evidence requires executed cases and exit 0. UI suites remain
+local and headless.
