@@ -1,0 +1,43 @@
+# Menu saved reads
+
+MENU-D fixes the Projects directory's actual paged key and `{ data, meta }`
+envelope. The previous policy recognized only the directory family root and an
+array, so that screen never restored. Cursor, direction and page size remain
+part of the key; the current no-filter directory is explicitly admitted.
+Future search/filter persistence needs its own review.
+
+Saved menu records are shared, explicit product projections. Full DTOs and live
+authority are not weakened to accommodate disk snapshots. Agent menu records
+and agent-DM channel bindings let expanded conversation names restore before
+the canonical full reads answer. The bindings contain no human labels. The
+people directory, current organisation, teams and Personal Assistant state stay
+live. Project directory rows retain their names and normal destination links;
+their people and membership labels wait for the live response.
+
+Board definitions and current prewarming remain eligible. Board task records
+are excluded because arbitrary field values, text, nested assignee names and
+permissions cannot safely be projected into the full board DTO. The board
+keeps its existing skeleton until its own live task read answers. No knowledge
+data is added to snapshots.
+
+Snapshot v2 purges every previous v1 file on startup, including other teams and
+the original unscoped cache. Its authority scope is a SHA256 digest of live
+binding/entitlement material, never a serialized membership tree. This is a
+browser display fence; UOA and the API remain authoritative.
+
+The focused unit gate covers recursive forbidden-field injection, actual page
+keys/envelopes, first-page continuations, scope changes, denial, storage limits,
+mutation fencing, migration and write counts. Unchanged projection writes are
+deduplicated; a successful refresh renews the age at half the maximum lifetime.
+The UI gate covers StrictMode hydration and real generation retirement.
+
+## Verification ledger
+
+- Implementation checkpoint: source complete; tests and browser evidence pending.
+- Run `pnpm exec turbo run test:menu-loading test:ui:menu-loading --filter=@nessie/admin --concurrency=1`
+  with `DATABASE_URL` exported. UI tests stay local and never run in CI.
+- Local headless `@nessie/admin test:e2e:read-cache` uses synthetic HTTP data,
+  including held canonical reads. It does not establish production latency or
+  server-side entitlements.
+- Evidence will be committed under
+  `docs/evidence/2026-10-16-menu-loading/MENU-D/` with its tested source SHA.

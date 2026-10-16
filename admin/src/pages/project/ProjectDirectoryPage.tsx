@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { ProjectDirectoryEntry } from '@nessie/schemas'
+import type { ProjectDirectoryDisplayEntry } from '@nessie/schemas'
 
 import { DataTable } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -40,14 +40,14 @@ export const ProjectDirectoryPage = () => {
         <QueryState
           errorLabel={t('directory.error')}
           loadingLabel={t('directory.loading')}
-          query={directoryQuery.query}
+          query={{ ...directoryQuery.query, isError: directoryQuery.query.isError && !directoryQuery.query.data }}
         >
           {() => {
             const entries = directoryQuery.items
             return entries.length === 0
               ? <EmptyState>{t('directory.empty')}</EmptyState>
               : (
-                <DataTable<ProjectDirectoryEntry>
+                <DataTable<ProjectDirectoryDisplayEntry>
                   columns={[{ key: 'project', header: t('directory.title'),
                     render: (entry) => <ProjectDirectoryRow entry={entry} /> }]}
                   expandable={false}
@@ -55,20 +55,27 @@ export const ProjectDirectoryPage = () => {
                   layout="fixed"
                   rows={entries}
                   rowKey={(entry) => entry.id}
-                  canOpenRow={(entry) => entry.access === 'full'}
-                  onRowClick={(entry) => { if (entry.access === 'full') void navigate(`/projects/${entry.id}`) }}
+                  canOpenRow={(entry) => !('access' in entry) || entry.access === 'full'}
+                  onRowClick={(entry) => {
+                    if (!('access' in entry) || entry.access === 'full') void navigate(`/projects/${entry.id}`)
+                  }}
                   rowActionLabel={(entry) => `${commonT('open')} ${entry.name}`}
                 />
               )
           }}
         </QueryState>
+        {directoryQuery.query.data && directoryQuery.query.isError ? (
+          <QueryState errorLabel={t('directory.error')} loadingLabel={t('directory.loading')} query={directoryQuery.query}>
+            {() => null}
+          </QueryState>
+        ) : null}
       </PageBody>
       <PageFooter><PaginationFooter {...directoryQuery} /></PageFooter>
     </div>
   )
 }
 
-const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
+const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryDisplayEntry }) => {
   const { t } = useTranslation('projects')
   const { token } = useAuthSession()
 
@@ -80,18 +87,18 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
           <ProjectLockMarker visibility={entry.visibility} />
           <span className="break-words text-sm font-semibold text-[color:var(--tx)]">{entry.name}</span>
         </span>
-        <span className="text-xs text-[color:var(--tx3)]">
+        {'access' in entry ? <span className="text-xs text-[color:var(--tx3)]">
           {entry.access === 'full'
             ? (entry.viewerIsMember ? t('directory.member') : t('directory.adminAccess'))
             : entry.visibility === 'protected'
               ? t('directory.protected')
               : t('directory.notMember')}
-        </span>
+        </span> : null}
       </div>
       {entry.description ? (
         <p className="text-sm text-[color:var(--tx2)]">{entry.description}</p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2" aria-label={t('directory.membersOf', { name: entry.name })}>
+      {'members' in entry ? <div className="flex flex-wrap items-center gap-2" aria-label={t('directory.membersOf', { name: entry.name })}>
         {entry.members.length === 0 ? (
           <span className="text-xs text-[color:var(--tx3)]">{t('directory.noMembers')}</span>
         ) : entry.members.map((member) => (
@@ -107,7 +114,7 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
             {member.displayName}
           </span>
         ))}
-      </div>
+      </div> : null}
     </div>
   )
 }
