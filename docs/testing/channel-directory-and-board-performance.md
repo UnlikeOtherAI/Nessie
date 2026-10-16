@@ -70,11 +70,72 @@ fixture was corrected and both logs retained. The normal prerequisite
 typecheck chain also passed all 36 tasks. These are behavior/type results,
 not latency measurements. Evidence is under `verification-20261016` below.
 
-SQL measurement, conditional task-index investigation, write/locking costs and
-headless rendered-flow evidence remain required before adoption. Store them
-outside worktrees at
+The recovery checkpoint at `8c7d722fa` passed 24 API, 24 runtime and 25
+team-admin cases on Maxis, with zero failures/skips, plus all 36 normal
+prerequisite typecheck tasks. Test tasks executed against the dedicated database;
+four unchanged prerequisite tasks were replayed. Full owner ESLint passed after
+the final inherited whitespace fixes at `3b369608d`. Both the original lint
+failure and successful repeat remain in `recovery-20261016`.
+
+Store durable evidence outside worktrees at
 `C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-05/`.
-No performance gain or index admission is claimed until those measurements run.
+
+The structural SQL evaluation passed on clean Maxis source `3b369608d`, tree
+`15364baab70b63e33e8d736a8545d6c9884fda3c`, against PostgreSQL 16.15 on
+Minis. `sql-20261016-01/database.json` has SHA-256
+`95ee8b79c27ee768f9d75a3e8af076d9930c8c585b03921c0c2e21d4a97caac5`.
+Frozen `95fa` source blobs and their hashes are recorded inside that result.
+The historical metadata/basis algorithm keeps current canonical authority
+imports; it establishes query-shape work, not historical product HTTP latency.
+
+| Fixture cards | Compared own cards | Distinct runs | Frozen metadata SQL | Current scalar SQL | Batch SQL |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 45 | 40 | 890 | 890 | 30 |
+| 500 | 450 | 400 | 8,900 | 8,904 | 58 |
+
+Native cards are included in the own-card comparison. The remaining five/fifty
+foreign-team references are a separately declared correctness correction:
+the frozen reader admitted all of them; the candidate admitted none. Own-card
+booleans matched the independent fixture oracle, with identical 251/2,501-byte
+decision arrays. Those arrays are not HTTP response sizes. Five alternating
+four-connection pool probes per path include transaction BEGIN transport and
+remain descriptive, not accepted pool-wait or API-latency estimates.
+
+Unread/recency equality passed at 1,000, 10,000 and 100,000 generated replies,
+100 roots and ten explicit root watermarks, including an override older than
+the container watermark. The fixture also contains ten trigger messages.
+Last-plan shared block hits for unread were 28 to 91, 201 to 98 and 1,931 to
+240; recency was 24 to 4, 197 to 4 and 1,927 to 5. The smallest unread fixture
+pays the fixed split/cursor lookup cost; larger histories avoid full scans.
+Recency uses the existing thread/time/id keyset index. Five warmups and thirty
+alternating server EXPLAIN samples per pair were retained, but elapsed results
+are unreviewed because physical Minis/PG and Maxis load was not continuously
+qualified. Stalled telemetry probes are preserved without assigning a cause.
+
+All three proposed task indexes are explicitly deferred (F20). At 20,552
+actual task-table rows, existing indexes bounded default/explicit/sprint/no-sprint
+reads to 38/7/4/6 shared blocks. Project recency used 23/8/6/7 blocks and
+1,236,992 bytes; board recency used 39/8/6/7 and 1,040,384 bytes; board plus
+iteration recency used 39/8/13/7 and 1,040,384 bytes. Most reads kept their
+existing board/iteration index, and project recency still sorted. No consistent
+read-work improvement justifies the additional index and write maintenance.
+
+The rolled-back fifty-row timestamp update produced 75,024 WAL bytes and
+1,780 block hits with existing indexes, versus 90,836/2,612, 107,578/2,290 and
+93,668/2,241 for the three candidates. These are single sequential probes with
+different page/buffer states, not isolated causal ratios. Every concurrent
+build held an observed granted `ShareUpdateExclusiveLock`; an exact fixture
+update completed while an old snapshot was held. Build elapsed includes that
+artificial barrier and is not a production migration estimate. Every candidate
+was dropped in `finally`; no production index or migration was added, so no
+new migration upgrade test applies. The 20,552 rows include the retained
+51-task first fixture, the 501-task owning board and 20,000 independent-team
+background tasks. Two earlier failed fixture organizations were inventoried
+and preserved; no global purge or live-content mutation was performed.
+
+Rendered owning-flow and lead interaction acceptance remain separate from the
+SQL/count evidence. Failed browser attempts are retained alongside successful
+repeats, with their exact source revisions.
 
 The local-only evaluators under
 `admin/e2e/interface-performance/scenarios/perf-05/` run with
