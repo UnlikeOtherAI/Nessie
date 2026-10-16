@@ -10,11 +10,9 @@ import {
   GEMINI_LIVE_VOICES,
 } from '@nessie/schemas'
 
-import {
-  buildVoiceSystemInstruction,
-  resolveVoiceName,
-  voiceToolNames,
-} from '../src/services/voice/voice-context.js'
+import { buildVoiceSystemInstruction } from '../src/services/voice/voice-context.js'
+import { resolveVoiceName } from '../src/services/voice/voice-configuration.js'
+import { voiceToolNames } from '../src/services/voice/voice-tools.js'
 
 /**
  * The two per-agent settings the Agent Designer writes, at the point where the

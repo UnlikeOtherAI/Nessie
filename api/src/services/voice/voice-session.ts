@@ -4,7 +4,7 @@ import type { AuthorizedActionContext, VoiceInstallationPlatform } from '@nessie
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { LedgerVoiceError, ledgerDeviceId, mintVoiceCredential } from './ledger-gemini-live.js'
-import { resolveVoiceLimits } from './voice-context.js'
+import { resolveVoiceLimits } from './voice-configuration.js'
 import { resolveUoaLocalSessionContext } from '../uoa-session-context.js'
 
 /**

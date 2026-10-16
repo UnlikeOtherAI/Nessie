@@ -27,6 +27,12 @@ voice-hook outages and both assistant-reply disclosure lanes use
 `test:voice-authority` through Turbo on API, runtime and team-admin with an
 exclusive migrated `DATABASE_URL`; see [voice authority](voice-authority.md).
 
+Voice configuration, tool declarations/catalogue, call records and live session
+tool behavior use `test:product-awareness` and `test:soft-budgets` through Turbo
+on API with `DATABASE_URL` exported. Agent-todo route ownership and lifecycle
+use `test:todo-lifecycle` through Turbo on API with the same database and test
+encryption ring.
+
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use

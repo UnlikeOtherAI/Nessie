@@ -4,11 +4,8 @@ import test from 'node:test'
 import type { VoiceTranscriptLine } from '@nessie/schemas'
 import { createVoiceToolCatalog } from '../src/services/voice/voice-tools.js'
 
-import {
-  buildVoiceFunctionDeclarations,
-  buildVoiceSystemInstruction,
-  voiceToolNames,
-} from '../src/services/voice/voice-context.js'
+import { buildVoiceSystemInstruction } from '../src/services/voice/voice-context.js'
+import { voiceToolDeclarations as buildVoiceFunctionDeclarations, voiceToolNames } from '../src/services/voice/voice-tools.js'
 import {
   renderCallSummary,
   renderTranscriptMarkdown,
