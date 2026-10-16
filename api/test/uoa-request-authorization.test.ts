@@ -124,10 +124,10 @@ test('config fetch failures and rate limits do not become membership revocations
 test('HTTP admission denies integration failures with 503 while preserving authentication refusals', async (t) => {
   const id = '00000000-0000-4000-8000-000000000001'
   const secret = 'synthetic-admission-secret'
-  const token = issueSessionToken({
+  const token = (await issueSessionToken({
     sub: id, org: id, proj: id, team: id, roles: ['member'],
     providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: identity,
-  }, secret, 60).token
+  }, secret, 60)).token
   // Read-only fake: an attempt to rotate or revoke credentials fails the test.
   const prisma = {
     user: { findUnique: async () => ({ id, tokenVersion: 0 }) },

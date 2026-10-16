@@ -654,3 +654,9 @@ Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:fi
 Hosted agent email’s canonical human Send/Cancel and failed-preview refusal use
 local headless `test:e2e:agent-email-review`; see
 [agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.
+
+- **Chat virtualization:** `test:e2e:chat-virtualization` checks a 2,000-message
+  transcript at 1280 and 390 px, including reading anchors, loaded offscreen
+  jumps, keyboard movement, stream and viewport growth, reset and mail arrival.
+  See [the transcript contract](../standards/chat-virtualization.md) for the
+  complete surface map, evidence location and limits.

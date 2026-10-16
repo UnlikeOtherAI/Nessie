@@ -134,6 +134,9 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   `useStickToBottom` history seam. It follows the newest row until the reader
   scrolls away, requests another cursor page near the top, and restores the
   same existing message to the same viewport offset after older rows prepend.
+  [Chat virtualization](../standards/chat-virtualization.md) owns measured rows,
+  keyed anchoring, offscreen message reveal and focus retention across every
+  transcript; the history hook yields height compensation to that engine.
   A short or filtered feed keeps walking older pages until it exposes visible
   history or reaches the beginning; a failed page stops and renders an
   explicit Retry action rather than retrying in a loop.

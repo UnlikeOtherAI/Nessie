@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useTranslation } from 'react-i18next'
 import { mailReplyRecipients, type ConnectedMailConversation, type ConnectedMailMessage, type MailReplyMode } from '@nessie/schemas'
 
@@ -9,6 +10,8 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { EmailMessageAttachments } from '../mailbox/EmailMessageAttachments'
 
 type ConnectedMailConversationProps = {
+  /** Stable source/account/folder/thread owner; message slices do not define identity. */
+  scopeKey: string
   conversation: ConnectedMailConversation
   onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
   ownAddress?: string
@@ -19,6 +22,7 @@ type ConnectedMailConversationProps = {
  * HTML rendering path. */
 export const ConnectedMailConversationView = ({
   conversation,
+  scopeKey,
   onReply,
   ownAddress,
 }: ConnectedMailConversationProps) => {
@@ -30,14 +34,14 @@ export const ConnectedMailConversationView = ({
     {conversation.earlierMessagesMayExist ? (
       <p className="mb-3 text-xs text-[color:var(--tx3)]">{t('compose.earlier')}</p>
     ) : null}
-    <ol className="flex flex-col gap-4">
-      {conversation.messages.map((message) => {
+      <VirtualTranscript list items={conversation.messages} scopeKey={scopeKey}
+        follow={false} gap={16} itemKey={(message) => message.id} renderItem={(message, index) => {
         const sender = message.from ? splitMailSender(message.from) : null
         const all = ownAddress ? mailReplyRecipients(message, ownAddress, 'all') : null
         const single = ownAddress ? mailReplyRecipients(message, ownAddress) : null
         const canReplyAll = all && single && all.to.length + all.cc.length > single.to.length
         return (
-        <li className="border-b border-[var(--sep)] pb-4 last:border-b-0" key={message.id}>
+        <article className={`border-[var(--sep)] pb-4 ${index === conversation.messages.length - 1 ? '' : 'border-b'}`} key={message.id}>
           <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
             <span className="font-medium text-[color:var(--tx)]">{sender?.name ?? t('compose.unknownSender')}</span>
             {sender?.address ? <span className="text-xs text-[color:var(--tx3)]">{sender.address}</span> : null}
@@ -66,10 +70,9 @@ export const ConnectedMailConversationView = ({
             <Icon name="reply" size="sm" />{t('compose.replyAll')}
           </button> : null}
           </div>
-        </li>
+        </article>
         )
-      })}
-    </ol>
+      }} />
     {attachmentViewer}
   </section>
   )

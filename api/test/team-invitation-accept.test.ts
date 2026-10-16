@@ -45,7 +45,7 @@ const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'team-invite-accept' },
 }
 
-const sessionToken = (providerType: 'oidc' | 'uoa'): string => issueSessionToken({
+const sessionToken = async (providerType: 'oidc' | 'uoa'): Promise<string> => (await issueSessionToken({
   org: organizationId,
   proj: projectId,
   providerId: providerType,
@@ -61,7 +61,7 @@ const sessionToken = (providerType: 'oidc' | 'uoa'): string => issueSessionToken
       tokenVersion: 4,
     },
   } : {}),
-}, AUTH_SECRET, 300).token
+}, AUTH_SECRET, 300)).token
 
 type UpstreamCall = {
   body?: string
@@ -77,7 +77,7 @@ const makeApp = async (input: {
 }) => {
   const calls: UpstreamCall[] = []
   const deleted: unknown[] = []
-  const token = sessionToken(input.providerType)
+  const token = (await sessionToken(input.providerType))
   const prisma = {
     user: {
       findUnique: async () => ({ uoaSub: input.uoaSub }),
