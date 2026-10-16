@@ -29,6 +29,15 @@ reconciliation; continuous churn cannot create an unbounded read loop. Deferred
 reconciliation retains exact Query objects, so a removed query's timer cannot
 invalidate a replacement with the same key. Reply events/mutations received
 while a root refresh is pending are rechecked afterward and read again.
+Required full reconciliation also retains an exact Query/current-generation
+receipt naming the promise that preceded it. Targeted cancellation immediately
+queues that full read again, independently of the targeted GET. A pre-completion
+initial response may fill the feed but must be followed by a fresh full read;
+manual cache writes cannot satisfy that obligation. Only an actual successful
+new full-query promise discharges it, including an authoritative empty result.
+Fresh failures retain stale coverage without starting a timer retry loop.
+Removal, generation retirement and fresh success release the receipt/listener;
+no message body is copied into coordination state.
 The first history read is allowed to finish; cancelling a later history refresh
 preserves accepted optimistic sends rather than reverting its cache snapshot.
 Unknown rows, changed structural placement, repeatedly conflicting cache writes,
@@ -108,7 +117,8 @@ The `test:incremental-message-reads` Turbo gate includes:
 
 - Admin unit: `test/thread-message-updates.test.ts`,
   `test/thread-message-update-races.test.ts`,
-  `test/thread-message-update-previews.test.ts`, existing
+  `test/thread-message-update-previews.test.ts`,
+  `test/thread-message-reconciliation.test.ts`, existing
   `test/thread-reaction-updates.test.ts`, `test/thread-message-history.test.ts`,
   `test/sent-message-cache.test.ts` and query-key invariants.
 - API PostgreSQL/HTTP: `test/thread-message-incremental-read.test.ts`, existing
@@ -153,6 +163,12 @@ preview untouched. Three conflicting target receipts must use scoped recovery
 without leaving an unknown pending preview alive. A nonempty unrelated card
 must remain readable throughout nonmatching-page recovery, and the compact
 summary remains independent.
+The 13 required-read regressions hold real Query promises across initial and
+cached refetches, a mutation-waiting targeted GET, replacement/retired queries,
+duplicate completions, manual/targeted cache writes and fresh 403/404/503 errors.
+The full two-page canonical result must settle while the target GET is still
+held, preserving unrelated unpublished-writer changes and page boundaries.
+Both nonempty and authoritative empty fresh results must stop further recovery.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance -- --ticket PERF-08` harness:
