@@ -1,6 +1,9 @@
 # The server side — channel, public API, intake, boundaries
 
-Status: specification, 16 October 2026. Not built. Shapes are in
+Status: specification, 16 October 2026; the data, the shared contract and
+the send (`packages/team-admin/src/comms-web-reply.ts`) are built, and the
+routes, intake, the agent boundary and the CRM capture are being built to
+this chapter. Shapes are in
 `packages/schemas/src/website-chat.ts`; this chapter says what each route
 does and what the server enforces. Everything reuses the Clients machinery
 a Meta channel uses ([clients-meta-channels.md](../../standards/clients-meta-channels.md));
@@ -14,12 +17,22 @@ where this chapter is silent, that standard is the rule.
   `status = active` from creation (there is nothing
   to connect), no mailbox and no Page connection (the CHECK admits a third
   kind: neither).
-- `CommsWebsiteChatWidget` — 1:1 with the endpoint: `key` (unique;
-  `wc_` + 24 url-safe chars), `appearance`, `intake`, `limits` (JSON
-  validated by the schemas on every write), `answerSources`
-  (`spaceId[]`, each a knowledge space of the endpoint's team),
-  `lastSeenAt`, `lastSeenOrigin`, `refusedOrigin`, `refusedAt`,
-  `autoRepliesDay` + `autoRepliesCount` (the UTC-day budget), `revision`.
+- `CommsWebsiteChatWidget` (`comms_website_chat_widgets`, migration
+  `20261016140100_comms_website_chat`) — 1:1 with the endpoint: `key`
+  (unique; `wc_` + 24 url-safe chars), `appearance`, `intake`, `limits`
+  (JSON validated by the schemas on every write), `answerSpaceIds` (each a
+  knowledge space of the endpoint's team, rechecked at read),
+  `supportAgentId` (the team's Support agent, [support-agent.md](support-agent.md)),
+  `crmIdentityUserId` (the person a visitor's email is written to the CRM
+  as — the creator; null stops the capture), `firstSeenAt`, `lastSeenAt`,
+  `lastSeenOrigin`, `refusedOrigin`, `refusedAt`, `autoRepliesDay` +
+  `autoRepliesCount` (the UTC-day budget, counted by `sendCommsWebReply`
+  under the endpoint lock), `revision`.
+- `CommsWebsiteChatEvent` (`comms_website_chat_events`) — `bigserial` id,
+  conversation, message, kind `message`. Every writer inserts while holding
+  the conversation's row lock until commit, so within a conversation id
+  order is commit order: `after=<id>` never skips a row. A visitor's own
+  message and every sent reply write one.
 - `CommsWebsiteChatVisitor` — one per `(widget, visitorId)`:
   `visitorId`, `tokenHash`, `name`, `email`, `consentAcceptedAt`,
   `consentUrl`, `firstPageUrl`, `userAgent`, `createdAt`. A visitor's
@@ -87,23 +100,33 @@ Inside one transaction under the endpoint's lock, as a Meta message
    clientId`), reopen the conversation to Needs reply, advance revision
    and fence, run `onEligibleInbound` — which queues the agent wake
    exactly as it does for every channel.
-3. After commit, when an email was given and the team has a CRM: through
-   the team's `CustomerProvider`, `findByIdentity({ email })`; create the
-   person when none (DeepCRM: `source: 'inbound'` beside name and email —
-   `create` gains an optional `source`); log an inbound `message` activity
-   ("Website chat on <host>", `external_ref = conversationId`); when
-   consent was accepted, add a note with the terms URL, the time and the
-   page. Link the contact to the record through the existing record link.
-   A CRM that is unavailable leaves the message in the Inbox and the link
-   to be made later from Customer details, as every channel does.
+3. When an email was given and the widget has a CRM identity, the same
+   transaction queues `WEBSITE_CHAT_CRM_CAPTURE_TOPIC` with the visitor
+   row. The worker job acts as `crmIdentityUserId` — the one person every
+   DeepCRM call needs, through the existing unattended delegation the
+   DeepCRM tool sync already signs with; HubSpot uses the team's token —
+   and: `findByIdentity({ email })`; creates the person when none
+   (DeepCRM: `source: 'inbound'` beside name and email); links the
+   visitor's contact to the record through the existing record link; logs
+   an inbound `message` activity ("Website chat on <host>", `external_ref =
+   conversationId`); when consent was accepted, adds a note with the terms
+   URL, the time and the page; stamps `crmCapturedAt`. A CRM that is not
+   chosen, unavailable, or refuses leaves the conversation as it is and the
+   link to be made from Customer details, as every channel does; the job
+   retries an outage, never a refusal.
 
 ## Replies and events
 
 - A person's reply through the Inbox composer and an agent's
-  `clients_reply` go through `claimCommsReply` as every channel's do;
-  the `web` send is a store write that becomes a `message` event for the
-  visitor's long-poll. There is no provider to call, so a send never
-  settles `delivery_unknown`: it is `sent` on commit.
+  `clients_reply` both call `sendCommsWebReply`: the same claim, fences,
+  takeover and per-conversation caps, then one admission transaction that
+  rechecks them, takes one of the widget's automatic replies for an agent
+  (`WIDGET_DAILY_LIMIT_REACHED`, `AUTO_REPLIES_PAUSED`), settles `sent` and
+  writes the event. There is no provider to call, so a web reply is never
+  `dispatching` or `delivery_unknown`; one left `pending` by a crash fails
+  after two minutes, as an unsent Meta reply does.
+- Typing is not sent to the widget in this version: the contract carries
+  the event, and nothing emits it yet.
 - **Resolve** emits a `state: resolved` event. A visitor's later message
   on a resolved conversation starts a new one.
 - **Hand-over** (`clients_handover`, take-over, a limit) emits
@@ -135,6 +158,11 @@ it and nothing else re-derives it.
 `DELETE` disconnects the endpoint (`status = disconnected`), keeps the
 widget row so the page can still show what it was, and the public routes
 answer `404` for its key. Conversations stay readable in the Inbox.
+
+## The Support route
+
+`POST /api/comms/website-chat/:endpointId/support` makes or reuses the
+team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
 
 ## Tests to write
 
