@@ -49,6 +49,8 @@ export type ProbeOptions = {
    * probe runs with their own token.
    */
   probeUserId: string
+  /** Admitted selected team; absence retains the existing credential chain. */
+  probeTeamId?: string
   /** OAuth callback preconditions; absent for ordinary manual probes. */
   expectedCredentialRef?: string
   expectedTransportUrl?: string
@@ -101,10 +103,13 @@ const resolveProbeCredentialRef = async (
   organizationId: string,
   instance: McpInstanceRow,
   probeUserId: string,
+  probeTeamId?: string,
 ): Promise<string | null> =>
   resolveCredentialRef(prisma, instance.id, {
     userId: probeUserId,
+    teamId: probeTeamId,
     organizationId,
+    expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
   })
 
 /**
@@ -138,6 +143,7 @@ export const healthcheckInstance = async (
     organizationId,
     instance,
     options.probeUserId,
+    options.probeTeamId,
   )
   const probe = await probeBinding({ ...instance, credentialRef }, catalogEntry, options)
   return {
@@ -213,7 +219,7 @@ export const testInstance = async (
     }
     ensureAuthConfigMatchesMethod(catalogEntry.authMethod, catalogEntry.authConfig)
     const credentialRef = await resolveProbeCredentialRef(
-      tx, organizationId, instance, options.probeUserId,
+      tx, organizationId, instance, options.probeUserId, options.probeTeamId,
     )
     const endpoint = resolveInstanceTransport(instance, catalogEntry)
     // Updated timestamps catch reseed and other connection/catalog mutations
