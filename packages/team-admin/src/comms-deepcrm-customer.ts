@@ -11,13 +11,13 @@ import {
   FIND_BY_IDENTITY_LIMIT,
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
-} from './customer-provider.js'
-import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
+} from './comms-customer-provider.js'
+import { normaliseCrmEmails, normaliseCrmPhones } from './comms-crm-normalise.js'
 
-import { createDeepCrmImportProvider } from './deepcrm-import.js'
+import { createDeepCrmImportProvider } from './comms-deepcrm-import.js'
 import { deepCrmObject as object, deepCrmString as string,
   deepCrmToolErrorCode as toolErrorCode, deepCrmToolPayload as toolPayload, type DeepCrmObject as JsonObject,
-} from './deepcrm-data.js'
+} from './comms-deepcrm-data.js'
 
 /**
  * The lifecycle attribute of DeepCRM's standard CRM template: a tenant-editable
@@ -96,7 +96,17 @@ const recordSummary = (
   }
 }
 
-type AttributeShape = { type: string; isMulti: boolean }
+/** An active attribute's type, multiplicity and, for a choice, its live option ids. */
+type AttributeShape = { type: string; isMulti: boolean; options: string[] }
+
+const liveOptionIds = (attribute: JsonObject): string[] => {
+  const options = object(attribute.config)?.options
+  return Array.isArray(options) ? options.flatMap((raw) => {
+    const option = object(raw)
+    const id = string(option?.id)
+    return id && option?.archived !== true ? [id] : []
+  }) : []
+}
 
 /**
  * The live shape of each active attribute on the customer object, read from
@@ -118,8 +128,8 @@ const attributeShapes = async (
     const attribute = object(value)
     const slug = string(attribute?.slug)
     const type = string(attribute?.type)
-    if (!slug || !type || attribute?.archived_at) continue
-    shapes.set(slug, { type, isMulti: attribute?.is_multi === true })
+    if (!attribute || !slug || !type || attribute.archived_at) continue
+    shapes.set(slug, { type, isMulti: attribute.is_multi === true, options: liveOptionIds(attribute) })
   }
   return shapes
 }
@@ -134,6 +144,21 @@ const attributeValue = (shapes: Map<string, AttributeShape>, slug: string, value
   }
   const single = shape.type === 'personal_name' ? { full: value } : value
   return shape.isMulti ? [single] : single
+}
+
+/** How DeepCRM's `standard_crm` person says how a person reached the team. */
+const SOURCE_ATTRIBUTE = 'source'
+
+/**
+ * `source: <choice>` when the live object holds a choice attribute named
+ * `source` with that option active; nothing otherwise. A tenant that renamed,
+ * archived or never had it gets a person without one rather than a refusal.
+ */
+const sourceData = (shapes: Map<string, AttributeShape>, choice: 'inbound' | undefined): JsonObject => {
+  const shape = shapes.get(SOURCE_ATTRIBUTE)
+  if (!choice || !shape || (shape.type !== 'select' && shape.type !== 'status')
+    || !shape.options.includes(choice)) return {}
+  return { [SOURCE_ATTRIBUTE]: attributeValue(shapes, SOURCE_ATTRIBUTE, choice) }
 }
 
 /**
@@ -293,19 +318,41 @@ export const createDeepCrmCustomerProvider = (input: {
       }
       return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
     },
-    async create({ displayName, email }): Promise<CustomerSummary> {
+    async create({ displayName, email, source, reason, idempotencyKey }): Promise<CustomerSummary> {
       const shapes = await attributeShapes(input.call, input.objectType)
       const payload = toolPayload(await input.call('crm_record_create', {
-
         object_type: input.objectType,
         data: {
           [input.displayNameAttribute]: attributeValue(shapes, input.displayNameAttribute, displayName),
           ...(email && input.emailAttribute
             ? { [input.emailAttribute]: attributeValue(shapes, input.emailAttribute, email) } : {}),
+          ...sourceData(shapes, source),
         },
-        reason: 'Created from Nessie Clients customer screen',
+        reason: reason ?? 'Created from Nessie Clients customer screen',
+        ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
       }))
       return recordSummary(payload.record, key, fetchedAt(), attributes)
+    },
+    async logActivity(activity): Promise<void> {
+      toolPayload(await input.call('crm_activity_log', {
+        kind: activity.kind,
+        direction: activity.direction,
+        occurred_at: activity.occurredAt,
+        subject: activity.subject,
+        about: [activity.recordId],
+        external_ref: activity.externalRef,
+        reason: activity.reason,
+        idempotency_key: activity.idempotencyKey,
+      }))
+    },
+    async addNote(note): Promise<void> {
+      toolPayload(await input.call('crm_note_add', {
+        title: note.title,
+        body: note.body,
+        about: [note.recordId],
+        reason: note.reason,
+        idempotency_key: note.idempotencyKey,
+      }))
     },
   }
 }
@@ -373,7 +420,9 @@ export const prepareDeepCrmCustomerScope = async (input: {
     const attribute = object(value)
     const slug = string(attribute?.slug)
     const type = string(attribute?.type)
-    if (slug && type && !attribute?.archived_at) shapes.set(slug, { type, isMulti: attribute?.is_multi === true })
+    if (attribute && slug && type && !attribute.archived_at) {
+      shapes.set(slug, { type, isMulti: attribute.is_multi === true, options: liveOptionIds(attribute) })
+    }
   }
   const missing: DeepCrmMappingField[] = []
   if (!shapes.has(input.displayNameAttribute)) missing.push('displayNameAttribute')

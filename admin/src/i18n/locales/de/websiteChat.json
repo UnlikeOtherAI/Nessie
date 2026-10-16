@@ -111,13 +111,14 @@
       "optional": "Optional",
       "required": "Pflicht"
     },
-    "emailHelp": "Ein Besucher, der eine E-Mail-Adresse angibt, wird zu einer Person in den Kundendaten, mit der Unterhaltung in seinem Verlauf.",
     "consent": "Besucher um Zustimmung zu Ihren Bedingungen bitten",
     "consentHelp": "Sie setzen ein Häkchen, bevor ihre erste Nachricht abgeht.",
     "consentText": "Der Satz",
     "consentUrl": "Link zu den Bedingungen",
     "consentUrlHelp": "Optional. Wird als „Lesen“ angezeigt.",
-    "consentUrlInvalid": "Geben Sie eine vollständige Adresse ein, die mit https:// beginnt."
+    "consentUrlInvalid": "Geben Sie eine vollständige Adresse ein, die mit https:// beginnt.",
+    "emailHelpAs": "Wer eine E-Mail-Adresse angibt, wird im Namen von {{name}} in die Kundendaten aufgenommen, mit der Unterhaltung im Verlauf.",
+    "emailHelpNoIdentity": "Die E-Mail-Adresse kommt mit der Unterhaltung in den Posteingang."
   },
   "answers": {
     "title": "Wer antwortet",

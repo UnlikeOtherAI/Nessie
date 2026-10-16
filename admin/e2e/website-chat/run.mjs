@@ -134,8 +134,8 @@ const walkFirstTime = async (h) => {
   // One press lets Nessie's Support agent answer.
   await page.getByRole('button', { name: 'Let Support answer automatically' }).click()
   await page.getByTestId('website-chat-support-offer').waitFor({ state: 'detached' })
-  const roles = fixture.posted('PUT', `/agents/${webIds.support}`)
-  assert(roles.length === 1 && roles[0].mode === 'auto', `support added: ${JSON.stringify(roles)}`)
+  const support = fixture.posted('POST', `/website-chat/${webIds.endpoint}/support`)
+  assert(support.length === 1, `support enabled once: ${JSON.stringify(support)}`)
   await h.shot('page', 'first-support-added')
   // A website is added by typing it and pressing Enter.
   await page.getByRole('textbox', { name: 'Allowed websites' }).fill('nessie.works')

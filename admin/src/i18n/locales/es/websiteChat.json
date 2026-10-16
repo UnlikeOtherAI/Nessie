@@ -111,13 +111,14 @@
       "optional": "Opcional",
       "required": "Obligatorio"
     },
-    "emailHelp": "Un visitante que deja su correo pasa a ser una persona en Fichas, con la conversación en su cronología.",
     "consent": "Pedir a los visitantes que acepten tus condiciones",
     "consentHelp": "Marcan una casilla antes de que salga su primer mensaje.",
     "consentText": "La frase",
     "consentUrl": "Enlace a las condiciones",
     "consentUrlHelp": "Opcional. Se muestra como «Leerlos».",
-    "consentUrlInvalid": "Introduce una dirección completa que empiece por https://."
+    "consentUrlInvalid": "Introduce una dirección completa que empiece por https://.",
+    "emailHelpAs": "Un visitante que deja su correo se añade a las Fichas en nombre de {{name}}, con la conversación en su historial.",
+    "emailHelpNoIdentity": "Su correo llega con la conversación a la bandeja de entrada."
   },
   "answers": {
     "title": "Quién responde",

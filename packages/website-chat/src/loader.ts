@@ -4,7 +4,7 @@ import { mountWebsiteChat } from './widget/mount.js'
 
 /*
  * The entry of `dist/chat.js`, the one script a website embeds:
- *   <script src="https://api.example/widget/v1/chat.js" data-key="wc_…" async></script>
+ *   <script src="https://api.example/api/widget/v1/chat.js" data-key="wc_…" async></script>
  * It exports nothing, so the IIFE declares no global of its own;
  * `window.NessieChat = { open, close, destroy }` is set by the boot.
  */

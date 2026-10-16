@@ -148,6 +148,29 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   - Nessie refused by UOA or DeepCRM itself → `unavailable`, reason
     `deployment_fault`, logged (an operator's problem, counted on Overview);
   - a malformed list → `unavailable`, reason `malformed_list`.
+- **The website chat's CRM capture signs the same way, as one named
+  person.** `comms.website_chat.crm_capture`
+  (`worker/src/control/website-chat-crm-capture.ts`, its identity in
+  `website-chat-crm-identity.ts`) writes a website visitor who gave an email
+  into the team's DeepCRM as the widget's `crmIdentityUserId`, and only as
+  them: the sweep's signer (`humanToolCallHeaders`, `actor: "human"`, no
+  agent) for that person's stored UOA subject and token version — their
+  `nessie` `ProductAccountLink` — in the CRM authority's UOA team, over
+  `deepCrmCallTransport`. It calls what the Clients customer facade calls
+  for this (`@nessie/team-admin` `comms-deepcrm-customer.ts`) and nothing
+  else: `crm_records_query` to find the person by the mapped email,
+  `crm_schema_get` and `crm_record_create` to create them (`source: inbound`
+  where the live schema holds that choice), `crm_activity_log` for one
+  inbound `message` keyed by the conversation, and `crm_note_add` for
+  accepted terms. Before the first call of every run it reads that
+  person's standing again — UOA's `/org/me` through the stored identity must
+  list the widget's team — and when they have lost it, or UOA refuses to
+  mint for them, it calls nothing more, logs why and is not retried: there
+  is no other person, sync identity or system to fall back to, and nothing
+  works again until the widget names somebody who stands in the team. An
+  `input_required` answer ends it the same way, since nobody is present to
+  decide ([website chat](../plans/2026-10-16-website-chat/api.md) → "Whom
+  the CRM capture acts as").
 - **Health follows [capability health alerts](capability-health-alerts.md).**
   Every health transition bumps `healthRevision`. The sweep hands each outcome
   to its `DeepCrmSweepNotifier` after commit — `toolsSynced` with the tools that
@@ -388,6 +411,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 | Enable, disable, sync, readiness, agent-tools read | `api/src/services/deepcrm-*.ts`, `api/src/routes/integrations/deep-crm.ts`, `api/src/routes/comms/customer-authorities.ts` |
 | Approval predicate and effect | `api/src/services/approvals.ts`, `approval-resume.ts`, `deepcrm-readiness.ts` |
 | Toolset, dispatch, approvals, catalog, routing, sweep | `worker/src/run/deepcrm-*.ts`, `worker/src/run/tool-catalog-adapter.ts`, `worker/src/run/execute/deepcrm-routing.ts`, `worker/src/control/deepcrm-tools-*.ts` |
+| Website chat CRM capture | `worker/src/control/website-chat-crm-capture.ts`, `website-chat-crm-identity.ts`; the facade in `packages/team-admin/src/comms-*customer*.ts` |
 | Picker, app page, Clients line, approval card, live redraw | `admin/src/components/features/agents/designer/ToolPicker.tsx`, `admin/src/components/features/deep-crm/`, `admin/src/facades/integrations/deep-crm-hooks.ts`, `deep-crm-events.ts` |
 
 Clients → CRM settings configures the authenticated active team

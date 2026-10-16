@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   WebsiteChatCreateResponseSchema,
   WebsiteChatKeyRotationSchema,
+  WebsiteChatSupportEnabledSchema,
   WebsiteChatWidgetSchema,
   type WebsiteChatCreateInput,
   type WebsiteChatWidget,
@@ -88,6 +89,24 @@ export const useRotateWebsiteChatKey = (endpointId: string) => {
     mutationFn: async () => WebsiteChatKeyRotationSchema.parse(await api.post(`${widgetPath(endpointId)}/key`, {})),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: customerCommsKeys.websiteChat(endpointId) })
+    },
+  })
+}
+
+/** Makes or reuses the team's Support agent and lets it answer this channel automatically. */
+export const useEnableWebsiteChatSupport = (endpointId: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async () => WebsiteChatSupportEnabledSchema.parse(await api.post(`${widgetPath(endpointId)}/support`, {})),
+    onSettled: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: customerCommsKeys.websiteChat(endpointId) }),
+        client.invalidateQueries({ queryKey: customerCommsKeys.endpointAgents(endpointId) }),
+        client.invalidateQueries({ queryKey: customerCommsKeys.endpointAgentCandidates(endpointId) }),
+        // The first agent creates the channel's activity room.
+        client.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
+      ])
     },
   })
 }
