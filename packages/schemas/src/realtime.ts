@@ -6,3 +6,4 @@
 export * from './integration-run-events.js'
 export * from './realtime-sse.js'
 export * from './realtime-ws.js'
+export * from './realtime-recovery.js'

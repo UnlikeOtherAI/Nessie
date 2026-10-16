@@ -127,6 +127,34 @@ test('an unsubscribed listener stops receiving frames', async () => {
   assert.deepEqual(seen, ['alerts:alert.created'])
 })
 
+test('attach lifecycle is isolated, nonblocking and notifies a late subscriber once for the actual attempt', async () => {
+  const fanout = createFrameFanout()
+  const first = connection({ signal: new AbortController().signal })
+  const seen: EventStreamConnection[] = []
+  let release!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  fanout.subscribe(() => undefined, async () => { await held })
+  fanout.subscribe(() => undefined, () => { throw new Error('isolated attach failure') })
+  const frames: string[] = []
+  fanout.connected(first)
+  const leave = fanout.subscribe(recorder(frames, 'calls'), (attempt) => { seen.push(attempt) })
+  await fanout.deliver(frame('call.incoming'), first)
+  assert.deepEqual(frames, ['calls:call.incoming'], 'a pending attach lookup cannot block frame drain')
+  assert.deepEqual(seen, [first])
+  fanout.disconnected(first)
+  const disconnected: EventStreamConnection[] = []
+  const leaveDisconnected = fanout.subscribe(() => undefined, (attempt) => { disconnected.push(attempt) })
+  assert.deepEqual(disconnected, [])
+  const second = connection({ openedAt: first.openedAt })
+  fanout.connected(second)
+  assert.deepEqual(seen, [first, second], 'attempt identity does not depend on distinct timestamps')
+  fanout.disconnected(first)
+  assert.deepEqual(disconnected, [second], 'retiring the old attempt cannot retire its successor')
+  leave()
+  leaveDisconnected()
+  release()
+})
+
 test('a cold connection suppresses the replayed backlog, a resumed one does not', () => {
   // Cold: the hub replays its buffer to warm the feed, and toasting that would
   // announce messages the user has already read.
@@ -175,7 +203,7 @@ test('a call frame on the shared stream is a ring the dialog can show', () => {
   assert.equal(event.data.callId, '33333333-3333-4333-8333-333333333333')
   assert.equal(
     resolveRingIntent({ call: event.data, connection: connection(), now: ringingNow }),
-    'ring',
+    'verify',
   )
 })
 
@@ -204,8 +232,9 @@ test('an expired ring on a cold connection stays silent', () => {
 test('a frame that is not a call event is not one', () => {
   assert.equal(parseIncomingCallEvent(frame('message.new')), null)
   assert.equal(parseIncomingCallEvent({ ...callFrame(), data: '{' }), null)
-  // No id means no monotonic position, and the reducer cannot order it.
-  assert.equal(parseIncomingCallEvent({ ...callFrame(), id: undefined }), null)
+  // Old publishers carry no id; per-call revisions order those frames without
+  // inventing a persisted replay position, and ringing still needs current REST proof.
+  assert.equal(parseIncomingCallEvent({ ...callFrame(), id: undefined })?.event, 'call.incoming')
 })
 
 test('exactly one file opens a connection to /api/events/stream', () => {

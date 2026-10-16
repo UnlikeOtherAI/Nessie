@@ -10,10 +10,10 @@ import type { EventStreamConnection } from '../realtime/event-stream-fanout'
 import type { IncomingCallEvent } from './incoming-call-reducer'
 
 export const parseIncomingCallEvent = (frame: SseFrame): IncomingCallEvent | null => {
-  if (!frame.data || !frame.id || !frame.event?.startsWith('call.')) return null
+  if (!frame.data || !frame.event?.startsWith('call.')) return null
   try {
     const parsed = WsEventSchema.safeParse(JSON.parse(frame.data))
-    if (!parsed.success) return null
+    if (!parsed.success || parsed.data.event !== frame.event) return null
     if (parsed.data.event === 'call.incoming') {
       return { data: parsed.data.data, event: 'call.incoming' }
     }
@@ -38,16 +38,13 @@ export type RingIntent = 'none' | 'ring' | 'verify'
 /**
  * A stream proves delivery, never that a stale ring still deserves attention.
  *
- * A connection that resumed from a `Last-Event-ID` replays whatever the hub
- * buffered while this tab was away, so every ring on it is reconciled against
- * the call route before it can make sound. A cold connection carries only what
- * arrived live, and an unexpired ring on it is news.
+ * Both cold and resumed connections can replay retained history. No incoming
+ * notification proves the invite is still current, even if its expiry is ahead.
  */
 export const resolveRingIntent = (input: {
   call: CallIncomingEvent
   connection: EventStreamConnection
   now: number
 }): RingIntent => {
-  if (input.connection.resumed) return 'verify'
-  return Date.parse(input.call.expiresAt) > input.now ? 'ring' : 'none'
+  return Date.parse(input.call.expiresAt) > input.now ? 'verify' : 'none'
 }

@@ -1,0 +1,302 @@
+# Realtime and retained-screen verification
+
+PERF-07 starts from product/evaluator commit `688a1d2d5`. Its owning surfaces
+are the existing project board, dashboard and retained navigation layers;
+replay recovery belongs to the shell's existing shared event stream. No new
+product doorway is proposed. This document records an audit and verification
+design, not completed execution or an admitted board delta protocol.
+
+The exclusive worktree is `perf-20261016-07-realtime-boards`, branch
+`perf/20261016-07-realtime-boards`, with API/admin ports `6054`/`6055` and dedicated
+database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
+the checkout at `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07`.
+Portable execution is reserved on Maxis; no installs, migrations, tests, builds,
+servers or timing runs have started for this ticket.
+
+## Source findings and owners
+
+Current source checkpoints add `realtime-delivery-routing.test.ts` at the
+runtime owner, `realtime-replay-authorization.test.ts` at the API delivery owner,
+and `thread-gap-recovery.test.ts` at the actual thread consumer. They are gate
+proposals for root wiring, not executed checks. The API test covers full original
+channel scope refusal, NULL legacy coalescing, internal scan/delivered separation,
+five-second revocation, live ordering, retired connections, auth control, idless
+old publishers and the executor resource seam.
+
+Real PostgreSQL cost evidence must include sparse first/secondary audiences in
+a large same-org log and a small target among unrelated organizations, for cold,
+empty and resumed reads. `LIMIT 5001` bounds returned candidates, not scanned
+rows or JSON scope iterations. Capture `EXPLAIN (ANALYZE, BUFFERS)` plus actual
+predicate/DB/UOA counts for 5,000 same-scope and distinct-scope events. No index
+or favorable performance claim is admitted without that measurement.
+
+The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
+admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,
+and client-core `api-client.test.ts` to the proposed focused gates. The current
+read reuses an extracted canonical joined-channel predicate and a fixed relational
+projection; its database test compares actual existing member reads as an
+independent oracle and drains query events before comparing query counts.
+
+The optional shared-stream attach callback carries the real attempt object and
+abort signal, sends no new wire frame, starts lookup without awaiting it, and
+notifies a late subscriber of the attached attempt. Calls subscribe first, then
+read complete current invitations after attach. Revisions, tombstones and a
+request-start touch counter protect in-flight snapshots; explicit gap bursts
+coalesce into a serialized current-state catch-up. The calls facade owns that
+read directly because its state lives in the existing reducer; no second query
+cache or polling policy is introduced. Query-backed gap recovery keeps its
+existing shell owner.
+
+Source tests do not establish the real HTTP handshake/registry ordering, current
+UOA team admission, >5,000-event call position, expiry, or rendered ringing flow.
+Those still require the dedicated real API/DB/browser lane. Cold streams replay
+history too: every ring must pass current selected-team/member/invite verification
+before either dialog/body presentation or sound. No verification pass is claimed.
+
+Mixed-version source regressions add admin `incoming-call-reader.test.ts` and API
+`current-call-replay.test.ts`. The former distinguishes the exact unsupported
+endpoint receipt from terminal authority/resource refusals, proves current
+channel/invite verification before presentation and checks partial absence. The
+two-announcement regression passes a revoked A and entitled B through the actual
+recovery controller/reducer, and a held A response is aborted before it can
+verify A or continue to B. Scope refusals remain distinct from checked resource
+absence. These source tests have not run. The
+database test stores payloads from the actual historical single-audience calls
+publisher with NULL routing, prunes a real cursor, and feeds authorized replay
+into an unchanged reducer frozen from `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
+It covers an unexpired ring and accepted/ended outage transitions, original
+payloads/ids, current selected-team/membership/invite denials, mismatched facts,
+unknown routing and the five-second proof bound. A 5,000 same-call fixture checks
+one calls query with fixed relation loads using a fixed semantic clock; it is
+not a latency sample or a distinct-scope cost result. All are unexecuted.
+
+Refused cursors now return bounded retained cold candidates after an id-less
+reset gap. Unknown legacy remains withheld; only the audited calls exception
+may prove its historical audience through current domain state. Neither a new
+client against an old API nor an old client beyond the 5,000 cap gains a new
+unknown-call discovery capability. Old-server privacy and the canonical UOA
+selected-team authority disposition remain explicit release boundaries.
+
+| Finding | Existing owner | Audit result and verification boundary |
+| --- | --- | --- |
+| F21 covered refresh | `navigation/overlay-layer.tsx`, `PhoneNavigationLayer.tsx`, `NestedStage.tsx` | `useLayerCovered` already detects hidden/inert retained layers. Page observers remain mounted; activity must extend this owner. Implementation waits for accepted MENU-D cache/lifetime source. |
+| F22 duplicate cache work | `facades/agents/realtime.ts`, `activity-socket.ts` | The shell and shell-mounted `DashboardRealtimeProvider` both call `useAgentRealtime`. Each received message runs the same invalidator in both hooks. Source evidence is not a runtime request count; reproduce with a real query client before changing ownership. |
+| F23 broad task refresh | `facades/agents/realtime.ts`, task/project key owners | `task.updated` invalidates all tasks and presented tasks; `board.updated` invalidates five project families. Verify affected mounted keys and requests for one edit and a same-tick 100-event burst before and after narrowing/coalescing. |
+| F24 collection replacement | `facades/boards/hooks.ts`, canonical board read/command owners | `fetchBoardTasks` reads the full entitled board response. A new delta protocol is not admitted. Measure after cheap coherence fixes first. |
+| F25 replay gap | runtime replay/publish owners and API connection hydration | Replay checks only `id > cursor` and a 5,001-row overflow probe. It does not establish retained cursor validity or distinguish an unavailable resume point from an empty catch-up. Hub initialization adopts an untrusted header as its live duplicate watermark. |
+| F29 polling | existing page facade hooks and global shell hooks | Classify actual page/global reads and collect a 60-second idle trace with deterministic clock coverage. A longer stale time is not a coherence fix. |
+| F38 abandoned reads | canonical API client, query observers and team generation | Measure actual abandoned attempts first. Add signal plumbing only for a small demonstrated saving; a disappearing observer must not cancel another observer's shared read. |
+
+`PhoneNavigationLayer.refreshVisiblePage` currently refetches every active
+query on the shared client. Retained observers count as active, so this is not
+proof of visible-page refresh scope. The existing pull-to-refresh gesture and
+navigation ownership stay in place; page/global query activity must supply
+the missing distinction without a second route or lifetime framework.
+
+The replay transport holds a transaction advisory lock before allocating ids
+through commit, per organization for durable user events and per thread for
+thread events. That orders publication within those spans. It does **not** make
+the id a board collection revision: board/task changes and their notifications
+do not share one mutation transaction, and team-only notifications are currently
+rowless live hints (`resolveWsOrganizationId` requires a channel or user scope).
+No consumer may treat that global sequence as complete board change coverage.
+
+Replay hydration currently writes stored user events directly, unlike live
+delivery's entitlement gates. Initial channel subscriptions are selected-team
+scoped, but historical recipient-only rows do not carry an explicit selected
+team or full publication scope. Unknown historical authority must not be
+reconstructed from prose or guessed from a resource id. The smallest replay
+authorization seam and legacy-row disposition require root review.
+
+## Independent replay correction
+
+Root admitted the expiry/reset tranche. Its source reuses `realtime.gap` and
+ordinary entitled REST recovery, with no board delta contract or durable
+permission cache. It is implemented but unexecuted while Maxis is allocated
+to preceding work:
+
+- Validate a nonzero resume point in the same database statement/snapshot as
+  the bounded replay. Require a retained, in-window event in the current
+  organization/audience. A missing, expired, foreign or future cursor requests
+  recovery even when retained history is empty.
+- Keep empty/zero cold start distinct from a malformed nonempty header. Bound
+  decimal parsing to PostgreSQL's bigint domain; do not send overflow values to
+  the query or use an invented numeric sentinel.
+- Queue live events while validating the initial resume. An untrusted header
+  must never suppress pending/live delivery. Adopt only a validated position;
+  otherwise reset bookkeeping and send the existing id-less gap before a bounded
+  retained cold page. Delivery still authorizes every candidate; no id is invented.
+- Clear the current client's resume position only for a typed refused-cursor
+  reason. Truncation/transient failures retain actual delivered progress, with
+  a repeated 5,000-event-cap reconnect regression. Existing clients already
+  bootstrap by event name and ignore the reason; preserve that compatibility.
+  Never invent a delivered event id to move a client's cursor.
+- Preserve the 5,000-event bound and explicit overflow recovery. Reauthorize
+  historical data through its existing authority owner or omit uncertain
+  payloads and request a fresh entitled snapshot. This authorization extension
+  is implemented separately, with its execution still open at this checkpoint.
+
+Cursor candidate validation uses the existing channel/user columns plus the
+versioned original routing descriptor's secondary recipients/channels. It is a
+superset followed by the canonical delivery decision, never an authority. Every
+durable live user-lane id originates from a
+channel or recipient scope; organization-, team- and dashboard-only publishes
+are rowless and cannot establish a cursor. Known channel and recipient resume
+origins have explicit no-gap regressions. Losing a cursor's channel is a
+conservative reset after an authority change, not evidence for accepting a
+foreign cursor. The new parser checks length before constructing a bigint.
+
+The replay query must have one MVCC view of cursor validity and its rows. A
+separate "does the cursor exist" query followed by replay admits a pruning
+race. Publication order, pending-live ordering and LISTEN reconnection must
+retain their existing owners. The gap remains a loss-of-confidence signal,
+not proof that a REST snapshot and the event log share a collection watermark.
+
+Proposed focused additions, registered by the root in the existing Turbo gate:
+
+| Package | Regression files and cases |
+| --- | --- |
+| runtime | Added `realtime-replay-cursor.test.ts`: PostgreSQL valid/empty/pruned/expired/foreign/future cursors, current channel/recipient origins, large bigint precision, cold/invalid parsing and a retained-snapshot/prune commit race. Retain `realtime-replay-truncation`, publish-order, prune-cadence and rolling notification compatibility tests. |
+| API | Extended `realtime-listen-recovery.test.ts`: actual hub queue/live delivery after a forged future cursor, an old held SQL snapshot across LISTEN recovery, at most one serialized catch-up, ordered/deduplicated pending drain, and existing-zero reconciliation. `user-event-stream.test.ts` retains a truthful query fake. Canonical replay entitlement/privacy tests remain open. |
+| admin | Extended event-stream rotation/gap tests: clearing invalid resume on recovery, unchanged old-client name-only bootstrap, and a late retired-generation frame cannot clear its successor's cursor. No browser tests enter CI. |
+
+## Board admission and rendered evaluations
+
+### Retained query ownership source
+
+The first F21 source tranche extends the existing overlay-layer provider with
+`navigation/layer-read-activity.tsx`. Its registered observer uses the canonical
+team QueryClient and is disabled while the existing layer is covered. A reveal
+marks its exact read stale before enabling it; shared in-flight work is retained.
+No read is cancelled, no stale time is widened, and no cache or team authority
+is introduced. `PhoneNavigationLayer` now gets pull refresh from that actual
+client rather than the static default client.
+
+Registered ownership currently covers `usePagedList`, board definitions/tasks,
+board-source synchronization reads, and the page's active-call poll. Global
+badges/session/revocation remain enabled outside the layer. Other unpaged read
+owners are not yet adopted: the [caller inventory](retained-read-inventory.md)
+now names global/mixed/page/operation readers; idle traces and their remaining
+adoption are open. Unregistered pages retain active-read pull refresh; do not claim complete
+page isolation from this compatibility fallback or three fixture pages.
+
+Proposed unit gate additions are `layer-read-activity.test.ts` and the updated
+`pull-to-refresh.test.ts`; the new `layer-read-activity-ui.test.tsx` is rendered
+locally only, never in CI. They cover registration lifetime, actual-client
+isolation, empty-registration refresh, surviving shared observers, three covered
+layers, one reveal read and unchanged input DOM/scroll. No test has executed.
+Existing overlay/nested-stage/Back suites and the real desktop/phone three-layer
+journey remain required. The change follows the existing navigation→React Query
+and facade→navigation directions, adds no native bar contract or shell binary
+input, and leaves Back/DOM lifetime with the existing navigation owners.
+
+`agent-realtime-sharing-ui.test.tsx` prepares the F22 reproduction using the real
+shell `useAgentRealtime` plus `DashboardRealtimeProvider`, the existing shared
+activity transport, and an actual QueryClient/observer. A controlled socket
+broadcast records cache invalidation actions, query attempts and aborted attempts
+separately, while both legitimate subscribers must remain connected. Its target
+assertion is one refresh; the audited source has two handlers. This test has not
+run, so neither a red reproduction nor a fixed result is claimed. Capture its
+initial red result before changing shared cache ownership. It is a local rendered
+gate, never a CI unit. PERF08's accepted realtime adapter must be integrated
+before modifying that shared owner.
+
+F23 source audit names the existing wire limits before narrowing: `task.updated`
+contains only `taskId` and `status`, while `task.activity` and `board.updated`
+include `projectId`. The owning publishers remain
+`team-admin/task-realtime.ts` and `task-activity-realtime.ts`; REST, MCP and worker
+execution use those publishers. A board hint can mean labels, ticket types,
+definitions or source sync, so dropping one of its existing project families
+without a more precise contract would lose legitimate updates. Coalesce those
+affected keys per burst. Narrow a task-id event only where canonical cached
+metadata proves its owning/affected collections; an unseen task or uncertain
+move/filter membership still needs explicit scoped reconciliation. Cached absence
+is not evidence that a new card cannot enter a board. No task/board wire change,
+writer migration, invalidation consolidation or delta pilot is implemented yet.
+
+The calls follow-through now uses one calls-owned resource evaluator inside the
+existing canonical delivery phase for known live/replay/pending calls and the
+producer-proven legacy wrapper. Original facts are evaluated every time against
+selected-team joined membership and actual invite/caller state; recipient
+equality alone is insufficient. Channel `call.updated` banners retain their
+joined non-invitee audience. Live records/in-flight work are bounded to 128
+calls; five-second records expire/drop metadata, and newer revisions or uncovered
+invite subjects refresh. Replay keeps one ephemeral correlated batch, cleared in
+`finally` or expiry. Expiry requests one gap without per-event reads. The same
+global attach/gap reader verifies its exact local accepted/intent presentation,
+reusing a current ring or existing canonical resource reads. Active receipts
+retire A and fence its late operations while preserving B and newer operations.
+No new polling, per-page calls reader, durable profile store or authority fallback
+is introduced. Generic user-recipient fresh UOA authority remains an external
+canonical-owner prerequisite.
+
+`current-call-replay.test.ts` now prepares real-database cases for new-routing
+selected-team refusal after the recipient fast path, joined non-invitee banners,
+original-fact mismatch, newer revisions/uncovered subjects, 5,000 concurrent
+same-call reads, 5,000-frame TTL crossing with one actual hydration gap, and
+failure-path batch cleanup. Its synthetic backlog fixture is explicitly separate
+from real SQL replay-selection proof. The existing watermark/publish mechanics
+fixtures now use ordinary typed `alert.read` events; genuine calls authority
+comes from the calls database test. `incoming-call-reader.test.ts` adds accepted
+presentation verification, A denial/B continuation, receipt cutoff and aborted
+exact reads. None has executed. Actual rendered provider/dialog/sound journeys,
+owner lint/types, SQL/EXPLAIN/provider counts and all measured TTL/distinct-scope
+costs remain open; source assertions are not runtime results.
+
+Independent source review found a separate pending-action lifetime error: held
+Accept/Decline A could settle after verified B became visible, fail the
+presentation predicate, and leave B permanently disabled. Completion now clears
+pending only when it still owns the exact pending receipt, independently of
+presentation eligibility; a newer B operation remains untouched. The local-only
+`incoming-call-provider-ui.test.tsx` renders the actual provider, shared event
+stream, current-invites reader, query client and dialog for Accept/Decline ×
+success/error. It removes A with a real typed frame while its POST is held,
+checks that B survives, settles A and exercises B's now-actionable control.
+The controlled frontend HTTP fixture is not server authority proof. This
+regression has not executed and must stay outside the CI unit command.
+Presentation updates additionally require the operation still to own the pending
+receipt, so a superseded action cannot replace a newer action's result. Server
+connection retirement refuses later gate creation and replay preparation; the
+database regression asserts that a retired session starts zero further calls
+reads. These lifecycle guards remain source-only until the held focused gate.
+
+After accepted MENU-D source is integrated, reproduce the complete shell plus
+dashboard subscriber composition with ordinary members/admins in two independent
+teams, restricted cards and a controlled UOA path. Record calls to invalidation,
+actual attempted/completed requests and transferred bytes separately. Coalescing
+must retain all legitimate subscribers and affect at most one refresh action per
+key per burst; unrelated boards must remain unchanged.
+
+Measure 50- and 500-card boards after scoped invalidation, with ordinary and
+run-derived cards, default/explicit/sprint boards, epics, one edit and 100 events.
+Capture full-response bytes, queries/materialized rows, CPU and readiness for
+the existing path. A delta feasibility report must inventory every writer,
+including human/API, worker/provider, moves, filter exits, grants and deletions.
+An estimated compact payload is an upper-bound opportunity, not implemented
+protocol or measured database savings.
+
+Root admits a small domain-owned pilot only when measured representative savings
+clear the common threshold: at least 10% relevant median/p95 latency or 25%
+transfer/database work/main-thread CPU, and the protocol's migration, storage,
+writer coverage and maintenance cost are justified. No new revision migration
+or generalized synchronization layer is authorized by this investigation.
+PERF-08 document deltas require an admitted, successful board pilot.
+
+Browser evaluations must use desktop and phone, plus a recorded constrained
+CPU/network profile. Use five warm-ups and 30 alternating samples for each main
+latency comparison; record build SHA/tree, evaluator revision, production/dev
+mode, host/load, cache condition and all aborted/retried attempts. Real API/DB
+proof is separate from controlled HTTP request/rendering fixtures.
+
+The retained-screen journey covers three covered layers: page polls stop,
+global unread/session/revocation continue, one reveal reconciliation shows
+current data, drafts/scroll survive, and pull-to-refresh reaches only its
+owning visible content. Reconnect before/after retention and empty history,
+duplicate/out-of-order frames, bootstrap/live races, team switch and mixed
+clients must converge to fresh entitled reads without exposing revoked data.
+The root must independently drive and inspect the final desktop/phone flows.
+
+Expiry/reset and replay authorization source and their regressions are prepared.
+Their focused execution, all retained-screen/consumer changes,
+measurements and rendered acceptance criteria remain open. No source inspection
+or unexecuted test is reported as a runtime pass.

@@ -1,15 +1,18 @@
 import {
   parseLastRealtimeEventId,
+  parseRealtimeDeliveryRouting,
   type RealtimeNotificationPayload,
   type RealtimeReplayEvent,
+  type RealtimeResumeCursor,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
-import {
-  createEntitlementGate,
-  type RealtimeDeliveryEntitlements,
-} from './delivery-entitlements.js'
+import { REALTIME_GAP_EVENT,
+  type RealtimeGapData, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import { createDocumentLane } from './document-lane.js'
+import { createWsDeliveryAuthorization, type WsDeliveryAuthorizationOptions } from './ws-delivery-authorization.js'
+import { createUserReplayDelivery } from './user-replay-delivery.js'
+export { shouldDeliverWsNotification } from './ws-delivery-authorization.js'
+export { formatLiveUserSseEvent, formatUserSseEvent } from './user-replay-delivery.js'
 import {
   createWatermarkDuplicateWarning,
   defaultFanOutLogger,
@@ -83,8 +86,13 @@ export type UserSseConnection = {
   channelIds: Set<string>
   hydrating: boolean
   lastEventId: bigint
+  /** Server scan progress only, never sent as a delivered event or client acknowledgement. */
+  scannedEventId?: bigint
+  /** Untrusted only until first hydration validates it; never the live watermark. */
+  resumeCursor?: RealtimeResumeCursor
   organizationId: string
   pending: RealtimeReplayEvent[]
+  pendingLive?: { message: WsEventMessage; scopes: WsScope[] }[]
   response: SseResponseSink
   scopes: WsScope[]
   /**
@@ -166,22 +174,6 @@ const writeThreadSseEvent = (
   }
 }
 
-export const formatUserSseEvent = (event: RealtimeReplayEvent) =>
-  `id: ${event.id.toString()}\nevent: ${event.eventType}\ndata: ${JSON.stringify(event.payload)}\n\n`
-
-/**
- * The same frame with no `id:`, for a notification that carries no `eventId`.
- * Those come from an older publisher mid rolling deploy, and they still have to
- * reach the user lane: a client parked on a new replica would otherwise see
- * nothing at all from an old one for the whole length of the deploy. But the
- * `realtime_events` id such an event would replay from is unknown here, so
- * writing any `id:` would move the client's Last-Event-ID onto a value its next
- * reconnect cannot resume from. Delivered live, never bookkept — the same
- * bargain an ephemeral thread event strikes.
- */
-export const formatLiveUserSseEvent = (message: WsEventMessage) =>
-  `event: ${message.event}\ndata: ${JSON.stringify(message)}\n\n`
-
 /**
  * The event name a truncated replay is announced under, and the frame itself.
  *
@@ -200,10 +192,10 @@ export const formatLiveUserSseEvent = (message: WsEventMessage) =>
  * re-read; an older client that has never heard of it ignores an unknown event
  * name and is no worse off than it is today.
  */
-export const REALTIME_GAP_EVENT = 'realtime.gap'
+export { REALTIME_GAP_EVENT }
 
-export const formatRealtimeGapEvent = () =>
-  `event: ${REALTIME_GAP_EVENT}\ndata: {"reason":"replay_truncated"}\n\n`
+export const formatRealtimeGapEvent = (reason: RealtimeGapData['reason'] = 'replay_truncated') =>
+  `event: ${REALTIME_GAP_EVENT}\ndata: ${JSON.stringify({ reason })}\n\n`
 
 // The last frame a draining replica writes to an SSE stream. `retry:` resets
 // the EventSource reconnection time to 2 s for any native-EventSource client;
@@ -235,97 +227,6 @@ export const endSseConnectionForShutdown = (response: SseResponseSink): void => 
   }
 }
 
-const toScopeKey = (scope: WsScope): string => JSON.stringify(scope)
-
-export const shouldDeliverWsNotification = async (
-  input: {
-    canAccessAgent: (agentId: string) => Promise<boolean>
-    canAccessChannel: (channelId: string) => Promise<boolean>
-    canAccessDashboard?: (dashboardId: string) => Promise<boolean>
-    canAccessOrganization: (organizationId: string) => Promise<boolean>
-    canAccessTeam?: (organizationId: string, teamId: string) => Promise<boolean>
-    connectionScopes: WsScope[]
-    notificationScopes: WsScope[]
-  },
-): Promise<boolean> => {
-  // A notification is whatever a *publisher on another replica* put on the
-  // wire, so its shape is not guaranteed by this build's types. A publisher
-  // ahead of this one can send an envelope whose `scopes` this build has never
-  // heard of, and dereferencing it unchecked is not a caught error: the fan-out
-  // runs in a promise, so a TypeError here is an unhandled rejection and Node
-  // 22 ends the process. Missing or malformed means "addressed to nobody this
-  // build can identify" — deliver to no connection and stay up.
-  const notificationScopes: WsScope[] = Array.isArray(input.notificationScopes)
-    ? input.notificationScopes
-    : []
-  const notificationChannelScopes = notificationScopes.filter(
-    (scope): scope is Extract<WsScope, { kind: 'channel' }> => scope.kind === 'channel',
-  )
-  const notificationUserScopes = notificationScopes.filter(
-    (scope): scope is Extract<WsScope, { kind: 'user' }> => scope.kind === 'user',
-  )
-  const notificationDashboardScopes = notificationScopes.filter(
-    (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',
-  )
-  if (notificationUserScopes.length > 0) {
-    return input.connectionScopes.some((scope) =>
-      scope.kind === 'user' && notificationUserScopes.some((target) =>
-        target.userId === scope.userId && target.organizationId === scope.organizationId,
-      ),
-    )
-  }
-  const notificationScopeKeys = new Set(notificationScopes.map(toScopeKey))
-
-  if (notificationChannelScopes.length > 0) {
-    if (!input.connectionScopes.some((scope) => notificationScopeKeys.has(toScopeKey(scope)))) {
-      return false
-    }
-
-    for (const scope of notificationChannelScopes) {
-      if (!(await input.canAccessChannel(scope.channelId))) {
-        return false
-      }
-    }
-    return true
-  }
-
-  if (notificationDashboardScopes.length > 0) {
-    if (!input.connectionScopes.some((scope) => notificationScopeKeys.has(toScopeKey(scope)))) {
-      return false
-    }
-    for (const scope of notificationDashboardScopes) {
-      if (!input.canAccessDashboard || !(await input.canAccessDashboard(scope.dashboardId))) {
-        return false
-      }
-    }
-    return true
-  }
-
-  if (!input.connectionScopes.some((scope) => notificationScopeKeys.has(toScopeKey(scope)))) {
-    return false
-  }
-
-  // Organization and agent scopes were authorized at subscribe time and never
-  // again, so a deactivated member kept the org feed and a person who lost
-  // sight of an agent kept its updates for as long as the socket stayed open.
-  // Both are now re-asked here, the same shape the channel branch above pays.
-  // Team content needs the selected team's live entitlement, not just
-  // organisation membership. A revoked UOA team must stop receiving events.
-  for (const scope of notificationScopes) {
-    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory')
-      && !(await input.canAccessOrganization(scope.organizationId))) {
-      return false
-    }
-    if (scope.kind === 'team' && (!input.canAccessTeam
-      || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
-    if (scope.kind === 'agent' && !(await input.canAccessAgent(scope.agentId))) {
-      return false
-    }
-  }
-
-  return true
-}
-
 /**
  * The LISTEN-side fan-out, exported so it can be exercised without a live
  * pg LISTEN connection. It never writes to `realtime_events`: the publisher
@@ -335,20 +236,7 @@ export const shouldDeliverWsNotification = async (
  * carrying no `eventId` comes from an older publisher mid rolling deploy and is
  * fanned out live with no replay bookkeeping.
  */
-export const createWsNotificationDelivery = (input: {
-  canAccessChannelEvent?: (input: {
-    channelId: string
-    organizationId: string
-    teamId?: string
-    userId: string
-  }) => Promise<boolean>
-  canAccessDashboardEvent?: (input: {
-    dashboardId: string
-    organizationId: string
-    teamId?: string
-    userId: string
-  }) => Promise<boolean>
-  entitlements?: Partial<RealtimeDeliveryEntitlements>
+export const createWsNotificationDelivery = (input: WsDeliveryAuthorizationOptions & {
   logger?: RealtimeFanOutLogger
   /** Clock behind the per-connection entitlement cache's TTL. */
   now?: () => number
@@ -368,6 +256,11 @@ export const createWsNotificationDelivery = (input: {
   const threadSseConnections = new Set<ThreadSseConnection>()
   const userSseConnections = new Set<UserSseConnection>()
   const wsConnections = new Set<WsConnection>()
+  const threadQueues = new WeakMap<ThreadSseConnection, Promise<void>>()
+  const { callDeliveryFor, disposeConnection, shouldDeliverEvent, threadConnectionStillEntitled }
+    = createWsDeliveryAuthorization(input)
+  const userDelivery = createUserReplayDelivery({ connections: userSseConnections, logger, shouldDeliverEvent,
+    callDeliveryFor, disposeConnection })
   // The per-document lane owns its own registry and its own entitlement memo;
   // this file is already at its size budget, and the lane shares nothing with
   // the scope-addressed lanes but the notification that arrives.
@@ -381,179 +274,41 @@ export const createWsNotificationDelivery = (input: {
     ...(input.now ? { now: input.now } : {}),
   })
 
-  // One gate per connection: the cache is keyed inside the closure, so it dies
-  // with the connection and can never outlive the entitlement it caches.
-  //
-  // Every scope question now goes through here. Channel and dashboard did not:
-  // they ran a query *per event* on the user-SSE and WS lanes, while the same
-  // channel question on the thread lane was already gated. That is per-message
-  // work on the path a re-hydration burst hits hardest — a drained replica's
-  // clients land on the survivors and each one then paid a membership lookup
-  // per event it caught up on.
-  //
-  // Why caching a scope decision is safe, when the point of asking it at
-  // delivery time is that a revoked grant must stop a live stream:
-  //
-  // - It is the connection's own cache and it is TTL-bounded, not
-  //   life-of-connection. Keyed by the connection object in a WeakMap so it
-  //   dies with the socket; every entry expires after
-  //   `REALTIME_ENTITLEMENT_TTL_MS` (5 s). Caching for a connection's life is
-  //   the regression this file exists to prevent — a stream outliving a
-  //   revocation for hours — and is not what happens here: the window is what
-  //   is bought, never the re-check. Five seconds was already the agreed
-  //   exposure for the organization, agent and thread-channel questions, so
-  //   these two lanes stop being the odd ones out rather than gaining a risk.
-  // - Which scopes a connection *declared* is never cached: the subscription
-  //   match reads `connection.scopes` / `connection.channelIds` live on every
-  //   event, so an `unsubscribe` or `set_subscriptions` narrowing a WS
-  //   connection (`api/src/routes/activity.ts`) bites on the next event. The
-  //   gate answers the orthogonal "may this person still read channel X", and
-  //   `setWsScopes` cannot widen that — `filterAuthorizedScopes` authorizes a
-  //   subscription before it is stored.
-  // - A negative is cached too, so a grant *added* mid-connection can take a
-  //   window to be seen. That direction fails closed, and is the same bargain
-  //   the other gates already strike.
-  const connectionGates = new WeakMap<
-    object,
-    {
-      agent: (agentId: string) => Promise<boolean>
-      channel: (channelId: string) => Promise<boolean>
-      dashboard: (dashboardId: string) => Promise<boolean>
-      organization: (organizationId: string) => Promise<boolean>
-      team: (key: string) => Promise<boolean>
-    }
-  >()
-
-  /**
-   * `fallback` is what the lane answers when the hub was built without the
-   * production predicate — the thread lane has none to fall back to and says
-   * yes, the user/ws lanes fall back to the connection's own subscription set.
-   * It is read only when the gate is created, which is safe because a
-   * connection lives on exactly one lane for its whole life.
-   */
-  const gatesFor = (
-    connection: object,
-    identity: { organizationId: string; teamId?: string; userId: string;
-      uoaIdentity?: UoaSessionIdentity },
-    fallback: {
-      channel: (channelId: string) => boolean
-      dashboard: (dashboardId: string) => boolean
-    } = { channel: () => true, dashboard: () => false },
-  ) => {
-    const existing = connectionGates.get(connection)
-    if (existing) return existing
-    const clock = input.now ? { now: input.now } : {}
-    const organization = createEntitlementGate(
-      async (organizationId: string) =>
-        input.entitlements?.canAccessOrganizationEvent
-          ? input.entitlements.canAccessOrganizationEvent({
-              organizationId,
-              userId: identity.userId,
-            })
-          : true,
-      clock,
-    )
-    const gates = {
-      team: createEntitlementGate(async (key: string) => {
-        const [organizationId, teamId] = key.split(':')
-        if (!organizationId || !teamId || identity.teamId !== teamId) return false
-        return input.entitlements?.canAccessTeamEvent
-          ? input.entitlements.canAccessTeamEvent({ organizationId, teamId,
-              selectedTeamId: identity.teamId, userId: identity.userId,
-              uoaIdentity: identity.uoaIdentity })
-          : false
-      }, clock),
-      agent: createEntitlementGate(
-        async (agentId: string) =>
-          input.entitlements?.canAccessAgentEvent
-            ? input.entitlements.canAccessAgentEvent({ agentId, ...identity })
-            : true,
-        clock,
-      ),
-      // Deactivation leaves `ChannelMember` rows behind as history and the
-      // channel predicate asks only "public, or a member", so the channel lanes
-      // (ws, user SSE, and the thread stream, which asks this gate) must also
-      // require an active organisation membership. It goes through the same
-      // memoized organization gate, so it adds at most one membership query per
-      // TTL window per connection — never one per event.
-      channel: createEntitlementGate(
-        async (channelId: string) => {
-          if (!(await organization(identity.organizationId))) return false
-          return input.canAccessChannelEvent
-            ? input.canAccessChannelEvent({ channelId, ...identity })
-            : fallback.channel(channelId)
-        },
-        clock,
-      ),
-      dashboard: createEntitlementGate(
-        async (dashboardId: string) =>
-          input.canAccessDashboardEvent
-            ? input.canAccessDashboardEvent({ dashboardId, ...identity })
-            : fallback.dashboard(dashboardId),
-        clock,
-      ),
-      organization,
-    }
-    connectionGates.set(connection, gates)
-    return gates
-  }
-
-  /**
-   * A thread stream is bound to one channel, and the person's access to that
-   * channel can be revoked mid-stream. This asks the same question the ws and
-   * user-sse branches ask, through a short-TTL gate so a token-by-token
-   * `stream.delta` burst costs one query rather than one per token.
-   */
-  const threadConnectionStillEntitled = async (
-    connection: ThreadSseConnection,
-  ): Promise<boolean> => {
-    const viewer = connection.viewer
-    if (!viewer) return true
-    if (connection.channelId === null) {
-      connection.channelId =
-        (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
-      if (connection.channelId === null) return false
-    }
-    return gatesFor(connection, viewer).channel(connection.channelId)
-  }
-
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
     if (notification.kind === 'sse') {
       const ephemeral = notification.ephemeral === true
+      const deliveries: Promise<void>[] = []
       for (const connection of threadSseConnections) {
-        if (connection.threadId !== notification.threadId) {
-          continue
-        }
-        if (!(await threadConnectionStillEntitled(connection))) {
-          continue
-        }
-        // Sequence filtering and the watermark only apply to durable events;
-        // an ephemeral notification's sequence is a placeholder.
-        if (!ephemeral && connection.lastSequence >= notification.sequence) {
-          warnDuplicate({
-            lane: 'thread',
-            lastSequence: connection.lastSequence,
-            sequence: notification.sequence,
-            threadId: connection.threadId,
-          })
-          continue
-        }
-
+        if (connection.threadId !== notification.threadId) continue
         if (connection.hydrating) {
-          // The pending buffer is sequence-sorted, so an ephemeral event has no
-          // place in it and is dropped — the bootstrap the client runs after
-          // connecting covers the gap by construction.
-          if (!ephemeral) {
-            connection.pending.push(notification)
-          }
+          if (!ephemeral) connection.pending.push(notification)
           continue
         }
-
-        writeThreadSseEvent(connection, notification)
-        if (!ephemeral) {
-          connection.lastSequence = notification.sequence
-        }
+        const queued = (threadQueues.get(connection) ?? Promise.resolve()).then(async () => {
+          if (!(await threadConnectionStillEntitled(connection))
+            || !threadSseConnections.has(connection) || connection.response.writableEnded) return
+          if (!ephemeral && connection.lastSequence >= notification.sequence) {
+            warnDuplicate({ lane: 'thread', lastSequence: connection.lastSequence,
+              sequence: notification.sequence, threadId: connection.threadId })
+            return
+          }
+          if (connection.hydrating) {
+            if (!ephemeral) connection.pending.push(notification)
+            return
+          }
+          writeThreadSseEvent(connection, notification)
+          if (!ephemeral) connection.lastSequence = notification.sequence
+        }).catch((error: unknown) => {
+          threadSseConnections.delete(connection)
+          connection.pending = []
+          connection.response.end?.()
+          logger.warn({ err: String(error), lane: 'thread', threadId: connection.threadId },
+            'realtime delivery failed; retired the connection for reconnect recovery')
+        })
+        threadQueues.set(connection, queued)
+        deliveries.push(queued)
       }
+      await Promise.all(deliveries)
       return
     }
 
@@ -619,126 +374,27 @@ export const createWsNotificationDelivery = (input: {
     if (!notification.message) {
       return
     }
+    if (!parseRealtimeDeliveryRouting({ version: 1, scopes: notification.scopes })) return
 
-    const presence = notification.message.event === 'executor.status.changed'
-      ? ExecutorStatusChangedSchema.safeParse(notification.message.data) : null
-    if (presence && !presence.success) return
-    const executorId = presence?.success ? presence.data.executorId : null
-
-    const replayEventId =
-      typeof notification.eventId === 'string'
-        ? parseLastRealtimeEventId(notification.eventId)
-        : null
-    const replayEvent: RealtimeReplayEvent | null =
-      replayEventId !== null && replayEventId > 0n
-        ? {
-            id: replayEventId,
-            channelId: null,
-            createdAt: new Date(notification.message.ts),
-            eventType: notification.message.event,
-            payload: notification.message,
-            recipientUserId: null,
-          }
-        : null
-
-    for (const connection of userSseConnections) {
-      // The watermark is replay bookkeeping, so it only judges an event that
-      // has a row id. An id-less one is never a duplicate this side can detect
-      // and is never compared against the watermark it must not move.
-      if (replayEvent && connection.lastEventId >= replayEvent.id) {
-        warnDuplicate({
-          eventId: replayEvent.id.toString(),
-          lane: 'user',
-          lastEventId: connection.lastEventId.toString(),
-          userId: connection.userId,
-        })
-        continue
-      }
-
-      const gates = gatesFor(
-        connection,
-        { organizationId: connection.organizationId, teamId: connection.teamId,
-          userId: connection.userId, uoaIdentity: connection.uoaIdentity },
-        {
-          channel: (channelId) => connection.channelIds.has(channelId),
-          dashboard: () => false,
-        },
-      )
-      const shouldDeliver = await shouldDeliverWsNotification({
-        connectionScopes: connection.scopes,
-        notificationScopes: notification.scopes,
-        canAccessAgent: gates.agent,
-        canAccessChannel: gates.channel,
-        canAccessDashboard: gates.dashboard,
-        canAccessOrganization: gates.organization,
-        canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
-      })
-
-      if (!shouldDeliver) continue
-      if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
-          executorId,
-          organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
-        }))) continue
-
-      if (!replayEvent) {
-        // Live-only, exactly as the mixed-version window is documented to
-        // behave: written with no `id:` and no watermark move. A hydrating
-        // connection drops it instead of queueing — `pending` is drained in id
-        // order and this has no id, and the bootstrap the client just ran
-        // covers the gap by construction.
-        if (!connection.hydrating) {
-          connection.response.write(formatLiveUserSseEvent(notification.message))
-        }
-        continue
-      }
-
-      if (connection.hydrating) {
-        connection.pending.push(replayEvent)
-        continue
-      }
-
-      connection.response.write(formatUserSseEvent(replayEvent))
-      connection.lastEventId = replayEvent.id
-    }
-
+    const replayEventId = typeof notification.eventId === 'string'
+      ? parseLastRealtimeEventId(notification.eventId) : 0n
+    const live = { message: notification.message, scopes: notification.scopes }
+    const replayEvent = replayEventId > 0n ? userDelivery.eventFromLive(live, replayEventId) : null
+    const deliveries = [...userSseConnections].map((connection) =>
+      userDelivery.queueLiveEvent(connection, live, replayEvent))
     for (const connection of wsConnections) {
-      const gates = gatesFor(
-        connection,
-        { organizationId: connection.organizationId, teamId: connection.teamId,
-          userId: connection.userId, uoaIdentity: connection.uoaIdentity },
-        {
-          // The declared-scope match in `shouldDeliverWsNotification` already
-          // reads `connection.scopes` live, so this fallback only answers the
-          // entitlement question for a hub built without the predicate.
-          channel: (channelId) =>
-            connection.scopes.some(
-              (scope) => scope.kind === 'channel' && scope.channelId === channelId,
-            ),
-          dashboard: () => false,
-        },
-      )
-      const shouldDeliver = await shouldDeliverWsNotification({
-        connectionScopes: connection.scopes,
-        notificationScopes: notification.scopes,
-        canAccessAgent: gates.agent,
-        canAccessChannel: gates.channel,
-        canAccessDashboard: gates.dashboard,
-        canAccessOrganization: gates.organization,
-        canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
-      })
-
-      if (!shouldDeliver) continue
-      if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
-          executorId,
-          organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
-        }))) continue
-
-      connection.send(notification.message)
+      if (await shouldDeliverEvent(connection, notification.message, notification.scopes)
+        && wsConnections.has(connection)) connection.send(notification.message)
     }
+    await Promise.all(deliveries)
   }
-
   return {
+    disposeConnection,
     deliverNotification,
+    deliverUserReplayEvent: userDelivery.deliverReplayEvent,
+    createUserReplaySession: userDelivery.createUserReplaySession,
+    finishUserHydration: userDelivery.finishUserHydration,
+    threadConnectionStillEntitled,
     documentConnections: documentLane.documentConnections,
     threadSseConnections,
     userSseConnections,

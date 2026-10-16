@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { CurrentIncomingCallsSchema } from '@nessie/schemas'
 
 import {
   CallLinkError,
@@ -12,7 +13,7 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 import { CallRecordSchema, EmptyBodySchema } from '../contracts/team.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
 import {
   acceptCallInvite,
   CallStateError,
@@ -21,6 +22,7 @@ import {
   endCall,
   getCallInOrganization,
   getLiveCallForChannel,
+  getCurrentIncomingCalls,
   mapCallRecord,
   respondToCallInviteAction,
 } from '../services/calls.js'
@@ -42,7 +44,12 @@ const sendStateError = (reply: FastifyReply, error: CallStateError): void => {
   sendApiError(reply, status, code, message)
 }
 
-export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+type CallRouteDeps = Pick<RouteDeps, 'authSecret' | 'encryptionKeyRing' | 'prisma'
+  | 'requireActorContext' | 'requireUserActor' | 'getChannelIfMember' | 'getVisibleChannel'> & {
+  realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
+}
+
+export const registerCallRoutes = (app: FastifyInstance, deps: CallRouteDeps): void => {
   const {
     authSecret,
     encryptionKeyRing,
@@ -77,6 +84,15 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const channel = await getChannelIfMember(userId, organizationId, call.channelId, teamId)
     return channel ? call : null
   }
+
+  app.get('/api/calls/incoming', { config: { reuseUoaRead: true } }, async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    return createApiResponse(parseOutput(CurrentIncomingCallsSchema, await getCurrentIncomingCalls(prisma, {
+      userId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+      teamId: selectedTeamIdOf(actor.tenant),
+    })))
+  })
 
   app.post('/api/channels/:channelId/call', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

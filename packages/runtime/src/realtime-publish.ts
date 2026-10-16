@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg'
-import { SseEventSchema, type SseEvent, type WsScope } from '@nessie/schemas'
+import { SseEventSchema, type RealtimeGapData, type SseEvent, type WsScope } from '@nessie/schemas'
+import { parseRealtimeDeliveryRouting, type RealtimeDeliveryRouting } from './realtime-delivery-routing.js'
 
 export type ThreadStreamEventRow = {
   created_at: Date
@@ -170,11 +171,8 @@ export type RealtimeNotificationEnvelope =
         /** `realtime_events.id` of the row to re-read. */
         eventId: string
         /**
-         * Delivery scopes are not a column on `realtime_events` — only
-         * `channel_id` and `recipient_user_id` are, which cannot express an agent
-         * or dashboard scope — so they ride the notification even in the compact
-         * form. They are a handful of ids, orders of magnitude below the payload
-         * the compact form exists to leave behind.
+         * Preserve original scopes on the existing compact wire, including for
+         * old readers/writers that do not know the internal routing column.
          */
         scopes: WsScope[]
       }
@@ -270,6 +268,9 @@ export type RealtimeReplayEvent = {
   payload: unknown
   createdAt: Date
   recipientUserId: string | null
+  /** Internal original publication scopes; absent/NULL needs an audited domain proof or a gap. */
+  deliveryRouting?: RealtimeDeliveryRouting | null
+  deliveryRoutingState?: 'known' | 'legacy' | 'invalid'
 }
 
 /**
@@ -287,16 +288,19 @@ export type RealtimeReplayEvent = {
 export type RealtimeReplayPage = {
   events: RealtimeReplayEvent[]
   truncated: boolean
+  /** Refuse the supplied position before bounded, freshly authorized cold replay/live handoff. */
+  cursorReset?: Extract<RealtimeGapData['reason'], 'replay_cursor_unavailable' | 'replay_cursor_invalid'>
 }
 
 export type RealtimeEventRow = {
-  id: bigint | number
+  id: bigint | number | string
   organization_id: string
   channel_id: string | null
   recipient_user_id: string | null
   event_type: string
   payload: unknown
   created_at: Date
+  delivery_routing?: unknown
 }
 
 export const mapThreadStreamEvent = (row: ThreadStreamEventRow): ThreadStreamEvent => ({
@@ -310,14 +314,19 @@ export const mapThreadStreamEvent = (row: ThreadStreamEventRow): ThreadStreamEve
   ts: row.created_at.toISOString(),
 })
 
-export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent => ({
-  id: BigInt(row.id),
-  channelId: row.channel_id,
-  eventType: row.event_type,
-  payload: row.payload,
-  createdAt: row.created_at,
-  recipientUserId: row.recipient_user_id,
-})
+export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent => {
+  const routing = parseRealtimeDeliveryRouting(row.delivery_routing)
+  return {
+    id: BigInt(row.id),
+    channelId: row.channel_id,
+    eventType: row.event_type,
+    payload: row.payload,
+    createdAt: row.created_at,
+    recipientUserId: row.recipient_user_id,
+    deliveryRouting: routing,
+    deliveryRoutingState: row.delivery_routing == null ? 'legacy' : routing ? 'known' : 'invalid',
+  }
+}
 
 /**
  * Announce a publication that has **no durable row**: an ephemeral thread

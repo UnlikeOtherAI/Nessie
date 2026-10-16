@@ -41,7 +41,8 @@ test('only a Root or Detail page scroller wires the gesture, and it refetches th
   assert.match(layer, /usePullToRefresh\(\{ enabled: offersRefresh\(pathname\)/)
   // The pull does a content-only refetch of the mounted queries; it never asks
   // the shell for the full-WebView refresh or reloads the SPA.
-  assert.match(layer, /refetchQueries\(\{ type: 'active' \}\)/)
+  assert.match(layer, /const refreshVisiblePage = useLayerRefresh\(\)/)
+  assert.doesNotMatch(layer, /adminQueryClient/)
   const hook = source('../src/navigation/pull-to-refresh.ts')
   assert.match(hook, /isReactNativeWebView\(\)/)
   assert.match(hook, /onRefreshRef\.current\(\)/)

@@ -21,6 +21,22 @@ session coordinator stays outside the keyed product subtree so authentication
 and account switches remain serialised. This browser lifetime does not grant
 API or database access.
 
+### Retained layer read activity
+
+The existing overlay/navigation layer also owns registered page-read activity.
+Its covered/inert decision disables that read's observer without unmounting the
+screen or cancelling another observer's canonical fetch. Cover/reveal marks the
+exact query stale before enabling the visible observer; React Query coalesces
+shared work. The context records query keys only, never another data cache or an
+authority decision. Nested stages keep their existing layer ownership.
+
+Pull-to-refresh uses the layer's registered keys on the actual keyed team query
+client. A page without registrations retains active-read refresh, so partial
+adoption cannot silently turn its gesture into a no-op. That compatibility path
+is broader and is not evidence of complete visible-page refresh scope. Current
+adoption and unexecuted verification are recorded in
+[realtime performance](../testing/realtime-performance.md).
+
 The client generation evaluation is `pnpm --filter @nessie/admin
 test:e2e:team-content`; it drives the existing team picker with held HTTP
 responses in headless Chromium. Its controlled boundary proves browser

@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseChannelId, parseUserId } from '@nessie/schemas'
-import { enqueueCallRingCancellation } from '@nessie/team-admin'
+import { parseChannelId, parseUserId, type CurrentIncomingCalls } from '@nessie/schemas'
+import { buildMemberChannelWhere } from '@nessie/runtime'
+import { enqueueCallRingCancellation, mapIncomingCallEvent } from '@nessie/team-admin'
 import type { CallRecord } from '../contracts/team.js'
 type DbClient = PrismaClient | Prisma.TransactionClient
 
@@ -89,6 +90,24 @@ export const getLiveCallForChannel = async (
     orderBy: { startedAt: 'desc' },
   })
   return call ? mapCallRecord(call) : null
+}
+
+/** One exact current read; never drain call history or resolve membership per invite. */
+export const getCurrentIncomingCalls = async (prisma: Pick<PrismaClient, 'call'>, input: {
+  userId: string; organizationId: string; teamId: string
+}): Promise<CurrentIncomingCalls> => {
+  const calls = await prisma.call.findMany({
+    where: {
+      status: { in: ['ringing', 'active'] }, ringExpiresAt: { gt: new Date() }, meetingUri: { not: null },
+      invites: { some: { userId: input.userId, state: 'ringing' } },
+      channel: buildMemberChannelWhere(input),
+    },
+    select: { id: true, channelId: true, ringExpiresAt: true, meetingUri: true, revision: true,
+      channel: { select: { id: true, label: true } },
+      startedBy: { select: { id: true, displayName: true, avatarUrl: true } } },
+    orderBy: [{ ringExpiresAt: 'asc' }, { id: 'asc' }],
+  })
+  return calls.flatMap((call) => { const incoming = mapIncomingCallEvent(call); return incoming ? [incoming] : [] })
 }
 
 export type CallTransition = { call: CallRecord; changed: boolean }
