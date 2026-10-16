@@ -132,9 +132,9 @@ export const listContacts = async (
 ): Promise<CommsContactListResponse> => {
   const limit = query.limit ?? DEFAULT_PAGE_LIMIT
   if (query.stage) return listLifecycleContacts(deps, actor, scope, { ...query, teamId: query.teamId!, limit })
-  const offset = decodeCursor(query.cursor)
-  if (offset === null) throw new ContactActionError('VALIDATION_ERROR', 'Invalid contact cursor')
   if (query.listId) {
+    const offset = decodeCursor(query.cursor)
+    if (offset === null) throw new ContactActionError('VALIDATION_ERROR', 'Invalid contact cursor')
     return listContactListRows(deps, actor, scope, { listId: query.listId, offset, limit, cursorAt: encodeCursor })
   }
   // The People list is one team's CRM; the scope is the selected team.
@@ -145,6 +145,8 @@ export const listContacts = async (
   }
   // Without a CRM no contact has a person record to lack, as the count says.
   if (query.view === 'unlinked' && !authority) return EMPTY_PAGE
+  const offset = decodeCursor(query.cursor)
+  if (offset === null) throw new ContactActionError('VALIDATION_ERROR', 'Invalid contact cursor')
   const { ids, total } = await pageContactIds(deps, {
     organizationId: actor.tenant.organizationId,
     teamIds: query.teamId ? [query.teamId] : scope.teamIds,

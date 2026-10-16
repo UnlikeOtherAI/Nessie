@@ -236,11 +236,13 @@ dbTest('People is the team’s CRM people in its order, a linked one shown as it
 
     // The provider's cursor is passed through as it came.
     const list = crm.provider.list
-    crm.provider.list = async (input) => ({ ...await list(input), nextCursor: input.cursor ? null : 'after-r3' })
+    const opaqueCursor = 'records/page:r1-r3?next=4'
+    crm.provider.list = async (input) => ({ ...await list(input), nextCursor: input.cursor ? null : opaqueCursor })
     const first = await page('/api/comms/contacts?limit=3')
-    assert.equal(first.meta.nextCursor, 'after-r3'); assert.equal(first.meta.hasMore, true)
-    await page('/api/comms/contacts?limit=3&cursor=after-r3')
-    assert.deepEqual(crm.calls.filter((call) => call.method === 'list').at(-1)?.args, { cursor: 'after-r3', limit: 3 })
+    assert.equal(first.meta.nextCursor, opaqueCursor); assert.equal(first.meta.hasMore, true)
+    await page(`/api/comms/contacts?limit=3&cursor=${encodeURIComponent(opaqueCursor)}`)
+    assert.deepEqual(crm.calls.filter((call) => call.method === 'list').at(-1)?.args,
+      { cursor: opaqueCursor, limit: 3 }, 'CRM cursors are opaque and must round-trip unchanged')
     crm.provider.list = list
 
     // A lifecycle stage narrows the same join.
