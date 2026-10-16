@@ -14,6 +14,7 @@ export const translationNamespaces = [
   'computerPage',
   'aiModels',
   'kelpie',
+  'websiteChat',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

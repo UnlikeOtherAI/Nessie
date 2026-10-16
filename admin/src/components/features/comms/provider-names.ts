@@ -9,6 +9,9 @@ import type { CommsEndpointProvider } from '@nessie/schemas'
 export const providerName = (t: TFunction<'comms'>, provider: CommsEndpointProvider): string =>
   t(`providers.${provider}`)
 
+/** True for the channel that is a chat bubble on the team's own website. */
+export const isWebsiteChatProvider = (provider: CommsEndpointProvider): provider is 'web' => provider === 'web'
+
 /** True for the providers whose channel is a Facebook Page or its Instagram account. */
 export const isMetaProvider = (provider: CommsEndpointProvider): provider is 'facebook' | 'instagram' =>
   provider === 'facebook' || provider === 'instagram'
@@ -26,5 +29,6 @@ export const customerName = (
 ): string => {
   const name = label?.trim()
   if (name) return name
+  if (provider === 'web') return t('providers.customer.web')
   return isMetaProvider(provider) ? t(`providers.customer.${provider}`) : t('queue.unknownCustomer')
 }
