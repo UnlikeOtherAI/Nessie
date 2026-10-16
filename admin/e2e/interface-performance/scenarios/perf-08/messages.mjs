@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { channels, ids, uid } from '../perf-00/baseline-fixture.mjs'
+import { WsEventSchema } from '@nessie/schemas'
+import { channels, ids, installIdleActivitySocket, uid } from '../perf-00/baseline-fixture.mjs'
 import { prepareTypingFixture } from '../perf-01/typing.mjs'
 
 const threadId = channels[0].defaultThreadId
@@ -10,19 +11,18 @@ const pathOf = (request) => new URL(request.url()).pathname
 const canonicalRead = (page) => page.waitForResponse((response) => response.request().method() === 'GET'
   && pathOf(response.request()) === `/api/threads/${threadId}/messages/${targetId}`)
 const prepare = async (input, pages) => {
-  await input.context.addInitScript(() => {
-    const sockets = new Set()
-    const OriginalSocket = window.WebSocket
-    window.WebSocket = class extends OriginalSocket {
-      constructor(...args) { super(...args); sockets.add(this); this.addEventListener('close', () => sockets.delete(this)) }
-    }
-    window.__perf08MessageEvent = (frame) => {
-      for (const socket of sockets) if (socket.url.includes('/api/activity')) {
-        socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(frame) }))
-      }
-    }
+  const sockets = new Set()
+  // Page routing wins over the baseline context route while reusing the same
+  // admitted handshake/ping owner. Deliver an actual routed wire frame.
+  await installIdleActivitySocket(input.page, (socket) => {
+    sockets.add(socket)
+    socket.onClose(() => sockets.delete(socket))
   })
   const fixture = await prepareTypingFixture(input, pages)
+  fixture.emit = (frame) => {
+    assert.ok(sockets.size > 0, 'the actual activity socket is attached')
+    for (const socket of sockets) socket.send(JSON.stringify(WsEventSchema.parse(frame)))
+  }
   fixture.historyPages = pages
   fixture.calls = []
   input.page.on('request', (request) => {
@@ -94,9 +94,8 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     const current = fixture.rows.get(targetId)
     fixture.rows.set(targetId, { ...current, content: 'Committed external edit', editedAt: at })
     const announced = canonicalRead(page)
-    await page.evaluate(({ messageId, threadId, at }) => window.__perf08MessageEvent({ type: 'event',
-      event: 'message.updated', ts: at, data: { messageId, threadId, editedAt: at },
-    }), { messageId: targetId, threadId, at })
+    fixture.emit({ type: 'event', event: 'message.updated', ts: at,
+      data: { messageId: targetId, threadId, editedAt: at } })
     assert.equal((await announced).status(), 200)
     await targetRow(page).getByText('Committed external edit', { exact: true }).waitFor()
     assertCalls(fixture, 3, 'lifecycle event')
