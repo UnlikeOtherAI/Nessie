@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { hostname } from 'node:os'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -42,6 +44,11 @@ const member = (page) => directory(page).getByText(profileName)
 
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
+const provenance = { revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
+  dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
+  host: hostname(), browserVersion: browser.version(), recordedAt: new Date().toISOString(),
+  proof: 'source-ui-controlled-http', timingAccepted: false, screenshotsInspected: false }
 try {
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
@@ -84,7 +91,7 @@ try {
         }))
       })
     })
-    const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
+    const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`), animations: 'disabled' })
     const go = (path) => page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
     const navigate = (path) => page.evaluate(async (destination) => {
       const { router } = await import('/src/router.tsx')
@@ -440,5 +447,5 @@ try {
       throw error
     } finally { fixture.release(); fixture.releasePatch(); fixture.failTransition(); await context.close() }
   }
-  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, results }, null, 2))
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ ...provenance, phase, results }, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }
