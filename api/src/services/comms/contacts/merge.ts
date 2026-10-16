@@ -6,8 +6,8 @@ import type {
   CommsContactMergeResult,
 } from '@nessie/schemas'
 
-import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
-import { CustomerProviderError } from '../customer-provider.js'
+import { withCustomerAuthorityLock } from '@nessie/team-admin'
+import { CustomerProviderError } from '@nessie/team-admin'
 import { combinedStanding, loadVisibleContact } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
 import {

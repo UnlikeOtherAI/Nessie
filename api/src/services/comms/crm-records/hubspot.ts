@@ -7,7 +7,7 @@ import {
   type ClientProfileMapping,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import { HUBSPOT_API_VERSION, requestHubSpot } from '../hubspot-request.js'
+import { HUBSPOT_API_VERSION, requestHubSpot } from '@nessie/team-admin'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
 
 const Property = z

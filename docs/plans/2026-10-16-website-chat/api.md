@@ -56,7 +56,7 @@ where this chapter is silent, that standard is the rule.
 | Route | Body | Answer |
 | --- | --- | --- |
 | `POST /api/comms/website-chat` | `WebsiteChatCreateInputSchema` | `WebsiteChatCreateResponseSchema`; creates the endpoint and the widget with schema defaults, the first domain in `allowedDomains` when given |
-| `GET /api/comms/website-chat/:endpointId` | — | `WebsiteChatWidgetSchema`, `scriptUrl` = `NESSIE_API_PUBLIC_URL + '/widget/v1/chat.js'` |
+| `GET /api/comms/website-chat/:endpointId` | — | `WebsiteChatWidgetSchema`, `scriptUrl` = `NESSIE_API_PUBLIC_URL + '/api/widget/v1/chat.js'` |
 | `PATCH /api/comms/website-chat/:endpointId` | `WebsiteChatWidgetPatchSchema` | the widget; `409 REVISION_STALE` when `revision` is behind, with the live widget in `details` |
 | `POST /api/comms/website-chat/:endpointId/key` | `{}` | `WebsiteChatKeyRotationSchema`; the old key answers `404` from then on |
 | `DELETE /api/comms/website-chat/:endpointId` | `{ remove: true }` | `{ removed: true }`; the endpoint is disconnected, conversations stay in the Inbox |
@@ -119,6 +119,7 @@ errors are the API's `{ error: { code, message, field? } }`.
 | `GET /conversations/:id` | bearer | `WebsiteChatConversationSchema`: the conversation's newest 200 messages the visitor may read, its `state`, `handling` and `cursor`; `visitorToken` echoes the bearer |
 | `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` (strict) | `201` `WebsiteChatMessageSchema`; a repeated `clientId` answers `200` with the stored message |
 | `GET /conversations/:id/events?after=<cursor>&wait=<ms>` | bearer | `{ events, cursor }` |
+| `GET /api/widget/v1/chat.js` (no key; under `/api` because only that prefix is certain to reach the API through the host's edge) | — | the built loader, `Cache-Control: public, max-age=3600`, `ETag` of the build |
 
 **Starting.** The body is held to the widget's intake
 (`start-input.ts`, the same rules as the widget's `validateIntake`): a field
@@ -206,8 +207,10 @@ Other codes: `409 CONVERSATION_RESOLVED` (the widget offers a new
 conversation), `409 CLIENT_ID_REUSED` (a client id the visitor already used
 in another conversation).
 
-`GET /widget/v1/chat.js` (the built loader, `Cache-Control: public,
-max-age=3600`, `ETag` of the build) is not built yet.
+`GET /api/widget/v1/chat.js` sits in the same family without a key. Every
+keyed route has a segment after `:key` (the preflight's `/:key/*` too), so
+none of them can match it, and the admission hook is registered in the keyed
+routes' own scope, so the loader never meets it.
 
 ## Intake
 
@@ -253,18 +256,7 @@ nothing: not a visitor's new token, not a sighting.
    the visitor no `crmCapturedAt`: `WEBSITE_CHAT_CRM_CAPTURE_TOPIC` with `{
    visitorRowId, conversationId }`, idempotency
    `website-chat-crm-capture:<visitorRowId>` (once per visitor), twelve
-   attempts. The worker job acts as `crmIdentityUserId` — the one person
-   every DeepCRM call needs, through the existing unattended delegation the
-   DeepCRM tool sync already signs with; HubSpot uses the team's token —
-   and: `findByIdentity({ email })`; creates the person when none
-   (DeepCRM: `source: 'inbound'` beside name and email); links the
-   visitor's contact to the record through the existing record link; logs
-   an inbound `message` activity ("Website chat on <host>", `external_ref =
-   conversationId`); when consent was accepted, adds a note with the terms
-   URL, the time and the page; stamps `crmCapturedAt`. A CRM that is not
-   chosen, unavailable, or refuses leaves the conversation as it is and the
-   link to be made from Customer details, as every channel does; the job
-   retries an outage, never a refusal.
+   attempts. The worker job is below.
 6. After commit the route publishes the content-free `comms.updated` (`{
    endpointId, conversationId }`) to the endpoint's team, so the Inbox
    refreshes; a replayed message publishes nothing.
@@ -272,6 +264,105 @@ nothing: not a visitor's new token, not a sighting.
 Every intake for one widget serialises on its endpoint's lock, as every Meta
 delivery for one Page does; a burst on one very busy widget queues there
 (each intake is a few dozen milliseconds) rather than racing.
+
+### The CRM capture (built)
+
+`worker/src/control/website-chat-crm-capture.ts`, subscribed to
+`WEBSITE_CHAT_CRM_CAPTURE_TOPIC`. It ends at once, writing nothing, when the
+visitor row is gone, `crmCapturedAt` is already set, the visitor has no
+usable email, the widget names no CRM identity, or the team chose no CRM.
+Otherwise it re-reads the CRM identity's standing (below) and then, through
+the Clients customer facade — `customerProviderForAuthority` in
+`@nessie/team-admin`, the one the API reads Clients with:
+
+- `findByIdentity({ email })`, and when nobody matches, creates the person:
+  the visitor's name, else the email's local part; the email; and on
+  DeepCRM `source: 'inbound'` only when the live object (`crm_schema_get`)
+  holds a `source` choice with an active `inbound` option — a tenant without
+  one gets a person without it. Creating answers DeepCRM's
+  `DUPLICATE_FOUND` (or HubSpot's 409) by reading the email once more.
+- An inbound `message` activity, "Website chat on <host of
+  `firstPageUrl`>", at the conversation's start, with `external_ref` = the
+  conversation id.
+- When the terms were accepted, a note: "Accepted the terms at
+  <`consentUrl`> on <time> from <`firstPageUrl`>."
+- The visitor's contact (the `web` identity's) linked to the record through
+  the shared link writer in `@nessie/team-admin`
+  (`contactRecordLinkStanding`, `createContactRecordLink`), which the API's
+  `linkContactRecord` writes through too. A contact already linked to
+  another record keeps it: a person chose that link. The link's `source`
+  stays `manual`, as identity assignment records its links, and its
+  `contact_record_linked` activity says `via: 'website_chat'`, the
+  conversation, and the CRM identity as the actor. No enum value was added:
+  a new one would have to reach its readers a release before its first
+  writer ([horizontal scaling](../../standards/horizontal-scaling/overview.md)).
+- `crmCapturedAt`, stamped only while it is still empty.
+
+HubSpot finds or creates the contact and links it; its provider has no
+activity or note, so none is written there.
+
+**Outage or refusal.** DeepCRM, HubSpot (429, 5xx) or UOA not answering,
+and DeepCRM's `INTERNAL`, `TENANT_REPARENTING` and `IDEMPOTENCY_IN_PROGRESS`,
+throw, and the queue retries the job. A refusal ends it: the CRM identity
+lost their standing, UOA refused to mint for them, the team's CRM cannot be
+used as configured (no DeepCRM on this Nessie, an incomplete mapping, no
+HubSpot token), a DeepCRM mapping with no email attribute, or the CRM said
+no (a policy, an approval it wants, a validation, a record this person
+cannot see, an `input_required` answer nobody is there to give). It writes
+one structured line, `website_chat.crm_capture.refused`, with the step, the
+reason and the CRM's code — never the visitor's email, name or words — and
+leaves the conversation as it is and the link to be made from Customer
+details, as every channel does.
+
+**No claim of its own.** Every write is idempotent where it lands: one
+person per email in both CRMs, DeepCRM idempotency keys per visitor and per
+conversation, the activity's `external_ref`, one active link per contact
+and authority under the authority lock, and a conditional stamp. Two
+deliveries on two replicas meet in those, not in a lock.
+
+Focused gate: `test:website-chat-crm` on `@nessie/worker`
+(`worker/test/db/website-chat-crm-capture.test.ts`).
+
+### Whom the CRM capture acts as (decided before it was built)
+
+The capture acts for exactly one person, the widget's `crmIdentityUserId`,
+and for nobody else: no system identity, no anonymous call, no other person
+when that one cannot be signed as, and no new kind of credential.
+
+- **Standing, re-read on every run.** `resolveLiveEntitlementDecision`
+  (`@nessie/runtime`) with the stored identity — the person's
+  `ProductAccountLink` for `nessie`, `linked`, the admission every unattended
+  grant recheck already uses (`smsAgentGrantAuthorized`) — reads UOA's
+  `/org/me` for that person: the widget's team must be among their live
+  teams (in an organisation with no UOA binding: an active organisation
+  member who is in the team, or an organisation owner or admin). Denied is a
+  refusal, recorded and never retried; UOA unreachable is an outage and is
+  retried.
+- **DeepCRM signing.** The signer the tool-sync sweep signs with —
+  `DeepCrmMcpIdentityService` from `@nessie/runtime`, over the worker's one
+  DeepCRM transport (`deepCrmCallTransport`): Nessie's app key, a
+  five-minute UOA delegation exchanged from a Nessie-signed subject assertion
+  for the person's stored subject and token version in the CRM authority's
+  UOA team (UOA re-reads their live membership and credential epoch at every
+  mint, so a person who left stops minting at once), and Nessie's context
+  bound to the tool and the hash of its arguments. As the sweep's reads do,
+  the context attests the person (`actor: "human"`) and names no agent, so
+  DeepCRM applies that person's own role, policy and visibility — never more.
+  UOA refusing the person is a refusal; DeepCRM or UOA not answering is an
+  outage.
+- **HubSpot** acts through the team's own HubSpot connection, exactly as
+  Clients reads it; the person's standing is still checked first, because
+  the capture runs on their configuration.
+- **Why this widens nothing.** Every call carries the same three proofs a
+  person's own Clients read carries, for the same person, in the same UOA
+  team; UOA, not Nessie, decides at every mint whether they may still act
+  there. Nothing is stored for the job: the subject and epoch are the ones
+  the stored-identity admission already reads. The one imprecision is the
+  attestation — DeepCRM knows only `human` (a person in the app's own
+  screens) and an agent with its run; an unattended write configured by a
+  person is a third kind. DeepCRM recording it as that person's own write is
+  the same reading the sweep's unattended list already gets; a DeepCRM actor
+  kind for configured automation would make it exact.
 
 ## Replies and events
 
@@ -340,7 +431,13 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   note or an unsent row), handling and state changes, waiting for a reply,
   an empty answer when the wait runs out, a drain ending the wait, the
   cursor and wait rules.
+- `worker/test/db/website-chat-crm-capture.test.ts` (`test:website-chat-crm`,
+  built): the capture with a fake DeepCRM that records every call — the
+  person created with `source: inbound` or an existing one reused, the
+  activity, the consent note, the link, the stamp, a second delivery that
+  calls nothing; no CRM, a CRM identity who left, UOA refusing them and a
+  policy refusal, none retried; an outage retried; no log line with the
+  visitor's email or name.
 - Still to write: `worker/test/db/website-chat-wake.test.ts` (the boundary,
-  see [support-agent.md](support-agent.md)), the CRM capture path with a
-  fake provider that records `source`, the activity and the note, and the
-  upgrade path (the `web` enum value and the tables).
+  see [support-agent.md](support-agent.md)) and the upgrade path (the `web`
+  enum value and the tables).
