@@ -342,6 +342,6 @@
     "saved": "Saved",
     "failed": "Couldn’t save.",
     "retry": "Retry",
-    "conflict": "Updated by someone else just now."
+    "conflict": "Updated by someone else just now"
   }
 }

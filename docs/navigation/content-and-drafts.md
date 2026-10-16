@@ -282,17 +282,19 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   `detectSecrets` scanner counts as empty and is deleted rather than written —
   the composer already refuses to send a credential, and the disk is the one
   place that refusal must also hold.
-- **Save buttons go where a server flush is possible.** Three surfaces keep
-  their primary action deliberately, each for a stated reason: a **create**
-  form cannot flush before its required fields are valid (the task dialog, a
-  new agent, a new page — leaving keeps the local draft); the **knowledge page
-  editor** and the **dashboard** each append a durable version per save, so a
-  debounced flush would bury the history their version panels exist for. A new
+- **Save buttons go where a server flush is not possible.** A **create** form
+  cannot flush before its required fields are valid (the task dialog, a new
+  agent, a new page — leaving keeps the local draft), and the **trigger
+  editor** decides when automation fires, so re-arming a live schedule on every
+  keystroke is not a save; both buffer locally, so nothing is lost. A new
   knowledge document's primary action publishes the created page in the same
-  submit flow; **Save as draft** is the secondary action. Editing an existing
-  page continues to use **Save version**. A **trigger editor** create keeps
-  **Create trigger** for the same reason as any create. All of them still
-  buffer locally, so nothing is lost.
+  submit flow; **Save as draft** is the secondary action. An existing
+  **knowledge page**, a **Markdown file** and a **dashboard layout** save to
+  the server as they change instead: the server collapses a sitting's saves
+  into one version and mints it on Publish, "Name this version…", leaving the
+  editor or ten quiet minutes, so history keeps one row per sitting rather
+  than one per save (`packages/knowledge/src/version-collapse.ts`,
+  `packages/dashboard/src/services/dashboard-layout-versions.ts`).
 - **A saved trigger saves as it changes.** Its Edit has no Save or Cancel:
   `useTriggerEditAutosave` sends the whole trigger through `useAutosave` when a
   select, switch or choice changes, and when a typed field is left, Enter is

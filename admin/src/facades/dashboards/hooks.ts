@@ -203,18 +203,34 @@ export const useSaveLayout = (dashboardId: string) => {
   const client = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    // `If-Match` carries the revision the editor started from, so a save that
-    // lost a race is refused (409 DASHBOARD_REVISION_CONFLICT) rather than
-    // overwriting a widget somebody else moved.
+    // Edit mode saves at the end of every drag or resize. `If-Match` carries
+    // the revision the editor last read, so a save that lost a race is
+    // refused (409 DASHBOARD_REVISION_CONFLICT) rather than overwriting a
+    // widget somebody else moved; the server keeps one version per sitting.
     mutationFn: ({ layout, revision }: { layout: DashboardLayout; revision?: number }) =>
       client.put<DashboardRecord>(
         `/api/dashboards/${dashboardId}/layout`,
         layout,
         revision === undefined ? undefined : { 'if-match': String(revision) },
       ),
+    // Edit mode's status line says a refusal, so the app-wide toast stays quiet.
+    onError: () => undefined,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) })
       queryClient.invalidateQueries({ queryKey: dashboardKeys.versions(dashboardId) })
+    },
+  })
+}
+
+/** Leaving edit mode: the sitting's arrangement becomes a sealed version. */
+export const useSealDashboardLayout = (dashboardId: string) => {
+  const client = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => client.post<{ sealed: boolean }>(`/api/dashboards/${dashboardId}/versions`, {}),
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.versions(dashboardId) })
     },
   })
 }

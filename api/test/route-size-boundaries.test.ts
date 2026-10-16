@@ -7,7 +7,7 @@ import { registerDashboardRoutes } from '../src/routes/dashboards.js'
 import { createDashboardRouteContext, type DashboardRouteDeps } from '../src/routes/dashboard-route-context.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
-// Current fourth-delivery baseline: 15 agent and 27 dashboard handlers, no Documents replay.
+// Current baseline: 15 agent and 28 dashboard handlers, no Documents replay.
 const routes = [
   ['GET', '/api/agents/paused-private-count'],
   ['POST', '/api/agents'],
@@ -31,6 +31,7 @@ const routes = [
   ['DELETE', '/api/dashboards/:id'],
   ['GET', '/api/dashboards/:id/triggers'],
   ['PUT', '/api/dashboards/:id/layout'],
+  ['POST', '/api/dashboards/:id/versions'],
   ['GET', '/api/dashboards/:id/source-notes'],
   ['POST', '/api/dashboards/:id/deltas'],
   ['POST', '/api/dashboards/:id/widgets'],
@@ -53,7 +54,7 @@ const routes = [
   ['GET', '/api/dashboards/:id/versions'],
 ] as const
 
-test('extracted registrars retain all 42 endpoints and refuse unauthenticated reads before database access', async (t) => {
+test('extracted registrars retain all 43 endpoints and refuse unauthenticated reads before database access', async (t) => {
   const app = Fastify()
   t.after(() => app.close())
   const deps = {
@@ -68,7 +69,7 @@ test('extracted registrars retain all 42 endpoints and refuse unauthenticated re
   registerAgentRoutes(app, deps)
   registerDashboardRoutes(app, deps)
   await app.ready()
-  assert.equal(routes.length, 42)
+  assert.equal(routes.length, 43)
   for (const [method, url] of routes) {
     assert.ok(app.hasRoute({ method, url }), method + ' ' + url + ' must remain registered')
     const concrete = url.replace(/:[A-Za-z]+/g, '00000000-0000-4000-8000-000000000001')

@@ -41,10 +41,9 @@ const stripComments = (source: string): string =>
 const MUTATE_CALL = /\.mutate(?:Async)?\(/
 // Any of these reads the rejection: an inline `onError`, a `try`/`catch`
 // or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
-// the billing helper, or the SMS one (facades/sms/error-message.ts), which
-// renders a refusal's code as a sentence beside the action.
-// `useAutosave` (hooks/useAutosave.ts) counts too: it hands every refusal to
-// the screen's `SaveStatus` line and draws the control back.
+// the billing helper, the SMS one (facades/sms/error-message.ts), which
+// renders a refusal's code as a sentence beside the action, or `useAutosave`,
+// whose refusal is the screen's one SaveStatus line ("Couldn't save · Retry").
 const READS_ITS_OWN_ERROR =
   /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b|\buseAutosave\b/
 
@@ -71,6 +70,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
+  'pages/project/ProjectDashboardPage.tsx':
+    'Delete dashboard renders `deletion.isError` as an inline alert in its own confirm dialog, and its retry is '
+    + 'the same confirm; the dashboard designer browser suite presses it after a failed delete.',
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,
   'components/features/knowledge/comments/CommentsSection.tsx': REASON,
   'components/features/knowledge/comments/useAnnotationActions.ts': REASON,

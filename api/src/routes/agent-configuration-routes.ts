@@ -152,7 +152,7 @@ export const registerAgentConfigurationRoutes = (
       // A migrated agent has no writable prompt columns. The exact field
       // authority above (and again in the core service) protects this human
       // action before FileService stages its new canonical Markdown bytes.
-      if (body.systemPrompt !== undefined || body.speakingStyle !== undefined) {
+      if (body.systemPrompt !== undefined || body.speakingStyle !== undefined || body.instructionsVersion) {
         await coreKnowledge.buildViewer(actorContext)
         const marker = await prisma.agentCoreDocumentMigration.findUnique({
           where: { agentId }, select: { id: true },
@@ -186,12 +186,16 @@ export const registerAgentConfigurationRoutes = (
             ...(body.speakingStyle === undefined ? {} : { speakingStyle: body.speakingStyle }),
             ...(body.systemPrompt === undefined ? {} : { systemPrompt: body.systemPrompt }),
             userId: actorContext.actor.actorId,
+            // The agent page saves each field as it is committed, so every
+            // instruction edit here is an autosave (version-collapse.ts).
+            versionIntent: body.instructionsVersion ? 'version' : 'autosave',
           },
         )
       }
       const recordPatch = { ...body }
       delete recordPatch.speakingStyle
       delete recordPatch.systemPrompt
+      delete recordPatch.instructionsVersion
       agent = await updateAgentRecord(
         prisma,
         agentId,

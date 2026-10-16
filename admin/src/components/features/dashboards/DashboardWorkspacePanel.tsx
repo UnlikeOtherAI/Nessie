@@ -1,17 +1,18 @@
 /** The normal-size dashboard shares the conversation's URL-driven side panel. */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
 import type { DashboardWidgetKind } from '@nessie/schemas'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { useDashboard, useDashboardSourceNotes, useSaveLayout } from '../../../facades/dashboards/hooks'
+import { useDashboard, useDashboardSourceNotes } from '../../../facades/dashboards/hooks'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { SidePanelShell } from '../../shared/SidePanelShell'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { DashboardCanvas } from './DashboardCanvas'
 import { useDashboardRealtime } from './DashboardRealtimeProvider'
+import { useDashboardLayoutAutosave } from './useDashboardLayoutAutosave'
 
 const PANEL_WIDTH_KEY = 'nessie.dashboardWorkspacePanelWidth'
 
@@ -23,70 +24,20 @@ export const DashboardWorkspacePanel = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation('dashboards')
+  const { t: common } = useTranslation('common')
   const geometry = useSidePanelGeometry(PANEL_WIDTH_KEY)
   const phoneLayout = usePhoneLayout()
   const dashboard = useDashboard(dashboardId)
   const sourceNotes = useDashboardSourceNotes(dashboardId)
   const realtime = useDashboardRealtime(dashboardId)
-  const saveLayout = useSaveLayout(dashboardId)
-  const [editing, setEditing] = useState(false)
-  const [draftLayout, setDraftLayout] = useState<import('@nessie/schemas').DashboardLayout | null>(null)
-  const baseRevision = useRef<number | null>(null)
-  useEffect(() => {
-    if (!editing && dashboard.data) setDraftLayout(dashboard.data.layout)
-  }, [dashboard.data, editing])
+  const arrangement = useDashboardLayoutAutosave(dashboard.data)
+  const { editing } = arrangement
   const widgetKinds = useMemo(
     () => new Map(
       (dashboard.data?.widgets ?? []).map((widget) => [widget.id, widget.kind as DashboardWidgetKind]),
     ),
     [dashboard.data?.widgets],
   )
-  const saveError = saveLayout.error
-  const isRevisionConflict = saveError instanceof ApiClientError
-    && saveError.code === 'DASHBOARD_REVISION_CONFLICT'
-  const reloadAuthoritativeLayout = () => {
-    if (!dashboard.data) return
-    baseRevision.current = dashboard.data.revision
-    setDraftLayout(dashboard.data.layout)
-    saveLayout.reset()
-  }
-  const retryDraftAgainstCurrentRevision = () => {
-    if (!dashboard.data || !draftLayout) return
-    saveLayout.reset()
-    baseRevision.current = dashboard.data.revision
-    saveLayout.mutate(
-      { layout: draftLayout, revision: dashboard.data.revision },
-      {
-        onError: () => void dashboard.refetch(),
-        onSuccess: () => setEditing(false),
-      },
-    )
-  }
-
-  const saveEditedLayout = (): void => {
-    if (!dashboard.data) return
-    saveLayout.mutate(
-      {
-        layout: draftLayout ?? dashboard.data.layout,
-        revision: baseRevision.current ?? dashboard.data.revision,
-      },
-      {
-        // Refetch before offering a retry: no stale revision is ever silently
-        // replayed over an agent or another editor.
-        onError: () => void dashboard.refetch(),
-        onSuccess: () => setEditing(false),
-      },
-    )
-  }
-
-  const beginEditingLayout = (): void => {
-    if (!dashboard.data) return
-    baseRevision.current = dashboard.data.revision
-    setDraftLayout(dashboard.data.layout)
-    setEditing(true)
-  }
-
-
   return (
     <SidePanelShell
       ariaLabel={t('workspace')}
@@ -101,49 +52,24 @@ export const DashboardWorkspacePanel = ({
       <ScreenHeader
         role="panel" title={dashboard.data?.title ?? t('dashboard')}
         subtitle={dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
+        subtitleContent={editing ? (
+          <SaveStatus
+            error={arrangement.conflict ? common('autosave.conflict') : null}
+            onRetry={arrangement.conflict ? undefined : arrangement.retry}
+            state={arrangement.conflict ? 'failed' : arrangement.state}
+          />
+        ) : undefined}
         flowOwnsBack onBack={onClose} backLabel={t('backToChannel')}
         actions={[
           ...(dashboard.data ? [{
-            id: 'dashboard-edit-layout', disabled: editing && saveLayout.isPending, primary: true, priority: 100,
-            selected: editing, label: editing ? (saveLayout.isPending ? t('saving') : t('done')) : t('editLayout'),
-            onSelect: editing ? saveEditedLayout : beginEditingLayout,
+            id: 'dashboard-edit-layout', primary: true, priority: 100,
+            selected: editing, label: editing ? t('done') : t('editLayout'),
+            onSelect: editing ? arrangement.finish : arrangement.begin,
           }] : []),
           ...(!phoneLayout ? [{ id: 'dashboard-close', label: t('closeWorkspace'), priority: 10, onSelect: onClose }] : []),
         ]}
       />
       <div className="min-h-0 flex-1 overflow-auto p-4">
-        {saveError ? (
-          <section
-            aria-live="assertive"
-            className="mb-3 rounded-md border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)] p-3 text-sm text-[color:var(--warning-text)]"
-          >
-            <p>
-              {isRevisionConflict
-                ? t('conflict')
-                : t('saveError')}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                className="admin-button admin-button-secondary text-xs"
-                onClick={() => {
-                  reloadAuthoritativeLayout()
-                  setEditing(false)
-                }}
-                type="button"
-              >
-                {t('reloadLayout')}
-              </button>
-              <button
-                className="admin-button admin-button-primary text-xs"
-                disabled={!dashboard.data || !draftLayout || saveLayout.isPending}
-                onClick={retryDraftAgainstCurrentRevision}
-                type="button"
-              >
-                {t('keepRetry')}
-              </button>
-            </div>
-          </section>
-        ) : null}
         {dashboard.isError ? (
           <div className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 text-sm text-[color:var(--tx3)]">
             {t('dashboardUnavailable')}
@@ -152,8 +78,9 @@ export const DashboardWorkspacePanel = ({
           <DashboardCanvas
             dashboard={dashboard.data}
             editable={editing}
-            layout={draftLayout ?? dashboard.data.layout}
-            onLayoutChange={setDraftLayout}
+            layout={arrangement.layout ?? dashboard.data.layout}
+            onLayoutChange={arrangement.change}
+            onLayoutCommit={arrangement.commit}
             widgetKinds={widgetKinds}
           />
         ) : (

@@ -229,7 +229,8 @@ const publishPage = async (
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id
     await tx.knowledgePage.update({
       where: { id: input.pageId },
-      data: { publishedVersionId: latest.id, status: 'published' },
+      // Publishing seals: a later autosave starts a new draft above it.
+      data: { openVersionId: null, publishedVersionId: latest.id, status: 'published' },
     })
     if (!wasAlreadyPublished && options.onPagePublished) {
       await options.onPagePublished(tx, {

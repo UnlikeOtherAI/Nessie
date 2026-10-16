@@ -22,7 +22,17 @@ export const versionDownloadPath = (pageId: string, versionId: string): string =
 export const kbAttachmentDownloadPath = (attachmentId: string): string =>
   `/api/knowledge-base/attachments/${attachmentId}/download`
 
-type UploadVars = { baseVersionId?: string; file: File; onProgress?: (progress: UploadProgress) => void }
+type UploadVars = {
+  baseVersionId?: string
+  file: File
+  onProgress?: (progress: UploadProgress) => void
+  /**
+   * The Markdown editor's autosave: `false` collapses into the person's open
+   * version, `true` (leaving the editor) seals it. Omitted, an upload is its
+   * own version.
+   */
+  version?: boolean
+}
 
 // Create a file node in a space (optionally inside a folder page).
 export const useUploadFileNode = (spaceId?: string, parentPageId?: string | null) => {
@@ -49,14 +59,20 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ baseVersionId, file, onProgress }: UploadVars) =>
+    mutationFn: ({ baseVersionId, file, onProgress, version }: UploadVars) =>
       uploadFileWithProgress<KnowledgeVersionRecord>(
         `/api/knowledge-base/pages/${pageId}/file-version`,
         file,
         token,
         onProgress,
-        baseVersionId ? { baseVersionId } : undefined,
+        {
+          ...(baseVersionId ? { baseVersionId } : {}),
+          ...(version === undefined ? {} : { version: String(version) }),
+        },
       ),
+    // Both callers say a refusal where it happened — the upload dialog's error
+    // line and the Markdown editor's status line — so the app-wide toast stays quiet.
+    onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(pageId) })
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })

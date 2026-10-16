@@ -11,6 +11,7 @@ import type {
   AgentCoreDocumentUpdateInput,
   AgentCoreDocumentUpdateResult,
 } from './agent-core-types.js'
+import type { VersionIntent } from './version-collapse.js'
 
 export type {
   AgentCoreMigrationDraft,
@@ -376,6 +377,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   // A downloaded Markdown editor pins the file version it edited. Ordinary
   // upload remains append-only without this optional compare-and-swap fence.
   expectedLatestVersionId?: string
+  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
+  versionIntent?: VersionIntent
   /**
    * The searchable projection of the attachment, and its content identity.
    *
@@ -392,6 +395,14 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   body?: string | null
   sourceContentHash?: string | null
 }
+
+/**
+ * The page's file version after the save, and bytes no version names any
+ * more — the open version's when an autosave replaced it, or the upload's own
+ * when it matched what the page already held. The caller deletes those
+ * through `FileService` after the save has committed.
+ */
+export type AddedFileVersion = KnowledgePageVersionRecord & { releasedAttachmentId: string | null }
 
 /**
  * The caller's `If-Match` revision is not the page's current one: somebody
@@ -426,7 +437,10 @@ export type UpdatePageInput = KnowledgePageVersionDisclosureInput & Partial<{
   /** Explicit body-only amendment from this page's still-current published pointer; history remains retained. */
   baseVersionId?: string
   // Authorized human edits to an already published document publish the new version atomically.
+  // An autosave never publishes; the save that seals it does (`version-collapse.ts`).
   publishOnSave?: boolean
+  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
+  versionIntent?: VersionIntent
 }
 
 export type MovePageInput = {
@@ -467,7 +481,7 @@ export type KnowledgeProvider = {
   releasedPublishedPage?: <T extends KnowledgePageRecord>(page: T, viewer: import('@nessie/runtime').DisclosureViewer) => Promise<T | null>
   id: string
   kind: KnowledgeProviderKind
-  addFileVersion: (input: AddFileVersionInput) => Promise<KnowledgePageVersionRecord | null>
+  addFileVersion: (input: AddFileVersionInput) => Promise<AddedFileVersion | null>
   archivePage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   archiveSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>

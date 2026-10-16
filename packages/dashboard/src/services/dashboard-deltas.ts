@@ -20,6 +20,7 @@ import {
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../access.js'
 import { dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardContentReadable } from './dashboard-source-access.js'
+import { recordLayoutAutosaveVersion } from './dashboard-layout-versions.js'
 import {
   dashboardTransactionContext,
   DashboardServiceError,
@@ -119,7 +120,12 @@ const assertPresentation = async (
 export const applyDashboardDelta = async (
   context: DashboardContext,
   input: unknown,
-  options: { authorType: 'user' | 'agent'; runId?: string | null } = { authorType: 'user' },
+  options: {
+    authorType: 'user' | 'agent'
+    runId?: string | null
+    /** A person's layout autosave from edit mode (`dashboard-layout-versions.ts`). */
+    versionIntent?: 'autosave'
+  } = { authorType: 'user' },
 ): Promise<DeltaResult> => {
   const { dashboardId, ...deltaInput } = input as { dashboardId?: string } & Record<string, unknown>
   const delta: DashboardDelta = DashboardDeltaSchema.parse(deltaInput)
@@ -308,12 +314,16 @@ export const applyDashboardDelta = async (
       ])],
     )
     const revision = delta.baseRevision + 1
+    // Only a person's pure rearrangement collapses; every other write is its own version.
+    const autosave = options.versionIntent === 'autosave' && options.authorType === 'user'
+      && delta.operations.every((operation) => operation.type === 'set_layout')
     const dashboard = await tx.dashboard.update({
       where: { id: dashboardId },
       data: {
         title,
         layout: layout as unknown as Prisma.InputJsonValue,
         presentation: presentation as unknown as Prisma.InputJsonValue,
+        ...(autosave ? {} : { openVersionId: null }),
       },
       select: { id: true, title: true, revision: true, layout: true, presentation: true },
     })
@@ -342,6 +352,31 @@ export const applyDashboardDelta = async (
         runId: options.runId ?? null,
       },
     })
+    const snapshotWidgets = afterWidgets.map((widget) => ({ id: widget.id, kind: widget.kind, spec: widget.spec }))
+    const beforeShape = { widgets: before.widgets, layout: DashboardLayoutSchema.parse(before.layout) }
+    const summary = (before.title !== title ? 'Renamed dashboard. ' : '') + summarizeChange(
+      beforeShape,
+      { widgets: afterWidgets, layout },
+    )
+    if (autosave) {
+      const openVersionId = await recordLayoutAutosaveVersion(tx, {
+        authorId: context.actor.userId,
+        before: beforeShape,
+        dashboardId,
+        openVersionId: before.openVersionId,
+        organizationId: context.actor.organizationId,
+        previousRevision: before.revision,
+        revision,
+        snapshot: {
+          layout: layout as unknown as Prisma.InputJsonValue,
+          presentation: presentation as unknown as Prisma.InputJsonValue,
+          widgets: snapshotWidgets,
+        },
+        summary,
+      })
+      await tx.dashboard.update({ where: { id: dashboardId }, data: { openVersionId }, select: { id: true } })
+      return { dashboard, replayed: false }
+    }
     await tx.dashboardVersion.create({
       data: {
         organizationId: context.actor.organizationId,
@@ -349,18 +384,11 @@ export const applyDashboardDelta = async (
         versionNumber: revision,
         layout: layout as unknown as Prisma.InputJsonValue,
         presentation: presentation as unknown as Prisma.InputJsonValue,
-        widgets: (afterWidgets.map((widget) => ({
-          id: widget.id,
-          kind: widget.kind,
-          spec: widget.spec,
-        })) as unknown as Prisma.InputJsonValue),
+        widgets: snapshotWidgets as unknown as Prisma.InputJsonValue,
         authorType: options.authorType,
         authorId: context.actor.userId,
         runId: options.runId ?? null,
-        summary: (before.title !== title ? 'Renamed dashboard. ' : '') + summarizeChange(
-          { widgets: before.widgets, layout: DashboardLayoutSchema.parse(before.layout) },
-          { widgets: afterWidgets, layout },
-        ),
+        summary,
       },
     })
     return { dashboard, replayed: false }
