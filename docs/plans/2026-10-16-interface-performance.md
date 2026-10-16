@@ -12,9 +12,11 @@ before any edits. Remaining criteria stay open until measured; another run's
 ownership does not count as completion. The user authorized direct coordination
 of ownership and shared Maxis build/test slots.
 
-The separately authorized [menu-loading run](2026-10-16-menu-loading.md) covers
-Channels, Clients, Projects reloads and Documents listing. Adopt its integrated
-work before dispatching overlapping PERF-04/06 changes; do not run duplicate owners.
+The separately authorized [menu-loading run](2026-10-16-menu-loading.md) supplies
+the reviewed Channels/UOA precursor integrated at `64ba603b1`. Its reported
+checks passed; this run's personal rendered acceptance remains open. The same
+run owns Clients, Projects reloads and Documents listing. Adopt that work before
+dispatching overlapping PERF-04/06 changes; do not run duplicate owners.
 
 Improve cold loading, warm navigation and background efficiency without
 changing product capabilities, weakening authorization or introducing a second
@@ -45,8 +47,9 @@ describes completed work, not a backlog to repeat.
 ## Delivery and dispatch
 
 Use **Sol `gpt-6.1-sol`, reasoning effort `xhigh`**, for every worker below.
-Ten distinct workers cover the audit and pagination follow-up; PERF-00 returns
-for final evaluation. This reaches the repository's ceiling, not a dispatch target.
+The ten ticket assignments below can reuse workers from the audits; PERF-00
+returns for final evaluation. Ten distinct workers is the repository's ceiling,
+not a dispatch target.
 Keep at most three workers active beside the orchestrator. Do not create
 additional workers for individual small edits or for every test.
 
@@ -836,16 +839,16 @@ the change is simple and introduces no material maintenance burden.
 
 | ID | Finding | Owner | Admission | Disposition and evidence |
 | --- | --- | --- | --- | --- |
-| F01 | All locales eager in startup | PERF-01 | Implement | Implementation pushed in 246e64eb4; measurement and visual acceptance pending |
-| F02 | Ticket/editor eager through shell and chat | PERF-01 | Implement | Implementation pushed in 246e64eb4; entry-point and visual acceptance pending |
+| F01 | All locales eager in startup | PERF-01 | Implement | Selected-locale loading and eager en-GB recovery fallback pushed in 86da77636; paired production measurement and visual acceptance pending |
+| F02 | Ticket/editor eager through shell and chat | PERF-01 | Implement | Shared lazy dialog/editor implemented; invalid ticket-work fixture corrected in 8574269e1, personal entry-point acceptance being rerun |
 | F03 | GeoJS blocks unsupported-language startup | PERF-01 | Measure; retain language semantics | Planned |
 | F04 | Feed/date derivation repeats on composer updates | PERF-01 | Implement cheap stable derivation | Implementation pushed in 246e64eb4; real-flow CPU evaluation pending |
 | F05 | Long histories may need row memoization/virtualization | PERF-01 | Profile after F04; avoid broad rewrite without gain | Planned |
 | F06 | Snapshot rewrites on unrelated query activity | PERF-06 | Implement dirty projection writes | MENU-D owns implementation; PERF-06 adoption review/evals pending |
 | F07 | Persistent UOA profiles/hierarchy/permissions and scope | PERF-06 | Mandatory authority correction and migration | MENU-D owns implementation; recursive migration and race proof pending |
-| F08 | Threads list then two reads per card | PERF-03 | Implement | Worker implementing; no accepted measurement yet |
-| F09 | Full thread/DM payloads for global badges | PERF-03 | Implement | Worker implementing; no accepted measurement yet |
-| F10 | Entire followed reply history before activity pagination | PERF-03 | Implement correct bounded/batched strategy | Worker implementing; exact disclosure oracle/DB evidence pending |
+| F08 | Threads list then two reads per card | PERF-03 | Implement | Source checkpoint 7d4e4aa706 pushed; DB, browser and performance acceptance pending |
+| F09 | Full thread/DM payloads for global badges | PERF-03 | Implement | Body-free summary source pushed in 7d4e4aa706; acceptance pending |
+| F10 | Entire followed reply history before activity pagination | PERF-03 | Implement correct bounded/batched strategy | Bounded rich hydration and grant exceptions implemented in 7d4e4aa706; exact disclosure oracle/DB evidence pending |
 | F11 | Overlapping full agent directories with prompts/policies | PERF-02 | Implement | Planned |
 | F12 | Full news archive repeatedly read by global notification | PERF-02 | Implement | Planned |
 | F13 | Closed bell polls rows | PERF-02 | Implement | Planned |
@@ -853,9 +856,9 @@ the change is simple and introduces no material maintenance burden.
 | F15 | Cold channel directory/detail request race | PERF-02 | Measure; preserve fast direct/integrated links | Planned |
 | F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | MENU-C owns implementation; exact-caption body-read exception requires independent review and measured disposition |
 | F17 | Latest documents index/order mismatch | PERF-04 | EXPLAIN and adopt only if worthwhile | Planned |
-| F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Planned |
-| F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Planned |
-| F20 | Board task ordering index mismatch | PERF-05 | EXPLAIN competing indexes after query fixes | Planned |
+| F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Worker dispatched from 8fdb0b939; implementation and evidence pending |
+| F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Worker implementing the canonical batch grant/read boundary; no measured claim yet |
+| F20 | Board task ordering index mismatch | PERF-05 | EXPLAIN competing indexes after query fixes | Worker assigned; no new index admitted yet |
 | F21 | Covered retained screens refresh as active observers | PERF-07 | Implement navigation-aware activity | Planned |
 | F22 | Duplicate realtime invalidation across subscribers | PERF-07 | Reproduce; fix only confirmed duplication | Planned |
 | F23 | Broad board/task invalidation and event bursts | PERF-07 | Implement scoped/coalesced refresh | Planned |
