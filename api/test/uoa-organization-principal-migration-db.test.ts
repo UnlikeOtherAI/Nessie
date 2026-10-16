@@ -617,9 +617,27 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   await assert.rejects(
     successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
       [local.organizationId, `uoa-org-new-${suffix}`]),
-    /without local membership projections/i,
-    'an existing local org cannot be rebound into a UOA tenant with local membership rows',
+    /mapped principals without copied profile or credential fields/i,
+    'a local copied profile also prevents tenant rebinding before membership checks',
   )
+  const memberGuardOrganizationId = randomUUID()
+  const memberGuardUserId = randomUUID()
+  await successClient.query(`INSERT INTO organizations (id, name, updated_at)
+    VALUES ($1, 'Local membership guard tenant', now())`, [memberGuardOrganizationId])
+  await successClient.query(`INSERT INTO users (id, uoa_sub, updated_at)
+    VALUES ($1, $2, now())`, [memberGuardUserId, `mapped-local-${suffix}`])
+  await successClient.query(`INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`,
+  [randomUUID(), memberGuardOrganizationId, memberGuardUserId])
+  await assert.rejects(
+    successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
+      [memberGuardOrganizationId, `uoa-org-member-guard-${suffix}`]),
+    /without local membership projections/i,
+    'an existing local organization membership cannot be carried into a bound tenant',
+  )
+  assert.equal((await successClient.query('SELECT external_org_id FROM organizations WHERE id = $1',
+    [memberGuardOrganizationId])).rows[0].external_org_id, null,
+  'membership refusal leaves the tenant unbound')
   const populatedConversionOrganizationId = randomUUID()
   const populatedConversionProjectId = randomUUID()
   const populatedConversionTeamId = randomUUID()
