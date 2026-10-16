@@ -19,7 +19,7 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
-import { titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
+import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
 import { useAdminContentFrame } from './AdminContentFrame'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
@@ -211,7 +211,8 @@ export const ScreenHeader = ({
                 aria-label={titleInput.ariaLabel}
                 {...titleInputHandlers(titleInput)}
                 className={[
-                  'w-full min-w-0 truncate border-0 bg-transparent p-0 text-[17px] font-bold',
+                  'w-full min-w-0 truncate bg-transparent text-[17px] font-bold',
+                  titleInput.onCommit ? titleInputFrame(titleInput) : 'border-0 p-0',
                   'text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]',
                 ].join(' ')}
                 onChange={(event) => titleInput.onChange(event.target.value)}
