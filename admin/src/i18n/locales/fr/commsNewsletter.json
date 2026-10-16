@@ -459,25 +459,25 @@
     "loadFailed": "Les paramètres n’ont pas pu être chargés.",
     "saved": "Enregistré.",
     "challenge": {
-      "title": "Spam protection",
-      "help": "Every form has built-in protection: a honeypot, a proof-of-work check, a minimum fill time, rate limits and confirmation by email. If you also want a managed challenge on some forms, enter your own provider's keys here; each form chooses whether to ask it.",
-      "row": "Managed challenge provider",
-      "provider": "Challenge provider",
-      "providerHelp": "Your own account with the provider; Nessie does not share one for every site.",
-      "none": "None",
+      "title": "Protection anti-spam",
+      "help": "Chaque formulaire a une protection intégrée : un champ piège (honeypot), une vérification par preuve de travail, un temps de remplissage minimal, des limites de fréquence et une confirmation par e-mail. Si vous voulez aussi un test anti-robot sur certains formulaires, saisissez ici les clés de votre propre fournisseur ; chaque formulaire choisit s’il le demande.",
+      "row": "Fournisseur de test anti-robot",
+      "provider": "Fournisseur du test",
+      "providerHelp": "Votre propre compte chez le fournisseur ; Nessie ne partage pas un compte unique pour tous les sites.",
+      "none": "Aucun",
       "providers": {
         "turnstile": "Cloudflare Turnstile",
         "hcaptcha": "hCaptcha"
       },
-      "siteKey": "Site key",
+      "siteKey": "Clé de site",
       "siteKeyHelp": {
-        "turnstile": "From the widget in your Cloudflare dashboard. Add every site the form goes on to that widget's hostnames.",
-        "hcaptcha": "From your hCaptcha dashboard. A site key works on any site unless you restrict it there."
+        "turnstile": "Depuis le widget de votre tableau de bord Cloudflare. Ajoutez aux noms d’hôte de ce widget chaque site où se trouve le formulaire.",
+        "hcaptcha": "Depuis votre tableau de bord hCaptcha. Une clé de site fonctionne sur n’importe quel site, sauf si vous la restreignez là-bas."
       },
-      "secret": "Secret key",
-      "secretHelp": "Kept sealed and never shown again.",
-      "secretHeld": "A secret is held. Enter a new one only to replace it.",
-      "save": "Save protection"
+      "secret": "Clé secrète",
+      "secretHelp": "Conservée scellée et plus jamais affichée.",
+      "secretHeld": "Une clé secrète est enregistrée. N’en saisissez une nouvelle que pour la remplacer.",
+      "save": "Enregistrer la protection"
     }
   },
   "help": {
@@ -884,16 +884,16 @@
     "CRM_UNAVAILABLE": "Le CRM n’a pas pu être lu pour le moment, on ne sait donc pas encore qui le reçoit.",
     "CRM_UPSTREAM_ERROR": "Le CRM n’a pas pu être lu pour le moment, on ne sait donc pas encore qui le reçoit.",
     "CRM_UNAUTHORIZED": "Le CRM ne vous permet pas de lire les personnes de cette liste. Vérifiez votre accès au CRM.",
-    "NEWSLETTER_FORM_FIELD_INVALID": "A field names something the CRM cannot take. Check the fields' Written to choices.",
-    "NEWSLETTER_FORM_LIMIT": "The team already has as many signup forms as it can. Delete one first.",
-    "NEWSLETTER_FORM_NOT_FOUND": "This form does not exist any more.",
-    "NEWSLETTER_FORM_NOT_ACCEPTING": "This form is not taking signups right now.",
-    "NEWSLETTER_SIGNUP_LINK_INVALID": "This link is not valid.",
-    "NEWSLETTER_SIGNUP_NOT_FOUND": "This signup does not exist any more.",
-    "NEWSLETTER_SIGNUP_NOT_PENDING": "Only somebody still to confirm can be sent the confirmation again.",
-    "NEWSLETTER_SIGNUP_TOO_MANY": "Too many attempts for now. Try again in a few minutes.",
-    "NEWSLETTER_CHALLENGE_FAILED": "The challenge was not passed. Try again.",
-    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "No challenge provider is set up. Enter one under Newsletter settings first."
+    "NEWSLETTER_FORM_FIELD_INVALID": "Un champ désigne quelque chose que le CRM ne peut pas recevoir. Vérifiez les choix « Enregistré dans » des champs.",
+    "NEWSLETTER_FORM_LIMIT": "L’équipe a déjà le nombre maximal de formulaires d’inscription. Supprimez-en un d’abord.",
+    "NEWSLETTER_FORM_NOT_FOUND": "Ce formulaire n’existe plus.",
+    "NEWSLETTER_FORM_NOT_ACCEPTING": "Ce formulaire n’accepte pas d’inscriptions pour le moment.",
+    "NEWSLETTER_SIGNUP_LINK_INVALID": "Ce lien n’est pas valide.",
+    "NEWSLETTER_SIGNUP_NOT_FOUND": "Cette inscription n’existe plus.",
+    "NEWSLETTER_SIGNUP_NOT_PENDING": "La confirmation ne peut être renvoyée qu’à quelqu’un qui n’a pas encore confirmé.",
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Trop de tentatives pour le moment. Réessayez dans quelques minutes.",
+    "NEWSLETTER_CHALLENGE_FAILED": "Le test anti-robot n’a pas été réussi. Réessayez.",
+    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "Aucun fournisseur de test anti-robot n’est configuré. Saisissez-en un d’abord dans les Paramètres de la newsletter."
   },
   "audience": {
     "starting": "Recherche des destinataires…",
@@ -925,9 +925,9 @@
     "duplicate": "{{count, number}} avec une adresse qu’une autre personne de la liste a aussi",
     "duplicate_one": "{{count, number}} avec une adresse qu’une autre personne de la liste a aussi",
     "duplicate_other": "{{count, number}} avec une adresse qu’une autre personne de la liste a aussi",
-    "declined": "{{count, number}} who declined marketing",
-    "declined_one": "{{count, number}} who declined marketing",
-    "declined_other": "{{count, number}} who declined marketing"
+    "declined": "{{count, number}} ayant refusé le marketing",
+    "declined_one": "{{count, number}} ayant refusé le marketing",
+    "declined_other": "{{count, number}} ayant refusé le marketing"
   },
   "record": {
     "title": "Newsletters",
@@ -951,50 +951,50 @@
     "undoFailed": "Cela n’a pas pu se faire. Réessayez.",
     "recent": "Les dernières newsletters reçues",
     "consent": {
-      "unknown": "The CRM could not say whether they may be sent marketing.",
-      "failed": "That could not be changed. Try again.",
+      "unknown": "Le CRM n’a pas pu indiquer si cette personne peut recevoir du marketing.",
+      "failed": "Cela n’a pas pu être modifié. Réessayez.",
       "states": {
-        "not_confirmed": "Not confirmed",
-        "confirmed": "Confirmed",
-        "declined": "Declined"
+        "not_confirmed": "Non confirmé",
+        "confirmed": "Confirmé",
+        "declined": "Refusé"
       },
       "lines": {
-        "not_confirmed": "Never confirmed that they want marketing from you; newsletters still reach them. Last set {{when}} {{via}}.",
-        "not_confirmedUndated": "Never confirmed that they want marketing from you; newsletters still reach them.",
-        "confirmed": "Confirmed {{when}} {{via}}.",
-        "confirmedUndated": "Confirmed.",
-        "declined": "Declined {{when}} {{via}}; newsletters skip them.",
-        "declinedUndated": "Declined; newsletters skip them."
+        "not_confirmed": "N’a jamais confirmé vouloir recevoir votre marketing ; les newsletters lui parviennent quand même. Dernière modification le {{when}} {{via}}.",
+        "not_confirmedUndated": "N’a jamais confirmé vouloir recevoir votre marketing ; les newsletters lui parviennent quand même.",
+        "confirmed": "Confirmé le {{when}} {{via}}.",
+        "confirmedUndated": "Confirmé.",
+        "declined": "Refusé le {{when}} {{via}} ; les newsletters ignorent cette personne.",
+        "declinedUndated": "Refusé ; les newsletters ignorent cette personne."
       },
       "via": {
-        "signup_form": "through a signup form",
-        "contact_form": "through a contact form",
-        "unsubscribe": "by unsubscribing",
-        "resubscribe": "by subscribing again",
-        "import": "at import",
-        "manual": "by a colleague"
+        "signup_form": "via un formulaire d’inscription",
+        "contact_form": "via un formulaire de contact",
+        "unsubscribe": "par désabonnement",
+        "resubscribe": "par réabonnement",
+        "import": "à l’import",
+        "manual": "par un collègue"
       },
       "actions": {
-        "confirm": "Record consent…",
-        "decline": "Mark as declined",
-        "reset": "Mark as not confirmed"
+        "confirm": "Enregistrer le consentement…",
+        "decline": "Marquer comme refusé",
+        "reset": "Marquer comme non confirmé"
       },
       "confirmDialog": {
-        "title": "Record consent",
-        "lead": "Only when you hold this person's consent to be sent marketing: a signed form, a written request, a ticked box.",
-        "reason": "Where the consent comes from",
-        "reasonHelp": "Kept on the record, for whoever asks later.",
-        "confirm": "Record consent"
+        "title": "Enregistrer le consentement",
+        "lead": "Uniquement si vous détenez le consentement de cette personne à recevoir du marketing : un formulaire signé, une demande écrite, une case cochée.",
+        "reason": "D’où vient le consentement",
+        "reasonHelp": "Conservé dans la fiche, pour qui le demandera plus tard.",
+        "confirm": "Enregistrer le consentement"
       },
       "declineDialog": {
-        "title": "Mark as declined?",
-        "body": "Newsletters skip this person from now on, and the CRM's do-not-contact list holds it too.",
-        "confirm": "Mark as declined"
+        "title": "Marquer comme refusé ?",
+        "body": "Les newsletters ignorent désormais cette personne, et la liste « ne pas contacter » du CRM l’enregistre aussi.",
+        "confirm": "Marquer comme refusé"
       },
       "resetDialog": {
-        "title": "Mark as not confirmed?",
-        "body": "They are no longer marked as having declined, so newsletters reach them again. Nothing is sent to ask them.",
-        "confirm": "Mark as not confirmed"
+        "title": "Marquer comme non confirmé ?",
+        "body": "Cette personne n’est plus marquée comme ayant refusé, les newsletters lui parviennent donc à nouveau. Rien ne lui est envoyé pour le lui demander.",
+        "confirm": "Marquer comme non confirmé"
       }
     }
   },
@@ -1030,331 +1030,331 @@
     "failed": "Le nom n’a pas pu être modifié."
   },
   "forms": {
-    "newForm": "New signup form",
-    "openPage": "Open the form",
-    "loading": "Loading signup forms…",
-    "loadFailed": "The signup forms could not be loaded.",
-    "loadingOne": "Loading the form…",
-    "loadFailedOne": "The form could not be loaded.",
-    "notFound": "This form does not exist any more.",
+    "newForm": "Nouveau formulaire d’inscription",
+    "openPage": "Ouvrir le formulaire",
+    "loading": "Chargement des formulaires d’inscription…",
+    "loadFailed": "Les formulaires d’inscription n’ont pas pu être chargés.",
+    "loadingOne": "Chargement du formulaire…",
+    "loadFailedOne": "Le formulaire n’a pas pu être chargé.",
+    "notFound": "Ce formulaire n’existe plus.",
     "firstTime": {
-      "title": "Let people sign up themselves",
-      "body": "Put a form on your website, or share a link. Whoever fills it in gets one confirmation email and joins the list you choose the moment they press the link in it."
+      "title": "Laissez les gens s’inscrire eux-mêmes",
+      "body": "Placez un formulaire sur votre site web ou partagez un lien. Quiconque le remplit reçoit un e-mail de confirmation et rejoint la liste de votre choix dès qu’il clique sur le lien qu’il contient."
     },
-    "standing": "{{added, number}} people joined · {{pending, number}} still to confirm",
-    "tabsLabel": "Form sections",
+    "standing": "{{added, number}} personnes inscrites · {{pending, number}} encore à confirmer",
+    "tabsLabel": "Sections du formulaire",
     "tabs": {
-      "form": "Form",
-      "embed": "Add to your site",
-      "signups": "Signups"
+      "form": "Formulaire",
+      "embed": "Ajouter à votre site",
+      "signups": "Inscriptions"
     },
     "status": {
-      "open": "Taking signups",
-      "blocked": "Not taking signups"
+      "open": "Accepte les inscriptions",
+      "blocked": "N’accepte pas d’inscriptions"
     },
     "blocked": {
-      "noList": "The form names no list, so nobody can join through it. Choose a list on the Form tab.",
-      "noSender": "No mailbox can send its confirmation email. Choose one on the Form tab."
+      "noList": "Le formulaire n’indique aucune liste, personne ne peut donc s’inscrire par son biais. Choisissez une liste dans l’onglet Formulaire.",
+      "noSender": "Aucune boîte mail ne peut envoyer son e-mail de confirmation. Choisissez-en une dans l’onglet Formulaire."
     },
     "rename": {
-      "label": "Rename the form",
-      "failed": "The form could not be renamed."
+      "label": "Renommer le formulaire",
+      "failed": "Le formulaire n’a pas pu être renommé."
     },
     "table": {
-      "label": "Signup forms",
-      "form": "Form",
-      "list": "People join",
-      "noList": "No list",
-      "signups": "Signups",
-      "status": "Status",
-      "created": "Created",
-      "inList": "{{count, number}} in the list",
-      "inList_one": "{{count, number}} in the list",
-      "inList_other": "{{count, number}} in the list",
-      "toAdd": "{{count, number}} confirmed, being added",
-      "toAdd_one": "{{count, number}} confirmed, being added",
-      "toAdd_other": "{{count, number}} confirmed, being added",
-      "pending": "{{count, number}} still to confirm",
-      "pending_one": "{{count, number}} still to confirm",
-      "pending_other": "{{count, number}} still to confirm",
-      "blocked": "{{count, number}} could not be added",
-      "blocked_one": "{{count, number}} could not be added",
-      "blocked_other": "{{count, number}} could not be added"
+      "label": "Formulaires d’inscription",
+      "form": "Formulaire",
+      "list": "Liste",
+      "noList": "Aucune liste",
+      "signups": "Inscriptions",
+      "status": "Statut",
+      "created": "Créé",
+      "inList": "{{count, number}} dans la liste",
+      "inList_one": "{{count, number}} dans la liste",
+      "inList_other": "{{count, number}} dans la liste",
+      "toAdd": "{{count, number}} confirmées, en cours d’ajout",
+      "toAdd_one": "{{count, number}} confirmée, en cours d’ajout",
+      "toAdd_other": "{{count, number}} confirmées, en cours d’ajout",
+      "pending": "{{count, number}} encore à confirmer",
+      "pending_one": "{{count, number}} encore à confirmer",
+      "pending_other": "{{count, number}} encore à confirmer",
+      "blocked": "{{count, number}} n’ont pas pu être ajoutées",
+      "blocked_one": "{{count, number}} n’a pas pu être ajoutée",
+      "blocked_other": "{{count, number}} n’ont pas pu être ajoutées"
     },
     "new": {
-      "title": "New signup form",
-      "lead": "Who joins where. You shape the form itself on the next screen, where you can see it.",
-      "name": "Name",
-      "nameHelp": "For your team only. Visitors see the title, which you write next.",
-      "list": "People join",
-      "listHelp": "A confirmed signup is added to this list. A list of its own keeps the form's contacts together.",
-      "language": "Language",
-      "languageHelp": "The language of the form's fixed words, its confirmation email and its pages.",
-      "create": "Create form",
-      "failed": "The form could not be created. Try again.",
-      "ownList": "Its own new list: {{name}}",
-      "ownListUnnamed": "Its own new list, named after the form"
+      "title": "Nouveau formulaire d’inscription",
+      "lead": "Qui rejoint quoi. Vous façonnez le formulaire lui-même à l’écran suivant, où vous pouvez le voir.",
+      "name": "Nom",
+      "nameHelp": "Pour votre équipe uniquement. Les visiteurs voient le titre, que vous rédigez ensuite.",
+      "list": "Les inscrits rejoignent",
+      "listHelp": "Une inscription confirmée est ajoutée à cette liste. Une liste dédiée regroupe les contacts du formulaire.",
+      "language": "Langue",
+      "languageHelp": "La langue des textes fixes du formulaire, de son e-mail de confirmation et de ses pages.",
+      "create": "Créer le formulaire",
+      "failed": "Le formulaire n’a pas pu être créé. Réessayez.",
+      "ownList": "Une nouvelle liste dédiée : {{name}}",
+      "ownListUnnamed": "Une nouvelle liste dédiée, nommée d’après le formulaire"
     },
     "delete": {
-      "title": "Delete {{name}}?",
-      "body": "The form stops working on your site and its link goes dead. People already in the list stay there.",
-      "failed": "The form could not be deleted. Try again."
+      "title": "Supprimer {{name}} ?",
+      "body": "Le formulaire cesse de fonctionner sur votre site et son lien ne mène plus nulle part. Les personnes déjà dans la liste y restent.",
+      "failed": "Le formulaire n’a pas pu être supprimé. Réessayez."
     },
     "remove": {
-      "title": "Remove {{email}}?",
-      "body": "The signup is removed. If they fill in the form again, they get a new confirmation email.",
-      "bodyAdded": "The signup is removed from this list of signups. They stay on the contact list.",
-      "confirm": "Remove",
-      "failed": "The signup could not be removed. Try again."
+      "title": "Retirer {{email}} ?",
+      "body": "L’inscription est retirée. Si la personne remplit à nouveau le formulaire, elle reçoit un nouvel e-mail de confirmation.",
+      "bodyAdded": "L’inscription est retirée de cette liste d’inscriptions. La personne reste dans la liste de contacts.",
+      "confirm": "Retirer",
+      "failed": "L’inscription n’a pas pu être retirée. Réessayez."
     },
     "setup": {
-      "loading": "Loading the lists, mailboxes and fields…",
-      "loadFailed": "The lists, mailboxes and fields could not be loaded.",
+      "loading": "Chargement des listes, des boîtes mail et des champs…",
+      "loadFailed": "Les listes, boîtes mail et champs n’ont pas pu être chargés.",
       "where": {
-        "title": "Who joins where",
-        "help": "A confirmed signup becomes a contact on the list. The confirmation email comes from one of your team's mailboxes."
+        "title": "Qui rejoint quoi",
+        "help": "Une inscription confirmée devient un contact de la liste. L’e-mail de confirmation part de l’une des boîtes mail de votre équipe."
       },
       "list": {
-        "title": "People join",
-        "help": "Lists are made under Contacts.",
-        "none": "Choose a list"
+        "title": "Les inscrits rejoignent",
+        "help": "Les listes se créent dans Contacts.",
+        "none": "Choisir une liste"
       },
       "sender": {
-        "title": "Confirmation email from",
-        "help": "The address the confirmation email is sent from, and where replies to it arrive.",
-        "choose": "Choose an address",
-        "none": "No mailbox is connected yet. Connect one here.",
-        "connect": "Connect a mailbox."
+        "title": "E-mail de confirmation envoyé par",
+        "help": "L’adresse d’où part l’e-mail de confirmation, et où arrivent les réponses.",
+        "choose": "Choisir une adresse",
+        "none": "Aucune boîte mail n’est encore connectée. Connectez-en une ici.",
+        "connect": "Connecter une boîte mail."
       },
       "language": {
-        "title": "Language",
-        "help": "The language of the form's fixed words, its confirmation email and its pages."
+        "title": "Langue",
+        "help": "La langue des textes fixes du formulaire, de son e-mail de confirmation et de ses pages."
       },
       "words": {
-        "title": "What the form says",
-        "help": "Visitors read these. A blank setting falls back to the words shown in grey.",
-        "form": "Words",
-        "heading": "Title",
-        "description": "A line under the title",
-        "descriptionHelp": "What they get and how often. Leave it empty for none.",
-        "button": "Button",
-        "success": "After signing up",
-        "successHelp": "Shown in place of the fields once the form is sent. The confirmation email goes regardless."
+        "title": "Ce que dit le formulaire",
+        "help": "Les visiteurs lisent ces textes. Un réglage vide reprend le texte affiché en gris.",
+        "form": "Textes",
+        "heading": "Titre",
+        "description": "Une ligne sous le titre",
+        "descriptionHelp": "Ce qu’ils recevront et à quelle fréquence. Laissez vide pour ne rien afficher.",
+        "button": "Bouton",
+        "success": "Après l’inscription",
+        "successHelp": "Affiché à la place des champs une fois le formulaire envoyé. L’e-mail de confirmation part dans tous les cas."
       },
       "fields": {
-        "title": "Fields",
-        "help": "What the form asks for. Each answer is written to a field of the contact when the person is added. Email is always asked and always required.",
-        "row": "The fields, in order"
+        "title": "Champs",
+        "help": "Ce que demande le formulaire. Chaque réponse est enregistrée dans un champ du contact quand la personne est ajoutée. L’e-mail est toujours demandé et toujours obligatoire.",
+        "row": "Les champs, dans l’ordre"
       },
       "look": {
-        "title": "Look",
-        "help": "How the form is drawn on your site. The hosted page always uses the classic look.",
+        "title": "Apparence",
+        "help": "Comment le formulaire s’affiche sur votre site. La page hébergée utilise toujours l’apparence classique.",
         "style": "Style",
         "styles": {
           "classic": {
-            "label": "Classic",
-            "help": "A card with its own styles: one column, a title, the fields and the button."
+            "label": "Classique",
+            "help": "Une carte avec ses propres styles : une colonne, un titre, les champs et le bouton."
           },
           "horizontal": {
             "label": "Horizontal",
-            "help": "The fields and the button on one row, for a footer or a banner."
+            "help": "Les champs et le bouton sur une seule ligne, pour un pied de page ou une bannière."
           },
           "unstyled": {
-            "label": "Unstyled",
-            "help": "No styles at all; your site's own CSS dresses it."
+            "label": "Sans style",
+            "help": "Aucun style ; c’est le CSS de votre site qui l’habille."
           }
         }
       },
       "after": {
-        "title": "After confirming",
-        "help": "Where the confirmation link in the email lands.",
-        "where": "The link lands on",
-        "page": "Nessie's confirmation page",
-        "redirect": "A page on your site",
-        "url": "Web address",
-        "urlHelp": "Starts with https://. The person is sent there the moment they confirm."
+        "title": "Après la confirmation",
+        "help": "Où mène le lien de confirmation de l’e-mail.",
+        "where": "Le lien mène à",
+        "page": "La page de confirmation de Nessie",
+        "redirect": "Une page de votre site",
+        "url": "Adresse web",
+        "urlHelp": "Commence par https://. La personne y est envoyée dès qu’elle confirme."
       },
       "protection": {
         "title": "Protection",
-        "help": "Every form already has a honeypot, a proof-of-work check that bots fail silently, a minimum fill time and rate limits, and nobody is on the list before confirming. A managed challenge from a provider is extra, under your own keys.",
-        "challenge": "Managed challenge",
+        "help": "Chaque formulaire a déjà un champ piège (honeypot), une vérification par preuve de travail que les robots échouent sans le savoir, un temps de remplissage minimal et des limites de fréquence, et personne n’entre dans la liste avant d’avoir confirmé. Un test anti-robot d’un fournisseur s’y ajoute, avec vos propres clés.",
+        "challenge": "Test anti-robot",
         "challengeHelp": {
-          "turnstile": "Draws Cloudflare Turnstile above the button, under the site key entered in Settings. Add the site's address to the Turnstile widget in your Cloudflare account.",
-          "hcaptcha": "Draws hCaptcha above the button, under the site key entered in Settings."
+          "turnstile": "Affiche Cloudflare Turnstile au-dessus du bouton, avec la clé de site saisie dans les Paramètres. Ajoutez l’adresse du site au widget Turnstile de votre compte Cloudflare.",
+          "hcaptcha": "Affiche hCaptcha au-dessus du bouton, avec la clé de site saisie dans les Paramètres."
         },
-        "noProvider": "No provider is set up. Enter Turnstile or hCaptcha keys under Newsletter settings to offer a managed challenge."
+        "noProvider": "Aucun fournisseur n’est configuré. Saisissez des clés Turnstile ou hCaptcha dans les Paramètres de la newsletter pour proposer un test anti-robot."
       },
       "channel": {
-        "title": "Show under Channels",
-        "help": "Lists the website the form is live on in Clients › Channels. Off by default, because people who sign up have not asked to be contacted."
+        "title": "Afficher dans Canaux",
+        "help": "Affiche le site web où le formulaire est en ligne dans Clients › Canaux. Désactivé par défaut, car les personnes qui s’inscrivent n’ont pas demandé à être contactées."
       }
     },
     "fields": {
-      "label": "Label",
-      "property": "Written to",
-      "emailFixed": "always asked",
-      "required": "Required",
-      "requiredFor": "{{label}} is required",
-      "moveUp": "Move {{label}} up",
-      "moveDown": "Move {{label}} down",
-      "remove": "Remove {{label}}",
-      "add": "Add a field…"
+      "label": "Libellé",
+      "property": "Enregistré dans",
+      "emailFixed": "toujours demandé",
+      "required": "Obligatoire",
+      "requiredFor": "{{label}} est obligatoire",
+      "moveUp": "Monter {{label}}",
+      "moveDown": "Descendre {{label}}",
+      "remove": "Retirer {{label}}",
+      "add": "Ajouter un champ…"
     },
     "preview": {
-      "title": "Preview",
-      "frame": "The form as a visitor sees it",
-      "note": "This is the form itself, drawn the way the embed code and the hosted page draw it. Nothing here can be submitted."
+      "title": "Aperçu",
+      "frame": "Le formulaire tel qu’un visiteur le voit",
+      "note": "C’est le formulaire lui-même, affiché comme le code d’intégration et la page hébergée l’affichent. Rien ne peut être envoyé d’ici."
     },
     "embed": {
-      "copied": "Copied",
-      "copyCode": "Copy code",
-      "blocked": "The form is not taking signups yet: {{reason}}",
-      "blockedLink": "Fix it on the Form tab.",
+      "copied": "Copié",
+      "copyCode": "Copier le code",
+      "blocked": "Le formulaire n’accepte pas encore d’inscriptions : {{reason}}",
+      "blockedLink": "Corrigez-le dans l’onglet Formulaire.",
       "code": {
-        "title": "Embed code",
-        "help": "Paste it into your website where the form should appear. It checks the fields, sends without leaving the page and shows the answer in place.",
-        "styled": "The styles come with it. Choose Unstyled under Look to use your site's own.",
-        "unstyled": "No styles come with it; your site's CSS dresses the form. Style it under #nessie_embed_signup."
+        "title": "Code d’intégration",
+        "help": "Collez-le dans votre site web à l’endroit où le formulaire doit apparaître. Il vérifie les champs, envoie sans quitter la page et affiche la réponse sur place.",
+        "styled": "Les styles sont inclus. Choisissez Sans style dans Apparence pour utiliser ceux de votre site.",
+        "unstyled": "Aucun style n’est inclus ; c’est le CSS de votre site qui habille le formulaire. Stylisez-le via #nessie_embed_signup."
       },
       "link": {
-        "title": "Link to the form",
-        "help": "For an app, a message, a social post or a QR code: a page that does everything the embedded form does.",
-        "label": "Address",
-        "open": "Open"
+        "title": "Lien vers le formulaire",
+        "help": "Pour une application, un message, une publication sur les réseaux sociaux ou un QR code : une page qui fait tout ce que fait le formulaire intégré.",
+        "label": "Adresse",
+        "open": "Ouvrir"
       },
       "assistant": {
-        "title": "For a coding assistant",
-        "help": "A brief a coding assistant can follow to add this form to any site or app: the snippet, the link, the endpoint, the fields and their answers, and the rules.",
-        "copy": "Copy the brief",
-        "show": "Read the brief"
+        "title": "Pour un assistant de code",
+        "help": "Des consignes qu’un assistant de code peut suivre pour ajouter ce formulaire à n’importe quel site ou application : l’extrait de code, le lien, le point de terminaison, les champs et leurs réponses, et les règles.",
+        "copy": "Copier les consignes",
+        "show": "Lire les consignes"
       },
       "flow": {
-        "title": "What happens when somebody signs up",
-        "help": "Every signup is confirmed by email before it counts; there is no way around it.",
-        "step1": "They fill in the form and see a message saying to check their inbox.",
-        "step2": "They get one email from {{sender}} with a button to confirm. Nothing else is sent before they press it.",
-        "step3": "Once they confirm they are added to {{list}} as a contact who confirmed, and the newsletters start arriving.",
-        "noSender": "your chosen mailbox",
-        "theList": "the list"
+        "title": "Ce qui se passe quand quelqu’un s’inscrit",
+        "help": "Chaque inscription est confirmée par e-mail avant de compter ; il n’y a aucun moyen de passer outre.",
+        "step1": "La personne remplit le formulaire et voit un message l’invitant à consulter sa boîte de réception.",
+        "step2": "Elle reçoit un e-mail de {{sender}} avec un bouton pour confirmer. Rien d’autre n’est envoyé avant qu’elle clique dessus.",
+        "step3": "Une fois qu’elle a confirmé, elle est ajoutée à {{list}} comme contact ayant confirmé, et les newsletters commencent à arriver.",
+        "noSender": "la boîte mail choisie",
+        "theList": "la liste"
       }
     },
     "signups": {
-      "label": "Signups",
-      "person": "Person",
-      "standing": "Where they stand",
-      "signedUp": "Signed up",
-      "from": "From",
-      "search": "Search signups",
-      "filterLabel": "Show",
+      "label": "Inscriptions",
+      "person": "Personne",
+      "standing": "Avancement",
+      "signedUp": "Inscrit le",
+      "from": "Provenance",
+      "search": "Rechercher des inscriptions",
+      "filterLabel": "Afficher",
       "filters": {
-        "all": "All",
-        "pending": "To confirm",
-        "confirmed": "To add",
-        "added": "In the list",
-        "blocked": "Could not add"
+        "all": "Toutes",
+        "pending": "À confirmer",
+        "confirmed": "À ajouter",
+        "added": "Dans la liste",
+        "blocked": "Ajout impossible"
       },
       "states": {
-        "pending": "Confirming",
-        "confirmed": "Confirmed",
-        "added": "In the list",
-        "blocked": "Could not add",
-        "expired": "Did not confirm"
+        "pending": "En confirmation",
+        "confirmed": "Confirmée",
+        "added": "Dans la liste",
+        "blocked": "Ajout impossible",
+        "expired": "Non confirmée"
       },
       "detail": {
-        "pending": "Confirmation email sent {{when}}",
-        "pendingUnsent": "Confirmation email on its way",
-        "confirmed": "Confirmed {{when}}; being added to the list",
-        "added": "Added {{when}}",
-        "expired": "Did not press the link within 30 days"
+        "pending": "E-mail de confirmation envoyé {{when}}",
+        "pendingUnsent": "E-mail de confirmation en cours d’envoi",
+        "confirmed": "Confirmée {{when}} ; en cours d’ajout à la liste",
+        "added": "Ajoutée {{when}}",
+        "expired": "N’a pas cliqué sur le lien dans les 30 jours"
       },
       "blocked": {
-        "approvalRequired": "The CRM asks for an approval before this contact can be made.",
-        "denied": "The CRM refused to make this contact.",
-        "invalid": "The CRM would not accept what they typed.",
-        "noList": "The form had no list when they confirmed.",
-        "duplicate": "Two contacts already carry this address; merge them first.",
-        "unavailable": "The CRM did not answer for a day. Remove the signup and ask them to sign up again, or add them by hand."
+        "approvalRequired": "Le CRM demande une approbation avant de pouvoir créer ce contact.",
+        "denied": "Le CRM a refusé de créer ce contact.",
+        "invalid": "Le CRM n’a pas accepté ce que la personne a saisi.",
+        "noList": "Le formulaire n’avait aucune liste quand la personne a confirmé.",
+        "duplicate": "Deux contacts ont déjà cette adresse ; fusionnez-les d’abord.",
+        "unavailable": "Le CRM n’a pas répondu pendant une journée. Retirez l’inscription et demandez à la personne de s’inscrire à nouveau, ou ajoutez-la à la main."
       },
       "source": {
-        "embed": "Your website",
-        "embedAt": "Your website ({{origin}})",
-        "hosted": "The shared link"
+        "embed": "Votre site web",
+        "embedAt": "Votre site web ({{origin}})",
+        "hosted": "Le lien partagé"
       },
-      "count": "{{count, number}} signups",
-      "count_one": "{{count, number}} signup",
-      "count_other": "{{count, number}} signups",
-      "showing": "Showing {{shown, number}} of {{total, number}} — search to find anyone",
-      "loading": "Loading signups…",
-      "loadFailed": "The signups could not be loaded.",
-      "empty": "Nobody matches.",
-      "nobodyYet": "Nobody has signed up yet. Put the form on your site or share its link under Add to your site.",
-      "resend": "Send the confirmation again",
-      "resent": "The confirmation email to {{email}} is on its way again.",
-      "resendFailed": "The confirmation email could not be sent again.",
-      "openRecord": "Open the contact",
-      "openRecordNamed": "Open {{name}}",
+      "count": "{{count, number}} inscriptions",
+      "count_one": "{{count, number}} inscription",
+      "count_other": "{{count, number}} inscriptions",
+      "showing": "{{shown, number}} sur {{total, number}} affichées · recherchez pour trouver quelqu’un",
+      "loading": "Chargement des inscriptions…",
+      "loadFailed": "Les inscriptions n’ont pas pu être chargées.",
+      "empty": "Personne ne correspond.",
+      "nobodyYet": "Personne ne s’est encore inscrit. Placez le formulaire sur votre site ou partagez son lien depuis Ajouter à votre site.",
+      "resend": "Renvoyer la confirmation",
+      "resent": "L’e-mail de confirmation à {{email}} est de nouveau en route.",
+      "resendFailed": "L’e-mail de confirmation n’a pas pu être renvoyé.",
+      "openRecord": "Ouvrir le contact",
+      "openRecordNamed": "Ouvrir {{name}}",
       "flags": {
-        "disposable": "Throwaway address",
-        "fast": "Filled in very fast",
-        "repeated": "Seen before today"
+        "disposable": "Adresse jetable",
+        "fast": "Rempli très vite",
+        "repeated": "Déjà vue avant aujourd’hui"
       }
     },
     "public": {
-      "missing": "This form does not exist any more. Ask the sender for a new link."
+      "missing": "Ce formulaire n’existe plus. Demandez un nouveau lien à l’expéditeur."
     },
     "help": {
       "what": {
-        "title": "What this is",
-        "body": "A signup form lets people put themselves on one of your contact lists: a snippet you paste into your website, or a link you share from anywhere. Nessie draws the form, checks it, sends the confirmation email and keeps the signups here."
+        "title": "De quoi s’agit-il",
+        "body": "Un formulaire d’inscription permet aux gens de s’ajouter eux-mêmes à l’une de vos listes de contacts : un extrait de code que vous collez dans votre site web, ou un lien que vous partagez où vous voulez. Nessie affiche le formulaire, le vérifie, envoie l’e-mail de confirmation et conserve les inscriptions ici."
       },
       "flow": {
-        "title": "Confirmation, always",
-        "body": "Whoever signs up gets one email and joins the list only after pressing the link in it. That is what makes the address theirs, and what the law asks before you write to it. There is no switch to skip it."
+        "title": "Toujours une confirmation",
+        "body": "Quiconque s’inscrit reçoit un e-mail et ne rejoint la liste qu’après avoir cliqué sur le lien qu’il contient. C’est ce qui prouve que l’adresse lui appartient, et ce que la loi exige avant que vous lui écriviez. Aucun réglage ne permet de s’en passer."
       },
       "who": {
-        "title": "Who decides what",
-        "body": "Anyone in the team can make a form and change it. A confirmed signup becomes a contact in the CRM at once, marked as having confirmed; an unsubscribe marks the contact as having declined. Mailboxes are connected under Admin › Email addresses."
+        "title": "Qui décide de quoi",
+        "body": "Tout membre de l’équipe peut créer un formulaire et le modifier. Une inscription confirmée devient aussitôt un contact dans le CRM, marqué comme ayant confirmé ; un désabonnement marque le contact comme ayant refusé. Les boîtes mail se connectent dans Admin › Adresses e-mail."
       },
       "terms": {
         "form": {
-          "term": "Form",
-          "meaning": "what visitors fill in; one form puts people on one list."
+          "term": "Formulaire",
+          "meaning": "ce que les visiteurs remplissent ; un formulaire inscrit les gens dans une seule liste."
         },
         "embed": {
-          "term": "Embed code",
-          "meaning": "the snippet you paste into a website to show the form there."
+          "term": "Code d’intégration",
+          "meaning": "l’extrait que vous collez dans un site web pour y afficher le formulaire."
         },
         "hostedLink": {
-          "term": "Link to the form",
-          "meaning": "a page Nessie hosts with the same form, for apps, messages and QR codes."
+          "term": "Lien vers le formulaire",
+          "meaning": "une page hébergée par Nessie avec le même formulaire, pour les applications, les messages et les QR codes."
         },
         "confirmation": {
-          "term": "Confirmation email",
-          "meaning": "the one email a signup gets, with the link that makes it count."
+          "term": "E-mail de confirmation",
+          "meaning": "l’unique e-mail que reçoit une inscription, avec le lien qui la fait compter."
         },
         "pending": {
-          "term": "Confirming",
-          "meaning": "the email went; the link is not pressed yet. The contact exists in the CRM as not confirmed. After 30 days the signup is dropped."
+          "term": "En confirmation",
+          "meaning": "l’e-mail est parti ; personne n’a encore cliqué sur le lien. Le contact existe dans le CRM comme non confirmé. Au bout de 30 jours, l’inscription est abandonnée."
         },
         "confirmed": {
-          "term": "Confirmed",
-          "meaning": "the link was pressed; the person is being added to the list and marked in the CRM as having confirmed."
+          "term": "Confirmée",
+          "meaning": "le lien a été cliqué ; la personne est en cours d’ajout à la liste et marquée dans le CRM comme ayant confirmé."
         },
         "added": {
-          "term": "In the list",
-          "meaning": "a contact in the CRM and a member of the list; the newsletters reach them."
+          "term": "Dans la liste",
+          "meaning": "un contact dans le CRM et un membre de la liste ; les newsletters lui parviennent."
         },
         "blocked": {
-          "term": "Could not add",
-          "meaning": "the CRM would not make the contact; the row says why."
+          "term": "Ajout impossible",
+          "meaning": "le CRM n’a pas créé le contact ; la ligne indique pourquoi."
         }
       }
     },
     "installation": {
-      "live": "Live on {{site}}, seen {{when}}",
-      "liveMore_one": "Live on {{site}} and {{count}} more site, seen {{when}}",
-      "liveMore_other": "Live on {{site}} and {{count}} more sites, seen {{when}}",
-      "none": "Not on a website yet"
+      "live": "En ligne sur {{site}}, vu {{when}}",
+      "liveMore_one": "En ligne sur {{site}} et {{count}} autre site, vu {{when}}",
+      "liveMore_other": "En ligne sur {{site}} et {{count}} autres sites, vu {{when}}",
+      "none": "Pas encore sur un site web"
     }
   }
 }
