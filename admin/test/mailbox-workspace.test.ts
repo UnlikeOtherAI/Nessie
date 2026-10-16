@@ -93,6 +93,7 @@ test('the workspace is bounded and changes its grid composition with the shell l
 
 test('the conversation renderer keeps EmailMessageBody remote images opt-in', () => {
   const markup = renderToStaticMarkup(createElement(MailConversation, {
+    scopeKey: 'mailbox:thread',
     messages: [message({
       htmlBody: '<img data-blocked-src="https://tracker.example/open.gif" alt="">',
     })],

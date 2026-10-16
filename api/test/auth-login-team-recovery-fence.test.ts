@@ -88,7 +88,7 @@ test('a bearer with a NULL UOA epoch is refused before any upstream exchange', a
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ uoaIdentity: { tokenVersion: null } }),
+    bearer: (await aliceBearer({ uoaIdentity: { tokenVersion: null } })),
     expectedTeam: EXPECTED,
   })
 
@@ -103,7 +103,7 @@ test('a bearer with a negative UOA epoch is refused before any upstream exchange
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ uoaIdentity: { tokenVersion: -1 } }),
+    bearer: (await aliceBearer({ uoaIdentity: { tokenVersion: -1 } })),
     expectedTeam: EXPECTED,
   })
 
@@ -123,7 +123,7 @@ test('a stored exact link NEWER than the returned epoch refuses before billing',
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -150,7 +150,7 @@ test('a NULL stored epoch refuses before billing', async () => {
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -173,7 +173,7 @@ test('no exact stored link (missing, wrong subject, or unlinked) refuses before 
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -209,7 +209,7 @@ test('a race after billing but before the final claim aborts with ZERO local wri
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -252,7 +252,7 @@ test('a race after the final claim is impossible while the row lock is held', as
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -281,7 +281,7 @@ test('an equal stored epoch succeeds and claims the exact link with the returned
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -322,7 +322,7 @@ test('a NEWER returned epoch succeeds and the claim adopts it without an email r
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 
@@ -342,7 +342,7 @@ test('a local-organization mismatch does NO provisioning at all', async () => {
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: randomUUID() }),
+    bearer: (await aliceBearer({ org: randomUUID() })),
     expectedTeam: EXPECTED,
   })
 
