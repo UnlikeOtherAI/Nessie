@@ -65,8 +65,8 @@ findings,2 closed and103 open.
 N-42's source reconciliation below found its original fairness loop and tests
 already on main, with a remaining saved-actor and selected-team recovery group.
 The bounded source/test checkpoint is now reviewed and frozen as recorded below.
-The existing Boundary owner has the sole Nessie runtime allocation for its
-focused checks after fresh combined capacity; its start acknowledgment is received.
+The first focused allocation stopped on a new worker-fixture typing error and
+all children are released. The same owner is preparing a source-only correction.
 Preserve newer main contracts and do not repeat completed comparisons.
 
 | Next-stage work | Prerequisite and expected result |
@@ -175,10 +175,21 @@ then normal API/worker typechecks only after passing tests, concurrency one and
 5 GiB heaps. Verify the actual worker build through API's usual prerequisites.
 Start acknowledgment confirms the exact clean pushed freeze, old owned roots
 and wrappers absent, prior observed identities gone and original SSH/listeners
-preserved. Results remain pending.
+preserved. The first-attempt outcome follows below.
 Stop on first failure, preserve artifacts/failed rows, then prove all-child
 release. No fairness repeat, live UOA/provider work, new database or migration.
 The blocked UOA reservation remains unchanged and N-42 remains open.
+
+First-attempt outcome: the worker build failed TS2345 on the no-team fixture's
+plain-string organisation ID. MCP's unchanged component passed 11/11; API/PG,
+worker cases and typechecks have no acceptance. Parent reviewed guide-only
+`f742ed699308ca1c11e85656c53006d0a2783ecc`, verified all seven artifact sizes
+and hashes, and accepted all-child release at 01:40:14/follow-up 01:40:32 UTC.
+See [the retained failure](../testing/app-recovery-delivery.md#first-allocated-attempt--blocked-in-worker-fixture-compilation).
+The same owner has source-only authority to use the fixture's already branded
+organisation ID. After reviewing that freeze and fresh capacity, run only missing
+API/worker tasks and compilers; preserve MCP's pass for unchanged inputs.
+No retry is allocated. Failed outputs remain; API never created PostgreSQL rows.
 
 ### Source reconciliation: N-41 shutdown barrier
 

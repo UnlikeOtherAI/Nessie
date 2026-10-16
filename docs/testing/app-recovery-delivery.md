@@ -129,3 +129,50 @@ database, server, browser, provider, native and live UOA acceptance are **UNRUN*
 This phase reads no credentials or capacity and claims no runtime allocation,
 production delivery or broader canonical proof. Prior branches, raw failures,
 generated-client backup and outputs remain preserved.
+
+## First allocated attempt — blocked in worker fixture compilation
+
+The 2026-10-16 sole native Maxis allocation froze
+`c94c041064cf934d851526094f1b6f9e0d32a227`, tree
+`8699cdfb888ecfe60e57feed42fd1f637adec51b`. Source remained tracked-clean
+throughout the first exact command above. It used the existing isolated boundary
+database environment, matching admin URL, hosted fixture ring, UTC, serial
+concurrency, normal prerequisites/cache and the 5120 MiB bound. Credentials were
+captured only in ephemeral memory using the narrowly authorized read-only lookup.
+
+The command exited **2** after **34.717s**: **35 successful Turbo tasks of 37,
+33 cached**. MCP-manage built after cache miss `76246931adb5cfe4`; its selected
+suite passed **11/11**, zero failed/skipped/cancelled, 7,938.6227 ms.
+
+The normal worker build executed after cache miss `452ae46488fbeade` and failed
+TS2345 at `connector-probe-team.test.ts:105`. The new no-team fixture reconstructs
+its tenant with a plain string `organizationId`, losing the existing branded
+`OrganizationId` type. This is a fixture typing blocker; the build did not pass.
+No test/production correction, retry, generation or cache workaround followed.
+
+API authority and real-PostgreSQL recovery tests were not started; no new failed
+PostgreSQL fixture was created by this attempt. Worker test output contains only
+a cache-bypass announcement before Turbo aborted, with no case totals or test
+acceptance. The conditional API/worker typecheck command never started. Full
+acceptance and the required worker build remain pending a reviewed source
+correction and a separately allocated retry; no live UOA/provider proof is implied.
+
+Artifacts remain under
+`C:/Users/ondre/.codex/audit-evidence/app-recovery-delivery-20261016/`:
+
+- `gate-c94c04106-tests.log`: 18,814 bytes; SHA-256
+  `34ecdb9bd09565d6570add77177d65f23007f258875d5d14bb214d7e624afbdb`.
+- `gate-c94c04106-tests.result.json`: 72 bytes; SHA-256
+  `234a40d8d30001681642647688d3e950566918f26d0fc11f39eb027c3ff1d028`.
+- `gate-c94c04106-release.json`: 1,234 bytes; SHA-256
+  `ca3d378e514672d8527341a07327322e7f432717292c0b70c15fd3bbd512ea50`.
+
+`gate-c94c04106-artifacts.manifest.json` lists all seven raw artifacts with sizes
+and hashes, including PID/parent/creation baselines and observed identities. At
+01:40:14.5548988 UTC all 12 observed identities had exited: zero owned roots or
+wrappers, observed/recursive descendants, new engines or owned listeners remained.
+The 01:40:32.0006076 UTC follow-up was also empty. Original SSH 35564/50340 kept
+their creation identities and 55446/55456 listeners. The parent received explicit
+all-child release before this guide-only edit on a separate evidence branch.
+The delivery branch remains frozen at `c94c04106`; failed outputs and all earlier
+artifacts remain preserved.
