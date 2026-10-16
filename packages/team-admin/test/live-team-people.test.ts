@@ -5,7 +5,7 @@ import test from 'node:test'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { listLiveTeamPeopleWithNames } from '../src/live-team-people.js'
-import { UoaRosterUnavailableError, type UoaRosterDeps } from '../src/uoa-org-request.js'
+import { UoaRosterIdentityError, UoaRosterUnavailableError, type UoaRosterDeps } from '../src/uoa-org-request.js'
 import type { LiveTeamPeoplePrisma } from '../src/live-team-people.js'
 
 const key = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
@@ -131,4 +131,16 @@ test('malformed mixed local and UOA bindings fail closed before local profile re
     assert.equal(localReads, 0)
     assert.equal(requests, 0)
   }
+})
+
+test('a configured UOA deployment cannot fall back to local team profiles', async () => {
+  const db = prisma([], {
+    organizationExternalOrgId: null, teamExternalOrgId: null, teamExternalTeamId: null,
+  })
+  let localReads = 0
+  db.teamMember.findMany = async () => { localReads += 1; return [] }
+  await assert.rejects(listLiveTeamPeopleWithNames(db, {
+    organizationId: 'local-org', teamId: 'team',
+  }, { uoaConfigured: true }), UoaRosterIdentityError)
+  assert.equal(localReads, 0)
 })

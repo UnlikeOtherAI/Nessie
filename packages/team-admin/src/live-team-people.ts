@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveStoredUoaSessionIdentity } from '@nessie/runtime'
+import { isUoaDeploymentConfigured, resolveStoredUoaSessionIdentity } from '@nessie/runtime'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import {
@@ -39,6 +39,9 @@ export const listLiveTeamPeopleWithNames = async (
     throw new UoaRosterIdentityError('The selected team has an incomplete or mismatched UnlikeOtherAI binding.')
   }
   if (!externalOrgId && !hasTeamBinding) {
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or team membership rows.')
+    }
     const members = await prisma.teamMember.findMany({
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },

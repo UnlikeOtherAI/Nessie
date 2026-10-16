@@ -64,22 +64,7 @@ Three facts, each load-bearing:
 3. **A project belongs to exactly one team.** "Which team does this
    project belong to?" must always have exactly one answer.
 
-For a UOA-bound team, the local `organizationWide` flag and `TeamMember` rows
-are not an alternate hierarchy or audience. Directory rows come from the
-caller's current UOA team directory; if that directory is unavailable, the
-bound teams are omitted rather than revived from local rows. Nessie does not
-infer a member count or membership badge from a stale projection, so those
-fields are unknown until a current UOA roster read exists. The local
-`organizationWide` shortcut and local membership projection apply only when
-both the organization and team are genuinely unbound.
-
-Machine-generated notices may read the current UOA organization roster through
-the explicitly enabled domain-backend read mode, then intersect it with the
-exact bound team when the notice belongs to a team. That read has no human
-actor and is restricted to recipient resolution; it never authorizes a human
-management action or replaces an assertion carried by an actor-attributed job.
-An outage fails the delivery attempt so the worker can retry rather than
-silently sending to a partial or copied audience.
+Bound roster, profile, notification and lock-safe receipt rules: [live team authority](live-team-authority.md).
 
 ### Reading guide: the names are crossed
 
@@ -191,16 +176,6 @@ bound to that exact UOA team. The resumable preflight and operator steps are in
 [`bound organization-wide team migration`](../plans/2026-10-16-bound-organization-wide-team-migration.md).
 Nothing in this procedure bulk-mutates UOA membership or invents membership
 from local rows.
-
-Machine-generated notification delivery has a separate, read-only UOA roster
-path: the signed Nessie config already opts into `backend_org_management`, so
-the worker may read the current organisation roster as the domain backend and,
-for a team-owned alert, intersect it with that exact team's current roster.
-This path returns only existing local principal references after every page
-and ACTIVE status is checked. It never acts as a human management caller,
-accepts no subject-assertion fallback, and never reads local bound membership
-or profile rows after an upstream refusal or incomplete response; those errors
-remain retryable rather than producing a partial alert audience.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
@@ -1010,7 +985,6 @@ And **no automatic path may name a role or remove a membership**: membership is
 read first and the add is skipped when the person is already there, so a team
 owner is never demoted, and narrowing or disabling a rule stops future grants
 and nothing else.
-
 
 ### Organisation ownership handover
 

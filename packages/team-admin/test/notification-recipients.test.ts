@@ -74,7 +74,7 @@ test('unbound local organization alerts preserve local roles and intersect its l
     localAdmins: ['owner', 'admin'], localTeamMembers: ['admin'] })
   assert.deepEqual(await listNotificationOrganizationAdmins(db, {
     organizationId: 'local-org', teamId: 'local-team',
-  }), ['admin'])
+  }, { uoaConfigured: false }), ['admin'])
   assert.equal(db.reads.localOrg, 1)
   assert.equal(db.reads.localTeam, 1)
   assert.equal(db.reads.principals, 0)
@@ -87,7 +87,7 @@ test('team-owned notifications use only active upstream subjects with existing l
   })
   assert.deepEqual(await listNotificationTeamPeople(db, {
     organizationId: 'local-org', teamId: 'local-team',
-  }, { readTeam: async () => page([
+  }, { uoaConfigured: true, readTeam: async () => page([
     { uoaSub: 'active', status: 'ACTIVE' },
     { uoaSub: 'inactive', status: 'DEACTIVATED' },
     { uoaSub: 'unknown', status: undefined },
@@ -116,6 +116,13 @@ test('backend roster outage or malformed bindings fail closed without local fall
     team: { externalOrgId: 'uoa-org', externalTeamId: 'team' }, localAdmins: ['local'] }), {
     organizationId: 'local-org', teamId: 'local-team',
   }), UoaRosterIdentityError)
+
+  const localModeOnUoaHost = prisma({ externalOrgId: null,
+    team: { externalOrgId: null, externalTeamId: null }, localAdmins: ['local'] })
+  await assert.rejects(listNotificationOrganizationAdmins(localModeOnUoaHost, {
+    organizationId: 'local-org', teamId: 'local-team',
+  }, { uoaConfigured: true }), UoaRosterIdentityError)
+  assert.equal(localModeOnUoaHost.reads.localOrg, 0)
 })
 
 test('incomplete backend pagination rejects rather than treating a partial roster as authoritative', async () => {
