@@ -68,3 +68,12 @@ A SessionPayload can activate A, whose product reads remain separately held.
 Unknown fixture routes and caught React exceptions fail the evaluation. This
 browser proof does not establish real UOA/cookie rotation behavior; the API unit
 and PostgreSQL gates own that boundary. Execution remains pending until logged.
+
+The same evaluation covers a generic expired Me 401 and waits for the old B
+request's response completion or observed abort before its final no-revival
+assertions. Existing team-doorway checks exercise the actual UOA picker target,
+exclude a local-only supplemental team, and inspect the bound-team list/profile
+membership doorway plus the existing create-team dialog without its local-only
+automatic-membership switch. Captures wait for navigation/modal motion to settle
+and reject horizontal page overflow. These are focused rendered checks, not a
+new identity/membership policy or a broad migration evaluation.
