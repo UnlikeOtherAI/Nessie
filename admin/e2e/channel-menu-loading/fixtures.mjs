@@ -58,9 +58,16 @@ export const channelMenuFixture = () => {
     if (standing) {
       const row = agents.flatMap((agent) => Array.from({ length: 20 }, (_, i) => conversation(agent, i)))
         .find((item) => item.id === standing[1])
-      if (row) return json({ ...row, startedByUserId: ids.user, lastMessagePreview: null,
+      if (row) return json({ ...row, ...(revision ? { title: `${row.channel.label} updated conversation` } : {}),
+        startedByUserId: ids.user, lastMessagePreview: null,
         activeRun: null, lastRunOutcome: null })
     }
+    const messages = /^\/api\/threads\/([^/]+)\/messages$/u.exec(path)
+    if (messages && messages[1] === conversation(agents[0], 0).id) return route.fulfill({ json: {
+      data: [{ id: uuid(900), threadId: messages[1], role: 'user', userId: ids.user,
+        content: 'CTO detail message', createdAt: at, reactions: [], agentId: null, rootMessageId: null }],
+      meta: { hasMore: false, nextCursor: null, prevCursor: null },
+    } })
     return base.respond(route)
   }
   return {

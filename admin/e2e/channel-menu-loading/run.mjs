@@ -47,8 +47,18 @@ try {
       await page.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).first().waitFor()
       await screenshot('error-retry')
       fixture.recover()
-      for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).all()) await retry.click()
+      for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
+        await retry.click()
+      }
       await page.getByText('CTO conversation 1', { exact: true }).waitFor()
+      await page.getByTestId('agent-conversation-tickets').first().getByRole('button').first().click()
+      await page.getByText('CTO conversation 2', { exact: true }).waitFor()
+      await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()
+      await page.getByText('CTO conversation 3', { exact: true }).waitFor()
+      await page.getByText('Colleague 5 conversation 1', { exact: true }).waitFor()
+      await page.getByText('CTO conversation 1', { exact: true }).scrollIntoViewIfNeeded()
+      // The existing fold/scroll transitions take 300ms; compare after they settle.
+      await page.waitForTimeout(500)
       const settledMs = Date.now() - began
       await screenshot('settled')
 
@@ -65,7 +75,9 @@ try {
       await screenshot('refresh-held')
       fixture.release()
       await page.getByText('CTO updated conversation', { exact: true }).waitFor()
-      const after = await page.getByText('CTO updated conversation', { exact: true }).boundingBox()
+      await page.waitForTimeout(500)
+      const after = await page.getByTestId('agent-session-sidebar-row')
+        .filter({ hasText: 'CTO updated conversation' }).boundingBox()
       assert.equal(Math.round(before.y), Math.round(after.y), 'refresh keeps the existing row position')
 
       await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
@@ -74,9 +86,20 @@ try {
       await page.getByText('CTO conversation 20', { exact: true }).waitFor()
       assert.ok(fixture.requests.some((read) => read.cursor === '15'))
       await screenshot('more')
+      const menuUrl = page.url()
       await page.getByText('CTO updated conversation', { exact: true }).click()
       await page.waitForURL(`**/channels/${agents[0].channelIds[0]}/threads/${conversation(agents[0], 0).id}`)
+      await page.getByRole('heading', { name: 'CTO updated conversation', exact: true }).waitFor()
+      await page.getByText('CTO detail message', { exact: true }).waitFor()
+      await page.keyboard.press('Tab')
+      assert.ok(await page.evaluate(() => !document.activeElement?.closest('[inert], [aria-hidden="true"]')),
+        'keyboard focus is in the active navigation layer')
       await screenshot('conversation-open')
+      await page.goBack()
+      await page.waitForURL(menuUrl)
+      await page.getByTestId('agent-session-sidebar-row').filter({ hasText: 'CTO updated conversation' }).waitFor()
+      await page.waitForTimeout(500)
+      await screenshot('back-to-menu')
       assert.deepEqual(errors, [])
       results.push({ viewport: name, passed: true, settledMsIncludingIntentionalFailure: settledMs,
         requests: fixture.requests, limits: 'Synthetic HTTP boundary; saved summary restoration is owned by MENU-D.' })
