@@ -20,6 +20,9 @@ Shared-subtree summaries load only the root's id, space, project and lifecycle
 facts before checking its existing share. A shared document root must not cause
 a full-page body read merely to authorize the subtree. The legacy full-page
 endpoint retains its existing provider read.
+The shared-subtree read belongs to `services/knowledge-shared-subtree.ts`;
+the share routes keep HTTP parsing and mutation orchestration. The page-read
+route calls that same operation for legacy bodies and summaries.
 The finite root and summary GETs reuse admission's request-bound canonical UOA
 proof in their viewer assembly. Writes, body/history reads and other unflagged
 routes retain fresh reads. Publisher/source grant authority remains independent;
@@ -92,6 +95,9 @@ Their test files are `page-summaries-scale-db.test.ts`,
 `page-summary-caption-db.test.ts`, `page-summary-releases-db.test.ts` and
 `knowledge-shared-summaries-db.test.ts`. They remain unverified until the scoped
 Turbo gate executes them against the allocated migrated database.
+`recent-summary-authority-db.test.ts` separately exercises the project
+dashboard's exact provider read chain with an older restricted revision under
+an unrestricted latest revision, and counts its body-free history proof.
 
 The instrumentation drains Prisma's query events and counts actual string body
 values in returned Prisma results. Materialized result bytes mean JSON-encoded
@@ -108,6 +114,25 @@ without invoking the candidate projection to decide those expectations. The
 older diagnostic compares algorithms under the current authority functions;
 it is not an execution of the entire historical product or an authenticated HTTP
 baseline. N1 count diagnostics make no latency improvement claim.
+
+The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.js`
+investigation uses the allocated `nessie_interface_perf_20261016_04` database.
+Run it with `node --import tsx` and an absolute `--evidence` directory after the
+Maxis build/database slot is granted. It seeds 10,000 target-organisation pages
+across twenty projects and 40,000 pages in four independent organisations. It
+captures the canonical global, project and sparse-access SQL and its bound
+`EXPLAIN (ANALYZE, BUFFERS)` plans under the existing indexes and temporary full
+and partial organisation/recency indexes. It verifies identical ordered ids and
+records required body-size query plans, index storage, observed concurrent-build
+locks and rolled-back update WAL/buffer work. Temporary indexes and fixture rows
+are scoped to this evaluation and cleaned by their owner. N1 physical-work
+evidence cannot establish a latency gain; any timing acceptance needs the common
+separate quiet sampling window. A production index or migration requires the
+orchestrator's review of the measurements first.
+The driver refuses a pre-existing candidate index, bounds lock/statement waits,
+and owns cleanup before starting each concurrent build so a failed build's
+invalid index is also removed. Failure-path execution remains part of its
+pending isolated evaluation.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows

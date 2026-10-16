@@ -4,7 +4,7 @@ import test from 'node:test'
 import { createNativeKnowledgeProvider, type SpaceViewer } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createDirectoryMeasurement } from '../../packages/knowledge/test/support/directory-measurement.js'
-import { listSharedRootSubtree } from '../src/routes/knowledge-shares.js'
+import { listSharedRootSubtree } from '../src/services/knowledge-shared-subtree.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

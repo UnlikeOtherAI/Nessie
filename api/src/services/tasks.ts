@@ -85,8 +85,9 @@ export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
   prisma: PrismaClient,
   task: T,
   viewer: TaskViewer,
+  isReadable = taskReadableBy(prisma, viewer),
 ): Promise<T> => {
-  const projected = await projectReadableParents(prisma, [task], { isReadable: taskReadableBy(prisma, viewer) })
+  const projected = await projectReadableParents(prisma, [task], { isReadable })
   const readable = projected[0] ?? task
   return (await projectTicketActors(prisma, [readable], {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
@@ -168,11 +169,14 @@ export const getTask = async (
   visibility: ProjectTaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
+  isReadable = taskReadableBy(prisma, {
+    organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+  }),
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
   const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
-  if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
-  return projectTaskForViewer(prisma, task, viewer)
+  if (!task || !(await isReadable(task))) return null
+  return projectTaskForViewer(prisma, task, viewer, isReadable)
 }
 
 /**
@@ -185,13 +189,14 @@ export const describeTaskPlacement = async (
   prisma: PrismaClient,
   task: ProjectTaskRecord,
   viewer: TaskViewer,
+  isReadable = taskReadableBy(prisma, viewer),
 ) => {
   const boardPlacement = await resolveProjectTaskDetailPlacement(prisma, task)
   const board = boardPlacement ? await loadEpicBoard(prisma, boardPlacement.boardId) : null
   const isEpic = task.type?.role === 'epic'
   const epicIds = [...(task.parentTaskId ? [task.parentTaskId] : []), ...(isEpic ? [task.id] : [])]
   const epics = board
-    ? await listEpicSummaries(prisma, board, epicIds, { isReadable: taskReadableBy(prisma, viewer) })
+    ? await listEpicSummaries(prisma, board, epicIds, { isReadable })
     : []
   const parent = epics.find((epic) => epic.id === task.parentTaskId) ?? null
   return {
@@ -211,13 +216,13 @@ export const getTaskDetail = async (
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
 ) => {
-  const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity)
+  const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
+  const isReadable = taskReadableBy(prisma, viewer)
+  const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, isReadable)
   if (!task) return null
   return {
     ...task,
-    ...(await describeTaskPlacement(prisma, task, {
-      organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-    })),
+    ...(await describeTaskPlacement(prisma, task, viewer, isReadable)),
   }
 }
 

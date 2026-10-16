@@ -32,7 +32,7 @@ databaseTest('bounded unread tails match exhaustive root cursors, including ties
   const messages: Prisma.MessageCreateManyInput[] = []
   for (const threadId of threads) for (let index = 0; index < 1000; index++) {
     const root = roots.filter((row) => row.threadId === threadId)[index % 10]!
-    messages.push({ id: randomUUID(), threadId, rootMessageId: index % 5 ? root.id : null,
+    messages.push({ id: randomUUID(), threadId, rootMessageId: index % 11 ? root.id : null,
       createdAt: at(index), content: 'Synthetic history', deletedAt: index % 29 === 0 ? at(index) : null,
       role: index % 19 === 0 || index % 23 === 0 ? 'system' : index % 17 === 0 ? 'user' : 'assistant',
       userId: index % 17 === 0 ? s.outsiderId : null,

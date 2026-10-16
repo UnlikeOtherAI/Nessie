@@ -45,7 +45,7 @@ export const seedDirectoryBoardPerformance = async (prisma: PrismaClient, count:
     sourceScopeId: revoked.id, sourceScopeType: 'project', grantedByUserId: s.insiderId, revokedAt: new Date(),
   } })
   const boardRow = await prisma.board.create({ data: {
-    organizationId: s.organizationId, projectId: s.projectId, name: 'Performance board', isDefault: true,
+    organizationId: s.organizationId, projectId: s.projectId, name: 'Performance board', isDefault: true, position: 0,
   } })
   await prisma.boardColumn.createMany({ data: ['todo', 'done'].map((category, position) => ({
     organizationId: s.organizationId, boardId: boardRow.id, category, name: category, position,
@@ -92,7 +92,7 @@ export const seedDirectoryBoardPerformance = async (prisma: PrismaClient, count:
   const expected = rows.filter((row) => [0, 2, 6, 9].includes(row.kind))
   return {
     ...s, adminId: admin.id, board, epicId: epic.id, grantId: grant.id, rows, expected,
-    secretProjectId: secret.id, foreignTeamId: otherTeam.id, epicTypeId: epicType.id,
+    secretProjectId: secret.id, foreignTeamId: otherTeam.id, foreignProjectId: otherProject.id, epicTypeId: epicType.id,
     viewer: (userId = s.outsiderId) => ({ organizationId: s.organizationId, teamId: s.teamId, userId, uoaIdentity: undefined }),
     cleanup: async () => {
       await prisma.organization.delete({ where: { id: s.organizationId } })
