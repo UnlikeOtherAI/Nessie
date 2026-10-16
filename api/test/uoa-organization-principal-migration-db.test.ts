@@ -334,7 +334,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   )
   const emptyOrganizationId = randomUUID()
   await successClient.query(`
-    INSERT INTO organizations (id, name, updated_at) VALUES ($1, 'Empty tenant', now())`, [emptyOrganizationId])
+    INSERT INTO organizations (id, name, updated_at) VALUES ($1, NULL, now())`, [emptyOrganizationId])
   await successClient.query(`
     UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
   [emptyOrganizationId, `uoa-org-empty-${suffix}`])
