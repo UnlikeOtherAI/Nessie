@@ -13,7 +13,7 @@ import { useAgentIdentityLookup } from '../../../../providers/AgentIdentityProvi
 import { CommsProviderMark } from '../CommsProviderMark'
 import { customerRecordSeed } from '../customer-avatar'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
-import { channelKey, evidenceChips, standingEndpoint } from './contact-presentation'
+import { channelKey, contactHomePath, evidenceChips, standingEndpoint } from './contact-presentation'
 
 type SuggestionRowProps = {
   /** Busy while this row's own answer is on its way. */
@@ -47,7 +47,7 @@ const ContactSide = ({ contact }: { contact: CommsContactSummary }) => {
       <div className="min-w-0">
         <Link
           className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"
-          to={`/comms/customers/${encodeURIComponent(contact.id)}`}
+          to={contactHomePath(contact)}
         >
           {contact.label}
         </Link>

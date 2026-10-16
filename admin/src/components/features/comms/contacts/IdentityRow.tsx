@@ -38,19 +38,24 @@ export const identityRecordPath = (identity: CommsContactIdentity, teamId: strin
  * that channel gave beside its key, the accounts it came through and when,
  * and the CRM record this one email or number is linked to. Link or Change
  * opens the link dialog; Unlink sits in the row's menu and acts at once,
- * because linking again undoes it. Identities are created by traffic.
+ * because linking again undoes it. Identities are created by traffic. On the
+ * person page every row is that person's, so the row neither names the record
+ * nor offers to move the address between contacts.
  */
 export const IdentityRow = ({
-  contactId, identity, linkStanding, onAssign, onMoveOut, only, revision, standing, teamId,
+  contactId, identity, linkStanding, onAssign, onMoveOut, only = false, revision, showLink = true, standing, teamId,
 }: {
   contactId: string
   identity: CommsContactIdentity
   /** Why the reader may not link this address, when they may not. */
   linkStanding: string | undefined
   onAssign: (identity: CommsContactIdentity) => void
-  onMoveOut: (identity: CommsContactIdentity) => void
+  /** Move to a new contact; absent where contacts are not what the page is about. */
+  onMoveOut?: (identity: CommsContactIdentity) => void
   /** The contact's only identity cannot leave it. */
-  only: boolean
+  only?: boolean
+  /** Whether the row names the record it is linked to. */
+  showLink?: boolean
   /** The contact revision this row was read at; Unlink is refused if it moved on. */
   revision: number
   /** Why the reader may not move this address out, when they may not. */
@@ -90,11 +95,29 @@ export const IdentityRow = ({
         ? t('assignment.changedElsewhere') : t('assignment.unlinkFailed'))
     }
   }
+  const items = [
+    ...(assignment ? [{
+      kind: 'item' as const,
+      id: 'unlink',
+      label: t('assignment.unlink'),
+      disabled: Boolean(linkStanding) || unlink.isPending,
+      disabledReason: linkStanding,
+      onSelect: () => void removeLink(),
+    }] : []),
+    ...(onMoveOut ? [{
+      kind: 'item' as const,
+      id: 'move-out',
+      label: t('contact.moveOut'),
+      disabled: Boolean(reason),
+      disabledReason: reason,
+      onSelect: () => onMoveOut(identity),
+    }] : []),
+  ]
   return (
     <Row
       leading={<CommsProviderMark provider={identity.provider} size={16} />}
       subtitle={<span className="block">
-        {recordPath ? (
+        {!showLink ? null : recordPath ? (
           <Link className="block whitespace-normal text-[color:var(--link)] hover:underline" to={recordPath}>
             {linkLabel}
           </Link>
@@ -117,42 +140,29 @@ export const IdentityRow = ({
             type="button">
             {t(assignment ? 'assignment.change' : 'assignment.assign')}
           </button>
-          <button
-            aria-expanded={menu.anchor !== null}
-            aria-haspopup="menu"
-            aria-label={t('contact.identityActions', { key })}
-            className="comms-icon-button"
-            onClick={(event) => menu.openFor(event.currentTarget)}
-            ref={button}
-            title={t('contact.identityActions', { key })}
-            type="button"
-          >
-            <Icon name="ellipsis" size="md" />
-          </button>
-          <ContextMenu
-            anchor={menu.anchor}
-            items={[
-              ...(assignment ? [{
-                kind: 'item' as const,
-                id: 'unlink',
-                label: t('assignment.unlink'),
-                disabled: Boolean(linkStanding) || unlink.isPending,
-                disabledReason: linkStanding,
-                onSelect: () => void removeLink(),
-              }] : []),
-              {
-                kind: 'item' as const,
-                id: 'move-out',
-                label: t('contact.moveOut'),
-                disabled: Boolean(reason),
-                disabledReason: reason,
-                onSelect: () => onMoveOut(identity),
-              },
-            ]}
-            label={t('contact.identityActions', { key })}
-            onClose={menu.close}
-            returnFocusRef={button}
-          />
+          {items.length ? (
+            <>
+              <button
+                aria-expanded={menu.anchor !== null}
+                aria-haspopup="menu"
+                aria-label={t('contact.identityActions', { key })}
+                className="comms-icon-button"
+                onClick={(event) => menu.openFor(event.currentTarget)}
+                ref={button}
+                title={t('contact.identityActions', { key })}
+                type="button"
+              >
+                <Icon name="ellipsis" size="md" />
+              </button>
+              <ContextMenu
+                anchor={menu.anchor}
+                items={items}
+                label={t('contact.identityActions', { key })}
+                onClose={menu.close}
+                returnFocusRef={button}
+              />
+            </>
+          ) : null}
         </>
       )}
     />
