@@ -1,7 +1,7 @@
 import { createReadQueryCache, purgeLegacyReadSnapshots } from '../lib/read-query-cache'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { createAdminQueryClient } from './QueryProvider'
-import { projectCachedRead } from './read-cache-policy'
+import { deniedReadFamilies, projectCachedRead } from './read-cache-policy'
 
 /** One generation owns its cache, including every outstanding optimistic mutation. */
 export const createTeamQueryState = () => {
@@ -11,6 +11,7 @@ export const createTeamQueryState = () => {
   const cache = createReadQueryCache({
     queryClient: client,
     project: projectCachedRead,
+    deniedFamilies: deniedReadFamilies,
     storage: () => ({
       getItem: (key) => {
         const scoped = scopedContentStorageKey(key, context)

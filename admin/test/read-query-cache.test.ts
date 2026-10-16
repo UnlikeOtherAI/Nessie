@@ -165,7 +165,8 @@ test('server denial removes stale content and its disk copy; a network failure p
     }))
     assert.equal(queryClient.getQueryData(projectKeys.all) !== undefined, status === 500)
     cache.stop()
-    assert.equal(JSON.parse(storage.getItem(READ_CACHE_KEY)!).entries.length, status === 500 ? 1 : 0)
+    const raw = storage.getItem(READ_CACHE_KEY)
+    assert.equal(raw ? JSON.parse(raw).entries.length : 0, status === 500 ? 1 : 0)
     queryClient.clear()
   }
 })

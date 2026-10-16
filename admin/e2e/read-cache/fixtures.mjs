@@ -151,7 +151,9 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0,
     })
     if (path === '/api/threads/activity') return json({ hasMore: false, items: [], unreadTotal: 0 })
+    if (path === '/api/threads/activity/summary') return json({ unreadTotal: 0 })
     if (path === '/api/direct-messages/unread') return json({ items: [] })
+    if (path === '/api/direct-messages/unread/summary') return json({ unreadTotal: 0 })
     if (path === '/api/personal-assistant' || path === '/api/organizations/current') return json(null)
     if (path === '/api/voice/capability') return json({ available: false })
     if (path === '/api/users') return json([

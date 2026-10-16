@@ -3,7 +3,7 @@ import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { agentKeys } from '../src/facades/agents/keys'
 import { projectKeys } from '../src/facades/projects/keys'
-import { projectCachedRead } from '../src/providers/read-cache-policy'
+import { deniedReadFamilies, projectCachedRead } from '../src/providers/read-cache-policy'
 import {
   createReadQueryCache, purgeLegacyReadSnapshots, READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_VERSION,
 } from '../src/lib/read-query-cache'
@@ -21,7 +21,7 @@ const harness = () => {
     removeItem: (key: string) => { values.delete(key) } }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   const cache = createReadQueryCache({ queryClient: client, storage: () => storage,
-    project: projectCachedRead, now: () => now })
+    project: projectCachedRead, deniedFamilies: deniedReadFamilies, now: () => now })
   cache.activate('opaque-authority'); cache.start()
   return { client, cache, values, storage, writes: () => writes, advance: (by: number) => { now += by },
     put: (name = 'Delivery') => client.setQueryData(projectKeys.all, [{ ...product, name }], { updatedAt: now }) }
@@ -101,6 +101,34 @@ test('scope replacement cancels old reads and cannot re-save the old generation'
     h.put('New team product'); h.cache.flush()
     assert(h.values.get(READ_CACHE_KEY)?.includes('replacement-authority'))
   } finally { h.cache.stop(); h.client.clear() }
+})
+
+test('denial removes the disk file during a pending mutation, including parameterized parents', async () => {
+  for (const status of [401, 403, 404, 500]) {
+    const h = harness()
+    let release!: () => void
+    const barrier = new Promise<void>((done) => { release = done })
+    try {
+      h.client.setQueryData(agentKeys.menu('visible'), [
+        { id: product.id, name: 'CTO', role: 'Assistant', channelIds: [] },
+      ], { updatedAt: NOW })
+      h.cache.flush()
+      const mutation = h.client.getMutationCache().build(h.client, { mutationFn: () => barrier })
+      const pending = mutation.execute(undefined)
+      await Promise.resolve()
+      await assert.rejects(h.client.fetchQuery({ queryKey: [...agentKeys.all, 'list', '{}', null, 'forward', 25],
+        queryFn: () => Promise.reject(Object.assign(new Error('Refused'), { status })) }))
+      assert.equal(h.values.has(READ_CACHE_KEY), status === 500,
+        'known-refused bytes cannot survive until mutation settlement')
+      const immediate = new QueryClient()
+      const restored = createReadQueryCache({ queryClient: immediate, storage: () => h.storage,
+        project: projectCachedRead, deniedFamilies: deniedReadFamilies, now: () => NOW })
+      restored.activate('opaque-authority')
+      assert.equal(Boolean(immediate.getQueryData(agentKeys.menu('visible'))), status === 500)
+      restored.clear(); immediate.clear()
+      release(); await pending
+    } finally { release(); h.cache.stop(); h.client.clear() }
+  }
 })
 
 test('old versions never revive, and current files are sanitized synchronously', () => {

@@ -31,10 +31,11 @@ type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 type Projection = { json: string; updatedAt: number }
 
 /** A bounded disk projection of selected React Query reads, never authority. */
-export const createReadQueryCache = ({ queryClient, storage, project, now = Date.now }: {
+export const createReadQueryCache = ({ queryClient, storage, project, deniedFamilies, now = Date.now }: {
   queryClient: QueryClient
   storage: () => Store
   project: (key: QueryKey, data: unknown) => unknown | undefined
+  deniedFamilies?: (key: QueryKey) => QueryKey[]
   now?: () => number
 }) => {
   let scope: string | null = null
@@ -106,8 +107,12 @@ export const createReadQueryCache = ({ queryClient, storage, project, now = Date
         if (status === 401 || status === 403 || status === 404) {
           // A refused canonical family also clears its display projections.
           // A 401 ends all saved reads; narrower refusals stay in their family.
+          const families = deniedFamilies?.(event.query.queryKey) ?? [event.query.queryKey]
           const queries = status === 401 ? queryClient.getQueryCache().getAll()
-            : queryClient.getQueryCache().findAll({ queryKey: event.query.queryKey })
+            : families.flatMap((queryKey) => queryClient.getQueryCache().findAll({ queryKey }))
+          // A known-refused file cannot wait for an unrelated pending mutation.
+          // Discard it synchronously; only the replacement write is deferred.
+          remove()
           for (const query of queries) {
             if (query.state.data !== undefined) query.setState({ data: undefined, dataUpdatedAt: 0 })
           }
