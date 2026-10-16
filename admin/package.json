@@ -248,6 +248,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",
+    "@nessie/website-chat": "workspace:*",
     "@nessie/spreadsheet": "workspace:*",
     "@puckeditor/core": "0.23.0",
     "@sentry/browser": "11.0.0",
