@@ -5,18 +5,31 @@ import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import type { UserRecord } from '../contracts/users-presence.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
 
+export class UoaIdentityMappingError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'UoaIdentityMappingError'
+  }
+}
+
 const mapUserRecord = (record: {
   avatarUrl: string | null
   avatarAttachmentId: string | null
   channelMembers: Array<{ channelId: string }>
   createdAt: Date
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
   organizationMembers: Array<{ role: string; deactivatedAt?: Date | null }>
   statuses: StatusWithRelations[]
   updatedAt: Date
-}): UserRecord => ({
+}): UserRecord => {
+  if (!record.email || !record.displayName) {
+    throw new UoaIdentityMappingError(
+      'A local people view cannot read a UOA-owned profile from User columns',
+    )
+  }
+  return ({
   id: parseUserId(record.id),
   email: record.email,
   displayName: record.displayName,
@@ -28,7 +41,8 @@ const mapUserRecord = (record: {
   avatarAttachmentId: record.avatarAttachmentId ?? undefined,
   createdAt: record.createdAt.toISOString(),
   updatedAt: record.updatedAt.toISOString(),
-})
+  })
+}
 
 const sessionUserInclude = {
   organizationMembers: {
@@ -131,13 +145,6 @@ export const toMemberDirectoryView = (
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     }))
-}
-
-export class UoaIdentityMappingError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'UoaIdentityMappingError'
-  }
 }
 
 /**
@@ -314,6 +321,10 @@ export const createUserForOrganization = async (
           include: { schedules: true, rules: true },
         },
       },
+    })
+
+    await transaction.organizationPrincipal.create({
+      data: { organizationId: input.organizationId, userId },
     })
 
     await transaction.organizationMember.create({

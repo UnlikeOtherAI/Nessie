@@ -4,38 +4,20 @@ import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
 import { seedDefaultPolicies } from './policy-seed.js'
-import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
 import { projectUoaRoles, type UoaRoleClaims } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
-// Local principal resolution for SSO logins. UOA principals are keyed by the
-// stable UOA subject (`User.uoaSub`); email is only a one-time adoption bridge
-// for rows created before the subject column existed (or seeded by the
-// SSO-first bootstrap). Generic OIDC providers keep email keying unchanged.
-
-export class UoaSubjectConflictError extends Error {
-  constructor() {
-    super(
-      'This email address belongs to a Nessie account bound to a different '
-      + 'UnlikeOtherAI identity. An operator must resolve the conflict before '
-      + 'this sign-in can continue.',
-    )
-    this.name = 'UoaSubjectConflictError'
-  }
-}
+// Local product-principal resolution for SSO logins. UOA principals are keyed
+// only by the stable UOA subject (`User.uoaSub`). Generic OIDC providers keep
+// their local email-based identity behaviour.
 
 export type PrincipalIdentityInput = {
   avatarUrl?: string
-  // What the provider asserted, if anything. A row created without one is named
-  // by its email address until the provider supplies a name — Nessie does not
-  // manufacture one (see `identity-display.ts`).
   displayName?: string
   email: string
   uoaSub?: string
 }
 
-// A brand-new row still needs a value in the non-null column. The email address
-// is the honest placeholder: it is what we actually know about the person.
 const initialDisplayName = (input: PrincipalIdentityInput): string =>
   input.displayName?.trim() || input.email
 
@@ -50,13 +32,10 @@ export const findExistingPrincipal = async (
   input: { email: string; uoaSub?: string },
 ): Promise<{ id: string } | null> => {
   if (input.uoaSub) {
-    const bySubject = await reader.user.findUnique({
+    return reader.user.findUnique({
       where: { uoaSub: input.uoaSub },
       select: { id: true },
     })
-    if (bySubject) {
-      return bySubject
-    }
   }
   return reader.user.findUnique({
     where: { email: input.email },
@@ -64,12 +43,8 @@ export const findExistingPrincipal = async (
   })
 }
 
-// Resolve-or-create the principal row. UOA path: subject first; on a miss, a
-// ONE-TIME adoption claims an email row only while it is unbound
-// (`uoaSub IS NULL`). An email row bound to a DIFFERENT subject fails the
-// login closed — matching by email alone is the account-takeover vector
-// documented in external-auth.ts, so the conflict is never resolved by taking
-// the row over or by creating a duplicate (email stays unique).
+// Resolve-or-create the product principal. The UOA path never joins by email:
+// UOA's stable subject is the only durable identity reference.
 const resolvePrincipalUser = async (
   transaction: Prisma.TransactionClient,
   input: PrincipalIdentityInput,
@@ -96,28 +71,8 @@ const resolvePrincipalUser = async (
   if (bySubject) {
     return bySubject
   }
-  const byEmail = await transaction.user.findUnique({
-    where: { email: input.email },
-    select: { id: true, uoaSub: true },
-  })
-  if (byEmail) {
-    if (byEmail.uoaSub !== null) {
-      throw new UoaSubjectConflictError()
-    }
-    // Adoption: claim the pre-subject row. Serialized by the subject + email
-    // advisory locks held by the enclosing transaction, so no conditional
-    // update is needed — no competing claim can interleave.
-    await transaction.user.update({
-      where: { id: byEmail.id },
-      data: { uoaSub: input.uoaSub },
-    })
-    return { id: byEmail.id }
-  }
   return transaction.user.create({
     data: {
-      avatarUrl: input.avatarUrl,
-      displayName: initialDisplayName(input),
-      email: input.email,
       uoaSub: input.uoaSub,
     },
     select: { id: true },
@@ -222,7 +177,17 @@ export const readOrgRole = async (
   prisma: Prisma.TransactionClient,
   organizationId: string,
   userId: string,
+  uoaRole?: MemberRole | null,
 ): Promise<MemberRole> => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId },
+    select: { externalOrgId: true },
+  })
+  if (organization?.externalOrgId) {
+    // The token's role is a presentation hint only; request admission replaces
+    // it with UOA's live /org/me verdict before any product authorization.
+    return uoaRole ?? 'member'
+  }
   const member = await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true },
@@ -282,12 +247,14 @@ export const ensureTeamPrincipal = async (
   }
   await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
   const user = await resolvePrincipalUser(transaction, input)
-  // The profile columns are a mirror of the provider's claims, not a Nessie
-  // record: re-sync them from this exchange's verified assertions so a rename
-  // or a new picture in UOA propagates instead of being frozen at provisioning.
-  await syncProfileMirrorFromClaims(transaction, user.id, {
-    avatarUrl: input.avatarUrl,
-    displayName: input.displayName,
+  await transaction.organizationPrincipal.upsert({
+    where: { organizationId_userId: { organizationId: input.organizationId, userId: user.id } },
+    update: {},
+    create: {
+      organizationId: input.organizationId,
+      userId: user.id,
+      uoaSub: input.uoaSub ?? null,
+    },
   })
   const firstOrgMember = input.externalOrgId
     ? await isFirstOrganizationMember(transaction, input.organizationId)
@@ -326,6 +293,6 @@ export const ensureTeamPrincipal = async (
   }
   return {
     id: user.id,
-    orgRole: await readOrgRole(transaction, input.organizationId, user.id),
+    orgRole: await readOrgRole(transaction, input.organizationId, user.id, input.claims.orgRole),
   }
 }, AUTH_LOCK_TRANSACTION_OPTIONS)

@@ -1332,28 +1332,17 @@ model User {
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  email                                 String                                 @unique
-  // Stable UnlikeOtherAI subject (`sub`) — THE principal key for UOA SSO
-  // resolution. Nullable: local/password accounts and generic OIDC principals
-  // never carry one, and a UOA row whose backfill was ambiguous stays NULL
-  // until the next login adopts it (or fails closed on a conflict). Email
-  // remains unique but is no longer an identity join key on the UOA path.
+  /// Local-auth / non-UOA OIDC address. Null for UOA principals: their email
+  /// is resolved from UOA on each bounded identity-directory read.
+  email                                 String?                                @unique
+  // Stable UnlikeOtherAI subject (`sub`) — the only durable UOA identity key.
+  // Null for local/password accounts and generic OIDC principals. Bound-mode
+  // migrations stop on an ambiguous subject; login never adopts by email.
   uoaSub                                String?                                @unique @map("uoa_sub")
-  // NON-AUTHORITATIVE MIRROR of the identity provider's profile. UOA owns the
-  // profile of every SSO principal; these columns exist only so a name and a
-  // picture can be rendered without a round trip per row, and they are re-synced
-  // from the provider's verified claims at login, team switch, and session
-  // refresh (`api/src/services/uoa-profile-mirror.ts`). Nothing manufactures a
-  // value: a row the provider has not named carries its email address until it
-  // does. Dropping the columns for UOA deployments is Phase 3's later step (see
-  // docs/plans/2026-08-14-uoa-sso-gap-analysis.md).
-  displayName                           String                                 @map("display_name")
+  /// Local-auth / non-UOA OIDC profile. Null for UOA principals.
+  displayName                           String?                                @map("display_name")
   passwordHash                          String?                                @map("password_hash")
-  // Provider-supplied avatar (e.g. the Google OIDC `picture` claim) — part of the
-  // same mirror. `avatarAttachmentId` is a locally uploaded picture, reachable
-  // only in deployments with no UOA (a UOA session's `PATCH /api/auth/me/avatar`
-  // is refused and its picture lives in UOA). Client precedence: UOA relay >
-  // local attachment > this > initials.
+  // Local-auth / non-UOA OIDC profile data; UOA profiles are read from UOA.
   avatarUrl                             String?                                @map("avatar_url")
   avatarAttachmentId                    String?                                @map("avatar_attachment_id") @db.Uuid
   pronouns                              String?
@@ -1372,6 +1361,7 @@ model User {
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   organizationMembers                   OrganizationMember[]
+  organizationPrincipals                 OrganizationPrincipal[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
   channelMembers                        ChannelMember[]
@@ -1701,6 +1691,7 @@ model Organization {
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   logoAttachment                        Attachment?                            @relation("OrganizationLogo", fields: [logoAttachmentId], references: [id], onDelete: SetNull)
   members                               OrganizationMember[]
+  principals                            OrganizationPrincipal[]
   projects                              Project[]
   channels                              Channel[]
   thoughts                              Thought[]
@@ -2055,6 +2046,25 @@ model OrganizationMember {
 
   @@unique([organizationId, userId])
   @@map("organization_members")
+}
+
+/// A stable product-attribution reference, not a membership or authorization
+/// row. In a UOA-bound organisation `uoaSub` is the immutable upstream subject;
+/// in an unbound local organisation `uoaSub` is null and `userId` identifies
+/// the local principal. This row intentionally carries no profile, role,
+/// activation or membership state. Its existence never grants access.
+model OrganizationPrincipal {
+  id               String       @id @default(uuid()) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  userId           String       @map("user_id") @db.Uuid
+  uoaSub           String?      @map("uoa_sub")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId], map: "organization_principals_org_user_key")
+  @@unique([organizationId, uoaSub], map: "organization_principals_org_uoa_sub_key")
+  @@map("organization_principals")
 }
 
 model Project {
