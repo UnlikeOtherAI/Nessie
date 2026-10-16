@@ -11,6 +11,10 @@ const OTHER_USER_ID = '00000000-0000-4000-8000-000000000004'
 
 const makeContext = (basisScopes: Array<{ scopeId: string; scopeType: string }>) => {
   const createdReactions: unknown[] = []
+  const published: unknown[] = []
+  const reaction = { id: '00000000-0000-4000-8000-000000000011',
+    messageId: '00000000-0000-4000-8000-000000000007', agentId: '00000000-0000-4000-8000-000000000005',
+    userId: null, onBehalfOfUserId: VIEWER_ID, emoji: '👀', createdAt: new Date() }
   const context = {
     agentId: '00000000-0000-4000-8000-000000000005',
     agentKind: 'shared',
@@ -59,7 +63,8 @@ const makeContext = (basisScopes: Array<{ scopeId: string; scopeType: string }>)
           agentId: '00000000-0000-4000-8000-000000000006',
           basisScopes,
           id: '00000000-0000-4000-8000-000000000007',
-          thread: { channelId: CHANNEL_ID },
+          thread: { channelId: CHANNEL_ID, channel: { id: CHANNEL_ID,
+            organizationId: ORGANIZATION_ID, systemChannelType: null } },
           threadId: '00000000-0000-4000-8000-000000000008',
         }),
       },
@@ -69,6 +74,8 @@ const makeContext = (basisScopes: Array<{ scopeId: string; scopeType: string }>)
           return { count: data.length }
         },
         deleteMany: async () => ({ count: 0 }),
+        findFirstOrThrow: async () => reaction,
+        findMany: async () => [reaction],
       },
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findFirst: async () => ({ id: 'membership' }) },
@@ -77,18 +84,20 @@ const makeContext = (basisScopes: Array<{ scopeId: string; scopeType: string }>)
       scopeDisclosureGrant: { findMany: async () => [] },
       teamMember: { findMany: async () => [] },
     },
-    realtimeTransport: {},
+    realtimeTransport: { publishWs: async (...args: unknown[]) => { published.push(args) },
+      publishSse: async (...args: unknown[]) => { published.push(args) } },
     run: {
       id: '00000000-0000-4000-8000-000000000009',
       messageId: '00000000-0000-4000-8000-000000000010',
       threadId: '00000000-0000-4000-8000-000000000008',
+      principalUserId: VIEWER_ID,
     },
   } as unknown as BuiltinToolRuntimeContext
-  return { context, createdReactions }
+  return { context, createdReactions, published }
 }
 
 test('react refuses a basis-restricted message despite accessible channel reach', async () => {
-  const { context, createdReactions } = makeContext([
+  const { context, createdReactions, published } = makeContext([
     { scopeId: OTHER_USER_ID, scopeType: 'user' },
   ])
 
@@ -97,10 +106,11 @@ test('react refuses a basis-restricted message despite accessible channel reach'
     /Message not found in a conversation this agent can see/,
   )
   assert.deepEqual(createdReactions, [])
+  assert.deepEqual(published, [])
 })
 
 test('react preserves the unrestricted message outcome', async () => {
-  const { context, createdReactions } = makeContext([])
+  const { context, createdReactions, published } = makeContext([])
 
   const result = await runReactTool(context, {
     emoji: '👀',
@@ -109,6 +119,7 @@ test('react preserves the unrestricted message outcome', async () => {
 
   assert.equal(result.toolName, 'react')
   assert.equal(createdReactions.length, 1)
+  assert.equal(published.length, 2, 'the committed reaction reaches SSE and WS readers')
 })
 
 test('unattended mail does not publish a reaction before its notification decision', async () => {
@@ -119,4 +130,34 @@ test('unattended mail does not publish a reaction before its notification decisi
   })
   assert.equal(result.toolName, 'react')
   assert.deepEqual(createdReactions, [])
+})
+
+test('a reaction write failure publishes nothing', async (t) => {
+  const { context, published } = makeContext([])
+  t.mock.method(context.prisma.messageReaction, 'createMany', async () => { throw new Error('write failed') })
+  await assert.rejects(runReactTool(context, {
+    emoji: '👀', messageId: '00000000-0000-4000-8000-000000000007',
+  }), /write failed/)
+  assert.deepEqual(published, [])
+})
+
+test('reaction removal selects the acting principal and announces only the removed row ids', async (t) => {
+  const { context, published } = makeContext([])
+  let lookup: unknown
+  let deletion: unknown
+  t.mock.method(context.prisma.messageReaction, 'findMany', async (args: unknown) => {
+    lookup = args
+    return [{ id: '00000000-0000-4000-8000-000000000011',
+      messageId: '00000000-0000-4000-8000-000000000007', agentId: context.agentId, userId: null,
+      onBehalfOfUserId: VIEWER_ID, emoji: '👀', createdAt: new Date() }]
+  })
+  t.mock.method(context.prisma.messageReaction, 'deleteMany', async (args: unknown) => {
+    deletion = args
+    return { count: 1 }
+  })
+  await runReactTool(context, { emoji: '👀', messageId: '00000000-0000-4000-8000-000000000007', remove: true })
+  assert.ok(JSON.stringify(lookup).includes(VIEWER_ID))
+  assert.deepEqual(deletion, { where: { id: { in: ['00000000-0000-4000-8000-000000000011'] } } })
+  assert.equal(published.length, 2)
+  assert.ok(JSON.stringify(published).includes('"operation":"remove"'))
 })

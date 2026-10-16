@@ -16,6 +16,10 @@ import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { refreshThreadMessage } from '../threads/message-updates'
 import {
   subscribeAgentActivity,
   type ActivityScope,
@@ -46,6 +50,8 @@ export const useAgentRealtime = (input: {
   threadId?: string
 }): AgentActivityRealtimeState => {
   const queryClient = useQueryClient()
+  const apiClient = useApiClient()
+  const contentContext = useTeamContentContext()
   const { me, token } = useAuthSession()
   const [connectionState, setConnectionState] = useState<RealtimeConnectionState>('disconnected')
   const [records, setRecords] = useState<Record<string, AgentRealtimeRecord>>({})
@@ -313,15 +319,12 @@ export const useAgentRealtime = (input: {
     }
 
 
-    // A message changed in place, or its disclosure grant changed. Both are
-    // content-free events: refetching the open thread applies the current
-    // reader entitlement without making a grant look like new activity.
-    if (message.event === 'message.updated' || message.event === 'message.disclosure.changed') {
-      if (message.data.threadId === threadIdRef.current) {
-        void queryClient.invalidateQueries({
-          queryKey: threadKeys.messages(message.data.threadId),
-        })
-      }
+    // These ids name one changed row, never content or an entitlement. Fetch
+    // its canonical record and patch loaded pages where it already stands.
+    if (message.event === 'message.updated' || message.event === 'message.disclosure.changed'
+      || message.event === 'message.deleted') {
+      void refreshThreadMessage(queryClient, apiClient, message.data.threadId, message.data.messageId,
+        () => isCurrentTeamContent(contentContext))
       return
     }
 
@@ -341,7 +344,7 @@ export const useAgentRealtime = (input: {
       })
       return
     }
-  }, [invalidateAgentCaches, queryClient])
+  }, [apiClient, contentContext, invalidateAgentCaches, queryClient])
 
   // Read through a ref so a screen may rebuild its cache handler every render
   // without churning the shared socket's subscriber list.

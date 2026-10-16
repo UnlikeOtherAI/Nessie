@@ -1,8 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { TicketWorkThreadEventSchema, type UoaSessionIdentity } from '@nessie/schemas'
+import { liveEntitlementsMatchReader, resolveLiveEntitlements } from '@nessie/runtime'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
-import { loadAttachmentCounts, projectMessageRecords, soleReaderChannelSelect } from './message-record-projection.js'
+import {
+  loadAttachmentCounts, mapMessageRecordWithAttachments, projectMessageRecords, soleReaderChannelSelect,
+} from './message-record-projection.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
+import type { MessageDisclosureReadAuthority } from './message-disclosure-read-model.js'
 
 export { loadAttachmentCounts, mapMessageRecord, mapMessageRecordWithAttachments } from './message-record-projection.js'
 
@@ -22,6 +26,42 @@ export { loadAttachmentCounts, mapMessageRecord, mapMessageRecordWithAttachments
 
 export { messageInclude }
 export type { MessageWithReactions }
+
+/** The existing admitted single-message read, with the history owner's root badge. */
+export const readThreadMessageForViewer = async (
+  prisma: PrismaClient,
+  input: {
+    threadId: string
+    messageId: string
+    viewer: NonNullable<Parameters<typeof mapMessageRecordWithAttachments>[2]>
+  } & Pick<MessageDisclosureReadAuthority, 'uoaReadScope' | 'uoaEntitlementsDeps'>,
+) => {
+  const liveEntitlements = await resolveLiveEntitlements(prisma, {
+    organizationId: input.viewer.organizationId, userId: input.viewer.userId,
+    uoaIdentity: input.viewer.uoaIdentity, uoaReadScope: input.uoaReadScope,
+  }, input.uoaEntitlementsDeps)
+  if (!liveEntitlementsMatchReader(liveEntitlements, input.viewer.organizationId,
+    input.viewer.userId, input.viewer.teamId)) return null
+  const message = await prisma.message.findFirst({
+    where: { id: input.messageId, threadId: input.threadId, role: { not: 'system' } },
+    include: messageInclude,
+  })
+  if (!message) return null
+  const followRootId = message.rootMessageId ?? message.id
+  const [follow, record, unreadReplies] = await Promise.all([
+    prisma.messageThreadFollow.findUnique({
+      where: { rootMessageId_userId: { rootMessageId: followRootId, userId: input.viewer.userId } },
+      select: { rootMessageId: true },
+    }),
+    mapMessageRecordWithAttachments(prisma, message, { ...input.viewer, liveEntitlements }),
+    !message.rootMessageId && message.replyCount > 0
+      ? loadUnreadReplyCounts(prisma, [message.id], input.viewer.userId)
+      : Promise.resolve(new Map<string, number>()),
+  ])
+  return { message: { ...record,
+    ...(!message.rootMessageId ? { unreadReplyCount: unreadReplies.get(message.id) ?? 0 } : {}) },
+    viewerFollowing: follow !== null }
+}
 
 /**
  * The `system` rows a thread feed does show: a ticket work thread's compact
