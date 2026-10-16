@@ -8,7 +8,8 @@ export const ProductSurfaceDirectoryEntrySchema = IntegratedProductResponseSchem
 }).extend({
   accountLink: IntegratedProductResponseSchema.shape.accountLink.unwrap().pick({ status: true }).nullable(),
   teamEnablement: IntegratedProductResponseSchema.shape.teamEnablement.unwrap().pick({ enabled: true }).nullable(),
-  mcpInstallation: IntegratedProductResponseSchema.shape.mcpInstallation.unwrap().pick({ lifecycleState: true }).nullable(),
+  mcpInstallation: IntegratedProductResponseSchema.shape.mcpInstallation.unwrap()
+    .pick({ lifecycleState: true }).nullable(),
   surfaces: ProductSurfaceSchema.array(),
 })
 export type ProductSurfaceDirectoryEntry = z.infer<typeof ProductSurfaceDirectoryEntrySchema>
