@@ -77,6 +77,7 @@ test('loadRunContext resolves channel bindings once', async () => {
 
   assert.deepEqual(context?.boundAgentIds, ['agent-1', 'agent-2'])
   assert.equal(context?.commsConversationId, 'comms-conversation-1', 'a Clients agent thread knows its conversation')
+  assert.equal(context?.websiteChatAnswerSpaceIds, null, 'only a customer\'s wake can be a website visitor\'s')
   assert.deepEqual(bindingQueries, [{
     select: { agentId: true },
     where: { channelId: 'channel-1' },

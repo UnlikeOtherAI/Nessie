@@ -132,7 +132,8 @@ export const loadRunContext = async (
   ])
   // A website visitor's wake is fenced to its channel's folders before any tool resolves.
   const websiteChatAnswerSpaceIds = await loadWebsiteChatRunAnswerSpaceIds(prisma, {
-    conversationId: commsConversationId, clientsReply: isClientsReplyRun(payload.actorContext),
+    conversationId: commsConversationId,
+    clientsReply: payload.actorContext ? isClientsReplyRun(payload.actorContext) : false,
   })
   const agent = run.agent
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
