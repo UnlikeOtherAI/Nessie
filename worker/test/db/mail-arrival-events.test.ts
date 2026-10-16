@@ -5,11 +5,15 @@ import { clearConnectors, registerConnector, sealSecret, type CommunicationsConn
 import { renewCommsSubscriptions } from '../../src/control/comms-subscriptions.js'
 import { PrismaClient } from '@prisma/client'
 import { claimCommsSync, releaseCommsSync } from '../../src/control/comms-sync-claim.js'
-import { recordMailboxStatus } from '../../src/control/mail-arrival-events.js'
+import { mailboxEventEligibility, recordMailboxStatus } from '../../src/control/mail-arrival-events.js'
 import { processCommsWebhookJob } from '../../src/control/comms-webhook.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('mail signals are leased, deduplicated, scoped, revocable, and independent of reconciliation', async (t) => {
+  assert.deepEqual(mailboxEventEligibility.OR, [
+    { ownerUserId: { not: null } },
+    { ownerUserId: null, teamId: { not: null } },
+  ], 'the candidate query leaves identity authority to the live entitlement check')
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const user = await prisma.user.create({ data: { email: `events-${suffix}@example.test`, displayName: 'Events' } })

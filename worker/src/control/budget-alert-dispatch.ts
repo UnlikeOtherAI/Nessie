@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import { listNotificationOrganizationAdmins, type NotificationRecipientDeps } from '@nessie/team-admin'
 import { budgetPeriodLabel, budgetScopeLabel, formatBudgetSpend, formatPushCopy } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -32,7 +33,9 @@ import {
 
 /** Minimal Prisma surface this handler touches — keeps tests light. */
 export type BudgetAlertDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'budgetAlert' | 'organizationMember' | 'user' | 'userAlert'>
+  Pick<PrismaClient,
+    'budgetAlert' | 'organization' | 'organizationMember' | 'organizationPrincipal' | 'team' | 'teamMember'
+    | 'user' | 'userAlert'>
 
 export type BudgetAlertDispatchDeps = {
   prisma: BudgetAlertDispatchPrisma
@@ -46,6 +49,7 @@ export type BudgetAlertDispatchDeps = {
   now?: () => Date
   /** Retry backoff injection; tests pass zero to stay fast. */
   retryDelayMs?: (completedAttempt: number) => number
+  notificationRoster?: NotificationRecipientDeps
 }
 
 /**
@@ -57,17 +61,12 @@ export type BudgetAlertDispatchDeps = {
 const resolveRecipientUserIds = async (
   prisma: BudgetAlertDispatchPrisma,
   payload: BudgetAlertDispatchJobPayload,
-): Promise<string[]> => {
-  const orgMembers = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: payload.organizationId,
-      deactivatedAt: null,
-      role: { in: ['owner', 'admin'] },
-    },
-    select: { userId: true },
-  })
-  return orgMembers.map((member) => member.userId)
-}
+  notificationRoster: NotificationRecipientDeps = {},
+): Promise<string[]> => listNotificationOrganizationAdmins(
+  prisma,
+  { organizationId: payload.organizationId },
+  notificationRoster,
+)
 
 const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
   const scope = budgetScopeLabel(locale, payload.scopeType, payload.scopeName ?? '')
@@ -154,7 +153,7 @@ export const handleBudgetAlertDispatch = async (
   const retryDelayMs = deps.retryDelayMs ?? defaultPushRetryDelayMs
   const webPushEnabled = Boolean(deps.webPush)
 
-  const candidateIds = await resolveRecipientUserIds(deps.prisma, payload)
+  const candidateIds = await resolveRecipientUserIds(deps.prisma, payload, deps.notificationRoster)
   if (candidateIds.length === 0) {
     return summary
   }

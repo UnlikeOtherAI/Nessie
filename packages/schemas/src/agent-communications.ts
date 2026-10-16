@@ -2,6 +2,7 @@ import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from './ids.js'
 import { TimestampSchema } from './schema-primitives.js'
+import { ChannelDefaultTitleKindSchema } from './team-records.js'
 
 export const AgentCommunicationParticipantSchema = z.object({
   id: AgentIdSchema,
@@ -21,7 +22,7 @@ export const AgentCommunicationSummarySchema = z.object({
   channel: z.object({
     id: ChannelIdSchema,
     label: z.string(),
-    defaultTitleKind: z.enum(['direct_message', 'group_conversation']).nullable().optional(),
+    defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().optional(),
   }),
 })
 export type AgentCommunicationSummary = z.infer<typeof AgentCommunicationSummarySchema>

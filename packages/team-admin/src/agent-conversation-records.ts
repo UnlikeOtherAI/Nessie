@@ -5,6 +5,7 @@ import {
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
+  ChannelDefaultTitleKindSchema,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
   parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
@@ -369,7 +370,7 @@ export const buildConversationRecords = async (
       channel: {
         id: parseChannelId(row.channel.id),
         label: row.channel.label,
-        defaultTitleKind: row.channel.defaultTitleKind ?? null,
+        defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(row.channel.defaultTitleKind ?? null),
         type: row.channel.type,
         systemChannelType: row.channel.systemChannelType ?? null,
         projectName: row.channel.type === 'dm' || project.channelRoot ? null : project.name,

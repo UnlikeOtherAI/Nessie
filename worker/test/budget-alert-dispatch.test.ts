@@ -50,6 +50,9 @@ type FakeState = {
   alerts?: WrittenAlert[]
   // No APNs/FCM credentials and no Web Push: nothing can be pushed.
   noPushCredentials?: boolean
+  externalOrgId?: string | null
+  principals?: Array<{ userId: string; uoaSub: string }>
+  localMembershipReads?: number
   orgMembers: OrgMember[]
   teamMembers: ScopeMember[]
   projectMembers: ScopeMember[]
@@ -76,6 +79,13 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
           && marker.kind === key.kind
           && marker.periodStart.getTime() === key.periodStart.getTime()) ?? null
       },
+    },
+    organization: {
+      findUnique: async () => ({ externalOrgId: state.externalOrgId ?? null }),
+    },
+    organizationPrincipal: {
+      findMany: async ({ where }: { where: { uoaSub: { in: string[] } } }) =>
+        (state.principals ?? []).filter(({ uoaSub }) => where.uoaSub.in.includes(uoaSub)),
     },
     userAlert: {
       // Mirrors `skipDuplicates` over the (user_id, event_key) unique index.
@@ -113,10 +123,12 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
         where,
       }: {
         where: { deactivatedAt: null; role: { in: string[] } }
-      }) =>
-        state.orgMembers
+      }) => {
+        state.localMembershipReads = (state.localMembershipReads ?? 0) + 1
+        return state.orgMembers
           .filter((m) => m.deactivatedAt === null && where.role.in.includes(m.role))
-          .map((m) => ({ userId: m.userId })),
+          .map((m) => ({ userId: m.userId }))
+      },
     },
     teamMember: {
       findMany: async ({ where }: { where: { role: { in: string[] } } }) =>
@@ -274,6 +286,45 @@ test('org-scoped budget notifies owners and admins', async () => {
   )
 
   assert.deepEqual(apnsCalls.map((c) => c.token).sort(), ['device-admin-1', 'device-owner-1'])
+})
+
+test('bound budget alerts use active UOA admins and never read local admin rows', async () => {
+  const state = ownersState({
+    externalOrgId: 'uoa-org-1',
+    orgMembers: [{ userId: 'stale-local-admin', role: 'owner', deactivatedAt: null }],
+    principals: [{ userId: 'live-admin', uoaSub: 'uoa-live-admin' }],
+    users: [{ id: 'live-admin', preferences: null }],
+    noPushCredentials: true,
+  })
+  const prisma = makeFakePrisma(state)
+
+  await handleBudgetAlertDispatch({
+    prisma,
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
+    notificationRoster: {
+      uoaConfigured: true,
+      readOrganization: async () => ({
+        items: [{ uoaSub: 'uoa-live-admin', orgRole: 'owner', status: 'ACTIVE' }],
+        meta: { hasMore: false },
+      }),
+    },
+  }, { ...teamPayload(), scopeType: 'organization', scopeId: 'org-1', periodStart: PERIOD_START })
+
+  assert.equal(state.localMembershipReads ?? 0, 0)
+  assert.deepEqual((state.alerts ?? []).map(({ userId }) => userId), ['live-admin'])
+})
+
+test('bound budget alert roster outage propagates without writing a false empty-success alert', async () => {
+  const state = ownersState({ externalOrgId: 'uoa-org-1', noPushCredentials: true })
+  await assert.rejects(() => handleBudgetAlertDispatch({
+    prisma: makeFakePrisma(state),
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
+    notificationRoster: {
+      uoaConfigured: true,
+      readOrganization: async () => { throw new Error('UOA unavailable') },
+    },
+  }, { ...teamPayload(), scopeType: 'organization', scopeId: 'org-1', periodStart: PERIOD_START }), /UOA unavailable/)
+  assert.deepEqual(state.alerts ?? [], [])
 })
 
 test('budget alerts include the Ops usage deep link in native payloads', async () => {

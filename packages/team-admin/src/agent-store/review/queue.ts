@@ -79,15 +79,15 @@ const submittedAtOf = (row: { submittedAt: Date | null }): string => {
 }
 
 /** Who sent each, by their name now: a person is named from their record when read, never stored. */
-const senderNames = async (prisma: PrismaClient, rows: readonly SubmissionRow[]): Promise<Map<string, string>> => {
+const senderNames = async (prisma: PrismaClient, rows: readonly SubmissionRow[]): Promise<Map<string, string | null>> => {
   const ids = [...new Set(rows.flatMap((row) => row.submittedByUserId ?? []))]
   if (ids.length === 0) return new Map()
   const users = await prisma.user.findMany({ select: { displayName: true, id: true }, where: { id: { in: ids } } })
   return new Map(users.map((user) => [user.id, user.displayName]))
 }
 
-const senderOf = (names: ReadonlyMap<string, string>, row: SubmissionRow): string =>
-  (row.submittedByUserId ? names.get(row.submittedByUserId) : undefined) ?? ''
+const senderOf = (names: ReadonlyMap<string, string | null>, row: SubmissionRow): string | null =>
+  (row.submittedByUserId ? names.get(row.submittedByUserId) : undefined) ?? null
 
 const keptCountOf = async (prisma: PrismaClient, row: SubmissionRow): Promise<number> => {
   const [items, decisions] = await Promise.all([

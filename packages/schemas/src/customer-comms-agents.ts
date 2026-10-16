@@ -36,7 +36,11 @@ export const CommsEndpointAgentSchema = z.object({
   authorized: z.boolean(),
   questionChannelId: z.string().uuid().nullable().default(null),
   questionToolPolicy: z.enum(['default', 'enabled', 'disabled']).default('default'),
-  questionChannels: z.array(z.object({ id: z.string().uuid(), label: z.string(), project: z.string() })).default([]),
+  questionChannels: z.array(z.object({
+    id: z.string().uuid(),
+    label: z.string(),
+    project: z.string().nullable(),
+  })).default([]),
 })
 export type CommsEndpointAgent = z.infer<typeof CommsEndpointAgentSchema>
 

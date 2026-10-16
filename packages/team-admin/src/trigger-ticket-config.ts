@@ -91,16 +91,17 @@ const boardSelect = {
 const resolveBoard = async (
   tx: Prisma.TransactionClient,
   organizationId: string,
-  channel: { label: string; project: { name: string }; projectId: string },
+  channel: { label: string; project: { name: string | null }; projectId: string },
   boardId: string | undefined,
 ): Promise<Board> => {
+  const projectLabel = channel.project.name ?? 'this project'
   if (boardId) {
     const board = await tx.board.findFirst({ where: { id: boardId, organizationId }, select: boardSelect })
     if (!board) return refuse('boardId', 'no such board in this organisation')
     if (board.projectId !== channel.projectId) {
       return refuse(
         'boardId',
-        `board ${board.name} is in another project than #${channel.label} (project ${channel.project.name}); `
+        `board ${board.name} is in another project than #${channel.label} (project ${projectLabel}); `
         + 'a ticket trigger works a board of its channel\'s project',
       )
     }
@@ -112,10 +113,10 @@ const resolveBoard = async (
     select: boardSelect,
   })
   if (boards.length === 1) return boards[0]!
-  if (boards.length === 0) return refuse('boardId', `project ${channel.project.name} has no board yet`)
+  if (boards.length === 0) return refuse('boardId', `${projectLabel} has no board yet`)
   return refuse(
     'boardId',
-    `project ${channel.project.name} has ${boards.length} boards, so name one: `
+    `${projectLabel} has ${boards.length} boards, so name one: `
     + boards.map((board) => `${board.name} (boardId=${board.id})`).join(', '),
   )
 }

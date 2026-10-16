@@ -8,6 +8,7 @@ import { alertAutomaticMembershipHealth } from '../src/control/automatic-members
 test('a rejected automatic-membership grant creates one unread alert per live repairer', async () => {
   let recorded: { data: unknown[]; skipDuplicates: boolean } | null = null
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findMany: async () => [{ userId: 'owner-1' }, { userId: 'admin-1' }],
     },
@@ -25,7 +26,7 @@ test('a rejected automatic-membership grant creates one unread alert per live re
     reason: 'The authorizing administrator no longer has access.',
     ruleId: 'rule-1',
     teamName: 'Research',
-  })
+  }, { uoaConfigured: false })
 
   assert.equal(created, 2)
   assert.ok(recorded)
@@ -56,4 +57,26 @@ test('a rejected automatic-membership grant creates one unread alert per live re
       userId: 'admin-1',
     },
   ])
+})
+
+test('a bound UOA outage propagates instead of falling back to copied local admins', async () => {
+  let localMembershipRead = false
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    organizationMember: { findMany: async () => { localMembershipRead = true; return [{ userId: 'stale-admin' }] } },
+    organizationPrincipal: { findMany: async () => [] },
+    userAlert: { createMany: async () => ({ count: 0 }) },
+  } as unknown as PrismaClient
+
+  await assert.rejects(() => alertAutomaticMembershipHealth(prisma, {
+    healthRevision: 8,
+    organizationId: 'organization-1',
+    reason: 'The authorizing administrator no longer has access.',
+    ruleId: 'rule-1',
+    teamName: 'Research',
+  }, {
+    readOrganization: async () => { throw new Error('UOA unavailable') },
+    uoaConfigured: true,
+  }), /UOA unavailable/)
+  assert.equal(localMembershipRead, false)
 })

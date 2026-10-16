@@ -121,7 +121,7 @@ export const presentSubmissionListing = (input: {
   apps: AgentListingAppNeed[]
   checks: AgentListingChecks
   config: AgentSnapshotConfig
-  listing: { id: string; organizationName: string; slug: string; status: AgentListingSummary['status'] }
+  listing: { id: string; organizationName: string | null; slug: string; status: AgentListingSummary['status'] }
   version: {
     audience: NonNullable<AgentListingSummary['audience']>
     avatarAttachmentId: string | null

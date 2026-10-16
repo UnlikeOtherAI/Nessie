@@ -14,22 +14,14 @@
  */
 
 import type { PrismaClient } from '@prisma/client'
+import { listNotificationOrganizationAdmins, type NotificationRecipientDeps } from '@nessie/team-admin'
 
 /** Who can actually repair it: the organisation's active owners and admins. */
 const repairers = async (
   prisma: PrismaClient,
   organizationId: string,
-): Promise<string[]> => {
-  const members = await prisma.organizationMember.findMany({
-    select: { userId: true },
-    where: {
-      deactivatedAt: null,
-      organizationId,
-      role: { in: ['owner', 'admin'] },
-    },
-  })
-  return members.map((member) => member.userId)
-}
+  recipientDeps: NotificationRecipientDeps,
+): Promise<string[]> => listNotificationOrganizationAdmins(prisma, { organizationId }, recipientDeps)
 
 /**
  * Alert once per health revision. The revision is in the event key, so a rule
@@ -45,11 +37,14 @@ export const alertAutomaticMembershipHealth = async (
     teamName: string
     reason: string
   },
+  recipientDeps: NotificationRecipientDeps = {},
 ): Promise<number> => {
-  try {
-    const userIds = await repairers(prisma, input.organizationId)
-    if (userIds.length === 0) return 0
+  // A UOA outage must reach the owning reconciliation job's retry boundary;
+  // it cannot be treated as an empty admin roster and permanently lose the alert.
+  const userIds = await repairers(prisma, input.organizationId, recipientDeps)
+  if (userIds.length === 0) return 0
 
+  try {
     const eventKey = `automatic-membership:rule:${input.ruleId}:${input.healthRevision}`
     const created = await prisma.userAlert.createMany({
       // `(userId, eventKey)` is unique, so a replayed job re-alerts nobody.

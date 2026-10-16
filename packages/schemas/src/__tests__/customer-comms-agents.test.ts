@@ -33,12 +33,16 @@ test('a wake payload names one conversation', () => {
 test('a channel’s agents parse with their roles and authority', () => {
   const parsed = CommsEndpointAgentsSchema.parse({
     agents: [
-      { agentId: uuid(1), name: 'Juno', visibility: 'team', mode: 'auto', authorized: true },
+      {
+        agentId: uuid(1), name: 'Juno', visibility: 'team', mode: 'auto', authorized: true,
+        questionChannels: [{ id: uuid(4), label: 'Questions', project: null }],
+      },
       { agentId: uuid(2), name: 'Šárka', visibility: 'private', mode: 'on_request', authorized: false },
     ],
     roomChannelId: uuid(3),
   })
   assert.equal(parsed.agents[1]!.authorized, false)
+  assert.equal(parsed.agents[0]!.questionChannels[0]!.project, null)
   assert.equal(CommsEndpointAgentsSchema.safeParse({
     agents: [{ agentId: uuid(1), name: 'Juno', visibility: 'org', mode: 'auto', authorized: true }],
     roomChannelId: null,
