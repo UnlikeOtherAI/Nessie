@@ -212,8 +212,10 @@ only when every checked-out client is back, and a handler already written off �
 parked on a row lock its successor now holds — never returns its one. The
 transports therefore close in order under one shared hard deadline
 (`DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS`, 10 s; 25 + 5 + 10 leaves twenty seconds
-of the grace unspent), and when that deadline is what ended the shutdown it says
-so and names the transport still closing. `stop()` is memoised, because `SIGINT`
+of the grace unspent). If one close hangs, every remaining close is attempted
+once when the deadline fires, including the worker's Prisma lease release; an
+embedded worker has no process exit to release that lease. The result names
+every step unfinished at the deadline. `stop()` is memoised, because `SIGINT`
 and `SIGTERM` are both registered and an operator's Ctrl-C during an
 orchestrator's `SIGTERM` drain otherwise ran a second drain and a second
 `pool.end()` — which pg rejects, and which the signal handler's floating promise
