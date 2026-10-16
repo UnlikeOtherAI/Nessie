@@ -9,7 +9,8 @@ and is exported through the existing package root. API contracts re-export it;
 client-core derives its plain wire type. Display names are optional for older
 responses and read live from the owning template on new installation pages.
 No display-name copy is persisted. Template deletion retains its existing
-cascade behavior.
+cascade behavior. The changed installation-list read validates output through
+`parseOutput`; a malformed server summary is a server fault, not an input 400.
 
 The focused files are:
 
