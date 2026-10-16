@@ -117,6 +117,11 @@ separate. CPU evidence uses CDP TaskDuration/ScriptDuration and observed long
 tasks. Windows load averages are unavailable; capture the Windows CPU/process
 probe beside the report before heavy runs. Throttles apply to the measured
 phase; prepare work is excluded from measured timing.
+Page exceptions, console errors and the English fixture's router error headings
+fail a scenario, including React errors caught by the route boundary. Controlled
+HTTP fixtures retain console text; real-service cases retain only type and hash.
+The controlled activity socket acknowledges subscriptions and pings without
+generating events. Its frames remain mock traffic, not real-server idle proof.
 Each subsequent host snapshot also records a host CPU counter delta since the
 preceding snapshot; this interval includes the preceding browser work.
 

@@ -118,7 +118,7 @@ test('a rejected marker releases measurement ownership and removes the pending d
 
 test('the controlled Documents space satisfies the actual public response schema', async () => {
   let respond: (route: unknown, request: unknown) => Promise<unknown>
-  const context = { addInitScript: async () => {},
+  const context = { addInitScript: async () => {}, routeWebSocket: async () => {},
     route: async (_pattern: string, handler: typeof respond) => { respond = handler } }
   await installBaselineFixture(context)
   let data: unknown

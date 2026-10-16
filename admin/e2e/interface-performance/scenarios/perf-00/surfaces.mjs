@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { channels, ids, installBaselineFixture, spaceId, uid } from './baseline-fixture.mjs'
+import { channels, ids, installBaselineFixture, installIdleActivitySocket, spaceId, uid } from './baseline-fixture.mjs'
 
 const go = async (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
 const channelReady = (page) => page.getByText('General saved message', { exact: true }).waitFor()
@@ -27,6 +27,7 @@ export const scenarios = [
     const { createReadCacheFixtures } = await import('../../../read-cache/fixtures.mjs')
     const fixture = createReadCacheFixtures()
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
+    await installIdleActivitySocket(context)
     await context.route('**/api/**', fixture.respond)
     await context.route('**/api/announcements/banner', (route) => route.fulfill({ json: { data: null } }))
     await go(page, baseURL, `/projects/${ids.project}/board`)
