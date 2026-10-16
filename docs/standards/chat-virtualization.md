@@ -52,7 +52,12 @@ for small histories while keeping long histories bounded.
 
 Clients grouping remains presentation metadata. `buildVirtualTimeline` makes one
 row per message, including an arbitrarily long same-author run; prepending a
-message does not change existing message keys. The designer's local transcript
+message does not change existing message keys. A channel's first date control
+is one bounded prefix, using the same divider as interior dates; TanStack can
+therefore anchor its first actual message when same-day history arrives at the
+top. Earlier-day prepends move the former leading divider into measured rows;
+its collapse state remains owned by the feed and semantic focus follows its
+stable date key without scrolling. The designer's local transcript
 has no server message id: the local view allocates an opaque key for each append-only slot, retains it
 through streaming updates, and resets it when a different draft replaces the
 sequence. It does not send a new field to the server.

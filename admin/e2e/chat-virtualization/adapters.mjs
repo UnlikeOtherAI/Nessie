@@ -78,7 +78,7 @@ const App = () => {
   current = messages
   const channelMessages = messages.map((entry, index) => ({ ...entry, role: index % 2 ? 'assistant' : 'user',
     userId: index % 2 ? undefined : 'viewer', agentId: index % 2 ? 'agent' : undefined,
-    threadId: 'fixture', attachmentCount: 0, createdAt: new Date(Date.UTC(2026, 9, 1, 0, 0, index)).toISOString(),
+    threadId: 'fixture', attachmentCount: 0, createdAt: entry.createdAt ?? new Date(Date.UTC(2026, 9, 1, 0, 0, index)).toISOString(),
   }))
   const mail = messages.map((entry) => ({ id: entry.id, direction: 'inbound', fromName: 'Maren',
     fromAddress: 'maren@example.test', toAddresses: ['ondrej@example.test'], occurredAt: '2026-10-01T12:00:00Z',
@@ -87,6 +87,8 @@ const App = () => {
       : ''}`, bodyFormat: 'html', attachments: [],
   }))
   window.__adapterFixture = {
+    prependEarlier: () => setMessages((rows) => [...Array.from({ length: 5 }, (_, index) =>
+      ({ id: uuid(index + 1), content: text(index), createdAt: '2026-09-30T12:00:00Z' })), ...rows]),
     leadingDate: () => buildFeedItems(channelMessages)[0].key,
     account: () => setMailAccount('account-second'),
     dropFirst: () => setMessages((rows) => rows.slice(1)),

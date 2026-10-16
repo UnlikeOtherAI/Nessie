@@ -62,7 +62,7 @@ export const runThresholds = async (browser) => {
     assert.equal(await input.inputValue(), 'fixture-only')
     await formPage.close()
 
-    const channel = await open(browser, width, 'adapters.html?mode=channel&count=38')
+    const channel = await open(browser, width, 'adapters.html?mode=channel&count=39')
     const latest = channel.locator('[data-message-id]').last()
     await latest.hover()
     await latest.getByRole('button', { name: 'Add emoji reaction', exact: true }).click()
@@ -75,7 +75,7 @@ export const runThresholds = async (browser) => {
     await assertAnchor(channel, channelView)
     assert.equal(await picker.evaluate((node, old) =>
       node === old && document.activeElement === node, pickerNode), true)
-    await channel.evaluate(() => window.__adapterFixture.trim(38)); await frames(channel)
+    await channel.evaluate(() => window.__adapterFixture.trim(39)); await frames(channel)
     assert.equal(await picker.evaluate((node, old) =>
       node === old && document.activeElement === node, pickerNode), true)
     await assertAnchor(channel, channelView)

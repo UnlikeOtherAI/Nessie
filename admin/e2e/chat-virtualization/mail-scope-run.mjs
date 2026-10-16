@@ -30,6 +30,36 @@ const open = async (browser, width, path) => {
   await frames(page)
   return { page, errors }
 }
+export const runTopPrepend = async (browser, width, earlier = false, collapsed = false) => {
+  const { page, errors } = await open(browser, width, 'adapters.html?mode=channel')
+  await page.locator('[data-virtual-transcript]').evaluate((node) => {
+    let owner = node.parentElement
+    while (owner && !/(auto|scroll)/.test(getComputedStyle(owner).overflowY)) owner = owner.parentElement
+    owner.scrollTop = 0
+  }); await frames(page)
+  const key = '10000000-0000-4000-8000-000000000100'
+  const before = await position(page, key)
+  const date = await page.evaluate(() => window.__adapterFixture.leadingDate())
+  const dateControl = page.locator(`[data-feed-date-key="date:${date}"]`)
+  if (collapsed) { await dateControl.click(); await frames(page) }
+  if (earlier) await dateControl.focus()
+  await page.evaluate((oldDay) => oldDay ? window.__adapterFixture.prependEarlier()
+    : window.__adapterFixture.prepend(5), earlier); await frames(page)
+  if (!earlier) assert.equal(await page.evaluate(() => window.__adapterFixture.leadingDate()), date)
+  if (!collapsed) await checkAnchor(page, before)
+  if (earlier) assert.equal(await dateControl.evaluate((node) => document.activeElement === node), true,
+    'date control keeps semantic focus when its day moves from prefix into history')
+  if (!collapsed) { await dateControl.click(); await frames(page) }
+  assert.equal(await dateControl.getAttribute('aria-expanded'), 'false')
+  assert.equal(await page.locator(`[data-transcript-key="${key}"]`).count(), 0, 'collapse still hides that day')
+  await dateControl.click(); await frames(page)
+  assert.equal(await dateControl.getAttribute('aria-expanded'), 'true')
+  await page.evaluate((id) => window.__adapterFixture.jump(id), key); await frames(page)
+  assert.ok(await page.locator(`[data-transcript-key="${key}"]`).count() > 0)
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log(`channel top prepend PASS ${width}px ${earlier ? 'earlier' : 'same'} date${collapsed ? ' initially collapsed' : ''}: anchor, focus/collapse`)
+}
 export const runMailScopes = async (browser, directory) => {
   for (const width of [1280, 390]) {
     for (const mode of ['mail', 'connected']) {
@@ -80,6 +110,9 @@ export const runMailScopes = async (browser, directory) => {
       await page.close()
       console.log(`mail scope PASS ${width}px ${mode}: prepend, delete, reader choice, account and conversation reset`)
     }
+    await runTopPrepend(browser, width)
+    await runTopPrepend(browser, width, true)
+    await runTopPrepend(browser, width, true, true)
     const channel = await open(browser, width, 'adapters.html?mode=channel')
     const leadingDate = await channel.page.evaluate(() => window.__adapterFixture.leadingDate())
     await channel.page.evaluate(() => window.__adapterFixture.jump('10000000-0000-4000-8000-000000000150'))
