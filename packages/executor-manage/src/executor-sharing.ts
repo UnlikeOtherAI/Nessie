@@ -19,26 +19,44 @@ export type ExecutorTeamPerson = {
   teamRole: string | null
 }
 
+export type AuthorizeCurrentExecutorTeamPeople = (
+  tx: Prisma.TransactionClient,
+  input: {
+    actorUserId: string
+    organizationId: string
+    subjectUserId: string
+    teamId: string
+    uoaIdentity: AuthorizedActionContext['actionContext']['uoaIdentity']
+  },
+) => Promise<{ actor: ExecutorTeamPerson; subject: ExecutorTeamPerson | null } | null>
+
 const refused = () => new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'This team access is unavailable.')
 
-const requireSharingTeam = async (
+const requireSharingBinding = async (
   prisma: Client, actor: AuthorizedActionContext, executorId: string, teamId: string,
-  people: readonly ExecutorTeamPerson[],
 ) => {
-  await requireManagedExecutor(prisma, actor, executorId)
-  if (teamId !== selectedTeamIdOf(actor.tenant)
-    || !people.some((person) => person.userId === actor.actor.actorId)) throw refused()
   const [team, executor] = await Promise.all([
     prisma.team.findFirst({ where: {
       id: teamId, systemManaged: false, project: { organizationId: actor.tenant.organizationId },
     }, select: { id: true, externalTeamId: true } }),
     prisma.executor.findUniqueOrThrow({ where: { id: executorId }, include: { teamAccess: true } }),
   ])
-  if (!team || (executor.teamAccess && executor.teamAccess.teamId !== teamId)
+  if (teamId !== selectedTeamIdOf(actor.tenant) || !team
+    || (executor.teamAccess && executor.teamAccess.teamId !== teamId)
     || (executor.pairingTeamId && executor.pairingTeamId !== teamId
       && executor.pairingTeamId !== team.externalTeamId)) {
     throw refused()
   }
+  return executor
+}
+
+const requireSharingTeam = async (
+  prisma: Client, actor: AuthorizedActionContext, executorId: string, teamId: string,
+  people: readonly ExecutorTeamPerson[],
+) => {
+  await requireManagedExecutor(prisma, actor, executorId)
+  const executor = await requireSharingBinding(prisma, actor, executorId, teamId)
+  if (!people.some((person) => person.userId === actor.actor.actorId)) throw refused()
   return executor
 }
 
@@ -63,7 +81,7 @@ export const getExecutorSharing = async (
       return person ? [{ userId: entry.userId, name: person.displayName, role: entry.role }] : []
     }),
     projects: projects.map((entry) => ({
-      projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? 'Private project',
+      projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? null,
     })),
     availablePeople: people.map((entry) => ({ userId: entry.userId, name: entry.displayName })),
     availableProjects: candidates.map((entry) => ({ projectId: entry.id, name: entry.name })),
@@ -74,17 +92,26 @@ export const getExecutorSharing = async (
 export const updateExecutorSharing = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { executorId: string; teamId: string; change: ExecutorSharingChange },
-  people: readonly ExecutorTeamPerson[],
+  authorizeCurrentTeamPeople: AuthorizeCurrentExecutorTeamPeople,
 ) => prisma.$transaction(async (tx) => {
   const { executorId, teamId, change } = input
   await lockExecutorMutation(tx, executorId)
-  const executor = await requireSharingTeam(tx, actor, executorId, teamId, people)
+  await requireManagedExecutor(tx, actor, executorId)
+  const executor = await requireSharingBinding(tx, actor, executorId, teamId)
+  const currentPeople = await authorizeCurrentTeamPeople(tx, {
+    actorUserId: actor.actor.actorId,
+    organizationId: actor.tenant.organizationId,
+    subjectUserId: change.kind === 'person' ? change.userId : actor.actor.actorId,
+    teamId,
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  })
+  if (!currentPeople || currentPeople.actor.userId !== actor.actor.actorId) throw refused()
   const leases = await listLiveExecutorLeaseRefs(tx, executorId)
   await tx.executorTeamAccess.upsert({ where: { executorId }, create: { executorId, teamId }, update: {} })
   if (change.kind === 'person') {
     if (change.userId === executor.pairingOwnerUserId && change.role !== 'admin') throw refused()
     if (change.role) {
-      if (!people.some((person) => person.userId === change.userId)) throw refused()
+      if (currentPeople.subject?.userId !== change.userId) throw refused()
       await setPrivateAssignmentInTransaction(tx, actor, {
         executorId, assignment: { principalKind: 'user', userId: change.userId, role: change.role },
       })

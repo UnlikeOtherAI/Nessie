@@ -3,6 +3,8 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit,
   type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 
+import { lockExecutorMutation } from './executor-access-mutations.js'
+import type { AuthorizeCurrentExecutorTeamPeople } from './executor-sharing.js'
 import { requireHostSession, sessionAccessWhere, sessionNotFound, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
 export const listExecutorHostSessions = async (
@@ -60,13 +62,23 @@ export const listExecutorSessionShares = async (
 export const changeExecutorSessionShare = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: HostSessionId,
   change: { shareUserId: string } | { removeUserId: string },
-  people: readonly { userId: string }[],
+  authorizeCurrentTeamPeople: AuthorizeCurrentExecutorTeamPeople,
 ) => prisma.$transaction(async (tx) => {
+  await lockExecutorMutation(tx, input.executorId)
   await requireHostSession(tx, actor, input, true)
+  const subjectUserId = 'shareUserId' in change ? change.shareUserId : change.removeUserId
+  const currentPeople = await authorizeCurrentTeamPeople(tx, {
+    actorUserId: actor.actor.actorId,
+    organizationId: actor.tenant.organizationId,
+    subjectUserId,
+    teamId: actor.tenant.teamId ?? '',
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  })
+  if (!currentPeople || currentPeople.actor.userId !== actor.actor.actorId) throw sessionNotFound()
   let userId: string
   if ('shareUserId' in change) {
     userId = change.shareUserId
-    if (!people.some((person) => person.userId === userId)) throw sessionNotFound()
+    if (currentPeople.subject?.userId !== userId) throw sessionNotFound()
     if (userId === actor.actor.actorId) return
     await tx.executorHostSessionShare.upsert({
       where: { executorId_sessionId_userId: { ...input, userId } },

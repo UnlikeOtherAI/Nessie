@@ -17,11 +17,17 @@ dbTest('each listed computer says how its reader reaches it, naming only what th
       { teamId: team.id, userId: world.memberId, role: 'member' },
     ] })
     const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
+    const authorize = async (_tx: Parameters<Parameters<typeof updateExecutorSharing>[3]>[0], input:
+      Parameters<Parameters<typeof updateExecutorSharing>[3]>[1]) => {
+      const roster = await people()
+      const actor = roster.find((person) => person.userId === input.actorUserId)
+      return actor ? { actor, subject: roster.find((person) => person.userId === input.subjectUserId) ?? null } : null
+    }
     const access = async (userId: string) => (await listExecutorIndex(prisma, world.contextFor(userId), {}))
       .data.find((executor) => executor.id === world.executorId)?.viewerAccess
     const change = (value: Parameters<typeof updateExecutorSharing>[2]['change']) => updateExecutorSharing(
       prisma, world.adminContext, { executorId: world.executorId, teamId: team.id, change: value },
-      people(),
+      authorize,
     )
     assert.deepEqual(await access(world.adminId), { kind: 'owner' })
     assert.deepEqual(await access(world.holderId), {

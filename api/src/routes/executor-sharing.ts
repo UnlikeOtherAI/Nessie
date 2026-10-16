@@ -1,8 +1,11 @@
 import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
+import type { Prisma } from '@prisma/client'
 import { ExecutorSharingUpdateSchema, ExecutorSharingViewSchema } from '@nessie/schemas'
 import { getExecutorSharing, updateExecutorSharing } from '@nessie/executor-manage'
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import {
+  consumePreparedLiveTeamPeople, listLiveTeamPeopleWithNames, prepareLiveTeamPeopleWithNames,
+} from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
@@ -41,13 +44,31 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
     const body = parseInput(ExecutorSharingUpdateSchema, request.body, reply)
     if (!params || !body) return reply
     try {
-      const people = await listLiveTeamPeopleWithNames(deps.prisma, {
+      const receipt = await prepareLiveTeamPeopleWithNames(deps.prisma, {
         organizationId: actor.tenant.organizationId,
         teamId: body.teamId,
         userId: actor.actor.actorId,
         uoaIdentity: actor.actionContext.uoaIdentity,
       })
-      const endedLeases = await updateExecutorSharing(deps.prisma, actor, { ...params, ...body }, people)
+      const authorizeCurrentTeamPeople = async (tx: Prisma.TransactionClient, input: {
+        actorUserId: string
+        organizationId: string
+        subjectUserId: string
+        teamId: string
+        uoaIdentity: typeof actor.actionContext.uoaIdentity
+      }) => {
+        const people = await consumePreparedLiveTeamPeople(tx, receipt, {
+          organizationId: input.organizationId, teamId: input.teamId,
+          userId: input.actorUserId, uoaIdentity: input.uoaIdentity,
+        })
+        const currentActor = people.find((person) => person.userId === input.actorUserId)
+        if (!currentActor) return null
+        return {
+          actor: currentActor,
+          subject: people.find((person) => person.userId === input.subjectUserId) ?? null,
+        }
+      }
+      const endedLeases = await updateExecutorSharing(deps.prisma, actor, { ...params, ...body }, authorizeCurrentTeamPeople)
       await notifyExecutorLeaseChanges(deps, request.log, endedLeases)
       await notifyExecutorStatus(deps, request.log, params.executorId, actor.tenant.organizationId)
       return createApiResponse({ updated: true })
