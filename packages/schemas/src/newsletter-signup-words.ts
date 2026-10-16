@@ -36,6 +36,8 @@ export type NewsletterSignupWords = {
   confirmedPage: { lead: string; title: string }
   /** What the embed script says under a field. */
   errors: {
+    /** The managed challenge or the proof of work was missing or refused. */
+    challenge: string
     email: string
     failed: string
     notAccepting: string
@@ -73,6 +75,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'E-mailová adresa',
     errors: {
+      challenge: 'Dokončete prosím kontrolu nad tlačítkem a zkuste to znovu.',
       email: 'Zadejte prosím platnou e-mailovou adresu.',
       failed: 'Něco se nepovedlo. Zkuste to prosím znovu.',
       notAccepting: 'Tento formulář teď přihlášky nepřijímá.',
@@ -109,6 +112,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'E-Mail-Adresse',
     errors: {
+      challenge: 'Bitte schließen Sie die Prüfung über der Schaltfläche ab und versuchen Sie es erneut.',
       email: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
       failed: 'Etwas ist schiefgegangen. Bitte versuchen Sie es noch einmal.',
       notAccepting: 'Dieses Formular nimmt gerade keine Anmeldungen an.',
@@ -145,6 +149,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'Email address',
     errors: {
+      challenge: 'Please complete the check above the button and try again.',
       email: 'Please enter a valid email address.',
       failed: 'Something went wrong. Please try again.',
       notAccepting: 'This form is not taking signups right now.',
@@ -181,6 +186,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'Email address',
     errors: {
+      challenge: 'Please complete the check above the button and try again.',
       email: 'Please enter a valid email address.',
       failed: 'Something went wrong. Please try again.',
       notAccepting: 'This form is not taking signups right now.',
@@ -217,6 +223,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'Correo electrónico',
     errors: {
+      challenge: 'Completa la comprobación que hay sobre el botón e inténtalo de nuevo.',
       email: 'Introduce una dirección de correo válida.',
       failed: 'Algo ha fallado. Inténtalo de nuevo.',
       notAccepting: 'Este formulario no admite suscripciones ahora mismo.',
@@ -253,6 +260,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'Adresse e-mail',
     errors: {
+      challenge: 'Veuillez terminer la vérification au-dessus du bouton, puis réessayer.',
       email: 'Veuillez saisir une adresse e-mail valide.',
       failed: 'Une erreur s’est produite. Veuillez réessayer.',
       notAccepting: 'Ce formulaire n’accepte pas d’inscriptions pour le moment.',
@@ -289,6 +297,7 @@ export const NEWSLETTER_SIGNUP_WORDS: Record<UiLanguage, NewsletterSignupWords> 
     },
     emailLabel: 'Indirizzo e-mail',
     errors: {
+      challenge: 'Completa la verifica sopra il pulsante e riprova.',
       email: 'Inserisci un indirizzo e-mail valido.',
       failed: 'Qualcosa è andato storto. Riprova.',
       notAccepting: 'Questo modulo al momento non accetta iscrizioni.',

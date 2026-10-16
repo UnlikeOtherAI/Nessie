@@ -26,6 +26,7 @@ const form = (over: Partial<NewsletterSignupFormPublic> = {}): NewsletterSignupF
   NewsletterSignupFormPublicSchema.parse({
     accepting: true,
     buttonLabel: 'Count me in',
+    challenge: null,
     description: 'One email a month, <no spam>.',
     fields: [
       { help: '', kind: 'email', label: 'Email address', options: [], required: true, tag: 'EMAIL' },
@@ -81,7 +82,7 @@ test('the embed code is the markup with the script and the config inside the she
   const code = renderNewsletterSignupEmbedCode(form(), ORIGINS)
   assert.ok(code.startsWith('<!-- Begin Nessie signup form -->\n<div id="nessie_embed_shell">'))
   assert.ok(code.endsWith('</div>\n<!-- End Nessie signup form -->'))
-  assert.ok(code.includes('<script src="https://api.example.test/api/newsletter/embed.js" async></script>'))
+  assert.ok(code.includes('<script src="https://api.example.test/api/newsletter/embed.js" async defer></script>'))
   const config = /\.push\((\{.*\})\);<\/script>/.exec(code)
   assert.ok(config?.[1])
   const parsed = JSON.parse(config[1].replaceAll('<\\/', '</')) as ReturnType<typeof newsletterSignupEmbedConfig>
@@ -131,6 +132,16 @@ test('the brief names the snippet, the hosted link, the endpoint, every field an
   assert.ok(brief.includes('<!-- Begin Nessie signup form -->'))
   assert.ok(brief.includes('"result": "success" | "error"'))
   assert.ok(brief.includes('&c=<callback>'))
+})
+
+test('a managed challenge draws the provider widget above the button and loads its script first', () => {
+  const html = renderNewsletterSignupMarkup(form({ challenge: { provider: 'turnstile', siteKey: '1x00000000000000000000AA' } }), ORIGINS)
+  assert.ok(html.includes('<div class="nessie-challenge cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>'))
+  assert.ok(html.indexOf('cf-turnstile') < html.indexOf('nessie-actions'))
+  const code = renderNewsletterSignupEmbedCode(form({ challenge: { provider: 'hcaptcha', siteKey: 'key' } }), ORIGINS)
+  assert.ok(code.includes('<div class="nessie-challenge h-captcha" data-sitekey="key"></div>'))
+  assert.ok(code.indexOf('https://js.hcaptcha.com/1/api.js') < code.indexOf('/api/newsletter/embed.js'))
+  assert.ok(!renderNewsletterSignupMarkup(form(), ORIGINS).includes('class="nessie-challenge'))
 })
 
 test('every language renders a complete form with no placeholder left', () => {
