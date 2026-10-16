@@ -88,6 +88,10 @@ use generic network-idle as readiness. `finalize` may add assertions and domain
 counts. Keep credentials only in memory and do not attach token-bearing
 fixture objects to the result.
 
+`fixture.evidence`, when present, is the explicitly sanitized fixture manifest
+saved on that run: generated IDs, row counts, role, selected team and identity
+proof kind. It must contain no credentials or document/message bodies.
+
 The shared fixture contract names the scale and authorization matrix. PERF-00's
 initial surface scenarios reuse the existing read-cache boundary and synthetic
 records; their UOA-shaped `/me` response is a browser proof, not a live UOA
@@ -139,6 +143,17 @@ For relevant SELECTs save `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` with bound
 parameters, indexes, row counts and named access conditions. Browser HTTP timing
 and Prisma client-operation counts cannot replace actual SQL query/work counts.
 
+The local count evaluator `node admin/e2e/interface-performance/database.mjs
+--revision SHA --evidence ABSOLUTE_DIR` seeds only the allocated database and
+calls the unchanged native provider plus its exact per-page disclosure helper.
+Build the knowledge dependency closure first through Turbo. Its four scale
+cells are 100/1,000 pages × 1/20 revisions, with actual Prisma query-event counts
+and the page selection's ANALYZE/BUFFERS plan. The report labels this as a
+service read with a null disclosure viewer; it proves hydration work, not live
+authentication, team authorization, UOA admission or HTTP latency. Domain API
+gates supply those proofs separately. One count sample is not a 30-sample
+latency acceptance result.
+
 ## Evidence and wiring
 
 Write evidence outside every worktree. This run uses
@@ -148,6 +163,14 @@ inspection. Each first measured viewport saves a screenshot; failures save a
 failure image. The result is written after every sample, so interrupted runs
 retain completed evidence. Keep larger traces/SQL plans there and commit only
 sanitized summaries with their SHA-256 and location.
+
+For manual review, `node admin/e2e/interface-performance/review.mjs` starts the
+normal admin and a loopback synthetic fixture proxy on the allocated API port.
+With `NAV_E2E_ADMIN_MODE=dev`, opening `http://127.0.0.1:5964/channels` exercises
+the real hot-reload routes and controls using the same fixture. A remote run
+needs a local SSH forward to that loopback port. `/health` explicitly identifies
+the synthetic HTTP fixture. Stop it before using that port for the real API or
+for timed sampling. It adds no product route or UI.
 
 Proposed parent-owned wiring:
 

@@ -35,7 +35,7 @@ assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'Evidence must live ou
 assert.ok(!evidence.replaceAll('\\', '/').includes('/.worktrees/'), 'Evidence cannot live in another worktree')
 assert.ok(profiles[values.profile], 'unknown profile')
 assert.ok(values.viewport === 'all' || VIEWPORTS[values.viewport], 'unknown viewport')
-assert.equal(process.env.NAV_E2E_HEADED, undefined, 'performance evaluations run headless')
+assert.notEqual(process.env.NAV_E2E_HEADED, '1', 'performance evaluations run headless')
 await mkdir(evidence, { recursive: true })
 
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim()
