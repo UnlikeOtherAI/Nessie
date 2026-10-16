@@ -104,7 +104,9 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channels.png`) })
             await channelDoor.click()
             await page.getByText('Performance channel question', { exact: true }).waitFor()
-            await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
+            const composers = page.locator('[contenteditable="true"]').filter({ visible: true })
+            if (entry.viewerIsMember) await composers.first().waitFor()
+            else assert.equal(await composers.count(), 0, 'management access does not permit posting without joining')
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channel.png`) })
             await constrain(false)
             report.activeCell.stage = 'board-source-boot'
@@ -125,6 +127,7 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             assert.deepEqual(errors, [])
             await detach()
             report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
+              viewerIsChannelMember: entry.viewerIsMember,
               cacheCondition: 'fresh-browser-context', truncated: read.truncated,
               profile: constrained ? 'constrained-4x-80ms-200kBps-owning-interactions' : 'standard',
               sourceBoot: 'unthrottled-before-each-full-page-navigation',

@@ -156,6 +156,8 @@ navigation, then applies 4x CPU, 80 ms latency and 200 kB/s download constraints
 to the channel and board/epic interactions. It is not cold-start evidence.
 The earlier cold Vite attempts timed out at channel boot and board boot and
 remain preserved, including the completed channel interaction in the latter.
+Members must reach the composer; an admin managing a room without joining must
+read its messages with no composer. The evaluator checks both dispositions.
 It rejects an
 existing server. Both executables assert the allocated database name before
 writing a fixture; neither is invoked by CI.
