@@ -73,9 +73,10 @@ Automatic production promotion is confirmed; retain the accepted local and CI pr
 Preserve newer main contracts and do not repeat completed comparisons.
 
 N-40's bounded source comparison is complete as recorded below. The existing
-Identity owner acknowledged source-only preparation in its original worktree,
-on a separate branch from exact main844aa5d5. A pushed source/test manifest and
-parent review remain pending; no runtime or migration execution is allocated.
+Identity owner's source/test checkpoint is reviewed and frozen at f7683117b9,
+with the same revision pushed on the parent delivery branch. Migration-ledger
+and generated-client compatibility remain unverified; no runtime or migration
+execution is allocated. Next is a separately scoped read-only preflight.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
@@ -133,6 +134,39 @@ all prior branches. Preparation is source/test/guide/self-review only, with each
 checkpoint committed and pushed. No compiler/test/build/install/generation,
 migration/DB/credential read, provider/UOA, browser/native/server or capacity work
 is allocated. Parent reviews the pushed exact manifest before any later allocation.
+
+### N-40 reviewed source/test freeze
+
+Identity pushed cfcb53333b1939f45e61b374447c013bce41eb58 and native-reference note
+b2b75a1d5d18ad7d001e54a52c7a45c1257ed89b. Parent reviewed their 24-path manifest
+(ten production and fourteen support paths), preserving main Ledger/session,
+read-model/voice-tools and immutable migration e5df2d59ce9e746b190ca3b393a3c429719560a6.
+The optional typed authority seam is registration-scoped and passed only to the
+real voice verifier; its production default and the agent path are unchanged.
+
+Parent requested atomic own-success fixture cleanup and concurrency one.
+Corrected f7683117b9b513d2107c47b3a6e2d70a79314244, tree
+6bdf18b0a84fec2bd8bcff4b143450c641057389, changes only fixture and guide
+(11 additions/eight deletions) from b2b75a1d5; all production blobs are unchanged.
+The same freeze is pushed on fix/sol-audit-voice-authority-integration-20261016.
+Reviewed support and the narrow hook seam are integrated here, preserving later
+canonical tests/contracts; the main-only focused-gates index stays delivery-only.
+
+Focused source covers original proof/rotation/link drift, legacy reprovisioning,
+live role and selected-team membership, local pairing, real hook503/recovery/401,
+known auth400 classification and both reply disclosure lanes. Native source
+shows503 avoids credential-dead refresh; no automatic retry or native runtime
+proof follows. See [voice authority](../testing/voice-authority.md).
+
+Historical Identity records name nessie_documents_delivery_20261015 with
+605/605 matching migrations on f72373b74 and an earlier client generated on68394420c.
+That tree lacks this voice migration; client records prove other fields only.
+These records establish neither current database exclusivity nor current schema.
+Next is a separately allocated read-only migration-ledger/checksum/client
+comparison against the exact freeze. Any later deploy/generation must be explicitly
+scoped after that result; no database mutation, new database, migration,
+generation, compiler or test is authorized by this record. Actual gate/lint/
+compiler/runtime acceptance remains unrun; evidence, failed rows and UOA holds remain.
 
 ### Source reconciliation: N-42 app recovery and selected-team probes
 

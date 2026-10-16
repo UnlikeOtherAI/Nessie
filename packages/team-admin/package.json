@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
     "test:call-start-facts": "node --test --test-concurrency=1 --import tsx test/call-start-facts.test.ts",
     "test:identity-boundaries": "node --test --test-concurrency=1 --import tsx test/live-team-people.test.ts test/uoa-role-capabilities.test.ts test/uoa-profile-authority.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-consent.test.ts test/send-authorization.test.ts test/gmail-drafts.test.ts",

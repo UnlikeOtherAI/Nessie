@@ -20,6 +20,21 @@ Team namespace. A held submission cannot clear a replacement generation's queue.
 The [browser retirement evaluation](../testing/team-client-followup.md) records
 the source and rendered verification boundary.
 
+Native device credentials retain the original provisioning subject, UOA
+organisation, team and token version in `VoiceDeviceCredential.uoaIdentity`.
+Rotation carries that proof unchanged; account links may revoke access but
+cannot supply missing proof or rewrite it after a team/epoch change. Bound
+legacy credentials without valid proof require fresh signed-in provisioning.
+Each request checks UOA's live role and explicit membership of the selected
+local team's external team. An organisation owner role or a team-role entry
+alone cannot grant sibling-team access. Unbound local pairing retains its
+local membership/session checks. Authority outages return retryable
+`503 UOA_AUTHORIZATION_UNAVAILABLE`; definite revocation returns
+`401 VOICE_CREDENTIAL_REVOKED`. Both assistant reply lanes carry the selected
+team and original proof into the existing message disclosure reader.
+See [voice authority verification](../testing/voice-authority.md) for the
+focused gate, immutable migration and verification limits.
+
 - **The API is a credential broker, not a media path.** `POST
   /api/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
   one-use ephemeral `auth_tokens/…` credential, carrying `LEDGER_PROXY_TOKEN`

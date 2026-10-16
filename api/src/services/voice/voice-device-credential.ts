@@ -235,10 +235,9 @@ export const verifyVoiceDeviceCredential = async (
   if (!installation || installation.revokedAt) {
     return { code: 'VOICE_CREDENTIAL_REVOKED', message: 'Voice credential revoked', ok: false }
   }
-  // The device never stores a UOA token. Re-resolve the linked subject and
-  // revocation epoch on every request; UOA delegation still verifies the
-  // original team when Ledger is contacted. A stale local call row cannot
-  // manufacture its own human identity.
+  // The link can revoke access but cannot supply provisioning proof. Its
+  // current team/epoch may drift; only the credential's original tuple is
+  // delegated to UOA and forwarded to downstream authority checks.
   if (organization?.externalOrgId && (
     link?.status !== 'linked'
     || !link.uoaSub
@@ -291,8 +290,8 @@ export const verifyVoiceDeviceCredential = async (
       actor: {
         actorId: credential.userId,
         actorType: 'user',
-        // Read from the live membership, never from anything the token
-        // carries, so a demotion takes effect on the next request.
+        // Read from live authority (UOA for bound organisations), never from
+        // the token, so a demotion takes effect on the next request.
         roles: [role],
       },
       tenant: {

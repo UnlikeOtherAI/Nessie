@@ -39,16 +39,18 @@ test('org demotion uses a new signed UOA read on the very next request', async (
     assert.equal(new URL(url).pathname, '/org/me')
     const headers = new Headers(init?.headers)
     assert.ok(headers.get('x-uoa-subject-assertion'))
-    return json({ org: { org_id: 'org_acme', org_role: role,
+    return json({ org: { org_id: 'org_acme', org_role: role, teams: ['team_one'],
       team_roles: { team_one: 'admin', team_other: 'member' } } })
   }) as PinnedFetch)
 
   assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
     status: 'allowed', role: 'owner', teamRoles: { team_one: 'admin', team_other: 'member' },
+    externalTeamIds: ['team_one'],
   })
   role = 'member'
   assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
     status: 'allowed', role: 'member', teamRoles: { team_one: 'admin', team_other: 'member' },
+    externalTeamIds: ['team_one'],
   })
   assert.equal(calls, 2)
 })
@@ -79,6 +81,13 @@ test('a burst of concurrent requests from one session costs UOA one read', async
 test('membership removal and deactivation reject a formerly authorized bearer', async () => {
   for (const status of [401, 403, 404]) {
     const deps = requestDeps((async () => json({ error: 'ACCESS_DENIED' }, status)) as PinnedFetch)
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
+  }
+})
+
+test('known authentication refusals remain forbidden at HTTP 400', async () => {
+  for (const code of ['ACCESS_DENIED', 'INVALID_TOKEN', 'SUBJECT_REVOKED']) {
+    const deps = requestDeps((async () => json({ code }, 400)) as PinnedFetch)
     assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
   }
 })

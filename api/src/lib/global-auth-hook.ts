@@ -19,7 +19,10 @@ import type { ServerContext } from './server-context.js'
 type GlobalAuthHookDeps = Pick<
   ServerContext,
   'authenticateRequest' | 'config' | 'rateLimiter'
-> & { prisma: PrismaClient }
+> & {
+  prisma: PrismaClient
+  authorizeUoaRequest?: Parameters<typeof verifyVoiceDeviceCredential>[2]
+}
 
 /**
  * Reads the bearer without verifying it.
@@ -60,7 +63,7 @@ const agentResourceMetadataUrl = (
  */
 export const registerGlobalAuthHook = (
   app: FastifyInstance,
-  { authenticateRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
+  { authenticateRequest, authorizeUoaRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
 ): void => {
   // The API-wide per-IP check, built here from the shared limiter and the
   // thresholds in config. It is bound at registration rather than handed in
@@ -118,7 +121,7 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyVoiceDeviceCredential(prisma, presented)
+      const verified = await verifyVoiceDeviceCredential(prisma, presented, authorizeUoaRequest)
       if (!verified.ok) {
         sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401,
           verified.code, verified.message)
