@@ -250,7 +250,9 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
   ): Promise<boolean> => {
     const viewer = connection.viewer
     if (!viewer) return true
-    if (!viewer.teamId || !await gatesFor(connection, viewer).team(`${viewer.organizationId}:${viewer.teamId}`)) {
+    if (retired.has(connection)) return false
+    const gates = gatesFor(connection, viewer)
+    if (!viewer.teamId || !await gates.team(`${viewer.organizationId}:${viewer.teamId}`) || retired.has(connection)) {
       return false
     }
     if (connection.channelId === null) {
@@ -258,7 +260,8 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
         (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
       if (connection.channelId === null) return false
     }
-    return gatesFor(connection, viewer).channel(connection.channelId)
+    if (retired.has(connection)) return false
+    return await gates.channel(connection.channelId) && !retired.has(connection)
   }
 
   const shouldDeliverEvent = async (
