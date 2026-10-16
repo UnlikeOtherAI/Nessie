@@ -159,21 +159,12 @@ a **locked** channel shows a lock and only the people invited or added to it
 see its contents; a **mandatory** one reaches everyone. An organisation-wide
 team adds no channel rule of its own.
 
-The organisation-wide toggle is Nessie's own; UOA has no matching field or
-organisation-wide membership grant. It is available only in an unbound local
-install, where Nessie may project its local organisation members into the team.
-A UOA-bound team is listed and admitted only through the exact UOA team named
-by `Team.externalTeamId`; local `organizationWide` metadata cannot grant access,
-roles or a display claim. The UOA team-creation relay refuses an
-`organizationWide` request before creating anything upstream. Existing bound
-teams carrying that legacy flag are not listed or admitted through it. A
-missing or unverified team binding fails closed. Before enabling UOA membership
-for a bound local team, an operator must enumerate every bound local team,
-compare its external organisation and team references against a fresh UOA
-directory, and refuse duplicate or missing mappings. Operators then attach
-only verified existing UOA team ids and manage membership/roles in UOA; this
-migration does not bulk-edit provider memberships or infer identity from local
-rows.
+The organisation-wide toggle is Nessie's own and applies only to unbound local
+installs. UOA-bound teams require an exact verified `Team.externalTeamId`;
+legacy flags and local membership rows grant no access or display claim, and
+the UOA creation relay refuses the option. Missing or mismatched bindings fail
+closed. The resumable verification and operator migration are in the [bound
+organization-wide team migration](../plans/2026-10-16-bound-organization-wide-team-migration.md).
 
 For an unbound local organisation, the organisation-wide toggle is Nessie's
 own and its members are projected into `TeamMember`/`ProjectMember` rows using
