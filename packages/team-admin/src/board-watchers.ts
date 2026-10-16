@@ -131,11 +131,18 @@ export const setBoardWatchers = async (
   const rosterRead = await prepareLiveTeamPeopleWithNames(prisma, rosterInput, rosterDeps)
   let currentPeople: Awaited<ReturnType<typeof consumePreparedLiveTeamPeople>> = []
 
-  const unreachable = await prisma.$transaction(async (tx) => {
+  const updateError = await prisma.$transaction(async (tx) => {
+    const currentBoard = await tx.board.findFirst({
+      where: { id: input.boardId, organizationId: input.organizationId },
+      select: { project: { select: { teamId: true } } },
+    })
+    if (currentBoard?.project.teamId !== rosterInput.teamId) {
+      return { error: 'BOARD_NOT_FOUND' as const }
+    }
     currentPeople = await consumePreparedLiveTeamPeople(tx, rosterRead, rosterInput)
     const reachable = new Set(currentPeople.map(({ userId }) => userId))
     const missing = userIds.find((id) => !reachable.has(id))
-    if (missing) return missing
+    if (missing) return { error: 'RECIPIENT_NOT_REACHABLE' as const, recipientId: missing }
     await tx.boardWatcher.deleteMany({ where: { boardId: input.boardId } })
     if (userIds.length > 0) await tx.boardWatcher.createMany({
       data: userIds.map((userId) => ({
@@ -147,7 +154,7 @@ export const setBoardWatchers = async (
     })
     return null
   })
-  if (unreachable) return { error: 'RECIPIENT_NOT_REACHABLE', recipientId: unreachable }
+  if (updateError) return updateError
   const displayNames = new Map(currentPeople.map(({ userId, displayName }) => [userId, displayName]))
   const rows = await prisma.boardWatcher.findMany({
     where: { boardId: input.boardId, organizationId: input.organizationId, userId: { not: null } },
