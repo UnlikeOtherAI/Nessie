@@ -311,12 +311,43 @@ navigation and creation regressions. Browser tests run locally, never in CI.
 The standalone PERF04 `browser.js` instead uses real authenticated API reads and
 an isolated local-install fixture, with no HTTP interception. Export the fixed
 6014/6015 ports and private allocated database URL; run it through `node --import
-tsx` with an absolute durable `--evidence`. It provisions the canonical project
+tsx` with an absolute durable `--evidence`. Build a missing `@nessie/client-core`
+runtime export through `pnpm exec turbo run build --filter=@nessie/client-core
+--concurrency=1` first; an API-only dependency build does not include this browser
+prerequisite. No admin production bundle is needed. It provisions the canonical project
 Documents space and policies, checks ordinary/source-entitled/released captions,
 older-history denial, exact private-document sharing and independent-team
 negative responses, then drives the shared Finder, document reader, Project
-Docs reload and dashboard Recent doorway at desktop/phone widths. Its
+Docs reload and dashboard Recent doorway as member/admin at desktop/phone widths.
+The member phone owning interactions use 4x CPU throttling, 80 ms latency and
+200 kB/s download after unthrottled source boot. Its
 `--manual-review` option retains its exact servers and owned fixture until the
 reviewer's nonsecret `review-complete` marker is written. The manifest contains
 only scope ids and URLs; bearer material stays in memory. Root personal review
 and screenshot inspection remain separate from worker automation.
+
+The real journey passed all four cells on Maxis at clean `79b08b791c`, with zero
+page errors or document overflow. Its real HTTP assertions preserved the
+reviewed published caption and null text fields, excluded older restricted
+history, admitted only the exact private shared document, and returned 404 for
+another team's space/project to both member and administrator. The retained
+manual-review fixture belongs to that revision. Initial failures are preserved:
+the first fixture expected 403 instead of the canonical foreign-team 404, and
+the second source browser lacked the unbuilt client-core runtime export. Both
+attempts cleaned their owned fixture, servers and database client. Only the
+assertion and local browser prerequisite changed; product authorization did not.
+Subsequent harness capture improvements scroll the published-caption and Recent
+rows into view before screenshots; they do not change the exercised flow.
+
+Post-migration verification at `f06a430a81` passed the same uncached 57 tests
+across API/knowledge/worker, plus all 36 normal API/knowledge Turbo lint tasks.
+Normal owner typechecks passed all 36 tasks at `660a337abe`; later product edits
+were only the additive SQL index and its Prisma comment. Migration lint retained
+618 existing immutable migrations and admitted one new migration without warnings.
+No N1 duration in those logs is a latency acceptance result. If a latency
+comparison is required, reserve a separate quiet host/database window, record
+load and exact baseline/candidate graph provenance, run five warm-ups followed
+by thirty alternating pairs on the same unchanged fixture/cache profile, and
+report median/p95 with counts. Extend to 100 pairs for a threshold-sensitive
+tail. That timing window and the external UOA predecessor remain open; these
+structural/rendered proofs do not close them.

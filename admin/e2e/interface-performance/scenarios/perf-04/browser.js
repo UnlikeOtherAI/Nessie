@@ -41,6 +41,8 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
   try {
     await mkdir(evidence, { recursive: true })
     assert.equal(report.dirty, false, 'serve an exact clean revision')
+    assert.ok(existsSync(resolve(repoRoot, 'packages/client-core/dist/index.js')),
+      'Build @nessie/client-core through Turbo before starting the source browser journey')
     await assertFreshServersAvailable()
     fixture = await seedDocumentsBrowser(prisma)
     api = await startApi({ reuseExisting: false })
@@ -111,6 +113,9 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
         await current.getByText('Reviewed project publication', { exact: true }).filter({ visible: true }).first().waitFor()
         assert.equal(await current.getByText('Denied older-history title', { exact: true }).count(), 0)
         await shot('finder-tree')
+        await current.getByText('Reviewed project publication', { exact: true }).filter({ visible: true }).first()
+          .scrollIntoViewIfNeeded()
+        await shot('published-caption')
         await constrain(true)
         await current.locator(`[data-finder-row="${s.folderId}"]`).first().click()
         await current.locator(`[data-finder-row="${s.ordinaryId}"]`).first().click()
@@ -127,6 +132,7 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
         const recentDoor = current.getByRole('button').filter({ hasText: 'Ordinary project note', visible: true }).first()
         await recentDoor.waitFor()
         assert.equal(await current.getByText('Denied older-history title', { exact: true }).count(), 0)
+        await recentDoor.scrollIntoViewIfNeeded()
         await shot('project-recent')
         await constrain(true)
         await recentDoor.click()
