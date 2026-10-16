@@ -137,7 +137,8 @@ export const AgentMailboxPage = () => {
             <QueryState className="p-4" emptyLabel={t('mailbox.selectConversation')} errorLabel={t('mailbox.conversationFailed')}
               isEmpty={!selectedId || (messagesQuery.data?.length ?? 0) === 0}
               loadingLabel={t('mailbox.loadingMessages')} query={messagesQuery}>
-              {() => <MailConversation messages={messagesQuery.data ?? []} thread={selected} token={token}
+              {() => <MailConversation scopeKey={JSON.stringify([mailbox.id, selectedId, filter])}
+                messages={messagesQuery.data ?? []} thread={selected} token={token}
                 messageActions={(message) => message.direction !== 'inbound' ? null : <>
                   {message.folder === 'spam' && message.spamExpiresAt ? (
                     <p className="text-xs text-[color:var(--tx3)]">{t('mailbox.spamExpires', {

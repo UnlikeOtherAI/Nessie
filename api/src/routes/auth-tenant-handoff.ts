@@ -36,7 +36,7 @@ export const registerAuthTenantHandoffRoute = (
       return sendApiError(reply, 400, 'HANDOFF_TARGET_INVALID', 'Choose a permitted team address.')
     }
     const bearer = deps.getAuthorizationToken(request)
-    const verified = bearer ? verifySessionToken(bearer, deps.authSecret) : null
+    const verified = bearer ? (await verifySessionToken(bearer, deps.authSecret)) : null
     const raw = readRefreshCookie(request)
     const record = raw ? await readLiveRefreshSession(deps.prisma, raw, new Date()) : null
     if (!verified?.ok || !record || record.userId !== verified.claims.sub

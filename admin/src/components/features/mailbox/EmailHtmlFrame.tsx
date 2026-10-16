@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { emailHtmlDocument } from './email-html-document'
 
@@ -8,6 +9,8 @@ export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
   const frame = useRef<HTMLIFrameElement>(null)
   const dispose = useRef<(() => void) | undefined>(undefined)
   const [height, setHeight] = useState(1)
+  const [focused, setFocused] = useState(false)
+  useTranscriptRowRetention(focused)
   const document = useMemo(() => emailHtmlDocument(html, imagesLoaded), [html, imagesLoaded])
   const loaded = useCallback(() => {
     dispose.current?.()
@@ -34,6 +37,25 @@ export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
         setHeight(Math.max(1, Math.ceil(content.scrollHeight * scale)))
       })
     }
+    const childDocument = content.ownerDocument
+    const focus = () => setFocused(true)
+    const blur = () => setFocused(false)
+    const crossBoundary = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return
+      const controls = [...childDocument.querySelectorAll<HTMLElement>('a[href],button,input,textarea,select,[tabindex]')]
+        .filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0)
+      const edge = event.shiftKey ? controls[0] : controls.at(-1)
+      if (event.target !== edge) return
+      // The existing sandbox is same-origin and script-free. Forward only the
+      // focus boundary to the host, leaving links and in-frame Tab untouched.
+      if (!element.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Tab', shiftKey: event.shiftKey, bubbles: true, cancelable: true,
+      }))) event.preventDefault()
+    }
+    childDocument.addEventListener('focusin', focus)
+    childDocument.defaultView?.addEventListener('focus', focus)
+    childDocument.defaultView?.addEventListener('blur', blur)
+    childDocument.addEventListener('keydown', crossBoundary)
     const observer = new ResizeObserver(measure)
     observer.observe(content)
     observer.observe(element)
@@ -43,6 +65,10 @@ export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
     dispose.current = () => {
       observer.disconnect()
       cancelAnimationFrame(animation)
+      childDocument.removeEventListener('focusin', focus)
+      childDocument.defaultView?.removeEventListener('focus', focus)
+      childDocument.defaultView?.removeEventListener('blur', blur)
+      childDocument.removeEventListener('keydown', crossBoundary)
       content.removeEventListener('load', measure, true)
       content.removeEventListener('error', measure, true)
     }

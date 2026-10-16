@@ -85,7 +85,7 @@ const seed = async (
     })
   }
 
-  const issued = issueSessionToken(
+  const issued = (await issueSessionToken(
     {
       org: organization.id,
       proj: project.id,
@@ -98,7 +98,7 @@ const seed = async (
     },
     input.authSecret,
     3600,
-  )
+  ))
   // `hasActiveUserSession` is a live check against the refresh family, so the
   // session has to exist as a row for the request to reach the membership gate.
   await prisma.refreshToken.create({

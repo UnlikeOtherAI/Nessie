@@ -56,6 +56,16 @@ export const buildTimeline = (messages: readonly CommsMessage[], timeZone?: stri
   return items
 }
 
+export type VirtualTimelineItem =
+  | { kind: 'day'; key: string; day: string }
+  | { kind: 'message'; key: string; message: CommsMessage; first: boolean; last: boolean }
+
+/** Grouping controls presentation, while each message remains one measured row. */
+export const buildVirtualTimeline = (messages: readonly CommsMessage[], timeZone?: string): VirtualTimelineItem[] =>
+  buildTimeline(messages, timeZone).flatMap<VirtualTimelineItem>((item) => item.kind === 'day' ? [item]
+    : item.messages.map((message, index) => ({ kind: 'message', key: message.id, message,
+      first: index === 0, last: index === item.messages.length - 1 })))
+
 /** A separator's words: "Today", "Yesterday", or the date ("28 Sept"), with the year only when it differs. */
 export const timelineDayLabel = (
   day: string,

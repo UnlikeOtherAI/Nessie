@@ -53,12 +53,12 @@ const claimsFor = (sid: string) => ({
   tv: 0,
 })
 
-const bearerFor = (sid: string, ttlSeconds = 3600): string => issueSessionToken(
+const bearerFor = async (sid: string, ttlSeconds = 3600): Promise<string> => (await issueSessionToken(
   claimsFor(sid),
   AUTH_SECRET,
   ttlSeconds,
   sid,
-).token
+)).token
 
 const seedRefreshRow = async (
   prisma: PrismaClient,
@@ -132,7 +132,7 @@ const buildAppWithActor = (prisma: PrismaClient) => {
       reply.code(401).send({ error: { code: 'AUTH_REQUIRED' } })
       return null
     }
-    const verification = verifySessionToken(token, AUTH_SECRET)
+    const verification = (await verifySessionToken(token, AUTH_SECRET))
     if (!verification.ok) {
       reply.code(401).send({ error: { code: verification.code } })
       return null
@@ -243,8 +243,8 @@ dbTest('revoking a session rejects its access token on the next request', async 
     })
 
     const { app } = buildAppWithActor(prisma)
-    const victimToken = bearerFor(victimSid)
-    const keeperToken = bearerFor(keeperSid)
+    const victimToken = (await bearerFor(victimSid))
+    const keeperToken = (await bearerFor(keeperSid))
 
     // Sanity: both sessions authenticate before the revoke.
     const before = await app.inject({
@@ -299,7 +299,7 @@ dbTest('a sid with no AuthSession row still authenticates (rollout safety)', asy
     const response = await app.inject({
       method: 'GET',
       url: '/api/auth/sessions',
-      headers: { authorization: `Bearer ${bearerFor(legacySid)}` },
+      headers: { authorization: `Bearer ${(await bearerFor(legacySid))}` },
     })
     assert.equal(response.statusCode, 200, response.body)
     await app.close()
@@ -322,8 +322,8 @@ dbTest('password change revokes other sessions but not the current one', async (
     })
 
     const { app } = buildAppWithActor(prisma)
-    const currentToken = bearerFor(currentSid)
-    const otherToken = bearerFor(otherSid)
+    const currentToken = (await bearerFor(currentSid))
+    const otherToken = (await bearerFor(otherSid))
 
     const changed = await app.inject({
       method: 'POST',
@@ -374,7 +374,7 @@ dbTest('a revoked AuthSession row alone rejects the token (refresh rows stay liv
     const response = await app.inject({
       method: 'GET',
       url: '/api/auth/sessions',
-      headers: { authorization: `Bearer ${bearerFor(sid)}` },
+      headers: { authorization: `Bearer ${(await bearerFor(sid))}` },
     })
     assert.equal(response.statusCode, 401, response.body)
     assert.match(response.body, /TOKEN_REVOKED/)

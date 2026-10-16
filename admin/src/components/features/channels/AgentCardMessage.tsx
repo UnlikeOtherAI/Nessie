@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import {
   AgentCardMessageMetadataSchema,
   findQuickAnswerChoice,
@@ -133,6 +134,9 @@ export const AgentCardMessage = ({
   // change is pending, so closing the review without confirming — or losing
   // this state to a reload or another device — only means pressing again.
   const [executorReview, setExecutorReview] = useState<AgentCardExecutorReview | null>(null)
+
+  useTranscriptRowRetention(query.data?.status === 'open' && (values !== null
+    || Object.keys(ownAnswers).length > 0 || Object.keys(secrets).length > 0 || respond.isPending))
 
   if (!cardId) return null
   const card = query.data ? clientsQuestionCardLabels(query.data, t) : null
