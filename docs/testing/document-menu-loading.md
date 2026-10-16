@@ -152,6 +152,11 @@ only the reported remaining evaluation index. This exercises the actual driver
 and PostgreSQL failure paths, not a copied cleanup algorithm. Record the primary
 SQL error code, cleanup outcomes and absence of the owned fixture rows; it is
 failure-recovery evidence, not a latency sample.
+The standalone `latest-fixture-faults.js` driver also interrupts the actual seed
+after a committed organisation insert and after its twenty project/team links.
+It uses Prisma's extension to reject the response after the real write, then
+calls the actual fixture cleanup and verifies only those owned rows are gone.
+Run it with the same private database and absolute `--evidence` arguments.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
