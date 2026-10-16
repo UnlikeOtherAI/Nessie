@@ -249,5 +249,14 @@ as 1895d0e30341c221ce241ab35c53cff8e8b192e0 from exact tested f7683117b.
 All 12 required checks were green. Actual parent CI38841873721 and aggregate
 Test116791158239 passed all eight legs; Desktop CI38841873768 passed both checks.
 The evidence-only owner guide update62d636387 is integrated here; the delivery
-head retained its accepted source and checks. Automatic production confirmation
-remains pending. The five-minute automation remains paused.
+head retained its accepted source and checks. Main CI38865688005 passed,
+including actual aggregate Test116867891271 at07:41:50Z. Automatic
+[Deploy38868863856](https://github.com/UnlikeOtherAI/Nessie/actions/runs/38868863856)
+published all three verified images: web116868047857 at07:42:35Z,
+admin116868047895 at07:42:51Z and app116868047740 at07:45:57Z.
+Hetzner job116869334238 explicitly deployed
+1895d0e30341c221ce241ab35c53cff8e8b192e0: Deploy prebuilt images succeeded
+at07:50:26Z and the job at07:50:28Z. The overall run succeeded; parent fetched
+that exact main revision and verified deployed ancestry. Production is confirmed.
+Initial automatic Deploy38865688038 skipped publication/deployment and remains
+historical evidence. The five-minute automation remains paused.

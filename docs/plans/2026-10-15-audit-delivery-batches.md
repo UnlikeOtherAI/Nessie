@@ -8,6 +8,14 @@ retains every issue and acceptance gap; extracting a batch does not close it.
 
 ## Delivery priority and next-stage plan
 
+The concise [published handoff and next-stage plan](2026-10-16-audit-next-stage.md)
+is now on main through [PR1360](https://github.com/UnlikeOtherAI/Nessie/pull/1360),
+merged07:53:32Z as46e7d01bdccd0ad98c9362b2709ca8e692defa23 from ae3517ca62.
+All12 required checks passed on that documentation-only head; unchanged runtime
+components were correctly skipped. Parent CI38869877333/Test116871548767 and
+DesktopCI38869877279 succeeded. This separate documentation delivery preserves
+the thirteen remediation batches and does not close additional findings.
+
 Ondrej's current priority is to merge completed work before starting the next
 remediation stage. Finish coherent deliveries and their production evidence;
 then use the remaining dependency and acceptance gaps below as the next-stage
@@ -16,7 +24,7 @@ No new audit or rejected UOA execution is part of this stage.
 
 | Completed-work delivery | Current state | Remaining delivery gate |
 | --- | --- | --- |
-| N-40 voice authority, [PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) | Merged07:11:54Z as1895d0e30341c221ce241ab35c53cff8e8b192e0 after39/39 local tests, normal API typecheck and all12 current-head checks on f7683117b | Automatic merged-revision CI and actual image publication/Hetzner rollout confirmation |
+| N-40 voice authority, [PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) | Merged07:11:54Z as1895d0e30341c221ce241ab35c53cff8e8b192e0 after39/39 local tests, normal API typecheck and all12 current-head checks on f7683117b | None; main CI38865688005 and automatic Deploy38868863856 succeeded, all three images published and Hetzner116869334238 deployed exact1895d0e3 at07:50:28Z; ancestry verified |
 | N-42 app recovery and selected-team probes, [PR1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) | Merged02:10:34Z as844aa5d5d3d868a1ef53a24a12f305ee02d7f8be after all12 required checks on exact14602ad78/tree280d4c963 and accepted scoped local proof. Actual parent Test116774535579 succeeded in CI38836820217. AutomaticDeploy38839069555 published all3 images; actual Hetzner116775597647 Deploy prebuilt images step succeeded02:18:05Z/job02:18:08Z on exact844aa5d5. Parent fetched exact main and verified deployed ancestry | None; retain evidence without polling or rerunning |
 | N-37 connector descriptors, [PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) | Merged00:53:22Z as38f67cb479a709b99fd1b35eb62aa9159382b82a after all12 checks on exact66e4118/tree3d5 and accepted47/47/compiler/worker-build proof. AutomaticDeploy38832052742 published all3 images and its actual Hetzner116753884343 Deploy prebuilt images step succeeded01:00:56Z; fetched exact main ancestry verified | None; retain evidence without polling or rerunning |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
@@ -52,7 +60,7 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-The first twelve submitted batches are merged and production-confirmed.
+All thirteen remediation batches are merged and production-confirmed.
 N-29 is the first additional delivery from the next-stage reconciliation;
 overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
@@ -78,8 +86,10 @@ migrations, preserved/regenerated client, 39/39 tests and 36/36 normal API
 typecheck tasks. Parent verified all 32 evidence artifacts and 18 backed-up
 client files. [PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) merged
 07:11:54Z as 1895d0e30341c221ce241ab35c53cff8e8b192e0 after all 12 required
-checks passed. All runtime is released; automatic production confirmation
-remains pending. Protected605/606/611 remain preserved. The automation stays paused.
+checks passed. All runtime is released. Automatic Deploy38868863856 published
+all three images and Hetzner deployed exact1895d0e3 at07:50:28Z; the overall run
+succeeded and deployed ancestry was verified. Protected605/606/611 remain
+preserved. The automation stays paused.
 
 | Next-stage order | Existing ownership and required outcome |
 | --- | --- |
@@ -210,8 +220,13 @@ The parent delivery head stayed f768. PR1359 was attached and merged07:11:54Z as
 1895d0e30341c221ce241ab35c53cff8e8b192e0 after all 12 current-head checks passed.
 Actual parent CI38841873721/Test116791158239 and all eight legs succeeded;
 DesktopCI38841873768 passed both checks. Initial automatic Deploy38865688038
-skipped publication/deploy while merged-revision CI38865688005 is running;
-that skipped wake is retained and is not production confirmation.
+skipped publication/deploy. Main CI38865688005 subsequently passed, including
+aggregate Test116867891271 at07:41:50Z. Automatic Deploy38868863856 published
+web116868047857/admin116868047895/app116868047740 at07:42:35/07:42:51/07:45:57Z.
+Hetzner116869334238 deployed exact1895d0e3: Deploy prebuilt images succeeded
+07:50:26Z/job07:50:28Z; the overall run succeeded. Parent fetched that exact
+main revision and verified deployed ancestry. Production is confirmed; the
+initial skipped wake remains retained evidence.
 No live UOA/provider/native/browser or whole-canonical acceptance is claimed.
 All105 issue rows and114 checkboxes remain unchanged; no whole issue is closed.
 
