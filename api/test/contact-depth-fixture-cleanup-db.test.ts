@@ -2,25 +2,35 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { cleanupContactDepthFixture } from '../../admin/e2e/interface-performance/scenarios/perf-09/contact-depth-fixture.js'
+import {
+  cleanupContactDepthFixture,
+} from '../../admin/e2e/interface-performance/scenarios/perf-09/contact-depth-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('contact measurement cleanup removes only its allocated owner and refuses mismatched anchors or live work', async () => {
+dbTest('contact measurement cleanup removes only its allocated owner and refuses mismatched anchors or live work',
+  async () => {
   const prisma = new PrismaClient()
   const owner = { organizationId: randomUUID(), projectId: randomUUID(), teamId: randomUUID() }
   const other = { organizationId: randomUUID(), projectId: randomUUID(), teamId: randomUUID() }
-  const identityId = randomUUID(), contactId = randomUUID(), otherIdentityId = randomUUID(), otherContactId = randomUUID()
+  const identityId = randomUUID(), contactId = randomUUID()
+  const otherIdentityId = randomUUID(), otherContactId = randomUUID()
   const jobId = randomUUID()
   const seed = async (scope: typeof owner, contact: string, identity: string) => {
     await prisma.organization.create({ data: { id: scope.organizationId, name: 'Contact cleanup fixture' } })
-    await prisma.project.create({ data: { id: scope.projectId, organizationId: scope.organizationId, name: 'Fixture' } })
+    await prisma.project.create({ data: {
+      id: scope.projectId, organizationId: scope.organizationId, name: 'Fixture',
+    } })
     await prisma.team.create({ data: { id: scope.teamId, projectId: scope.projectId, name: 'Fixture' } })
     await prisma.project.update({ where: { id: scope.projectId }, data: { teamId: scope.teamId } })
-    await prisma.commsContact.create({ data: { id: contact, organizationId: scope.organizationId, teamId: scope.teamId } })
+    await prisma.commsContact.create({ data: {
+      id: contact, organizationId: scope.organizationId, teamId: scope.teamId,
+    } })
     await prisma.commsContactIdentity.create({ data: { id: identity, contactId: contact,
-      organizationId: scope.organizationId, teamId: scope.teamId, provider: 'email', senderKey: `${identity}@fixture.invalid`,
-      senderLabel: null, firstSeenAt: new Date('2026-10-16T09:00:00Z'), lastSeenAt: new Date('2026-10-16T09:00:00Z') } })
+      organizationId: scope.organizationId, teamId: scope.teamId,
+      provider: 'email', senderKey: `${identity}@fixture.invalid`, senderLabel: null,
+      firstSeenAt: new Date('2026-10-16T09:00:00Z'), lastSeenAt: new Date('2026-10-16T09:00:00Z'),
+    } })
   }
   try {
     await seed(owner, contactId, identityId)
