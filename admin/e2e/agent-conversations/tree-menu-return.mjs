@@ -60,8 +60,11 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await goto(phone, home)
   const latest = phone.getByRole('switch', { name: 'Start with the latest conversation' }).last()
   await latest.waitFor({ timeout: 30_000 })
+  const saved = phone.waitForResponse((response) => response.request().method() === 'PATCH'
+    && new URL(response.url()).pathname === `/api/channels/${fixture.dmRoom.id}/conversation-start`)
   await latest.click()
-  assert.equal(await latest.getAttribute('aria-checked'), 'true')
+  assert.equal((await saved).status(), 200)
+  await phone.waitForFunction(() => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true')
   for (const viewport of ['desktop', 'tablet', 'phone']) {
     const page = gallery.pages[viewport]
     // On wide layouts Channels restores its active room. Enter from another
