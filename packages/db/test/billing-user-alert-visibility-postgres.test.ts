@@ -52,8 +52,13 @@ runDatabaseTest('bound billing alerts use current exact-team authority without l
   const suffix = randomUUID()
   const externalOrgId = `uoa-billing-org-${suffix}`
   const externalTeamId = `uoa-billing-team-${suffix}`
-  const organization = await prisma.organization.create({ data: { externalOrgId, name: `billing ${suffix}` } })
+  const organization = await prisma.organization.create({ data: { externalOrgId, name: null } })
   const user = await prisma.user.create({ data: { displayName: 'Bound member', email: `billing-bound-${suffix}@example.test` } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
   const makeTeam = async (externalId: string) => {
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
     const team = await prisma.team.create({ data: {
@@ -73,12 +78,6 @@ runDatabaseTest('bound billing alerts use current exact-team authority without l
     organizationId: organization.id,
     userId: user.id,
   })) })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
-    await prisma.$disconnect()
-  })
-
   const authority = {
     kind: 'uoa' as const,
     organizationId: organization.id,

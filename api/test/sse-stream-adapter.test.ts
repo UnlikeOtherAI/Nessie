@@ -61,7 +61,10 @@ const capture = async (failure?: Error) => {
   })
   try {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
-    const response = await fetch(`${origin}/stream`, { method: 'POST' })
+    const response = await fetch(`${origin}/stream`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(5_000),
+    })
     return {
       body: await response.text(),
       headers: Object.fromEntries(response.headers.entries()),

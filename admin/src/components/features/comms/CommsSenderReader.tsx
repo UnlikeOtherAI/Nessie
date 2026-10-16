@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -94,7 +95,8 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
               {t('reader.earlierMessages')}</button></div> : null}
             {historyError || Object.values(activityPages).some((page) => page.error) || retryFiles.isError
               ? <p role="alert">{t('reader.historyError')}</p> : null}
-            {entries.map((entry) => {
+            <VirtualTranscript items={entries} scopeKey={`${anchorId}:${identityId}:${endpointId}`} gap={16}
+              itemKey={(entry) => entry.id} renderItem={(entry) => {
               if (entry.kind === 'agent') return <ProjectedThreadMessage key={entry.id} message={entry.message} />
               const source = sources.get(entry.message.conversationId)
               if (!source) return null
@@ -125,7 +127,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
                     onDisposition={() => undefined} readOnly />
                 </CommsAttachmentActionsContext.Provider>
               </div>
-            })}
+            }} />
           </div>
         </div>
         <CommsSenderComposer anchorId={anchorId} detail={detail} draft={draft} endpointId={endpointId}

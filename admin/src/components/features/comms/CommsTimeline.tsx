@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useMemo, useState } from 'react'
 import type { CommsConversationDetail, CommsCrmSuggestion, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +9,7 @@ import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { CommsAttachmentActionsContext, type CommsAttachmentActions } from './comms-attachment-actions'
 import { useCommsChatScroll } from './useCommsChatScroll'
 import { CommsMessageGroup } from './CommsMessageGroup'
-import { buildTimeline, timelineDayLabel } from './timeline-groups'
+import { buildVirtualTimeline, timelineDayLabel } from './timeline-groups'
 import { useCommsCrmSuggestions } from '../../../facades/comms/crm-suggestions'
 
 /**
@@ -59,7 +60,7 @@ export const CommsTimeline = ({
     return [...byId.values()].sort((left, right) =>
       left.occurredAt.localeCompare(right.occurredAt) || left.id.localeCompare(right.id))
   }, [history.data, latestMessages])
-  const items = useMemo(() => buildTimeline(messages), [messages])
+  const items = useMemo(() => buildVirtualTimeline(messages), [messages])
   const suggestionsByMessage = useMemo(() => {
     const byMessage = new Map<string, CommsCrmSuggestion[]>()
     for (const suggestion of crmSuggestions.data?.suggestions ?? []) {
@@ -121,7 +122,9 @@ export const CommsTimeline = ({
         ) : null}
         {messages.length === 0 ? (
           <p className="text-sm text-[color:var(--tx3)]">{t('reader.noMessages')}</p>
-        ) : items.map((item) => item.kind === 'day' ? (
+        ) : <VirtualTranscript items={items} scopeKey={conversation.id}
+          gap={(item) => item.kind === 'day' || item.last ? 12 : 4}
+          itemKey={(item) => item.key} renderItem={(item) => item.kind === 'day' ? (
           <div className="comms-day-separator" key={item.key}>
             <span>
               {timelineDayLabel(item.day, {
@@ -133,12 +136,14 @@ export const CommsTimeline = ({
           <CommsMessageGroup
             conversation={conversation}
             key={item.key}
-            messages={item.messages}
+            messages={[item.message]}
+            showMeta={item.first}
+            showAvatar={item.last}
             onDisposition={(message) => void disposition(message)}
             suggestionsByMessage={suggestionsByMessage}
             translation={translation}
           />
-        ))}
+        )} />}
         {crmSuggestions.isError || crmSuggestions.data?.reviewStatus === 'deferred' ? (
           // A small line, because it carries a remedy; a review in progress says nothing.
           <p className="text-center text-xs text-[color:var(--tx3)]" role={crmSuggestions.isError ? 'alert' : undefined}>
