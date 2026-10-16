@@ -61,6 +61,18 @@ retaining hierarchy/progress. The new test rejects a body sentinel and checks
 the real JSON round trip. This source correction is accepted; its final
 executed checks, browser evidence and C/D's remaining handoff deltas are pending.
 
+A later independent review identified a separate same-team refusal race in
+`useTransitionTask`: it snapshots all task queries, including untouched board
+objects, then unconditionally restores them when the mutation fails. A 403
+between those steps can therefore be undone. D owns the correction before
+acceptance. It must capture only actually patched matching arrays and refuse
+rollback after query retirement, refusal or a later server write. Query/data
+identity alone is insufficient when React Query structurally shares a deeply
+equal successful response; the receipt must also detect that newer write.
+Normal failed optimistic changes must still roll back. No no-revival criterion
+is complete until the real mutation lifecycle and immediate-reload regression
+pass on the corrected integrated tree.
+
 Integration also wraps three inherited overlong lines in MENU-A's summary
 test without changing behavior. Scoped ESLint passed for that file and the
 already-corrected Channels browser runner. Full changed-file lint remains part
