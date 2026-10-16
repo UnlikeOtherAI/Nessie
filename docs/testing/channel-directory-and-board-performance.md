@@ -61,6 +61,13 @@ of preexisting fixture organizations and the actual task-table row count.
 The base disclosure seed keeps its existing two-argument call boundary and
 returned IDs for disclosure, history, unread and run-derived test callers.
 Its new optional scope lets the larger board fixture own all users together.
+The performance fixture also calls the ordinary canonical organization-policy
+bootstrap. It is created after API startup, so relying on startup reconciliation
+left its organization without any policies. The retained browser fixture then
+correctly refused task Documents with `NO_MATCHING_ALLOW` (403) for both roles.
+This is corrected in fixture construction, without changing product policy or
+hand-editing the failed organization. The browser now requires a real 200 from
+the epic's Documents GET before accepting a role's journey.
 
 The 2026-10-16 Maxis checkpoint at `b7a162032` used the freshly migrated
 `nessie_interface_perf_20261016_05` database. The focused Turbo gate passed

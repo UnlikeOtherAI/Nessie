@@ -72,6 +72,7 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
         const visibleCard = read.tasks.find((task) => task.id !== s.epicId)
         assert.ok(visibleCard?.title, 'the admitted page must contain an ordinary readable card')
         const channels = await request('/api/channels', token)
+        await request(`/api/knowledge-base/tasks/${s.epicId}/pages`, token)
         const entry = await request(`/api/channels/${s.channelId}`, token)
         assert.equal(entry.access, 'full')
         const detail = entry.channel
@@ -101,13 +102,14 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             // Constrain the owning interactions after that graph has booted.
             await constrain(true)
             report.activeCell.stage = 'channel-board-epic-interactions'
-            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channels.png`) })
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channels.png`), animations: 'disabled' })
             await channelDoor.click()
             await page.getByText('Performance channel question', { exact: true }).waitFor()
             const composers = page.locator('[contenteditable="true"]').filter({ visible: true })
             if (entry.viewerIsMember) await composers.first().waitFor()
             else assert.equal(await composers.count(), 0, 'management access does not permit posting without joining')
-            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channel.png`) })
+            await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channel.png`), animations: 'disabled' })
             await constrain(false)
             report.activeCell.stage = 'board-source-boot'
             await page.goto(`${ADMIN_URL}/projects/${s.projectId}/board?board=${s.board.id}&view=list`,
@@ -118,7 +120,7 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             await page.getByText('Visible performance epic', { exact: true }).filter({ visible: true }).first().waitFor()
             await page.getByText(visibleCard.title, { exact: true }).filter({ visible: true }).first().waitFor()
             assert.equal(await page.getByText('Performance card 2', { exact: true }).count(), 0, 'restricted run title is absent')
-            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-board-list.png`) })
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-board-list.png`), animations: 'disabled' })
             await page.locator(`[data-board-list-item="${s.epicId}"] > .board-list-row`)
               .getByText('Visible performance epic', { exact: true }).click()
             const dialog = page.getByRole('dialog', { name: 'Task details' })
@@ -129,12 +131,14 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             assert.ok(epicChildIds.every((id) => s.expected.some((row) => row.id === id)),
               'loaded epic children match the independent visible-kind oracle')
             if (viewport === 'phone') await childRows.first().scrollIntoViewIfNeeded()
-            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-epic.png`) })
+            await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-epic.png`), animations: 'disabled' })
             assert.deepEqual(errors, [])
             await detach()
             report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
               viewerIsChannelMember: entry.viewerIsMember,
               renderedEpicChildIds: epicChildIds,
+              failedRequests: ledger.records.filter((record) => record.state === 'failed').map((record) => ({
+                url: record.url, category: record.category, failure: record.failure })),
               cacheCondition: 'fresh-browser-context', truncated: read.truncated,
               profile: constrained ? 'constrained-4x-80ms-200kBps-owning-interactions' : 'standard',
               sourceBoot: 'unthrottled-before-each-full-page-navigation',
