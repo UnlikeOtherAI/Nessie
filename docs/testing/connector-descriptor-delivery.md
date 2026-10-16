@@ -219,7 +219,7 @@ a separate evidence branch; the delivery branch stays frozen at `66e4118dd`.
 No install, generation, migration, database cleanup, extra suite, browser,
 native or provider work ran during this allocation.
 
-## PR delivery — merged, production promotion pending
+## PR delivery — merged and production-confirmed
 
 [PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) merged at
 2026-10-16 00:53:22 UTC as `38f67cb479a709b99fd1b35eb62aa9159382b82a`.
@@ -231,9 +231,16 @@ its actual aggregate Test `116751687841`; Desktop `38829377070` also succeeded.
 The owner run sharing the source SHA was not used as substitute Test evidence.
 
 Parent fetched exact `origin/main` at the merge SHA and verified ancestry.
-Main CI `38832052892` is in progress; automatic Deploy `38832052742` is queued.
-Production remains pending until the selected SHA's three actual image
-publication jobs/steps and Hetzner `Deploy prebuilt images` step succeed,
-with overall workflow success and deployed-main ancestry verified.
+At merge, main CI `38832052892` was in progress and automatic Deploy
+`38832052742` was queued. The automatic Deploy subsequently succeeded.
+Actual admin `116752871873`, web `116752871910` and app `116752871930`
+publication jobs and their `Publish verified CI image` steps all succeeded;
+the app step ended at 00:57:04 UTC and its job at 00:57:06 UTC.
+Actual Hetzner job `116753884343` explicitly deployed the exact merge
+`38f67cb479a709b99fd1b35eb62aa9159382b82a`. Its `Deploy prebuilt images`
+step succeeded at 01:00:56 UTC and the job at 01:00:59 UTC.
+Parent fetched exact `origin/main` at 01:03 UTC and verified deployed ancestry.
+All three publications, actual deployment and overall workflow success are
+confirmed. No further main-CI or completed-deployment polling is needed.
 No delivery-head push, repeated local gate, new allocation or manual workflow
 action was needed. N-37 remains open pending issue-level reconciliation.

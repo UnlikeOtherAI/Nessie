@@ -16,6 +16,7 @@ No new audit or rejected UOA execution is part of this stage.
 
 | Completed-work delivery | Current state | Remaining delivery gate |
 | --- | --- | --- |
+| N-37 connector descriptors, [PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) | Merged00:53:22Z as38f67cb479a709b99fd1b35eb62aa9159382b82a after all12 checks on exact66e4118/tree3d5 and accepted47/47/compiler/worker-build proof. AutomaticDeploy38832052742 published all3 images and its actual Hetzner116753884343 Deploy prebuilt images step succeeded01:00:56Z; fetched exact main ancestry verified | None; retain evidence without polling or rerunning |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
 | N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks on exact080231233/tree d1feb94d4. MainCI38814901650 and automaticDeploy38816071922 succeeded; actual admin/app/web publication jobs116701040591/116701040620/116701040885 passed, and Hetzner116702423504 Deploy prebuilt images succeeded22:24:58Z on exact7b02. Parent fetched exact main and verified deployed ancestry | None; retain initial skipped Deploy38814901637 and accepted local/CI evidence without polling or rerunning |
@@ -49,7 +50,7 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-All ten submitted batches are merged and production-confirmed.
+All eleven submitted batches are merged and production-confirmed.
 N-29 is the first additional delivery from the next-stage reconciliation;
 overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
@@ -60,6 +61,17 @@ Held groups retain their precise prerequisites and receive no runtime allocation
 This is reconciliation of existing work, not a fresh repository audit. Keep
 issue-level closure separate from merged batch counts; the tracker remains105
 findings,2 closed and103 open.
+
+The next source-only checkpoint is N-41's shutdown barrier, integrated as
+`c8c8e4309210397b0f9b79a7dbb0e0bbdf505365` from owner `9e7ecc595`.
+Reconcile only `api/src/services/maintenance-timers.ts`,
+`api/src/services/api-maintenance.ts`, the shutdown wiring in `api/src/index.ts`
+and `api/test/maintenance-timers.test.ts` against fetched main. Consult the
+existing `workflow-admission-recovery.md` guide only for its corresponding
+acceptance record. The containing checkpoint includes other changes; do not
+extract its whole commit. First establish whether any N-41 source delta remains;
+then record the exact missing bounded-drain/idempotent-recovery proof, if any.
+No runtime allocation or repeated recovery suite follows from this plan.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
@@ -252,6 +264,17 @@ Production remains pending actual three image publications, the Hetzner
 Deploy prebuilt images step, overall success and deployed-main ancestry.
 Next follow only automatic promotion; completed delivery CI/Desktop and local
 gates must not repeat. All runtime remains released, with no issue closure.
+
+Automatic Deploy38832052742 then completed SUCCESS. Actual admin116752871873,
+web116752871910 and app116752871930 publication jobs and their Publish verified
+CI image steps all succeeded; app step00:57:04Z/job00:57:06Z.
+Actual Hetzner116753884343 explicitly deployed merge38f67cb479a709b99fd1b35eb62aa9159382b82a:
+Deploy prebuilt images step SUCCESS01:00:56Z, job SUCCESS01:00:59Z.
+At01:03Z parent fetched exactorigin/main38f67cb47 and verified deployed ancestry.
+PR1356 is production-confirmed, completing all eleven submitted batches.
+No further polling of its main CI, delivery CI/Desktop or deployment is needed.
+The next source-only N-41 checkpoint is scoped above; broader canonical
+acceptance and issue-level closure remain open.
 
 ### Delivered next-stage component: N-38 dashboard request typing
 
