@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
@@ -28,7 +29,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  */
 export const EmailAddressesPage = () => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me } = useAuthSession()
   const canManage = useIsOrganizationAdmin()
   const teamId = me?.context.teamId ?? null

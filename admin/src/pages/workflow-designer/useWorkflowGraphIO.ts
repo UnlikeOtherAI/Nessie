@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import {
   useCreateWorkflowTemplate,
   useUpdateWorkflowTemplate,
@@ -12,7 +13,7 @@ import {
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -60,7 +61,7 @@ export const useWorkflowGraphIo = ({
   setWorkflowName,
 }: UseWorkflowGraphIoInput) => {
   const contentContext = useRef(readTeamContentContext()).current
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const queryClient = useQueryClient()
   const location = useLocation()

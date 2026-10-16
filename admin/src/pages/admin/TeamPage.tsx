@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { TabBar } from '../../components/primitives/TabBar'
@@ -30,7 +31,7 @@ export const TeamPage = () => {
   const { t: operationsT } = useTranslation('operations')
   const { t: shellT } = useTranslation('shell')
   const { teamId } = useParams<{ teamId: string }>()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const canManage = useIsOrganizationAdmin()
   const { me } = useAuthSession()
   const teams = useTeams()

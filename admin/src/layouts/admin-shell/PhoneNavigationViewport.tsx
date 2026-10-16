@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import {
   useCallback,
   useContext,
@@ -8,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { UNSAFE_LocationContext, useLocation, useNavigate } from 'react-router-dom'
+import { UNSAFE_LocationContext, useLocation } from 'react-router-dom'
 import {
   getPhoneNavigationDirection,
   type PhoneNavigationDirection,
@@ -39,7 +40,7 @@ import { resolveBack } from '../../navigation/back'
 import { readMenuReturnTo } from '../../navigation/menu-return'
 import { usePhoneBackSwipeGesture } from './usePhoneBackSwipe'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   PhoneNavigationLayer,
   type LayerPayload,
@@ -90,7 +91,7 @@ export const PhoneNavigationViewport = ({
   pathname,
   seed,
 }: PhoneNavigationViewportProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { key: locationKey, state: locationState } = useLocation()
   const menuReturnTo = readMenuReturnTo(pathname, locationState)
   const navigation = usePhoneNavigation()

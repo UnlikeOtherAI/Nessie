@@ -215,7 +215,7 @@ const assertUsesTeamSwitchDestination = (source: string) => {
 }
 
 test('every in-app switch lands through the one hook', () => {
-  const hook = readSource('../src/facades/team/navigation.ts')
+  const hook = readSource('../src/providers/useTeamSwitchNavigation.ts')
   assertUsesTeamSwitchDestination(hook)
   assert.match(hook, /currentHostServesApp: true/)
   assert.match(hook, /currentHostIsTenant: Boolean\(tenantHost\?\.kind\)/)

@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,7 +9,7 @@ import {
   faUpload,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 import { iconForFilename } from '../../../shared/file-icons'
 import { Input } from '../../../shared/FormControls'
 import { Pill } from '../../../primitives/Pill'
@@ -37,7 +38,7 @@ export const TaskDocuments = ({
   taskId: string
 }) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const pagesQuery = useTaskPages(taskId)
   const createPage = useCreateTaskPage(taskId)
   const uploadFile = useUploadTaskFile(taskId)

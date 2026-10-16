@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { Ellipsis, Languages, UserRound } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { ContextMenu } from '../../overlays/ContextMenu'
@@ -30,7 +31,7 @@ import { useUpdateConversationTranslation } from '../../../facades/comms/transla
 export const CommsReader = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation('comms')
   const { pathname, search } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const detail = useCommsConversation(id)
   const endpoints = useCommsEndpoints()

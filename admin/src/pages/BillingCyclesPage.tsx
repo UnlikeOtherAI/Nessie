@@ -1,20 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
+import { downloadBillingCycleDocument } from '../facades/billing/document-download'
+import { useBillingCycleReads } from '../facades/billing/document-reads'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { BillingCycleDetailV2, BillingCyclesListV2 } from '@unlikeotherai/billing-statement-protocol'
 
 import { PageBody } from '../components/shared/PageBody'
-import { billingApiUrl, useBillingLocale } from '../facades/billing/presentation'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { getBaseUrl } from '../lib/api-client'
 import { mergeBillingCyclePage } from '../lib/billing-cycle-pagination'
-import { assertCurrentTeamContent } from '../lib/team-content-context'
-import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
-import { useUoaBillingCapability } from '../facades/billing/hooks'
-import { billingKeys } from '../facades/billing/keys'
 
 const stateKeys = {
   open_preview: 'openPreview',
@@ -29,34 +24,15 @@ export const BillingCyclesPage = () => {
   const utcDate = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(new Date(value))
-  const locale = useBillingLocale()
-  const api = useApiClient()
   const { token } = useAuthSession()
   const teamContext = useTeamContentContext()
-  const capability = useUoaBillingCapability()
-  const scope = capability.data?.scope
-  const scopeKey = JSON.stringify({ scope: scope ?? null, locale })
-  const canRead = capability.data?.canManageBilling === true
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cursor, setCursor] = useState<string | null>(null)
-  const [pagedCycles, setPagedCycles] = useState<{ scopeKey: string; cycles: BillingCyclesListV2['cycles'] }>({ scopeKey, cycles: [] })
+  const { capability, scopeKey, canRead, list, detail } = useBillingCycleReads(cursor, selectedId)
+  const [pagedCycles, setPagedCycles] = useState<{ scopeKey: string; cycles: BillingCyclesListV2['cycles'] }>({ scopeKey: '', cycles: [] })
   const olderCycles = pagedCycles.scopeKey === scopeKey ? pagedCycles.cycles : []
   const [downloadError, setDownloadError] = useState(false)
   const [pendingDocument, setPendingDocument] = useState<string | null>(null)
-  const list = useQuery<BillingCyclesListV2>({
-    enabled: canRead,
-    queryKey: billingKeys.cycles(scopeKey, cursor),
-    queryFn: () => api.get(billingApiUrl(`/api/billing/cycles${cursor ? `?${new URLSearchParams({ cursor })}` : ''}`, locale)),
-    retry: false,
-    staleTime: 0,
-  })
-  const detail = useQuery<BillingCycleDetailV2>({
-    enabled: canRead && selectedId !== null,
-    queryKey: billingKeys.cycle(scopeKey, selectedId),
-    queryFn: () => api.get(billingApiUrl(`/api/billing/cycles/detail?${new URLSearchParams({ cycle_id: selectedId ?? '' })}`, locale)),
-    retry: false,
-    staleTime: 0,
-  })
 
   useEffect(() => {
     if (!list.data || selectedId) return
@@ -81,20 +57,7 @@ export const BillingCyclesPage = () => {
     setPendingDocument(document.document_id)
     setDownloadError(false)
     try {
-      assertCurrentTeamContent(context)
-      const response = await fetch(`${getBaseUrl()}/api/billing/cycles/download`, {
-        body: JSON.stringify({ cycle_id: selectedId, document_id: document.document_id }),
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        method: 'POST',
-        signal: context.signal,
-      })
-      assertCurrentTeamContent(context)
-      const contentType = response.headers.get('content-type')?.split(';')[0]?.trim()
-      if (!response.ok || (contentType !== 'application/pdf' && contentType !== 'text/csv')) {
-        throw new Error('Billing document unavailable')
-      }
-      const blob = await response.blob()
-      assertCurrentTeamContent(context)
+      const blob = await downloadBillingCycleDocument(selectedId, document.document_id, { token, context })
       const href = URL.createObjectURL(blob)
       const anchor = window.document.createElement('a')
       anchor.href = href

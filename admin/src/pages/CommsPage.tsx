@@ -22,7 +22,7 @@ import { useCommsEndpoints } from '../facades/comms/hooks'
 import { getStoredJson, setStoredJson } from '../lib/storage'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 
 /**
  * The Inbox: the queue, the open conversation beside it when the page's own

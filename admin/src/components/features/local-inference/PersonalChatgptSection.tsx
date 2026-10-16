@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { LocalInferenceHostStatus } from '../../../components/features/local-inference/LocalInferenceHostStatus'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
+import { LocalInferenceHostStatus } from './LocalInferenceHostStatus'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { COMPUTERS_PATH } from '../../../navigation/computers'
 
 /** Local account setup and repair share the same computer controls. */

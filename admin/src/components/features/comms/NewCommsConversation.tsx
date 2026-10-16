@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { MessageSquarePlus } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsEndpoint } from '@nessie/schemas'
@@ -35,7 +36,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   busy: boolean; onBusy: (busy: boolean) => void
 }) => {
   const { t } = useTranslation('comms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const sms = useStartSmsConversation()
   const email = useStartEmailConversation()
   const isEmail = sender.provider === 'email'

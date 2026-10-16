@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { PageFooter } from '../components/shared/PageBody'
 
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { TriggersTable } from '../components/features/triggers/TriggersTable'
 import { useTriggersPageState, type TriggerTypeFilter } from '../components/features/triggers/useTriggersPageState'
@@ -28,7 +29,7 @@ import { triggerUrl } from '../facades/alerts/trigger-url'
 
 export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('triggers')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [searchParams] = useSearchParams()
   const state = useTriggersPageState()
 

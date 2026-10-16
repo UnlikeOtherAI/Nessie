@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import {
   sidebarBranch,
   type SidebarMenuGroup,
