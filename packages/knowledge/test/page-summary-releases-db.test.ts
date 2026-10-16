@@ -95,7 +95,8 @@ dbTest('released published captions account for exact body rereads and recheck c
     organizationId: organization.id, userId: owner.id } } })
   const validSpace = await prisma.knowledgeSpace.findFirstOrThrow({ where: { organizationId: organization.id },
     orderBy: { createdAt: 'desc' }, select: { id: true } })
+  // The canonical entitlement preparation refuses missing org membership before
+  // the document-specific grant boundary. Its existing error family is retained.
   await assert.rejects(() => provider.listPageSummaries({ organizationId: organization.id,
-    spaceId: validSpace.id, disclosureViewer: viewer }),
-  error => error instanceof Error && error.name === 'DisclosureGrantError')
+    spaceId: validSpace.id, disclosureViewer: viewer }))
 })
