@@ -16,7 +16,9 @@ The focused files are:
 
 - `admin/test/pagination-continuation.test.ts`: complete workflow/category
   inventories, template-filtered Designer lookup beyond 100, missing metadata
-  and cyclic tokens, and empty continuing pages.
+  and cyclic tokens, and empty continuing pages. The real client also rejects
+  malformed installation items with the canonical shared array schema before
+  the caller can infer that an installation is missing.
 - `admin/test/comms-saved-replies-import.test.ts`: import reconciliation and
   zero writes after incomplete existing-inventory reads.
 - `packages/schemas/src/__tests__/workflow-installation.test.ts`: old response
