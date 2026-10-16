@@ -31,7 +31,7 @@ const baseCard: AgentCardPresenter = {
     { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false }],
   agentId: agent.id, agentName: 'Hotel Researcher', blocks: [], browserLogin: null, cardId: laundryCard,
   expiresAt: null, messageId: laundryRoot, resolution: null, service: null, status: 'open',
-  threadId: channel.defaultThreadId, title: 'Laundry requirements', waitingFor: [],
+  threadId: parseThreadId(channel.defaultThreadId), title: 'Laundry requirements', waitingFor: [],
 }
 const laundry: AgentCardPresenter = { ...baseCard, blocks: [
   { type: 'input', input: 'text', key: 'hotel', label: 'Hotel name', required: true },
