@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
 import type { AgentRecord } from '../../lib/api-client'
@@ -35,6 +35,20 @@ import {
   type WsServerMessage,
 } from './realtime-snapshot'
 
+// The transport fans the same parsed frame out to every legitimate subscriber.
+// Keep local liveness per subscriber, but apply its cache effects once per client.
+// Weak receipts live only as long as that actual broadcast, not as event history.
+const cacheReceipts = new WeakMap<QueryClient, WeakMap<WsServerMessage, Set<string>>>()
+const claimCacheEffect = (client: QueryClient, message: WsServerMessage, effect = 'shared'): boolean => {
+  let messages = cacheReceipts.get(client)
+  if (!messages) { messages = new WeakMap(); cacheReceipts.set(client, messages) }
+  let effects = messages.get(message)
+  if (!effects) { effects = new Set(); messages.set(message, effects) }
+  if (effects.has(effect)) return false
+  effects.add(effect)
+  return true
+}
+
 /**
  * Agent, dashboard and thread liveness for one screen.
  *
@@ -55,8 +69,6 @@ export const useAgentRealtime = (input: {
   const { me, token } = useAuthSession()
   const [connectionState, setConnectionState] = useState<RealtimeConnectionState>('disconnected')
   const [records, setRecords] = useState<Record<string, AgentRealtimeRecord>>({})
-  const threadIdRef = useRef(input.threadId)
-  threadIdRef.current = input.threadId
   const userId = me?.user.id
   const organizationId = me?.context.organizationId
   const subscriptionChannelIds = useMemo(
@@ -97,34 +109,20 @@ export const useAgentRealtime = (input: {
   }, [queryClient])
 
   const handleServerMessage = useCallback((message: WsServerMessage) => {
-    invalidateApprovalRealtime(queryClient, message)
     if (message.type === 'subscribed') {
-      // Reconnect re-reads OAuth results that arrived while this socket was away.
-      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
       setRecords(snapshotToRecords(message.snapshot))
-      queryClient.setQueryData<AgentRecord[] | undefined>(
-        agentKeys.directory,
-        (current) => mergeAgentSnapshot(current, message.snapshot),
-      )
-      // Dashboard events are advisory invalidations rather than a replay log.
-      // A successful re-subscription is therefore the resync boundary after a
-      // dropped socket: fetch the authoritative, ACL-checked state before a
-      // compact card or workspace can keep an out-of-date revision.
-      const resyncDashboardIds = scopeRef.current.dashboardIds
-      for (const dashboardId of resyncDashboardIds) {
-        void queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) })
+      // Each subscriber still contributes its own dashboard scope. Repeated ids
+      // share a cache effect; a later subscriber's different id must not be lost.
+      for (const dashboardId of scopeRef.current.dashboardIds) {
+        if (claimCacheEffect(queryClient, message, `dashboard:${dashboardId}`)) {
+          void queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) })
+        }
       }
-      if (resyncDashboardIds.length > 0) {
+      if (scopeRef.current.dashboardIds.length > 0 && claimCacheEffect(queryClient, message, 'widgets')) {
         void queryClient.invalidateQueries({ queryKey: dashboardKeys.widgetDataAll })
       }
-      return
     }
-
-    if (message.type !== 'event') {
-      return
-    }
-
-    if (message.event === 'agent.status') {
+    if (message.type === 'event' && message.event === 'agent.status') {
       setRecords((current) => ({
         ...current,
         [message.data.agentId]: {
@@ -135,6 +133,24 @@ export const useAgentRealtime = (input: {
           status: message.data.status,
         },
       }))
+    }
+    if (!claimCacheEffect(queryClient, message)) return
+    invalidateApprovalRealtime(queryClient, message)
+    if (message.type === 'subscribed') {
+      // Reconnect re-reads OAuth results that arrived while this socket was away.
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
+      queryClient.setQueryData<AgentRecord[] | undefined>(
+        agentKeys.directory,
+        (current) => mergeAgentSnapshot(current, message.snapshot),
+      )
+      return
+    }
+
+    if (message.type !== 'event') {
+      return
+    }
+
+    if (message.event === 'agent.status') {
       queryClient.setQueryData<AgentRecord[] | undefined>(
         agentKeys.directory,
         (current) =>
@@ -252,11 +268,8 @@ export const useAgentRealtime = (input: {
         invalidateAgentCaches(message.data.agentId)
       }
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      if (message.data.threadId === threadIdRef.current) {
-        void queryClient.invalidateQueries({
-          queryKey: threadKeys.messages(message.data.threadId),
-        })
-      }
+      // Cache ownership cannot depend on whichever scoped subscriber runs first.
+      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(message.data.threadId) })
       return
     }
 

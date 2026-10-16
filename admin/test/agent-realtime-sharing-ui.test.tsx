@@ -101,9 +101,8 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
       aborted: attempts.filter((attempt) => attempt.aborted).length }
     for (const attempt of attempts) attempt.finish()
     await act(async () => { await Promise.resolve() })
-    // This regression is prepared before consolidation. At the audited source
-    // both hook instances handle the same message; actual red execution is still
-    // required before claiming the duplicate cost has been reproduced or fixed.
+    // Frozen pre-fix execution at 5329d3b74a observed 2 invalidations,
+    // 2 query-function attempts and 1 abort for these same two subscribers.
     assert.deepEqual(observed, { invalidations: 1, attempted: 1, aborted: 0 })
   } finally {
     for (const attempt of attempts) attempt.finish()

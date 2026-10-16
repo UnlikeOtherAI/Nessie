@@ -208,11 +208,22 @@ shell `useAgentRealtime` plus `DashboardRealtimeProvider`, the existing shared
 activity transport, and an actual QueryClient/observer. A controlled socket
 broadcast records cache invalidation actions, query attempts and aborted attempts
 separately, while both legitimate subscribers must remain connected. Its target
-assertion is one refresh; the audited source has two handlers. This test has not
-run, so neither a red reproduction nor a fixed result is claimed. Capture its
-initial red result before changing shared cache ownership. It is a local rendered
-gate, never a CI unit. PERF08's accepted realtime adapter must be integrated
-before modifying that shared owner.
+assertion is one refresh. Actual local Minis execution at `5329d3b74a` reached
+that assertion after all nine normal build prerequisites passed: one broadcast,
+two connected subscribers, two cache invalidations, two query-function attempts
+and one abort. The expected result was one/one/zero, so the rendered test failed
+(one test, zero skips). These are controlled query attempts, not real API timings
+or HTTP measurements. The raw log is `PERF-07/f22-red-5329d3b74a.log` in the
+assigned external evidence directory. No prerequisite/fixture failure is counted
+as this reproduction.
+
+The existing realtime hook now retains per-subscriber liveness while weak
+per-broadcast receipts apply shared cache effects once per QueryClient. Dashboard
+resubscription receipts retain each subscriber's distinct scoped ids. A named
+new-message cache invalidation no longer depends on which subscriber runs first.
+There is no event history, second cache, transport or wire contract. The green
+run and broader retained-screen evidence remain pending. This is a local
+rendered gate, never a CI unit.
 
 F23 source audit names the existing wire limits before narrowing: `task.updated`
 contains only `taskId` and `status`, while `task.activity` and `board.updated`
