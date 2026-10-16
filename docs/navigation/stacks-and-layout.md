@@ -149,6 +149,8 @@ authenticated shell; the name follows in a later rename). It owns:
   registry first so they never pop a route under an open owner. A contextual
   menu selection uses `openFromMenu()` to put its menu root immediately behind
   the destination in browser history and carries `returnToMenu` in router state.
+  The menu root carries `holdMenuRoot` when seeded under a selection so the
+  wide Channels default-room redirect does not replace it.
   For that entry these controls and route Back use the menu root; the phone stack
   seeds that root beneath the selection, so a swipe reveals the same destination. A route
   opened from its room without this state retains the registry parent.

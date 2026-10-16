@@ -3,6 +3,13 @@ import { getPhoneTabRootPath } from './phone-navigation'
 /** A contextual-menu selection returns to that menu on every layout. */
 export const menuReturnState = (): { returnToMenu: true } => ({ returnToMenu: true })
 
+/** A deliberate menu visit must survive the wide Channels default-room redirect. */
+export const menuRootState = (): { holdMenuRoot: true } => ({ holdMenuRoot: true })
+
+export const readMenuRootHold = (state: unknown): boolean =>
+  typeof state === 'object' && state !== null && !Array.isArray(state)
+  && (state as Record<string, unknown>).holdMenuRoot === true
+
 /** Keep the menu as the immediate browser-history predecessor of its selection. */
 export const menuSelectionHistory = (
   pathname: string,
