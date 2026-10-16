@@ -34,7 +34,9 @@ type AgentOwnershipStateProps = {
   agent: AgentRecord
 }
 
-export const agentOwnershipLabel = (agent: AgentRecord, viewer: AgentEditViewer, resolvedOwnerName?: string): string => {
+export const agentOwnershipLabel = (
+  agent: AgentRecord, viewer: AgentEditViewer, resolvedOwnerName?: string,
+): string => {
   const state = agentOwnershipState(agent)
   const ownerName = memberDisplayName(resolvedOwnerName ?? agent.owner?.displayName)
     ?? i18n.t('ownership.anotherMember', { ns: 'agents' })
