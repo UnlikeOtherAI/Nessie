@@ -212,11 +212,27 @@ forms and their explicit distinction, and integrated the exact test/guide blobs.
 Configured-name, annotation and stale-grant assertions remain intact. The guide
 retains failed evidence and marks the corrected candidate UNRUN.
 
-Next is a separate sole Boundary runtime allocation after fresh combined
-capacity and clean frozen-source confirmation: the failed focused gate, then
-the still-unrun API/worker typechecks only after it passes. Required worker build
-must be established from the normal API test prerequisite graph. All Nessie
-slots are currently released; broader canonical and issue acceptance stay open.
+The separate allocation on exact66e4118/tree3d5 passed after fresh combined
+Maxis/Fedora capacity and a clean pushed source freeze. Focused tests passed
+47/47 (MCP11, API11, worker25), zero failures/skips/cancellations: normal Turbo
+38/38tasks,32cached,1m19.7s. API/worker typecheck passed36/36tasks,4cached,5m37.44s.
+Worker build actually compiled through API's normal `^build` prerequisite at
+cache miss3aaf58f563569f01. MCP/worker/API compilers actually ran at
+fb2cdd36a3554beb/a99e7c6bb93bc06a/76cbfc7182b5c3b9 respectively. Normal
+dependencies/generated client/cache and serial5120MiB limits were retained.
+
+Parent verified all9 raw artifact sizes/hashes, both exit0 results and explicit
+ALL-CHILD00:22:23.5285702Z/followup00:22:40.1671786Z: all26 observed PID/creation
+identities gone, roots/wrappers/recursive children/engines/listeners empty,
+original SSH35564/50340 and55446/55456 preserved. Manifest1432bytesSHA
+`bdd999f3ab3db6038c84a302a5a254f57d1add79ed19de1983394c1b2dc92b12`.
+Guide-only evidence42edb3179aaf7c21687de851a5fd6b7443bea2ef was reviewed and
+integrated without changing frozen delivery66. Failed84192 evidence remains
+intact. This accepts selected controlled fixtures and changed-package compilers,
+not live DB/UOA/provider or broader canonical execution. All runtime is released.
+Next submit the coherent parent delivery branch, then require all12 current-head
+checks and its actual aggregate Test before merge and automatic promotion.
+N-37 and the overall issue counts remain open and unchanged.
 
 ### Delivered next-stage component: N-38 dashboard request typing
 
