@@ -115,7 +115,10 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
     Array.from({ length: historyPages }, (_, index) => index), 'Every exact cursor page was returned')
   assert.equal(fixture.rows.size, historyPages * pageSize)
   const readsBeforeTraversal = fixture.pageReads.length
-  fixture.historyCoverage = await verifyHistoryTraversal(page, fixture)
+  const orderedIds = [...fixture.rows.values()]
+    .sort((left, right) => Date.parse(left.createdAt) - Date.parse(right.createdAt))
+    .map(row => row.id)
+  fixture.historyCoverage = await verifyHistoryTraversal(page, fixture, orderedIds)
   await revealHistoryEdge(page, uid(10_001), 'start')
   await revealHistoryEdge(page, uid(10_000 + historyPages * pageSize), 'end')
   fixture.preparedTranscript = await scrollTranscriptEdge(page, 'end')

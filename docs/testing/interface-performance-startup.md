@@ -25,6 +25,10 @@ country lookup and existing first-paint semantics; the explicit picker choice
 continues to win after a late response. No new pending shell is justified by
 the current correctness evidence. This is a recorded deferral, not a startup
 latency improvement claim.
+The GeoJS scenarios retain the actual request start/end, abort/failure state
+and language at readiness separately from whole-page readiness. This isolates
+the existing country wait from script/auth work and the late-choice interaction;
+old failed fixture runs remain failures and are not used as accepted timings.
 
 Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
 Dialog/Skeleton while the single shared TaskDialog import resolves. Description
@@ -162,7 +166,7 @@ context, then reuses those contexts for five warmups and thirty alternating
 input/scroll cycles. Each cycle performs four real input events and returns
 the draft to empty; thirty measured cycles contain 120 input events per
 context. Preparation physically traverses history and validates every saved
-message ID and exact text without another page read; returned fixture pages
+message ID and exact text in chronological and physical order without another page read; returned fixture pages
 alone never establish client coverage. Reports separate logical coverage from
 the currently mounted window and retain the oldest/latest doorway proof.
 Preparation returns to the latest edge and stable measured placement before
