@@ -91,6 +91,9 @@ test('dashboard context retains admitted role and selected team per request and 
       reads += 1
       assert.deepEqual(input.where, { organizationId, userId, deactivatedAt: null })
       return active ? { role: 'owner' } : null
+    } }, organization: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.deepEqual(where, { id: organizationId })
+      return { externalOrgId: null }
     } } },
     requireActorContext: () => actorContext,
     requireUserActor: () => true,

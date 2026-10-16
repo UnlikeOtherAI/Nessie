@@ -9,6 +9,22 @@ const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' 
 const guard = path.join(root, 'infrastructure/compose/credential-authority-guard.sh');
 const flockAvailable = spawnSync(bash, ['-c', 'command -v flock'], { windowsHide: true }).status === 0;
 
+test('UOA membership preflight refuses ambiguity before draining or migrating', () => {
+  const redeploy = fs.readFileSync('infrastructure/compose/redeploy.sh', 'utf8');
+  const preflightAt = redeploy.indexOf('Checking UOA membership data before any replica drain');
+  const drainAt = redeploy.indexOf('Draining every API and worker replica');
+  const migrationAt = redeploy.indexOf('Applying database migrations');
+  assert.ok(preflightAt >= 0 && preflightAt < drainAt && drainAt < migrationAt,
+    'the preflight must precede both the compatibility drain and migrate deploy');
+  const preflightBlock = redeploy.slice(preflightAt, drainAt);
+  assert.match(preflightBlock, /if \[ -n "\$membership_preflight_output" \][\s\S]*?exit 1/,
+    'reported ambiguity exits before control reaches the drain');
+  assert.match(preflightBlock, /uoa-membership-deploy-preflight\.sql/,
+    'deploy runs the baseline-compatible read-only preflight');
+  assert.match(redeploy.slice(drainAt, migrationAt), /migrate:deploy/,
+    'a passing preflight keeps the existing single migration deployment path');
+});
+
 function fixture() {
   const dir = fs.mkdtempSync(path.join(root, '.credential-cutover-test-'));
   const state = path.join(dir, 'state');
