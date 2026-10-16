@@ -18,13 +18,14 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Un
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
-    return createApiResponse(parseOutput(UnreadDirectMessageSummarySchema, await summarizeUnreadDirectMessages(deps.prisma, {
+    const summary = await summarizeUnreadDirectMessages(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       uoaReadScope: requestUoaReadOf(actorContext), uoaEntitlementsDeps: deps.uoaEntitlementsDeps,
       userId: actorContext.actor.actorId,
-    })))
+    })
+    return createApiResponse(parseOutput(UnreadDirectMessageSummarySchema, summary))
   })
   app.get('/api/direct-messages/unread', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)

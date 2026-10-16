@@ -96,7 +96,8 @@ const page = (path: string) => {
   const hasMore = offset + limit < count
   const meta = { total: count, hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null }
   if (path.startsWith('/api/threads/activity')) return {
-    data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor ?? undefined, unreadTotal: 0 }, meta,
+    data: { items: activity.slice(offset, offset + limit), hasMore,
+      nextCursor: meta.nextCursor ?? undefined, unreadTotal: 0 }, meta,
   }
   if (path.startsWith('/api/hubspot-sync')) return {
     data: { items: syncItems.slice(offset, offset + limit), nextCursor: meta.nextCursor }, meta,

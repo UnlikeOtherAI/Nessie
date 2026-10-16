@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { buildAccessibleThreadWhere, loadUnreadReplyCounts } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
+import { encodeKeysetCursor } from '@nessie/schemas'
 
 import { listThreadActivity, summarizeThreadActivity } from '../src/services/thread-activity.js'
 import { summarizeUnreadDirectMessages } from '../src/services/unread-direct-message-summary.js'
@@ -51,18 +52,41 @@ const comparable = (result: Awaited<ReturnType<typeof exhaustiveThreadActivity>>
 })
 
 databaseTest('bounded Threads pages match an independent exhaustive disclosure oracle', { timeout: 180_000 }, async (t) => {
+  const started = performance.now()
+  const phase = (name: string) => t.diagnostic(`oracle phase ${name}: ${Math.round(performance.now() - started)}ms`)
   const prisma = new PrismaClient()
+  phase('seed started')
   const fixture = await seedThreadActivityPerformance(prisma)
-  t.after(async () => { await fixture.cleanup(); await prisma.$disconnect() })
+  t.after(async () => {
+    phase('cleanup started')
+    try { await fixture.cleanup() } finally { await prisma.$disconnect() }
+    phase('cleanup completed')
+  })
+  phase('seed completed')
   for (const userId of fixture.users.map((user) => user.id)) {
+    phase(`DM oracle started for ${userId === fixture.input.userId ? 'member' : 'admin'}`)
     assert.equal((await summarizeUnreadDirectMessages(prisma, { ...fixture.input, userId })).unreadTotal,
       await exhaustiveDirectMessageCount(prisma, { ...fixture.input, userId }))
+    // Evaluate the frozen full-history oracle once for this immutable state.
+    // Slice its already ordered result independently of the candidate SQL.
+    phase('frozen activity oracle started')
+    const reference = await exhaustiveThreadActivity(prisma, { ...fixture.input, userId, limit: 200 })
+    phase('candidate pagination started')
+    assert.equal(reference.meta.hasMore, false)
     for (const limit of [1, 25]) {
       const input = { ...fixture.input, userId, limit }
       let cursor: string | undefined
       const seen = new Set<string>()
       do {
-        const expected = await exhaustiveThreadActivity(prisma, { ...input, cursor })
+        const items = reference.data.items.slice(seen.size, seen.size + limit)
+        const hasMore = seen.size + items.length < reference.data.items.length
+        const encode = (row: typeof items[number]) => encodeKeysetCursor({
+          createdAt: new Date(row.latestReply.createdAt), id: row.latestReply.id,
+        })
+        const expected = { data: { items, unreadTotal: reference.data.unreadTotal }, meta: {
+          hasMore, nextCursor: hasMore ? encode(items.at(-1)!) : null,
+          prevCursor: cursor && items[0] ? encode(items[0]) : null,
+        } }
         const actual = await listThreadActivity(prisma, { ...input, cursor })
         assert.deepEqual(comparable(actual), comparable(expected))
         for (const row of actual.data.items) {
@@ -87,8 +111,10 @@ databaseTest('bounded Threads pages match an independent exhaustive disclosure o
         // traversal uses 25, keeping the exhaustive reference intentionally small.
         if (limit === 1 && seen.size === 2) break
       } while (cursor)
+      if (limit === 25) assert.equal(seen.size, reference.data.items.length)
     }
   }
+  phase('read, mute, follow and team changes started')
   const ownLatest = (await listThreadActivity(prisma, fixture.input)).data.items
     .find((item) => item.rootMessageId === fixture.rootIds[6])!
   assert.ok(ownLatest.recentReplies.every((reply) => reply.userId === fixture.input.userId))
@@ -100,24 +126,30 @@ databaseTest('bounded Threads pages match an independent exhaustive disclosure o
     rootMessageId: row.rootMessageId, userId: fixture.input.userId,
     lastReadAt: new Date(row.latestReply.createdAt), lastReadMessageId: row.latestReply.id,
   } })
+  const readReference = await exhaustiveThreadActivity(prisma, fixture.input)
   for (const unreadOnly of [false, true]) {
     const input = { ...fixture.input, unreadOnly }
-    assert.deepEqual(comparable(await listThreadActivity(prisma, input)),
-      comparable(await exhaustiveThreadActivity(prisma, input)))
+    const expected = { ...readReference, data: { ...readReference.data,
+      items: readReference.data.items.filter((item) => !unreadOnly || item.unread),
+    } }
+    assert.deepEqual(comparable(await listThreadActivity(prisma, input)), comparable(expected))
   }
   assert.equal((await summarizeUnreadDirectMessages(prisma, fixture.input)).unreadTotal,
     await exhaustiveDirectMessageCount(prisma, fixture.input))
   await prisma.channelMember.updateMany({ where: { userId: fixture.input.userId,
     channelId: { in: fixture.channels.map((channel) => channel.id) } }, data: { muted: true } })
   assert.deepEqual(comparable(await listThreadActivity(prisma, fixture.input)),
-    comparable(await exhaustiveThreadActivity(prisma, fixture.input)))
+    comparable(readReference))
   await prisma.messageThreadFollow.delete({ where: { rootMessageId_userId: {
     rootMessageId: row.rootMessageId, userId: fixture.input.userId,
   } } })
-  assert.deepEqual(comparable(await listThreadActivity(prisma, fixture.input)),
-    comparable(await exhaustiveThreadActivity(prisma, fixture.input)))
+  const remaining = readReference.data.items.filter((item) => item.rootMessageId !== row.rootMessageId)
+  assert.deepEqual(comparable(await listThreadActivity(prisma, fixture.input)), comparable({ ...readReference,
+    data: { items: remaining, unreadTotal: remaining.filter((item) => item.unread).length },
+  }))
   assert.equal((await listThreadActivity(prisma, { ...fixture.input, teamId: fixture.teams[1]!.id }))
     .data.items.every((item) => fixture.channels.slice(2).some((channel) => channel.id === item.channelId)), true)
+  phase('assertions completed')
 })
 
 databaseTest('badge projections are body-free, constant-sized and fail closed for a bound identity', async (t) => {
@@ -138,6 +170,29 @@ databaseTest('badge projections are body-free, constant-sized and fail closed fo
   const after = await summaries()
   assert.deepEqual(after, before)
   assert.equal(Buffer.byteLength(JSON.stringify(after)), Buffer.byteLength(JSON.stringify(before)))
+  await prisma.channelMember.updateMany({ where: { channelId: fixture.channels[1]!.id }, data: { muted: true } })
+  assert.equal((await summarizeUnreadDirectMessages(prisma, fixture.input)).unreadTotal, 1,
+    'muting keeps the existing unread-room count semantics')
+  const replies = await prisma.message.findMany({ where: { threadId: fixture.threads[1]!.id,
+    rootMessageId: { not: null } }, select: { id: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] })
+  await prisma.messageBasisScope.createMany({ data: replies.map((message) => ({
+    messageId: message.id, organizationId: fixture.input.organizationId,
+    scopeType: 'user', scopeId: fixture.users[1]!.id,
+  })) })
+  await prisma.messageDisclosureSource.createMany({ data: replies.map((message) => ({
+    messageId: message.id, organizationId: fixture.input.organizationId,
+    sourceChannelId: fixture.channels[1]!.id, sourceAuthorUserId: fixture.users[1]!.id,
+  })) })
+  assert.equal((await summarizeUnreadDirectMessages(prisma, fixture.input)).unreadTotal, 0,
+    'a room containing only withheld unread replies cannot contribute to a readable badge')
+  const grant = await prisma.disclosureGrant.create({ data: { organizationId: fixture.input.organizationId,
+    messageId: replies[0]!.id, grantedByUserId: fixture.users[1]!.id,
+    audienceKind: 'user', audienceId: fixture.input.userId,
+  } })
+  assert.equal((await summarizeUnreadDirectMessages(prisma, fixture.input)).unreadTotal, 1,
+    'a granted older unread reply survives hidden newest replies')
+  await prisma.disclosureGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } })
+  assert.equal((await summarizeUnreadDirectMessages(prisma, fixture.input)).unreadTotal, 0)
   await prisma.organization.update({ where: { id: fixture.input.organizationId }, data: { externalOrgId: 'perf03-uoa' } })
   assert.deepEqual(await summaries(), { threads: { unreadTotal: 0 }, direct: { unreadTotal: 0 } })
 })

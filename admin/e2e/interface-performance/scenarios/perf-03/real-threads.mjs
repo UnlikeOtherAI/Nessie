@@ -58,14 +58,20 @@ export const scenarios = process.env.PERF03_REAL_API === '1' ? [{
       assert.equal(await card.getByText('Reply 2/0 ', { exact: false }).count(), 0)
       const posted = `PERF03 rendered reply ${viewport}`
       await card.locator('[contenteditable="true"]').fill(posted)
+      const sent = page.waitForResponse((response) => response.request().method() === 'POST'
+        && new URL(response.url()).pathname === `/api/threads/${seed.threads[0].id}/messages`)
       await card.locator('[contenteditable="true"]').press('Enter')
+      assert.ok((await sent).ok())
       await card.getByText(posted, { exact: true }).waitFor()
       const root = seed.rootIds[2]
       const thread = seed.threads[0].id
       const history = await call(`/api/threads/${thread}/messages?rootMessageId=${root}&limit=200`)
       assert.ok(history.some((message) => message.content === posted), 'reply is persisted through the real route')
       const before = await call('/api/threads/activity/summary')
+      const acknowledged = page.waitForResponse((response) => response.request().method() === 'POST'
+        && new URL(response.url()).pathname === `/api/threads/${thread}/read`)
       await card.getByRole('button', { name: 'Mark read', exact: true }).click()
+      assert.ok((await acknowledged).ok())
       await card.getByRole('button', { name: 'Mark read', exact: true }).waitFor({ state: 'detached' })
       assert.equal((await call('/api/threads/activity/summary')).unreadTotal, before.unreadTotal - 1)
       await card.getByRole('button', { name: 'Open thread', exact: true }).click()
@@ -76,7 +82,7 @@ export const scenarios = process.env.PERF03_REAL_API === '1' ? [{
       assert.equal((await call(`/api/threads/${thread}/messages/${root}`)).viewerFollowing, false)
       await page.goto(`${baseURL}/threads`, { waitUntil: 'domcontentloaded' })
       await page.getByText('Root 0 ' + 'r'.repeat(256), { exact: true }).waitFor()
-      assert.equal(await page.getByText('Root 2 ' + 'r'.repeat(256), { exact: true }).count(), 0)
+      await page.getByText('Root 2 ' + 'r'.repeat(256), { exact: true }).waitFor({ state: 'detached' })
       await call(`/api/threads/${thread}/messages/${root}/follow`, { method: 'PUT', body: { following: true } })
       assert.equal((await call(`/api/threads/${thread}/messages/${root}`)).viewerFollowing, true)
       await page.reload({ waitUntil: 'domcontentloaded' })
