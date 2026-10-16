@@ -38,12 +38,6 @@
       "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
     },
     {
-      "from": "services/comms/contacts/agent-operations.ts",
-      "to": "routes/types.ts",
-      "importKind": "type",
-      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
-    },
-    {
       "from": "services/comms/sms-authority.ts",
       "to": "routes/types.ts",
       "importKind": "type",
