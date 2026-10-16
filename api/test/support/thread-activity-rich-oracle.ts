@@ -41,7 +41,8 @@ export const assertRichActivity = async (
       .map((message) => [message.userId ?? message.agentId!, message.createdAt.getTime()])).keys()]
     // SQL orders people by their first contribution, then their stable id.
     participants.sort((left, right) => {
-      const first = (id: string) => readable.find((message) => (message.userId ?? message.agentId) === id)!.createdAt.getTime()
+      const first = (id: string) => readable.find((message) =>
+        (message.userId ?? message.agentId) === id)!.createdAt.getTime()
       return first(left) - first(right) || left.localeCompare(right)
     })
     assert.deepEqual(item.root.replyParticipantIds, participants.slice(0, REPLY_PARTICIPANT_LIMIT))

@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
-import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema, ThreadActivitySummarySchema } from '../contracts/thread-activity.js'
+import {
+  ListThreadActivityQuerySchema, ThreadActivityResponseSchema, ThreadActivitySummarySchema,
+} from '../contracts/thread-activity.js'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { listThreadActivity, summarizeThreadActivity } from '../services/thread-activity.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'

@@ -5,7 +5,9 @@ import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, p
 import { REPLY_PARTICIPANT_LIMIT } from '@nessie/runtime'
 
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
-import { resolveMessageDisclosureReadModel, type MessageDisclosureReadAuthority } from './message-disclosure-read-model.js'
+import {
+  resolveMessageDisclosureReadModel, type MessageDisclosureReadAuthority,
+} from './message-disclosure-read-model.js'
 import { loadAttachmentCounts, projectMessageRecords, soleReaderChannelSelect } from './message-record-projection.js'
 
 export type ThreadActivityInput = MessageDisclosureReadAuthority & {
