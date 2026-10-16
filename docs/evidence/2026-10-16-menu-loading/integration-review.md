@@ -52,10 +52,19 @@ guard prevents an obsolete projection from reviving refused data. Tests cover
 late responses and explicit retry recovery. Saved cards keep navigation by id
 while drag/edit and unknown external-assignment filters await live facts.
 
-One question was sent to D before acceptance: saved epics reuse a summary whose
-`title` producer falls back to `purpose`, documented as an excerpt. The owner
-must classify that field against the saved-body boundary or correct its
-projection. This is pending, as are C/D's final deltas, screenshots and checks.
+The review found saved epics reused a summary whose `title` producer falls back
+to `purpose`, documented as an excerpt. D corrected this in `06e3d0a7f`: the
+saved schema omits the API title before parsing, derives a title only from a
+matching saved card's actual product title, and otherwise keeps it unresolved.
+The explicit display union uses translated loading text for that case while
+retaining hierarchy/progress. The new test rejects a body sentinel and checks
+the real JSON round trip. This source correction is accepted; its final
+executed checks, browser evidence and C/D's remaining handoff deltas are pending.
+
+Integration also wraps three inherited overlong lines in MENU-A's summary
+test without changing behavior. Scoped ESLint passed for that file and the
+already-corrected Channels browser runner. Full changed-file lint remains part
+of final integrated verification.
 
 ## Evidence and limits
 
