@@ -133,14 +133,18 @@ test('a newer task assignment retires an older unread generation without retirin
     organizationId: ORG_ID,
     projectId: PROJECT_ID,
     taskId: TASK_ID,
+    teamId: TEAM_ID,
   }
 
-  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-1' })
-  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-1' })
+  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-1' },
+    preparedAudience([RECIPIENT_ID]))
+  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-1' },
+    preparedAudience([RECIPIENT_ID]))
   assert.equal(rows.length, 1)
   assert.equal(rows[0]?.readAt, null)
 
-  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-2' })
+  await createTaskAssignmentAttention(tx as never, { ...input, eventKey: 'task-event-2' },
+    preparedAudience([RECIPIENT_ID]))
   assert.equal(rows.length, 2)
   assert.notEqual(rows[0]?.readAt, null)
   assert.equal(rows[1]?.readAt, null)
@@ -164,7 +168,8 @@ test('an assignment with no notification target still retires the previous task 
     organizationId: ORG_ID,
     projectId: PROJECT_ID,
     taskId: TASK_ID,
-  })
+    teamId: TEAM_ID,
+  }, preparedAudience([RECIPIENT_ID]))
 
   assert.notEqual(rows[0]?.readAt, null)
 })

@@ -5,24 +5,43 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   consumePreparedLiveTeamPeople,
   prepareLiveTeamPeopleWithNames,
+  PreparedLiveTeamPeopleError,
 } from '@nessie/team-admin'
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
 
-type AttentionTransaction = Prisma.TransactionClient
+type AttentionTransaction = Pick<Prisma.TransactionClient,
+  | 'agent'
+  | 'agentBinding'
+  | 'channelMember'
+  | 'organization'
+  | 'organizationMember'
+  | 'organizationPrincipal'
+  | 'productAccountLink'
+  | 'project'
+  | 'projectMember'
+  | 'team'
+  | 'teamMember'
+  | 'knowledgeSpace'
+  | 'userAlert'
+  | '$executeRaw'
+>
+type PreparedAudienceTransaction = Pick<AttentionTransaction,
+  'organization' | 'organizationMember' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'
+>
 
 /** A one-use roster capability prepared before publication takes its write lock. */
-export type PreparedKnowledgePublicationAudience = Readonly<{
+export type PreparedTeamAttentionAudience = Readonly<{
   organizationId: string
   teamId: string
   uoaMembershipVerified: boolean
-  consume: (tx: Prisma.TransactionClient) => Promise<ReadonlySet<string>>
+  consume: (tx: PreparedAudienceTransaction) => Promise<ReadonlySet<string>>
 }>
 
-export const prepareKnowledgePublicationAudience = async (
+export const prepareTeamAttentionAudience = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-): Promise<PreparedKnowledgePublicationAudience | null> => {
+): Promise<PreparedTeamAttentionAudience | null> => {
   if (actor.actor.actorType !== 'user') return null
   const teamId = selectedTeamIdOf(actor.tenant)
   if (!teamId) return null
@@ -36,7 +55,7 @@ export const prepareKnowledgePublicationAudience = async (
     organizationId,
     teamId,
     uoaMembershipVerified: Boolean(uoaIdentity),
-    consume: async (tx: Prisma.TransactionClient) => new Set(
+    consume: async (tx: PreparedAudienceTransaction) => new Set(
       (await consumePreparedLiveTeamPeople(tx, receipt, {
         organizationId, teamId, userId, uoaIdentity,
       })).map((person) => person.userId),
@@ -138,7 +157,9 @@ export const createTaskAssignmentAttention = async (
     organizationId: string
     projectId: string | null
     taskId: string
+    teamId: string
   },
+  audience: PreparedTeamAttentionAudience,
 ): Promise<void> => {
   await retireSupersededAttention(tx, {
     eventKey: input.eventKey,
@@ -153,23 +174,18 @@ export const createTaskAssignmentAttention = async (
     return
   }
 
-  // The Board page is membership-gated. Existing tasks may still be assigned to
-  // any org member, but we must not create a deep link they cannot open.
-  const [organizationMember, projectMember] = await Promise.all([
-    tx.organizationMember.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        userId: input.assigneeUserId,
-        deactivatedAt: null,
-      },
-      select: { id: true },
-    }),
-    tx.projectMember.findFirst({
-      where: { projectId: input.projectId, userId: input.assigneeUserId },
-      select: { id: true },
-    }),
-  ])
-  if (!organizationMember || !projectMember) return
+  // The Board page is team-scoped. A live team receipt and an actual project
+  // grant are both required before creating a deep link.
+  if (audience.organizationId !== input.organizationId || audience.teamId !== input.teamId) {
+    throw new PreparedLiveTeamPeopleError('binding_changed')
+  }
+  const liveTeamUserIds = await audience.consume(tx)
+  if (!liveTeamUserIds.has(input.assigneeUserId)) return
+  const projectMember = await tx.projectMember.findFirst({
+    where: { projectId: input.projectId, userId: input.assigneeUserId },
+    select: { id: true },
+  })
+  if (!projectMember) return
 
   const alert = await tx.userAlert.upsert({
     where: {
@@ -205,7 +221,7 @@ export const createKnowledgePublicationAttention = async (
     spaceId: string
     versionId: string
   },
-  audience: PreparedKnowledgePublicationAudience,
+  audience: PreparedTeamAttentionAudience,
 ): Promise<void> => {
   const eventKey = `knowledge-published:${input.pageId}:${input.versionId}`
   const space = await tx.knowledgeSpace.findFirst({
@@ -231,7 +247,9 @@ export const createKnowledgePublicationAttention = async (
     organizationId: input.organizationId,
     spaceId: input.spaceId,
   })
-  if (!teamId || audience.organizationId !== input.organizationId || audience.teamId !== teamId) return
+  if (!teamId || audience.organizationId !== input.organizationId || audience.teamId !== teamId) {
+    throw new PreparedLiveTeamPeopleError('binding_changed')
+  }
   // Consume the opaque live roster only after the publication transaction has
   // rechecked the exact team binding and actor identity.
   const liveTeamUserIds = await audience.consume(tx)

@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   encryptWithKeyRing,
   toEncryptionKeyRing,
@@ -81,18 +81,53 @@ export const issueRefreshToken = async (
     : null
   const expiresAt = await prisma.$transaction(async (tx) => {
     await lockUserSessions(tx, input.userId)
-    const activeUser = await tx.user.findFirst({
-      where: {
-        id: input.userId,
-        organizationMembers: {
-          some: {
-            deactivatedAt: null,
-            organizationId: input.organizationId,
+    let activeUser: { passwordHash: string | null } | null
+    if (input.uoaSession) {
+      const { identity } = input.uoaSession
+      // Hold the current Nessie account-link epoch stable while this family is
+      // created. The upstream exchange already verified identity; this lock
+      // ensures a concurrent unlink, org/team switch, or epoch advance cannot
+      // make that proof stale between validation and durable issuance.
+      const links = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+        SELECT pal."id"
+        FROM "product_account_links" pal
+        JOIN "organizations" org ON org."id" = pal."organization_id"
+        JOIN "organization_principals" principal
+          ON principal."organization_id" = pal."organization_id"
+          AND principal."user_id" = pal."user_id"
+        WHERE pal."organization_id" = ${input.organizationId}::uuid
+          AND pal."user_id" = ${input.userId}::uuid
+          AND pal."product_slug" = 'nessie'
+          AND pal."status" = 'linked'::"ProductAccountLinkStatus"
+          AND pal."uoa_sub" = ${identity.subject}
+          AND pal."uoa_token_version" = ${identity.tokenVersion}
+          AND pal."active_org_id" = ${identity.organizationId}
+          AND pal."active_team_id" = ${identity.teamId}
+          AND org."external_org_id" = ${identity.organizationId}
+          AND principal."uoa_sub" = ${identity.subject}
+        FOR SHARE OF pal
+      `)
+      activeUser = links.length === 1
+        ? await tx.user.findFirst({
+          where: { id: input.userId, uoaSub: identity.subject },
+          select: { passwordHash: true },
+        })
+        : null
+    } else {
+      activeUser = await tx.user.findFirst({
+        where: {
+          id: input.userId,
+          organizationMembers: {
+            some: {
+              deactivatedAt: null,
+              organizationId: input.organizationId,
+              organization: { externalOrgId: null },
+            },
           },
         },
-      },
-      select: { passwordHash: true },
-    })
+        select: { passwordHash: true },
+      })
+    }
     if (
       !activeUser
       || (

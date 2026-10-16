@@ -6,7 +6,7 @@ import { documentTriggerOnPagePublished, documentTriggerOnVersionCreated } from 
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
 import {
   createKnowledgePublicationAttention,
-  type PreparedKnowledgePublicationAudience,
+  type PreparedTeamAttentionAudience,
 } from '../services/push-attention.js'
 import type { RouteDeps } from './types.js'
 
@@ -26,7 +26,7 @@ import type { RouteDeps } from './types.js'
  */
 export const apiKnowledgeProviderOptions = (
   deps: Pick<RouteDeps, 'fileService' | 'sharedModelClient'>,
-  publicationAudience?: PreparedKnowledgePublicationAudience,
+  publicationAudience?: PreparedTeamAttentionAudience,
 ): NativeKnowledgeProviderOptions => ({
   readMarkdownAttachment: async (attachmentId, organizationId) => {
     const opened = await deps.fileService.openStream(attachmentId, organizationId)
