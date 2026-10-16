@@ -239,7 +239,8 @@ import was a value cycle used only to share refusal-to-envelope translation;
 that translation now lives in `routes/mailbox-connection-errors.ts`.
 The Designer and newsletter loops now use the transport-neutral `ChatEventStream`
 contract; `routes/sse-stream.ts` owns Fastify headers, SSE framing and response
-close. The request-admission use case returns typed decisions without Fastify;
+close, verified through Fastify injection against successful and failing streams.
+The request-admission use case returns typed decisions without Fastify;
 `lib/request-admission.ts` extracts bearer/WebSocket request tokens, serializes
 refusals and attaches actor context. The Kelpie sweep remains a service while
 its Fastify interval/close registration lives in `lib/kelpie-housekeeping.ts`.
@@ -250,8 +251,8 @@ the named `realtime/` owner.
       annotated baseline to zero.
 - [x] Break the mailbox route-installer cycle through a shared HTTP error owner.
 - [x] Narrow health and access-check route dependencies and their fixtures.
-- [ ] Narrow remaining route contracts and replace broad `RouteDeps` fixture
-      casts only where the operation requires the scope.
+- [x] Narrow account and trigger route contracts and replace the broad
+      `RouteDeps` accounts fixture cast with a typed capability contract.
 
 ## Naming and directory notes
 

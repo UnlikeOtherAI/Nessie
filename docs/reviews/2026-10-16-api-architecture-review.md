@@ -238,21 +238,23 @@ service domains no longer import it: the 15 recorded service-to-route edges are
 removed and the architecture baseline is empty. `health.ts` and
 `access-check.ts` now declare focused route contracts, and the access-check test
 uses `satisfies` instead of casting its partial fake through `unknown`.
-`accounts-harness.ts:266` and the wider set of literal
-`as unknown as RouteDeps` occurrences remain unchanged; the count is lexical,
-not 90 proven defects.
+`accounts-harness.ts` now satisfies a focused test contract rather than casting
+its partial fixture to `RouteDeps`. Accounts and trigger setup/read/reply route
+modules accept only the capabilities they use. The wider set of literal
+`as unknown as RouteDeps` occurrences remains outside this tranche; the count
+is lexical, not 90 proven defects.
 
 Narrow dependencies by domain and actual capabilities, retaining the assembled
 object at the composition root. Then test fixture completeness is checked when
 the contract changes. Avoid replacing `RouteDeps` with a differently named
 all-capabilities container or a generic test fake that silently supplies methods.
 
-- [ ] Each converted route family declares a focused `Pick` or domain-owned
+- [x] Each converted route family declares a focused `Pick` or domain-owned
   dependency contract; the composition root can still pass its assembled object.
 - [x] Domain services in the converted families own their dependency types and
   import no route types.
-- [x] The converted access-check fixture uses `satisfies`; broader route fixtures
-  remain for their separate contracts.
+- [x] The access-check and accounts-harness fixtures use `satisfies`; broader
+  route fixtures remain for their separate contracts.
 - [ ] Typecheck converted callers and exercise success/refusal paths, with
   database-backed coverage wherever transaction semantics matter.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import type { ModelClient } from '@nessie/runtime'
 import Fastify from 'fastify'
 
@@ -38,6 +38,7 @@ const modelClient = (failure?: Error): ModelClient => ({
 
 const capture = async (failure?: Error) => {
   const app = Fastify()
+  const prisma = new PrismaClient()
   app.post('/stream', async (_request, reply) => {
     await streamNewsletterDesignerChat(
       createSseEventStream(reply, { 'Access-Control-Allow-Origin': 'https://app.test' }),
@@ -52,7 +53,7 @@ const capture = async (failure?: Error) => {
         ledgerIdentity: null,
         model: 'test-model',
         modelProvider: 'openai',
-        prisma: {} as PrismaClient,
+        prisma,
         systemComponent: 'newsletter-designer',
       },
     )
@@ -62,6 +63,7 @@ const capture = async (failure?: Error) => {
     return await app.inject({ method: 'POST', url: '/stream' })
   } finally {
     await app.close()
+    await prisma.$disconnect()
   }
 }
 
