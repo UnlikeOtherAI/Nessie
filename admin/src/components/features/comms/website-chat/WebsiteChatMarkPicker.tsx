@@ -56,14 +56,17 @@ export const WebsiteChatMarkPicker = ({ accent, onChange, value }: {
           )
         })}
       </div>
-      <span className="text-sm text-[color:var(--tx3)]">{t('look.emojiHint')}</span>
-      <EmojiField
-        fallback={<Icon name="smile" size="md" />}
-        label={t('look.emoji')}
-        onChange={(emoji) => onChange(emoji ? { kind: 'emoji', emoji } : { kind: 'mark', name: 'chat' })}
-        removeLabel={t('look.emojiRemove')}
-        value={value.kind === 'emoji' ? value.emoji : null}
-      />
+      {/* The hint and its button wrap as one, so neither is ever alone on a line. */}
+      <span className="inline-flex items-center gap-2">
+        <span className="text-sm text-[color:var(--tx3)]">{t('look.emojiHint')}</span>
+        <EmojiField
+          fallback={<Icon name="smile" size="md" />}
+          label={t('look.emoji')}
+          onChange={(emoji) => onChange(emoji ? { kind: 'emoji', emoji } : { kind: 'mark', name: 'chat' })}
+          removeLabel={t('look.emojiRemove')}
+          value={value.kind === 'emoji' ? value.emoji : null}
+        />
+      </span>
     </div>
   )
 }
