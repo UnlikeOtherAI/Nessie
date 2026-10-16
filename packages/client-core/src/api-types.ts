@@ -26,6 +26,10 @@ export type {
   ThreadMessageRecord,
 } from '@nessie/schemas'
 
+// Keep the established client-core name while sourcing the shape from the
+// shared record schema.
+export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
+
 export type AuthProviderDescriptor = {
   autoRedirect: boolean
   enabled: boolean
