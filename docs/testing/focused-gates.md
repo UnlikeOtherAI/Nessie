@@ -326,6 +326,10 @@ Turbo gate are in [command cancellation](../executor-protocol/command-cancellati
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 
+- Task-set model discovery binds an admitted UOA identity only to its matching
+  human actor; agent-run reads opt into stored identity explicitly. Verify with
+  `pnpm exec turbo run test:task-set-identity --filter=@nessie/team-admin`.
+
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
