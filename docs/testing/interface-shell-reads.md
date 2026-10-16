@@ -42,6 +42,11 @@ The legacy complete-list API remains an existing authority-debt boundary and
 is not used by the new shell. No new disk-read admission is added: the
 separately owned UOA-safe snapshot migration must be adopted before final eval.
 
+New response validation lives in the HTTP adapters through `parseOutput` beside
+`parseInput`. An invalid service result is a server failure; it cannot become a
+caller-input 400 through the global Zod backstop. The product/news services
+assemble their projections without importing HTTP mechanisms.
+
 ## Reproducible checks
 
 The worker owns these test/scenario files. The orchestrator registers focused

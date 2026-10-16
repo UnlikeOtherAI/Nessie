@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  NewsAttentionSchema,
   resolvePageLimit,
   type PaginationMeta,
   type PaginationParams,
@@ -18,7 +17,7 @@ export const readNewsAttention = async (prisma: PrismaClient, userId: string) =>
       where: { publicationVersion: { gt: state?.lastSeenPublicationVersion ?? 0 } },
     }),
   ])
-  return NewsAttentionSchema.parse({ newest, unreadCount, notificationsMuted: state?.notificationsMuted ?? false })
+  return { newest, unreadCount, notificationsMuted: state?.notificationsMuted ?? false }
 }
 
 export const NEWS_ARTICLE_PAGE_SELECT = {

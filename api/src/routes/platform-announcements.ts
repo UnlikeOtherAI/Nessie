@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { NewsArticleSchema, PaginationParamsSchema } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { NewsArticleSchema, NewsAttentionSchema, PaginationParamsSchema } from '@nessie/schemas'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import type { RouteDeps } from './types.js'
 import { readNewsAttention, readNewsPage } from '../services/platform-news.js'
@@ -94,7 +94,7 @@ const articleForWire = (article: {
   publicationVersion: number | null
   createdAt: Date
   updatedAt: Date
-}) => NewsArticleSchema.parse({ ...article,
+}) => parseOutput(NewsArticleSchema, { ...article,
   publishedAt: article.publishedAt?.toISOString() ?? null,
   createdAt: article.createdAt.toISOString(), updatedAt: article.updatedAt.toISOString(),
   youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null })
@@ -134,7 +134,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: P
   app.get('/api/news/attention', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
-    return createApiResponse(await readNewsAttention(prisma, userId))
+    return createApiResponse(parseOutput(NewsAttentionSchema, await readNewsAttention(prisma, userId)))
   })
 
   app.get('/api/news/archive', async (request, reply) => {

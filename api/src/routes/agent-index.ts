@@ -4,7 +4,7 @@ import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import { findEntitledAgent, listAgentDirectory, listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
 import { AgentDirectoryRecordSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import { agentDirectoryScope } from '../services/agent-directory-reader.js'
 
@@ -20,7 +20,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexD
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const scope = await agentDirectoryScope(prisma, actor, deps.entitlementReadDeps)
     if (!scope) return sendApiError(reply, 403, 'AGENT_DIRECTORY_FORBIDDEN', 'Agent directory is not available')
-    return createApiResponse(AgentDirectoryRecordSchema.array().parse(await listAgentDirectory(prisma, scope)))
+    return createApiResponse(parseOutput(AgentDirectoryRecordSchema.array(), await listAgentDirectory(prisma, scope)))
   })
 
   app.get('/api/agents/:agentId', { config: { reuseUoaRead: true } }, async (request, reply) => {
@@ -31,7 +31,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexD
     const scope = await agentDirectoryScope(prisma, actor, deps.entitlementReadDeps)
     const agent = scope ? await findEntitledAgent(prisma, params.agentId, scope) : null
     if (!agent) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return createApiResponse(AgentRecordSchema.parse(agent))
+    return createApiResponse(parseOutput(AgentRecordSchema, agent))
   })
 
   app.get('/api/agents', { config: { reuseUoaRead: true } }, async (request, reply) => {
@@ -61,7 +61,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexD
       const scope = await agentDirectoryScope(prisma, actorContext, deps.entitlementReadDeps)
       if (!scope) return sendApiError(reply, 403, 'AGENT_DIRECTORY_FORBIDDEN', 'Agent directory is not available')
       const page = await listAgentsPage(prisma, scope, listQuery.listTab, listQuery)
-      return createApiResponse(AgentDirectoryRecordSchema.array().parse(page.data), page.meta)
+      return createApiResponse(parseOutput(AgentDirectoryRecordSchema.array(), page.data), page.meta)
     }
     const agents = await listAgentsForUser(
       prisma,
@@ -71,7 +71,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexD
       isOrganizationAdmin,
       includeSystemManaged,
     )
-    return createApiResponse(AgentRecordSchema.array().parse(agents))
+    return createApiResponse(parseOutput(AgentRecordSchema.array(), agents))
   })
 
 }
