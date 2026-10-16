@@ -96,9 +96,11 @@ test covers a successful UOA response with removed team membership, next-request
 restoration, organisation-wide entry, and global revocation.
 
 This correction is not accepted for release: the helper's organisation-wide
-exception admits a locally created content team with locally projected
-membership, conflicting with the required 1:1 UOA team authority. Final delivery
-is blocked on a reviewed API-backed migration plan and its agreed implementation;
+exception trusts a local flag plus organisation proof without confirming the
+selected team's current UOA membership policy. The current provisioning path
+does create a real UOA team and stores its external binding; older documentation
+saying nothing is written to UOA is stale. Legacy unbound inventory is unknown.
+Final delivery is blocked on the authority trace and a reviewed prerequisite plan;
 no compatibility exemption or recovery bypass is approved. The ordinary bound
 team guard remains provisional while that prerequisite is resolved.
 
