@@ -11,8 +11,10 @@ import {
 /**
  * Shared fixture for the team-switch recovery login route tests: module
  * stubs (@nessie/db, @nessie/runtime egress), the scripted UOA upstream
- * (token exchange + billing confirm), the real session issuers, and the app
- * builder. The in-memory Prisma fake lives in
+ * (token exchange, live directory, roster, and billing confirm), the real
+ * session token issuers, and the app builder. The cookie callback records
+ * whether issuance was reached; these route tests do not exercise encrypted
+ * refresh-token persistence. The in-memory Prisma fake lives in
  * auth-login-team-target-prisma.ts; its `model.method` call log lets
  * tests prove the recovery path never resolves a principal by email.
  */
@@ -49,13 +51,23 @@ const dbStub = [
   'export const withSweepLock = async (_db, _name, fn) => ({ ran: true, result: await fn() })',
 ].join('\n')
 const dbStubUrl = `data:text/javascript,${encodeURIComponent(dbStub)}`
-// --- @nessie/runtime stub: UOA egress goes through safeFetch, which pins a
-// real socket; tests answer the upstream from a globalThis.fetch stub instead.
-// Passthrough facade over the built runtime: explicit exports override the
-// export-star, so only the two egress helpers are swapped for the fetch stub.
+// --- @nessie/runtime stub: route and team-admin UOA reads use the real org
+// client with its supported pinned-fetch/DNS injection seams. Direct safeFetch
+// callers use the same scripted upstream. No fixture request opens a socket.
+// The passthrough facade keeps the built runtime's authority parsing intact.
 const runtimeDistUrl = new URL('../../packages/runtime/dist/index.js', import.meta.url).href
 const runtimeStub = [
   `export * from ${JSON.stringify(runtimeDistUrl)}`,
+  `import { requestUoaOrganization as realRequestUoaOrganization,
+    readUoaOrgMe as realReadUoaOrgMe } from ${JSON.stringify(runtimeDistUrl)}`,
+  'const testFetch = (url, init) => globalThis.fetch(url, init)',
+  "const testResolveHost = async () => ['8.8.8.8']",
+  'const testDeps = (deps = {}) => ({ ...deps, fetchImpl: deps.fetchImpl ?? testFetch,',
+  '  resolveHost: deps.resolveHost ?? testResolveHost })',
+  'export const requestUoaOrganization = (settings, path, init, deps) =>',
+  '  realRequestUoaOrganization(settings, path, init, testDeps(deps))',
+  'export const readUoaOrgMe = (settings, identity, deps) =>',
+  '  realReadUoaOrgMe(settings, identity, testDeps(deps))',
   'export const safeFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const pinnedFetch = async (url, init) => globalThis.fetch(url, init)',
 ].join('\n')
@@ -88,6 +100,8 @@ export type UpstreamSpy = {
   billingConfirms: number
   localeWrites: string[]
   localeWriteStatus?: number
+  orgReads: number
+  rosterReads: number
 }
 
 // --- UOA upstream environment -------------------------------------------------
@@ -152,7 +166,7 @@ const json = (body: unknown, status = 200): Response =>
     headers: { 'content-type': 'application/json' },
   })
 
-/** Script the two UOA calls the exchange makes: token exchange + billing confirm. */
+/** Script the exchange and every live UOA read made by the route. */
 export const stubUoaUpstream = (
   spy: UpstreamSpy,
   token: string,
@@ -162,6 +176,8 @@ export const stubUoaUpstream = (
     sub: string
   }
   const { orgId, teamId } = claims.active
+  const rosterPath = `/org/organisations/${encodeURIComponent(orgId)}`
+    + `/teams/${encodeURIComponent(teamId)}/members`
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' ? input : input.toString())
     if (url.href.startsWith(`${UOA_BASE_URL}/auth/token`)) {
@@ -185,12 +201,15 @@ export const stubUoaUpstream = (
       }
       return json({ settings: {} })
     }
-    if (url.pathname === '/org/me' && init?.method === 'GET') {
+    if (url.origin === UOA_BASE_URL && url.pathname === '/org/me'
+      && (init?.method ?? 'GET') === 'GET') {
+      spy.orgReads += 1
       return json({ org: { org_id: orgId, org_role: 'owner', teams: [teamId],
         team_roles: { [teamId]: 'owner' } } })
     }
-    if (url.pathname === `/org/organisations/${encodeURIComponent(orgId)}`
-      + `/teams/${encodeURIComponent(teamId)}/members` && init?.method === 'GET') {
+    if (url.origin === UOA_BASE_URL && url.pathname === rosterPath
+      && (init?.method ?? 'GET') === 'GET') {
+      spy.rosterReads += 1
       return json({ data: [{ subject: claims.sub, status: 'ACTIVE', orgRole: 'owner',
         teamRole: 'owner', identity: { displayName: ALICE.displayName, email: ALICE.email } }],
       meta: { hasMore: false, nextCursor: null } })
@@ -261,7 +280,12 @@ export const stubAliceExchange = (overrides?: {
   subject?: string
   tv?: number
 }): UpstreamSpy => {
-  const upstream: UpstreamSpy = { billingConfirms: 0, localeWrites: [] }
+  const upstream: UpstreamSpy = {
+    billingConfirms: 0,
+    localeWrites: [],
+    orgReads: 0,
+    rosterReads: 0,
+  }
   stubUoaUpstream(upstream, unsignedJwt({
     active: {
       orgId: overrides?.activeOrgId ?? ORG,
