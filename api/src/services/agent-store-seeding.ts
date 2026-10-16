@@ -3,8 +3,9 @@ import { filingForKind } from '@nessie/memory'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { AgentStoreMemoryKindSchema, privateAgentHomeKey, type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentStoreError, AGENT_STORE_INSTALL_MEMORY_ORIGIN } from '@nessie/team-admin'
-
-import type { RouteDeps } from '../routes/types.js'
+import type { PrismaClient } from '@prisma/client'
+import type { CaptureConfig } from '@nessie/memory'
+import type { createThoughtService } from './thoughts.js'
 
 /**
  * Published memory is a new agent's own learning, never a read of its source.
@@ -12,7 +13,7 @@ import type { RouteDeps } from '../routes/types.js'
  * failed write leaves the install intact and the origin reports what landed.
  */
 export const seedAgentStoreMemories = async (
-  deps: Pick<RouteDeps, 'prisma' | 'thoughtService' | 'messageMemoryCaptureConfig'>,
+  deps: { prisma: PrismaClient; thoughtService: ReturnType<typeof createThoughtService> | null; messageMemoryCaptureConfig: CaptureConfig | null },
   actor: AuthorizedActionContext,
   agentId: string,
 ): Promise<void> => {

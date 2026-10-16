@@ -9,9 +9,14 @@ import { type AgentCardRespondResult, type AuthorizedActionContext } from "@ness
 import { emitAuditEvent } from "./audit.js";
 import { announceClosedAgentCards } from "./agent-card-closed-announce.js";
 import type { LoadedAgentCard } from "./agent-cards.js";
-import type { RouteDeps } from "../routes/types.js";
+import type { PrismaClient } from "@prisma/client";
+import type { WsScope } from "@nessie/schemas";
 
-type ReviewCardDeps = Pick<RouteDeps, "buildChannelRealtimeScopes" | "prisma" | "realtimeHub">;
+type ReviewCardDeps = {
+  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[];
+  prisma: PrismaClient;
+  realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> };
+};
 
 /** The change a system-authored executor review card opens, if it is one. */
 export const executorReviewOf = (

@@ -13,12 +13,10 @@ import {
   resolveGlobalAgentModel,
 } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
-import type { FastifyReply } from 'fastify'
 import {
-  openEventStream,
   runToolRounds,
   streamModelTurn,
-  writeSseEvent,
+  type ChatEventStream,
   type ChatLoopMessage,
   type ChatToolCall,
 } from './chat-tool-loop.js'
@@ -115,11 +113,10 @@ const executeWebSearch = async (
 }
 
 export const streamDesignerChat = async (
-  reply: FastifyReply,
+  stream: ChatEventStream,
   input: DesignerChatInput,
   modelClient: ModelClient,
   usageContext: DesignerUsageContext,
-  corsHeaders: Record<string, string>,
 ): Promise<void> => {
   // The organisation's live tool catalogue, read here rather than trusted from
   // the browser: the two faces of the Designer must enumerate tools from one
@@ -145,7 +142,7 @@ export const streamDesignerChat = async (
     webSearchAvailable: isWebSearchConfigured(usageContext.ledgerIdentity),
   })
 
-  openEventStream(reply, corsHeaders)
+  stream.open()
 
   const messages: ChatLoopMessage[] = [
     {
@@ -190,7 +187,7 @@ export const streamDesignerChat = async (
         query = tc.argsBuffer
       }
 
-      writeSseEvent(reply, 'status', {
+      stream.write('status', {
         message: `Searching: ${query}`,
       })
 
@@ -212,7 +209,7 @@ export const streamDesignerChat = async (
         // The catalog's loaded operations change between rounds; each turn declares what is loaded now.
         const snapshot = catalog.snapshot()
         const visibleToolNames = new Set(snapshot.descriptors.map((tool) => tool.toolName))
-        return streamModelTurn(reply, {
+        return streamModelTurn(stream, {
           messages,
           model: resolveDesignerModel(modelClient),
           modelClient,
@@ -230,18 +227,18 @@ export const streamDesignerChat = async (
         && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds))),
       answer,
       // Signal that search is complete and model will continue
-      afterRound: () => writeSseEvent(reply, 'status', { message: 'Processing results...' }),
+      afterRound: () => stream.write('status', { message: 'Processing results...' }),
     })
-    if (exhausted) writeSseEvent(reply, 'status', {
+    if (exhausted) stream.write('status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
-    if (!hasText) writeSseEvent(reply, 'error', {
+    if (!hasText) stream.write('error', {
       code: 'UNAVAILABLE',
     })
   } catch (error) {
-    writeSseEvent(reply, 'error', { code: designerErrorCodeFor(error) })
+    stream.write('error', { code: designerErrorCodeFor(error) })
   }
 
-  writeSseEvent(reply, 'done', {})
-  reply.raw.end()
+  stream.write('done', {})
+  stream.close()
 }

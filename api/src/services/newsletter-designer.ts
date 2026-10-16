@@ -6,14 +6,12 @@ import {
   type NewsletterDesignerState,
 } from '@nessie/schemas'
 import type { ModelClient } from '@nessie/runtime'
-import type { FastifyReply } from 'fastify'
 import type { z } from 'zod'
 
 import {
-  openEventStream,
   runToolRounds,
   streamModelTurn,
-  writeSseEvent,
+  type ChatEventStream,
   type ChatLoopMessage,
   type ChatToolCall,
   type ChatUsageContext,
@@ -91,11 +89,10 @@ const argumentsOf = (toolCall: ChatToolCall): { args: unknown } | null => {
 }
 
 export const streamNewsletterDesignerChat = async (
-  reply: FastifyReply,
+  stream: ChatEventStream,
   input: NewsletterDesignerChatInput,
   modelClient: ModelClient,
   usageContext: ChatUsageContext,
-  corsHeaders: Record<string, string>,
 ): Promise<void> => {
   let state: NewsletterDesignerState = {
     document: input.document, previewText: input.previewText, subject: input.subject,
@@ -103,7 +100,7 @@ export const streamNewsletterDesignerChat = async (
   const context = { pictureIds: new Set(input.pictures.map((picture) => picture.id)) }
   let changed = false
 
-  openEventStream(reply, corsHeaders)
+  stream.open()
 
   const messages: ChatLoopMessage[] = [
     { role: 'system', content: buildNewsletterDesignerPrompt(input) },
@@ -118,7 +115,7 @@ export const streamNewsletterDesignerChat = async (
     if (!result.ok) return `Not changed: ${result.reason}`
     state = result.state
     changed = true
-    writeSseEvent(reply, 'tool_call.done', { id: toolCall.id, name: toolCall.name, args: result.operation })
+    stream.write('tool_call.done', { id: toolCall.id, name: toolCall.name, args: result.operation })
     return result.note
   }
 
@@ -126,7 +123,7 @@ export const streamNewsletterDesignerChat = async (
     const { hasText } = await runToolRounds({
       messages,
       maxRounds: MAX_TOOL_ROUNDS,
-      turn: () => streamModelTurn(reply, {
+      turn: () => streamModelTurn(stream, {
         messages,
         model: usageContext.model,
         modelClient,
@@ -140,11 +137,11 @@ export const streamNewsletterDesignerChat = async (
       answer,
     })
     // An edit is a visible result; only a turn that neither spoke nor changed anything is a failure.
-    if (!hasText && !changed) writeSseEvent(reply, 'error', { code: 'UNAVAILABLE' })
+    if (!hasText && !changed) stream.write('error', { code: 'UNAVAILABLE' })
   } catch (error) {
-    writeSseEvent(reply, 'error', { code: designerErrorCodeFor(error) })
+    stream.write('error', { code: designerErrorCodeFor(error) })
   }
 
-  writeSseEvent(reply, 'done', {})
-  reply.raw.end()
+  stream.write('done', {})
+  stream.close()
 }

@@ -61,6 +61,40 @@ export type ResolveLiveEntitlementsInput = {
   userId: string
 }
 
+/** Current caller identity for one bound organization and optionally one team. */
+export const resolveStoredUoaSessionIdentity = async (
+  prisma: Pick<PrismaClient, 'organization' | 'productAccountLink'>,
+  input: { organizationId: string; userId: string },
+): Promise<UoaSessionIdentity | null> => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId },
+    select: { externalOrgId: true },
+  })
+  if (!organization?.externalOrgId) return null
+  const link = await prisma.productAccountLink.findUnique({
+    where: { organizationId_userId_productSlug: {
+      organizationId: input.organizationId,
+      productSlug: NESSIE_PRODUCT_SLUG,
+      userId: input.userId,
+    } },
+    select: {
+      activeOrgId: true,
+      activeTeamId: true,
+      status: true,
+      uoaSub: true,
+      uoaTokenVersion: true,
+    },
+  })
+  if (link?.status !== 'linked' || link.activeOrgId !== organization.externalOrgId
+    || !link.activeTeamId || !link.uoaSub || link.uoaTokenVersion === null) return null
+  return {
+    organizationId: link.activeOrgId,
+    teamId: link.activeTeamId,
+    subject: link.uoaSub,
+    tokenVersion: link.uoaTokenVersion,
+  }
+}
+
 export type ResolveLiveEntitlementsDeps = UoaOrgRequestDeps & {
   settings?: UoaDelegatedIdentitySettings | null
   uoaConfigured?: boolean
@@ -170,12 +204,7 @@ const identityFromStoredLink = async (
   }
 }
 
-/**
- * The local teams a live `/org/me` answer places the person in: the teams UOA
- * lists, and — because an organisation-wide team admits everyone in the
- * organisation, and this answer has just proved that membership — every
- * organisation-wide team of the organisation (docs/standards/team-model.md).
- */
+/** Map only explicit UOA team IDs to existing local team references. */
 const localTeamIds = async (
   prisma: UoaLiveEntitlementsPrisma,
   organizationId: string,
@@ -186,10 +215,7 @@ const localTeamIds = async (
     where: {
       externalOrgId,
       project: { organizationId },
-      OR: [
-        ...(externalTeamIds.length > 0 ? [{ externalTeamId: { in: [...externalTeamIds] } }] : []),
-        { organizationWide: true, systemManaged: false },
-      ],
+      externalTeamId: { in: [...externalTeamIds] },
     },
     select: { id: true },
   })
@@ -310,6 +336,35 @@ export const resolveLiveEntitlementDecision = async (
   if (resolved.kind === 'unavailable') return { status: 'unavailable' }
   if (resolved.kind === 'denied') return { status: 'denied' }
   return { status: 'allowed', entitlements: resolved }
+}
+
+/**
+ * Whether one person can act in one exact Nessie team right now. Organization
+ * membership alone never authorizes a team-scoped recipient or operation.
+ */
+export const hasLiveTeamEntitlement = async (
+  prisma: UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'teamMember'>,
+  input: { organizationId: string; teamId: string; userId: string },
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<boolean> => {
+  const team = await prisma.team.findFirst({
+    where: { id: input.teamId, project: { organizationId: input.organizationId } },
+    select: { id: true },
+  })
+  if (!team) return false
+  const decision = await resolveLiveEntitlementDecision(prisma, {
+    allowStoredIdentity: true,
+    organizationId: input.organizationId,
+    userId: input.userId,
+  }, deps)
+  if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+  if (decision.status !== 'allowed') return false
+  return decision.entitlements.kind === 'uoa'
+    ? decision.entitlements.teamIds.includes(input.teamId)
+    : Boolean(await prisma.teamMember.findUnique({
+      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
+      select: { userId: true },
+    }))
 }
 
 /** Prepare one fresh canonical read for immediate consumption after local locks.

@@ -7,11 +7,6 @@ export const canRefreshDashboardSource = async (
   source: { organizationId: string; teamId: string | null; authorityUserId: string | null },
 ): Promise<boolean> => {
   if (!source.teamId || !source.authorityUserId) return false
-  const member = await prisma.organizationMember.findFirst({
-    where: { organizationId: source.organizationId, userId: source.authorityUserId, deactivatedAt: null },
-    select: { id: true },
-  })
-  if (!member) return false
   const live = await resolveLiveEntitlements(prisma, {
     organizationId: source.organizationId, userId: source.authorityUserId, allowStoredIdentity: true,
   })

@@ -180,33 +180,21 @@ formatting as specified by `docs/architecture.md`.
 
 ### 5. Local password authentication is a Fastify route handler housed in `services/`
 
-**Priority: medium.** `api/src/services/local-password-login.ts:1,6-8,27-35`
-imports Fastify request/reply types, `sendApiError`, `RouteDeps`, and the
-route-owned `IssueRefreshCookie` type. `authenticateLocalPassword` then reads
-the request user-agent and logger, writes each validation/authentication
-refusal through `reply`, issues the refresh cookie, and returns either a
-`FastifyReply` or an API response. Its only production caller is
-`routes/auth-login.ts:38,484`, which hands the handler `body`, `request`,
-`reply`, all `RouteDeps`, and the cookie callback. The route therefore delegates
-HTTP policy and response construction to a file presented as a service; its
-current focused coverage (`api/test/local-auth-mode-gate.test.ts`) exercises
-the route over Fastify rather than a transport-neutral password operation.
+`api/src/services/local-password-login.ts` previously imported Fastify,
+`sendApiError`, `RouteDeps`, and the route-owned `IssueRefreshCookie` type.
+`authenticateLocalPassword` handled refusals, cookie issuance, and response
+construction despite its service location. It now receives credential fields
+and narrow collaborators, returns a typed refusal or authenticated result, and
+keeps the UOA-bound identity/organisation refusals and local bootstrap behavior.
+`routes/auth-login.ts` maps that result to the existing status/envelope and
+issues the refresh cookie. The existing focused mode gate continues to verify
+the public route behavior.
 
-Recommended remedy: keep request parsing, status/envelope writes, and cookie
-delivery in `auth-login.ts`; have a local-password use case receive only the
-verified credential fields, the needed persistence/config collaborators, and
-request facts such as user-agent, and return a typed success/refusal result.
-Keep the UOA-only password prohibition and local bootstrap rules unchanged.
-Benefit: one can test credential admission and provisioning separately from
-Fastify while the route remains the HTTP adapter. This is a narrower correction
-than moving the full auth login workflow.
-
-- [ ] Make `authenticateLocalPassword` independent of Fastify request/reply
+- [x] Make `authenticateLocalPassword` independent of Fastify request/reply
       and `RouteDeps`.
-- [ ] Move the reply envelopes and cookie writing to the auth route.
+- [x] Move the reply envelopes and cookie writing to the auth route.
 - [ ] Preserve route-level coverage for all refusal statuses and add focused
       use-case coverage for credential, UOA binding, and successful admission.
-
 ### 6. Gmail's undo window is parsed independently in three API modules
 
 **Priority: medium.** The one documented setting `NESSIE_GMAIL_UNDO_WINDOW_MS`
@@ -236,6 +224,36 @@ window and cannot silently drop it due to a malformed setting.
 - [ ] Verify the effective `holdMs` through draft-route and agent-card send
       tests, including configured, malformed, zero, and negative values.
 
+### 7. Service dependency types pointed back into route composition
+
+The architecture baseline previously recorded 15 service-to-route edges across
+agent-card/store, webhook removal, SMS authority, custom themes, disclosure,
+local-password, mail and ops-health. These service functions now declare the
+specific Prisma, realtime publisher, encryption, memory, mail and configuration
+capabilities they consume. Rate-limit bucket naming and bucket-to-rule policy
+now live in `services/rate-limit-policy.ts`, shared by auth route adapters and
+ops reporting. `health.ts` and `access-check.ts` also expose focused route
+contracts; the access-check test now satisfies its route contract rather than
+casting a partial fake to the application-wide type. The symmetric mail route
+import was a value cycle used only to share refusal-to-envelope translation;
+that translation now lives in `routes/mailbox-connection-errors.ts`.
+The Designer and newsletter loops now use the transport-neutral `ChatEventStream`
+contract; `routes/sse-stream.ts` owns Fastify headers, SSE framing and response
+close, verified through Fastify injection against successful and failing streams.
+The request-admission use case returns typed decisions without Fastify;
+`lib/request-admission.ts` extracts bearer/WebSocket request tokens, serializes
+refusals and attaches actor context. The Kelpie sweep remains a service while
+its Fastify interval/close registration lives in `lib/kelpie-housekeeping.ts`.
+The actual Kelpie and local-inference WebSocket protocol adapters now live under
+the named `realtime/` owner.
+
+- [x] Remove the recorded service-to-route ownership edges and shrink the
+      annotated baseline to zero.
+- [x] Break the mailbox route-installer cycle through a shared HTTP error owner.
+- [x] Narrow health and access-check route dependencies and their fixtures.
+- [x] Narrow account and trigger route contracts and replace the broad
+      `RouteDeps` accounts fixture cast with a typed capability contract.
+
 ## Naming and directory notes
 
 The additional inventory did not support a generic naming or directory
@@ -253,10 +271,7 @@ were not duplicated here.
 - Read `AGENTS.md`, `docs/architecture.md`, and the prior API architecture
   review; inspected the API composition root, auth, DB, queue, realtime, and
   representative service/package call paths.
-- Reviewed the broad relative-import survey for `api/src`, the Fastify and
-  `RouteDeps` imports under service/auth/db/queue/realtime, and the env/config
-  reads; manually checked the cited call sites and cycle edges. This was a
-  structural audit only; no server, build, or test suite was needed or run
-  because no code changed.
-- `git diff --check` and `node scripts/lint-markdown-structure.mjs` passed
-  before commit.
+- Reviewed and changed the listed ownership edges, request adapters and stream
+  boundaries. `pnpm lint:api-architecture` passes with an empty baseline;
+  `node scripts/lint-markdown-structure.mjs` passes. Typecheck and focused API
+  Turbo tests remain pending in the bounded verification lane.

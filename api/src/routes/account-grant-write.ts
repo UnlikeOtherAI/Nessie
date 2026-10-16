@@ -17,6 +17,8 @@ import { mailboxActingMember, sendMailboxConnectionRefusal } from './mailbox-con
 import { sendMcpError } from './mcp/shared.js'
 import type { RouteDeps } from './types.js'
 
+type AccountGrantWriteDeps = Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'requireOrgAdmin'>
+
 /**
  * The one grant write (plan §10.2): which agents may use an account, an app
  * connection or a computer. It fans out to the table the decision already
@@ -51,7 +53,7 @@ const refuseNotGrantable = (reply: FastifyReply, message: string): WriteOutcome 
 }
 
 const writeMailbox = async (
-  deps: RouteDeps,
+  deps: AccountGrantWriteDeps,
   reply: FastifyReply,
   actor: AuthorizedActionContext,
   input: { agentId: string; allowed: boolean; connectionId: string },
@@ -85,7 +87,7 @@ const writeMailbox = async (
 }
 
 const writeApp = async (
-  deps: RouteDeps,
+  deps: AccountGrantWriteDeps,
   reply: FastifyReply,
   actor: AuthorizedActionContext,
   input: { agentId: string; allowed: boolean; instanceId: string },
@@ -139,7 +141,7 @@ const writeApp = async (
 }
 
 const writeComputer = async (
-  deps: RouteDeps,
+  deps: AccountGrantWriteDeps,
   reply: FastifyReply,
   log: FastifyBaseLogger,
   actor: AuthorizedActionContext,
@@ -163,7 +165,7 @@ const writeComputer = async (
 }
 
 export const writeAccountAgentAccess = async (
-  deps: RouteDeps,
+  deps: AccountGrantWriteDeps,
   reply: FastifyReply,
   log: FastifyBaseLogger,
   actor: AuthorizedActionContext,

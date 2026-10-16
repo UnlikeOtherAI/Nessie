@@ -49,22 +49,18 @@ import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
 import { ResumeRollback } from '@nessie/team-admin'
-import type { RouteDeps } from "../routes/types.js";
+import type { NessieConfig } from "@nessie/config";
+import type { SubscriptionSecretStore } from "@nessie/model-subscriptions";
+import type { SecretStore } from "@nessie/mcp-manage";
+import type { CaptureConfig } from "@nessie/memory";
+import type { MailComposeCardSendDeps } from "./mail-compose-card-send.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
-type ResponseDeps = Pick<
-  RouteDeps,
-  | "encryptionKeyRing"
-  | "gmailUndoWindowMs"
-  | "sendGmailDraft"
-  | "buildChannelRealtimeScopes"
-  | "mcpSecretStore"
-  | "messageMemoryCaptureConfig"
-  | "prisma"
-  | "realtimeHub"
-> & {
+type ResponseDeps = Omit<MailComposeCardSendDeps, 'authSecret'> & {
+  mcpSecretStore: SecretStore;
+  messageMemoryCaptureConfig: CaptureConfig | null;
   authSecret?: string;
-  config?: RouteDeps['config'];
-  subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
+  config?: NessieConfig;
+  subscriptionSecrets?: SubscriptionSecretStore | null;
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
   dashboardCredentials: CredentialStore;
 };

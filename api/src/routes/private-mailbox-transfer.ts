@@ -11,7 +11,7 @@ import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
 import { listUoaUsersForOrganization, listUsersForOrganization, toMemberDirectoryView } from '../services/users.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireMailMutationRequest } from './connected-mail.js'
-import { sendMailboxConnectionRefusal } from './mailbox-connections.js'
+import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
 import type { RouteDeps } from './types.js'
 
 const IdSchema = z.object({ id: z.string().uuid() }).strict()

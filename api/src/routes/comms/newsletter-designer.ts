@@ -7,6 +7,7 @@ import { buildStreamCorsHeaders } from '../../lib/server-context.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { resolveDesignerModel } from '../../services/designer.js'
 import { streamNewsletterDesignerChat } from '../../services/newsletter-designer.js'
+import { createSseEventStream } from '../sse-stream.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
 
@@ -56,7 +57,12 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
     }
 
     await streamNewsletterDesignerChat(
-      reply,
+      createSseEventStream(reply, buildStreamCorsHeaders({
+        origin: request.headers.origin,
+        allowedOrigins: allowedCorsOrigins,
+        mode: config.mode,
+        teamHostBaseDomain,
+      })),
       body,
       sharedModelClient,
       {
@@ -68,12 +74,6 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
         prisma,
         systemComponent: 'newsletter-designer',
       },
-      buildStreamCorsHeaders({
-        origin: request.headers.origin,
-        allowedOrigins: allowedCorsOrigins,
-        mode: config.mode,
-        teamHostBaseDomain,
-      }),
     )
     return reply
   })

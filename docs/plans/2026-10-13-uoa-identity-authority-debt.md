@@ -80,9 +80,13 @@ Remaining work removes bound-mode membership and role projections after all
 API, worker, job, realtime, display and UI readers move to the canonical UOA
 API boundaries. The `organization_members`, `team_members`, and UOA-derived
 `project_members` rows and their consumers are still present; the attribution
-FK cutover and label cleanup do not remove them. `organizationWide` also still
-needs an explicit upstream authority contract before local projection can be
-removed.
+FK cutover and label cleanup do not remove them. The upstream contract for
+bound `organizationWide` teams is now explicit: the flag never grants UOA
+membership, and bound access requires the exact live UOA team binding. The
+read-only operator preflight and resumable mapping are recorded in
+[`bound organization-wide team migration`](2026-10-16-bound-organization-wide-team-migration.md).
+Final membership-row contraction must preserve local projections only for
+unbound local organization-wide teams.
 The attribution anchor must survive membership removal for product and audit
 records, but its existence never grants access. Genuine Nessie-owned project
 grants remain independent and must be preserved.

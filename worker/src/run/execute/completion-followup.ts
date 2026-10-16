@@ -145,6 +145,7 @@ export const executeRunCompletionFollowup = async (
                 : null)
             : null,
           actorAgentId: context.agent.id,
+          uoaIdentity: payload.source.actorContext.actionContext.uoaIdentity,
           durableEventKey: key('mention-alert'),
           scopes: buildScopes(context),
         },

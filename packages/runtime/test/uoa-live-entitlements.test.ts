@@ -4,8 +4,10 @@ import test from 'node:test'
 
 import {
   prepareUoaEntitlementRead, PreparedUoaReadExpired,
+  hasLiveTeamEntitlement,
   resolveLiveEntitlementDecision,
   resolveLiveEntitlements,
+  resolveStoredUoaSessionIdentity,
   UoaEntitlementAuthorizationError,
   type UoaLiveEntitlementsPrisma,
 } from '../src/uoa-live-entitlements.js'
@@ -109,6 +111,15 @@ test('an intentional background recheck uses its exact stable link and fresh res
   assert.deepEqual(resolved.kind === 'uoa' ? resolved.teamIds : [], ['team-a'])
 })
 
+test('a stored background identity preserves its actual active team for UOA to authorize a requested team', async () => {
+  assert.deepEqual(await resolveStoredUoaSessionIdentity(prisma(), {
+    organizationId: 'local-org', userId: 'user-1',
+  }), identity)
+  assert.equal(await resolveStoredUoaSessionIdentity(prisma({ link: { status: 'revoked' } }), {
+    organizationId: 'local-org', userId: 'user-1',
+  }), null)
+})
+
 test('an unbound organization is local only when the deployment has no UOA mode', async () => {
   const local = await resolveLiveEntitlements(prisma({ externalOrgId: null }), {
     organizationId: 'local-org', userId: 'user-1',
@@ -119,6 +130,32 @@ test('an unbound organization is local only when the deployment has no UOA mode'
 
   assert.deepEqual(local, { kind: 'local', organizationId: 'local-org', userId: 'user-1' })
   assert.deepEqual(partialUoa, { kind: 'denied' })
+})
+
+test('team entitlement follows the exact live UOA binding and local team membership', async () => {
+  const bound = prisma({ teamIds: ['team-a'] }) as ReturnType<typeof prisma> & {
+    team: { findFirst: () => Promise<{ id: string }> }
+    teamMember: { findUnique: () => Promise<null> }
+  }
+  bound.team.findFirst = async () => ({ id: 'team-a' })
+  bound.teamMember = { findUnique: async () => null }
+  assert.equal(await hasLiveTeamEntitlement(bound, {
+    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
+  }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] }))), true)
+  assert.equal(await hasLiveTeamEntitlement(bound, {
+    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
+  }, deps(response({ org_id: 'uoa-org', org_role: 'owner', teams: [] }))), false,
+  'an organization-wide local flag cannot add a team absent from UOA')
+
+  const local = prisma({ externalOrgId: null }) as ReturnType<typeof prisma> & {
+    team: { findFirst: () => Promise<{ id: string }> }
+    teamMember: { findUnique: () => Promise<{ userId: string } | null> }
+  }
+  local.team.findFirst = async () => ({ id: 'team-a' })
+  local.teamMember = { findUnique: async () => ({ userId: 'user-1' }) }
+  assert.equal(await hasLiveTeamEntitlement(local, {
+    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
+  }, { settings: null, uoaConfigured: false }), true)
 })
 
 test('device disclosure keeps UOA unavailability distinct from an authoritative denial', async () => {

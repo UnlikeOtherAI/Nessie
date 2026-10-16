@@ -21,10 +21,7 @@ import { lockBootstrapInitialization } from '../db/seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
 import { localAdminOrigin } from './local-admin.js'
 import { parseOriginList } from './server-origin-policy.js'
-import {
-  createRequestAdmission,
-  getAuthorizationToken,
-} from '../services/request-admission.js'
+import { createRequestAdmission, getAuthorizationToken } from './request-admission.js'
 
 export type { AuthenticatedRequestState } from '../services/request-admission.js'
 

@@ -288,6 +288,7 @@ const deliverToolMessage = async (
         content,
         actorUserId: userId,
         actorAgentId: context.agentId,
+        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
         scopes: buildRealtimeScopesForChannel({
           channelId: destination.channelId,
           organizationId: context.channel.organizationId,

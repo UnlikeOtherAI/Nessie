@@ -6,7 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import type { PinnedFetch } from '@nessie/runtime'
 import { issueSessionToken } from '../src/auth/session.js'
-import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
+import { createRequestAdmission, getAuthorizationToken } from '../src/lib/request-admission.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({

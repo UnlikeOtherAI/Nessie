@@ -1,7 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import {
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type EncryptionKeyRingInput,
+} from '@nessie/runtime'
 import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
@@ -47,7 +51,7 @@ export type CommsAttentionCause = {
   recipientUserIds: string[]
 }
 
-/** Holders of a grant on the channel who are still active members of its organisation. */
+/** Holders of a grant on the channel whose organisation access is still live. */
 const liveGrantHolders = async (
   prisma: PrismaClient,
   input: { organizationId: string; endpointId: string; role?: 'manager'; userId?: string },
@@ -61,15 +65,21 @@ const liveGrantHolders = async (
     select: { userId: true },
   })
   if (grants.length === 0) return []
-  const members = await prisma.organizationMember.findMany({
-    where: {
+  const decisions = await Promise.all(grants.map(async ({ userId }) => ({
+    userId,
+    decision: await resolveLiveEntitlementDecision(prisma, {
+      allowStoredIdentity: true,
       organizationId: input.organizationId,
-      deactivatedAt: null,
-      userId: { in: grants.map((grant) => grant.userId) },
-    },
-    select: { userId: true },
-  })
-  return [...new Set(members.map((member) => member.userId))].sort()
+      userId,
+    }),
+  })))
+  if (decisions.some(({ decision }) => decision.status === 'unavailable')) {
+    throw new UoaEntitlementAuthorizationError('unavailable')
+  }
+  return decisions
+    .filter(({ decision }) => decision.status === 'allowed')
+    .map(({ userId }) => userId)
+    .sort()
 }
 
 /**

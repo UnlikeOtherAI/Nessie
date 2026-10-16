@@ -10,7 +10,6 @@ import {
   type LedgerInvocation,
   type ModelClient,
 } from '@nessie/runtime'
-import type { FastifyReply } from 'fastify'
 
 /**
  * A chat that edits what is open beside it: the model is called in-process,
@@ -49,6 +48,13 @@ export type ChatTurn = {
   toolCalls: ChatToolCall[]
 }
 
+/** Transport-neutral event stream contract; routes own HTTP framing and lifecycle. */
+export type ChatEventStream = {
+  open: () => void
+  write: (event: string, data: unknown) => void
+  close: () => void
+}
+
 /** Who the model is called for, and what the usage record names. */
 export type ChatUsageContext = {
   actorContext: AuthorizedActionContext
@@ -65,30 +71,6 @@ type UsageChunk = {
   completion_tokens: number
   prompt_tokens: number
   total_tokens?: number
-}
-
-export const writeSseEvent = (
-  reply: FastifyReply,
-  event: string,
-  data: unknown,
-): void => {
-  reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-}
-
-/**
- * Open the event stream. Writing to `reply.raw` directly bypasses
- * `@fastify/cors`, so the cross-origin allow-origin header must be merged in
- * here (computed by the route).
- */
-export const openEventStream = (reply: FastifyReply, corsHeaders: Record<string, string>): void => {
-  reply.raw.writeHead(200, {
-    ...corsHeaders,
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
-    'Content-Type': 'text/event-stream',
-    'X-Accel-Buffering': 'no',
-  })
-  reply.raw.socket?.setNoDelay(true)
 }
 
 /** Ledger capture is best-effort and cannot break the SSE stream. */
@@ -129,7 +111,7 @@ const recordLedgerUsage = async (
  * caller's to announce, or to keep to itself.
  */
 export const streamModelTurn = async (
-  reply: FastifyReply,
+  stream: Pick<ChatEventStream, 'write'>,
   input: {
     messages: ChatLoopMessage[]
     /** The model this turn calls. */
@@ -187,13 +169,13 @@ export const streamModelTurn = async (
           for (const [, tc] of toolCalls) {
             try {
               const args = JSON.parse(tc.argsBuffer) as Record<string, unknown>
-              if (streams(tc.name)) writeSseEvent(reply, 'tool_call.done', {
+              if (streams(tc.name)) stream.write('tool_call.done', {
                 id: tc.id,
                 name: tc.name,
                 args,
               })
             } catch {
-              if (streams(tc.name)) writeSseEvent(reply, 'tool_call.done', {
+              if (streams(tc.name)) stream.write('tool_call.done', {
                 id: tc.id,
                 name: tc.name,
                 args: tc.argsBuffer,
@@ -239,12 +221,12 @@ export const streamModelTurn = async (
           const reasoningDelta = reasoningTextFromOpenAi(delta)
           if (reasoningDelta) {
             reasoning += reasoningDelta
-            writeSseEvent(reply, 'reasoning.delta', { content: reasoningDelta })
+            stream.write('reasoning.delta', { content: reasoningDelta })
           }
 
           if (delta.content) {
             text += delta.content
-            writeSseEvent(reply, 'text.delta', { content: delta.content })
+            stream.write('text.delta', { content: delta.content })
           }
 
           if (delta.tool_calls) {
@@ -259,7 +241,7 @@ export const streamModelTurn = async (
                   name: tc.function.name,
                 }
                 toolCalls.set(idx, existing)
-                if (streams(tc.function.name)) writeSseEvent(reply, 'tool_call.start', {
+                if (streams(tc.function.name)) stream.write('tool_call.start', {
                   id: tc.id,
                   name: tc.function.name,
                 })
@@ -267,7 +249,7 @@ export const streamModelTurn = async (
 
               if (tc.function?.arguments && existing) {
                 existing.argsBuffer += tc.function.arguments
-                if (streams(existing.name)) writeSseEvent(reply, 'tool_call.delta', {
+                if (streams(existing.name)) stream.write('tool_call.delta', {
                   id: existing.id,
                   args: tc.function.arguments,
                 })

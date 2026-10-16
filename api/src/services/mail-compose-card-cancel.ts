@@ -2,7 +2,8 @@ import { AgentCardSpecSchema, parseThreadId, type AuthorizedActionContext } from
 import type { LoadedAgentCard } from './agent-cards.js'
 import { claimOpenAgentCard } from './agent-card-claim.js'
 import { emitAuditEvent } from './audit.js'
-import type { RouteDeps } from '../routes/types.js'
+import type { PrismaClient } from '@prisma/client'
+import type { WsScope } from '@nessie/schemas'
 
 /** A compose Cancel is a UI dismissal, never an answer to the model. */
 export const isMailComposeCancel = (card: LoadedAgentCard, actionKey: string): boolean => {
@@ -12,7 +13,11 @@ export const isMailComposeCancel = (card: LoadedAgentCard, actionKey: string): b
 }
 
 export const cancelMailComposeCard = async (
-  deps: Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'buildChannelRealtimeScopes'>,
+  deps: {
+    prisma: PrismaClient
+    realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> }
+    buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[]
+  },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
 ): Promise<boolean> => {
