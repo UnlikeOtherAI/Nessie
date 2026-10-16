@@ -85,7 +85,7 @@ server output as an internal 500. The primitive matches canonical commit
 The route regression uses the real API error handler to distinguish invalid
 provider output (500) from malformed caller query input (400).
 
-UOA human request admission checks the session's selected team against the
+The provisional UOA human request admission correction checks the session's selected team against the
 fresh organisation proof before any route or `me` response runs. Ordinary teams
 require their exact external team ID in live membership; stale team roles do
 not grant entry. The existing selected-team admission policy preserves the
@@ -94,6 +94,13 @@ system-managed, or wrong-organisation ordinary teams. Local authentication and
 separate delegated/device credential admission are unchanged. The HTTP proof
 test covers a successful UOA response with removed team membership, next-request
 restoration, organisation-wide entry, and global revocation.
+
+This correction is not accepted for release: the helper's organisation-wide
+exception admits a locally created content team with locally projected
+membership, conflicting with the required 1:1 UOA team authority. Final delivery
+is blocked on a reviewed API-backed migration plan and its agreed implementation;
+no compatibility exemption or recovery bypass is approved. The ordinary bound
+team guard remains provisional while that prerequisite is resolved.
 
 The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
 It still uses its full page/history access path and integrity contract; moving
