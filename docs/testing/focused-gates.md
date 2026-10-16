@@ -68,6 +68,13 @@ The API leg includes original thread identity relay, ordinary selected-team
 delivery and the existing immediate executor-resource-revocation control. Its
 team freshness window must not cache an executor resource decision that was
 previously checked on every status event.
+`test:realtime-gate-concurrency --filter=@nessie/api` isolates the four controlled
+held-authority unit cases with normal `^build`, exported `DATABASE_URL` and
+`TZ=UTC`, without the runtime database-suite prerequisite. It proves same-key
+concurrent WS questions, different keys/failure retry, issuance expiry and
+retirement; it does not prove SQL, session admission or UOA transport authority.
+Preserve its actual RED before changing the existing gate, then run the identical
+GREEN and the full `test:realtime-performance` gate for real database coverage.
 Run `test:ui:realtime-layer-performance`,
 `test:ui:realtime-sharing-performance` and `test:ui:incoming-call-performance`
 locally on admin. Each command starts its own UI process so DOM/TanStack setup

@@ -346,7 +346,8 @@ per-connection team-count, retained identity, missing-team/auth-control,
 unaddressed-routing and held team/channel retirement controls. Its controlled
 collaborator counts are not SQL/UOA/HTTP timings; execution and real-provider/
 DB measurement remain pending.
-An additional expected-RED preparation exercises 20 concurrently invoked WS
+`realtime-entitlement-concurrency.test.ts` is an additional expected-RED
+preparation exercising 20 concurrently invoked WS
 notifications while the first team question is held. The existing gate caches
 completed booleans only; source inspection does not establish its runtime load
 count. Companion cases cover independent keys, a shared rejection followed by
@@ -354,6 +355,11 @@ retry, issuance expiry while the prior result is held, and retirement before a
 shared question settles. Executor custody must still run 20 times for 20 valid
 events after team admission. Production behavior is unchanged pending an actual
 retained RED run; no promise-sharing or widened cache policy has landed.
+The narrow Turbo `test:realtime-gate-concurrency --filter=@nessie/api
+--concurrency=1` command retains normal dependency builds and privately exported
+database environment, but runs only these four controlled unit cases. It needs
+no migration and cannot be reported as database/provider coverage. The combined
+API realtime gate also includes the file for the final regression run.
 The original-scope PostgreSQL control creates a local person with current
 membership in both teams and both private rooms. The existing joined-room
 reader independently proves B readable when B is selected and absent under A.
