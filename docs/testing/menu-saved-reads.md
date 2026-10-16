@@ -68,32 +68,25 @@ remain independent. A 500/transient read keeps successful data and normal rollba
 
 ## Verification ledger
 
-- Final product source `694df35e8`: 100 unit and 2 local UI tests passed with
-  zero skips; 11/11 focused Turbo tasks passed. Admin typecheck, scoped lint and
-  all seven locale translation checks passed. These admin tests contain no
-  database cases.
+- Production source `01c1b6c0f`: admin typecheck, scoped lint and all seven
+  translations passed. Focused gate `2048fe6aa` passed 120 unit + 2 local UI
+  tests, zero skips, 11/11 Turbo tasks. These admin tests contain no DB cases.
 - Run `pnpm exec turbo run test:menu-loading test:ui:menu-loading --filter=@nessie/admin --concurrency=1`
-  with `DATABASE_URL` exported. UI tests stay local and never run in CI.
-- Local headless `@nessie/admin test:e2e:read-cache` uses synthetic HTTP data,
-  including held canonical reads. It does not establish production latency or
-  server-side entitlements.
-- `MENU_SAVED_READ_PHASE=board` resumes the real board/card, task detail,
-  transition refusal/rollback, unknown-filter, account and directory-refusal
-  journeys at both widths. Results explicitly name the phase; it does not claim
-  the earlier agents/directory-paging phases passed. The default `all` runs every
-  journey and remains the combined verification command.
-- Strict board phase `3fcb2b779` passed at 1280×800 and 390×844, including the
-  actual held transition/refusal/failed rollback/immediate reload sequence.
-- Default all phase `cc71d6c11` passed both widths, including each of 25 exact
-  recent agent conversation names/order, More, directory paging/Retry/doorways
-  and the full board phase. All four result records passed.
-  Unexpected API routes and caught React exceptions fail the browser result;
-  every mounted fixture response has an explicit contract.
-- Evidence and exact phase/source limitations are recorded in
+  with DATABASE_URL exported. UI tests remain local, never CI.
+- Local headless `test:e2e:read-cache` uses strict synthetic HTTP contracts and
+  does not establish production latency or server entitlement behavior.
+- Review phase `5300a76e3` passed both widths: actually scrolled directory final
+  row and viewport-visible Retry, create draft reopen, first-layout live-title
+  blur, changed same-ID canonical title consumption with local edit continuity,
+  real autosave PATCH, and complete board/refusal/rollback/reload/filter flow.
+- Cold phase `975c5215c` passed both widths with the held Loading branch visibly
+  scrolled into the viewport. Review and cold supply the current 42 PNG inventory.
+- Board phase `43ec21bf8` is separate supporting proof paired with the isolated
+  old-unkeyed expected failure; the old implementation read an empty initial
+  title during first-layout blur. Experimental bytes were restored before proof.
+- Default ALL `cc71d6c11` remains historical proof of unchanged 25 agent titles,
+  order, More and paging. Final combined-tree ALL verification is still required.
+- Unknown fixture routes and caught React exceptions fail proof; current arrays
+  are empty. Expected resource and unload proxy errors are not counted as zero
+  console errors. Exact source pins, commands, hashes and limitations live in
   [MENU-D evidence](../evidence/2026-10-16-menu-loading/MENU-D/README.md).
-
-The `review` browser phase recaptures settled cold loading, visible Retry with
-the last directory row in view, and the full board journey at both widths. It
-forces the real title input's first layout focus to blur synchronously, asserting
-its initial live value before passive effects, then checks create-draft reopen
-and same-task edit continuity through a live refresh.

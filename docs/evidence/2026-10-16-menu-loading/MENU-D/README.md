@@ -1,106 +1,83 @@
-# MENU-D verification
+# MENU-D saved product reads — final evidence
 
-Production source: `694df35e882bcabc786b2d62074bcb44c5d3d23e`.
-Final browser fixture/runner: `cc71d6c11` (subsequent changes are evidence/docs).
-Host: local Minis Windows; headless Chromium, Vite source, fixed ports
-API 5924/admin 5925. HTTP is synthetic and no API server runs on 5924.
+Current production source: `01c1b6c0f09761dc30c57588576420d645cf0ac8`.
+The current accepted inventory is **42 PNGs**: 40 in `review-proof/` at
+`5300a76e3f6bb7c4addd54716d30dccc9107e1c1`, and two in `cold-proof/` at
+`975c5215c7214f1f33b19ad6b36037b75ac1e132`. Each artifact hash, byte count,
+classification and source pin is in `manifest.json`. Later commits changed only
+fixtures, runner and evidence; the production source stayed fixed.
 
-The current accepted screenshot inventory is **only `all-proof/*.png`**.
-`board-proof/` is historical isolated-phase evidence; root-level screenshots and
-attempt logs are historical diagnostics. They are excluded from the accepted
-inventory. `manifest.json` records the distinction and hashes every artifact.
+## Executed checks
 
-## Checks
+- Focused Turbo at `2048fe6aae3a57bdb9b4f4256d3c1dc0bf4dd0f0`: 120 unit + 2 local UI tests,
+  zero failures/skips; 11/11 tasks passed (9 cached). Command:
+  `pnpm exec turbo run test:menu-loading test:ui:menu-loading --filter=@nessie/admin --concurrency=1`.
+  DATABASE_URL was exported for the isolated local database. These admin tests
+  contain no database cases; this is not database coverage.
+- Admin typecheck, changed TS/TSX/MJS ESLint and all seven translation checks
+  passed at production source above. Subsequent changed runner/fixture MJS
+  passed scoped ESLint through `975c5215c`. Logs are retained here.
+- `pnpm --filter @nessie/admin test:e2e:read-cache`, with
+  `MENU_SAVED_READ_PHASE=review` at 5300, then `MENU_SAVED_READ_PHASE=cold`
+  at 975, passed both 1280×800 and 390×844. Each phase has two passing results.
+  Both used fixed ports 5924/5925 and MENU_SAVED_READ_EVIDENCE_DIR pointing to
+  its respective proof directory. Local headless Chromium loaded actual Vite
+  HTML; synthetic HTTP fixture responses were explicit and strict.
 
-- Final focused Turbo: 100 unit tests and 2 local UI tests, zero skipped;
-  11/11 tasks passed (9 cached), 42.762 seconds. `focused-final.log`.
-- Admin typecheck passed with a 5 GiB heap. `typecheck-final.log`.
-- Scoped TypeScript/TSX/MJS ESLint and all seven locale translation checks passed.
-  Unit/UI/type/production TS lint/locale coverage pins to corrected product
-  source `694df35e8`; the unit fixture clock correction is `e2e026ddd`.
-  Later changes are browser MJS fixtures/runner and docs; scoped MJS lint passed
-  on `cc71d6c11`. Required CI checks on the final integrated tree are pending.
-- Strict `board` browser phase at `3fcb2b779` passed at 1280×800 and 390×844;
-  `board-proof/browser-results.json` and `board-proof/console.log`.
-  Both widths exercised restored cards, held exact task detail, live dialog,
-  Back, real held Cancel mutation → board 403 → disk retirement → mutation 503
-  → failed rollback → immediate held reload, unknown-assignee loading/error/Retry,
-  a different live reader, and directory 403 followed immediately by held reload.
-  Unexpected fixture route inventory and caught React errors were both empty.
-- Default `all` browser proof at `cc71d6c11` passed both widths, all four result
-  records, zero unexpected routes and zero caught React errors. See
-  `all-proof/browser-results.json` and `all-proof/console.log`.
-  It verifies each of 25 exact visible ordinary conversation names and their
-  order while canonical/summary reads are held, More, live human profiles,
-  exact Projects paging/Retry and the restored overview → Boards doorway,
-  followed by the complete board phase above. The raw row text in results
-  includes unread badges (`conversation 1` plus badge `2` appears as `12`);
-  name assertions themselves use exact visible labels, separately from badges.
+## Current rendered proof
 
-Commands (run with the isolated local `DATABASE_URL` exported for Turbo):
+Review proves visible retained-row refresh error/Retry while Project 25 is
+actually scrolled into view (nonzero PageBody offset and both viewport bounds),
+create draft close/reopen, valid existing-task first-layout blur before passive
+reset, and same-ID canonical refresh preserving local edits. The existing Cancel
+confirmation displays the changed canonical title while the connected input
+keeps its local title. Clicking Cancel naturally triggers title-blur autosave;
+its exact PATCH is held, then released and restored through real PATCH/GET.
+Dismissing confirmation sends no task transition; this is not a no-mutation claim.
 
-```powershell
-pnpm exec turbo run test:menu-loading test:ui:menu-loading --filter=@nessie/admin --concurrency=1
-pnpm --filter @nessie/admin typecheck
-$env:NESSIE_API_PORT='5924'
-$env:NESSIE_ADMIN_PORT='5925'
-$env:MENU_SAVED_READ_PHASE='board' # 'all' is the complete journey
-$env:MENU_SAVED_READ_EVIDENCE_DIR='<absolute evidence directory>'
-pnpm --filter @nessie/admin test:e2e:read-cache
-```
+The full board journey also proves saved safe cards/body exclusion, live detail
+GET doorway and Back, held transition → board refusal → failed transition → no
+rollback revival → immediate held reload, retry recovery, unknown-assignee
+loading/error/Retry, different-person scope and directory refusal/reload.
+Cold-only frames replace the earlier poorly framed cold captures: the actual
+held agent Loading marker is scrolled into the viewport and animations settle.
 
-## Meaning and limits
+Projects sidebar now distinguishes unresolved loading/error from successful
+empty, retains valid cached rows, and uses existing status/copy primitives.
+The retained-data directory error is one surface above the scroller. Existing
+TaskDialog editor state starts at actual task identity before layout focus;
+same-ID edits and new-task persisted drafts retain their lifecycle.
 
-Saved titles/placement/status/labels/counts/stable references restore. Bodies,
-arbitrary field data, profile names, hierarchy/membership authorities and
-permissions remain live. Epic headings restore only from an actual saved task
-title; the API's possible purpose/excerpt fallback is excluded. Restored cards
-cannot drag until live data arrives; their ordinary detail doorway waits for
-the exact live task read. Human DMs remain single conversations and people
-labels require live profile data.
+## Historical and diagnostic evidence
 
-403 and ambiguous 404 retire same-project task displays plus aggregate/listed/
-search displays that may contain them; unrelated explicit projects survive.
-This is a conservative cache display boundary, not a durable permission verdict.
-500/transient reads retain successful data and normal optimistic rollback.
+`fixed-board-proof/` is the separate 24-frame supporting matched fixed-board
+proof at 43ec, not a duplicate current accepted inventory. `diagnostics/`
+retains the isolated old-unkeyed hunk and expected first-layout failure (empty
+input), exact restored-source fixed counterpart, required-label fixture failures,
+old cold framing, ready-state type error and row-ID fixture error. Experimental
+old source was never committed and exact production bytes were restored.
 
-These admin gates contain no database cases; exported `DATABASE_URL` does not
-turn them into database coverage. Synthetic HTTP does not prove production
-latency, server entitlement checks, or the original session-specific Channels
-failure. The old baseline restored six titles; the Projects key/envelope
-mismatch was reproduced. No native or production admin builds were needed.
-Unload heartbeat proxy refusals to the intentionally absent API are expected.
+`all-proof/` at cc71 and `board-proof/` at 3fcb, plus earlier attempts, are
+historical. The original default ALL passed both widths, all four result records,
+25 recent agent titles/order, More and paging. Later visual review led to the
+production corrections above; the integrator must run ALL on the combined tree.
+Earlier startup-only pooled-fetch ECONNRESET cause remains unproved. Generic
+fixture arrays previously violated work/comments contracts; strict explicit
+contracts now reject unknown routes instead of hiding them. Failed attempts are
+not accepted results.
 
-## Retained failed attempts
+## Boundaries and cleanup
 
-Earlier desktop agent/directory screenshots belong to their attempt SHA, not
-the final proof. Attempts 1–2 corrected table member/persistence wait selectors;
-4 corrected the real restored Project overview destination; 6 corrected the
-default Lines epic wrapper selector. Attempts 3 and 5 were startup-only Node
-pooled-fetch ECONNRESETs. The independent Node readiness diagnostic passed;
-the reset cause remains unproved. The approved runner retains full HTTP startup
-readiness and checks the actual browser document's `/@vite/client` script,
-without retries or suppressed navigation errors.
+Current proof results have empty unexpected-route and caught React-error arrays.
+Expected 403/503 resource errors and unload heartbeat proxy refusals exist;
+this does not claim zero console errors. No production latency or server-side
+entitlement proof is claimed. Human profiles/membership/permission authority
+remain live UOA data, never persisted. Saved epic titles exclude purpose/excerpt
+fallbacks. Restored task editing/dragging waits for live authority. Ambiguous 404
+retires same-project and potentially containing aggregate displays without
+creating a durable permission verdict; unrelated explicit projects survive.
 
-Attempts 7–12 exposed caught route exceptions while reopening task detail.
-Console capture proved the fixture returned a generic array for the task work
-record; attempt 13 then exposed the same issue for paged comments. The fixture
-now constructs the real work/comments/attachment/type envelopes and validates
-available shared schemas. Attempt 14 deliberately inventoried unknown routes
-as 501, completed desktop flow assertions, then failed the strict inventory.
-All mounted responses were audited before the accepted strict proof. No
-production workaround or forced click was used.
-
-The first strict default-all attempt at `3fcb2b779` additionally inventoried six
-Channels reader contracts. Its final inventory assertion rejected the attempt;
-`15bf00067` models channel detail, call, reminders, document streams, thinking
-and message attachments explicitly, using shared schemas where available.
-The next strict all attempt rejected the Project overview's tasks/recent-pages/
-dashboards list reads. The entire overview tile dependency set was audited;
-`cc71d6c11` explicitly models those three list contracts.
-
-Attempt logs and named attempt failure screenshots retain their actual failures;
-they are not accepted results.
-
-Both accepted runs exited 0. Their Chromium/Vite processes stopped normally and
-port 5925 had no listener after completion. No other worktree's process was killed.
+No native or production admin build was needed. All Chromium/Vite/compiler jobs
+ended; port 5925 had no listener after the final phase. No foreign process was
+killed. Required exact combined-tree CI remains the integrator's responsibility.
+No worker PR is created; the run uses one final integrated PR.
