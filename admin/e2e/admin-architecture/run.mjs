@@ -60,7 +60,7 @@ try {
     assert.equal(await select.inputValue(), 'jitsi')
     assert.equal(await select.locator('option[value="google_meet"]').isDisabled(), true)
     await page.getByRole('heading', { name: 'Team avatar', exact: true }).waitFor()
-    await page.screenshot({ path: resolve(output, `team-${width}.png`), fullPage: true })
+    await page.screenshot({ path: resolve(output, `team-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.reload()
     await select.waitFor()
     assert.equal(await select.inputValue(), 'jitsi')
@@ -79,7 +79,7 @@ try {
     await Promise.all([page.waitForResponse((response) => new URL(response.url()).pathname === '/api/ops/health'),
       page.getByRole('button', { name: 'Refresh', exact: true }).click()])
     assert.ok(reads > before)
-    await page.screenshot({ path: resolve(output, `ops-${width}.png`), fullPage: true })
+    await page.screenshot({ path: resolve(output, `ops-${width}.png`), fullPage: true, animations: 'disabled' })
     invalidHealth = true
     await page.reload()
     await page.getByText(words.health.loadFailed, { exact: false }).waitFor()
