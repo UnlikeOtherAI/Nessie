@@ -49,7 +49,10 @@ archives, and is separate from ordinary shared-safe database regression tests.
 The selector/continuation tranche uses `test:pagination-performance` through
 Turbo on admin, API, schemas, team-admin and knowledge. It covers canonical workflow
 installation contracts, bounded selector queries, guarded whole-set reads and
-task-set continuation/total semantics. Run `pagination-list-ui.test.tsx` with
+task-set continuation/total semantics, exact owning-installation selection and
+latest-run projection/entitlement/SQL shape. Query-key family invariants remain
+in the render-free gate. Run `pagination-list-ui.test.tsx` and
+`workflow-summary-ui.test.tsx` with
 the existing local admin UI runner, and the PERF-09 headless scenarios locally;
 neither belongs in CI. Knowledge checks intersect readability and admitted team
 ownership before both page selection and counting, including reverse/capped

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:pagination-performance": "node scripts/run-tests.mjs unit test/pagination-continuation.test.ts test/comms-saved-replies-import.test.ts",
+    "test:pagination-performance": "node scripts/run-tests.mjs unit test/pagination-continuation.test.ts test/comms-saved-replies-import.test.ts test/query-key-invariants.test.ts",
     "test:interface-shell-performance": "node scripts/run-tests.mjs unit test/product-surface-directory.test.ts test/agent-activity-socket.test.ts test/agent-edit-authority.test.ts test/query-key-invariants.test.ts test/query-keys.test.ts test/sidebar-rail-product-surfaces.test.ts",
     "test:thread-inbox-performance": "node scripts/run-tests.mjs unit test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
     "test:interface-performance": "node scripts/run-tests.mjs unit test/interface-performance-harness.test.ts test/channel-feed-derivation.test.ts test/localization-loading.test.ts test/language-preselection.test.ts test/localization-catalogs.test.ts test/startup-boundaries.test.ts test/create-menu-ticket.test.ts test/markdown-editor-roundtrip.test.ts test/native-chrome-theme-bridge.test.ts test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
