@@ -33,8 +33,6 @@
   "purposeHint": "Précisez quand solliciter ce spécialiste, ce qu’il doit fournir et comment le coordinateur le vérifie.",
   "enabled": "Disponible pour la délégation",
   "cancel": "Annuler",
-  "save": "Enregistrer",
-  "saving": "Enregistrement…",
   "saveFailed": "La relation n’a pas pu être enregistrée. Vérifiez les accès, évitez les cycles et réessayez.",
   "edit": "Modifier",
   "remove": "Retirer",
@@ -157,5 +155,8 @@
     "blocked": "Bloqué",
     "waiting": "En attente d’une réponse",
     "needs_capability": "Nécessite une autre capacité"
-  }
+  },
+  "close": "Fermer",
+  "adding": "Ajout…",
+  "purposeRequired": "Un spécialiste a besoin d’une responsabilité. D’ici là, il garde l’ancienne."
 }

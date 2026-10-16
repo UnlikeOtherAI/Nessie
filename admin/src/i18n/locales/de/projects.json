@@ -31,8 +31,7 @@
     "photo": "Foto",
     "uploadPhoto": "Foto hochladen",
     "uploadFailed": "Projektfoto konnte nicht hochgeladen werden",
-    "saveFailed": "Projekt konnte nicht aktualisiert werden",
-    "saveChanges": "Änderungen speichern"
+    "saveFailed": "Projekt konnte nicht aktualisiert werden"
   },
   "membersDialog": {
     "changeFailed": "Die Änderung konnte nicht durchgeführt werden.",
@@ -300,7 +299,6 @@
     "unarchive": "Aus dem Archiv holen",
     "restoreStatus": "Wiederherstellen ({{status}})",
     "close": "Schließen",
-    "saveChanges": "Änderungen speichern",
     "createTask": "Aufgabe erstellen",
     "priority": {
       "label": "Priorität",
@@ -344,7 +342,8 @@
     "typeLeavesEpic": "Es verlässt „{{title}}“",
     "typeLeavesEpicAndSprint": "Es verlässt „{{title}}“ und seinen Sprint",
     "typeLeavesSprint": "Es verlässt seinen Sprint",
-    "assigneeNotLinked": "Die Zuweisung konnte nicht bestätigt werden: Dieses Konto ist nicht mit der Quelle verknüpft. Prüfe die aktuelle Zuweisung und wähle eine verknüpfte Person oder bitte den Inhaber der Verbindung, Einstellungen → Quellen → Personen zu prüfen."
+    "assigneeNotLinked": "Die Zuweisung konnte nicht bestätigt werden: Dieses Konto ist nicht mit der Quelle verknüpft. Prüfe die aktuelle Zuweisung und wähle eine verknüpfte Person oder bitte den Inhaber der Verbindung, Einstellungen → Quellen → Personen zu prüfen.",
+    "titleRequired": "Ein Ticket braucht einen Titel. Bis dahin behält es den bisherigen."
   },
   "comments": {
     "connectionOwner": "der Inhaber der Verbindung",
@@ -400,27 +399,24 @@
     "loading": "Checkliste wird geladen …",
     "loadError": "Die Checkliste konnte nicht geladen werden.",
     "empty": "Diese Aufgabe hat noch keine Checkliste.",
-    "saved": "Gespeichert.",
     "saveError": "Die Checkliste konnte nicht gespeichert werden.",
     "completeStep": "{{title}} abschließen",
     "resultFor": "Ergebnis für {{title}}",
     "resultPlaceholder": "Was hast du herausgefunden?",
-    "saving": "Wird gespeichert …",
-    "saveResult": "Ergebnis speichern",
     "title": "Titel der Checkliste",
     "create": "Checkliste erstellen",
-    "saveTitle": "Titel speichern",
     "newStep": "Neuer Schritt",
     "addStep": "Schritt hinzufügen",
     "editStep": "Schritt bearbeiten",
     "stepTitle": "Titel des Schritts",
     "instructions": "Anweisungen",
-    "saveStep": "Schritt speichern",
     "moveUp": "{{title}} nach oben verschieben",
     "moveDown": "{{title}} nach unten verschieben",
     "removeStep": "{{title}} entfernen",
     "remove": "Entfernen",
-    "removeChecklist": "Leere Checkliste entfernen"
+    "removeChecklist": "Leere Checkliste entfernen",
+    "titleRequired": "Eine Checkliste braucht einen Titel. Bis dahin behält sie den bisherigen.",
+    "stepTitleRequired": "Ein Schritt braucht einen Titel. Bis dahin behält er den bisherigen."
   },
   "taskDescription": {
     "title": "Beschreibung",
@@ -595,8 +591,6 @@
     "watchersTell": "Benachrichtigen",
     "watchersPlaceholder": "Namen eingeben",
     "watchersAgentHint": "Agenten starten ihre Arbeit über das Spaltenmenü: „Arbeit mit einem Agenten starten…“ in einer Boardspalte.",
-    "watchersSaving": "Wird gespeichert…",
-    "watchersSave": "Beobachter speichern",
     "stage": {
       "todo": "Zu erledigen",
       "in_progress": "In Arbeit",
@@ -680,7 +674,8 @@
       "teamNameManaged": "Der Teamname wird von deinem Anmeldeanbieter verwaltet.",
       "membershipManaged": "Die Projektmitgliedschaft wird von deinem Anmeldeanbieter verwaltet.",
       "generic": "Projektänderungen konnten nicht gespeichert werden. Versuche es erneut."
-    }
+    },
+    "nameRequired": "Ein Projekt braucht einen Namen. Bis dahin behält es den bisherigen."
   },
   "sourceSettings": {
     "signInError": "Anmeldung konnte nicht gestartet werden",
@@ -785,10 +780,6 @@
     "general": "Allgemein",
     "generalHelp": "Der Ort für Team-Aufgaben ohne Zuordnung zu einem aktiven Projekt. Beim Import ausgewählter Projekte werden Aufgaben außerhalb der Auswahl ausgeschlossen.",
     "allHelp": "Zeigt dieselben Aufgaben über diese Boards hinweg. Jede Person sieht nur Aufgaben, auf die sie Zugriff hat.",
-    "saveHelp": "Beim Speichern werden diese Zuordnungen auf vorhandene gespiegelte Aufgaben angewendet. Arbeit wird beendet, wenn sich ihre Projektberechtigung ändert. Historische Spiegel bleiben erhalten.",
-    "save": "Linear-Boards speichern",
-    "saving": "Wird gespeichert…",
-    "saved": "Linear-Boards gespeichert.",
     "saveError": "Linear-Boards konnten nicht gespeichert werden.",
     "invalidMove": "Diese Aufgabe kann diesen Linear-Status nicht verwenden.",
     "moveHelp": "Nur aktuelle Status im Linear-Workflow dieser Aufgabe können gewählt werden.",
@@ -799,7 +790,12 @@
       "inactive": "Ein Linear-Projekt ist nicht mehr in Bearbeitung. Aktualisiere die Projektliste.",
       "publicationPending": "Schließe ausstehende Screenshot-Veröffentlichungen ab oder verwirf sie, bevor du Zuordnungen änderst.",
       "permission": "Du benötigst die Berechtigung, jedes Zielprojekt in diesem Team zu verwalten."
-    }
+    },
+    "create": "Linear-Boards erstellen",
+    "creating": "Wird erstellt…",
+    "createHelp": "Mit dem Erstellen der Boards beginnt der Import der Linear-Arbeit. Jede Zuordnung lässt sich danach ändern.",
+    "changeHelp": "Jede Änderung gilt sofort: vorhandene gespiegelte Aufgaben folgen den neuen Zuordnungen, und Arbeit endet, wenn sich ihre Projektberechtigung ändert. Historische Spiegel bleiben erhalten.",
+    "held": "Noch nicht gespeichert: Wählen Sie mindestens ein Linear-Projekt, geben Sie jedem Board einen Namen und ein Projekt und verwenden Sie jedes Board nur einmal."
   },
   "fieldSettings": {
     "duplicateOption": "„{{label}}“ ist bereits eine Option von {{name}}.",

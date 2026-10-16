@@ -23,7 +23,7 @@ out. The test verifies persisted placement through the board read after the
 Column control is saved, which keeps the durable check tied to the same API the
 person uses.
 
-The board's Column choice is a draft until Save changes, and the card's
+The ticket's Column choice saves when it is picked, and the card's
 labelled drag handle is the touch affordance while the card body remains a
 scrollable surface. Task labels and custom fields remain project-scoped across
 boards pending the product approval that changes that contract; this

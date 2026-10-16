@@ -131,7 +131,8 @@
     "contextStrategy": "Working context",
     "contextStandard": "Standard",
     "contextManaged": "Agent managed",
-    "contextHelp": "Let the agent decide what to retain, shorten or retrieve as it works. This can improve long tasks; cost and quality depend on the model."
+    "contextHelp": "Let the agent decide what to retain, shorten or retrieve as it works. This can improve long tasks; cost and quality depend on the model.",
+    "nameRequired": "Give the agent a name. Until then it keeps the one it has."
   },
   "create": {
     "back": "Back",
@@ -175,11 +176,7 @@
     "discard": "Discard changes",
     "leaveBody": "Your changes to this agent have not been saved.",
     "leaveTitle": "Discard your changes?",
-    "stay": "Stay",
-    "allSaved": "All changes saved.",
-    "saveChanges": "Save changes",
-    "saving": "Saving…",
-    "unsavedChanges": "Unsaved changes"
+    "stay": "Stay"
   },
   "settings": {
     "aiModels": "AI models",
@@ -209,5 +206,20 @@
     "subAgents": "Sub-agents",
     "todos": "To-dos",
     "skills": "Skills"
+  },
+  "proposal": {
+    "body": "The assistant changed {{fields}}. Nothing is saved until you apply it.",
+    "apply": "Apply",
+    "discard": "Discard",
+    "fields": {
+      "name": "the name",
+      "role": "the short description",
+      "systemPrompt": "the instructions",
+      "speakingStyle": "the manner",
+      "model": "the model",
+      "effort": "the effort",
+      "contextStrategy": "the working context",
+      "voiceName": "the voice"
+    }
   }
 }

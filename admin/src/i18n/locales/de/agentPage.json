@@ -131,7 +131,8 @@
     "contextStrategy": "Arbeitskontext",
     "contextStandard": "Standard",
     "contextManaged": "Vom Agenten verwaltet",
-    "contextHelp": "Lassen Sie den Agenten entscheiden, was er während der Arbeit behält, kürzt oder erneut abruft. Das kann lange Aufgaben verbessern; Kosten und Qualität hängen vom Modell ab."
+    "contextHelp": "Lassen Sie den Agenten entscheiden, was er während der Arbeit behält, kürzt oder erneut abruft. Das kann lange Aufgaben verbessern; Kosten und Qualität hängen vom Modell ab.",
+    "nameRequired": "Geben Sie dem Agenten einen Namen. Bis dahin behält er seinen bisherigen."
   },
   "create": {
     "back": "Zurück",
@@ -175,11 +176,7 @@
     "discard": "Änderungen verwerfen",
     "leaveBody": "Deine Änderungen an diesem Agenten sind nicht gespeichert.",
     "leaveTitle": "Änderungen verwerfen?",
-    "stay": "Bleiben",
-    "allSaved": "Alle Änderungen gespeichert.",
-    "saveChanges": "Änderungen speichern",
-    "saving": "Wird gespeichert…",
-    "unsavedChanges": "Nicht gespeicherte Änderungen"
+    "stay": "Bleiben"
   },
   "settings": {
     "aiModels": "KI-Modelle",
@@ -209,5 +206,20 @@
     "subAgents": "Unteragenten",
     "todos": "Aufgaben",
     "skills": "Skills"
+  },
+  "proposal": {
+    "body": "Der Assistent hat Folgendes geändert: {{fields}}. Gespeichert wird erst, wenn Sie es übernehmen.",
+    "apply": "Übernehmen",
+    "discard": "Verwerfen",
+    "fields": {
+      "name": "den Namen",
+      "role": "die Kurzbeschreibung",
+      "systemPrompt": "die Anweisungen",
+      "speakingStyle": "die Art zu sprechen",
+      "model": "das Modell",
+      "effort": "den Aufwand",
+      "contextStrategy": "den Arbeitskontext",
+      "voiceName": "die Stimme"
+    }
   }
 }

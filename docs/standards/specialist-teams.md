@@ -1,6 +1,8 @@
 # Designed specialist teams and temporary workers
 
-The owning surface is **Agent → Sub-agents**. The Agent Designer's conversation
+The owning surface is **Agent → Sub-agents**. Adding a specialist there is a
+button; an existing relationship's purpose and delegation switch save as they
+change, as the whole relationship. The Agent Designer's conversation
 is the other editing doorway and can post the same saved team diagram. A node
 opens that ordinary agent; a selected job exposes its actual branches and Stop.
 Before setup, the Designer discovers the surrounding systems and presents an

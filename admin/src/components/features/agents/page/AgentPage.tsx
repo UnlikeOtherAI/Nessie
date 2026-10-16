@@ -19,7 +19,7 @@ import { AgentActivityTab } from './AgentActivityTab'
 import { AgentInstructionsTab } from './AgentInstructionsTab'
 import { AgentLeaveGuard } from './AgentLeaveGuard'
 import { AgentPageHeader } from './AgentPageHeader'
-import { AgentSaveBar } from './AgentSaveBar'
+
 import { AgentSettingsTab } from './AgentSettingsTab'
 import { AgentSubAgentsTab } from './AgentSubAgentsTab'
 import { AgentTodosTab } from '../todos/AgentTodosTab'
@@ -62,7 +62,6 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   })
   const [dockOpen, setDockOpen] = useState(tab !== 'skills')
   const manages = canEdit && !builtIn
-  const formTab = tab === 'instructions' || tab === 'settings'
 
   const body = (() => {
     switch (tab) {
@@ -121,9 +120,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }
         />
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
-        {(manages && formTab) || (modelOnly && tab === 'settings')
-          ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
-        <AgentLeaveGuard active={form.isDirty} onDiscard={form.discardDraft} />
+        {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
       {manages && tab !== 'skills' ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>

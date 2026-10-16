@@ -184,7 +184,8 @@ try {
   await selectCard(page, triage)
   await shot(page, '01-choice-three-outcomes')
 
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click()
+  // A new workflow keeps one button: it is created, and from then on saves itself.
+  await page.getByRole('button', { name: 'Create workflow', exact: true }).first().click()
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/workflows'))
   const created = (await fixtureWrites(page)).find((write) => write.path === '/api/workflows').body
   const steps = created.graph.steps
@@ -249,7 +250,8 @@ try {
   // Letting "no" continue gives it a connector of its own.
   await page.getByLabel('What happens after No').selectOption('continue')
   assert.equal(await outcomeCount(page, 'Gate'), 2)
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click()
+  // A new workflow keeps one button: it is created, and from then on saves itself.
+  await page.getByRole('button', { name: 'Create workflow', exact: true }).first().click()
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/workflows'))
   const gate = (await fixtureWrites(page)).find((write) => write.path === '/api/workflows').body.graph.steps[0]
   assert.deepEqual(
@@ -289,7 +291,10 @@ try {
   const lastCard = await card(page, 'Researcher').boundingBox()
   assert.ok(lastCard.x + lastCard.width <= canvasBox.x + canvasBox.width, 'the whole tree is fitted into view')
   await shot(page, '06-agent-authored-tree')
-  await page.getByRole('button', { name: 'Save', exact: true }).first().click()
+  // An open workflow has no Save: it saves itself as it changes, so renaming it
+  // writes the graph exactly as it stands.
+  assert.equal(await page.getByRole('button', { name: /^(Save|Create workflow)$/ }).count(), 0)
+  await page.getByRole('textbox', { name: 'Workflow name' }).fill('Agent-authored triage')
   await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.method === 'PUT'))
   const resaved = (await fixtureWrites(page)).find((write) => write.method === 'PUT').body.graph.steps
   assert.deepEqual(

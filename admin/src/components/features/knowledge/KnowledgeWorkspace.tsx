@@ -73,7 +73,6 @@ export const KnowledgeWorkspace = ({
     openSpaceSettings,
     closeSpaceSettings,
     updateSpace,
-    updateSpacePending,
     browseTo,
   } = useKnowledge()
   // The stack's presence — never a breakpoint — decides whether the stages are
@@ -178,14 +177,13 @@ export const KnowledgeWorkspace = ({
           onClose={closeSpaceSettings}
           onSave={updateSpace}
           open={spaceSettingsOpen}
-          pending={updateSpacePending}
           projectRootName={projectRootName}
           space={selectedSpace}
         />
       ) : null}
       {settingsFolder && selectedSpaceId ? (
         <FolderSettingsDialog
-          folder={settingsFolder}
+          folder={pageById(settingsFolder.id) ?? settingsFolder}
           onClose={() => setSettingsFolder(null)}
           open
           spaceId={selectedSpaceId}

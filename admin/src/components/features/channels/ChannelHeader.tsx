@@ -39,9 +39,10 @@ interface ChannelHeaderProps {
   conversation: { eyebrow: string; title: string } | null
   /**
    * Renaming the conversation whose title this header is showing: the record,
-   * who is looking, and what opening the dialog does. Null where there is
-   * nothing to rename; the rule that turns it into an action (or into nothing)
-   * is `rename-conversation.ts`, never spelt out here.
+   * who is looking, what pressing Rename does, and — while it is being renamed
+   * — the title as a field. Null where there is nothing to rename; the rule
+   * that turns it into an action (or into nothing) is `rename-conversation.ts`,
+   * never spelt out here.
    */
   conversationRename: ConversationRenameDoorway | null
   /** Pending check-backs in the current conversation, behind its Details doorway. */
@@ -249,7 +250,11 @@ export const ChannelHeader = ({
               ? externalAgentIdentity?.description ?? undefined
               : undefined
       }
+      below={conversationRename?.editing?.error ? (
+        <p className="text-sm text-[color:var(--danger-text)]" role="alert">{conversationRename.editing.error}</p>
+      ) : undefined}
       title={title}
+      titleInput={conversationRename?.editing ?? undefined}
       titleAside={conversationAgent ? <AgentAvailability
         agentId={conversationAgent.id} canRepair={false} compact
         localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider}

@@ -211,5 +211,7 @@
     "stale": "Diese Prüfung ist nicht mehr aktuell. Schließen Sie sie und prüfen Sie den veröffentlichten Text erneut.",
     "reviewUnnamed": "Das Projekt lesen lassen",
     "titleUnnamed": "Alle im Projekt diese Version lesen lassen?"
-  }
+  },
+  "spaceNameRequired": "Ein Bereich braucht einen Namen. Bis dahin behält er den bisherigen.",
+  "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen."
 }

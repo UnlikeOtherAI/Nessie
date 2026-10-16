@@ -14,7 +14,6 @@ export type ProjectPicture = {
 
 type ProjectPictureFieldProps = {
   disabled: boolean
-  onBusyChange: (busy: boolean) => void
   onChange: (picture: ProjectPicture) => void
   picture: ProjectPicture
 }
@@ -29,7 +28,6 @@ type ProjectPictureFieldProps = {
  */
 export const ProjectPictureField = ({
   disabled,
-  onBusyChange,
   onChange,
   picture,
 }: ProjectPictureFieldProps) => {
@@ -44,7 +42,6 @@ export const ProjectPictureField = ({
   const savePhoto = async (blob: Blob) => {
     setError(null)
     setUploading(true)
-    onBusyChange(true)
     try {
       const attachment = await uploadAttachment(
         new File([blob], 'project-avatar.png', { type: 'image/png' }),
@@ -56,7 +53,6 @@ export const ProjectPictureField = ({
       throw cause
     } finally {
       setUploading(false)
-      onBusyChange(false)
     }
   }
 

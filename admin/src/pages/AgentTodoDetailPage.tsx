@@ -84,23 +84,22 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
     steps: AgentTodoTemplateStepInput[]
     visibility: 'private' | 'team'
   }) => {
-    if (!(template && editorMode === 'template-edit' ? canManageTemplate : canManageTemplates)) {
-      throw new Error(t('todos.ownerOnly'))
-    }
-    if (template && editorMode === 'template-edit') {
-      await updateTemplate.mutateAsync({
-        name: value.name,
-        description: value.description,
-        steps: value.steps,
-        agentId: agent.id,
-        templateId: template.id,
-        version: template.version,
-      })
-      return
-    }
+    // Creates a template; an existing one saves through `updateTemplateFields`.
+    if (!canManageTemplates) throw new Error(t('todos.ownerOnly'))
     await createTemplate.mutateAsync({ ...value, agentId: agent.id, status: 'active',
       visibility: todo?.visibility === 'private' || (editorMode === 'create-from-template'
         && template?.visibility === 'private') ? 'private' : value.visibility })
+  }
+
+  /** An existing template's fields, saved as they change; resolves to its new revision. */
+  const updateTemplateFields = async (change: {
+    description: string | null
+    name: string
+    steps: AgentTodoTemplateStepInput[]
+  }, version: number) => {
+    if (!template || !canManageTemplate) throw new Error(t('todos.ownerOnly'))
+    const saved = await updateTemplate.mutateAsync({ ...change, agentId: agent.id, templateId: template.id, version })
+    return saved.version
   }
 
   const saveTodo = async (value: { title: string; steps: AgentTodoTemplateStepInput[];
@@ -249,8 +248,9 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
                 onCancel={() => setEditorMode(null)}
                 onSaveTemplate={saveTemplate}
                 onSaveTodo={saveTodo}
+                onUpdateTemplate={editorMode === 'template-edit' ? updateTemplateFields : undefined}
                 open
-                saving={createTodo.isPending || createTemplate.isPending || updateTemplate.isPending}
+                saving={createTodo.isPending || createTemplate.isPending}
                 template={editorMode === 'template-edit' ? template : undefined}
                 templateModeLocked={editorMode === 'template-edit'}
               />

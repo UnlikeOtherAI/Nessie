@@ -469,11 +469,6 @@
         "nameAndModel": "Inserisci un nome e scegli un modello per creare questo agente.",
         "name": "Inserisci un nome per creare questo agente.",
         "model": "Scegli un modello per creare questo agente."
-      },
-      "save": {
-        "nameAndModel": "Inserisci un nome e scegli un modello per salvare le modifiche.",
-        "name": "Inserisci un nome per salvare le modifiche.",
-        "model": "Scegli un modello per salvare le modifiche."
       }
     },
     "localOllamaPrefix": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in"
@@ -589,7 +584,10 @@
       "saveAsTemplate": "Salva come modello",
       "todoTitle": "Titolo dell’attività",
       "saveTemplate": "Crea modello",
-      "createTodo": "Crea attività"
+      "createTodo": "Crea attività",
+      "close": "Chiudi",
+      "held": "Non ancora salvato: il modello ha bisogno di un nome, e ogni passaggio di un titolo e di istruzioni.",
+      "saveFailed": "Non è stato possibile salvare il modello."
     },
     "status": {
       "open": "Aperta",
@@ -902,7 +900,6 @@
     "editTitle": "Correggi questo ricordo",
     "editGuidance": "La tua correzione viene salvata come bozza. La versione in uso resta in uso.",
     "editLabel": "Testo del ricordo",
-    "save": "Salva bozza",
     "cancel": "Annulla",
     "saved": "Salvato come bozza.",
     "forgetTitle": "Dimenticare questo ricordo?",
@@ -957,8 +954,9 @@
     },
     "savedPreferences": "Preferenze salvate",
     "localAvailable": "Le preferenze che chiedi a questo agente di salvare restano disponibili anche se la memoria appresa è disattivata o scollegata.",
-    "savePreference": "Salva preferenza",
     "personalEditGuidance": "Aggiorna ciò che l’agente deve ricordare per te. La versione precedente non sarà più utilizzata.",
-    "corrected": "La tua preferenza salvata è stata aggiornata."
+    "corrected": "La tua preferenza salvata è stata aggiornata.",
+    "proposeCorrection": "Proponi la correzione",
+    "updatePreference": "Aggiorna preferenza"
   }
 }

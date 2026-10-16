@@ -41,8 +41,8 @@ home's project, visibility and sensitivity, remain at its top level, and cannot
 be archived, moved, renamed, rescoped, or replaced with a non-Markdown file.
 Content edits append an immutable file version through `FileService`; broad
 notebook write access is never enough to edit core instructions. The same
-`assertAgentFieldAuthority` decision behind the agent page's Save governs every
-core writer.
+`assertAgentFieldAuthority` decision behind the agent page's own writes governs
+every core writer.
 
 Creation, clone, the human Documents route, the Knowledge root repair pass and
 run admission all enter the same idempotent `ensureCanonicalAgentCore` seam.
@@ -54,7 +54,14 @@ records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
 An authorized person may edit and publish a core Markdown revision through the
-shared Knowledge surface or the agent page's Instructions tab. An agent tool may read those
+shared Knowledge surface or the agent page's Instructions tab. On that tab the
+instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
+when typing rests or the field is left — through the agent's existing PUT, so
+each of those writes appends a version today; collapsing a quiet stretch of
+them into one version is the server's part of
+[the simplification plan](../plans/2026-10-15-clients-ui-simplification.md#7b-agents-channels-projects-triggers-tranche-s2).
+What the Design Assistant writes into them is a proposal on the fields until
+the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home. The
 one other writer is post-run learning: a private agent's owner's stated working
 preference is merged under `## Learned preferences` as a new version through

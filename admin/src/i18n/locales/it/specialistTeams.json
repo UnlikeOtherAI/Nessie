@@ -33,8 +33,6 @@
   "purposeHint": "Descrivi quando interpellare lo specialista, cosa deve restituire e come il coordinatore lo verifica.",
   "enabled": "Disponibile per la delega",
   "cancel": "Annulla",
-  "save": "Salva",
-  "saving": "Salvataggio…",
   "saveFailed": "Impossibile salvare la relazione. Controlla l’accesso, evita cicli e riprova.",
   "edit": "Modifica",
   "remove": "Rimuovi",
@@ -157,5 +155,8 @@
     "blocked": "Bloccato",
     "waiting": "In attesa di una risposta",
     "needs_capability": "Richiede un’altra capacità"
-  }
+  },
+  "close": "Chiudi",
+  "adding": "Aggiunta…",
+  "purposeRequired": "Uno specialista ha bisogno di una responsabilità. Fino ad allora mantiene quella precedente."
 }

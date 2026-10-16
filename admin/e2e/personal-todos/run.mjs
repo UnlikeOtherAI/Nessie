@@ -342,9 +342,12 @@ try {
   await page.getByRole('button', { name: text(agents, 'todos.templates.edit') }).click()
   dialog = page.getByRole('dialog', { name: text(agents, 'todos.editor.editTitle') })
   await dialog.waitFor()
+  // An existing template saves as it changes: leaving the name is the save, and the dialog only closes.
+  assert.equal(await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).count(), 0)
   await dialog.getByRole('textbox').nth(0).fill('Shared popup template edited')
-  await dialog.getByRole('button', { name: text(agents, 'todos.editor.saveTemplate') }).click()
+  await dialog.getByRole('textbox').nth(0).blur()
   await page.getByTestId('agent-todo-template-detail').getByRole('heading', { name: 'Shared popup template edited' }).waitFor()
+  await dialog.getByRole('button', { name: text(agents, 'todos.editor.close') }).click()
   stored = await pageSnapshot(page)
   const editedTemplate = stored.templates.find((template) => template.id === sharedPopupTemplate.id)
   assert.equal(editedTemplate?.version, sourceTemplateBeforeCreate.version + 1, 'editing the template advances its version')
