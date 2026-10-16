@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { Prisma } from '@prisma/client'
 import {
   NEWSLETTER_CONSENT_WRITE_TOPIC,
   NEWSLETTER_PUBLIC_PATHS,
@@ -24,14 +23,12 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('leaving every newsletter declines marketing; leaving one list does not; coming back confirms', async (t) => {
   const f = await newsletterWorld(t)
-  t.after(async () => {
-    await f.prisma.$executeRaw(Prisma.sql`
-      DELETE FROM queue_jobs WHERE topic = ${NEWSLETTER_CONSENT_WRITE_TOPIC} AND payload->>'teamId' = ${f.seed.teamA}
-    `)
-  })
   const campaign = await sentCampaign(f)
+  // Other suites write to the same addresses in teams of their own: this team's jobs alone.
   const jobs = async (email: string) => (await f.prisma.queueJob.findMany({
-    where: { topic: NEWSLETTER_CONSENT_WRITE_TOPIC, payload: { path: ['email'], equals: email } },
+    where: { topic: NEWSLETTER_CONSENT_WRITE_TOPIC, AND: [
+      { payload: { path: ['email'], equals: email } }, { payload: { path: ['teamId'], equals: f.seed.teamA } },
+    ] },
     orderBy: { enqueuedAt: 'asc' },
   })).map((job) => NewsletterConsentWriteJobSchema.parse(job.payload))
   const leave = (recipientId: string, payload: unknown) => f.app.inject({
