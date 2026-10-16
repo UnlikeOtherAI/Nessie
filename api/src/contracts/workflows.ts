@@ -1,6 +1,7 @@
 import {
   AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, WorkflowStepBranchSchema,
-  WorkflowInstallationStatusSchema, WorkflowConcurrencySchema,
+  WorkflowInstallationStatusSchema, WorkflowConcurrencySchema, WorkflowRunStatusSchema,
+  WorkflowInstallationSelectorSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -8,17 +9,8 @@ import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
 
 export {
   WorkflowInstallationStatusSchema, WorkflowConcurrencySchema, WorkflowInstallationRecordSchema,
-  type WorkflowInstallationStatus, type WorkflowInstallationRecord,
+  WorkflowRunStatusSchema, type WorkflowRunStatus, type WorkflowInstallationStatus, type WorkflowInstallationRecord,
 } from '@nessie/schemas'
-
-export const WorkflowRunStatusSchema = z.enum([
-  'pending',
-  'running',
-  'completed',
-  'failed',
-  'cancelled',
-])
-export type WorkflowRunStatus = z.infer<typeof WorkflowRunStatusSchema>
 
 export const WorkflowStepRunStatusSchema = z.enum([
   'pending',
@@ -161,7 +153,13 @@ export const WorkflowListQuerySchema = z.object({
    * page. Scoping the question server-side is the fix; grouping a page of
    * rows the client happens to hold never was one.
    */
-  workflowTemplateId: z.string().uuid().optional(),
+  workflowTemplateId: WorkflowInstallationSelectorSchema.shape.workflowTemplateId.optional(),
+})
+
+export const WorkflowInstallationListQuerySchema = WorkflowListQuerySchema.extend({
+  installationId: WorkflowInstallationSelectorSchema.shape.installationId.optional(),
+}).refine(query => !query.installationId || Boolean(query.workflowTemplateId), {
+  path: ['workflowTemplateId'], message: 'An exact installation selection requires its owning template',
 })
 
 export const WorkflowRunRecordSchema = z.object({

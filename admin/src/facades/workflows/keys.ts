@@ -10,6 +10,8 @@ export const workflowKeys = {
   installationRuns: (installationId?: string) =>
     ['workflow-installations', installationId, 'runs'] as const,
   installations: ['workflow-installations'] as const,
+  installation: (installationId?: string, workflowTemplateId?: string) =>
+    ['workflow-installations', 'selected', workflowTemplateId, installationId] as const,
   installationsForChannel: (channelId?: string) =>
     ['workflow-installations', channelId ?? null] as const,
   installationTriggers: (installationId?: string) =>
