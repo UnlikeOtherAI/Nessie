@@ -47,7 +47,11 @@ export const FinderTreeSidebar = ({
 }: FinderTreeSidebarProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const { token } = useAuthSession()
-  const expansion = useDocumentsTreeExpansion({ pagePath, selectedSpaceId })
+  const expansion = useDocumentsTreeExpansion({
+    createFolderColumnKey: shown.createFolderColumnKey,
+    pagePath,
+    selectedSpaceId,
+  })
 
   return (
     <SidebarMenu
