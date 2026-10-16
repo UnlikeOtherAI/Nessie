@@ -1,4 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import {
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 
 /**
  * The person an approval is pinned to, or nobody.
@@ -16,15 +21,25 @@ import type { PrismaClient } from '@prisma/client'
  */
 export const liveApproverOrNull = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string | null | undefined },
+  input: { organizationId: string; teamId?: string; userId: string | null | undefined },
+  deps: ResolveLiveEntitlementsDeps = {},
+  resolve = resolveLiveEntitlementDecision,
 ): Promise<string | null> => {
   if (!input.userId) return null
-  const live = await prisma.organizationMember.count({
-    where: {
-      deactivatedAt: null,
-      organizationId: input.organizationId,
-      userId: input.userId,
-    },
-  })
-  return live > 0 ? input.userId : null
+  const decision = await resolve(prisma, {
+    allowStoredIdentity: true,
+    organizationId: input.organizationId,
+    userId: input.userId,
+  }, deps)
+  if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+  if (decision.status !== 'allowed') return null
+  if (input.teamId && decision.entitlements.kind === 'uoa'
+    && !decision.entitlements.teamIds.includes(input.teamId)) return null
+  if (input.teamId && decision.entitlements.kind === 'local') {
+    const member = await prisma.teamMember.findUnique({ where: {
+      teamId_userId: { teamId: input.teamId, userId: input.userId },
+    }, select: { userId: true } })
+    if (!member) return null
+  }
+  return input.userId
 }

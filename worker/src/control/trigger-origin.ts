@@ -1,4 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
+import {
+  QueueRetryAfterError,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 import { projectInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
@@ -173,27 +179,20 @@ export const resolveTriggerExecutionOrigin = (input: {
 }
 
 export const assertTriggerExecutionOriginTenant = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'team' | 'project'>,
+  prisma: PrismaClient,
   origin: TriggerExecutionOrigin,
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<void> => {
-  const [organizationMember, team, project] = await Promise.all([
-    origin.userId
-      ? prisma.organizationMember.findFirst({
-          where: {
-            deactivatedAt: null,
-            organizationId: origin.organizationId,
-            userId: origin.userId,
-          },
-          select: { id: true },
-        })
-      : Promise.resolve(null),
+  const [authority, team, project] = await Promise.all([
+    origin.userId ? resolveLiveEntitlementDecision(prisma, {
+      organizationId: origin.organizationId,
+      userId: origin.userId,
+      ...(origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}),
+    }, deps) : Promise.resolve(null),
     origin.teamId
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.userId
-              ? { members: { some: { userId: origin.userId } } }
-              : {}),
             project: { organizationId: origin.organizationId },
           },
           select: { id: true },
@@ -207,11 +206,32 @@ export const assertTriggerExecutionOriginTenant = async (
       : Promise.resolve(null),
   ])
 
-  if (origin.userId && !organizationMember) {
+  if (authority?.status === 'unavailable') {
+    throw new QueueRetryAfterError(
+      'Scheduled-run identity authority is temporarily unavailable.',
+      20_000,
+      { cause: new UoaEntitlementAuthorizationError('unavailable') },
+    )
+  }
+  if (origin.userId && authority?.status !== 'allowed') {
     throw new TriggerLaunchOriginError(
       'member_inactive',
       'its saved user is no longer an active member of its saved organization',
     )
+  }
+  if (origin.teamId && origin.userId && authority?.status === 'allowed') {
+    const hasTeamEntitlement = authority.entitlements.kind === 'uoa'
+      ? authority.entitlements.teamIds.includes(origin.teamId)
+      : Boolean(await prisma.teamMember.findUnique({
+        where: { teamId_userId: { teamId: origin.teamId, userId: origin.userId } },
+        select: { userId: true },
+      }))
+    if (!hasTeamEntitlement) {
+      throw new TriggerLaunchOriginError(
+        'team_unreachable',
+        'its saved user is no longer a member of its saved team',
+      )
+    }
   }
   if (origin.teamId && !team) {
     throw new TriggerLaunchOriginError(

@@ -21,6 +21,7 @@ import {
   resolveRunTeamId,
   requireActingUserId,
   resolveActingMember,
+  resolveLiveActingMember,
 } from './access.js'
 import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
 import { requireConsumedSources, resolveToolPostBasis } from './tool-message-basis.js'
@@ -297,14 +298,18 @@ export const runChannelJoinTool = async (
   context: BuiltinToolRuntimeContext,
   input: { channelId: string },
 ): Promise<ToolExecutionResult> => {
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
+  const member = await resolveLiveActingMember(context)
+  const { userId, organizationId, teamId } = member
   if (!input.channelId) {
     throw new Error('channelId is required.')
   }
+  const channelId = ChannelIdSchema.parse(input.channelId)
 
-  const channel = await context.prisma.channel.findUnique({
-    where: { id: input.channelId },
+  const channel = await context.prisma.channel.findFirst({
+    where: {
+      ...buildVisibleChannelWhere(organizationId, userId, teamId),
+      id: channelId,
+    },
     select: {
       organizationId: true,
       label: true,
@@ -321,22 +326,15 @@ export const runChannelJoinTool = async (
     throw new Error('Only active public channels can be joined.')
   }
 
-  const isOrgMember = await context.prisma.organizationMember.count({
-    where: { organizationId, userId },
-  })
-  if (!isOrgMember) {
-    throw new Error('You are not a member of this organization.')
-  }
-
   await context.prisma.channelMember.upsert({
-    where: { channelId_userId: { channelId: input.channelId, userId } },
-    create: { channelId: input.channelId, userId },
+    where: { channelId_userId: { channelId, userId } },
+    create: { channelId, userId },
     update: {},
   })
 
   return {
-    inputSummary: `channelId=${input.channelId}`,
-    outputPreview: `Joined channelId=${input.channelId} | ${formatChannelRef(channel)}`,
+    inputSummary: `channelId=${channelId}`,
+    outputPreview: `Joined channelId=${channelId} | ${formatChannelRef(channel)}`,
     toolName: 'channel_join',
   }
 }

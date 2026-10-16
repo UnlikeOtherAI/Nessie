@@ -66,6 +66,7 @@ export const evaluateMailboxSendGate = async (
 
   const requiredApproverUserId = await liveApproverOrNull(prisma, {
     organizationId: context.channel.organizationId,
+    teamId: context.channel.owningTeamId ?? context.channel.teamId,
     userId: mailbox.connection.ownerUserId ?? mailbox.connection.createdByUserId,
   })
   if (!requiredApproverUserId) {
