@@ -16,7 +16,7 @@ import { NewsletterError } from './newsletter-errors.js'
 
 /**
  * What a signup form may ask and what a submit must say
- * (docs/standards/newsletter.md → "Signup forms"). A field is written to a CRM
+ * (docs/standards/newsletter-signup-forms.md). A field is written to a CRM
  * property when the person is added, so a form asks only for what the
  * import's own property reading says can be written, in a kind a stranger can
  * type; and a submit is held to the form's own fields before anything is kept.

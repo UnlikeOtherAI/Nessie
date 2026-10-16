@@ -4,8 +4,8 @@ import { readDeepCrmAnswer } from '../../run/deepcrm-transport.js'
 import type { ConsentAnswer, ConsentRefusal, ConsentWrite } from './consent-crm.js'
 
 /**
- * Marketing consent on DeepCRM (docs/standards/newsletter.md → "Signup
- * forms"): one `crm_consent_set`, made as the data subject. Signing up,
+ * Marketing consent on DeepCRM (docs/standards/newsletter-signup-forms.md): one `crm_consent_set`,
+ * made as the data subject. Signing up,
  * confirming and unsubscribing are the person's own acts, so the call carries
  * Nessie's app key and a subject attestation for the team's UOA organisation
  * and team, and no colleague's delegation; DeepCRM takes such a call for the

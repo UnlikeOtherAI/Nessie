@@ -9,7 +9,7 @@ export type SignupRecordAuthority = {
 
 /**
  * The record a signup asks the CRM to make, from what the person typed, by
- * each field's property (docs/standards/newsletter.md → "Signup forms"). A
+ * each field's property (docs/standards/newsletter-signup-forms.md). A
  * property two fields name — a given and a family name — takes their values
  * joined in field order; the email property (the authority's `emailAttribute`,
  * else the email field's own) takes the address; every other property the

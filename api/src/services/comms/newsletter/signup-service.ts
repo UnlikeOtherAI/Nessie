@@ -35,7 +35,7 @@ import { requireCustomerImportAuthority } from '../customer-import/store.js'
 
 /**
  * Signup forms as a person of the team works on them
- * (docs/standards/newsletter.md → "Signup forms"): each change is the
+ * (docs/standards/newsletter-signup-forms.md): each change is the
  * `@nessie/team-admin` function of the same job, with the CRM read as the
  * person where the job needs it and the audit entry their change leaves.
  */

@@ -4,7 +4,7 @@ import type { NewsletterConsentSource, NewsletterConsentState, NewsletterConsent
 
 /**
  * What the consent write asks of a team's CRM, and what a CRM may answer,
- * whichever CRM it is (docs/standards/newsletter.md → "Signup forms"):
+ * whichever CRM it is (docs/standards/newsletter-signup-forms.md):
  * `consent-deepcrm.ts` and `consent-hubspot.ts` each turn one into the other.
  */
 

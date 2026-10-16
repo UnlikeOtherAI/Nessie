@@ -23,7 +23,7 @@ import { NEWSLETTER_ALL_LISTS } from './newsletter-suppression.js'
 
 /**
  * What a signup form does for people with no session
- * (docs/standards/newsletter.md → "Signup forms"): the form as the world sees
+ * (docs/standards/newsletter-signup-forms.md): the form as the world sees
  * it, a submit kept as one row per address, and the confirmation link that
  * makes the address the person's own. Nothing here reaches the CRM: the
  * record is written later, by a person of the team (the settle).

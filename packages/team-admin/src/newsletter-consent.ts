@@ -10,7 +10,7 @@ import {
 
 /**
  * A person's marketing consent is the CRM's, and it moves on the person's own
- * act (docs/standards/newsletter.md → "Consent"): signing up, pressing the
+ * act (docs/standards/newsletter-signup-forms.md → "Consent"): signing up, pressing the
  * confirmation link, unsubscribing from everything, subscribing again. Each
  * act queues one write for the worker, in the transaction that made the act
  * durable here, so the CRM learns of it at once and not when a colleague next

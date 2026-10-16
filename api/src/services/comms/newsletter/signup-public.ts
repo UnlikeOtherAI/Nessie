@@ -32,7 +32,7 @@ import { MANAGED_CHALLENGE_FIELDS, verifyManagedChallenge, type ManagedChallenge
 
 /**
  * A submit to a signup form, from a site or the hosted page
- * (docs/standards/newsletter.md → "Signup forms" → "A submit"). Every answer
+ * (docs/standards/newsletter-signup-forms.md → "A submit"). Every answer
  * is in the form's own language and says what a person can act on; the
  * route decides only how it is delivered — JSON, JSONP or a redirect.
  */

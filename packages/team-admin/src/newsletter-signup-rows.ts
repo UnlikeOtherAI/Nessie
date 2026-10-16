@@ -18,7 +18,7 @@ import {
 import { enqueueNewsletterSignupConfirmation } from './newsletter-signup-intake.js'
 
 /**
- * The people a form staged (docs/standards/newsletter.md → "Signup forms"):
+ * The people a form staged (docs/standards/newsletter-signup-forms.md):
  * the Signups tab's page of them, a pending person's confirmation email again,
  * and a row taken out.
  */

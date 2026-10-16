@@ -6,7 +6,7 @@ import type {
 /**
  * One record as the CRM answers it to this person: what the screens show and,
  * where the CRM holds it, the person's marketing consent
- * (docs/standards/newsletter.md → "Consent"). Absent consent is the CRM's
+ * (docs/standards/newsletter-signup-forms.md → "Consent"). Absent consent is the CRM's
  * default, `not_confirmed`.
  */
 export type CustomerRecord = CommsCustomerSummary & { marketingConsent?: NewsletterConsent }

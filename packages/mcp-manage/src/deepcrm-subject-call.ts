@@ -9,7 +9,7 @@ import { applyMcpRequestIdentity } from './mcp-request-identity.js'
 /**
  * DeepCRM reached on a data subject's own act — their signup, its
  * confirmation, their unsubscribe — when no person of the team is signed in
- * behind the call (docs/standards/newsletter.md → "Consent"). It is the
+ * behind the call (docs/standards/newsletter-signup-forms.md → "Consent"). It is the
  * person's twin of the API's `createDeepCrmHumanCall`: the same app key and
  * endpoint, a context attesting `actor: "subject"` for the one tool, and no
  * `X-UOA-Delegation`. DeepCRM takes it only for the tools Nessie's app may

@@ -14,7 +14,7 @@ import { newsletterWorld, sentCampaign } from './newsletter-fixture.js'
 import { ROOT, signupWorld } from './newsletter-signup-fixture.js'
 
 /**
- * Marketing consent is the CRM's (docs/standards/newsletter.md → "Consent"):
+ * Marketing consent is the CRM's (docs/standards/newsletter-signup-forms.md → "Consent"):
  * the person's own acts queue it for the worker, a colleague reads and sets it
  * on the record page as themselves, and the audience leaves out whoever
  * declined.
