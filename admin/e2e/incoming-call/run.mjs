@@ -147,6 +147,8 @@ try {
       await switchedPage.goto(`${ADMIN_URL}/e2e/incoming-call/index.html`, { waitUntil: 'domcontentloaded' })
       await switchedPage.getByText('Unknown user started a call', { exact: true }).waitFor()
       await waitFor(() => callReads > readsBeforeSwitch, 'the second ring did not request its current call record')
+      await switchedPage.keyboard.press('Escape')
+      await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
       await switchedPage.getByRole('button', { name: 'Switch selected team', exact: true }).click()
       await switchedPage.getByLabel('Selected team').getByText('88888888-8888-4888-8888-888888888888', { exact: true }).waitFor()
       await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
