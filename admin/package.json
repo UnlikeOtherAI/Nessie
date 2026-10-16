@@ -9,6 +9,8 @@
     "test:thread-inbox-performance": "node scripts/run-tests.mjs unit test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
     "test:interface-performance": "node scripts/run-tests.mjs unit test/interface-performance-harness.test.ts test/channel-feed-derivation.test.ts test/localization-loading.test.ts test/language-preselection.test.ts test/localization-catalogs.test.ts test/startup-boundaries.test.ts test/create-menu-ticket.test.ts test/markdown-editor-roundtrip.test.ts test/native-chrome-theme-bridge.test.ts test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
     "test:e2e:interface-performance": "node e2e/interface-performance/run.mjs",
+    "test:menu-loading": "node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-policy.test.ts test/read-cache-events.test.ts test/query-key-invariants.test.ts test/prewarm.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/sidebar-dm-conversations.test.ts test/team-invitation-cache.test.ts test/board-assignee-filter.test.ts test/board-list-tree.test.ts test/managed-board-moves.test.ts test/projects-menu-model.test.ts",
+    "test:ui:menu-loading": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts test/saved-product-read.test.ts",
     "test:e2e:channel-menu-loading": "node e2e/channel-menu-loading/run.mjs",
     "test:documents-menu-loading": "node scripts/run-tests.mjs unit test/prewarm.test.ts",
     "test:ui:documents-menu-loading": "node scripts/run-tests.mjs ui test/knowledge-displayed-space.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts",
@@ -240,6 +242,7 @@
     "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs"
   },
   "dependencies": {
+    "@aws-crypto/sha256-js": "5.2.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",

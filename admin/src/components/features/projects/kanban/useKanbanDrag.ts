@@ -4,7 +4,7 @@ import {
 } from '@dnd-kit/core'
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
-import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import { useGroupTask, useReorderEpicColumn } from '../../../../facades/tasks/grouping-hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { kanbanDropSlot, parseGroupContainer } from './kanban-groups'
@@ -18,8 +18,8 @@ const GROUP_DWELL_MS = 550
 
 /** Stable targets during a drag: edges reorder; holding over a ticket's center groups. */
 export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onSettled, canDrop }: {
-  tasks: Map<string, BoardTaskRecord>
-  orderedTasks: readonly BoardTaskRecord[]
+  tasks: Map<string, BoardCardDisplayRecord>
+  orderedTasks: readonly BoardCardDisplayRecord[]
   containers: Record<string, string[]>
   onMoveTask: KanbanMove
   onSettled: () => void
