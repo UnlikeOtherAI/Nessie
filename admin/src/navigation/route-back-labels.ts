@@ -28,6 +28,7 @@ const routeBackLabelKeys: Record<string, `navigation.parents.${string}`> = {
   'Back to Knowledge': 'navigation.parents.backKnowledge',
   'Back to Mailboxes': 'navigation.parents.backMail',
   'Back to Paired agents': 'navigation.parents.backPairedAgents',
+  'Back to People': 'navigation.parents.backPeople',
   'Back to Projects': 'navigation.parents.backProjects',
   'Back to Security': 'navigation.parents.backSecurity',
   'Back to Status': 'navigation.parents.backStatus',

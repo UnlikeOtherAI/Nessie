@@ -154,17 +154,74 @@ entitled CRM teams even before a channel is connected. Further pages require
 selecting a team, and unavailable scopes are named. This preserves the
 traffic-based meaning of **All** while giving new clients a lasting doorway.
 
-## 3. Contact detail, `/comms/customers/:contactId`
+## 3. The person page and the contact page
 
-Page `admin/src/pages/comms/CommsContactDetailPage.tsx`. Header: 36 px avatar
-and the name; a 12 px line "Reached through {n} channels · {team}". Header
-actions, styled by role (`ResponsivePageHeader`): **Link CRM record** or
-**Change record** (secondary, opens §5's link dialog, `?link=1`), **Merge
-into…** (secondary, opens the contact picker, then the review dialog).
+There is one page about a person ([People list](../../2026-10-16-clients-people-list.md)
+§2–3). A contact linked to a person record is seen on that person's page; a
+contact that is not in the CRM yet keeps a page of its own whose first job is
+to put it there.
+
+### 3a. The person page, `/comms/customers/:provider/:teamId/:recordId`
+
+Page `admin/src/pages/comms/CommsCustomerDetailPage.tsx`, drawn by
+`components/features/comms/crm-records/CrmRecordDetail.tsx` with the person's
+Clients parts from `components/features/comms/person/` (`usePersonRecord`,
+`PersonSections.tsx`). The same parts draw a person opened at the generic
+record address `/comms/records/:provider/:teamId/:objectId/:recordId` when
+its object is the mapped person.
+
+- **Title row:** Back (to People, or wherever the reader came from), the
+  person's tile — `CustomerIdentityTile` seeded by the first linked contact,
+  so it is the face the Inbox shows, or by the record key
+  (`provider:teamId:recordId`, the CRM's team id) when no contact is linked;
+  drawn on wider layouts only, as on a contact's page — the record's name, and
+  the record's own actions (Fields, Client profile setup).
+- **Under the rule:** one line, "Reached through {n} channels · last active
+  {time}" over the addresses linked to the record (`n` counts the distinct
+  accounts they wrote through), or "Not reached yet". When a second contact
+  holds an address linked to the same record, an info `Notice` names it —
+  "{name} is linked to this person too, and may be the same contact." — with
+  **Review**, which opens the merge review for the pair
+  (`?review=with:<id>`).
+- **Tabs** (`?section=`): **Details · Conversations · Affiliations ·
+  Relationships · History**. Conversations and History appear once a contact
+  is linked: a person nobody has reached has nothing in them.
+- **Details:** the record's fields (`CrmRecordForm`), then **Emails and
+  numbers** — every address `GET /api/comms/contact-assignments` names for
+  the record, drawn by `IdentityRow` with Change and Unlink as on a contact's
+  page, without the "Linked to …" line (every row is this person's) and
+  without Move to a new contact; empty, "No emails or numbers are linked to
+  this person yet." with a doorway to the contacts not in the CRM yet — then
+  **Languages** (the first contact's `ContactLanguagePolicySection`), then
+  the newsletter block.
+- **Conversations / History:** the first contact's `ContactConversations`
+  and `ContactHistory`, unchanged.
+- The link and merge dialogs (§5) open over the page through its address,
+  hosted by `ContactDialogs` for the contact that holds the address being
+  changed.
+
+The data is what already exists: the record (`useCrmRecordDetail`), the
+reverse assignment list, and each listed contact's detail read
+(`useRecordPerson`, which shares `contactDetailQuery` with `useContact`).
+
+### 3b. The contact page, `/comms/customers/:contactId`
+
+Page `admin/src/pages/comms/CommsContactDetailPage.tsx`, for a contact with no
+person record link. The moment the contact has one (`recordLink.status ===
+'ready'`) the address forwards to the person page through `useRedirect`,
+keeping only `?section=`, the way a merged contact forwards to its survivor.
+Header: 36 px avatar (wider layouts) and the name; under the rule
+"Reached through {n} channels · {team}".
 
 Body, top to bottom, no nesting:
 
-1. **Notices**, only when they apply, each `Notice`:
+1. **Not in your CRM yet.** An info `Notice` — "Not in your CRM yet." with
+   **Link to a person** (the link dialog, `?link=1`) and **Create a person**
+   (`?create=person`, §5) — when the contact's team has a CRM. A link whose
+   person the reader may not see says "A linked record is unavailable to
+   you"; a CRM that does not answer says "{provider} is unavailable right
+   now" with **Retry**. Neither forwards.
+2. **Notices**, only when they apply, each `Notice`:
    - an open merge suggestion: info, "This may be the same person as
      **{B}** — Same Instagram username. **Review** · **Not the same**";
    - an open link suggestion: info, "This may be **{record}** in HubSpot —
@@ -174,59 +231,43 @@ Body, top to bottom, no nesting:
    - the most recent merge into this contact while it can still be undone:
      neutral, "{M} was merged into this contact by {actor}, {relative time}.
      **Unmerge**".
-2. **Emails and numbers** (the identities): a `RowList`. Row: provider mark;
-   `senderLabel` bold with `senderKey` beside it in `--tx2` (the key alone
-   when there is no label); the record this one address is linked to —
-   "Linked to Casey Morgan" as a link to that record, or "Not linked" — then
-   "via {endpoint label}" (from the identity's streams) and "first seen {date}
-   · last {relative}"; **Link** or **Change** opening the link dialog (§5)
-   with `?assign=<identity>`; overflow menu with **Unlink** (acts at once, no
-   confirmation: linking again undoes it) and **Move to a new contact** (a
-   `ConfirmDialog`, `blocking`, refused inline with "This is the contact's
-   only email or number" when it is). There is no **Add identity**: identities
-   come from traffic, and an address that has not written is a CRM field, not
-   a channel identity.
-3. **CRM record**: linked → the live summary (name, company, lifecycle, owner)
-   with **Open in HubSpot** (`https://app.hubspot.com/contacts/{providerAccountId}/record/0-1/{recordId}`;
-   DeepCRM is headless and has no page to open), **Change** and **Unlink**
-   (`ConfirmDialog`, reason optional). Unlinked → "Not linked to a CRM record"
-   and **Link CRM record**. Restricted → "A linked record is unavailable to
-   you" (the `restricted` link state). Unavailable → "HubSpot is unavailable
-   right now" with **Retry**.
-4. `TabBar` **Conversations · History** (`?section=`), only these two:
-   Tickets and Documents have no data here and empty tabs are not rendered
-   ([interface](../interface.md) §7).
+3. **Emails and numbers** (the identities), with **Merge into…** beside the
+   heading: a `RowList`. Row: provider mark; `senderLabel` bold with
+   `senderKey` beside it in `--tx2` (the key alone when there is no label);
+   the record this one address is linked to — "Linked to Harbour Workshop"
+   as a link to that record, or "Not linked" — then "via {endpoint label}"
+   and "first seen {date} · last {relative}"; **Link** or **Change** opening
+   the link dialog (§5) with `?assign=<identity>`; overflow menu with
+   **Unlink** (acts at once, no confirmation: linking again undoes it) and
+   **Move to a new contact** (a `ConfirmDialog`, `blocking`, refused inline
+   with "This is the contact's only email or number" when it is). There is
+   no **Add identity**: identities come from traffic.
+4. **Languages** (`ContactLanguagePolicySection`).
+5. `TabBar` **Conversations · History** (`?section=`).
    - Conversations: the Inbox queue rows, reused with `contactId`, opening
-     `/comms/conversations/:id`. Back from there returns here when the nested
-     row supports an origin-aware parent; otherwise Back to Inbox, reported as
-     [dashboard](../dashboard.md) §2 requires.
-   - History: `CommsActivity` rows with this `contactId`, newest first, actor
-     through `ActorName`, one sentence each: "Merged {M} into this contact",
-     "Linked to {record}", "Moved +420… to a new contact".
+     `/comms/conversations/:id`.
+   - History: what the detail carries — the ten latest merges into the
+     contact, their undoing, and the live record link.
 
-A merged contact's address replaces itself with the survivor's
-([merge](merge.md) §6) and shows a neutral Notice "Opened from a contact that
-was merged into this one" until the next navigation.
+There is no **CRM record** section: the person page is where a record is
+seen.
 
-**As built (wave 2):**
+**As built (wave 2), still true on both pages:**
 
-- The header's face is drawn on wider layouts only; a phone's header row keeps
-  its room for the name.
-- History is built from what the detail carries — the ten latest merges into
-  the contact, their undoing, and the live record link's `linkedAt` and
-  `linkedBy` — because no read of a contact's `CommsActivity` rows exists on
-  the wire. "Moved … to a new contact" is not shown.
-- Unlink is a `ConfirmDialog` without a reason: the API's body is
-  `{ unlink: true }`. **Unmerge** acts at once, since it is itself the undo,
-  and reports what happened to the record link (merge.md §7 As built).
+- History is built from what the detail carries, because no read of a
+  contact's `CommsActivity` rows exists on the wire. "Moved … to a new
+  contact" is not shown.
+- **Unmerge** acts at once, since it is itself the undo, and reports what
+  happened to the record link (merge.md §7 As built).
 - The CRM-step notice covers `failed`, `denied` (with the stored error) and
   `approval_required`.
 - Conversations lists every state, newest first, and opens each with the
   queue `?view=all&state=all&contact=<id>`, so the conversation's own queue is
-  this contact's; Back pops to the contact (the conversation row's
-  `parent: 'origin'`).
+  this contact's; Back pops to the page it was opened from (the conversation
+  row's `parent: 'origin'`).
 - A merged contact's redirect goes through `useRedirect` with the survivor's
-  address and keeps only `?section=`; the notice reads `location.state`.
+  address and keeps only `?section=`; the notice "Opened from a contact that
+  was merged into this one" reads `location.state`.
 
 ## 4. A suggestion row
 
@@ -291,16 +332,11 @@ name that channel reported (`senderLabel`) beside the key, which is the
 evidence an exact or judged name match rests on. Footer: **Cancel** · **Merge** (the danger role
 when the HubSpot box is ticked). While the request runs the shell is
 `dismissDisabled`. On success the dialog closes; from the list, the detail or
-the context panel the app navigates to the survivor's detail; from the
-Dashboard the row leaves and the card refreshes. A CRM state other than
+the context panel the app navigates to the survivor's page — its person page
+once it is linked to one (§3b); on the person page the page stays and its
+duplicate notice leaves; from the Dashboard the row leaves and the card
+refreshes. A CRM state other than
 `done`/`not_requested` shows the [merge](merge.md) §4 notice on the survivor.
-
-**Link CRM record**, `RecordLinkDialog`, `?link=1`. Title "Link CRM record";
-a search field over the contact's team authority (`useCustomers` with that
-`teamId`, unchanged hook), result rows with **Link**, and the existing create
-form beneath ("Create in HubSpot" / "Create in DeepCRM"). Linking closes the
-dialog and refreshes the contact. When a `link` suggestion exists, its record
-is pinned at the top with the evidence chip.
 
 **Link an email or number**, `AssignmentDialog`, `?assign=<identityId>`, or
 `?link=1` for a contact with several addresses and none chosen
@@ -317,11 +353,27 @@ with the search text, and the created record is linked at once. Opened with
 `?link=1` and several addresses, it first lists them as rows ("Link an email
 or number"); choosing one goes to the search, with no button back. A refused
 write shows "This contact just changed. Try again." and reloads the contact.
+Linking an address to a person gives its contact that person record link, so
+the contact's page forwards to the person page (§3b); on the person page a
+Change that points the address elsewhere takes its row off the page.
+
+**Create a person**, `CreatePersonDialog`, `?create=person` on the contact
+page (§3b). The CRM's add-a-person form (`CreateCrmRecordDialog`, unchanged
+form) titled "Create a person", with "This contact's emails and numbers are
+linked to the new person." and the name prefilled with the contact's label.
+Once the record exists, each of the contact's addresses that is not linked
+yet — or every address, when all of them point elsewhere — is linked to it
+through the ordinary assignment write, one at a time, each judged against a
+fresh read of the contact (`useLinkContactIdentities`), and the page forwards
+to the new person. While that runs the dialog says "Linking emails and
+numbers to {name}…" and cannot be closed; a failed link says the person is
+in the CRM and the addresses were not linked, and Close leaves the contact
+where it was.
 
 **Merge into…**, a picker `Dialog`: a search over the team's contacts (local,
 same fields as the list search); choosing one sets `?review=with:<id>`.
 
-**Move to a new contact** and **Unlink** are `ConfirmDialog`s.
+**Move to a new contact** is a `ConfirmDialog`; **Unlink** acts at once.
 
 **As built (wave 2):**
 
@@ -359,7 +411,9 @@ card.
 
 `components/features/comms/CustomerContextPanel.tsx` is rewritten around the
 conversation's `contact` ([api](api.md) §2): avatar and name linking to the
-detail ("Open contact"), "Also on Instagram, email" from the other identities,
+page about them — **Open person**, which lands on the person page (§3a) when
+the contact has a person record link the reader can open, else on the
+contact's page (§3b), through `contactHomePath` — "Also on Instagram, email" from the other identities,
 the CRM line with **Link CRM record** (`?link=1` on the hosting route), and
 the same suggestion notices as the detail (§3.1) with **Review** setting
 `?review=`. A stream without an identity shows "Unknown sender" and no
@@ -391,7 +445,8 @@ conversation's contact exactly as the Inbox rows do.
 | Screen | 390 px | Back |
 | --- | --- | --- |
 | `/comms/customers` | Toolbar wraps; secondary columns fold into the primary cell; chips wrap | Back to Clients (`parent: 'origin'` pops to the real predecessor) |
-| `/comms/customers/:contactId` | Pushed screen; header actions collapse into the overflow the header already owns | Back to Contacts with its filters intact |
+| `/comms/customers/:contactId` | Pushed screen; header actions collapse into the overflow the header already owns | Back to People with its filters intact |
+| `/comms/customers/:provider/:teamId/:recordId` | Pushed screen; the tile leaves the title row; the tabs become the sections menu | Back to People, or the page that opened it (`parent: 'origin'`) |
 | Any dialog | Full-height modal | Closes the dialog first; a `blocking` confirm over it closes first of all |
 | `/comms/conversations/:id` from a contact | As today | Origin-aware parent when supported, else Back to Inbox (reported) |
 | Dashboard card | Rows stack the two sides vertically | Unchanged |
@@ -400,14 +455,15 @@ conversation's contact exactly as the Inbox rows do.
 
 ```ts
 // admin/src/navigation/surfaces.ts — Clients block, specific → generic
-{ // unchanged pattern; the chooser's `conversationId` state is retired
+{ // the person page (§3a); the chooser's `conversationId` state is retired
   depth: 2, identityOf: (m) => `comms-customer:${m[1]}:${m[2]}:${m[3]}`, keyScope: () => 'comms-customer',
-  parent: 'origin', parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+  intent: { state: ['section', 'review', 'assign', 'link'] },
+  parent: 'origin', parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
   pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/, root: COMMS_ROOT, section: 'comms', type: 'detail' },
-{ // new: the contact
+{ // the contact not in the CRM yet (§3b)
   depth: 2, identityOf: (m) => `comms-contact:${m[1]}`, keyScope: () => 'comms-contact',
-  intent: { state: ['section', 'review', 'link'] },
-  parent: 'origin', parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+  intent: { state: ['section', 'review', 'assign', 'link', 'create'] },
+  parent: 'origin', parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
   pattern: /^\/comms\/customers\/([^/]+)$/, root: COMMS_ROOT, section: 'comms', type: 'detail' },
 { // the list; replaces state ['conversationId', 'cursor', 'query', 'teamId']
   depth: 1, intent: { state: ['view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort', 'cursor', 'limit', 'review'] },
@@ -458,7 +514,10 @@ load-bearing en-GB strings:
 | `merge.hubSpotUnmerge` | The HubSpot contacts were merged and cannot be separated; link this contact again if it needs its own record. |
 | `contact.identities` / `.moveOut` / `.lastIdentity` | Emails and numbers · Move to a new contact · This is the contact's only email or number |
 | `assignment.title` / `.unassigned` / `.assign` / `.change` / `.unlink` / `.linkedTo` | Link {address} to… · Not linked · Link · Change · Unlink · Linked to {name} |
-| `contact.record` / `.link` / `.change` / `.unlink` / `.openHubSpot` | CRM record · Link CRM record · Change record · Unlink · Open in HubSpot |
+| `contact.record` | CRM record (the conversation panel's heading) |
+| `person.notInCrm` / `.linkToPerson` / `.createPerson` | Not in your CRM yet. · Link to a person · Create a person |
+| `person.notReached` / `.lastActive` / `.duplicate` | Not reached yet · last active {time} · {name} is linked to this person too, and may be the same contact. |
+| `context.open` | Open person |
 | `contact.mergedFrom` | Opened from a contact that was merged into this one |
 | `contact.standing` | Only a manager of {endpoint} can merge contacts |
 | `contact.linkStanding` / `.linkStandingAny` | Only a manager of {endpoint} can link addresses · Only a manager of this contact's channels can link addresses |

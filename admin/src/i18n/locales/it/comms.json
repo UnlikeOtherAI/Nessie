@@ -267,6 +267,7 @@
     "added": "{{name}} · aggiunto",
     "notConfirmed": "{{name}} · aggiunta non confermata",
     "openRecords": "Apri i record",
+    "findPerson": "Cerca in Persone",
     "nameLabel": "Nome",
     "targetLoading": "Caricamento dei record…",
     "targetFailed": "Impossibile caricare i record.",

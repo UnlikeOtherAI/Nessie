@@ -3,9 +3,11 @@ import { useMutation } from '../../providers/useContentMutation'
 import {
   CommsContactAssignResultSchema,
   CommsContactAssignmentsResponseSchema,
+  CommsContactDetailSchema,
   CrmDirectorySchema,
   type CommsContactAssignInput,
   type CommsContactAssignmentKey,
+  type CommsContactIdentity,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -15,6 +17,13 @@ import { customerCommsKeys } from '../comms/keys'
 import { commsContactKeys } from './keys'
 
 export type AssignmentTarget = CommsContactAssignmentKey
+
+/** The link an address holds now: what a write names as `expectedTarget`. */
+export const assignmentGuard = (identity: CommsContactIdentity): AssignmentTarget | null => {
+  if (!identity.assignment) return null
+  const { kind, provider, objectId, recordId } = identity.assignment
+  return { kind, provider, objectId, recordId }
+}
 
 /** The CRM's business directory, scoped to the contact's selected team. */
 export const useAssignmentBusinesses = (teamId: string, query: string, enabled: boolean) => {
@@ -70,24 +79,59 @@ export const useRecordAssignments = (key: AssignmentTarget & { teamId: string },
   })
 }
 
+const useAssignmentRefresh = () => {
+  const client = useQueryClient()
+  return async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: commsContactKeys.all }),
+      client.invalidateQueries({ queryKey: commsCrmKeys.all }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+    ])
+  }
+}
+
+const assignmentPath = (contactId: string, identityId: string) =>
+  `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`
+
 /** Assign exactly one channel identity. A fresh read supplies both guards. */
 export const useAssignContactIdentity = (contactId: string, identityId: string) => {
   const api = useApiClient()
-  const client = useQueryClient()
+  const refresh = useAssignmentRefresh()
   return useMutation({
     mutationFn: async (input: CommsContactAssignInput) => CommsContactAssignResultSchema.parse(
-      await api.put(
-        `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`,
-        input,
-      ),
+      await api.put(assignmentPath(contactId, identityId), input),
     ),
     onError: () => undefined,
-    onSettled: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: commsContactKeys.all }),
-        client.invalidateQueries({ queryKey: commsCrmKeys.all }),
-        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
-      ])
+    onSettled: refresh,
+  })
+}
+
+/**
+ * Link a contact's addresses to one record, one write each, through the same
+ * assignment path a person's press takes. Each write is judged against a
+ * fresh read of the contact, because the previous one moved it on: the first
+ * person link of a contact with several addresses starts the person's own
+ * contact, and the later ones join it.
+ */
+export const useLinkContactIdentities = (contactId: string) => {
+  const api = useApiClient()
+  const refresh = useAssignmentRefresh()
+  return useMutation({
+    mutationFn: async ({ identityIds, target }: { identityIds: string[]; target: AssignmentTarget }) => {
+      for (const identityId of identityIds) {
+        const detail = CommsContactDetailSchema.parse(
+          await api.get(`/api/comms/contacts/${encodeURIComponent(contactId)}`))
+        const contact = detail.status === 'ready' ? detail.contact : null
+        const identity = contact?.identities.find((row) => row.id === identityId)
+        // Moved meanwhile: it is no longer this contact's to link.
+        if (!contact || !identity) continue
+        CommsContactAssignResultSchema.parse(await api.put(assignmentPath(contactId, identityId), {
+          requestId: crypto.randomUUID(), expectedRevision: contact.revision,
+          expectedTarget: assignmentGuard(identity), target,
+        } satisfies CommsContactAssignInput))
+      }
     },
+    onError: () => undefined,
+    onSettled: refresh,
   })
 }

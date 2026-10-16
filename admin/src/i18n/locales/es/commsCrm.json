@@ -95,15 +95,14 @@
     "noCompany": "El registro no tiene empresa",
     "lifecycle": "Etapa del ciclo de vida",
     "owner": "Responsable",
-    "provider": "CRM",
-    "recordOnly": "Solo ficha: aún no hay ningún contacto de Clientes vinculado a esta ficha."
+    "provider": "CRM"
   },
   "context": {
     "title": "Cliente",
     "loading": "Cargando cliente…",
     "unavailable": "El contexto del cliente no está disponible.",
     "unknownSender": "Remitente desconocido",
-    "open": "Abrir contacto",
+    "open": "Abrir persona",
     "alsoOn": "También en {{channels}}"
   },
   "contacts": {
@@ -287,19 +286,9 @@
     "moveConfirm": "Mover",
     "moveFailed": "No se pudo mover este correo o número.",
     "record": "Ficha del CRM",
-    "link": "Vincular ficha del CRM",
-    "change": "Cambiar ficha",
-    "unlink": "Desvincular",
-    "openHubSpot": "Abrir en HubSpot",
-    "notLinked": "Sin vincular a una ficha del CRM",
     "restricted": "No tienes acceso a una ficha vinculada",
     "unavailable": "{{provider}} no está disponible ahora mismo",
     "retry": "Reintentar",
-    "lifecycle": "Etapa del ciclo de vida",
-    "owner": "Responsable",
-    "unlinkTitle": "¿Desvincular esta ficha?",
-    "unlinkBody": "{{name}} sigue en el CRM; este contacto deja de apuntar a ella.",
-    "unlinkFailed": "No se pudo desvincular esta ficha.",
     "mergeInto": "Fusionar con…",
     "sections": {
       "label": "Secciones del contacto",
@@ -363,7 +352,6 @@
     "contactTitle": "Campos personalizados de contactos",
     "add": "Añadir campo",
     "edit": "Editar",
-    "editRecord": "Editar registro",
     "label": "Nombre",
     "key": "Clave del campo",
     "keyHelp": "Creada a partir del nombre: minúsculas, dígitos y guiones bajos. No cambia una vez existe el campo.",
@@ -534,7 +522,7 @@
     },
     "outcome": "Resultado",
     "record": "Registro CRM",
-    "openRecord": "Abrir registro",
+    "openRecord": "Abrir persona",
     "retryRow": "Reenviar esta fila",
     "validationRows": "Resultados de validación de filas",
     "resultsRows": "Resultados de filas importadas",
@@ -1097,5 +1085,20 @@
     "gone": "Esta lista ya no existe.",
     "openAll": "Abrir todos los contactos",
     "addTo": "Añadir personas a {{list}}"
+  },
+  "person": {
+    "notReached": "Aún no ha escrito",
+    "lastActive": "última actividad {{time}}",
+    "duplicate": "{{name}} también está vinculado a esta persona y puede ser el mismo contacto.",
+    "noIdentities": "Todavía no hay correos ni números vinculados a esta persona.",
+    "unlinkedDoorway": "Personas que aún no están en tu CRM",
+    "notInCrm": "Aún no está en tu CRM.",
+    "linkToPerson": "Vincular a una persona",
+    "createPerson": "Crear una persona",
+    "createTitle": "Crear una persona",
+    "createLead": "Los correos y números de este contacto se vinculan a la nueva persona.",
+    "linking": "Vinculando correos y números a {{name}}…",
+    "linkFailed": "{{name}} ya está en tu CRM, pero los correos y números de este contacto no se vincularon. Usa Vincular a una persona para intentarlo de nuevo.",
+    "close": "Cerrar"
   }
 }

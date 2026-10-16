@@ -8,7 +8,7 @@ import { formatRelativeTime } from '../../../i18n/formatters'
 import { QueryState } from '../../shared/QueryState'
 import { ContactDialogs } from './contacts/ContactDialogs'
 import { ContactNotices } from './contacts/ContactNotices'
-import { standingEndpoint } from './contacts/contact-presentation'
+import { contactHomePath, standingEndpoint } from './contacts/contact-presentation'
 import { identityLinkLabel } from './contacts/IdentityRow'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
@@ -17,7 +17,8 @@ const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot'
 
 /**
  * Who the conversation is with (contact-identities/surfaces.md §7): the
- * conversation's contact and the doorway to it, the other channels the same
+ * conversation's contact and the doorway to the page about them — their
+ * person page once linked, else the contact's own — the other channels the same
  * person reached us on, their CRM record or the way to link one, and the
  * contact's open suggestions — "this may be the same person as …" asked at the
  * moment someone is reading them. A stream that reached no identity has no
@@ -50,6 +51,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
       .format(others.map((item) => tComms(`providers.${item}`)))
     : null
   const link = summary?.recordLink ?? null
+  const home = summary ? contactHomePath(summary) : ''
   const canAct = contact?.canAct ?? false
   const blocking = contact ? standingEndpoint([contact], manages) : null
   const standing = canAct ? undefined
@@ -83,7 +85,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
               <div className="min-w-0">
                 <Link
                   className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"
-                  to={`/comms/customers/${encodeURIComponent(summary.id)}`}
+                  to={home}
                 >
                   {summary.label}
                 </Link>
@@ -95,7 +97,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
             </div>
             <Link
               className="justify-self-start text-sm text-[color:var(--lnk)] hover:underline"
-              to={`/comms/customers/${encodeURIComponent(summary.id)}`}
+              to={home}
             >
               {t('context.open')}
             </Link>
