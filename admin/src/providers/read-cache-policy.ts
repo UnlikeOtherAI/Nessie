@@ -120,6 +120,7 @@ export const readCacheScope = (baseUrl: string, me: MeResponse): string => JSON.
  */
 export const readCacheScopeForSession = (baseUrl: string, me: MeResponse): string =>
   me.auth.providerType === 'uoa' ? '' : JSON.stringify([
+    'local-install',
     readCacheScope(baseUrl, me),
     me.user.roleIds,
     me.user.superAdmin,

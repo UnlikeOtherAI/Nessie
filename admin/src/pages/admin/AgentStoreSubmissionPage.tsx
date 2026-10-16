@@ -65,6 +65,7 @@ const SubmissionItemBody = ({ item, versionId }: { item: AgentStoreSubmissionIte
  */
 export const AgentStoreSubmissionPage = () => {
   const { t } = useTranslation('agentStore')
+  const { t: common } = useTranslation('common')
   const dates = useStoreDates()
   const navigate = useNavigate()
   const phoneNavigation = usePhoneNavigation()
@@ -220,7 +221,7 @@ export const AgentStoreSubmissionPage = () => {
         <ReviewDecisionBar
           instructionsRead={instructionsRead}
           onDecided={decided}
-          publisherName={data.publisherName}
+          publisherName={data.publisherName ?? common('unknownUser')}
           versionId={data.versionId}
         />
       ) : null}

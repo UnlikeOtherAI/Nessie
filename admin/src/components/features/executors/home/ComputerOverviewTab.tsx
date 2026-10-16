@@ -48,13 +48,14 @@ export const ComputerOverviewTab = ({
   actions, children, computer, now, onShowTab, teamName,
 }: ComputerOverviewTabProps) => {
   const { t } = useTranslation('computerPage')
+  const { t: common } = useTranslation('common')
   const words = useComputerWords()
   const status = useComputerStatus(computer)
   const { allowed, canManage, sharing } = computer
   const nothingAllowed = allowed ? Object.values(allowed).every((items) => items.length === 0) : false
   const sharedWith = sharing?.everyoneInTeam ? t('overview.whoTeam', { team: teamName })
     : sharing?.people.length
-      ? t('overview.whoPeople', { names: sharing.people.map((entry) => entry.name).join(', '), owner: sharing.owner })
+      ? t('overview.whoPeople', { names: sharing.people.map((entry) => entry.name ?? common('unknownUser')).join(', '), owner: sharing.owner })
       : t('overview.whoOwner', { owner: sharing?.owner })
   const projects = sharing?.projects.length
     ? t('overview.whoProjects', {

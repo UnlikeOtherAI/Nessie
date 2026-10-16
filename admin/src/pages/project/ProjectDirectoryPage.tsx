@@ -70,6 +70,7 @@ export const ProjectDirectoryPage = () => {
 
 const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
   const { t } = useTranslation('projects')
+  const { t: common } = useTranslation('common')
   const { token } = useAuthSession()
   const name = entry.name ?? t('projectSettings.projectNameUnavailable')
 
@@ -98,14 +99,14 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
         ) : entry.members.map((member) => (
           <span className="flex items-center gap-1.5 text-xs text-[color:var(--tx2)]" key={member.userId}>
             <UserAvatar
-              displayName={member.displayName}
+              displayName={member.displayName ?? common('unknownUser')}
               size={20}
               token={token}
               userId={member.userId}
               {...(member.avatarUrl ? { avatarUrl: member.avatarUrl } : {})}
               {...(member.avatarAttachmentId ? { avatarAttachmentId: member.avatarAttachmentId } : {})}
             />
-            {member.displayName}
+            {member.displayName ?? common('unknownUser')}
           </span>
         ))}
       </div>

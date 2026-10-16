@@ -40,6 +40,7 @@ export const UserMenuTrigger = ({
   ringColor = 'var(--rail)',
 }: UserMenuTriggerProps) => {
   const { t } = useTranslation('accountMenu')
+  const { t: common } = useTranslation('common')
   const { me, token } = useAuthSession()
   const navigate = useNavigate()
   const layout = useNavigationLayout()
@@ -138,7 +139,7 @@ export const UserMenuTrigger = ({
         <UserAvatar
           avatarAttachmentId={me.user.avatarAttachmentId}
           avatarUrl={me.user.avatarUrl}
-          displayName={me.user.displayName}
+          displayName={me.user.displayName ?? common('unknownUser')}
           focusPresence={focusModeEnabled}
           revision={avatarRevision}
           ringColor={ringColor}

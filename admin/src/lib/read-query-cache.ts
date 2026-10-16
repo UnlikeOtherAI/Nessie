@@ -18,7 +18,7 @@ const SnapshotSchema = z.object({
 })
 type Entry = z.infer<typeof SnapshotSchema>['entries'][number]
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-type ReadCacheStorageInventory = Pick<Storage, 'length' | 'key' | 'removeItem'>
+type ReadCacheStorageInventory = Pick<Storage, 'length' | 'key' | 'getItem' | 'removeItem'>
 
 const isReadCacheKey = (key: string, versions: readonly string[]): boolean =>
   versions.some((version) => key === version
@@ -32,6 +32,30 @@ export const purgeLegacyReadCacheKeys = (storage: ReadCacheStorageInventory): vo
 /** Remove snapshots that may contain bound identity data, including historical scoped copies. */
 export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
   purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])
+}
+
+/** Remove snapshots without explicit local-install provenance when a bound identity is active. */
+export const purgeBoundReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
+  try {
+    for (let index = storage.length - 1; index >= 0; index -= 1) {
+      const key = storage.key(index)
+      if (!key || !isReadCacheKey(key, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])) continue
+      if (key.endsWith(`:${LEGACY_READ_CACHE_KEY}`) || key === LEGACY_READ_CACHE_KEY) {
+        storage.removeItem(key)
+        continue
+      }
+      let trustedLocal = false
+      try {
+        const raw = storage.getItem(key)
+        const parsed = raw ? SnapshotSchema.safeParse(JSON.parse(raw)) : null
+        if (parsed?.success) {
+          const scope: unknown = JSON.parse(parsed.data.scope)
+          trustedLocal = Array.isArray(scope) && scope[0] === 'local-install'
+        }
+      } catch { /* Malformed entries are removed below. */ }
+      if (!trustedLocal) storage.removeItem(key)
+    }
+  } catch { /* Browser storage is optional; live reads remain authoritative. */ }
 }
 
 const purgeReadCacheKeys = (storage: ReadCacheStorageInventory, versions: readonly string[]): void => {
@@ -53,6 +77,7 @@ export const createReadQueryCache = ({
     storage().removeItem(LEGACY_READ_CACHE_KEY)
     storage().removeItem(READ_CACHE_KEY)
   },
+  purgeBound = () => purgeBoundReadCacheKeys(storage()),
   now = Date.now,
 }: {
   queryClient: QueryClient
@@ -63,6 +88,8 @@ export const createReadQueryCache = ({
   purgeLegacy?: () => void
   // Used for sessions that must never hydrate or retain a durable read snapshot.
   purgeAll?: () => void
+  // Bound sessions preserve only snapshots whose scope explicitly names local provenance.
+  purgeBound?: () => void
   now?: () => number
 }) => {
   let scope: string | null = null
@@ -133,6 +160,9 @@ export const createReadQueryCache = ({
     if (scope === nextScope && (nextScope !== '' || boundSession)) return
     cancelSave()
     try { purgeLegacy() } catch { /* Storage is optional. */ }
+    if (!nextScope) {
+      try { purgeBound() } catch { /* Storage is optional. */ }
+    }
     // A scope change is an entitlement boundary, not just a new disk label.
     // Pending reads must not refill this client with the old scope's content.
     if (scope !== null) {
@@ -142,10 +172,8 @@ export const createReadQueryCache = ({
     }
     if (!nextScope) {
       scope = null
-      // A bound session has no reusable disk scope. Keep local-install
-      // snapshots aside while it is active; retirement below purges them at
-      // the identity boundary, so signing into UOA does not erase unrelated
-      // local installation snapshots.
+      // A bound session has no reusable disk scope. Only snapshots whose scope
+      // explicitly records local-install provenance can remain on disk.
       boundSession = true
       return
     }
@@ -176,7 +204,7 @@ export const createReadQueryCache = ({
       scope = null
       cancelSave()
       if (boundSession) {
-        try { purgeAll() } catch { /* Storage is optional. */ }
+        try { purgeBound() } catch { /* Storage is optional. */ }
       } else {
         remove()
       }

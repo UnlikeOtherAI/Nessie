@@ -214,13 +214,14 @@ export const buildSearchResultItems = (
 
   for (const person of results.people) {
     const dm = person.channelIds.find((id) => id.length > 0)
+    const displayName = person.displayName ?? i18n.t('unknownUser', { ns: 'common' })
     items.push({
       href: dm ? `/channels/${dm}` : '/channels',
       id: `person:${person.id}`,
-      primary: person.displayName,
-      secondary: person.email,
+      primary: displayName,
+      ...(person.email ? { secondary: person.email } : {}),
       section: 'People',
-      subject: { kind: 'person', user: person, displayName: person.displayName },
+      subject: { kind: 'person', user: person, displayName },
     })
   }
 
