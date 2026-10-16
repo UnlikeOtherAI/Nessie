@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { createRunDerivedRecordReader } from '@nessie/runtime'
 import {
   parseAgentId,
   parseRunId,
@@ -26,7 +27,6 @@ import {
   toTimestamp,
 } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
-import { createRunDerivedRecordReader } from './run-derived-read.js'
 import { loadToolCallAttachments } from './tool-call-attachments.js'
 
 type ToolCallRow = {

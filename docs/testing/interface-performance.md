@@ -63,6 +63,9 @@ investigation. The runner reports the trigger rather than changing the target.
 Each owner adds `.mjs` modules only within `scenarios/perf-NN/`. Export an array
 named `scenarios`; other module files can export fixture builders without an
 array. The runner discovers these modules without a central registration file.
+It imports only the requested ticket's directory, or all directories for
+`--ticket all`. Standalone database/build drivers use `.js`; they are not
+scenario modules and must not load backend dependencies into browser-only runs.
 
 ```js
 export const scenarios = [{

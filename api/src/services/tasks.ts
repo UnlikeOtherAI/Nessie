@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { createRunDerivedRecordReader } from '@nessie/runtime'
 import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
@@ -35,7 +36,6 @@ import {
   type TicketSearchFilters,
 } from '@nessie/team-admin'
 
-import { createRunDerivedRecordReader } from './run-derived-read.js'
 import { organizationPersonNames } from './organization-person-names.js'
 
 // These route-facing names keep their established API while the work itself is

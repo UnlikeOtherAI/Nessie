@@ -25,6 +25,8 @@ epics, progress children, task lists and agent child progress share that path.
 Native cards perform no run/identity lookup. Grant decisions never persist
 beyond the read, and nullable message identity prevents a run ledger receiving
 a reply's message grant.
+The reader belongs to `@nessie/runtime`; API consumers import its public
+export directly, without an API service that merely re-exports the domain.
 
 Run the parent-owned `test:directory-board-performance` Turbo task with filters
 for `@nessie/api`, `@nessie/runtime` and `@nessie/team-admin`, concurrency 1,
@@ -56,9 +58,9 @@ No performance gain or index admission is claimed until those measurements run.
 The local-only evaluators under
 `admin/e2e/interface-performance/scenarios/perf-05/` run with
 `node --import tsx <path> --evidence <absolute directory>`:
-`database.mjs` compares exact channel SQL and scalar/batched run reads, probes
+`database.js` compares exact channel SQL and scalar/batched run reads, probes
 pool acquisition with four connections, and temporarily compares three task
-indexes in the dedicated database. `browser.mjs` starts this worktree's real
+indexes in the dedicated database. `browser.js` starts this worktree's real
 API/admin on 6024/6025, validates health and Vite HMR, then uses admitted local
 sessions to open Channels, a channel, the board List view and an epic's dialog
 at 1280 and 390 px, including one constrained CPU/network case. It rejects an
