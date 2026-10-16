@@ -8,6 +8,10 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:dependency-contracts": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:api-transport-contracts": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -112,6 +116,12 @@
     },
     "@nessie/worker#test:app-lifecycle": {
       "dependsOn": ["@nessie/runtime#build"],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:authority-callers": {
+      "dependsOn": ["^build"],
       "outputs": [],
       "cache": false,
       "env": ["DATABASE_URL", "TZ"]

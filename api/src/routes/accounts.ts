@@ -31,6 +31,7 @@ import type { RouteDeps } from './types.js'
 
 export type AccountRouteDeps = Pick<RouteDeps,
   | 'allowedCorsOrigins'
+  | 'encryptionKeyRing'
   | 'isJsonContentType'
   | 'listAccessibleProjectIds'
   | 'parseHeaderValue'

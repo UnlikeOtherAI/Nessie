@@ -12,7 +12,10 @@ import { isAgentStoreReviewer, type AgentStoreDeps } from '../authority.js'
 import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from '../catalogue/items.js'
 import { presentSubmissionListing, submissionAvatarPath } from '../catalogue/presenter.js'
 import { AgentStoreError } from '../errors.js'
-import { listDomainBackendOrganizationPeopleWithNames } from '../../notification-recipients.js'
+import {
+  listDomainBackendOrganizationPeopleWithNames,
+  resolveDomainBackendOrganizationName,
+} from '../../notification-recipients.js'
 import {
   FINDING_DECISION_SELECT,
   FINDING_ITEM_SELECT,
@@ -57,7 +60,7 @@ const SUBMISSION_SELECT = {
   counts: true,
   description: true,
   id: true,
-  listing: { select: { id: true, organization: { select: { id: true, name: true } }, slug: true, status: true } },
+  listing: { select: { id: true, organization: { select: { id: true } }, slug: true, status: true } },
   name: true,
   number: true,
   publishedAt: true,
@@ -105,6 +108,18 @@ const senderOf = (names: ReadonlyMap<string, string | null>, row: SubmissionRow)
   (row.submittedByUserId
     ? names.get(`${row.listing.organization.id}:${row.submittedByUserId}`) : undefined) ?? null
 
+const organizationNames = async (
+  prisma: PrismaClient,
+  rows: readonly SubmissionRow[],
+): Promise<Map<string, string | null>> => {
+  const ids = [...new Set(rows.map((row) => row.listing.organization.id))]
+  const names = await Promise.all(ids.map(async (organizationId) => [
+    organizationId,
+    await resolveDomainBackendOrganizationName(prisma, { organizationId }),
+  ] as const))
+  return new Map(names)
+}
+
 const keptCountOf = async (prisma: PrismaClient, row: SubmissionRow): Promise<number> => {
   const [items, decisions] = await Promise.all([
     prisma.agentListingItem.findMany({ select: FINDING_ITEM_SELECT, where: { versionId: row.id } }),
@@ -136,7 +151,9 @@ export const listSubmissions = async (
     prisma.agentListingVersion.count({ where: waitingWhere }),
     prisma.agentListingVersion.count({ where }),
   ])
-  const names = await senderNames(prisma, rows)
+  const [names, orgNames] = await Promise.all([
+    senderNames(prisma, rows), organizationNames(prisma, rows),
+  ])
   const submissions = await Promise.all(rows.map(async (row) => {
     const config = AgentSnapshotConfigSchema.parse(row.config)
     const decision = AgentStoreReviewDecisionSchema.safeParse(row.reviewDecision)
@@ -148,7 +165,7 @@ export const listSubmissions = async (
       keptFindings: await keptCountOf(prisma, row),
       name: row.name,
       number: row.number,
-      organizationName: row.listing.organization.name,
+      organizationName: orgNames.get(row.listing.organization.id) ?? null,
       publisherName: senderOf(names, row),
       role: row.role,
       submittedAt: submittedAtOf(row),
@@ -184,10 +201,11 @@ export const getSubmission = async (
     prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { versionId: row.id } }),
   ])
   const config = AgentSnapshotConfigSchema.parse(row.config)
-  const [lengths, apps, names] = await Promise.all([
+  const [lengths, apps, names, orgNames] = await Promise.all([
     loadItemLengths(prisma, items.map((item) => item.id)),
     deps.resolveAppNeeds(actor, config.apps),
     senderNames(prisma, [row]),
+    organizationNames(prisma, [row]),
   ])
   const viewer = { audience: row.audience, viewerUserId: null }
   return {
@@ -204,12 +222,16 @@ export const getSubmission = async (
         reviewedAt: row.reviewDecision === 'approve' && row.reviewedAt ? row.reviewedAt.toISOString() : null,
       },
       config,
-      listing: { id: row.listing.id, organizationName: row.listing.organization.name, slug: row.listing.slug,
-        status: row.listing.status },
+      listing: {
+        id: row.listing.id,
+        organizationName: orgNames.get(row.listing.organization.id) ?? null,
+        slug: row.listing.slug,
+        status: row.listing.status,
+      },
       version: row,
     }),
     number: row.number,
-    organizationName: row.listing.organization.name,
+    organizationName: orgNames.get(row.listing.organization.id) ?? null,
     publisherName: senderOf(names, row),
     status: row.status,
     submittedAt: submittedAtOf(row),

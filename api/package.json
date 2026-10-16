@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:dependency-contracts": "node --test --test-concurrency=1 --import tsx test/accounts-routes.test.ts test/mail-automation-settings.test.ts test/health-readiness.test.ts test/ops-health-rate-limit-windows.test.ts test/executor-management-reads.test.ts",
     "test:api-transport-contracts": "node --test --test-concurrency=1 --import tsx test/sse-stream-adapter.test.ts test/designer-service.test.ts test/newsletter-designer.test.ts test/auth-login-origin.test.ts test/local-auth-mode-gate.test.ts test/uoa-request-authorization.test.ts test/access-check-authorization.test.ts test/accounts-routes.test.ts",
     "test:request-failure-contracts": "node --test --test-concurrency=1 --import tsx test/error-handler.test.ts test/local-membership-mode-gate.test.ts test/agent-memories-routes.test.ts test/clients-question-bound-authority.test.ts test/linear-board-setup-routes-db.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/voice-device-credential.test.ts test/voice-credential-authority.test.ts test/voice-reply-authority.test.ts test/voice-enrolment-routes.test.ts test/uoa-request-authorization.test.ts",

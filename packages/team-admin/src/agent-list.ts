@@ -144,7 +144,9 @@ const mapAgentRecords = async (
     ...(scope.uoaIdentity ? { uoaIdentity: scope.uoaIdentity } : {}),
   })
   return rows.map((row) => mapAgentRecord(row,
-    row.ownerUserId ? owners.get(row.ownerUserId) : null))
+    row.ownerUserId
+      ? owners.get(row.ownerUserId) ?? { userId: row.ownerUserId, ownerState: 'unknown' }
+      : null))
 }
 
 export const listAgentsForUser = async (

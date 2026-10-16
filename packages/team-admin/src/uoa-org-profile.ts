@@ -3,9 +3,32 @@ import {
   requireSettings,
   rosterRequest,
   teamPath,
+  UoaRosterUnavailableError,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from './uoa-org-request.js'
+
+/** Read the hierarchy label from UOA for a backend-owned organization display. */
+export const readUoaOrganizationName = async (
+  externalOrgId: string,
+  deps: UoaRosterDeps = {},
+): Promise<string> => {
+  const payload = await rosterRequest(
+    requireSettings(),
+    orgPath({ externalOrgId }),
+    { method: 'GET' },
+    deps,
+  )
+  const record = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown>
+    : null
+  const id = typeof record?.id === 'string' ? record.id : null
+  const name = typeof record?.name === 'string' ? record.name.trim() : ''
+  if (id !== externalOrgId || name.length === 0) {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid organization profile.')
+  }
+  return name
+}
 
 /**
  * The organisation's own profile on UnlikeOtherAI's `/org/*` API.
