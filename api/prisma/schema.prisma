@@ -3437,6 +3437,7 @@ model RealtimeEvent {
   recipientUserId String?      @map("recipient_user_id") @db.Uuid
   eventType       String       @map("event_type")
   payload         Json         @db.JsonB
+  deliveryRouting Json?        @map("delivery_routing") @db.JsonB
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz()
   idempotencyKey  String?      @unique(map: "realtime_events_idempotency_key_key") @map("idempotency_key")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

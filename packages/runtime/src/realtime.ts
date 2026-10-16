@@ -42,6 +42,8 @@ export {
   type WsEventMessage,
 } from './realtime-publish.js'
 export { publishThreadStreamEvent, publishWsEvent } from './realtime-durable-publish.js'
+export { createRealtimeDeliveryRouting, parseRealtimeDeliveryRouting,
+  type RealtimeDeliveryRouting } from './realtime-delivery-routing.js'
 export { listRealtimeEventsAfterCursor, parseLastRealtimeEventId, parseRealtimeResumeCursor,
   type RealtimeReplayInput, type RealtimeResumeCursor } from './realtime-replay.js'
 

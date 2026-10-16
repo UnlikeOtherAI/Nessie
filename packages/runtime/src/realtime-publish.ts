@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg'
 import { SseEventSchema, type RealtimeGapData, type SseEvent, type WsScope } from '@nessie/schemas'
+import { parseRealtimeDeliveryRouting, type RealtimeDeliveryRouting } from './realtime-delivery-routing.js'
 
 export type ThreadStreamEventRow = {
   created_at: Date
@@ -170,11 +171,8 @@ export type RealtimeNotificationEnvelope =
         /** `realtime_events.id` of the row to re-read. */
         eventId: string
         /**
-         * Delivery scopes are not a column on `realtime_events` — only
-         * `channel_id` and `recipient_user_id` are, which cannot express an agent
-         * or dashboard scope — so they ride the notification even in the compact
-         * form. They are a handful of ids, orders of magnitude below the payload
-         * the compact form exists to leave behind.
+         * Preserve original scopes on the existing compact wire, including for
+         * old readers/writers that do not know the internal routing column.
          */
         scopes: WsScope[]
       }
@@ -270,6 +268,8 @@ export type RealtimeReplayEvent = {
   payload: unknown
   createdAt: Date
   recipientUserId: string | null
+  /** Internal original publication scopes; absent/NULL means replay is uncertain. */
+  deliveryRouting?: RealtimeDeliveryRouting | null
 }
 
 /**
@@ -299,6 +299,7 @@ export type RealtimeEventRow = {
   event_type: string
   payload: unknown
   created_at: Date
+  delivery_routing?: unknown
 }
 
 export const mapThreadStreamEvent = (row: ThreadStreamEventRow): ThreadStreamEvent => ({
@@ -319,6 +320,7 @@ export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent 
   payload: row.payload,
   createdAt: row.created_at,
   recipientUserId: row.recipient_user_id,
+  deliveryRouting: parseRealtimeDeliveryRouting(row.delivery_routing),
 })
 
 /**

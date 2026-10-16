@@ -48,19 +48,30 @@ export const listRealtimeEventsAfterCursor = async (
     return { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
   }
   type ReplayRow = Omit<RealtimeEventRow, 'id'> & { cursor_valid: boolean; id: string | null }
+  // Candidate routing is a superset, never authorization. Secondary original
+  // recipients/channels must be resumable too; the old first-scope columns
+  // cannot represent every legitimate live recipient. The API rechecks the
+  // full original set through the canonical delivery owner before writing.
+  const audience = `(channel_id = ANY($3::uuid[]) OR recipient_user_id = $4 OR EXISTS (
+    SELECT 1 FROM jsonb_array_elements(CASE
+      WHEN delivery_routing->>'version' = '1' AND jsonb_typeof(delivery_routing->'scopes') = 'array'
+      THEN delivery_routing->'scopes' ELSE '[]'::jsonb END) scope
+    WHERE (scope->>'kind' = 'channel' AND scope->>'channelId' = ANY($3::text[]))
+      OR (scope->>'kind' = 'user' AND scope->>'organizationId' = $1::text AND scope->>'userId' = $4::text)
+  ))`
   const result = await pool.query<ReplayRow>(`
     WITH cursor_state AS (
       SELECT $2::bigint = 0 OR EXISTS (
         SELECT 1 FROM realtime_events
         WHERE id = $2 AND organization_id = $1
-          AND (channel_id = ANY($3::uuid[]) OR recipient_user_id = $4)
+          AND ${audience}
           AND created_at >= statement_timestamp() - make_interval(secs => $6)
       ) AS valid
     ), page AS (
-      SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+      SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at, delivery_routing
       FROM realtime_events, cursor_state
       WHERE cursor_state.valid AND organization_id = $1 AND id > $2
-        AND (channel_id = ANY($3::uuid[]) OR recipient_user_id = $4)
+        AND ${audience}
       ORDER BY id ASC LIMIT $5
     )
     SELECT cursor_state.valid AS cursor_valid, page.*

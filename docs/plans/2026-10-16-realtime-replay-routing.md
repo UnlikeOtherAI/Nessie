@@ -1,8 +1,8 @@
 # Replay authorization: review proposal
 
-This is an unimplemented PERF-07 design, separate from the expiry/reset source
-checkpoint `13875b391`. Root review is required before adding a column or
-changing publication/replay authorization. It is not a board delta protocol.
+This PERF-07 design was admitted for source implementation after review. The
+additive routing column and runtime writer/reader are implemented; execution
+and API delivery integration remain pending. It is not a board delta protocol.
 
 ## Existing behavior and the concrete failure
 
@@ -51,7 +51,7 @@ serializes at most one catch-up read, and reconciles existing zero-position
 connections. These source repairs are unexecuted; they do not close the routing
 or reducer-owned active-call recovery questions.
 
-## Minimal column option, if admitted
+## Admitted minimal column
 
 Add one nullable `realtime_events.delivery_routing JSONB` column without a
 default, backfill, index, new table or revision counter. Its internal descriptor
@@ -85,7 +85,10 @@ Migration is additive and immutable once committed, following
 Roll forward by deploying the column before any reader/writer uses it; old
 writers continue producing NULL safely during a rolling overlap. Existing
 explicit queries remain valid. Any later repair is a new migration, never an
-edit to the committed one. No migration is written or executed before admission.
+edit to the committed one. Migration
+`20261016211500_realtime_original_delivery_routing` uses an explicit transaction
+and a 5-second lock timeout. It has not been executed. Lock cost,
+catalog-only behavior and old/new writer tests require real PostgreSQL proof.
 
 ## Common delivery seam and verification obligations
 
