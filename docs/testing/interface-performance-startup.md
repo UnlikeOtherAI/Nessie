@@ -170,6 +170,17 @@ served entry asset SHA256 values before and after, and retain that provenance:
 node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --build-manifest ABSOLUTE_BUILD_DIRECTORY/bundle.json --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
 ```
 
+The seven cold locale cells also record the first controlled picker/title DOM
+commits and compare every initial observation with `auth.json` from the named
+built product revision. The runner supplies that revision separately for each
+baseline/candidate preparation. The existing native journey asserts its first
+Czech publication before exercising all seven explicit picker selections. It
+retains the initial surface observation before those deliberate changes.
+These observers measure DOM commits, not paint; they add no quiet wait and
+do not replace the existing readiness, raw-key, script-transfer or native
+selection assertions. An older frozen product reads its own expected copy;
+any failure remains in the original run rather than being waived for baseline.
+
 The separate country control runs six cases at both widths. It accepts
 `--case stored` or `--viewport desktop` for a narrow calibration:
 

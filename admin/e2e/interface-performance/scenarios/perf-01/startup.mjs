@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { createReadCacheFixtures } from '../../../read-cache/fixtures.mjs'
 import { channels, installBaselineFixture } from '../perf-00/baseline-fixture.mjs'
-import { adminMode } from '../../../navigation/lib/config.mjs'
+import { adminMode, REPO_ROOT } from '../../../navigation/lib/config.mjs'
 
 export const languages = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
 const signedOutConsoleErrors = [...(adminMode() === 'dev' ? ['/api/auth/me'] : []),
@@ -27,9 +28,25 @@ export const observeScripts = (page, fixture) => {
   return fixture
 }
 
-export const startupMetrics = async ({ fixture, result }) => {
+const firstLanguageCommit = async (page, fixture) => {
+  const trace = await page.evaluate(() => ({ commits: window.__performanceInitialLanguage,
+    native: window.__performanceLocaleMessages?.filter(message => message.type === 'nessie:locale') ?? [] }))
+  assert.ok(trace.commits.length > 0, 'The first controlled language surface was observed')
+  assert.ok(trace.commits.every(commit => commit.value === fixture.language
+    && commit.heading === fixture.expectedInitialTitle && commit.htmlLanguage === fixture.language),
+  'Every initial picker/title commit uses the product-pinned selected language')
+  if (fixture.native) assert.equal(trace.native[0]?.language, fixture.language, 'The first native publication is correct')
+  return { productRevision: fixture.productRevision, expectedLanguage: fixture.language,
+    expectedTitle: fixture.expectedInitialTitle, commits: trace.commits, firstNative: trace.native[0] ?? null,
+    method: 'MutationObserver DOM commits before explicit language interaction; not a paint timestamp.' }
+}
+
+export const startupMetrics = async ({ page, fixture, result }) => {
   if (fixture.signedOut) assert.deepEqual(result.requestRecords.filter((row) => row.status === 401)
     .map((row) => row.url), signedOutConsoleErrors.map((row) => row.url), 'Only the deliberately signed-out auth reads fail')
+  if (fixture.expectedInitialTitle) {
+    result.firstLanguageCommit = fixture.firstLanguageCommit ?? await firstLanguageCommit(page, fixture)
+  }
   if (!fixture.scripts) return
   await Promise.all(fixture.scriptReads)
   const requested = new Set(result.requestRecords.filter((row) => row.category === 'script'
@@ -46,11 +63,12 @@ export const startupMetrics = async ({ fixture, result }) => {
     method: 'All script requests begun before exact content readiness; response bodies gzip level9 after measurement.' }
 }
 
-export const anonymous = async (context, { language = 'en-GB', interfaceLanguages = [language], native = false } = {}) => {
+export const anonymous = async (context, { language = 'en-GB', interfaceLanguages = [language], native = false,
+  observeFirstCommit = false } = {}) => {
   const shell = createReadCacheFixtures()
-  const fixture = { shell, language, signedOut: true, authRestorationResponse: null }
+  const fixture = { shell, language, native, signedOut: true, authRestorationResponse: null }
   context.on('response', (response) => { if (signedOutResponse(response)) fixture.authRestorationResponse = response })
-  await context.addInitScript(({ language, interfaceLanguages, native }) => {
+  await context.addInitScript(({ language, interfaceLanguages, native, observeFirstCommit }) => {
     if (language) localStorage.setItem('nessie.language', language)
     Object.defineProperty(navigator, 'languages', { configurable: true, value: interfaceLanguages })
     Object.defineProperty(navigator, 'language', { configurable: true, value: interfaceLanguages[0] ?? 'nl-NL' })
@@ -60,7 +78,24 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
         postMessage: (message) => window.__performanceLocaleMessages.push(JSON.parse(message)),
       }
     }
-  }, { language, interfaceLanguages, native })
+    if (observeFirstCommit) {
+      const commits = []
+      window.__performanceInitialLanguage = commits
+      const observe = () => {
+        const select = [...document.querySelectorAll('select')]
+          .find(node => node.querySelector('option[value="en-GB"]'))
+        if (!select) return
+        const commit = { atMs: performance.now(), value: select.value,
+          heading: document.querySelector('h1')?.textContent ?? null, htmlLanguage: document.documentElement.lang }
+        const previous = commits.at(-1)
+        if (commit.value !== previous?.value || commit.heading !== previous?.heading
+          || commit.htmlLanguage !== previous?.htmlLanguage) commits.push(commit)
+      }
+      new MutationObserver(observe).observe(document, { childList: true, subtree: true, attributes: true,
+        attributeFilter: ['lang', 'selected'] })
+      document.addEventListener('change', observe, true)
+    }
+  }, { language, interfaceLanguages, native, observeFirstCommit })
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/providers') return route.fulfill({ json: { data: [] } })
@@ -70,6 +105,17 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
     return shell.respond(route)
   })
   return fixture
+}
+
+const selectedLanguageFixture = async ({ context, productRevision }, language, native = false) => {
+  assert.match(productRevision ?? '', /^[a-f0-9]{40}$/, 'First-language copy needs the actual built product revision')
+  const path = `admin/src/i18n/locales/${language}/auth.json`
+  const copy = JSON.parse(execFileSync('git', ['show', `${productRevision}:${path}`], {
+    cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true,
+  }))
+  assert.equal(typeof copy.surface.title, 'string')
+  return { ...await anonymous(context, { language, native, observeFirstCommit: true }),
+    productRevision, expectedInitialTitle: copy.surface.title }
 }
 
 const scenario = (id, description, prepare, run, finalize = startupMetrics, expectedConsoleErrors = []) => ({
@@ -94,7 +140,7 @@ export const scenarios = [
       await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
     }),
   ...languages.map((language) => scenario(`locale-${language.toLowerCase()}`, `Cold sign-in with selected ${language} catalog`,
-    async ({ context, page }) => observeScripts(page, await anonymous(context, { language })),
+    async (input) => observeScripts(input.page, await selectedLanguageFixture(input, language)),
     async ({ page, baseURL }) => {
       await go(page, baseURL, '/login')
       await picker(page).waitFor()
@@ -103,12 +149,13 @@ export const scenarios = [
       assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)|messageFeed\.today/)
     }, startupMetrics, signedOutConsoleErrors)),
   scenario('native-language', 'The existing native bridge receives the selected sign-in language',
-    ({ context }) => anonymous(context, { language: 'cs', native: true }),
-    async ({ page, baseURL }) => {
+    (input) => selectedLanguageFixture(input, 'cs', true),
+    async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, '/login')
       await picker(page).waitFor()
       await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
         (message) => message.type === 'nessie:locale' && message.language === 'cs'))
+      fixture.firstLanguageCommit = await firstLanguageCommit(page, fixture)
       for (const language of languages) {
         const before = await page.evaluate(() => window.__performanceLocaleMessages.length)
         await picker(page).selectOption(language)
