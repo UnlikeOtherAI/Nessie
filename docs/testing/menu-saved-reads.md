@@ -44,6 +44,12 @@ keys/envelopes, first-page continuations, scope changes, denial, storage limits,
 mutation fencing, migration and write counts. Unchanged projection writes are
 deduplicated; a successful refresh renews the age at half the maximum lifetime.
 The UI gate covers StrictMode hydration and real generation retirement.
+Task transition rollback captures only arrays it actually patches, with the
+exact query and its installed data update counter. Refusals, query replacement
+and newer successful reads outrank that receipt, including deeply equal reads
+whose data object React Query structurally shares. Untouched board/card
+envelopes never become rollback snapshots. Ordinary failed transitions still
+roll back their own unchanged optimistic arrays.
 
 ## Verification ledger
 

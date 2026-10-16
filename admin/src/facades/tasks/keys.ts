@@ -5,9 +5,8 @@
 
 export const taskKeys = {
   all: ['tasks'] as const,
-  // Deliberately NOT nested (see the header). `optimisticPatch` in the tasks
-  // facade sweeps every cache entry under `['tasks']` as `TaskRecord[]` and
-  // writes a patched array back; the assignee list is `AssignableUser[]`, so
+  // Deliberately NOT nested (see the header). The optimistic task-status patch
+  // sweeps task arrays under `['tasks']`; the assignee list is `AssignableUser[]`, so
   // nesting it would hand that sweep a foreign shape and cancel its fetch on
   // every drag.
   assignees: ['task-assignees'] as const,

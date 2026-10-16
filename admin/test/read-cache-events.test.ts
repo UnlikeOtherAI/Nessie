@@ -3,6 +3,8 @@ import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { agentKeys } from '../src/facades/agents/keys'
 import { projectKeys } from '../src/facades/projects/keys'
+import { taskKeys } from '../src/facades/tasks/keys'
+import { patchOptimisticTaskStatus, rollbackOptimisticTaskStatus } from '../src/facades/tasks/optimistic-task-status'
 import { deniedReadFamilies, projectCachedRead } from '../src/providers/read-cache-policy'
 import {
   createReadQueryCache, purgeLegacyReadSnapshots, READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_VERSION,
@@ -12,6 +14,11 @@ const NOW = 1_800_000_000_000
 const product = { id: '11111111-1111-4111-8111-111111111111', name: 'Delivery',
   organizationId: '22222222-2222-4222-8222-222222222222', avatarEmoji: null,
   avatarAttachmentId: null, memberCount: 1, createdAt: '2026-10-16T12:00:00.000Z' }
+const card = { id: product.id, organizationId: product.organizationId, projectId: product.id, boardId: product.id,
+  iterationId: null, parentTaskId: null, type: null, status: 'inbox', priority: 'medium', dueDate: null,
+  archivedAt: null, title: 'Saved transition ticket', assigneeUserId: null, assigneeAgentId: null, ownerUserId: null,
+  labels: [], commentCount: 0, attachmentCount: 0, createdAt: product.createdAt, updatedAt: product.createdAt,
+  columnId: product.id, position: 0 }
 const harness = () => {
   const values = new Map<string, string>()
   let writes = 0
@@ -191,4 +198,78 @@ test('legacy unscoped and every team file are purged without deleting other loca
     removeItem: (key: string) => { values.delete(key) },
   } as Storage)
   assert.deepEqual([...values.keys()], ['nessie.admin.token', 'nessie.draft:one'])
+})
+
+test('task rollback owns only patched arrays and yields to newer deeply-equal successes or query replacements', async () => {
+  const client = new QueryClient()
+  const key = taskKeys.forProject(product.id)
+  const original = [{ id: card.id, status: 'inbox' }]
+  try {
+    client.setQueryData(key, original)
+    client.setQueryData(taskKeys.forBoard(product.id, product.id), { tasks: [card] })
+    client.setQueryData(taskKeys.boardCards(product.id, product.id), { tasks: [card] })
+    const ordinary = patchOptimisticTaskStatus(client, card.id, 'done')
+    assert.equal(ordinary.length, 1, 'untouched board/card objects never become rollback snapshots')
+    rollbackOptimisticTaskStatus(client, ordinary)
+    assert.deepEqual(client.getQueryData(key), original, 'ordinary failed mutations still roll back')
+    const pending = patchOptimisticTaskStatus(client, card.id, 'done')
+    const optimistic = client.getQueryData(key)
+    await client.fetchQuery({ queryKey: key, queryFn: async () => [{ id: card.id, status: 'done' }] })
+    assert.equal(client.getQueryData(key), optimistic, 'structural sharing deliberately keeps data identity')
+    rollbackOptimisticTaskStatus(client, pending)
+    assert.deepEqual(client.getQueryData(key), [{ id: card.id, status: 'done' }], 'a newer success wins')
+    const replaced = patchOptimisticTaskStatus(client, card.id, 'review')
+    client.removeQueries({ queryKey: key, exact: true })
+    client.setQueryData(key, [{ id: card.id, status: 'review' }])
+    rollbackOptimisticTaskStatus(client, replaced)
+    assert.deepEqual(client.getQueryData(key), [{ id: card.id, status: 'review' }], 'a replacement query wins')
+  } finally { client.clear() }
+})
+
+test('a real failed transition callback cannot revive refused board/card snapshots during settlement or reload', async () => {
+  for (const status of [403, 404]) {
+    const h = harness()
+    const fullKey = taskKeys.forBoard(product.id, product.id)
+    const cardsKey = taskKeys.boardCards(product.id, product.id)
+    let rejectMutation!: (error: Error) => void
+    try {
+      const envelope = { tasks: [card], truncated: false, epics: [] }
+      h.client.setQueryData(fullKey, envelope, { updatedAt: NOW })
+      h.client.setQueryData(cardsKey, envelope, { updatedAt: NOW })
+      h.client.setQueryData(taskKeys.forProject(product.id), [card], { updatedAt: NOW })
+      h.cache.flush()
+      assert(h.values.get(READ_CACHE_KEY)?.includes(card.title))
+      const mutation = h.client.getMutationCache().build(h.client, {
+        mutationFn: () => new Promise<never>((_resolve, reject) => { rejectMutation = reject }),
+        onMutate: () => patchOptimisticTaskStatus(h.client, card.id, 'done'),
+        onError: (_error, _input, receipts) => rollbackOptimisticTaskStatus(h.client, receipts ?? []),
+        onSettled: () => h.client.invalidateQueries({ queryKey: taskKeys.all }),
+      })
+      const pending = mutation.execute(undefined).catch(() => undefined)
+      while (!rejectMutation) await Promise.resolve()
+      await assert.rejects(h.client.fetchQuery({ queryKey: fullKey,
+        queryFn: async () => { throw Object.assign(new Error('Refused'), { status }) } }))
+      rejectMutation(new Error('Transition rejected')); await pending
+      let rejectRead!: (error: Error) => void
+      const refresh = h.client.fetchQuery({ queryKey: fullKey,
+        queryFn: () => new Promise<never>((_resolve, reject) => { rejectRead = reject }) })
+      const failedRefresh = assert.rejects(refresh)
+      while (!rejectRead) await Promise.resolve()
+      h.cache.flush()
+      assert.equal(h.client.getQueryData(cardsKey), undefined, 'held settlement refresh cannot revive saved cards')
+      assert(!h.values.get(READ_CACHE_KEY)?.includes(card.title))
+      rejectRead(Object.assign(new Error('Unavailable'), { status: 503 })); await failedRefresh
+      h.cache.flush()
+      for (const key of [fullKey, cardsKey, taskKeys.forProject(product.id)]) {
+        assert.equal(h.client.getQueryData(key), undefined, 'mutation settlement cannot restore refused content')
+      }
+      assert(!h.values.get(READ_CACHE_KEY)?.includes(card.title))
+      const immediate = new QueryClient()
+      const restored = createReadQueryCache({ queryClient: immediate, storage: () => h.storage,
+        project: projectCachedRead, now: () => NOW })
+      restored.activate('opaque-authority')
+      assert.equal(immediate.getQueryData(cardsKey), undefined, 'immediate reload also stays empty')
+      restored.stop(); immediate.clear()
+    } finally { h.cache.stop(); h.client.clear() }
+  }
 })
