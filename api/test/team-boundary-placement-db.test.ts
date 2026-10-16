@@ -42,9 +42,9 @@ const seed = async (prisma: PrismaClient) => {
     data: [memberA!, memberB!].map((user) => ({ organizationId: organization.id, role: 'member' as const, userId: user.id })),
   })
   const team = async (name: string, userId: string) => {
-    const anchor = await prisma.project.create({ data: { name: `${name} ${suffix}`, organizationId: organization.id } })
+    const anchor = await prisma.project.create({ data: { name: null, organizationId: organization.id } })
     const row = await prisma.team.create({
-      data: { externalTeamId: `uoa-${name}-${suffix}`, name: `${name} ${suffix}`, projectId: anchor.id },
+      data: { externalTeamId: `uoa-${name}-${suffix}`, name: null, projectId: anchor.id },
     })
     await prisma.project.update({ where: { id: anchor.id }, data: { teamId: row.id } })
     await prisma.teamMember.create({ data: { teamId: row.id, userId } })

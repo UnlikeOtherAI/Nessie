@@ -753,7 +753,6 @@ export const registerTeamProvisioningRoutes = (
         await materializeOrganizationWideTeam(prisma, {
           externalOrgId: created.externalOrgId,
           externalTeamId: created.externalTeamId,
-          name: body.name,
           organizationId: actorContext.tenant.organizationId,
         })
       }

@@ -59,13 +59,11 @@ type LocalTeam = {
   externalTeamId: string
   id: string
   name: string
-  organizationName?: string
 }
 
 type TeamQuery = {
   where: {
     externalTeamId?: { in?: string[]; not?: null }
-    members: { some: { userId: string } }
   }
 }
 
@@ -86,20 +84,14 @@ const makePrisma = (localTeams: LocalTeam[] = []) => ({
   organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-active' }) },
   team: {
     findMany: async ({ where }: TeamQuery) => {
-      assert.equal(where.members.some.userId, userId)
-      // Two callers share this model: the avatar relay resolves local ids for
-      // named external teams, the degraded fallback lists every locally
-      // materialized UOA team this person belongs to.
+      assert.equal('members' in where, false)
+      // The verified UOA directory is the source; this lookup only adds a
+      // local avatar route when Nessie has a matching stable team reference.
       const externalIds = where.externalTeamId?.in
       const teams = externalIds
         ? localTeams.filter((team) => externalIds.includes(team.externalTeamId))
-        : localTeams
-      return teams.map((team) => ({
-        ...team,
-        project: {
-          organization: { name: team.organizationName ?? 'Mirrored organization' },
-        },
-      }))
+        : []
+      return teams
     },
   },
   user: { update: async () => user },
@@ -165,8 +157,7 @@ test('a cached directory is served without touching the account link', async () 
     externalOrgId: 'uoa-org-active',
     externalTeamId: 'uoa-team-active',
     id: teamId,
-    name: 'Local mirror of the active team',
-    organizationName: 'Active org',
+    name: 'Team uoa-team',
   }])
 
   const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyIdentityDirectory)
@@ -197,6 +188,19 @@ test('a cached directory is served without touching the account link', async () 
     teamName: 'Invited team',
     invitedBy: 'Grace Hopper',
   }])
+  clearUoaTeamDirectoryCache()
+})
+
+test('a cold cache never reconstructs UOA hierarchy from local membership rows', async () => {
+  clearUoaTeamDirectoryCache()
+  const prisma = makePrisma([{
+    externalOrgId: 'uoa-org-active',
+    externalTeamId: 'uoa-team-active',
+    id: teamId,
+    name: 'Local projection',
+  }])
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyIdentityDirectory)
+  assert.equal(me.uoaTeams, undefined)
   clearUoaTeamDirectoryCache()
 })
 

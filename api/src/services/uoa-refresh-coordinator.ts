@@ -2,9 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { UoaRefreshBindingError } from './refresh-token-uoa.js'
-import { syncExternalOrganizationNames } from './external-organization.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
-import { syncExternalTeamNames } from './team-target.js'
 import { advanceUoaLocalSessionBindingInTransaction } from './uoa-session-context.js'
 import { syncUoaDirectoryAfterSessionCommit } from './uoa-session-context.js'
 import {
@@ -111,15 +109,6 @@ export const createUoaRefreshCallbacks = (
       throw new UoaRefreshBindingError(
         'UnlikeOtherAI did not return the bound session team.',
       )
-    }
-    // Same doctrine for `Organization.name`: a non-authoritative mirror of
-    // UOA's `orgName` (per-UOA-org model), refreshed where the verified
-    // directory arrives — never allowed to break session renewal.
-    try {
-      await syncExternalOrganizationNames(prisma, refreshed.teamDirectory?.entries)
-      await syncExternalTeamNames(prisma, refreshed.teamDirectory?.entries)
-    } catch {
-      // Intentionally ignored — see above.
     }
     return {
       accessToken: refreshed.accessToken,

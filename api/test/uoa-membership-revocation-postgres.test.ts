@@ -48,7 +48,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const externalOrgId = `uoa-org-${suffix}`
   const boundOrg = await prisma.organization.create({
-    data: { name: `bound-${suffix}`, externalOrgId },
+    data: { name: null, externalOrgId },
   })
   const unboundOrg = await prisma.organization.create({
     data: { name: `unbound-${suffix}` },
@@ -58,14 +58,14 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   // Project.teamId. Team B's old project now belongs canonically to team A: a
   // transitional Team.projectId must not make team B claim it.
   const legacyProject = await prisma.project.create({
-    data: { name: `a-${suffix}`, organizationId: boundOrg.id },
+    data: { name: null, organizationId: boundOrg.id },
   })
   const unboundProject = await prisma.project.create({
     data: { name: `u-${suffix}`, organizationId: unboundOrg.id },
   })
   const teamA = await prisma.team.create({
     data: {
-      name: `team-a-${suffix}`,
+      name: null,
       projectId: legacyProject.id,
       externalOrgId,
       externalTeamId: `uoa-team-a-${suffix}`,
@@ -77,7 +77,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     })))
   const teamB = await prisma.team.create({
     data: {
-      name: `team-b-${suffix}`,
+      name: null,
       projectId: canonicalProjects[0]!.id,
       externalOrgId,
       externalTeamId: `uoa-team-b-${suffix}`,
@@ -210,10 +210,13 @@ dbTest('canonical ownership reaches every project and excludes a conflicting leg
     const memberships = await loadUserMemberships(prisma, seeded.userId)
     const bound = memberships.find((membership) => membership.organizationId === seeded.boundOrgId)
     assert.ok(bound)
+    assert.equal(bound.organizationName, null, 'bound organization labels never come from local rows')
 
     for (const projectId of seeded.canonicalProjectIds) {
       const project = bound.projects.find((candidate) => candidate.projectId === projectId)
       assert.ok(project, `project ${projectId} is visible`)
+      assert.ok(project.teams.every((team) => team.teamName === null),
+        'bound team labels never come from local rows')
       assert.deepEqual(
         project.teams.map((team) => team.teamId),
         [seeded.teamAId],

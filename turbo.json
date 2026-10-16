@@ -12,6 +12,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/team-admin#test:uoa-team-directory": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:app-recovery-delivery": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -331,7 +335,7 @@
     "@nessie/api#test:uoa-organization-principal-migration": {
       "cache": false,
       "outputs": [],
-      "env": ["NESSIE_TEST_EMPTY_DATABASE_URL"]
+      "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]
     },
     "test:billing-statement": {
       "dependsOn": ["^build"],

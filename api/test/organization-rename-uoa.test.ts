@@ -8,6 +8,10 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
 import { registerOrganizationRoutes } from '../src/routes/organizations.js'
+import {
+  clearUoaTeamDirectoryCache,
+  rememberUoaTeamDirectory,
+} from '../src/services/uoa-directory-cache.js'
 
 /**
  * Renaming a UOA-bound organisation is a write to UnlikeOtherAI, not to the
@@ -97,6 +101,7 @@ const makeApp = (options: {
         options.teamLinked === false
           ? { externalOrgId: null, externalTeamId: null }
           : { externalOrgId, externalTeamId: externalTeamId },
+      findMany: async () => [],
     },
   } as unknown as PrismaClient
 
@@ -146,6 +151,16 @@ const makeApp = (options: {
       // The egress is IP-pinned; stub DNS so the pinned transport still runs.
       resolveHost: async () => ['93.184.216.34'],
     },
+    {
+      fetchImpl: (async () => (options.uoaContextResponse ?? (() => json({
+        ok: true,
+        org: {
+          org_id: externalOrgId,
+          team_directory: [{ orgId: externalOrgId, teamId: externalTeamId, name: 'Design', orgName: 'UnlikeOtherAI' }],
+        },
+      })))()) as PinnedFetch,
+      resolveHost: async () => ['93.184.216.34'],
+    },
   )
   return { app, calls, updates }
 }
@@ -153,8 +168,13 @@ const makeApp = (options: {
 const rename = (app: ReturnType<typeof makeApp>['app'], name = 'UnlikeOtherAI') =>
   app.inject({ method: 'PATCH', url: '/api/organizations/current', payload: { name } })
 
-test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async () => {
+test('renaming a UOA-bound organisation writes only to UOA and refreshes its verified cache', async () => {
   await withUoaEnv(async () => {
+    clearUoaTeamDirectoryCache()
+    rememberUoaTeamDirectory(userId, {
+      entries: [{ organizationId: externalOrgId, teamId: externalTeamId, label: 'Design', orgName: 'Old Name' }],
+      pendingInvites: undefined,
+    })
     const { app, calls, updates } = makeApp({ externalOrgId })
     const response = await rename(app)
 
@@ -168,10 +188,13 @@ test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async ()
     // UOA authorizes the person, not the tenant: the call carries the signed
     // subject assertion, never a spendable access token.
     assert.ok(calls[1]?.subjectAssertion)
-    // The mirror is written from UOA's echoed record, so the two agree by
-    // construction rather than by both being told the same string.
-    assert.deepEqual(updates, [{ name: 'UnlikeOtherAI' }])
+    assert.deepEqual(updates, [], 'a UOA name is never copied into Organization.name')
+    assert.equal(response.json().data.name, 'UnlikeOtherAI')
     assert.equal(response.json().data.nameManagedExternally, true)
+    const current = await app.inject({ method: 'GET', url: '/api/organizations/current' })
+    assert.equal(current.json().data.name, 'UnlikeOtherAI', 'the accepted name updates the bounded UOA directory')
+    clearUoaTeamDirectoryCache()
+    await app.close()
   })
 })
 
@@ -256,6 +279,7 @@ test('a UOA member cannot rename an organisation even if the local projection sa
 
 test('the current-organisation response distinguishes UOA denial from an outage', async () => {
   await withUoaEnv(async () => {
+    clearUoaTeamDirectoryCache()
     const forbidden = makeApp({ externalOrgId, orgRole: 'member' })
     const unavailable = makeApp({
       externalOrgId,
@@ -270,9 +294,12 @@ test('the current-organisation response distinguishes UOA denial from an outage'
       assert.equal(forbiddenResponse.json().data.administration.status, 'forbidden')
       assert.equal(unavailableResponse.statusCode, 200)
       assert.equal(unavailableResponse.json().data.administration.status, 'unavailable')
+      assert.equal(unavailableResponse.json().data.name, null,
+        'an unavailable UOA directory does not fall back to the stored hierarchy label')
     } finally {
       await forbidden.app.close()
       await unavailable.app.close()
+      clearUoaTeamDirectoryCache()
     }
   })
 })

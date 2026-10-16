@@ -1656,11 +1656,9 @@ model Organization {
   commsMetaConnectSessions CommsMetaConnectSession[]
   commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
-  // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
-  // the team directory carries it, placeholder
-  // `Organisation ${externalOrgId.slice(0, 8)}` at first provisioning.
-  name                                  String
+  // Null for a UOA-bound organization. Its name is resolved through the live
+  // UOA directory, never stored on this stable binding row.
+  name                                  String?
   // Stable UnlikeOtherAI organisation id this Organization mirrors 1:1.
   // Null = a local-mode organization (bootstrap / no-SSO installs, and the
   // generic-OIDC shared organization).
@@ -2064,7 +2062,9 @@ model OrganizationPrincipal {
 model Project {
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
+  // Nullable for the bound-team anchor project, whose label is UOA-owned.
+  // Genuine Nessie project names remain product-owned data.
+  name                     String?
   // A project can show one member-chosen identity in the sidebar: either an
   // emoji or a cropped image attachment. The update route keeps them mutually
   // exclusive so the display never needs a precedence rule.
@@ -2933,7 +2933,9 @@ model Team {
   commsTranslationPolicy CommsTranslationPolicy?
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
+  // Null for a UOA-bound team. Its name is resolved through the live UOA
+  // directory, never stored on this stable binding row.
+  name                     String?
   projectId                String                    @map("project_id") @db.Uuid
   systemManaged            Boolean                   @default(false) @map("system_managed")
   callProvider             String                    @default("google_meet") @map("call_provider")
@@ -4091,8 +4093,8 @@ model Agent {
   organization                   Organization?                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // NoAction, not the Prisma default SetNull: on a COMPOSITE foreign key
   // SET NULL blanks every referencing column, which would wipe the agent's
-  // organizationId along with its owner. organization_members rows are never
-  // deleted (deactivation is a reversible flag), so this never fires.
+  // organizationId along with its owner. Attribution survives membership
+  // removal, so this relation must remain stable after UOA revokes access.
   ownerPrincipal                 OrganizationPrincipal?           @relation("AgentOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
   /// SetNull, not Cascade: disconnecting a subscription must never delete the
   /// agent. The run-time gate then fails closed on the dangling selection and

@@ -25,6 +25,8 @@ import {
 } from '../contracts/inference-model-catalog.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { renameCachedUoaTeam } from '../services/uoa-directory-cache.js'
+import { loadUoaTeamDirectory } from '../services/auth.js'
+import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import {
   updateUoaTeamIdentity,
   resolveUoaRosterTeam,
@@ -34,7 +36,6 @@ import {
   withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
-import { mirrorExternalTeamName } from '../services/team-target.js'
 import {
   TeamModelCatalogError,
   listTeamModelCatalog,
@@ -46,19 +47,19 @@ import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * Renaming a team whose name UOA owns is a write to UOA, not to the local
- * mirror.
+ * Renaming a bound team relays the mutation to UOA and returns its accepted
+ * label; Nessie does not persist that UOA-owned name.
  *
  * A UOA team maps 1:1 onto a Team and UOA is the authority for its name;
- * `Team.name` (and the fabricated Project beside it) is a non-authoritative
- * mirror that `syncExternalTeamNames` heals from UOA's verified directory.
+ * the local Team and anchor Project names stay null and are hydrated from the
+ * live provider directory.
  * A local-only write would be the second copy of the org structure the SSO
  * invariant forbids, and the next roster read would revert it — which is why
  * this route used to answer `409 TEAM_NAME_OWNED_BY_IDP` and send people to
  * UOA's own admin to rename their team. It now relays instead: UOA stays
- * the authority, and the local mirror is written from the record UOA echoes,
- * so the two agree by construction. A refusal or an outage upstream changes
- * nothing locally. A local install with no IdP (`externalTeamId` null)
+ * the authority, and the echoed name is returned to the caller and the bounded
+ * in-memory directory cache only. A refusal or outage changes nothing locally.
+ * A local install with no IdP (`externalTeamId` null)
  * owns its own names and still writes directly.
  */
 const RenameTeamBodySchema = z.object({
@@ -107,6 +108,7 @@ export const registerTeamRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
+  directoryDeps: UoaDirectoryRefreshDeps = {},
 ): void => {
   const {
     prisma,
@@ -197,11 +199,18 @@ export const registerTeamRoutes = (
     if (!actorContext) return reply
 
     const query = request.query as { projectId?: string }
+    const directory = await loadUoaTeamDirectory(prisma, actorContext.actor.actorId, {
+      identity: actorContext.actionContext.uoaIdentity,
+      organizationId: actorContext.tenant.organizationId,
+      providerType: actorContext.actionContext.uoaIdentity ? 'uoa' : 'local',
+    }, directoryDeps)
+    const externalTeamLabels = new Map((directory.uoaTeams ?? []).map((entry) => [entry.teamId, entry.label]))
     // The shared reader, so the `project_list` tool resolves a team name to the
     // same ids this page shows. Provider *availability* is a deployment fact the
     // API owns, so it is decorated here rather than baked into the record.
     const teams = await listTeamsForOrganization(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      externalTeamLabels,
       ...(query.projectId ? { projectIds: [query.projectId] } : {}),
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
@@ -372,7 +381,8 @@ export const registerTeamRoutes = (
       return reply
     }
 
-    // UOA first, then the mirror: see the note on RenameTeamBodySchema. A
+    // UOA first, then return its accepted name without persisting it locally.
+    // See the note on RenameTeamBodySchema. A
     // local-mode team resolves to the requested name with no upstream call.
     const stored = team.externalTeamId
       ? await renameOnUnlikeOtherAI(request, reply, {
@@ -387,10 +397,7 @@ export const registerTeamRoutes = (
     if (stored === null) return reply
 
     if (team.externalTeamId) {
-      // Both rows carry the team label, so heal them exactly as the
-      // directory sync would rather than leaving the Project on the old name.
-      await mirrorExternalTeamName(prisma, team.externalTeamId, stored.name)
-      // The switcher reads its labels from the cached UOA directory, so a
+      // The switcher reads its labels from the bounded UOA directory cache, so a
       // rename that did not reach it would show the old name until the next
       // rotation — the team a person renamed while looking at it.
       renameCachedUoaTeam(

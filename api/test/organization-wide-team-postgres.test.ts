@@ -338,7 +338,7 @@ dbTest('somebody added to the organisation later is in it; somebody removed from
 const seedBoundOrganization = async (prisma: PrismaClient) => {
   const externalOrgId = `uoa-org-${randomUUID()}`
   const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `bound-${randomUUID()}` },
+    data: { externalOrgId, name: null },
   })
   const person = await createUser(prisma, 'bound-person')
   await prisma.organizationMember.create({
@@ -347,13 +347,13 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const own = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: `uoa-team-${randomUUID()}`,
-    name: 'Own team',
+    name: null,
     organizationId: organization.id,
   }))
   const other = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: `uoa-team-${randomUUID()}`,
-    name: 'Someone else\'s team',
+    name: null,
     organizationId: organization.id,
   }))
   await prisma.teamMember.create({ data: { role: 'member', teamId: own.teamId, userId: person.id } })
@@ -363,7 +363,6 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const wide = await materializeOrganizationWideTeam(prisma, {
     externalOrgId,
     externalTeamId: wideExternalTeamId,
-    name: 'Everyone',
     organizationId: organization.id,
   })
   const wideTeam = await prisma.team.findUniqueOrThrow({ where: { id: wide.teamId } })
