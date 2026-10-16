@@ -403,6 +403,25 @@ still pending. Keep the full compile and lifecycle gate open until those callers
 land, then use the integration worktree's current source rather than rerunning
 the stale `5373a219f6a1` selection.
 
+The assigned lifecycle verifier also exercised its clean branch at
+`547fbb6d2f799dbfd4f6ce48f1d6d7e0382ba41b` on Maxis. The regular Turbo
+`test:app-lifecycle` task stopped before tests at the browser-cloud build
+prerequisite. A diagnostic `--only` run executed 21 tests: 18 passed, 3 failed,
+and 0 skipped. The database-backed embedded-worker release case passed and
+proved the API Prisma client remains usable until the API releases its own
+lease. The owned-context Fastify constructor-failure test exists, but its test
+module could not load because `account-grant-write.ts` imports the missing
+`sendMailboxConnectionRefusal` export from `mailbox-connections.js`. The API
+import-purity smoke hit the same module error. The standalone signal-ownership
+case failed against stale `worker/dist/index.js`, which still uses anonymous
+signal listeners; rebuilding worker source is blocked by the integrated
+nullable-consumer type errors. Logs on Maxis are `%TEMP%/nessie-api-lifecycle-547f-normal.log`,
+`%TEMP%/nessie-api-lifecycle-547f-only.log`,
+`%TEMP%/nessie-worker-build-547f-only.log`, and
+`%TEMP%/nessie-worker-build-837078055.log`. This older branch result does not
+close A08; rerun the full gate on the updated integration tree after its
+package build and API import errors are resolved.
+
 ## Naming and inheritance decisions
 
 New code uses kebab-case files, camelCase operations, PascalCase types/schemas,
