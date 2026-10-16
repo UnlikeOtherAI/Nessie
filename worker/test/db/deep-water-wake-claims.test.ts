@@ -126,8 +126,11 @@ withFixture('bound DeepWater wakes use exact live UOA teams and retry without wr
   assert.equal(claimed.kind, 'claimed', 'the live UOA team member is admitted without local memberships')
 
   const afterClaim = await snapshot()
+  const otherTeamRead = await prepareDeepWaterWakeAuthorization(prisma, brief, deps)
+  assert.equal(otherTeamRead.kind, 'ready')
+  if (otherTeamRead.kind !== 'ready') return
   const otherTeam = await prisma.$transaction((tx) => wakeDeepWaterAgent(
-    tx, { ...brief, teamId: teamB.id }, { ...wakeInput, turnId: randomUUID() }, allowed,
+    tx, { ...brief, teamId: teamB.id }, { ...wakeInput, turnId: randomUUID() }, otherTeamRead,
   ))
   assert.equal(otherTeam.kind, 'unreachable', 'UOA membership in team A does not authorize team B')
   assert.deepEqual(await snapshot(), afterClaim)
