@@ -24,12 +24,13 @@ export const recoveryFixture = () => {
   const base = menuSavedReadFixture()
   const calls = []
   let denied = false
+  let generic401 = false
   let outcome = 200
   let renewal = null
   let late = null
   let holdA = false
   const pendingA = []
-  const error = (route, status, code) => route.fulfill({ status, json: { error: { code, message: code } } })
+  const error = (route, status, code) => route.fulfill({ status, json: { error: { ...(code ? { code } : {}), message: code ?? 'Authentication required' } } })
   const respond = async (route) => {
     const request = route.request()
     const url = new URL(request.url())
@@ -40,7 +41,7 @@ export const recoveryFixture = () => {
     calls.push(call)
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
     if (path === '/api/auth/me' && request.method() === 'GET') {
-      if (denied && team !== teamA) return error(route, 401, 'REFRESH_REAUTH_REQUIRED')
+      if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
       return json(me(team))
     }
     if (path === '/api/auth/refresh' && request.method() === 'POST') {
@@ -71,7 +72,7 @@ export const recoveryFixture = () => {
     return base.respond(route)
   }
   return { respond, calls, unexpected: base.unexpected,
-    deny: () => { denied = true },
+    deny: (generic = false) => { denied = true; generic401 = generic },
     holdLate: () => { late = deferred() },
     releaseLate: () => late?.release(),
     holdRenewal: (status = 200) => { outcome = status; renewal = deferred() },
