@@ -1,4 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { KnowledgePageSummarySchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -31,6 +32,10 @@ const unexpected = (path: string): never => { throw new Error(`Unexpected fixtur
 const get = async (path: string) => {
   const route = path.split('?')[0]
   if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [...pages]
+  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return pages.map(page =>
+    KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
+      ...page.latestVersion, body: null, bodyRef: null, changeComment: null,
+    } : null }))
   if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
   if (route === '/api/knowledge-base/spaces') return []
   if (route === '/api/projects') return [{ id: projectId, name: 'Email decisions' }]
@@ -54,11 +59,14 @@ const client = {
     }
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
       const page = {
+        organizationId: projectId, projectId, visibility: 'project', sensitivityTier: 'normal',
+        taskId: null, createdBy: projectId, deletedAt: null, revision: 0, childPageIds: [],
         ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
         spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
         status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
         latestVersion: {
-          id: 'version', pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          id: `71000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
           body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
           sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
           changeComment: null, createdAt: '2026-10-13T12:00:00Z', sourceRef: 'fixture:version',

@@ -1,0 +1,49 @@
+# Documents menu loading
+
+The existing Documents Finder and Project Docs share their provider and tree.
+The Finder reads `GET /api/knowledge-base/spaces/:id/page-summaries`, parsed by
+`KnowledgePageSummarySchema`, under `knowledgeKeys.pageSummaries(id)`. Its key
+nests beneath the existing pages family, so saves, shares, moves and realtime
+invalidations still reach the tree. Navigation prewarming uses the same read.
+Full page/editor/history and worker listing receipts keep their existing APIs.
+
+The native summary reader fetches no ordinary version bodies. It batch-loads
+every historical version's basis and private-source metadata before admitting
+unversioned page metadata. When a viewer may read only a published body, the
+exact caption still comes from that published text: those exceptional bodies
+are loaded in a batch, the existing projection removes private draft metadata,
+and all bodies, storage refs and version comments are removed from the response.
+Reviewed project-body releases retain their live grant/source checks. Latest
+uses the same batched authority read without duplicating its row enrichment.
+Neither endpoint adds document bodies or identity data to browser persistence.
+
+Root reads batch-load existing project Documents spaces with membership facts.
+Only missing folders use the existing advisory-locked ensure, so first-use and
+concurrent reads still produce a reachable folder. My Documents keeps its
+locked ensure. The bounded legacy agent-core repair is retained: removing it
+requires a durable migration/creation recovery path and is not claimed here.
+
+Queries keep the destination's own cache while refreshing. A different space,
+page or history has no previous-target placeholder. Loading, empty and retry
+states remain the shared Finder states.
+
+## Verification
+
+Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
+and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
+and clean up their own organisation. The listing regression compares the old
+provider/full-history path against the summary read over 28 pages, 197 versions
+and 32 KiB ordinary bodies, checks exact entitled row IDs and safe published
+captions, and records timings, SQL count and wire size. Query counts drain the
+Prisma event stream through a marker query. The API gate includes
+`knowledge-base-routes.test.ts`, which checks the space gate and typed summary
+route without full-history calls.
+
+Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
+worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and
+`NESSIE_DOCUMENT_MENU_ARTIFACTS_DIR` for durable output. The real app uses the
+document-reader's deterministic HTTP fixture; PostgreSQL/disclosure claims come
+from the separate service tests. Capture cold loading, settled Finder, opened
+body, destination loading, Project Docs reload, error and retry at 1280 and
+390 px. The existing document-reader and project-docs journeys cover further
+navigation and creation regressions. Browser tests run locally, never in CI.
