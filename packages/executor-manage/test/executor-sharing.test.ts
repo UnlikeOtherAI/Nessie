@@ -16,11 +16,12 @@ dbTest('sharing grants use by team or project, administration only explicitly or
   const foreignProject = await prisma.project.create({ data: { organizationId: world.organizationId, name: 'Other team project' } })
   try {
     await prisma.project.update({ where: { id: world.projectId }, data: { teamId: team.id } })
-    await prisma.teamMember.createMany({ data: [
-      { teamId: team.id, userId: world.adminId, role: 'owner' },
-      { teamId: team.id, userId: world.holderId, role: 'admin' },
-      { teamId: team.id, userId: world.memberId, role: 'member' },
-    ] })
+    await prisma.teamMember.update({
+      where: { teamId_userId: { teamId: team.id, userId: world.adminId } }, data: { role: 'owner' },
+    })
+    await prisma.teamMember.update({
+      where: { teamId_userId: { teamId: team.id, userId: world.holderId } }, data: { role: 'admin' },
+    })
     const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
     const authorize = async (_tx: Parameters<Parameters<typeof updateExecutorSharing>[4]>[0], input:
       Parameters<Parameters<typeof updateExecutorSharing>[4]>[1]) => {
