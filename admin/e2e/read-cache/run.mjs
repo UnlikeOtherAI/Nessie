@@ -8,7 +8,7 @@ import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } fro
 
 const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
 const phase = process.env.MENU_SAVED_READ_PHASE ?? 'all'
-assert(['all', 'board'].includes(phase), 'MENU_SAVED_READ_PHASE must be all or board')
+assert(['all', 'board', 'review'].includes(phase), 'MENU_SAVED_READ_PHASE must be all, board or review')
 const results = []
 const saved = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
@@ -62,6 +62,18 @@ try {
         localStorage.setItem('menu-migration-seeded', '1')
       }
     }, agents.map((agent) => agent.id))
+    await page.addInitScript(() => {
+      window.menuOpeningTitles = []
+      document.addEventListener('focusin', (event) => {
+        const field = event.target
+        if (!window.menuBlurOpeningTitle || !(field instanceof HTMLInputElement)
+          || !field.closest('[role=\"dialog\"]')
+          || ![...field.labels ?? []].some((label) => label.textContent.startsWith('Title'))) return
+        window.menuBlurOpeningTitle = false
+        window.menuOpeningTitles.push(field.value)
+        field.blur()
+      }, true)
+    })
     let activitySocket
     await page.routeWebSocket('**/api/activity*', (ws) => {
       activitySocket = ws
@@ -79,7 +91,7 @@ try {
       await router.navigate(destination)
     }, path)
     try {
-      if (phase === 'all') {
+      if (phase !== 'board') {
         fixture.hold(true)
         await go('/channels')
         assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
@@ -91,45 +103,49 @@ try {
         fixture.release()
         await visible(page, 'Colleague 5 conversation 1').waitFor()
         await visible(page, 'Jakub Rafaj').waitFor()
-        await waitSaved(page, 'Colleague 5 conversation 1')
-        assert.equal(await page.evaluate(() => Object.values(localStorage)
-          .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
-        const before = await saved(page)
-        assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
-        fixture.hold()
-        await page.reload({ waitUntil: 'domcontentloaded' })
-        const restoredBranches = []
-        for (const agent of agents) {
-          for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
-          const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
-          const positions = Array.from({ length: 5 }, (_, index) =>
-            titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
-          assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
-            `${agent.name}'s five most recent ordinary titles retain order`)
-          assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
-          restoredBranches.push({ agentId: agent.id, titles: positions.map((position) => titles[position]), positions })
-          await visible(page, `${agent.name} conversation 5`).scrollIntoViewIfNeeded()
-          await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
+        if (phase === 'all') {
+          await waitSaved(page, 'Colleague 5 conversation 1')
+          assert.equal(await page.evaluate(() => Object.values(localStorage)
+            .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
+          const before = await saved(page)
+          assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
+          fixture.hold()
+          await page.reload({ waitUntil: 'domcontentloaded' })
+          const restoredBranches = []
+          for (const agent of agents) {
+            for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
+            const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
+            const positions = Array.from({ length: 5 }, (_, index) =>
+              titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
+            assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
+              `${agent.name}'s five most recent ordinary titles retain order`)
+            assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
+            restoredBranches.push({ agentId: agent.id,
+              titles: positions.map((position) => titles[position]), positions })
+            await visible(page, `${agent.name} conversation 5`)
+              .scrollIntoViewIfNeeded()
+            await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
+          }
+          for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
+            `/api/agents/${agent.id}/conversation-summaries`)]) {
+            assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
+          }
+          assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
+          await shot('five-restored-held')
+          await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
+          await shot('five-restored-last-held')
+          fixture.release()
+          await visible(page, 'Colleague 5 conversation 1').waitFor()
+          await visible(page, 'Jakub Rafaj').waitFor()
+          await shot('five-settled')
+          await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+          await visible(page, 'CTO conversation 15').waitFor()
+          await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+          await visible(page, 'CTO conversation 20').waitFor()
+          await shot('more')
+          results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
+            heldRequests: [...fixture.pending], restoredBranches, passed: true })
         }
-        for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
-          `/api/agents/${agent.id}/conversation-summaries`)]) {
-          assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
-        }
-        assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
-        await shot('five-restored-held')
-        await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
-        await shot('five-restored-last-held')
-        fixture.release()
-        await visible(page, 'Colleague 5 conversation 1').waitFor()
-        await visible(page, 'Jakub Rafaj').waitFor()
-        await shot('five-settled')
-        await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
-        await visible(page, 'CTO conversation 15').waitFor()
-        await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
-        await visible(page, 'CTO conversation 20').waitFor()
-        await shot('more')
-        results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
-          heldRequests: [...fixture.pending], restoredBranches, passed: true })
 
         await navigate('/projects/directory')
         await project(page, 'Project 25').waitFor()
@@ -167,6 +183,11 @@ try {
         await page.reload({ waitUntil: 'domcontentloaded' })
         await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
         await project(page, 'Project 25').waitFor()
+        await project(page, 'Project 25').scrollIntoViewIfNeeded()
+        assert(await directory(page).evaluate((node) => node.closest('.admin-page-body').scrollTop > 0))
+        const rowBounds = await project(page, 'Project 25').boundingBox()
+        assert(rowBounds && rowBounds.y >= 0
+          && rowBounds.y + rowBounds.height <= page.viewportSize().height)
         const retryBounds = await page.getByRole('button', { name: 'Retry', exact: true }).boundingBox()
         assert(retryBounds && retryBounds.y >= 0 && retryBounds.y + retryBounds.height <= page.viewportSize().height,
           'Retry stays visible even while the saved directory is scrolled to its final row')
@@ -199,6 +220,19 @@ try {
         await visible(page, 'Saved delivery ticket').waitFor()
         await waitSavedBoard(page, 'Saved delivery ticket')
       }
+      if (phase === 'review') {
+        await page.getByRole('button', { name: 'New task', exact: true }).click()
+        const createTitle = page.getByRole('dialog').getByRole('textbox', { name: 'Title', exact: true })
+        await createTitle.fill('Retained new-ticket draft')
+        await page.getByRole('dialog').locator('button[aria-label="Close"]').click()
+        await page.getByRole('dialog').waitFor({ state: 'detached' })
+        await page.getByRole('button', { name: 'New task', exact: true }).click()
+        assert.equal(await createTitle.inputValue(), 'Retained new-ticket draft')
+        await shot('create-draft-reopened')
+        await createTitle.fill('')
+        await page.getByRole('dialog').locator('button[aria-label="Close"]').click()
+        await page.getByRole('dialog').waitFor({ state: 'detached' })
+      }
       const cardsSnapshot = await saved(page)
       for (const value of [profileName, privateBody, 'viewerCanEdit', 'fieldValues', 'ownerName', 'assigneeName']) {
         assert(!cardsSnapshot.includes(value), `${value} is absent from the entire snapshot`)
@@ -217,6 +251,7 @@ try {
       await shot('board-cards-restored-held')
       const detailRequested = page.waitForRequest((request) =>
         new URL(request.url()).pathname === `/api/tasks/${task.id}`)
+      await page.evaluate(() => { window.menuBlurOpeningTitle = true })
       await visible(page, 'Saved delivery ticket').click()
       await page.waitForURL((url) => url.searchParams.get('task') === task.id)
       await detailRequested
@@ -225,6 +260,8 @@ try {
       fixture.release()
       await page.getByRole('dialog').waitFor()
       await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
+      assert.deepEqual(await page.evaluate(() => window.menuOpeningTitles), ['Updated delivery ticket'],
+        'the first layout focus/blur already sees the live task title')
       const titleInput = page.getByRole('dialog').getByRole('textbox', { name: 'Title', exact: true })
       assert.equal(await titleInput.inputValue(), 'Updated delivery ticket')
       assert.equal(await page.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).count(), 0)
@@ -232,6 +269,17 @@ try {
       await titleInput.press('Tab')
       assert.equal(await titleInput.inputValue(), 'Updated delivery ticket')
       assert.equal(await page.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).count(), 0)
+      if (phase === 'review') {
+        await titleInput.fill('Same task local title')
+        const refreshed = page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/tasks/${task.id}`)
+        activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
+          data: { taskId: task.id, status: 'inbox' } }))
+        await refreshed
+        assert.equal(await titleInput.inputValue(), 'Same task local title', 'same-id refresh keeps the active edit')
+        await titleInput.fill('Updated delivery ticket')
+        await titleInput.press('Tab')
+      }
       await shot('ticket-detail')
       await page.goBack()
       await page.waitForURL((url) => !url.searchParams.has('task'))
