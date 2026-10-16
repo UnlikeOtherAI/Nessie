@@ -12,7 +12,7 @@ import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWriteBackError } from './board-source-writeback.js'
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
-import { listLiveTeamPeopleWithNames } from './live-team-people.js'
+import { listLiveTeamPeople, listLiveTeamPeopleWithNames } from './live-team-people.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string }
 
