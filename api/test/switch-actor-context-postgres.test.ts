@@ -36,26 +36,49 @@ type Fixture = {
   userId: string
 }
 
+const createUoaBinding = () => ({
+  organizationId: `uoa-org-${randomUUID()}`,
+  subject: `uoa-subject-${randomUUID()}`,
+  teamId: `uoa-team-${randomUUID()}`,
+})
+
 const seed = async (
   prisma: PrismaClient,
-  input: { orgMember: boolean; projectMember: boolean; teamMember: boolean; deactivated?: boolean },
+  input: {
+    orgMember: boolean
+    projectMember: boolean
+    teamMember: boolean
+    deactivated?: boolean
+    uoaBinding?: { organizationId: string; subject: string; teamId: string }
+  },
 ): Promise<Fixture> => {
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `switch-${suffix}` } })
+  // A bound tenant is created bound; local principals cannot be rebound later.
+  const binding = input.uoaBinding
+  const organization = await prisma.organization.create({ data: {
+    name: binding ? null : `switch-${suffix}`,
+    ...(binding ? { externalOrgId: binding.organizationId } : {}),
+  } })
   const otherOrganization = await prisma.organization.create({
     data: { name: `switch-other-${suffix}` },
   })
   const project = await prisma.project.create({
-    data: { name: `switch-${suffix}`, organizationId: organization.id },
+    data: { name: binding ? null : `switch-${suffix}`, organizationId: organization.id },
   })
   const otherProject = await prisma.project.create({
     data: { name: `switch-other-${suffix}`, organizationId: otherOrganization.id },
   })
   const team = await prisma.team.create({
-    data: { name: `switch-${suffix}`, projectId: project.id },
+    data: {
+      name: binding ? null : `switch-${suffix}`,
+      projectId: project.id,
+      ...(binding ? { externalOrgId: binding.organizationId, externalTeamId: binding.teamId } : {}),
+    },
   })
   const user = await prisma.user.create({
-    data: { email: `switch-${suffix}@test.local`, displayName: 'Switcher' },
+    data: binding
+      ? { uoaSub: binding.subject }
+      : { email: `switch-${suffix}@test.local`, displayName: 'Switcher' },
   })
   if (input.orgMember) {
     await prisma.organizationMember.create({
@@ -226,25 +249,19 @@ dbTest('a UOA session cannot open a team UnlikeOtherAI has never heard of', asyn
 
 dbTest('a UOA session cannot switch to a team its credential was not issued for', async () => {
   await withPrisma(async (prisma) => {
-    const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
+    const binding = createUoaBinding()
+    const fixture = await seed(prisma, {
+      orgMember: true, projectMember: true, teamMember: true, uoaBinding: binding,
+    })
     // This time the team IS in UnlikeOtherAI — it carries both external ids —
     // but the credential in hand was issued for a different team. That one a
     // fresh sign-in really can fix, so it keeps the re-authentication code.
-    // `external_team_id` is unique, so the ids have to be per-run.
-    const externalOrgId = `uoa-org-${randomUUID()}`
-    const externalTeamId = `uoa-team-${randomUUID()}`
-    await prisma.team.update({
-      data: { externalOrgId, externalTeamId },
-      where: { id: fixture.teamId },
-    })
-    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
-
     await assert.rejects(
       switchTo(prisma, fixture, {
         providerType: 'uoa',
         uoaIdentity: {
-          organizationId: externalOrgId,
-          subject: 'uoa-subject',
+          organizationId: binding.organizationId,
+          subject: binding.subject,
           teamId: `uoa-team-somewhere-else-${randomUUID()}`,
           tokenVersion: 0,
         },
@@ -258,14 +275,10 @@ dbTest('a UOA session cannot switch to a team its credential was not issued for'
 
 dbTest('a UOA session opens the team its credential was issued for', async () => {
   await withPrisma(async (prisma) => {
-    const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
-    const externalOrgId = `uoa-org-${randomUUID()}`
-    const externalTeamId = `uoa-team-${randomUUID()}`
-    await prisma.team.update({
-      data: { externalOrgId, externalTeamId },
-      where: { id: fixture.teamId },
+    const binding = createUoaBinding()
+    const fixture = await seed(prisma, {
+      orgMember: true, projectMember: true, teamMember: true, uoaBinding: binding,
     })
-    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
     await prisma.team.update({ where: { id: fixture.teamId }, data: { organizationWide: true } })
     await prisma.organizationMember.update({
       where: { organizationId_userId: { organizationId: fixture.organizationId, userId: fixture.userId } },
@@ -281,9 +294,9 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
     const { session } = await switchTo(prisma, fixture, {
       providerType: 'uoa',
       uoaIdentity: {
-        organizationId: externalOrgId,
-        subject: 'uoa-subject',
-        teamId: externalTeamId,
+        organizationId: binding.organizationId,
+        subject: binding.subject,
+        teamId: binding.teamId,
         tokenVersion: 0,
       },
     })
@@ -294,21 +307,15 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
 
 dbTest('a UOA team grant does not open another private project in that team', async () => {
   await withPrisma(async (prisma) => {
-    const fixture = await seed(prisma, { orgMember: true, projectMember: false, teamMember: false })
-    const externalOrgId = `uoa-org-${randomUUID()}`
-    const externalTeamId = `uoa-team-${randomUUID()}`
-    await prisma.team.update({
-      data: { externalOrgId, externalTeamId },
-      where: { id: fixture.teamId },
+    const binding = createUoaBinding()
+    const fixture = await seed(prisma, {
+      orgMember: true, projectMember: false, teamMember: false, uoaBinding: binding,
     })
-    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
     const privateProject = await prisma.project.create({
       data: { name: `private-${randomUUID()}`, organizationId: fixture.organizationId, teamId: fixture.teamId },
     })
     const identity = {
-      organizationId: externalOrgId,
-      subject: 'uoa-subject',
-      teamId: externalTeamId,
+      ...binding,
       tokenVersion: 0,
     }
     const anchorSession = await switchTo(prisma, fixture, {
@@ -344,13 +351,10 @@ dbTest('a UOA team grant does not open another private project in that team', as
 
 dbTest('a non-UOA session cannot enter a UOA-bound team either', async () => {
   await withPrisma(async (prisma) => {
-    const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
-    const externalOrgId = `uoa-org-${randomUUID()}`
-    await prisma.team.update({
-      data: { externalOrgId, externalTeamId: `uoa-team-${randomUUID()}` },
-      where: { id: fixture.teamId },
+    const binding = createUoaBinding()
+    const fixture = await seed(prisma, {
+      orgMember: true, projectMember: true, teamMember: true, uoaBinding: binding,
     })
-    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
 
     // The guard keys on what the TARGET is, not on how the caller signed in.
     // Keyed on the caller's provider — as it was — a local-bootstrap session
