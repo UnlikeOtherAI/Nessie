@@ -489,8 +489,6 @@ gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
 - Platform Skills still edits through the page editor's submit path and shows
   "Save version"; it takes the documents' autosave when its editor is unified
   with theirs.
-- Clients › Contacts and Contacts › Records remain two lists of people (see
-  "The journeys" above); merging them is its own piece of work.
 - The "Send to the chat" receipt of a thought-process steer is still returned
   by the server though the client no longer reads it.
 

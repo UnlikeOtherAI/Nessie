@@ -194,7 +194,7 @@ export const ImportSourcePanel = ({ choice, disabled = false, fileError, onLeave
       return (
         <>
           <StepHeading text={t('add.hubspot.sameCrm')} title={t('add.hubspot.title')} />
-          <Link className={secondary} onClick={onLeave} to="/comms/customers?view=records">{t('add.hubspot.openRecords')}</Link>
+          <Link className={secondary} onClick={onLeave} to="/comms/customers?view=people">{t('add.hubspot.openPeople')}</Link>
         </>
       )
     }
