@@ -232,6 +232,11 @@ network by — so the Inbox row's `provider`, `latestMessage`, `contactId`,
 
 ## 3. Errors
 
+Contact services throw typed refusals; the route-owned
+`routes/comms/contact-http.ts` maps them to this status and envelope table.
+The contact access service returns standing facts and leaves response wording
+to the route adapter.
+
 | Code | Status | When |
 | --- | --- | --- |
 | `CONTACT_NOT_FOUND` | 404 | Not in a visible team, or does not exist |

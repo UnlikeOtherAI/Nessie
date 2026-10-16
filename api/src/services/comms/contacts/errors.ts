@@ -1,11 +1,7 @@
-import type { FastifyReply } from 'fastify'
-
-import { sendApiError } from '../../../lib/api.js'
-
 /**
  * A refusal a contact service names (contact-identities/api.md §3). Services
- * throw it; routes answer it with its status, code and details, so no rule is
- * restated between the two.
+ * throw it; the contact HTTP adapter maps it to the existing status and API
+ * envelope.
  */
 export class ContactActionError extends Error {
   override readonly name = 'ContactActionError'
@@ -31,9 +27,3 @@ export const contactChanged = (): ContactActionError =>
 
 export const suggestionNotFound = (): ContactActionError =>
   new ContactActionError(404, 'SUGGESTION_NOT_FOUND', 'Suggestion not found')
-
-export const sendContactActionError = (reply: FastifyReply, error: unknown): boolean => {
-  if (!(error instanceof ContactActionError)) return false
-  sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
-  return true
-}

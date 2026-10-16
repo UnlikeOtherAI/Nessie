@@ -28,14 +28,11 @@ import type { resolveCustomerProvider } from '../../services/comms/customer-prov
 import type { resolveCrmRecordProvider } from '../../services/comms/crm-records/resolution.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { assignContactIdentity, listIdentitiesForTarget } from '../../services/comms/contacts/assignment.js'
-import {
-  contactStandings,
-  loadVisibleContact,
-  sendContactForbidden,
-} from '../../services/comms/contacts/access.js'
+import { contactStandings, loadVisibleContact } from '../../services/comms/contacts/access.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { loadContactDetail } from '../../services/comms/contacts/detail.js'
-import { contactNotFound, sendContactActionError } from '../../services/comms/contacts/errors.js'
+import { contactNotFound } from '../../services/comms/contacts/errors.js'
+import { sendContactActionError, sendContactForbidden } from './contact-http.js'
 import { countContacts, listContacts, searchContacts } from '../../services/comms/contacts/list.js'
 import { mergeContacts } from '../../services/comms/contacts/merge.js'
 import { linkContactRecord, unlinkContactRecord } from '../../services/comms/contacts/record-links.js'
@@ -47,6 +44,16 @@ import { registerCommsContactListRoutes } from './contact-lists.js'
 import { registerCommsContactMergeRoutes } from './contact-merges.js'
 import { registerCommsContactSuggestionRoutes } from './contact-suggestions.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
+
+export type ContactRouteDeps = Omit<Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'requireActorContext' | 'requireUserActor' | 'parseHeaderValue'
+  | 'allowedCorsOrigins' | 'isJsonContentType' | 'realtimeHub' | 'localInferenceRelay'
+  | 'deepCrmMcpIdentity'>, 'realtimeHub' | 'localInferenceRelay'> & {
+  config: { mode: RouteDeps['config']['mode']; integrations: { deepCrmMcpUrl: string } }
+  sharedModelClient: { embeddingModel: string } | null
+  realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
+  localInferenceRelay: Pick<RouteDeps['localInferenceRelay'], 'authorizesWorker'>
+}
 
 /**
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/api.md). Reading
@@ -71,7 +78,7 @@ export type ContactRouteHelpers = {
 
 export const registerCommsContactRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: ContactRouteDeps,
   options: { resolveProvider?: typeof resolveCustomerProvider;
     resolveRecordProvider?: typeof resolveCrmRecordProvider } = {},
 ): void => {

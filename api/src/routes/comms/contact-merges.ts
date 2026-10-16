@@ -11,8 +11,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { loadVisibleMerge, mergeCrmView, retryCrmMerge } from '../../services/comms/contacts/merge.js'
 import { unmergeContacts } from '../../services/comms/contacts/unmerge.js'
-import type { RouteDeps } from '../types.js'
-import type { ContactRouteHelpers } from './contacts.js'
+import type { ContactRouteDeps, ContactRouteHelpers } from './contacts.js'
 
 /**
  * A merge after the fact (contact-identities/merge.md §4, §7): undo it, or
@@ -24,7 +23,7 @@ const IdParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsContactMergeRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: ContactRouteDeps,
   helpers: ContactRouteHelpers,
 ): void => {
   const { prisma } = deps

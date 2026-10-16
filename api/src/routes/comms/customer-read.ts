@@ -44,7 +44,10 @@ export const sendCustomerProviderError = (reply: FastifyReply, error: unknown): 
 }
 
 /** This instance's DeepCRM endpoint and the caller identity built at startup. */
-export const deepCrmConnectionFor = (deps: RouteDeps): DeepCrmConnection => ({
+export const deepCrmConnectionFor = (deps: {
+  config: { integrations: { deepCrmMcpUrl: string } }
+  deepCrmMcpIdentity?: RouteDeps['deepCrmMcpIdentity']
+}): DeepCrmConnection => ({
   mcpUrl: deps.config.integrations.deepCrmMcpUrl,
   identity: deps.deepCrmMcpIdentity ?? null,
 })

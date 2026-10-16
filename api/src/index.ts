@@ -409,7 +409,13 @@ export const buildApp = async (
   // requests alone, and an open SSE stream is an in-flight request) and has to
   // flip the flag the health routes read (`src/lifecycle.ts`).
   return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames,
-    clientsIdentityOperation: createCommsContactAgentOperation(deps), realtimeHub }
+    clientsIdentityOperation: createCommsContactAgentOperation({
+      prisma: deps.prisma,
+      encryptionKeyRing: deps.encryptionKeyRing,
+      deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+      deepCrmMcpIdentity: deps.deepCrmMcpIdentity,
+      realtimeHub,
+    }), realtimeHub }
 }
 
 export const startApiServer = async () => {

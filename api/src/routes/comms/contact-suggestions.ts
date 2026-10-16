@@ -11,16 +11,16 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
-import { combinedStanding, sendContactForbidden } from '../../services/comms/contacts/access.js'
+import { combinedStanding } from '../../services/comms/contacts/access.js'
 import { suggestionNotFound } from '../../services/comms/contacts/errors.js'
+import { sendContactForbidden } from './contact-http.js'
 import {
   loadVisibleSuggestions,
   resolveSuggestion,
   suggestionContactIds,
   suggestionViews,
 } from '../../services/comms/contacts/suggestion-rows.js'
-import type { RouteDeps } from '../types.js'
-import type { ContactRouteHelpers } from './contacts.js'
+import type { ContactRouteDeps, ContactRouteHelpers } from './contacts.js'
 
 /**
  * Merge suggestions (contact-identities/api.md §2): the ranked list the
@@ -33,7 +33,7 @@ const IdParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsContactSuggestionRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: ContactRouteDeps,
   helpers: ContactRouteHelpers,
 ): void => {
   const { prisma } = deps
