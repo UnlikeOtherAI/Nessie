@@ -36,7 +36,9 @@ const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (v
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
   activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'reader', organizationId: 'org', teamId: 'team' })
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } })
+  const client = new QueryClient({ defaultOptions: {
+    queries: { retry: false, staleTime: Infinity, gcTime: Infinity },
+  } })
   const container = dom.window.document.getElementById('root')!
   const root = createRoot(container)
   const Parent = () => {
