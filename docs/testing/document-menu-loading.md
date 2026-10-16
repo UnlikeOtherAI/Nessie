@@ -129,6 +129,10 @@ are scoped to this evaluation and cleaned by their owner. N1 physical-work
 evidence cannot establish a latency gain; any timing acceptance needs the common
 separate quiet sampling window. A production index or migration requires the
 orchestrator's review of the measurements first.
+The driver refuses a pre-existing candidate index, bounds lock/statement waits,
+and owns cleanup before starting each concurrent build so a failed build's
+invalid index is also removed. Failure-path execution remains part of its
+pending isolated evaluation.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows

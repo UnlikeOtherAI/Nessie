@@ -68,26 +68,39 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
     } finally { await sql.query('ROLLBACK') }
   }
   const createCandidate = async (name, definition) => {
+    const present = await sql.query('SELECT to_regclass($1) AS relation', [name])
+    assert.equal(present.rows[0].relation, null, 'Never adopt or drop a pre-existing index')
     const locks = new Map()
     let finished = false
     const started = performance.now()
-    const building = sql.query(`CREATE INDEX CONCURRENTLY ${name} ON knowledge_pages ${definition}`)
-      .finally(() => { finished = true })
-    while (!finished) {
-      const rows = await observe.query(`SELECT l.mode, l.granted, c.relname
-        FROM pg_locks l LEFT JOIN pg_class c ON c.oid = l.relation
-        WHERE l.pid = $1 AND l.locktype = 'relation'`, [sql.processID])
-      for (const row of rows.rows) locks.set(`${row.mode}:${row.granted}:${row.relname}`, row)
-      await delay(25)
-    }
-    await building
+    // A failed concurrent build can leave an invalid index. Ownership starts
+    // before the CREATE, so the outer cleanup covers that failure too.
     ownedIndexes.add(name)
+    const building = sql.query(`CREATE INDEX CONCURRENTLY ${name} ON knowledge_pages ${definition}`)
+      .then(() => ({ error: null }), error => ({ error }))
+      .finally(() => { finished = true })
+    try {
+      while (!finished) {
+        const rows = await observe.query(`SELECT l.mode, l.granted, c.relname
+          FROM pg_locks l LEFT JOIN pg_class c ON c.oid = l.relation
+          WHERE l.pid = $1 AND l.locktype = 'relation'`, [sql.processID])
+        for (const row of rows.rows) locks.set(`${row.mode}:${row.granted}:${row.relname}`, row)
+        await delay(25)
+      }
+    } finally {
+      // Finish the owning CREATE even if lock observation fails; a rejected
+      // query is contained immediately instead of becoming an unhandled promise.
+      const result = await building
+      if (result.error) throw result.error
+    }
     const size = await sql.query('SELECT pg_relation_size($1::regclass)::text AS bytes', [name])
     return { indexBytes: Number(size.rows[0].bytes), createElapsedMs: performance.now() - started,
       observedBuildLocks: [...locks.values()] }
   }
   try {
     await Promise.all([sql.connect(), observe.connect()])
+    await sql.query("SET lock_timeout = '5s'")
+    await sql.query("SET statement_timeout = '120s'")
     fixture = await seedLatestIndexFixture(prisma)
     report.fixture = fixture.fixture
     await sql.query('ANALYZE knowledge_pages')
@@ -138,7 +151,7 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
     }
   } finally {
     capture = null
-    for (const name of ownedIndexes) await sql.query(`DROP INDEX CONCURRENTLY ${name}`)
+    for (const name of ownedIndexes) await sql.query(`DROP INDEX CONCURRENTLY IF EXISTS ${name}`)
     await fixture?.cleanup()
     await persist()
     await prisma.$disconnect()
