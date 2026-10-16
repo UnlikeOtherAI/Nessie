@@ -139,6 +139,35 @@ The following source-history sections retain their original checkpoint context;
 the current execution results above supersede earlier unexecuted descriptions
 only for the exact registered cases that ran.
 
+### Original inbox gate prerequisite diagnosis
+
+After adopting final main/menu ancestry through `b886cff879`, Minis stopped the
+original inbox gate at its cache-admission check: 26 of 35 builds missed, so no
+test or compiler started there. The only runtime input change was removal of
+two obsolete test allowlist lines; default build hashing correctly propagated
+that change. No source input or prerequisite was bypassed.
+
+The granted Maxis run at `577d4ca521` passed the runtime inbox leg 21/21 with
+zero skips, including PostgreSQL disclosure-predicate equivalence and the
+mixed-destination grant controls. Normal Turbo then completed 35/36 tasks
+(nine cached) before the worker build failed to resolve `@deep/agent`'s declared
+exports. The API inbox tests, exhaustive oracle and its 180-second timeout had
+not started. This is an installed dependency prerequisite failure, not an
+oracle failure or a green API run. The original full failed receipt is
+`inbox-oracle-maxis-577d4ca521-attempt1.{json,log}`.
+
+The initial Maxis install receipt explicitly used `--ignore-scripts`.
+The hoisted private package's manifest declares `dist/index.js` and
+`dist/index.d.ts`, but only its source and manifest were installed; its git
+prepare build had not supplied those exports. Authorized git read access is
+available. Repair must use the normal frozen lockfile/private-package setup,
+with scripts enabled and bounded resources, then repeat normal Turbo. No
+declaration shim, manual compiled-file copy or altered reference is admitted.
+The separate native-wrapper preflight failure is retained in
+`inbox-oracle-maxis-wrapper-preflight-577d4ca521.json`; it occurred before builds
+when Windows PowerShell elevated Turbo's harmless stderr. The corrected wrapper
+captures the native exit code explicitly.
+
 ## Source findings and owners
 
 Current source checkpoints add `realtime-delivery-routing.test.ts` at the
