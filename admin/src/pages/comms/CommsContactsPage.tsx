@@ -61,6 +61,7 @@ const contactOf = (row: CommsContactListRow): CommsContactSummary | null => row.
  */
 export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
+  const { t: tComms } = useTranslation('comms')
   const { t: tNewsletter } = useTranslation('commsNewsletter')
   const [params, setParams] = useSearchParams()
   const {
