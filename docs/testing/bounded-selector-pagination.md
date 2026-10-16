@@ -57,6 +57,10 @@ The focused files are:
   share one fresh `/org/me` response. A marker receipt drains Prisma query
   events around the refusal. The real registered-session revocation checker is
   used, including its explicit local invalidation; the rate limiter is stubbed.
+  The initial actual-route regression observed three upstream reads for one
+  admitted request. The finite spaces GET opts into the existing request-local
+  admission receipt so that admission and its viewer share one proof; the next
+  request still obtains a fresh proof. No route-wide or lifetime cache is added.
   This is a mock upstream and route injection, not live UOA or a transport/rate
   limiting evaluation of the full deployed application.
 - `packages/knowledge/test/provider-spaces.test.ts`: the same ownership
