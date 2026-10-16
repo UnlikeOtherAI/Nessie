@@ -59,17 +59,20 @@ export const ReadingBody = ({ batch, error, onRetry, reading }: {
 }
 
 /**
- * Columns: the importer's own worksheet and mapping steps, for a source whose
- * columns could not be read unaided, or whose reading the person wants to
- * correct. Saving a mapping is what makes the people checkable again.
+ * Columns: what each column holds, for a source whose columns could not be
+ * read unaided, or whose reading the person wants to correct, and the
+ * worksheet and header row behind it. Saving the columns is what makes the
+ * people checkable again. Back returns to where the person came from: the
+ * people when they asked to change the columns, the file otherwise.
  */
-export const ColumnsBody = ({ batch, flow, onDiscard, onPreviewed, onSaved, onStep, step }: {
+export const ColumnsBody = ({ batch, flow, onDiscard, onPreviewed, onReview, onStep, step }: {
   batch: CommsCustomerImportBatch
   flow: Flow
   onDiscard: () => void
   /** A new worksheet or header row is a new set of people. */
   onPreviewed: () => void
-  onSaved: () => void
+  /** Back to the people, as the saved columns read them. */
+  onReview: () => void
   onStep: (step: 'mapping' | 'sheet') => void
   step: 'mapping' | 'sheet'
 }) => {
@@ -78,7 +81,7 @@ export const ColumnsBody = ({ batch, flow, onDiscard, onPreviewed, onSaved, onSt
     <ImportSheetStep
       batch={batch}
       busy={busy}
-      onBack={onDiscard}
+      onBack={batch.selection ? () => onStep('mapping') : onDiscard}
       onPreview={async (selection) => {
         const next = await perform(() => api.preview(batch.id, selection))
         if (!next) return
@@ -90,10 +93,12 @@ export const ColumnsBody = ({ batch, flow, onDiscard, onPreviewed, onSaved, onSt
     <ImportMappingStep
       batch={batch}
       busy={busy}
-      onBack={() => onStep('sheet')}
+      // Saved columns mean the person came from the people; none saved, from the file.
+      onBack={batch.mappingHash ? onReview : onDiscard}
+      onChangeSheet={() => onStep('sheet')}
       onSave={async (mappings) => {
         const next = await perform(() => api.mapping(batch.id, mappings))
-        if (next) onSaved()
+        if (next) onReview()
       }}
       onSuggest={async () => { await perform(() => api.suggest(batch.id)) }}
     />

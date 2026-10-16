@@ -41,3 +41,11 @@ export const commsCrmKeys = {
     recordId: string, relationId: string, direction: string) =>
     ['comms-crm', 'relations', identity, authorityId, revision, objectId, recordId, relationId, direction] as const,
 }
+
+/** Where a record read's key holds the revision it was read at (`recordDetail`). */
+const RECORD_REVISION = 7
+
+/** Whether two record read keys name the same reader's read of the same record, whatever revision each was read at. */
+export const sameRecordAtAnyRevision = (left: readonly unknown[], right: readonly unknown[]): boolean =>
+  left.length === right.length && left[1] === 'record' && right[1] === 'record'
+  && left.every((part, index) => index === RECORD_REVISION || part === right[index])

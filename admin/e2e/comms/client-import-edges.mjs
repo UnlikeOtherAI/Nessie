@@ -6,7 +6,7 @@ import {
 /**
  * The edges of an import, where nothing may be written or shown by mistake: a
  * saved document the CRM team may not see, a property the CRM will not make
- * unasked, receipts past one page of the API, an authority that changes
+ * unasked, receipts past one page of the API, a CRM that stops answering
  * part-way, staging that has expired, and a right that is lost mid-read.
  */
 export const walkImportEdges = async ({ adminUrl, browser, createCommsFixtures, createPage, shots }) => {
@@ -26,7 +26,8 @@ export const walkImportEdges = async ({ adminUrl, browser, createCommsFixtures, 
     await dialog.getByRole('tab', { name: add.ways.import, exact: true }).click()
     await dialog.getByRole('button', { name: add.file.fromDocuments, exact: true }).click()
     await field(dialog, imp.document).selectOption(saved.source.versionId)
-    await dialog.getByText(/Unsaved or newer changes are excluded/).waitFor()
+    // The one line under the choice says when it was saved; later edits are not part of it.
+    await dialog.getByText(imp.saved.split('{{time}}')[1].trim(), { exact: false }).waitFor()
     await shot(document.page, shots, 'saved-document')
     saved.refuseDisclosure(true)
     await dialog.getByRole('button', { name: add.continue, exact: true }).click()
@@ -77,7 +78,7 @@ export const walkImportEdges = async ({ adminUrl, browser, createCommsFixtures, 
     await shot(large.page, shots, 'receipts-over-200')
   } finally { await large.context.close() }
 
-  // The team's CRM changes after one page: adding stops, and carries on only when asked.
+  // The CRM is unavailable after one page: adding pauses, and carries on only when asked.
   const changing = clientImportFixture(createCommsFixtures)
   changing.stopAfterPage()
   const blocked = await createPage(browser, changing, 1440, 900)
@@ -85,9 +86,9 @@ export const walkImportEdges = async ({ adminUrl, browser, createCommsFixtures, 
     let dialog = await openAdd(blocked.page, adminUrl)
     await readFile(dialog)
     await addButton(dialog, 7).click()
-    await dialog.getByText(imp.errors.authorityChanged, { exact: true }).waitFor()
+    await dialog.getByText(imp.errors.failed, { exact: true }).waitFor()
     await dialog.getByRole('heading', { name: add.adding.pausedTitle, exact: true }).waitFor()
-    assert(await dialog.getByRole('button', { name: add.review.columnsChange }).count() === 0,
+    assert(await dialog.getByRole('button', { name: add.review.columnsChangeLabel }).count() === 0,
       'A partly written import offered its columns for change')
     assert(executes(changing).length === 1 && changing.batch.counts.pending === 2, 'A stopped import kept writing')
     await shot(blocked.page, shots, 'stopped')
