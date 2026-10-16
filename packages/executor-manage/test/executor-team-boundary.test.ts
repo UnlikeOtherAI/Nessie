@@ -16,7 +16,7 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
   const teamA = world.adminContext.tenant.teamId!
   const externalA = `uoa-${randomUUID()}`
   const externalB = `uoa-${randomUUID()}`
-  const projectB = await prisma.project.create({ data: { organizationId: world.organizationId, name: 'Sibling project' } })
+  const projectB = await prisma.project.create({ data: { organizationId: world.organizationId, name: null } })
   const teamB = await prisma.team.create({ data: { projectId: projectB.id, name: 'Sibling team', externalTeamId: externalB } })
   const siblingId = randomUUID()
   const unplacedId = randomUUID()

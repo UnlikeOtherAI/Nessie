@@ -206,7 +206,7 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
       accessChangeId: prepared.accessChangeId,
       confirmationToken: prepared.confirmationToken,
       freshVerificationSatisfied: true,
-    }, (tx, confirmed) => applyExecutorAccessChangeEffects(tx, {
+    }, (tx, confirmed, authorizationRead) => applyExecutorAccessChangeEffects(tx, authorizationRead, {
       actorContext: actor, change: confirmed.change, executorId: confirmed.executorId, ledgerSigningConfigured: false,
     }))
   const cleanup = async () => {

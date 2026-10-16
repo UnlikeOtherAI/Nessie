@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { lockExecutorMutation, requireManagedExecutor } from './executor-access-mutations.js'
-import { prepareExecutorAuthorizationRead } from './executor-access.js'
+import { prepareExecutorAuthorizationRead, type ExecutorAuthorizationRead } from './executor-access.js'
 import { setExecutorAgentAccessInTransaction } from './executor-agent-access.js'
 import { listLiveExecutorLeaseRefs } from './executor-conversation-lease.js'
 
@@ -10,14 +10,14 @@ import { listLiveExecutorLeaseRefs } from './executor-conversation-lease.js'
 export const setExecutorAgentAccess = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { executorId: string; agentId: string; state: 'allowed' | 'denied' },
-  applyPolicy: (tx: Prisma.TransactionClient) => Promise<void>,
+  applyPolicy: (tx: Prisma.TransactionClient, authorizationRead: ExecutorAuthorizationRead) => Promise<void>,
 ) => {
   const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actor)
   return prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
   await requireManagedExecutor(tx, actor, input.executorId, authorizationRead)
   const leases = await listLiveExecutorLeaseRefs(tx, input.executorId)
-  await applyPolicy(tx)
+  await applyPolicy(tx, authorizationRead)
   const authorizationRevision = await setExecutorAgentAccessInTransaction(tx, actor, input, authorizationRead)
   await writeAuditEntryInTransaction(tx, {
     action: 'executor.agent_access.updated', actorId: actor.actor.actorId, actorType: 'user',

@@ -46,7 +46,9 @@ export const ExecutorViewerAccessSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('team') }).strict(),
   z.object({
     kind: z.literal('project'),
-    projects: z.array(z.object({ projectId: z.string().uuid(), name: z.string().nullable() }).strict()),
+    projects: z.array(z.object({
+      projectId: z.string().uuid(), name: z.string().nullable(), nameRedacted: z.boolean(),
+    }).strict()),
   }).strict(),
 ])
 export type ExecutorViewerAccess = z.infer<typeof ExecutorViewerAccessSchema>

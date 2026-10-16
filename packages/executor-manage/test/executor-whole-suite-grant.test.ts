@@ -62,6 +62,7 @@ const transactionFake = (input: {
     executorConversationLease: { findMany: async () => [] },
     // Nothing of this agent's is under standing machine access here.
     executorStandingPolicy: { findMany: async () => [] },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     executor: {
       findFirst: async () => ({
         authorizationRevision: 4,
@@ -115,7 +116,8 @@ const transactionFake = (input: {
     executorPrivateAssignment: { findFirst: async () => null },
     executorSession: { updateMany: async () => ({ count: 0 }) },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: {
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-membership' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },
     projectMember: { findUnique: async () => null },

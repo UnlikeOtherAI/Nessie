@@ -275,7 +275,7 @@ dbTest('a confirmation that goes without its service, or without fresh verificat
     await assert.rejects(confirmExecutorAccessChange(prisma, world.authorContext, {
       accessChangeId: prepared.accessChangeId, confirmationToken: prepared.confirmationToken,
       freshVerificationSatisfied: false,
-    }, (tx, change) => applyExecutorAccessChangeEffects(tx, {
+    }, (tx, change, authorizationRead) => applyExecutorAccessChangeEffects(tx, authorizationRead, {
       actorContext: world.authorContext, change: change.change, executorId: change.executorId,
       ledgerSigningConfigured: false,
     })), (error: unknown) => error instanceof ExecutorError && error.code === 'EXECUTOR_FRESH_VERIFICATION_REQUIRED')

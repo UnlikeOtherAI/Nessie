@@ -4,6 +4,7 @@ import {
   assessStandingPolicyMachine,
   endStandingPolicyInTransaction,
   EXECUTOR_ERROR_CODES,
+  type ExecutorAuthorizationRead,
   ExecutorError,
   lockExecutorMutation,
   queueTicketWorkForConfirmedPolicyInTransaction,
@@ -21,7 +22,6 @@ import {
   type AuthorizedActionContext,
   type ExecutorStandingPolicyAccessChange,
 } from '@nessie/schemas'
-
 import { applyExecutorAgentPolicyChange } from './executor-agent-tool-policy.js'
 import { loadStandingPolicyTrigger, StandingPolicyRefusal } from './standing-policy-trigger.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
@@ -55,6 +55,7 @@ export const confirmStandingPolicyInTransaction = async (
   input: {
     actorContext: AuthorizedActionContext
     change: ExecutorStandingPolicyAccessChange
+    authorizationRead?: ExecutorAuthorizationRead
     /** Whether this deployment signs Ledger calls, which the captured origin must then be able to. */
     ledgerSigningConfigured: boolean
   },
@@ -80,7 +81,13 @@ export const confirmStandingPolicyInTransaction = async (
   if (!pinned.success || !profile.success) throw stale('This machine access is invalid. Set it up again.')
   let trigger
   try {
-    trigger = await loadStandingPolicyTrigger(tx, { authorUserId, organizationId, triggerId: change.triggerId })
+    trigger = await loadStandingPolicyTrigger(tx, {
+      authorUserId, organizationId, triggerId: change.triggerId,
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+      ...(input.authorizationRead
+        ? { entitlementDeps: { preparedUoaRead: input.authorizationRead } } : {}),
+    })
   } catch (error) {
     if (error instanceof StandingPolicyRefusal) throw stale(error.message)
     throw error
@@ -104,6 +111,8 @@ export const confirmStandingPolicyInTransaction = async (
       organizationId,
       requireOnline: false,
       ticketUsd: pinned.data.limits.ticketUsd,
+      authorizationRead: input.authorizationRead,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
     if (!machine.ok) throw stale(machine.sentence)
     if (!pinnedRevision || machine.authorizationRevision !== pinnedRevision.authorizationRevision

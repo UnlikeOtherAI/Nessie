@@ -5,8 +5,12 @@ import {
   createExecutorCommand,
   EXECUTOR_ERROR_CODES,
   ExecutorError,
+  prepareExecutorAuthorizationReadForSubject,
+  prepareStoredExecutorAuthorizationRead,
   requestExecutorCommandCancellation,
   waitForExecutorCommandResult,
+  type ExecutorAuthorizationContext,
+  type ExecutorAuthorizationSubject,
   type ExecutorCommandBindingFacts,
 } from '@nessie/executor-manage'
 import { EXECUTOR_COMMAND_CANCELLED_RESULT, type ExecutorProfile } from '@nessie/schemas'
@@ -99,6 +103,7 @@ export type ExecutorCommandDispatch = (
 
 export const createExecutorCommandDispatch = (input: {
   agentId: string
+  authorization?: ExecutorAuthorizationSubject & { mode: 'request' | 'stored' }
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   prisma: PrismaClient
   /** Stamps the run's disclosure basis with the launch conversation. */
@@ -120,8 +125,17 @@ export const createExecutorCommandDispatch = (input: {
   const commandId = randomUUID()
   const toolCallRecordId = randomUUID()
   input.recordIdByProviderCall.set(providerToolCallId, toolCallRecordId)
+  const authorizationRead = input.authorization
+    ? input.authorization.mode === 'stored'
+      ? await prepareStoredExecutorAuthorizationRead(prisma, input.authorization)
+      : await prepareExecutorAuthorizationReadForSubject(prisma, input.authorization)
+    : null
+  const authorization: ExecutorAuthorizationContext = {
+    authorizationRead,
+    ...(input.authorization?.uoaIdentity ? { uoaIdentity: input.authorization.uoaIdentity } : {}),
+  }
   const created = await prisma.$transaction(async (tx) => {
-    const binding = await assertExecutorCommandBindingCurrent(tx, target.bindingId, {
+    const binding = await assertExecutorCommandBindingCurrent(tx, target.bindingId, authorization, {
       // browser.open is the one transition that consumes its freshly
       // created pending session. Delivery still requires active, so a
       // queued command cannot reopen a stopped browser.

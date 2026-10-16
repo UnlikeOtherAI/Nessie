@@ -17,6 +17,16 @@ export type ExecutorCommandCreateInput = {
   payload: Record<string, unknown>
 }
 
+type ExecutorCommandPreparation = {
+  actorUserId: string | null
+  bindingId: string
+  candidateHandleDigest: string
+  commandId: string
+}
+type ExecutorCommandAuthorization = ExecutorAuthorizationContext & {
+  preparedCommand: ExecutorCommandPreparation | null
+}
+
 /**
  * The worker creates the queue job and ToolCall in its own transaction, then
  * persists this protocol record. Queue JSON contains only `commandId`; raw
@@ -86,7 +96,7 @@ export const pollExecutorCommandInTransaction = async (
   tx: Prisma.TransactionClient,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
-  authorization: ExecutorAuthorizationContext,
+  authorization: ExecutorCommandAuthorization,
   now = new Date(),
 ): Promise<ExecutorCommandEnvelope | null> => {
     const command = await tx.executorCommand.findFirst({
@@ -106,6 +116,13 @@ export const pollExecutorCommandInTransaction = async (
       orderBy: { createdAt: 'asc' },
     })
     if (!command?.deliveryPayloadCiphertext || !command.payloadExpiresAt) return null
+    const prepared = authorization.preparedCommand
+    if (!prepared || prepared.commandId !== command.id || prepared.bindingId !== command.bindingId
+      || prepared.candidateHandleDigest !== command.binding.candidateHandleDigest) return null
+    const currentCandidate = await tx.executorAvailabilityCandidate.findUnique({
+      where: { handleDigest: command.binding.candidateHandleDigest }, select: { actorUserId: true },
+    })
+    if ((currentCandidate?.actorUserId ?? null) !== prepared.actorUserId) return null
     if (command.cancelRequestedAt) {
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
       return null
@@ -165,19 +182,28 @@ export const prepareExecutorCommandAuthorizationRead = async (
   prisma: PrismaClient,
   executorId: string,
   now = new Date(),
-): Promise<ExecutorAuthorizationContext> => {
+): Promise<ExecutorCommandAuthorization> => {
   const command = await prisma.executorCommand.findFirst({
     where: { binding: { executorId }, payloadExpiresAt: { gt: now },
       queueJob: { status: 'processing' }, state: 'leased' },
-    select: { binding: { select: { candidateHandleDigest: true, executor: { select: { organizationId: true } } } } },
+    select: { id: true, bindingId: true,
+      binding: { select: { candidateHandleDigest: true, executor: { select: { organizationId: true } } } } },
     orderBy: { createdAt: 'asc' },
   })
   const candidate = command ? await prisma.executorAvailabilityCandidate.findUnique({
     where: { handleDigest: command.binding.candidateHandleDigest }, select: { actorUserId: true },
   }) : null
-  return { authorizationRead: command && candidate ? await prepareStoredExecutorAuthorizationRead(prisma, {
-    organizationId: command.binding.executor.organizationId, userId: candidate.actorUserId,
-  }) : null }
+  return {
+    authorizationRead: command && candidate ? await prepareStoredExecutorAuthorizationRead(prisma, {
+      organizationId: command.binding.executor.organizationId, userId: candidate.actorUserId,
+    }) : null,
+    preparedCommand: command ? {
+      actorUserId: candidate?.actorUserId ?? null,
+      bindingId: command.bindingId,
+      candidateHandleDigest: command.binding.candidateHandleDigest,
+      commandId: command.id,
+    } : null,
+  }
 }
 
 export const pollExecutorCommand = async (
