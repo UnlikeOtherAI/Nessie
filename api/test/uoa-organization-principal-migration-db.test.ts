@@ -9,6 +9,10 @@ import test from 'node:test'
 
 import { verifyBaselineDeployPreflightRefusals } from './uoa-deploy-preflight-migration-assertions.js'
 import { verifyHierarchyAndProjectionCutover } from './uoa-hierarchy-and-projection-migration-assertions.js'
+import {
+  assertBoundSystemHomePreserved,
+  insertLegacyBoundSystemHome,
+} from './uoa-system-team-migration-assertions.js'
 
 import pg from 'pg'
 
@@ -135,6 +139,31 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     subject: null,
     suffix: `local-${suffix}`,
   })
+  const systemHome = await insertLegacyBoundSystemHome(successClient, {
+    organizationId: bound.organizationId,
+    suffix,
+  })
+  const systemOwnerProjectId = randomUUID()
+  const systemOwnerTeamId = randomUUID()
+  const systemHomeProjectId = randomUUID()
+  const systemHomeTeamId = randomUUID()
+  await successClient.query(`INSERT INTO projects
+    (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, 'Legacy UOA team anchor', $2, now(), now()),
+           ($3, 'Standalone channels', $2, now(), now())`,
+  [systemOwnerProjectId, bound.organizationId, systemHomeProjectId])
+  await successClient.query(`INSERT INTO teams
+    (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+    VALUES ($1, 'Legacy UOA team label', $2, $3, $4, now(), now())`,
+  [systemOwnerTeamId, systemOwnerProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`])
+  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1',
+    [systemOwnerProjectId, systemOwnerTeamId])
+  await successClient.query(`UPDATE projects SET channel_root = TRUE, team_id = $2 WHERE id = $1`,
+    [systemHomeProjectId, systemOwnerTeamId])
+  await successClient.query(`INSERT INTO teams
+    (id, name, project_id, system_managed, created_at, updated_at)
+    VALUES ($1, 'Standalone channels', $2, TRUE, now(), now())`,
+  [systemHomeTeamId, systemHomeProjectId])
   await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,
@@ -142,7 +171,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   const legacyProfileBeforePreflight = await successClient.query(
     'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])
   assert.deepEqual((await successClient.query(deployPreflightQuery)).rows, [],
-    'copied profile fields on a valid bound member pass; later migrations clear them deterministically')
+    'copied profiles and structurally valid system homes pass the baseline preflight')
   assert.deepEqual(
     (await successClient.query(
       'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])).rows,
@@ -194,6 +223,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   )
   assert.equal(byId.get(local.userId)?.email, local.email)
   assert.equal(byId.get(local.userId)?.display_name, 'Copied profile')
+  await assertBoundSystemHomePreserved(successClient, systemHome)
 
   const anchors = await successClient.query(`
     SELECT id, organization_id, user_id, uoa_sub

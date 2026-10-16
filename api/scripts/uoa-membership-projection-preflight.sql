@@ -47,9 +47,26 @@ WITH issues AS (
   JOIN projects AS project ON project.id = team.project_id
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE (team.external_team_id IS NOT NULL AND
-      (organization.external_org_id IS NULL OR team.external_org_id IS DISTINCT FROM organization.external_org_id))
+      (organization.external_org_id IS NULL OR team.external_org_id IS DISTINCT FROM organization.external_org_id
+        OR team.system_managed IS TRUE))
      OR (team.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
-     OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
+     OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL
+       AND NOT (
+         team.system_managed IS TRUE
+         AND team.external_org_id IS NULL
+         AND project.channel_root IS TRUE
+         AND project.team_id IS NOT NULL
+         AND EXISTS (
+           SELECT 1
+           FROM teams AS owner_team
+           JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
+           WHERE owner_team.id = project.team_id
+             AND owner_team.system_managed IS FALSE
+             AND owner_team.external_team_id IS NOT NULL
+             AND owner_team.external_org_id = organization.external_org_id
+             AND owner_anchor.organization_id = organization.id
+         )
+       ))
 
   UNION ALL
 

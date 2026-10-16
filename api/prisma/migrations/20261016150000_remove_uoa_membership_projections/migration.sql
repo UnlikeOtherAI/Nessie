@@ -60,8 +60,25 @@ BEGIN
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE (team.external_team_id IS NOT NULL
       AND (organization.external_org_id IS NULL
-        OR team.external_org_id IS DISTINCT FROM organization.external_org_id))
-    OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
+        OR team.external_org_id IS DISTINCT FROM organization.external_org_id
+        OR team.system_managed IS TRUE))
+    OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL
+      AND NOT (
+        team.system_managed IS TRUE
+        AND team.external_org_id IS NULL
+        AND project.channel_root IS TRUE
+        AND project.team_id IS NOT NULL
+        AND EXISTS (
+          SELECT 1
+          FROM teams AS owner_team
+          JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
+          WHERE owner_team.id = project.team_id
+            AND owner_team.system_managed IS FALSE
+            AND owner_team.external_team_id IS NOT NULL
+            AND owner_team.external_org_id = organization.external_org_id
+            AND owner_anchor.organization_id = organization.id
+        )
+      ))
     OR (team.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
   LIMIT 1;
   IF FOUND THEN
@@ -341,6 +358,30 @@ FOR EACH ROW EXECUTE FUNCTION reject_uoa_profile_on_principal_binding();
 CREATE FUNCTION reject_bound_team_anchor_reassignment() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM teams AS system_team
+    JOIN organizations AS organization ON organization.id = (
+      SELECT root.organization_id FROM projects AS root WHERE root.id = NEW.id
+    )
+    WHERE system_team.project_id = NEW.id
+      AND system_team.system_managed IS TRUE
+      AND system_team.external_team_id IS NULL
+      AND organization.external_org_id IS NOT NULL
+      AND (NEW.channel_root IS NOT TRUE OR NEW.team_id IS NULL OR NOT EXISTS (
+        SELECT 1
+        FROM teams AS owner_team
+        JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
+        WHERE owner_team.id = NEW.team_id
+          AND owner_team.system_managed IS FALSE
+          AND owner_team.external_team_id IS NOT NULL
+          AND owner_team.external_org_id = organization.external_org_id
+          AND owner_anchor.organization_id = organization.id
+      ))
+  ) THEN
+    RAISE EXCEPTION 'a bound system team must remain under its owning channel root'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF NEW.team_id IS NOT NULL AND EXISTS (
     SELECT 1
     FROM teams AS team
@@ -359,21 +400,40 @@ END;
 $$;
 
 CREATE TRIGGER projects_bound_team_anchor_owner_guard
-BEFORE INSERT OR UPDATE OF team_id ON projects
+BEFORE INSERT OR UPDATE OF team_id, channel_root ON projects
 FOR EACH ROW EXECUTE FUNCTION reject_bound_team_anchor_reassignment();
 
 CREATE FUNCTION reject_binding_team_with_project_memberships() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
   organization_external_id text;
+  organization_id uuid;
 BEGIN
   IF NEW.external_team_id IS NULL THEN
-    SELECT organization.external_org_id INTO organization_external_id
+    SELECT organization.external_org_id, organization.id
+      INTO organization_external_id, organization_id
     FROM projects AS project
     JOIN organizations AS organization ON organization.id = project.organization_id
     WHERE project.id = NEW.project_id
-    FOR UPDATE OF project;
-    IF organization_external_id IS NOT NULL OR NEW.external_org_id IS NOT NULL THEN
+    FOR UPDATE OF project
+    FOR SHARE OF organization;
+    IF NEW.external_org_id IS NOT NULL OR (
+      organization_external_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM projects AS root
+        JOIN teams AS owner_team ON owner_team.id = root.team_id
+        JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
+        WHERE root.id = NEW.project_id
+          AND root.channel_root IS TRUE
+          AND root.team_id IS NOT NULL
+          AND NEW.system_managed IS TRUE
+          AND owner_team.system_managed IS FALSE
+          AND owner_team.external_team_id IS NOT NULL
+          AND owner_team.external_org_id = organization_external_id
+          AND owner_anchor.organization_id = organization_id
+          AND root.organization_id = organization_id
+      )
+    ) THEN
       RAISE EXCEPTION 'every team in a UOA-bound organization requires its stable UOA team reference'
         USING ERRCODE = 'check_violation';
     END IF;
@@ -382,7 +442,8 @@ BEGIN
   IF TG_OP = 'UPDATE'
     AND OLD.external_team_id IS NOT DISTINCT FROM NEW.external_team_id
     AND OLD.external_org_id IS NOT DISTINCT FROM NEW.external_org_id
-    AND OLD.project_id IS NOT DISTINCT FROM NEW.project_id THEN
+    AND OLD.project_id IS NOT DISTINCT FROM NEW.project_id
+    AND OLD.system_managed IS NOT DISTINCT FROM NEW.system_managed THEN
     RETURN NEW;
   END IF;
 
@@ -391,11 +452,16 @@ BEGIN
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE project.id = NEW.project_id
     AND (project.team_id IS NULL OR project.team_id = NEW.id)
-  FOR UPDATE OF project;
+  FOR UPDATE OF project
+  FOR SHARE OF organization;
 
   IF organization_external_id IS NULL
     OR NEW.external_org_id IS DISTINCT FROM organization_external_id THEN
     RAISE EXCEPTION 'UOA team binding must match its organization'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.system_managed IS TRUE THEN
+    RAISE EXCEPTION 'UOA-bound user teams cannot be system-managed teams'
       USING ERRCODE = 'check_violation';
   END IF;
 
@@ -414,7 +480,7 @@ END;
 $$;
 
 CREATE TRIGGER teams_bound_membership_projection_guard
-BEFORE INSERT OR UPDATE OF external_team_id, external_org_id, project_id ON teams
+BEFORE INSERT OR UPDATE OF external_team_id, external_org_id, project_id, system_managed ON teams
 FOR EACH ROW EXECUTE FUNCTION reject_binding_team_with_project_memberships();
 
 COMMIT;

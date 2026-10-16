@@ -7,6 +7,12 @@ import { join, resolve } from 'node:path'
 
 import pg from 'pg'
 import { verifyProjectionWriteGuards } from './uoa-projection-write-guard-assertions.js'
+import {
+  assertBoundSystemHomePreserved,
+  insertLegacyBoundSystemHome,
+  insertMalformedTeamFixtures,
+  verifyBoundSystemTeamWrites,
+} from './uoa-system-team-migration-assertions.js'
 
 const DATABASE_URL = process.env.NESSIE_TEST_EMPTY_DATABASE_URL!
 const prismaDir = resolve(import.meta.dirname, '../prisma')
@@ -75,6 +81,10 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   // project and must retain its own name.
   const boundProjectId = randomUUID()
   const boundTeamId = randomUUID()
+  const systemHome = await insertLegacyBoundSystemHome(successClient, {
+    organizationId: bound.organizationId,
+    suffix,
+  })
   const productProjectId = randomUUID()
   const localProjectId = randomUUID()
   const localTeamId = randomUUID()
@@ -86,7 +96,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   [boundProjectId, bound.organizationId, productProjectId, localProjectId, local.organizationId])
   await successClient.query(`
     INSERT INTO teams
-      (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+      (id, name, project_id, external_org_id, external_team_id, system_managed, created_at, updated_at)
     VALUES ($1, 'UOA Team Label', $2, $3, $4, now(), now()),
            ($5, 'Local Team Name', $6, NULL, NULL, now(), now())`,
   [boundTeamId, boundProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`, localTeamId, localProjectId])
@@ -122,19 +132,10 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
     'failed preflight rolls back earlier DDL and does not clear hierarchy labels')
   await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, boundTeamId])
 
-  const malformedProjectId = randomUUID()
-  const malformedTeamId = randomUUID()
-  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, 'Legacy partial-binding fixture', $2, now(), now())`, [malformedProjectId, local.organizationId])
-  // Represent a legacy/corrupt partial binding and prove the final migration
-  // independently refuses the exact state also reported by operator preflight.
-  await successClient.query(`INSERT INTO teams
-    (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, 'Legacy partial team label', $2, 'orphan-uoa-org', NULL, now(), now())`,
-  [malformedTeamId, malformedProjectId])
-  const preflightIssues = await successClient.query(projectionIssueQuery)
-  assert.ok(preflightIssues.rows.some((row) => row.issue === 'team_organization_binding_mismatch'),
-    'the read-only operator preflight identifies a partially bound team')
+  const malformedTeams = await insertMalformedTeamFixtures(successClient, {
+    organizationId: bound.organizationId,
+    issueQuery: projectionIssueQuery,
+  })
   const rejectedProjectionUpgrade = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.notEqual(rejectedProjectionUpgrade.status, 0,
     'the actual migration must stop on a partial team binding')
@@ -153,8 +154,8 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   assert.equal(rolledBackMigration.status, 0,
     ['failed migration recovery did not resolve the rolled-back transaction:',
       rolledBackMigration.stdout, rolledBackMigration.stderr].join('\n'))
-  await successClient.query('DELETE FROM teams WHERE id = $1', [malformedTeamId])
-  await successClient.query('DELETE FROM projects WHERE id = $1', [malformedProjectId])
+  await successClient.query('DELETE FROM teams WHERE id = ANY($1::uuid[])', [malformedTeams.teamIds])
+  await successClient.query('DELETE FROM projects WHERE id = ANY($1::uuid[])', [malformedTeams.projectIds])
 
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
@@ -211,6 +212,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   'the actual upgrade clears the materialized UOA anchor but preserves a separate same-team product project')
   assert.equal(projectNameById.get(localProjectId), 'Local Project Name',
     'the actual upgrade preserves unbound local project names')
+  await assertBoundSystemHomePreserved(successClient, systemHome)
   const retainedLocalMemberships = await successClient.query(`
     SELECT (SELECT count(*) FROM organization_members WHERE organization_id = $1) AS organization_members,
            (SELECT count(*) FROM team_members WHERE team_id = $2) AS team_members,
@@ -237,6 +239,11 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
     localOrganizationId: local.organizationId,
     localTeamId,
     localUserId: local.userId,
+    productProjectId,
+  })
+
+  await verifyBoundSystemTeamWrites(successClient, {
+    rootProjectId: systemHome.projectId,
     productProjectId,
   })
 

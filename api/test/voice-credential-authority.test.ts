@@ -13,8 +13,10 @@ import {
 import { bindVoiceCredentialSeed, withVoiceCredentialSeed } from './support/voice-credential-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const allowedFor = (teamId: string, role: UoaRequestAuthorization['role'] = 'member'):
-UoaRequestAuthorization => ({ status: 'allowed', role, teamRoles: { [teamId]: 'member' }, externalTeamIds: [teamId] })
+type AllowedVoiceAuthorization = Extract<UoaRequestAuthorization, { status: 'allowed' }>
+
+const allowedFor = (teamId: string, role: AllowedVoiceAuthorization['role'] = 'member'):
+AllowedVoiceAuthorization => ({ status: 'allowed', role, teamRoles: { [teamId]: 'member' }, externalTeamIds: [teamId] })
 
 dbTest('the signed-in enrolment route persists its original identity with the selected team', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
