@@ -88,6 +88,12 @@ use generic network-idle as readiness. `finalize` may add assertions and domain
 counts. Keep credentials only in memory and do not attach token-bearing
 fixture objects to the result.
 
+Repeated warm interaction cycles retire their request/socket observers and CDP
+sessions after each measurement. The Playwright socket observer covers sockets
+created during that cycle; it cannot retrospectively observe a socket opened
+in `prepare`. Such warm profiles must state that coverage limit and cannot
+interpret zero captured frames as zero realtime activity.
+
 `fixture.evidence`, when present, is the explicitly sanitized fixture manifest
 saved on that run: generated IDs, row counts, role, selected team and identity
 proof kind. It must contain no credentials or document/message bodies.
