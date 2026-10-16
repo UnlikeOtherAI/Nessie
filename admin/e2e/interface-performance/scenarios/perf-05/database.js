@@ -73,7 +73,8 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       const own = s.rows.filter((row) => row.kind !== 8)
       const runIds = own.map((row) => row.kind === 9 ? null : row.runId)
       const baseline = () => Promise.all(runIds.map((runId) => frozen.read(prisma, { ...s.viewer(), runId })))
-      const scalar = () => Promise.all(runIds.map((runId) => canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
+      const scalar = () => Promise.all(runIds.map((runId) =>
+        canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
       const candidate = () => createRunDerivedRecordReader(prisma, s.viewer()).readMany(runIds)
       const expected = own.map((row) => [0, 2, 6, 9].includes(row.kind))
       for (const read of [baseline, candidate]) assert.deepEqual(await read(), expected)
