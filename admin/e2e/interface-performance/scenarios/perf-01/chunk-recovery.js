@@ -1,21 +1,29 @@
 // Production-only checks of the existing global missing-chunk recovery.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launchBrowser } from '../../../navigation/lib/browser.mjs'
-import { ADMIN_URL } from '../../../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../../../navigation/lib/config.mjs'
 import { anonymous, go, picker } from './startup.mjs'
 import { prepareTicketFixture } from './tickets.mjs'
 
-const { values } = parseArgs({ options: { evidence: { type: 'string' }, 'base-url': { type: 'string' } } })
+const { values } = parseArgs({ options: { evidence: { type: 'string' }, 'base-url': { type: 'string' },
+  'product-revision': { type: 'string' } } })
 assert.ok(values.evidence && isAbsolute(values.evidence), 'Use an absolute durable evidence directory')
 assert.ok(!values.evidence.replaceAll('\\', '/').includes('/.worktrees/'), 'Evidence stays outside worktrees')
 const baseURL = values['base-url'] ?? ADMIN_URL
-assert.ok(!(await fetch(baseURL).then((response) => response.text())).includes('@vite/client'), 'Use a production bundle')
+assert.ok(values['product-revision'], 'Name the exact built product revision')
+const html = await fetch(baseURL).then((response) => response.text())
+assert.ok(!html.includes('@vite/client'), 'Use a production bundle')
 await mkdir(values.evidence, { recursive: true })
 const browser = await launchBrowser()
 const results = []
+const report = { productRevision: values['product-revision'], evaluatorRevision: execFileSync('git', ['rev-parse', 'HEAD'],
+  { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim(), browser: browser.version(),
+  method: 'Functional missing-chunk recovery on a production preview; no latency claim.',
+  entryScripts: [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]), results }
 const room = '/channels/11111111-1111-4111-8111-000000000008'
 const card = (page) => page.getByRole('button', { name: 'Open Performance ticket 1', exact: true }).first()
 const title = (page) => page.getByRole('textbox', { name: /^Title/ })
@@ -92,9 +100,13 @@ try {
       await page.screenshot({ path: resolve(values.evidence, `${id}.png`) })
       results.push({ id, status: 'passed', requests, documentLoads: documents })
       console.log(`${id}: passed`)
+    } catch (error) {
+      results.push({ id, status: 'failed', requests, documentLoads: documents, errorType: error.name })
+      await page.screenshot({ path: resolve(values.evidence, `${id}-failure.png`) }).catch(() => undefined)
+      throw error
     } finally { await context.close() }
   }
 } finally {
   await browser.close()
-  await writeFile(resolve(values.evidence, 'chunk-recovery.json'), `${JSON.stringify({ results }, null, 2)}\n`)
+  await writeFile(resolve(values.evidence, 'chunk-recovery.json'), `${JSON.stringify(report, null, 2)}\n`)
 }

@@ -79,7 +79,7 @@ The production-only missing-chunk check covers language, ticket and editor
 imports with a first missing asset and a persistently missing asset:
 
 ```powershell
-node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
+node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
 ```
 
 Warm typing profiling loads each 1/5/20-page history once per baseline/candidate
@@ -160,3 +160,12 @@ negative console scenarios, missing-chunk checks, 1/5/20-page warm comparisons,
 and five-warmup/thirty-sample alternating cold latency on an idle host. The
 GeoJS pending-paint and additional namespace-splitting dispositions require
 those final measurements; neither is silently marked complete.
+
+Local evaluator calibration against the preserved `74a6dfeec` production output
+passed all six first-missing/persistent-missing locale, ticket and editor cases.
+Every case loaded exactly two documents: the initial document and one reload.
+The JSON and screenshots are in `chunk-recovery-calibration-74-r3`; the archive
+SHA256 is `C5D4A31E4F51FA89FA1175585AE1A595E5B422A34B3D677C647B1C76687BFFCA`.
+This calibrates recovery assertions on the older candidate, not runtime
+acceptance of the later row memoization. The saturated-host phone history
+failure remains in `dev-functional-4a6c6c59d`; no timing claim uses that run.
