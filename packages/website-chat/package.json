@@ -9,9 +9,10 @@
   },
   "scripts": {
     "build": "vite build",
-    "lint": "eslint src test --max-warnings 0",
+    "lint": "eslint src test e2e/demo.ts --max-warnings 0",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
-    "test": "node --test --import tsx \"test/**/*.test.ts\""
+    "test": "node --test --import tsx \"test/**/*.test.ts\"",
+    "shots": "node e2e/shots.mjs"
   },
   "dependencies": {
     "@nessie/schemas": "workspace:*"

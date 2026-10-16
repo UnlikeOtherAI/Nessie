@@ -1,0 +1,81 @@
+import type { WebsiteChatEvent } from '@nessie/schemas'
+import type { WebsiteChatConversationRef, WebsiteChatTransport } from '../index.js'
+
+/*
+ * The long poll: `events` with a 25 s wait while the panel is open, and a
+ * 20 s wait every 60 s while it is closed. Opening the panel wakes the
+ * pause; a failed call is retried after a short rest; stopping, or
+ * watching another conversation, lets the in-flight call finish unheard.
+ */
+
+export const OPEN_WAIT_MS = 25_000
+export const CLOSED_WAIT_MS = 20_000
+export const CLOSED_PAUSE_MS = 60_000
+export const RETRY_MS = 5_000
+
+export type Poller = {
+  watch(conversation: WebsiteChatConversationRef): void
+  stop(): void
+  /** Ends a closed-panel pause early. */
+  wake(): void
+}
+
+export const createPoller = (input: {
+  transport: WebsiteChatTransport
+  isOpen(): boolean
+  onEvents(events: WebsiteChatEvent[]): void
+  onError(detail: unknown): void
+}): Poller => {
+  let generation = 0
+  let current: WebsiteChatConversationRef | null = null
+  let wakeSleeper: (() => void) | null = null
+
+  const sleep = (ms: number): Promise<void> =>
+    new Promise((resolve) => {
+      const finish = (): void => {
+        clearTimeout(timer)
+        wakeSleeper = null
+        resolve()
+      }
+      const timer = setTimeout(finish, ms)
+      wakeSleeper = finish
+    })
+
+  const run = async (conversation: WebsiteChatConversationRef, mine: number): Promise<void> => {
+    let cursor: string | null = null
+    while (mine === generation) {
+      try {
+        const wait = input.isOpen() ? OPEN_WAIT_MS : CLOSED_WAIT_MS
+        const result = await input.transport.events(conversation, cursor, wait)
+        if (mine !== generation) return
+        if (result.cursor) cursor = result.cursor
+        if (result.events.length > 0) input.onEvents(result.events)
+      } catch (detail) {
+        if (mine !== generation) return
+        input.onError(detail)
+        await sleep(RETRY_MS)
+      }
+      if (mine === generation && !input.isOpen()) await sleep(CLOSED_PAUSE_MS)
+    }
+  }
+
+  return {
+    watch: (conversation) => {
+      if (
+        current
+        && current.conversationId === conversation.conversationId
+        && current.visitorToken === conversation.visitorToken
+      ) return
+      current = conversation
+      generation += 1
+      wakeSleeper?.()
+      void run(conversation, generation)
+    },
+    stop: () => {
+      current = null
+      generation += 1
+      wakeSleeper?.()
+    },
+    wake: () => wakeSleeper?.(),
+  }
+}

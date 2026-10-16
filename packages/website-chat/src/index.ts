@@ -73,5 +73,7 @@ export type DemoScriptTurn = { author: 'visitor' | 'agent' | 'person'; authorNam
 export type DemoScript = readonly DemoScriptTurn[]
 
 export { mountWebsiteChat } from './widget/mount.js'
+/** The six marks as path data on a 24 × 24 grid, drawn as 2 px outline strokes; the admin's picker draws the same. */
+export { WEBSITE_CHAT_MARK_PATHS } from './widget/marks.js'
 export { createApiTransport } from './transport/api.js'
 export { createDemoTransport, DEFAULT_DEMO_SCRIPT } from './transport/demo.js'
