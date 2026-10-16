@@ -3,6 +3,7 @@ import { spawnSync, execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
+import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -11,6 +12,7 @@ import { Pool } from 'pg'
 const latest = '20261016211500_realtime_original_delivery_routing'
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const prisma = join(repo, 'api/prisma')
+const prismaCli = createRequire(import.meta.url).resolve('prisma/build/index.js')
 const { values } = parseArgs({ options: { evidence: { type: 'string' } } })
 assert.ok(values.evidence && isAbsolute(values.evidence), 'Use an absolute external evidence directory')
 const directory = resolve(values.evidence)
@@ -53,7 +55,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 3 })
 const organizationId = randomUUID()
 const report = {
   revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8', windowsHide: true }).trim(),
-  hostname: hostname(), migration: latest, migrationSha256: hash(source), copiedHistory: manifest,
+  hostname: hostname(), organizationId, migration: latest, migrationSha256: hash(source), copiedHistory: manifest,
   method: 'DB07-only populated-table proof: rollback-only body probe, then Prisma commits the untouched full source.',
   elapsedBoundary: 'Descriptive setup elapsed during an overlapping compiler reservation; not accepted latency samples.',
   populatedRows: 20_000, before: null as unknown, afterProbe: null as unknown, afterDeploy: null as unknown,
@@ -62,9 +64,8 @@ const report = {
 const save = () => writeFile(join(directory, 'migration-proof.json'), `${JSON.stringify(report, null, 2)}\n`)
 const deploy = (schema: string, phase: string) => {
   const started = performance.now()
-  const child = spawnSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
-    ['exec', 'prisma', 'migrate', 'deploy', '--schema', schema], {
-      cwd: repo, encoding: 'utf8', windowsHide: true, shell: process.platform === 'win32',
+  const child = spawnSync(process.execPath, [prismaCli, 'migrate', 'deploy', '--schema', schema], {
+      cwd: repo, encoding: 'utf8', windowsHide: true,
       env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=5120' }, maxBuffer: 4 * 1024 * 1024,
     })
   report.deploys.push({ phase, elapsedMs: performance.now() - started, exitCode: child.status,
