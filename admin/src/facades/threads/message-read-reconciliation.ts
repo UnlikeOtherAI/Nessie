@@ -8,6 +8,7 @@ type RequiredRead = {
   client: QueryClient
   context: ReturnType<typeof readTeamContentContext>
   preceding: Query['promise']
+  presentation: 'retain' | 'withhold'
   release: () => void
 }
 // A completion/gap reconciliation must survive a targeted reader cancelling
@@ -15,11 +16,17 @@ type RequiredRead = {
 const requiredReads = new WeakMap<Query, RequiredRead>()
 
 /** A retained surface may withhold stale bodies while its full read is owed. */
-export const isThreadReadReconciliationPending = (client: QueryClient, queryKey: QueryKey): boolean => {
+const requiredReadOf = (client: QueryClient, queryKey: QueryKey): RequiredRead | undefined => {
   const query = client.getQueryCache().find({ queryKey, exact: true })
   const receipt = query && requiredReads.get(query)
-  return Boolean(receipt && receipt.client === client && isCurrentTeamContent(receipt.context))
+  return receipt && receipt.client === client && isCurrentTeamContent(receipt.context) ? receipt : undefined
 }
+export const isThreadReadReconciliationPending = (client: QueryClient, queryKey: QueryKey): boolean =>
+  Boolean(requiredReadOf(client, queryKey))
+
+/** A known gap withholds old bodies; ordinary completion retains valid content. */
+export const isThreadReadPresentationWithheld = (client: QueryClient, queryKey: QueryKey): boolean =>
+  requiredReadOf(client, queryKey)?.presentation === 'withhold'
 
 const notifyCurrentRead = (client: QueryClient, query: Query): void => {
   if (client.getQueryCache().get(query.queryHash) === query) {
@@ -47,18 +54,19 @@ const scheduleThreadReads = (client: QueryClient, queries: Query[]): void => {
   for (const query of queries) scheduled.queries.add(query)
 }
 
-const requireThreadRead = (client: QueryClient, query: Query): void => {
+const requireThreadRead = (client: QueryClient, query: Query, presentation: RequiredRead['presentation']): void => {
   const context = readTeamContentContext()
   if (client.getQueryCache().get(query.queryHash) !== query) return
   const existing = requiredReads.get(query)
   if (existing?.context === context) {
     existing.preceding = query.promise
+    if (presentation === 'withhold') existing.presentation = 'withhold'
     query.setState({ isInvalidated: true })
     return
   }
   existing?.release()
   let unsubscribe = () => {}
-  const receipt: RequiredRead = { client, context, preceding: query.promise, release: () => {
+  const receipt: RequiredRead = { client, context, preceding: query.promise, presentation, release: () => {
     const owned = requiredReads.get(query) === receipt
     if (owned) requiredReads.delete(query)
     unsubscribe()
@@ -88,9 +96,16 @@ const requireThreadRead = (client: QueryClient, query: Query): void => {
   query.setState({ isInvalidated: true })
 }
 
+/** Mark the same full reads an existing owner will start itself; no timer or GET. */
+export const requireThreadReads = (
+  client: QueryClient, queries: Query[], presentation: RequiredRead['presentation'] = 'retain',
+): void => {
+  for (const query of queries) requireThreadRead(client, query, presentation)
+}
+
 /** Unknown coverage keeps the existing scoped reconciliation, once per burst. */
 export const restartThreadReadsAfterBurst = (client: QueryClient, queries: Query[]): void => {
-  for (const query of queries) requireThreadRead(client, query)
+  requireThreadReads(client, queries)
   scheduleThreadReads(client, queries)
 }
 

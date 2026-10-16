@@ -47,6 +47,13 @@ without changing data. Manual/targeted cache writes retain the owed full-read
 staleness so revealing a disabled reader still starts its canonical request.
 The selector never creates a query or authorizes a read.
 PERF-07 owns the hook presentation and covered-gap/reveal verification.
+Its gap owner can call mark-only `requireThreadReads(client, actualQueries,
+'withhold')` before the existing awaited invalidation, adding no timer or GET.
+The same receipt has one presentation field: ordinary completion/retry uses
+`retain`; an explicit gap upgrades it to `withhold` until release. Later retain
+requests, manual writes and failures cannot downgrade it.
+`isThreadReadPresentationWithheld` exposes only that presentation decision;
+ordinary completion does not blank an otherwise valid visible feed.
 The first history read is allowed to finish; cancelling a later history refresh
 preserves accepted optimistic sends rather than reverting its cache snapshot.
 Unknown rows, changed structural placement, repeatedly conflicting cache writes,
@@ -172,14 +179,15 @@ preview untouched. Three conflicting target receipts must use scoped recovery
 without leaving an unknown pending preview alive. A nonempty unrelated card
 must remain readable throughout nonmatching-page recovery, and the compact
 summary remains independent.
-The 14 required-read regressions hold real Query promises across initial and
+The 15 required-read regressions hold real Query promises across initial and
 cached refetches, a mutation-waiting targeted GET, replacement/retired queries,
 duplicate completions, manual/targeted cache writes and fresh 403/404/503 errors.
 The full two-page canonical result must settle while the target GET is still
 held, preserving unrelated unpublished-writer changes and page boundaries.
 Both nonempty and authoritative empty fresh results must stop further recovery.
-The pure pending selector also checks existing QueryCache notification ordering,
-already-stale disabled reads, manual updates, removal and generation retirement.
+The pure selectors also check existing QueryCache notification ordering,
+already-stale disabled reads, manual updates, sticky gap withholding versus
+ordinary completion, failure, removal and generation retirement.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance -- --ticket PERF-08` harness:
@@ -203,7 +211,10 @@ invocation included the newly added required-read file and passed 101/101 tests.
 PostgreSQL used the exclusive `nessie_interface_perf_20261016_08` database,
 created empty and migrated through all 619 migrations. The strengthened query-log
 marker and populated-root positive control passed. The pure pending-selector
-extension and its fourteenth owner regression still need runtime verification.
+and manual-staleness repair passed the official admin gate at `4b5fb620b5`:
+102/102 tests with zero failures/cancellations/skips and 32/32 lint/type/test
+tasks. The mark-only/sticky presentation extension and its fifteenth owner
+regression still need runtime verification while PERF-09 owns the compiler lane.
 
 Local headless browser work is in progress against the owning channel surface
 at 6064/6065 in dev mode. Failed probes are retained outside the worktree;
