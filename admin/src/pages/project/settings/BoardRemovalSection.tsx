@@ -58,60 +58,66 @@ export const BoardRemovalSection = ({ board, boards, projectId }: {
     </FormField>
   )
 
+  // Drawn as Settings › General draws deleting the project: below a rule, a
+  // bordered button at its own width, and the reason it is off right under it.
   return (
-    <Section description={t('boardRemoval.description')} title={t('boardSettings.deleteBoard')}>
-      <button
-        className="admin-button admin-button-danger"
-        disabled={lastBoard || remove.isPending}
-        onClick={() => { setError(undefined); setStep('choice') }}
-        type="button"
-      >{t('boardSettings.deleteBoard')}</button>
-      {lastBoard ? <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('boardSettings.minimumBoard')}</p> : null}
-      <Dialog
-        dismissDisabled={remove.isPending}
-        onClose={() => setStep('closed')}
-        open={step === 'choice'}
-        title={t('boardRemoval.title', { name: projectBoardName(board, t) })}
-      >
-        <div className="grid gap-4">
-          <FormField label={t('boardRemoval.ticketChoice')}>
-            <Select
-              onChange={(event) => setAction(event.target.value as RemoveBoardBody['action'])}
-              value={action}
-            >
-              <option value="delete">{t('boardRemoval.delete')}</option>
-              {!board.archivedAt ? <option value="archive">{t('boardRemoval.archive')}</option> : null}
-              <option value="move">{t('boardRemoval.move')}</option>
-            </Select>
-          </FormField>
-          <p className="text-sm text-[color:var(--tx2)]">{t(`boardRemoval.${action}Help`)}</p>
-          {action === 'move' ? choices(target, setTarget, t('boardRemoval.destination')) : null}
-          {needsReplacement ? choices(replacement, setReplacement, t('boardRemoval.replacement')) : null}
-          <FormError>{error}</FormError>
-          <div className="flex justify-end gap-2">
-            <button className="admin-button" disabled={remove.isPending} onClick={() => setStep('closed')} type="button">
-              {t('common.cancel')}
-            </button>
-            <button
-              className="admin-button admin-button-primary"
-              disabled={!ready || remove.isPending}
-              onClick={() => action === 'delete' ? setStep('confirm') : submit()}
-              type="button"
-            >{t(action === 'delete' ? 'boardRemoval.continue' : `boardRemoval.${action}`)}</button>
-          </div>
+    <div className="border-t border-[color:var(--sep)] pt-6">
+      <Section description={t('boardRemoval.description')} title={t('boardSettings.deleteBoard')}>
+        <div>
+          <button
+            className="admin-button admin-button-secondary admin-button-danger"
+            disabled={lastBoard || remove.isPending}
+            onClick={() => { setError(undefined); setStep('choice') }}
+            type="button"
+          >{t('boardSettings.deleteBoard')}</button>
+          {lastBoard ? <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('boardSettings.minimumBoard')}</p> : null}
         </div>
-      </Dialog>
-      <ConfirmDialog
-        body={<>{t('boardRemoval.confirmBody')}<FormError>{error}</FormError></>}
-        cancelLabel={t('common.cancel')}
-        confirmLabel={t('boardRemoval.delete')}
-        destructive
-        onCancel={() => setStep('choice')}
-        onConfirm={submit}
-        open={step === 'confirm'}
-        pending={remove.isPending}
-        title={t('boardRemoval.confirmTitle', { name: projectBoardName(board, t) })}
-      />
-    </Section>
+        <Dialog
+          dismissDisabled={remove.isPending}
+          onClose={() => setStep('closed')}
+          open={step === 'choice'}
+          title={t('boardRemoval.title', { name: projectBoardName(board, t) })}
+        >
+          <div className="grid gap-4">
+            <FormField label={t('boardRemoval.ticketChoice')}>
+              <Select
+                onChange={(event) => setAction(event.target.value as RemoveBoardBody['action'])}
+                value={action}
+              >
+                <option value="delete">{t('boardRemoval.delete')}</option>
+                {!board.archivedAt ? <option value="archive">{t('boardRemoval.archive')}</option> : null}
+                <option value="move">{t('boardRemoval.move')}</option>
+              </Select>
+            </FormField>
+            <p className="text-sm text-[color:var(--tx2)]">{t(`boardRemoval.${action}Help`)}</p>
+            {action === 'move' ? choices(target, setTarget, t('boardRemoval.destination')) : null}
+            {needsReplacement ? choices(replacement, setReplacement, t('boardRemoval.replacement')) : null}
+            <FormError>{error}</FormError>
+            <div className="flex justify-end gap-2">
+              <button className="admin-button" disabled={remove.isPending} onClick={() => setStep('closed')} type="button">
+                {t('common.cancel')}
+              </button>
+              <button
+                className="admin-button admin-button-primary"
+                disabled={!ready || remove.isPending}
+                onClick={() => action === 'delete' ? setStep('confirm') : submit()}
+                type="button"
+              >{t(action === 'delete' ? 'boardRemoval.continue' : `boardRemoval.${action}`)}</button>
+            </div>
+          </div>
+        </Dialog>
+        <ConfirmDialog
+          body={<>{t('boardRemoval.confirmBody')}<FormError>{error}</FormError></>}
+          cancelLabel={t('common.cancel')}
+          confirmLabel={t('boardRemoval.delete')}
+          destructive
+          onCancel={() => setStep('choice')}
+          onConfirm={submit}
+          open={step === 'confirm'}
+          pending={remove.isPending}
+          title={t('boardRemoval.confirmTitle', { name: projectBoardName(board, t) })}
+        />
+      </Section>
+    </div>
   )
 }
