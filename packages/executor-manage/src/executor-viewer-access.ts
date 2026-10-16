@@ -38,10 +38,10 @@ export const executorViewerAccessInclude = (userId: string) => {
 
 // A project the reader could not open keeps its place in the answer but not
 // its name — the same rule the sharing view applies to its project list.
-const namedFor = (project: ProjectFacts) => ({
-  projectId: project.id,
-  name: project.visibility === 'public' || project.members.length > 0 ? project.name : null,
-})
+const namedFor = (project: ProjectFacts) => {
+  const nameRedacted = project.visibility !== 'public' && project.members.length === 0
+  return { projectId: project.id, name: nameRedacted ? null : project.name, nameRedacted }
+}
 
 /**
  * How the reader reaches a computer they can see, most personal first: they

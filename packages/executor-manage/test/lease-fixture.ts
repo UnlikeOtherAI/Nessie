@@ -130,6 +130,12 @@ export const seedLeaseWorld = async (
   })
   const project = await prisma.project.create({ data: { name: 'p', organizationId } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: holderId, role: 'member' },
+    { teamId: team.id, userId: memberId, role: 'member' },
+    { teamId: team.id, userId: adminId, role: 'admin' },
+  ] })
   const channel = await prisma.channel.create({
     data: { label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id },
   })
@@ -198,6 +204,7 @@ export const seedLeaseWorld = async (
     await prisma.thread.deleteMany({ where: { channelId: channel.id } })
     await prisma.channel.deleteMany({ where: { id: channel.id } })
     await prisma.agent.deleteMany({ where: { id: agentId } })
+    await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
     await prisma.team.deleteMany({ where: { id: team.id } })
     await prisma.project.deleteMany({ where: { id: project.id } })
     await prisma.organizationMember.deleteMany({ where: { organizationId } })

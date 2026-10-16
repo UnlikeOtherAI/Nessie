@@ -21,31 +21,23 @@ type ExecutorAccessRow = {
 export const requireHumanActor = (actorContext: AuthorizedActionContext): string | null =>
   actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null
 
-declare const executorAuthorizationReadBrand: unique symbol
-export type ExecutorAuthorizationRead = { readonly [executorAuthorizationReadBrand]: true } | null
-type ExecutorAuthorizationReadRecord = {
-  allowStoredIdentity: boolean
-  preparedUoaRead: PreparedUoaEntitlementRead
-}
-const executorAuthorizationReads = new WeakMap<object, ExecutorAuthorizationReadRecord>()
+export type ExecutorAuthorizationRead = PreparedUoaEntitlementRead | null
+const storedExecutorAuthorizationReads = new WeakSet<PreparedUoaEntitlementRead>()
 
 const retainExecutorAuthorizationRead = (
   preparedUoaRead: PreparedUoaEntitlementRead | null,
   allowStoredIdentity: boolean,
 ): ExecutorAuthorizationRead => {
   if (!preparedUoaRead) return null
-  const receipt = Object.freeze(Object.create(null)) as ExecutorAuthorizationRead
-  if (receipt) executorAuthorizationReads.set(receipt, { allowStoredIdentity, preparedUoaRead })
-  return receipt
+  if (allowStoredIdentity) storedExecutorAuthorizationReads.add(preparedUoaRead)
+  return preparedUoaRead
 }
 
-const executorAuthorizationReadRecord = (
+const isStoredExecutorAuthorizationRead = (
   read: ExecutorAuthorizationRead,
-): ExecutorAuthorizationReadRecord | null => {
-  if (!read) return null
-  const record = executorAuthorizationReads.get(read)
-  if (!record) throw new Error('INVALID_EXECUTOR_AUTHORIZATION_READ')
-  return record
+): boolean => {
+  if (!read) return false
+  return storedExecutorAuthorizationReads.has(read)
 }
 export type ExecutorAuthorizationContext = {
   authorizationRead: ExecutorAuthorizationRead
@@ -98,11 +90,11 @@ export const resolveExecutorActorEntitlements = async (
   organizationId: input.organizationId,
   uoaIdentity: input.uoaIdentity,
   userId: input.userId,
-  ...(executorAuthorizationReadRecord(preparedRead ?? null)?.allowStoredIdentity
+  ...(isStoredExecutorAuthorizationRead(preparedRead ?? null)
     ? { allowStoredIdentity: true }
     : {}),
 }, preparedRead !== undefined
-  ? { preparedUoaRead: executorAuthorizationReadRecord(preparedRead)?.preparedUoaRead ?? null }
+  ? { preparedUoaRead: preparedRead }
   : {})
 
 export const executorHasLiveTeamEntitlement = async (
@@ -111,15 +103,15 @@ export const executorHasLiveTeamEntitlement = async (
     uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity'] },
   preparedRead?: ExecutorAuthorizationRead,
 ): Promise<boolean> => {
-  const prepared = executorAuthorizationReadRecord(preparedRead ?? null)
-  if (!input.uoaIdentity && !prepared?.allowStoredIdentity) {
+  const allowStoredIdentity = isStoredExecutorAuthorizationRead(preparedRead ?? null)
+  if (!input.uoaIdentity && !allowStoredIdentity) {
     const organization = await prisma.organization.findUnique({
       where: { id: input.organizationId }, select: { externalOrgId: true },
     })
     if (organization?.externalOrgId) return false
   }
   return hasLiveTeamEntitlement(prisma, input, preparedRead !== undefined
-    ? { preparedUoaRead: prepared?.preparedUoaRead ?? null }
+    ? { preparedUoaRead: preparedRead }
     : {})
 }
 
