@@ -19,6 +19,9 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     await row.waitFor({ timeout: 30_000 })
     await row.click()
     await page.waitForURL((url) => url.pathname === thread)
+    console.log('TREE DEBUG opened', viewport, await page.evaluate(() => ({
+      url: location.pathname, history: history.state, length: history.length,
+    })))
     await waitForStackSettled(page)
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-conversation`)
     if (viewport === 'phone') {
@@ -28,7 +31,12 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     } else {
       await page.goBack()
     }
-    await page.waitForURL((url) => url.pathname === '/channels')
+    await page.waitForURL((url) => url.pathname === '/channels', { timeout: 10_000 }).catch(async () => {
+      console.log('TREE DEBUG after back', viewport, await page.evaluate(() => ({
+        url: location.pathname, history: history.state, length: history.length,
+      })))
+      throw new Error(`Back reached ${page.url()} at ${viewport}`)
+    })
     await waitForStackSettled(page)
     assert.equal(await page.getByTestId('agent-session-sidebar-row').filter({ hasText: title }).count() > 0,
       true, `the ${viewport} menu keeps the selected conversation in its tree`)
