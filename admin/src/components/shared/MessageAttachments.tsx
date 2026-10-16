@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AttachmentRecord } from '@nessie/schemas'
+import { sanitizeHttpUrl, type AttachmentRecord } from '@nessie/schemas'
 import {
   attachmentPath,
   attachmentThumbnailPath,
@@ -17,9 +17,21 @@ const formatBytes = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+/** The common rendering contract for API message files and task-owned files. */
+export type AttachmentViewRecord = Pick<AttachmentRecord,
+  'filename' | 'hasThumbnail' | 'id' | 'kind' | 'mime' | 'sizeBytes'> & {
+    downloadPath?: string
+    externalUrl?: string | null
+    height?: number | null
+    thumbnailHeight?: number | null
+    thumbnailPath?: string | null
+    thumbnailWidth?: number | null
+    width?: number | null
+  }
+
 // Short label for a previewable non-image (today: PDF), so a rendered first
 // page still reads as a document rather than as a picture of one.
-const typeBadge = (attachment: AttachmentRecord): string | null =>
+const typeBadge = (attachment: AttachmentViewRecord): string | null =>
   attachment.mime === 'application/pdf' ? 'PDF' : null
 
 /**
@@ -36,19 +48,31 @@ const AttachmentPreview = ({
   onOpen,
   token,
 }: {
-  attachment: AttachmentRecord
-  onOpen?: (attachment: AttachmentRecord) => void
+  attachment: AttachmentViewRecord
+  onOpen?: (attachment: AttachmentViewRecord) => void
   token: string | null
 }) => {
   const { t } = useTranslation('common')
   const isImage = attachment.kind === 'image'
   const path = attachment.hasThumbnail
-    ? attachmentThumbnailPath(attachment.id)
+    ? attachment.thumbnailPath ?? attachmentThumbnailPath(attachment.id)
     : isImage
-      ? attachmentPath(attachment.id)
+      ? attachment.downloadPath ?? attachmentPath(attachment.id)
       : null
   const url = useAuthedObjectUrlFromPath(path, token)
   const badge = typeBadge(attachment)
+  const externalUrl = attachment.externalUrl === undefined
+    ? undefined
+    : sanitizeHttpUrl(attachment.externalUrl ?? '')
+
+  if (attachment.externalUrl !== undefined) {
+    return externalUrl ? (
+      <a className="w-fit text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
+        href={externalUrl} rel="noopener noreferrer" target="_blank">
+        {attachment.filename} ↗
+      </a>
+    ) : <span className="text-xs text-[color:var(--tx2)]">{attachment.filename}</span>
+  }
 
   if (!url) {
     return <DownloadChip attachment={attachment} token={token} />
@@ -56,8 +80,8 @@ const AttachmentPreview = ({
 
   // Prefer the thumbnail's own geometry so the box is reserved at the size that
   // will actually be painted; fall back to the original's when there is none.
-  const width = attachment.hasThumbnail ? attachment.thumbnailWidth : attachment.width
-  const height = attachment.hasThumbnail ? attachment.thumbnailHeight : attachment.height
+  const width = attachment.hasThumbnail ? attachment.thumbnailWidth ?? undefined : attachment.width ?? undefined
+  const height = attachment.hasThumbnail ? attachment.thumbnailHeight ?? undefined : attachment.height ?? undefined
   const openable = Boolean(onOpen) && canViewAttachment(attachment)
 
   const image = (
@@ -122,13 +146,13 @@ const DownloadChip = ({
   attachment,
   token,
 }: {
-  attachment: AttachmentRecord
+  attachment: AttachmentViewRecord
   token: string | null
 }) => {
   const [downloading, setDownloading] = useState(false)
   const handleDownload = () => {
     setDownloading(true)
-    void downloadAuthedPath(attachmentPath(attachment.id), attachment.filename, token)
+    void downloadAuthedPath(attachment.downloadPath ?? attachmentPath(attachment.id), attachment.filename, token)
       .catch(() => undefined)
       .finally(() => setDownloading(false))
   }
@@ -151,7 +175,7 @@ const DownloadChip = ({
 }
 
 // Anything with a rendered preview shows it; everything else keeps the chip.
-const hasPreview = (attachment: AttachmentRecord): boolean =>
+const hasPreview = (attachment: AttachmentViewRecord): boolean =>
   attachment.hasThumbnail === true || attachment.kind === 'image'
 
 export const useMessageAttachments = (messageId: string | null): AttachmentRecord[] => {
@@ -185,8 +209,8 @@ export const MessageAttachments = ({
   onOpenAttachment,
   omitAttachmentId,
 }: {
-  attachments: AttachmentRecord[]
-  onOpenAttachment?: (attachment: AttachmentRecord) => void
+  attachments: AttachmentViewRecord[]
+  onOpenAttachment?: (attachment: AttachmentViewRecord) => void
   /** Render this attachment at its owning surface instead of duplicating it here. */
   omitAttachmentId?: string | null
 }) => {

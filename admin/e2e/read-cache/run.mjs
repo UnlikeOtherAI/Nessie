@@ -8,7 +8,7 @@ import { channels, createReadCacheFixtures, ids, RECENT_CONVERSATIONS, sidebar }
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
 const savedKeys = (page) => page.evaluate(() => {
-  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v1') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
+  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v2') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
 }).catch(() => 'page closed')
 const sidebarText = (page) => page.locator('.admin-sidebar-nav .admin-sidebar-scroll').innerText()
 
@@ -36,9 +36,9 @@ const sidebarReload = async (browser) => {
       query.includes(`channelId=${sidebar.dmId}`) && query.includes('limit=15')), 'the tree asks for the DM\'s own first fifteen')
     await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
     await page.waitForFunction((last) => [`Saved conversation ${last}`, 'Jakub Rafaj', 'Chief technology officer']
-      .every((text) => localStorage.getItem('nessie.read-cache.v1')?.includes(text)), RECENT_CONVERSATIONS)
+      .every((text) => localStorage.getItem('nessie.read-cache.v2')?.includes(text)), RECENT_CONVERSATIONS)
     const settled = await sidebarText(page)
-    assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v1') ?? '')).includes('Preview 1'),
+    assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v2') ?? '')).includes('Preview 1'),
       'a conversation preview never reaches the disk')
 
     fixture.holdAll()
@@ -133,7 +133,7 @@ try {
       await go(`/projects/${ids.project}/board`)
       await page.getByText('Saved delivery ticket', { exact: true }).waitFor({ timeout: 120_000 })
       console.log(`read-cache: ${name} initial board rendered`)
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Saved delivery ticket'))
+      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v2')?.includes('Saved delivery ticket'))
       fixture.hold()
       fixture.update()
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -168,7 +168,7 @@ try {
 
       await go(`/projects/${ids.project}/board`)
       await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Updated delivery ticket'))
+      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v2')?.includes('Updated delivery ticket'))
       fixture.switchUser()
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })

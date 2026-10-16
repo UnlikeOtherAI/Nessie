@@ -77,9 +77,13 @@ try {
           return route.fulfill({ json: { data: { url: null } } })
         }
         if (request.method() === 'GET' && path === '/api/auth/me') return route.fulfill({ json: { data: {
-          user: { id: '10000000-0000-4000-8000-000000000001', roleIds: ['owner'], superAdmin: false, preferences: {} },
+          user: { id: '10000000-0000-4000-8000-000000000001', displayName: 'Ondřej Rafaj',
+            email: 'ondrej@example.test', roleIds: ['owner'], superAdmin: false, preferences: {} },
+          session: { issuedAt: '2026-10-14T00:00:00.000Z', sessionId: 'invitation-people-fixture' },
+          auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
           context: { organizationId: '10000000-0000-4000-8000-000000000001',
-            projectId: '10000000-0000-4000-8000-000000000001', teamId: '10000000-0000-4000-8000-000000000001' },
+            projectId: '10000000-0000-4000-8000-000000000001', teamId: '10000000-0000-4000-8000-000000000001',
+            channelId: null, bootstrapMode: false },
         } } })
         if (request.method() === 'POST' && path === '/api/alerts/read') {
           writes.push({ path, body: request.postDataJSON() }); read = true

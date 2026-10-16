@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { faEllipsis, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { sanitizeHttpUrl, type TaskAttachmentRecord, type TaskCommentRecord } from '@nessie/schemas'
+import { type TaskAttachmentRecord, type TaskCommentRecord } from '@nessie/schemas'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { Pill } from '../../../primitives/Pill'
 import { ContextMenu } from '../../../overlays/ContextMenu'
@@ -11,7 +11,7 @@ import { useContextMenu } from '../../../overlays/useContextMenu'
 import { useActorNames } from '../../../shared/ActorName'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { canViewAttachment, type ViewableAttachment } from '../../../shared/AttachmentViewer'
+import type { ViewableAttachment } from '../../../shared/AttachmentViewer'
 import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { TaskCommentInput } from './TaskCommentInput'
@@ -20,10 +20,9 @@ import { detectSecrets } from '@nessie/schemas'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/task-comments/hooks'
-import type { AttachmentRecord } from '@nessie/schemas'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
-import { downloadAuthedPath } from '../../../../lib/uploads'
+import { MessageAttachments, type AttachmentViewRecord } from '../../../shared/MessageAttachments'
 
 /** "3 min ago" — the row's glance; the exact time rides on `title`. */
 export const relativeTime = (iso: string, now = Date.now(), t?: TFunction<'projects'>, locale?: string): string => {
@@ -64,15 +63,24 @@ export const ProviderTile = ({ provider, size = 28 }: { provider: BoardSourcePro
 )
 
 /**
- * A ticket file as the chat renderer's record, so a comment's files reuse the
- * chat's previews and download chips instead of a second renderer.
+ * The ticket's real file paths and metadata, passed through the shared message
+ * attachment renderer without manufacturing message-only fields.
  */
-export const asAttachmentRecord = (
+export const asAttachmentViewRecord = (
   attachment: TaskAttachmentRecord,
-): Pick<AttachmentRecord, 'filename' | 'id' | 'mime'> => ({
+): AttachmentViewRecord => ({
+  ...(attachment.external && attachment.external.status !== 'stored'
+    ? { externalUrl: attachment.downloadPath }
+    : { downloadPath: attachment.downloadPath }),
   filename: attachment.filename,
+  hasThumbnail: attachment.hasThumbnail,
   id: attachment.id,
+  kind: attachment.kind,
   mime: attachment.mime,
+  sizeBytes: attachment.sizeBytes,
+  thumbnailPath: attachment.thumbnailPath,
+  width: attachment.width,
+  height: attachment.height,
 })
 
 type TaskCommentRowProps = {
@@ -243,29 +251,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             </MessageMarkdown>
           </div>
         )}
-        {files.length > 0 ? (
-          <div className="mt-2 flex flex-col gap-2">
-            {files.map((attachment) => {
-              const viewable = canViewAttachment(attachment)
-              const external = attachment.external?.status === 'link' || attachment.external?.status === 'failed'
-              const href = external ? sanitizeHttpUrl(attachment.downloadPath) : null
-              const content = <span className="font-semibold text-[color:var(--tx)]">{attachment.filename}</span>
-              return (
-                <div className="text-xs text-[color:var(--tx2)]" key={attachment.id}>
-                  {external ? (href ? (
-                    <a href={href} rel="noopener noreferrer" target="_blank">{content} ↗</a>
-                  ) : content) : viewable ? (
-                    <button className="underline" onClick={() => onOpenAttachment(attachment)} type="button">{content}</button>
-                  ) : (
-                    <button className="underline" onClick={() => void downloadAuthedPath(
-                      attachment.downloadPath, attachment.filename, token,
-                    ).catch(() => undefined)} type="button">{content} ↓</button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        ) : null}
+        <MessageAttachments attachments={files.map(asAttachmentViewRecord)} onOpenAttachment={onOpenAttachment} />
         {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       </div>
 

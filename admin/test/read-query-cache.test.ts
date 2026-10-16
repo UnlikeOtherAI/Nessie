@@ -245,13 +245,19 @@ test('bound activation purges unknown read scopes and preserves only proven loca
     scope: readCacheScopeForSession('https://server-a', local),
     entries: [],
   })
+  const unknownSnapshot = (scope: string) => JSON.stringify({
+    version: 2,
+    scope: JSON.stringify(['unproven-install', scope]),
+    entries: [],
+  })
   assert.equal(readCacheScopeForSession('https://server-a', bound), '')
   const values = new Map<string, string>([
     ['nessie.read-cache.v1', 'legacy profile snapshot'],
     ['nessie.content.v1:inactive-a:nessie.read-cache.v1', 'inactive legacy role snapshot'],
     ['nessie.content.v1:inactive-b:nessie.read-cache.v1', 'inactive legacy profile snapshot'],
-    [`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`, 'old bound read snapshot'],
-    [`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`, 'another old bound snapshot'],
+    [`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`, unknownSnapshot('inactive-a')],
+    [`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`, unknownSnapshot('inactive-b')],
+    [`nessie.content.v1:inactive-c:${READ_CACHE_KEY}`, 'malformed old read snapshot'],
     [localKey, localSnapshot],
     ['nessie.content.v1:inactive-a:nessie.draft.v1', 'person-authored draft'],
   ])
@@ -269,6 +275,12 @@ test('bound activation purges unknown read scopes and preserves only proven loca
     project: projectCachedRead, purgeLegacy: () => purgeLegacyReadCacheKeys(storage),
     purgeBound: () => purgeBoundReadCacheKeys(storage), now: () => NOW })
   cache.activate(readCacheScopeForSession('https://server-a', bound))
+  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false,
+    'a valid v2 snapshot without local-install provenance is removed at bound activation')
+  assert.equal(values.has(`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`), false,
+    'the same purge covers another inactive account scope immediately')
+  assert.equal(values.has(`nessie.content.v1:inactive-c:${READ_CACHE_KEY}`), false,
+    'malformed v2 snapshots are removed at bound activation')
   cache.activate(readCacheScopeForSession('https://server-a', bound))
   assert.equal(values.has('nessie.read-cache.v1'), false)
   assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false,

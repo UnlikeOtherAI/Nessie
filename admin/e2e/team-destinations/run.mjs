@@ -89,8 +89,8 @@ const crm = async (browser, width) => {
   }, width)
   try {
     await h.page.goto(`${adminUrl}/comms/crm-settings?team=${fixture.ids.otherTeam}`)
-    const save = h.page.getByRole('button', { name: 'Save CRM choice' })
-    await save.waitFor()
+    const connect = h.page.getByRole('button', { name: 'Connect HubSpot', exact: true })
+    await connect.waitFor()
     assert.equal(await h.page.getByRole('combobox', { name: 'Team', exact: true }).count(), 0)
     assert.equal(await h.page.getByRole('radio', { name: 'HubSpot' }).isChecked(), true,
       'CRM rendered the first entitled team rather than the authenticated team')
@@ -103,19 +103,19 @@ const crm = async (browser, width) => {
       'Another account inherited the CRM credential confirmation')
     await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
-    await save.click()
-    await h.page.getByRole('status').filter({ hasText: 'CRM choice saved.' }).waitFor()
+    await connect.click()
+    await h.page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
     assert.equal(saves.length, 1)
     assert.equal(saves[0].pathname, `/api/comms/crm-authorities/${fixture.ids.team}`)
     await shot(h.page, `crm-active-${width}`)
     canConfigure = false
     await h.page.reload()
-    await h.page.getByText('A team owner or admin must select the CRM.').waitFor()
-    assert.equal(await save.count(), 0)
+    await h.page.getByText('A team owner or admin chooses where records are kept.').waitFor()
+    assert.equal(await connect.count(), 0)
     activeAvailable = false
     await h.page.reload()
     await h.page.getByText('The current team is not available. Switch teams and try again.').waitFor()
-    assert.equal(await save.count(), 0, 'CRM fell back to another entitled team')
+    assert.equal(await connect.count(), 0, 'CRM fell back to another entitled team')
     assert.equal(await h.page.getByRole('radio').count(), 0)
     await shot(h.page, `crm-unavailable-${width}`)
   } finally { await h.close() }
