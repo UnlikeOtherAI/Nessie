@@ -132,6 +132,10 @@ try {
           assert(lateReceipt, 'late B request must actually finish or abort before no-revival proof')
           if (response) assert.equal(response.status(), 200, 'captured authorized old B read is not a new refusal')
         }
+        // Inspect the late callback while A proof is still held, before A apply could clear anything.
+        assert(!(await page.locator('body').innerText()).includes(label(ids.team)))
+        assert(!(await disk(page)).includes(label(ids.team)))
+        assert.equal(await row(page, teamA).count(), 0)
         const unavailableResponse = scenario === 'unavailable'
           ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 503)
           : null
