@@ -168,6 +168,34 @@ The separate native-wrapper preflight failure is retained in
 when Windows PowerShell elevated Turbo's harmless stderr. The corrected wrapper
 captures the native exit code explicitly.
 
+The normal recovery at `d0d213dbd7` preserved the three incomplete physical
+package directories inside this worktree's ignored cache, after verifying their
+resolved paths and absence of junctions. Frozen server-closure reimport from
+the normal prepared pnpm store restored JavaScript and declarations for
+`@deep/agent`, `@deep/identity` and `@deep/memory`; all lockfile hashes stayed
+identical. The earlier no-op reimports and all package/index/export receipts
+remain outside the checkout. No installed source or compiled artifact was
+manually copied into a package.
+
+The unchanged retry then actually reached the original inbox tests: runtime
+21/21 and API 21/22 passed, with zero skipped tests and one cancellation at the
+existing 180-second exhaustive deadline. Signed-session and controlled fresh
+UOA HTTP proofs passed, including selected-team 403 retirement. The full
+35-by-240 reference remains unchanged; per-phase totals have different request
+denominators and are not a per-request performance conclusion. The independent
+[Threads verification guide](thread-activity-performance.md#current-main-execution-and-timeout-diagnosis)
+records the exact phases and the paired SQL/plan evaluator. This failure is
+still open, not superseded by the realtime gate.
+
+At the same immutable revision, the final selected-team gate passed 67/67 with
+zero failures/cancellations/skips and 35 normal prerequisite cache hits.
+API/runtime owner lint/typecheck passed 72/72 normal Turbo tasks (22 cached).
+Both ran on Maxis with five-GiB heaps and concurrency one; their descriptive
+elapsed times are 2m5.392s and 7m21.454s. Receipts are
+`selected-team-maxis-d0d213dbd7-attempt1.{json,log}` and
+`owner-lint-types-maxis-d0d213dbd7-attempt1.{json,log}`. No compiler, test or
+server was left running when the compiler lane was released to PERF-08.
+
 ## Source findings and owners
 
 Current source checkpoints add `realtime-delivery-routing.test.ts` at the
