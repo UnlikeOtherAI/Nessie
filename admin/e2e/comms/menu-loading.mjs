@@ -29,6 +29,9 @@ try {
     const counts = barrier()
     const refresh = barrier()
     let holdRefresh = false
+    let failRefresh = false
+    let failContacts = false
+    let stageFailure = null
     let refreshStarted = false
     let summaryCalls = 0
     let definitionCalls = 0
@@ -37,12 +40,24 @@ try {
     await context.route('**/api/**', async (route, request) => {
       const pathname = new URL(request.url()).pathname
       if (pathname === stagesPath) { definitionCalls += 1; await definitions.promise }
+      if (pathname === stagesPath && stageFailure === 'unavailable') return route.fulfill({
+        contentType: 'application/json', body: JSON.stringify({ data: { state: 'unavailable', provider: 'hubspot' } }),
+      })
+      if (pathname === stagesPath && stageFailure === 'denied') return route.fulfill({
+        status: 403, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'FORBIDDEN', message: 'Fixture access revoked' } }),
+      })
       if (pathname === '/api/comms/overview/lifecycle') { summaryCalls += 1; await counts.promise }
       if (pathname === '/api/comms/conversations/stage-counts') await counts.promise
       if (pathname === '/api/comms/conversations' && holdRefresh) {
         refreshStarted = true
         await refresh.promise
       }
+      if ((pathname === stagesPath && stageFailure === 'http') || (pathname === '/api/comms/conversations' && failRefresh)
+        || (pathname === '/api/comms/contacts' && failContacts)) return route.fulfill({
+        status: 503, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'Fixture temporarily unavailable' } }),
+      })
       return fixture.respond(route, request)
     })
     const shot = async (name) => {
@@ -75,8 +90,30 @@ try {
       await lifecycle.click()
       await lead.waitFor()
       assert(definitionCalls > callsWhileFolded, 'reopening a cold folded branch did not fetch definitions')
+      const inbox = menu.getByRole('button', { name: 'Inbox', exact: true })
+      await inbox.click()
+      const callsBeforeParentReload = definitionCalls
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await inbox.waitFor()
+      assert.equal(await inbox.getAttribute('aria-expanded'), 'false')
+      await page.waitForTimeout(300)
+      assert.equal(definitionCalls, callsBeforeParentReload, 'folded Inbox fetched its expanded Lifecycle child')
+      await inbox.click()
+      await lead.waitFor()
       const records = menu.getByRole('button', { name: 'Expand records', exact: true })
+      const firstSummary = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/comms/overview/lifecycle')
       await records.click()
+      await firstSummary
+      await menu.locator('a[href^="/comms/customers"][href*="stage=lead"]').waitFor()
+      const contacts = menu.getByRole('button', { name: 'Contacts', exact: true })
+      await contacts.click()
+      const summariesBeforeReload = summaryCalls
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await contacts.waitFor()
+      assert.equal(await contacts.getAttribute('aria-expanded'), 'false')
+      await page.waitForTimeout(300)
+      assert.equal(summaryCalls, summariesBeforeReload, 'folded Contacts fetched its expanded Records child')
+      await contacts.click()
       await menu.locator('a[href^="/comms/customers"][href*="stage=lead"]').waitFor()
       await shot('records-labels-counts-held')
       counts.release()
@@ -97,15 +134,52 @@ try {
       assert(refreshStarted, 'polling did not start a background list refresh')
       await row.waitFor()
       await shot('inbox-refresh-held')
+      failRefresh = true
       refresh.release()
       holdRefresh = false
+      const retry = page.getByRole('button', { name: 'Retry', exact: true })
+      await retry.waitFor()
+      await row.waitFor()
+      await shot('inbox-transient-refresh-failed')
+      failRefresh = false
+      await retry.click()
+      await retry.waitFor({ state: 'detached' })
       await row.click()
       await page.getByRole('textbox', { name: 'Reply', exact: true }).waitFor()
       await page.getByText('Please check').first().waitFor()
       await shot('conversation-open')
+      stageFailure = 'http'
+      await page.getByRole('button', { name: 'Assignee: Unassigned', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'Assign to me', exact: true }).click()
+      await page.getByRole('button', { name: 'Assignee: Alex Example', exact: true }).waitFor()
+      if (width === 390) await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+      const stageAlert = menu.getByRole('alert').filter({ hasText: 'Lifecycle stages could not be loaded.' }).first()
+      await stageAlert.waitFor()
+      await lead.waitFor()
+      await shot('stage-http-refresh-failed')
+      stageFailure = 'unavailable'
+      await stageAlert.getByRole('button', { name: 'Retry', exact: true }).click()
+      await stageAlert.waitFor()
+      await lead.waitFor()
+      await shot('stage-provider-refresh-unavailable')
+      stageFailure = 'denied'
+      await stageAlert.getByRole('button', { name: 'Retry', exact: true }).click()
+      await lead.waitFor({ state: 'detached' })
+      await shot('stage-access-denied')
+      stageFailure = null
+      await stageAlert.getByRole('button', { name: 'Retry', exact: true }).click()
+      await stageAlert.waitFor({ state: 'detached' })
+      await lead.waitFor()
       await page.goto(`${adminUrl}/comms/customers?view=all`, { waitUntil: 'domcontentloaded' })
       await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
       await shot('contacts-settled')
+      failContacts = true
+      await retry.waitFor()
+      await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
+      await shot('contacts-transient-refresh-failed')
+      failContacts = false
+      await retry.click()
+      await retry.waitFor({ state: 'detached' })
       assert.deepEqual(errors, [])
       console.log(`${width}px: loading, count-independent labels, persisted collapse/reopen, stable refresh and detail/Contacts passed`)
     } catch (error) {
