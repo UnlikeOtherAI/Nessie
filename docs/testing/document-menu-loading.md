@@ -131,8 +131,22 @@ separate quiet sampling window. A production index or migration requires the
 orchestrator's review of the measurements first.
 The driver refuses a pre-existing candidate index, bounds lock/statement waits,
 and owns cleanup before starting each concurrent build so a failed build's
-invalid index is also removed. Failure-path execution remains part of its
-pending isolated evaluation.
+invalid index is also removed. Fixture cleanup is registered before seeding;
+each owned organisation is attempted even if another deletion fails. Index,
+fixture and client cleanup run independently. The driver preserves the primary
+operation error, records structured secondary/cleanup failures and remaining
+owned identifiers, and attempts evidence persistence after disconnection. It
+does not persist raw driver messages or stacks. A persistence failure is also
+reported on stderr without replacing the original fault.
+Failure-path execution remains part of the pending isolated evaluation. Use a
+real separate PostgreSQL transaction holding an old snapshot to force bounded
+concurrent-index lock failure; keep the snapshot held through the failed index
+cleanup attempt. Verify that fixture cleanup, evidence persistence and every
+disconnect still complete, then release that evaluation-owned blocker and remove
+only the reported remaining evaluation index. This exercises the actual driver
+and PostgreSQL failure paths, not a copied cleanup algorithm. Record the primary
+SQL error code, cleanup outcomes and absence of the owned fixture rows; it is
+failure-recovery evidence, not a latency sample.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows

@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
 /** Isolated index fixture: selected-team rows plus independently owned background. */
-export const seedLatestIndexFixture = async (prisma) => {
-  const organizationIds = []
+export const createLatestIndexFixture = (prisma) => {
+  const organizationIds = new Set()
   const stamp = new Date('2026-10-16T09:00:00Z')
   const seedOrganization = async (name, count, projectCount) => {
     const organization = await prisma.organization.create({ data: { name } })
-    organizationIds.push(organization.id)
+    organizationIds.add(organization.id)
     const projects = []
     const spaces = []
     for (let index = 0; index < projectCount; index += 1) {
@@ -41,7 +41,7 @@ export const seedLatestIndexFixture = async (prisma) => {
     }
     return { organization, projects, spaces, team, ids }
   }
-  try {
+  const seed = async () => {
     const target = await seedOrganization(`PERF04 target ${randomUUID()}`, 10_000, 20)
     for (let index = 0; index < 4; index += 1) {
       await seedOrganization(`PERF04 independent ${index} ${randomUUID()}`, 10_000, 1)
@@ -59,10 +59,19 @@ export const seedLatestIndexFixture = async (prisma) => {
         viewer: viewer(allProjects), projectId: allProjects[3], limit: 50 } },
       { name: 'sparse-project-access', input: { organizationId: target.organization.id,
         viewer: viewer([allProjects[3]]), limit: 50 } },
-    ],
-    cleanup: () => prisma.organization.deleteMany({ where: { id: { in: organizationIds } } }) }
-  } catch (error) {
-    await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } })
-    throw error
+    ] }
   }
+  // The owner receives cleanup before the first write, including partial seeds.
+  const cleanup = async () => {
+    const failures = []
+    for (const id of organizationIds) {
+      try {
+        await prisma.organization.deleteMany({ where: { id } })
+        organizationIds.delete(id)
+      }
+      catch (error) { failures.push(error) }
+    }
+    if (failures.length) throw new AggregateError(failures, 'Latest fixture organization cleanup failed')
+  }
+  return { seed, cleanup, get remainingOrganizationIds() { return [...organizationIds] } }
 }

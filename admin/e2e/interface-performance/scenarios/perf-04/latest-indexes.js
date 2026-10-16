@@ -10,11 +10,16 @@ import { PrismaClient } from '@prisma/client'
 import pg from 'pg'
 import { listNativeLatestPages } from '../../../../../packages/knowledge/src/native-latest-pages.ts'
 import { createDatabaseMeasurement } from '../../harness/database-measurement.mjs'
-import { seedLatestIndexFixture } from './latest-index-fixture.js'
+import { createLatestIndexFixture } from './latest-index-fixture.js'
 
 const repoRoot = fileURLToPath(new URL('../../../../../', import.meta.url))
 const json = value => JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? item.toString() : item, 2)
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+const describeFailure = error => ({ name: error instanceof Error ? error.name : 'NonErrorThrow',
+  code: typeof error?.code === 'string' ? error.code : null,
+  // The phase, error family and structured DB code are sufficient diagnostics.
+  // Do not persist driver messages/stacks that could contain connection data.
+  ...(error instanceof AggregateError ? { errors: error.errors.map(describeFailure) } : {}) })
 
 /** N1 physical-work/cost investigation. Temporary indexes are never a migration. */
 export const evaluateLatestIndexes = async ({ evidence }) => {
@@ -29,13 +34,15 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
   connection.searchParams.set('pool_timeout', '60')
   const prisma = new PrismaClient({ datasources: { db: { url: connection.href } },
     log: [{ emit: 'event', level: 'query' }] })
-  const sql = new pg.Client({ connectionString: process.env.DATABASE_URL })
-  const observe = new pg.Client({ connectionString: process.env.DATABASE_URL })
+  const sql = new pg.Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000 })
+  const observe = new pg.Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000 })
+  const fixtureOwner = createLatestIndexFixture(prisma)
   const meter = createDatabaseMeasurement(prisma)
   const report = { schemaVersion: 1, proof: 'real-postgres-canonical-latest-index-investigation',
     host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot,
       encoding: 'utf8', windowsHide: true }).trim(), recordedAt: new Date().toISOString(),
-    samplesPerPlan: 1, warmupsPerPlan: 1, fixture: null, variants: [], limitations: [
+    samplesPerPlan: 1, warmupsPerPlan: 1, fixture: null, variants: [], failure: null,
+    operationErrors: [], cleanup: [], remainingOwnedIndexes: [], remainingOwnedOrganizations: [], limitations: [
       'N1 EXPLAIN/query-work evidence only; elapsed time is not a latency acceptance result.',
       'Prepared local SpaceViewer; no signed HTTP or live UOA admission claim.',
       'Selected-body materialization is covered by separate Prisma-result fixtures.',
@@ -50,6 +57,29 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
   const ownedIndexes = new Set()
   const expectedIds = new Map()
   let fixture
+  let primaryError
+  let phase = 'connect'
+  const cleanupErrors = []
+  const recordOperationFailure = (name, error) => {
+    if (!report.failure) {
+      primaryError = error
+      report.failure = { phase: name, error: describeFailure(error) }
+    } else if (error !== primaryError) report.operationErrors.push({ phase: name, error: describeFailure(error) })
+  }
+  // pg emits idle connection failures as events rather than query rejections.
+  // Keep them on the same evidence/finalization path instead of crashing early.
+  sql.on('error', error => recordOperationFailure('connection.sql', error))
+  observe.on('error', error => recordOperationFailure('connection.observer', error))
+  const recordCleanupFailure = (name, error) => {
+    cleanupErrors.push(error)
+    report.cleanup.push({ phase: name, status: 'failed', error: describeFailure(error) })
+  }
+  const attemptCleanup = async (name, action) => {
+    try {
+      await action()
+      report.cleanup.push({ phase: name, status: 'completed' })
+    } catch (error) { recordCleanupFailure(name, error) }
+  }
   const persist = async () => {
     await mkdir(evidence, { recursive: true })
     await writeFile(resolve(evidence, 'latest-indexes.json'), `${json(report)}\n`)
@@ -60,12 +90,22 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
   }
   const updateCost = async () => {
     await sql.query('BEGIN')
+    let updateError
     try {
       const result = await sql.query(`EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON)
         UPDATE knowledge_pages SET updated_at = updated_at + INTERVAL '1 second'
         WHERE id = ANY($1::uuid[])`, [fixture.target.ids.slice(1000, 2000)])
       return result.rows[0]['QUERY PLAN'][0]
-    } finally { await sql.query('ROLLBACK') }
+    } catch (error) {
+      updateError = error
+      throw error
+    } finally {
+      try { await sql.query('ROLLBACK') }
+      catch (error) {
+        if (!updateError) throw error
+        recordCleanupFailure('update.rollback', error)
+      }
+    }
   }
   const createCandidate = async (name, definition) => {
     const present = await sql.query('SELECT to_regclass($1) AS relation', [name])
@@ -79,6 +119,7 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
     const building = sql.query(`CREATE INDEX CONCURRENTLY ${name} ON knowledge_pages ${definition}`)
       .then(() => ({ error: null }), error => ({ error }))
       .finally(() => { finished = true })
+    let observationError
     try {
       while (!finished) {
         const rows = await observe.query(`SELECT l.mode, l.granted, c.relname
@@ -87,22 +128,39 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
         for (const row of rows.rows) locks.set(`${row.mode}:${row.granted}:${row.relname}`, row)
         await delay(25)
       }
-    } finally {
-      // Finish the owning CREATE even if lock observation fails; a rejected
-      // query is contained immediately instead of becoming an unhandled promise.
-      const result = await building
-      if (result.error) throw result.error
+    } catch (error) { observationError = error }
+    // Finish the owning CREATE even if observation fails; retain the first
+    // failure and report a concurrent build failure without replacing it.
+    const result = await building
+    if (observationError) {
+      if (result.error) report.operationErrors.push({ phase: `create.${name}`, error: describeFailure(result.error) })
+      throw observationError
     }
+    if (result.error) throw result.error
     const size = await sql.query('SELECT pg_relation_size($1::regclass)::text AS bytes', [name])
     return { indexBytes: Number(size.rows[0].bytes), createElapsedMs: performance.now() - started,
       observedBuildLocks: [...locks.values()] }
   }
   try {
-    await Promise.all([sql.connect(), observe.connect()])
-    await sql.query("SET lock_timeout = '5s'")
-    await sql.query("SET statement_timeout = '120s'")
-    fixture = await seedLatestIndexFixture(prisma)
+    // Settle both connects before cleanup can disconnect either client.
+    const connections = await Promise.allSettled([sql.connect(), observe.connect()])
+    const failed = connections.flatMap((result, index) => result.status === 'rejected'
+      ? [{ phase: index === 0 ? 'connect.sql' : 'connect.observer', error: result.reason }] : [])
+    if (failed.length) {
+      for (const failure of failed.slice(1)) report.operationErrors.push({ phase: failure.phase,
+        error: describeFailure(failure.error) })
+      phase = failed[0].phase
+      throw failed[0].error
+    }
+    phase = 'configure'
+    for (const client of [sql, observe]) {
+      await client.query("SET lock_timeout = '5s'")
+      await client.query("SET statement_timeout = '120s'")
+    }
+    phase = 'seed'
+    fixture = await fixtureOwner.seed()
     report.fixture = fixture.fixture
+    phase = 'analyze'
     await sql.query('ANALYZE knowledge_pages')
     await sql.query('ANALYZE knowledge_spaces')
     await sql.query('ANALYZE knowledge_page_versions')
@@ -116,10 +174,12 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
         WHERE deleted_at IS NULL AND status <> 'archived'::"KnowledgePageStatus" AND kind <> 'folder'::"KnowledgePageKind"` },
     ]
     for (const variant of variants) {
-      const entry = { name: variant.name, build: variant.definition
-        ? await createCandidate(variant.name, variant.definition) : null, cases: [], update: null }
+      phase = `create.${variant.name}`
+      const entry = { name: variant.name, build: null, cases: [], update: null }
       report.variants.push(entry)
+      if (variant.definition) entry.build = await createCandidate(variant.name, variant.definition)
       for (const sample of fixture.cases) {
+        phase = `read.${variant.name}.${sample.name}`
         const captured = []
         capture = captured
         const read = await meter.measure(() => listNativeLatestPages(prisma, sample.input))
@@ -141,26 +201,49 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
           requiredBodySizePlans: await Promise.all(sizeQueries.map(async row => ({ sql: row.sql,
             plan: await explain(row) }))) })
       }
+      phase = `update.${variant.name}`
       entry.update = await updateCost()
+      phase = 'persist'
       await persist()
       if (variant.definition) {
+        phase = `drop.${variant.name}`
         await sql.query(`DROP INDEX CONCURRENTLY ${variant.name}`)
         ownedIndexes.delete(variant.name)
       }
       console.log(`PERF04 Latest work/cost captured: ${variant.name}`)
     }
+  } catch (error) {
+    recordOperationFailure(phase, error)
   } finally {
     capture = null
-    for (const name of ownedIndexes) await sql.query(`DROP INDEX CONCURRENTLY IF EXISTS ${name}`)
-    await fixture?.cleanup()
-    await persist()
-    await prisma.$disconnect()
-    await Promise.all([sql.end(), observe.end()])
+    for (const name of ownedIndexes) await attemptCleanup(`index.${name}`, async () => {
+      await sql.query(`DROP INDEX CONCURRENTLY IF EXISTS ${name}`)
+      ownedIndexes.delete(name)
+    })
+    await attemptCleanup('fixture', () => fixtureOwner.cleanup())
+    await attemptCleanup('prisma.disconnect', () => prisma.$disconnect())
+    await attemptCleanup('sql.disconnect', () => sql.end())
+    await attemptCleanup('observer.disconnect', () => observe.end())
+    report.remainingOwnedIndexes = [...ownedIndexes]
+    report.remainingOwnedOrganizations = fixtureOwner.remainingOrganizationIds
+    // Persist after disconnect attempts so their outcomes survive as evidence.
+    // A persistence failure cannot prevent cleanup or replace the primary fault.
+    try { await persist() }
+    catch (error) { recordCleanupFailure('evidence.persist', error) }
   }
+  if (cleanupErrors.length) console.error(json({ proof: report.proof, failure: report.failure,
+    cleanup: report.cleanup, remainingOwnedIndexes: report.remainingOwnedIndexes,
+    remainingOwnedOrganizations: report.remainingOwnedOrganizations }))
+  if (report.failure) throw primaryError
+  if (cleanupErrors.length) throw new AggregateError(cleanupErrors, 'Latest investigation cleanup failed')
   return report
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({ options: { evidence: { type: 'string' } } })
-  await evaluateLatestIndexes(values)
+  try { await evaluateLatestIndexes(values) }
+  catch (error) {
+    console.error(`PERF04 Latest investigation failed: ${json(describeFailure(error))}`)
+    process.exitCode = 1
+  }
 }
