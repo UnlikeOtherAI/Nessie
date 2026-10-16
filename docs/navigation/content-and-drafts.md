@@ -23,7 +23,10 @@ API or database access.
 
 ### Retained layer read activity
 
-The existing overlay/navigation layer also owns adapted page-read activity.
+The existing overlay/navigation layer produces adapted page-read activity.
+It mounts the bounded `providers/LayerReadActivityProvider.tsx` contract, which
+facades consume through the permitted provider layer. The existing context and
+query client remain the only owners; navigation imports never enter facades.
 Its covered/inert decision disables that read's observer without unmounting the
 screen or cancelling another observer's canonical fetch. Cover/reveal marks the
 exact query stale before enabling the visible observer; React Query coalesces

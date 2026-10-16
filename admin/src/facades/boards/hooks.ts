@@ -14,7 +14,7 @@ import { projectKeys } from '../projects/keys'
 import { refreshProjectAdministrationAfterForbidden } from '../projects/administration'
 import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 /**
  * A project's boards. One read (`GET /api/projects/:id/boards`) serves the

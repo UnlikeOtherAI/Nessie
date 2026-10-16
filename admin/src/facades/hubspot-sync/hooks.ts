@@ -1,4 +1,4 @@
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError, useApiClient } from '@nessie/client-core'
 import {

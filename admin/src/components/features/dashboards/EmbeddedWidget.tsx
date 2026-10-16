@@ -20,7 +20,7 @@ import { dashboardKeys } from '../../../facades/dashboards/keys'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { DashboardWidgetCard, type WidgetSurface } from './DashboardWidgetCard'
-import { useLayerRead } from '../../../navigation/layer-read-activity'
+import { useLayerRead } from '../../../providers/LayerReadActivityProvider'
 
 type EmbedResponse =
   | { visible: false }

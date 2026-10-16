@@ -12,7 +12,7 @@ import { callKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 type CallRealtimeEvent =
   | { data: CallInviteUpdatedEvent; event: 'call.invite.updated' }

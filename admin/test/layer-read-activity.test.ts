@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
-import { refreshLayerReads } from '../src/navigation/layer-read-activity.js'
+import { refreshLayerReads } from '../src/providers/LayerReadActivityProvider.js'
 
 const fixture = async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })

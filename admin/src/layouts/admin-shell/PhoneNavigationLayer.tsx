@@ -1,7 +1,7 @@
 import { NavigationType, UNSAFE_LocationContext } from 'react-router-dom'
 import { useCallback, useRef, type ContextType, type ReactNode } from 'react'
 import { OverlayLayerProvider } from '../../navigation/overlay-layer'
-import { useLayerRefresh } from '../../navigation/layer-read-activity'
+import { useLayerRefresh } from '../../providers/LayerReadActivityProvider'
 import { ScreenBarLayerProvider } from '../../navigation/ScreenBarLayer'
 import { usePullToRefresh } from '../../navigation/pull-to-refresh'
 import { matchSurface } from '../../navigation/surfaces'

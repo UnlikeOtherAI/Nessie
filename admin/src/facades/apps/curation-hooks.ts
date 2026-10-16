@@ -1,4 +1,4 @@
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AppCurationRecordSchema, type AppCurationRecord, type AppCurationWrite } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'

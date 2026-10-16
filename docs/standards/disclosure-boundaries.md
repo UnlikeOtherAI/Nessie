@@ -865,15 +865,8 @@ Facts not restated there:
   `nessie_board_get`) all leave an unreadable row out. `listBoardTasks`
   (`@nessie/team-admin`) is unscoped placement and must not be returned to a
   viewer directly.
-  Collection readers use the request-owned `createRunDerivedRecordReader`:
-  distinct runs and trigger bases load in batches of at most 256, with one
-  viewer/grant resolution per team in each batch. The source run itself must
-  be in the selected team even when its ticket is in a readable project.
-  Cards, parents and progress children reuse only that request's decisions;
-  a new request rechecks grants and the granter's live source access. Native
-  tickets do not read run or identity data. The canonical grant batch separates
-  its correlation `key` from actual nullable `messageId`: a run ledger cannot
-  receive a per-message grant, even if its key equals a real message UUID.
+  Batched collection authority and grant-key semantics follow
+  [the scoped-reader contract](disclosure-boundaries/scoped-reader-authority.md#collection-reads).
 - Message search reach is the same for every role — organisation and team
   owners and admins included — and follows Slack/Teams: public standard
   channels plus the conversations the searcher is a member of. A direct message
@@ -965,13 +958,8 @@ Facts not restated there:
   `deactivatedAt: null`). A deactivated member's open stream stops within one
   window, at the cost of at most one extra membership query per window per
   connection.
-- Explicit realtime recipients restrict addressing; they do not bypass an
-  original channel, dashboard or selected-team scope. Delivery checks those
-  resource scopes before recipient success on live, replay and pending drains.
-  Existing user-only and organization-plus-user hints keep their recipient
-  audience; no resource ownership is inferred from payload text. Executor
-  custody remains a direct authority check on every status event, independently
-  of the selected-team gate's five-second bound.
+- Original realtime resource scopes and per-event executor custody follow
+  [the scoped-reader contract](disclosure-boundaries/scoped-reader-authority.md#realtime-reads).
 
 ## Agent queue history
 

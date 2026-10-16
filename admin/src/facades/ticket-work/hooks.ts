@@ -10,7 +10,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 /**
  * What the project sees of an agent's ticket work

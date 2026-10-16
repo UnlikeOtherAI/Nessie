@@ -9,7 +9,7 @@ import {
 import type { ApiResponseDataSchema } from '@nessie/client-core'
 import { paginationKeys } from '../../lib/query-keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 import {
   firstPageParams,
   pagedListParamNames,

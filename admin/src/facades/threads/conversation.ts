@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { AgentConversationRecord } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { threadKeys } from './keys'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 // Kept apart from `hooks.ts`, which owns the SSE stream and reads
 // `import.meta.env` at module scope: a conversation list asks for the record

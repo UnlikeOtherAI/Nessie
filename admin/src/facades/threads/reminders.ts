@@ -3,7 +3,7 @@ import { ConversationReminderListSchema } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { threadKeys } from './keys'
-import { useLayerRead } from '../../navigation/layer-read-activity'
+import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 
 export const useConversationReminders = (threadId: string | null, enabled = true) => {
   const apiClient = useApiClient()

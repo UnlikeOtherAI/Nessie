@@ -304,8 +304,9 @@ authority proof, SQL cost or latency results. Raw logs remain in the assigned
 external `PERF-07` directory: `admin-realtime-unit-02e11556eb.log`,
 `layer-ui-da0a60510d.log` and `incoming-ui-02e11556eb.log`.
 
-The first F21 source tranche extends the existing overlay-layer provider with
-`navigation/layer-read-activity.tsx`. Its adapted observer uses the canonical
+The F21 source tranche extends the existing overlay-layer provider through
+`providers/LayerReadActivityProvider.tsx`. Navigation mounts that existing
+context; facades consume its permitted provider contract. Its observer uses the canonical
 team QueryClient and is disabled while the existing layer is covered. A reveal
 marks its exact read stale before enabling it; shared in-flight work is retained.
 No read is cancelled, no stale time is widened, and no cache or team authority

@@ -26,7 +26,7 @@ test('covered reads retain privacy checks and completion recovers independently 
   const { BoardTicketWorkRecordSchema } = await import('@nessie/schemas')
   const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
   const { OverlayLayerProvider } = await import('../src/navigation/overlay-layer.js')
-  const { useLayerRefresh } = await import('../src/navigation/layer-read-activity.js')
+  const { useLayerRefresh } = await import('../src/providers/LayerReadActivityProvider.js')
   const { useThreadMessages, useThreadMessage, useThreadReplies, useThreadStream } =
     await import('../src/facades/threads/hooks.js')
   const { useUnreadDirectMessageSummary } = await import('../src/facades/threads/unread-direct-messages.js')

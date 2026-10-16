@@ -5,7 +5,7 @@ import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { QueryState } from '../../shared/QueryState'
-import { useLayerRead } from '../../../navigation/layer-read-activity'
+import { useLayerRead } from '../../../providers/LayerReadActivityProvider'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }
 type Person = { id: string; displayName: string | null; seenAt: string | null;
