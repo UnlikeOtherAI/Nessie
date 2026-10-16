@@ -78,7 +78,8 @@ export const CreateCrmRecordDialog = ({
             return
           }
           onClose()
-          void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
+          // A new person opens on the one page about them; any other record on its own.
+          void navigate(crmRecordPath({ ...schema, kind: kind === 'contacts' ? 'contacts' : 'objects' }, id))
         }}
         onLeave={onClose}
         onPendingChange={setPending}

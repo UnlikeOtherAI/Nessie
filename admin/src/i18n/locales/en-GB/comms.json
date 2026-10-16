@@ -267,6 +267,7 @@
     "added": "{{name}} · added",
     "notConfirmed": "{{name}} · couldn't confirm it was added",
     "openRecords": "Open records",
+    "findPerson": "Find in People",
     "nameLabel": "Name",
     "targetLoading": "Loading records…",
     "targetFailed": "Records couldn't be loaded.",

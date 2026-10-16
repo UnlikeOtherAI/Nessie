@@ -121,28 +121,33 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     root: commsRoot, section: 'comms', type: 'detail',
   },
   {
-    // A CRM record no contact is linked to, opened from a lifecycle stage.
+    // A person: their CRM record and who they are in Clients — the one page
+    // about them (clients-people-list.md §2). Its tab, and the link and merge
+    // dialogs it opens over itself, live in the address.
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
+    intent: { state: ['section', 'review', 'assign', 'link'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
-    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
     pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
     root: commsRoot,
     section: 'comms',
     type: 'detail',
   },
   {
-    // One contact: its section tab, and the merge review, Merge into… picker
-    // and record link it opens over itself (contact-identities/surfaces.md §5).
+    // A contact not in the CRM yet: its section tab, and the merge review,
+    // Merge into… picker, address link and Create a person it opens over
+    // itself (contact-identities/surfaces.md §5). Once linked it forwards to
+    // the person.
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-contact:${match[1]}`,
-    intent: { state: ['section', 'review', 'link'] },
+    intent: { state: ['section', 'review', 'assign', 'link', 'create'] },
     keyScope: () => 'comms-contact',
     parent: 'origin',
-    parentOf: () => ({ label: 'Back to Contacts', pathname: '/comms/customers' }),
+    parentOf: () => ({ label: 'Back to People', pathname: '/comms/customers' }),
     pattern: /^\/comms\/customers\/([^/]+)$/,
     root: commsRoot,
     section: 'comms',

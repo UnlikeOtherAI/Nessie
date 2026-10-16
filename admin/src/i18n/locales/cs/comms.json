@@ -271,6 +271,7 @@
     "added": "{{name}} · přidáno",
     "notConfirmed": "{{name}} · přidání se nepodařilo ověřit",
     "openRecords": "Otevřít záznamy",
+    "findPerson": "Najít mezi lidmi",
     "nameLabel": "Jméno",
     "targetLoading": "Načítání záznamů…",
     "targetFailed": "Záznamy se nepodařilo načíst.",

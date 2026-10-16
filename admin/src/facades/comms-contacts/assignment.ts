@@ -7,6 +7,7 @@ import {
   CrmDirectorySchema,
   type CommsContactAssignInput,
   type CommsContactAssignmentKey,
+  type CommsContactIdentity,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -16,6 +17,13 @@ import { customerCommsKeys } from '../comms/keys'
 import { commsContactKeys } from './keys'
 
 export type AssignmentTarget = CommsContactAssignmentKey
+
+/** The link an address holds now: what a write names as `expectedTarget`. */
+export const assignmentGuard = (identity: CommsContactIdentity): AssignmentTarget | null => {
+  if (!identity.assignment) return null
+  const { kind, provider, objectId, recordId } = identity.assignment
+  return { kind, provider, objectId, recordId }
+}
 
 /** The CRM's business directory, scoped to the contact's selected team. */
 export const useAssignmentBusinesses = (teamId: string, query: string, enabled: boolean) => {

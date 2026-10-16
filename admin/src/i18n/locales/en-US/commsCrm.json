@@ -95,15 +95,14 @@
     "noCompany": "No company on this record",
     "lifecycle": "Lifecycle stage",
     "owner": "Owner",
-    "provider": "CRM",
-    "recordOnly": "Record only: no contact in Clients is linked to this record yet."
+    "provider": "CRM"
   },
   "context": {
     "title": "Customer",
     "loading": "Loading the customer…",
     "unavailable": "Customer context is unavailable.",
     "unknownSender": "Unknown sender",
-    "open": "Open contact",
+    "open": "Open person",
     "alsoOn": "Also on {{channels}}"
   },
   "contacts": {
@@ -283,19 +282,9 @@
     "moveConfirm": "Move",
     "moveFailed": "Couldn't move this email or number.",
     "record": "CRM record",
-    "link": "Link CRM record",
-    "change": "Change record",
-    "unlink": "Unlink",
-    "openHubSpot": "Open in HubSpot",
-    "notLinked": "Not linked to a CRM record",
     "restricted": "A linked record is unavailable to you",
     "unavailable": "{{provider}} is unavailable right now",
     "retry": "Retry",
-    "lifecycle": "Lifecycle stage",
-    "owner": "Owner",
-    "unlinkTitle": "Unlink this record?",
-    "unlinkBody": "{{name}} stays in the CRM; this contact stops pointing at it.",
-    "unlinkFailed": "Could not unlink this record.",
     "mergeInto": "Merge into…",
     "sections": {
       "label": "Contact sections",
@@ -352,7 +341,6 @@
     "contactTitle": "Contact custom fields",
     "add": "Add field",
     "edit": "Edit",
-    "editRecord": "Edit record",
     "label": "Name",
     "key": "Field key",
     "keyHelp": "Made from the name: lowercase letters, digits and underscores. It cannot change once the field exists.",
@@ -523,7 +511,7 @@
     },
     "outcome": "Outcome",
     "record": "CRM record",
-    "openRecord": "Open record",
+    "openRecord": "Open person",
     "retryRow": "Replay this row",
     "validationRows": "Row validation results",
     "resultsRows": "Import row receipts",
@@ -1099,5 +1087,15 @@
     "search": "Search contacts",
     "empty": "Everyone who has written to you is in your CRM.",
     "linkFailed": "Added to your CRM, but {{contact}} could not be linked to them. Choose them here to finish."
+  },
+  "person": {
+    "notReached": "Not reached yet",
+    "lastActive": "last active {{time}}",
+    "duplicate": "{{name}} is linked to this person too, and may be the same contact.",
+    "noIdentities": "No emails or numbers are linked to this person yet.",
+    "unlinkedDoorway": "People not in your CRM yet",
+    "notInCrm": "Not in your CRM yet.",
+    "linkToPerson": "Link to a person",
+    "createPerson": "Create a person"
   }
 }
