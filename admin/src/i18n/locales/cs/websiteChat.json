@@ -1,0 +1,242 @@
+{
+  "page": {
+    "loading": "Načítá se webový chat…",
+    "error": "Webový chat se nepodařilo načíst.",
+    "preview": "Náhled",
+    "status": {
+      "notLive": "Zatím na žádném webu",
+      "live": "Běží na {{domain}}",
+      "paused": "Automatické odpovědi pozastaveny",
+      "removed": "Odebráno"
+    },
+    "removedBody": "Tento webový chat byl odebrán. Jeho konverzace zůstávají ve Schránce.",
+    "openInbox": "Otevřít Schránku",
+    "rename": "Přejmenovat kanál",
+    "conflict": "Právě teď upravil někdo jiný"
+  },
+  "add": {
+    "nameLabel": "Jak se má kanál jmenovat?",
+    "namePlaceholder": "Web",
+    "domainLabel": "Pro který web je určen?",
+    "domainPlaceholder": "vasefirma.cz",
+    "domainHelp": "Volitelné. Další weby můžete přidat později.",
+    "domainInvalid": "Zadejte název hostitele jako vasefirma.cz.",
+    "create": "Vytvořit",
+    "createError": "Webový chat se nepodařilo vytvořit. Zkuste to znovu."
+  },
+  "preview": {
+    "title": "Náhled",
+    "states": {
+      "closed": "Bublina",
+      "form": "První obrazovka",
+      "chat": "Konverzace"
+    },
+    "address": "vas-web.cz",
+    "caption": "Takto to vidí návštěvník."
+  },
+  "look": {
+    "title": "Přizpůsobte si ho",
+    "colour": "Barva",
+    "colourHelp": "Bublina, tlačítko odeslání a zprávy návštěvníka.",
+    "mark": "Ikona",
+    "marks": {
+      "chat": "Řečová bublina",
+      "help": "Otazník",
+      "message": "Obálka",
+      "sparkle": "Jiskra",
+      "headset": "Sluchátka s mikrofonem",
+      "wave": "Mávající ruka"
+    },
+    "emoji": "Emoji",
+    "emojiRemove": "Použít místo toho ikonu",
+    "corner": "Roh",
+    "corners": {
+      "bottom-right": "Vpravo dole",
+      "bottom-left": "Vlevo dole"
+    },
+    "shape": "Tvar",
+    "shapes": {
+      "circle": "Kruh",
+      "rounded": "Zaoblený",
+      "pill": "S popiskem"
+    },
+    "label": "Popisek",
+    "size": "Velikost",
+    "sizes": {
+      "small": "Malá",
+      "medium": "Střední",
+      "large": "Velká"
+    },
+    "panelTitle": "Nadpis",
+    "panelTitleHelp": "Nadpis panelu chatu.",
+    "welcome": "Uvítací zpráva",
+    "welcomeHelp": "První věc, kterou si návštěvník přečte.",
+    "more": "Další možnosti",
+    "theme": "Vzhled",
+    "themes": {
+      "auto": "Podle zařízení návštěvníka",
+      "light": "Světlý",
+      "dark": "Tmavý"
+    },
+    "language": "Jazyk",
+    "languageAuto": "Podle prohlížeče návštěvníka",
+    "languageHelp": "Vlastní slova widgetu, jako jsou tlačítka a nápovědy. Váš nadpis a uvítací zpráva se nikdy nepřekládají.",
+    "offset": "Vzdálenost od rohu",
+    "offsetUnit": "px",
+    "poweredBy": "Zobrazit „Powered by Nessie“",
+    "required": "Nesmí být prázdné.",
+    "offsetRule": "Mezi 8 a 64 px.",
+    "languages": {
+      "en-GB": "Angličtina (UK)",
+      "en-US": "Angličtina (USA)",
+      "cs": "Čeština",
+      "de": "Němčina",
+      "fr": "Francouzština",
+      "it": "Italština",
+      "es": "Španělština"
+    }
+  },
+  "intake": {
+    "title": "Než napíšou",
+    "lead": "Na co se návštěvníka zeptáme, než odejde jeho první zpráva.",
+    "name": "Jméno",
+    "email": "E-mail",
+    "asks": {
+      "off": "Neptat se",
+      "optional": "Volitelné",
+      "required": "Povinné"
+    },
+    "emailHelp": "Návštěvník, který uvede e-mail, se stane osobou v Záznamech a konverzace se objeví na jeho časové ose.",
+    "consent": "Požádat návštěvníky o souhlas s vašimi podmínkami",
+    "consentHelp": "Před odesláním první zprávy zaškrtnou políčko.",
+    "consentText": "Věta",
+    "consentUrl": "Odkaz na podmínky",
+    "consentUrlHelp": "Volitelné. Zobrazí se jako „Přečíst“.",
+    "consentUrlInvalid": "Zadejte úplnou adresu začínající https://."
+  },
+  "answers": {
+    "title": "Kdo odpovídá",
+    "lead": "Zprávy přistávají ve Schránce Klientů. Odpovědět tam může kdokoli s přístupem.",
+    "support": {
+      "name": "Podpora",
+      "providedBy": "Poskytuje Nessie",
+      "body": "Vestavěný agent podpory od Nessie. Odpovídá ze složek níže, a když si není jistý, předá konverzaci vašemu týmu.",
+      "add": "Nechat Podporu odpovídat automaticky",
+      "adding": "Přidává se…",
+      "error": "Podporu se nepodařilo přidat. Zkuste to znovu."
+    },
+    "folders": "Odpovídá z těchto složek",
+    "foldersHelp": "Na tomto kanálu agent čte jen tyto složky a může pouze odpovědět nebo konverzaci předat. Nic dalšího, co umí jinde, se k návštěvníkovi nedostane.",
+    "foldersEmpty": "Zatím žádné složky. Agent může konverzace jen předat vašemu týmu.",
+    "addFolder": "Přidat složku",
+    "chooseFolder": "Vyberte složku",
+    "removeFolder": "Odebrat {{name}}",
+    "foldersError": "Složky se nepodařilo načíst.",
+    "noFolderCandidates": "Váš tým zatím nemá žádné složky s dokumenty.",
+    "handover": "Když si agent není jistý, řekne to a předá konverzaci vašemu týmu."
+  },
+  "limits": {
+    "title": "Zabezpečení",
+    "domains": "Povolené weby",
+    "domainsHelp": "Bublina se načte jen na těchto webech. Pro všechny subdomény použijte *.example.com.",
+    "domainsEmpty": "Zatím žádné weby, takže se bublina nikde nenačte.",
+    "domainPlaceholder": "example.com",
+    "addDomain": "Přidat",
+    "removeDomain": "Odebrat {{domain}}",
+    "domainInvalid": "Zadejte název hostitele jako example.com nebo *.example.com.",
+    "domainDuplicate": "Tento web už v seznamu je.",
+    "refused": "Stránka na {{origin}} se {{when}} pokusila načíst chat a byla odmítnuta. Pokud je vaše, přidejte ji sem.",
+    "addRefused": "Přidat {{domain}}",
+    "autoRepliesPerDay": "Automatických odpovědí za den",
+    "autoRepliesUsed": "Dnes využito {{used}} z {{limit}}",
+    "autoRepliesHelp": "Když se denní odpovědi vyčerpají, agent se zastaví a odpovídá dál váš tým. Správci dostanou jedno upozornění.",
+    "pause": "Pozastavit automatické odpovědi",
+    "pauseHelp": "Lidé odpovídají dál.",
+    "fixed": "Vestavěné limity",
+    "fixedList": {
+      "messages": "{{count}} zpráv za minutu na konverzaci",
+      "length": "{{count}} znaků na zprávu",
+      "conversations": "{{count}} nových konverzací za hodinu z jedné adresy",
+      "open": "{{count}} otevřené konverzace na návštěvníka",
+      "perConversation": "{{hour}} automatických odpovědí za hodinu a {{day}} za den na konverzaci"
+    },
+    "autoRepliesRule": "Mezi 1 a 10 000."
+  },
+  "install": {
+    "title": "Umístěte ho na svůj web",
+    "snippetLabel": "Kód",
+    "snippetHelp": "Vložte ho před </body> na každou stránku, kde se má bublina zobrazit.",
+    "copyCode": "Kopírovat kód",
+    "ai": "Upravujete web pomocí AI asistenta?",
+    "copyPrompt": "Kopírovat pokyny pro AI asistenta",
+    "promptCopied": "Pokyny zkopírovány",
+    "prompt": "Přidej na tento web webový chat Nessie.\n\n1. Vlož tento kód před uzavírací značku </body> na každou stránku, která má zobrazovat bublinu chatu. Pokud má web společný layout nebo šablonu, vlož ho tam jen jednou.\n\n{{snippet}}\n\n2. Neměň hodnotu data-key ani adresu skriptu.\n3. Pokud web posílá hlavičku Content-Security-Policy, povol {{origin}} v script-src a connect-src.\n4. Chat se načte jen na těchto webech: {{domains}}. Pokud web běží na jiném hostiteli, řekni mi to, ať ho můžu v Nessie přidat.\n5. Až budeš hotov, otevři web a zkontroluj, že se bublina chatu objeví v rohu stránky ({{corner}}). Napiš, které soubory jsi změnil.",
+    "promptNoDomains": "zatím žádné",
+    "seen": {
+      "never": "Zatím na žádném webu. Jakmile ho nějaká stránka načte, zobrazí se tu kde.",
+      "live": "Běží na {{domain}} · naposledy viděn {{when}}"
+    },
+    "csp": "Pokud má váš web Content-Security-Policy",
+    "cspHelp": "Povolte {{origin}} v script-src a connect-src.",
+    "advanced": "Pokročilé",
+    "key": "Klíč",
+    "keyHelp": "Je součástí kódu. Není tajný a kdokoli ho na vaší stránce uvidí.",
+    "rotate": "Získat nový klíč",
+    "rotateTitle": "Získat nový klíč?",
+    "rotateBody": "Stránky se starým kódem přestanou chat zobrazovat, dokud je neaktualizujete.",
+    "rotateConfirm": "Získat nový klíč",
+    "rotateError": "Nový klíč se nepodařilo vytvořit. Zkuste to znovu."
+  },
+  "remove": {
+    "action": "Odebrat webový chat",
+    "title": "Odebrat {{label}}?",
+    "body": "Bublina z vašeho webu zmizí. Konverzace, které už jsou ve Schránce, zůstanou.",
+    "confirm": "Odebrat",
+    "error": "Webový chat se nepodařilo odebrat. Zkuste to znovu."
+  },
+  "help": {
+    "what": {
+      "title": "Co to je",
+      "body": "Chatová bublina na vašem vlastním webu. Návštěvník ji otevře, napíše a konverzace přistane ve Schránce Klientů jako e-mail nebo zpráva z Facebooku. Tady bublinu navrhnete a na svůj web zkopírujete jeden řádek kódu."
+    },
+    "who": {
+      "title": "Kdo o čem rozhoduje",
+      "body": "Kanál přidává administrátor. Jeho správci navrhují bublinu, volí, kdo odpovídá a kde se smí načíst. Odpovídající odpovídají ze Schránky. Návštěvník vidí vždy jen bublinu, panel a svou vlastní konverzaci."
+    },
+    "terms": {
+      "title": "Co znamenají slova",
+      "bubble": {
+        "term": "Bublina",
+        "meaning": "tlačítko v rohu vašeho webu, které otevírá chat."
+      },
+      "panel": {
+        "term": "Panel",
+        "meaning": "okno chatu, které se otevře nad bublinou."
+      },
+      "key": {
+        "term": "Klíč",
+        "meaning": "kód v úryvku, který Nessie říká, který widget zobrazit. Není tajný."
+      },
+      "domains": {
+        "term": "Povolené weby",
+        "meaning": "jediné weby, na kterých se bublina načte, i kdyby byl kód zkopírován jinam."
+      },
+      "responder": {
+        "term": "Odpovídající",
+        "meaning": "člověk nebo agent, který na tomto kanálu odpovídá."
+      },
+      "folders": {
+        "term": "Složky",
+        "meaning": "složky s dokumenty, ze kterých smí agent návštěvníkům odpovídat. Nic mimo ně se k návštěvníkovi nedostane."
+      },
+      "handover": {
+        "term": "Předání",
+        "meaning": "agent se zastaví a člověk pokračuje v konverzaci ve Schránce."
+      },
+      "autoReplies": {
+        "term": "Automatické odpovědi",
+        "meaning": "odpovědi, které agent posílá sám, započítané do denního limitu."
+      }
+    }
+  }
+}
