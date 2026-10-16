@@ -1,0 +1,15 @@
+{
+  "phase": "review",
+  "results": [
+    {
+      "viewport": "desktop",
+      "scenario": "project paging/Retry, safe cards/detail, account isolation and refusal reload",
+      "passed": true
+    },
+    {
+      "viewport": "phone",
+      "scenario": "project paging/Retry, safe cards/detail, account isolation and refusal reload",
+      "passed": true
+    }
+  ]
+}

@@ -284,25 +284,25 @@ they do not enter CI. Verify only changed components and their dependencies.
 
 - [ ] Fresh session, warm navigation and reload are measured separately with
   one and five expanded branches and small/large histories.
-- [ ] Cached eligible names appear before held list responses; fresh results
+- [x] Cached eligible names appear before held list responses; fresh results
   replace them without blanking, scroll jumps or expansion loss.
-- [ ] Cold reads show loading immediately; successful empty, unavailable and
+- [x] Cold reads show loading immediately; successful empty, unavailable and
   retry states remain distinct.
-- [ ] Summary responses omit unused enrichment and avoid repeated same-request
+- [x] Summary responses omit unused enrichment and avoid repeated same-request
   UOA authority reads; record before/after timings and sample sizes honestly.
-- [ ] Clients stage labels do not invoke stage counting; slow CRM counts do not
+- [x] Clients stage labels do not invoke stage counting; slow CRM counts do not
   block unrelated menu actions or silently change selected-stage filtering.
-- [ ] Project directory snapshots match actual paging keys and persist only
+- [x] Project directory snapshots match actual paging keys and persist only
   eligible product data; legacy forbidden sentinel values do not survive upgrade.
-- [ ] Document listings preserve all entitled pages, safe published captions,
+- [x] Document listings preserve all entitled pages, safe published captions,
   shares, ordering and detail opening without full-version/history hydration;
   selective released-body caption reads are counted and never serialized.
 - [ ] Another account/team, revoked grants, 401/403/404 and late responses cannot
   restore or retain forbidden data; transient failures preserve permitted reads.
-- [ ] Existing create/open/more/filter/back/retry flows in the four affected
+- [x] Existing create/open/more/filter/back/retry flows in the four affected
   surfaces pass integrated regression checks at desktop and phone sizes.
-- [ ] Required focused lint/typechecks/tests and translated UI checks pass.
-- [ ] All worker review PRs are reviewed and integrated; none targets main.
+- [x] Required focused lint/typechecks/tests and translated UI checks pass.
+- [x] All worker review PRs are reviewed and integrated; none targets main.
 - [ ] The final PR links this checklist, evidence and measured results, and
   states any unverified limitation. Required CI checks are green before merge.
 - [ ] Pull main after merge, remove only this run's completed worktrees and
@@ -376,3 +376,5 @@ and verification preparation can continue. See `integration-review.md` for the
 exact boundary and recovery-path findings.
 
 D final correction was accepted for integration at evidence `f2a427f044b9d1d455b4325ecb92addf86ffda7c`, production `01c1b6c0f09761dc30c57588576420d645cf0ac8`. Clean three-way merge `0aa6aa545` preserved B/C gates and shared schema exports; independent report `bb99604f3` was applied as `03c580731`. All 217 manifest hashes/byte lengths matched; current inventory is 42 PNGs (40 review at 5300a76e3, two cold at 975c5215c), with supporting board proof and failed diagnostics separate. Independent Sol review found no unresolved D product finding. Final integrated focused checks/types and browser journeys remain pending. UOA authority scope and release acceptance remain blocked; provisional admission regressions have executed successfully in the earlier staged gate, which does not accept their organisation-wide policy.
+
+Integrated local follow-up at product inputs `03c580731` passed 250 focused tests (API menu 55 + Clients 30; admin 120 unit +2 lifecycle UI +6 Documents UI +35 Clients unit; schemas 2), zero failures/cancellations/skips, 44/44 tasks. Isolated DATABASE_URL was exported; SELECT 1 and 618 applied/no pending migrations were verified without logging the connection. Schema/admin types passed 11/11 tasks (4 cached), both relevant owners covered. Integrated A/B/C/D ALL plus D editor-review headless journeys passed desktop/phone; C reader oracle-only correction is `e7e182aec`. See INTEGRATED-FINAL for logs, current images and manifest. Verification elapsed times are not product latency measurements. Account/team fences pass within the existing policy, but the broad authority criterion remains open because the organisation-wide local exception is unresolved. Required CI/one final PR/promotion/cleanup remain pending.
