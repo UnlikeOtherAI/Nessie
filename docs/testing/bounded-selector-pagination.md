@@ -98,6 +98,11 @@ The focused files are:
   disable that dependency. Listed templates need no extra exact read; members
   read neither template endpoint. A refusal retains canonical Retry, and a
   mismatched template ID cannot supply metadata or enable dependent history.
+- `admin/test/workflow-summary-freshness-ui.test.tsx`: a separate local UI
+  process loads the actual query observer after browser globals. One current
+  bounded page refreshes at 1,500 ms only for pending/running summaries, pauses
+  while covered, refreshes once on reveal and stops for terminal, error, empty,
+  unknown and never-run responses. A retired owner's late response is refused.
 - `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
   inside the existing family but does not include history, trigger or selected
   record keys. It remains a render-free unit check.
@@ -166,7 +171,8 @@ occur at a particular frequency in current screens. Neither driver adopts a
 cursor migration or canonicalization automatically.
 The driver saves raw proof before deleting its completed synthetic owner by
 its allocated IDs. Cleanup verifies anchor ownership and refuses pending or
-processing fixture work; it never removes a live startup reconciliation.
+processing fixture work. Do not run this cleanup during that owner's startup
+reconciliation; the queue guard does not identify an in-progress bootstrap pass.
 `api/test/contact-depth-fixture-cleanup-db.test.ts` checks real PostgreSQL
 cascades, idempotence, mismatched anchors, live-work refusal and an unrelated
 owner's retained contact/identity and project/team rows.
@@ -184,6 +190,14 @@ No latency is accepted during the overlapping PERF08 job. The measured
 disposition is to retain Contacts' existing offset cursor: changing it alone
 does not remove the full aggregate/count work, while nullable aggregate sorts,
 old cursor compatibility and Previous would require a larger redesign.
+The current-main repeat at `b54f0e6e16` explicitly uses the `people` view and asserts
+zero CRM authorities. It completed the same 240 samples and eight plans:
+10,000-row shallow/deep selectors both record 583 shared-buffer hits, while
+the deep sort still emits 10,000 rows using 1,088 KiB versus 25 rows and
+26/27 KiB for shallow top-N. The preceding 20,000-identity name aggregate uses
+2,911 KiB. Recorded service SQL counts are 34–37; each sort again duplicates
+one row after insertion and skips one after deletion. These structural results
+retain the same migration deferral; overlapping work excludes latency adoption.
 
 The original query-key experiment at that same revision records two reads and
 two cache entries for a constructed filter permutation, against one sorted
@@ -241,8 +255,13 @@ API/admin ports are 6044/6045, and durable evidence belongs under
 named execution host. Check resource availability before starting servers or
 heavy commands. Never migrate the shared development database.
 
-At `eba2eeed0e` on Maxis, the normal five-owner pagination gate passed 86 tests
-with zero skips: API 33, admin 33, Knowledge 15, schemas 4 and team-admin 1.
+At `894370b062454a3022a4f8587b3fd9fe3bb551e9` on Maxis, the normal five-owner
+pagination gate passed 88 tests with zero skips: API 34, admin 34, Knowledge 15,
+schemas 4 and team-admin 1 (42/42 Turbo tasks, 37 cached). The normal six-owner
+lint/typecheck chain passed 80/80 tasks, 76 cached. Translation lint passed all
+seven locales. The existing local-only UI Turbo task passed 17 existing cases
+plus the separate foreground-interval singleton: 18/18, zero skips, 10/10 tasks,
+nine cached. Its raw log retains two React `act` warnings without test failure.
 The exact signed spaces route passed on the accepted selected-team admission
 predecessor, including the real registered-session revocation checker and
 drained resource-query receipts. This proves the mocked upstream contract and
@@ -251,15 +270,16 @@ The latest-run SQL projection uses one statement and 25 lateral `LIMIT 1` lookup
 the existing installation/time index, with deterministic ID ties and no spill.
 The plan's rounded per-loop row average multiplied by 25 is 75, not an exact
 tuple count. This run's explicit former-reader reproduction returned 600 history
-rows and 3,120,742 bytes through 25 HTTP reads and 125 SQL statements; an earlier
-run recorded 126 SQL statements. Those former route totals include authority
+rows and 3,120,742 bytes through 25 HTTP reads and 126 SQL statements; another
+run recorded 125 SQL statements. Those former route totals include authority
 checks, while the current single statement measures only the latest-run
 projection, not the whole installation-list endpoint. This is not a whole-
 endpoint 125-to-one SQL comparison. These are structural observations, not
 latency results. No additional index was needed for the measured projection.
 
-The local mounted suite passed nine cases at `6504ad0a62`, including one real
-HTTP read for reordered filters and no unrelated history/trigger refresh.
+The mounted suite includes one real HTTP read for reordered filters and no
+unrelated history/trigger refresh. The earlier nine-case result at `6504ad0a62`
+remains recorded at its own source pin.
 The standalone final hash experiment at that revision recorded former/current/
 control reads of 2/1/1 and retained the existing empty-directory key format.
 Full desktop/phone captures contain 26 controlled cells. Retain failed attempts
@@ -281,6 +301,39 @@ failures came from counting the existing disabled empty placeholder as a space.
 The corrected oracle checks native disabled options rather than Playwright's
 option `isDisabled()` result. Preserve those attempts alongside final capture,
 root personal review and combined integration verification.
+
+The immutable development capture at `894370b062` passed 20/26 cells. All eight
+member/admin automation journeys passed, including Pending → Running → Completed
+on the same mounted tab, terminal polling stops, zero per-row history reads,
+the delayed phone catalogue and exact template/installation 137 doorways.
+Designer passed with visible translated lookup-error toasts and zero duplicate
+installation writes for both malformed fields. The six strict initial-count
+failures are Saved Replies and channel Automations' tab/Details homes, each on
+desktop and phone: two started GETs versus the unchanged budget of one.
+
+The read-only causal trace records native fetch starts/responses/aborts,
+Playwright request identities, unchanged query hashes/filters/cursors and query
+observer activity. Development StrictMode removes the final observer, aborts
+the first GET and re-adds the same observer/key: two attempts, one completion,
+one abort. Replacing only the served StrictMode wrapper with Fragment for a
+diagnostic control gives one attempt, one completion and zero aborts for both
+Saved Replies and Automations. The earlier provider cleanup occurs before this
+read; the measured abort coincides with the final query observer's removal.
+This control is not a production bundle or acceptance run. Keep F38 cancellation
+unchanged, preserve the development RED and require the normal production bundle
+to pass the same strict six budgets and complete 26-cell matrix. Do not add an
+abort delay, cache lease or alternate observer to hide development replay.
+
+Raw evidence is inventoried in
+`docs/evidence/2026-10-16-interface-performance/pagination-runtime-inventory.json`.
+At 23:10:02 UTC on 2026-10-16, the original API startup begun at 22:18:50 UTC
+was still alive without a 6044 listener. Its allocated Contacts fixture had
+20,000 folded identities/projections, 4,032 suggestions and 20,000 dead embedding
+jobs. The measured suggestion count had advanced from 2,550 at 22:52:17 UTC.
+That original process is retained without deletion/restart; no API-health claim
+follows from these mock-HTTP frontend captures or the injected-route DB tests.
+Vite 6045 retains the clean `894370b062` product pin. Production capture, root
+personal review and final combined integration acceptance remain open.
 
 The server flag is derived from the admitted selected team and applied before
 both count and page selection, together with the existing readability
