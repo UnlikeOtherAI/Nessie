@@ -1,0 +1,44 @@
+Document reader 390px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.
+[
+  { name: 'Back', action: null },
+  { name: 'Forward', action: null },
+  { name: 'Recent channels', action: null },
+  { name: 'Alerts', action: null },
+  { name: 'Turn on focus mode', action: null },
+  { name: 'Create new', action: null },
+  { name: 'Account menu', action: null },
+  { name: 'Back from Edit document', action: null },
+  { name: 'Publish', action: 'publish-page' },
+  { name: 'Done', action: 'page-editor-done' },
+  { name: 'More document actions', action: 'page-editor-more' }
+]
+[
+  {
+    route: 'knowledge:space',
+    path: '/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/items/00000000-0000-4000-8000-000000000092/00000000-0000-4000-8000-000000000093/00000000-0000-4000-8000-000000000095',
+    state: 'current',
+    headings: [ 'Edit document' ]
+  }
+]
+{
+  errors: [],
+  consoleErrors: [],
+  unhandled: [],
+  url: 'http://127.0.0.1:5905/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/items/00000000-0000-4000-8000-000000000092/00000000-0000-4000-8000-000000000093/00000000-0000-4000-8000-000000000095?view=tree'
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Back from page editor', exact: true })
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin\e2e\document-reader\run.mjs:77:86 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Back from page editor', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0
