@@ -1,4 +1,6 @@
 import type { Prisma } from '@prisma/client'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
   isAdminRole,
   TicketChangedWorkConfigSchema,
@@ -55,8 +57,8 @@ export const loadStandingPolicyTrigger = async (
   tx: Prisma.TransactionClient,
   input: {
     authorUserId: string
-    /** The request's own verified role, when a REST door has one. */
-    isOrganizationAdmin?: boolean
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
     organizationId: string
     triggerId: string
   },
@@ -106,7 +108,8 @@ export const loadStandingPolicyTrigger = async (
     organizationId: input.organizationId,
     projectId: trigger.scopeProjectId,
     userId: input.authorUserId,
-    ...(input.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: input.isOrganizationAdmin }),
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
   })
   if (!canEdit) {
     throw new StandingPolicyRefusal('You can no longer edit this trigger\'s board, so you cannot give its work your '

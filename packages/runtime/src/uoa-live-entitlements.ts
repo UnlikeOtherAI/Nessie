@@ -344,7 +344,7 @@ export const resolveLiveEntitlementDecision = async (
  */
 export const hasLiveTeamEntitlement = async (
   prisma: UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'teamMember'>,
-  input: { organizationId: string; teamId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
   deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<boolean> => {
   const team = await prisma.team.findFirst({
@@ -361,6 +361,7 @@ export const hasLiveTeamEntitlement = async (
     allowStoredIdentity: true,
     organizationId: input.organizationId,
     userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   }, deps)
   if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
   if (decision.status !== 'allowed') return false

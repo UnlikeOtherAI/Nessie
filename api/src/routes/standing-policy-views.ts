@@ -12,11 +12,11 @@ import {
   TriggerMachineAccessViewSchema,
 } from '@nessie/schemas'
 import {
+  listLiveTeamPeopleWithNames,
   listStandingPolicyMachineOptions,
   loadExecutorHoldingTicket,
   loadTriggerMachineAccess,
 } from '@nessie/team-admin'
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -104,20 +104,15 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
       uoaIdentity: actor.actionContext.uoaIdentity,
     }) : []
     const peopleById = new Map(people.map((person) => [person.userId, person]))
-    const policyAuthors = await prisma.executorStandingPolicy.findMany({
-      where: { id: { in: policies.map((policy) => policy.id) } },
-      select: { authorUserId: true, id: true },
-    })
-    const authorByPolicyId = new Map(policyAuthors.map((policy) => [policy.id, policy.authorUserId]))
     // Which ticket holds the machine, on the row of the policy it holds it under.
     const holder = await loadExecutorHoldingTicket(prisma, {
       executorId, isOrganizationAdmin: isAdminActor(actor), organizationId: actor.tenant.organizationId,
       viewerUserId: actor.actor.actorId,
     })
     return createApiResponse(ExecutorStandingPolicyListResponseSchema.parse({
-      policies: policies.map((policy) => ({
+      policies: policies.map(({ authorUserId, ...policy }) => ({
         ...policy,
-        authorName: peopleById.get(authorByPolicyId.get(policy.id) ?? '')?.displayName ?? null,
+        authorName: peopleById.get(authorUserId)?.displayName ?? null,
         holdingTicket: holder && holder.policyId === policy.id ? holder.ticket : null,
       })),
     }))

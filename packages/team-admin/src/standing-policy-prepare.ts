@@ -1,5 +1,6 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { prepareUoaEntitlementRead } from '@nessie/runtime'
 import {
   assessStandingPolicyMachine,
   closeExecutorReviewCards,
@@ -126,7 +127,6 @@ export const prepareStandingPolicy = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   rawInput: ExecutorStandingPolicyPrepareInput | Record<string, unknown>,
-  options: { isOrganizationAdmin?: boolean } = {},
 ): Promise<PreparedStandingPolicy> => {
   const parsed = ExecutorStandingPolicyPrepareInputSchema.safeParse(rawInput)
   if (!parsed.success) {
@@ -141,10 +141,17 @@ export const prepareStandingPolicy = async (
   const authorUserId = actorContext.actor.actorId
   const organizationId = actorContext.tenant.organizationId
   const requestId = actorContext.actionContext.requestId
+  const preparedUoaRead = await prepareUoaEntitlementRead(prisma, {
+    allowStoredIdentity: true, organizationId, userId: authorUserId,
+    ...(actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+  })
   return prisma.$transaction(async (tx) => {
     const trigger = await loadStandingPolicyTrigger(tx, {
       authorUserId, organizationId, triggerId: input.triggerId,
-      ...(options.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: options.isOrganizationAdmin }),
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+      ...(preparedUoaRead ? { entitlementDeps: { preparedUoaRead } } : {}),
     })
     for (const executorId of [...input.executorIds].sort()) await lockExecutorMutation(tx, executorId)
     const assessments = await Promise.all(input.executorIds.map((executorId) => assessStandingPolicyMachine(tx, {

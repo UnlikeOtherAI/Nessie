@@ -144,10 +144,10 @@ test('team entitlement follows the exact live UOA binding and local team members
     project: { organization: { externalOrgId: 'uoa-org' } } })
   bound.teamMember = { findUnique: async () => null }
   assert.equal(await hasLiveTeamEntitlement(bound, {
-    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
+    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1', uoaIdentity: identity,
   }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] }))), true)
   assert.equal(await hasLiveTeamEntitlement(bound, {
-    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1',
+    organizationId: 'local-org', teamId: 'team-a', userId: 'user-1', uoaIdentity: identity,
   }, deps(response({ org_id: 'uoa-org', org_role: 'owner', teams: [] }))), false,
   'an organization-wide local flag cannot add a team absent from UOA')
 

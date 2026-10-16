@@ -11,6 +11,7 @@ export type LiveTeamPerson = { userId: string }
 export type LiveTeamPersonWithName = LiveTeamPerson & {
   displayName: string | null
   email: string | null
+  avatarImageUrl: string | null
   orgRole: string | null
   teamRole: string | null
 }
@@ -42,7 +43,7 @@ export const listLiveTeamPeopleWithNames = async (
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
       } } },
-      select: { role: true, user: { select: { id: true, displayName: true, email: true,
+      select: { role: true, user: { select: { id: true, displayName: true, email: true, avatarUrl: true,
         organizationMembers: { where: { organizationId: input.organizationId, deactivatedAt: null },
           take: 1, select: { role: true } } } } },
     })
@@ -50,6 +51,7 @@ export const listLiveTeamPeopleWithNames = async (
       userId: member.user.id,
       displayName: member.user.displayName,
       email: member.user.email,
+      avatarImageUrl: member.user.avatarUrl ?? null,
       orgRole: member.user.organizationMembers[0]?.role ?? null,
       teamRole: member.role,
     }))
@@ -89,6 +91,7 @@ export const listLiveTeamPeopleWithNames = async (
           userId,
           displayName: person.displayName ?? null,
           email: person.email ?? null,
+          avatarImageUrl: person.avatarImageUrl ?? null,
           orgRole: person.orgRole ?? null,
           teamRole: person.teamRole ?? null,
         }] : []

@@ -463,6 +463,11 @@ runDatabaseTest('bound team labels come from the supplied UOA directory and stay
     data: { externalOrgId, externalTeamId, name: null, projectId: project.id },
   })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const malformedProject = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
+  await prisma.team.create({ data: { name: 'Copied local label', projectId: malformedProject.id } })
+  const mismatchedProject = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
+  await prisma.team.create({ data: { externalOrgId: 'different-uoa-org', externalTeamId: 'different-team',
+    name: 'Mismatched binding', projectId: mismatchedProject.id } })
   t.after(async () => {
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
@@ -470,14 +475,28 @@ runDatabaseTest('bound team labels come from the supplied UOA directory and stay
 
   const withDirectory = await listTeamsForOrganization(prisma, {
     externalTeamLabels: new Map([[externalTeamId, 'Live UOA label']]),
+    currentUoaMembership: { userId: 'viewer', externalOrgId, externalTeamIds: new Set([externalTeamId]) },
+    viewerUserId: 'viewer',
     organizationId: organization.id,
     selectedTeamId: team.id,
   })
   assert.equal(withDirectory[0]?.name, 'Live UOA label')
+  assert.equal(withDirectory[0]?.memberCount, null)
+  assert.equal(withDirectory[0]?.organizationWide, undefined)
+  assert.deepEqual(withDirectory.map(({ id }) => id), [team.id],
+    'bound organizations omit local-looking teams and teams bound to another UOA org')
 
   const cold = await listTeamsForOrganization(prisma, {
+    currentUoaMembership: { userId: 'viewer', externalOrgId, externalTeamIds: new Set([externalTeamId]) },
+    viewerUserId: 'viewer',
     organizationId: organization.id,
     selectedTeamId: team.id,
   })
   assert.equal(cold[0]?.name, null, 'a missing cached UOA label never revives a database copy')
+  assert.equal(cold[0]?.viewerIsMember, true, 'the verified current UOA membership describes the viewer')
+  const unavailable = await listTeamsForOrganization(prisma, {
+    organizationId: organization.id,
+    selectedTeamId: team.id,
+  })
+  assert.deepEqual(unavailable, [], 'bound teams are omitted when the live UOA directory is unavailable')
 })

@@ -17,6 +17,7 @@ const commandId = '00000000-0000-4000-8000-000000000104'
 const secret = 'workspace-review-secret'
 
 const actorContext = {
+  actionContext: { uoaIdentity: undefined },
   actor: { actorId: userId, actorType: 'user' },
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext

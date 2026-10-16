@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import {
   ExecutorCapabilityDescriptorSchema,
   ExecutorCandidateHandleSchema,
@@ -245,7 +246,9 @@ export const bindExecutorCandidateInTransaction = async (
       select: {
         agentId: true,
         triggerMessage: { select: { id: true, role: true, userId: true } },
-        thread: { select: { channel: { select: { organizationId: true, projectId: true, teamId: true } } } },
+        thread: { select: { channel: { select: {
+          organizationId: true, projectId: true, teamId: true, project: { select: { teamId: true } },
+        } } } },
       },
     }),
     resolveExecutorActorEntitlements(tx, {
@@ -263,7 +266,7 @@ export const bindExecutorCandidateInTransaction = async (
     || run.thread.channel.organizationId !== candidate.executor.organizationId
     || !(await executorHasLiveTeamEntitlement(tx, {
       organizationId: candidate.executor.organizationId,
-      teamId: run.thread.channel.teamId ?? '',
+      teamId: channelRoomTeamId(run.thread.channel),
       userId: candidate.actorUserId,
     }, entitlements))
     || !executor

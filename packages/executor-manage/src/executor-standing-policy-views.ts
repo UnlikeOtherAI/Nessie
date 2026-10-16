@@ -18,6 +18,8 @@ import { endStandingPolicyInTransaction } from './executor-standing-policy-lifec
 
 type Client = PrismaClient | Prisma.TransactionClient
 
+export type ExecutorStandingPolicyViewRow = ExecutorStandingPolicyRow & { authorUserId: string }
+
 /** Which of these machines the person administers, by the machine page's own rule. */
 export const executorsAdministeredBy = async (
   client: Client,
@@ -80,7 +82,7 @@ export const endStandingPolicyByPerson = async (
 export const listExecutorStandingPolicies = async (
   client: Client,
   input: { executorId: string; organizationId: string; userId: string },
-): Promise<ExecutorStandingPolicyRow[]> => {
+): Promise<ExecutorStandingPolicyViewRow[]> => {
   const policies = await client.executorStandingPolicy.findMany({
     where: {
       executors: { some: { executorId: input.executorId } },
@@ -110,6 +112,7 @@ export const listExecutorStandingPolicies = async (
       // field from the current exact-team roster; local User values are never
       // used as a bound identity fallback.
       authorName: null,
+      authorUserId: policy.authorUserId,
       confirmedAt: policy.confirmedAt?.toISOString() ?? null,
       createdAt: policy.createdAt.toISOString(),
       id: policy.id,
