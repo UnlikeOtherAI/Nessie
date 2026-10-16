@@ -258,7 +258,7 @@ export const registerAuthCoreRoutes = (
     ) {
       return reply
     }
-    // Bootstrap has to be armed at all â€” an SSO install provisions its owner
+    // Bootstrap has to be armed at all — an SSO install provisions its owner
     // through the provider and never mints a token.
     if (!(await resolveBootstrapState())) {
       sendApiError(reply, 409, 'BOOTSTRAP_DISABLED', 'Bootstrap is no longer available')
@@ -380,7 +380,7 @@ export const registerAuthCoreRoutes = (
     // DELETE /api/auth/session is body-less, so no preflight stands between a
     // cross-site page and a forced logout across every device sharing the
     // session. The guard reads this policy; leaving it unset makes the route
-    // refuse EVERY request that carries an Origin at all â€” fail-closed, but
+    // refuse EVERY request that carries an Origin at all — fail-closed, but
     // that is a broken logout, not a safe one.
     originPolicy: {
       allowedOrigins: deps.allowedCorsOrigins,

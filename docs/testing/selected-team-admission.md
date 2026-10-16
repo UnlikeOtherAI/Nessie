@@ -68,3 +68,7 @@ A SessionPayload can activate A, whose product reads remain separately held.
 Unknown fixture routes and caught React exceptions fail the evaluation. This
 browser proof does not establish real UOA/cookie rotation behavior; the API unit
 and PostgreSQL gates own that boundary. Execution remains pending until logged.
+
+## First focused verification attempt
+
+At source `68225fc197`, the selected-team gate completed with 106 passing, five failing and zero skipped tests (39/40 Turbo tasks). The new request admission, strict roster, rotating refresh and mutation replay controls passed. Four existing positive login fixtures supplied an invalid signing key and now reached fresh signed UOA authorization; the avatar fixture attempted to serialize FormData through a different fetch implementation. The fixtures now supply a real generated signing key and inspect the exact multipart file name, type and bytes. No authorization predicate was relaxed. The original complete failure log is retained in `docs/evidence/2026-10-16-menu-loading/SELECTED-TEAM/attempt-68225-focused.log`. Corrected runtime verification remains pending.

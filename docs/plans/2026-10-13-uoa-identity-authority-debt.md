@@ -66,7 +66,7 @@ contract and UOA-owned implementation before selecting the migration design.
 the observed snapshot/rotation path is `uoa-session-context.ts` plus
 `reconcileUoaMembershipProjection` and the projection calls listed above.
 
-### Phase 1 â€” settle the authority contract and inventory
+### Phase 1 — settle the authority contract and inventory
 
 The required immediate boundary is narrow: fresh exact selected-team authority
 before the new finite menu/document reads or any admitted human route can see
@@ -114,7 +114,7 @@ route and must be narrowed to the chosen scope before execution.
   policy before writes. Keep only stable references and migration progress in
   durable receipts, not copied roster/profile/hierarchy payloads.
 
-### Phase 2 â€” API-backed readers, writers and recovery
+### Phase 2 — API-backed readers, writers and recovery
 
 - [ ] Replace bound-org local expansion in `organization-wide-teams.ts`,
   `team-principal.ts`, `uoa-session-context.ts`, `uoa-roles.ts`,
@@ -142,7 +142,7 @@ route and must be narrowed to the chosen scope before execution.
   it grants no selected-team product content and no local-password account.
   Test last-team removal, no eligible team, unavailable UOA and regrant explicitly.
 
-### Phase 3 â€” resumable data and session cutover
+### Phase 3 — resumable data and session cutover
 
 - [ ] For valid real bindings, change policy only through UOA and verify the
   exact upstream team/org and effective membership before cutting over. For
@@ -173,7 +173,7 @@ route and must be narrowed to the chosen scope before execution.
   process death before/after each upstream/local commit and unknown upstream
   response, then resume from the same operation receipt.
 
-### Phase 4 â€” verification and deployment gate
+### Phase 4 — verification and deployment gate
 
 - [ ] UOA tests prove all-org policy and its exact effective roster/claims,
   role changes, future joins, exclusions, removal/lifecycle and concurrent policy

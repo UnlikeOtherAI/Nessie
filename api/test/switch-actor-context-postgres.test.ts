@@ -12,7 +12,7 @@ import { PrismaClient } from '@prisma/client'
  * `proj`, `team` and `roles` claims every downstream guard reads, so the
  * membership rules below ARE the authorization. They used to live inline in
  * the route with no schema and no typed refusal; they live in
- * `switchActorContext` now, and this exercises them against real rows â€”
+ * `switchActorContext` now, and this exercises them against real rows —
  * a Prisma fake would assert the lookups rather than the rows they find.
  */
 
@@ -155,7 +155,7 @@ dbTest('a full member switches and gets a token carrying the new context', async
     assert.equal(session.claims.team, fixture.teamId)
     assert.deepEqual(session.claims.roles, ['admin'])
     // The claims come from the mint, not from re-verifying the fresh token
-    // (FO3-8) â€” so they must be the ones the token actually carries.
+    // (FO3-8) — so they must be the ones the token actually carries.
     assert.equal(session.claims.sid, session.sessionId)
   })
 })
@@ -211,7 +211,7 @@ dbTest('a UOA session cannot open a team UnlikeOtherAI has never heard of', asyn
   await withPrisma(async (prisma) => {
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
     // The team carries no external ids at all. The local rows say yes and
-    // UnlikeOtherAI still has to say yes too â€” and there is nothing upstream
+    // UnlikeOtherAI still has to say yes too — and there is nothing upstream
     // for it to say yes about.
     //
     // This is deliberately NOT reported as a re-authentication problem. A
@@ -230,7 +230,7 @@ dbTest('a UOA session cannot open a team UnlikeOtherAI has never heard of', asyn
 dbTest('a UOA session cannot switch to a team its credential was not issued for', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
-    // This time the team IS in UnlikeOtherAI â€” it carries both external ids â€”
+    // This time the team IS in UnlikeOtherAI — it carries both external ids —
     // but the credential in hand was issued for a different team. That one a
     // fresh sign-in really can fix, so it keeps the re-authentication code.
     // `external_team_id` is unique, so the ids have to be per-run.
@@ -297,7 +297,7 @@ dbTest('a non-UOA session cannot enter a UOA-bound team either', async () => {
     })
 
     // The guard keys on what the TARGET is, not on how the caller signed in.
-    // Keyed on the caller's provider â€” as it was â€” a local-bootstrap session
+    // Keyed on the caller's provider — as it was — a local-bootstrap session
     // walked past UnlikeOtherAI entirely and was issued a session for a team
     // UOA never vouched for, on the strength of local membership rows alone.
     await assert.rejects(

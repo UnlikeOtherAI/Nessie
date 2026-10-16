@@ -96,8 +96,9 @@ const UOA_CLIENT_SECRET = 'test-uoa-client-secret'
 const CLIENT_HASH = createHash('sha256')
   .update(UOA_DOMAIN + UOA_CLIENT_SECRET)
   .digest('hex')
+const { privateKey: testPrivateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const TEST_JWK = (() => {
-  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateKey = testPrivateKey
   const jwk = privateKey.export({ format: 'jwk' }) as { kid?: string }
   jwk.kid = 'test-kid'
   return JSON.stringify(jwk)
@@ -123,7 +124,7 @@ beforeEach(() => {
   process.env.UOA_CONFIG_URL = 'https://nessie.example.com/.well-known/uoa-config'
   process.env.UOA_JWKS_URL = 'https://nessie.example.com/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'nessie://auth/callback'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('unused-in-tests').toString('base64')
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(testPrivateKey.export({ format: 'pem', type: 'pkcs8' })).toString('base64')
   process.env.UOA_CONFIG_JWT_KID = 'test-kid'
   process.env.UOA_CLIENT_SECRET = UOA_CLIENT_SECRET
   process.env.UOA_BILLING_APP_KEY_NESSIE = `uoa_app_${'n'.repeat(32)}`
@@ -227,7 +228,7 @@ export const aliceBearer = (overrides?: {
     ...(overrides?.uoaIdentity === false
       ? {}
       : {
-          // A provided identity REPLACES the default wholesale â€” a partial
+          // A provided identity REPLACES the default wholesale — a partial
           // override like { tokenVersion: null } must mint a genuinely
           // malformed bearer, not silently keep the default epoch.
           uoaIdentity: (overrides?.uoaIdentity ?? {

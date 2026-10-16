@@ -7,7 +7,7 @@ import type {
 } from '@nessie/schemas'
 
 /**
- * A team is a team â€” the environment a user enters. `me.context` carries
+ * A team is a team — the environment a user enters. `me.context` carries
  * only the active ids, so the human-readable label has to come from the
  * membership tree. Shared by the sidebar switcher and the team settings.
  */
@@ -22,9 +22,7 @@ export type Team = {
   active?: boolean
   uoaTeam?: boolean
   /**
-   * Everyone in the organisation is in this team. It is always entered
-   * through `switch-context` with local ids â€” even from a UOA session, whose
-   * credential stays on the person's own team (docs/standards/team-model.md).
+   * Local-install presentation flag; it grants no UOA membership or admission.
    */
   organizationWide?: boolean
   /**
@@ -52,7 +50,7 @@ export type TeamDirectorySource = {
   uoaTeams?: UoaTeamDirectoryEntry[]
 }
 
-/** Flatten `me.memberships` (org â†’ projects â†’ teams) into the team list. */
+/** Flatten `me.memberships` (org → projects → teams) into the team list. */
 export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
   if (me?.auth.providerType === 'uoa') {
     const localOrganizationNames = new Map<string, string>(
@@ -96,7 +94,7 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
 /**
  * The current session's teams, then every other account signed in on this
  * device, one list: someone with a personal and a work account picks a team,
- * not an account. Another account's teams are never "active" here â€” its own
+ * not an account. Another account's teams are never "active" here — its own
  * current team only decides whether a switch to it needs a team switch too.
  * The same person signed in twice contributes nothing twice.
  */
