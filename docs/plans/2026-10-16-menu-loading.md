@@ -295,7 +295,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 
 | Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
 | --- | --- | --- | --- | --- |
-| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots and assertions reviewed; cache restoration and integrated/Opus checks remain | `1c348375f` |
+| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots/assertions and prior Opus review completed. Initial A+B integrated headless rerun passed at `def2ae6b0`; [preserved proof](../evidence/2026-10-16-menu-loading/INTEGRATED-A-INITIAL/manifest.json). Final C/D combined rerun remains | `1c348375f` |
 | MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be`; correction [#1372](https://github.com/UnlikeOtherAI/Nessie/pull/1372) / `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); correction product `a027297f4`, focused `97cb5305c`, browser `2a60ee33a` | Independent Sol review opened all 34 final frames, verified every manifest hash, and reviewed source/assertions. Root accepted correction; [dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md). Integrated rerun pending | Baseline `1de49ddc6`; correction `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` |
 | MENU-C | Pending | Pending | Pending | Pending |
 | MENU-D | Pending | Pending | Pending | Pending |
@@ -320,7 +320,11 @@ existing HubSpot/DeepCRM editor journeys passed. Actual adapters with synthetic
 ten-stage transport used one call per label read instead of eleven; these are
 removed-work measurements, not production timings. The first integrated MENU-A
 browser attempt failed at its initial HTML fetch with ECONNRESET before any
-application assertion; its rerun is queued after the local compiler lane clears.
+application assertion. The rerun passed at `def2ae6b0`, at 1280/390 widths with
+30 summary requests each and all assertions, after verifying its own Vite
+server on 5845 served `@vite/client`. Its 14 screenshots, results and log were
+copied unchanged into tracked `INTEGRATED-A-INITIAL` evidence with file hashes.
+This proof predates MENU-C/D and does not replace the final combined-tree run.
 CI found one 121-character browser-harness line; `e3c86920d` wraps it without
 changing assertions, and ESLint passed for every changed MENU-A browser file.
 Main-branch delivery remains gated on green integrated CI.
