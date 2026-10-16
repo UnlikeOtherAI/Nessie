@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createServer } from 'node:http'
 import { JSDOM } from 'jsdom'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -24,7 +25,8 @@ const withView = async <T extends { id: string } = { id: string }>(read: ApiClie
   router: ReturnType<typeof createMemoryRouter>
   settle: () => Promise<void>
   remount: () => Promise<void>
-}) => Promise<void>, options: { entry?: string; limit?: number; render?: (list: PagedList<T>) => React.ReactNode } = {}) => {
+}) => Promise<void>, options: { entry?: string; limit?: number; params?: Record<string, string | undefined>
+  render?: (list: PagedList<T>) => React.ReactNode } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://fixture.test/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -34,13 +36,13 @@ const withView = async <T extends { id: string } = { id: string }>(read: ApiClie
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
   activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'reader', organizationId: 'org', teamId: 'team' })
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 300_000 } } })
   const container = dom.window.document.getElementById('root')!
   const root = createRoot(container)
   let current: PagedList<T>
   const Probe = () => {
     current = usePagedList<T>({ path: '/api/task-sets', queryKey: ['pagination-ui'], limit: options.limit,
-      preferenceKey: 'pagination-ui', labelMode: 'page' })
+      preferenceKey: 'pagination-ui', labelMode: 'page', params: options.params })
     return <>{options.render?.(current) ?? <><p>{current.label}</p>
       <div>{current.items.map(row => <span key={row.id}>{row.id}</span>)}</div></>}
       <PaginationFooter {...current} /></>
@@ -186,6 +188,7 @@ test('the template owner reaches installation 137, retains total and selection o
     assert.equal(new URLSearchParams(view.router.state.location.search).get('installation'), rows[136].id)
     includeTotal = false
     await act(async () => { await view.current().query.refetch() })
+    await view.settle()
     assert.equal(total(), 'Results on this page: 12')
     assert.ok(!view.container.textContent!.includes('12 total'))
     await act(async () => view.current().onPageChange(4))
@@ -196,4 +199,36 @@ test('the template owner reaches installation 137, retains total and selection o
     render: list => <WorkflowTemplateDetail canEdit={false} installations={list.items} installationsTotal={list.total}
       isInstalling={false} onInstall={() => {}} onEdit={() => {}} onSelectInstallation={id => selected.push(id)}
       selectedInstallationId={rows[136].id} template={template} /> })
+})
+
+test('equivalent filter insertion order shares one mounted paged-list HTTP read', async () => {
+  const reads: string[] = []
+  const server = createServer((request, response) => {
+    reads.push(request.url!)
+    response.setHeader('Content-Type', 'application/json')
+    response.end(JSON.stringify({ data: [], meta: meta(null) }))
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const read = (async (path: string) => (await fetch(`http://127.0.0.1:${address.port}${path}`)).json()) as ApiClient['getPage']
+  const EquivalentReader = () => {
+    usePagedList({ path: '/api/task-sets', queryKey: ['pagination-ui'], preferenceKey: 'pagination-ui',
+      params: { q: 'fixture', status: 'active', teamId: 'selected-team' } })
+    return null
+  }
+  try {
+    await withView(read, async view => {
+      for (let attempt = 0; attempt < 100 && !view.current().query.isSuccess; attempt++) await view.settle()
+      assert.equal(view.current().query.isSuccess, true)
+      await view.settle()
+      assert.equal(reads.length, 1, 'two mounted hooks for the same filters must deduplicate the HTTP request')
+      const query = new URL(reads[0], 'https://fixture.test').searchParams
+      assert.equal(query.get('teamId'), 'selected-team')
+      assert.equal(query.get('status'), 'active')
+      assert.equal(query.get('q'), 'fixture')
+      await view.remount()
+      assert.equal(reads.length, 1, 'the existing five-minute fresh result is reused')
+    }, { params: { teamId: 'selected-team', status: 'active', q: 'fixture' }, render: () => <EquivalentReader /> })
+  } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())) }
 })
