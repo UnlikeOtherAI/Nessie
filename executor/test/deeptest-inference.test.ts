@@ -88,6 +88,7 @@ test('local inference reuses the selected backend, preserves tool usage, and has
     stream: async function* (input) {
       assert.equal(input.attempt.maxOutputTokens, undefined)
       assert.equal(input.attempt.numCtx, 262144)
+      assert.equal(input.useModelDefaultContext, true, 'architectural capacity must not force a physical KV allocation')
       assert.equal(input.attempt.messages[0]?.content, 'Synthetic authorized review context')
       assert.equal(input.origin, 'http://127.0.0.1:11434')
       yield { done: false, text: 'Examined' }

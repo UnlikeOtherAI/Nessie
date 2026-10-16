@@ -55,7 +55,9 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
       let completed = false
       let bytes = 0
       const stream = backend.stream({ attempt, origin: DEFAULT_OLLAMA_ORIGIN, signal,
-        think: request.thinking === true })
+        think: request.thinking === true,
+        ...(engine === 'ollama' && request.context_length === undefined ? { useModelDefaultContext: true as const } : {}),
+      })
       for await (const event of stream) {
         if (signal.aborted) throw new Error('CANCELLED')
         bytes += Buffer.byteLength(JSON.stringify(event), 'utf8')
@@ -81,7 +83,8 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
 export const createDeepTestInferenceBackends = async (
   stateDir: string, grant: DeepTestInferenceGrant,
 ): Promise<Partial<Record<string, DeepTestInferenceBackend>>> => ({
-  ...(grant.engines.includes('ollama') ? { ollama: createDeepTestLocalBackend('ollama', createOllamaBackend(DEFAULT_OLLAMA_ORIGIN)) } : {}),
+  ...(grant.engines.includes('ollama') ? { ollama: createDeepTestLocalBackend('ollama',
+    createOllamaBackend(DEFAULT_OLLAMA_ORIGIN, { requireUntruncatedContext: true })) } : {}),
   ...(grant.engines.includes('openai') ? { openai: createDeepTestLocalBackend('openai', createLocalOpenAiBackend(() => readLocalOpenAiConfig(stateDir))) } : {}),
   ...await createDeepTestCodingBackends(stateDir, grant),
 })

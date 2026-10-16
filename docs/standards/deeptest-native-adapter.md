@@ -314,7 +314,14 @@ Messages use `@nessie/schemas` text-only `ProviderMessage` shapes, including
 assistant `toolCalls` and tool `toolCallId`; tools use `toolName`, `description`
 and `inputSchema`. Optional fields are `context_length`, `max_output_tokens`,
 `thinking`, and `reasoning_effort` (`low`, `medium`, `high`). An omitted context
-uses the local model's advertised context; an unknown local limit fails closed.
+preserves the owner's Ollama context configuration by omitting `num_ctx`; the
+advertised architectural capacity is metadata, not a physical allocation.
+An explicit context remains bounded by that capacity. OpenAI-compatible
+inference uses the owner's configured context; an unknown local limit fails closed.
+DeepTest requires Ollama 0.40.0 or later and sends `truncate: false` and
+`shift: false`, so a physical context overflow is a failed request rather than
+a successful review of silently shortened input. These fields are supported
+by the [pinned upstream API](https://github.com/ollama/ollama/blob/v0.40.0/api/types.go).
 An omitted output limit is uncapped by the adapter. Explicit unsupported limits
 fail, and there is no generation wall clock or hidden rerun quota. Physical
 output bounds return `OUTPUT_BYTES_LIMIT`, never a successful review.
