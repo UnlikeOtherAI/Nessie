@@ -94,10 +94,10 @@ export const settleTaskSetItem = async (
   return true
 })
 
-const classify = (error: unknown): Exclude<Outcome, { result: string }> => {
+export const classifyTaskSetFailure = (error: unknown): Exclude<Outcome, { result: string }> => {
   if (error instanceof TaskSetWait) return { reason: error.reason, waiting: true, offline: error.offline }
   if (error instanceof TaskSetBlocked) return { reason: error.reason, waiting: false }
-  if (error instanceof TaskSetError) return { reason: error.code.toLowerCase(), waiting: false }
+  if (error instanceof TaskSetError) return { reason: error.code.toLowerCase(), waiting: error.retryable }
   if (error instanceof TaskSetSourceError) return { reason: error.code, waiting: false }
   // Raw provider messages can contain prompts or credentials. The persisted
   // remedy is structural; diagnostic data stays in the provider's own journal.
@@ -151,7 +151,7 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
             }, admitted, execution.token, execution.priorStatus, signal)
           } catch (error) {
             if (error instanceof RunFencedError || signal?.aborted) throw error
-            outcome = classify(error)
+            outcome = classifyTaskSetFailure(error)
           }
         }
         await settleTaskSetItem(deps, admitted, execution.token, outcome)
@@ -160,6 +160,6 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
   } catch (error) {
     if (error instanceof RunFencedError || signal?.aborted) return
     if (claim) throw error // failed database commits must replay; never advance on an uncertain commit
-    await changeTaskSetHealth(deps.prisma, id, classify(error))
+    await changeTaskSetHealth(deps.prisma, id, classifyTaskSetFailure(error))
   }
 }

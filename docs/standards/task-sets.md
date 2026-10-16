@@ -74,6 +74,10 @@ Agent-authored instructions and item mutations inherit their consumed-source
 lineage. Reads stamp that lineage before returning data to a model. Native
 tools do not expand paired external MCP credentials' existing scopes; paired
 MCP execution needs a separately defined scope.
+Every access and dispatch also verifies the selected team's current authority;
+organization membership alone cannot admit a removed team member. A temporary
+UOA authority outage leaves the set waiting for a bounded retry, while a live
+denial blocks until the owner restores access.
 The native tool contracts are in [task-set agent tools](task-set-agent-tools.md).
 
 The processor picker reuses available models and approved local bindings.

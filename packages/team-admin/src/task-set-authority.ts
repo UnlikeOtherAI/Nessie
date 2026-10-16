@@ -1,9 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { TaskSetDisclosureSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 export class TaskSetError extends Error {
-  constructor(readonly code: string, message: string, readonly statusCode = 409) {
+  constructor(readonly code: string, message: string, readonly statusCode = 409,
+    readonly retryable = false) {
     super(message)
     this.name = 'TaskSetError'
   }
@@ -25,15 +27,46 @@ export const taskSetIdentityOptions = (actor: AuthorizedActionContext, userId: s
   return {}
 }
 
-export const assertTaskSetActor = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
+export const assertTaskSetActor = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, deps: ResolveLiveEntitlementsDeps = {},
+) => {
   const userId = taskSetUserId(actor)
   const identityOptions = taskSetIdentityOptions(actor, userId)
   const decision = await resolveLiveEntitlementDecision(prisma, {
     organizationId: actor.tenant.organizationId, userId,
     ...identityOptions,
-  })
+  }, deps)
   if (decision.status !== 'allowed') {
+    if (decision.status === 'unavailable') {
+      throw new TaskSetError('TASK_SET_AUTHORITY_UNAVAILABLE',
+        'Current team access could not be verified. Try again shortly.', 503, true)
+    }
     throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
+  }
+  const teamId = actor.tenant.teamId ?? null
+  const organization = await prisma.organization.findUnique({
+    where: { id: actor.tenant.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
+  if (organization.externalOrgId) {
+    const team = teamId ? await prisma.team.findFirst({
+      where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
+      select: { id: true, externalOrgId: true, externalTeamId: true },
+    }) : null
+    if (decision.entitlements.kind !== 'uoa' || !team
+      || team.externalOrgId !== organization.externalOrgId || !team.externalTeamId
+      || !decision.entitlements.teamIds.includes(teamId)) {
+      throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
+    }
+  } else if (teamId) {
+    const [team, membership] = await Promise.all([
+      prisma.team.findFirst({ where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
+        select: { id: true, externalOrgId: true, externalTeamId: true } }),
+      prisma.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { userId: true } }),
+    ])
+    if (!team || team.externalOrgId !== null || team.externalTeamId !== null || !membership) {
+      throw new TaskSetError('TASK_SET_AUTHORIZATION', 'Task-set access needs reauthorization.', 403)
+    }
   }
   return { userId, decision, identityOptions }
 }

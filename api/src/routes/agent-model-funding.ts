@@ -13,7 +13,9 @@ import type { RouteDeps } from './types.js'
 const Params = z.object({ id: z.string().uuid() })
 const Query = z.object({ teamId: z.string().uuid().optional() }).strict()
 
-export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Pick<RouteDeps,
+  'prisma' | 'requireActorContext' | 'isAgentAccessibleToActor' | 'config'
+  | 'subscriptionSecrets' | 'ledgerIdentity'>): void => {
   const readTarget = async (request: Parameters<RouteDeps['requireActorContext']>[0],
     reply: Parameters<RouteDeps['requireActorContext']>[1]) => {
     const actor = deps.requireActorContext(request, reply)
@@ -38,12 +40,14 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
       sendApiError(reply, 503, 'UOA_AUTHORITY_UNAVAILABLE', 'Your current team could not be verified.')
       return null
     }
-    if (uoaBound && ((query.teamId && query.teamId !== selectedTeamId)
-      || (agent.teamId && agent.teamId !== selectedTeamId))) {
+    if ((query.teamId && query.teamId !== selectedTeamId)
+      || (!agent.systemManaged && agent.teamId && agent.teamId !== selectedTeamId)) {
       sendApiError(reply, 404, 'TEAM_NOT_FOUND', 'Team not found')
       return null
     }
-    const teamId = uoaBound ? selectedTeamId : agent.teamId ?? query.teamId ?? selectedTeamId
+    // Built-ins may live in a private home team; their funding view still
+    // answers only for the caller's selected team.
+    const teamId = selectedTeamId ?? (agent.systemManaged ? null : agent.teamId)
     if (teamId && !await deps.prisma.team.findFirst({ where: {
       id: teamId, project: { organizationId: actor.tenant.organizationId },
     }, select: { id: true } })) {
