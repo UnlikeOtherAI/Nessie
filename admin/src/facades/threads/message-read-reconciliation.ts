@@ -70,7 +70,12 @@ const requireThreadRead = (client: QueryClient, query: Query): void => {
     if (event.query !== query) return
     if (event.type === 'removed' || !isCurrentTeamContent(context)) { receipt.release(); return }
     if (event.type !== 'updated' || event.action.type !== 'success' && event.action.type !== 'error') return
-    if (event.action.type === 'success' && event.action.manual) return
+    if (event.action.type === 'success' && event.action.manual) {
+      // setQueryData marks its result fresh. A targeted/manual row update
+      // cannot prevent the owed full read when a disabled surface is revealed.
+      query.setState({ isInvalidated: true })
+      return
+    }
     // An initial/no-data read cannot be cancelled just to refresh it. Let it
     // fill the feed, then require one request begun after the reconciliation.
     if (query.promise === receipt.preceding) { scheduleThreadReads(client, [query]); return }
