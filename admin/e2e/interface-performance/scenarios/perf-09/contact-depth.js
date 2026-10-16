@@ -9,6 +9,7 @@ import pg from 'pg'
 import { listContacts } from '../../../../../api/src/services/comms/contacts/list.ts'
 import { REPO_ROOT } from '../../../navigation/lib/config.mjs'
 import { createDatabaseMeasurement } from '../../harness/database-measurement.mjs'
+import { cleanupContactDepthFixture } from './contact-depth-fixture.js'
 
 // Explicit opt-in service/SQL driver, not a browser scenario or a benchmark of CRM providers.
 const { values } = parseArgs({ options: { evidence: { type: 'string' }, revision: { type: 'string' },
@@ -151,7 +152,22 @@ try {
   throw error
 } finally {
   await mkdir(values.evidence, { recursive: true })
+  // Freeze raw proof first, then record cleanup separately even if it refuses.
   await writeFile(resolve(values.evidence, 'contact-depth.json'), `${JSON.stringify(report, null, 2)}\n`)
-  await Promise.allSettled([prisma.$disconnect(), writer.$disconnect(), planner.end()])
+  let cleanupError
+  report.measurementSuccess = report.success
+  try {
+    report.cleanup = await cleanupContactDepthFixture(prisma, {
+      organizationId: ids.org, projectId: ids.project, teamId: ids.team,
+    })
+  } catch (error) {
+    cleanupError = error
+    report.success = false
+    report.cleanup = { success: false, message: error.message }
+  } finally {
+    await writeFile(resolve(values.evidence, 'contact-depth.json'), `${JSON.stringify(report, null, 2)}\n`)
+    await Promise.allSettled([prisma.$disconnect(), writer.$disconnect(), planner.end()])
+  }
+  if (cleanupError) throw cleanupError
 }
 console.log('PERF-09 Contacts: bounded service samples, SQL plans and cross-page mutation evidence saved')
