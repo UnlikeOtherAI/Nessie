@@ -19,12 +19,12 @@ const invalid = { ok: false, code: 'TOKEN_INVALID', message: 'Invalid session to
 
 test('existing UTF-8 HMAC sessions remain valid and newly issued tokens preserve their signed bytes', async () => {
   const original = claims()
-  assert.deepEqual(await (await verifySessionToken(signed(original), secret)), { ok: true, claims: original })
-  const issued = await (await issueSessionToken({ ...base, tv: 4, pv: '123' }, secret, 3600, 'stable-session'))
+  assert.deepEqual(await verifySessionToken(signed(original), secret), { ok: true, claims: original })
+  const issued = await issueSessionToken({ ...base, tv: 4, pv: '123' }, secret, 3600, 'stable-session')
   assert.equal(issued.token, signed(issued.claims))
   assert.equal(issued.sessionId, 'stable-session')
   assert.equal(issued.expiresAt, new Date(issued.claims.exp * 1000).toISOString())
-  assert.deepEqual(await (await verifySessionToken(issued.token, secret)), { ok: true, claims: issued.claims })
+  assert.deepEqual(await verifySessionToken(issued.token, secret), { ok: true, claims: issued.claims })
 })
 
 test('session headers, compact segments and signatures are authenticated under HS256 only', async () => {
@@ -38,10 +38,10 @@ test('session headers, compact segments and signatures are authenticated under H
       { alg: 'HS256', typ: 'JWT', b64: false }].map((header) => signed(claims(), header)),
   ]
   for (const token of variants) {
-    assert.deepEqual(await (await verifySessionToken(token, secret)), invalid)
-    assert.deepEqual(await (await verifySessionTokenForLogout(token, secret)), invalid)
+    assert.deepEqual(await verifySessionToken(token, secret), invalid)
+    assert.deepEqual(await verifySessionTokenForLogout(token, secret), invalid)
   }
-  assert.deepEqual(await (await verifySessionToken(valid, 'different-secret')), invalid)
+  assert.deepEqual(await verifySessionToken(valid, 'different-secret'), invalid)
 })
 
 test('sessions require typed finite claims and a valid optional revocation generation', async () => {
@@ -57,21 +57,21 @@ test('sessions require typed finite claims and a valid optional revocation gener
     { tv: -1 }, { tv: 1.5 }, { tv: '0' }, { tv: Number.MAX_SAFE_INTEGER + 1 }, { pv: 1 },
   ]) malformed.push({ ...claims(), ...override })
   for (const value of malformed) {
-    assert.deepEqual(await (await verifySessionToken(signed(value), secret)), invalid)
-    assert.deepEqual(await (await verifySessionTokenForLogout(signed(value), secret)), invalid)
+    assert.deepEqual(await verifySessionToken(signed(value), secret), invalid)
+    assert.deepEqual(await verifySessionTokenForLogout(signed(value), secret), invalid)
   }
 })
 
 test('logout authenticates signed expired claims without accepting invalid signatures or malformed identities', async () => {
   const expired = { ...claims(), exp: 1 }
   const token = signed(expired)
-  assert.deepEqual(await (await verifySessionToken(token, secret)), {
+  assert.deepEqual(await verifySessionToken(token, secret), {
     ok: false, code: 'TOKEN_EXPIRED', message: 'Session expired',
   })
-  assert.deepEqual(await (await verifySessionTokenForLogout(token, secret)), { ok: true, claims: expired })
-  assert.deepEqual(await (await verifySessionTokenForLogout(token, 'wrong-secret')), invalid)
-  assert.deepEqual(await (await verifySessionTokenForLogout(signed({ ...expired, sid: '' }), secret)), invalid)
-  assert.deepEqual(await (await verifySessionToken(signed({ ...claims(), nbf: claims().exp }), secret)), invalid)
+  assert.deepEqual(await verifySessionTokenForLogout(token, secret), { ok: true, claims: expired })
+  assert.deepEqual(await verifySessionTokenForLogout(token, 'wrong-secret'), invalid)
+  assert.deepEqual(await verifySessionTokenForLogout(signed({ ...expired, sid: '' }), secret), invalid)
+  assert.deepEqual(await verifySessionToken(signed({ ...claims(), nbf: claims().exp }), secret), invalid)
 })
 
 test('concurrent issue and verification reuse one imported key per configured secret', async (t) => {

@@ -32,7 +32,7 @@ const { ensurePersonalAssistantBootstrap } = await import('../../../api/src/serv
 const { cleanupScope, seedScope, startMockPipeline } = await import('../../../worker/test-harness/pipeline.ts')
 const pipeline = await startMockPipeline({ workers: 1 })
 const fixture = await seedFixture(pipeline, seedScope, ensurePersonalAssistantBootstrap)
-const token = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
+const token = await tokenFor(issueSessionToken, fixture.owner, fixture.scope)
 const runIds = []
 let apiServer, adminServer, browser, gallery
 try {
@@ -83,7 +83,7 @@ try {
   await page.goBack({ waitUntil: 'domcontentloaded' })
   await page.getByTestId('agent-session-home').getByRole('button', { name: questions[0], exact: true }).waitFor()
   assert.equal(plan.suggestionCalls, 1, 'new conversation and completion respect cooldown')
-  const outsider = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
+  const outsider = await tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const denied = await fetch(`${API_URL}/api/agents/${fixture.agent.id}/conversation-suggestions?channelId=${fixture.dmRoom.id}`, {
     headers: { authorization: `Bearer ${outsider}` },
   })
