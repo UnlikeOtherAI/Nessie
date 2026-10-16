@@ -18,6 +18,16 @@ built-in, shared **Support** agent with clear boundaries; the Nessie
 landing page as the first test; screenshots of everything; an install
 step that works for a person and for an AI assistant editing the site.
 
+## Table of Contents
+
+| File | Concern |
+|---|---|
+| [overview.md](overview.md) | What this is, the decisions, who sees what, what is built here and what the server side still needs |
+| [admin.md](admin.md) | The Add channel card and the widget's page: every step, control, word and state |
+| [widget.md](widget.md) | The embeddable widget: its API, look, states, accessibility, words and the wire it speaks |
+| [api.md](api.md) | The server side for the next implementer: data, admin and public routes, intake, the public-run boundary |
+| [support-agent.md](support-agent.md) | The built-in Support agent blueprint, its boundaries and its instructions |
+
 ## The shape in one paragraph
 
 A website chat is one more **Clients channel** (`CommsEndpoint.provider =
