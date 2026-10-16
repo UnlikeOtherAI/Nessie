@@ -39,6 +39,24 @@ rows or JSON scope iterations. Capture `EXPLAIN (ANALYZE, BUFFERS)` plus actual
 predicate/DB/UOA counts for 5,000 same-scope and distinct-scope events. No index
 or favorable performance claim is admitted without that measurement.
 
+`api/scripts/measure-realtime-replay.ts` prepares the selection portion of that
+evidence on the dedicated PERF-07 database only. With privately exported
+`DATABASE_URL`, the reserved operator runs `pnpm exec tsx
+api/scripts/measure-realtime-replay.ts --evidence <absolute-external-directory>`
+after normal runtime prerequisites and the immutable migration. It inserts two
+20,000-row same-org logs (sparse first and secondary audiences), 20,000 unrelated
+org rows and a 40-row target, plus an empty organization. The actual inserted
+facts supply an independent expected-id oracle. Eleven cold/resumed/empty cells
+compare the exact frozen `95fa` selector with the current reader after five
+warm-ups and 30 alternating samples, capturing actual query counts, materialized
+rows/payload bytes and `EXPLAIN (ANALYZE, BUFFERS)` plans. Secondary-audience
+reachability is an intentional non-equivalent result, not a timing win/loss on
+equal work. Synthetic possible-SSE bytes are explicitly before delivery
+authority and are not actual transferred bytes. Credentials, query parameters
+and database URLs are not persisted. This script has syntax inspection only;
+its execution, real delivery/UOA gate costs and migration lock evidence remain
+open. It does not create an index or change the schema.
+
 The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
 admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,
 and client-core `api-client.test.ts` to the proposed focused gates. The current
