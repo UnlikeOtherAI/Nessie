@@ -75,6 +75,9 @@ held-authority unit cases with normal `^build`, exported `DATABASE_URL` and
 `TZ=UTC`, without the runtime database-suite prerequisite. It proves same-key
 concurrent WS questions, different keys/failure retry, issuance expiry and
 retirement; it does not prove SQL, session admission or UOA transport authority.
+The isolated cases also cover issuance expiry without a replacement question
+and an older rejection arriving after a newer verdict; neither may extend or
+erase the current authorization window.
 Preserve its actual RED before changing the existing gate, then run the identical
 GREEN and the full `test:realtime-performance` gate for real database coverage.
 Run `test:ui:realtime-layer-performance`,

@@ -125,3 +125,46 @@ test('retired concurrent WS deliveries write nothing after their shared team que
   assert.equal(teamChecks, 1)
 })
 
+test('an expired held positive answer refuses delivery without any replacement question', async () => {
+  const hold = deferred()
+  const entered = deferred()
+  let now = 0
+  let attempts = 0
+  const gate = createEntitlementGate(async () => {
+    attempts += 1
+    entered.release()
+    await hold.promise
+    return true
+  }, { now: () => now })
+  const prior = gate('same')
+  await entered.promise
+  now = REALTIME_ENTITLEMENT_TTL_MS
+  hold.release()
+  assert.equal(await prior, false, 'issuance expiry alone retires the original positive proof')
+  assert.equal(attempts, 1, 'no newer question or cache replacement caused this refusal')
+  assert.equal(await gate('same'), true, 'the next event may obtain a genuinely fresh question')
+  assert.equal(attempts, 2)
+})
+
+test('an older rejected question cannot evict a newer verdict inside its issuance window', async () => {
+  let reject!: (error: Error) => void
+  const failure = new Promise<void>((_resolve, fail) => { reject = fail })
+  const entered = deferred()
+  let now = 0
+  let attempts = 0
+  const gate = createEntitlementGate(async () => {
+    attempts += 1
+    if (attempts === 1) { entered.release(); await failure }
+    return attempts === 2
+  }, { now: () => now })
+  const prior = gate('same')
+  const rejected = assert.rejects(prior, { message: 'controlled older authority failure' })
+  await entered.promise
+  now = REALTIME_ENTITLEMENT_TTL_MS
+  assert.equal(await gate('same'), true)
+  reject(new Error('controlled older authority failure'))
+  await rejected
+  assert.equal(await gate('same'), true, 'an old rejection cannot retire the newer positive receipt')
+  assert.equal(attempts, 2, 'the still-current verdict remains shared after the old rejection')
+})
+
