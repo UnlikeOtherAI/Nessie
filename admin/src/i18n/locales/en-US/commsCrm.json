@@ -131,7 +131,7 @@
       "open": "Open"
     },
     "unavailable": "Unavailable",
-    "noChannels": "No channels",
+    "noChannels": "Not reached yet",
     "openConversations_one": "{{count}} open conversation",
     "openConversations_other": "{{count}} open conversations",
     "openConversations": "{{count}} open conversations",
@@ -1090,8 +1090,10 @@
   "unlinked": {
     "title": "Not in your CRM yet",
     "description": "They have written to you, but have no person in your CRM. Link each one to the right person, or create one.",
+    "inCrm": "In your CRM",
     "link": "Link",
     "create": "Create person",
+    "createLead": "A new person in your CRM for {{name}}. Their emails and numbers are linked to them.",
     "showAll": "Show all {{count}}",
     "maybe": "May be <strong>{{name}}</strong> in {{provider}}",
     "search": "Search contacts",

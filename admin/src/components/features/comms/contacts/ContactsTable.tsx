@@ -56,15 +56,18 @@ export type ContactsTableTeam = CommsTeam & { externalTeamId?: string | null }
  * Not in your CRM yet, one per contact. The column set is the same for all;
  * the row's kind decides each cell. A list member the reader's CRM access
  * hides, or the CRM cannot give right now, keeps its row and says which, so a
- * list never looks shorter than it is. Below `sm` every column but Open folds
- * into the name cell, and the row's actions with it.
+ * list never looks shorter than it is. While the table is narrower than
+ * 48rem — on a phone, or beside the sidebar on a tablet — every column but
+ * Open folds into the name cell, and the row's actions with it.
  */
-export const ContactsTable = ({ actions = [], empty, label, loading, note, rows, teams }: {
+export const ContactsTable = ({ actions = [], empty, label, lifecycleColumn = true, loading, note, rows, teams }: {
   /** What a row offers beyond opening it, each where it applies. */
   actions?: ContactRowAction[]
   empty: ReactNode
   /** The table's name for assistive technology. */
   label: string
+  /** False where no row can have a stage: contacts not in the CRM yet. */
+  lifecycleColumn?: boolean
   loading: boolean
   /** A line under a row's name, where the row has one to say. */
   note?: (row: Row) => ReactNode
@@ -89,7 +92,9 @@ export const ContactsTable = ({ actions = [], empty, label, loading, note, rows,
     (row.kind === 'record' ? row.record.phones[0] : row.kind === 'contact' ? row.phone : null) ?? DASH
   const channels = (row: Row): ReactNode => row.kind === 'contact'
     ? <ProviderMarks channels={row.channels} />
-    : <span className="text-[color:var(--tx3)]">{t('contacts.noChannels')}</span>
+    : <span className="block truncate text-xs text-[color:var(--tx3)]" title={t('contacts.noChannels')}>
+      {t('contacts.noChannels')}
+    </span>
   const actionButtons = (row: Row, className: string): ReactNode => actions
     .filter((action) => action.applies(row))
     .map((action) => (
@@ -130,15 +135,20 @@ export const ContactsTable = ({ actions = [], empty, label, loading, note, rows,
           )}
           {team ? <div className="truncate text-xs text-[color:var(--tx3)]">{team}</div> : null}
           {note?.(row) ?? null}
-          <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[color:var(--tx3)] sm:hidden">
+          <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[color:var(--tx3)] @3xl:hidden">
             {row.kind === 'missing' ? null : (
               <>
                 {channels(row)}
                 {folded.map((value) => <span className="min-w-0 max-w-full truncate" key={value}>{value}</span>)}
               </>
             )}
-            {actionButtons(row, 'text-[color:var(--lnk)] hover:underline')}
           </div>
+          {/* The row's actions get a line of their own, so they never read as part of an address. */}
+          {actions.some((action) => action.applies(row)) ? (
+            <div className="mt-1 flex flex-wrap gap-x-3 text-xs @3xl:hidden">
+              {actionButtons(row, 'text-[color:var(--lnk)] hover:underline')}
+            </div>
+          ) : null}
         </div>
       </div>
     )
@@ -150,16 +160,16 @@ export const ContactsTable = ({ actions = [], empty, label, loading, note, rows,
   const columns: Array<DataTableColumn<Row>> = [
     { header: t('contacts.columns.name'), key: 'name', render: nameCell },
     {
-      header: t('contacts.columns.channels'), key: 'channels', secondary: true, width: '6rem',
+      header: t('contacts.columns.channels'), key: 'channels', hideWhenNarrow: true, width: '7.5rem',
       render: (row) => row.kind === 'missing' ? null : channels(row),
     },
+    ...(lifecycleColumn ? [{
+      header: t('contacts.columns.lifecycle'), key: 'lifecycle', hideWhenNarrow: true, width: '7.5rem',
+      render: (row: Row) => truncated(lifecycle(row)),
+    }] : []),
+    { header: t('contacts.columns.email'), key: 'email', hideWhenNarrow: true, render: (row) => truncated(email(row)) },
     {
-      header: t('contacts.columns.lifecycle'), key: 'lifecycle', secondary: true, width: '7.5rem',
-      render: (row) => truncated(lifecycle(row)),
-    },
-    { header: t('contacts.columns.email'), key: 'email', secondary: true, render: (row) => truncated(email(row)) },
-    {
-      header: t('contacts.columns.phone'), key: 'phone', secondary: true, width: '9.5rem',
+      header: t('contacts.columns.phone'), key: 'phone', hideWhenNarrow: true, width: '9rem',
       render: (row) => truncated(phone(row)),
     },
     {
@@ -176,7 +186,7 @@ export const ContactsTable = ({ actions = [], empty, label, loading, note, rows,
     },
     ...(actions.length > 0 ? [{
       align: 'right' as const, compact: true, header: actions.map((action) => action.label).join(', '),
-      headerSrOnly: true, key: 'action', secondary: true, width: actions.length > 1 ? '13rem' : '7.5rem',
+      headerSrOnly: true, key: 'action', hideWhenNarrow: true, width: actions.length > 1 ? '12rem' : '7.5rem',
       render: (row: Row) => (
         <span className="inline-flex justify-end gap-1.5">
           {actionButtons(row, 'admin-button admin-button-secondary admin-button-compact')}

@@ -12,7 +12,8 @@ export const commsContactKeys = {
    */
   list: (view: 'people' | 'unlinked' | 'list') => ['comms-contacts', 'list', view] as const,
   /** The few newest contacts not in the CRM yet that People shows above its table. */
-  unlinkedPreview: (teamId: string) => ['comms-contacts', 'list', 'unlinked', 'preview', teamId] as const,
+  unlinkedPreview: (teamId: string, q: string, endpointId: string) =>
+    ['comms-contacts', 'list', 'unlinked', 'preview', teamId, q, endpointId] as const,
   counts: (teamId: string) => ['comms-contacts', 'counts', teamId] as const,
   detail: (contactId: string) => ['comms-contacts', 'detail', contactId] as const,
   search: (teamId: string, query: string) => ['comms-contacts', 'search', teamId, query] as const,

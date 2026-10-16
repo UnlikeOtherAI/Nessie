@@ -113,8 +113,9 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     await table.getByRole('link', { name: 'Imported 3', exact: true }).waitFor({ state: 'detached' })
     assert(fixture.members.get(list.id).length === size - 1, 'Remove did not take the person out of the list')
 
-    // An existing record joins a list from its row in Records.
-    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'Records', exact: true }).click()
+    // An existing person joins a list from their row in People.
+    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'People', exact: true }).click()
+    await page.waitForURL((url) => url.searchParams.get('view') === 'people' && !url.searchParams.has('list'))
     await page.getByRole('main').getByRole('button', {
       name: fill(lists.rowAction, { action: lists.addOne.action, name: 'Imported 3' }), exact: true }).click()
     const adding = page.getByRole('dialog', { name: fill(lists.addOne.title, { name: 'Imported 3' }), exact: true })
@@ -218,7 +219,7 @@ const walkSources = async ({ adminUrl, browser, createCommsFixtures, createPage,
 
   // A source is drawn only where it has something to say.
   const states = [
-    [{ hubspot: { state: 'is_crm', account: '4455' } }, add.hubspot.sameCrm, add.hubspot.openRecords],
+    [{ hubspot: { state: 'is_crm', account: '4455' } }, add.hubspot.sameCrm, add.hubspot.openPeople],
     [{ hubspot: { state: 'forbidden', account: null } }, add.hubspot.forbidden, null],
     [{ hubspot: { state: 'not_connected', account: null }, superAdmin: true }, add.hubspot.notConnected, add.hubspot.connect],
   ]
@@ -400,7 +401,7 @@ const walkMenu = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     assert(fixture.lists.length === 0, 'Delete did not remove the list')
     assert(await nav.getByRole('link', { name: /Trade fair/ }).count() === 0, 'A deleted list stayed in the menu')
 
-    // A list that is gone says so instead of an empty table.
+    // A list that is gone says so instead of an empty table — at People's older address, which saved links carry.
     await page.goto(`${adminUrl}/comms/customers?view=all&list=${made.id}`, { waitUntil: 'domcontentloaded' })
     await page.getByText(lists.gone, { exact: true }).waitFor()
   } finally { await context.close() }

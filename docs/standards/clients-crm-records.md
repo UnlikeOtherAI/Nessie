@@ -241,6 +241,10 @@ completed saves advance the authority revision across replicas and invalidate
 CRM, Contacts, lifecycle, conversation and stage-count reads in the browser.
 The normal team schema-administration and revision gates also cover this editor.
 
-Contacts → Records owns its lifecycle children directly, has the shared row's
-right-hand disclosure and starts collapsed. Its expansion choice is retained
-across reloads in the Records cookie. There is no nested Lifecycle subsection.
+Contacts → People owns its lifecycle children directly, has the shared row's
+right-hand disclosure ("Show lifecycle stages") and starts collapsed. Its
+expansion choice is retained across reloads in the cookie Records' fold used,
+so a choice made before People replaced All and Records still holds. There is
+no nested Lifecycle subsection. A stage row opens People in that stage
+(`/comms/customers?view=people&stage=<key>&team=<team>`), as the Dashboard's
+lifecycle tiles do ([one People list](../plans/2026-10-16-clients-people-list.md)).

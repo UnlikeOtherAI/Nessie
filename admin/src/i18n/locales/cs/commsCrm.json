@@ -132,7 +132,7 @@
       "open": "Otevřené"
     },
     "unavailable": "Nedostupné",
-    "noChannels": "Žádné kanály",
+    "noChannels": "Zatím bez kontaktu",
     "openConversations_one": "{{count}} otevřená konverzace",
     "openConversations_few": "{{count}} otevřené konverzace",
     "openConversations_other": "{{count}} otevřených konverzací",
@@ -1104,8 +1104,10 @@
   "unlinked": {
     "title": "Zatím nejsou v CRM",
     "description": "Napsali vám, ale ve vašem CRM pro ně zatím není žádná osoba. Propojte každého se správnou osobou, nebo ji vytvořte.",
+    "inCrm": "Ve vašem CRM",
     "link": "Propojit",
     "create": "Vytvořit osobu",
+    "createLead": "Nová osoba ve vašem CRM pro {{name}}. Jejich e-maily a čísla se s ní propojí.",
     "showAll": "Zobrazit všechny ({{count}})",
     "maybe": "Možná <strong>{{name}}</strong> ({{provider}})",
     "search": "Hledat kontakty",

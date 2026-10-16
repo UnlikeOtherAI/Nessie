@@ -41,12 +41,20 @@ try {
       const inbox = menu.getByRole('button', { name: 'Inbox', exact: true })
       const contacts = menu.getByRole('button', { name: 'Contacts', exact: true })
       const inboxMine = menu.locator('a[href="/comms/inbox?view=mine"]')
-      const contactsAll = menu.locator('a[href="/comms/customers?view=all"]')
+      // People is Contacts' one list of people: All and Records are gone, and it carries no count.
+      const people = menu.locator('a[href="/comms/customers?view=people"]')
       await inboxMine.waitFor()
-      await contactsAll.waitFor()
+      await people.waitFor()
+      assert(await people.innerText() === 'People', `People carries more than its name: ${await people.innerText()}`)
+      for (const gone of ['all', 'records']) {
+        assert(await menu.locator(`a[href="/comms/customers?view=${gone}"]`).count() === 0, `view=${gone} is still a menu row`)
+      }
+      // Nobody waits to be put in the CRM, so there is no row saying so.
+      assert(await menu.locator('a[href="/comms/customers?view=unlinked"]').count() === 0,
+        'Not in your CRM yet stands at zero')
       const list = menu.getByRole('link', { name: /Spring newsletter/ })
       await list.waitFor()
-      assert(await list.getAttribute('href') === `/comms/customers?view=all&list=${listId}`,
+      assert(await list.getAttribute('href') === `/comms/customers?view=people&list=${listId}`,
         'The contact list lost its owning destination')
       assert(await menu.getByRole('link', { name: /^Inbox/ }).count() === 0, 'Inbox is still a destination')
       assert(await menu.getByRole('link', { name: 'Contacts', exact: true }).count() === 0,
@@ -55,8 +63,8 @@ try {
         chevrons: header.querySelectorAll('.sidebar-menu-chevron').length,
         uppercase: getComputedStyle(header.querySelector('[data-menu-part="label"]')).textTransform,
       })))
-      // Inbox, Contacts, Businesses and the reader's Mailboxes.
-      assert(headerStyle.length === 4 && headerStyle.every((header) => header.chevrons === 1
+      // Inbox, Newsletter, Contacts, Businesses and the reader's Mailboxes.
+      assert(headerStyle.length === 5 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
       for (const destination of [dashboard]) {
@@ -65,19 +73,21 @@ try {
       }
       assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 1,
         'Inbox must own the only Lifecycle subsection')
-      const lifecycle = menu.getByRole('button', { name: /^(Expand|Collapse) records$/ })
-      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Records must start collapsed')
+      const lifecycle = menu.getByRole('button', { name: /^(Show|Hide) lifecycle stages$/ })
+      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'People\'s stages must start collapsed')
       const inboxLifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
       const accounts = menu.getByRole('button', { name: 'Accounts', exact: true })
       const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
-      assert(await lead.count() === 0, 'Records stages are visible before expanding')
+      assert(await lead.count() === 0, 'People\'s stages are visible before expanding')
       const chevronPosition = await lifecycle.evaluate((button) => {
         const row = button.closest('[data-menu-item="row"]')
         return button.getBoundingClientRect().left > row.querySelector('[data-menu-part="label"]').getBoundingClientRect().right
       })
-      assert(chevronPosition, 'Records disclosure is not at the right of its row')
+      assert(chevronPosition, 'People\'s disclosure is not at the right of its row')
       await lifecycle.click()
       await lead.waitFor()
+      assert((await lead.getAttribute('href')).startsWith('/comms/customers?view=people&stage=lead'),
+        'A stage does not open People in that stage')
       assert(await lead.locator('[data-stage-tone="info"]').count() === 1, 'Lifecycle stage has no coloured icon')
       const inboxLead = menu.locator('a[href="/comms/inbox?view=all&stage=lead"]')
       await inboxLead.waitFor()
@@ -158,12 +168,12 @@ try {
       await lead.waitFor({ state: 'detached' })
       await page.reload({ waitUntil: 'domcontentloaded' })
       await lifecycle.waitFor()
-      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened Records')
+      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened People\'s stages')
       await lifecycle.click()
       await lead.waitFor()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await lead.waitFor()
-      assert(await lifecycle.getAttribute('aria-expanded') === 'true', 'Reload closed Records')
+      assert(await lifecycle.getAttribute('aria-expanded') === 'true', 'Reload closed People\'s stages')
       await page.mouse.move(width - 30, height - 30)
       await page.screenshot({ path: join(shots, `clients-menu-${width}.png`), fullPage: true })
 
@@ -180,7 +190,7 @@ try {
 
       await contacts.focus()
       await page.keyboard.press('Enter')
-      await contactsAll.waitFor({ state: 'detached' })
+      await people.waitFor({ state: 'detached' })
       assert(page.url() === before, 'Folding Contacts navigated')
       assert(await inbox.getAttribute('aria-expanded') === 'true', 'Folding Contacts closed Inbox')
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -201,7 +211,7 @@ try {
       assert(page.url() === before, 'Dismissing creation left the current screen')
       assert(await contacts.getAttribute('aria-expanded') === 'false', 'Creation reopened a collapsed Contacts section')
       await contacts.click()
-      await contactsAll.waitFor()
+      await people.waitFor()
 
       await list.click()
       await page.waitForURL((url) => url.searchParams.get('list') === listId)
@@ -220,11 +230,20 @@ try {
           await menu.waitFor()
         }
       }
-      // A populated feed remains a Clients destination and opens its own review list.
+      // A populated feed remains a Clients destination and opens its own review list; so
+      // does anyone not in the CRM yet, counted, between People and the lists.
       await context.route('**/api/comms/contacts/counts*', (route) => route.fulfill({
-        contentType: 'application/json', body: JSON.stringify({ data: { all: 1, suggestions: 2 } }),
+        contentType: 'application/json', body: JSON.stringify({ data: { all: 1, unlinked: 3, suggestions: 2 } }),
       }))
       await page.reload({ waitUntil: 'domcontentloaded' })
+      const unlinked = menu.locator('a[href="/comms/customers?view=unlinked"]')
+      await unlinked.getByText('3', { exact: true }).waitFor()
+      const contactRows = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) => rows.map((row) => row.dataset.menuLabel))
+      // After People and the stages folded under it, before the team's lists.
+      const waitingAt = contactRows.indexOf('Not in your CRM yet')
+      assert(waitingAt > contactRows.indexOf('People') && waitingAt < contactRows.indexOf('Spring newsletter'),
+        `Not in your CRM yet is not under People: ${JSON.stringify(contactRows)}`)
+      await page.screenshot({ path: join(shots, `clients-menu-unlinked-${width}.png`), fullPage: true })
       const suggestions = menu.getByRole('link', { name: /Merge suggestions/ })
       await suggestions.waitFor()
       await suggestions.click()
