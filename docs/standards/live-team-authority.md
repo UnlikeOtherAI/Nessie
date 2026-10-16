@@ -46,8 +46,11 @@ install. A bound owner missing from the live team is unknown; local profile
 rows cannot make that person active or supply a display name. Write responses
 that include an owner hydrate after their database transaction ends. Agent
 Store review is a distinct server-owned read: it uses the configured
-domain-backend organization roster and joins existing principal references,
-never a borrowed reviewer identity or a local profile in bound organizations.
+domain-backend organization and people reads, validates the organization
+binding, and joins existing principal references. Local names require an
+active same-organization member in a genuine local install. It never borrows a
+reviewer identity or reads local person or organization profiles in a bound
+organization.
 
 ## Background notification recipients
 
