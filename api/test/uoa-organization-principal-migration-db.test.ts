@@ -313,7 +313,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   // independently refuses the exact state also reported by operator preflight.
   await successClient.query(`INSERT INTO teams
     (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, NULL, $2, 'orphan-uoa-org', NULL, now(), now())`,
+    VALUES ($1, 'Legacy partial team label', $2, 'orphan-uoa-org', NULL, now(), now())`,
   [malformedTeamId, malformedProjectId])
   const preflightIssues = await successClient.query(projectionIssueQuery)
   assert.ok(preflightIssues.rows.some((row) => row.issue === 'team_organization_binding_mismatch'),
