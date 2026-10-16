@@ -178,12 +178,16 @@ external `PERF-07` directory: `admin-realtime-unit-02e11556eb.log`,
 `layer-ui-da0a60510d.log` and `incoming-ui-02e11556eb.log`.
 
 The first F21 source tranche extends the existing overlay-layer provider with
-`navigation/layer-read-activity.tsx`. Its registered observer uses the canonical
+`navigation/layer-read-activity.tsx`. Its adapted observer uses the canonical
 team QueryClient and is disabled while the existing layer is covered. A reveal
 marks its exact read stale before enabling it; shared in-flight work is retained.
 No read is cancelled, no stale time is widened, and no cache or team authority
 is introduced. `PhoneNavigationLayer` now gets pull refresh from that actual
 client rather than the static default client.
+The unused key/count registry was removed after conservative all-active manual
+refresh was retained. The layer context carries covered state only; each
+observer already owns its exact reveal key. No future-completeness mechanism is
+kept solely to narrow a rare manual gesture.
 
 Registered ownership covers `usePagedList`, board definitions/tasks and source
 synchronization, the active-call poll, thread history/replies/root/conversation,
@@ -304,6 +308,15 @@ zero skipped; all nine normal build prerequisites passed. The untouched RED log
 is `PERF-07/retained-domain-red-9cb96aa85a-attempt1.log`. It is not a fixture or
 prerequisite failure. The pure required-read selector and thread presentation
 repair are separately reviewed; no green gap/reveal result is claimed yet.
+The existing thread hooks now project only the exact receipt's sticky
+`withhold` presentation state via the existing QueryCache subscription. Normal
+completion/retry receipts default to `retain`, preserving the valid feed while
+HTTP is held. A gap marks existing history, replies and root-detail Queries
+before their original entitled refetch; it adds no timer or duplicate GET.
+Successful current reads release their own presentation fence. Cache data,
+page cursors, composer and navigation DOM stay with their existing owners.
+The rendered regression explicitly preserves ordinary-completion feed/draft/
+scroll while held, then checks gap/reveal withholding. Execution is pending.
 
 The calls follow-through now uses one calls-owned resource evaluator inside the
 existing canonical delivery phase for known live/replay/pending calls and the
