@@ -6,12 +6,24 @@ export const tokenA = 'selected-team-canonical-A'
 export const cookieName = 'selected-team-fixture-source'
 export const label = (team) => team === teamA ? 'Proved A project' : 'Selected B project'
 const at = '2026-10-16T12:00:00.000Z'
-export const me = (team) => ({
+export const externalOrg = 'uoa-fixture-org'
+export const externalA = 'uoa-source-A'
+export const externalB = 'uoa-selected-B'
+export const me = (team, owner = false) => ({
   auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
   context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: team },
+  uoaTeams: [
+    { organizationId: externalOrg, teamId: externalA, label: 'Source A', orgName: 'Fixture organisation', active: team === teamA },
+    { organizationId: externalOrg, teamId: externalB, label: 'Selected B', orgName: 'Fixture organisation', active: team !== teamA },
+  ],
+  memberships: [{ organizationId: ids.org, organizationName: 'Fixture organisation', role: owner ? 'owner' : 'member',
+    projects: [{ projectId: ids.project, projectName: 'Fixture project', teams: [
+      { teamId: ids.team, teamName: 'Selected B', organizationWide: true },
+      { teamId: 'local-only-ghost', teamName: 'Local-only ghost', organizationWide: true },
+    ] }] }],
   session: { issuedAt: at, sessionId: `fixture-${team}` },
   user: { id: ids.user, displayName: 'Fixture reader', email: 'fixture@example.test',
-    roleIds: ['member'], superAdmin: false, preferences: { navigationStyle: 'tree' } },
+    roleIds: [owner ? 'owner' : 'member'], superAdmin: false, preferences: { navigationStyle: 'tree' } },
 })
 const deferred = () => {
   let release
@@ -20,7 +32,7 @@ const deferred = () => {
 }
 
 /** Strict HTTP boundary around the existing app; never grants a content generation. */
-export const recoveryFixture = () => {
+export const recoveryFixture = ({ doorways = false } = {}) => {
   const base = menuSavedReadFixture()
   const calls = []
   let denied = false
@@ -42,8 +54,23 @@ export const recoveryFixture = () => {
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
     if (path === '/api/auth/me' && request.method() === 'GET') {
       if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
-      return json(me(team))
+      return json(me(team, doorways))
     }
+    if (doorways && path === '/api/auth/uoa/team' && request.method() === 'POST') {
+      call.body = request.postDataJSON()
+      return json({ token: tokenA, me: me(teamA, true) })
+    }
+    if (doorways && path === '/api/auth/providers') return json([{ providerId: 'uoa', type: 'uoa',
+      label: 'UnlikeOtherAI', enabled: true, configured: true }])
+    if (doorways && path === '/api/organizations/current') return json({ id: ids.org, name: 'Fixture organisation',
+      role: 'owner', nameManagedExternally: true, logoAttachmentId: null, theme: null,
+      administration: { status: 'allowed' } })
+    if (doorways && path === '/api/teams') return json([{
+      id: ids.team, name: 'Flagged bound B', projectId: ids.project, projectIds: [ids.project],
+      organizationWide: true, externallyManaged: true, viewerIsMember: true, memberCount: 1,
+      callProvider: 'jitsi', callProviderAvailability: { jitsi: true, google_meet: false, microsoft_teams: false },
+      createdAt: at,
+    }])
     if (path === '/api/auth/refresh' && request.method() === 'POST') {
       if (renewal) await renewal.promise
       call.settled = true
@@ -53,7 +80,7 @@ export const recoveryFixture = () => {
       if (outcome !== 200) return route.fulfill({ status: outcome, headers,
         json: { error: { code: outcome === 503 ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED',
           message: 'Source proof unavailable' } } })
-      return route.fulfill({ headers, json: { data: { token: tokenA, me: me(teamA) } } })
+      return route.fulfill({ headers, json: { data: { token: tokenA, me: me(teamA, doorways) } } })
     }
     if (path === '/api/projects' || path === '/api/projects/directory') {
       // Only the already-started authorized read may finish late; new B reads are refused.
