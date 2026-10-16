@@ -34,6 +34,7 @@ import type {
 } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { checkPolicy } from '../services/policy.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
@@ -210,6 +211,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
           organizationId: actorContext.tenant.organizationId,
           userId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
+          uoaReadScope: requestUoaReadOf(actorContext),
         })
       : undefined
     const disclosureViewer = await resolveViewer(

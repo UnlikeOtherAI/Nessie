@@ -17,8 +17,13 @@ of ownership and shared Maxis build/test slots.
 The separately authorized [menu-loading run](2026-10-16-menu-loading.md) supplies
 the reviewed Channels/UOA precursor integrated at `64ba603b1`. Its reported
 checks passed; this run's personal rendered acceptance remains open. The same
-run owns Clients, Projects reloads and Documents listing. Adopt that work before
-dispatching overlapping PERF-04/06 changes; do not run duplicate owners.
+run owns Clients, Projects reloads and Documents listing. Reviewed Clients
+`4787c020c` and Documents `02b7769af` are integrated at `1f4a2be71` and
+`3ef734d02`. Their isolated checks are recorded with their source revisions;
+this run's combined checks and personal rendered acceptance remain open.
+Projects saved-read adoption is still blocked on the mutation/refusal regression.
+Dispatch PERF-04's remaining caption/index evaluation and PERF-09's complete
+team-owned-space filter from this adopted Documents base; do not duplicate owners.
 
 Improve cold loading, warm navigation and background efficiency without
 changing product capabilities, weakening authorization or introducing a second
@@ -860,7 +865,7 @@ the change is simple and introduces no material maintenance burden.
 | F13 | Closed bell polls rows | PERF-02 | Implement | Open-only row read in source review; idle/open/freshness acceptance pending |
 | F14 | Product catalogue to per-product manifest waterfall | PERF-02 | Implement compact projection | One compact canonical registry in source review; exact gate/byte acceptance pending |
 | F15 | Cold channel directory/detail request race | PERF-02 | Measure; preserve fast direct/integrated links | Assigned with shell tranche; measured disposition pending |
-| F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | MENU-C owns implementation; exact-caption body-read exception requires independent review and measured disposition |
+| F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | Reviewed MENU-C metadata projection integrated at 3ef734d02; exact-caption body-read exception still requires measured rows/bytes, fidelity and maintenance disposition; combined/lead rendered checks pending |
 | F17 | Latest documents index/order mismatch | PERF-04 | EXPLAIN and adopt only if worthwhile | Planned |
 | F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Source 43643c05c integrated at dcd2f060f uses indexed recency and disjoint unread tails; exact semantics/real DB evidence pending |
 | F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Canonical batch grant/read boundary integrated; API re-export shim removed at 1d62a9511, collision/search/team regressions prepared; real DB acceptance pending |

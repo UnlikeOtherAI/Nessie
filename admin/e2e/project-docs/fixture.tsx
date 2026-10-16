@@ -1,4 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { KnowledgePageSummarySchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -12,6 +13,8 @@ import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavi
 import { whenStackSettled } from '../../src/navigation/transition-state'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
+import { pageCreationContentHash } from '../../src/facades/knowledge/page-creation-recovery-state'
+import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 // Real project Docs provider, Finder, editor and navigation; only API transport
@@ -20,17 +23,36 @@ const projectId = '70000000-0000-4000-8000-000000000001'
 const spaceId = '70000000-0000-4000-8000-000000000002'
 const params = new URLSearchParams(location.search)
 let refused = params.get('state') === 'error'
+let releaseEnsure: (() => void) | undefined
+const ensureReady = params.get('state') === 'pending'
+  ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
 const space = {
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
   memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
 } as unknown as KnowledgeSpaceRecord
 const pages: KnowledgePageRecord[] = []
+const reads: string[] = []
+const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
+  key: string; contentHash: string; parentPageId: string | null
+  createdRevision: number; createdVersionId: string | null
+} }>()
 const writes: { path: string; body: unknown }[] = []
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
+  reads.push(path)
   const route = path.split('?')[0]
+  const receiptPrefix = `/api/knowledge-base/spaces/${spaceId}/page-creations/`
+  if (route?.startsWith(receiptPrefix)) {
+    const receipt = receipts.get(route.slice(receiptPrefix.length))
+    if (!receipt) throw new ApiClientError('No creation receipt', 'KNOWLEDGE_CREATION_NOT_FOUND', 404)
+    return receipt
+  }
   if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [...pages]
+  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return pages.map(page =>
+    KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
+      ...page.latestVersion, body: null, bodyRef: null, changeComment: null,
+    } : null }))
   if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
   if (route === '/api/knowledge-base/spaces') return []
   if (route === '/api/projects') return [{ id: projectId, name: 'Email decisions' }]
@@ -46,29 +68,40 @@ const get = async (path: string) => {
 const client = {
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { total: 0, hasMore: false } }),
-  post: async (path: string, body: SavePageInput) => {
+  post: async (path: string, body: SavePageInput, headers?: Record<string, string>) => {
     writes.push({ path, body })
     if (path === `/api/knowledge-base/projects/${projectId}/documents`) {
+      await ensureReady
       if (refused) { refused = false; throw new ApiClientError('Documents unavailable', 'FAILED', 503) }
       return space
     }
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
+      const key = headers?.['Idempotency-Key']
+      if (!key) throw new Error('Document creation requires its idempotency key')
+      const existing = receipts.get(key)
+      if (existing) return existing.page
       const page = {
+        organizationId: projectId, projectId, visibility: 'project', sensitivityTier: 'normal',
+        taskId: null, createdBy: projectId, deletedAt: null, revision: 0, childPageIds: [],
         ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
         spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
         status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
         latestVersion: {
-          id: 'version', pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          id: `71000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
           body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
           sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
-          changeComment: null, createdAt: '2026-10-13T12:00:00Z', sourceRef: 'fixture:version',
-          visibilityReason: 'Project readers', policyChainTrace: [],
+          changeComment: null, createdAt: '2026-10-13T12:00:00Z',
         },
         publishedVersion: null, publishedVersionId: null,
         createdAt: '2026-10-13T12:00:00Z', updatedAt: '2026-10-13T12:00:00Z',
         sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
       } satisfies KnowledgePageRecord
       pages.push(page)
+      receipts.set(key, { page, creation: {
+        key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
+        createdRevision: page.revision, createdVersionId: page.latestVersion.id,
+      } })
       return page
     }
     if (path === '/api/alerts/clear') return { count: 0 }
@@ -76,7 +109,12 @@ const client = {
   },
   delete: unexpected, patch: unexpected, put: unexpected,
 } as unknown as ApiClient
-Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId, settled: whenStackSettled } })
+activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
+Object.assign(window, { __projectDocsFixture: {
+  writes, reads, pages, spaceId, projectId, settled: whenStackSettled,
+  contentAdmitted: readTeamContentContext().key !== null,
+  releaseEnsure: () => releaseEnsure?.(),
+} })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
 const DocsSurface = () => {

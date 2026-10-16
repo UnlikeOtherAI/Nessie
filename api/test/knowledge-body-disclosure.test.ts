@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { emailReplyFixture } from '../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { registerKnowledgeBodyDisclosureRoutes } from '../src/routes/knowledge-body-disclosure.js'
 import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
@@ -67,6 +68,20 @@ dbTest('document release HTTP pins an already published body and refuses agent a
   assert.equal(grant.contentHash, body.contentHash)
   assert.equal(grant.basisHash, body.basisHash)
   assert.equal((await app.inject({ method: 'GET', url })).json().data.grantId, grant.id)
+  const provider = createNativeKnowledgeProvider(f.prisma)
+  const reader = { kind: 'user' as const, userId: f.other.id, teamId: f.team.id,
+    scopes: [{ scopeType: 'project', scopeId: f.project.id }] }
+  const summaries = () => provider.listPageSummaries({ organizationId: f.org.id, spaceId: space.id,
+    disclosureViewer: reader })
+  const released = await summaries()
+  assert.equal(released[0]?.id, page.id)
+  assert.equal(released[0]?.title, '27 November', 'the summary captions only the exact released body')
+  assert.equal(released[0]?.publishedReadOnly, true)
+  assert.equal(released[0]?.latestVersion?.body, null)
+  assert.equal(released[0]?.publishedVersion?.body, null)
+  await f.prisma.disclosureGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } })
+  assert.deepEqual(await summaries(), [], 'a revoked release disappears on the next summary read')
+  assert.equal((await app.inject({ method: 'POST', url, payload: body })).statusCode, 201)
   const next = await f.prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 5,
     authorType: 'agent', authorId: f.agent.id, body: '<p>New unreviewed publication</p>' } })
   await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { publishedVersionId: next.id } })

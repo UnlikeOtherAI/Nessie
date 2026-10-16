@@ -57,7 +57,7 @@ export const stubCrm = (): StubCrm => {
       return crm.hidden.has(recordId) ? null : crm.records.get(recordId) ?? null
     },
     create: async () => { throw new Error('not used') },
-    lifecycleSummary: async () => ({ stages: [], total: 0 }),
+    lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => ({ stages: [], total: 0 }),
     findByIdentity: async (input) => {
       crm.calls.push({ method: 'findByIdentity', args: input })
       return visible().filter((record) => (input.email && record.emails.includes(input.email))

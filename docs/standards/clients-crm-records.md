@@ -261,7 +261,7 @@ At least one stage remains and the lifecycle reader supports at most 30.
 Names and record assignments live only in the CRM. Nessie's existing
 `profileModel.optionStyles` stores only product presentation keyed by object,
 field and option, with validated icon identifiers and hexadecimal colours.
-These styles reach the sidebar and Inbox pills through the lifecycle read;
+These styles reach the sidebar and Inbox pills through the stage-definition read;
 completed saves advance the authority revision across replicas and invalidate
 CRM, Contacts, lifecycle, conversation and stage-count reads in the browser.
 The normal team schema-administration and revision gates also cover this editor.
@@ -269,3 +269,32 @@ The normal team schema-administration and revision gates also cover this editor.
 Contacts → Records owns its lifecycle children directly, has the shared row's
 right-hand disclosure and starts collapsed. Its expansion choice is retained
 across reloads in the Records cookie. There is no nested Lifecycle subsection.
+
+Stage labels, links and dropdowns read `GET /api/comms/overview/stages`, whose
+explicit response contains definitions and styles without customer counts.
+Both provider adapters read their live stage metadata under the current viewer;
+this operation never queries or counts customer records. The Dashboard and
+expanded Contacts Records branch separately read the counted lifecycle summary.
+Counts are supplementary: stage links appear while those counts are pending.
+Inbox stage counts remain open-conversation counts, not CRM totals. Folded
+Lifecycle and Records branches keep their disclosure doorway but do not start
+hidden stage/count reads. A cold expanded branch uses the shared menu loading
+state; a cold provider failure offers Retry instead of an empty stage list.
+
+Definition and counted-summary readers have independent, bounded 60-second
+memory caches with concurrent-request coalescing. Keys include the viewer,
+selected team, organisation, authority and its revision. Every hit rechecks the
+current visible authority; no CRM data is added to the browser reload snapshot.
+Inbox list contact/stage enrichment runs beside independent database reads;
+selected-stage filtering still waits for the CRM's visible matching contacts,
+and delivery status still waits for the latest-message read. A normal background
+refresh keeps current rows; a transient refresh failure retains those rows with
+an explicit refresh notice and Retry. Inbox and Contacts place that notice
+outside their scrolling lists so it remains visible on long lists. Cold errors
+still say the list could not be loaded. A provider's typed `unavailable` answer
+is a failed stage read, so it
+does not overwrite the query's last valid definitions. Removed configuration
+or a team-choice requirement replaces old choices. An access refusal hides
+old choices in every consumer, including dropdowns. A metadata 401, 403 or 404
+shows an access-denied note without Retry, while preserving the disclosure
+doorway. Transient stage failures distinguish a failed refresh from a cold read.

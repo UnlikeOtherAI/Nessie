@@ -42,6 +42,14 @@ reads, agent visibility and websocket/query-key regressions. The separate
 headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
 they remain outside CI. See [shell read verification](interface-shell-reads.md).
 
+The selector/continuation tranche uses `test:pagination-performance` through
+Turbo on admin, API, schemas and team-admin. It covers canonical workflow
+installation contracts, bounded selector queries, guarded whole-set reads and
+task-set continuation/total semantics. Run `pagination-list-ui.test.tsx` with
+the existing local admin UI runner, and the PERF-09 headless scenarios locally;
+neither belongs in CI. These checks require the complete server/provider
+predecessor for team-owned spaces. See [bounded selectors](bounded-selector-pagination.md).
+
 The independent channel/board tranche uses `test:directory-board-performance`
 through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
 It covers unread/recency query equivalence, run-derived record batches, selected
@@ -86,6 +94,14 @@ through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
 tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
 remain local and headless. The checklist and exact evidence are in
 [the menu-loading plan](../plans/2026-10-16-menu-loading.md).
+The Documents tranche's admin prewarm and displayed-space/deep-link regressions
+use `test:documents-menu-loading` and local-only
+`test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
+The document-directory performance follow-up uses
+`test:document-directory-performance`, filtered to `@nessie/api` and
+`@nessie/knowledge` with `DATABASE_URL` exported. It covers batched history
+authority, published-only captions, body-free project recency and existing
+root/recent ordering. No rendering tests run in this gate.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

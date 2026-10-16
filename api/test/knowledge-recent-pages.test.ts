@@ -6,8 +6,10 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   canReadSpace,
+  type KnowledgePageTreeNode,
   type KnowledgeRecentPageRecord,
   type KnowledgeSpaceRecord,
+  type ListPageSummariesInput,
   type ListRecentPagesInput,
 } from '@nessie/knowledge'
 import { registerKnowledgeRecentPagesRoutes } from '../src/routes/knowledge-recent-pages.js'
@@ -102,8 +104,10 @@ type ProviderCall = ListRecentPagesInput
 const makeApp = (options: {
   projectAccessible?: boolean
   projectMemberships?: string[]
+  refusedPageIds?: string[]
 } = {}) => {
   const calls: ProviderCall[] = []
+  const summaryCalls: ListPageSummariesInput[] = []
   const prisma = {
     $queryRaw: async () => [policyRow],
     projectMember: {
@@ -128,12 +132,21 @@ const makeApp = (options: {
   // A provider that resolves the same access question the SQL pre-filter
   // encodes, so the route test proves the viewer actually reaches it.
   const knowledgeProvider = {
-    // The route re-reads each recent page and checks its retained versions
-    // against the viewer's disclosure; these fixtures carry no restricted
-    // version, and the check needs only the page's identity.
-    getPage: async (requestedOrganizationId: string, id: string) =>
-      ({ id, organizationId: requestedOrganizationId }) as never,
-    listVersions: async () => [],
+    getPage: async () => { throw new Error('Recency must not hydrate document bodies') },
+    listVersions: async () => { throw new Error('Recency must not hydrate history per page') },
+    // The route delegates retained-history authority to this provider read.
+    // Actual PostgreSQL source/grant rules are covered by page-summaries-db.
+    listPageSummaries: async (input: ListPageSummariesInput): Promise<KnowledgePageTreeNode[]> => {
+      summaryCalls.push(input)
+      return [openSpace, privateSpace].flatMap((space) => {
+        const row = pagesBySpace[space.id]!
+        if (!input.pageIds?.includes(row.id) || options.refusedPageIds?.includes(row.id)) return []
+        return [{ ...space, id: row.id, spaceId: space.id, title: row.title, kind: row.kind,
+          status: row.status, updatedAt: row.updatedAt, summary: null, parentPageId: null,
+          position: 0, labels: [], latestVersion: null, publishedVersion: null,
+          publishedVersionId: null, taskId: null, revision: 0, childPageIds: [] }]
+      })
+    },
     listRecentPages: async (input: ListRecentPagesInput) => {
       calls.push(input)
       const readable = [openSpace, privateSpace].filter((space) =>
@@ -150,8 +163,23 @@ const makeApp = (options: {
     requireActorContext: () => actorContext,
     isProjectAccessibleToActor: async () => options.projectAccessible ?? true,
   } as unknown as Parameters<typeof registerKnowledgeRecentPagesRoutes>[1])
-  return { app, calls }
+  return { app, calls, summaryCalls }
 }
+
+test('recent pages use one complete metadata proof and suppress refused history titles', async t => {
+  const { app, summaryCalls } = makeApp({ refusedPageIds: [openPageId] })
+  t.after(() => app.close())
+  const response = await app.inject({ method: 'GET',
+    url: `/api/knowledge-base/recent-pages?projectId=${projectId}` })
+  assert.equal(response.statusCode, 200, response.body)
+  assert.deepEqual(response.json().data, [])
+  assert.equal(summaryCalls.length, 1)
+  assert.deepEqual(summaryCalls[0]?.pageIds, [openPageId])
+  assert.equal(summaryCalls[0]?.organizationId, organizationId)
+  assert.equal(summaryCalls[0]?.publishedProjection, false)
+  assert.equal(summaryCalls[0]?.includeRowFacts, false)
+  assert.equal(summaryCalls[0]?.disclosureViewer?.kind, 'user')
+})
 
 test('recent pages never leak a space the caller cannot read', async () => {
   const { app } = makeApp()
