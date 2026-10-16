@@ -8,6 +8,41 @@ const scenario = (id, description, run, options = {}) => ({
   prepare: ({ context }) => installShellFixture(context), run, ...options,
 })
 
+// Use the existing harness's attempt ledger for IDs, aborts and actual completed
+// response bytes. The local clock only relates content readiness to this pair
+// of controlled responses; it is not a comparative API latency measurement.
+const finishChannelProbe = ({ fixture, result }) => {
+  const paths = ['/api/channels', `/api/channels/${fixture.evidence.channelProbe.channelId}`]
+  const rows = result.requestRecords.filter(({ method, url }) => method === 'GET' && paths.includes(url))
+  result.channelProbe = { ...fixture.evidence.channelProbe,
+    requestIds: {
+      started: rows.map(({ id }) => id),
+      completed: rows.filter(({ state }) => state === 'completed').map(({ id }) => id),
+      failed: rows.filter(({ state }) => state === 'failed').map(({ id }) => id),
+      aborted: rows.filter(({ failure }) => /ERR_ABORTED|NS_BINDING_ABORTED/.test(failure ?? '')).map(({ id }) => id),
+      pending: rows.filter(({ state }) => state === 'pending').map(({ id }) => id),
+    },
+    requests: rows,
+    decodedBytes: rows.reduce((sum, row) => sum + (row.state === 'completed' ? row.decodedBytes ?? 0 : 0), 0),
+    reportedBodyBytes: rows.reduce((sum, row) => sum + (row.state === 'completed' ? row.responseBodyBytes ?? 0 : 0), 0),
+    unknownByteResponses: rows.filter((row) => row.state === 'completed'
+      && (row.decodedBytes === null || row.responseBodyBytes === null)).length,
+  }
+  assert.equal(rows.filter(({ url }) => url === paths[0]).length, 1, 'one real directory attempt')
+  assert.equal(rows.filter(({ url }) => url === paths[1]).length, 1, 'one real direct-doorway attempt')
+  assert.ok(rows.every(({ state }) => state === 'completed'), 'both controlled responses must finish')
+}
+
+const channelResponses = (page, channelId) => {
+  const began = performance.now()
+  const complete = (path) => page.waitForResponse((response) => new URL(response.url()).pathname === path)
+    .then(async (response) => {
+      assert.equal(await response.finished(), null)
+      return { status: response.status(), completedMs: performance.now() - began }
+    })
+  return { began, directory: complete('/api/channels'), detail: complete(`/api/channels/${channelId}`) }
+}
+
 export const scenarios = [
   scenario('closed-bell', 'Closed bell rows stay disabled through a 60-second foreground window',
     async ({ page, baseURL }) => { await go(page, baseURL, `/channels/${channels[0].id}`); await ready(page) },
@@ -99,16 +134,39 @@ export const scenarios = [
   ...[false, true].map((omitted) => scenario(omitted ? 'omitted-channel' : 'listed-channel',
     `Useful conversation content while the directory is delayed (${omitted ? 'omitted integration' : 'listed'})`,
     async ({ page, baseURL, fixture }) => {
-      await go(page, baseURL, `/channels/${omitted ? fixture.omitted.id : channels[0].id}`)
-      await page.getByText(omitted ? 'Omitted integration conversation' : 'General saved message', { exact: true }).waitFor()
-    }, { prepare: ({ context }) => installShellFixture(context, { directoryDelay: 1500, detailDelay: 100 }) })),
-  scenario('forbidden-channel', 'An absent or forbidden direct link never displays a different room',
-    async ({ page, baseURL }) => {
-      await go(page, baseURL, `/channels/${uid(99_999)}`)
-      await page.waitForTimeout(1600)
+      const channelId = omitted ? fixture.omitted.id : channels[0].id
+      const pending = channelResponses(page, channelId)
+      const text = omitted ? 'Omitted integration conversation' : 'General saved message'
+      const [directory, detail, content] = await Promise.all([pending.directory, pending.detail, (async () => {
+        await go(page, baseURL, `/channels/${channelId}`)
+        await page.getByText(text, { exact: true }).waitFor()
+        return { contentReadyMs: performance.now() - pending.began, contentReadyAt: new Date().toISOString() }
+      })()])
+      assert.equal(directory.status, 200)
+      assert.equal(detail.status, 200)
+      await page.getByText(text, { exact: true }).waitFor()
+      assert.equal(await page.getByText(omitted ? 'General saved message' : 'Omitted integration conversation',
+        { exact: true }).count(), 0)
+      fixture.evidence.channelProbe = { channelId, kind: omitted ? 'omitted' : 'listed',
+        ...content, directory, detail, contentBeforeDirectory: content.contentReadyMs < directory.completedMs }
+    }, { prepare: ({ context }) => installShellFixture(context, { directoryDelay: 1500, detailDelay: 100 }),
+      finalize: finishChannelProbe })),
+  ...[404, 403].map((status) => scenario(status === 404 ? 'forbidden-channel' : 'denied-channel',
+    'An absent or forbidden direct link never displays a different room',
+    async ({ page, baseURL, fixture }) => {
+      const channelId = uid(99_999)
+      const pending = channelResponses(page, channelId)
+      const [directory, detail] = await Promise.all([pending.directory, pending.detail,
+        go(page, baseURL, `/channels/${channelId}`)])
+      assert.equal(directory.status, 200)
+      assert.equal(detail.status, status)
       assert.equal(await page.getByText('General saved message', { exact: true }).count(), 0)
       assert.equal(await page.locator('[contenteditable="true"]').filter({ visible: true }).count(), 0)
-    }),
+      fixture.evidence.channelProbe = { channelId, kind: 'denied', directory, detail }
+    }, { prepare: ({ context }) => installShellFixture(context, { deniedStatus: status }),
+      expectedConsoleErrors: [{ url: `/api/channels/${uid(99_999)}`,
+        text: `Failed to load resource: the server responded with a status of ${status} (${status === 403 ? 'Forbidden' : 'Not Found'})` }],
+      finalize: finishChannelProbe })),
   ...['member', 'admin'].map((role) => scenario(`uoa-shaped-${role}`, 'Selected-team client projection under a UOA-shaped session',
     async ({ page, baseURL }) => { await go(page, baseURL, `/channels/${channels[0].id}`); await ready(page) },
     { prepare: ({ context }) => installShellFixture(context, { role, uoa: true }) })),

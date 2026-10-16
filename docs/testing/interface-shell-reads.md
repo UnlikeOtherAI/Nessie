@@ -113,6 +113,31 @@ incoming-event/read controls, 1/20-product discovery, 1/100-News shell reads,
 all 100 archive articles, Previous/reload, and delayed listed/omitted channel
 links plus missing-route refusal. Record desktop 1280 and phone 390 screenshots,
 zero console/page/router-boundary errors and request starts/completions.
+The listed/omitted probes now await both actual controlled responses and retain
+the first useful-content timestamp separately from the delayed directory's
+completion. Their report reuses the shared request ledger's exact started,
+completed, failed, aborted and pending ids, decoded bytes, browser-reported
+body bytes and unknown-byte responses. A useful direct read remains intact.
+Both HTTP 403 and 404 controls require the actual refused response and completed
+directory, then prove no fallback conversation or composer appeared. The only
+allowed console error is that control's exact refused URL/status. These are
+source-prepared count/order controls, not measured API latency improvements.
+
+### Remaining cadence coverage
+
+| Read | Current foreground cadence | Existing freshness/recovery coverage |
+| --- | --- | --- |
+| Alert attention | 15 seconds | Recipient `alert.created`/`alert.read` invalidate the family; read mutations invalidate locally. The periodic summary also covers private categories. |
+| Open alert rows | 15 seconds | Same family events; the closed observer is disabled and opening revalidates. |
+| News attention | 30 seconds | This client's read/mute/operator mutations invalidate their owning keys. No cross-client News publication event is produced by the existing operator routes. |
+| Owning News page | 30 seconds | This client's operator mutation invalidates the archive. An already-published article's body-only edit retains its publication version, so unchanged attention cannot prove its body is current. |
+| Banner | 60 seconds | This client's operator write invalidates its key; no banner update event is produced by that route. |
+
+No cadence change follows from that inventory alone. The final idle/request-byte
+capture must retain these ordinary costs, and any proposal to suppress a read
+must preserve its current freshness and failure/reconnect recovery. In
+particular, publication identity is not an article-body revision. Authentication
+polling is outside this change.
 
 Configuration loading/retry consumers use explicit `agents` and `common`
 translators alongside the existing `channels` translator. These reuse the
