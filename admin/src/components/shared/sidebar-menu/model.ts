@@ -47,8 +47,8 @@ export type SidebarMenuChildren =
     }
     status: 'ready'
   }
-  | { label: string; status: 'loading' }
-  | { message: string; onRetry: () => void; retryLabel: string; status: 'error' }
+  | { items?: SidebarMenuItem[]; label: string; status: 'loading' }
+  | { items?: SidebarMenuItem[]; message: string; onRetry: () => void; retryLabel: string; status: 'error' }
 
 export type SidebarMenuReorder = {
   ids: string[]

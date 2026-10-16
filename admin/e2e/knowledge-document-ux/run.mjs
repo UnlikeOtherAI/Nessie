@@ -142,7 +142,7 @@ try {
   await go(projectPath)
   await row(projectRoot.space.spaceId).waitFor()
   await row(folder.id).waitFor()
-  await page.route(`**/api/knowledge-base/spaces/${root.myDocuments.spaceId}/pages`, async (route) => {
+  await page.route(`**/api/knowledge-base/spaces/${root.myDocuments.spaceId}/page-summaries`, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 900))
     await route.continue()
   })

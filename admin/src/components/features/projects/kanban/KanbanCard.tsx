@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { faComment, faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
-import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import type { TaskCardDisplayRecord } from '@nessie/schemas'
 import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
@@ -25,10 +25,10 @@ type KanbanCardProps = {
   groupReady?: boolean
   dropEdge?: 'before' | 'after' | null
   readOnly?: boolean
-  task: TaskRecord
+  task: TaskCardDisplayRecord
   showProject: boolean
   projectName: string | null
-  onOpen: (task: TaskRecord) => void
+  onOpen: (task: TaskCardDisplayRecord) => void
   // Pulse the card briefly after it lands in a column from a drag.
   pulse?: boolean
   onPulseEnd?: () => void
@@ -287,7 +287,7 @@ export const KanbanCard = ({
 const OPENABLE_CLASS = 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]'
 
 /** A read-only card or line opens on a tap, and on Enter or Space when focused. */
-const useOpenableProps = (task: TaskRecord, onOpen: (task: TaskRecord) => void) => {
+const useOpenableProps = (task: TaskCardDisplayRecord, onOpen: (task: TaskCardDisplayRecord) => void) => {
   const { t } = useTranslation('projects')
   return {
     'aria-label': t('task.openNamed', { name: task.title ?? task.purpose ?? t('task.untitled') }),

@@ -5,6 +5,7 @@ import {
   CommsConversationCountsSchema,
   CommsOverviewLifecycleQuerySchema,
   CommsOverviewLifecycleSchema,
+  CommsOverviewStagesSchema,
   CommsOverviewQueueQuerySchema,
   CommsOverviewQueueSchema,
   CommsOverviewTeamQuerySchema,
@@ -25,17 +26,25 @@ import { createContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { loadContactLabels } from '../../services/comms/contacts/read.js'
 import {
   createCommsLifecycleReader,
+  createCommsStagesReader,
   type CommsLifecycleReader,
+  type CommsStagesReader,
 } from '../../services/comms/overview-lifecycle.js'
 import { isValidTimeZone, loadCommsOverviewTrend } from '../../services/comms/overview-trend.js'
 import type { RouteDeps } from '../types.js'
 import { deepCrmConnectionFor } from './customer-read.js'
 
 /**
- * The one lifecycle reader an API instance shares: the Dashboard, the Clients
- * menu and the Inbox rows read stages through it, so they share its cache.
+ * Counted summaries are shared by the Dashboard and visible Contacts counts.
  */
 export const commsLifecycleReaderFor = (deps: RouteDeps): CommsLifecycleReader => createCommsLifecycleReader({
+  prisma: deps.prisma,
+  secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+  deepCrm: deepCrmConnectionFor(deps),
+})
+
+/** Labels share a separate metadata reader; counted summaries never hold it. */
+export const commsStagesReaderFor = (deps: RouteDeps): CommsStagesReader => createCommsStagesReader({
   prisma: deps.prisma,
   secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   deepCrm: deepCrmConnectionFor(deps),
@@ -50,6 +59,7 @@ export const registerCommsOverviewRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   lifecycle: CommsLifecycleReader = commsLifecycleReaderFor(deps),
+  stages: CommsStagesReader = commsStagesReaderFor(deps),
 ): void => {
   const { prisma } = deps
   // Queue rows name a contact as the Inbox does (contact-identities/surfaces.md §7).
@@ -136,5 +146,13 @@ export const registerCommsOverviewRoutes = (
     return createApiResponse(CommsOverviewLifecycleSchema.parse(
       await lifecycle(actor, request.id, query.teamId),
     ))
+  })
+
+  app.get('/api/comms/overview/stages', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsOverviewLifecycleQuerySchema, request.query, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply, query.teamId)
+    if (!actor || !query || !scope) return reply
+    return createApiResponse(CommsOverviewStagesSchema.parse(await stages(actor, request.id, query.teamId)))
   })
 }

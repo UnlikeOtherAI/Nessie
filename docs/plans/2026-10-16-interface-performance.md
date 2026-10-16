@@ -3,6 +3,10 @@
 Status: planned. This document authorizes no worker dispatch by itself. It is
 the implementation brief and prompt pack for the next performance run.
 
+The separately authorized [menu-loading run](2026-10-16-menu-loading.md) covers
+Channels, Clients, Projects reloads and Documents listing. Adopt its integrated
+work before dispatching overlapping PERF-04/06 changes; do not run duplicate owners.
+
 Improve cold loading, warm navigation and background efficiency without
 changing product capabilities, weakening authorization or introducing a second
 client cache. Include inexpensive improvements even when their individual

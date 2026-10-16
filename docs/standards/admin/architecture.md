@@ -243,16 +243,18 @@ directory response. `api/src/routes/team-directory.ts` owns these HTTP routes;
 upload and JSON reads use the shared `AttachmentRecordSchema`; multipart
 transport keeps its specialized progress/abort lifecycle.
 
-Read snapshots use version 2 and stable account/organisation/team references
-only. Only favorite references are projected to disk. Entity, directory, board
-and conversation reads stay in the bounded in-memory QueryClient and require
-fresh API admission on cold reload. Without a server-owned opaque permission
-revision, restoring those reads would require persisting UOA entitlement data
-or could resurrect content after a revocation. Product-owned project grants,
-drafts and preferences retain their existing owners. On authenticated cache
-creation, all version-1 snapshot keys across account/team slots are deleted.
-`sessionEntitlementKey` remains in memory and preserves the live `/me`
-retirement comparison independently of disk partition identity.
+Read snapshots use version 2 and explicit shared product projections. Human
+profiles, UOA organisation/team hierarchy, memberships and permissions stay
+live; unknown fields are stripped recursively. Fresh session admission precedes
+restoration. A SHA256 digest binds the saved product reads to that live
+admission without persisting its identity or entitlement material. It is a
+display fence, never permission authority. Canonical refusals synchronously
+retire affected projections; withheld session admission retires all selected
+content. Drafts, preferences and server-owned grants keep their existing owners.
+Startup deletes all version-1 snapshot keys across account/team slots.
+`sessionEntitlementKey` remains in memory and independently retires reads when
+live `/me` entitlements change. See [saved menu reads](../../testing/menu-saved-reads.md)
+for the allowlist, denial propagation and local cold-reload journey.
 
 `PhoneNavigationContext` owns the consumer contract; shell composition owns the
 provider and native bridge. `useOpenRoute` dispatches person actions through

@@ -219,7 +219,8 @@
     "unread": "{{count}} messages non lus",
     "stageTitle": "Étape du cycle de vie : {{stage}}",
     "stageError": "L’étape n’a pas pu être lue dans vos fiches clients. Retirez le filtre d’étape ou réessayez dans une minute.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Impossible d’actualiser les conversations. La dernière liste chargée est affichée."
   },
   "crmSuggestions": {
     "found": "Trouvé dans ce message",
@@ -433,7 +434,9 @@
       "unavailable": "Les étapes du cycle de vie ne sont pas disponibles depuis {{provider}} pour le moment",
       "retry": "Réessayer",
       "loading": "Chargement des étapes du cycle de vie…",
-      "error": "Impossible de charger les étapes du cycle de vie."
+      "error": "Impossible de charger les étapes du cycle de vie.",
+      "refreshFailed": "Impossible d’actualiser les étapes.",
+      "denied": "Vous n’avez pas accès à ces étapes."
     },
     "inbox": {
       "title": "Boîte de réception",

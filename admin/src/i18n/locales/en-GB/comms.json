@@ -219,7 +219,8 @@
     "unread": "{{count}} unread messages",
     "stageTitle": "Lifecycle stage: {{stage}}",
     "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Couldn’t refresh conversations. Showing the last loaded list."
   },
   "crmSuggestions": {
     "found": "Found in this message",
@@ -433,7 +434,9 @@
       "unavailable": "Lifecycle stages are unavailable from {{provider}} right now",
       "retry": "Retry",
       "loading": "Loading lifecycle stages…",
-      "error": "Lifecycle stages could not be loaded."
+      "error": "Lifecycle stages could not be loaded.",
+      "refreshFailed": "Couldn’t refresh stages.",
+      "denied": "You don’t have access to these stages."
     },
     "inbox": {
       "title": "Inbox",

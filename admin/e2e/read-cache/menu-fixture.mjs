@@ -1,0 +1,192 @@
+import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
+import { board, channels, ids, sidebar, task } from './fixtures.mjs'
+import { ChannelDirectoryEntrySchema, ConversationReminderListSchema, DocumentStreamListResponseSchema,
+  TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
+  UoaBillingCapabilitySchema } from '@nessie/schemas'
+
+export { agents, board, channels, ids, task }
+export const profileName = 'Avery Morgan'
+export const privateBody = 'Private ticket description that must not be saved'
+const uuid = (n) => `88888888-8888-4888-8888-${String(n).padStart(12, '0')}`
+const at = '2026-10-16T12:00:00.000Z'
+const projects = Array.from({ length: 31 }, (_, index) => ({
+  id: index === 0 ? ids.project : uuid(index), organizationId: ids.org,
+  name: index === 0 ? 'Delivery' : `Project ${String(index + 1).padStart(2, '0')}`,
+  description: 'Product work', visibility: 'public', avatarEmoji: null, avatarAttachmentId: null,
+  memberCount: 1, createdAt: at,
+}))
+
+/** Real components, synthetic HTTP data, with explicit held-response boundaries. */
+export const menuSavedReadFixture = () => {
+  const unexpected = []
+  const source = channelMenuFixture({ onUnhandled: (route) => {
+    const request = route.request()
+    const key = `${request.method()} ${new URL(request.url()).pathname}`
+    unexpected.push(key)
+    console.error('Unexpected saved-read fixture route', key)
+    return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_ROUTE', message: key } } })
+  } })
+  source.release()
+  let barrier = null
+  let release
+  let status = 200
+  let revision = 0
+  let detailRevision = 0
+  let detailTitle = null
+  let taskStatus = 200
+  let transitionBarrier = null
+  let releaseTransition
+  let patchBarrier = null
+  let releasePatch
+  let summariesOnly = false
+  let user = null
+  const pending = []
+  const calls = []
+  const directoryRequests = []
+  const epic = { id: uuid(700), title: privateBody,
+    type: { id: uuid(701), name: 'Epic', systemNameKey: 'epic', role: 'epic', color: '#8b5cf6', icon: 'epic' },
+    status: 'in_progress', archivedAt: null, columnId: board.columns[0].id, progress: { total: 1, done: 0 } }
+  const currentTask = () => ({ ...task, title: detailTitle ?? (revision ? 'Updated delivery ticket' : task.title),
+    parentTaskId: epic.id, updatedAt: new Date(Date.parse(task.updatedAt) + detailRevision * 1000).toISOString(),
+    assigneeUserId: ids.user, assigneeName: profileName, ownerName: profileName,
+    purpose: privateBody, detail: privateBody, fieldValues: { [uuid(400)]: { displayName: profileName } } })
+  const respond = async (route) => {
+    const url = new URL(route.request().url())
+    const path = url.pathname
+    calls.push(path)
+    if (user && path === '/api/auth/me') return route.fulfill({ json: { data: {
+      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+      context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
+      session: { issuedAt: at, sessionId: uuid(990) },
+      user: { id: user, displayName: 'Another reader', email: 'another@example.test',
+        roleIds: ['owner'], superAdmin: false, preferences: { navigationStyle: 'tree' } },
+    } } })
+    const auth = path.startsWith('/api/auth/') || path.endsWith('/stream')
+    if (barrier && !auth && (!summariesOnly || path.endsWith('/conversation-summaries'))) {
+      pending.push(path); await barrier
+    }
+    const json = (data) => route.fulfill({ json: { data } })
+    for (const channel of channels) {
+      if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
+        access: 'full', channel, viewerIsMember: true,
+      }))
+      if (path === `/api/channels/${channel.id}/call`) return json(null)
+      if (path === `/api/threads/${channel.defaultThreadId}/reminders`) return json(
+        ConversationReminderListSchema.parse({ reminders: [], nextCursor: null }))
+      if (path === `/api/threads/${channel.defaultThreadId}/document-streams`) return json(
+        DocumentStreamListResponseSchema.parse({ sessions: [] }))
+      if (path === `/api/threads/${channel.defaultThreadId}/thinking`) return json({ runs: [] })
+    }
+    if (path === '/api/messages/11111111-1111-4111-8111-000000000030/attachments'
+      || path === '/api/messages/11111111-1111-4111-8111-000000000031/attachments') return json([])
+    if (path === '/api/auth/accounts') return json({ accounts: [] })
+    if (path === '/api/announcements/banner') return json(null)
+    if (path === '/api/presence') return json({ users: [] })
+    if (path === '/api/themes') return json(ThemeSettingsSchema.parse({
+      themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'system',
+      canManageOrganization: false, canManageTeam: false,
+    }))
+    if (path === '/api/billing/capability') return json(UoaBillingCapabilitySchema.parse({
+      canManageBilling: false, canReadStatement: false,
+      scope: { organisationId: ids.org, teamId: ids.team, userId: user ?? ids.user, tokenVersion: 0 },
+    }))
+    if (['/api/alerts', '/api/integrations/products', '/api/tasks', '/api/dashboards',
+      '/api/knowledge-base/recent-pages', `/api/projects/${ids.project}/sources`,
+      `/api/projects/${ids.project}/fields`, `/api/knowledge-base/tasks/${task.id}/pages`,
+      `/api/projects/${ids.project}/boards/${board.id}/labels`].includes(path)) return json([])
+    if (path === `/api/projects/${ids.project}/boards/${board.id}/types`) return json({ types: [] })
+    if (path === `/api/tasks/${task.id}/attachments`) return json(TaskAttachmentListSchema.parse({ attachments: [] }))
+    const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
+    if (summary) {
+      const agent = agents.find((row) => row.id === summary[1])
+      const offset = Number(url.searchParams.get('cursor') ?? 0)
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const data = !agent ? [] : Array.from({ length: 20 }, (_, index) => ({
+        ...conversation(agent, index), ticket: null, document: null,
+        lastActivityAt: new Date(Date.now() - (index < 5 ? index * 60_000 : (index + 3) * 86_400_000)).toISOString(),
+      })).slice(offset, offset + limit)
+      return route.fulfill({ json: { data, meta: {
+        hasMore: offset + limit < 20, nextCursor: offset + limit < 20 ? String(offset + limit) : null, prevCursor: null,
+      } } })
+    }
+    if (path === '/api/projects') return json(projects)
+    if (path === '/api/channels') return json([
+      ...channels,
+      ...agents.map((agent, index) => ({ ...channels[0], id: agent.channelIds[0],
+        defaultThreadId: uuid(900 + index), label: agent.name, type: 'dm', visibility: 'private',
+        scope: undefined, lastMessageAt: new Date().toISOString() })),
+      { ...channels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
+        label: 'Jakub Rafaj', type: 'dm', visibility: 'private', scope: undefined,
+        dmUserId: sidebar.personId, lastMessageAt: new Date().toISOString() },
+    ])
+    if (path === '/api/projects/directory') {
+      directoryRequests.push(Object.fromEntries(url.searchParams))
+      if (status !== 200) return route.fulfill({ status, json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const cursor = Number(url.searchParams.get('cursor') ?? 0)
+      const offset = url.searchParams.get('direction') === 'backward' ? Math.max(0, cursor - limit) : cursor
+      const rows = projects.slice(offset, offset + limit).map((project) => ({
+        access: 'full', id: project.id, name: project.name, description: project.description,
+        visibility: project.visibility, project, viewerIsMember: true,
+        members: [{ userId: ids.user, displayName: profileName,
+          avatarUrl: null, avatarAttachmentId: null }],
+      }))
+      return route.fulfill({ json: { data: rows, meta: {
+        hasMore: offset + limit < projects.length,
+        nextCursor: offset + limit < projects.length ? String(offset + limit) : null,
+        prevCursor: offset ? String(offset) : null, total: projects.length,
+      } } })
+    }
+    if (path.includes('/boards/') && path.endsWith('/tasks')) {
+      if (taskStatus !== 200) return route.fulfill({ status: taskStatus,
+        json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
+      return json({ tasks: [currentTask()], truncated: false, epics: [epic] })
+    }
+    if (path === `/api/tasks/${task.id}/transition` && route.request().method() === 'POST') {
+      pending.push(path)
+      if (transitionBarrier) await transitionBarrier
+      return route.fulfill({ status: 503,
+        json: { error: { code: 'TRANSITION_REJECTED', message: 'Transition rejected' } } })
+    }
+    if (path === `/api/tasks/${task.id}` && route.request().method() === 'PATCH') {
+      const patch = route.request().postDataJSON()
+      if (Object.keys(patch).length !== 1 || typeof patch.title !== 'string') {
+        unexpected.push(`PATCH ${path} unsupported payload`)
+        return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_PATCH' } } })
+      }
+      if (patchBarrier) await patchBarrier
+      detailTitle = patch.title
+      detailRevision += 1
+      return json(currentTask())
+    }
+    if (path === `/api/tasks/${task.id}` && route.request().method() === 'GET') return json({ ...currentTask(),
+      boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
+    if (path === `/api/tasks/${task.id}/work`) return json(TaskTicketWorkRecordSchema.parse({
+      records: [], lastSkip: null, history: [], viewerCanEditBoard: true,
+    }))
+    if (path === `/api/tasks/${task.id}/comments`) return json(TaskCommentListSchema.parse({
+      comments: [], nextCursor: null, total: 0,
+    }))
+    if (path === `/api/tasks/${epic.id}`) return json({ ...currentTask(), ...epic,
+      parentTaskId: null, parent: null,
+      boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 } })
+    if (path === `/api/projects/${ids.project}/members`) return json([])
+    if (path === '/api/tasks/assignees') return json([])
+    return source.respond(route)
+  }
+  return {
+    calls, pending, directoryRequests, respond, unexpected,
+    refreshDetail: (title) => { detailRevision += 1; detailTitle = title; return currentTask().updatedAt },
+    hold: (onlySummaries = false) => {
+      summariesOnly = onlySummaries; pending.length = 0; barrier = new Promise((done) => { release = done })
+    },
+    release: () => { barrier = null; release?.() },
+    fail: (code = 503) => { status = code }, recover: () => { status = 200 },
+    failTasks: (code = 503) => { taskStatus = code }, recoverTasks: () => { taskStatus = 200 },
+    holdPatch: () => { patchBarrier = new Promise((done) => { releasePatch = done }) },
+    releasePatch: () => { patchBarrier = null; releasePatch?.() },
+    holdTransition: () => { transitionBarrier = new Promise((done) => { releaseTransition = done }) },
+    failTransition: () => { transitionBarrier = null; releaseTransition?.() },
+    update: () => { revision++ }, switchUser: () => { user = uuid(999) },
+  }
+}
