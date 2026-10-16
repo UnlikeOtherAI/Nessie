@@ -1,6 +1,7 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
-import { TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
+import { ChannelDirectoryEntrySchema, ConversationReminderListSchema, DocumentStreamListResponseSchema,
+  TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
   UoaBillingCapabilitySchema } from '@nessie/schemas'
 
 export { agents, board, channels, ids, task }
@@ -61,6 +62,19 @@ export const menuSavedReadFixture = () => {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
+    for (const channel of channels) {
+      if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
+        access: 'full', channel, viewerIsMember: true,
+      }))
+      if (path === `/api/channels/${channel.id}/call`) return json(null)
+      if (path === `/api/threads/${channel.defaultThreadId}/reminders`) return json(
+        ConversationReminderListSchema.parse({ reminders: [], nextCursor: null }))
+      if (path === `/api/threads/${channel.defaultThreadId}/document-streams`) return json(
+        DocumentStreamListResponseSchema.parse({ sessions: [] }))
+      if (path === `/api/threads/${channel.defaultThreadId}/thinking`) return json({ runs: [] })
+    }
+    if (path === '/api/messages/11111111-1111-4111-8111-000000000030/attachments'
+      || path === '/api/messages/11111111-1111-4111-8111-000000000031/attachments') return json([])
     if (path === '/api/auth/accounts') return json({ accounts: [] })
     if (path === '/api/announcements/banner') return json(null)
     if (path === '/api/presence') return json({ users: [] })
