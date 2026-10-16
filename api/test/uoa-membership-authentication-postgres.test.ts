@@ -9,14 +9,10 @@ import { PrismaClient } from '@prisma/client'
  * What an absent or deactivated `OrganizationMember` row means on a request,
  * through the REAL `authenticateRequest` (2026-09-05 API review, FO2-1).
  *
- * The row is the live authorization: `authenticateRequest` re-resolves
- * `actor.roles` from it. An absent row used to pass through unconditionally, so
- * a membership UOA had withdrawn — and which must be rejected by the live
- * admission check regardless of a retained legacy projection — kept authorizing requests
- * until the access token expired. Inside a UOA-bound organisation that is now a
- * refusal; inside an unbound one the pass-through survives, because a local
- * install legitimately holds sessions with no membership row (the bootstrap
- * fallback in `services/session-issuers.ts`).
+ * For an unbound organisation the row is live authorization:
+ * `authenticateRequest` re-resolves `actor.roles` from it and refuses a missing
+ * or deactivated member. A UOA-bound organisation instead requires the exact
+ * provider identity and live UOA verdict; legacy local rows grant nothing.
  *
  * Database-backed through the real wiring, because a fake would assert the
  * lookup rather than the rows it finds.
@@ -64,20 +60,30 @@ const seed = async (
   input: { authSecret: string; externalOrgId: string | null; withMembership: boolean },
 ): Promise<Seed> => {
   const suffix = randomUUID()
+  const bound = input.externalOrgId !== null
   const organization = await prisma.organization.create({
     data: {
-      name: `auth-${suffix}`,
+      name: bound ? null : `auth-${suffix}`,
       ...(input.externalOrgId ? { externalOrgId: input.externalOrgId } : {}),
     },
   })
   const project = await prisma.project.create({
-    data: { name: `auth-${suffix}`, organizationId: organization.id },
+    data: { name: bound ? null : `auth-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({
-    data: { name: `auth-${suffix}`, projectId: project.id },
+    data: {
+      name: bound ? null : `auth-${suffix}`,
+      projectId: project.id,
+      ...(input.externalOrgId ? {
+        externalOrgId: input.externalOrgId,
+        externalTeamId: `uoa-team-auth-${suffix}`,
+      } : {}),
+    },
   })
   const user = await prisma.user.create({
-    data: { email: `auth-${suffix}@test.local`, displayName: 'Auth' },
+    data: bound
+      ? { uoaSub: `uoa-sub-auth-${suffix}` }
+      : { email: `auth-${suffix}@test.local`, displayName: 'Auth' },
   })
   if (input.withMembership) {
     await prisma.organizationMember.create({
@@ -191,13 +197,26 @@ dbTest('a UOA-bound organisation does not use local deactivation as UOA membersh
   )
 })
 
-dbTest('an unbound organisation still passes an absent membership through', async () => {
+dbTest('an unbound organisation refuses an absent membership', async () => {
   await withContext(
     { externalOrgId: null, withMembership: false },
     async (context, _prisma, seeded) => {
       const { reply, state } = await authenticate(context, seeded.token)
 
-      assert.equal(reply.statusCode, undefined, 'nothing was refused')
+      assert.equal(state, null)
+      assert.equal(reply.statusCode, 403)
+      assert.equal(reply.body?.error?.code, 'ORGANIZATION_MEMBERSHIP_REQUIRED')
+    },
+  )
+})
+
+dbTest('an unbound organisation admits its active local member', async () => {
+  await withContext(
+    { externalOrgId: null, withMembership: true },
+    async (context, _prisma, seeded) => {
+      const { reply, state } = await authenticate(context, seeded.token)
+
+      assert.equal(reply.statusCode, undefined)
       assert.notEqual(state, null)
     },
   )

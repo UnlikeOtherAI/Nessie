@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
 import type { Spy } from './auth-login-team-target-fixture.js'
+import { makeLoginLookupHelpers } from './auth-login-team-target-prisma-lookups.js'
+import { makeFakeProductAccountLink } from './auth-login-team-target-prisma-link.js'
 
 /**
  * In-memory Prisma fake covering exactly the queries the team-switch
@@ -37,6 +39,7 @@ export type FakeInput = {
   projectRows?: Row[]
   channelRows?: Row[]
   organizationMembers?: Row[]
+  organizationPrincipals?: Row[]
   teamMembers?: Row[]
   projectMembers?: Row[]
   channelMembers?: Row[]
@@ -54,152 +57,25 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const projects = [...(input.projectRows ?? [])]
   const channels = [...(input.channelRows ?? [])]
   const organizationMembers = [...(input.organizationMembers ?? [])]
+  const organizationPrincipals = [...(input.organizationPrincipals ?? [])]
+  // A linked account in a seeded source org already has its stable principal
+  // reference. Recovery must not have to invent one from email or User fields.
+  for (const link of input.productAccountLinkRows ?? []) {
+    if (typeof link.uoaSub !== 'string' || !link.organizationId || !link.userId
+      || organizationPrincipals.some((row) => row.organizationId === link.organizationId
+        && row.userId === link.userId)) continue
+    organizationPrincipals.push({ organizationId: link.organizationId,
+      userId: link.userId, uoaSub: link.uoaSub })
+  }
   const teamMembers = [...(input.teamMembers ?? [])]
   const projectMembers = [...(input.projectMembers ?? [])]
   const channelMembers = [...(input.channelMembers ?? [])]
   const agentBindings: Row[] = []
   const productAccountLinks = [...(input.productAccountLinkRows ?? [])]
-  let claimFired = false
-  let claimReads = 0
 
-  // Included-relation lookups for the membership findMany below. Production
-  // `loadUserMemberships` (services/auth.ts) reads `organization.name`,
-  // `project.organizationId`, `team.project`, and `team.projects`, so the fake
-  // must project those objects from the seeded orgs/projects/teams rather than returning
-  // bare flat membership rows. Orgs/projects/teams seeded without a name get
-  // a stable synthesized one.
-  const orgRecord = (orgId: unknown, index: number): Row => {
-    const org = orgs.find((candidate) => candidate.id === orgId) ?? { id: orgId }
-    return { name: `Organization ${index + 1}`, ...org }
-  }
-  const projectRecord = (projectId: unknown, index: number): Row | undefined => {
-    const project = projects.find((candidate) => candidate.id === projectId)
-    return project
-      ? { name: `Project ${index + 1}`, ...project }
-      : undefined
-  }
-  const teamRecord = (teamId: unknown): Row | undefined => {
-    const team = teams.find((candidate) => candidate.id === teamId)
-    if (!team) return undefined
-    return {
-      ...team,
-      project: projectRecord(team.projectId, 0),
-      projects: projects.filter((project) => project.teamId === team.id),
-    }
-  }
-
-  /**
-   * A team's project as the *caller's* select asked for it.
-   *
-   * Two production reads walk this nesting and neither optional-chains past the
-   * first level: `resolveUoaSessionContext` reads
-   * `team.project.organization.members[0].role`, and
-   * `deriveUoaTeamDirectoryFromTeams` reads
-   * `team.project.organization.name`. A project returned flat therefore throws
-   * `reading 'organization'` deep inside login, which the route wraps as a 401
-   * `EXTERNAL_AUTH_FAILED` — the shape mismatch never names itself. Projecting
-   * what the select asks for keeps the fake honest about what Prisma hands
-   * back; a select that does not mention `organization` still gets the flat row
-   * it always did.
-   */
-  const selectedProject = (project: Row | null | undefined, select: unknown): Row | null => {
-    if (!project) return null
-    const projectSelect = typeof select === 'object' && select !== null
-      ? (select as Row).select as Row | undefined
-      : undefined
-    if (!projectSelect?.organization) return project
-    const orgSelect = (projectSelect.organization as Row).select as Row | undefined
-    const org = orgs.find((candidate) => candidate.id === project.organizationId)
-    const organization: Row = {}
-    if (orgSelect?.name) organization.name = org?.name ?? 'Organization'
-    if (orgSelect?.members) {
-      // The production select filters to the acting user and takes 1; role is
-      // the only field read, and the seeds carry it on the membership rows.
-      const where = (orgSelect.members as Row).where as Row | undefined
-      organization.members = organizationMembers.filter((member) =>
-        member.organizationId === project.organizationId
-        && (where?.userId === undefined || member.userId === where.userId)
-        && (where?.deactivatedAt !== null || member.deactivatedAt == null)).slice(0, 1)
-    }
-    return { ...project, organization }
-  }
-
-  const record = (key: string): void => {
-    spy.calls.push(key)
-  }
-
-  const findUser = (where: Row): Row | null =>
-    users.find((user) =>
-      (where.id !== undefined && user.id === where.id)
-      || (where.uoaSub !== undefined && user.uoaSub === where.uoaSub)
-      || (where.email !== undefined && user.email === where.email)) ?? null
-
-  // sessionUserInclude (services/users.ts): memberships plus statuses, so
-  // loadSessionUserById/buildSessionForUser hydrate from the same rows.
-  // Session/user hydrations read memberships through the user include. Rows
-  // seeded explicitly win; absent any, every seeded user is a member of the
-  // fake's single org and every seeded project/team — a recovery principal is
-  // provisioned into its target by definition of the shared team.
-  const membershipsFor = (rows: Row[], scopeKey: string, user: Row): Row[] => {
-    const seeded = rows.filter((m) => m.userId === user.id)
-    if (seeded.length > 0) return seeded
-    const scopeRows =
-      scopeKey === 'organizationId' ? orgs
-      : scopeKey === 'projectId' ? projects
-      : teams
-    return scopeRows.map((scope) => ({
-      organizationId: orgs[0]?.id,
-      projectId: scopeKey === 'projectId' ? scope.id : scope.projectId,
-      teamId: scopeKey === 'teamId' ? scope.id : undefined,
-      role: 'owner',
-      userId: user.id,
-    }))
-  }
-  const userInclude = (user: Row): Row => ({
-    avatarUrl: null,
-    avatarAttachmentId: null,
-    preferences: null,
-    pronouns: null,
-    superAdmin: false,
-    ...user,
-    organizationMembers: membershipsFor(organizationMembers, 'organizationId', user),
-    projectMembers: membershipsFor(projectMembers, 'projectId', user),
-    teamMembers: membershipsFor(teamMembers, 'teamId', user),
-    statuses: [],
-  })
-
-  const membershipRows = (model: string): Row[] =>
-    model === 'organizationMember' ? organizationMembers
-    : model === 'projectMember' ? projectMembers
-    : model === 'teamMember' ? teamMembers
-    : channelMembers
-
-  const scopeField = (key: Row): string =>
-    key.organizationId !== undefined ? 'organizationId'
-    : key.projectId !== undefined ? 'projectId'
-    : key.teamId !== undefined ? 'teamId'
-    : 'channelId'
-
-  const findMembership = (model: string, where: Row): Row | null => {
-    const key = Object.values(where)[0] as Row
-    const field = scopeField(key)
-    return membershipRows(model).find((m) => m[field] === key[field] && m.userId === key.userId)
-      ?? null
-  }
-
-  const genericModel = (name: string, rows: Row[]): Record<string, unknown> => ({
-    findFirst: async () => (record(`${name}.findFirst`), rows[0] ?? null),
-    findMany: async ({ where }: { where?: Row } = {}) => (
-      record(`${name}.findMany`),
-      rows.filter((row) => where?.userId === undefined || row.userId === where.userId)
-    ),
-    upsert: async ({ where, create }: { where: Row; create: Row }) => {
-      record(`${name}.upsert`)
-      const existing = findMembership(name, where)
-      if (existing) return existing
-      rows.push(create)
-      return create
-    },
+  const { orgRecord, projectRecord, teamRecord, selectedProject, record, findUser,
+    userInclude, findMembership, genericModel } = makeLoginLookupHelpers({
+    spy, orgs, projects, teams, users, organizationMembers, projectMembers, teamMembers, channelMembers,
   })
 
   // services/integrations.ts syncUoaProductAccountLinks: one
@@ -229,6 +105,47 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         const row = { id: randomUUID(), ...data }
         orgs.push(row)
         return { id: row.id }
+      },
+    },
+    organizationPrincipal: {
+      count: async ({ where }: { where: { organizationId: string } }) => {
+        record('organizationPrincipal.count')
+        return organizationPrincipals.filter((row) => row.organizationId === where.organizationId).length
+      },
+      upsert: async ({ where, create, update }: { where: Row; create: Row; update: Row }) => {
+        record('organizationPrincipal.upsert')
+        const key = where.organizationId_userId as Row
+        const existing = organizationPrincipals.find((row) =>
+          row.organizationId === key.organizationId && row.userId === key.userId)
+        if (existing) {
+          Object.assign(existing, update)
+          return existing
+        }
+        const created = { id: randomUUID(), ...create }
+        organizationPrincipals.push(created)
+        return created
+      },
+      findMany: async ({ where, select }: { where: Row; select?: Row }) => {
+        record('organizationPrincipal.findMany')
+        const userId = where.userId as string | { in: string[] } | undefined
+        const subjects = (where.uoaSub as { in?: string[] } | undefined)?.in
+        const externalOrgId = (where.organization as Row | undefined)?.externalOrgId
+        const rows = organizationPrincipals.filter((row) => {
+          const organization = orgs.find((org) => org.id === row.organizationId)
+          const matchesUser = typeof userId === 'string' ? row.userId === userId
+            : userId === undefined || userId.in.includes(String(row.userId))
+          const matchesOrganization = externalOrgId === undefined
+            || typeof externalOrgId === 'string' && organization?.externalOrgId === externalOrgId
+            || typeof externalOrgId === 'object' && externalOrgId !== null
+              && (externalOrgId as Row).not === null && typeof organization?.externalOrgId === 'string'
+          return (where.organizationId === undefined || row.organizationId === where.organizationId)
+            && matchesUser
+            && (subjects === undefined || subjects.includes(String(row.uoaSub)))
+            && matchesOrganization
+        })
+        return rows.map((row) => select?.organization
+          ? { ...row, organization: orgs.find((org) => org.id === row.organizationId) }
+          : row)
       },
     },
     policyRule: {
@@ -541,75 +458,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         return { count }
       },
     },
-    productAccountLink: {
-      findUnique: async ({ where, select }: { where: Row; select?: Row }) => {
-        record('productAccountLink.findUnique')
-        const key = where.organizationId_userId_productSlug as Row | undefined
-        const found = productAccountLinks.find((link) =>
-          key !== undefined
-          && link.organizationId === key.organizationId
-          && link.userId === key.userId
-          && link.productSlug === key.productSlug) ?? null
-        // The claim's own pre-read selects ONLY `metadata`; the pre-billing
-        // proof selects status/uoaSub/uoaTokenVersion. The race seam fires at
-        // the START of the claim — after the pre-billing proof (and billing)
-        // but before the claim's read + conditional update — so a mutation
-        // lands exactly between preflight and the final claim. It never
-        // re-fires during the claim itself.
-        if (!claimFired && select?.metadata !== undefined) {
-          claimFired = true
-          claimReads += 1
-          input.onRecoveryLinkClaim?.(claimReads, productAccountLinks)
-        }
-        // Honor the select projection like Prisma does: the fence reads
-        // status/uoaSub/uoaTokenVersion and the claim reads metadata only.
-        if (found && select) {
-          const projected: Row = {}
-          for (const field of Object.keys(select)) {
-            if (select[field]) projected[field] = found[field]
-          }
-          return projected
-        }
-        return found
-      },
-      create: async ({ data }: { data: Row }) => {
-        record('productAccountLink.create')
-        productAccountLinks.push({ ...data })
-        return { ...data }
-      },
-      // Kept alongside the seeded rows so tests can model the race honestly:
-      // advance (or null) the exact stored link BEHIND the pre-billing read
-      // and prove the conditional claim then refuses.
-      __rows: productAccountLinks,
-      // uoa-recovery-link.ts claimUoaRecoveryAccountLink: the conditional row
-      // claim inside the resolver transaction. The fake applies the same
-      // WHERE preconditions Prisma would (org + user + slug + linked + same
-      // subject + a NON-NULL epoch within the [gte, lte] bound — a null
-      // stored epoch never matches) so a test can advance or null the row
-      // behind the pre-billing check and prove the claim refuses — a blind
-      // `{ count: 1 }` would test nothing.
-      updateMany: async ({ where, data }: { where: Row; data: Row }) => {
-        record('productAccountLink.updateMany')
-        const epoch = where.uoaTokenVersion as
-          | { gte?: number; lte?: number; not?: unknown }
-          | undefined
-        const matches = productAccountLinks.filter((link) =>
-          link.organizationId === where.organizationId
-          && link.userId === where.userId
-          && link.productSlug === where.productSlug
-          && link.status === where.status
-          && link.uoaSub === where.uoaSub
-          && link.uoaTokenVersion !== null
-          && (epoch?.gte === undefined
-            || (link.uoaTokenVersion as number) >= epoch.gte)
-          && (epoch?.lte === undefined
-            || (link.uoaTokenVersion as number) <= epoch.lte))
-        for (const link of matches) {
-          Object.assign(link, data)
-        }
-        return { count: matches.length }
-      },
-    },
+    productAccountLink: makeFakeProductAccountLink(productAccountLinks, input.onRecoveryLinkClaim, record),
     pushRegistrationGeneration: {
       upsert: async () => (record('pushRegistrationGeneration.upsert'), { value: 1n }),
     },

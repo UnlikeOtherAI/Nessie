@@ -191,6 +191,9 @@ Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
 expired-token exact-session logout, live revocation, UOA admission and Gmail
 RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
 a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spec/session-tokens.md).
+The narrower `test:jwt-admission-fixtures` gate covers login recovery and
+PostgreSQL context-switch fixtures during authority cutovers. It retains the
+same prerequisites and database/encryption environment as the full JWT gate.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
