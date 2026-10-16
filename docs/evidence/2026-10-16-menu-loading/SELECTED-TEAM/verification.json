@@ -1,6 +1,6 @@
 {
   "source": "577271dc23d0bc1e2bf5478335fda4420e0efb22",
-  "productCorrection": "878e8dedaf",
+  "productCorrection": "878e8dedafaa747978f3fdd5abaa70a2adb72029",
   "focused": {
     "command": "pnpm exec turbo run test:selected-team-admission --filter=@nessie/api --filter=@nessie/admin --concurrency=1",
     "api": 64,
@@ -35,7 +35,20 @@
     "syntheticEncryptionRing": true,
     "privateConnectionRetained": false
   },
-  "renderedRecovery": "pending",
+  "renderedRecovery": {
+    "evidenceHead": "dacf73fd169e80d67b5d2ba09113d240505c6c00",
+    "runSource": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+    "manifest": "rendered-proof/manifest.json",
+    "manifestSha256": "280e5f23518f4dbeacee523f31d796913ef822e84ff1fe44f9374ea30151789c",
+    "scenariosPassed": 14,
+    "complete": true,
+    "acceptedPng": 50,
+    "artifacts": 54,
+    "hashMismatches": 0,
+    "authorizedLateBHttp200": 8,
+    "unexpectedRoutes": 0,
+    "caughtReactErrors": 0
+  },
   "artifacts": [
     {
       "path": "api-5bac.log",

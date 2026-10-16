@@ -1,0 +1,144 @@
+• turbo 2.9.5
+
+   • Packages in scope: @nessie/admin, @nessie/runtime
+   • Running test:documents-menu-loading, test:live-entitlements, test:identity-ci-correction in 2 packages
+   • Remote caching disabled, using shared worktree cache
+
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/schemas:build: cache hit, replaying logs 8518ced2b81a4b4b
+@nessie/schemas:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@nessie/screen-bar:build: cache hit, replaying logs d35fdb65ff3ad34d
+@nessie/screen-bar:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/screen-bar:build: 
+@nessie/screen-bar:build: > @nessie/screen-bar@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\screen-bar
+@nessie/screen-bar:build: > tsx scripts/generate-artifacts.mjs --check
+@nessie/screen-bar:build: 
+@nessie/db:build: cache hit, replaying logs 3c500e31986420ba
+@nessie/db:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/spreadsheet:build: cache hit, replaying logs 48d4a2b37dd4cb7c
+@nessie/spreadsheet:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/client-core:build: cache hit, replaying logs 79cbf9383d0be945
+@nessie/client-core:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/client-core:build: 
+@nessie/client-core:build: > @nessie/client-core@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\client-core
+@nessie/client-core:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/client-core:build: 
+@nessie/runtime:test:identity-ci-correction: cache bypass, force executing e647f805a45e4c83
+@nessie/runtime:test:identity-ci-correction:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:test:identity-ci-correction: 
+@nessie/runtime:test:identity-ci-correction: > @nessie/runtime@0.0.0 test:identity-ci-correction C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:test:identity-ci-correction: > node --test --test-concurrency=1 --import tsx test/uoa-org-me-readers.test.ts test/uoa-org-me.test.ts
+@nessie/runtime:test:identity-ci-correction: 
+@nessie/runtime:test:identity-ci-correction: ✔ every /org/me reader is readUoaOrgMe or a justified exception (2876.0184ms)
+@nessie/runtime:test:identity-ci-correction: ✔ concurrent reads for one session share the single read in flight (16.4323ms)
+@nessie/runtime:test:identity-ci-correction: ✔ nothing outlives the read: one that starts after it settles asks UOA again (2.4011ms)
+@nessie/runtime:test:identity-ci-correction: ✔ a different subject, team or credential epoch never shares a read (3.6042ms)
+@nessie/runtime:test:identity-ci-correction: ✔ a refusal reaches every read that joined it and is not remembered (2.5852ms)
+@nessie/runtime:test:identity-ci-correction: ✔ one request scope reuses settled authority and the next request observes revocation (2.4378ms)
+@nessie/runtime:test:identity-ci-correction: ✔ a request proof refuses changed subject, organisation, team, epoch and transport (1.1478ms)
+@nessie/runtime:test:identity-ci-correction: ✔ a refused scoped read never becomes allowed and is not carried into a new scope (1.7852ms)
+@nessie/runtime:test:identity-ci-correction: ℹ tests 8
+@nessie/runtime:test:identity-ci-correction: ℹ suites 0
+@nessie/runtime:test:identity-ci-correction: ℹ pass 8
+@nessie/runtime:test:identity-ci-correction: ℹ fail 0
+@nessie/runtime:test:identity-ci-correction: ℹ cancelled 0
+@nessie/runtime:test:identity-ci-correction: ℹ skipped 0
+@nessie/runtime:test:identity-ci-correction: ℹ todo 0
+@nessie/runtime:test:identity-ci-correction: ℹ duration_ms 4748.2939
+@nessie/runtime:build: cache hit, replaying logs 4d296a4a3966c169
+@nessie/runtime:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/mock-llm:build: cache hit, replaying logs 570833cb6df2fead
+@nessie/mock-llm:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/admin:test:documents-menu-loading: cache bypass, force executing 6bdb9b940e88e138
+@nessie/admin:test:documents-menu-loading:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:test:documents-menu-loading: 
+@nessie/admin:test:documents-menu-loading: > @nessie/admin@0.0.0 test:documents-menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin
+@nessie/admin:test:documents-menu-loading: > node scripts/run-tests.mjs unit test/prewarm.test.ts test/knowledge-finder-tree.test.ts
+@nessie/admin:test:documents-menu-loading: 
+@nessie/admin:test:documents-menu-loading: ✔ Knowledge Finder exposes Tree, Columns and List views (7.0468ms)
+@nessie/admin:test:documents-menu-loading: ✔ Tree owns the adjacent document pane while other views keep full-surface detail (3.0526ms)
+@nessie/admin:test:documents-menu-loading: ✔ Tree runs its menu column the full height, with the header and strip over the reading pane (2.2113ms)
+@nessie/admin:test:documents-menu-loading: ✔ a project’s Docs tab in Tree draws no tree: its documents are the Projects menu’s Docs row (2.9489ms)
+@nessie/admin:test:documents-menu-loading: ✔ Tree keeps Latest and Shared with me in its detail pane (3.2797ms)
+@nessie/admin:test:documents-menu-loading: ✔ agents and their documents stay in the Tree hierarchy (2.567ms)
+@nessie/admin:test:documents-menu-loading: ✔ Tree rows name their marks in the library and are never accent-coloured (3.2593ms)
+@nessie/admin:test:documents-menu-loading: ✔ Tree says when a read failed and offers it again, and nests no button in another (3.6654ms)
+@nessie/admin:test:documents-menu-loading: ✔ opening a space makes it the New menu target and Tree creates folders in place (4.299ms)
+@nessie/admin:test:documents-menu-loading: ✔ root navigation keeps the selected Finder view and sort (1.9865ms)
+@nessie/admin:test:documents-menu-loading: ✔ returning to the Knowledge root route clears the previously selected root (2.2211ms)
+@nessie/admin:test:documents-menu-loading: ✔ every folder view renders the shared inline folder row in place (2.5801ms)
+@nessie/admin:test:documents-menu-loading: ✔ project intent warms default-board cards and respects an explicit board without waiting for its directory (55.2664ms)
+@nessie/admin:test:documents-menu-loading: ✔ the registry maps each destination to its screen's own keys and fetchers (78.2236ms)
+@nessie/admin:test:documents-menu-loading: ✔ a channel with no cached record warms nothing rather than guessing (13.8609ms)
+@nessie/admin:test:documents-menu-loading: ✔ every project route warms the same board, and a screen with no id does not match (0.5324ms)
+@nessie/admin:test:documents-menu-loading: ✔ a row's pointerdown prefetches once inside the TTL (10.1103ms)
+@nessie/admin:test:documents-menu-loading: ✔ prewarm never spells a fetch of its own (2.3297ms)
+@nessie/admin:test:documents-menu-loading: ✔ navigating rows prewarm before the click (85.4595ms)
+@nessie/admin:test:documents-menu-loading: ✔ the registry is a small closed set, not a growing switch (0.1649ms)
+@nessie/admin:test:documents-menu-loading: ℹ tests 20
+@nessie/admin:test:documents-menu-loading: ℹ suites 0
+@nessie/admin:test:documents-menu-loading: ℹ pass 20
+@nessie/admin:test:documents-menu-loading: ℹ fail 0
+@nessie/admin:test:documents-menu-loading: ℹ cancelled 0
+@nessie/admin:test:documents-menu-loading: ℹ skipped 0
+@nessie/admin:test:documents-menu-loading: ℹ todo 0
+@nessie/admin:test:documents-menu-loading: ℹ duration_ms 6020.9231
+@nessie/admin:test:live-entitlements: cache bypass, force executing 8cef812243e6672e
+@nessie/admin:test:live-entitlements:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:test:live-entitlements: 
+@nessie/admin:test:live-entitlements: > @nessie/admin@0.0.0 test:live-entitlements C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin
+@nessie/admin:test:live-entitlements: > node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts
+@nessie/admin:test:live-entitlements: 
+@nessie/admin:test:live-entitlements: ✔ two structurally equal /me responses are the same response (1.4682ms)
+@nessie/admin:test:live-entitlements: ✔ any real change is a change (0.3618ms)
+@nessie/admin:test:live-entitlements: ✔ applyMeResponse bails on an unchanged response (2.0166ms)
+@nessie/admin:test:live-entitlements: ✔ live /me changes reset entitlements before publication and refuse a response after switching credentials (2.2568ms)
+@nessie/admin:test:live-entitlements: ✔ unchanged entitlements do not retire content for equal reads or preference echoes (1.2396ms)
+@nessie/admin:test:live-entitlements: ✔ a later live echo wins while an earlier entitlement reset is still waiting (1.0175ms)
+@nessie/admin:test:live-entitlements: ✔ a queued old-session echo cannot reset content admitted after switching credentials and team (2.4104ms)
+@nessie/admin:test:live-entitlements: ✔ organizationWide membership changes belong to the existing entitlement scope (0.7274ms)
+@nessie/admin:test:live-entitlements: ✔ a live cache scope change cannot persist the previous entitlement content under the new scope (3.5618ms)
+@nessie/admin:test:live-entitlements: ℹ tests 9
+@nessie/admin:test:live-entitlements: ℹ suites 0
+@nessie/admin:test:live-entitlements: ℹ pass 9
+@nessie/admin:test:live-entitlements: ℹ fail 0
+@nessie/admin:test:live-entitlements: ℹ cancelled 0
+@nessie/admin:test:live-entitlements: ℹ skipped 0
+@nessie/admin:test:live-entitlements: ℹ todo 0
+@nessie/admin:test:live-entitlements: ℹ duration_ms 2352.0214
+
+ Tasks:    12 successful, 12 total
+Cached:    9 cached, 12 total
+  Time:    15.5s 
+

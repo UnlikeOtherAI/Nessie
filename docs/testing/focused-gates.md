@@ -50,7 +50,7 @@ through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
 tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
 remain local and headless. The checklist and exact evidence are in
 [the menu-loading plan](../plans/2026-10-16-menu-loading.md).
-The Documents tranche's admin prewarm and displayed-space/deep-link regressions
+The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
 use `test:documents-menu-loading` and local-only
 `test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
 

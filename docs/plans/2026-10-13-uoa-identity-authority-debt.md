@@ -25,17 +25,20 @@ proper live API boundary and fails closed when that authority is unavailable.
 
 ## Organisation-wide team authority prerequisite (2026-10-16)
 
-Status: **planned, not implemented; menu-loading final acceptance is blocked**
-on the conflicting selected-team exception. This extends the same authority
-migration rather than creating another plan. The user requires UOA to own teams
-and membership, with one product team reference per real UOA team. A fresh
-organisation role alone cannot authorize a selected product team.
+Status: **broader migration planned, not implemented**. The bounded menu repair
+removes the selected-team exception using the existing fresh UOA roster contract;
+its own rendered verification and CI gate menu delivery, not completion of this
+whole migration. This extends the same authority debt rather than creating
+another plan. The user requires UOA to own teams and membership, with one product
+team reference per real UOA team. A fresh organisation role alone cannot
+authorize a selected product team.
 
-The existing organisation-wide behavior has a real product purpose: all active
-organisation members can reach a separate team of announcement/content data,
-without exposing any sibling team's content. Preserve that behavior through a
-UOA-owned policy. Do not preserve Nessie's local roster expansion or use a
-compatibility bypass while the prerequisite is incomplete.
+The legacy organisation-wide behavior aimed to give all active organisation
+members a separate announcement/content team without exposing sibling teams.
+Automatic all-org reach may be retained only through a separately requested and
+verified UOA-owned policy. It is not required to enforce existing actual team
+membership. Do not preserve Nessie's local roster expansion as authority or add
+a compatibility bypass.
 
 ### Verified source and capability assessment
 
@@ -205,7 +208,9 @@ route and must be narrowed to the chosen scope before execution.
   After authority cutover, old bypass binaries/old session snapshots are not a
   safe rollback; use a forward fix or a fail-closed compatible release.
 
-No phase above has run. Planning authorization does not authorize production
-UOA writes, data migration or deployment. Menu-loading review stays blocked on
-the authority conflict and its agreed delivery scope; existing performance
-evidence remains useful but does not waive this prerequisite.
+No migration phase above has run. This planning record does not authorize
+production UOA writes, data migration or deployment. The bounded menu repair
+uses existing authority and APIs and has its own source, runtime, rendered and
+CI acceptance gates. Completing this broader migration is not a prerequisite for
+that strict read-admission correction; its existing performance evidence remains
+scoped to the revisions and behaviors actually verified.
