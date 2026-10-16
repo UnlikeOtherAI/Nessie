@@ -35,6 +35,11 @@ client, real `pg.Pool` objects and a passive realtime transport; worker
 ownership cases start the real worker against the isolated migrated database,
 including standalone signal handling, repeated stop and rollback after later
 startup resources have been acquired.
+The source-only `test:app-lifecycle-unit` task on `@nessie/worker` covers drain
+deadlines, teardown attempts and signal joining independently of API builds.
+It imports only Node values and the worker lifecycle module; its runtime type
+import is erased, so this task consumes no sibling `dist` and needs no
+prerequisite builds. The database-backed lifecycle task above retains `^build`.
 
 ## Runs, budgets and recovery
 
