@@ -124,7 +124,8 @@ export const createDeepTestCodingBackends = async (
       },
       chat: async (request, signal) => {
         const selected = await configured()
-        if (request.model_id !== inferenceModelId(engine, selected.nativeModel) || request.model_digest !== selected.digest) {
+        if (request.model_id !== inferenceModelId(engine, selected.nativeModel)
+          || request.model_digest !== selected.digest) {
           throw new Error('MODEL_CHANGED')
         }
         // Neither CLI exposes a reliable per-call output cap; never silently drop an explicit request.

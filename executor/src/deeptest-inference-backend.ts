@@ -53,7 +53,8 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
       }
       let completed = false
       let bytes = 0
-      const stream = backend.stream({ attempt, origin: DEFAULT_OLLAMA_ORIGIN, signal, think: request.thinking === true })
+      const stream = backend.stream({ attempt, origin: DEFAULT_OLLAMA_ORIGIN, signal,
+        think: request.thinking === true })
       for await (const event of stream) {
         if (signal.aborted) throw new Error('CANCELLED')
         bytes += Buffer.byteLength(JSON.stringify(event), 'utf8')
