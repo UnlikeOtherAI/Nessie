@@ -7,6 +7,7 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { QueryState } from '../../shared/QueryState'
+import { SavedReplySpaceSelector } from './SavedReplySpaceSelector'
 
 type SaveAsReplyProps = { teamId: string; body: string; open: boolean; onClose: () => void }
 
@@ -23,7 +24,7 @@ export const SaveAsReply = ({ teamId, body, open, onClose }: SaveAsReplyProps) =
   const [draftBody, setDraftBody] = useState('')
   const [error, setError] = useState('')
   const spaces = useTeamReplySpaces(teamId, open)
-  const writableSpaces = spaces.isSuccess ? spaces.data.filter((space) => space.canWrite) : []
+  const writableSpaces = spaces.query.isSuccess ? spaces.items.filter((space) => space.canWrite) : []
   const selectedSpace = writableSpaces.find((space) => space.id === spaceId) ?? writableSpaces[0]
   const create = useCreateSavedReply()
   // The dialog starts from what is in the editor the moment it opens.
@@ -52,16 +53,12 @@ export const SaveAsReply = ({ teamId, body, open, onClose }: SaveAsReplyProps) =
     <Dialog onClose={onClose} open={open} title={t('save.title')}>
       <div className="grid gap-4">
         <p className="text-sm text-[var(--tx2)]">{t('save.review')}</p>
-        <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
-          {() => writableSpaces.length ? <>
-            {writableSpaces.length > 1 ? (
-              <FormField label={t('space')} required>
-                <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
-                  value={selectedSpace?.id ?? ''}>
-                  {writableSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
-                </select>
-              </FormField>
-            ) : null}
+        <QueryState query={spaces.query} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+          {() => <>
+            {spaces.items.length || spaces.canNext || spaces.canPrevious ?
+              <SavedReplySpaceSelector spaces={spaces} value={selectedSpace?.id ?? ''}
+                onChange={setSpaceId} writableOnly /> : null}
+            {selectedSpace ? <>
             <FormField label={t('save.name')} required>
               <Input maxLength={240} onChange={(event) => setTitle(event.target.value)} value={title} />
             </FormField>
@@ -78,9 +75,10 @@ export const SaveAsReply = ({ teamId, body, open, onClose }: SaveAsReplyProps) =
                 disabled={!title.trim() || !draftBody.trim() || create.isPending}
                 onClick={() => void save()} type="button">{t('save.draft')}</button>
             </FormActions>
-          </> : <p className="text-sm text-[var(--tx2)]">
+            </> : <p className="text-sm text-[var(--tx2)]">
             {t('noWritableSpaces')}{' '}<Link to="/comms/saved-replies">{t('manage')}</Link>
-          </p>}
+            </p>}
+          </>}
         </QueryState>
       </div>
     </Dialog>

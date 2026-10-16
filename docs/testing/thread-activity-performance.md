@@ -22,6 +22,10 @@ timestamp reads every reply at that timestamp. Fixed UUID/timestamp regressions
 compare the actual old card count owner (`loadUnreadReplyCounts`) and retain the
 frozen oracle's old activity disagreement explicitly; the frozen oracle is not
 rewritten to agree with the candidate SQL.
+The frozen full result is evaluated once per unchanged actor/state; pagination
+assertions slice that independently ordered reference and check every cursor and
+all rows. The DM badge cases also cover muted rooms, hidden-only unread history,
+a granted older reply behind hidden newest replies, and grant revocation.
 
 `packages/runtime/test/disclosure-predicate-sql.test.ts` compares the runtime's
 SQL containment compiler with its ordinary predicate against PostgreSQL for
@@ -36,9 +40,11 @@ exported for the task's dedicated migrated database:
 pnpm exec turbo run test:interface-performance --filter=@nessie/api --filter=@nessie/runtime --concurrency=1
 ```
 
-The admin gate also includes PERF-01's startup tests and runs after that
-predecessor is integrated. Shared script/Turbo wiring is owned by the integration
-run. Do not run these tests against production or the shared development fixture.
+The independent admin gate is `test:thread-inbox-performance`; the combined
+`test:interface-performance` admin gate also includes PERF-01's startup tests
+and runs after that predecessor is integrated. Shared script/Turbo wiring is
+owned by the integration run. Do not run these tests against production or the
+shared development fixture.
 Cleanup is scoped to the fixture organization. The signed-session route test
 uses production token admission, active session/refresh rows and the real routes
 and database; its actor is never supplied by the fixture.
@@ -47,7 +53,17 @@ database with a signed `/org/me` provider transport. Admission, directory and
 canonical entitlements share exactly the same fetch/resolver references. It
 checks a positive disclosed inbox, hidden newest replies, selected-team
 isolation, scope retirement, and next-request UOA revocation/team retirement.
+Organization admission still allows an active organization member whose selected
+external team was retired. The canonical live disclosure viewer then denies that
+team: all three reads return 200 with empty items/zero unread counts, without
+bodies or root identifiers, despite retained local membership rows. Every request
+must make one fresh signed provider read. Restoring the team permits the next
+read; organization-wide UOA revocation returns 403. The regression preserves
+this distinction rather than requiring a new admission policy.
 This is controlled provider proof, not a production UOA credential journey.
+The contract leg also verifies that malformed caller input remains a 400 while
+invalid server-produced output reaches the global 500 handler without exposing
+the invalid value or its schema error in the response.
 
 The local headless consumer scenarios are under
 `admin/e2e/interface-performance/scenarios/perf-03/`. They reuse the common
@@ -77,10 +93,31 @@ exact allocated database `nessie_interface_perf_20261016_03`. It records five
 warm-ups and 30 alternating service-read samples at 1/25 inbox rows and 400
 replies per root, plus one structural query/materialization comparison with
 hidden replies and grants. The latter is explicitly not a latency sample.
+Each fixture's dedicated tables are analyzed before warm-ups/counts so the SQL
+plans use its actual scale rather than empty-database statistics.
 
-The dedicated database exists. Migration, focused gates, real measurements and
-desktop/phone screenshots remain pending the shared Maxis execution lane.
-No timing claim is inferred from the controlled HTTP fixtures. Existing mock
-consumers carry additive summary responses; index-consistency rows carry the
+On Maxis, the dedicated database has all 618 migrations and Prisma generation
+completed. Runtime's focused gate passed 20 tests, the independent admin gate
+passed seven, and lint/typecheck for API, runtime, schemas, client-core and admin
+passed all 80 Turbo tasks at `0e30343ca` (76 cache hits). These are correctness
+and build checks, not latency measurements.
+
+The API retry at that revision recorded 16 passes, five failures and one timeout
+cancellation with no skipped tests. Four failures were teardown errors from the
+fixture's newly explicit `Project.teamId` reference; teardown now clears that
+reference before deleting its teams. The UOA case incorrectly expected retired
+team admission to return 403; the corrected expectation above checks empty,
+freshly authorized reads instead. Both failed logs remain in the durable evidence
+directory. The exhaustive comparison hit its existing 180-second timeout; phase
+diagnostics now distinguish seeding, independent references, candidate pages,
+state changes and cleanup on its next run. Its fixture, assertions and frozen
+oracle remain unchanged pending that diagnosis. A preceding connection-closure
+failure has no established cause and is retained as failed evidence.
+
+The repaired API gate, real SQL measurements/EXPLAIN, production browser
+comparisons, desktop/phone screenshots and independent manual inspection remain
+pending a coordinated Maxis window. No timing claim is inferred from the
+controlled HTTP fixtures. Existing mock consumers carry additive summary
+responses; index-consistency rows carry the
 rich root and recent replies. The separately owned read-cache fixture requires
 the same two summary responses in its integration change.

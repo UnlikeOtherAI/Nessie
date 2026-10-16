@@ -11,6 +11,7 @@ import {
 } from '../../../facades/comms-saved-replies/hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { useApiClient } from '../../../providers/ApiClientProvider'
+import { SavedReplySpaceSelector } from './SavedReplySpaceSelector'
 
 /** The keys a composer hands the picker while the caret stays in the text. */
 export type SavedReplyKeyboard = {
@@ -59,7 +60,7 @@ export const SavedReplyPicker = ({
   const [selectionError, setSelectionError] = useState(false)
   const typed = useDebouncedValue(query ?? search, SEARCH_DEBOUNCE_MS)
   const spaces = useTeamReplySpaces(teamId, open)
-  const teamSpaces = spaces.isSuccess ? spaces.data : []
+  const teamSpaces = spaces.query.isSuccess ? spaces.items : []
   const selectedSpaceId = teamSpaces.some((space) => space.id === spaceId)
     ? spaceId : teamSpaces[0]?.id ?? ''
   const replies = useSavedReplies(open ? selectedSpaceId : '', typed)
@@ -113,16 +114,11 @@ export const SavedReplyPicker = ({
       open={open}
       placement="top-start"
     >
-      <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
-        {() => teamSpaces.length ? <>
-          {teamSpaces.length > 1 || query === undefined ? (
+      <QueryState query={spaces.query} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+        {() => teamSpaces.length || spaces.canNext || spaces.canPrevious ? <>
+          {teamSpaces.length > 1 || spaces.canNext || spaces.canPrevious || query === undefined ? (
             <div className="grid gap-2 border-b border-[color:var(--sep)] p-2">
-              {teamSpaces.length > 1 ? (
-                <select aria-label={t('space')} className="admin-input admin-input-compact w-full"
-                  onChange={(event) => setSpaceId(event.target.value)} value={selectedSpaceId}>
-                  {teamSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
-                </select>
-              ) : null}
+              <SavedReplySpaceSelector compact spaces={spaces} value={selectedSpaceId} onChange={setSpaceId} />
               {query === undefined ? (
                 <input
                   aria-label={t('search')}

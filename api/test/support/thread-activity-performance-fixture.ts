@@ -7,9 +7,15 @@ export const seedThreadActivityPerformance = async (
   options: { roots?: number; replies?: number; bodyBytes?: number; restricted?: boolean } = {},
 ) => {
   const organization = await prisma.organization.create({ data: { name: `perf03-${randomUUID()}` } })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Threads fixture' } })
-  const teams = await Promise.all(['Selected', 'Independent'].map((name) =>
-    prisma.team.create({ data: { name, projectId: project.id } })))
+  const names = ['Selected', 'Independent']
+  const projects = await Promise.all(names.map((name) => prisma.project.create({ data: {
+    organizationId: organization.id, name: `${name} Threads fixture`,
+  } })))
+  const teams = await Promise.all(names.map((name, index) =>
+    prisma.team.create({ data: { name, projectId: projects[index]!.id } })))
+  await Promise.all(projects.map((project, index) => prisma.project.update({
+    where: { id: project.id }, data: { teamId: teams[index]!.id },
+  })))
   const users = await Promise.all(['Reader', 'Other author'].map((displayName) =>
     prisma.user.create({ data: { displayName, email: `perf03-${randomUUID()}@example.test` } })))
   await prisma.organizationMember.createMany({ data: users.map((user, index) => ({
@@ -20,14 +26,16 @@ export const seedThreadActivityPerformance = async (
   }))) })
   const channels = await Promise.all(teams.flatMap((team, index) =>
     [false, true].map((dm) => prisma.channel.create({ data: {
-      organizationId: organization.id, projectId: project.id, teamId: team.id,
+      organizationId: organization.id, projectId: projects[index]!.id, teamId: team.id,
       type: dm ? 'dm' : 'standard', visibility: dm ? 'private' : 'public',
       label: `${index === 0 ? 'Selected' : 'Independent'} ${dm ? 'DM' : 'room'}`,
+      slug: dm ? null : `perf03-room-${index}`,
       members: { create: users.map((user) => ({ userId: user.id })) },
     } }))))
   const privateChannel = await prisma.channel.create({ data: {
-    organizationId: organization.id, projectId: project.id, teamId: teams[0]!.id,
-    label: 'Private source', visibility: 'private', members: { create: { userId: users[1]!.id } },
+    organizationId: organization.id, projectId: projects[0]!.id, teamId: teams[0]!.id,
+    label: 'Private source', slug: 'perf03-private-source', visibility: 'private',
+    members: { create: { userId: users[1]!.id } },
   } })
   const threads = await Promise.all(channels.map((channel) => prisma.thread.create({ data: { channelId: channel.id } })))
   const rootIds: string[] = []
@@ -91,8 +99,10 @@ export const seedThreadActivityPerformance = async (
       await prisma.thread.deleteMany({ where: { channel: { organizationId: organization.id } } })
       await prisma.channel.deleteMany({ where: { organizationId: organization.id } })
       await prisma.teamMember.deleteMany({ where: { teamId: { in: teams.map((team) => team.id) } } })
+      await prisma.project.updateMany({ where: { id: { in: projects.map((project) => project.id) } },
+        data: { teamId: null } })
       await prisma.team.deleteMany({ where: { id: { in: teams.map((team) => team.id) } } })
-      await prisma.project.delete({ where: { id: project.id } })
+      await prisma.project.deleteMany({ where: { id: { in: projects.map((project) => project.id) } } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: users.map((user) => user.id) } } })
     },

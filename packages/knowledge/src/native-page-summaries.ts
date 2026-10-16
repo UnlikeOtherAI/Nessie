@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { DisclosureViewer } from '@nessie/runtime'
+import type { ListPageSummariesInput } from './listing-inputs.js'
 import { mapPage, mapVersion } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
@@ -7,16 +7,6 @@ import { publishedPageProjection } from './published-page-projection.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { readablePageTree } from './readable-page-tree.js'
 import type { KnowledgePageTreeNode, KnowledgePageVersionRecord } from './types.js'
-
-export type ListPageSummariesInput = {
-  organizationId: string
-  disclosureViewer?: DisclosureViewer
-  includeArchived?: boolean
-  /** Shared subtrees/Latest require full metadata authority, as their old reader did. */
-  publishedProjection?: boolean
-  /** Latest already has its row facts; its second read only settles authority. */
-  includeRowFacts?: boolean
-} & ({ spaceId: string; pageIds?: never } | { pageIds: readonly string[]; spaceId?: never })
 
 // No version body, bodyRef, change comment, or historical scalar text crosses
 // the query boundary. Every historical basis/source relation is still read.

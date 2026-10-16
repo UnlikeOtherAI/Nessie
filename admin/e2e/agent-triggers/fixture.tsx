@@ -305,7 +305,8 @@ const client = {
       if (log !== undefined) return log
     }
     const data = await get(path)
-    return { data, meta: { hasMore: false, total: Array.isArray(data) ? data.length : undefined } }
+    return { data, meta: { hasMore: false, nextCursor: null, prevCursor: null,
+      total: Array.isArray(data) ? data.length : undefined } }
   },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {

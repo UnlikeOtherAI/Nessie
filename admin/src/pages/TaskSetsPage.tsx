@@ -17,9 +17,10 @@ import {
 /** Batch jobs — the second tab of Automations. */
 export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('taskSets')
+  const { t: commonT } = useTranslation('common')
   const navigate = useNavigate()
   const rows = usePagedList<TaskSetRecord>({
-    preferenceKey: 'task-sets', path: '/api/task-sets', queryKey: taskSetKeys.list })
+    preferenceKey: 'task-sets', labelMode: 'page', path: '/api/task-sets', queryKey: taskSetKeys.list })
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader
@@ -34,7 +35,7 @@ export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       />
       <PageBody>
         <QueryState
-          emptyLabel={t('list.empty')}
+          emptyLabel={rows.canNext || rows.canPrevious ? commonT('pagination.onPage', { count: 0 }) : t('list.empty')}
           errorLabel={t('list.loadError')}
           isEmpty={rows.items.length === 0}
           loadingLabel={t('list.loading')}

@@ -130,6 +130,7 @@ export const ChannelAgentInfoDrawer = ({
   token,
 }: ChannelAgentInfoDrawerProps) => {
   const { t } = useTranslation('channels')
+  const { t: agentsT } = useTranslation('agents')
   const {
     message,
     setMessage,
@@ -332,8 +333,8 @@ export const ChannelAgentInfoDrawer = ({
                 {t('agentInfo.close')}
               </button>
             </div>
-            <QueryState className="mt-4 text-xs" errorLabel={t('detail.loadFailed', { ns: 'agents' })}
-              loadingLabel={t('detail.loading', { ns: 'agents' })} query={detail}>
+            <QueryState className="mt-4 text-xs" errorLabel={agentsT('detail.loadFailed')}
+              loadingLabel={agentsT('detail.loading')} query={detail}>
               {() => detail.data?.systemPrompt ? (
               <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
                 {detail.data.systemPrompt}

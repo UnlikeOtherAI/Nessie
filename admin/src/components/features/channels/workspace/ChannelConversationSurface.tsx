@@ -329,11 +329,14 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
 
           <div
-            className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+            className={visibleActiveTab === 'automations'
+              ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
+              : 'min-h-0 flex-1 overflow-x-hidden overflow-y-auto'}
             data-testid="channel-content-scroll"
             ref={feedScroll.containerRef}
           >
-            <div ref={feedScroll.contentRef}>
+            <div className={visibleActiveTab === 'automations' ? 'flex min-h-0 flex-1 flex-col' : undefined}
+              ref={feedScroll.contentRef}>
               {visibleActiveTab === 'messages' && sessionHome ? <AgentSessionHome {...sessionHome} />
                 : visibleActiveTab === 'messages' ? (
                 <ChannelMessageFeed

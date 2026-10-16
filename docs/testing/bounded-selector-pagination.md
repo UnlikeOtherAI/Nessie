@@ -1,0 +1,108 @@
+# Bounded selector and continuation verification
+
+The owning surfaces are Designer's Test run, a channel's Automations tab and
+Details section, Saved Replies and its composer picker/save-draft dialog, and Automations' Batch
+jobs list. They reuse the existing pagination framework and doorways.
+
+The installation runtime schema lives in `packages/schemas/src/workflow-installation.ts`
+and is exported through the existing package root. API contracts re-export it;
+client-core derives its plain wire type. Display names are optional for older
+responses and read live from the owning template on new installation pages.
+No display-name copy is persisted. Template deletion retains its existing
+cascade behavior.
+
+The focused files are:
+
+- `admin/test/pagination-continuation.test.ts`: complete workflow/category
+  inventories, template-filtered Designer lookup beyond 100, missing metadata
+  and cyclic tokens, and empty continuing pages.
+- `admin/test/comms-saved-replies-import.test.ts`: import reconciliation and
+  zero writes after incomplete existing-inventory reads.
+- `packages/schemas/src/__tests__/workflow-installation.test.ts`: old response
+  compatibility, current labels, status vocabulary and concurrency defaults.
+- `api/test/pagination-selector-performance.test.ts`: real PostgreSQL and
+  Fastify resource-route reads over 137 installations, selected-team/member
+  refusals, correct live names, bounded database take, ties, reverse reads and
+  deleted cursor boundaries. Its actor is supplied at route admission; it is
+  not a signed authentication or live UOA proof.
+- `packages/team-admin/test/task-set-pagination.test.ts`: real PostgreSQL,
+  live local membership/source disclosure, empty candidate continuation and
+  matching status traversal without an unfiltered total.
+- `api/test/knowledge-space-list-query.test.ts`: the spaces-specific query
+  schema, explicit true/false flag, unchanged cursor/direction/personal/project
+  inputs and the existing 200-row limit; query IDs grant no authority.
+- `packages/knowledge/test/provider-spaces.test.ts`: the same ownership
+  intersection in both SQL inputs, existing internal scope composition and a
+  no-team refusal predicate, including system/bypass viewers.
+- `packages/knowledge/test/team-owned-spaces-db.test.ts`: real PostgreSQL
+  over 237 team-owned readable spaces plus mixed project/agent/personal
+  ownership, private/foreign grants, deleted and misfiled rows. Member/admin/
+  owner viewers, exact counts, tied keys, both directions, explicit project
+  narrowing, the provider cap and grant revocation are covered. Viewer
+  admission is supplied; this does not prove signed HTTP or live UOA admission.
+- `admin/test/pagination-list-ui.test.tsx`: local-only mounted hook/footer
+  behavior, page-local labels, server Previous, Back, remount, page-size reset,
+  deleted boundaries and a retired team's late response.
+
+Run non-rendering files through the parent's `test:pagination-performance`
+Turbo task with only the affected package filters and the allocated
+`DATABASE_URL` exported. The UI file runs through the existing local-only
+`admin/scripts/run-tests.mjs ui` runner, outside CI. Browser scenarios live in
+`admin/e2e/interface-performance/scenarios/perf-09/`; use the shared harness
+and record the product and evaluator revisions separately.
+
+The `initial-load.mjs` scenarios run unchanged against the frozen baseline and
+candidate to record first-render requests, requested limits, bytes and mounted
+rows/options. They inherit the common 5-warmup/30-sample protocol. The separate
+`selectors.mjs`, `designer.mjs` and `task-sets.mjs` journeys are deterministic
+one-sample acceptance cases, not latency evidence. The save-draft case keeps
+Next reachable through read-only pages and reaches the only writable space at
+237. Existing translated labels and the existing mutation are preserved.
+
+Two explicit standalone drivers are intentionally `.js`, so scenario discovery
+cannot load their Node/backend dependencies. With the allocated database URL
+privately exported, run these from the admin directory after the relevant
+Turbo prerequisites on the scheduled host:
+
+```powershell
+node --import tsx e2e/interface-performance/scenarios/perf-09/contact-depth.js --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/contacts
+node --import tsx e2e/interface-performance/scenarios/perf-09/query-key-order.js --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/query-keys
+```
+
+The Contacts driver seeds 1,000/10,000 unlinked contacts with two identities
+each, tied newest timestamps/names and stable IDs. It alternates shallow/deep
+reads for both existing sorts, records aggregate selector plans with buffers,
+and writes from a second database client between pages to expose duplicate or
+skipped IDs. No human identity/profile is created. The query-key experiment
+uses the actual page-key factory and React Query, recording current serialized
+filter permutations and a sorted control; it does not claim those permutations
+occur at a particular frequency in current screens. Neither driver adopts a
+cursor migration or canonicalization automatically.
+
+For this run the dedicated database is `nessie_interface_perf_20261016_09`,
+API/admin ports are 6044/6045, and durable evidence belongs under
+`C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/` on the
+named execution host. Check resource availability before starting servers or
+heavy commands. Never migrate the shared development database.
+
+The source checkpoint has not passed runtime acceptance. The canonical Knowledge
+`teamOwnedOnly` filter is implemented in the query/route/provider owner. Its
+focused gates, signed spaces-route proof on the accepted central admission
+predecessor, rendered desktop/phone journeys, Contacts depth/mutation
+measurements and query-key order experiment remain required before completion.
+Controlled HTTP fixtures prove request budgets/rendering, not backend latency
+or SQL work. Record conditional decisions from measurements; do not replace
+other cursor families for uniformity.
+
+The server flag is derived from the admitted selected team and applied before
+both count and page selection, together with the existing readability
+predicate. It accepts no arbitrary team ID and preserves the provider's
+200-row maximum. A missing selected viewer team adds an impossible predicate,
+even for a bypass viewer. Ordinary discovery is unchanged when the flag is
+absent or false. Project, personal and internal agent scope filters remain
+intersections; the flag does not become a visibility grant.
+
+The exact route's final signed mocked-UOA proof must use the reviewed central
+selected-team admission predecessor: one fresh `/org/me` read per request,
+member/admin roles, two selected teams, removal/restoration, and no-team
+controls. A provider-only supplied-viewer fixture cannot close those criteria.

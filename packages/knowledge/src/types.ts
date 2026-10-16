@@ -12,6 +12,9 @@ import type {
   AgentCoreDocumentUpdateResult,
 } from './agent-core-types.js'
 import type { VersionIntent } from './version-collapse.js'
+import type { ListPagesInput, ListPageSummariesInput, ListRecentPagesInput, ListSpacesInput } from './listing-inputs.js'
+
+export type { ListPagesInput, ListPageSummariesInput, ListRecentPagesInput, ListSpacesInput } from './listing-inputs.js'
 
 export type {
   AgentCoreMigrationDraft,
@@ -241,43 +244,6 @@ export type KnowledgePageCursorPage<T> = {
   }
 }
 
-export type ListSpacesInput = {
-  /** Internal Finder split: agent homes have their own directory. */
-  agentOwnedOnly?: boolean
-  cursor?: string
-  direction?: 'forward' | 'backward'
-  /** Internal Finder split: ordinary shared folders must not be crowded out by agent homes. */
-  excludeAgentOwned?: boolean
-  // Personal spaces have their own stable doorway (My Docs) and are omitted
-  // from general/project navigation unless a picker explicitly asks for them.
-  includePersonal?: boolean
-  limit?: number
-  organizationId: string
-  projectId?: string
-  // When set (and not a bypass viewer), results are filtered to spaces the
-  // viewer is allowed to read.
-  viewer?: SpaceViewer
-}
-
-export type ListPagesInput = {
-  disclosureViewer?: import('@nessie/runtime').DisclosureViewer
-  organizationId: string
-  spaceId: string
-  includeArchived?: boolean
-}
-
-export type ListRecentPagesInput = {
-  disclosureViewer?: import('@nessie/runtime').DisclosureViewer
-  organizationId: string
-  // Required: this list is always "this project's recent documents".
-  projectId: string
-  // Defaults to 5, clamped to 20.
-  limit?: number
-  // When set (and not a bypass viewer), results are pre-filtered in SQL to
-  // spaces the viewer is allowed to read (mirrors canReadSpace).
-  viewer?: SpaceViewer
-}
-
 export type SearchPagesInput = {
   publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
@@ -491,9 +457,7 @@ export type KnowledgeProvider = {
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
-  listPageSummaries: (
-    input: import('./native-page-summaries.js').ListPageSummariesInput,
-  ) => Promise<KnowledgePageTreeNode[]>
+  listPageSummaries: (input: ListPageSummariesInput) => Promise<KnowledgePageTreeNode[]>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (

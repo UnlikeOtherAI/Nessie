@@ -81,10 +81,11 @@ export const listTaskSetItemsForActor = async (
     data.push(taskSetItemRecord(item))
   }
   return { data, meta: {
-    hasMore: backward ? cursor !== null : more,
+    hasMore: Boolean((backward ? cursor !== null : more) && page.length),
     nextCursor: (backward ? cursor !== null : more) && page.length ? String(page.at(-1)!.sequence) : null,
     prevCursor: (backward ? more : cursor !== null) && page.length ? String(page[0]!.sequence) : null,
-    total: set.totalItems,
+    // The stored progress total describes the whole set, not a status filter.
+    ...(options.status ? {} : { total: set.totalItems }),
   } }
 }
 

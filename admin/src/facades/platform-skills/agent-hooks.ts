@@ -3,9 +3,9 @@ import { ApiClientError } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
-  AgentSkillPolicyRecordSchema, PublishedSkillSummarySchema, PlatformSkillCategorySchema, CatalogSourceSchema,
+  AgentSkillPolicyRecordSchema, PublishedSkillSummarySchema, CatalogSourceSchema,
   CatalogClassificationSchema,
-  type AgentSkillPolicyInput, type AgentSkillPolicyRecord, type PublishedSkillSummary, type PlatformSkillCategoryRecord,
+  type AgentSkillPolicyInput, type AgentSkillPolicyRecord, type PublishedSkillSummary,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
@@ -13,6 +13,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from '../agents/keys'
 import { usePatchQueue } from '../../hooks/usePatchQueue'
 import { applySkillPatch, withPendingChoices, type SkillPolicyPatch } from './skill-choice'
+import { readSkillCategories } from './category-reads'
 
 const agentSkillsPath = (agentId: string) => `/api/agents/${encodeURIComponent(agentId)}/skills`
 
@@ -68,17 +69,7 @@ export const useAgentSkillCatalogue = (agentId: string, query?: string,
 export const useAgentSkillCategories = (agentId: string) => {
   const api = useApiClient()
   return useQuery({ queryKey: agentKeys.skillCategories(agentId),
-    queryFn: async () => {
-      const rows: PlatformSkillCategoryRecord[] = []
-      let cursor: string | undefined
-      do {
-        const page = await api.getPage(`${agentSkillsPath(agentId)}/categories?` + new URLSearchParams({ limit: '50',
-          ...(cursor ? { cursor } : {}) }), PlatformSkillCategorySchema.array())
-        rows.push(...page.data)
-        cursor = page.meta?.hasMore ? page.meta.nextCursor ?? undefined : undefined
-      } while (cursor)
-      return rows.sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))
-    } })
+    queryFn: () => readSkillCategories(api, `${agentSkillsPath(agentId)}/categories`) })
 }
 
 const ReaderSchema = z.object({ skillId: z.string(), name: z.string(), releaseId: z.string(), path: z.string(),
@@ -97,6 +88,7 @@ export const useAgentSkillDocument = (agentId: string, skillId: string | undefin
       while (offset !== null) {
         const next = await api.get(url + '?' + new URLSearchParams({ path, limit: '20000', offset: String(offset),
           releaseId: first.releaseId, versionId: first.versionId }), ReaderSchema)
+        if (next.nextOffset !== null && next.nextOffset <= offset) throw new Error('Incomplete skill document')
         body += next.body; offset = next.nextOffset
       }
       return { ...first, body, nextOffset: null }

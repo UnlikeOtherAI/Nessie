@@ -5,12 +5,14 @@ import { z } from 'zod'
 import {
   PlatformSkillPageSchema, PlatformSkillSchema, PlatformSkillVersionSchema, PlatformSkillCategorySchema,
     CatalogContentReviewSchema,
-  type PlatformSkill, type PlatformSkillPage, type PlatformSkillVersion, type PlatformSkillCategoryRecord,
+  type PlatformSkill, type PlatformSkillPage, type PlatformSkillVersion,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { usePagedList } from '../pagination/usePagedList'
 import { platformSkillKeys } from './keys'
+import { readSkillCategories } from './category-reads'
+import { createPageContinuation } from '../pagination/continuation'
 
 /** A live refusal revokes every retained route and removes private cached bodies. Reload rechecks authority. */
 const revoke = (queries: QueryClient, error: unknown) => {
@@ -39,17 +41,8 @@ export const usePlatformSkills = (enabled: boolean, category?: string, query?: s
 
 export const usePlatformSkillCategories = (enabled: boolean) => {
   const api = useApiClient()
-  const query = useQuery({ queryKey: platformSkillKeys.categories, enabled, gcTime: 0, queryFn: async () => {
-    const records: PlatformSkillCategoryRecord[] = []
-    let cursor: string | undefined
-    do {
-      const page = await api.getPage('/api/platform-skills/categories?' + new URLSearchParams({ limit: '50',
-        ...(cursor ? { cursor } : {}) }), PlatformSkillCategorySchema.array())
-      records.push(...page.data)
-      cursor = page.meta?.hasMore ? page.meta.nextCursor ?? undefined : undefined
-    } while (cursor)
-    return records.sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))
-  } })
+  const query = useQuery({ queryKey: platformSkillKeys.categories, enabled, gcTime: 0,
+    queryFn: () => readSkillCategories(api, '/api/platform-skills/categories') })
   return { items: query.data ?? [], query }
 }
 
@@ -75,6 +68,7 @@ export const usePlatformSkillPages = (id: string | undefined, enabled: boolean) 
   return useQuery({ enabled: enabled && Boolean(id), gcTime: 0, staleTime: 0,
     queryKey: platformSkillKeys.pages(id), queryFn: async () => {
       const result: PlatformSkillPage[] = []
+      const continuation = createPageContinuation()
       let cursor: string | undefined
       for (let page = 0; page < 4; page++) {
         const query = new URLSearchParams({ limit: '50', ...(cursor ? { cursor } : {}) })
@@ -82,9 +76,8 @@ export const usePlatformSkillPages = (id: string | undefined, enabled: boolean) 
           `${skillPath(id!)}/pages?${query}`, PlatformSkillPageSchema.array(),
         )
         result.push(...response.data)
-        if (!response.meta?.hasMore) return result
-        if (!response.meta.nextCursor) throw new Error('Missing document continuation')
-        cursor = response.meta.nextCursor
+        cursor = continuation(response.meta)
+        if (!cursor) return result
       }
       throw new Error('Skill tree exceeded its document limit')
     },

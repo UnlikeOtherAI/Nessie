@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { ApiResponse } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
+import { createPageContinuation } from '../pagination/continuation'
 import type { KnowledgePageRecord } from '../knowledge/hooks'
 import { SAVED_REPLY_LABEL } from './hooks'
 
@@ -60,13 +61,15 @@ export const importSavedReplies = async (
   rows: SourceReply[],
 ): Promise<SavedReplyImportResult> => {
   const existing = new Map<string, KnowledgePageRecord>()
-  let cursor: string | null = null
+  const continuation = createPageContinuation()
+  let cursor: string | undefined
   do {
     const params = new URLSearchParams({ includeArchived: 'true', limit: '200' })
     if (cursor) params.set('cursor', cursor)
     const response: ApiResponse<KnowledgePageRecord[]> = await api.getPage(
       `/api/knowledge-base/spaces/${spaceId}/pages?${params}`,
     )
+    cursor = continuation(response.meta)
     for (const page of response.data) {
       if (!page.labels.includes(SAVED_REPLY_LABEL)) continue
       const id = importedId(page)
@@ -75,7 +78,6 @@ export const importSavedReplies = async (
         existing.set(id, page)
       }
     }
-    cursor = response.meta?.nextCursor ?? null
   } while (cursor)
 
   const result: SavedReplyImportResult = { created: 0, updated: 0, unchanged: 0 }

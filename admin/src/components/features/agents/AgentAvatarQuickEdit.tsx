@@ -69,6 +69,7 @@ export const AgentAvatarQuickEdit = ({
   size = 'lg',
 }: AgentAvatarQuickEditProps) => {
   const { t } = useTranslation('agents')
+  const { t: commonT } = useTranslation('common')
   const displayName = agentDisplayName(agent, t)
   const { token } = useAuthSession()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -283,7 +284,7 @@ export const AgentAvatarQuickEdit = ({
 
           {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
           {!avatarContext && stored.isError ? <button className="admin-button admin-button-secondary"
-            onClick={() => void stored.refetch()} type="button">{t('retry', { ns: 'common' })}</button> : null}
+            onClick={() => void stored.refetch()} type="button">{commonT('retry')}</button> : null}
         </div>
 
         {hasCustom && !generated ? (

@@ -21,7 +21,7 @@ const prepareThreads = async (context, rows) => {
   await context.route('**/api/**', async (route, request) => {
     const url = new URL(request.url())
     const json = (data, meta) => route.fulfill({ json: { data, ...(meta ? { meta } : {}) } })
-    if (url.pathname === '/api/threads/activity') return json({ items: items.map(({ history, ...item }) => item),
+    if (url.pathname === '/api/threads/activity') return json({ items: items.map(({ history: _history, ...item }) => item),
       unreadTotal: rows, hasMore: false }, { hasMore: false, nextCursor: null, prevCursor: null, total: rows })
     if (url.pathname === '/api/threads/activity/summary') return json({ unreadTotal: rows })
     if (url.pathname === '/api/direct-messages/unread/summary') return json({ unreadTotal: 0 })

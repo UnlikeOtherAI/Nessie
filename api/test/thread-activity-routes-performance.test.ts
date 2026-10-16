@@ -178,14 +178,31 @@ databaseTest('real UOA admission and disclosure share a request proof and rechec
       privateKeyPem }, identity, transport, escaped), UoaOrgMeRequestScopeError)
   }
   selectedTeamHeld = false
-  assert.equal((await get('/api/threads/activity/summary')).statusCode, 403,
-    'the next request observes UOA team retirement despite retained local membership rows')
+  for (const url of ['/api/threads/activity?limit=25', '/api/threads/activity/summary',
+    '/api/direct-messages/unread/summary']) {
+    const before = calls
+    const retired = await get(url)
+    assert.equal(retired.statusCode, 200, retired.body)
+    assert.equal(calls, before + 1, 'each next request rechecks the retired team with one live signed read')
+    assert.deepEqual(retired.json().data, url.includes('?') ? { items: [], unreadTotal: 0 } : { unreadTotal: 0 })
+    if (url.includes('?')) assert.equal(retired.json().meta.hasMore, false)
+    assert.equal(retired.body.includes('Reply '), false)
+    assert.equal(retired.body.includes('Root '), false)
+    for (const rootId of fixture.rootIds) assert.equal(retired.body.includes(rootId), false)
+  }
   selectedTeamHeld = true
+  const beforeRestored = calls
+  const restored = await get('/api/threads/activity?limit=25')
+  assert.equal(restored.statusCode, 200, restored.body)
+  assert.equal(calls, beforeRestored + 1)
+  assert.ok(restored.json().data.items.length > 0)
   const switched = issueSessionToken({ ...claims, team: fixture.teams[1]!.id,
     uoaIdentity: { ...identity, teamId: otherTeam } }, secret, 60, session.sessionId)
   const sibling = await get('/api/threads/activity?limit=25', switched.token)
   assert.equal(sibling.statusCode, 200, sibling.body)
   assert.equal(sibling.json().data.items.length, 2)
   revoked = true
+  const beforeRevoked = calls
   assert.equal((await get('/api/direct-messages/unread/summary')).statusCode, 403)
+  assert.equal(calls, beforeRevoked + 1)
 })
