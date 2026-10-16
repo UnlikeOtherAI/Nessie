@@ -29,6 +29,7 @@ test('team GET mapping decorates live UOA labels, preserves null, and adds deplo
         createdAt: '2026-10-16T12:00:00.000Z',
         externallyManaged: true,
       }),
+      externalTeamId: 'uoa-private-team-reference',
       memberCount: 3,
     },
     {
