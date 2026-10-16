@@ -53,3 +53,55 @@ for (const changeTeam of [true, false]) {
     }
   })
 }
+
+
+test('startup retirement removes only the current credential scope read snapshot', async () => {
+  const { retireSessionReadSnapshot } = await import('../src/providers/read-cache-policy')
+  const { READ_CACHE_KEY } = await import('../src/lib/read-query-cache')
+  const { scopedContentStorageKey, teamContentKey } = await import('../src/lib/team-content-context')
+  const key = (scope: typeof identity, name = READ_CACHE_KEY) =>
+    scopedContentStorageKey(name, { key: teamContentKey(scope) })!
+  const token = `header.${Buffer.from(JSON.stringify({ sub: 'person', org: 'org', team: 'B' }))
+    .toString('base64url')}.signature`
+  const victim = key(identity)
+  const preserved = [
+    key({ ...identity, apiOrigin: 'https://other.test' }),
+    key({ ...identity, userId: 'someone-else' }),
+    key({ ...identity, organizationId: 'other-org' }),
+    key({ ...identity, teamId: 'A' }),
+    key(identity, 'draft-recovery'), 'nessie.token', 'source-refresh-credential',
+  ]
+  const values = new Map([victim, ...preserved].map((entry) => [entry, 'retained']))
+  const storage = () => ({ removeItem: (entry: string) => { values.delete(entry) } })
+  retireSessionReadSnapshot(storage, `${identity.apiOrigin}/`, token, 'new-A-token')
+  assert.equal(values.has(victim), true, 'a stale refusal cannot clear the replacement session')
+  for (const malformed of ['opaque', 'a.not-json.c', 'a.e30.c']) {
+    retireSessionReadSnapshot(storage, identity.apiOrigin, malformed, malformed)
+    assert.equal(values.has(victim), true)
+  }
+  retireSessionReadSnapshot(storage, `${identity.apiOrigin}/`, token, token)
+  assert.equal(values.has(victim), false)
+  assert.deepEqual([...values.keys()], preserved)
+  assert.doesNotThrow(() => retireSessionReadSnapshot(() => { throw new Error('blocked storage') },
+    identity.apiOrigin, token, token))
+})
+
+test('retirement fences pending work even before any content context was admitted', async () => {
+  const { isCurrentTeamContent, runInTeamContent } = await import('../src/lib/team-content-context')
+  retireTeamContent()
+  const initial = readTeamContentContext()
+  assert.equal(initial.key, null)
+  let finish!: () => void
+  const pending = runInTeamContent(initial, () => new Promise<void>((resolve) => { finish = resolve }))
+  const rejected = assert.rejects(pending, { name: 'AbortError' })
+  retireTeamContent()
+  const next = readTeamContentContext()
+  assert.equal(initial.signal.aborted, true)
+  assert.equal(isCurrentTeamContent(initial), false)
+  assert.notEqual(initial.generation, next.generation)
+  finish()
+  await rejected
+  retireTeamContent()
+  assert.equal(next.signal.aborted, true)
+  assert.equal(readTeamContentContext().key, null)
+})
