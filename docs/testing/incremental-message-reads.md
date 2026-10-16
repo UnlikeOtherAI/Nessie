@@ -51,6 +51,18 @@ preserve the old body as a successful cache result. Transient failures preserve
 the existing content and retry through the scoped owner. In every branch a
 retired generation is prevented from writing into the replacement context.
 
+Pending inbox body reads are part of the affected set even when their initial
+data is undefined or their cached page lacks the target: response membership is
+unknown until that read finishes. An accepted restriction, deletion or permanent
+refusal cancels those exact fetching/paused Query instances through the existing
+read-cancellation owner and schedules one coalesced owning projection refresh.
+Known affected previews are cleared; cached pages without affected rows remain
+visible while their unsafe pending response is replaced. Unknown-coverage and
+retry-limit reconciliation also cancels pending inbox body reads before their
+owning refresh. The compact attention summary is excluded. Neither an earlier
+pending response nor a removed query's deferred retry can restore a body into
+the current/replacement query.
+
 All message/history/detail data remains memory-only under the existing
 `read-cache-policy`; this change adds no disk-eligible family. Explicit unsent
 draft behavior is unchanged. Bodies do not enter lifecycle events.
@@ -95,7 +107,8 @@ for known lifecycle events and client mutations, never all `stream.done` events.
 Proposed focused Turbo gate inputs (registration belongs to the integration owner):
 
 - Admin unit: `test/thread-message-updates.test.ts`,
-  `test/thread-message-update-races.test.ts`, existing
+  `test/thread-message-update-races.test.ts`,
+  `test/thread-message-update-previews.test.ts`, existing
   `test/thread-reaction-updates.test.ts`, `test/thread-message-history.test.ts`,
   `test/sent-message-cache.test.ts` and query-key invariants.
 - API PostgreSQL/HTTP: `test/thread-message-incremental-read.test.ts`, existing
@@ -128,6 +141,12 @@ history/detail queries, and event/mutation v2 while the reply's root read is
 held. They require a fresh targeted follow-up and preserve all loaded cursors.
 Continuous competing reads assert bounded work and scoped recovery; a deferred
 retry cannot invalidate a replacement query merely because its key is the same.
+The preview regressions hold initial and nonmatching-page refetches for both
+current page envelopes and legacy infinite data across restricted success,
+403 and 404. They release the earlier readable response after retirement and
+require zero body revival with one owning recovery. Replacement-query cases
+require a fresh target receipt before cancellation, then bounded recovery;
+the separate summary remains in flight throughout.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance -- --ticket PERF-08` harness:
@@ -144,7 +163,7 @@ not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
 Source implementation and regression/evaluation modules are prepared. The shared
 heavy lane has not yet been granted: no install, compiler, package test,
 PostgreSQL migration/evaluation, dev server or browser was run for this tranche.
-Minis source checks passed: ESLint on all 19 changed/new TypeScript files
+Minis source checks passed: ESLint on all 20 changed/new TypeScript files
 (zero errors/warnings), Node syntax checks on those files and the local rendered
 scenario, layer/admin-layer checks, test discovery, Markdown structure,
 seven-locale translation lint and `git diff --check`. ESLint used the primary

@@ -26,7 +26,7 @@ export const restartThreadReadsAfterBurst = (client: QueryClient, queries: Query
 
 /** Keep current optimistic data rather than rolling back to a pre-fetch snapshot. */
 export const cancelThreadReads = async (queries: Query[]): Promise<void> => {
-  await Promise.all(queries.filter((query) => query.state.fetchStatus === 'fetching').map((query) => {
+  await Promise.all(queries.filter((query) => query.state.fetchStatus !== 'idle').map((query) => {
     const cancelled = query.cancel({ revert: false, silent: true })
     query.setState({ fetchStatus: 'idle' })
     return cancelled

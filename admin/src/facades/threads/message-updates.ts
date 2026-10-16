@@ -61,8 +61,13 @@ export const hasCachedThreadMessage = (client: QueryClient, threadId: string, me
   messageQueries(client, threadId).some((query) => rowsOf(query).some((row) => row.id === messageId))
 
 /** A standing grant or unknown writer can affect more than one named row. */
-export const reconcileThreadMessages = (client: QueryClient, threadId: string): void =>
-  restartThreadReadsAfterBurst(client, messageQueries(client, threadId))
+export const reconcileThreadMessages = (client: QueryClient, threadId: string): void => {
+  // A pending inbox response has unknown membership. Its earlier body snapshot
+  // cannot outlive reconciliation merely because its cached page lacks this row.
+  const previews = activityBodyReads(client).filter((query) => query.state.fetchStatus !== 'idle')
+  void cancelThreadReads(previews)
+  restartThreadReadsAfterBurst(client, [...messageQueries(client, threadId), ...previews])
+}
 
 /** A newer local write must settle before any earlier entitled read can publish. */
 export const runThreadMessageMutation = async <T>(
@@ -100,14 +105,17 @@ const previewQueryContains = (query: Query, threadId: string, messageId: string 
   return previewContains(data, threadId, messageId) || previewContains(data?.data, threadId, messageId)
     || data?.pages?.some((page) => previewContains(page, threadId, messageId)) === true
 }
+const activityBodyReads = (client: QueryClient): Query[] =>
+  client.getQueryCache().findAll({ queryKey: threadKeys.activityRoot }).filter((query) =>
+    query.queryKey[2] !== threadKeys.activitySummary[2])
 
 const affectedReads = (client: QueryClient, threadId: string, messageId: string | null): Query[] => {
   const messageReads = messageQueries(client, threadId).filter((query) => messageId === null
     || rowsOf(query).some((row) => row.id === messageId)
     || query.queryHash === hashKey(threadKeys.message(threadId, messageId))
     || query.queryHash === hashKey(threadKeys.repliesOf(threadId, messageId)))
-  const previews = client.getQueryCache().findAll({ queryKey: threadKeys.activityRoot }).filter((query) =>
-    previewQueryContains(query, threadId, messageId))
+  const previews = activityBodyReads(client).filter((query) => query.state.fetchStatus !== 'idle'
+    || previewQueryContains(query, threadId, messageId))
   return [...messageReads, ...previews]
 }
 const captureReads = (queries: Query[]): ReadFence[] => queries.map((query) => ({
@@ -125,13 +133,17 @@ const isCurrentReadSet = (client: QueryClient, fences: ReadFence[], queries: Que
     current.has(fence.query) && isCurrentRead(client, fence))
 }
 
-const reconcileWithheldPreviews = (client: QueryClient, threadId: string, fences: ReadFence[]): void => {
+const reconcileWithheldPreviews = (
+  client: QueryClient, threadId: string, messageId: string | null, fences: ReadFence[],
+): void => {
   const queries: Query[] = []
   for (const fence of fences) {
     const { query } = fence
     if (query.queryKey[1] === threadId || !isCurrentRead(client, fence)) continue
-    void query.cancel({ revert: false, silent: true })
-    query.setState({ data: undefined, dataUpdatedAt: 0, status: 'pending', fetchStatus: 'idle', error: null })
+    void cancelThreadReads([query])
+    if (previewQueryContains(query, threadId, messageId)) {
+      query.setState({ data: undefined, dataUpdatedAt: 0, status: 'pending', fetchStatus: 'idle', error: null })
+    }
     queries.push(query)
   }
   restartThreadReadsAfterBurst(client, queries)
@@ -144,8 +156,8 @@ const retireMessage = (
   const detailKey = threadKeys.message(threadId, messageId)
   for (const fence of fences) {
     const { query } = fence
-    if (!isCurrentRead(client, fence)) continue
-    if (query.queryKey[1] !== threadId || threadRefused || hashKey(query.queryKey) === hashKey(detailKey)
+    if (query.queryKey[1] !== threadId || !isCurrentRead(client, fence)) continue
+    if (threadRefused || hashKey(query.queryKey) === hashKey(detailKey)
       || hashKey(query.queryKey) === hashKey(threadKeys.repliesOf(threadId, messageId))) {
       refuseQuery(query, error)
     } else if (query.queryKey[2] !== detailKey[2]) {
@@ -153,6 +165,7 @@ const retireMessage = (
         replaceThreadMessageInPages(current, messageId, null))
     }
   }
+  reconcileWithheldPreviews(client, threadId, threadRefused ? null : messageId, fences)
 }
 
 /**
@@ -185,7 +198,7 @@ export const refreshThreadMessage = (
       if (!current()) return
       queries = messageQueries(client, threadId)
       if (!hasCachedThreadMessage(client, threadId, messageId)) {
-        restartThreadReadsAfterBurst(client, queries)
+        reconcileThreadMessages(client, threadId)
         return
       }
       const revision = state.revision
@@ -227,7 +240,9 @@ export const refreshThreadMessage = (
               replaceThreadMessageInPages(data, messageId, message))
           }
         }
-        if (message.restricted || message.deletedAt) reconcileWithheldPreviews(client, threadId, targetReads)
+        if (message.restricted || message.deletedAt) {
+          reconcileWithheldPreviews(client, threadId, messageId, targetReads)
+        }
         if (refreshRoot && message.rootMessageId && hasCachedThreadMessage(client, threadId, message.rootMessageId)) {
           await refreshThreadMessage(client, apiClient, threadId, message.rootMessageId, current, false)
         }
