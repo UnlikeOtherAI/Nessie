@@ -111,13 +111,14 @@
       "optional": "Facultatif",
       "required": "Obligatoire"
     },
-    "emailHelp": "Un visiteur qui donne son e-mail devient une personne dans les Fiches, avec la conversation dans son historique.",
     "consent": "Demander aux visiteurs d’accepter vos conditions",
     "consentHelp": "Ils cochent une case avant l’envoi de leur premier message.",
     "consentText": "La phrase",
     "consentUrl": "Lien vers les conditions",
     "consentUrlHelp": "Facultatif. Affiché sous la forme « Les lire ».",
-    "consentUrlInvalid": "Saisissez une adresse complète commençant par https://."
+    "consentUrlInvalid": "Saisissez une adresse complète commençant par https://.",
+    "emailHelpAs": "Un visiteur qui donne son e-mail est ajouté aux Fiches au nom de {{name}}, avec la conversation dans son historique.",
+    "emailHelpNoIdentity": "Son e-mail arrive avec la conversation dans la boîte de réception."
   },
   "answers": {
     "title": "Qui répond",
