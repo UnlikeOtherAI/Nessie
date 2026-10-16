@@ -9,7 +9,7 @@ import {
 import { readAgentMessageNoticeForMessage, buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { channelRoomTeamId } from '@nessie/db'
-import { resolveLocalUserIdsByUoaSub } from '@nessie/team-admin'
+import { listLiveTeamPeopleWithNames, resolveLocalUserIdsByUoaSub } from '@nessie/team-admin'
 import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
@@ -97,7 +97,7 @@ type PushMessage = {
   agent: { name: string } | null
   basisScopes: BasisScopeRow[]
   disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
-  user: { displayName: string } | null
+  user: { id: string } | null
 }
 
 // Message text is Markdown; a notification shows it raw, so it is shown as
@@ -234,7 +234,7 @@ export const handlePushDispatch = async (
       agent: { select: { name: true } },
       basisScopes: { select: { scopeId: true, scopeType: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      user: { select: { displayName: true } },
+      user: { select: { id: true } },
     },
   })
   if (!replyMessage || replyMessage.deletedAt) {
@@ -272,10 +272,15 @@ export const handlePushDispatch = async (
   // agent's home, a DM with a person — is just its name, mention or not.
   const direct = channel?.type === 'dm'
   const roomSubtitle = direct ? channelLabel : `# ${channelLabel}`
+  const authorDisplayName = replyMessage.user && audienceTeamId
+    ? (await listLiveTeamPeopleWithNames(deps.prisma, {
+      organizationId: payload.organizationId,
+      teamId: audienceTeamId,
+      userId: unmutedRecipientIds[0],
+    })).find((person) => person.userId === replyMessage.user?.id)?.displayName ?? null
+    : null
   const authorName = replyMessage.agent?.name
-    ?? payload.authorName
-    ?? replyMessage?.user?.displayName
-    ?? 'Nessie'
+    ?? (replyMessage.user ? authorDisplayName ?? 'Someone' : payload.authorName ?? 'Nessie')
   // A mention keeps its framing — and its preference class — when its content
   // is withheld: the framing says who it is for, never what it says, and the
   // recipient set above already holds only people the message addresses.

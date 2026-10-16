@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { resolveStoredUoaSessionIdentity } from '@nessie/runtime'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import {
@@ -8,11 +9,13 @@ import {
 
 export type LiveTeamPerson = { userId: string }
 export type LiveTeamPersonWithName = LiveTeamPerson & { displayName: string | null }
+export type LiveTeamPeoplePrisma = Pick<PrismaClient,
+  'organization' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>
 
 /** Current exact-team roster and display names, never a durable profile projection. */
 export const listLiveTeamPeopleWithNames = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
+  prisma: LiveTeamPeoplePrisma,
+  input: { organizationId: string; teamId: string; userId?: string; uoaIdentity?: UoaSessionIdentity },
   deps: UoaRosterDeps = {},
 ): Promise<LiveTeamPersonWithName[]> => {
   const team = await prisma.team.findFirst({
@@ -35,7 +38,17 @@ export const listLiveTeamPeopleWithNames = async (
     throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI team binding.')
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
-  const subjectDeps = withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
+  const uoaIdentity = input.uoaIdentity ?? (input.userId
+    ? await resolveStoredUoaSessionIdentity(prisma, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      externalTeamId: team.externalTeamId,
+    })
+    : null)
+  if (!uoaIdentity) {
+    throw new UoaRosterIdentityError('A current UnlikeOtherAI team identity is required to read this team roster.')
+  }
+  const subjectDeps = withUoaRosterSubjectAssertion(rosterTeam, uoaIdentity, deps)
   const people: TeamMemberRecord[] = []
   const cursors = new Set<string>()
   let cursor: string | undefined
@@ -66,7 +79,7 @@ export const listLiveTeamPeopleWithNames = async (
 
 /** Current exact-team recipients, never a durable membership projection. */
 export const listLiveTeamPeople = async (
-  prisma: PrismaClient,
+  prisma: LiveTeamPeoplePrisma,
   input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
   deps: UoaRosterDeps = {},
 ): Promise<LiveTeamPerson[]> => (await listLiveTeamPeopleWithNames(prisma, input, deps))

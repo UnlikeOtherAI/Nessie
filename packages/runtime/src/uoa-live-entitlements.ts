@@ -61,6 +61,41 @@ export type ResolveLiveEntitlementsInput = {
   userId: string
 }
 
+/** Current caller identity for one bound organization and optionally one team. */
+export const resolveStoredUoaSessionIdentity = async (
+  prisma: Pick<PrismaClient, 'organization' | 'productAccountLink'>,
+  input: { organizationId: string; userId: string; externalTeamId?: string },
+): Promise<UoaSessionIdentity | null> => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId },
+    select: { externalOrgId: true },
+  })
+  if (!organization?.externalOrgId) return null
+  const link = await prisma.productAccountLink.findUnique({
+    where: { organizationId_userId_productSlug: {
+      organizationId: input.organizationId,
+      productSlug: NESSIE_PRODUCT_SLUG,
+      userId: input.userId,
+    } },
+    select: {
+      activeOrgId: true,
+      activeTeamId: true,
+      status: true,
+      uoaSub: true,
+      uoaTokenVersion: true,
+    },
+  })
+  if (link?.status !== 'linked' || link.activeOrgId !== organization.externalOrgId
+    || !link.activeTeamId || (input.externalTeamId && link.activeTeamId !== input.externalTeamId)
+    || !link.uoaSub || link.uoaTokenVersion === null) return null
+  return {
+    organizationId: link.activeOrgId,
+    teamId: link.activeTeamId,
+    subject: link.uoaSub,
+    tokenVersion: link.uoaTokenVersion,
+  }
+}
+
 export type ResolveLiveEntitlementsDeps = UoaOrgRequestDeps & {
   settings?: UoaDelegatedIdentitySettings | null
   uoaConfigured?: boolean

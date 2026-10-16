@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  listLiveTeamPeopleWithNames,
   issueCallActionToken,
 } from '@nessie/team-admin'
 import type {
@@ -28,6 +29,7 @@ const CALL_PUSH_CATEGORY = 'incoming-calls'
 export type CallRingDispatchPrisma = PushDeliveryPrisma & Pick<
   PrismaClient,
   'call' | 'channelMember' | 'team' | 'teamMember' | 'organization' | 'organizationMember'
+  | 'organizationPrincipal'
   | 'productAccountLink' | 'user'
 >
 
@@ -72,7 +74,7 @@ const loadCallPushContext = async (
       meetingUri: true,
       revision: true,
       ringExpiresAt: true,
-      startedBy: { select: { displayName: true } },
+      startedBy: { select: { id: true } },
       status: true,
     },
   })
@@ -92,6 +94,11 @@ const loadCallPushContext = async (
     prisma.user.findUnique({ where: { id: input.userId }, select: { preferences: true } }),
   ])
   if (!teamEntitlement || !channelMembership || !user) return null
+  const [starter] = await listLiveTeamPeopleWithNames(prisma, {
+    organizationId: call.channel.organizationId,
+    teamId: channelRoomTeamId(call.channel),
+    userId: input.userId,
+  }).then((people) => people.filter((person) => person.userId === call.startedBy.id))
 
   return {
     callId: call.id,
@@ -101,7 +108,7 @@ const loadCallPushContext = async (
     organizationId: call.channel.organizationId,
     revision: call.revision,
     ringExpiresAt: call.ringExpiresAt,
-    startedByDisplayName: call.startedBy.displayName,
+    startedByDisplayName: starter?.displayName ?? 'Someone',
     status: call.status,
     inviteState: invite.state,
     userId: input.userId,

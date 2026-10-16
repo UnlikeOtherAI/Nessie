@@ -7,6 +7,7 @@ import {
   hasLiveTeamEntitlement,
   resolveLiveEntitlementDecision,
   resolveLiveEntitlements,
+  resolveStoredUoaSessionIdentity,
   UoaEntitlementAuthorizationError,
   type UoaLiveEntitlementsPrisma,
 } from '../src/uoa-live-entitlements.js'
@@ -108,6 +109,18 @@ test('an intentional background recheck uses its exact stable link and fresh res
 
   assert.equal(resolved.kind, 'uoa')
   assert.deepEqual(resolved.kind === 'uoa' ? resolved.teamIds : [], ['team-a'])
+})
+
+test('a stored background identity is bound to its organization and selected team', async () => {
+  assert.deepEqual(await resolveStoredUoaSessionIdentity(prisma(), {
+    organizationId: 'local-org', userId: 'user-1', externalTeamId: 'uoa-team-a',
+  }), identity)
+  assert.equal(await resolveStoredUoaSessionIdentity(prisma(), {
+    organizationId: 'local-org', userId: 'user-1', externalTeamId: 'another-team',
+  }), null)
+  assert.equal(await resolveStoredUoaSessionIdentity(prisma({ link: { status: 'revoked' } }), {
+    organizationId: 'local-org', userId: 'user-1', externalTeamId: 'uoa-team-a',
+  }), null)
 })
 
 test('an unbound organization is local only when the deployment has no UOA mode', async () => {

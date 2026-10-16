@@ -2,7 +2,14 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
-import { hasLiveTeamEntitlement, resolveDisclosureViewer, resolveLiveEntitlementDecision, resolveLiveEntitlements } from '@nessie/runtime'
+import {
+  hasLiveTeamEntitlement,
+  resolveDisclosureViewer,
+  resolveLiveEntitlementDecision,
+  resolveLiveEntitlements,
+  UoaEntitlementAuthorizationError,
+} from '@nessie/runtime'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -20,6 +27,7 @@ import {
 export type AttentionDispatchPrisma = PushDeliveryPrisma & PushBadgePrisma & Pick<
   PrismaClient,
   | 'agent' | 'knowledgePageVersion' | 'organization' | 'organizationMember'
+  | 'organizationPrincipal'
   | 'productAccountLink' | 'projectMember' | 'team' | 'teamMember' | 'userAlert'
 >
 
@@ -41,10 +49,10 @@ const hasCurrentOrganizationEntitlement = async (
   organizationId: string,
   userId: string,
 ): Promise<boolean> => {
-  const decision = await resolveLiveEntitlementDecision(prisma as unknown as PrismaClient, {
+  const decision = await resolveLiveEntitlementDecision(prisma, {
     allowStoredIdentity: true, organizationId, userId,
   })
-  if (decision.status === 'unavailable') throw new Error('UOA unavailable for attention recipient')
+  if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
   return decision.status === 'allowed'
 }
 
@@ -56,6 +64,21 @@ const hasCurrentTeamEntitlement = async (
 ): Promise<boolean> => {
   if (!teamId) return false
   return hasLiveTeamEntitlement(prisma, { organizationId, teamId, userId })
+}
+
+const currentTeamPersonNames = async (
+  prisma: AttentionDispatchPrisma,
+  input: { organizationId: string; teamId: string; readerUserId: string; personUserIds: Array<string | null> },
+): Promise<Map<string, string | null>> => {
+  const people = await listLiveTeamPeopleWithNames(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.readerUserId,
+  })
+  const requestedIds = new Set(input.personUserIds.filter((id): id is string => Boolean(id)))
+  return new Map(people
+    .filter((person) => requestedIds.has(person.userId))
+    .map((person) => [person.userId, person.displayName]))
 }
 
 const resolveAttention = async (
@@ -80,13 +103,13 @@ const resolveAttention = async (
   const alert = await prisma.userAlert.findFirst({
     where: { id: payload.alertId, readAt: null },
     include: {
-      actorUser: { select: { displayName: true } },
+      actorUser: { select: { id: true } },
       call: {
         select: {
           channel: { select: { id: true, label: true, teamId: true,
             project: { select: { teamId: true } } } },
           id: true,
-          startedBy: { select: { displayName: true } },
+          startedBy: { select: { id: true } },
         },
       },
       knowledgePage: {
@@ -108,14 +131,20 @@ const resolveAttention = async (
   if (alert.kind === 'task_assigned') {
     if (!alert.task || !alert.task.projectId || alert.task.assigneeUserId !== alert.userId
       || alert.task.archivedAt || TERMINAL_TASK_STATUSES.has(alert.task.status)) return null
-    if (!await hasCurrentTeamEntitlement(prisma, alert.organizationId,
-      alert.task.project.teamId, alert.userId)) return null
+    const teamId = alert.task.project.teamId
+    if (!teamId || !await hasCurrentTeamEntitlement(prisma, alert.organizationId, teamId, alert.userId)) return null
     const projectMembership = await prisma.projectMember.findFirst({
       where: { projectId: alert.task.projectId, userId: alert.userId },
       select: { id: true },
     })
     if (!projectMembership) return null
-    const assigner = alert.actorUser?.displayName ?? 'Someone'
+    const names = await currentTeamPersonNames(prisma, {
+      organizationId: alert.organizationId,
+      teamId,
+      readerUserId: alert.userId,
+      personUserIds: [alert.actorUser?.id ?? null],
+    })
+    const assigner = (alert.actorUser?.id ? names.get(alert.actorUser.id) : null) ?? 'Someone'
     const copyValues: Record<string, string | number> = { actor: assigner }
     if (alert.task.title) copyValues.title = alert.task.title
     return {
@@ -178,7 +207,13 @@ const resolveAttention = async (
       memberUserIds: page.space.members.flatMap((member) => member.userId ? [member.userId] : []),
     }, viewer)
     if (!readable || !versions.every((version) => canReadKnowledgePageVersion(version, disclosureViewer))) return null
-    const publisher = alert.actorUser?.displayName ?? 'Someone'
+    const names = await currentTeamPersonNames(prisma, {
+      organizationId: alert.organizationId,
+      teamId,
+      readerUserId: alert.userId,
+      personUserIds: [alert.actorUser?.id ?? null],
+    })
+    const publisher = (alert.actorUser?.id ? names.get(alert.actorUser.id) : null) ?? 'Someone'
     const projectDestination = projectMembership
       ? `/projects/${page.projectId}/docs?spaceId=${page.spaceId}&pageId=${page.id}`
       : `/knowledge-base?spaceId=${page.spaceId}&pageId=${page.id}`
@@ -202,11 +237,19 @@ const resolveAttention = async (
     if (!call || !alert.channelId || !alert.threadId) return null
     if (!await hasCurrentTeamEntitlement(prisma, alert.organizationId,
       call.channel.project?.teamId ?? call.channel.teamId, alert.userId)) return null
+    const teamId = call.channel.project?.teamId ?? call.channel.teamId
+    const names = teamId ? await currentTeamPersonNames(prisma, {
+      organizationId: alert.organizationId,
+      teamId,
+      readerUserId: alert.userId,
+      personUserIds: [call.startedBy.id],
+    }) : new Map<string, string | null>()
+    const caller = names.get(call.startedBy.id) ?? 'Someone'
     return {
       alert,
-      body: `${call.startedBy.displayName} called in ${call.channel.label}`,
+      body: `${caller} called in ${call.channel.label}`,
       bodyCopyKey: 'missedCallBody',
-      copyValues: { actor: call.startedBy.displayName, channel: call.channel.label },
+      copyValues: { actor: caller, channel: call.channel.label },
       collapseId: `call:${call.id}`,
       preferences: alert.user.preferences,
       preferenceKind: 'incomingCalls',

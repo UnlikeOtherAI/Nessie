@@ -8,7 +8,7 @@ import {
   resolveMessageMentions,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { listLiveTeamPeopleWithNames, UoaRosterIdentityError } from '@nessie/team-admin'
 import {
   parseAgentId,
   parseChannelId,
@@ -146,7 +146,7 @@ export const createMessageMentionAlerts = async (
     const [members, channel] = await Promise.all([
       deps.prisma.channelMember.findMany({
         where: { channelId: input.channelId },
-        select: { user: { select: { id: true, displayName: true } } },
+        select: { user: { select: { id: true } } },
       }),
       deps.prisma.channel.findUnique({
         where: { id: input.channelId },
@@ -155,10 +155,15 @@ export const createMessageMentionAlerts = async (
           organization: { select: { externalOrgId: true } } },
       }),
     ])
-    const teamPeople = channel && (input.uoaIdentity || !channel.organization.externalOrgId)
+    if (channel?.organization.externalOrgId && input.durableEventKey
+      && !input.uoaIdentity && !input.actorUserId) {
+      throw new UoaRosterIdentityError('Durable mention resolution has no live UOA principal.')
+    }
+    const teamPeople = channel && (input.uoaIdentity || input.actorUserId || !channel.organization.externalOrgId)
       ? await listLiveTeamPeopleWithNames(deps.prisma, {
         organizationId: input.organizationId,
         teamId: channelRoomTeamId(channel),
+        ...(input.actorUserId ? { userId: input.actorUserId } : {}),
         ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
       })
       : []
