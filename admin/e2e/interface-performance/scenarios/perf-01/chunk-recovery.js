@@ -8,6 +8,7 @@ import { launchBrowser } from '../../../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../../../navigation/lib/config.mjs'
 import { anonymous, go, picker } from './startup.mjs'
 import { prepareTicketFixture } from './tickets.mjs'
+import { dashboardRoom, scenarios as dashboardScenarios } from './dashboard-canvas.mjs'
 
 const { values } = parseArgs({ options: { evidence: { type: 'string' }, 'base-url': { type: 'string' },
   'product-revision': { type: 'string' } } })
@@ -47,15 +48,17 @@ try {
   assert.ok(localePath, 'The selected nondefault language has a production chunk')
   await discovery.close()
 
-  for (const kind of ['locale', 'ticket', 'editor']) for (const persistent of [false, true]) {
+  for (const kind of ['locale', 'ticket', 'editor', 'dashboard']) for (const persistent of [false, true]) {
     const id = `${kind}-${persistent ? 'persistent' : 'recovered'}`
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-GB' })
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     if (kind === 'locale') await anonymous(context, { language: 'cs' })
+    else if (kind === 'dashboard') await dashboardScenarios[0].prepare({ context, page })
     else await prepareTicketFixture({ context, page })
     const pattern = kind === 'locale' ? new RegExp(`${localePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
-      : kind === 'ticket' ? /\/assets\/TaskDialog-[^/]+\.js$/ : /\/assets\/MarkdownEditor-[^/]+\.js$/
+      : kind === 'ticket' ? /\/assets\/TaskDialog-[^/]+\.js$/
+        : kind === 'dashboard' ? /\/assets\/DashboardCanvas-[^/]+\.js$/ : /\/assets\/MarkdownEditor-[^/]+\.js$/
     let requests = 0
     let documents = 0
     page.on('domcontentloaded', () => { documents += 1 })
@@ -66,8 +69,8 @@ try {
         : route.continue()
     })
     try {
-      await go(page, baseURL, kind === 'locale' ? '/login' : room)
-      if (kind !== 'locale') {
+      await go(page, baseURL, kind === 'locale' ? '/login' : kind === 'dashboard' ? `/channels/${dashboardRoom.id}` : room)
+      if (kind !== 'locale' && kind !== 'dashboard') {
         await card(page).waitFor()
         if (kind === 'editor') await ticketReady(page)
         else await card(page).click()
@@ -82,6 +85,9 @@ try {
         await page.waitForFunction((language) => document.documentElement.lang === language, expected)
         assert.equal(await picker(page).inputValue(), expected)
         assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
+      } else if (kind === 'dashboard') {
+        if (persistent) await page.getByRole('heading', { name: 'Nessie has been updated', exact: true }).waitFor()
+        else await page.getByTestId('dashboard-presentation-preview').getByText('Delivered tickets', { exact: true }).waitFor()
       } else {
         if (kind === 'editor') {
           await ticketReady(page)

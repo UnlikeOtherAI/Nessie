@@ -102,7 +102,7 @@ console filter. The public empty-account response follows the actual API.
 Signed-out readiness includes the actual startup cookie-restoration response;
 the visible language picker alone can precede that request's completion.
 
-The production-only missing-chunk check covers language, ticket and editor
+The production-only missing-chunk check covers language, ticket, editor and canvas
 imports with a first missing asset and a persistently missing asset:
 
 ```powershell
@@ -196,3 +196,12 @@ SHA256 is `C5D4A31E4F51FA89FA1175585AE1A595E5B422A34B3D677C647B1C76687BFFCA`.
 This calibrates recovery assertions on the older candidate, not runtime
 acceptance of the later row memoization. The saturated-host phone history
 failure remains in `dev-functional-4a6c6c59d`; no timing claim uses that run.
+
+The added canvas boundary first passed its actual dev-source desktop/phone
+journey in `dev-dashboard-canvas-a177-r3`: both fetched compact preview data,
+resolved all six widgets, measured a 1,596 px unscaled canvas into the existing
+380 px frame, opened the workspace, refreshed a failed widget, and saved one
+drag with `If-Match: 1` before Done sealed revision 2. The desktop keyboard
+resize and both overflow/error checks passed. Those captures load the new
+source modules, not the older preserved production output. A fresh clean
+revision capture and normal production byte comparison follow the experiment.
