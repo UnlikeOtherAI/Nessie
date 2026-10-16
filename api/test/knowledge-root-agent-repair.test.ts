@@ -118,9 +118,17 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   assert.equal(stores, 3)
   assert.deepEqual(await run(), [])
   assert.equal(stores, 3, 'a completed retry never stages files again')
-  await prisma.agentCoreDocumentMigration.update({ where: { agentId: incomplete.id }, data: { documentCount: 1 } })
-  assert.deepEqual(await run(), [], 'an incomplete count is repaired through the same idempotent path')
-  const repairedPartial = await prisma.agentCoreDocumentMigration.findUnique({ where: { agentId: incomplete.id } })
-  assert.equal(repairedPartial?.documentCount, 2)
-  assert.equal(stores, 3, 'existing canonical files are retained when repairing a partial marker')
+  // A historical cutover may have a zero-count marker and no canonical files.
+  // A count of one with two files is not a valid atomic migration state and
+  // must retain the writer's fail-closed integrity check.
+  const pending = await prisma.agent.create({ data: { ...common, name: 'Pending canonical files' } })
+  await prisma.agentCoreDocumentMigration.create({ data: { agentId: pending.id,
+    organizationId: organization.id, sourceHash: 'fixture-empty-cutover', documentCount: 0 } })
+  assert.deepEqual(await run(), [], 'a pending cutover receives its two required files')
+  const repairedPending = await prisma.agentCoreDocumentMigration.findUnique({ where: { agentId: pending.id } })
+  assert.equal(repairedPending?.documentCount, 2)
+  assert.equal(await prisma.agentCoreDocument.count({ where: { agentId: pending.id } }), 2)
+  assert.equal(stores, 5)
+  assert.deepEqual(await run(), [])
+  assert.equal(stores, 5, 'both completed agents stay on the cheap marker path')
 })

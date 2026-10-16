@@ -43,7 +43,8 @@ Prisma event stream through a marker query. The API gate includes
 route without full-history calls. `knowledge-root-agent-repair.test.ts` verifies
 the one-query completed path, exact selected-team/private-agent boundaries,
 first-use interruption, successful retry, a one-agent budget after complete
-markers are filtered, and no restaging after completion or partial-marker repair.
+markers are filtered, no restaging after completion, and the existing staged
+update path for a pending zero-count cutover.
 
 The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
 It still uses its full page/history access path and integrity contract; moving
