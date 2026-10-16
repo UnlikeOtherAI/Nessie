@@ -41,7 +41,7 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
   const report = { schemaVersion: 1, proof: 'real-postgres-canonical-latest-index-investigation',
     host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot,
       encoding: 'utf8', windowsHide: true }).trim(), recordedAt: new Date().toISOString(),
-    samplesPerPlan: 1, warmupsPerPlan: 1, fixture: null, variants: [], failure: null,
+    samplesPerPlan: 1, warmupsPerPlan: 1, fixture: null, variants: [], writeCosts: [], failure: null,
     operationErrors: [], cleanup: [], remainingOwnedIndexes: [], remainingOwnedOrganizations: [], limitations: [
       'N1 EXPLAIN/query-work evidence only; elapsed time is not a latency acceptance result.',
       'Prepared local SpaceViewer; no signed HTTP or live UOA admission claim.',
@@ -49,6 +49,8 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
       'Temporary indexes cover this isolated database; no production migration or adoption is implied.',
       'EXPLAIN UPDATE is rolled back; WAL/buffer work still occurs and is reported.',
       'Lock polling can miss short-held locks; observations are a lower bound, not a lock-safety proof.',
+      'Read variants and baseline controls precede all UPDATE/lock-write probes on an unchanged heap.',
+      'Sequential rolled-back UPDATE probes still change physical state; their WAL is descriptive, not a causal index delta.',
     ] }
   let capture = null
   prisma.$on('query', event => {
@@ -107,10 +109,17 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
       }
     }
   }
-  const createCandidate = async (name, definition) => {
+  const createCandidate = async (name, definition, probeWrite = false) => {
     const present = await sql.query('SELECT to_regclass($1) AS relation', [name])
     assert.equal(present.rows[0].relation, null, 'Never adopt or drop a pre-existing index')
     const locks = new Map()
+    let snapshotHeld = false
+    let writeProbe = null
+    if (probeWrite) {
+      await observe.query('BEGIN ISOLATION LEVEL REPEATABLE READ')
+      snapshotHeld = true
+      await observe.query('SELECT id FROM knowledge_pages WHERE id = $1::uuid', [fixture.target.ids[0]])
+    }
     let finished = false
     const started = performance.now()
     // A failed concurrent build can leave an invalid index. Ownership starts
@@ -126,9 +135,26 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
           FROM pg_locks l LEFT JOIN pg_class c ON c.oid = l.relation
           WHERE l.pid = $1 AND l.locktype = 'relation'`, [sql.processID])
         for (const row of rows.rows) locks.set(`${row.mode}:${row.granted}:${row.relname}`, row)
+        if (snapshotHeld && rows.rows.some(row => row.mode === 'ShareUpdateExclusiveLock'
+          && row.granted && row.relname === 'knowledge_pages')) {
+          const writeStarted = performance.now()
+          const affectedRows = await prisma.$executeRawUnsafe(
+            'UPDATE knowledge_pages SET updated_at = updated_at WHERE id = $1::uuid', fixture.target.ids[0])
+          assert.equal(affectedRows, 1, 'DML probe may change only its one owned fixture row')
+          writeProbe = { affectedRows, elapsedMs: performance.now() - writeStarted,
+            proof: 'owned DML completed while concurrent index held ShareUpdateExclusiveLock and old snapshot remained held' }
+          await observe.query('ROLLBACK')
+          snapshotHeld = false
+        }
         await delay(25)
       }
     } catch (error) { observationError = error }
+    finally {
+      if (snapshotHeld) {
+        try { await observe.query('ROLLBACK') }
+        catch (error) { recordCleanupFailure(`snapshot.${name}`, error) }
+      }
+    }
     // Finish the owning CREATE even if observation fails; retain the first
     // failure and report a concurrent build failure without replacing it.
     const result = await building
@@ -137,9 +163,10 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
       throw observationError
     }
     if (result.error) throw result.error
+    if (probeWrite) assert.ok(writeProbe, 'A real held-snapshot lock and concurrent DML must be observed')
     const size = await sql.query('SELECT pg_relation_size($1::regclass)::text AS bytes', [name])
     return { indexBytes: Number(size.rows[0].bytes), createElapsedMs: performance.now() - started,
-      observedBuildLocks: [...locks.values()] }
+      observedBuildLocks: [...locks.values()], writeProbe }
   }
   try {
     // Settle both connects before cleanup can disconnect either client.
@@ -167,15 +194,17 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
     const existing = await sql.query(`SELECT indexname, indexdef FROM pg_indexes
       WHERE tablename = 'knowledge_pages' ORDER BY indexname`)
     report.existingIndexes = existing.rows
-    const variants = [
-      { name: 'existing', definition: null },
+    const candidates = [
       { name: 'knowledge_pages_perf04_org_updated_idx', definition: '(organization_id, updated_at DESC, id DESC)' },
       { name: 'knowledge_pages_perf04_active_updated_idx', definition: `(organization_id, updated_at DESC, id DESC)
         WHERE deleted_at IS NULL AND status <> 'archived'::"KnowledgePageStatus" AND kind <> 'folder'::"KnowledgePageKind"` },
     ]
+    const variants = [{ name: 'existing-before-full', definition: null }, candidates[0],
+      { name: 'existing-between-candidates', definition: null }, candidates[1],
+      { name: 'existing-after-partial', definition: null }]
     for (const variant of variants) {
       phase = `create.${variant.name}`
-      const entry = { name: variant.name, build: null, cases: [], update: null }
+      const entry = { name: variant.name, build: null, cases: [] }
       report.variants.push(entry)
       if (variant.definition) entry.build = await createCandidate(variant.name, variant.definition)
       for (const sample of fixture.cases) {
@@ -201,8 +230,6 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
           requiredBodySizePlans: await Promise.all(sizeQueries.map(async row => ({ sql: row.sql,
             plan: await explain(row) }))) })
       }
-      phase = `update.${variant.name}`
-      entry.update = await updateCost()
       phase = 'persist'
       await persist()
       if (variant.definition) {
@@ -211,6 +238,18 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
         ownedIndexes.delete(variant.name)
       }
       console.log(`PERF04 Latest work/cost captured: ${variant.name}`)
+    }
+    for (const variant of [{ name: 'existing', definition: null }, ...candidates]) {
+      phase = `write-cost.${variant.name}`
+      const entry = { name: variant.name, build: null, update: null }
+      report.writeCosts.push(entry)
+      if (variant.definition) entry.build = await createCandidate(variant.name, variant.definition, true)
+      entry.update = await updateCost()
+      await persist()
+      if (variant.definition) {
+        await sql.query(`DROP INDEX CONCURRENTLY ${variant.name}`)
+        ownedIndexes.delete(variant.name)
+      }
     }
   } catch (error) {
     recordOperationFailure(phase, error)

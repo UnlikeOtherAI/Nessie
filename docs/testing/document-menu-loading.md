@@ -140,6 +140,12 @@ are scoped to this evaluation and cleaned by their owner. N1 physical-work
 evidence cannot establish a latency gain; any timing acceptance needs the common
 separate quiet sampling window. A production index or migration requires the
 orchestrator's review of the measurements first.
+Read comparisons run existing/full/existing/partial/existing before any update
+probe changes the heap. Separate build-cost probes hold a real old snapshot,
+observe the concurrent build's table lock, complete one owned-row write while
+that barrier remains held, then release it. Sequential rolled-back updates still
+leave physical work behind: their WAL numbers are descriptive, not isolated
+causal write-cost deltas between indexes.
 The driver refuses a pre-existing candidate index, bounds lock/statement waits,
 and owns cleanup before starting each concurrent build so a failed build's
 invalid index is also removed. Fixture cleanup is registered before seeding;

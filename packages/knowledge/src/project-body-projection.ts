@@ -26,7 +26,8 @@ export const releasedPublishedPage = async <T extends KnowledgePageRecord>(
     organizationId: page.organizationId, versionId: page.publishedVersionId, viewer,
   })
   const verified = await read(db)
-  return verified ? releasedProjectBodyProjection({ ...page, publishedVersion: verified.version }, verified.release) : null
+  return verified
+    ? releasedProjectBodyProjection({ ...page, publishedVersion: verified.version }, verified.release) : null
 }
 
 /** Validate grants before search SQL sees candidate bytes. No raw ancestor ever becomes a candidate. */
