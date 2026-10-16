@@ -49,6 +49,15 @@ independent oracle declares expected visible kinds before invoking the reader;
 epic progress counts only those kinds. Unread regression compares every row
 against an exhaustive in-memory cursor oracle, including legacy cursors.
 
+Fixture construction owns its organization and user IDs before issuing writes.
+Failure recovery and normal cleanup clear only that organization's circular
+project/owning-team links, then delete its root and exact tracked users in one
+transaction. Cleanup is idempotent. The real-Postgres recovery regression
+injects faults after committed base-user, admin-user and independent-team
+binding writes and verifies a separate fixture survives unchanged. Earlier
+failed setup remains preserved: the SQL evaluator records a read-only inventory
+of preexisting fixture organizations and the actual task-table row count.
+
 The 2026-10-16 Maxis checkpoint at `b7a162032` used the freshly migrated
 `nessie_interface_perf_20261016_05` database. The focused Turbo gate passed
 20 API, 24 runtime and 25 team-admin cases, with no failures or skips. Its
