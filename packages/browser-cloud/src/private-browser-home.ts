@@ -12,7 +12,8 @@ import { parseSystemHomeKey, privateAgentHomeKey, type UoaSessionIdentity } from
  */
 export type PrivateBrowserHomeDatabase = Pick<
   PrismaClient,
-  'agent' | 'agentBinding' | 'channelMember' | 'organization' | 'productAccountLink' | 'team' | 'teamMember' | 'thread'
+  'agent' | 'agentBinding' | 'channelMember' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'team' | 'teamMember' | 'thread'
 >
 
 export type PrivateBrowserHome = {
