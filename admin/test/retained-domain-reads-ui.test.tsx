@@ -49,7 +49,9 @@ test('covered reads retain privacy checks and completion recovers independently 
     sessionState: 'authenticated', signedOutReason: null, switchAccount: unused,
     switchContext: unused, switchUoaTeam: unused, token: 'fixture-token',
   }
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: Infinity } } })
+  const client = new QueryClient({ defaultOptions: { queries: {
+    retry: false, gcTime: Infinity, staleTime: Infinity,
+  } } })
   const api = createApiClient({ baseUrl: dom.window.location.origin, token: session.token })
   const layer = dom.window.document.getElementById('layer')!
   const root = createRoot(dom.window.document.getElementById('root')!)
@@ -179,7 +181,9 @@ test('covered reads retain privacy checks and completion recovers independently 
     history = pages(2)
     history.pages[1]!.data[0] = message(1, { role: 'assistant' })
     current = { ...history.pages[1]!.data[0]!, content: 'Current watch result' }
-    await act(async () => { client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true) })
+    await act(async () => {
+      client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true)
+    })
     await flush()
     assert.ok(stream)
     heldTarget = new Promise<Response>((resolve) => { releaseTarget = resolve })
@@ -229,7 +233,9 @@ test('covered reads retain privacy checks and completion recovers independently 
     history.pages[0]!.data = [message(1)]
     const siblingRootKey = threadKeys.message(uid(777), detailRoot.id)
     client.setQueryData(siblingRootKey, { message: message(93, { threadId: uid(777) }) })
-    await act(async () => { client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true, true) })
+    await act(async () => {
+      client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true, true)
+    })
     await flush()
     assert.ok(scroller.textContent?.includes('Private message 1'))
     assert.ok(layer.querySelector('[data-root-body]')?.textContent?.includes('Private message 90'))

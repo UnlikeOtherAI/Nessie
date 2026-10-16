@@ -80,7 +80,8 @@ test('settling held A actions releases their pending state after verified B beco
       let stream: ReadableStreamDefaultController<Uint8Array> | undefined
       const reply = (data: unknown) => Response.json({ data })
       globalThis.fetch = async (request, options) => {
-        const path = new URL(request instanceof Request ? request.url : String(request), dom.window.location.origin).pathname
+        const path = new URL(request instanceof Request ? request.url : String(request),
+          dom.window.location.origin).pathname
         paths.push(`${options?.method ?? 'GET'} ${path}`)
         if (path === '/api/events/stream') return new Response(new ReadableStream<Uint8Array>({
           start(controller) {
