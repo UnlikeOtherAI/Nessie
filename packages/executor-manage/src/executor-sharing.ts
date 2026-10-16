@@ -58,6 +58,7 @@ export const getExecutorSharing = async (
   return {
     executorId, teamId, ownerUserId: executor.pairingOwnerUserId, everyone: executor.teamAccess?.everyone ?? false,
     people: assignments.flatMap((entry) => {
+      if (!entry.userId) return []
       const person = people.find((candidate) => candidate.userId === entry.userId)
       return person ? [{ userId: entry.userId, name: person.displayName, role: entry.role }] : []
     }),
