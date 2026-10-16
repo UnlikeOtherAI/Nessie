@@ -20,3 +20,6 @@ catalog expectation; the original UTF-8 literal was restored. Both logs remain
 diagnostic; only `focused-final.log` is passing proof. CI failure excerpts retain
 its source URL; the complete fetched CI job log remains in the local diagnostic
 folder. Required final-head CI remains a separate gate.
+
+Final static checks passed: scoped ESLint for the three corrected tests, all seven
+translation catalogs, and Markdown structure across 925 tracked documents.
