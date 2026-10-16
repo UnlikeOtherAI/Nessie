@@ -18,6 +18,7 @@ const message: WsEventMessage = {
 test('executor presence reaches only current readers on WS and SSE; unknown scopes fail closed', async () => {
   let allowed = true
   const delivery = createWsNotificationDelivery({ entitlements: {
+    canAccessTeamEvent: async ({ teamId, selectedTeamId }) => Boolean(teamId && teamId === selectedTeamId),
     canAccessExecutorEvent: async ({ userId }) => allowed && userId === 'owner',
     canAccessOrganizationEvent: async () => true,
   } })
@@ -26,9 +27,9 @@ test('executor presence reaches only current readers on WS and SSE; unknown scop
     const output: unknown[] = []
     sent.set(userId, output)
     const connectionScopes = userId === 'old-client' ? [{ kind: 'organization' as const, organizationId }] : scopes
-    delivery.wsConnections.add({ organizationId, userId, scopes: connectionScopes,
+    delivery.wsConnections.add({ organizationId, userId, teamId: 'selected-team', scopes: connectionScopes,
       close: () => undefined, send: (event) => { output.push(event) } })
-    delivery.userSseConnections.add({ kind: 'user', organizationId, userId, scopes: connectionScopes,
+    delivery.userSseConnections.add({ kind: 'user', organizationId, userId, teamId: 'selected-team', scopes: connectionScopes,
       channelIds: new Set(), hydrating: false, lastEventId: 0n, pending: [],
       response: { once: () => undefined, write: (event) => { output.push(event); return true } },
     })
@@ -43,14 +44,15 @@ test('executor presence reaches only current readers on WS and SSE; unknown scop
 })
 
 test('a hub missing the executor entitlement predicate never sends presence', async () => {
-  const delivery = createWsNotificationDelivery({})
-  delivery.wsConnections.add({ organizationId, userId: 'owner', scopes,
+  const delivery = createWsNotificationDelivery({ entitlements: { canAccessTeamEvent: async () => true } })
+  delivery.wsConnections.add({ organizationId, userId: 'owner', teamId: 'selected-team', scopes,
     close: () => undefined, send: () => assert.fail('missing predicate must fail closed') })
   await delivery.deliverNotification({ kind: 'ws', scopes, message })
 })
 
 test('both live lanes judge the selected team even for the same owner in two teams', async () => {
   const delivery = createWsNotificationDelivery({ entitlements: {
+    canAccessTeamEvent: async ({ teamId, selectedTeamId }) => Boolean(teamId && teamId === selectedTeamId),
     canAccessExecutorEvent: async ({ teamId }) => teamId === 'selected-team',
     canAccessOrganizationEvent: async () => true,
   } })

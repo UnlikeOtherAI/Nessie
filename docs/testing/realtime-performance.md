@@ -292,8 +292,27 @@ recipient addressing; non-null thread viewers use it before the channel gate.
 Auth control, trusted internal viewer-null thread registration and background
 publishers retain their existing paths. These ordinary routes reject agent/voice
 credential prefixes at the global boundary and accept normal admitted sessions.
-No second membership policy is added. Mechanical fixture migrations and the
-focused real-provider/DB delivery verification remain pending.
+No second membership policy is added. Mechanical channel/ordering fixtures now
+declare an admitted local team explicitly. The LISTEN wiring fixture supplies
+scoped local Prisma membership methods rather than accessing its deliberately
+unreachable database. The real calls fixture uses the actual delivery predicates
+and creates its own local organization/team memberships; both selected teams are
+proved current before the cross-team call-resource negative control. None is a
+claim of live UOA delivery proof. Runtime execution remains pending.
+
+Source self-review found and repaired an extraction regression: the original
+executor resource predicate ran on every event, while extraction had placed it
+behind the five-second memo. The direct canonical check is restored, with a
+retirement fence after its await. The existing immediate-revocation assertion
+is unchanged. Selected-team questions retain their five-second bound; executor
+custody still costs a resource question per event. Do not report one team lookup
+as the whole authorization cost of an executor burst. Addressed routing runs
+before any ordinary team lookup; unrelated recipients/tenants cost none.
+`realtime-selected-team-delivery.test.ts` prepares explicit 5,000-event
+per-connection team-count, retained identity, missing-team/auth-control,
+unaddressed-routing and held team/channel retirement controls. Its controlled
+collaborator counts are not SQL/UOA/HTTP timings; execution and real-provider/
+DB measurement remain pending.
 The thread registration now also retains that original admitted UOA identity
 through the route/input/hub/viewer boundary, as the existing WS and user lanes
 already do. Without it, adding the required team gate would refuse every

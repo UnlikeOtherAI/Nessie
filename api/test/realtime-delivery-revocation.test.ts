@@ -11,6 +11,10 @@ import {
 } from '../src/realtime/notification-delivery.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
+// Channel/ordering mechanics assume this explicitly admitted local team.
+// Fresh team authority itself is proved by the selected-team delivery gate.
+const fixtureTeamId = '70000000-0000-4000-8000-000000000907'
+
 /**
  * Revocation on an open connection.
  *
@@ -69,7 +73,8 @@ const createThreadConnection = (written: string[]): ThreadSseConnection => ({
   },
   saturated: false,
   threadId: THREAD_ID,
-  viewer: { organizationId: ORGANIZATION_ID, userId: USER_ID },
+  viewer: {
+    teamId: fixtureTeamId, organizationId: ORGANIZATION_ID, userId: USER_ID },
 })
 
 test('a revoked channel member stops receiving that thread stream on the next event', async () => {
@@ -85,6 +90,9 @@ test('a revoked channel member stops receiving that thread stream on the next ev
       return channelAccess
     },
     entitlements: {
+      canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId,
+
       resolveThreadChannelId: async (threadId) => {
         threadResolutions += 1
         assert.equal(threadId, THREAD_ID)
@@ -125,6 +133,9 @@ test('an organization scope is re-checked at delivery, not only at subscribe', a
   ]
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
     entitlements: {
+      canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId,
+
       canAccessOrganizationEvent: async (request) => {
         assert.equal(request.organizationId, ORGANIZATION_ID)
         assert.equal(request.userId, USER_ID)
@@ -136,6 +147,7 @@ test('an organization scope is re-checked at delivery, not only at subscribe', a
 
   const sent: WsEventMessage[] = []
   wsConnections.add({
+    teamId: fixtureTeamId,
     organizationId: ORGANIZATION_ID,
     scopes,
     send: (message) => sent.push(message),
@@ -160,6 +172,9 @@ test('an agent scope is re-checked against agent visibility at delivery', async 
   const scopes: WsScope[] = [{ kind: 'agent', agentId: AGENT_ID } as WsScope]
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
     entitlements: {
+      canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId,
+
       canAccessAgentEvent: async (request) => {
         assert.equal(request.agentId, AGENT_ID)
         assert.equal(request.organizationId, ORGANIZATION_ID)
@@ -171,6 +186,7 @@ test('an agent scope is re-checked against agent visibility at delivery', async 
 
   const sent: WsEventMessage[] = []
   wsConnections.add({
+    teamId: fixtureTeamId,
     organizationId: ORGANIZATION_ID,
     scopes,
     send: (message) => sent.push(message),
@@ -190,12 +206,16 @@ test('an agent scope is re-checked against agent visibility at delivery', async 
 test('an organization scope from another tenant never delivers', async () => {
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
     entitlements: {
+      canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId,
+
       canAccessOrganizationEvent: async () => true,
     },
   })
 
   const sent: WsEventMessage[] = []
   wsConnections.add({
+    teamId: fixtureTeamId,
     organizationId: ORGANIZATION_ID,
     scopes: [{ kind: 'organization', organizationId: ORGANIZATION_ID } as WsScope],
     send: (message) => sent.push(message),
@@ -226,6 +246,7 @@ test('an organization scope from another tenant never delivers', async () => {
 const channelScopes: WsScope[] = [{ kind: 'channel', channelId: CHANNEL_ID } as WsScope]
 
 const createUserConnection = (written: string[]): UserSseConnection => ({
+    teamId: fixtureTeamId,
   kind: 'user',
   channelIds: new Set([CHANNEL_ID]),
   hydrating: false,
@@ -248,6 +269,8 @@ test('a user stream burst costs one channel query, and still stops on revocation
   let channelAccess = true
   let channelChecks = 0
   const { deliverNotification, userSseConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId },
     canAccessChannelEvent: async (request) => {
       channelChecks += 1
       assert.equal(request.channelId, CHANNEL_ID)
@@ -282,6 +305,8 @@ test('a ws burst costs one channel query, and still stops on revocation', async 
   let channelAccess = true
   let channelChecks = 0
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId },
     canAccessChannelEvent: async () => {
       channelChecks += 1
       return channelAccess
@@ -291,6 +316,7 @@ test('a ws burst costs one channel query, and still stops on revocation', async 
 
   const sent: WsEventMessage[] = []
   wsConnections.add({
+    teamId: fixtureTeamId,
     organizationId: ORGANIZATION_ID,
     scopes: channelScopes,
     send: (message) => sent.push(message),
@@ -345,10 +371,12 @@ const deactivationGates = (clock: ReturnType<typeof createClock>) => {
 test('a deactivated member stops receiving channel events on a ws connection', async () => {
   const clock = createClock()
   const { options, state } = deactivationGates(clock)
-  const { deliverNotification, wsConnections } = createWsNotificationDelivery(options)
+  const { deliverNotification, wsConnections } = createWsNotificationDelivery({ ...options, entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId, ...options.entitlements } })
 
   const sent: WsEventMessage[] = []
   wsConnections.add({
+    teamId: fixtureTeamId,
     organizationId: ORGANIZATION_ID,
     scopes: channelScopes,
     send: (message) => sent.push(message),
@@ -371,7 +399,8 @@ test('a deactivated member stops receiving channel events on a ws connection', a
 test('a deactivated member stops receiving channel events on a user stream', async () => {
   const clock = createClock()
   const { options, state } = deactivationGates(clock)
-  const { deliverNotification, userSseConnections } = createWsNotificationDelivery(options)
+  const { deliverNotification, userSseConnections } = createWsNotificationDelivery({ ...options, entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId, ...options.entitlements } })
 
   const written: string[] = []
   userSseConnections.add(createUserConnection(written))
@@ -389,7 +418,8 @@ test('a deactivated member stops receiving channel events on a user stream', asy
 test('a deactivated member stops receiving a thread stream', async () => {
   const clock = createClock()
   const { options, state } = deactivationGates(clock)
-  const { deliverNotification, threadSseConnections } = createWsNotificationDelivery(options)
+  const { deliverNotification, threadSseConnections } = createWsNotificationDelivery({ ...options, entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId, ...options.entitlements } })
 
   const written: string[] = []
   threadSseConnections.add(createThreadConnection(written))
@@ -410,6 +440,8 @@ test('caching the entitlement does not cache the subscription', async () => {
   const clock = createClock()
   let channelChecks = 0
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId },
     canAccessChannelEvent: async () => {
       channelChecks += 1
       return true
@@ -419,6 +451,7 @@ test('caching the entitlement does not cache the subscription', async () => {
 
   const sent: WsEventMessage[] = []
   const connection = {
+    teamId: fixtureTeamId,
     organizationId: ORGANIZATION_ID,
     scopes: channelScopes,
     send: (message: WsEventMessage) => sent.push(message),

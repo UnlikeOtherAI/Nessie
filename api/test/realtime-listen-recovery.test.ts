@@ -23,9 +23,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
-import test from 'node:test'
+import test, { mock } from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import {
   PgRealtimeTransport,
   type RealtimeListenOptions,
@@ -41,6 +41,7 @@ import { createRealtimeHub } from '../src/realtime/hub.js'
 const DATABASE_URL = 'postgresql://unused:unused@127.0.0.1:1/unused'
 const fixtureOrganizationId = parseOrganizationId(randomUUID())
 const fixtureUserId = parseUserId(randomUUID())
+const fixtureTeamId = randomUUID()
 
 type Recorder = {
   frames: () => string[]
@@ -171,13 +172,47 @@ const userEvent = (id: bigint): RealtimeReplayEvent => ({
 
 const buildHub = async () => {
   const prisma = new PrismaClient({ datasourceUrl: DATABASE_URL })
+  // This transport-wiring fixture has no real database. Supply the explicit
+  // local membership predicates its newly rechecked user streams now require;
+  // these are not UOA/SQL authority proof or a production authorization seam.
+  const membership = mock.method(prisma.organizationMember, 'findFirst',
+    async (args: Prisma.OrganizationMemberFindFirstArgs) => {
+      assert.equal(args.where?.organizationId, fixtureOrganizationId)
+      assert.equal(args.where?.userId, fixtureUserId)
+      return { id: 'local-fixture-member' }
+    })
+  const organization = mock.method(prisma.organization, 'findUnique',
+    async (args: Prisma.OrganizationFindUniqueArgs) => {
+      assert.equal(args.where.id, fixtureOrganizationId)
+      return { externalOrgId: null }
+    })
+  const team = mock.method(prisma.team, 'findFirst', async (args: Prisma.TeamFindFirstArgs) => {
+    assert.equal(args.where?.id, fixtureTeamId)
+    assert.deepEqual(args.where?.project, { organizationId: fixtureOrganizationId })
+    return { id: fixtureTeamId }
+  })
+  const role = mock.method(prisma.organizationMember, 'findUnique',
+    async (args: Prisma.OrganizationMemberFindUniqueArgs) => {
+      assert.deepEqual(args.where.organizationId_userId, { organizationId: fixtureOrganizationId, userId: fixtureUserId })
+      return { role: 'member' }
+    })
+  const member = mock.method(prisma.teamMember, 'count', async (args: Prisma.TeamMemberCountArgs) => {
+    assert.deepEqual(args.where, { teamId: fixtureTeamId, userId: fixtureUserId })
+    return 1
+  })
   const hub = await createRealtimeHub({
     databaseUrl: DATABASE_URL,
     poolMax: 1,
     poolMin: 0,
     prisma,
   })
-  return { ...hub, close: async () => { try { await hub.close() } finally { await prisma.$disconnect() } } }
+  return { ...hub, close: async () => {
+    try { await hub.close() }
+    finally {
+      for (const method of [membership, organization, team, role, member]) method.mock.restore()
+      await prisma.$disconnect()
+    }
+  } }
 }
 
 test('a LISTEN reconnect re-reads the thread backlog for a connection already registered', async () => {
@@ -246,7 +281,7 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
     try {
       const recorder = createRecorder()
       const connection = await hub.addSseConnection(
-        {
+        { teamId: fixtureTeamId,
           kind: 'user',
           channelIds: [],
           organizationId: fixtureOrganizationId,
@@ -319,7 +354,7 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
     try {
       const recorder = createRecorder()
       await hub.addSseConnection(
-        {
+        { teamId: fixtureTeamId,
           kind: 'user',
           channelIds: [],
           organizationId: fixtureOrganizationId,
@@ -356,7 +391,7 @@ test('a forged future resume never suppresses queued or subsequent live events',
       const recorder = createRecorder()
       const organizationId = fixtureOrganizationId
       const userId = fixtureUserId
-      const request = { kind: 'user' as const, channelIds: [], organizationId, userId,
+      const request = { teamId: fixtureTeamId, kind: 'user' as const, channelIds: [], organizationId, userId,
         scopes: [{ kind: 'user' as const, organizationId, userId }] }
       const opening = hub.addSseConnection(request, recorder.sink, '9223372036854775807')
       const emit = (id: string) => harness.emit({ kind: 'ws', eventId: id,
@@ -386,7 +421,7 @@ test('a malformed resume signals a gap without a database bigint conversion', as
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const connection = await hub.addSseConnection({ kind: 'user', channelIds: [],
+      const connection = await hub.addSseConnection({ teamId: fixtureTeamId, kind: 'user', channelIds: [],
         organizationId: fixtureOrganizationId,
         scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }],
         userId: fixtureUserId }, recorder.sink, '9'.repeat(100_000))
@@ -418,7 +453,7 @@ test('LISTEN recovery during an old SQL snapshot serializes catch-up before pend
       const organizationId = fixtureOrganizationId
       const userId = fixtureUserId
       const scopes = [{ kind: 'user' as const, organizationId, userId }]
-      const opening = hub.addSseConnection({ kind: 'user', channelIds: [],
+      const opening = hub.addSseConnection({ teamId: fixtureTeamId, kind: 'user', channelIds: [],
         organizationId, userId, scopes }, recorder.sink)
       await waitForReads(harness, 1)
       harness.pushUserEvent(userEvent(11n)) // Committed while LISTEN was unavailable.
@@ -446,7 +481,7 @@ test('another LISTEN recovery during catch-up is bounded to two reads and one re
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const opening = hub.addSseConnection({ kind: 'user', channelIds: [],
+      const opening = hub.addSseConnection({ teamId: fixtureTeamId, kind: 'user', channelIds: [],
         organizationId: randomUUID(), userId: randomUUID(), scopes: [] }, recorder.sink)
       await waitForReads(harness, 1)
       await harness.listenOptions()?.onListenRecovered?.()
@@ -470,7 +505,7 @@ test('an existing zero-position connection reconciles after LISTEN recovery even
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const connection = await hub.addSseConnection({ kind: 'user', channelIds: [],
+      const connection = await hub.addSseConnection({ teamId: fixtureTeamId, kind: 'user', channelIds: [],
         organizationId: randomUUID(), userId: randomUUID(), scopes: [] }, recorder.sink)
       assert.deepEqual(recorder.frames(), [], 'initial cold zero still has no invented gap or event id')
       await harness.listenOptions()?.onListenRecovered?.()

@@ -157,7 +157,6 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       agent: (agentId: string) => Promise<boolean>
       channel: (channelId: string) => Promise<boolean>
       dashboard: (dashboardId: string) => Promise<boolean>
-      executor: (executorId: string) => Promise<boolean>
       organization: (organizationId: string) => Promise<boolean>
       team: (key: string) => Promise<boolean>
     }
@@ -193,8 +192,6 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       clock,
     )
     const gates = {
-      executor: createEntitlementGate(async (executorId: string) =>
-        await input.entitlements?.canAccessExecutorEvent?.({ executorId, ...identity }) ?? false, clock),
       team: createEntitlementGate(async (key: string) => {
         const [organizationId, teamId] = key.split(':')
         if (!organizationId || !teamId || identity.teamId !== teamId) return false
@@ -270,6 +267,7 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
     scopes: WsScope[],
   ): Promise<boolean> => {
     if (retired.has(connection)) return false
+    if (!isWsNotificationAddressed(connection.scopes, scopes)) return false
     const presence = message.event === 'executor.status.changed'
       ? ExecutorStatusChangedSchema.safeParse(message.data) : null
     if (presence && !presence.success) return false
@@ -293,7 +291,13 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
     })
     if (!allowed || retired.has(connection)) return false
-    if (presence?.success && !await gates.executor(presence.data.executorId)) return false
+    // Executor resource custody was checked on every status in the existing
+    // live path. Reusing delivery must not widen it to the team gate's 5 s TTL.
+    if (presence?.success && !await input.entitlements?.canAccessExecutorEvent?.({
+      executorId: presence.data.executorId, organizationId: connection.organizationId,
+      teamId: connection.teamId, userId: connection.userId,
+    })) return false
+    if (retired.has(connection)) return false
     return !isCallDeliveryEvent(message.event) || await callDeliveryFor(connection)?.authorize(message) === true
   }
 
