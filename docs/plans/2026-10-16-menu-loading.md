@@ -372,3 +372,5 @@ plan with agreed scope; no
 compatibility fallback or recovery bypass is approved. Performance integration
 and verification preparation can continue. See `integration-review.md` for the
 exact boundary and recovery-path findings.
+
+D final correction was accepted for integration at evidence `f2a427f044b9d1d455b4325ecb92addf86ffda7c`, production `01c1b6c0f09761dc30c57588576420d645cf0ac8`. Clean three-way merge `0aa6aa545` preserved B/C gates and shared schema exports; independent report `bb99604f3` was applied as `03c580731`. All 217 manifest hashes/byte lengths matched; current inventory is 42 PNGs (40 review at 5300a76e3, two cold at 975c5215c), with supporting board proof and failed diagnostics separate. Independent Sol review found no unresolved D product finding. Final integrated focused checks/types and browser journeys remain pending. UOA authority scope and release acceptance remain blocked; provisional admission regressions have executed successfully in the earlier staged gate, which does not accept their organisation-wide policy.
