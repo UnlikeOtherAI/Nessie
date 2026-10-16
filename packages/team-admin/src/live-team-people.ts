@@ -25,12 +25,19 @@ export const listLiveTeamPeopleWithNames = async (
 ): Promise<LiveTeamPersonWithName[]> => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { externalTeamId: true,
+    select: { externalOrgId: true, externalTeamId: true,
       project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) return []
   const externalOrgId = team.project.organization.externalOrgId
-  if (!externalOrgId) {
+  const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  if (!externalOrgId && hasTeamBinding) {
+    throw new UoaRosterIdentityError('The selected team has an UnlikeOtherAI binding without a bound organization.')
+  }
+  if (externalOrgId && (team.externalOrgId !== externalOrgId || !team.externalTeamId)) {
+    throw new UoaRosterIdentityError('The selected team has an incomplete or mismatched UnlikeOtherAI binding.')
+  }
+  if (!externalOrgId && !hasTeamBinding) {
     const members = await prisma.teamMember.findMany({
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
@@ -47,9 +54,9 @@ export const listLiveTeamPeopleWithNames = async (
       teamRole: member.role,
     }))
   }
-  if (!team.externalTeamId) {
-    throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI team binding.')
-  }
+  // The organization and team bindings were validated together above; neither
+  // a legacy unbound container nor a partial team binding enables local mode.
+  if (!team.externalTeamId) throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI team binding.')
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
   const uoaIdentity = input.uoaIdentity ?? (input.userId
     ? await resolveStoredUoaSessionIdentity(prisma, {

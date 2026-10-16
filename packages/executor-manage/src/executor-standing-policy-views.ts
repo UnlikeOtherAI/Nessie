@@ -91,7 +91,6 @@ export const listExecutorStandingPolicies = async (
     take: 100,
     select: {
       agent: { select: { name: true } },
-      author: { select: { displayName: true } },
       authorUserId: true,
       confirmedAt: true,
       createdAt: true,
@@ -107,7 +106,10 @@ export const listExecutorStandingPolicies = async (
     return {
       activeTickets: policy._count.ticketWork,
       agentName: policy.agent.name || null,
-      authorName: policy.author.displayName,
+      // UOA owns human display names. The API adapter hydrates this nullable
+      // field from the current exact-team roster; local User values are never
+      // used as a bound identity fallback.
+      authorName: null,
       confirmedAt: policy.confirmedAt?.toISOString() ?? null,
       createdAt: policy.createdAt.toISOString(),
       id: policy.id,

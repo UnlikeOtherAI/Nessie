@@ -4,6 +4,7 @@ import { EXISTING_CODING_SESSION_OWNER_KEY, ExecutorCodingSessionSummarySchema }
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -23,12 +24,20 @@ export const sessionAccessWhere = async (
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   if (actor.actor.actorType !== 'user') throw sessionNotFound()
   const userId = actor.actor.actorId
+  const teamId = actor.tenant.teamId
+  const entitlements = await resolveExecutorActorEntitlements(prisma, {
+    organizationId: actor.tenant.organizationId,
+    uoaIdentity: actor.actionContext.uoaIdentity,
+    userId,
+  })
+  if (!teamId || !await executorHasLiveTeamEntitlement(prisma, {
+    organizationId: actor.tenant.organizationId, teamId, userId,
+  }, entitlements)) throw sessionNotFound()
   return {
     executor: {
       AND: [await executorInSelectedTeamWhere(prisma, actor.tenant)],
       organizationId: actor.tenant.organizationId, removedAt: null, scopeKind: 'private',
       status: { not: 'revoked' },
-      organization: { members: { some: { userId, deactivatedAt: null } } },
     },
     OR: [
       { executor: { pairingOwnerUserId: userId, privateAssignments: {

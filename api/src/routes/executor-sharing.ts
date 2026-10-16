@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 import { ExecutorSharingUpdateSchema, ExecutorSharingViewSchema } from '@nessie/schemas'
 import { getExecutorSharing, updateExecutorSharing } from '@nessie/executor-manage'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
@@ -22,8 +23,14 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
     const query = parseInput(Query, request.query, reply)
     if (!params || !query) return reply
     try {
+      const people = await listLiveTeamPeopleWithNames(deps.prisma, {
+        organizationId: actor.tenant.organizationId,
+        teamId: query.teamId,
+        userId: actor.actor.actorId,
+        uoaIdentity: actor.actionContext.uoaIdentity,
+      })
       return createApiResponse(ExecutorSharingViewSchema.parse(
-        await getExecutorSharing(deps.prisma, actor, params.executorId, query.teamId),
+        await getExecutorSharing(deps.prisma, actor, params.executorId, query.teamId, people),
       ))
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
@@ -34,7 +41,13 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
     const body = parseInput(ExecutorSharingUpdateSchema, request.body, reply)
     if (!params || !body) return reply
     try {
-      const endedLeases = await updateExecutorSharing(deps.prisma, actor, { ...params, ...body })
+      const people = await listLiveTeamPeopleWithNames(deps.prisma, {
+        organizationId: actor.tenant.organizationId,
+        teamId: body.teamId,
+        userId: actor.actor.actorId,
+        uoaIdentity: actor.actionContext.uoaIdentity,
+      })
+      const endedLeases = await updateExecutorSharing(deps.prisma, actor, { ...params, ...body }, people)
       await notifyExecutorLeaseChanges(deps, request.log, endedLeases)
       await notifyExecutorStatus(deps, request.log, params.executorId, actor.tenant.organizationId)
       return createApiResponse({ updated: true })

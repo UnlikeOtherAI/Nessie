@@ -8,14 +8,10 @@ import { organizationTeamsWhere } from './organization-teams.js'
  * boundary"). A team like any other — its own boundary, nothing of it appears
  * inside another team — whose members are everyone in the organisation.
  *
- * Membership is not a second store: every predicate already reads team
- * membership from `TeamMember` (and its other half, the `ProjectMember` row on
- * the team's own project — `ensureTeamMemberships`), so an active
- * organisation member is projected into those rows. The projection runs when
- * the team is created, when a person signs in or is added to the organisation,
- * and whenever a person enters the team, and its role is always re-derived
- * from the organisation role: the team's owners and admins are the
- * organisation's. Nothing here is written to the identity provider.
+ * This projection exists only for an unbound local organisation, whose own
+ * membership is authoritative. A UOA-bound organisation is checked at the
+ * boundary and never copies UOA-owned people or roles into local team/project
+ * membership rows; its exact external team roster is authoritative instead.
  */
 
 type Db = Prisma.TransactionClient
@@ -30,10 +26,20 @@ const organizationWideTeamsWhere = (
 ): Prisma.TeamWhereInput => ({
   ...organizationTeamsWhere(organizationId),
   organizationWide: true,
+  externalOrgId: null,
+  externalTeamId: null,
   ...(teamId ? { id: teamId } : {}),
 })
 
 type MemberProjection = { role: MemberRole; userId: string }
+
+const isUnboundOrganization = async (db: Db, organizationId: string): Promise<boolean> => {
+  const organization = await db.organization.findUnique({
+    where: { id: organizationId },
+    select: { externalOrgId: true },
+  })
+  return organization !== null && organization.externalOrgId === null
+}
 
 const writeProjection = async (
   db: Db,
@@ -62,14 +68,16 @@ const writeProjection = async (
 }
 
 /**
- * Project one person into the organisation's organisation-wide teams — all of
- * them, or only `teamId`. Nothing when they are not an active member of the
- * organisation. Returns the teams they are now in, each with its own project.
+ * Project one active local organisation member into local organisation-wide
+ * teams — all of them, or only `teamId`. Bound organisations do no projection.
+ * Returns the teams they are now in, each with its own project.
  */
 export const projectOrganizationWideMemberships = async (
   db: Db,
   input: { organizationId: string; teamId?: string; userId: string },
 ): Promise<{ projectId: string; teamId: string }[]> => {
+  // A local flag cannot project UOA-owned membership into a second local store.
+  if (!await isUnboundOrganization(db, input.organizationId)) return []
   const member = await db.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
     select: { deactivatedAt: true, role: true },
@@ -86,11 +94,13 @@ export const projectOrganizationWideMemberships = async (
   return teams.map((team) => ({ projectId: team.projectId, teamId: team.id }))
 }
 
-/** Project every active member of the organisation into one organisation-wide team. */
+/** Project every active local member into one local organisation-wide team. */
 export const projectOrganizationIntoTeam = async (
   db: Db,
   input: { organizationId: string; teamId: string },
 ): Promise<void> => {
+  // Bound membership is read from the exact upstream team's live roster.
+  if (!await isUnboundOrganization(db, input.organizationId)) return
   const team = await db.team.findFirst({
     where: organizationWideTeamsWhere(input.organizationId, input.teamId),
     select: { id: true, projectId: true },

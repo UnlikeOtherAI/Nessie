@@ -90,6 +90,24 @@ export type LeaseWorldOptions = {
   scope?: 'organization' | 'project' | 'private'
 }
 
+/** Fixture-only local roster for unbound install tests. Production supplies the current exact-team UOA roster. */
+export const localPeopleForTeam = async (prisma: PrismaClient, organizationId: string, teamId: string) => {
+  const members = await prisma.teamMember.findMany({
+    where: { teamId, user: { organizationMembers: {
+      some: { organizationId, deactivatedAt: null },
+    } } },
+    select: { role: true, user: { select: {
+      id: true, displayName: true, email: true,
+      organizationMembers: { where: { organizationId, deactivatedAt: null }, take: 1,
+        select: { role: true } },
+    } } },
+  })
+  return members.map((entry) => ({
+    userId: entry.user.id, displayName: entry.user.displayName, email: entry.user.email,
+    orgRole: entry.user.organizationMembers[0]?.role ?? null, teamRole: entry.role,
+  }))
+}
+
 export const seedLeaseWorld = async (
   prisma: PrismaClient,
   options: LeaseWorldOptions = {},
