@@ -38,11 +38,13 @@ export const useAgentDmEntry = (input: {
     const agentId = agentIdByDmChannelId.get(channelId)
     const startsWithLatest = channels
       .find((channel) => channel.id === channelId)?.startWithLatestConversation === true
+    console.log('ENTRY DEBUG press', { channelId, currentChannelId, startsWithLatest, agentId, press })
     if (!agentId || !startsWithLatest || channelId === currentChannelId) {
       navigation?.openFromMenu(home, menuReturnState())
       return
     }
     const land = (to: string) => {
+      console.log('ENTRY DEBUG land', { to, press, current: pressRef.current })
       if (pressRef.current === press) navigation?.openFromMenu(to, menuReturnState())
     }
     latestConversation({ agentId, channelId }).then(
