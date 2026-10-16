@@ -12,7 +12,7 @@ import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWriteBackError } from './board-source-writeback.js'
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
-import { listLiveTeamPeople, listLiveTeamPeopleWithNames } from './live-team-people.js'
+import { listLiveTeamPeopleWithNames } from './live-team-people.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string }
 
@@ -82,7 +82,8 @@ export const assignProjectTask = async (
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
   const currentTeamPeople = userId || clearLocalWorker
-    ? await listLiveTeamPeople(prisma, { organizationId: input.organizationId, teamId,
+    ? await listLiveTeamPeopleWithNames(prisma, { organizationId: input.organizationId, teamId,
+      ...(input.actorContext.actor.actorType === 'user' ? { userId: input.actorContext.actor.actorId } : {}),
       uoaIdentity: input.actorContext.actionContext.uoaIdentity })
     : []
   const currentTeamUserIds = new Set(currentTeamPeople.map((person) => person.userId))
@@ -120,9 +121,7 @@ export const assignProjectTask = async (
     }
   }
   if (writeBack && link && !agentId && !clearLocalWorker) {
-    const person = userId
-      ? await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } })
-      : null
+    const person = currentTeamPeople.find((candidate) => candidate.userId === userId)
     const external = await resolveOutboundAssignee(prisma, {
       organizationId: link.source.organizationId,
       provider: link.source.provider,

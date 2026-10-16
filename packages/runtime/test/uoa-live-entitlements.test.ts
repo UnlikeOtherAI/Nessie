@@ -111,15 +111,12 @@ test('an intentional background recheck uses its exact stable link and fresh res
   assert.deepEqual(resolved.kind === 'uoa' ? resolved.teamIds : [], ['team-a'])
 })
 
-test('a stored background identity is bound to its organization and selected team', async () => {
+test('a stored background identity preserves its actual active team for UOA to authorize a requested team', async () => {
   assert.deepEqual(await resolveStoredUoaSessionIdentity(prisma(), {
-    organizationId: 'local-org', userId: 'user-1', externalTeamId: 'uoa-team-a',
+    organizationId: 'local-org', userId: 'user-1',
   }), identity)
-  assert.equal(await resolveStoredUoaSessionIdentity(prisma(), {
-    organizationId: 'local-org', userId: 'user-1', externalTeamId: 'another-team',
-  }), null)
   assert.equal(await resolveStoredUoaSessionIdentity(prisma({ link: { status: 'revoked' } }), {
-    organizationId: 'local-org', userId: 'user-1', externalTeamId: 'uoa-team-a',
+    organizationId: 'local-org', userId: 'user-1',
   }), null)
 })
 

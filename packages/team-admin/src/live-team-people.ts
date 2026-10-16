@@ -42,7 +42,6 @@ export const listLiveTeamPeopleWithNames = async (
     ? await resolveStoredUoaSessionIdentity(prisma, {
       organizationId: input.organizationId,
       userId: input.userId,
-      externalTeamId: team.externalTeamId,
     })
     : null)
   if (!uoaIdentity) {
@@ -55,7 +54,7 @@ export const listLiveTeamPeopleWithNames = async (
   for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
     const query = { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }
     const page = await listTeamMembers(rosterTeam, query, subjectDeps)
-    people.push(...page.items)
+    people.push(...page.items.filter((person) => person.status === 'ACTIVE'))
     if (!page.meta.hasMore) {
       const principals = await prisma.organizationPrincipal.findMany({
         where: { organizationId: input.organizationId,

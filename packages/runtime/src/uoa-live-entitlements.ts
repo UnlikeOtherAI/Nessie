@@ -64,7 +64,7 @@ export type ResolveLiveEntitlementsInput = {
 /** Current caller identity for one bound organization and optionally one team. */
 export const resolveStoredUoaSessionIdentity = async (
   prisma: Pick<PrismaClient, 'organization' | 'productAccountLink'>,
-  input: { organizationId: string; userId: string; externalTeamId?: string },
+  input: { organizationId: string; userId: string },
 ): Promise<UoaSessionIdentity | null> => {
   const organization = await prisma.organization.findUnique({
     where: { id: input.organizationId },
@@ -86,8 +86,7 @@ export const resolveStoredUoaSessionIdentity = async (
     },
   })
   if (link?.status !== 'linked' || link.activeOrgId !== organization.externalOrgId
-    || !link.activeTeamId || (input.externalTeamId && link.activeTeamId !== input.externalTeamId)
-    || !link.uoaSub || link.uoaTokenVersion === null) return null
+    || !link.activeTeamId || !link.uoaSub || link.uoaTokenVersion === null) return null
   return {
     organizationId: link.activeOrgId,
     teamId: link.activeTeamId,
@@ -205,12 +204,7 @@ const identityFromStoredLink = async (
   }
 }
 
-/**
- * The local teams a live `/org/me` answer places the person in: the teams UOA
- * lists, and — because an organisation-wide team admits everyone in the
- * organisation, and this answer has just proved that membership — every
- * organisation-wide team of the organisation (docs/standards/team-model.md).
- */
+/** Map only explicit UOA team IDs to existing local team references. */
 const localTeamIds = async (
   prisma: UoaLiveEntitlementsPrisma,
   organizationId: string,
