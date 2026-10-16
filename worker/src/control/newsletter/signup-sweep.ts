@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { NEWSLETTER_SIGNUP_LIMITS } from '@nessie/schemas'
+import { sweepPublicFormChallenges } from '@nessie/team-admin'
 
 import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SWEEP_BATCH } from './pacing.js'
 
@@ -14,7 +15,8 @@ import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SW
  * last time the person, the team or the confirmation email touched the row,
  * and the sweep leaves it as it was. Each statement takes a bounded batch
  * `FOR UPDATE SKIP LOCKED`, so replicas ticking together split the rows
- * between them (horizontal-scaling invariant 2).
+ * between them (horizontal-scaling invariant 2). The same tick deletes the
+ * public form challenges that expired unspent.
  */
 
 /** Pending signups whose thirty days have passed, and whose email no live worker is sending, expire. */
@@ -53,4 +55,6 @@ export const forgetExpiredNewsletterSignups = async (prisma: PrismaClient): Prom
 export const sweepNewsletterSignups = async (prisma: PrismaClient): Promise<void> => {
   await expireNewsletterSignups(prisma)
   await forgetExpiredNewsletterSignups(prisma)
+  // The proofs of work pages fetched and never spent; deleting an expired row is safe on every replica at once.
+  await sweepPublicFormChallenges(prisma)
 }
