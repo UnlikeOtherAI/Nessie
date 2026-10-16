@@ -884,7 +884,8 @@
   },
   "filters": {
     "agentHidden": "Un agent que vous ne pouvez pas voir",
-    "projectHidden": "Un projet que vous ne pouvez pas voir"
+    "projectHidden": "Un projet que vous ne pouvez pas voir",
+    "projectNameUnavailable": "Nom du projet indisponible"
   },
   "schedule": {
     "custom": "À intervalle régulier",

@@ -60,11 +60,12 @@ export const ThreadInboxCard = ({
   onOpen,
 }: ThreadInboxCardProps) => {
   const { t } = useTranslation('channels')
+  const { t: tCommon } = useTranslation('common')
   const titleLabels = {
     directMessage: t('child.info.directMessage'),
     groupConversation: t('child.info.groupConversation'),
   }
-  const currentUserDisplayName = currentUser.displayName ?? t('ownership.unnamedMember', { ns: 'agents' })
+  const currentUserDisplayName = currentUser.displayName ?? tCommon('unknownUser')
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)

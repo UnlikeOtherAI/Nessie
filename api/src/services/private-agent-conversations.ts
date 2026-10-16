@@ -77,7 +77,6 @@ export const resolvePrivateAgentConversation = async (
   const entitlement = await resolveLiveEntitlementDecision(prisma, {
     organizationId: input.organizationId,
     userId: input.userId,
-    allowStoredIdentity: true,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   })
   if (entitlement.status === 'unavailable') {
