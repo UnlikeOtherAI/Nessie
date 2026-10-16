@@ -222,7 +222,7 @@ try {
       }
       if (phase === 'review') {
         await page.getByRole('button', { name: 'New task', exact: true }).click()
-        const createTitle = page.getByRole('dialog').getByRole('textbox', { name: 'Title', exact: true })
+        const createTitle = page.getByRole('dialog').getByRole('textbox', { name: 'Title' })
         await createTitle.fill('Retained new-ticket draft')
         await page.getByRole('dialog').locator('button[aria-label="Close"]').click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -262,7 +262,7 @@ try {
       await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
       assert.deepEqual(await page.evaluate(() => window.menuOpeningTitles), ['Updated delivery ticket'],
         'the first layout focus/blur already sees the live task title')
-      const titleInput = page.getByRole('dialog').getByRole('textbox', { name: 'Title', exact: true })
+      const titleInput = page.getByRole('dialog').getByRole('textbox', { name: 'Title' })
       assert.equal(await titleInput.inputValue(), 'Updated delivery ticket')
       assert.equal(await page.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).count(), 0)
       await titleInput.focus()
