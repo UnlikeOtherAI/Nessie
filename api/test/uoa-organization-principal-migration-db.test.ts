@@ -10,7 +10,6 @@ import test from 'node:test'
 import { verifyBaselineDeployPreflightRefusals } from './uoa-deploy-preflight-migration-assertions.js'
 import { verifyHierarchyAndProjectionCutover } from './uoa-hierarchy-and-projection-migration-assertions.js'
 import {
-  assertBoundSystemHomePreserved,
   insertLegacyBoundSystemHome,
 } from './uoa-system-team-migration-assertions.js'
 
@@ -139,7 +138,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     subject: null,
     suffix: `local-${suffix}`,
   })
-  const systemHome = await insertLegacyBoundSystemHome(successClient, {
+  await insertLegacyBoundSystemHome(successClient, {
     organizationId: bound.organizationId,
     suffix,
   })
@@ -202,7 +201,6 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   )
   assert.equal(byId.get(local.userId)?.email, local.email)
   assert.equal(byId.get(local.userId)?.display_name, 'Copied profile')
-  await assertBoundSystemHomePreserved(successClient, systemHome)
 
   const anchors = await successClient.query(`
     SELECT id, organization_id, user_id, uoa_sub

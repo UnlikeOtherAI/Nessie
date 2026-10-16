@@ -40,18 +40,6 @@ export const insertLegacyBoundSystemHome = async (
   return { ownerTeamId, projectId, teamId }
 }
 
-export const assertBoundSystemHomePreserved = async (
-  client: pg.Client,
-  home: LegacySystemHome,
-): Promise<void> => {
-  const project = await client.query('SELECT name FROM projects WHERE id = $1', [home.projectId])
-  const team = await client.query('SELECT name FROM teams WHERE id = $1', [home.teamId])
-  assert.equal(project.rows[0].name, 'Standalone channels',
-    'the hierarchy migration preserves the product-owned channel-root name')
-  assert.equal(team.rows[0].name, 'Standalone channels',
-    'the hierarchy migration preserves the product-owned system-team name')
-}
-
 export const insertMalformedTeamFixtures = async (
   client: pg.Client,
   input: { organizationId: string; issueQuery: string },
@@ -86,6 +74,14 @@ export const verifyBoundSystemTeamWrites = async (
   client: pg.Client,
   input: { ownerTeamId: string; rootProjectId: string; systemTeamId: string; productProjectId: string },
 ): Promise<void> => {
+  const home = await client.query(`
+    SELECT project.name AS project_name, team.name AS team_name
+    FROM projects AS project JOIN teams AS team ON team.id = $2
+    WHERE project.id = $1`, [input.rootProjectId, input.systemTeamId])
+  assert.deepEqual(home.rows[0], {
+    project_name: 'Standalone channels',
+    team_name: 'Standalone channels',
+  }, 'the hierarchy migration preserves existing product system-home labels')
   const createdId = randomUUID()
   await client.query(`INSERT INTO teams
     (id, name, project_id, system_managed, created_at, updated_at)

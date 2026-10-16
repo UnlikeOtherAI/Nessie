@@ -8,7 +8,6 @@ import { join, resolve } from 'node:path'
 import pg from 'pg'
 import { verifyProjectionWriteGuards } from './uoa-projection-write-guard-assertions.js'
 import {
-  assertBoundSystemHomePreserved,
   insertLegacyBoundSystemHome,
   insertMalformedTeamFixtures,
   verifyBoundSystemTeamWrites,
@@ -212,7 +211,6 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   'the actual upgrade clears the materialized UOA anchor but preserves a separate same-team product project')
   assert.equal(projectNameById.get(localProjectId), 'Local Project Name',
     'the actual upgrade preserves unbound local project names')
-  await assertBoundSystemHomePreserved(successClient, systemHome)
   const retainedLocalMemberships = await successClient.query(`
     SELECT (SELECT count(*) FROM organization_members WHERE organization_id = $1) AS organization_members,
            (SELECT count(*) FROM team_members WHERE team_id = $2) AS team_members,
