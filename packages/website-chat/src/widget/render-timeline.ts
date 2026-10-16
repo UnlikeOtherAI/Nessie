@@ -46,11 +46,10 @@ const renderRun = (ctx: RenderContext, run: Run, clock: Intl.DateTimeFormat): HT
   const column = h(doc, 'div', { class: 'msgs' }, [
     run.author === 'team' ? h(doc, 'div', { class: 'who' }, [run.name]) : null,
     ...bubbles,
-    last ? h(doc, 'div', { class: 'when' }, [clock.format(new Date(last.at))]) : null,
   ])
   return h(doc, 'div', { class: `run ${run.author}` }, [
-    run.author === 'team' ? picture(ctx, run.name, run.avatarUrl) : null,
-    column,
+    h(doc, 'div', { class: 'row' }, [run.author === 'team' ? picture(ctx, run.name, run.avatarUrl) : null, column]),
+    last ? h(doc, 'div', { class: 'when' }, [clock.format(new Date(last.at))]) : null,
   ])
 }
 
@@ -59,10 +58,12 @@ const renderWelcome = (ctx: RenderContext): HTMLElement | null => {
   if (!config.appearance.welcome.trim()) return null
   const name = responderName(config)
   return h(doc, 'div', { class: 'run team' }, [
-    picture(ctx, name, config.responder.agent?.avatarUrl ?? null),
-    h(doc, 'div', { class: 'msgs' }, [
-      h(doc, 'div', { class: 'who' }, [name]),
-      h(doc, 'div', { class: 'msg' }, [config.appearance.welcome]),
+    h(doc, 'div', { class: 'row' }, [
+      picture(ctx, name, config.responder.agent?.avatarUrl ?? null),
+      h(doc, 'div', { class: 'msgs' }, [
+        h(doc, 'div', { class: 'who' }, [name]),
+        h(doc, 'div', { class: 'msg' }, [config.appearance.welcome]),
+      ]),
     ]),
   ])
 }
@@ -71,8 +72,10 @@ const renderTyping = (ctx: RenderContext): HTMLElement => {
   const { doc, config, words } = ctx
   const name = responderName(config)
   return h(doc, 'div', { class: 'run team typing', 'aria-label': words.typing }, [
-    picture(ctx, name, config.responder.agent?.avatarUrl ?? null),
-    h(doc, 'div', { class: 'msgs' }, [h(doc, 'div', { class: 'msg' }, [h(doc, 'i'), h(doc, 'i'), h(doc, 'i')])]),
+    h(doc, 'div', { class: 'row' }, [
+      picture(ctx, name, config.responder.agent?.avatarUrl ?? null),
+      h(doc, 'div', { class: 'msgs' }, [h(doc, 'div', { class: 'msg' }, [h(doc, 'i'), h(doc, 'i'), h(doc, 'i')])]),
+    ]),
   ])
 }
 
