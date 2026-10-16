@@ -17,9 +17,11 @@ import {
   completeSpreadsheetImport,
   describeDestructiveOperation,
   listSpreadsheetBatches,
+  listSpreadsheetVersions,
   readSpreadsheetRange,
   restoreSpreadsheetVersion,
   restructureSpreadsheet,
+  saveSpreadsheetVersion,
   SPREADSHEET_ICALC_MIME,
   SPREADSHEET_XLSX_MIME,
 } from '../src/spreadsheet/index.js'
@@ -138,6 +140,19 @@ dbTest('a named version carries the xlsx, the engine bytes and the text projecti
       reason: 'named',
       changeComment: 'named: before the rewrite',
     })
+
+    const history = await listSpreadsheetVersions(service, { organizationId: seed.organizationId, pageId: page.id })
+    assert.deepEqual(history.versions[0]?.author, { id: seed.userId, type: 'user', name: null },
+      'a historical human author is a stable reference, not a local profile snapshot')
+
+    const saved = await saveSpreadsheetVersion(service, {
+      actor: userActor(seed), attribution: attributionFor(seed),
+    }, { organizationId: seed.organizationId, pageId: page.id })
+    assert.equal(saved.comment, 'Saved version')
+    const savedRow = await seed.prisma.knowledgePageVersion.findUniqueOrThrow({
+      where: { id: saved.versionId }, select: { changeComment: true },
+    })
+    assert.equal(savedRow.changeComment, 'Saved version', 'the default comment stores no display name')
 
     const version = await seed.prisma.knowledgePageVersion.findUniqueOrThrow({
       where: { id: snapshot.versionId },

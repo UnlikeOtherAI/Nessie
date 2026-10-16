@@ -83,7 +83,7 @@ export const openInstalledChatgptServer = async () => {
   const close = async () => {
     try { await built?.app.close() } finally {
       try {
-        const results = await Promise.allSettled([prisma.$disconnect(),
+        const results = await Promise.allSettled([context.disconnectPrismaClient(),
           new Promise<void>((resolve, reject) => spy.close(error => error ? reject(error) : resolve()))])
         const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : [])
         if (failures.length) throw new AggregateError(failures, 'Installed fixture cleanup failed')

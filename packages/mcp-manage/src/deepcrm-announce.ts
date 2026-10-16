@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
+import { listNotificationOrganizationAdmins } from '@nessie/team-admin'
 import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
 import type { DeepCrmProjectionResult } from './deepcrm-projection.js'
@@ -105,21 +106,21 @@ const alertDeepCrmOwners = async (
         } },
         select: { id: true },
       }),
-      prisma.organizationMember.findMany({
-        where: { organizationId: scope.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
-        select: { userId: true },
+      listNotificationOrganizationAdmins(prisma, {
+        organizationId: scope.organizationId,
+        teamId: scope.teamId,
       }),
     ])
     if (!enablement || owners.length === 0) return 0
     const created = await prisma.userAlert.createMany({
       // `(userId, eventKey)` is unique: a second sync of the same build, or a
       // retried tick of the same revision, tells nobody twice.
-      data: owners.map((owner) => ({
+        data: owners.map((userId) => ({
         eventKey: alert.eventKey,
         kind: alert.kind,
         organizationId: scope.organizationId,
         productTeamEnablementId: enablement.id,
-        userId: owner.userId,
+        userId,
       })),
       skipDuplicates: true,
     })

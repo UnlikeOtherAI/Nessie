@@ -76,30 +76,41 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
   if (!smsRuntime) throw new Error('Fixture runtime configuration refused')
   transport.seedNumber(number.providerSid!, number.number,
     `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)
-  const built = await buildApp({ serverContext: context, smsRuntime: configured ? smsRuntime : null })
+  let built: Awaited<ReturnType<typeof buildApp>>
+  try {
+    built = await buildApp({ serverContext: context, smsRuntime: configured ? smsRuntime : null })
+  } catch (error) {
+    await context.disconnectPrismaClient()
+    throw error
+  }
   const close = async () => {
-    await built.app.close()
-    const receipts = await prisma.smsReceipt.findMany({ where: { accountSid: transport.provider.config.accountSid } })
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: receipts.flatMap((row) =>
-      [`sms-receipt:${row.id}`, `sms-inbound-financial:${row.id}`]) } } })
-    await prisma.smsReceipt.deleteMany({ where: { accountSid: transport.provider.config.accountSid } })
-    await prisma.smsOperation.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.smsAllocation.deleteMany({ where: { number: { organizationId: organization.id } } })
-    await prisma.smsNumber.deleteMany({ where: { organizationId: organization.id } })
-    const attachments = await prisma.smsDocument.findMany({ where: { business: { organizationId: organization.id } } })
-    await prisma.smsDocument.deleteMany({ where: { business: { organizationId: organization.id } } })
-    const files = createFileService({ prisma, storage: getStorage(context.config.storage),
-      maxUploadBytes: context.config.storage.maxUploadBytes })
-    for (const document of attachments) if (document.attachmentId) await files.delete(document.attachmentId,
-      organization.id, { organizationId: organization.id, actorId: owner.id })
-    await prisma.smsApplication.deleteMany({ where: { business: { organizationId: organization.id } } })
-    await prisma.smsAddress.deleteMany({ where: { business: { organizationId: organization.id } } })
-    await prisma.smsBusiness.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.agentBinding.deleteMany({ where: { agentId: { in: agents.map((agent) => agent.id) } } })
-    await prisma.agent.deleteMany({ where: { id: { in: agents.map((agent) => agent.id) } } })
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [owner.id, member.id] } } })
-    await prisma.$disconnect()
+    try {
+      await built.app.close()
+      const receipts = await prisma.smsReceipt.findMany({ where: { accountSid: transport.provider.config.accountSid } })
+      await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: receipts.flatMap((row) =>
+        [`sms-receipt:${row.id}`, `sms-inbound-financial:${row.id}`]) } } })
+      await prisma.smsReceipt.deleteMany({ where: { accountSid: transport.provider.config.accountSid } })
+      await prisma.smsOperation.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.smsAllocation.deleteMany({ where: { number: { organizationId: organization.id } } })
+      await prisma.smsNumber.deleteMany({ where: { organizationId: organization.id } })
+      const attachments = await prisma.smsDocument.findMany({
+        where: { business: { organizationId: organization.id } },
+      })
+      await prisma.smsDocument.deleteMany({ where: { business: { organizationId: organization.id } } })
+      const files = createFileService({ prisma, storage: getStorage(context.config.storage),
+        maxUploadBytes: context.config.storage.maxUploadBytes })
+      for (const document of attachments) if (document.attachmentId) await files.delete(document.attachmentId,
+        organization.id, { organizationId: organization.id, actorId: owner.id })
+      await prisma.smsApplication.deleteMany({ where: { business: { organizationId: organization.id } } })
+      await prisma.smsAddress.deleteMany({ where: { business: { organizationId: organization.id } } })
+      await prisma.smsBusiness.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.agentBinding.deleteMany({ where: { agentId: { in: agents.map((agent) => agent.id) } } })
+      await prisma.agent.deleteMany({ where: { id: { in: agents.map((agent) => agent.id) } } })
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.deleteMany({ where: { id: { in: [owner.id, member.id] } } })
+    } finally {
+      await context.disconnectPrismaClient()
+    }
   }
   return { ...built, context, prisma, organization, project, team, owner, member, application, number,
     allocation, transport,

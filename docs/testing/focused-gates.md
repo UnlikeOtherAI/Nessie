@@ -24,6 +24,13 @@ framing adapter, local password refusal, and live UOA request-admission and
 access-check HTTP contracts use `test:api-transport-contracts` on API through
 Turbo with `DATABASE_URL` exported.
 
+API app construction rollback, reverse-order shutdown ownership, import purity,
+Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
+and maintenance shutdown use `test:app-lifecycle` through Turbo on `@nessie/api`
+with `DATABASE_URL` exported. It builds the real composition root with an
+unopened Prisma client, real `pg.Pool` objects and a passive realtime transport;
+no database connection or LISTEN client is opened.
+
 ## Runs, budgets and recovery
 
 Request validation, safe server response-schema failures, project/team member
