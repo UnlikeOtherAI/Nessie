@@ -230,9 +230,12 @@ new three-action comparison is prepared but has not yet run; its results must
 not be inferred from source or combined with the six four-action results below.
 An initial twenty-page candidate phone run reached edit/reaction successfully
 but timed out on a hidden Delete toolbar; its failed artifacts remain retained.
-The shared evaluator now reopens touch actions through neutral row padding,
-avoiding a nested reaction button or an older strip's normal idle fade. It uses
-real touch input and awaits the visible strip, without forcing hidden controls.
+The shared evaluator reopens touch actions through neutral row padding, avoiding
+a nested reaction button. A second failed attempt showed that a pre-gesture
+state check and two assumed toggles could still end closed across the idle timer.
+The evaluator now observes and records actual open/fading state after each real
+gesture and paint, bounded to three attempts. It requires a visible strip without
+forcing hidden controls or changing the product's normal idle behavior.
 
 ## Evidence status
 

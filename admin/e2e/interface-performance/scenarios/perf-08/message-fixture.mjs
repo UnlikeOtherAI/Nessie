@@ -60,12 +60,21 @@ export const reveal = async (page) => {
   const row = targetRow(page)
   await row.scrollIntoViewIfNeeded()
   if (page.viewportSize().width < 640) {
-    // A reaction can occupy the row's centre, and an old open strip can be
-    // approaching its normal idle fade. Reopen through neutral row padding,
-    // using actual touch input rather than hitting a nested action/pill.
+    // A reaction can occupy the row's centre. The idle timer can also change
+    // open state between a read and a tap: observe after each real gesture
+    // instead of assuming that two toggles necessarily leave the strip open.
     const padding = { position: { x: 4, y: 4 } }
-    if (await row.getAttribute('data-actions-open') === 'true') await row.tap(padding)
-    await row.tap(padding)
-    await row.locator('.admin-msg-actions').waitFor({ state: 'visible' })
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await row.tap(padding)
+      await page.evaluate(() => new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const state = await row.evaluate((element) => ({
+        open: element.getAttribute('data-actions-open'), fading: element.getAttribute('data-actions-fading'),
+      }))
+      console.log(`perf-08 touch reveal ${attempt + 1}: ${JSON.stringify(state)}`)
+      if (state.open === 'true' && state.fading !== 'true'
+        && await row.locator('.admin-msg-actions').isVisible()) return
+    }
+    assert.fail('The message action strip did not remain visible after three real touch gestures')
   } else await row.hover()
 }
