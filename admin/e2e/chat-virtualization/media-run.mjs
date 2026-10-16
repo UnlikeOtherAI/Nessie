@@ -31,14 +31,15 @@ const sampleVideo = async (page) => Buffer.from(await page.evaluate(async () => 
 
 export const runMedia = async (browser) => {
   for (const width of [1280, 390]) {
+    for (const count of [39, 1000]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } })
     page.setDefaultTimeout(30_000)
     await page.addInitScript(() => localStorage.setItem('nessie.language', 'en-GB'))
     let held
     await page.route('**/api/virtualization/video*', (route) => { held = route })
-    await page.goto(`${ADMIN_URL}/e2e/chat-virtualization/adapters.html?mode=media`,
+    await page.goto(`${ADMIN_URL}/e2e/chat-virtualization/adapters.html?mode=media&count=${count}`,
       { waitUntil: 'domcontentloaded', timeout: 180_000 })
-    console.log(`media opened ${width}px`)
+    console.log(`media opened ${width}px ${count} messages`)
     const play = page.getByTestId('comms-attachment-video')
     await play.waitFor({ timeout: 180_000 })
     const bytes = await sampleVideo(page)
@@ -47,6 +48,12 @@ export const runMedia = async (browser) => {
     await page.waitForFunction(() => document.querySelector('[data-testid="comms-attachment-video"]')?.disabled)
     await scroll(page, false); await frames(page)
     assert.equal(await play.count(), 1, 'requested playback survives scrolling before bytes arrive')
+    if (count === 39) {
+      const requested = await play.elementHandle()
+      await page.evaluate(() => window.__adapterFixture.append()); await frames(page)
+      assert.equal(await play.evaluate((node, original) => node === original, requested), true,
+        'requested playback keeps the same control while enabling windowing')
+    }
     await held.fulfill({ body: bytes, contentType: 'video/webm' }); held = null
     const video = page.locator('video')
     await video.waitFor()
@@ -55,6 +62,14 @@ export const runMedia = async (browser) => {
     await frames(page)
     assert.equal(await video.evaluate((node) => !node.paused), true, 'real video plays outside the visible range')
     assert.equal(await video.count(), 1, 'source-ready handoff retains the video')
+    if (count === 39) {
+      const original = await video.elementHandle()
+      await page.evaluate(() => window.__adapterFixture.trim(39)); await frames(page)
+      assert.equal(await video.evaluate((node, previous) => node === previous && !node.paused, original), true)
+      await page.evaluate(() => window.__adapterFixture.append()); await frames(page)
+      assert.equal(await video.evaluate((node, previous) => node === previous && !node.paused, original), true,
+        'playing media keeps its exact element through both threshold directions')
+    }
     await video.evaluate((node) => node.pause())
     await page.waitForFunction(() => !document.querySelector('video'))
     assert.ok(await page.locator('[data-transcript-index]').count() < 60, 'pause releases offscreen retention')
@@ -79,6 +94,7 @@ export const runMedia = async (browser) => {
     await page.waitForFunction(() => !document.querySelector('[data-testid="comms-attachment-video"]'))
     assert.ok(await page.locator('[data-transcript-index]').count() < 60, 'failed request releases idle retention')
     await page.close()
-    console.log(`media PASS ${width}px slow source, playback, pause, removal and failure`)
+    console.log(`media PASS ${width}px ${count} messages: slow source, playback, pause, removal and failure`)
+    }
   }
 }

@@ -28,7 +28,9 @@ const mode = new URLSearchParams(location.search).get('mode') ?? 'channel'
 const uuid = (index) => `10000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 const noop = () => undefined
 const text = (index) => `Message ${index}. ` + 'We can keep this conversation readable while the history grows. '.repeat(3)
-const initial = Array.from({ length: 1000 }, (_, index) => ({ id: uuid(index + 100), content: text(index) }))
+const initialCount = Number(new URLSearchParams(location.search).get('count') ?? 1000)
+const initialTailId = uuid(initialCount + 99)
+const initial = Array.from({ length: initialCount }, (_, index) => ({ id: uuid(index + 100), content: text(index) }))
 const commsMessage = (entry, index) => ({ id: entry.id, conversationId: uuid(1), kind: 'inbound',
   body: entry.content, streamId: uuid(2), occurredAt: new Date(Date.UTC(2026, 9, 1, 0, 0, index)).toISOString(),
   authorLabel: 'Maren', authorUserId: null, deliveryState: null, replyDisposition: 'needs_reply',
@@ -84,7 +86,8 @@ const App = () => {
   window.__adapterFixture = {
     media: (shown, path) => { setMediaShown(shown); if (path) setMediaPath(path) },
     append: () => setMessages((rows) => [...rows, { id: uuid(rows.length + 100), content: text(rows.length) }]),
-    prepend: () => setMessages((rows) => [...Array.from({ length: 50 }, (_, index) =>
+    trim: (count) => setMessages((rows) => rows.slice(0, count)),
+    prepend: (amount = 50) => setMessages((rows) => [...Array.from({ length: amount }, (_, index) =>
       ({ id: uuid(index + 1), content: text(index) })), ...rows]),
     jump: (id) => { jump.jumpToMessage(id)
       document.querySelectorAll('[data-virtual-transcript]').forEach((node) => {
@@ -139,7 +142,7 @@ const App = () => {
     earlierMessagesMayExist: false }, ownAddress: 'ondrej@example.test', onReply: noop })
   else if (mode === 'clients' || mode === 'media') surface = h(CommsTimeline, { conversation: source,
     latestMessages: messages.map((entry, index) => ({ ...commsMessage(entry, index),
-      ...(mode === 'media' && mediaShown && index === messages.length - 1 ? { attachments: [{
+      ...(mode === 'media' && mediaShown && entry.id === initialTailId ? { attachments: [{
         id: uuid(4000), downloadUrl: mediaPath, contentType: 'video/webm', name: 'fixture.webm', thumbnailUrl: null,
       }] } : {}),
     })) })
@@ -147,7 +150,7 @@ const App = () => {
   else if (mode === 'form') surface = h('div', { 'data-testid': 'adapter-history', className: 'min-h-0 flex-1 overflow-y-auto' },
     h(VirtualTranscript, { items: messages, scopeKey: scope, itemKey: (row) => row.id,
       renderItem: (entry) => h('article', { 'data-message-id': entry.id, className: 'p-4' },
-        entry.id === uuid(1099) ? h(AppSetupOwnAppForm, { agentName: 'Designer', pending: false, onSubmit: noop })
+        entry.id === initialTailId ? h(AppSetupOwnAppForm, { agentName: 'Designer', pending: false, onSubmit: noop })
           : h('p', null, entry.content)) }))
   else if (mode === 'voice') surface = h(VoiceCallDialog, { open: true, onClose: noop, onEnd: noop,
     onRetry: noop, onToggleMute: noop, state: { phase: 'live', startedAt: callStartedAt, agentName: 'Maren', muted: false,
