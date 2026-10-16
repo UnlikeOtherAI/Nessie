@@ -56,7 +56,7 @@ export const registerAuthUoaTeamRoute = (
     const body = parseInput(UoaTeamSwitchRequestSchema, request.body, reply)
     if (!body) return reply
     const bearer = getAuthorizationToken(request)
-    const verification = bearer ? verifySessionToken(bearer, authSecret) : null
+    const verification = bearer ? (await verifySessionToken(bearer, authSecret)) : null
     const source = verification?.ok ? verification.claims : null
     if (
       !source

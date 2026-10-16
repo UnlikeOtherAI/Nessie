@@ -95,22 +95,22 @@
     "noCompany": "Kein Unternehmen im Datensatz",
     "lifecycle": "Lebenszyklusphase",
     "owner": "Zuständig",
-    "provider": "CRM",
-    "recordOnly": "Nur Datensatz: Mit diesem Datensatz ist in Klienten noch kein Kontakt verknüpft."
+    "provider": "CRM"
   },
   "context": {
     "title": "Kunde",
     "loading": "Kunde wird geladen…",
     "unavailable": "Kundenkontext ist nicht verfügbar.",
     "unknownSender": "Unbekannter Absender",
-    "open": "Kontakt öffnen",
+    "open": "Person öffnen",
     "alsoOn": "Auch über {{channels}}"
   },
   "contacts": {
-    "title": "Kontakte",
-    "tableLabel": "Kontakte",
-    "search": "Kontakte durchsuchen",
+    "title": "Personen",
+    "tableLabel": "Personen",
+    "search": "Personen durchsuchen",
     "searchPlaceholder": "Namen, Adressen und Nummern",
+    "searchPlaceholderCrm": "Namen, E-Mail-Adressen und Telefonnummern",
     "team": "Team",
     "allTeams": "Alle Teams",
     "sort": {
@@ -127,17 +127,10 @@
       "lifecycle": "Lebenszyklusphase",
       "email": "E-Mail",
       "phone": "Telefon",
-      "crm": "CRM",
       "open": "Offen"
     },
-    "crm": {
-      "linked": "Verknüpft",
-      "notLinked": "Nicht verknüpft",
-      "suggested": "Vorgeschlagen",
-      "recordOnly": "Nur Datensatz"
-    },
     "unavailable": "Nicht verfügbar",
-    "noChannels": "Keine Kanäle",
+    "noChannels": "Noch nicht erreicht",
     "openConversations_one": "{{count}} offene Konversation",
     "openConversations_other": "{{count}} offene Konversationen",
     "openConversations": "{{count}} offene Konversationen",
@@ -147,9 +140,11 @@
       "endpoint": "Erreicht über {{name}}",
       "unknownAccount": "ein Konto, das Sie nicht sehen"
     },
-    "empty": "Noch keine Kontakte. Ein Kontakt ist, wer an einen verbundenen Kanal schreibt, oder jemand, den Sie hinzufügen.",
+    "empty": "Noch niemand hier. Fügen Sie Personen von Hand hinzu oder importieren Sie eine Liste.",
+    "emptyNoCrm": "Noch keine Kontakte. Ein Kontakt ist, wer an einen verbundenen Kanal schreibt. Die Kundendaten bewahren seine Angaben auf.",
     "connectChannel": "Kanal verbinden",
     "noMatch": "Keine passenden Kontakte. Die Suche umfasst Namen aus den Kanälen, Adressen und Nummern.",
+    "noMatchCrm": "Niemand in Ihrem CRM passt. Gesucht wird in Namen, E-Mail-Adressen und Telefonnummern.",
     "loadFailed": "Kontakte konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
     "refreshFailed": "Kontakte konnten nicht aktualisiert werden. Die zuletzt geladene Liste wird angezeigt."
@@ -288,19 +283,9 @@
     "moveConfirm": "Verschieben",
     "moveFailed": "Diese E-Mail oder Nummer konnte nicht verschoben werden.",
     "record": "CRM-Datensatz",
-    "link": "CRM-Datensatz verknüpfen",
-    "change": "Datensatz ändern",
-    "unlink": "Verknüpfung lösen",
-    "openHubSpot": "In HubSpot öffnen",
-    "notLinked": "Mit keinem CRM-Datensatz verknüpft",
     "restricted": "Ein verknüpfter Datensatz ist für Sie nicht verfügbar",
     "unavailable": "{{provider}} ist gerade nicht verfügbar",
     "retry": "Erneut versuchen",
-    "lifecycle": "Lebenszyklusphase",
-    "owner": "Verantwortlich",
-    "unlinkTitle": "Verknüpfung mit diesem Datensatz lösen?",
-    "unlinkBody": "{{name}} bleibt im CRM; dieser Kontakt verweist nicht mehr darauf.",
-    "unlinkFailed": "Die Verknüpfung konnte nicht gelöst werden.",
     "mergeInto": "Zusammenführen mit…",
     "sections": {
       "label": "Bereiche des Kontakts",
@@ -341,13 +326,6 @@
       "location": "Ein Ort eines Unternehmens: ein Laden, ein Büro, eine Niederlassung."
     }
   },
-  "records": {
-    "title": "Daten",
-    "empty": "Noch keine Daten. Fügen Sie einen Kontakt hinzu oder importieren Sie eine Liste.",
-    "loadFailed": "Die Daten konnten nicht geladen werden.",
-    "unavailable": "Daten nicht verfügbar für: {{teams}}.",
-    "chooseTeamToContinue": "Wählen Sie ein Team, um weitere Seiten seiner Daten zu sehen."
-  },
   "businesses": {
     "title": "Unternehmen",
     "add": "Unternehmen hinzufügen",
@@ -364,7 +342,6 @@
     "contactTitle": "Benutzerdefinierte Kontaktfelder",
     "add": "Feld hinzufügen",
     "edit": "Bearbeiten",
-    "editRecord": "Datensatz bearbeiten",
     "label": "Name",
     "key": "Feldschlüssel",
     "keyHelp": "Aus dem Namen gebildet: Kleinbuchstaben, Ziffern und Unterstriche. Er ändert sich nicht mehr, sobald das Feld existiert.",
@@ -516,7 +493,7 @@
     },
     "outcome": "Ergebnis",
     "record": "CRM-Datensatz",
-    "openRecord": "Datensatz öffnen",
+    "openRecord": "Person öffnen",
     "retryRow": "Diese Zeile erneut senden",
     "validationRows": "Zeilenprüfungsergebnisse",
     "resultsRows": "Ergebnisse der importierten Zeilen",
@@ -960,8 +937,8 @@
       "forbidden": "Nur Inhaber oder Admins des Teams können aus HubSpot importieren.",
       "which": "Welche Kontakte",
       "all": "Alle Kontakte",
-      "sameCrm": "Ihre HubSpot-Kontakte sind bereits in Nessie, unter Daten. Es gibt nichts zu importieren.",
-      "openRecords": "Daten öffnen"
+      "sameCrm": "Ihre HubSpot-Kontakte sind bereits in Nessie, unter Personen. Es gibt nichts zu importieren.",
+      "openPeople": "Personen öffnen"
     },
     "paste": {
       "label": "Text, in dem Personen vorkommen",
@@ -1089,7 +1066,30 @@
     },
     "empty": "In dieser Liste ist noch niemand.",
     "gone": "Diese Liste gibt es nicht mehr.",
-    "openAll": "Alle Kontakte öffnen",
+    "openAll": "Personen öffnen",
     "addTo": "Personen zu {{list}} hinzufügen"
+  },
+  "unlinked": {
+    "title": "Noch nicht im CRM",
+    "description": "Sie haben Ihnen geschrieben, haben aber noch keine Person in Ihrem CRM. Verknüpfen Sie jeden mit der richtigen Person oder legen Sie eine an.",
+    "inCrm": "In Ihrem CRM",
+    "link": "Verknüpfen",
+    "create": "Person anlegen",
+    "createLead": "Eine neue Person in Ihrem CRM für {{name}}. Ihre E-Mail-Adressen und Nummern werden mit ihr verknüpft.",
+    "showAll": "Alle anzeigen ({{count}})",
+    "maybe": "Vielleicht <strong>{{name}}</strong> in {{provider}}",
+    "search": "Kontakte durchsuchen",
+    "empty": "Alle, die Ihnen geschrieben haben, sind in Ihrem CRM.",
+    "linkFailed": "Zum CRM hinzugefügt, aber {{contact}} konnte nicht damit verknüpft werden. Wählen Sie die Person hier aus, um es abzuschließen."
+  },
+  "person": {
+    "notReached": "Hat sich noch nicht gemeldet",
+    "lastActive": "zuletzt aktiv {{time}}",
+    "duplicate": "{{name}} ist ebenfalls mit dieser Person verknüpft und könnte derselbe Kontakt sein.",
+    "noIdentities": "Mit dieser Person sind noch keine E-Mails oder Nummern verknüpft.",
+    "unlinkedDoorway": "Personen, die noch nicht im CRM sind",
+    "notInCrm": "Noch nicht in Ihrem CRM.",
+    "linkToPerson": "Mit einer Person verknüpfen",
+    "createPerson": "Person anlegen"
   }
 }

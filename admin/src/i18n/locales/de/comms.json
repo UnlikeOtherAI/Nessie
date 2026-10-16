@@ -14,12 +14,12 @@
     "crmSettings": "Kundendaten",
     "dashboard": "Übersicht",
     "contacts": "Kontakte",
+    "people": "Personen",
+    "unlinked": "Noch nicht im CRM",
     "teams": "Teams",
     "accounts": "Konten",
-    "contactsAll": "Alle",
     "mergeSuggestions": "Zusammenführungsvorschläge",
     "lifecycle": "Lebenszyklus",
-    "crmRecords": "Daten",
     "businessesAll": "Alle",
     "lists": "Listen"
   },
@@ -268,6 +268,7 @@
     "added": "{{name}} · hinzugefügt",
     "notConfirmed": "{{name}} · Hinzufügen konnte nicht bestätigt werden",
     "openRecords": "Datensätze öffnen",
+    "findPerson": "In Personen suchen",
     "nameLabel": "Name",
     "targetLoading": "Datensätze werden geladen…",
     "targetFailed": "Datensätze konnten nicht geladen werden.",
@@ -372,12 +373,12 @@
     "openCount_one": "{{count}} offene Konversation",
     "openCount_other": "{{count}} offene Konversationen",
     "openCount": "{{count}} offene Konversationen",
-    "contactCount_one": "{{count}} Kontakt",
-    "contactCount_other": "{{count}} Kontakte",
-    "contactCount": "{{count}} Kontakte",
     "suggestionCount_one": "{{count}} offener Zusammenführungsvorschlag",
     "suggestionCount_other": "{{count}} offene Zusammenführungsvorschläge",
     "suggestionCount": "{{count}} offene Zusammenführungsvorschläge",
+    "unlinkedCount_one": "{{count}} Kontakt noch nicht im CRM",
+    "unlinkedCount_other": "{{count}} Kontakte noch nicht im CRM",
+    "unlinkedCount": "{{count}} Kontakte noch nicht im CRM",
     "stageCount_one": "{{count}} Kunde in dieser Phase",
     "stageCount_other": "{{count}} Kunden in dieser Phase",
     "stageCount": "{{count}} Kunden in dieser Phase",
@@ -388,8 +389,8 @@
     "reorderInstructions": "Drücken Sie die Leertaste, um ein Postfach auszuwählen, verschieben Sie es mit den Pfeiltasten und legen Sie es mit der Leertaste ab. Escape bricht ab.",
     "reorderPosition": "{{label}}, Position {{position}} von {{total}}.",
     "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
-    "expandRecords": "Datensätze aufklappen",
-    "collapseRecords": "Datensätze zuklappen",
+    "expandPeople": "Lebenszyklusphasen anzeigen",
+    "collapsePeople": "Lebenszyklusphasen ausblenden",
     "addContacts": "Kontakte hinzufügen",
     "newList": "Neue Liste",
     "contactsMenu": "Zu Kontakten hinzufügen",
@@ -772,12 +773,12 @@
           "meaning": "Unterhaltungen, die noch niemand übernommen hat."
         },
         "contact": {
-          "term": "Kontakt",
-          "meaning": "eine Person, die an einen Kanal geschrieben hat, oder jemand, den Sie hinzugefügt haben."
+          "term": "Personen",
+          "meaning": "alle in Ihrem CRM, mit den E-Mail-Adressen und Nummern, von denen sie schreiben."
         },
         "records": {
-          "term": "Daten",
-          "meaning": "Kontakte in Ihrem CRM, ob sie geschrieben haben oder nicht."
+          "term": "Noch nicht im CRM",
+          "meaning": "jemand, der an einen Kanal geschrieben hat, aber noch keine Person in Ihrem CRM hat."
         },
         "business": {
           "term": "Unternehmen",
@@ -789,7 +790,7 @@
         },
         "lifecycle": {
           "term": "Lebenszyklus",
-          "meaning": "die Phase, in der ein Kontakt steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie nennt."
+          "meaning": "die Phase, in der eine Person steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie nennt."
         },
         "mergeSuggestions": {
           "term": "Zusammenführungsvorschläge",

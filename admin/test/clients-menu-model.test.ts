@@ -153,18 +153,18 @@ test('Contacts has a separately actionable plus, including while the section is 
   assert.deepEqual(pressed, ['contact', 'list'])
 })
 
-test('the team’s lists stand under Records with their counts, each with its own menu', () => {
+test('the team’s lists stand under People with their counts, each with its own menu', () => {
   const model = build({
     lists: [{ count: 48, id: 'l1', name: 'Spring newsletter' }, { count: 0, id: 'l2', name: 'Trade fair' }],
-    pathname: '/comms/customers', search: '?view=all&list=l1',
+    pathname: '/comms/customers', search: '?view=people&list=l1',
   })
   const rows = items(model, 'contacts')
   const heading = rows.findIndex((item) => item.kind === 'heading' && item.label === 'Lists')
-  assert.ok(heading > rows.findIndex((item) => item.id === 'contacts:records'))
+  assert.ok(heading > rows.findIndex((item) => item.id === 'contacts:people'))
   const first = rows[heading + 1]
   assert.ok(first && first.kind === 'row')
   assert.equal(first.label, 'Spring newsletter')
-  assert.equal(first.to, '/comms/customers?view=all&list=l1')
+  assert.equal(first.to, '/comms/customers?view=people&list=l1')
   assert.equal(first.count?.text, '48')
   assert.equal(first.selection, 'current')
   assert.equal(rowsOf(rows).filter((row) => row.selection === 'current').length, 1)
@@ -336,19 +336,25 @@ const LIFECYCLE = {
   teamId: 'product',
 }
 
-test('Records owns its stage rows directly and defaults collapsed', () => {
-  const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
+test('People replaces All and Records: one uncounted row that owns the stages, collapsed', () => {
+  const model = build({ contactCounts: { all: 12, unlinked: 0, suggestions: 3 }, hasCrm: true, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'contacts:suggestions'])
-  const fold = held[1]
+  assert.deepEqual(held.map((item) => item.id), ['contacts:people', 'contacts:suggestions'])
+  const fold = held[0]
   assert.ok(fold?.kind === 'row' && fold.children && 'status' in fold.children && fold.children.status === 'ready')
+  assert.equal(fold.label, 'People')
+  assert.equal(fold.to, '/comms/customers?view=people')
+  assert.equal(fold.count, undefined, 'how many people there are is not news')
   assert.ok(fold.expansion?.mode === 'toggle')
   assert.equal(fold.expansion.startsExpanded, false)
+  // The id Records' fold had, so a reader's saved choice still holds.
   assert.equal(fold.expansion.id, 'records')
+  assert.deepEqual([fold.expansion.labels.expand, fold.expansion.labels.collapse],
+    ['Show lifecycle stages', 'Hide lifecycle stages'])
   const stages = rowsOf(fold.children.items)
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
-    ['/comms/customers?view=all&stage=lead&team=product', { label: '7 customers in this stage', text: '7' }],
-    ['/comms/customers?view=all&stage=customer&team=product', undefined],
+    ['/comms/customers?view=people&stage=lead&team=product', { label: '7 customers in this stage', text: '7' }],
+    ['/comms/customers?view=people&stage=customer&team=product', undefined],
   ])
   for (const [index, stage] of stages.entries()) {
     assert.ok(React.isValidElement<{ stage: { key: string } }>(stage.leading))
@@ -403,39 +409,56 @@ test('without stages to list — the Inbox folded, no CRM, or no account — the
 test('merge suggestions stands under Contacts only while there is one to answer', () => {
   const ids = (contactCounts: ClientsMenuInput['contactCounts']) =>
     items(build({ contactCounts }), 'contacts').map((item) => item.id)
-  assert.ok(!ids({ all: 12, suggestions: 0 }).includes('contacts:suggestions'))
+  assert.ok(!ids({ all: 12, unlinked: 0, suggestions: 0 }).includes('contacts:suggestions'))
   assert.ok(!ids(undefined).includes('contacts:suggestions'))
-  const populated = named(rows(build({ contactCounts: { all: 12, suggestions: 3 } }), 'contacts'), 'contacts:suggestions')
+  const populated = named(rows(build({ contactCounts: { all: 12, unlinked: 0, suggestions: 3 } }), 'contacts'),
+    'contacts:suggestions')
   assert.deepEqual(populated.count, { label: '3 open merge suggestions', text: '3' })
   assert.equal(populated.to, '/comms/customers?view=suggestions')
-  assert.equal(ids({ all: 12, suggestions: 3 }).at(-1), 'contacts:suggestions')
+  assert.equal(ids({ all: 12, unlinked: 0, suggestions: 3 }).at(-1), 'contacts:suggestions')
 })
 
-test('without one team’s stages there is no Lifecycle heading or counts', () => {
+test('Not in your CRM yet stands under People while there is someone to link, where there is a CRM', () => {
+  const lists = [{ count: 2, id: 'l1', name: 'Spring newsletter' }]
+  const ids = (overrides: Partial<ClientsMenuInput>) =>
+    items(build({ lists, ...overrides }), 'contacts').map((item) => item.id)
+  const waiting = { all: 12, unlinked: 3, suggestions: 1 }
+  assert.deepEqual(ids({ contactCounts: waiting, hasCrm: true }),
+    ['contacts:people', 'contacts:unlinked', 'lists', 'list:l1', 'contacts:suggestions'])
+  assert.ok(!ids({ contactCounts: { ...waiting, unlinked: 0 }, hasCrm: true }).includes('contacts:unlinked'),
+    'nobody to link draws no row')
+  assert.ok(!ids({ contactCounts: waiting }).includes('contacts:unlinked'), 'without a CRM nobody is "not in it yet"')
+  assert.ok(!ids({ contactCounts: undefined, hasCrm: true }).includes('contacts:unlinked'))
+  const row = named(rows(build({ contactCounts: waiting, hasCrm: true }), 'contacts'), 'contacts:unlinked')
+  assert.deepEqual([row.label, row.to, row.count, row.leading],
+    ['Not in your CRM yet', '/comms/customers?view=unlinked',
+      { label: '3 contacts not in your CRM yet', text: '3' }, { icon: 'link' }])
+})
+
+test('without one team’s stages People has no children and nothing is counted', () => {
   const held = items(build({ lifecycle: null }), 'contacts')
-  assert.deepEqual(
-    held.map((item) => item.id),
-    ['contacts:all', 'contacts:records'],
-  )
-  assert.deepEqual(
-    rowsOf(held).map((row) => row.count),
-    [undefined, undefined],
-  )
+  assert.deepEqual(held.map((item) => item.id), ['contacts:people'])
+  assert.deepEqual(rowsOf(held).map((row) => row.count), [undefined])
 })
 
 test('the visible Contacts list alone is selected; its section header never navigates', () => {
   const at = (pathname: string, search: string) =>
-    rows(build({ contactCounts: { all: 12, suggestions: 1 }, lifecycle: LIFECYCLE, pathname, search }), 'contacts')
+    rows(build({ contactCounts: { all: 12, unlinked: 2, suggestions: 1 }, hasCrm: true, lifecycle: LIFECYCLE,
+      pathname, search }), 'contacts')
       .filter((row) => row.selection === 'current')
       .map((row) => row.id)
-  assert.deepEqual(at('/comms/customers', ''), ['contacts:all'])
-  assert.deepEqual(at('/comms/customers', '?view=all&team=billing'), ['contacts:all'])
-  assert.deepEqual(at('/comms/customers', '?view=records&team=billing'), ['contacts:records'])
+  assert.deepEqual(at('/comms/customers', ''), ['contacts:people'])
+  assert.deepEqual(at('/comms/customers', '?view=people&team=billing'), ['contacts:people'])
+  // Saved links and older doorways still spell People as All or Records.
+  assert.deepEqual(at('/comms/customers', '?view=all&team=billing'), ['contacts:people'])
+  assert.deepEqual(at('/comms/customers', '?view=records&team=billing'), ['contacts:people'])
+  assert.deepEqual(at('/comms/customers', '?view=unlinked&q=ada'), ['contacts:unlinked'])
   assert.deepEqual(at('/comms/customers', '?view=suggestions&status=dismissed'), [
     'contacts:suggestions',
   ])
+  assert.deepEqual(at('/comms/customers', '?view=people&stage=lead&team=product'), ['stage:lead'])
   assert.deepEqual(at('/comms/customers', '?view=all&stage=lead&team=product'), ['stage:lead'])
-  assert.deepEqual(at('/comms/customers', '?view=all&stage=lead&team=billing'), [])
+  assert.deepEqual(at('/comms/customers', '?view=people&stage=lead&team=billing'), [])
   assert.deepEqual(at('/comms/customers/c1', ''), [])
   assert.deepEqual(at('/comms/inbox', '?view=all'), [])
 })

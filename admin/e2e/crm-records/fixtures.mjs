@@ -17,10 +17,46 @@ const field = (key, label, type = 'text', extra = {}) => ({
   ...extra,
 })
 
+const now = '2026-10-15T10:00:00.000Z'
+const DUPLICATE = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'
+
+/**
+ * The contacts linked to CRM person `record-1` once `setLinkedContacts(n)`
+ * says so: Casey's email contact, and with two a WhatsApp contact the same
+ * person reached us from — the duplicate the person page names.
+ */
+const linkedContacts = (base, provider, objectId, count) => {
+  const contact = (id, label, identity) => ({
+    id, teamId: base.ids.team, label, seed: id, pictureUrl: null, providers: [identity.provider],
+    channels: [{ provider: identity.provider, senderKey: identity.senderKey, handle: null,
+      endpoints: identity.endpoints }],
+    identityCount: 1,
+    recordLink: { status: 'ready', id: id.replace(/.$/, '9'),
+      key: { provider, orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
+      record: { key: { provider, orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
+        displayName: 'Casey Morgan', fetchedAt: now, emails: [], phones: [] },
+      source: 'manual', linkedAt: now, linkedBy: { userId: base.ids.user, label: 'Alex Example' } },
+    lifecycle: null, email: null, phone: null, openConversations: 1, hasOpenSuggestion: false,
+    lastSeenAt: identity.lastSeenAt, revision: 1, canAct: true, suggestions: [], merges: [],
+    identities: [{ ...identity, assignment: { kind: 'person', provider, objectId, recordId: 'record-1',
+      status: 'ready', label: 'Casey Morgan' } }],
+  })
+  const endpoints = [{ id: base.ids.endpoint, label: 'Support' }]
+  return [
+    contact(base.ids.contact, 'Casey Morgan', { id: base.ids.identity, provider: 'email', providerScope: '',
+      senderKey: 'casey@acme.example', senderLabel: 'Casey Morgan', handle: null, endpoints,
+      firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }),
+    contact(DUPLICATE, 'Casey M.', { id: DUPLICATE.replace(/.$/, '2'), provider: 'whatsapp', providerScope: '',
+      senderKey: '+447700900123', senderLabel: 'Casey M.', handle: null, endpoints,
+      firstSeenAt: '2026-10-01T08:15:00.000Z', lastSeenAt: '2026-10-14T10:00:00.000Z' }),
+  ].slice(0, count)
+}
+
 export const createCrmFixture = (provider) => {
   const base = createCommsFixtures()
   const calls = []
   let revision = 1
+  let linked = 0
   let challenge = null
   let refuse = false
   let ambiguousLegacy = false
@@ -99,6 +135,10 @@ export const createCrmFixture = (provider) => {
     setUncertainCreate: (value) => {
       uncertainCreate = value
     },
+    /** How many contacts are linked to CRM person `record-1`: none, one, or one and a duplicate. */
+    setLinkedContacts: (count) => {
+      linked = count
+    },
     /** The next record write is answered with a DeepCRM-style confirmation. */
     setRecordChallenge: (value) => {
       recordChallenge = value
@@ -113,6 +153,17 @@ export const createCrmFixture = (provider) => {
     async respond(route, request) {
       const url = new URL(request.url())
       const path = url.pathname
+      const people = linkedContacts(base, provider, objectIds.contacts, linked)
+      if (path === '/api/comms/contact-assignments' && people.length
+        && url.searchParams.get('kind') === 'person' && url.searchParams.get('recordId') === 'record-1')
+        return json(route, { identities: people.map((contact) => ({ id: contact.identities[0].id,
+          contactId: contact.id, provider: contact.identities[0].provider,
+          senderKey: contact.identities[0].senderKey, senderLabel: contact.identities[0].senderLabel })) })
+      const person = people.find((contact) => path === `/api/comms/contacts/${contact.id}`)
+      if (person && request.method() === 'GET') return json(route, { status: 'ready', contact: person })
+      // A person's page asks what newsletters know about them: nothing, here.
+      if (path.startsWith('/api/comms/newsletter/records/') && request.method() === 'GET')
+        return json(route, { recent: [], skipped: [] })
       if (path === '/api/auth/me')
         return base.respond(
           {

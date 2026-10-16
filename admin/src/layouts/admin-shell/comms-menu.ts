@@ -66,10 +66,23 @@ export const isCommsInboxRowActive = (row: CommsInboxCriteria, pathname: string,
   return COMMS_INBOX_CRITERIA.every((key) => (current[key] ?? '') === (target[key] ?? ''))
 }
 
-/** What a Contacts destination opens: All, CRM records, Merge suggestions, or a lifecycle stage. */
+/**
+ * The list a Contacts address shows (docs/plans/2026-10-16-clients-people-list.md
+ * §1): People, the contacts not in the CRM yet, or Merge suggestions. `all`
+ * and `records` are the older spellings of People that saved links and the
+ * Dashboard still carry, so every view this does not name reads as People.
+ */
+export type CommsContactsView = 'people' | 'unlinked' | 'suggestions'
+
+export const commsContactsView = (search: string): CommsContactsView => {
+  const view = new URLSearchParams(search).get('view')
+  return view === 'unlinked' || view === 'suggestions' ? view : 'people'
+}
+
+/** What a Contacts destination opens: People, a lifecycle stage of it, a list, the unlinked, or suggestions. */
 export type CommsContactsRow = {
-  view: 'all' | 'records' | 'suggestions'
-  /** One of the team's lists, narrowing All to its members. */
+  view: CommsContactsView
+  /** One of the team's lists, narrowing People to its members. */
   list?: string
   stage?: string
   team?: string
@@ -86,9 +99,9 @@ export const commsContactsPath = (row: CommsContactsRow): string => {
 /**
  * A Contacts row is the current page when the list on screen is its list: the
  * same view and stage, and — for a stage, which belongs to one team's CRM —
- * the same team. All and Merge suggestions stay current under the list's own
- * team filter, which narrows them rather than naming another row. A contact's
- * page is none of these lists, so no list destination is current there.
+ * the same team. People and Merge suggestions stay current under the list's
+ * own team filter, which narrows them rather than naming another row. A
+ * contact's page is none of these lists, so no list destination is current there.
  */
 export const isCommsContactsRowActive = (
   row: CommsContactsRow,
@@ -97,13 +110,8 @@ export const isCommsContactsRowActive = (
 ): boolean => {
   if (pathname !== '/comms/customers') return false
   const params = new URLSearchParams(search)
-  const view =
-    params.get('view') === 'suggestions'
-      ? 'suggestions'
-      : params.get('view') === 'records'
-        ? 'records'
-        : 'all'
-  const stage = view === 'all' ? (params.get('stage') ?? '') : ''
+  const view = commsContactsView(search)
+  const stage = view === 'people' ? (params.get('stage') ?? '') : ''
   if (view !== row.view || stage !== (row.stage ?? '')) return false
   if ((params.get('list') ?? '') !== (row.list ?? '')) return false
   return !row.stage || (params.get('team') ?? '') === (row.team ?? '')

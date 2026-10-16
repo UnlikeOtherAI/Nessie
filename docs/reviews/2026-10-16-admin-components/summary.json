@@ -1,0 +1,34 @@
+{
+  "lastAdminSourceCommit": "54cc76b27d24f6646d4ee2bfd28772564bfbe940",
+  "sourceTree": "5824a508b5d558d3ee01c83061d74b94058d7df2",
+  "sourceModules": 2286,
+  "sourceBytes": 11002774,
+  "componentCandidates": 1815,
+  "componentModules": 1250,
+  "staticReachableFromMain": 1194,
+  "dynamicImportEdges": 119,
+  "popupDiscoveryModules": 381,
+  "featureDomains": 43,
+  "layers": {
+    "bridges": 7,
+    "components": 1367,
+    "facades": 352,
+    "hooks": 18,
+    "i18n": 16,
+    "layouts": 97,
+    "lib": 101,
+    "main.tsx": 1,
+    "navigation": 62,
+    "pages": 223,
+    "providers": 39,
+    "router-clients-routes.tsx": 1,
+    "router-lazy-pages.ts": 1,
+    "router.tsx": 1
+  },
+  "definitions": {
+    "components": "Named PascalCase functions or variables whose subtree contains JSX; candidates, not a React type check. Excludes JSX-free wrappers and classes.",
+    "imports": "AST import/export declarations and literal import() calls. Explicit type-only edges excluded from runtime reachability.",
+    "reachability": "Conservative static relative-import closure from main.tsx within admin/src. Ignores tree shaking, conditional elimination, workspace internals and dynamic fetch timing. Not a bundle measurement.",
+    "coverage": "Every .ts/.tsx file under admin/src, including declarations and src fixtures. Source bytes are UTF-8, not delivered or compressed bytes."
+  }
+}
