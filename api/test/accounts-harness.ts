@@ -7,6 +7,8 @@ import { listAccessibleProjectIds } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
 import { registerAccessCheckRoutes } from '../src/routes/access-check.js'
+import { accountViewer } from '../src/routes/accounts.js'
+import { runAccessCheck } from '../src/services/accounts/access-check/access-check.js'
 import { registerAccountRoutes } from '../src/routes/accounts.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -270,7 +272,11 @@ export const createAccountsHarness = async (prisma: PrismaClient,
   registerExtras?.(app, deps)
   // These suites exercise diagnostic behaviour after platform authorization;
   // the distinct live-UOA gate is pinned by access-check-authorization.test.ts.
-  registerAccessCheckRoutes(app, deps, async () => true)
+  registerAccessCheckRoutes(app, {
+    checkAccess: (actor, input) => runAccessCheck(prisma, accountViewer(actor), actor, input),
+    requireActorContext: deps.requireActorContext,
+    requireUserActor: deps.requireUserActor,
+  }, async () => true)
   await app.ready()
 
   return {

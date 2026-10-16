@@ -15,7 +15,7 @@ const harness = async (roles: string[], authority?: SystemAdminAuthority) => {
     tenant: { organizationId: '00000000-0000-4000-8000-000000000002' },
   }
   const deps = {
-    prisma: {} as AccessCheckRouteDeps['prisma'],
+    checkAccess: async () => ({ kind: 'not_found', what: 'account' } as const),
     requireActorContext: () => actor,
     requireUserActor: () => true,
   } satisfies AccessCheckRouteDeps

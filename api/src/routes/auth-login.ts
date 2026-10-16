@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client'
 
 import type { SessionTokenClaims } from '../auth/session.js'
 import { LoginRequestSchema } from '../contracts/auth.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import {
   buildMeResponse,
@@ -485,7 +485,9 @@ export const registerAuthLoginRoute = (
       userAgent: request.headers['user-agent'] ?? null,
     })
     if (localLogin.kind === 'refused') {
-      sendApiError(reply, localLogin.status, localLogin.code, localLogin.message, localLogin.path)
+      const status = localLogin.code === 'PASSWORD_REQUIRED' ? 400
+        : localLogin.code === 'PASSWORD_AUTH_DISABLED' ? 403 : 401
+      sendApiError(reply, status, localLogin.code, localLogin.message, localLogin.path)
       return reply
     }
     try {
@@ -506,7 +508,7 @@ export const registerAuthLoginRoute = (
     }
     return createApiResponse({
       token: localLogin.session.token,
-      me: MeResponseSchema.parse(await buildMeResponse(prisma, localLogin.user, localLogin.claims, config)),
+      me: parseApiResponse(MeResponseSchema, await buildMeResponse(prisma, localLogin.user, localLogin.claims, config)),
     })
   })
 }

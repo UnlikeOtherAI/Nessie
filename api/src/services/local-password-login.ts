@@ -12,7 +12,6 @@ import { createSessionIssuers } from './session-issuers.js'
 
 export type LocalPasswordLoginFailure = {
   kind: 'refused'
-  status: 400 | 401 | 403
   code: 'PASSWORD_AUTH_DISABLED' | 'PASSWORD_REQUIRED' | 'INVALID_CREDENTIALS'
   message: string
   path?: 'password'
@@ -44,29 +43,29 @@ export const authenticateLocalPassword = async (
   deps: LocalPasswordLoginDeps,
 ): Promise<LocalPasswordLoginResult> => {
   if (deps.config.mode !== 'local') return {
-    kind: 'refused', status: 403, code: 'PASSWORD_AUTH_DISABLED',
+    kind: 'refused', code: 'PASSWORD_AUTH_DISABLED',
     message: 'Password sign-in is disabled on this deployment. Sign in with your identity provider.',
   }
   if (!credentials.email || !credentials.password) return {
-    kind: 'refused', status: 400, code: 'PASSWORD_REQUIRED', message: 'Password is required', path: 'password',
+    kind: 'refused', code: 'PASSWORD_REQUIRED', message: 'Password is required', path: 'password',
   }
   const user = await loadSessionUserByEmail(deps.prisma, credentials.email)
   if (user?.uoaSub) return {
-    kind: 'refused', status: 403, code: 'PASSWORD_AUTH_DISABLED',
+    kind: 'refused', code: 'PASSWORD_AUTH_DISABLED',
     message: 'Sign in with UnlikeOtherAI to access this account.',
   }
   if (!user?.passwordHash || !(await verifyPassword(credentials.password, user.passwordHash))) return {
-    kind: 'refused', status: 401, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password',
+    kind: 'refused', code: 'INVALID_CREDENTIALS', message: 'Invalid email or password',
   }
   const primaryOrganizationMember = user.organizationMembers[0]
   if (!primaryOrganizationMember) return {
-    kind: 'refused', status: 401, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password',
+    kind: 'refused', code: 'INVALID_CREDENTIALS', message: 'Invalid email or password',
   }
   const organization = await deps.prisma.organization.findUnique({
     where: { id: primaryOrganizationMember.organizationId }, select: { externalOrgId: true },
   })
   if (organization?.externalOrgId) return {
-    kind: 'refused', status: 403, code: 'PASSWORD_AUTH_DISABLED',
+    kind: 'refused', code: 'PASSWORD_AUTH_DISABLED',
     message: 'Sign in with UnlikeOtherAI to access this organisation.',
   }
   const session = await deps.buildLocalSession(user.id, [primaryOrganizationMember.role], undefined,

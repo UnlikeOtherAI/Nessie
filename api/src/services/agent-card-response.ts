@@ -49,22 +49,15 @@ import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
 import { ResumeRollback } from '@nessie/team-admin'
-import type { PrismaClient } from "@prisma/client";
 import type { NessieConfig } from "@nessie/config";
 import type { SubscriptionSecretStore } from "@nessie/model-subscriptions";
-import type { EncryptionKeyRingInput, ModelClient } from "@nessie/runtime";
 import type { SecretStore } from "@nessie/mcp-manage";
-import type { WsScope } from "@nessie/schemas";
 import type { CaptureConfig } from "@nessie/memory";
+import type { MailComposeCardSendDeps } from "./mail-compose-card-send.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
-type ResponseDeps = {
-  encryptionKeyRing: EncryptionKeyRingInput;
-  gmailUndoWindowMs: number;
-  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[];
+type ResponseDeps = Omit<MailComposeCardSendDeps, 'authSecret'> & {
   mcpSecretStore: SecretStore;
   messageMemoryCaptureConfig: CaptureConfig | null;
-  prisma: PrismaClient;
-  realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> };
   authSecret?: string;
   config?: NessieConfig;
   subscriptionSecrets?: SubscriptionSecretStore | null;

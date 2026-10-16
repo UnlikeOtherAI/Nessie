@@ -4,7 +4,26 @@ import {
   admitApiRequest,
   type AuthenticatedRequestState,
   type RequestAdmissionDependencies,
+  type RequestAdmissionResult,
 } from '../services/request-admission.js'
+
+const statusForAdmissionFailure = (code: Exclude<RequestAdmissionResult, { kind: 'authenticated' }>['code']): number => {
+  switch (code) {
+    case 'AUTH_REQUIRED':
+    case 'TOKEN_EXPIRED':
+    case 'TOKEN_INVALID':
+    case 'USER_NOT_FOUND':
+    case 'TOKEN_REVOKED':
+      return 401
+    case 'UOA_AUTHORIZATION_UNAVAILABLE':
+      return 503
+    case 'ORGANIZATION_ACCESS_REQUIRED':
+    case 'ACCOUNT_DEACTIVATED':
+    case 'ORGANIZATION_MEMBERSHIP_REQUIRED':
+    case 'UOA_ACCESS_REVOKED':
+      return 403
+  }
+}
 
 /** Extract the HTTP bearer or browser WebSocket query token at the transport edge. */
 export const getAuthorizationToken = (request: FastifyRequest): string | null => {
@@ -25,7 +44,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) =>
   async (request: FastifyRequest, reply: FastifyReply | null): Promise<AuthenticatedRequestState | null> => {
     const result = await admitApiRequest(getAuthorizationToken(request), deps)
     if (result.kind === 'refused') {
-      if (reply) sendApiError(reply, result.status, result.code, result.message)
+      if (reply) sendApiError(reply, statusForAdmissionFailure(result.code), result.code, result.message)
       return null
     }
     request.actorContext = result.state.actorContext

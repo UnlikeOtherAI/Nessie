@@ -31,7 +31,21 @@ export type RequestAdmissionDependencies = {
 
 export type RequestAdmissionResult =
   | { kind: 'authenticated'; state: AuthenticatedRequestState }
-  | { kind: 'refused'; status: number; code: string; message: string }
+  | {
+      kind: 'refused'
+      code:
+        | 'AUTH_REQUIRED'
+        | 'TOKEN_EXPIRED'
+        | 'TOKEN_INVALID'
+        | 'USER_NOT_FOUND'
+        | 'TOKEN_REVOKED'
+        | 'ORGANIZATION_ACCESS_REQUIRED'
+        | 'ACCOUNT_DEACTIVATED'
+        | 'ORGANIZATION_MEMBERSHIP_REQUIRED'
+        | 'UOA_ACCESS_REVOKED'
+        | 'UOA_AUTHORIZATION_UNAVAILABLE'
+      message: string
+    }
 
 /** Token admission and live authority check, independent of the HTTP request/response. */
 export const admitApiRequest = async (
@@ -40,26 +54,26 @@ export const admitApiRequest = async (
 ): Promise<RequestAdmissionResult> => {
   const authorize = deps.authorizeUoaRequest ?? authorizeUoaRequest
 
-  const refuse = (status: number, code: string, message: string): RequestAdmissionResult =>
-    ({ kind: 'refused', status, code, message })
-  if (!token) return refuse(401, 'AUTH_REQUIRED', 'Missing or invalid authorization header')
+  const refuse = (code: Exclude<RequestAdmissionResult, { kind: 'authenticated' }>['code'], message: string): RequestAdmissionResult =>
+    ({ kind: 'refused', code, message })
+  if (!token) return refuse('AUTH_REQUIRED', 'Missing or invalid authorization header')
 
     const verification = verifySessionToken(token, deps.authSecret)
-    if (!verification.ok) return refuse(401, verification.code, verification.message)
+    if (!verification.ok) return refuse(verification.code, verification.message)
 
     const user = await deps.prisma.user.findUnique({
       where: { id: verification.claims.sub },
     })
-    if (!user) return refuse(401, 'USER_NOT_FOUND', 'User no longer exists')
+    if (!user) return refuse('USER_NOT_FOUND', 'User no longer exists')
 
     if (isSessionTokenRevoked(verification.claims, user.tokenVersion)) {
-      return refuse(401, 'TOKEN_REVOKED', 'Session has been revoked')
+      return refuse('TOKEN_REVOKED', 'Session has been revoked')
     }
     if (await deps.isSessionRevokedById(verification.claims.sid)) {
-      return refuse(401, 'TOKEN_REVOKED', 'Session has been revoked')
+      return refuse('TOKEN_REVOKED', 'Session has been revoked')
     }
     if (!(await hasActiveUserSession(deps.prisma, verification.claims.sub, verification.claims.sid))) {
-      return refuse(401, 'TOKEN_REVOKED', 'Session has been revoked')
+      return refuse('TOKEN_REVOKED', 'Session has been revoked')
     }
 
     const organization = await deps.prisma.organization.findUnique({
@@ -67,14 +81,14 @@ export const admitApiRequest = async (
       select: { externalOrgId: true },
     })
     if (!organization) {
-      return refuse(403, 'ORGANIZATION_ACCESS_REQUIRED', 'This organisation is not available')
+      return refuse('ORGANIZATION_ACCESS_REQUIRED', 'This organisation is not available')
     }
 
     let membership: { role: string; deactivatedAt: Date | null } | null = null
     if (organization.externalOrgId) {
       const identity = verification.claims.uoaIdentity
       if (!identity || !user.uoaSub || user.uoaSub !== identity.subject) {
-        return refuse(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+        return refuse('UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
     } else {
       membership = await deps.prisma.organizationMember.findUnique({
@@ -87,13 +101,12 @@ export const admitApiRequest = async (
         select: { role: true, deactivatedAt: true },
       })
       if (membership?.deactivatedAt) {
-        return refuse(403, 'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
+        return refuse('ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
       }
     }
 
     if (!membership && !organization.externalOrgId) {
       return refuse(
-        403,
         'ORGANIZATION_MEMBERSHIP_REQUIRED',
         'You are not a member of this organisation',
       )
@@ -104,10 +117,10 @@ export const admitApiRequest = async (
     if (organization.externalOrgId) {
       const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
       if (authorization.status === 'unavailable') {
-        return refuse(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
+        return refuse('UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
       }
       if (authorization.status === 'forbidden') {
-        return refuse(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+        return refuse('UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
       actorContext.actor.roles = [authorization.role]
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}

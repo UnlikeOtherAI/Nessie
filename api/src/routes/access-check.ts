@@ -1,6 +1,5 @@
 import type { FastifyInstance } from 'fastify'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { PrismaClient } from '@prisma/client'
 import {
   AccessCheckResultSchema,
   parseAccessCheckContext,
@@ -16,8 +15,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { runAccessCheck } from '../services/accounts/access-check/access-check.js'
-import { accountViewer } from './accounts.js'
+import type { AccessCheckOutcome } from '../services/accounts/access-check/access-check.js'
 
 /**
  * `GET /api/accounts/:accountId/access-check?agentId=&context=direct|unattended|channel:<id>`
@@ -43,7 +41,11 @@ const NOT_FOUND = {
 export type SystemAdminAuthority = (actor: AuthorizedActionContext) => Promise<boolean>
 
 export type AccessCheckRouteDeps = {
-  prisma: PrismaClient
+  checkAccess: (actor: AuthorizedActionContext, input: {
+    agentId: string
+    context: ReturnType<typeof parseAccessCheckContext> & {}
+    target: NonNullable<ReturnType<typeof parseListedAccountId>>
+  }) => Promise<AccessCheckOutcome>
   requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
   requireUserActor: (actor: AuthorizedActionContext, reply: FastifyReply) => boolean
 }
@@ -103,7 +105,7 @@ export const registerAccessCheckRoutes = (
       sendApiError(reply, 404, NOT_FOUND.account[0], NOT_FOUND.account[1])
       return reply
     }
-    const outcome = await runAccessCheck(deps.prisma, accountViewer(actor), actor, {
+    const outcome = await deps.checkAccess(actor, {
       agentId: query.agentId,
       context,
       target,
