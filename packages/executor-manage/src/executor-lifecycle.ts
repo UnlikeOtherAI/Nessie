@@ -43,22 +43,15 @@ const canBreakGlassRevoke = async (
 ): Promise<boolean> => {
   const actorUserId = requireHumanActor(actorContext)
   if (!actorUserId) return false
-  const [executor, membership] = await Promise.all([
-    prisma.executor.findFirst({
-      where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorUserId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    }),
-  ])
-  return Boolean(executor && membership && !membership.deactivatedAt && isAdminRole(membership.role))
+  const executor = await prisma.executor.findFirst({
+    where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null },
+    select: { id: true, projectId: true, scopeKind: true },
+  })
+  if (!executor) return false
+  const access = await resolveExecutorHumanAccess(
+    prisma, actorContext.tenant.organizationId, actorUserId, executor,
+  )
+  return isAdminRole(access.organizationRole)
 }
 
 export const nextExecutorLifecycleStatus = (
@@ -121,16 +114,10 @@ export const transitionExecutorLifecycleInTransaction = async (
     throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
   }
   if (breakGlassRevoke) {
-    const membership = await tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: executor.organizationId,
-          userId: actorUserId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    })
-    if (!membership || membership.deactivatedAt || !isAdminRole(membership.role)) {
+    const access = await resolveExecutorHumanAccess(
+      tx, executor.organizationId, actorUserId, executor,
+    )
+    if (!isAdminRole(access.organizationRole)) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
         'Only an active organization owner or admin may break-glass revoke an executor.',

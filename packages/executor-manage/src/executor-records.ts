@@ -24,6 +24,7 @@ import {
 } from './executor-access.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
 
 const PAIRING_TTL_MS = 10 * 60 * 1_000
 
@@ -152,27 +153,34 @@ const assertCreateScopeEntitlement = async (
       'A human organization member must create an executor in the active organization.',
     )
   }
-  const membership = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_userId: {
-        organizationId: input.scope.organizationId,
-        userId: actorUserId,
-      },
-    },
-    select: { deactivatedAt: true, role: true },
+  const entitlements = await resolveExecutorActorEntitlements(prisma, {
+    organizationId: input.scope.organizationId,
+    userId: actorUserId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
   })
-  if (!membership || membership.deactivatedAt) {
+  if (entitlements.kind === 'denied'
+    || (actorContext.tenant.teamId && !await executorHasLiveTeamEntitlement(prisma, {
+      organizationId: input.scope.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorUserId,
+    }, entitlements))) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The pairing user is not an active organization member.',
     )
   }
+  const organizationRole = entitlements.kind === 'uoa'
+    ? entitlements.organizationRole
+    : (await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.scope.organizationId, userId: actorUserId } },
+      select: { deactivatedAt: true, role: true },
+    }))?.role ?? null
   if (input.scope.kind === 'private') {
     assertAssignmentShape(actorUserId, input.privateAssignments ?? [])
     return actorUserId
   }
   if (input.scope.kind === 'organization') {
-    if (!isOrganizationManager(membership.role)) {
+    if (!isOrganizationManager(organizationRole)) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
         'Organization executors require organization owner or admin access.',
@@ -196,7 +204,7 @@ const assertCreateScopeEntitlement = async (
   if (
     !project
     || !(
-      isOrganizationManager(membership.role)
+      isOrganizationManager(organizationRole)
       || projectMembership?.role === 'owner'
       || projectMembership?.role === 'admin'
     )

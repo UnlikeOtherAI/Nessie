@@ -7,6 +7,7 @@ import {
   ExecutorSessionViewExchangeSchema, ExecutorSessionViewOffersSchema, ExecutorSessionViewResponseSchema,
   ExecutorHostSessionListSchema, ExecutorSessionSharesSchema, PaginationParamsSchema,
 } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
@@ -35,8 +36,14 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     if (!params) return reply
     reply.header('Cache-Control', 'no-store')
     try {
+      const people = actor.tenant.teamId ? await listLiveTeamPeopleWithNames(deps.prisma, {
+        organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId,
+        userId: actor.actor.actorId,
+        uoaIdentity: actor.actionContext.uoaIdentity,
+      }) : []
       return createApiResponse(ExecutorSessionSharesSchema.parse(
-        await listExecutorSessionShares(deps.prisma, actor, params),
+        await listExecutorSessionShares(deps.prisma, actor, params, people),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -50,7 +57,15 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const body = parseInput(z.object({ email: z.string().email().max(320) }).strict(), request.body, reply)
     if (!params || !body) return reply
     try {
-      await changeExecutorSessionShare(deps.prisma, actor, params, body)
+      const people = actor.tenant.teamId ? await listLiveTeamPeopleWithNames(deps.prisma, {
+        organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId,
+        userId: actor.actor.actorId,
+        uoaIdentity: actor.actionContext.uoaIdentity,
+      }) : []
+      const recipient = people.find((person) => person.email?.toLowerCase() === body.email.toLowerCase())
+      await changeExecutorSessionShare(deps.prisma, actor, params,
+        { shareUserId: recipient?.userId ?? '' }, people)
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -63,9 +78,15 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const params = parseInput(ParamsSchema.extend({ userId: z.string().uuid() }), request.params, reply)
     if (!params) return reply
     try {
+      const people = actor.tenant.teamId ? await listLiveTeamPeopleWithNames(deps.prisma, {
+        organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId,
+        userId: actor.actor.actorId,
+        uoaIdentity: actor.actionContext.uoaIdentity,
+      }) : []
       await changeExecutorSessionShare(deps.prisma, actor, {
         executorId: params.executorId, sessionId: params.sessionId,
-      }, { removeUserId: params.userId })
+      }, { removeUserId: params.userId }, people)
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

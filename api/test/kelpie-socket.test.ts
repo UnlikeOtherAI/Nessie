@@ -8,7 +8,7 @@ import { PrismaClient } from '@prisma/client'
 import { KELPIE_MAX_FRAME_BYTES, KelpieServerFrameSchema } from '@nessie/schemas'
 import { createKelpieJob, readKelpieJob } from '@nessie/runtime/kelpie'
 import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
-import { attachKelpieSocket } from '../src/services/kelpie-socket.js'
+import { attachKelpieSocket } from '../src/realtime/kelpie-socket.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('v1 native hello receives the canonical request and its durable terminal receipt is acknowledged',
