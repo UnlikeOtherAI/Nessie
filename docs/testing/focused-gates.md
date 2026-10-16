@@ -99,7 +99,15 @@ coverage and never runs in CI.
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact
 agent/product contracts, live signed UOA admission, the News page and attention
-reads, agent visibility and websocket/query-key regressions. The separate
+reads, agent visibility and websocket/query-key regressions. System singletons
+must have no aggregate operational metadata in current directory/configuration
+reads, participant-readable placements, or realtime directory patches; legacy
+strict full-record clients receive ordinary records only. PA shell GET/bootstrap
+omit configuration while the internal voice reader remains complete. These
+controls include real PostgreSQL and actual injected HTTP. Run
+`test:ui:interface-shell-performance --filter=@nessie/admin` through Turbo locally
+for the shared system/ordinary identity rendering control in its own UI process;
+it never runs in CI. The separate
 headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
 they remain outside CI. See [shell read verification](interface-shell-reads.md).
 The local-only `eval:interface-shell-news`, filtered to `@nessie/api`, runs
