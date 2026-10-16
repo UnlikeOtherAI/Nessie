@@ -235,8 +235,6 @@ const CALLS: Call[] = [
     name: 'POST /api/teams/:teamId/members rejects unknown role',
     url: '/api/teams/00000000-0000-4000-8000-000000000001/members',
   },
-  {
-  },
 ]
 
 // Project membership is Nessie-owned, so these reach their handler whatever the
