@@ -72,11 +72,12 @@ as844aa5d5d after all twelve required checks passed on exact14602ad78.
 Automatic production promotion is confirmed; retain the accepted local and CI proof.
 Preserve newer main contracts and do not repeat completed comparisons.
 
-N-40's bounded source comparison is complete as recorded below. The existing
-Identity owner's source/test checkpoint is reviewed and frozen at f7683117b9,
-with the same revision pushed on the parent delivery branch. Migration-ledger
-and generated-client compatibility remain unverified; no runtime or migration
-execution is allocated. Read-only prerequisites now identify the exact database gap.
+N-40's reviewed source/test freeze is f7683117b9 on both delivery branches.
+On 2026-10-16 Ondrej authorized the prepared isolated verification exception
+after the database/client prerequisite was explained. The existing Identity
+owner now has the sole Nessie runtime allocation for that exact scope. Protected
+databases605/606/611 remain preserved. The five-minute automation is paused at
+Ondrej's request; immediate delivery proceeds without restarting it.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
@@ -180,170 +181,15 @@ No approval, generation, migration, gate or PR is inferred from this record.
 
 ### Source reconciliation: N-42 app recovery and selected-team probes
 
-Parent compared canonical `a8eef2db0c887cf7fce81b1545e0110fbd98cdaa` with
-fetched main `38f67cb479a709b99fd1b35eb62aa9159382b82a`, starting from the
-recorded recovery sources `cdd436032525b927eef16c76384a15c4155ae117`,
-`25484382b2c1f00204b7ca948a9aa393d2d80e7f` and selected-team correction
-`973db15b59258ea96540b88ebb2e4a6718ec0d06`. Only this component, its direct
-receipt/credential dependencies and the recorded focused tests were compared.
-
-The complete `sweepAppConnectionContinuations` implementation matches main
-(1,082 characters after LF normalization). Both existing fairness tests are
-byte-identical: `app-connection-sweep-boundary.test.ts` blob
-`7574469cd2b7bd247c0b55768277fbc8f84a8f46`, and
-`app-connection-sweep-postgres.test.ts` blob
-`6334805b7c3b8ed8b566fcc3dd3195710cfdcd73`. Main already has their normal
-`test:app-recovery-sweep` task. The accepted two-case real-checkpoint proof at
-`116227dacab579060f36c77eaed686167c1f97e2` remains historical evidence;
-no additional fairness implementation or repeated fairness gate is needed.
-
-The remaining coherent source group has twelve production paths:
-
-- API services: `app-connection-recovery-state.ts`,
-  `app-connection-recovery-actions.ts`, `app-connection-request-presenter.ts`,
-  `app-connection-continuation.ts`, `app-connection-client-actions.ts` and
-  `app-connection-request-actions.ts`.
-- MCP management: `src/mcp-instance-testing.ts` and `src/apps/app-connect.ts`;
-  their API route caller is `api/src/routes/mcp/instances.ts`.
-- Worker callers: `worker/src/run/pa-tools/connector-runtime.ts`,
-  `connector-provisioning.ts` and `connectors.ts`.
-
-These changes reject absent selected teams, check saved human authority and
-thread/routine team membership before recovery disclosure, prepare remote
-reads before claim/grant locks, and pass the admitted selected team through
-repair, Apps, manual and worker probes. Subject/binding/epoch checks consume
-an opaque receipt under the locks. Existing no-team credential ordering and
-user-owned OAuth behavior must remain unchanged.
-
-Main already exports `prepareUoaEntitlementRead`,
-`resolveLiveEntitlementDecision` and the prepared dependency type. Its
-`mcp-credentials.ts` is byte-identical to canonical, blob
-`3cabf0b673f1b413d008b7d632563eba01fdb79b`, including selected-team and
-expected-instance-scope support. No new upstream endpoint or identity-store
-prerequisite was found for this scoped group. This does not accept the held
-UOA writer/avatar/migration work or claim live UOA integration proof.
-
-Extract individual reviewed changes, not whole canonical files: retain main's
-normalized selected-team/role handling in masked-secret submission, its newer
-route scope comments and document path, and its current grant transaction
-implementation. The continuation's receipt preparation is in scope; the
-separate canonical grant-helper/readiness rewrite is not. Preserve main's
-runtime error classification; the recovery gate refuses both denied and
-unavailable decisions, so that separate canonical change is not a prerequisite.
-
-Exact assembled-tree acceptance remains missing. Retain the historical
-corrected API9/9 and MCP11/11 results as evidence for their original trees.
-The new focused API gate should select only recovery authority and the existing
-real-PostgreSQL recovery case: stale role, changed epoch, revocation, outage and
-retry, missing proof/team, sibling-team refusal and exactly-once catch-up.
-Keep the existing MCP instance/probe cases, including effective-user OAuth and
-selected/absent/sibling team credential selection. Carry a focused worker
-caller check for team propagation, then normal API/worker typechecks and an
-actual worker build through their usual Turbo prerequisites. No unrelated
-Designer/spreadsheet suite or already-passing fairness repeat is requested.
-All future runtime requires a reviewed clean pushed freeze, explicit prior
-release and fresh combined capacity. No runtime, source extraction or new PR
-ran during this comparison; N-42 and broader canonical acceptance stay open.
+The complete record is preserved intact in [delivery history](2026-10-15-audit-delivery-history.md#source-reconciliation-n-42-app-recovery-and-selected-team-probes).
 
 ### N-42 reviewed delivery freeze and focused allocation
 
-Parent reviewed owner commit `c94c041064cf934d851526094f1b6f9e0d32a227`,
-tree `8699cdfb888ecfe60e57feed42fd1f637adec51b`, directly based on
-`38f67cb479a709b99fd1b35eb62aa9159382b82a`: 23 paths, 549 additions and
-51 deletions, comprising the twelve production paths above and eleven support
-paths. Parent pushed the identical revision on
-`fix/sol-audit-app-recovery-integration-20261016`; no PR is open yet.
-
-Independent parent checks confirm that only receipt preparation/propagation
-changes the continuation, six direct dependency/fairness blobs still match main,
-and the authority/probe test sources match their recorded canonical versions.
-The PG fixture adds the sibling-team assertion, registers teardown before setup,
-retains failed rows with fixture IDs, and always disconnects. The worker test
-exercises the actual connector-test caller through credential resolution and
-stops at a controlled secret boundary. Provisioning has source review and
-planned compiler coverage only; no provisioning runtime claim is made.
-
-The reviewed PG fixture, worker test, focused task registrations and guides are
-integrated here without replacing later canonical production contracts. The
-main-only focused-gates index stays on the delivery branch. All new-tree runtime
-acceptance remains pending; historical passes are not substituted.
-
-Fresh capacity at 01:37:17-19 UTC: MAXIS 26.28 GiB free, CPU 2%; Fedora
-9,504 MiB available, 5,787 MiB free swap, zero CPU/memory/IO pressure and 100%
-sampled idle. Prior all-child releases are accepted. The same Boundary owner
-received one allocation for normal `test:app-recovery-delivery` on API/MCP/worker,
-then normal API/worker typechecks only after passing tests, concurrency one and
-5 GiB heaps. Verify the actual worker build through API's usual prerequisites.
-Start acknowledgment confirms the exact clean pushed freeze, old owned roots
-and wrappers absent, prior observed identities gone and original SSH/listeners
-preserved. The first-attempt outcome follows below.
-Stop on first failure, preserve artifacts/failed rows, then prove all-child
-release. No fairness repeat, live UOA/provider work, new database or migration.
-The blocked UOA reservation remains unchanged and N-42 remains open.
-
-First-attempt outcome: the worker build failed TS2345 on the no-team fixture's
-plain-string organisation ID. MCP's unchanged component passed 11/11; API/PG,
-worker cases and typechecks have no acceptance. Parent reviewed guide-only
-`f742ed699308ca1c11e85656c53006d0a2783ecc`, verified all seven artifact sizes
-and hashes, and accepted all-child release at 01:40:14/follow-up 01:40:32 UTC.
-See [the retained failure](../testing/app-recovery-delivery.md#first-allocated-attempt--blocked-in-worker-fixture-compilation).
-The same owner has source-only authority to use the fixture's already branded
-organisation ID. After reviewing that freeze and fresh capacity, run only missing
-API/worker tasks and compilers; preserve MCP's pass for unchanged inputs.
-That first allocation ended without a retry; API never created PostgreSQL rows.
-
-Corrected freeze `14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b`, tree
-`280d4c963c606a6863bca3a521751620d775dd3f`, changes only the branded
-worker fixture field and guide (17 additions/one deletion). Parent reviewed it,
-fast-forwarded/pushed the identical delivery branch and integrated the correction
-here while preserving the separate failure guide. All production and MCP inputs
-remain unchanged, so the MCP 11/11 pass is retained without repeating its task.
-Fresh capacity 01:45:29-30 UTC: MAXIS 25.60 GiB free/CPU 2%; Fedora 9,505 MiB
-available/5,787 MiB free swap, zero pressure and 100% sampled idle. A separate
-allocation to the same owner selects only API/worker tests, then conditional
-typechecks and actual prerequisite worker build. START acknowledgment confirms
-the exact clean freeze, prior owned roots absent and original SSH preserved.
-The accepted results and release are recorded below; broader acceptance is not claimed.
+The complete record is preserved intact in [delivery history](2026-10-15-audit-delivery-history.md#n-42-reviewed-delivery-freeze-and-focused-allocation).
 
 ### N-42 accepted local proof and PR 1357
 
-[PR 1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) is MERGED/ATTACHED from
-`fix/sol-audit-app-recovery-integration-20261016`, frozen exact
-`14602ad788d4780a2cfa84c4ed9eb5c8774a2c4b` / tree
-`280d4c963c606a6863bca3a521751620d775dd3f`. The twelfth actual submitted body
-is preserved as `.codex-pr-app-recovery-body.md`; production is confirmed below.
-
-Parent accepted API 5/5 (including real PostgreSQL recovery, sibling-team refusal
-and exactly-once catch-up) plus worker 2/2, zero failures/skips/cancellations:
-37/37 Turbo tasks, 34 cached, 38.633s. MCP's 11/11 unchanged-input pass is retained
-without repetition. Normal API/worker typechecks passed 36/36, 33 cached, 1m22.75s.
-Worker build actually ran as API's prerequisite, cache miss `ee8147fa0aa36b44`;
-actual compilers were MCP `6b30d38b5a5a4b24`, worker `d24c353d507e0371`
-and API `869afaca5fad29fc`. Provisioning remains source/compiler coverage only.
-
-Parent independently matched all nine raw artifact sizes/hashes, manifest
-1,432 bytes/SHA-256 `9f348015aed8e98bcb60bd9cfe54cd4c35cc2734b4a653fe04cd10ffa6896661`,
-and read raw passes/results plus explicit all-child release at 01:49:10 UTC,
-follow-up 01:49:39 UTC. All 24 observed identities were gone, roots/wrappers and
-remaining/listener arrays empty; original SSH identities/listeners remained.
-Reviewed guide-only `7a9f9acd6f2532916882606c386e4b20ce31e235` was integrated
-without deleting the first failure record or moving the delivery head.
-
-Parent delivery CI `38836820217` and Desktop `38836820048` succeeded on exact146.
-The actual parent aggregate Test `116774535579` succeeded at02:10:07Z after all
-eight test legs passed. Parent freshly verified all twelve required current-head
-checks and the unchanged OPEN/MERGEABLE head, then merged at02:10:34Z as
-`844aa5d5d3d868a1ef53a24a12f305ee02d7f8be` in the same turn. Fetched origin/main
-was this exact merge and its ancestry check passed. No owner duplicate was used.
-Automatic Deploy `38839069555` succeeded. Actual admin `116774781666` and web
-`116774781668` publication steps/jobs passed at02:11:23Z and02:11:25Z; app
-`116774781683` passed its publication step at02:13:50Z and job at02:13:53Z.
-Actual Hetzner `116775597647` explicitly deployed the exact merge844aa5d5:
-`Deploy prebuilt images` succeeded at02:18:05Z, job at02:18:08Z. At02:20Z parent
-fetched exact origin/main844aa5d5 and verified deployed ancestry. All Nessie
-runtime is released; no completed CI/deploy poll, passing repeat or new allocation
-is needed. N-42 and broader remediation remain open; the next source-only scope
-is N-40 as described above.
+The complete record is preserved intact in [delivery history](2026-10-15-audit-delivery-history.md#n-42-accepted-local-proof-and-pr-1357).
 
 ### Source reconciliation: N-41 shutdown barrier
 
