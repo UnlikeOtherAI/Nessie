@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, channelRoomTeamId, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
 
@@ -55,6 +55,7 @@ const loadChannelForMemberChange = async (
       dashboardId: true,
       type: true,
       teamId: true,
+      project: { select: { teamId: true } },
       visibility: true,
       dmKey: true,
       members: {
@@ -79,7 +80,7 @@ const loadChannelForMemberChange = async (
     systemChannelType: channel.systemChannelType,
     dashboardId: channel.dashboardId,
     type: channel.type,
-    teamId: channel.teamId,
+    teamId: channelRoomTeamId(channel),
   }
 }
 

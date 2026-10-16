@@ -16,6 +16,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(UnreadDirectMessagesResponseSchema.parse({ items }))

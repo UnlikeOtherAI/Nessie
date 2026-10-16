@@ -25,6 +25,7 @@ import {
   loadLastMessageAtByThread,
   loadUnreadCountsByThread,
   mapChannelRecord,
+  listLiveTeamPeopleWithNames,
   isAnnouncementAdministrator,
   resolveDmUserId,
   setChannelArchived,
@@ -59,9 +60,14 @@ export const listChannelsForUser = async (
   /**
    * The caller's verified organisation owner/admin standing
    * (`isAdminActor(actorContext)`). Omitted only by callers with no request
-   * role, which fall back to the `OrganizationMember` row.
+   * role; only unbound organizations may fall back to local membership rows.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  viewer: {
+    isOrganizationAdmin?: boolean
+    uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
+    uoaTeamRoles?: Record<string, string>
+    actorContext?: AuthorizedActionContext
+  } = {},
 ): Promise<ChannelRecord[]> => {
   const where: Record<string, unknown> = {
     organizationId,
@@ -211,10 +217,15 @@ export const listChannelsForUser = async (
     !organization?.externalOrgId && isAdminRole(viewerOrgMember?.role)
   )
   const viewerTeamRoleByTeamId = new Map(
-    isUoaBound
-      ? Object.entries(viewer.actorContext?.actionContext.uoaTeamRoles ?? {})
-      : viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role] as const),
+    viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role] as const),
   )
+  const viewerTeamRole = (channel: (typeof channels)[number]): string | undefined => {
+    if (!isUoaBound) return viewerTeamRoleByTeamId.get(channel.teamId)
+    const externalTeamId = channel.team.externalTeamId
+    return externalTeamId
+      ? (viewer.uoaTeamRoles ?? viewer.actorContext?.actionContext.uoaTeamRoles)?.[externalTeamId]
+      : undefined
+  }
   const viewerMayModify = (channel: (typeof channels)[number]): boolean => {
     if (channel.systemChannelType) return false
     const isParticipant = channel.members[0] !== undefined
@@ -224,7 +235,7 @@ export const listChannelsForUser = async (
       if (!isParticipant) return false
       return viewerIsOrgAdmin
         || isAdminRole(channelRole)
-        || isAdminRole(viewerTeamRoleByTeamId.get(channel.teamId))
+        || isAdminRole(viewerTeamRole(channel))
     }
     if (isParticipant) return true
     // Management is not participation: an organisation admin may rename,
@@ -240,8 +251,8 @@ export const listChannelsForUser = async (
       isOrganizationAdmin: viewerIsOrgAdmin,
       externalOrgId: organization?.externalOrgId ?? null,
       externalTeamId: channel.team.externalTeamId,
-      uoaTeamRoles: viewer.actorContext?.actionContext.uoaTeamRoles,
-      localTeamRole: viewerTeamRoleByTeamId.get(channel.teamId),
+      uoaTeamRoles: viewer.uoaTeamRoles ?? viewer.actorContext?.actionContext.uoaTeamRoles,
+      localTeamRole: isUoaBound ? undefined : viewerTeamRoleByTeamId.get(channel.teamId),
     })
 
   const principalUserIds = [...new Set(
@@ -251,12 +262,23 @@ export const listChannelsForUser = async (
   )]
   const principalNames = new Map<string, string>()
   if (principalUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: principalUserIds } },
-      select: { displayName: true, id: true },
-    })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
+    if (isUoaBound) {
+      const livePeople = await listLiveTeamPeopleWithNames(prisma, {
+        organizationId,
+        teamId: scope.teamId ?? scope.selectedTeamId,
+        uoaIdentity: viewer.uoaIdentity ?? viewer.actorContext?.actionContext.uoaIdentity,
+      })
+      for (const person of livePeople) {
+        if (person.displayName) principalNames.set(person.userId, person.displayName)
+      }
+    } else {
+      const users = await prisma.user.findMany({
+        where: { id: { in: principalUserIds } },
+        select: { displayName: true, id: true },
+      })
+      for (const principal of users) {
+        principalNames.set(principal.id, principal.displayName)
+      }
     }
   }
 
