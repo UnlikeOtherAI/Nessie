@@ -43,6 +43,7 @@ export const SCENARIOS = {
   first: () => ({ ...defaults(), label: 'Website', agents: [] }),
   live: () => ({
     ...defaults(),
+    supportMade: true,
     label: 'nessie.works',
     appearance: { ...defaults().appearance, accent: '#0b172a', shape: 'pill', label: 'Ask us anything',
       title: 'Nessie support', welcome: 'Hi! Ask about plans, self-hosting or anything in the docs. ' +
@@ -109,7 +110,8 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
   })
   const widget = () => ({
     endpointId: webIds.endpoint, label: scenario.label, teamName: 'Support',
-    supportAgent: { agentId: webIds.support, name: 'Support' },
+    supportAgent: scenario.supportMade ? { agentId: webIds.support, name: 'Support' } : null,
+    crmIdentity: { userId: '66666666-6666-4666-8666-666666666666', name: 'Alex Example' },
     key: KEY, scriptUrl: SCRIPT_URL,
     appearance: scenario.appearance, intake: scenario.intake, limits: scenario.limits,
     answerSources: scenario.answerSources, seen: scenario.seen, autoRepliesToday: scenario.autoRepliesToday,
@@ -169,6 +171,14 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
         return json(route, { key: 'wc_newKey0000000000000000', scriptUrl: SCRIPT_URL, revision })
       }
       if (rest === 'folder-candidates' && method === 'GET') return json(route, { spaces: folders() })
+      if (rest === 'support' && method === 'POST') {
+        scenario.supportMade = true
+        scenario.agents = [...scenario.agents.filter((agent) => agent.agentId !== webIds.support), {
+          agentId: webIds.support, name: 'Support', visibility: 'team', mode: 'auto', authorized: true,
+          questionChannelId: null, questionChannels: [], questionToolPolicy: 'enabled',
+        }]
+        return json(route, { agentId: webIds.support, name: 'Support', mode: 'auto' })
+      }
       return refuse(route, { code: 'NOT_FOUND', status: 404 })
     }
     const agentsPath = pathname.match(new RegExp(`^/api/comms/endpoints/${webIds.endpoint}/(agents|agent-candidates)(?:/([^/]+))?$`))

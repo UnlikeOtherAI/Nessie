@@ -36,7 +36,12 @@ export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor
       <p className="text-sm text-[color:var(--tx2)]">{t('intake.lead')}</p>
       <Card as="div" className="settings-group-rows" variant="section">
         <SettingsRow title={t('intake.name')}>{askStrip('name', intake.name)}</SettingsRow>
-        <SettingsRow description={intake.email === 'off' ? undefined : t('intake.emailHelp')} title={t('intake.email')}>
+        <SettingsRow
+          description={intake.email === 'off' ? undefined : editor.draft.crmIdentity
+            ? t('intake.emailHelpAs', { name: editor.draft.crmIdentity.name })
+            : t('intake.emailHelpNoIdentity')}
+          title={t('intake.email')}
+        >
           {askStrip('email', intake.email)}
         </SettingsRow>
         <SettingsRow description={t('intake.consentHelp')} title={t('intake.consent')}>
