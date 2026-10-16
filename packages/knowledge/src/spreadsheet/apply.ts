@@ -108,7 +108,7 @@ const takeSafetyNetVersion = async (
   if (input.actor.runId && input.actor.type === 'agent'
     && (await agentRunFirstWrite(deps, input.pageId, input.actor.runId))) {
     reason = 'agent-run-start'
-    comment = `before: ${input.actor.displayName} started editing`
+    comment = `before: ${input.actor.displayName ?? 'Agent'} started editing`
   } else {
     const destructive = describeDestructiveOperation(summary)
     if (destructive) {

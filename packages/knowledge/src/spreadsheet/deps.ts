@@ -21,7 +21,8 @@ import type {
 export type SpreadsheetWriteActor = {
   type: 'user' | 'agent'
   id: string
-  displayName: string
+  /** Human names are live identity data and never part of the stored actor reference. */
+  displayName: string | null
   /** Set when an agent wrote this batch; the audit row and presence use it. */
   agentId?: string | null
   /** The run whose first write triggers an automatic "before" version. */
