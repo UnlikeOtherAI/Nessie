@@ -428,7 +428,10 @@ navigation buttons. Normal server authorization tests retain those boundaries.
 their latest readable reply from somebody else. Disclosure is applied before
 ordering, counts and pagination. Deleted roots/replies and system messages do
 not contribute; the existing per-root cursor takes precedence over its legacy
-container cursor, including the message-id tie break. A hidden newest reply
+container cursor. Unread state uses the canonical message read predicate: a root
+id as the per-root read marker leaves all tied replies unread, while an ordinary
+reply marker uses the message-id tie break. A legacy timestamp reads its whole
+timestamp. A hidden newest reply
 cannot move a row, increase its count or erase a later page.
 
 Each page carries the rich root and at most three recent readable replies in
@@ -457,6 +460,12 @@ the existing live grant resolver makes the final decision. This candidate test
 is deliberately a superset and never grants access. Exact counts still require
 database aggregation, and grant-bearing exceptions require proportional live
 permission work. No durable viewer permission/read model is introduced.
+
+These finite GET routes reuse the admitted request's opaque UOA read scope.
+The canonical live entitlement resolver verifies its exact identity and provider
+transport before the existing disclosure viewer binds the result to the reader
+and selected team. The global auth hook retires the scope with the response;
+the next request still obtains a fresh signed UOA answer.
 
 The shared message/inbox schemas live in `@nessie/schemas`; the API's previous
 contract imports and client-core's message type remain compatibility re-exports.

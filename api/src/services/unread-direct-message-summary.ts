@@ -1,13 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAccessibleThreadWhere, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
-import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { resolveMessageDisclosureReadModel } from './message-disclosure-read-model.js'
+import { resolveMessageDisclosureReadModel, type MessageDisclosureReadAuthority } from './message-disclosure-read-model.js'
 
 /** Count rooms with readable unread activity without loading a channel or message body. */
 export const summarizeUnreadDirectMessages = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
+  input: MessageDisclosureReadAuthority & { organizationId: string; teamId: string; userId: string },
 ): Promise<{ unreadTotal: number }> => {
   const threads = await prisma.thread.findMany({
     where: { AND: [buildAccessibleThreadWhere(input), { channel: { type: 'dm', archivedAt: null } }] },

@@ -10,9 +10,18 @@ long followed histories, hidden/deleted roots, hidden newest replies, self
 replies, timestamp ties and more than 200 grant-bearing exceptions. It compares
 counts, order, cursors, read markers and follow changes with the frozen exhaustive
 reference from product commit `95fa0a3860ed4042a13acb3bb8db8541eb920fee`, rather
-than using the optimized read model as its own oracle. Its UOA-bound case proves
-that absent live identity fails closed; a successful live UOA-provider journey
-requires the independent common fixture and is reported separately.
+than using the optimized read model as its own oracle. A second exhaustive
+JavaScript reference verifies all new rich metadata: readable previews and their
+bodies, latest external body, counts, last reply, unread replies and participants.
+
+There is one intentional correctness change from the frozen activity row:
+its tuple comparison disagreed with the existing card badge's canonical read
+semantics when a root marker's UUID sorts after a reply at the same timestamp.
+The new row/summary preserve the old card's unread badge. Conversely a legacy
+timestamp reads every reply at that timestamp. Fixed UUID/timestamp regressions
+compare the actual old card count owner (`loadUnreadReplyCounts`) and retain the
+frozen oracle's old activity disagreement explicitly; the frozen oracle is not
+rewritten to agree with the candidate SQL.
 
 `packages/runtime/test/disclosure-predicate-sql.test.ts` compares the runtime's
 SQL containment compiler with its ordinary predicate against PostgreSQL for
@@ -33,6 +42,12 @@ run. Do not run these tests against production or the shared development fixture
 Cleanup is scoped to the fixture organization. The signed-session route test
 uses production token admission, active session/refresh rows and the real routes
 and database; its actor is never supplied by the fixture.
+The controlled UOA route regression runs the same real admission and real
+database with a signed `/org/me` provider transport. Admission, directory and
+canonical entitlements share exactly the same fetch/resolver references. It
+checks a positive disclosed inbox, hidden newest replies, selected-team
+isolation, scope retirement, and next-request UOA revocation/team retirement.
+This is controlled provider proof, not a production UOA credential journey.
 
 The local headless consumer scenarios are under
 `admin/e2e/interface-performance/scenarios/perf-03/`. They reuse the common

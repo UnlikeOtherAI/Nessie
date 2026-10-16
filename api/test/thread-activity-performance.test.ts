@@ -3,12 +3,15 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { buildAccessibleThreadWhere } from '@nessie/team-admin'
+import { loadUnreadReplyCounts } from '@nessie/team-admin'
+import { randomUUID } from 'node:crypto'
 
 import { listThreadActivity, summarizeThreadActivity } from '../src/services/thread-activity.js'
 import { summarizeUnreadDirectMessages } from '../src/services/unread-direct-message-summary.js'
 import { exhaustiveThreadActivity } from './support/thread-activity-exhaustive-oracle.js'
 import { seedThreadActivityPerformance } from './support/thread-activity-performance-fixture.js'
 import { evaluateMessageReadAccess } from '../src/services/message-read-access.js'
+import { assertRichActivity } from './support/thread-activity-rich-oracle.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const exhaustiveDirectMessageCount = async (
@@ -151,4 +154,45 @@ databaseTest('rich inbox roots cannot expose system kickoffs refused by the sing
   assert.equal(activity.data.items.length, 1)
   assert.equal(JSON.stringify(activity).includes('HIDDEN-SYSTEM-KICKOFF'), false)
   assert.deepEqual(await summarizeThreadActivity(prisma, fixture.input), { unreadTotal: 1 })
+})
+
+databaseTest('rich metadata matches exhaustive readable history and the root read-marker sentinel', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seedThreadActivityPerformance(prisma, { roots: 8, replies: 24 })
+  t.after(async () => { await fixture.cleanup(); await prisma.$disconnect() })
+  await assertRichActivity(prisma, fixture.input, await listThreadActivity(prisma, fixture.input))
+  const rootId = `ffffffff${randomUUID().slice(8)}`
+  const replyId = `00000000${randomUUID().slice(8)}`
+  const at = new Date('2026-10-10T00:00:00.000Z')
+  await prisma.message.create({ data: { id: rootId, threadId: fixture.threads[0]!.id,
+    userId: fixture.input.userId, role: 'user', content: 'Root at the reply timestamp', createdAt: at } })
+  await prisma.message.create({ data: { id: replyId, rootMessageId: rootId, threadId: fixture.threads[0]!.id,
+    userId: fixture.users[1]!.id, role: 'user', content: 'Unread tied reply', createdAt: at } })
+  await prisma.messageThreadFollow.create({ data: { rootMessageId: rootId, userId: fixture.input.userId } })
+  await prisma.messageConversationReadState.create({ data: { rootMessageId: rootId, userId: fixture.input.userId,
+    lastReadAt: at, lastReadMessageId: rootId } })
+  const activity = await listThreadActivity(prisma, fixture.input)
+  await assertRichActivity(prisma, fixture.input, activity)
+  const row = activity.data.items.find((item) => item.rootMessageId === rootId)!
+  const oldCardCounts = await loadUnreadReplyCounts(prisma, [rootId], fixture.input.userId)
+  assert.equal(oldCardCounts.get(rootId), 1, 'existing card projection treats the root id as a sentinel')
+  assert.equal(row.root.unreadReplyCount, oldCardCounts.get(rootId))
+  assert.equal(row.unread, true)
+  const frozen = await exhaustiveThreadActivity(prisma, fixture.input)
+  assert.equal(frozen.data.items.find((item) => item.rootMessageId === rootId)!.unread, false,
+    'the frozen activity tuple bug is retained in the independent oracle, not copied into the new projection')
+  assert.equal(activity.data.unreadTotal, frozen.data.unreadTotal + 1)
+  assert.equal((await summarizeThreadActivity(prisma, fixture.input)).unreadTotal, activity.data.unreadTotal)
+  const unreadOnly = await listThreadActivity(prisma, { ...fixture.input, unreadOnly: true })
+  assert.ok(unreadOnly.data.items.some((item) => item.rootMessageId === rootId))
+  await prisma.messageConversationReadState.delete({ where: { rootMessageId_userId: {
+    rootMessageId: rootId, userId: fixture.input.userId,
+  } } })
+  await prisma.threadReadState.create({ data: { threadId: fixture.threads[0]!.id,
+    userId: fixture.input.userId, lastReadAt: at } })
+  const legacy = await listThreadActivity(prisma, fixture.input)
+  await assertRichActivity(prisma, fixture.input, legacy)
+  assert.equal(legacy.data.items.find((item) => item.rootMessageId === rootId)!.unread, false,
+    'a legacy timestamp reads all messages at that timestamp; it has no per-message tie break')
+  assert.equal((await loadUnreadReplyCounts(prisma, [rootId], fixture.input.userId)).get(rootId) ?? 0, 0)
 })

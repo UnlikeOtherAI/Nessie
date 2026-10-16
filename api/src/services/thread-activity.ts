@@ -1,17 +1,16 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, messageInclude } from '@nessie/team-admin'
+import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, messageInclude,
+  messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
-import type { UoaSessionIdentity } from '@nessie/schemas'
 import { REPLY_PARTICIPANT_LIMIT } from '@nessie/runtime'
 
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
-import { resolveMessageDisclosureReadModel } from './message-disclosure-read-model.js'
+import { resolveMessageDisclosureReadModel, type MessageDisclosureReadAuthority } from './message-disclosure-read-model.js'
 import { loadAttachmentCounts, projectMessageRecords, soleReaderChannelSelect } from './message-record-projection.js'
 
-export type ThreadActivityInput = {
+export type ThreadActivityInput = MessageDisclosureReadAuthority & {
   organizationId: string
   teamId: string
-  uoaIdentity?: UoaSessionIdentity
   userId: string
   cursor?: string
   limit?: number
@@ -46,19 +45,14 @@ const prepareActivity = async (prisma: PrismaClient, input: ThreadActivityInput)
   // totals require visiting readable activity; rich bodies are loaded after LIMIT.
   const cte = Prisma.sql`
     WITH readable_messages AS MATERIALIZED (
-      SELECT m.id, m.root_message_id, m.thread_id, m.created_at, m.user_id
-      FROM messages m WHERE ${scope} AND ${disclosure.readable}
+      SELECT m.id, m.root_message_id, m.thread_id, m.created_at, m.user_id,
+        (${unreadMessagePredicate(input.userId)}) AS unread
+      FROM messages m ${messageReadStateJoins(input.userId)}
+      WHERE ${scope} AND ${disclosure.readable}
     ), reply_stats AS (
       SELECT m.root_message_id, COUNT(*) AS reply_count, MAX(m.created_at) AS last_reply_at,
-        COUNT(*) FILTER (WHERE m.user_id IS DISTINCT FROM ${input.userId}::uuid
-          AND (m.created_at, m.id::text) >
-            (COALESCE(rs.last_read_at, legacy.last_read_at, '1970-01-01'::timestamp),
-              COALESCE(rs.last_read_message_id::text, ''))) AS unread_count
+        COUNT(*) FILTER (WHERE m.unread) AS unread_count
       FROM readable_messages m JOIN readable_messages root ON root.id = m.root_message_id
-      LEFT JOIN message_conversation_read_states rs
-        ON rs.root_message_id = m.root_message_id AND rs.user_id = ${input.userId}::uuid
-      LEFT JOIN thread_read_states legacy
-        ON legacy.thread_id = m.thread_id AND legacy.user_id = ${input.userId}::uuid
       GROUP BY m.root_message_id
     ), latest_external AS (
       SELECT DISTINCT ON (m.root_message_id) m.root_message_id, m.id, m.created_at, m.thread_id
@@ -68,14 +62,8 @@ const prepareActivity = async (prisma: PrismaClient, input: ThreadActivityInput)
     ), activity AS (
       SELECT latest.root_message_id AS root_id, latest.id AS latest_id, latest.created_at AS latest_at,
         stats.reply_count, stats.last_reply_at, stats.unread_count,
-        (latest.created_at, latest.id::text) >
-          (COALESCE(rs.last_read_at, legacy.last_read_at, '1970-01-01'::timestamp),
-            COALESCE(rs.last_read_message_id::text, '')) AS unread
+        stats.unread_count > 0 AS unread
       FROM latest_external latest JOIN reply_stats stats ON stats.root_message_id = latest.root_message_id
-      LEFT JOIN message_conversation_read_states rs
-        ON rs.root_message_id = latest.root_message_id AND rs.user_id = ${input.userId}::uuid
-      LEFT JOIN thread_read_states legacy
-        ON legacy.thread_id = latest.thread_id AND legacy.user_id = ${input.userId}::uuid
     )`
   return { disclosure, cte }
 }

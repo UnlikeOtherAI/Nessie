@@ -1,10 +1,18 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { resolveDisclosureViewer, viewerSatisfiesBasisSql, type DisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements, viewerSatisfiesBasisSql,
+  type DisclosureViewer, type ResolveLiveEntitlementsDeps, type UoaOrgMeRequestScope } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { evaluateMessagesReadAccess } from './message-read-access.js'
 
 const GRANT_CANDIDATE_BATCH_SIZE = 200
+
+/** Request-only proof and provider transport; neither replaces canonical authority. */
+export type MessageDisclosureReadAuthority = {
+  uoaIdentity?: UoaSessionIdentity
+  uoaReadScope?: UoaOrgMeRequestScope
+  uoaEntitlementsDeps?: ResolveLiveEntitlementsDeps
+}
 
 /**
  * Request-local disclosure for aggregate readers. Ordinary and directly held
@@ -18,10 +26,9 @@ const GRANT_CANDIDATE_BATCH_SIZE = 200
  */
 export const resolveMessageDisclosureReadModel = async (
   prisma: PrismaClient,
-  input: {
+  input: MessageDisclosureReadAuthority & {
     organizationId: string
     teamId: string
-    uoaIdentity?: UoaSessionIdentity
     userId: string
     scope: Prisma.Sql
   },
@@ -31,8 +38,12 @@ export const resolveMessageDisclosureReadModel = async (
     FROM message_basis_scopes b JOIN messages m ON m.id = b.message_id
     WHERE ${input.scope}
   `)
+  const liveEntitlements = await resolveLiveEntitlements(prisma, {
+    organizationId: input.organizationId, userId: input.userId,
+    uoaIdentity: input.uoaIdentity, uoaReadScope: input.uoaReadScope,
+  }, input.uoaEntitlementsDeps)
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
-    requiredScopes, teamId: input.teamId, uoaIdentity: input.uoaIdentity,
+    requiredScopes, teamId: input.teamId, liveEntitlements,
   })
   const direct = viewerSatisfiesBasisSql(viewer, Prisma.sql`m.id`)
   if (viewer.kind !== 'user') return { readable: Prisma.sql`FALSE`, viewer }
