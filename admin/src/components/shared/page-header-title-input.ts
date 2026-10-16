@@ -16,6 +16,14 @@ export type PageHeaderTitleInput = {
   value: string
 }
 
+/**
+ * A rename is drawn as a field, so the title plainly reads as being edited;
+ * a title that is always a field (the workflow designer's) stays borderless.
+ */
+export const titleInputFrame = (input: PageHeaderTitleInput): string => input.onCommit
+  ? 'rounded-md border border-[color:var(--accent)] px-2'
+  : 'border-none'
+
 /** The keys and focus a title field answers to, shared by the page and native layouts. */
 export const titleInputHandlers = (input: PageHeaderTitleInput) => ({
   autoFocus: input.autoFocus,

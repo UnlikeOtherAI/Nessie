@@ -114,9 +114,13 @@ try {
     return new Set(ids).size !== ids.length
   })), false, 'an invalid policy never reaches the API')
   assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'and there is no Save')
+  // Put right, the policy holds again: what is stored is the valid one, and the
+  // field's rule goes when the field is left.
   await outcome(4).getByLabel('Outcome name').fill('superseded')
-  await leaveAndLand(page, outcome(4).getByLabel('Outcome name'))
-  await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
+  await outcome(4).getByLabel('Outcome name').blur()
+  await page.getByRole('alert').filter({ hasText: 'Option IDs must be unique' }).waitFor({ state: 'detached' })
+  await page.waitForFunction(() => window.__channelDecisionsFixture.saved().decisionPolicy?.questions?.[0]?.options
+    ?.some((option) => option.id === 'superseded'))
   const saved = await page.evaluate(() => window.__channelDecisionsFixture.saved())
   assert.equal(saved.topic, 'Weekly product decisions')
   assert.equal(saved.decisionPolicy.minimumProbability, 0.85)

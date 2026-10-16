@@ -10,9 +10,12 @@ import type { AgentConfigForm } from './useAgentConfigForm'
  * so it never moves the fields.
  */
 export const AgentSaveLine = ({ form }: { form: AgentConfigForm }) => {
-  const { t } = useTranslation('agentPage')
+  const { i18n, t } = useTranslation('agentPage')
   const { apply, discard, fields } = form.proposal
   const status = form.saveStatus
+  // "the instructions and the model", in the reader's language.
+  const changed = new Intl.ListFormat(i18n.resolvedLanguage ?? i18n.language, { type: 'conjunction' })
+    .format(fields.map((field) => t(`proposal.fields.${field}`)))
   return (
     <>
       {fields.length > 0 ? (
@@ -24,7 +27,7 @@ export const AgentSaveLine = ({ form }: { form: AgentConfigForm }) => {
           data-testid="agent-assistant-proposal"
         >
           <p className="text-sm text-[color:var(--tx2)]">
-            {t('proposal.body', { fields: fields.map((field) => t(`proposal.fields.${field}`)).join(', ') })}
+            {t('proposal.body', { fields: changed })}
           </p>
           <span className="flex items-center gap-2">
             <button className="admin-button admin-button-secondary admin-button-compact" onClick={discard}

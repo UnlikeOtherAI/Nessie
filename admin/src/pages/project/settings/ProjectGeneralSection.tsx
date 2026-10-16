@@ -54,11 +54,13 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   // The visibility this visit began with: a change of it is followed by what it means.
   const [openedVisibility] = useState(savedVisibility)
   const [error, setError] = useState<string | null>(null)
-  const latest = useRef(project)
-  latest.current = project
+  // What the project holds, as far as this page knows: the project as read,
+  // then every change that landed — so a name sent on Enter is not sent again
+  // when the field is then left.
+  const held = useRef(project)
 
   const autosave = useAutosave<ProjectPatch>(async (patch) => {
-    const stored = latest.current
+    const stored = held.current
     const changes: ProjectPatch = {
       ...(patch.name !== undefined && patch.name !== stored.name ? { name: patch.name } : {}),
       ...(patch.description !== undefined && patch.description !== (stored.description ?? null)
@@ -70,6 +72,7 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
     }
     if (Object.keys(changes).length === 0) return
     await updateProject({ projectId: stored.id, ...changes })
+    held.current = { ...held.current, ...changes }
     // A retried choice shows what it saved.
     if (changes.visibility) setVisibility(changes.visibility)
     if (changes.avatarAttachmentId !== undefined || changes.avatarEmoji !== undefined) {
@@ -81,7 +84,7 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   }, (patch, cause) => {
     setError(projectChangeRefusal(cause))
     // A refused choice goes back to what the project holds; typed words stay for Retry.
-    const stored = latest.current
+    const stored = held.current
     if (patch.visibility) setVisibility(stored.visibility ?? 'public')
     if (patch.avatarAttachmentId !== undefined || patch.avatarEmoji !== undefined) {
       setPicture({ avatarAttachmentId: stored.avatarAttachmentId, avatarEmoji: stored.avatarEmoji })

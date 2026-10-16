@@ -199,7 +199,8 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     finish,
     flush,
     reset,
-    status: { error: message, onRetry: retry, state: autosave.state },
+    // A refusal said on its field (Type, Epic) is not said again on the line.
+    status: { error: message, onRetry: retry, state: fieldRefusal ? 'idle' as const : autosave.state },
     titleHeld,
     type,
   }
