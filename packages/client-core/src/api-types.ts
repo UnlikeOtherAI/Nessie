@@ -85,10 +85,10 @@ export type CallRecord = {
 export type UserRecord = {
   channelIds: string[]
   createdAt: string
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
-  role: string
+  role: string | null
   // ISO timestamp when this org membership was deactivated, or null/absent when
   // the member is active.
   deactivatedAt?: string | null

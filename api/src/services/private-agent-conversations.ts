@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey, type UoaSessionIdentity } from '@nessie/schemas'
 import { buildOwnedAgentWhere } from '@nessie/db'
-import { hasLiveTeamEntitlement } from '@nessie/runtime'
+import { hasLiveTeamEntitlement, resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import {
   channelTeamInclude,
   ensurePrivateAgentHome,
@@ -74,12 +74,25 @@ export const resolvePrivateAgentConversation = async (
   if (agentIds.length === 0) {
     return { kind: 'none' }
   }
-  const ownerIsCurrentTeamMember = await hasLiveTeamEntitlement(prisma, {
+  const entitlement = await resolveLiveEntitlementDecision(prisma, {
     organizationId: input.organizationId,
-    teamId: input.teamId,
     userId: input.userId,
+    allowStoredIdentity: true,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   })
+  if (entitlement.status === 'unavailable') {
+    throw new UoaEntitlementAuthorizationError('unavailable')
+  }
+  if (entitlement.status !== 'allowed') return { kind: 'none' }
+  const uoaMembershipVerified = entitlement.entitlements.kind === 'uoa'
+  const ownerIsCurrentTeamMember = uoaMembershipVerified
+    ? entitlement.entitlements.teamIds.includes(input.teamId)
+    : await hasLiveTeamEntitlement(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    })
   if (!ownerIsCurrentTeamMember) return { kind: 'none' }
 
   const agent = await prisma.agent.findFirst({
@@ -87,9 +100,8 @@ export const resolvePrivateAgentConversation = async (
       ...buildOwnedAgentWhere({
         organizationId: input.organizationId,
         userId: input.userId,
-        // The live check admits both provider-bound and local installations.
-        // Only the former may skip the deliberately local membership predicate.
-        uoaMembershipVerified: input.uoaIdentity !== undefined,
+        // Only a resolved provider-bound entitlement may skip the local membership predicate.
+        uoaMembershipVerified,
       }),
       deletedAt: null,
       id: { in: agentIds },

@@ -48,8 +48,8 @@ const SessionRow = ({ actions, now, pending, session }: SessionRowProps) => {
         <span className="block truncate text-xs text-[color:var(--tx3)]">
           {session.ticket.href && session.ticket.title ? <>
             <Link className="text-[color:var(--lnk)] hover:underline" to={session.ticket.href}>{session.ticket.title}</Link>
-            {' · '}{t('sessions.ticketAuthor', { author: session.ticket.author })}
-          </> : t('sessions.ticketHidden', { author: session.ticket.author })}
+            {' · '}{t('sessions.ticketAuthor', { author: session.ticket.author ?? t('common:unknownUser') })}
+          </> : t('sessions.ticketHidden', { author: session.ticket.author ?? t('common:unknownUser') })}
         </span>
       ) : null}
     </Row>
