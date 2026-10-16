@@ -233,7 +233,9 @@ test('covered reads retain privacy checks and completion recovers independently 
     history.pages[0]!.data = [message(1)]
     const siblingRootKey = threadKeys.message(uid(777), detailRoot.id)
     client.setQueryData(siblingRootKey, { message: message(93, { threadId: uid(777) }) })
-    await act(async () => { client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true, true) })
+    await act(async () => {
+      client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true, true)
+    })
     await flush()
     assert.ok(scroller.textContent?.includes('Private message 1'))
     assert.ok(layer.querySelector('[data-root-body]')?.textContent?.includes('Private message 90'))
