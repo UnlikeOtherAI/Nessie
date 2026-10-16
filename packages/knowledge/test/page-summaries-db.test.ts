@@ -125,4 +125,38 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
     disclosureViewer: { kind: 'denied' } }), [])
   const full = await provider.getPage(organization.id, captioned.id)
   assert.equal(full?.latestVersion?.body, '<p>Secret draft bytes</p>', 'the detail reader remains full fidelity')
+
+  // A larger space keeps every entitled row; the metadata projection is not a
+  // silent row cap, and its query count does not grow by one history per page.
+  const extraIds = Array.from({ length: 256 }, () => randomUUID())
+  await prisma.knowledgePage.createMany({ data: extraIds.map((id, index) => ({
+    id, organizationId: organization.id, projectId: project.id, spaceId: space.id,
+    title: `Large set ${index}`, createdBy: 'fixture',
+  })) })
+  await prisma.knowledgePageVersion.createMany({ data: extraIds.map(pageId => ({
+    pageId, versionNumber: 1, body: '<p>Additional text</p>'.repeat(256),
+    authorType: 'user' as const, authorId: 'fixture',
+  })) })
+  await drainQueries()
+  statements.length = 0
+  const largeBeforeStart = performance.now()
+  const largeBeforePages = await provider.listPages(input)
+  const largeBefore = await Promise.all(largeBeforePages.map(page => readableKnowledgePage(provider, page, author)))
+  const largeBeforeMs = performance.now() - largeBeforeStart
+  await drainQueries()
+  const largeBeforeQueries = statements.length
+  statements.length = 0
+  const largeAfterStart = performance.now()
+  const largeAfter = await provider.listPageSummaries({ ...input, disclosureViewer: author })
+  const largeAfterMs = performance.now() - largeAfterStart
+  await drainQueries()
+  assert.equal(largeAfter.length, pages.length + extraIds.length)
+  assert.deepEqual(largeAfter.map(page => page.id).sort(), largeBefore.map(page => page?.id).sort())
+  assert.equal(statements.filter(sql => sql.includes('"body"')).length, 0,
+    'a source-entitled large space never selects version bodies')
+  assert.ok(statements.length < largeBeforeQueries)
+  t.diagnostic(JSON.stringify({ largeSpacePages: largeAfter.length,
+    before: { ms: largeBeforeMs, queries: largeBeforeQueries },
+    after: { ms: largeAfterMs, queries: statements.length }, captionBodyRows: 0,
+  }))
 })
