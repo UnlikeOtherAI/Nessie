@@ -35,6 +35,13 @@ unit gate covers the same thread cache, card presentation and read invalidation
 cases without requiring another ticket's source files. It has normal dependency
 builds and contains no UI tests; the combined gate remains the integrated check.
 
+The shell tranche uses `test:interface-shell-performance` through Turbo on
+admin, API, schemas and team-admin with its isolated database. It covers compact
+agent/product contracts, live signed UOA admission, the News page and attention
+reads, agent visibility and websocket/query-key regressions. The separate
+headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
+they remain outside CI. See [shell read verification](interface-shell-reads.md).
+
 The independent channel/board tranche uses `test:directory-board-performance`
 through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
 It covers unread/recency query equivalence, run-derived record batches, selected

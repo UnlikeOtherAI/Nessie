@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:interface-shell-performance": "node --test --test-concurrency=1 --import tsx test/agent-directory.test.ts test/agent-list.test.ts test/agent-list-deleted-db.test.ts",
     "test:directory-board-performance": "node --test --test-concurrency=1 --import tsx test/board-placement.test.ts test/task-hierarchy-reads-db.test.ts test/task-hierarchy-db.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
