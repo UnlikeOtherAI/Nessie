@@ -8,6 +8,15 @@ actual Nessie grants; unbound installs retain their documented local identity
 path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
+Status reconciled on 2026-10-17 against integrated source
+`e2b35418700df2cb8ee7ada798fe617b129cf7fd`. The bound-executor proof passed
+185/185 with 0 skips at
+`a164903f0f81ffcfe85955bb6264da27e83be29a`; this closes the executor item that
+the earlier inventory still listed as required. A01 remains open because API,
+worker, call and browser reader/writer acceptance is incomplete. Migration 1500
+is integrated and has passed isolated upgrade/deploy checks; it has not run in
+production. The remaining evidence and blockers are listed below.
+
 ## Package coverage
 
 | Area | Current behavior | Classification |
@@ -18,7 +27,7 @@ profile copy.
 | Model subscriptions | Subscription reads and spend/credential admission check current owner standing through runtime; API callers supply request identity and server-owned workers use the explicit stored-identity mode. | Subscription ownership, credential pointers and agent grants are product data, not UOA membership copies. |
 | Knowledge | Spreadsheet operation rows persist actor type and stable author reference, not a profile name; `SpreadsheetAppliedBatch` names are nullable live projections, and default comments do not persist human names. Bound space user grants use a frozen exact-team validator prepared before the transaction and consumed/rechecked inside it. | Page/space/project/channel grants and agent names remain product-owned. `space-viewer.ts` obtains `uoaMembershipVerified` only from canonical live entitlements, with a separate local branch. |
 | Agent visibility | `buildOwnedAgentWhere` no longer depends on the removed membership relation. Bound callers supply verified-live provenance; local visibility requires an active same-org member in an unbound organization. API list/page/detail and create/update/avatar/bind responses hydrate owner state and name from the current selected-team roster after writes complete. | `api/src/services/private-agent-conversations.ts` derives verification from `resolveLiveEntitlementDecision` and separately verifies the selected team. Private-agent ownership and product access remain intact. |
-| API identity projections | `/me`, message list/activity, knowledge anchor labels, user-directory reads, DM recipients, agent owners and selected-team project membership use live UOA data or stable principal references; local profile/membership branches stay separate. Human roster reads pass the admitted actor and identity; background operations must opt into stored identity explicitly. | Remaining direct profile projections to migrate or classify include `services/calls.ts`, `routes/browser-cloud-agent.ts`, `routes/board-sources/connections.ts`, `routes/voice-call-record.ts`, `routes/voice.ts`, `services/agent-funding-presentation.ts`, `services/agent-cards.ts`, `services/alerts.ts`, and the Comms contact/message/overview readers. Membership consumers needing a verified local guard or live owner include `services/users.ts`, `services/people-roster.ts`, `services/channels.ts`, `services/push-attention.ts` and `services/push-surface-presence.ts`. |
+| API identity projections | `/me`, message list/activity, knowledge anchor labels, user-directory reads, DM recipients, agent owners and selected-team project membership use live UOA data or stable principal references; local profile/membership branches stay separate. Human roster reads pass the admitted actor and identity; background operations must opt into stored identity explicitly. | The prior inventory named calls, voice, board-source, browser-cloud, funding, agent-card, alert, Comms and membership readers. Source changes for some are integrated, but the current API reader/writer audit and post-migration gates have not accepted the full set. API authority still has agent-create owner admission/profile work queued; API domain work still has channel-create, channel-agent authority, project-directory and project-task-update acceptance queued. |
 | Spreadsheet actors | Write actors and version authors retain stable IDs with nullable live display. HTTP actor composition and MCP version readers resolve names through the current selected team's roster; neither reads durable human profile fields. | Worker composition binds the required `resolveHumanAuthorNames` capability for `sheet_versions`; null is expected when an author no longer belongs to the selected team. |
 | User alerts | API list, summary and read predicates receive a canonical current authority and server-derived selected-team project/task-set IDs. Bound organization/project budget notices retain their distinct owner audience; project and task-set alerts are narrowed to current owned team scope. | Worker delivery/badge adapters must pass the exported `teamProductScopes` capability for their current background audience. |
 
@@ -45,22 +54,37 @@ validator for bound create/update operations with nonempty `memberUserIds`; the
 worker's current space creation path has no user grants. A validator is per
 operation and may not be stored on the shared provider.
 
-The reader tranche does not remove legacy membership projection rows. API
-writers still requiring explicit bound/local guards include principal
+API writers still requiring explicit bound/local guards or post-migration proof
+include principal
 materialization (`team-principal.ts`, `team-context.ts`), role reconciliation
 (`uoa-roles.ts`), local membership management (`local-organization-membership.ts`),
 user membership creation (`users.ts`), team seeding (`routes/teams.ts`) and
 project grants (`routes/projects.ts`, where genuine project grants must remain
-separate from anchor projections). `db/seed.ts` is local bootstrap. Final
-projection cleanup and write guards remain a separate migration after all API,
-worker and browser consumers have cut over. Historical user-authored channel
-titles are product content and are not identity fallback data. A real bound
-executor integration fixture with distinct external organization/team IDs,
-live roster membership, ignored stale local projections and cross-team denial
-is still required before A01 is complete.
+separate from anchor projections). `db/seed.ts` is local bootstrap. Migration
+`20261016150000_remove_uoa_membership_projections` is integrated and carries the
+final projection cleanup and database write guards; release remains held until
+API, worker and browser consumers have cut over. Historical user-authored
+channel titles are product content and are not identity fallback data. A real
+bound executor integration fixture passed 185/185 with 0 skips at
+`a164903f0f81ffcfe85955bb6264da27e83be29a`. It proves distinct external
+organization/team IDs, live roster membership, ignored stale local projections,
+Team A allowance, Team B denial, revocation and outage. It does not complete the
+remaining API, worker, call or browser acceptance.
 
 Focused verification uses the existing Turbo tasks: `test:identity-readers-delivery`
 on MCP-manage, `test:browser-control` on browser-cloud/runtime/worker, package
 `test` on dashboard, knowledge and db, and `test:model-discovery` on
 model-subscriptions. PostgreSQL suites require an exported dedicated
 `DATABASE_URL`; package tests are not run directly outside Turbo.
+
+## Current acceptance evidence
+
+| Gate | Result | Still open |
+| --- | --- | --- |
+| Bound executor | 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`; distinct local/external IDs, no copied memberships, Team A allow, Team B deny, revocation and outage. | This proves the executor seam, not all A01 readers. |
+| Membership migration | Full pristine upgrade passed 2/2, 0 skips in 133 seconds. Current SQL blob `68970acc8ba9b8585ed532a5c5059969c787a4c3` differs from the tested SQL only by trailing blank-line cleanup; the current guard refuses ambiguous shared anchors. Normal deploy with the current blob passed on the domains scratch DB at `027af65aa4`. The browser-closure scratch DB also reached migration 1500 through normal `prisma migrate deploy` at `e2b35418700df2cb8ee7ada798fe617b129cf7fd`. | No production migration or data cleanup has run. Release remains held until reader/writer acceptance closes. |
+| Calls | Persisted-call DB proof 3/3, live/pending proof 12/12 and normal Turbo proof 36/36 passed on the call owner's source. | Final API typecheck and headless incoming-call journey remain with the call owner. |
+| API identity readers and writers | Current changes include the live UOA reader cutover and selected-team identity handoffs. | The `e5caf899cd` API identity audit and post-1500 gates remain in progress. Channel-create, channel-agent authority, project-directory, project-task-update and agent-create owner/profile acceptance are still queued. Earlier `7905` failures are not evidence those cases now pass. |
+| Worker transport | Bound-from-birth DeepWater source is integrated. | Its compile diagnostics and post-1500 behavior proof remain with the worker owner. |
+| Browser journeys | `test:e2e:read-cache` passed desktop and phone at `017a96889af287b0da91db1838fa96a2267eb72a`; `test:e2e:team-destinations` passed 1280px and 390px at `5b6337f647e324a3886914ec543176ef63cd2568`. At `a848b3963f284c591395234b1fc1ab8deaf9e7c6`, `test:e2e:computer-access` passed 3 scenarios, `test:e2e:tenant-handoff` passed 6, `test:e2e:task-dialog` passed the desktop/mobile attachment cases, and `test:e2e:invitation-people` passed 8. | `test:e2e:agent-conversations` was attempted at `e2b35418700df2cb8ee7ada798fe617b129cf7fd` on Maxis with the owned migrated scratch DB. It stops before browser assertions: `admin/e2e/agent-conversations/fixture.mjs` calls `seedScope`, and `worker/test-harness/pipeline.ts:86` fails `agents_organization_id_owner_user_id_fkey`. The fixture creates `OrganizationMember`, while the current Agent owner relation points to `OrganizationPrincipal`. This is a worker test-harness issue; the browser run has no pass result. |
+| Current compile checks | On Maxis at `e2b35418700df2cb8ee7ada798fe617b129cf7fd`, normal API/worker Turbo build passed 36/36 tasks; Admin/client-core typecheck passed 11/11 tasks. | These checks do not replace the outstanding focused reader, writer, call and browser gates. |

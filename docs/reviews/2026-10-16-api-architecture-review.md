@@ -4,13 +4,15 @@ Reviewed on 2026-10-16 against
 `95fa0a3860ed4042a13acb3bb8db8541eb920fee`. This document assesses architecture
 and consistency: ownership, dependencies, naming, composition, inheritance,
 contracts, identity, lifecycle and tests. Performance, query/index tuning,
-third-party library selection and admin UI internals are separate reviews.
-No product refactors are implemented by this change.
+third-party library selection and admin UI internals are separate reviews. The
+assessment remains the dated baseline; implementation and acceptance through
+2026-10-17 are recorded below.
 
 The continuing rules are [API architecture](../standards/api/architecture.md),
 linked from the shared [architecture guardrails](../architecture.md) and
-[AGENTS.md](../../AGENTS.md). This review is an open work register; its unchecked
-items remain proposals for subsequent scoped changes.
+[AGENTS.md](../../AGENTS.md). This review is the A01–A11 implementation and
+acceptance register. A checked item records verified evidence; source landing
+alone does not close a criterion.
 
 ## Assessment
 
@@ -86,13 +88,11 @@ related work. Each item names its practical benefit and completion criteria.
 | A10 | P2 | Enforce selected API dependency boundaries | New work cannot silently recreate the same ownership reversals |
 | A11 | P2 | Give send-delay configuration one validated owner | Every mail-send doorway applies the same explicit duration policy |
 
-Plan A01 as a separate migration programme using its existing debt plan; do not
-hold every smaller consistency change behind it. Pair A03 with A05 by domain.
-A06 and A07 can be independent scoped refactors. A02 needs coordinated API and
-consumer type changes. Give A10 a narrow existing-edge baseline before or with
-these refactors, then shrink it as they land. A11 is an independent bounded
-configuration change. Avoid a bulk rename/move PR or
-combining this whole register into one implementation task.
+These priorities preserve the original assessment. The current authorized work
+integrates the A01–A11 source changes in one run, while keeping each acceptance
+criterion reviewable. A01 remains a release gate until its readers, writers,
+call and browser evidence close. Do not treat code landing or a successful
+unrelated gate as completion of another row.
 
 ## Findings and acceptance criteria
 
@@ -364,63 +364,35 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 
 ## Follow-up implementation status
 
-Status reconciled on 2026-10-16 against integrated source at
-`5373a219f6a1ab24b4014c7f7a35c309ea2949db`. The assessment and original
-acceptance list above remain the dated baseline; this section records later
-implementation evidence and current verification limits. It is not a combined
-acceptance sign-off. A01 remains open under the authority owner; its migration
-and preflight evidence belong in the authority review.
+Status reconciled on 2026-10-17 against the integrated source at
+`e2b35418700df2cb8ee7ada798fe617b129cf7fd`. The current run contains source
+changes for all eleven areas. This register reports implementation separately
+from acceptance; A01 remains open and the release is held while its API, worker,
+call and browser gates are incomplete.
 
-| Area | Current implementation evidence | Verification and remaining acceptance |
-| --- | --- | --- |
-| A01 | The authority/data migration remains in progress. | Open. Final migration and preflight evidence are owned by the authority writer; no A01 completion is claimed here. |
-| A02 | Public message and attachment records now use the shared schema owner. | Shared-schema checks (2/2) and team API check (1/1) passed in the earlier scoped run. Full API, client-core and admin consumer typing remains unverified. |
-| A03 | Local-password admission, request admission and Designer/newsletter loops use transport-neutral decisions; route/protocol adapters own HTTP and stream framing. | Earlier focused API transport (51), runtime (8) and worker (2) tests passed with zero skips. The current integrated gate did not reach tests because a build prerequisite failed; preserve the exact transport acceptance check as open for the combined run. |
-| A04 | Member-add routes use runtime input parsing; server response-schema failures are separated from caller validation; a typed UOA entitlement failure exists. | Consumer migration for UOA authorization is still in progress. Malformed-input, response-fault and refusal mapping acceptance remains open pending focused route evidence. |
-| A05 | Converted route families and services use narrower dependency contracts; access-check and accounts harness fixtures use `satisfies`. | Whole converted-caller typecheck and success/refusal verification remain open. The current API-wide typecheck did not complete. |
-| A06 | Contact assignment views and suggestion evidence have leaf owners; the reviewed value cycle is removed. | Earlier per-area run passed 27 database tests plus lint and typecheck. The final integrated contact gate remains pending. |
-| A07 | Voice limits have a configuration owner and the reviewed value cycle is removed. | Source and lint checks passed in the scoped run; voice-authority/runtime verification remains pending. |
-| A08 | App construction uses reverse-order cleanup, an early Fastify close hook, and retained Prisma leases. Worker starts retain their own leases, including embedded starts; worker stop drains resources before releasing its lease. Resource-owner and worker-lifecycle tests are present. | At source SHA `5373a219f6a1`, API lint and changed-file ESLint passed. Prisma generation and migration deployment passed (624 migrations) against the isolated verification database. The worker Turbo build stopped before worker at `@nessie/browser-cloud#build` after 15/19 tasks, so the lifecycle gate did not run at that revision. Subsequent integration updates below report that blocker fixed and the signal/nack changes integrated; the final lifecycle gate result is still pending. |
-| A09 | The pure agent-todo service shim is removed and the route imports its package owner. | Source-only evidence; the focused todo route/service gate remains pending. |
-| A10 | The compiler-backed architecture checker and its regression fixtures are integrated. | Checker tests passed 7/7 with zero skips; the check reported zero service-to-route/root edges and zero value-import cycles, including its inline-import regression. Mark this area complete. |
-| A11 | Gmail undo-window parsing has one configuration owner and send paths receive the resolved policy. | Earlier scoped run passed 17 Gmail-send and 22 mail-database focused tests, plus lint and typecheck. The final broader API gate remains pending. |
+| ID | Implementation in the integrated source | Verified evidence | Remaining acceptance |
+| --- | --- | --- | --- |
+| A01 | Identity and attribution foundations, live-reader/writer changes, the bound-membership contraction migration, and scoped browser-cache policy are integrated. | Bound executor proof passed 185/185 with 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration 1500 full pristine-upgrade proof passed 2/2 with 0 skips in 133 seconds; its tested SQL differs from current blob `68970acc8ba9b8585ed532a5c5059969c787a4c3` only by trailing blank-line cleanup. A normal deploy on the domains scratch database passed at `027af65aa4`; no production migration ran. | Open. API reader/writer, worker transport, call and browser acceptance remains. The current agent-conversations browser run stops in the worker test fixture before browser assertions; see the UOA reader inventory. |
+| A02 | Public message/attachment contracts use shared schemas; call record contracts are shared. | On `e2b35418`, normal API/worker build passed 36/36 Turbo tasks; Admin/client-core typecheck passed 11/11 tasks. | Full current API typecheck and the headless incoming-call journey remain with the call owner. |
+| A03 | Local-password admission, request admission and Designer/newsletter loops use transport-neutral decisions; routes and protocol adapters own HTTP and stream framing. | Root API transport proof passed 71/71 with 0 skips at source prefix `325`; earlier focused runtime and worker transport checks also passed. | The integrated API typecheck remains a separate acceptance gate; retain protocol-specific envelope and stream checks. |
+| A04 | Member-add routes parse input schemas; server response-schema failures are distinguished from caller validation; typed UOA entitlement failures are integrated. | Some request/failure contract changes are integrated, but no final combined refusal-contract result is recorded here. | Open. Complete the UOA consumer migration and verify malformed input, typed refusal, response faults, unknown errors and protocol retry behavior. |
+| A05 | Converted route families use narrower dependency contracts and checked fixtures. | Ticket/API focused checks passed 56 and 11 tests with 0 skips; the associated normal Turbo typecheck passed 73/73 at `a093`. Fresh API typechecks passed 36/36 at `8422`. | Open. Run the final integrated API typecheck and converted-route refusal/success checks on current source. |
+| A06 | Contact read projections and suggestion evidence have leaf owners; the reviewed value cycle is removed. | The earlier focused run passed 27 database tests, lint and typecheck. | Open. The final integrated contact gate remains to run. |
+| A07 | Voice configuration and tool/session ownership no longer use the reviewed value cycle. | Current source includes the refactor; no final voice-authority gate result is recorded here. | Open. Run voice-authority, catalogue and session acceptance against the integrated source. |
+| A08 | App construction and embedded/standalone worker shutdown have explicit resource ownership and cleanup paths. | Lifecycle and worker resource tests are present; no final full lifecycle-gate result is recorded here. | Open. Run the full normal Turbo lifecycle gate after the integrated build. |
+| A09 | The pure agent-todo re-export shim is removed; the route imports the package owner. | Integrated source confirms the direct package import. | Open. Run the focused todo route/service gate. |
+| A10 | The compiler-backed ownership and value-cycle checks are integrated. | Regression fixtures passed 7/7 with 0 skips; the architecture check reported 0 service-to-route/root edges, 0 value cycles and 7/7 regressions. | Complete for this checklist; keep the gate and focused-gates entry in place. |
+| A11 | Gmail undo-window parsing has one configuration owner, and send paths receive the resolved policy. | Earlier focused run passed 17 Gmail-send tests and 22 mail database tests; lint and typecheck passed. | Open. Run the broader current API gate, including malformed, zero and negative settings. |
 
-The A08 build at `5373a219f6a1` ran on Maxis from the dedicated verification
-checkout, with `DATABASE_URL` pointed through its own SSH tunnel to the
-isolated database `nessie_api_architecture_lifecycle_01a1452f`. Its original
-`@nessie/browser-cloud` diagnostics are recorded in
-`%TEMP%/nessie-a08-5373a219f6/worker-build.log`. No lifecycle test result is
-claimed from that blocked run.
-
-The latest integration update identifies root revision
-`be0acaead881e503d0d5040b9218093f80e1fe8a`. It reports the worker signal and
-bounded-nack changes integrated through `e7323ae244`; the browser-cloud helper
-dependency fix (`c72`) passed its focused 4/4 check on Maxis, and the required
-spreadsheet reader change (`fbb`) is integrated. The complete lifecycle gate
-has not yet reported a final result. API transport callers (`3d756`) and
-nullable-contract changes (`f6`) are next to integrate, with domain API callers
-still pending. Keep the full compile and lifecycle gate open until those callers
-land, then use the integration worktree's current source rather than rerunning
-the stale `5373a219f6a1` selection.
-
-The assigned lifecycle verifier also exercised its clean branch at
-`547fbb6d2f799dbfd4f6ce48f1d6d7e0382ba41b` on Maxis. The regular Turbo
-`test:app-lifecycle` task stopped before tests at the browser-cloud build
-prerequisite. A diagnostic `--only` run executed 21 tests: 18 passed, 3 failed,
-and 0 skipped. The database-backed embedded-worker release case passed and
-proved the API Prisma client remains usable until the API releases its own
-lease. The owned-context Fastify constructor-failure test exists, but its test
-module could not load because `account-grant-write.ts` imports the missing
-`sendMailboxConnectionRefusal` export from `mailbox-connections.js`. The API
-import-purity smoke hit the same module error. The standalone signal-ownership
-case failed against stale `worker/dist/index.js`, which still uses anonymous
-signal listeners; rebuilding worker source is blocked by the integrated
-nullable-consumer type errors. Logs on Maxis are `%TEMP%/nessie-api-lifecycle-547f-normal.log`,
-`%TEMP%/nessie-api-lifecycle-547f-only.log`,
-`%TEMP%/nessie-worker-build-547f-only.log`, and
-`%TEMP%/nessie-worker-build-837078055.log`. This older branch result does not
-close A08; rerun the full gate on the updated integration tree after its
-package build and API import errors are resolved.
+The root's current acceptance record also includes API transport (71/71, 0
+skips at `325`), board behavior (137/137, 0 skips at `d088`), task/roster
+contracts (56+11 tests and typecheck 73/73 at `a093`), and fresh API typecheck
+(36/36 at `8422`). These are separate gates; none closes another A01–A11 row
+without satisfying its listed criteria. The call owner has persisted-call DB
+proof 3/3, live/pending call proof 12/12, and normal Turbo proof 36/36; the
+final API typecheck and headless incoming-call journey are still pending. The
+API identity-reader and writer acceptance plus the full lifecycle gate also
+remain open.
 
 ## Naming and inheritance decisions
 

@@ -6,8 +6,8 @@ and the applicable subsystem standards linked from [AGENTS.md](../../../AGENTS.m
 Existing deviations are work to schedule, not patterns to copy.
 
 The [architecture review and refactoring checklist](../../reviews/2026-10-16-api-architecture-review.md)
-records the observed gaps, their benefits and acceptance criteria. That review
-is a dated assessment; this file is the continuing standard. Performance tuning
+records the A01–A11 findings, benefits, current evidence and open acceptance
+criteria. This file remains the continuing coding standard. Performance tuning
 and the admin UI's internal architecture have separate ownership.
 
 ## Ownership and dependency direction
