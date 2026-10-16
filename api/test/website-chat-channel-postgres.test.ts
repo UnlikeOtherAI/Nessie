@@ -8,7 +8,7 @@ import {
   visitorConversation,
   websiteChatApp,
   withWebsiteChatFixture,
-} from './website-chat-fixture.js'
+} from './website-chat-admin-fixture.js'
 
 /*
  * A website chat inside the Clients machinery: the endpoint record every
