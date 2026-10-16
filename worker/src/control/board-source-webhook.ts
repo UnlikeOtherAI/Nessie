@@ -144,11 +144,12 @@ export const processBoardSourceWebhook = async (
       provider: source.provider,
       stateMapping: parseStateMapping(source.stateMapping),
       fieldMappings: parseFieldMappings(source.fieldMappings),
-      identityByExternalUserId: await loadIdentityLinks(prisma, tenant),
+      identityByExternalUserId: await loadIdentityLinks(prisma, tenant, source.project.teamId),
     }
     // The same rule as a sync page: a reassignment upstream to somebody we can
     // recognise by email resolves on the delivery that carried it.
-    await autoMatchItemAssignees(prisma, tenant, items, applyContext.identityByExternalUserId)
+    await autoMatchItemAssignees(prisma, tenant, source.project.teamId,
+      items, applyContext.identityByExternalUserId)
 
     const events: BoardWatchEvent[] = []
     const applyItem = createInboundItemApplier(prisma, applyContext)
@@ -234,6 +235,9 @@ const findSourcesForDelivery = async (
       healthState: { not: 'paused' },
       ...(containerKey ? { containerKey } : {}),
     },
-    include: { connection: { select: { externalTenantId: true } } },
+    include: {
+      connection: { select: { externalTenantId: true } },
+      project: { select: { teamId: true } },
+    },
     take: 20,
   })

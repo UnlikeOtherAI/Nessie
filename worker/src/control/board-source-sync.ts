@@ -95,12 +95,14 @@ export const applyPageActivity = async (
   deps: Pick<BoardSourceSyncDeps, 'prisma'>,
   source: ActivitySourceContext,
   tenant: IdentityTenant,
+  teamId: string | null,
   adapter: Pick<BoardSourceAdapter, 'assetHosts' | 'isAssetUrl'>,
   page: { items: readonly NormalisedItem[]; comments?: readonly NormalisedComment[] },
 ): Promise<Set<string>> => {
   const laneComments = page.comments ?? []
   const comments = [...page.items.flatMap((item) => item.comments ?? []), ...laneComments]
-  await autoMatchCommentAuthors(deps.prisma, tenant, comments, source.identityByExternalUserId)
+  await autoMatchCommentAuthors(deps.prisma, tenant, teamId, comments,
+    source.identityByExternalUserId)
   const touched = await applyInboundComments(deps.prisma, source, comments)
   const assets = [
     ...page.items.flatMap((item) => item.attachments ?? []),
@@ -184,7 +186,10 @@ export const executeBoardSourceSync = async (
   const { prisma } = deps
   const source = await prisma.boardSource.findUnique({
     where: { id: input.sourceId },
-    include: { connection: { select: { id: true, externalTenantId: true } } },
+    include: {
+      connection: { select: { id: true, externalTenantId: true } },
+      project: { select: { teamId: true } },
+    },
   })
   if (!source) return { applied: 0, outcome: 'failed' }
   if (source.healthState === 'paused') {
@@ -251,7 +256,7 @@ export const executeBoardSourceSync = async (
     provider: source.provider,
     stateMapping: parseStateMapping(source.stateMapping),
     fieldMappings: parseFieldMappings(source.fieldMappings),
-    identityByExternalUserId: await loadIdentityLinks(prisma, tenant),
+    identityByExternalUserId: await loadIdentityLinks(prisma, tenant, source.project.teamId),
   }
 
   await prisma.boardSource.update({
@@ -291,6 +296,7 @@ export const executeBoardSourceSync = async (
       await autoMatchItemAssignees(
         prisma,
         tenant,
+        source.project.teamId,
         result.items,
         applyContext.identityByExternalUserId,
       )
@@ -314,7 +320,9 @@ export const executeBoardSourceSync = async (
           }
         }
       }
-      const pageTouched = await applyPageActivity(deps, applyContext, tenant, adapter, result)
+      const pageTouched = await applyPageActivity(
+        deps, applyContext, tenant, source.project.teamId, adapter, result,
+      )
       for (const taskId of pageTouched) touched.add(taskId)
       checkpoint = result.checkpoint
       // Persisted after every page, so a killed worker resumes rather than
