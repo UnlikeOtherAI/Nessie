@@ -148,7 +148,7 @@ export const listAnnouncementRecipients = async (
   })
   return [...new Map(memberships.map((member) => [member.userId, member])).values()].map((member) => ({
     recipientUserId: member.userId,
-    displayName: member.user.displayName,
+    ...(member.user.displayName ? { displayName: member.user.displayName } : {}),
     localUserId: member.userId,
   }))
 }

@@ -124,7 +124,7 @@ export type MailboxAccountInput = {
   lastVerifiedAt: Date | null
   ownerUserId: string | null
   status: 'active' | 'needs_reauthorization' | 'disabled'
-  team: { id: string; name: string } | null
+  team: { id: string; name: string | null } | null
 }
 
 export const projectMailboxAccount = (
@@ -270,7 +270,7 @@ export type BrowserAccountInput = {
   id: string
   scope: 'organization' | 'team' | 'user'
   status: 'active' | 'needs_attention' | 'disabled'
-  team: { id: string; name: string } | null
+  team: { id: string; name: string | null } | null
   userId: string | null
 }
 

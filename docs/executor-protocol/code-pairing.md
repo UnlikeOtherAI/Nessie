@@ -95,7 +95,9 @@ an abandoned active row. Several teams on one machine remain deferred.
 Organisation and team names are live projections from UOA for SSO-bound
 installs. Only stable references are retained; pairing creates no duplicate
 identity, membership, or organisation hierarchy store. An unbound install uses
-its existing local organisation and team authority.
+its existing local organisation and team authority. A live UOA name that is not
+available is returned as `null` beside its stable identifier; the protocol does
+not substitute a copied local label.
 
 The older enrollment endpoints remain an operator/older-client protocol;
 the current website, tray and menu bar no longer present invitations or shell
