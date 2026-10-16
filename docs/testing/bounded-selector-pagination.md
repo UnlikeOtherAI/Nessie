@@ -162,6 +162,9 @@ an explicit control and records the candidate separately.
 On a phone the existing automation row puts its actions beneath the name and
 status, keeping Open within the viewport. The browser journey checks that
 doorway as well as the pager's position in both the tab and Details homes.
+Details uses its existing surface-registry `fillsViewport` declaration for
+the conversation and thread routes. The shared shell bounds its existing inner
+body/footer; no separate phone navigation or scroll mechanism is introduced.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
