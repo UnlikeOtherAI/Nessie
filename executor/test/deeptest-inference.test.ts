@@ -196,7 +196,7 @@ test('both coding engines use a disposable empty cwd and preserve structured too
       const control = createCodingProcessControl(process.platform, { packaged: false })
       const backends = await createDeepTestCodingBackends(directory, configuredGrant, {
         run: async (_file, args) => ({ code: 0, missing: false, stdout: args.includes('--help')
-          ? '--ephemeral --ignore-user-config --ignore-rules --sandbox --json --tools --strict-mcp-config --safe-mode --restricted --no-session-persistence --permission-prompts'
+          ? '--strict-config --ephemeral --ignore-user-config --ignore-rules --sandbox --json --tools --strict-mcp-config --safe-mode --restricted --no-session-persistence --permission-prompts'
           : args.includes('--version') ? 'fixture 1' : '{"loggedIn":true}' }),
         control: { ...control, spawnAgent: (_program, args, options) => {
           invoked = { folder: options.cwd, args }

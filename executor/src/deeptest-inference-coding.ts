@@ -55,14 +55,16 @@ export const codingInferenceResult = (
   return { content: body.content, tool_calls, finish_reason: tool_calls.length ? 'tool-call' : 'stop' }
 }
 
-export const codingInferenceArguments = (engine: 'codex' | 'claude', folder: string, model?: string): string[] =>
+export const codingInferenceArguments = (
+  engine: 'codex' | 'claude', folder: string, model?: string, effort?: 'low' | 'medium' | 'high',
+): string[] =>
   engine === 'claude'
     ? ['-p', '--output-format', 'stream-json', '--verbose', '--tools', '', '--strict-mcp-config',
       '--mcp-config', '{"mcpServers":{}}', '--safe-mode', '--restricted', '--no-session-persistence',
       '--disable-slash-commands', '--permission-prompts', 'none', '--setting-sources', '',
       '--system-prompt', 'Answer only from the supplied conversation. Native tools and filesystem access are disabled.',
-      ...(model ? ['--model', model] : [])]
-    : ['exec', '--json', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check',
+      ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])]
+    : ['exec', '--strict-config', '--json', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check',
       '--sandbox', 'read-only', '-C', folder, '-c', 'approval_policy="never"',
       '-c', 'project_doc_max_bytes=0', '-c', 'web_search="disabled"', '-c', 'mcp_servers={}',
       ...['shell_tool', 'apps', 'plugins', 'remote_plugin', 'hooks', 'multi_agent', 'browser_use', 'computer_use',
@@ -71,10 +73,11 @@ export const codingInferenceArguments = (engine: 'codex' | 'claude', folder: str
       '-c', 'history.persistence="none"', '-c', `log_dir=${JSON.stringify(join(folder, 'logs'))}`,
       '-c', `sqlite_home=${JSON.stringify(join(folder, 'state'))}`,
       '-c', 'otel.log_user_prompt=false', '-c', 'otel.exporter="none"', '-c', 'otel.trace_exporter="none"',
-      '-c', 'otel.metrics_exporter="none"', ...(model ? ['-m', model] : []), '-']
+      '-c', 'otel.metrics_exporter="none"', ...(model ? ['-m', model] : []),
+      ...(effort ? ['-c', `model_reasoning_effort="${effort}"`] : []), '-']
 
 const requiredFlags = (engine: 'codex' | 'claude') => engine === 'codex'
-  ? ['--ephemeral', '--ignore-user-config', '--ignore-rules', '--sandbox', '--json']
+  ? ['--strict-config', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--sandbox', '--json']
   : ['--tools', '--strict-mcp-config', '--safe-mode', '--restricted', '--no-session-persistence', '--permission-prompts']
 
 export const createDeepTestCodingBackends = async (
@@ -111,7 +114,7 @@ export const createDeepTestCodingBackends = async (
         if (!record(status) || status.loggedIn !== true) throw new Error('INFERENCE_UNAVAILABLE')
       }
       const nativeModel = agent.model ?? 'default'
-      return { agent, env, program, nativeModel, digest: inferenceConfigDigest({
+      return { agent, env, program, nativeModel, help: help.stdout, digest: inferenceConfigDigest({
         engine, nativeModel, program, version: version.stdout.trim(), grant: grant.codingConfigDigest,
         protocol: 'deeptest-inference-cli-v1',
       }) }
@@ -130,6 +133,9 @@ export const createDeepTestCodingBackends = async (
         }
         // Neither CLI exposes a reliable per-call output cap; never silently drop an explicit request.
         if (request.max_output_tokens !== undefined || request.thinking) throw new Error('UNSUPPORTED_CAPABILITY')
+        if (engine === 'claude' && request.reasoning_effort && !selected.help.includes('--effort')) {
+          throw new Error('UNSUPPORTED_CAPABILITY')
+        }
         const folder = await mkdtemp(join(tmpdir(), 'nessie-deeptest-inference-'))
         const control = dependencies.control
           ?? createHostProcessControl(resolveExecutorEntry(), { environment: process.env })
@@ -142,9 +148,10 @@ export const createDeepTestCodingBackends = async (
           stopWork = (async () => { if (!await control.killChildTree(child!)) child!.kill('SIGKILL') })()
         }
         try {
-          child = control.spawnAgent(selected.program, codingInferenceArguments(engine, folder, selected.agent.model), {
+          const args = codingInferenceArguments(engine, folder, selected.agent.model, request.reasoning_effort)
+          child = control.spawnAgent(selected.program, args, {
             cwd: folder, env: { ...selected.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
-              DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1' },
+              DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1', RUST_LOG: 'off' },
           })
           signal.addEventListener('abort', stop, { once: true })
           if (signal.aborted) stop()

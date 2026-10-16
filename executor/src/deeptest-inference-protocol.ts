@@ -14,7 +14,7 @@ export type DeepTestInferenceModel = {
 export type DeepTestInferenceRequest = DeepTestSourceBinding & {
   protocol_version: 1
   request_id: string
-} & ({ operation: 'hello' | 'inference.models' } | {
+} & ({ operation: 'hello' } | { operation: 'inference.models' } | {
   operation: 'inference.chat'
   model_id: string
   model_digest: string
