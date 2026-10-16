@@ -12,7 +12,10 @@ export const seedDocumentsBrowser = async prisma => {
     await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId, name: 'PERF04 project' } })
     await prisma.team.update({ where: { id: s.teamId }, data: { name: 'PERF04 selected team' } })
     await prisma.$transaction(tx => seedDefaultPolicies(tx, s.organizationId, s.insiderId))
-    for (const userId of [s.insiderId, s.outsiderId]) {
+    const admin = await prisma.user.create({ data: { id: scope.allocateUserId(),
+      email: `${randomUUID()}@example.test`, displayName: 'Documents admin' } })
+    await prisma.organizationMember.create({ data: { organizationId: s.organizationId, userId: admin.id, role: 'admin' } })
+    for (const userId of [s.insiderId, s.outsiderId, admin.id]) {
       await prisma.teamMember.create({ data: { teamId: s.teamId, userId } })
       await prisma.projectMember.create({ data: { projectId: s.projectId, userId } })
     }
@@ -67,7 +70,7 @@ export const seedDocumentsBrowser = async prisma => {
     // Ensure the owning dashboard has a useful current row after its negative candidate.
     await prisma.knowledgePage.update({ where: { id: ordinary.id }, data: { updatedAt: new Date() } })
     await prisma.knowledgePage.update({ where: { id: denied.id }, data: { updatedAt: new Date(Date.now() + 1000) } })
-    return { ...s, spaceId, folderId: folder.id, ordinaryId: ordinary.id, sourceEntitledId: sourceEntitled.id,
+    return { ...s, adminId: admin.id, spaceId, folderId: folder.id, ordinaryId: ordinary.id, sourceEntitledId: sourceEntitled.id,
       deniedId: denied.id, releasedId: released.id, sharedId: shared.id, privateSpaceId: privateSpace.id,
       foreignId: foreign.id, foreignProjectId: foreignProject.id, foreignSpaceId: foreignSpace.id,
       cleanup: () => scope.cleanup() }

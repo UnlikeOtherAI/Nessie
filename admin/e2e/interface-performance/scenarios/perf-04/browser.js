@@ -48,17 +48,21 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
     assert.equal((await fetch(`${API_URL}/api/health`)).status, 200)
     assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
     const s = fixture
-    const session = issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
-      sub: s.outsiderId, roles: ['member'], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
-    process.env.NESSIE_AUTH_SECRET, 3600)
-    await prisma.refreshToken.create({ data: { expiresAt: new Date(Date.now() + 3600_000),
-      familyId: session.sessionId, providerId: 'local', providerType: 'local-bootstrap', sessionId: session.sessionId,
-      tokenHash: randomUUID(), userId: s.outsiderId } })
-    const request = async (path, status = 200) => {
-      const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${session.token}` } })
+    const sessions = new Map()
+    for (const [role, userId] of [['member', s.outsiderId], ['admin', s.adminId]]) {
+      const session = issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
+        sub: userId, roles: [role], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
+      process.env.NESSIE_AUTH_SECRET, 3600)
+      await prisma.refreshToken.create({ data: { expiresAt: new Date(Date.now() + 3600_000),
+        familyId: session.sessionId, providerId: 'local', providerType: 'local-bootstrap', sessionId: session.sessionId,
+        tokenHash: randomUUID(), userId } })
+      sessions.set(role, session.token)
+    }
+    const request = async (path, status = 200, role = 'member') => {
+      const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${sessions.get(role)}` } })
       assert.equal(response.status, status, `${path}: HTTP ${response.status}`)
       const bytes = Buffer.from(await response.arrayBuffer())
-      report.http.push({ path, status: response.status, decodedResponseBytes: bytes.length })
+      report.http.push({ path, role, status: response.status, decodedResponseBytes: bytes.length })
       return status === 200 ? JSON.parse(bytes.toString('utf8')).data : null
     }
     const rows = await request(`/api/knowledge-base/spaces/${s.spaceId}/page-summaries`)
@@ -76,29 +80,42 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
     assert.deepEqual(shared.map(row => row.id), [s.sharedId])
     await request(`/api/knowledge-base/spaces/${s.foreignSpaceId}/page-summaries`, 403)
     await request(`/api/knowledge-base/recent-pages?projectId=${s.foreignProjectId}&limit=5`, 404)
+    await request(`/api/knowledge-base/spaces/${s.foreignSpaceId}/page-summaries`, 403, 'admin')
+    await request(`/api/knowledge-base/recent-pages?projectId=${s.foreignProjectId}&limit=5`, 404, 'admin')
     browser = await launchBrowser()
-    for (const viewport of ['desktop', 'phone']) {
-      const context = await openViewportContext(browser, { name: viewport, token: session.token })
+    for (const role of ['member', 'admin']) for (const viewport of ['desktop', 'phone']) {
+      const context = await openViewportContext(browser, { name: viewport, token: sessions.get(role) })
       const { page, errors } = await context.newPage()
       const ledger = new RequestLedger()
       const detach = ledger.attach(page)
       const shots = []
       const shot = async stage => {
-        const file = `${viewport}-${stage}.png`
+        const file = `${role}-${viewport}-${stage}.png`
         await page.screenshot({ path: resolve(evidence, file), animations: 'disabled' })
         shots.push(file)
       }
       const current = page.locator('[data-phone-navigation-layer="current"]')
+      const constrained = role === 'member' && viewport === 'phone'
+      const cdp = constrained ? await page.context().newCDPSession(page) : null
+      const constrain = async enabled => {
+        if (!cdp) return
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: enabled ? 4 : 1 })
+        await cdp.send('Network.enable')
+        await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: enabled ? 80 : 0,
+          downloadThroughput: enabled ? 200_000 : -1, uploadThroughput: enabled ? 93_750 : -1 })
+      }
       try {
         await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${s.spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
         await current.locator(`[data-finder-row="${s.folderId}"]`).first().waitFor()
         await current.getByText('Reviewed project publication', { exact: true }).filter({ visible: true }).first().waitFor()
         assert.equal(await current.getByText('Denied older-history title', { exact: true }).count(), 0)
         await shot('finder-tree')
+        await constrain(true)
         await current.locator(`[data-finder-row="${s.folderId}"]`).first().click()
         await current.locator(`[data-finder-row="${s.ordinaryId}"]`).first().click()
         await current.getByRole('heading', { name: 'Ordinary project note', exact: true }).filter({ visible: true }).first().waitFor()
         await shot('document-reader')
+        await constrain(false)
         await page.goto(`${ADMIN_URL}/projects/${s.projectId}/docs/spaces/${s.spaceId}/items/${s.folderId}/${s.ordinaryId}`,
           { waitUntil: 'domcontentloaded' })
         await current.getByRole('heading', { name: 'Ordinary project note', exact: true }).filter({ visible: true }).first().waitFor()
@@ -110,23 +127,26 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
         await recentDoor.waitFor()
         assert.equal(await current.getByText('Denied older-history title', { exact: true }).count(), 0)
         await shot('project-recent')
+        await constrain(true)
         await recentDoor.click()
         await current.getByRole('heading', { name: 'Ordinary project note', exact: true }).filter({ visible: true }).first().waitFor()
         await shot('recent-doorway-reader')
         assert.deepEqual(errors, [])
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
         await detach()
-        report.cells.push({ viewport, errors, screenshots: shots, screenshotsInspected: false, requests: ledger.summary() })
-        console.log(`PERF04 browser ${viewport}: Finder, reader, Project Docs reload and Recent doorway passed`)
+        report.cells.push({ role, viewport, errors, screenshots: shots, screenshotsInspected: false,
+          profile: constrained ? '4x-CPU-80ms-200kBps-owning-interactions' : 'standard',
+          sourceBoot: 'unthrottled full-page navigation', requests: ledger.summary() })
+        console.log(`PERF04 browser ${role}/${viewport}: Finder, reader, Project Docs reload and Recent doorway passed`)
       } catch (error) {
         await shot('failure').catch(() => {})
-        report.failure = { stage: 'browser', viewport, name: error.name, message: error.message, requests: ledger.summary() }
+        report.failure = { stage: 'browser', role, viewport, name: error.name, message: error.message, requests: ledger.summary() }
         throw error
       } finally { await context.close() }
     }
     if (manualReview) {
       report.manualReview = Object.fromEntries(['organizationId', 'projectId', 'teamId', 'spaceId', 'folderId',
-        'ordinaryId', 'sourceEntitledId', 'deniedId', 'releasedId', 'sharedId', 'privateSpaceId', 'outsiderId']
+        'ordinaryId', 'sourceEntitledId', 'deniedId', 'releasedId', 'sharedId', 'privateSpaceId', 'outsiderId', 'adminId']
         .map(key => [key, s[key]]))
       Object.assign(report.manualReview, { adminUrl: ADMIN_URL, apiUrl: API_URL, releaseFile: resolve(evidence, 'review-complete') })
       await persist()

@@ -265,7 +265,7 @@ archive/delete/folder predicate crossings change membership, across all tenants.
 Prisma's schema records it as a SQL-only partial index, not an inaccurate full
 index declaration. The standalone `latest-migration.js` upgrades only the
 allocated database, checks the deployed valid/ready definition, ordered results
-and all three predicate crossings. Execution results remain pending.
+and all three predicate crossings.
 At `8060ba55c6`, dedicated-database `migrate deploy` and this verifier passed:
 the permanent index was valid/ready with the exact definition, fifty ordered ids
 matched before/after, and archive/delete/folder transitions excluded and restored
