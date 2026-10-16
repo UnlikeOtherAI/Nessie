@@ -101,3 +101,53 @@ All tests, typechecks, builds (including the required worker build), generation,
 install, database, server, browser, native and provider verification are **UNRUN**
 in this source-only phase. No runtime allocation was used. Prior delivery
 branches, failure logs, generated-client backup and tunnels remain preserved.
+
+## First allocated acceptance — stopped on failure
+
+The 2026-10-16 Maxis Windows allocation used frozen source
+`84192ee6bd93053dcd07c072701c78dc749af984`, tree
+`54e0a82ea2a0627374b564bf371c37942ba11801`, unchanged throughout. An initial
+preflight stopped before either command because approved database configuration
+was unavailable locally. The parent then narrowly authorized the established
+read-only credential retrieval; the isolated existing database was validated and
+its matching admin URL and test encryption ring were kept in process environment
+only. No credential was logged or persisted; no database mutation occurred.
+
+The exact proposed three-package test command ran once, with normal prerequisites,
+UTC, serial concurrency and the 5120 MiB compiler bound. It exited **1** after
+**4m44s**, with **33 successful Turbo tasks of 35, two cached**. MCP-manage's
+build actually compiled after cache miss `160fcdf4b9b920ee`. Its selected suite
+ran **11 tests: 10 passed, one failed, zero skipped/cancelled**, 20,927.2916 ms.
+
+The failed new test, `historic malformed metadata and absent output preserve
+empty-annotation consent`, incorrectly expects an undefined output schema to
+equal the fingerprint of an explicit null output schema. The unchanged legacy
+primitive omits undefined object properties while retaining explicit null, so
+those descriptors have distinct fingerprints. The row adapter still forwards
+the output schema unchanged. The failure was preserved; no production or test
+fix, generation, cache bypass or rerun followed this allocation.
+
+API and worker selected tests and the worker build were **not reached**; their
+log sections are absent. The conditional API/worker typecheck never started.
+The changed-worker build requirement and full focused acceptance remain unmet.
+Correcting the fixture must preserve the existing absent-versus-null distinction
+and needs parent source review before a separately allocated retry.
+
+Evidence remains outside the checkout in
+`C:/Users/ondre/.codex/audit-evidence/descriptor-delivery-20261016/`:
+
+- `gate-84192ee6b-tests.log`: 19,616 bytes; SHA-256
+  `3718aa508f93f73fbbd32a112015313efbd16434f0bd5234aa30cd0c852a39d7`.
+- `gate-84192ee6b-tests.result.json`: 72 bytes; SHA-256
+  `9af9e56e00d301adab2c613d8ed4e3886f2646013562537929501f191f8ae31a`.
+- `gate-84192ee6b-release.json`: 1,233 bytes; SHA-256
+  `78f06b37f3938418f0e4a9210266e9d3db925a8c675befa2b84a497ba5021bfa`.
+
+`gate-84192ee6b-artifacts.manifest.json` records all eight raw artifact sizes and
+hashes, including preflight pause, baseline, runner and observed PID/parent/
+creation identities. At 00:06:56.4073699 UTC all 16 observed identities had
+exited: zero owned roots/wrappers, observed or recursive descendants, new engines
+or owned listeners remained; the transient follow-up was also empty. Original
+SSH 35564/50340 retained their creation identities and 55446/55456 listeners.
+The parent received explicit all-child release before this documentation-only
+update on a separate evidence branch. Frozen delivery source remains `84192ee6b`.
