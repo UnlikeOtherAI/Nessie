@@ -8,13 +8,21 @@ import { useEventStream } from '../realtime/event-stream'
 import type { EventStreamConnection } from '../realtime/event-stream-fanout'
 import { isRealtimeGapFrame } from '../realtime/realtime-gap'
 import { createIncomingCallRecovery } from './incoming-call-recovery'
-import { createIncomingCallReader } from './incoming-call-reader'
+import { createIncomingCallReader, type CallPresentationCheck } from './incoming-call-reader'
 import { initialIncomingCallState, reconcileIncomingCallSnapshot,
   reduceIncomingCallEvent } from './incoming-call-reducer'
 import { parseIncomingCallEvent, resolveRingIntent } from './incoming-call-stream'
 
 /** The shell's single calls reader and reducer. A notification alone never reveals a dialog. */
-export const useIncomingCallRecovery = (userId: string | null, enabled: boolean) => {
+export const useIncomingCallRecovery = (userId: string | null, enabled: boolean, presentation?: {
+  current: () => CallIncomingEvent | null
+  apply: (check: CallPresentationCheck) => void
+  retire: (callId: string, throughVersion?: number) => void
+  retireAll: () => void
+  version: () => number
+}) => {
+  const presentationRef = useRef(presentation)
+  presentationRef.current = presentation
   const apiClient = useApiClient()
   const context = useTeamContentContext()
   const stateRef = useRef(initialIncomingCallState())
@@ -43,9 +51,15 @@ export const useIncomingCallRecovery = (userId: string | null, enabled: boolean)
       isCurrent: () => isCurrentTeamContent(context) && scopeRef.current === scope,
       version: () => stateRef.current.version,
       load: createIncomingCallReader({ api: apiClient, userId,
-        announcements: () => [...stateRef.current.calls.values()] }),
-      retire: () => { clear(); setRetirement((value) => value + 1) },
-      apply: ({ calls, checkedCallIds }, startedVersion) => {
+        announcements: () => [...stateRef.current.calls.values()],
+        presented: () => presentationRef.current?.current() ?? null,
+        presentationVersion: () => presentationRef.current?.version() ?? 0 }),
+      retire: () => { presentationRef.current?.retireAll(); clear(); setRetirement((value) => value + 1) },
+      apply: (read, startedVersion) => {
+        const { calls, checkedCallIds, refusedCallIds, presentation: checkedPresentation, receiptVersion } = read
+        const untouched = (id: string) => (stateRef.current.touches.get(id) ?? 0) <= startedVersion
+        const refused = [...refusedCallIds ?? []].filter(untouched)
+        const applyPresentation = checkedPresentation && untouched(checkedPresentation.reference.callId)
         stateRef.current = reconcileIncomingCallSnapshot(stateRef.current, {
           calls, checkedCallIds, startedVersion, currentUserId: userId, now: Date.now(),
         })
@@ -60,6 +74,14 @@ export const useIncomingCallRecovery = (userId: string | null, enabled: boolean)
         verifiedRef.current = verified
         setState(stateRef.current)
         setVerifiedCalls(verified)
+        // Resource denial is exact-call scoped. An unrelated B remains valid;
+        // late A actions are fenced by the presentation owner's receipt.
+        for (const id of refused) {
+          if (checkedPresentation?.reference.callId !== id || !checkedPresentation.call) {
+            presentationRef.current?.retire(id, receiptVersion)
+          }
+        }
+        if (checkedPresentation && applyPresentation) presentationRef.current?.apply(checkedPresentation)
       },
     })
     recoveryRef.current = recovery
@@ -90,7 +112,8 @@ export const useIncomingCallRecovery = (userId: string | null, enabled: boolean)
       // The exact current read proves membership and the live invite together;
       // a public-channel visibility lookup alone would not prove membership.
       recovery.recover(connection)
-    } else if (stateRef.current.calls.has(event.data.callId)) {
+    } else if (stateRef.current.calls.has(event.data.callId)
+      || presentationRef.current?.current()?.callId === event.data.callId) {
       recovery.recover(connection)
     }
   }, [userId])

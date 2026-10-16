@@ -3,6 +3,8 @@ import type { WsScope } from '@nessie/schemas'
 import type { UserSseConnection } from './notification-delivery.js'
 import { isWsNotificationAddressed } from './ws-delivery-authorization.js'
 import type { RealtimeFanOutLogger } from './watermark.js'
+import type { CurrentCallDelivery } from '../services/current-call-delivery.js'
+import { formatRealtimeGapEvent } from './notification-delivery.js'
 
 export const formatUserSseEvent = (event: RealtimeReplayEvent) =>
   `id: ${event.id.toString()}\nevent: ${event.eventType}\ndata: ${JSON.stringify(event.payload)}\n\n`
@@ -11,17 +13,14 @@ export const formatLiveUserSseEvent = (message: WsEventMessage) =>
   `event: ${message.event}\ndata: ${JSON.stringify(message)}\n\n`
 
 export type UserReplayVerdict = 'delivered' | 'denied' | 'uncertain'
-export type LegacyCallReplay = {
-  prepare: (events: RealtimeReplayEvent[]) => Promise<void>
-  authorize: (event: RealtimeReplayEvent) => Promise<WsScope[] | null>
-}
 type LiveEvent = { message: WsEventMessage; scopes: WsScope[] }
 
 /** The user lane's ordered write owner, shared by replay, queued and live delivery. */
 export const createUserReplayDelivery = (input: {
   connections: Set<UserSseConnection>
   logger: RealtimeFanOutLogger
-  createLegacyCallReplay?: (connection: UserSseConnection) => LegacyCallReplay
+  callDeliveryFor: (connection: UserSseConnection) => CurrentCallDelivery | undefined
+  disposeConnection: (connection: UserSseConnection) => void
   shouldDeliverEvent: (connection: UserSseConnection, message: WsEventMessage, scopes: WsScope[]) => Promise<boolean>
 }) => {
   const queues = new WeakMap<UserSseConnection, Promise<void>>()
@@ -33,18 +32,20 @@ export const createUserReplayDelivery = (input: {
     if (!value || typeof value !== 'object' || !('type' in value) || value.type !== 'event'
       || !('event' in value) || value.event !== event.eventType
       || !('ts' in value) || typeof value.ts !== 'string' || !('data' in value)) return null
-    return { type: 'event', event: event.eventType, ts: value.ts, data: value.data }
+    // Keep original fields for typed resource validation; do not hide unknown
+    // stored metadata by reconstructing a smaller message before the check.
+    return { ...value, type: 'event', event: event.eventType, ts: value.ts, data: value.data }
   }
 
   const deliverReplayEvent = async (
-    connection: UserSseConnection, event: RealtimeReplayEvent, fromLive = false, legacyCall?: LegacyCallReplay,
+    connection: UserSseConnection, event: RealtimeReplayEvent, fromLive = false,
   ): Promise<UserReplayVerdict> => {
     if (!alive(connection) || event.id <= connection.lastEventId) return 'denied'
     const message = messageOf(event)
     const routing = event.deliveryRouting
     // Never reconstruct a full scope set from the first-channel/recipient columns.
     if (!message) return 'uncertain'
-    const scopes = routing?.scopes ?? await legacyCall?.authorize(event)
+    const scopes = routing?.scopes ?? await input.callDeliveryFor(connection)?.legacyScopes(event)
     if (!scopes) return 'uncertain'
     const allowed = await input.shouldDeliverEvent(connection, message, scopes)
     if (!alive(connection) || event.id <= connection.lastEventId || !allowed) return 'denied'
@@ -65,7 +66,7 @@ export const createUserReplayDelivery = (input: {
   }
 
   const finishUserHydration = async (
-    connection: UserSseConnection, legacyCall?: LegacyCallReplay,
+    connection: UserSseConnection,
   ): Promise<boolean> => {
     let uncertain = false
     while (alive(connection) && (connection.pending.length || connection.pendingLive?.length)) {
@@ -75,7 +76,7 @@ export const createUserReplayDelivery = (input: {
       connection.pendingLive = []
       batch.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
       for (const event of batch) {
-        uncertain = await deliverReplayEvent(connection, event, false, legacyCall) === 'uncertain' || uncertain
+        uncertain = await deliverReplayEvent(connection, event) === 'uncertain' || uncertain
         connection.scannedEventId = event.id > (connection.scannedEventId ?? 0n)
           ? event.id : connection.scannedEventId
       }
@@ -104,8 +105,13 @@ export const createUserReplayDelivery = (input: {
       } else if (replay) {
         await deliverReplayEvent(connection, replay, true)
       } else await deliverLiveOnly(connection, event, true)
+      if (!connection.hydrating && alive(connection)
+        && input.callDeliveryFor(connection)?.takeRecoveryRequest()) {
+        connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
+      }
     }).catch((error: unknown) => {
       input.connections.delete(connection)
+      input.disposeConnection(connection)
       connection.pending = []
       connection.pendingLive = []
       connection.response.end?.()
@@ -123,11 +129,15 @@ export const createUserReplayDelivery = (input: {
   })
 
   const createUserReplaySession = (connection: UserSseConnection) => {
-    const legacy = input.createLegacyCallReplay?.(connection)
+    const calls = input.callDeliveryFor(connection)
     return {
-      prepare: async (events: RealtimeReplayEvent[]) => { await legacy?.prepare(events) },
-      deliver: (event: RealtimeReplayEvent) => deliverReplayEvent(connection, event, false, legacy),
-      finish: () => finishUserHydration(connection, legacy),
+      prepare: async (events: RealtimeReplayEvent[]) => { await calls?.beginReplay(events) },
+      deliver: (event: RealtimeReplayEvent) => deliverReplayEvent(connection, event),
+      finish: async () => {
+        const uncertain = await finishUserHydration(connection)
+        return calls?.finishReplay() || uncertain
+      },
+      cleanup: () => { calls?.finishReplay() },
     }
   }
   return { createUserReplaySession, deliverReplayEvent, eventFromLive, finishUserHydration, queueLiveEvent }

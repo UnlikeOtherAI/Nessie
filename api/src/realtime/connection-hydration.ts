@@ -58,6 +58,7 @@ export const createConnectionHydration = (input: {
     prepare: (events: RealtimeReplayEvent[]) => Promise<void>
     deliver: (event: RealtimeReplayEvent) => Promise<UserReplayVerdict>
     finish: () => Promise<boolean>
+    cleanup: () => void
   }
   finishUserHydration: (connection: UserSseConnection) => Promise<boolean>
   logger?: RealtimeFanOutLogger
@@ -125,52 +126,56 @@ export const createConnectionHydration = (input: {
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
     const session = input.createUserReplaySession(connection)
-    const replay: RealtimeReplayEvent[] = []
-    const recoveringWithoutPosition = connection.resumeCursor === undefined && connection.lastEventId === 0n
-    let gapReason: RealtimeGapData['reason'] | undefined
-    let gapSent = false
-    const recovered = await replayWithRecovery(connection, async () => {
-      const resume = connection.resumeCursor
-      const scanned = connection.scannedEventId ?? 0n
-      const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n
-        : scanned > connection.lastEventId ? scanned : connection.lastEventId
-      const backlog: RealtimeReplayPage = await input.transport.listRealtimeEventsAfter({
-          afterEventId,
-          channelIds: [...connection.channelIds],
-          organizationId: connection.organizationId,
-          userId: connection.userId,
-        })
-      if (resume?.kind === 'invalid') backlog.cursorReset = 'replay_cursor_invalid'
-      if (!userAlive(connection)) return
-      // Live events were queued from zero, not judged against an untrusted
-      // header. Only a validated prior position may now discard duplicates.
-      if (resume) connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
-      connection.scannedEventId = backlog.cursorReset ? 0n : afterEventId
-      delete connection.resumeCursor
-      if (backlog.cursorReset && !gapSent) {
-        // Refuse the old cursor before any new replay progress or pending frame.
-        connection.response.write(formatRealtimeGapEvent(backlog.cursorReset))
-        gapSent = true
+    try {
+      const replay: RealtimeReplayEvent[] = []
+      const recoveringWithoutPosition = connection.resumeCursor === undefined && connection.lastEventId === 0n
+      let gapReason: RealtimeGapData['reason'] | undefined
+      let gapSent = false
+      const recovered = await replayWithRecovery(connection, async () => {
+        const resume = connection.resumeCursor
+        const scanned = connection.scannedEventId ?? 0n
+        const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n
+          : scanned > connection.lastEventId ? scanned : connection.lastEventId
+        const backlog: RealtimeReplayPage = await input.transport.listRealtimeEventsAfter({
+            afterEventId,
+            channelIds: [...connection.channelIds],
+            organizationId: connection.organizationId,
+            userId: connection.userId,
+          })
+        if (resume?.kind === 'invalid') backlog.cursorReset = 'replay_cursor_invalid'
+        if (!userAlive(connection)) return
+        // Live events were queued from zero, not judged against an untrusted
+        // header. Only a validated prior position may now discard duplicates.
+        if (resume) connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
+        connection.scannedEventId = backlog.cursorReset ? 0n : afterEventId
+        delete connection.resumeCursor
+        if (backlog.cursorReset && !gapSent) {
+          // Refuse the old cursor before any new replay progress or pending frame.
+          connection.response.write(formatRealtimeGapEvent(backlog.cursorReset))
+          gapSent = true
+        }
+        for (const event of backlog.events) {
+          if (event.id <= connection.lastEventId) continue
+          replay.push(event)
+          connection.scannedEventId = event.id
+        }
+        if (backlog.truncated) gapReason ??= 'replay_truncated'
+      })
+      replay.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
+      await session.prepare(replay)
+      for (const event of replay) {
+        if (await session.deliver(event) === 'uncertain') gapReason ??= 'replay_scope_missing'
       }
-      for (const event of backlog.events) {
-        if (event.id <= connection.lastEventId) continue
-        replay.push(event)
-        connection.scannedEventId = event.id
+      const stillUncertain = recoveryRequested.delete(connection)
+      if (recoveringWithoutPosition || stillUncertain || recovered && connection.lastEventId === 0n) {
+        gapReason ??= 'replay_unavailable'
       }
-      if (backlog.truncated) gapReason ??= 'replay_truncated'
-    })
-    replay.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
-    await session.prepare(replay)
-    for (const event of replay) {
-      if (await session.deliver(event) === 'uncertain') gapReason ??= 'replay_scope_missing'
-    }
-    const stillUncertain = recoveryRequested.delete(connection)
-    if (recoveringWithoutPosition || stillUncertain || recovered && connection.lastEventId === 0n) {
-      gapReason ??= 'replay_unavailable'
-    }
-    if (userAlive(connection) && await session.finish()) gapReason ??= 'replay_scope_missing'
-    if (gapReason && !gapSent && userAlive(connection)) {
-      connection.response.write(formatRealtimeGapEvent(gapReason))
+      if (userAlive(connection) && await session.finish()) gapReason ??= 'replay_scope_missing'
+      if (gapReason && !gapSent && userAlive(connection)) {
+        connection.response.write(formatRealtimeGapEvent(gapReason))
+      }
+    } finally {
+      session.cleanup()
     }
   }
 

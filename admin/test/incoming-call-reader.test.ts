@@ -8,6 +8,7 @@ import { createIncomingCallRecovery } from '../src/facades/calls/incoming-call-r
 import { initialIncomingCallState, reconcileIncomingCallSnapshot,
   reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
 import type { IncomingCallRead } from '../src/facades/calls/incoming-call-reader.js'
+import { createCallPresentationReceipts } from '../src/facades/calls/call-presentation-receipts.js'
 
 const user = parseUserId('70000000-0000-4000-8000-000000000011')
 const id = '70000000-0000-4000-8000-000000000012'
@@ -24,7 +25,8 @@ const channel = ChannelRecordSchema.parse({ id: channelId, label: 'current room'
   teamName: 'selected', defaultThreadId: id, viewerCanManage: false, viewerCanManageAgents: false,
   viewerIsMember: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() })
 const unsupported = () => new ApiClientError('Route GET:/api/calls/incoming not found', 'NOT_FOUND', 404)
-const fixture = (route: (path: string) => unknown | Promise<unknown>, announcements = () => [announcement]) => {
+const fixture = (route: (path: string) => unknown | Promise<unknown>, announcements = () => [announcement],
+  presentation?: { current: () => CallIncomingEvent | null; version: () => number }) => {
   const paths: string[] = []
   const signals: (AbortSignal | undefined)[] = []
   const api: Pick<ApiClient, 'get'> = { get: async (path, schema, options) => {
@@ -37,7 +39,8 @@ const fixture = (route: (path: string) => unknown | Promise<unknown>, announceme
     return parsed.data
   } }
   const signal = new AbortController().signal
-  return { api, read: createIncomingCallReader({ api, userId: user, announcements }), paths, signals, signal }
+  return { api, read: createIncomingCallReader({ api, userId: user, announcements,
+    presented: presentation?.current, presentationVersion: presentation?.version }), paths, signals, signal }
 }
 const oldRoute = (path: string) => {
   if (path === '/api/calls/incoming') throw unsupported()
@@ -107,7 +110,9 @@ test('one old API resource refusal retires checked A while entitled B continues 
     const complete = new Promise<IncomingCallRead>((resolve, reject) => { applied = resolve; refused = reject })
     const recovery = createIncomingCallRecovery({ isCurrent: () => true, version: () => state.version,
       load: f.read, apply: (result, startedVersion) => {
-        state = reconcileIncomingCallSnapshot(state, { ...result, startedVersion, currentUserId: user, now: Date.now() })
+        state = reconcileIncomingCallSnapshot(state, {
+          ...result, startedVersion, currentUserId: user, now: Date.now(),
+        })
         applied(result)
       }, retire: () => refused(new Error('A resource-specific refusal must not retire B')) })
     try {
@@ -166,7 +171,8 @@ test('push intents reuse joined-current-invite proof; only explicit Accept may r
   assert.equal(f.paths.includes('/api/calls/incoming'), false, 'an explicit intent uses existing exact resource reads')
   const denied = fixture((path) => path === `/api/channels/${channelId}`
     ? { access: 'full', channel, viewerIsMember: false } : oldRoute(path))
-  assert.equal(await readInvitedIncomingCall({ ...reference, api: denied.api, allowAccepted: true }, denied.signal), null)
+  assert.equal(await readInvitedIncomingCall({ ...reference, api: denied.api, allowAccepted: true },
+    denied.signal), null)
   assert.equal(denied.paths.length, 1, 'Accept intent cannot bypass joined membership')
 })
 
@@ -187,4 +193,95 @@ test('a delayed A response from a retired attempt cannot verify A or continue in
   await assert.rejects(reading,
     (error) => error instanceof DOMException && error.name === 'AbortError')
   assert.deepEqual(f.paths, ['/api/calls/incoming', `/api/channels/${channelId}`])
+})
+
+test('one attach reader verifies an accepted local A outside the ringing list while retaining ringing B', async () => {
+  const other = asIncomingCall({ ...call, id: '70000000-0000-4000-8000-000000000022' })!
+  const accepted = { ...call, status: 'active', revision: 4, ringExpiresAt: new Date(0).toISOString(),
+    invites: [{ ...call.invites[0]!, state: 'accepted' }] }
+  const receipts = createCallPresentationReceipts()
+  const visible = { ...announcement }
+  const receipt = receipts.capture(visible.callId)
+  const f = fixture((path) => {
+    if (path === '/api/calls/incoming') return [other]
+    if (path.endsWith('/call')) return accepted
+    return oldRoute(path)
+  }, () => [], { current: () => visible, version: receipts.version })
+  const result = await f.read(f.signal)
+  assert.deepEqual(result.calls, [other], 'accepted A never becomes a ringing-list entry')
+  assert.equal(result.presentation?.reference, visible)
+  assert.deepEqual(result.presentation?.call, asIncomingCall(accepted))
+  assert.equal(result.receiptVersion, receipts.version())
+  assert.equal(receipt.isCurrent(), true)
+  assert.deepEqual(f.paths, ['/api/calls/incoming', `/api/channels/${channelId}`, `/api/channels/${channelId}/call`])
+  receipt.release()
+})
+
+test('presented-call denial fences old A operations without retiring B or a newer A proof', async () => {
+  const other = asIncomingCall({ ...call, id: '70000000-0000-4000-8000-000000000022' })!
+  for (const status of [403, 404]) {
+    const receipts = createCallPresentationReceipts()
+    const oldA = receipts.capture(id)
+    const validB = receipts.capture(other.callId)
+    let release!: () => void
+    let started!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    const requested = new Promise<void>((resolve) => { started = resolve })
+    const f = fixture((path) => {
+      if (path === '/api/calls/incoming') return [other]
+      if (path.endsWith('/call')) {
+        started()
+        return held.then(() => { throw new ApiClientError('Exact A refused',
+          status === 403 ? 'CHANNEL_FORBIDDEN' : 'NOT_FOUND', status) })
+      }
+      return oldRoute(path)
+    }, () => [], { current: () => announcement, version: receipts.version })
+    const pending = f.read(f.signal)
+    await requested
+    const newerA = receipts.capture(id)
+    release()
+    const result = await pending
+    assert.deepEqual(result.calls, [other])
+    assert.equal(result.presentation?.call, null)
+    receipts.retire(id, result.receiptVersion)
+    assert.equal(oldA.isCurrent(), false, 'a late Accept/intent result with the old receipt cannot reopen A')
+    assert.equal(validB.isCurrent(), true)
+    assert.equal(newerA.isCurrent(), true, 'a read cannot retire operations which began after its receipt')
+    receipts.retire()
+    assert.equal(validB.isCurrent(), false, 'account/team retirement still invalidates every active operation')
+    assert.equal(newerA.isCurrent(), false)
+  }
+})
+
+test('exact presentation verification reuses a complete current ring and preserves scope-level refusals', async () => {
+  const receipts = createCallPresentationReceipts()
+  const presentation = { current: () => announcement, version: receipts.version }
+  const f = fixture(() => [asIncomingCall(call)], () => [], presentation)
+  assert.deepEqual((await f.read(f.signal)).presentation?.call, asIncomingCall(call))
+  assert.deepEqual(f.paths, ['/api/calls/incoming'], 'a current ring needs no duplicate resource requests')
+  for (const failure of [new ApiClientError('Unauthorized', 'UNAUTHORIZED', 401),
+    new ApiClientError('Selected team retired', 'UOA_SELECTED_TEAM_REQUIRED', 403)]) {
+    const denied = fixture((path) => path === '/api/calls/incoming' ? [] : Promise.reject(failure),
+      () => [], presentation)
+    await assert.rejects(denied.read(denied.signal), (error) => error === failure)
+    assert.equal(denied.paths.length, 2, 'scope refusal cannot fall through to another call resource')
+  }
+})
+
+test('a held exact presentation read cannot escape its retired connection signal', async () => {
+  let release!: () => void
+  let started!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const requested = new Promise<void>((resolve) => { started = resolve })
+  const f = fixture((path) => {
+    if (path === '/api/calls/incoming') return []
+    if (path.endsWith('/call')) { started(); return held.then(() => call) }
+    return oldRoute(path)
+  }, () => [], { current: () => announcement, version: () => 0 })
+  const controller = new AbortController()
+  const reading = f.read(controller.signal)
+  await requested
+  controller.abort()
+  release()
+  await assert.rejects(reading, (error) => error instanceof DOMException && error.name === 'AbortError')
 })

@@ -1,9 +1,13 @@
 import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import type { WsEventMessage } from '@nessie/runtime'
+import type { CallDeliveryIdentity } from '../services/call-delivery-records.js'
+import type { CurrentCallDelivery } from '../services/current-call-delivery.js'
+import { isCallDeliveryEvent } from '../services/call-delivery-records.js'
 import { createEntitlementGate, type RealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import type { ThreadSseConnection, UserSseConnection, WsConnection } from './notification-delivery.js'
 
 export type WsDeliveryAuthorizationOptions = {
+  createCallDelivery?: (identity: CallDeliveryIdentity) => CurrentCallDelivery
   canAccessChannelEvent?: (input: {
     channelId: string; organizationId: string; teamId?: string; userId: string
   }) => Promise<boolean>
@@ -98,6 +102,20 @@ export const shouldDeliverWsNotification = async (
 }
 
 export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOptions) => {
+  const calls = new WeakMap<object, CurrentCallDelivery>()
+  const callDeliveryFor = (connection: UserSseConnection | WsConnection) => {
+    let delivery = calls.get(connection)
+    if (!delivery && input.createCallDelivery) {
+      delivery = input.createCallDelivery(connection)
+      calls.set(connection, delivery)
+    }
+    return delivery
+  }
+  const disposeConnection = (connection: object) => {
+    calls.get(connection)?.dispose()
+    calls.delete(connection)
+    connectionGates.delete(connection)
+  }
   // One gate per connection: the cache is keyed inside the closure, so it dies
   // with the connection and can never outlive the entitlement it caches.
   //
@@ -260,8 +278,9 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
     })
     if (!allowed) return false
-    return !presence?.success || await gates.executor(presence.data.executorId)
+    if (presence?.success && !await gates.executor(presence.data.executorId)) return false
+    return !isCallDeliveryEvent(message.event) || await callDeliveryFor(connection)?.authorize(message) === true
   }
 
-  return { shouldDeliverEvent, threadConnectionStillEntitled }
+  return { callDeliveryFor, disposeConnection, shouldDeliverEvent, threadConnectionStillEntitled }
 }

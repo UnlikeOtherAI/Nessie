@@ -22,17 +22,19 @@ or malicious client is required.
 
 The recipient branch in the existing live predicate takes precedence over
 channel/other scopes. Per-recipient `call.incoming` contains private caller,
-channel and meeting information. Strengthening that inherited live policy is
-separate work; reusing it must not be described as resolving every live
-selected-team boundary.
+channel and meeting information. Calls now add their typed resource decision
+after the existing scope decision. This narrow repair is not a general change
+to every recipient event's selected-team authority.
 
 The proposed uniform fresh selected-team gate ahead of ordinary recipient
 delivery is held for the canonical authority owner's organization-wide-team
 disposition. No fallback or separate authority is added. Current live global
 user hints retain their original route, and `kind: auth` remains independent.
-User-only cross-valid-team publication ambiguity is inherited; current-call
-verification prevents an unentitled call's dialog/body presentation but is not
-a claim that every raw user-scoped SSE payload is already properly team-bound.
+Other user-only cross-valid-team publication ambiguity remains inherited. The
+typed calls gate checks selected-team joined membership and actual invite/caller
+facts for its three call event types. No claim is made that every raw user-scoped
+SSE payload is properly team-bound, or that retained local membership substitutes
+for the separately required fresh canonical UOA selected-team authority.
 
 At the audited base, the shared gap handler invalidates React Query reads.
 Incoming calls instead live in an SSE reducer: the provider only verifies a
@@ -114,7 +116,7 @@ Mixed-version functionality has two narrow compatibility paths in source:
   call ids and present the fresh proof's body. This discovers no unknown call on
   an old API; the old server's gap-only discovery limitation remains.
 - A new API accepts genuinely NULL-routing legacy call events only through
-  `services/current-call-replay.ts`. The sole historical production publisher,
+  the calls resource evaluator and `services/legacy-call-routing.ts`. The sole historical production publisher,
   `team-admin/call-realtime.ts`, proves separate singleton channel updates and
   singleton recipient incoming/invite updates. One current joined-channel read
   batches the typed call ids for each bounded hydration, requiring the selected
@@ -152,6 +154,41 @@ retains full original scopes in pending events, queues old-publisher idless
 frames during hydration, and rechecks registration before a late write. The
 auth control lane remains independent of queued content. Executor questions
 use the same existing 5-second gate bound; no entitlement window is widened.
+
+The calls-specific evaluator lives at `services/call-delivery-records.ts`, with
+per-connection lifetime in `services/current-call-delivery.ts`. All typed
+incoming/invite/banner events, including new-routing live and pending events,
+pass it after the canonical scope/executor phase. It selects current calls
+through the existing `buildMemberChannelWhere` predicate, preserving selected
+team, organisation, explicit joined membership, deletion and dashboard rules.
+Incoming facts must match the current projection and actual unexpired ringing
+invite; invite transitions require the current target state and the actual
+recipient or caller. Original facts are re-evaluated on every frame. Ordinary
+channel banners remain available to joined non-invitees; only the NULL legacy
+wrapper applies its stricter historical audience proof.
+
+A hydration loads one batch of current records, correlating requested invite
+subjects with their call ids instead of materializing a subject/call cross-product.
+That batch expires within five seconds and is cleared in the hydration's
+`finally`, including write failures. Expiry withholds further typed call rows
+and requests one reconciliation gap, never N fallback queries or invented event
+ids. Live delivery separately retains at most 128 current call records for five
+seconds, removes idle metadata on expiry, and clears it on connection retirement.
+Same-call in-flight reads are shared, with at most 128 distinct reads in flight;
+newer revisions and uncovered invite subjects require a fresh projection. These
+are resource records, not cached permissive verdicts or durable profile copies.
+Actual same/distinct-call SQL, provider, serialization and expiry-crossing costs
+still require execution and measurement.
+
+The global calls attach/gap reader also verifies the exact locally presented
+accepted or intent-opened call, which a ringing-only collection cannot prove.
+A complete current ring reuses its proof; otherwise the existing joined-channel
+and exact current-call reads verify that one presentation, permitting its actual
+accepted invite. A resource refusal retires only that call. Active operation
+receipts fence its delayed intents/actions, retain unrelated B, and prevent an
+older read from invalidating operations begun after its receipt. There is no
+per-call history cache, per-page read or poll. Newer live touches, presentation
+replacement and account/team/connection retirement retain their existing fences.
 
 `scannedEventId` is internal read progress only. Withheld rows never write an
 SSE id, change `lastEventId`, or acknowledge applied client state. It prevents

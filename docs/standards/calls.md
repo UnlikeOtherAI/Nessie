@@ -75,6 +75,16 @@ ring. Intent reads abort on team/account retirement, and late action responses
 cannot restore an old scope's dialog. Definitive current-reader refusal also
 retires existing intent/action presentations through their existing scope fence.
 
+The same global attach/gap read verifies an already presented accepted or
+intent-opened call. A ringing-only collection cannot prove an accepted dialog:
+reuse a current ring when present, otherwise verify that exact call through the
+existing joined-channel/current-call reader. Its actual accepted invite may
+retain a live accepted presentation; it never becomes a passive ring. Resource
+denial retires that call's active intent/action receipts without clearing another
+valid call. A read's receipt cannot invalidate operations started after it, and
+newer live touches/presentation replacement win over stale results. Receipts
+exist only for active operations/presentations, with no call-id history cache.
+
 The legacy replay exception is owned by the same calls domain: the sole historical
 publisher proves each call event's complete single audience. Batch current
 selected-team joined-channel and invite/caller checks before replaying original
@@ -82,6 +92,20 @@ incoming or terminal invite/call payloads under their real event ids. Unknown
 authority, stale presentation facts, a future revision, or malformed routing
 metadata produces one reconciliation gap. No generic first-channel reconstruction
 or snapshot publication on read is permitted.
+
+Known-routing live, replay and queued call events also pass the same calls-domain
+resource evaluator after canonical scope authorization. Original typed facts are
+checked against current selected-team joined membership and actual invite/caller
+state on every event, rather than caching a permissive answer. Ordinary channel
+`call.updated` banners still reach joined non-invitees; only legacy audience
+reconstruction needs the historical invite/caller restriction. One replay batch
+correlates requested invite subjects with call ids, expires within five seconds,
+and is cleared in `finally`. Expiry requests one gap without per-event fallback
+reads. Live resource records and in-flight work are bounded to 128 calls, records
+expire within five seconds, and retirement clears them. New revisions or an
+uncovered invite subject require a new current projection. The generic fresh
+recipient-team authority change remains with the canonical UOA owner; this typed
+calls repair is not authority for other user-scoped event families.
 
 This read reuses the existing call publisher's profile projection. It creates
 no durable identity/profile copy; the inherited provider-profile mirror remains

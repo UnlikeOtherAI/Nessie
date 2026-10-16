@@ -10,7 +10,7 @@ import { REALTIME_GAP_EVENT,
   type RealtimeGapData, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import { createDocumentLane } from './document-lane.js'
 import { createWsDeliveryAuthorization, type WsDeliveryAuthorizationOptions } from './ws-delivery-authorization.js'
-import { createUserReplayDelivery, type LegacyCallReplay } from './user-replay-delivery.js'
+import { createUserReplayDelivery } from './user-replay-delivery.js'
 export { shouldDeliverWsNotification } from './ws-delivery-authorization.js'
 export { formatLiveUserSseEvent, formatUserSseEvent } from './user-replay-delivery.js'
 import {
@@ -237,7 +237,6 @@ export const endSseConnectionForShutdown = (response: SseResponseSink): void => 
  * fanned out live with no replay bookkeeping.
  */
 export const createWsNotificationDelivery = (input: WsDeliveryAuthorizationOptions & {
-  createLegacyCallReplay?: (connection: UserSseConnection) => LegacyCallReplay
   logger?: RealtimeFanOutLogger
   /** Clock behind the per-connection entitlement cache's TTL. */
   now?: () => number
@@ -258,9 +257,10 @@ export const createWsNotificationDelivery = (input: WsDeliveryAuthorizationOptio
   const userSseConnections = new Set<UserSseConnection>()
   const wsConnections = new Set<WsConnection>()
   const threadQueues = new WeakMap<ThreadSseConnection, Promise<void>>()
-  const { shouldDeliverEvent, threadConnectionStillEntitled } = createWsDeliveryAuthorization(input)
+  const { callDeliveryFor, disposeConnection, shouldDeliverEvent, threadConnectionStillEntitled }
+    = createWsDeliveryAuthorization(input)
   const userDelivery = createUserReplayDelivery({ connections: userSseConnections, logger, shouldDeliverEvent,
-    createLegacyCallReplay: input.createLegacyCallReplay })
+    callDeliveryFor, disposeConnection })
   // The per-document lane owns its own registry and its own entitlement memo;
   // this file is already at its size budget, and the lane shares nothing with
   // the scope-addressed lanes but the notification that arrives.
@@ -389,6 +389,7 @@ export const createWsNotificationDelivery = (input: WsDeliveryAuthorizationOptio
     await Promise.all(deliveries)
   }
   return {
+    disposeConnection,
     deliverNotification,
     deliverUserReplayEvent: userDelivery.deliverReplayEvent,
     createUserReplaySession: userDelivery.createUserReplaySession,

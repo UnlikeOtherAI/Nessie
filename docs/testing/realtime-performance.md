@@ -213,17 +213,34 @@ move/filter membership still needs explicit scoped reconciliation. Cached absenc
 is not evidence that a new card cannot enter a board. No task/board wire change,
 writer migration, invalidation consolidation or delta pilot is implemented yet.
 
-The calls follow-through under review uses one calls-owned resource evaluator
-inside the existing canonical delivery phase. Known-routing recipient calls need
-the same selected-team/member/invite facts as legacy calls; recipient equality
-alone is insufficient. Channel `call.updated` banners must retain their intended
-joined non-invitee audience. A bounded live resource cache must expire/drop its
-metadata and refresh newer revisions; replay facts must remain one ephemeral
-batch rather than N lookups. TTL crossing, new pending calls and separate local
-accepted/deep-link presentation retirement still need implementation and proof.
-The existing ringing-only collection cannot establish authority for a separately
-presented accepted call. These gaps are not marked complete by the current
-mixed-version source regressions.
+The calls follow-through now uses one calls-owned resource evaluator inside the
+existing canonical delivery phase for known live/replay/pending calls and the
+producer-proven legacy wrapper. Original facts are evaluated every time against
+selected-team joined membership and actual invite/caller state; recipient
+equality alone is insufficient. Channel `call.updated` banners retain their
+joined non-invitee audience. Live records/in-flight work are bounded to 128
+calls; five-second records expire/drop metadata, and newer revisions or uncovered
+invite subjects refresh. Replay keeps one ephemeral correlated batch, cleared in
+`finally` or expiry. Expiry requests one gap without per-event reads. The same
+global attach/gap reader verifies its exact local accepted/intent presentation,
+reusing a current ring or existing canonical resource reads. Active receipts
+retire A and fence its late operations while preserving B and newer operations.
+No new polling, per-page calls reader, durable profile store or authority fallback
+is introduced. Generic user-recipient fresh UOA authority remains an external
+canonical-owner prerequisite.
+
+`current-call-replay.test.ts` now prepares real-database cases for new-routing
+selected-team refusal after the recipient fast path, joined non-invitee banners,
+original-fact mismatch, newer revisions/uncovered subjects, 5,000 concurrent
+same-call reads, 5,000-frame TTL crossing with one actual hydration gap, and
+failure-path batch cleanup. Its synthetic backlog fixture is explicitly separate
+from real SQL replay-selection proof. The existing watermark/publish mechanics
+fixtures now use ordinary typed `alert.read` events; genuine calls authority
+comes from the calls database test. `incoming-call-reader.test.ts` adds accepted
+presentation verification, A denial/B continuation, receipt cutoff and aborted
+exact reads. None has executed. Actual rendered provider/dialog/sound journeys,
+owner lint/types, SQL/EXPLAIN/provider counts and all measured TTL/distinct-scope
+costs remain open; source assertions are not runtime results.
 
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent
