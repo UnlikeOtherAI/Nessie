@@ -135,7 +135,18 @@ checks directory labels hydrate bound teams and cold misses remain null through
 
 Assistant tools that act for a person use current UOA organisation and selected-team authority; `test:identity-ci-correction` through Turbo on worker verifies fresh role, team revocation, outage and genuine local-mode behavior with `DATABASE_URL` exported.
 
-Live selected-team recipient resolution for task assignment, messages, calls, announcements and worker deliveries uses `test:uoa-live-recipient-delivery` through Turbo on worker with `DATABASE_URL` exported; it includes the Clients attention recipient, dashboard source authority and board-source exact-team audience regressions. The shared UOA team roster's active-status filtering, current message-author profiles, stored background identity, pagination/error contract, malformed binding refusal, read-only backend notification audiences, local organization-wide projection boundaries, API/worker project-creation authority and prepared exact-team roster receipts use `test:live-team-people` through Turbo on team-admin; stored UOA entitlement reads use `test:uoa-live-entitlements` through Turbo on runtime.
+Live selected-team recipient resolution for task assignment, messages, calls,
+announcements and worker deliveries uses `test:uoa-live-recipient-delivery`
+through Turbo on worker with `DATABASE_URL` exported; it includes the Clients
+attention recipient, dashboard source authority and board-source exact-team
+audience regressions. The shared UOA team roster's active-status filtering,
+current message-author profiles, agent-owner hydration in bound and local
+modes, stored background identity, pagination/error contract, malformed
+binding refusal, read-only backend notification audiences, Agent Store sender
+profiles, local organization-wide projection boundaries, API/worker
+project-creation authority and prepared exact-team roster receipts use
+`test:live-team-people` through Turbo on team-admin; stored UOA entitlement
+reads use `test:uoa-live-entitlements` through Turbo on runtime.
 
 The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts. Team/project scopes intersect the live organization-admin roster with the owning team's active roster; private trigger owners are checked against that exact team. It proves roster-outage retry behavior, omission of bound hierarchy labels from budget jobs and automatic-membership alert metadata, and product/local label preservation. The API migration proof is `test:uoa-operational-alert-references` with `NESSIE_TEST_EMPTY_DATABASE_URL` set to a dedicated scratch database; it verifies structural scrubbing and redaction of legacy worker writes.
 

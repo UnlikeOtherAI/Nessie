@@ -1,7 +1,6 @@
 import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
 import {
   resolveMcpUserAccess,
-  mcpRoleFromRoles,
   testInstance,
   type McpUserAccess,
 } from '@nessie/mcp-manage'
@@ -24,7 +23,7 @@ export const buildConnectorContext = async (
   const member = await resolveLiveActingMember(context)
   const { userId, organizationId, teamId } = member
   const access = await resolveMcpUserAccess(context.prisma, organizationId, userId, teamId,
-    mcpRoleFromRoles([member.role]))
+    member.actorContext.actionContext.uoaIdentity)
   return {
     // Catalog/instance writes must be attributed to the acting USER (FKs point
     // at the users table), not the assistant agent actor executing the run.
