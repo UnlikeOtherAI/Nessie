@@ -30,7 +30,12 @@ export type LocalRosterPageQuery = {
 type LocalRosterPage = { items: LocalPerson[]; meta: PaginationMeta }
 
 /** One of the organisation's own teams — never a system team or another organisation's. */
-export type OrganizationTeam = { externalOrgId: string | null; externalTeamId: string | null; id: string; name: string }
+export type OrganizationTeam = {
+  externalOrgId: string | null
+  externalTeamId: string | null
+  id: string
+  name: string | null
+}
 
 export const findOrganizationTeam = async (
   prisma: PrismaClient,
@@ -46,13 +51,15 @@ export const findOrganizationTeam = async (
 export const listBoundOrganizationTeams = async (
   prisma: PrismaClient,
   organizationId: string,
-): Promise<Array<{ externalTeamId: string; id: string; name: string }>> => {
+): Promise<Array<{ externalTeamId: string; id: string }>> => {
   const teams = await prisma.team.findMany({
     where: { ...organizationTeamsWhere(organizationId), externalTeamId: { not: null } },
-    select: { externalTeamId: true, id: true, name: true },
-    orderBy: { name: 'asc' },
+    select: { externalTeamId: true, id: true },
+    orderBy: { id: 'asc' },
   })
-  return teams.flatMap((team) => (team.externalTeamId ? [{ ...team, externalTeamId: team.externalTeamId }] : []))
+  return teams.flatMap((team) => team.externalTeamId
+    ? [{ id: team.id, externalTeamId: team.externalTeamId }]
+    : [])
 }
 
 /** Each person's teams in this organisation, with their role in each, by user id. */
@@ -72,7 +79,7 @@ const teamsByUser = async (
     teams.push({ id: membership.team.id, name: membership.team.name, role: membership.role })
     byUser.set(membership.userId, teams)
   }
-  for (const teams of byUser.values()) teams.sort((left, right) => left.name.localeCompare(right.name))
+  for (const teams of byUser.values()) teams.sort((left, right) => (left.name ?? '').localeCompare(right.name ?? ''))
   return byUser
 }
 

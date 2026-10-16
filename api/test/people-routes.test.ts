@@ -42,14 +42,14 @@ type TeamRow = {
   externalOrgId: string | null
   externalTeamId: string | null
   id: string
-  name: string
+  name: string | null
   organizationId: string
   systemManaged: boolean
 }
 
 const teams: TeamRow[] = [
-  { externalOrgId, externalTeamId: 'team_design', id: workingTeamId, name: 'Design', organizationId, systemManaged: false },
-  { externalOrgId, externalTeamId: 'team_sales', id: SALES_ID, name: 'Sales', organizationId, systemManaged: false },
+  { externalOrgId, externalTeamId: 'team_design', id: workingTeamId, name: null, organizationId, systemManaged: false },
+  { externalOrgId, externalTeamId: 'team_sales', id: SALES_ID, name: null, organizationId, systemManaged: false },
   { externalOrgId: null, externalTeamId: null, id: LOCAL_ID, name: 'Local', organizationId, systemManaged: false },
   { externalOrgId: null, externalTeamId: null, id: SYSTEM_ID, name: 'Assistant', organizationId, systemManaged: true },
   { externalOrgId, externalTeamId: 'team_foreign', id: FOREIGN_ID, name: 'Elsewhere', organizationId: otherOrganizationId, systemManaged: false },
@@ -181,10 +181,10 @@ test('the organisation’s roster carries each person’s teams, for an organisa
     assert.equal(body.data.permissions.addMember, true)
     const [ada, grace] = body.data.items
     assert.equal(ada?.userId, ADA_LOCAL_ID)
-    assert.deepEqual(ada?.teams, [{ id: workingTeamId, name: 'Design', role: 'admin' }])
+    assert.deepEqual(ada?.teams, [{ id: workingTeamId, name: null, role: 'admin' }])
     assert.deepEqual(grace?.teams, [
-      { id: workingTeamId, name: 'Design', role: 'member' },
-      { id: SALES_ID, name: 'Sales', role: 'admin' },
+      { id: workingTeamId, name: null, role: 'member' },
+      { id: SALES_ID, name: null, role: 'admin' },
     ])
     // Only the organisation's bound teams were asked, each with the caller's
     // own assertion — never a backend-mode read.
@@ -203,7 +203,7 @@ test('a team the caller may not read leaves its column empty rather than failing
     const res = await app.inject({ method: 'GET', url: '/api/people' })
     assert.equal(res.statusCode, 200)
     const grace = (res.json() as Body).data.items[1]
-    assert.deepEqual(grace?.teams, [{ id: workingTeamId, name: 'Design', role: 'member' }])
+    assert.deepEqual(grace?.teams, [{ id: workingTeamId, name: null, role: 'member' }])
     await app.close()
   })
 })
@@ -227,7 +227,7 @@ test('a team the session is not working in is read as that team, and named', asy
     const res = await app.inject({ method: 'GET', url: `/api/people?team=${SALES_ID}&status=DEACTIVATED` })
     assert.equal(res.statusCode, 200)
     const body = res.json() as Body
-    assert.deepEqual(body.data.team, { id: SALES_ID, name: 'Sales' })
+    assert.deepEqual(body.data.team, { id: SALES_ID, name: null })
     assert.equal(body.data.items[0]?.teamRole, 'admin')
     const [read] = calls
     assert.equal(new URL(read?.url ?? 'x:').pathname, `/org/organisations/${externalOrgId}/teams/team_sales/members`)

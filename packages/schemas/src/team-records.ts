@@ -82,7 +82,7 @@ export const ChannelRecordSchema = z.object({
   projectId: ProjectIdSchema.nullable(),
   projectName: NonEmptyStringSchema.nullable(),
   teamId: TeamIdSchema,
-  teamName: NonEmptyStringSchema,
+  teamName: NonEmptyStringSchema.nullable(),
   defaultThreadId: ThreadIdSchema,
   // How many messages in this room the viewer has not read, and when its
   // default thread last received one (`null` when it has none).
@@ -173,7 +173,7 @@ export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is 
  */
 export const ProjectRecordSchema = z.object({
   id: ProjectIdSchema,
-  name: NonEmptyStringSchema,
+  name: NonEmptyStringSchema.nullable(),
   avatarEmoji: z.string().min(1).max(32).nullable(),
   avatarAttachmentId: z.string().uuid().nullable(),
   // Optional on the wire so an older API build that omits it still parses.
@@ -217,7 +217,7 @@ export const ProjectDirectoryEntrySchema = z.discriminatedUnion('access', [
   z.object({
     access: z.literal('limited'),
     id: ProjectIdSchema,
-    name: NonEmptyStringSchema,
+    name: NonEmptyStringSchema.nullable(),
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
     members: z.array(ProjectDirectoryMemberSchema),
@@ -225,7 +225,7 @@ export const ProjectDirectoryEntrySchema = z.discriminatedUnion('access', [
   z.object({
     access: z.literal('full'),
     id: ProjectIdSchema,
-    name: NonEmptyStringSchema,
+    name: NonEmptyStringSchema.nullable(),
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
     members: z.array(ProjectDirectoryMemberSchema),
@@ -250,8 +250,8 @@ export const ChannelDirectoryEntrySchema = z.discriminatedUnion('access', [
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
     members: z.array(ProjectDirectoryMemberSchema),
-    projectName: NonEmptyStringSchema,
-    teamName: NonEmptyStringSchema,
+    projectName: NonEmptyStringSchema.nullable(),
+    teamName: NonEmptyStringSchema.nullable(),
   }).strict(),
   z.object({
     access: z.literal('full'),
@@ -269,7 +269,7 @@ export const TeamCallProviderSchema = z.enum([
 
 export const TeamRecordSchema = z.object({
   id: TeamIdSchema,
-  name: NonEmptyStringSchema,
+  name: NonEmptyStringSchema.nullable(),
   projectId: ProjectIdSchema,
   projectIds: z.array(ProjectIdSchema).optional(),
   // Which provider a call in this team is minted with. Whether that provider is

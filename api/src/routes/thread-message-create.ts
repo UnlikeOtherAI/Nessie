@@ -9,13 +9,14 @@ import {
   parseAgentId,
   parseUserId,
   PERSON_MESSAGE_AUTHORSHIP,
+  ThreadMessageRecordSchema,
 } from '@nessie/schemas'
 import {
   canPostInTicketWorkThread,
   findTicketWorkThread,
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
-import { CreateThreadMessageBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
+import { CreateThreadMessageBodySchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'

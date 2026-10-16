@@ -253,7 +253,13 @@ export const listProjectsForUser = async (
  */
 export const listTeamsForOrganization = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectIds?: string[]; selectedTeamId: string; viewerUserId?: string },
+  input: {
+    externalTeamLabels?: ReadonlyMap<string, string>
+    organizationId: string
+    projectIds?: string[]
+    selectedTeamId: string
+    viewerUserId?: string
+  },
 ): Promise<(TeamRecord & { memberCount: number })[]> => {
   const teams = await prisma.team.findMany({
     where: organizationTeamsWhere(input.organizationId),
@@ -271,9 +277,9 @@ export const listTeamsForOrganization = async (
     return [{
     callProvider: team.callProvider as TeamRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
-    // UOA holds a bound team's name, so a rename here is relayed to UOA
-    // rather than written locally; a surface uses this to say so. The external
-    // id itself is never exposed — a surface needs the fact, not the identifier.
+    // Bound names are hydrated from the live UOA directory and may be null
+    // while that authority is unavailable. The external id itself is never
+    // exposed — a surface needs the fact, not the identifier.
     externallyManaged: team.externalTeamId !== null,
     id: parseTeamId(team.id),
     memberCount: team.members.length,
@@ -283,7 +289,9 @@ export const listTeamsForOrganization = async (
     ...(input.viewerUserId
       ? { viewerIsMember: team.members.some((member) => member.userId === input.viewerUserId) }
       : {}),
-    name: team.name,
+    name: team.externalTeamId
+      ? input.externalTeamLabels?.get(team.externalTeamId) ?? null
+      : team.name,
     projectId: parseProjectId(team.projectId),
     projectIds: projectIds.map(parseProjectId),
     }]

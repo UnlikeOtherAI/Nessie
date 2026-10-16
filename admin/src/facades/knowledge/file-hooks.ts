@@ -4,7 +4,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { knowledgeKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import type { AttachmentRecord } from '../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 import {
   startFileUpload,
   uploadFileWithProgress,

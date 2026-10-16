@@ -215,14 +215,14 @@ export type MeAuth = z.infer<typeof MeAuthSchema>
 
 export const MeMembershipSchema = z.object({
   organizationId: OrganizationIdSchema,
-  organizationName: z.string().optional(),
+  organizationName: z.string().nullable().optional(),
   role: z.string(),
   projects: z.array(z.object({
     projectId: ProjectIdSchema,
-    projectName: z.string().optional(),
+    projectName: z.string().nullable().optional(),
     teams: z.array(z.object({
       teamId: TeamIdSchema,
-      teamName: z.string().optional(),
+      teamName: z.string().nullable().optional(),
       // Everyone in the organisation is in this team. It is entered through
       // `switch-context` even from a UOA session (docs/standards/team-model.md).
       organizationWide: z.boolean().optional(),
@@ -302,7 +302,10 @@ export type MeResponse = z.infer<typeof MeResponseSchema>
 
 export const OrganizationSummarySchema = z.object({
   id: OrganizationIdSchema,
-  name: z.string(),
+  // Bound organization names come from the live UOA directory and stay null
+  // when no verified directory answer is available. Local installs retain
+  // their product-owned name.
+  name: z.string().nullable(),
   role: z.string(),
   logoAttachmentId: z.string().uuid().nullable(),
   stripImageMetadata: z.boolean(),

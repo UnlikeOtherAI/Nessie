@@ -46,6 +46,7 @@
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
+    "test:message-record-contract": "node --test --import tsx test/message-record-contract.test.ts",
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-memories-routes.test.ts test/agent-memories-team-boundary-db.test.ts test/agent-memories-forget-db.test.ts",
     "test:todo-lifecycle": "node --test --test-concurrency=1 --import tsx test/agent-todo-step-progress.test.ts test/agent-todo-routes-authorization.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-research-*.test.ts\" test/team-boundary-homes-db.test.ts",
@@ -101,7 +102,7 @@
     "dev:chatgpt-installed-fixture": "node --import tsx test/fixtures/chatgpt-installed-journey.ts",
     "test:chatgpt-auth": "node --test --test-concurrency=1 --import tsx test/chatgpt-installed-contract.test.ts test/executor-personal-principal.test.ts test/executor-personal-disconnect.test.ts test/executor-personal-daemon-auth.test.ts test/executor-personal-receipt-auth.test.ts test/personal-inference-receipt-intake.test.ts test/personal-inference-never-accepted-flow.test.ts test/personal-inference-admission.test.ts test/personal-inference-public-read.test.ts test/personal-inference-agent-create.test.ts test/agent-routing-profile-contract.test.ts test/build-declaration-boundary.test.ts test/personal-message-delivery.test.ts test/personal-automation-authorization.test.ts test/personal-automation-admission.test.ts test/personal-automation-status.test.ts test/personal-knowledge-embedding-source.test.ts test/personal-inference-resource.test.ts test/personal-inference-controlplane.test.ts",
     "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts",
-    "test:uoa-organization-principal-migration": "node --test --test-timeout=600000 --test-concurrency=1 --import tsx test/uoa-organization-principal-migration-db.test.ts"
+    "test:uoa-organization-principal-migration": "node --test --test-timeout=600000 --test-concurrency=1 --import tsx test/uoa-organization-principal-migration-db.test.ts test/uoa-hierarchy-name-migration-db.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

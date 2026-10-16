@@ -13,12 +13,12 @@ import {
   parseAgentId,
   parseThreadId,
   parseUserId,
+  type ThreadMessageRecord,
   TicketWorkThreadEventSchema,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
 
-import type { ThreadMessageRecord } from '../contracts/messaging.js'
 
 /**
  * How a message row is loaded, shaped and paged for a reader.

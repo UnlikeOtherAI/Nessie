@@ -9,6 +9,7 @@ import {
   type ThreadId,
 } from './ids.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { MessageReactionRecordSchema } from './message-records.js'
 
 // SSE half of the realtime catalog: chat/thread streaming only. Agent activity
 // and presence belong on the WebSocket (see realtime-ws.ts). Import from
@@ -230,17 +231,6 @@ export const StreamDoneEventSchema = z.object({
   messageId: NonEmptyStringSchema.optional(),
 })
 export type StreamDoneEvent = z.infer<typeof StreamDoneEventSchema>
-export const MessageReactionRecordSchema = z.object({
-  id: NonEmptyStringSchema,
-  messageId: NonEmptyStringSchema,
-  agentId: NonEmptyStringSchema.nullish(),
-  onBehalfOfUserId: z.string().uuid().nullish(),
-  userId: z.string().uuid().nullish(),
-  emoji: z.string(),
-  createdAt: TimestampSchema,
-})
-export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
-
 export const MessageReactionEventSchema = z.object({
   messageId: NonEmptyStringSchema,
   agentId: AgentIdSchema.optional(),

@@ -16,7 +16,7 @@ import {
 import { z } from 'zod'
 
 import { PrepareLocalInferenceBindingBodySchema } from './local-inference.js'
-import { ThreadRecordSchema } from './messaging.js'
+import { ThreadRecordSchema } from '@nessie/schemas'
 import { NonEmptyStringSchema } from './shared.js'
 import { ChannelRecordSchema } from './team.js'
 

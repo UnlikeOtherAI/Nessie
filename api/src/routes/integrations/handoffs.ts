@@ -2,11 +2,12 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   BuildMeProjectHandoffRequestSchema,
   DeepTestReviewHandoffRequestSchema,
+  ThreadMessageRecordSchema,
+  ThreadRecordSchema,
 } from '@nessie/schemas'
 import { TeamHomeUnavailableError } from '@nessie/team-admin'
 
 import { ChannelRecordSchema } from '../../contracts/team.js'
-import { ThreadMessageRecordSchema, ThreadRecordSchema } from '../../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { createPersonalAssistantIntegrationHandoff } from '../../services/integration-handoffs.js'
 import { listIntegratedProducts } from '../../services/integrations.js'

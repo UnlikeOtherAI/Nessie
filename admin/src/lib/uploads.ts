@@ -1,6 +1,6 @@
 import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from './team-content-context'
 import { useEffect, useState } from 'react'
-import type { ApiResponse } from '@nessie/schemas'
+import type { ApiResponse, AttachmentRecord } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 import {
   blobCacheKey,
@@ -24,31 +24,6 @@ import {
  * `NESSIE_STORAGE_PUBLIC_ENDPOINT` at all; a deployment that has not set it
  * proxies every download and none of this applies.
  */
-
-export type AttachmentRecord = {
-  id: string
-  organizationId: string
-  uploaderId?: string
-  messageId?: string
-  knowledgePageId?: string
-  kind: string
-  mime: string
-  filename: string
-  // BigInt on the server, serialized as a decimal string.
-  sizeBytes: string
-  width?: number
-  height?: number
-  createdAt: string
-  // Small WebP preview at /api/attachments/:id/thumbnail. Absent for
-  // attachments stored before thumbnails existed (never backfilled) and for
-  // kinds with no preview — render the original or a download chip instead.
-  hasThumbnail?: boolean
-  thumbnailStatus?: 'pending' | 'ready' | 'unavailable'
-  thumbnailMime?: string
-  thumbnailSizeBytes?: string
-  thumbnailWidth?: number
-  thumbnailHeight?: number
-}
 
 // Multipart upload helper. The shared JSON ApiClient cannot send FormData, so
 // attachments POST to /api/uploads with a raw fetch carrying the bearer token.

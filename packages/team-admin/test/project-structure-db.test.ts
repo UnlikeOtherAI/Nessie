@@ -448,3 +448,36 @@ runDatabaseTest('explicit project search returns only a protected project limite
     })
   ).some((entry) => entry.id === protectedProject.id))
 })
+
+runDatabaseTest('bound team labels come from the supplied UOA directory and stay absent on a miss', async (t) => {
+  const prisma = new PrismaClient()
+  const externalOrgId = `uoa-org-${randomUUID()}`
+  const externalTeamId = `uoa-team-${randomUUID()}`
+  const organization = await prisma.organization.create({
+    data: { externalOrgId, name: null },
+  })
+  const project = await prisma.project.create({
+    data: { organizationId: organization.id, name: null },
+  })
+  const team = await prisma.team.create({
+    data: { externalOrgId, externalTeamId, name: null, projectId: project.id },
+  })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.$disconnect()
+  })
+
+  const withDirectory = await listTeamsForOrganization(prisma, {
+    externalTeamLabels: new Map([[externalTeamId, 'Live UOA label']]),
+    organizationId: organization.id,
+    selectedTeamId: team.id,
+  })
+  assert.equal(withDirectory[0]?.name, 'Live UOA label')
+
+  const cold = await listTeamsForOrganization(prisma, {
+    organizationId: organization.id,
+    selectedTeamId: team.id,
+  })
+  assert.equal(cold[0]?.name, null, 'a missing cached UOA label never revives a database copy')
+})
