@@ -112,6 +112,7 @@ try {
         try {
           const fixture = await scenario.prepare({ page, context, baseURL: target.url,
             profile: values.profile, viewport })
+          if (fixture?.evidence) run.fixture = fixture.evidence
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
           assert.deepEqual(pageErrors, [], 'Scenario must have no browser page errors')

@@ -115,5 +115,8 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     return shell.respond(route, request)
   })
   return { shell, ids, channels, spaceId, rowCounts: { threadRows, cards, pages, products, news },
-    proof: 'mock-http', role, team, uoa, restrictedId: uid(9999) }
+    proof: 'mock-http', role, team, uoa, restrictedId: uid(9999),
+    evidence: { ids: { ...ids, spaceId, selectedTeamId: teamId, restrictedId: uid(9999) },
+      rowCounts: { threadRows, cards, pages, products, news }, role, team,
+      identityPath: uoa ? 'uoa-shaped-mock-http' : 'local-shaped-mock-http' } }
 }
