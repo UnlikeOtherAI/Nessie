@@ -497,7 +497,7 @@ export const registerAuthLoginRoute = (
         sessionId: localLogin.session.sessionId,
         providerId: localLogin.claims.providerId,
         providerType: localLogin.claims.providerType,
-        expectedPasswordHash: localLogin.user.passwordHash,
+        expectedPasswordHash: localLogin.user.passwordHash ?? undefined,
       })
     } catch (error) {
       if (error instanceof RefreshTokenIssuanceError) {

@@ -1,13 +1,15 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   browserTeamForChannel,
   CloudBrowserUnknownOutcomeError,
   importBrowserCookies,
   isPrivateBrowserHome,
 } from '@nessie/browser-cloud'
+import type { PrivateBrowserHomeDatabase } from '@nessie/browser-cloud'
 import { authorizeExecutorDaemonControlCall, ExecutorError } from '@nessie/executor-manage'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { canonicalExecutorJson } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -22,8 +24,7 @@ import type { RouteDeps } from './types.js'
 
 const MAX_IMPORT_TTL_MS = 5 * 60 * 1_000
 
-type ImportDatabase = Pick<Prisma.TransactionClient,
-  'agent' | 'agentBinding' | 'channelMember' | 'cloudBrowserConnection' | 'organizationMember' | 'thread'>
+type ImportDatabase = PrivateBrowserHomeDatabase & Pick<PrismaClient, 'cloudBrowserConnection'>
 
 type ImportTarget = {
   agentName: string
@@ -38,7 +39,8 @@ type ImportTarget = {
  */
 export const loadFreshPrivateImportTarget = async (
   prisma: ImportDatabase,
-  input: { agentId: string; organizationId: string; threadId: string; userId: string },
+  input: { agentId: string; organizationId: string; threadId: string; userId: string;
+    uoaIdentity?: UoaSessionIdentity },
 ): Promise<ImportTarget | null> => {
   const [home, agent, personalConnection] = await Promise.all([
     isPrivateBrowserHome(prisma, input),
@@ -92,6 +94,7 @@ export const registerBrowserCookieImportRoutes = (
         organizationId: actor.tenant.organizationId,
         threadId: body.threadId,
         userId: actor.actor.actorId,
+        uoaIdentity: actor.actionContext.uoaIdentity,
       }),
       deps.prisma.executor.findFirst({
         where: { id: body.executorId, organizationId: actor.tenant.organizationId },

@@ -97,7 +97,7 @@ export const CommsContactRecordLinkSchema = z.discriminatedUnion('status', [
     record: CommsCustomerSummarySchema,
     source: CommsRecordLinkSourceSchema,
     linkedAt: z.string().datetime(),
-    linkedBy: z.object({ userId: z.string().uuid(), label: z.string() }).strict().nullable(),
+    linkedBy: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).strict().nullable(),
   }).strict(),
   z.object({ status: z.literal('restricted'), id: z.string().uuid(), key: CommsCustomerKeySchema }).strict(),
   z.object({

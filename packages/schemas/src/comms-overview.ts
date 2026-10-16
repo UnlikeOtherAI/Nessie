@@ -86,7 +86,7 @@ export const CommsOverviewTeamMemberSchema = z.object({
   userId: z.string().uuid().nullable(),
   /** The UOA subject in a bound organisation; null on an install with no IdP. */
   uoaSub: z.string().nullable(),
-  label: z.string(),
+  label: z.string().nullable(),
   openAssigned: count,
 }).strict()
 export type CommsOverviewTeamMember = z.infer<typeof CommsOverviewTeamMemberSchema>

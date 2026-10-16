@@ -46,7 +46,12 @@ export const registerAgentCardRoutes = (
     const presented = await presentAgentCard(
       prisma,
       card,
-      actorContext.actor.actorId,
+      {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId: actorContext.actor.actorId,
+      },
     );
     if (!presented) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");

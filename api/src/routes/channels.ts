@@ -268,7 +268,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })
     if (!channel) {

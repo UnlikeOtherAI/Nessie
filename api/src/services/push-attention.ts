@@ -7,6 +7,9 @@ import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
 type AttentionTransaction = Pick<
   Prisma.TransactionClient,
   | 'agent'
+  | 'agentBinding'
+  | 'channelMember'
+  | 'organization'
   | 'organizationMember'
   | 'project'
   | 'projectMember'
@@ -31,33 +34,41 @@ const loadAgentAudience = async (
       systemManaged: false,
     },
     select: {
-      bindings: {
-        where: { channel: { organizationId: input.organizationId } },
-        select: {
-          channel: {
-            select: {
-              members: { select: { userId: true } },
-              visibility: true,
-            },
-          },
-        },
-      },
-      ownerMembership: { select: { deactivatedAt: true } },
       ownerUserId: true,
       parentAgentId: true,
     },
   })
   if (!agent) return new Set()
 
+  const organization = await tx.organization.findUnique({
+    where: { id: input.organizationId },
+    select: { externalOrgId: true },
+  })
+  const bindings = await tx.agentBinding.findMany({
+    where: { agentId: agent.id, channel: { organizationId: input.organizationId } },
+    select: { channel: { select: { id: true, visibility: true } } },
+  })
   const visibleUserIds = new Set<string>()
-  if (agent.parentAgentId === null && agent.ownerMembership?.deactivatedAt === null && agent.ownerUserId) {
-    visibleUserIds.add(agent.ownerUserId)
+  if (!organization?.externalOrgId && agent.parentAgentId === null && agent.ownerUserId) {
+    const ownerMembership = await tx.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.organizationId, userId: agent.ownerUserId } },
+      select: { deactivatedAt: true },
+    })
+    if (ownerMembership && !ownerMembership.deactivatedAt) visibleUserIds.add(agent.ownerUserId)
   }
-  for (const binding of agent.bindings) {
+  for (const binding of bindings) {
     if (binding.channel.visibility === 'public') {
       return new Set(['*'])
     }
-    for (const member of binding.channel.members) visibleUserIds.add(member.userId)
+    // A private channel's copied member list cannot establish a bound UOA
+    // audience. Its exact live roster must be prepared before this transaction.
+    if (!organization?.externalOrgId) {
+      const members = await tx.channelMember.findMany({
+        where: { channelId: binding.channel.id },
+        select: { userId: true },
+      })
+      for (const member of members) visibleUserIds.add(member.userId)
+    }
   }
   return visibleUserIds
 }

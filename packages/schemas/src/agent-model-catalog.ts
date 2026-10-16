@@ -39,8 +39,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   modelSubscriptionId: z.string().uuid().optional(),
   /** Set only on a `subscription` option, for the account picker. */
   accountLabel: z.string().min(1).optional(),
-  fundingTeamName: z.string().min(1).optional(),
-  fundingOwnerName: z.string().min(1).optional(),
+  fundingTeamName: z.string().nullable().optional(),
+  fundingOwnerName: z.string().nullable().optional(),
   /** Display-only current assignment, never a selectable grant to another account. */
   selectionDisabled: z.boolean().optional(),
   /**

@@ -240,7 +240,7 @@ export const loadDeepCrmAgentTools = async (
         tools: group.values,
       })),
     }]
-  }).sort((a, b) => a.teamName.localeCompare(b.teamName))
+  }).sort((a, b) => (a.teamName ?? '').localeCompare(b.teamName ?? ''))
 
   return DeepCrmAgentToolsResponseSchema.parse({
     agentId: agent.id,
