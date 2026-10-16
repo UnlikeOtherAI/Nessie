@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export const scenarios = [{
+const requestProof = {
   id: 'perf-00-measurement-proof', ticket: 'PERF-00', fixtureMode: 'mock-http',
   samples: 1, warmups: 0,
   description: 'Instrument self-check: duplicate, canceled and delayed required requests',
@@ -42,4 +42,38 @@ export const scenarios = [{
       'The canceled request remains visible as a failed attempt')
     result.assertions = { duplicateAttempts: 2, canceledAttempts: 1, requiredDelayMs: fixture.minimumRequiredMs }
   },
-}]
+}
+
+const busy = () => {
+  const end = performance.now() + 80
+  while (performance.now() < end) { /* A deliberately bounded main-thread calibration. */ }
+}
+
+const cpuProof = (navigation) => ({
+  id: `perf-00-cpu-proof-${navigation ? 'navigation' : 'warm'}`, ticket: 'PERF-00', fixtureMode: 'mock-http',
+  samples: 1, warmups: 0,
+  description: '80 ms measured JS excludes an identical 80 ms prepare task',
+  prepare: async ({ context, page, baseURL }) => {
+    await context.route('**/interface-performance-cpu*', (route) => route.fulfill({
+      contentType: 'text/html', body: '<!doctype html><p>CPU calibration</p>',
+    }))
+    await page.goto(`${baseURL}/interface-performance-cpu-prepare`, { waitUntil: 'domcontentloaded' })
+    await page.evaluate(busy)
+    await page.waitForTimeout(100)
+    return { navigation }
+  },
+  run: async ({ page, baseURL }) => {
+    if (navigation) await page.goto(`${baseURL}/interface-performance-cpu-measured`, { waitUntil: 'domcontentloaded' })
+    await page.evaluate(busy)
+    await page.getByText('CPU calibration', { exact: true }).waitFor()
+  },
+  finalize: ({ result }) => {
+    assert.ok(result.cpu.scriptDurationMs >= 60, 'The measured busy script contributes CPU duration')
+    assert.ok(result.cpu.scriptDurationMs < 140, 'The prepare busy script is excluded from CPU duration')
+    const busyTasks = result.cpu.longTasks.filter((entry) => entry.duration >= 60)
+    assert.equal(busyTasks.length, 1, 'Only the measured busy long task is retained')
+    result.assertions = { measuredBusyMs: 80, excludedPrepareBusyMs: 80, busyLongTasks: busyTasks.length }
+  },
+})
+
+export const scenarios = [requestProof, cpuProof(false), cpuProof(true)]
