@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { NessieConfigSchema } from '@nessie/config'
 import { clearRateLimitWindows } from '@nessie/db'
 
 import { RATE_LIMIT_BUCKETS } from '../src/services/rate-limit-policy.js'
-import { getOpsHealth } from '../src/services/ops-health.js'
+import { getOpsHealth, type OpsHealthConfig, type OpsHealthRateLimiter } from '../src/services/ops-health.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**
@@ -47,13 +48,13 @@ const SHARED_BUCKET = RATE_LIMIT_BUCKETS[SHARED_BUCKET_NAME]
 
 // `getOpsHealth` walks every name in RATE_LIMIT_BUCKETS, so the config it reads
 // has to carry a rule for each. All idle but one, which is the production shape.
-const configWithRules = () => ({
+const configWithRules = (): OpsHealthConfig => ({
   api: {
-    rateLimit: Object.fromEntries(
+    rateLimit: NessieConfigSchema.shape.api.shape.rateLimit.parse(Object.fromEntries(
       Object.keys(RATE_LIMIT_BUCKETS).map((name) => [name, RULE]),
-    ),
+    )),
   },
-}) as never
+})
 
 dbTest('a limiter reports hits counted by a DIFFERENT api instance', async () => {
   const prisma = new PrismaClient()
@@ -150,7 +151,11 @@ dbTest('/api/ops/health is wired to the shared counters, not to the process', as
       await replicaA.check(SHARED_BUCKET, RULE, 'ip:198.51.100.59')
     }
 
-    const health = await getOpsHealth(prisma, organizationId, replicaB, configWithRules())
+    const reader = {
+      snapshot: replicaB.snapshot.bind(replicaB),
+      windowSummary: replicaB.windowSummary.bind(replicaB),
+    } satisfies OpsHealthRateLimiter
+    const health = await getOpsHealth(prisma, organizationId, reader, configWithRules())
 
     assert.equal(health.rateLimit.deploymentWide.available, true)
     assert.equal(health.rateLimit.deploymentWide.source, 'rate_limit_buckets')
