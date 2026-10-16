@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { WorkflowRunStatus } from '@nessie/schemas'
+import type { WorkflowRunRecord } from '@nessie/client-core'
 
 // Run this file in its own local UI process: the query observer must first load
 // after browser globals exist so its real foreground interval is exercised.
@@ -40,7 +41,12 @@ test('active workflow pages refresh one bounded read, pause with their layer and
       calls.push(`${init?.method} ${url.pathname}`)
       if (url.pathname.endsWith('/run')) {
         status = 'pending'
-        return new Response(JSON.stringify({ data: { id: 'run', installationId: ids[0], status } }))
+        const run: WorkflowRunRecord = {
+          id: '76000000-0000-4000-8000-000000000001', installationId: ids[0], organizationId: org, status,
+          input: {}, output: null, startedByActorId: 'fixture-subject', startedByActorType: 'user',
+          createdAt: at, updatedAt: at,
+        }
+        return new Response(JSON.stringify({ data: run }))
       }
       assert.equal(url.pathname, '/api/workflow-installations', 'no per-row history or unrelated read')
       assert.equal(url.searchParams.get('channelId'), channel)
