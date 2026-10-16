@@ -196,11 +196,20 @@ do not claim universal zero-body database work or invent substitute titles.
   path that reintroduces prohibited values.
 - [ ] Preserve fresh /me validation, selected-team generations, late-write fences,
   mutation fencing, age/size limits, denial clearing and transient-error recovery.
+- [ ] Clear refused canonical and derived display families synchronously,
+  including disk snapshots while a mutation is pending; an immediate reload
+  must not restore data whose refusal is already known.
+- [ ] Write no snapshot for 1,000 unrelated query events or unchanged eligible
+  projections; preserve bounded renewal after the prior receipt ages.
 - [ ] Test all Channels summary keys against the saved-read contract and verify
   restoration before held network reads finish.
 - [ ] Inspect board/default-board prewarming and start independent reads together
   where measurable, preserving sprint/board entitlement dependencies.
 - [ ] Keep project/board paging, links and destination-specific placeholders sound.
+- [ ] Preserve saved board cards through an explicit product-only display
+  record: title/id navigation may restore, while body, arbitrary fields, external
+  payloads, people and permission fields remain live. Drag/edit require live facts;
+  filters must handle unknown metadata without inventing assignments or grants.
 - [ ] Add a narrow metadata snapshot only where the reviewed disclosure contract
   permits; do not broaden persistence merely to make a reload look faster.
 - [ ] Run saved-read lifecycle tests and headless directory/board/team-switch flows.
