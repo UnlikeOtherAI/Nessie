@@ -35,7 +35,7 @@ import {
   acquireAgentToolPolicyLock,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 export { activateLocalInferenceBinding }
 
@@ -326,7 +326,6 @@ export const updateAgentRecord = async (
         toolPolicy: toolPolicy ?? undefined,
       },
       include: {
-        ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
         bindings: {
           orderBy: { createdAt: 'asc' },
           select: { channelId: true },
@@ -414,7 +413,6 @@ export const updateAgentAvatar = async (
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
     },
     include: {
-      ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
       bindings: {
         orderBy: { createdAt: 'asc' },
         select: { channelId: true },

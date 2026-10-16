@@ -42,7 +42,10 @@ const prisma = (input: {
       findFirst: async () => ({ id: 'selected-team', externalOrgId: input.externalOrgId ?? null,
         externalTeamId: input.externalTeamId ?? null,
         project: { organization: { externalOrgId: input.externalOrgId ?? null } } }),
-      findMany: async () => [{ id: 'selected-team' }],
+      findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
+        input.externalTeamId && where.externalTeamId.in.includes(input.externalTeamId)
+          ? [{ id: 'selected-team' }]
+          : [],
     },
     project: { count: async (args: { where: unknown }) => { projectWhere.push(args.where); return 1 } },
     projectMember: { count: async () => input.projectMembers ?? 0 },
@@ -67,7 +70,7 @@ test('local board authority checks active membership rather than caller role fla
     organizationId: 'org', userId: 'admin', projectId: 'project', teamId: 'selected-team',
     entitlementDeps: { uoaConfigured: false },
   }), false)
-  assert.equal(fixture.projectWhere.length, 0)
+  assert.equal(fixture.projectWhere.length, 1)
 
   const admin = prisma({ localMember: { role: 'owner', deactivatedAt: null }, projectMembers: 0 })
   assert.equal(await canMemberEditProjectBoards(admin.db, {

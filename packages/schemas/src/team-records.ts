@@ -23,6 +23,8 @@ import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
 import { RunCreditLimitSchema } from './jobs.js'
 
+export const ChannelDefaultTitleKindSchema = z.enum(['direct_message', 'group_conversation'])
+
 /**
  * Records the API returns for channels, agents, and triggers.
  *
@@ -60,7 +62,7 @@ export const ChannelRecordSchema = z.object({
    * A localized candidate title supplied by Nessie at creation. Absent/null
    * means preserve and render `label` as a user-authored or legacy title.
    */
-  defaultTitleKind: z.enum(['direct_message', 'group_conversation']).nullable().optional(),
+  defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().optional(),
   /** Clients owns navigation for this internal activity room. */
   clientsEndpointId: z.string().uuid().optional(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),

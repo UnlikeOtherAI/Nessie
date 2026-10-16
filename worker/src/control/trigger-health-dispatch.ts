@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
-import { installHooksFor } from '@nessie/team-admin'
+import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { installHooksFor, listNotificationOrganizationAdmins,
+  type NotificationRecipientDeps } from '@nessie/team-admin'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -27,7 +29,8 @@ import {
  */
 
 export type TriggerHealthDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'user' | 'userAlert'>
+  Pick<PrismaClient, 'agentTrigger' | 'organization' | 'organizationMember' | 'organizationPrincipal'
+    | 'productAccountLink' | 'team' | 'teamMember' | 'user' | 'userAlert'>
 
 export type TriggerHealthDispatchDeps = {
   prisma: TriggerHealthDispatchPrisma
@@ -36,6 +39,7 @@ export type TriggerHealthDispatchDeps = {
   senders?: PushSenders
   now?: () => Date
   retryDelayMs?: (completedAttempt: number) => number
+  notificationRoster?: NotificationRecipientDeps
 }
 
 type TriggerContext = {
@@ -125,30 +129,21 @@ const loadTriggerContext = async (
 const resolveRecipientUserIds = async (
   prisma: TriggerHealthDispatchPrisma,
   context: TriggerContext,
+  notificationRoster: NotificationRecipientDeps,
 ): Promise<string[]> => {
   if (context.agentVisibility === 'private') {
     const ownerUserId = context.agentOwnerUserId ?? context.ownerUserId
     if (!ownerUserId) return []
-    const owner = await prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: context.organizationId,
-        userId: ownerUserId,
-      },
-      select: { userId: true },
+    const owner = await resolveLiveEntitlementDecision(prisma, {
+      allowStoredIdentity: true,
+      organizationId: context.organizationId,
+      userId: ownerUserId,
     })
-    return owner ? [owner.userId] : []
+    if (owner.status === 'unavailable') throw new Error('UOA unavailable for private trigger owner')
+    return owner.status === 'allowed' ? [ownerUserId] : []
   }
 
-  const members = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: context.organizationId,
-      deactivatedAt: null,
-      role: { in: ['owner', 'admin'] },
-    },
-    select: { userId: true },
-  })
-  return [...new Set(members.map((member) => member.userId))]
+  return listNotificationOrganizationAdmins(prisma, { organizationId: context.organizationId }, notificationRoster)
 }
 
 /**
@@ -163,6 +158,7 @@ const resolveRecipients = async (
   prisma: TriggerHealthDispatchPrisma,
   triggerId: string,
   context: TriggerContext,
+  notificationRoster: NotificationRecipientDeps,
 ): Promise<Recipients> => {
   const hook = context.internalEvent ? installHooksFor(context.internalEvent.eventName).healthRecipients : undefined
   if (hook && context.internalEvent) {
@@ -172,7 +168,8 @@ const resolveRecipients = async (
       id: triggerId, organizationId: context.organizationId, scopeRef: context.internalEvent.scopeRef,
     })
   }
-  return { userIds: await resolveRecipientUserIds(prisma, context), commsEndpointId: null, path: TRIGGERS_PATH }
+  return { userIds: await resolveRecipientUserIds(prisma, context, notificationRoster),
+    commsEndpointId: null, path: TRIGGERS_PATH }
 }
 
 const buildAlertPayload = (
@@ -209,7 +206,7 @@ export const handleTriggerHealthAlert = async (
     return summary
   }
 
-  const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context)
+  const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context, deps.notificationRoster ?? {})
   const recipientIds = [...new Set(recipients.userIds)]
   if (recipientIds.length === 0) {
     return summary

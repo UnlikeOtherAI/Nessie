@@ -64,7 +64,9 @@ export const listLiveTeamPeopleWithNames = async (
   }
   // The organization and team bindings were validated together above; neither
   // a legacy unbound container nor a partial team binding enables local mode.
-  if (!team.externalTeamId) throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI team binding.')
+  if (!externalOrgId || !team.externalTeamId) {
+    throw new UoaRosterIdentityError('The selected team has no complete UnlikeOtherAI binding.')
+  }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
   const uoaIdentity = input.uoaIdentity ?? (input.userId
     ? await resolveStoredUoaSessionIdentity(prisma, {

@@ -5,7 +5,8 @@ import test from 'node:test'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { listLiveTeamPeopleWithNames } from '../src/live-team-people.js'
-import { UoaRosterIdentityError, UoaRosterUnavailableError, type UoaRosterDeps } from '../src/uoa-org-request.js'
+import { UoaRosterIdentityError } from '../src/uoa-org-roster.js'
+import { UoaRosterUnavailableError, type UoaRosterDeps } from '../src/uoa-org-request.js'
 import type { LiveTeamPeoplePrisma } from '../src/live-team-people.js'
 
 const key = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey

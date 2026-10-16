@@ -5,6 +5,7 @@ import type {
   CommsEndpointAgentCandidates,
   CommsEndpointAgents,
 } from '@nessie/schemas'
+import { AgentVisibilitySchema } from '@nessie/schemas'
 
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
 import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
@@ -252,7 +253,7 @@ export const listCommsEndpointAgents = async (
   const agents = await Promise.all(rows.map(async (row) => ({
     agentId: row.agentId,
     name: row.agent.name,
-    visibility: row.agent.visibility,
+    visibility: AgentVisibilitySchema.parse(row.agent.visibility),
     mode: row.mode,
     questionChannelId: row.questionChannelId,
     questionToolPolicy: normalizeToolPolicy(row.agent.toolPolicy).clients_ask === false ? 'disabled' as const
@@ -308,7 +309,9 @@ export const listCommsEndpointAgentCandidates = async (
     orderBy: [{ name: 'asc' }, { id: 'asc' }],
     select: { id: true, name: true, visibility: true },
   })
-  return { agents: agents.map((agent) => ({ agentId: agent.id, name: agent.name, visibility: agent.visibility })) }
+  return { agents: agents.map((agent) => ({
+    agentId: agent.id, name: agent.name, visibility: AgentVisibilitySchema.parse(agent.visibility),
+  })) }
 }
 
 /**
