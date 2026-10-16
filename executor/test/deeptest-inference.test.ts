@@ -117,6 +117,14 @@ test('changed or remote models fail closed, without switching engines', async ()
   stream: async function* () { throw new Error('must not generate') } })
   assert.deepEqual(await remote.models(), [])
   await assert.rejects(remote.chat(chat(), new AbortController().signal), /MODEL_CHANGED/u)
+  const longModel = createDeepTestLocalBackend('openai', {
+    observe: async () => [{ name: '界'.repeat(200), manifestDigest: 'a'.repeat(64), capabilities: ['completion'],
+      numCtxCap: 8192, remoteHost: null, remoteModel: null, sizeBytes: null }],
+    stream: async function* () { throw new Error('uncallable names cannot be advertised') },
+  })
+  assert.deepEqual(await longModel.models(), [])
+  assert.equal(chat({ model_id: `openai:${'a'.repeat(512)}` }).model_id.length, 519)
+  assert.throws(() => chat({ model_id: `openai:${'a'.repeat(513)}` }), /REQUEST_INVALID/u)
 })
 
 test('owner grants are independent, configuration-pinned and removed when a pairing is forgotten', { skip: WINDOWS_STATE_HELPER_SKIP }, async () => {

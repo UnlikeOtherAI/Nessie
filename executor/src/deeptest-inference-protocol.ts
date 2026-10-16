@@ -57,7 +57,7 @@ export const parseDeepTestInferenceRequest = (input: unknown): DeepTestInference
   if (Object.keys(input).some((key) => !allowed.includes(key))) return invalid()
   if (input.operation === 'hello' || input.operation === 'inference.models') return input as DeepTestInferenceRequest
   if (input.operation !== 'inference.chat'
-    || typeof input.model_id !== 'string' || !/^(ollama|openai|codex|claude):[A-Za-z0-9_-]{1,300}$/u.test(input.model_id)
+    || typeof input.model_id !== 'string' || !/^(ollama|openai|codex|claude):[A-Za-z0-9_-]{1,512}$/u.test(input.model_id)
     || typeof input.model_digest !== 'string' || !/^[a-f0-9]{64}$/u.test(input.model_digest)
     || input.context_length !== undefined && !number(input.context_length)
     || input.max_output_tokens !== undefined && !number(input.max_output_tokens)

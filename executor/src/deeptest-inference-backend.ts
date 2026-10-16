@@ -16,7 +16,8 @@ export type DeepTestInferenceBackend = {
 
 export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend: LocalInferenceBackend): DeepTestInferenceBackend => {
   const eligible = async () => (await backend.observe()).filter((model) =>
-    isStructurallyLocalOllamaModel(model) && model.capabilities.includes('completion'))
+    isStructurallyLocalOllamaModel(model) && model.capabilities.includes('completion')
+    && Buffer.byteLength(model.name, 'utf8') <= 384)
   const models = async () => (await eligible()).map((model) => ({
     id: inferenceModelId(engine, model.name), label: model.name, engine,
     model_digest: model.manifestDigest, context_length: model.numCtxCap,
