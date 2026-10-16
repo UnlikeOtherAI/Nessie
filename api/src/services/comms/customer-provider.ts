@@ -1,6 +1,6 @@
 import type { CustomerImportProvider } from './customer-import/provider.js'
 import type {
-  CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleSummary,
+  CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleStages, CommsLifecycleSummary,
 } from '@nessie/schemas'
 
 /**
@@ -25,6 +25,8 @@ export type CustomerProvider = {
   list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
   get(recordId: string): Promise<CommsCustomerSummary | null>
   create(input: { displayName: string; email?: string }): Promise<CommsCustomerSummary>
+  /** Live visible stage definitions, without reading or counting customer records. */
+  lifecycleStages(): Promise<CommsLifecycleStages>
   /**
    * Customers per lifecycle stage, in the CRM's own stage order and including
    * empty stages. A CRM that cannot count by stage throws `UNAVAILABLE`
