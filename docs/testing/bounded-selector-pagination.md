@@ -164,6 +164,12 @@ uses the actual page-key factory and React Query, recording current serialized
 filter permutations and a sorted control; it does not claim those permutations
 occur at a particular frequency in current screens. Neither driver adopts a
 cursor migration or canonicalization automatically.
+The driver saves raw proof before deleting its completed synthetic owner by
+its allocated IDs. Cleanup verifies anchor ownership and refuses pending or
+processing fixture work; it never removes a live startup reconciliation.
+`api/test/contact-depth-fixture-cleanup-db.test.ts` checks real PostgreSQL
+cascades, idempotence, mismatched anchors, live-work refusal and an unrelated
+owner's retained contact/identity and project/team rows.
 
 At `2cf50c0e7` on Maxis, the Contacts driver completed 30 samples per
 scale/sort/depth after five warmups. Both depths aggregate all 1,000/10,000
