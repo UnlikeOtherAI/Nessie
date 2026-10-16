@@ -29,6 +29,15 @@ The GeoJS scenarios retain the actual request start/end, abort/failure state
 and language at readiness separately from whole-page readiness. This isolates
 the existing country wait from script/auth work and the late-choice interaction;
 old failed fixture runs remain failures and are not used as accepted timings.
+`geojs-control.js` supplies a separate bounded production control: pending,
+stored and supported interface choices must skip GeoJS; unsupported interfaces
+exercise actual success, rejection and the existing 1,500 ms AbortSignal.
+It checks the first controlled picker/title and native locale publication,
+retains every observed choice, exact expected failures and preference-cookie
+behavior, and reads expected copy from the named product's Git catalog.
+It does not introduce a pending UI, save a country result or alter selection.
+Its DOM observation is not a paint timestamp. A preserved-artifact run is
+pre-final correctness/country-wait evidence, not final startup latency.
 
 Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
 Dialog/Skeleton while the single shared TaskDialog import resolves. Description
@@ -159,6 +168,13 @@ served entry asset SHA256 values before and after, and retain that provenance:
 
 ```powershell
 node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --build-manifest ABSOLUTE_BUILD_DIRECTORY/bundle.json --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
+```
+
+The separate country control runs six cases at both widths. It accepts
+`--case stored` or `--viewport desktop` for a narrow calibration:
+
+```powershell
+node admin/e2e/interface-performance/scenarios/perf-01/geojs-control.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --build-manifest ABSOLUTE_BUILD_DIRECTORY/bundle.json --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/geojs-control
 ```
 
 Warm typing profiling loads each 1/5/20-page history once per baseline/candidate
