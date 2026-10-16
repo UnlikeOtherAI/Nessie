@@ -114,22 +114,27 @@ databaseTest('bounded Threads pages match an independent exhaustive disclosure o
     rootMessageId: row.rootMessageId, userId: fixture.input.userId,
     lastReadAt: new Date(row.latestReply.createdAt), lastReadMessageId: row.latestReply.id,
   } })
+  const readReference = await exhaustiveThreadActivity(prisma, fixture.input)
   for (const unreadOnly of [false, true]) {
     const input = { ...fixture.input, unreadOnly }
-    assert.deepEqual(comparable(await listThreadActivity(prisma, input)),
-      comparable(await exhaustiveThreadActivity(prisma, input)))
+    const expected = { ...readReference, data: { ...readReference.data,
+      items: readReference.data.items.filter((item) => !unreadOnly || item.unread),
+    } }
+    assert.deepEqual(comparable(await listThreadActivity(prisma, input)), comparable(expected))
   }
   assert.equal((await summarizeUnreadDirectMessages(prisma, fixture.input)).unreadTotal,
     await exhaustiveDirectMessageCount(prisma, fixture.input))
   await prisma.channelMember.updateMany({ where: { userId: fixture.input.userId,
     channelId: { in: fixture.channels.map((channel) => channel.id) } }, data: { muted: true } })
   assert.deepEqual(comparable(await listThreadActivity(prisma, fixture.input)),
-    comparable(await exhaustiveThreadActivity(prisma, fixture.input)))
+    comparable(readReference))
   await prisma.messageThreadFollow.delete({ where: { rootMessageId_userId: {
     rootMessageId: row.rootMessageId, userId: fixture.input.userId,
   } } })
-  assert.deepEqual(comparable(await listThreadActivity(prisma, fixture.input)),
-    comparable(await exhaustiveThreadActivity(prisma, fixture.input)))
+  const remaining = readReference.data.items.filter((item) => item.rootMessageId !== row.rootMessageId)
+  assert.deepEqual(comparable(await listThreadActivity(prisma, fixture.input)), comparable({ ...readReference,
+    data: { items: remaining, unreadTotal: remaining.filter((item) => item.unread).length },
+  }))
   assert.equal((await listThreadActivity(prisma, { ...fixture.input, teamId: fixture.teams[1]!.id }))
     .data.items.every((item) => fixture.channels.slice(2).some((channel) => channel.id === item.channelId)), true)
 })
