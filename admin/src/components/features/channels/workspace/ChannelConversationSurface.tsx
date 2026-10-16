@@ -350,7 +350,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     avatarAttachmentId: me.user.avatarAttachmentId,
                     avatarUrl: me.user.avatarUrl,
                   }}
-                  meDisplayName={me.user.displayName ?? t('common:unknownUser')}
+                  meDisplayName={me.user.displayName ?? t('unknownUser', { ns: 'common' })}
                   meUserId={me.user.id}
                   optimisticMessages={composer.optimisticMessages}
                   pendingMessages={pendingMessages}

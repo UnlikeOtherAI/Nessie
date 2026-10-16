@@ -64,7 +64,7 @@ export const ThreadInboxCard = ({
     directMessage: t('child.info.directMessage'),
     groupConversation: t('child.info.groupConversation'),
   }
-  const currentUserDisplayName = currentUser.displayName ?? t('agents:ownership.unnamedMember')
+  const currentUserDisplayName = currentUser.displayName ?? t('ownership.unnamedMember', { ns: 'agents' })
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
