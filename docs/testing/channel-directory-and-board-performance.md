@@ -151,9 +151,11 @@ availability during an observed index-build lock. `browser.js` starts this workt
 API/admin on 6024/6025, validates health and Vite HMR, then uses admitted local
 sessions to open Channels, a channel, the board List view and an epic's dialog
 at 1280 and 390 px, including one constrained CPU/network interaction case.
-That case boots the Vite source graph before applying 4x CPU, 80 ms latency
-and 200 kB/s download constraints; it is not cold-start evidence. The earlier
-cold Vite attempt timed out before its doorway and remains preserved.
+That case boots the Vite source graph unthrottled before each full-page
+navigation, then applies 4x CPU, 80 ms latency and 200 kB/s download constraints
+to the channel and board/epic interactions. It is not cold-start evidence.
+The earlier cold Vite attempts timed out at channel boot and board boot and
+remain preserved, including the completed channel interaction in the latter.
 It rejects an
 existing server. Both executables assert the allocated database name before
 writing a fixture; neither is invoked by CI.

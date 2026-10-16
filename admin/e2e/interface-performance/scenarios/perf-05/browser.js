@@ -83,6 +83,14 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
           const ledger = new RequestLedger()
           const detach = ledger.attach(page)
           const constrained = count === 50 && role === 'member' && viewport === 'phone'
+          const cdp = constrained ? await page.context().newCDPSession(page) : null
+          const constrain = async (enabled) => {
+            if (!cdp) return
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: enabled ? 4 : 1 })
+            await cdp.send('Network.enable')
+            await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: enabled ? 80 : 0,
+              downloadThroughput: enabled ? 200_000 : -1, uploadThroughput: enabled ? 93_750 : -1 })
+          }
           report.activeCell = { cards: count, role, viewport, stage: 'source-boot' }
           try {
             await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
@@ -91,22 +99,20 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             await channelDoor.waitFor()
             // Vite's source dependency graph is not a production cold bundle.
             // Constrain the owning interactions after that graph has booted.
-            if (constrained) {
-              const cdp = await page.context().newCDPSession(page)
-              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-              await cdp.send('Network.enable')
-              await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80,
-                downloadThroughput: 200_000, uploadThroughput: 93_750 })
-            }
+            await constrain(true)
             report.activeCell.stage = 'channel-board-epic-interactions'
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channels.png`) })
             await channelDoor.click()
             await page.getByText('Performance channel question', { exact: true }).waitFor()
             await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channel.png`) })
+            await constrain(false)
+            report.activeCell.stage = 'board-source-boot'
             await page.goto(`${ADMIN_URL}/projects/${s.projectId}/board?board=${s.board.id}&view=list`,
               { waitUntil: 'domcontentloaded' })
             await page.locator('[data-board-list]').waitFor()
+            await constrain(true)
+            report.activeCell.stage = 'board-epic-interactions'
             await page.getByText('Visible performance epic', { exact: true }).filter({ visible: true }).first().waitFor()
             await page.getByText(visibleCard.title, { exact: true }).filter({ visible: true }).first().waitFor()
             assert.equal(await page.getByText('Performance card 2', { exact: true }).count(), 0, 'restricted run title is absent')
@@ -120,11 +126,12 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             await detach()
             report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
               cacheCondition: 'fresh-browser-context', truncated: read.truncated,
-              profile: constrained ? 'constrained-4x-80ms-200kBps-after-unthrottled-source-boot' : 'standard',
+              profile: constrained ? 'constrained-4x-80ms-200kBps-owning-interactions' : 'standard',
+              sourceBoot: 'unthrottled-before-each-full-page-navigation',
               requests: ledger.summary(), screenshotsInspected: false })
             delete report.activeCell
           } catch (error) {
-            report.failure = { message: error.message, cell: report.activeCell }
+            report.failure = { message: error.message, cell: report.activeCell, requests: ledger.summary() }
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-failure.png`) }).catch(() => {})
             throw error
           } finally { await context.close() }
