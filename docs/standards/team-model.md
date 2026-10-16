@@ -163,8 +163,7 @@ The organisation-wide toggle is Nessie's own and applies only to unbound local
 installs. UOA-bound teams require an exact verified `Team.externalTeamId`;
 legacy flags and local membership rows grant no access or display claim, and
 the UOA creation relay refuses the option. Missing or mismatched bindings fail
-closed. The resumable verification and operator migration are in the [bound
-organization-wide team migration](../plans/2026-10-16-bound-organization-wide-team-migration.md).
+closed. See the [resumable bound organization-wide team migration](../plans/2026-10-16-bound-organization-wide-team-migration.md).
 
 For an unbound local organisation, the organisation-wide toggle is Nessie's
 own and its members are projected into `TeamMember`/`ProjectMember` rows using
