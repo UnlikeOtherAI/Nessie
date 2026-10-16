@@ -13,6 +13,7 @@ import {
   useCommsStageCounts, useCommsTeamOpenCounts,
 } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
+import { retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
@@ -79,15 +80,16 @@ export const CommsSidebarNav = () => {
   const stagesListed = inboxLifecycleExpanded && accounts.length > 0
   const inboxLifecycle = useCommsStages('', stagesListed)
   const inboxStageList = inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
-  const stageCounts = useCommsStageCounts('', Boolean(inboxStageList?.length))
+  const stageCounts = useCommsStageCounts('', stagesListed && Boolean(inboxStageList?.length))
   const openInStage = new Map(stageCounts.data?.state === 'ready'
     ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
   const stageState = (query: ReturnType<typeof useCommsStages>, enabled: boolean):
-  Exclude<SidebarMenuChildren, { status: 'ready' }> | undefined => {
+  (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean }) | undefined => {
     if (!enabled) return undefined
-    if (query.isError || query.data?.state === 'unavailable') return {
+    if (query.isError) return {
       status: 'error', message: comms('dashboard.lifecycle.error'), retryLabel: comms('dashboard.lifecycle.retry'),
       onRetry: () => { void query.refetch() },
+      retainRows: query.data?.state === 'ready' && retainCommsReadAfterError(query),
     }
     return query.isPending ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
   }
@@ -107,7 +109,7 @@ export const CommsSidebarNav = () => {
           inboxStages: inboxStageList
             ? { stages: inboxStageList.map((stage) => ({ ...stage, count: openInStage.get(stage.key) })) }
             : null,
-          inboxStageDoorway: !inboxLifecycle.data || inboxLifecycle.data.state === 'unavailable',
+          inboxStageDoorway: !inboxLifecycle.data,
           inboxStageState: stageState(inboxLifecycle, stagesListed),
           recordsStageState: stageState(recordStages, recordsExpanded),
           lifecycle: recordStages.data?.state === 'ready'

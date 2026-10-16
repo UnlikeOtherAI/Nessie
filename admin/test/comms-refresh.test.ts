@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
+import { QueryClient } from '@tanstack/react-query'
 import { retainCommsReadAfterError } from '../src/facades/comms/refresh'
+import { fetchCommsStages } from '../src/facades/comms/overview'
+import { customerCommsKeys } from '../src/facades/comms/keys'
 
 test('only transient refresh failures preserve the same query rows', () => {
   const rows = { data: [], isError: true }
@@ -14,4 +17,33 @@ test('only transient refresh failures preserve the same query rows', () => {
   }
   assert.equal(retainCommsReadAfterError({ ...rows, data: undefined, error: new TypeError('Network error') }), false)
   assert.equal(retainCommsReadAfterError({ ...rows, isError: false, error: null }), false)
+})
+
+test('provider unavailable keeps the last stage result; removed configuration replaces it', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: 0 } } })
+  const ready = { state: 'ready', provider: 'hubspot', teamId: '00000000-0000-4000-8000-000000000001',
+    stages: [{ key: 'lead', label: 'Lead' }] }
+  let payload: unknown = ready
+  let failure: Error | null = null
+  const api = { get: async () => {
+    if (failure) throw failure
+    return payload
+  } } as Parameters<typeof fetchCommsStages>[0]
+  const queryKey = customerCommsKeys.stages('', 'current-person:current-team')
+  const read = () => client.fetchQuery({ queryKey, queryFn: () => fetchCommsStages(api, '') })
+  try {
+    await read()
+    payload = { state: 'unavailable', provider: 'hubspot' }
+    await assert.rejects(read(), /CRM_STAGE_METADATA_UNAVAILABLE/)
+    assert.deepEqual(client.getQueryData(queryKey), ready)
+    failure = new ApiClientError('Unavailable', undefined, 503)
+    await assert.rejects(read())
+    assert.deepEqual(client.getQueryData(queryKey), ready)
+    failure = null
+    payload = { state: 'not_configured' }
+    assert.deepEqual(await read(), payload)
+    assert.deepEqual(client.getQueryData(queryKey), payload)
+    payload = { state: 'needs_team' }
+    assert.deepEqual(await read(), payload)
+  } finally { client.clear() }
 })

@@ -18,7 +18,7 @@ import type { ContactServiceDeps } from './contacts/deps.js'
 import type { CommsStagesReader } from './overview-lifecycle.js'
 
 type ListResult = { state: 'ready'; value: CommsConversationListResponse }
-  | { state: 'not_found' | 'invalid_cursor' | 'crm_unavailable' }
+  | { state: 'not_found' } | { state: 'invalid_cursor' } | { state: 'crm_unavailable' }
 
 /** A grant on every stream is required to handle the conversation. */
 const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>

@@ -87,6 +87,15 @@ export type ClientsMenuInboxStages = {
   stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
 
+type ClientsMenuStageState = Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean }
+
+/** Shared notes can sit beside existing rows when only their refresh failed. */
+const stageChildren = (id: string, items: SidebarMenuItem[], state?: ClientsMenuStageState): SidebarMenuChildren =>
+  state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
+    id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
+    action: { label: state.retryLabel, onPress: state.onRetry },
+  }] } : state ?? { status: 'ready', items }
+
 const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={stage} />
 
 export type ClientsMenuInput = {
@@ -109,8 +118,8 @@ export type ClientsMenuInput = {
   inboxStages?: ClientsMenuInboxStages | null
   /** Keep the disclosure reachable before its first read, including when folded. */
   inboxStageDoorway?: boolean
-  inboxStageState?: Exclude<SidebarMenuChildren, { status: 'ready' }> | undefined
-  recordsStageState?: Exclude<SidebarMenuChildren, { status: 'ready' }> | undefined
+  inboxStageState?: ClientsMenuStageState | undefined
+  recordsStageState?: ClientsMenuStageState | undefined
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   /** The team's lists, oldest first; absent until the read lands. */
@@ -213,9 +222,9 @@ export const buildClientsMenuModel = ({
     ? [{
         id: INBOX_LIFECYCLE_EXPANSION_ID, kind: 'fold', label: t.comms('navigation.lifecycle'),
         indentChildren: true, startsOpen: true,
-        children: inboxStageState ?? { status: 'ready', items: (inboxStages?.stages ?? []).map((stage) =>
+        children: stageChildren('inbox-stages', (inboxStages?.stages ?? []).map((stage) =>
           queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
-            stage.count)) },
+            stage.count)), inboxStageState),
       }]
     : []
 
@@ -311,12 +320,12 @@ export const buildClientsMenuModel = ({
       ...contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
       expansion: { id: RECORDS_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
         labels: { expand: t.comms('menu.expandRecords'), collapse: t.comms('menu.collapseRecords') } },
-      children: recordsStageState ?? { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
+      children: stageChildren('record-stages', (lifecycle?.stages ?? []).map((stage) => ({
         ...contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
           { stage: stage.key, team: lifecycle!.teamId, view: 'all' },
           stage.count === undefined ? undefined : { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
         leading: stageMark(stage),
-      })) },
+      })), recordsStageState),
     },
     // The team's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.

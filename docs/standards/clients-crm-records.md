@@ -289,4 +289,7 @@ Inbox list contact/stage enrichment runs beside independent database reads;
 selected-stage filtering still waits for the CRM's visible matching contacts,
 and delivery status still waits for the latest-message read. A normal background
 refresh keeps current rows; a transient refresh failure retains those rows with
-Retry. An access refusal does not retain them.
+Retry. A provider's typed `unavailable` answer is a failed stage read, so it
+does not overwrite the query's last valid definitions. Removed configuration
+or a team-choice requirement replaces old choices. An access refusal hides
+old choices in every consumer, including dropdowns.

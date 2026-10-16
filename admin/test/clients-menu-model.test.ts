@@ -102,6 +102,19 @@ test('stage pending and unavailable states use the shared menu status while othe
   assert.equal(named(rows(model, 'contacts'), 'contacts:all').to, '/comms/customers?view=all')
 })
 
+test('a transient stage refresh keeps links beside Retry, while a refusal replaces them', () => {
+  const input = { inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
+    lifecycle: { teamId: 'product', stages: [{ key: 'lead', label: 'Lead' }] } }
+  const error = { status: 'error' as const, message: 'Stages unavailable.', retryLabel: 'Retry', onRetry: () => undefined }
+  const retained = build({ ...input, inboxStageState: { ...error, retainRows: true },
+    recordsStageState: { ...error, retainRows: true } })
+  assert.ok(named(rows(retained, 'inbox'), 'inbox-stage:lead'))
+  assert.ok(named(rows(retained, 'contacts'), 'stage:lead'))
+  const denied = build({ ...input, inboxStageState: error, recordsStageState: error })
+  assert.equal(rows(denied, 'inbox').some((row) => row.id === 'inbox-stage:lead'), false)
+  assert.equal(rows(denied, 'contacts').some((row) => row.id === 'stage:lead'), false)
+})
+
 test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')
