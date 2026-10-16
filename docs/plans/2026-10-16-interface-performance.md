@@ -761,6 +761,20 @@ when required. Never infer that no installation exists from an incomplete page.
 Page channel Automations and resolve names only for displayed references instead
 of draining every workflow template. Keep every entitled option reachable.
 
+The follow-up source review also found that every displayed installation row
+calls useWorkflowInstallationRuns only to display the latest run's status and
+creation time. Reproduce this list-plus-N history fan-out at 25 visible rows.
+If the canonical installation/run read entitlements match, add the smallest
+shared last-run summary to the bounded installation projection, using the
+existing run status vocabulary and deterministic newest ordering. Select only
+the latest needed fields, not run inputs/outputs or whole histories. Reuse
+the current installation/list facade and controls; fetch history at its owning
+detail doorway. Keep run-start/completion/retry invalidation coherent, and
+do not add a new background query, controller or cache framework. Measure
+the database shape so an apparent HTTP saving does not hide full-history
+materialization. Report a concrete cost/authority reason if this small
+projection is not suitable.
+
 Inspect facades/comms-saved-replies/hooks.ts, CommsSavedRepliesPage.tsx and
 SavedReplyPicker.tsx. Replace the eager drain of all 200-row space pages with
 incremental bounded selection using existing controls. Keep options beyond 200
@@ -824,6 +838,11 @@ Eval:
   cursor compatibility cases. Timing is supporting evidence, not an invented gain.
 - Local headless rendered flows and scoped server/schema regressions pass.
   Reuse existing backward-pagination tests; do not rewrite their semantics.
+- Channel Automations' owning list has zero per-row run-history requests before
+  interaction after an admitted summary change. Latest status/time/never-run
+  values match the entitled history for ties and empty histories; run-now and
+  subsequent run updates remain current. Real database evidence shows bounded
+  newest-run projection at 25 rows with long histories, and no input/output text.
 
 ## Final return prompt for PERF-00
 
@@ -900,6 +919,7 @@ the change is simple and introduces no material maintenance burden.
 | F36 | Other cursor formats and provider envelopes differ | PERF-09 | Retain intentional protocols/adapters; no generic rewrite | Planned decision |
 | F37 | Equivalent filter objects may create different serialized query keys | PERF-09 | Reproduce duplicate work; canonicalize only if cheap and useful | Planned |
 | F38 | Abandoned GET/page reads cannot pass an AbortSignal | PERF-07 | Measure; add small transport plumbing only if useful | Planned |
+| F39 | Channel Automations reads a run-history page per visible installation for one status/time | PERF-09 | Reproduce; adopt small entitled latest-run projection if coherent | Lead source review found useWorkflowInstallationRuns in every row; runtime count, authority equivalence, SQL shape and maintenance review pending |
 
 ## Integration and completion
 
