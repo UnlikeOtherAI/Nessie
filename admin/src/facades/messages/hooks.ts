@@ -9,6 +9,7 @@ import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
+import { reconcileThreadMessages, refreshThreadMessage, runThreadMessageMutation } from '../threads/message-updates'
 
 /** An agent @mentioned in a message that is not a member of the channel. */
 export interface PendingAgentInvite {
@@ -142,12 +143,12 @@ export const useUpdateMessage = (threadId?: string) => {
 
   return useMutation({
     mutationFn: (input: { messageId: string; content: string }) =>
-      apiClient.patch<ThreadMessageRecord>(
+      runThreadMessageMutation(queryClient, threadId ?? '', input.messageId, () => apiClient.patch<ThreadMessageRecord>(
         `/api/threads/${threadId}/messages/${input.messageId}`,
         { content: input.content },
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      )),
+    onSuccess: (_message, input) => {
+      if (threadId) void refreshThreadMessage(queryClient, apiClient, threadId, input.messageId)
     },
   })
 }
@@ -158,11 +159,11 @@ export const useDeleteMessage = (threadId?: string) => {
 
   return useMutation({
     mutationFn: (messageId: string) =>
-      apiClient.delete<ThreadMessageRecord>(
+      runThreadMessageMutation(queryClient, threadId ?? '', messageId, () => apiClient.delete<ThreadMessageRecord>(
         `/api/threads/${threadId}/messages/${messageId}`,
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      )),
+    onSuccess: (_message, messageId) => {
+      if (threadId) void refreshThreadMessage(queryClient, apiClient, threadId, messageId)
     },
   })
 }
@@ -173,12 +174,12 @@ export const useAddMessageReaction = (threadId?: string) => {
 
   return useMutation({
     mutationFn: (input: { emoji: string; messageId: string }) =>
-      apiClient.post<{ ok: boolean }>(
+      runThreadMessageMutation(queryClient, threadId ?? '', input.messageId, () => apiClient.post<{ ok: boolean }>(
         `/api/threads/${threadId}/messages/${input.messageId}/reactions`,
         { emoji: input.emoji },
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      )),
+    onSuccess: (_result, input) => {
+      if (threadId) void refreshThreadMessage(queryClient, apiClient, threadId, input.messageId)
     },
   })
 }
@@ -239,15 +240,17 @@ export const useShareRestrictedMessage = (threadId?: string) => {
       kind: 'message' | 'scope'
       duration: DisclosureDuration
     }) =>
-      apiClient.post<{ kind: string }>(
+      runThreadMessageMutation(queryClient, threadId ?? '', input.messageId, () => apiClient.post<{ kind: string }>(
         `/api/messages/${input.messageId}/disclosure-grants`,
         // A shared reply stays shared; only a standing rule carries a duration.
         input.kind === 'message'
           ? { expectedContent: input.expectedContent, kind: input.kind }
           : { duration: input.duration, kind: input.kind },
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      )),
+    onSuccess: (_result, input) => {
+      if (!threadId) return
+      if (input.kind === 'scope') reconcileThreadMessages(queryClient, threadId)
+      else void refreshThreadMessage(queryClient, apiClient, threadId, input.messageId)
     },
   })
 }

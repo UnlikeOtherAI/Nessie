@@ -8,8 +8,11 @@ Future search/filter persistence needs its own review.
 
 Saved menu records are shared, explicit product projections. Full DTOs and live
 authority are not weakened to accommodate disk snapshots. Agent menu records
-and agent-DM channel bindings let expanded conversation names restore before
-the canonical full reads answer. The bindings contain no human labels. The
+observe the shared compact directory Query directly; the visible menu applies
+its normal visibility filter inside the safe projection. This preserves source
+identity checks that prevent an old effect from reviving a refused read.
+Agent-DM channel bindings let expanded conversation names restore before
+the canonical reads answer. The bindings contain no human labels. The
 people directory, current organisation, teams and Personal Assistant state stay
 live. Project directory rows retain their names and normal destination links;
 their people and membership labels wait for the live response.

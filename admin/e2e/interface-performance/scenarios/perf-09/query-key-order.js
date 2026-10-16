@@ -16,12 +16,15 @@ assert.ok(!values.evidence.replaceAll('\\', '/').includes('/.worktrees/'), 'Evid
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim()
 const first = { teamId: 'selected-team', status: 'active', q: 'fixture' }
 const reordered = { q: 'fixture', status: 'active', teamId: 'selected-team' }
-const canonical = params => JSON.stringify(Object.fromEntries(Object.entries(params).sort(([a], [b]) => a.localeCompare(b))))
+const canonical = params => JSON.stringify(Object.fromEntries(Object.entries(params)
+  .sort(([a], [b]) => a.localeCompare(b))))
 const queryString = params => new URLSearchParams(params).toString()
 assert.equal(canonical(first), canonical(reordered))
 
 const experiment = async serialize => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } })
+  const client = new QueryClient({ defaultOptions: {
+    queries: { retry: false, staleTime: Infinity, gcTime: Infinity },
+  } })
   let reads = 0
   const read = async params => client.fetchQuery({
     queryKey: paginationKeys.page(['pagination-order-experiment'], serialize(params), undefined, 'forward', 25),

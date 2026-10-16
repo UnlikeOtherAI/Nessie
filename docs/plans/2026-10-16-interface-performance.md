@@ -931,7 +931,7 @@ not create or merge the PR; the orchestrator owns final delivery.
 ## Complete finding ledger
 
 The [finding ledger](2026-10-16-interface-performance/findings.md) records all
-40 findings, their owning tickets, adoption decisions and remaining evidence.
+41 findings, their owning tickets, adoption decisions and remaining evidence.
 It is part of this plan and must be audited before final acceptance.
 
 ## Integration and completion

@@ -1,4 +1,5 @@
 import { channels, createReadCacheFixtures, ids } from '../read-cache/fixtures.mjs'
+import { AgentDirectoryRecordSchema } from '@nessie/schemas'
 
 const uuid = (n) => `77777777-7777-4777-8777-${String(n).padStart(12, '0')}`
 const at = new Date(Date.now() - 60_000).toISOString()
@@ -33,6 +34,7 @@ export const channelMenuFixture = (options) => {
     const url = new URL(route.request().url())
     const path = url.pathname
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/agents/directory') return json(AgentDirectoryRecordSchema.array().parse(agents))
     if (path === '/api/agents' || path === '/api/agents/all') return json(agents)
     if (path === '/api/channels') return json([...channels, ...rooms])
     if (path === '/api/favorites') return json([])

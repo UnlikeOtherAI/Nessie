@@ -51,7 +51,8 @@ export const createLatestIndexFixture = (prisma) => {
     const readerId = randomUUID()
     const viewer = (projectIds) => ({ baseEntitled: true, bypass: false, organizationRole: 'member',
       uoaMembershipVerified: false, userId: readerId, projectIds: new Set(projectIds), visibleAgentIds: new Set(),
-      team: { teamId: target.team.id, projectIds: new Set(target.projects.map(project => project.id)), agentIds: new Set() } })
+      team: { teamId: target.team.id, projectIds: new Set(target.projects.map(project => project.id)),
+        agentIds: new Set() } })
     const allProjects = target.projects.map(project => project.id)
     return { target, fixture: { targetPages: 10_000, independentOrganizations: 4,
       independentPages: 40_000, targetProjects: 20, revisionsPerNonfolderPage: 1 },

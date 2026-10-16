@@ -226,3 +226,8 @@ Proposed parent-owned wiring:
 No product UI, client cache, navigation provider or identity authority is added.
 The only shared contract is the evaluator scenario shape; product schemas stay
 with their existing domain owners.
+
+Standalone evaluation drivers use `.js` so the scenario module inventory never
+imports their command-line setup. The admin's existing ESM ESLint rules cover
+both `.js` drivers and `.mjs` browser modules; both keep the same length and
+unused-variable checks. Side-effect-free scenarios remain `.mjs`.

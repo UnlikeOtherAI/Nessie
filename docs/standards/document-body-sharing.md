@@ -40,11 +40,18 @@ consumed raw sources remain in the additive run sink; a release cannot authorize
 such a separate read.
 
 Finder and Project Docs use the required provider `listPageSummaries` read.
-It batches every version's source/basis facts and uses this same projection
+It batches every authority-carrying version's source/basis facts, omitting only
+versions whose two relation sets are both empty, and uses this same projection
 for a reader restricted to a published body. Only the exact published text
 needed for its caption is hydrated; body, storage reference and version comment
 are removed before the summary response. Full page/history and worker
 `listPages` reads retain their original body and integrity receipt contracts.
+For a reviewed release, the caption uses the same subject body whose current
+grant, publication, hashes, publisher and sources the canonical read just
+validated. It does not fetch that body earlier in the summary caption batch.
+The internal projection read returns that verified version only inside the
+knowledge package; the existing public prepared dispatch read still returns
+only its release receipt and preserves its final lock-time checks.
 See [Documents menu loading](../testing/document-menu-loading.md) for query and
 rendered-flow verification.
 

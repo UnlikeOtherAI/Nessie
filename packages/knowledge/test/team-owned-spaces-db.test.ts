@@ -89,7 +89,8 @@ dbTest('237 team-owned readable spaces page/count before selection across mixed 
   const capped = await list({ limit: 999 })
   assert.equal(capped.data.length, 200)
   assert.equal(capped.meta.total, 237)
-  assert.deepEqual((await list({ cursor: capped.meta.cursor!, limit: 200 })).data.map(row => row.id), expected.slice(200))
+  assert.deepEqual((await list({ cursor: capped.meta.cursor!, limit: 200 })).data.map(row => row.id),
+    expected.slice(200))
   const sibling = await list({ projectId: siblingId, limit: 200 })
   assert.deepEqual(sibling.data.map(row => row.id), expected.filter((_, index) => index % 2 === 1))
   assert.equal(sibling.meta.total, 118)

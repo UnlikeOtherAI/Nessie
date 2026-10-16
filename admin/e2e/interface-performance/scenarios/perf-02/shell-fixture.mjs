@@ -80,7 +80,8 @@ export const installShellFixture = async (context, { products = 1, news = 1,
       const limit = Number(url.searchParams.get('limit') ?? 25)
       const version = Number(url.searchParams.get('cursor') ?? news + 1)
       const backward = url.searchParams.get('direction') === 'backward'
-      const candidates = articles.filter((row) => backward ? row.publicationVersion > version : row.publicationVersion < version)
+      const candidates = articles.filter((row) => backward
+        ? row.publicationVersion > version : row.publicationVersion < version)
       const selected = backward ? candidates.slice(-limit) : candidates.slice(0, limit)
       const more = candidates.length > limit
       return json(selected, { hasMore: backward || more,
