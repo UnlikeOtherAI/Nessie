@@ -144,7 +144,7 @@ export const DesignerChat = ({
     <div className="flex h-full flex-col">
       {/* Header — the agent's own name and picture, resolved from the identity
           directory: this panel and the Agent Designer DM are one specialist. */}
-      <div className="flex items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
+      <div className="designer-chat-gutter flex items-center gap-2 border-b border-[color:var(--sep)] py-3">
         <AgentAvatar
           agent={designer}
           agentId={designer?.id ?? null}
@@ -179,7 +179,7 @@ export const DesignerChat = ({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-3" ref={scrollRef}>
+      <div className="designer-chat-gutter flex-1 overflow-y-auto py-3" ref={scrollRef}>
         <div className="grid gap-3">
           <div
             className={[
@@ -273,7 +273,7 @@ export const DesignerChat = ({
       </div>
 
       {/* Input */}
-      <div className="border-t border-[color:var(--sep)] p-3">
+      <div className="designer-chat-gutter border-t border-[color:var(--sep)] py-3">
         <form className="flex gap-2" onSubmit={handleSubmit}>
           <textarea
             ref={inputRef}

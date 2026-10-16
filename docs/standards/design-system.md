@@ -48,7 +48,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   Its selected Knowledge tree row uses a stronger grey fill so it remains
   visible against the white sidebar without an outline.
   The Agent Designer's black user-message bubble uses `--on-accent` for its
-  foreground so the message remains legible.
+  foreground, and the Markdown inside it inherits that foreground rather than
+  painting `--tx`, so the message remains legible. A designer conversation
+  centres its header, thread and composer on one 48rem measure
+  (`.designer-chat-gutter`) so a wide New agent screen does not pull the
+  person's bubble a screen-width from the Designer's.
 - **Classic (`nebula`) has a white page and panel surface**, dark content text
   and purple actions. Its original dark purple palette is scoped to navigation
   through the shared `--navigation-*` path. The Appearance swatch and hosted
