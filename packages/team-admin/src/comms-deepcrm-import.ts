@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { CommsCustomerImportPropertySchema, type CommsCustomerImportProperty } from '@nessie/schemas'
-import { projectCustomerFields } from './customer-fields.js'
-import { CustomerProviderError } from './customer-provider.js'
-import { deepCrmObject as object, deepCrmString as string, deepCrmToolPayload as payload } from './deepcrm-data.js'
-import { CustomerImportWriteError } from './customer-import/write-errors.js'
-import type { CustomerImportProvider, CustomerImportProperties } from './customer-import/provider.js'
+import { projectCustomerFields } from './comms-customer-fields.js'
+import { CustomerProviderError } from './comms-customer-provider.js'
+import { deepCrmObject as object, deepCrmString as string, deepCrmToolPayload as payload } from './comms-deepcrm-data.js'
+import { CustomerImportWriteError } from './comms-customer-import-write-errors.js'
+import type { CustomerImportProvider, CustomerImportProperties } from './comms-customer-import-provider.js'
 
 const supported = new Set(['text', 'personal_name', 'email', 'phone', 'number', 'date', 'datetime', 'boolean'])
 const definiteRefusals = new Set(['POLICY_DENIED', 'APPROVAL_REQUIRED', 'UNKNOWN_OBJECT_TYPE', 'UNKNOWN_ATTRIBUTE',
