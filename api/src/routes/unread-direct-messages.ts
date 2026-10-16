@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UnreadDirectMessagesResponseSchema } from '@nessie/schemas'
 
-import { createApiResponse } from '../lib/api.js'
+import { createApiResponse, parseOutput } from '../lib/api.js'
 import { listUnreadDirectMessages } from '../services/unread-direct-messages.js'
 import { summarizeUnreadDirectMessages } from '../services/unread-direct-message-summary.js'
 import { UnreadDirectMessageSummarySchema } from '@nessie/schemas'
@@ -18,7 +18,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Un
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
-    return createApiResponse(UnreadDirectMessageSummarySchema.parse(await summarizeUnreadDirectMessages(deps.prisma, {
+    return createApiResponse(parseOutput(UnreadDirectMessageSummarySchema, await summarizeUnreadDirectMessages(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,

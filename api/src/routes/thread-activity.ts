@@ -4,7 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import {
   ListThreadActivityQuerySchema, ThreadActivityResponseSchema, ThreadActivitySummarySchema,
 } from '../contracts/thread-activity.js'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput, parseOutput } from '../lib/api.js'
 import { listThreadActivity, summarizeThreadActivity } from '../services/thread-activity.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { MessageDisclosureReadAuthority } from '../services/message-disclosure-read-model.js'
@@ -18,7 +18,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: ThreadA
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
-    return createApiResponse(ThreadActivitySummarySchema.parse(await summarizeThreadActivity(deps.prisma, {
+    return createApiResponse(parseOutput(ThreadActivitySummarySchema, await summarizeThreadActivity(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -42,7 +42,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: ThreadA
       ...pagination,
       unreadOnly: unread === 'true' || unread === '1',
     })
-    return createApiResponse(ThreadActivityResponseSchema.parse({
+    return createApiResponse(parseOutput(ThreadActivityResponseSchema, {
       ...result.data,
       hasMore: result.meta.hasMore,
       nextCursor: result.meta.nextCursor ?? undefined,
