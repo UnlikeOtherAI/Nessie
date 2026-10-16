@@ -58,6 +58,7 @@ export const verifyBaselineDeployPreflightRefusals = async (input: {
   assert.equal((await client.query('SELECT team_id FROM projects WHERE id = $1', [anchorProjectId])).rows[0]
     .team_id, ownerTeamId,
   'ambiguous-anchor refusal does not rewrite the project-to-team association')
+  await client.query('UPDATE projects SET team_id = NULL WHERE id = $1', [anchorProjectId])
   await client.query('DELETE FROM teams WHERE id = ANY($1::uuid[])', [[anchorTeamId, ownerTeamId]])
   await client.query('DELETE FROM projects WHERE id = ANY($1::uuid[])', [[anchorProjectId, ownerProjectId]])
 }
