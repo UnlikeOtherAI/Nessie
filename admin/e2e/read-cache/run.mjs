@@ -64,6 +64,7 @@ try {
       assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
+      const restoredBranches = []
       for (const agent of agents) {
         for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
         const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
@@ -72,6 +73,9 @@ try {
         assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
           `${agent.name}'s five most recent ordinary titles retain order`)
         assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
+        restoredBranches.push({ agentId: agent.id, titles: positions.map((position) => titles[position]), positions })
+        await visible(page, `${agent.name} conversation 5`).scrollIntoViewIfNeeded()
+        await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
       }
       for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
         `/api/agents/${agent.id}/conversation-summaries`)]) {
@@ -91,7 +95,7 @@ try {
       await visible(page, 'CTO conversation 20').waitFor()
       await shot('more')
       results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
-        pending: [...fixture.pending], passed: true })
+        heldRequests: [...fixture.pending], restoredBranches, passed: true })
 
       await navigate('/projects/directory')
       await visible(page, 'Project 25').waitFor()
