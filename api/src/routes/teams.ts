@@ -45,6 +45,7 @@ import {
 } from '../services/team-inference-model-catalog.js'
 import type { PrismaClient as WidenedPrismaClient } from '../services/inference-control-plane-core.js'
 import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
+import { mapCreatedTeamApiRecord, mapTeamDirectoryApiRecords } from './team-record-mapper.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -220,10 +221,7 @@ export const registerTeamRoutes = (
 
     const callProviderAvailability = configuredCallProviders()
 
-    return createApiResponse(teams.map((team) => ({
-      ...team,
-      callProviderAvailability,
-    })))
+    return createApiResponse(mapTeamDirectoryApiRecords(teams, callProviderAvailability))
   })
 
   app.post('/api/teams', async (request, reply) => {
@@ -275,10 +273,9 @@ export const registerTeamRoutes = (
       ...(organizationWide ? { metadata: { organizationWide: true } } : {}),
     })
 
-    return reply.code(201).send(createApiResponse({
-      ...team,
-      callProviderAvailability: configuredCallProviders(),
-    }))
+    return reply.code(201).send(createApiResponse(
+      mapCreatedTeamApiRecord(team, configuredCallProviders()),
+    ))
   })
 
   app.post('/api/teams/:teamId/members', async (request, reply) => {

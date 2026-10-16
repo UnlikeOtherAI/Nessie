@@ -6,7 +6,7 @@ import {
   parseProjectId,
   parseTeamId,
   type ProjectRecord,
-  type TeamRecord,
+  type TeamDirectoryRecord,
 } from '@nessie/schemas'
 
 import { seedDefaultBoard } from './board-structure.js'
@@ -260,7 +260,7 @@ export const listTeamsForOrganization = async (
     selectedTeamId: string
     viewerUserId?: string
   },
-): Promise<(TeamRecord & { memberCount: number })[]> => {
+): Promise<(TeamDirectoryRecord & { memberCount: number })[]> => {
   const teams = await prisma.team.findMany({
     where: organizationTeamsWhere(input.organizationId),
     include: {
@@ -275,7 +275,7 @@ export const listTeamsForOrganization = async (
       : []
     if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return []
     return [{
-    callProvider: team.callProvider as TeamRecord['callProvider'],
+    callProvider: team.callProvider as TeamDirectoryRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
     // Bound names are hydrated from the live UOA directory and may be null
     // while that authority is unavailable. The external id itself is never
