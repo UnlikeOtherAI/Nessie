@@ -14,6 +14,12 @@ browser suites these entries name are catalogued in
 
 ## API architecture
 
+Accounts, mailbox automation, executor grant routes and operational health use
+`test:dependency-contracts` on `@nessie/api` through Turbo with an exclusive
+migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported.
+The health regression supplies only the limiter's two read methods and rate
+configuration; provider credential access remains explicit on account routes.
+
 API service ownership boundaries and value-import cycles use the root
 `pnpm lint:api-architecture` gate (including in `pnpm lint`); its annotated
 legacy-edge baseline is exact and must shrink as refactors remove dependencies.
