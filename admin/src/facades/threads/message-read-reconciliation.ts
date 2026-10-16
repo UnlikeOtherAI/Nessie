@@ -4,9 +4,17 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 const pendingRestarts = new WeakMap<QueryClient, {
   context: ReturnType<typeof readTeamContentContext>; queries: Set<Query>
 }>()
+type RequiredRead = {
+  client: QueryClient
+  context: ReturnType<typeof readTeamContentContext>
+  preceding: Query['promise']
+  release: () => void
+}
+// A completion/gap reconciliation must survive a targeted reader cancelling
+// its HTTP request. Only coordination receipts live here, never copied bodies.
+const requiredReads = new WeakMap<Query, RequiredRead>()
 
-/** Unknown coverage keeps the existing scoped reconciliation, once per burst. */
-export const restartThreadReadsAfterBurst = (client: QueryClient, queries: Query[]): void => {
+const scheduleThreadReads = (client: QueryClient, queries: Query[]): void => {
   if (queries.length === 0) return
   const context = readTeamContentContext()
   let scheduled = pendingRestarts.get(client)
@@ -24,11 +32,49 @@ export const restartThreadReadsAfterBurst = (client: QueryClient, queries: Query
   for (const query of queries) scheduled.queries.add(query)
 }
 
+const requireThreadRead = (client: QueryClient, query: Query): void => {
+  const context = readTeamContentContext()
+  if (client.getQueryCache().get(query.queryHash) !== query) return
+  const existing = requiredReads.get(query)
+  if (existing?.context === context) { existing.preceding = query.promise; return }
+  existing?.release()
+  let unsubscribe = () => {}
+  const receipt: RequiredRead = { client, context, preceding: query.promise, release: () => {
+    if (requiredReads.get(query) === receipt) requiredReads.delete(query)
+    unsubscribe()
+    context.signal.removeEventListener('abort', receipt.release)
+  } }
+  requiredReads.set(query, receipt)
+  unsubscribe = client.getQueryCache().subscribe((event) => {
+    if (event.query !== query) return
+    if (event.type === 'removed' || !isCurrentTeamContent(context)) { receipt.release(); return }
+    if (event.type !== 'updated' || event.action.type !== 'success' && event.action.type !== 'error') return
+    if (event.action.type === 'success' && event.action.manual) return
+    // An initial/no-data read cannot be cancelled just to refresh it. Let it
+    // fill the feed, then require one request begun after the reconciliation.
+    if (query.promise === receipt.preceding) { scheduleThreadReads(client, [query]); return }
+    if (event.action.type === 'success') receipt.release()
+    // A fresh failed read stays stale under the existing owner; no timer loop.
+  })
+  context.signal.addEventListener('abort', receipt.release, { once: true })
+}
+
+/** Unknown coverage keeps the existing scoped reconciliation, once per burst. */
+export const restartThreadReadsAfterBurst = (client: QueryClient, queries: Query[]): void => {
+  for (const query of queries) requireThreadRead(client, query)
+  scheduleThreadReads(client, queries)
+}
+
 /** Keep current optimistic data rather than rolling back to a pre-fetch snapshot. */
 export const cancelThreadReads = async (queries: Query[]): Promise<void> => {
   await Promise.all(queries.filter((query) => query.state.fetchStatus !== 'idle').map((query) => {
     const cancelled = query.cancel({ revert: false, silent: true })
     query.setState({ fetchStatus: 'idle' })
+    const required = requiredReads.get(query)
+    if (required && isCurrentTeamContent(required.context)
+      && required.client.getQueryCache().get(query.queryHash) === query) {
+      scheduleThreadReads(required.client, [query])
+    }
     return cancelled
   }))
 }
