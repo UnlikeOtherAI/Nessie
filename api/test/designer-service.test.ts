@@ -135,6 +135,7 @@ const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolea
   executorPrivateAssignment: { findFirst: async () => null, findMany: async () => [] },
   executorSession: { findMany: async () => [] },
   organizationMember: {
+    findFirst: async () => ({ id: 'membership' }),
     findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
   },
   organization: {

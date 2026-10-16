@@ -67,6 +67,27 @@ runDatabaseTest('a refused owner handoff leaves the ticket as it was', async (t)
   assert.equal(await prisma.taskEvent.count({ where: { taskId } }), events)
 })
 
+runDatabaseTest('assignment prepares its attention audience after provider write-back', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, 'read_write')
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const { taskId } = await mirror(prisma, s, colleague)
+  let providerWriteFinished = false
+  const result = await assignProjectTask(prisma, {
+    taskId, organizationId: s.organizationId, actorContext: actor(s),
+    assigneeUserId: s.userId,
+    prepareAssignmentAttention: async () => {
+      assert.equal(providerWriteFinished, true)
+      return async () => {}
+    },
+  }, { apply: async () => {
+    providerWriteFinished = true
+    return { ok: true }
+  } })
+  assert.ok(!('error' in result))
+  assert.equal(providerWriteFinished, true)
+})
+
 for (const reason of ['read-only source', 'unlinked owner', 'shared worker'] as const) {
   runDatabaseTest(`a ${reason} keeps the assignment local`, async (t) => {
     const prisma = new PrismaClient()

@@ -86,7 +86,7 @@ export const TeamMembersCard = ({
           {() => page.rows.length > 0 ? page.rows.map((member, index) => {
             const presence = member.userId ? presenceOf(member.userId) : null
             const state = presence?.state ?? 'offline'
-            const label = member.label ?? t('common:unknownUser')
+            const label = member.label ?? i18n.t('unknownUser', { ns: 'common' })
             const openPath = member.userId ? commsInboxPath({
               view: 'all', assignee: member.userId, ...(scopedTeam ? { team: scopedTeam } : {}),
             }) : null

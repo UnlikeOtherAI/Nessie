@@ -6,7 +6,7 @@ import {
   archiveProjectDoneTasks,
   assignProjectTask,
   createProjectTask,
-  createProjectTaskAssignmentAttention,
+  prepareProjectTaskAssignmentAttention,
   listBoards,
   listTaskFieldDefinitions,
   listProjectTasks,
@@ -224,7 +224,9 @@ export const runTicketCreateTool = async (
     createdByUserId: member.userId,
     parentTaskId: parentTicketId,
     parentReadable: parentReadableFor(context, member),
-    assignmentAttention: createProjectTaskAssignmentAttention,
+    prepareAssignmentAttention: (assigneeUserId) => prepareProjectTaskAssignmentAttention(
+      context.prisma, member.actorContext, assigneeUserId,
+    ),
     ...ticketEventAuthorFor(context),
     ...(context.modelClient
       ? {
@@ -386,7 +388,9 @@ export const runTicketAssignTool = async (
       assigneeAgentId: args.assigneeAgentId,
       organizationId: member.organizationId,
       actorContext: member.actorContext,
-      assignmentAttention: createProjectTaskAssignmentAttention,
+      prepareAssignmentAttention: (assigneeUserId) => prepareProjectTaskAssignmentAttention(
+        context.prisma, member.actorContext, assigneeUserId,
+      ),
       ...ticketEventAuthorFor(context),
     },
     writeBackFor(context),

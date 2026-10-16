@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
