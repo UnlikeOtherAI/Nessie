@@ -148,7 +148,13 @@ export const CommsContactListRowSchema = z.discriminatedUnion('kind', [
 export type CommsContactListRow = z.infer<typeof CommsContactListRowSchema>
 
 export const CommsContactListQuerySchema = ListQuerySchema.extend({
-  view: z.enum(['all', 'suggestions']).default('all'),
+  /**
+   * `people`: the CRM's people joined to their contacts, the one general
+   * list (docs/plans/2026-10-16-clients-people-list.md §1); `unlinked`: the
+   * contacts with no person record yet; `suggestions`: merge suggestions.
+   * `all` is an older spelling of `people` that saved links still carry.
+   */
+  view: z.enum(['people', 'unlinked', 'all', 'suggestions']).default('people'),
   teamId: z.string().uuid().optional(),
   endpointId: z.string().uuid().optional(),
   /** A lifecycle stage key; requires teamId. */
@@ -168,6 +174,8 @@ export type CommsContactListResponse = z.infer<typeof CommsContactListResponseSc
 
 export const CommsContactCountsSchema = z.object({
   all: z.number().int().nonnegative(),
+  /** Contacts with no person record link yet; the menu row shows only above zero. */
+  unlinked: z.number().int().nonnegative(),
   suggestions: z.number().int().nonnegative(),
 }).strict()
 export type CommsContactCounts = z.infer<typeof CommsContactCountsSchema>
