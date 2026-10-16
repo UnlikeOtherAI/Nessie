@@ -49,11 +49,11 @@ export type PublishSources = {
   } | null
   memories: SourceMemory[]
   nextVersion: number
-  organizationName: string
+  organizationName: string | null
   pictureAttachmentId: string | null
   schedules: SourceSchedule[]
   stayingMemories: number
-  teamName: string
+  teamName: string | null
 }
 
 const clip = (value: string, max: number): string => value.trim().slice(0, max)
@@ -125,7 +125,7 @@ export const loadPublishSources = async (
     pictureAttachmentId: picture.avatarAttachmentId,
     schedules,
     stayingMemories: memories.staying,
-    teamName: team?.name ?? '',
+    teamName: team?.name ?? null,
   }
 }
 

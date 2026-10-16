@@ -80,9 +80,17 @@ through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
 selected-team DM recipients, and live author hydration for thread reads and
 activity.
-Nullable project labels in computer
-sharing preserve the unavailable state in `test:identity-consumers`; run the existing headless
-executor sharing journey for the edited overview and People tabs.
+Knowledge page-share recipients are checked against the exact selected-team
+roster in that gate via `knowledge-shares.test.ts`; a same-organization person
+outside the selected team is refused.
+Nullable project labels in computer sharing and Knowledge surfaces preserve an explicit unavailable
+state in `test:identity-consumers`; run the existing headless executor sharing journey for the edited
+overview and People tabs. The project label must never fall back to a local anchor or Documents-folder
+name.
+Generated DM title markers localize only newly-created defaults while preserving
+custom and legacy titles; `test:identity-consumers` checks the title projection,
+and `test:identity-readers-delivery` covers exact-team DM admission. Exercise the
+DM sidebar and conversation header at desktop and 390px after API/title changes.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate
@@ -121,6 +129,8 @@ checks directory labels hydrate bound teams and cold misses remain null through
 Assistant tools that act for a person use current UOA organisation and selected-team authority; `test:identity-ci-correction` through Turbo on worker verifies fresh role, team revocation, outage and genuine local-mode behavior with `DATABASE_URL` exported.
 
 Live selected-team recipient resolution for task assignment, messages, calls, announcements and worker deliveries uses `test:uoa-live-recipient-delivery` through Turbo on worker with `DATABASE_URL` exported; it includes the Clients attention recipient, dashboard source authority and board-source exact-team audience regressions. The shared UOA team roster's active-status filtering, current message-author profiles, stored background identity, pagination/error contract, malformed binding refusal, read-only backend notification audiences, local organization-wide projection boundaries, API/worker project-creation authority and prepared exact-team roster receipts use `test:live-team-people` through Turbo on team-admin; stored UOA entitlement reads use `test:uoa-live-entitlements` through Turbo on runtime.
+
+The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts, including roster-outage retry behavior and the private-trigger owner's live entitlement check.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
@@ -184,6 +194,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
 
 ## Executors
+
+- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 

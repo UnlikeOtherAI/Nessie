@@ -1,8 +1,14 @@
 import type { AgentConversationChannel, AgentConversationRecord } from '@nessie/schemas'
 import i18n from '../../../../i18n/i18n'
+import { channelDisplayTitle } from '../../../../lib/channel-display-title'
 
 const conversationText = (key: string, fallback: string): string =>
   i18n.isInitialized ? i18n.t(key, { ns: 'agentConversations' }) : fallback
+
+export const conversationChannelTitle = (channel: AgentConversationChannel): string => channelDisplayTitle(channel, {
+  directMessage: i18n.isInitialized ? i18n.t('child.info.directMessage', { ns: 'channels' }) : 'Direct message',
+  groupConversation: i18n.isInitialized ? i18n.t('child.info.groupConversation', { ns: 'channels' }) : 'Group conversation',
+})
 
 /** Preserve authored titles, including one identical to the English default. */
 export const conversationDisplayTitle = (
@@ -28,7 +34,11 @@ export const conversationRoomLabel = (channel: AgentConversationChannel): string
   if (channel.systemChannelType === 'personal_assistant') {
     return conversationText('room.personalAssistant', 'Personal Assistant')
   }
-  if (channel.type === 'dm') return channel.label || conversationText('room.directMessage', 'Direct message')
+  if (channel.type === 'dm') {
+    return channel.defaultTitleKind
+      ? conversationChannelTitle(channel)
+      : channel.label || conversationText('room.directMessage', 'Direct message')
+  }
   return `#${channel.label}`
 }
 

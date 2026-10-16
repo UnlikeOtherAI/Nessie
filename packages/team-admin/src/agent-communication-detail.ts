@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, parseAgentId, parseChannelId, parseThreadId,
+  ChannelDefaultTitleKindSchema,
   type AgentCommunicationDetail, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord, originalHumanAuthorId } from '@nessie/runtime'
@@ -15,7 +16,7 @@ import { canReadTemporaryDelegationRun } from './agent-specialist-jobs.js'
 const participantSelect = { id: true, name: true, avatarAttachmentId: true } as const
 const threadSelect = {
   id: true, title: true,
-  channel: { select: { id: true, label: true, type: true, visibility: true, systemChannelType: true } },
+  channel: { select: { id: true, label: true, defaultTitleKind: true, type: true, visibility: true, systemChannelType: true } },
 } as const
 const privateConversation = (channel: { type: string; visibility: string; systemChannelType: string | null }) =>
   channel.type === 'dm' || channel.visibility !== 'public' || channel.systemChannelType !== null
@@ -104,7 +105,11 @@ export const getAgentCommunication = async (
         .map((agent) => [agent.id, participant(agent)])).values()],
       lastMessagePreview: (record.resultText ?? record.brief).slice(0, 120),
       threadId: parseThreadId(origin.id),
-      channel: { id: parseChannelId(origin.channel.id), label: origin.channel.label },
+      channel: {
+        id: parseChannelId(origin.channel.id),
+        label: origin.channel.label,
+        defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(origin.channel.defaultTitleKind ?? null),
+      },
       messages: [
         { id: `${communicationId}:brief`, agentId: parseAgentId(record.coordinatorAgentId),
           threadId: parseThreadId(origin.id), content: record.brief, createdAt: record.createdAt.toISOString() },
@@ -178,7 +183,11 @@ export const getAgentCommunication = async (
       ? '' : (lastReply?.content ?? record.body).slice(0, 120),
     ...(lastMessageNotice ? { lastMessageNotice } : {}),
     threadId: parseThreadId(record.thread.id),
-    channel: { id: parseChannelId(record.thread.channel.id), label: record.thread.channel.label },
+    channel: {
+      id: parseChannelId(record.thread.channel.id),
+      label: record.thread.channel.label,
+      defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(record.thread.channel.defaultTitleKind ?? null),
+    },
     messages: [{ id: communicationId, agentId: parseAgentId(record.fromAgentId),
       threadId: parseThreadId(record.thread.id), content: record.body, createdAt: record.createdAt.toISOString() },
       ...responses.replies.map(({ reply }) => ({

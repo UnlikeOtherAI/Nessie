@@ -41,6 +41,12 @@ auto-heal at login), epoch-only re-stamp, re-arm from now: stated above.
 Facts not
 restated there:
 
+- Machine-generated owner/admin recipient sets for trigger, budget, and
+  automatic-membership health notices use the read-only UOA domain-backend
+  roster path (`listNotificationOrganizationAdmins`) on bound organisations.
+  It filters live active roles and joins only existing scoped product
+  principals. A roster outage reaches the owning job's retry boundary; it is
+  never an empty-success alert or a fallback to copied local membership rows.
 - `TriggerLaunchOriginError` carries a reason code
   (`worker/src/control/trigger-origin.ts`): unprovable identity →
   `needs_reauthorization` (a button); everything else (target, membership,

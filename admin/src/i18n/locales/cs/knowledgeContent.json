@@ -215,7 +215,8 @@
     "failed": "Sdílení se nepodařilo změnit. Zkontrolujte aktuální verzi a zkuste to znovu.",
     "stale": "Tato kontrola již není aktuální. Zavřete ji a znovu zkontrolujte zveřejněný text.",
     "reviewUnnamed": "Zpřístupnit v projektu",
-    "titleUnnamed": "Zpřístupnit tuto verzi všem v projektu?"
+    "titleUnnamed": "Zpřístupnit tuto verzi všem v projektu?",
+    "projectUnavailable": "Název projektu není dostupný"
   },
   "spaceNameRequired": "Prostor potřebuje název. Do té doby si ponechá ten původní.",
   "folderNameRequired": "Složka potřebuje název. Do té doby si ponechá ten původní."

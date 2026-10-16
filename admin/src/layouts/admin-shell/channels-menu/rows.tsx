@@ -19,6 +19,7 @@ import {
 } from '../../../components/shared/sidebar-menu'
 import { UserAvatar } from '../../../components/shared/UserAvatar'
 import type { ChannelRecord } from '../../../lib/api-client'
+import { channelDisplayTitle } from '../../../lib/channel-display-title'
 import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
 import type {
   SidebarAgentDm,
@@ -56,6 +57,11 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     (isProtectedRoom(channel.visibility)
       ? <Icon name="lock" title={t.common('visibility.protectedChannel')} />
       : { icon: 'channel' })
+
+  const displayChannelTitle = (channel: ChannelRecord): string => channelDisplayTitle(channel, {
+    directMessage: t.channels('child.info.directMessage'),
+    groupConversation: t.channels('child.info.groupConversation'),
+  })
 
   const channelRow = (channel: ChannelRecord, starred: boolean, prefix = ''): SidebarMenuRow => ({
     id: `${prefix}channel:${channel.id}`,
@@ -365,10 +371,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     if (assistant) return productAssistantRow(assistant)
     const agent = input.sidebarAgentDms.find((held) => held.dmChannelId === channel.id)
     if (agent) return agentDmRow(agent)
-    if (channel.isGroupDm === true) return groupDmRow({ dmChannelId: channel.id, label: channel.label })
+    if (channel.isGroupDm === true) return groupDmRow({ dmChannelId: channel.id, label: displayChannelTitle(channel) })
     if (!channel.dmUserId) return undefined
     const person = input.sidebarPeople.find((held) => held.dmChannelId === channel.id)
-      ?? { dmChannelId: channel.id, id: channel.dmUserId, label: channel.label }
+      ?? { dmChannelId: channel.id, id: channel.dmUserId, label: displayChannelTitle(channel) }
     return personRow(person, true)
   }
 

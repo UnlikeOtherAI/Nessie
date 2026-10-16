@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { Channel, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
+  ChannelDefaultTitleKindSchema,
   isAdminRole,
   isGroupDmKey,
   parseChannelId,
@@ -25,10 +26,10 @@ type ChannelWithProject = Channel & {
   project?: {
     channelRoot: boolean
     id: string
-    name: string
+    name: string | null
   } | null
   team?: {
-    name: string
+    name: string | null
     externalTeamId?: string | null
   }
 }
@@ -45,8 +46,8 @@ type ChannelLastMessageRow = {
 
 export type TeamProjectScope = {
   projectId: string
-  projectName: string
-  teamName: string
+  projectName: string | null
+  teamName: string | null
 }
 
 export const resolveDmUserId = (
@@ -335,6 +336,7 @@ export const mapChannelRecord = async (
   })
 
   return {
+    defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(channel.defaultTitleKind ?? null),
     defaultThreadId: parseThreadId(defaultThreadId),
     id: parseChannelId(channel.id),
     dashboardId: channel.dashboardId,

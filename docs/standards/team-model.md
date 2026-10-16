@@ -214,15 +214,12 @@ project read composes `projectInTeamWhere` / `channelInTeamWhere` /
 made it. A context with no team at all (an agent
 credential paired without one) matches no team: `selectedTeamIdOf` fails
 closed. In the worker an agent's team is its run's channel's project's team
-(`resolveRunTeamId`) — a home or direct message is in its team's channel root,
-so a run woken there (a reminder, a schedule, mail, ticket work, delegated
-work in a built-in agent's home) acts in that team, never in the hidden system
-team its `Channel.teamId` names. Every home and direct message key names its
-team (`personalAssistantHomeKey`, `globalAgentHomeKey`, `personDmKey`,
-`groupDmKey`, `sharedAgentDmKey` in `@nessie/schemas` → `system-home-keys.ts`,
-the one place they are spelled), so a person in two teams has a separate
-assistant conversation, global-agent home and DM in each, and switching teams
-back returns to the first team's conversations intact. A team named in a request
+(`resolveRunTeamId`). A home or direct message lives in that team's channel
+root, so reminders, schedules, mail, ticket work and delegated work act in the
+owning team, not the hidden system team named by `Channel.teamId`. A person in
+two teams has separate home and DM conversations in each; switching back
+returns to the first team's conversations intact. Key ownership and names
+follow [the direct-message title standard](dm-title-provenance.md). A team named in a request
 is never a way out of the selected one: `createProjectForUser` and
 `createChannelForUser` answer any other team as missing, and `?teamId=` on
 `GET /api/channels` only narrows inside the selected team.

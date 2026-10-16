@@ -215,7 +215,8 @@
     "failed": "Impossibile modificare la condivisione. Verifica la versione attuale e riprova.",
     "stale": "Questa revisione non è più aggiornata. Chiudila e controlla nuovamente il testo pubblicato.",
     "reviewUnnamed": "Consenti al progetto di leggerlo",
-    "titleUnnamed": "Consentire a tutti nel progetto di leggere questa versione?"
+    "titleUnnamed": "Consentire a tutti nel progetto di leggere questa versione?",
+    "projectUnavailable": "Nome del progetto non disponibile"
   },
   "spaceNameRequired": "Uno spazio ha bisogno di un nome. Fino ad allora mantiene quello precedente.",
   "folderNameRequired": "Una cartella ha bisogno di un nome. Fino ad allora mantiene quello precedente."

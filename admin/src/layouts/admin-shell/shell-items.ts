@@ -1,12 +1,21 @@
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import type { PublishedShellItems } from '../../components/shared/screen-bar-actions'
+import { channelDisplayTitle } from '../../lib/channel-display-title'
 
 import type { ShellItemId } from '../../navigation/shell-items'
 export { shellItemsForRoot } from '../../navigation/shell-items'
 
 type ShellItemOptions = {
-  labels: Record<ShellItemId | 'emptyRecents', string>
-  recents: readonly { id: string; label: string }[]
+  labels: Record<ShellItemId | 'emptyRecents', string> & {
+    directMessageTitle: string
+    groupConversationTitle: string
+  }
+  recents: readonly {
+    id: string
+    label: string
+    type?: 'standard' | 'dm'
+    defaultTitleKind?: 'direct_message' | 'group_conversation' | null
+  }[]
   unreadCount: number
   focusEnabled: boolean
   focusUpdating: boolean
@@ -24,7 +33,10 @@ export const buildShellItems = (options: ShellItemOptions): PublishedShellItems 
   const items: ScreenBarItem[] = [
     { ...base('recents'), kind: 'menu', icon: 'history', entries: options.recents.length > 0
       ? options.recents.map((channel) => ({
-        kind: 'item' as const, id: channel.id, label: channel.label, icon: null,
+        kind: 'item' as const, id: channel.id, label: channelDisplayTitle(channel, {
+          directMessage: options.labels.directMessageTitle,
+          groupConversation: options.labels.groupConversationTitle,
+        }), icon: null,
         checked: null, checkbox: false, disabled: false, detail: null,
         href: `/channels/${channel.id}`, external: false,
       }))

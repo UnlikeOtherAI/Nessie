@@ -287,7 +287,7 @@ export const buildPrivateIdentifierInventory = async (
     organizationHostLabel: hostLabel,
     organizationName: organization.name,
     otherAgentNames: agents.map((agent) => agent.name),
-    projectNames: projects.map((project) => project.name),
-    teamNames: teams.map((team) => team.name),
+    projectNames: projects.flatMap((project) => project.name ? [project.name] : []),
+    teamNames: teams.flatMap((team) => team.name ? [team.name] : []),
   })
 }

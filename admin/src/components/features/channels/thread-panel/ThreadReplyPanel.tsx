@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
+import { channelDisplayTitle } from '../../../../lib/channel-display-title'
 import type { useReplyThread } from '../useReplyThread'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
@@ -59,8 +60,8 @@ interface ThreadReplyPanelProps {
 
 // One arrow-key press on the thread separator steps the width by this much;
 // Home/End jump to the widest/narrowest allowed widths.
-const channelLabel = (channel: ChannelRecord): string =>
-  channel.type === 'dm' ? channel.label : `#${channel.label}`
+const channelLabel = (channel: ChannelRecord, labels: { directMessage: string; groupConversation: string }): string =>
+  channel.type === 'dm' ? channelDisplayTitle(channel, labels) : `#${channel.label}`
 
 // Right-hand reply-thread panel (#233): one component whose classes adapt at
 // the breakpoints — in-flow third pane at >=1280px (drag-resizable via the
@@ -85,6 +86,10 @@ export const ThreadReplyPanel = ({
   token,
 }: ThreadReplyPanelProps) => {
   const { t, i18n } = useTranslation('channels')
+  const channelTitleLabels = {
+    directMessage: t('child.info.directMessage'),
+    groupConversation: t('child.info.groupConversation'),
+  }
   const { t: commonT } = useTranslation('common')
   const {
     activeThreadId,
@@ -273,7 +278,7 @@ export const ThreadReplyPanel = ({
         <ScreenHeader role="panel" flowOwnsBack onBack={closeThread}
           backLabel={commonT('threadPanel.backToChannel')}
           title={commonT(root?.requiresConfirmation ? 'threadPanel.announcement' : 'threadPanel.thread')}
-          subtitle={channelLabel(activeChannel)} />
+          subtitle={channelLabel(activeChannel, channelTitleLabels)} />
 
         {rootQuery.isLoading ? (
           <div className="p-5 text-sm text-[color:var(--tx3)]">{t('thread.loading')}</div>
@@ -369,7 +374,7 @@ export const ThreadReplyPanel = ({
                     onChange={(event) => setAlsoSendToChannel(event.target.checked)}
                     type="checkbox"
                   />
-                  {t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
+                  {t('thread.alsoSendTo', { channel: channelLabel(activeChannel, channelTitleLabels) })}
                 </label>
                 <ChannelComposer
                   attachments={attachments}

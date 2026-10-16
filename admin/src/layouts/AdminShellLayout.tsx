@@ -131,6 +131,7 @@ export const AdminShellLayout = () => {
 const AuthenticatedAdminShellLayout = () => {
   const { focusModeEnabled, toggleFocusMode, updating: focusUpdating } = useFocusMode();
   const { t: shellT } = useTranslation('shell');
+  const { t: channelsT } = useTranslation('channels');
   const { t: inboxT } = useTranslation('inbox');
   const { t: accountT } = useTranslation('accountMenu');
   const { me } = useAuthSession();
@@ -218,6 +219,8 @@ const AuthenticatedAdminShellLayout = () => {
   const shellItems = useMemo(() => buildShellItems({
     labels: {
       recents: shellT('recentChannels.title'), emptyRecents: shellT('recentChannels.empty'),
+      directMessageTitle: channelsT('child.info.directMessage'),
+      groupConversationTitle: channelsT('child.info.groupConversation'),
       alerts: inboxT('alerts.title'), account: accountT('accountMenu'),
       focus: shellT(focusModeEnabled ? 'focus.turnOff' : 'focus.turnOn'),
     },
@@ -227,7 +230,7 @@ const AuthenticatedAdminShellLayout = () => {
     onTeam: (left) => (window as Window & { __nessieToggleTeamMenu?: (left?: number) => void })
       .__nessieToggleTeamMenu?.(left === undefined ? undefined : Number(left)),
   }), [
-    accountT, attention.data?.unreadCount, focusModeEnabled, focusUpdating, inboxT,
+    accountT, attention.data?.unreadCount, channelsT, focusModeEnabled, focusUpdating, inboxT,
     navigate, recents, shellT, toggleFocusMode,
   ]);
   const teamLabel = teamsFromMe(me).find((team) => team.active || team.teamId === me?.context.teamId)?.label

@@ -53,7 +53,8 @@
     "person": "Condiviso da {{name}}",
     "team": "Tutti in {{team}}",
     "project": "Progetto: {{project}}",
-    "privateProject": "un progetto privato"
+    "privateProject": "un progetto privato",
+    "projectUnavailable": "nome del progetto non disponibile"
   },
   "tabs": {
     "label": "Sezioni della pagina Computer",

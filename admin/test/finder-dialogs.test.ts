@@ -89,6 +89,11 @@ test('a project’s Documents folder reads out; it never offers a grant', () => 
   // SHARE_NOT_PERSONAL.
   assert.equal(sharingSurfaceFor(access.mode, true), 'readout')
   assert.equal(sharingSurfaceFor(access.mode, false), 'readout')
+  const unnamed = spaceAccessSummary(space({
+    metadata: { projectDocuments: true }, name: 'Project Documents', projectName: null,
+  }), false)
+  assert.equal(unnamed.mode, 'project')
+  assert.equal(unnamed.mode === 'project' ? unnamed.projectName : 'unexpected', null)
 })
 
 test('an ad-hoc shared folder and an agent home both read out', () => {
@@ -144,6 +149,17 @@ test('the project read-out says access follows the project, in the design’s wo
   assert.equal(readout.headline, 'Everyone in the project Apollo can see this.')
   assert.match(readout.body, /Access follows the project’s membership\./)
   assert.match(readout.body, /there is no separate sharing for a project’s documents/)
+})
+
+test('a project without a live label reports that its name is unavailable', () => {
+  assert.equal(
+    projectReadout(null).headline,
+    'Everyone in this project can see this; its name is unavailable.',
+  )
+  assert.equal(
+    spaceReadout({ spaceName: 'Documents', projectName: null, visibility: 'project', writeRestricted: false }).headline,
+    'Everyone in this project can see this; its name is unavailable.',
+  )
 })
 
 test('the project read-out renders those words and no way to grant', () => {

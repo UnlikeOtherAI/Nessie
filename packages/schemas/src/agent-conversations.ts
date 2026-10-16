@@ -12,6 +12,7 @@ import { RunStatusSchema, SystemChannelTypeSchema } from './lifecycle.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 import { DocumentReviewThreadRefSchema } from './document-triggers.js'
 import { TicketWorkThreadRefSchema } from './ticket-work-view.js'
+import { ChannelDefaultTitleKindSchema } from './team-records.js'
 
 /**
  * A conversation with an agent, on the wire.
@@ -69,6 +70,8 @@ export type RunOutcome = z.infer<typeof RunOutcomeSchema>
 export const AgentConversationChannelSchema = z.object({
   id: ChannelIdSchema,
   label: NonEmptyStringSchema,
+  /** Present only for new product-generated conversation defaults. */
+  defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().optional(),
   type: z.enum(['standard', 'dm']),
   systemChannelType: SystemChannelTypeSchema.nullable(),
   /** Null for a standalone channel or a DM — there is no project to name. */

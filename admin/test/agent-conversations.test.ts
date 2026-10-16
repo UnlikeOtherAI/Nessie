@@ -167,6 +167,18 @@ describe('conversation presentation', () => {
       conversationRoomLabel(record({
         channel: {
           ...record().channel,
+          defaultTitleKind: 'group_conversation',
+          label: 'Group conversation',
+          projectName: null,
+          type: 'dm',
+        },
+      }).channel),
+      'Group conversation',
+    )
+    assert.equal(
+      conversationRoomLabel(record({
+        channel: {
+          ...record().channel,
           label: 'pa:org:user',
           projectName: null,
           systemChannelType: 'personal_assistant',
