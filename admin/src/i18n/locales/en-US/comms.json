@@ -104,7 +104,11 @@
       "mailboxConnect": "Add email address",
       "sms": "SMS",
       "smsDescription": "Texts to a mobile number your team sends from.",
-      "smsAction": "Phone numbers"
+      "smsAction": "Phone numbers",
+      "web": "Website chat",
+      "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
+      "webAction": "Add website chat",
+      "webAdminOnly": "An administrator adds channels."
     },
     "channelState": {
       "connected": "Connected",
@@ -494,9 +498,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Facebook customer",
-      "instagram": "Instagram customer"
+      "instagram": "Instagram customer",
+      "web": "Website visitor"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Website chat"
   },
   "sort": {
     "label": "Sort conversations",
