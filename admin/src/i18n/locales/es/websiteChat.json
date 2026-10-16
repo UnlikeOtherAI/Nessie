@@ -111,7 +111,7 @@
     "consentHelp": "Marcan una casilla antes de que salga su primer mensaje.",
     "consentText": "La frase",
     "consentUrl": "Enlace a las condiciones",
-    "consentUrlHelp": "Opcional. Se muestra como «Leerlas».",
+    "consentUrlHelp": "Opcional. Se muestra como «Leerlos».",
     "consentUrlInvalid": "Introduce una dirección completa que empiece por https://."
   },
   "answers": {
