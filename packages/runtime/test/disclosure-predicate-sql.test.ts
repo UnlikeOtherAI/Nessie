@@ -14,7 +14,7 @@ databaseTest('SQL direct containment is equivalent to the canonical disclosure p
   const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Basis SQL' } })
   const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Basis SQL' } })
   const channel = await prisma.channel.create({ data: {
-    organizationId: organization.id, teamId: team.id, label: 'Basis SQL',
+    organizationId: organization.id, teamId: team.id, projectId: anchor.id, label: 'Basis SQL',
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   t.after(async () => {
