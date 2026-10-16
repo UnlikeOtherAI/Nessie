@@ -1,7 +1,7 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
 
-export { agents, board, channels, ids }
+export { agents, board, channels, ids, task }
 export const profileName = 'Avery Morgan'
 export const privateBody = 'Private ticket description that must not be saved'
 const uuid = (n) => `88888888-8888-4888-8888-${String(n).padStart(12, '0')}`
@@ -22,6 +22,8 @@ export const menuSavedReadFixture = () => {
   let status = 200
   let revision = 0
   let taskStatus = 200
+  let transitionBarrier = null
+  let releaseTransition
   let summariesOnly = false
   let user = null
   const pending = []
@@ -96,6 +98,12 @@ export const menuSavedReadFixture = () => {
         json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
       return json({ tasks: [currentTask()], truncated: false, epics: [epic] })
     }
+    if (path === `/api/tasks/${task.id}/transition`) {
+      pending.push(path)
+      if (transitionBarrier) await transitionBarrier
+      return route.fulfill({ status: 503,
+        json: { error: { code: 'TRANSITION_REJECTED', message: 'Transition rejected' } } })
+    }
     if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
     if (path === `/api/projects/${ids.project}/members`) return json([])
@@ -109,7 +117,9 @@ export const menuSavedReadFixture = () => {
     },
     release: () => { barrier = null; release?.() },
     fail: (code = 503) => { status = code }, recover: () => { status = 200 },
-    failTasks: () => { taskStatus = 503 }, recoverTasks: () => { taskStatus = 200 },
+    failTasks: (code = 503) => { taskStatus = code }, recoverTasks: () => { taskStatus = 200 },
+    holdTransition: () => { transitionBarrier = new Promise((done) => { releaseTransition = done }) },
+    failTransition: () => { transitionBarrier = null; releaseTransition?.() },
     update: () => { revision++ }, switchUser: () => { user = uuid(999) },
   }
 }
