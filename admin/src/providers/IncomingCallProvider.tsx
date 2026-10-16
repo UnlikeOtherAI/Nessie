@@ -137,7 +137,9 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     },
     retire: retireCall,
     version: receipts.version,
-    retireAll: () => { receipts.retire(); replacePresentation(null); setPendingCallId(null) },
+    retireAll: () => {
+      receipts.retire(); replacePresentation(null); pendingReceipt.current = null; setPendingCallId(null)
+    },
   })
   const presentationIdentity = `${content.generation}:${currentUserId ?? ''}:${retirement}`
   const presentationScope = useRef(presentationIdentity)
@@ -156,6 +158,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     setPresentedCall(null)
     setDismissedCallIds(new Set())
     setPendingCallId(null)
+    pendingReceipt.current = null
     return () => { receipts.retire() }
   }, [presentationIdentity, receipts])
 
@@ -210,7 +213,12 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
           retireCall(target.callId)
         } else present(mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined))
       },
-    ).finally(() => { if (isCurrent()) setPendingCallId(null); receipt.release() })
+    ).finally(() => {
+      // Completion retires its own pending operation even if B replaced A's
+      // dialog. Presentation authority must not strand the independent action.
+      if (pendingReceipt.current === receipt) { pendingReceipt.current = null; setPendingCallId(null) }
+      receipt.release()
+    })
   }
 
   const declineCall = () => {
@@ -233,7 +241,10 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
           scope, receipt: receipts.capture(target.callId),
         })
       },
-    ).finally(() => { if (isCurrent()) setPendingCallId(null); receipt.release() })
+    ).finally(() => {
+      if (pendingReceipt.current === receipt) { pendingReceipt.current = null; setPendingCallId(null) }
+      receipt.release()
+    })
   }
 
   const joinExternally = () => {

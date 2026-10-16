@@ -242,6 +242,18 @@ exact reads. None has executed. Actual rendered provider/dialog/sound journeys,
 owner lint/types, SQL/EXPLAIN/provider counts and all measured TTL/distinct-scope
 costs remain open; source assertions are not runtime results.
 
+Independent source review found a separate pending-action lifetime error: held
+Accept/Decline A could settle after verified B became visible, fail the
+presentation predicate, and leave B permanently disabled. Completion now clears
+pending only when it still owns the exact pending receipt, independently of
+presentation eligibility; a newer B operation remains untouched. The local-only
+`incoming-call-provider-ui.test.tsx` renders the actual provider, shared event
+stream, current-invites reader, query client and dialog for Accept/Decline ×
+success/error. It removes A with a real typed frame while its POST is held,
+checks that B survives, settles A and exercises B's now-actionable control.
+The controlled frontend HTTP fixture is not server authority proof. This
+regression has not executed and must stay outside the CI unit command.
+
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent
 teams, restricted cards and a controlled UOA path. Record calls to invalidation,
