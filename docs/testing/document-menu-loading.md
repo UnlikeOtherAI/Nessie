@@ -95,6 +95,9 @@ Their test files are `page-summaries-scale-db.test.ts`,
 `page-summary-caption-db.test.ts`, `page-summary-releases-db.test.ts` and
 `knowledge-shared-summaries-db.test.ts`. They remain unverified until the scoped
 Turbo gate executes them against the allocated migrated database.
+`recent-summary-authority-db.test.ts` separately exercises the project
+dashboard's exact provider read chain with an older restricted revision under
+an unrestricted latest revision, and counts its body-free history proof.
 
 The instrumentation drains Prisma's query events and counts actual string body
 values in returned Prisma results. Materialized result bytes mean JSON-encoded
