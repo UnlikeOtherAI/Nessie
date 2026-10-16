@@ -7,7 +7,7 @@ import type {
 
 import { commsConversationWhere, type CommsConversationScope } from './conversation-query.js'
 import { loadContactRecords, type ContactReadDeps } from './contacts/read.js'
-import type { CommsLifecycleReader } from './overview-lifecycle.js'
+import type { CommsStagesReader } from './overview-lifecycle.js'
 
 /**
  * Lifecycle stages in the Inbox (docs/plans/2026-09-28-comms/inbox.md §2, §6):
@@ -108,13 +108,13 @@ export const countOpenCommsConversationsByStage = async (
  * list is not ready names no stage, so its rows carry none.
  */
 export const loadCommsStageNames = async (
-  lifecycle: CommsLifecycleReader,
+  stages: CommsStagesReader,
   actor: AuthorizedActionContext,
   requestId: string,
   teamIds: string[],
 ): Promise<Map<string, Map<string, CommsLifecycleStage>>> => new Map(await Promise.all([...new Set(teamIds)]
   .map(async (teamId) => {
-    const summary = await lifecycle(actor, requestId, teamId)
+    const summary = await stages(actor, requestId, teamId)
     const names = new Map(summary.state === 'ready'
       ? summary.stages.map((stage) => [stage.key, { key: stage.key, label: stage.label,
         ...(stage.icon ? { icon: stage.icon } : {}), ...(stage.color ? { color: stage.color } : {}) }] as const) : [])

@@ -31,11 +31,11 @@ try {
     fixture.records.contacts.values[fieldKey] = 'lead'
     const originalRespond = fixture.respond.bind(fixture)
     fixture.respond = (route, request) => {
-      if (new URL(request.url()).pathname === '/api/comms/overview/lifecycle') {
+      if (new URL(request.url()).pathname === '/api/comms/overview/stages') {
         const field = fixture.fields.contacts.find((item) => item.key === fieldKey)
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: {
-          state: 'ready', teamId: fixture.ids.team, provider, total: 1,
-          stages: field.options.map(({ value, ...option }) => ({ ...option, key: value, count: value === 'lead' ? 1 : 0 })),
+          state: 'ready', teamId: fixture.ids.team, provider,
+          stages: field.options.map(({ value, ...option }) => ({ ...option, key: value })),
         } }) })
       }
       return originalRespond(route, request)
