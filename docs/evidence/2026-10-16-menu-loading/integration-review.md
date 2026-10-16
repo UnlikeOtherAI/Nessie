@@ -78,6 +78,24 @@ test without changing behavior. Scoped ESLint passed for that file and the
 already-corrected Channels browser runner. Full changed-file lint remains part
 of final integrated verification.
 
+## Documents staged acceptance
+
+MENU-C evidence head `02b7769af14eba42d9c15629334e31f13f043996` (PR #1374)
+is staged as merge `5724eb53ab28abd233bc909625070712712f0c4a`. Final status
+product is `8b685bd7e`, targeted harness `299bd47da50e2a445d9bf520e99dbd25dfb0d42c`.
+All 54 accepted PNG hashes match the final manifest. The original 50 images
+were opened, then all six targeted status frames were inspected; unchanged
+read-only frames retain their prior hashes. The false-zero footer is corrected:
+scoped initial reads now show their pending/error state, while actual successful
+empty reads retain zero. The known-bad frame is only forensic evidence.
+
+Source and assertions preserve full reader/history contracts, canonical-space
+creation, recovery receipts and live authority. The isolated API 39 tests,
+knowledge 2 PostgreSQL tests and 24 focused admin checks report zero skips at
+their documented per-check revisions. Final-source typecheck and full combined
+runtime verification remain open. Root/tree query-count evidence exists; no
+separate Latest latency baseline is claimed, so that baseline checkbox stays open.
+
 ## Evidence and limits
 
 The prior successful A+B integrated browser output at `def2ae6b0` is preserved

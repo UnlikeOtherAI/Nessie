@@ -52,6 +52,17 @@ existing details (duplicate upload wording, reader typography and truncation)
 are not introduced by this diff and are not a redesign requirement here.
 Final C acceptance and its last exact-source typecheck remain pending.
 
+The correction is now accepted for staged integration: product `8b685bd7e`,
+targeted browser harness `299bd47da`, evidence head `02b7769af14eba42d9c15629334e31f13f043996`.
+All 54 accepted image hashes were reverified. The four new ensure-pending/empty
+frames and both error frames were opened: pending and error show their actual
+state without zero items; successful empty retains its valid zero count. The
+old false-zero frame is preserved only under diagnosed attempts and replaced
+in the accepted path. The status-only headless run passed at both widths with
+explicit assertions for those transitions. Root authorized staging acceptance;
+merge `5724eb53ab28abd233bc909625070712712f0c4a` preserves the full C branch.
+The exact final-source typecheck and final combined-tree rerun remain open.
+
 ## Lead disposition
 
 | Finding | Decision and evidence |
