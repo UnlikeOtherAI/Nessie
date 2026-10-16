@@ -7,6 +7,11 @@ product doorway is proposed. This document records source checkpoints and
 controlled admin results separately from pending real API/DB/browser evidence.
 No board delta protocol is admitted.
 
+The [browser evidence recipe](realtime-performance-browser.md) lists the
+controlled 50/500-card event cells and the separate real owning-surface
+acceptance flows. Its commands and unexecuted fixtures are not reported as
+completed browser proof.
+
 The exclusive worktree is `perf-20261016-07-realtime-boards`, branch
 `perf/20261016-07-realtime-boards`, with API/admin ports `6054`/`6055` and dedicated
 database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
@@ -33,6 +38,24 @@ empty and resumed reads. `LIMIT 5001` bounds returned candidates, not scanned
 rows or JSON scope iterations. Capture `EXPLAIN (ANALYZE, BUFFERS)` plus actual
 predicate/DB/UOA counts for 5,000 same-scope and distinct-scope events. No index
 or favorable performance claim is admitted without that measurement.
+
+`api/scripts/measure-realtime-replay.ts` prepares the selection portion of that
+evidence on the dedicated PERF-07 database only. With privately exported
+`DATABASE_URL`, the reserved operator runs `pnpm exec tsx
+api/scripts/measure-realtime-replay.ts --evidence <absolute-external-directory>`
+after normal runtime prerequisites and the immutable migration. It inserts two
+20,000-row same-org logs (sparse first and secondary audiences), 20,000 unrelated
+org rows and a 40-row target, plus an empty organization. The actual inserted
+facts supply an independent expected-id oracle. Eleven cold/resumed/empty cells
+compare the exact frozen `95fa` selector with the current reader after five
+warm-ups and 30 alternating samples, capturing actual query counts, materialized
+rows/payload bytes and `EXPLAIN (ANALYZE, BUFFERS)` plans. Secondary-audience
+reachability is an intentional non-equivalent result, not a timing win/loss on
+equal work. Synthetic possible-SSE bytes are explicitly before delivery
+authority and are not actual transferred bytes. Credentials, query parameters
+and database URLs are not persisted. This script has syntax inspection only;
+its execution, real delivery/UOA gate costs and migration lock evidence remain
+open. It does not create an index or change the schema.
 
 The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
 admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,
@@ -323,6 +346,20 @@ per-connection team-count, retained identity, missing-team/auth-control,
 unaddressed-routing and held team/channel retirement controls. Its controlled
 collaborator counts are not SQL/UOA/HTTP timings; execution and real-provider/
 DB measurement remain pending.
+`realtime-entitlement-concurrency.test.ts` is an additional expected-RED
+preparation exercising 20 concurrently invoked WS
+notifications while the first team question is held. The existing gate caches
+completed booleans only; source inspection does not establish its runtime load
+count. Companion cases cover independent keys, a shared rejection followed by
+retry, issuance expiry while the prior result is held, and retirement before a
+shared question settles. Executor custody must still run 20 times for 20 valid
+events after team admission. Production behavior is unchanged pending an actual
+retained RED run; no promise-sharing or widened cache policy has landed.
+The narrow Turbo `test:realtime-gate-concurrency --filter=@nessie/api
+--concurrency=1` command retains normal dependency builds and privately exported
+database environment, but runs only these four controlled unit cases. It needs
+no migration and cannot be reported as database/provider coverage. The combined
+API realtime gate also includes the file for the final regression run.
 The original-scope PostgreSQL control creates a local person with current
 membership in both teams and both private rooms. The existing joined-room
 reader independently proves B readable when B is selected and absent under A.

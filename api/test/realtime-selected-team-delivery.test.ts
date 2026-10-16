@@ -9,7 +9,8 @@ import { parseChannelId, parseDashboardId, parseOrganizationId, parseTeamId, par
 import { createWsNotificationDelivery, type ThreadSseConnection, type UserSseConnection } from
   '../src/realtime/notification-delivery.js'
 import { createWsDeliveryAuthorization, shouldDeliverWsNotification } from '../src/realtime/ws-delivery-authorization.js'
-import { createRealtimeDeliveryEntitlements, REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
+import { createRealtimeDeliveryEntitlements, REALTIME_ENTITLEMENT_TTL_MS } from
+  '../src/realtime/delivery-entitlements.js'
 import { createChannelViewerAccess } from '../src/services/channel-viewer-access.js'
 
 const organizationId = parseOrganizationId('70000000-0000-4000-8000-000000000701')
