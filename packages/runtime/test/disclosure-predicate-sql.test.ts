@@ -11,12 +11,18 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('SQL direct containment is equivalent to the canonical disclosure predicate', async (t) => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `basis-sql-${randomUUID()}` } })
-  const channel = await prisma.channel.create({ data: { organizationId: organization.id, label: 'Basis SQL' } })
+  const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Basis SQL' } })
+  const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Basis SQL' } })
+  const channel = await prisma.channel.create({ data: {
+    organizationId: organization.id, teamId: team.id, label: 'Basis SQL',
+  } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   t.after(async () => {
     await prisma.message.deleteMany({ where: { threadId: thread.id } })
     await prisma.thread.delete({ where: { id: thread.id } })
     await prisma.channel.delete({ where: { id: channel.id } })
+    await prisma.team.delete({ where: { id: team.id } })
+    await prisma.project.delete({ where: { id: anchor.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
   })
