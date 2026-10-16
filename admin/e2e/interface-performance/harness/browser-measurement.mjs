@@ -30,14 +30,22 @@ export const measureScenario = async ({ page, context, scenario, fixture, baseUR
   const metric = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics
     .map(({ name, value }) => [name, value]))
   const before = await metric()
+  const boundary = await page.evaluate(() => ({ timeOrigin: performance.timeOrigin, now: performance.now() }))
   const ledger = new RequestLedger()
   const detach = ledger.attach(page)
   let readyMs
   let idleStartMs
+  let failure
+  const payloadBytes = (payload) => typeof payload === 'string'
+    ? Buffer.byteLength(payload, 'utf8') : payload.byteLength
   const frames = { websocketSent: 0, websocketReceived: 0, websocketBytes: 0, eventSourceMessages: 0 }
   page.on('websocket', (socket) => {
-    socket.on('framesent', ({ payload }) => { frames.websocketSent += 1; frames.websocketBytes += payload.length })
-    socket.on('framereceived', ({ payload }) => { frames.websocketReceived += 1; frames.websocketBytes += payload.length })
+    socket.on('framesent', ({ payload }) => {
+      frames.websocketSent += 1; frames.websocketBytes += payloadBytes(payload)
+    })
+    socket.on('framereceived', ({ payload }) => {
+      frames.websocketReceived += 1; frames.websocketBytes += payloadBytes(payload)
+    })
   })
   cdp.on('Network.eventSourceMessageReceived', () => { frames.eventSourceMessages += 1 })
   try {
@@ -49,9 +57,10 @@ export const measureScenario = async ({ page, context, scenario, fixture, baseUR
       idleStartMs = ledger.clock() - ledger.startedAt
       await page.waitForTimeout(scenario.idleMs)
     }
-  } finally { await detach() }
+  } catch (error) { failure = error } finally { await detach() }
   const after = await metric()
-  const longTasks = await page.evaluate(() => window.__interfacePerformanceLongTasks ?? [])
+  const longTasks = await page.evaluate((start) => (window.__interfacePerformanceLongTasks ?? [])
+    .filter((entry) => performance.timeOrigin !== start.timeOrigin || entry.startTime >= start.now), boundary)
   const result = {
     readyMs, requests: ledger.summary(), readyRequests: ledger.summary(readyMs),
     requestRecords: ledger.records, traffic: frames,
@@ -60,7 +69,9 @@ export const measureScenario = async ({ page, context, scenario, fixture, baseUR
     cpu: { taskDurationMs: 1000 * (after.TaskDuration - before.TaskDuration),
       scriptDurationMs: 1000 * (after.ScriptDuration - before.ScriptDuration), longTasks },
   }
-  await scenario.finalize?.({ page, fixture, result })
-  await cdp.detach()
+  try {
+    if (failure) throw Object.assign(failure, { measurement: result })
+    await scenario.finalize?.({ page, fixture, result })
+  } finally { await cdp.detach() }
   return result
 }

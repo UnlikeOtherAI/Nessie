@@ -113,6 +113,7 @@ try {
           if (index === 0) await page.screenshot({ path: resolve(evidence,
             `${scenario.id}-${viewport}-${target.label}.png`), animations: 'disabled', fullPage: true })
         } catch (error) {
+          if (error.measurement) Object.assign(run, error.measurement)
           run.status = 'failed'
           run.errorType = error.name
           await page.screenshot({ path: resolve(evidence, `${scenario.id}-${viewport}-failure.png`) }).catch(() => {})
