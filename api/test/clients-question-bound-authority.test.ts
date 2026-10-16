@@ -30,14 +30,20 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
       assert.ok(token)
       const externalOrgId = `uoa-question-${randomUUID()}`
       const externalTeamId = `uoa-team-${randomUUID()}`
-      await f.prisma.organization.update({ where: { id: f.organizationId }, data: { externalOrgId } })
-      await f.prisma.team.update({ where: { id: f.teamId }, data: { externalOrgId, externalTeamId } })
+      await f.prisma.organization.update({ where: { id: f.organizationId }, data: { externalOrgId, name: null } })
+      await f.prisma.team.update({ where: { id: f.teamId }, data: { externalOrgId, externalTeamId, name: null } })
       assert.ok(await f.prisma.integratedProduct.findUnique({ where: { slug: 'nessie' } }),
         'the migrated database already owns its canonical Nessie product')
       for (const userId of [f.memberId, f.staff.id]) {
+        const uoaSub = `subject-${userId}`
+        await f.prisma.user.update({ where: { id: userId }, data: { uoaSub, email: null, displayName: null } })
+        await f.prisma.organizationPrincipal.upsert({
+          where: { organizationId_userId: { organizationId: f.organizationId, userId } },
+          create: { organizationId: f.organizationId, userId, uoaSub }, update: { uoaSub },
+        })
         await f.prisma.productAccountLink.create({ data: { organizationId: f.organizationId,
           userId, productSlug: 'nessie', status: 'linked', activeOrgId: externalOrgId,
-          activeTeamId: externalTeamId, uoaSub: `subject-${userId}`, uoaTokenVersion: 4 } })
+          activeTeamId: externalTeamId, uoaSub, uoaTokenVersion: 4 } })
       }
       await f.prisma.organizationMember.updateMany({ where: { organizationId: f.organizationId },
         data: { deactivatedAt: new Date() } })
