@@ -85,7 +85,7 @@ const run = async (browser, scenario) => {
     assert.equal(await imageSource(otherRow), OTHER.avatarImageUrl, 'another team keeps its public URL')
     assert.deepEqual(errors, [], 'the page threw')
     await mkdir(OUTPUT, { recursive: true })
-    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}.png`) })
+    await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}.png`), animations: 'disabled' })
   } catch (error) {
     await mkdir(OUTPUT, { recursive: true })
     await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-failed.png`) }).catch(() => {})

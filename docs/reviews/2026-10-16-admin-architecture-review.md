@@ -415,7 +415,7 @@ source paths in those maps are historical evidence, not current import guidance.
 
 Verification runs through the [focused gates](../testing/focused-gates.md#admin-architecture-boundaries):
 
-- **Maxis, Windows:** root lint; full admin unit suite (2,688 passed); 89 focused
+- **Maxis, Windows:** root lint; full admin unit suite (2,696 passed); 94 focused
   architecture checks; eight focused UI checks; admin/schema typechecks and
   schema tests; authenticated avatar lifecycle (token rotation, safe MIME,
   team change, late responses, generated/refused bytes and URL cleanup);
@@ -448,3 +448,10 @@ its focused rerun passes. Knowledge assertions verify document URLs and their
 Back destination. Missing/unreachable database runs independently return
 BLOCKED/2, so neither can masquerade as an executed pass. Native installers
 are outside this change's verification scope.
+
+Integration verification also covers the newer conversation-menu and avatar
+changes: the tree-menu return journey passes at phone, tablet and desktop
+widths, including the latest-conversation preference. Uploaded/generated avatar
+switcher cases pass with the pure request policy in `lib` and its React lifecycle
+in `hooks`. These additional browser runs execute headlessly on Maxis; the
+SQL fixture uses the isolated task database through a loopback SSH forward.
