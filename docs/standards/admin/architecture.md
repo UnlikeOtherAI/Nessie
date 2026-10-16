@@ -260,6 +260,8 @@ the controller (or the unauthenticated router adapter), preserves caller state
 and replacement semantics, retains the caller's route-relative router binding,
 and waits through an active transition.
 Queued actions cannot outlive their location/team, and the latest choice wins.
+Contextual menu selections use that same dispatcher for their menu-root and
+detail history writes, preserving one browser Back doorway.
 Automatic redirects retain `useRedirect` and its existing contract. The only
 raw-router owners are navigation modules and the named shell controller adapter;
 declarative links remain supported. Domain-aware DM/team-switch orchestration
@@ -271,7 +273,8 @@ Policy directory responses expose public `import`/`export` actions rather than
 Prisma enum implementation names.
 Data-aware ProjectAvatar and TeamAvatar live in shared UI and render the
 existing IdentityTile; authenticated file and avatar React lifecycles live in
-hooks. The reused local-inference sections have one feature owner. Connection
+hooks. Pure team-avatar request policy remains in `lib/team-avatar.ts`,
+without a React or network dependency. The reused local-inference sections have one feature owner. Connection
 tabs and scope entitlements belong to their facade domains.
 
 Knowledge's explicit state-owner matrix is in

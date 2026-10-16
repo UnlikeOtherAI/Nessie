@@ -121,7 +121,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       unread: options.unread,
       ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
         children: sidebarBranch(SidebarConversationsBranch, {
-          agentId, agentName: name, channelId, selected,
+          agentId, agentName: name, channelId, selected, openFromMenu: input.openFromMenu,
         }),
         childrenDomId: `sidebar-agent-sessions-${agentId}`,
         expansion: {

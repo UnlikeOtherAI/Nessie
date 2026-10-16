@@ -358,13 +358,20 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Setup Artifact Signing .NET runtime
+        if: steps.signing.outputs.signed == 'true'
+        timeout-minutes: 5
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
       - name: Install Artifact Signing client tools
         if: steps.signing.outputs.signed == 'true'
+        timeout-minutes: 5
         shell: pwsh
         run: |
-          winget install --exact --id Microsoft.Azure.ArtifactSigningClientTools `
-            --silent --disable-interactivity `
-            --accept-package-agreements --accept-source-agreements
+          & scripts/prepare-windows-signing.ps1 `
+            -DestinationDirectory (Join-Path $env:RUNNER_TEMP 'nessie-artifact-signing-client')
 
       - name: Build the desktop bundles
         shell: pwsh
