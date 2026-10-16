@@ -181,6 +181,11 @@ test('covered reads retain privacy checks and completion recovers independently 
     await flush()
     assert.equal(count(`/messages/${current.id}`), targetBefore, 'completion itself adds no target GET')
     assert.equal(count('/messages'), fullBefore + 1, 'completion starts scoped full recovery without waiting for mutation')
+    assert.ok(scroller.textContent?.includes('Private message 1'),
+      'ordinary visible completion retains the valid feed while its full HTTP response is held')
+    assert.equal(layer.querySelector('input'), input)
+    assert.equal(input.value, 'retained draft')
+    assert.equal(scroller.scrollTop, 117, 'ordinary completion must not flash or reset the retained viewport')
     assert.deepEqual(client.getQueryData<typeof history>(threadKeys.messages(threadId))?.pages.map((page) =>
       page.data.map((row) => row.id)), history.pages.map((page) => page.data.map((row) => row.id)))
     history.pages[1]!.data[0] = current

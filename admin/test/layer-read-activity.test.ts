@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
-import { createLayerReads, refreshLayerReads } from '../src/navigation/layer-read-activity.js'
+import { refreshLayerReads } from '../src/navigation/layer-read-activity.js'
 
 const fixture = async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
@@ -21,24 +21,11 @@ const fixture = async () => {
   return { client, counts, cleanup: () => { for (const stop of cleanup) stop(); client.clear() } }
 }
 
-test('layer read registration retains one key until its last observer leaves', () => {
-  const reads = createLayerReads()
-  const first = reads.register(['tasks', 'project'])
-  const second = reads.register(['tasks', 'project'])
-  assert.deepEqual(reads.keys(), [['tasks', 'project']])
-  first()
-  assert.equal(reads.keys().length, 1)
-  second()
-  assert.deepEqual(reads.keys(), [])
-})
-
-test('partial registration preserves visible unadapted and global reads on the actual team client', async () => {
+test('manual pull preserves visible unadapted and global reads on the actual team client', async () => {
   const current = await fixture()
   const retired = await fixture()
   try {
-    const reads = createLayerReads()
-    reads.register(['layer-read', 'visible'])
-    await refreshLayerReads(current.client, reads)
+    await refreshLayerReads(current.client)
     assert.deepEqual([...current.counts.keys()].sort(), ['global', 'sibling', 'visible'])
     assert.equal(current.counts.has('inactive'), false)
     assert.deepEqual([...retired.counts], [], 'a static app client cannot stand in for the keyed team client')
@@ -48,7 +35,7 @@ test('partial registration preserves visible unadapted and global reads on the a
 test('an unadapted page with no registrations still refreshes its active content', async () => {
   const f = await fixture()
   try {
-    await refreshLayerReads(f.client, createLayerReads())
+    await refreshLayerReads(f.client)
     assert.deepEqual([...f.counts.keys()].sort(), ['global', 'sibling', 'visible'])
     assert.equal(f.counts.has('inactive'), false)
   } finally { f.cleanup() }
@@ -71,10 +58,8 @@ test('pull joins an existing canonical fetch instead of aborting another observe
   const stop = observer.subscribe(() => undefined)
   const stopGlobal = global.subscribe(() => undefined)
   try {
-    const ownership = createLayerReads()
-    ownership.register(['shared'])
     observer.setOptions({ ...options, enabled: false })
-    const refreshing = refreshLayerReads(client, ownership)
+    const refreshing = refreshLayerReads(client)
     assert.equal(reads, 1)
     assert.equal(aborted, false)
     finish()

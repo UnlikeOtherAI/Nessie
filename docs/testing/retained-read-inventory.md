@@ -33,8 +33,8 @@ needed by a surviving global observer.
 
 ## Existing navigation coverage and remaining channel/board readers
 
-`layer-read-activity.tsx` registers exact observer keys against the existing
-layer and actual team QueryClient. Covered observers are disabled without
+`layer-read-activity.tsx` adapts observers against the existing layer and actual
+team QueryClient. Covered observers are disabled without
 cancelling shared work; reveal marks their key stale before enabling it.
 
 | Owner | Actual caller/home | Source state |
@@ -58,6 +58,9 @@ excluded other visible unadapted readers, so both empty and partially registered
 surfaces retain the existing behavior. Covered adapted observers remain disabled;
 global projections can legitimately refresh. No page-only pull saving or complete
 adoption is claimed. The mixed-reader source regression needs its updated run.
+The unused per-layer key/count registry was removed: all-active manual refresh
+does not need it. Exact-key reveal belongs to each existing observer; the layer
+context retains only covered state. No speculative completeness flag remains.
 
 PERF08's imperative `refreshThreadMessage` currently reads a named cached row
 even when its observers are disabled. `getObserversCount()` includes retained

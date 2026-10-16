@@ -23,11 +23,11 @@ API or database access.
 
 ### Retained layer read activity
 
-The existing overlay/navigation layer also owns registered page-read activity.
+The existing overlay/navigation layer also owns adapted page-read activity.
 Its covered/inert decision disables that read's observer without unmounting the
 screen or cancelling another observer's canonical fetch. Cover/reveal marks the
 exact query stale before enabling the visible observer; React Query coalesces
-shared work. The context records query keys only, never another data cache or an
+shared work. The context carries only covered state, never another data cache or an
 authority decision. Nested stages keep their existing layer ownership.
 
 Pull-to-refresh uses the actual keyed team query client and preserves all active
