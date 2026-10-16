@@ -36,6 +36,7 @@ export class RequestLedger {
       url: safeRequestUrl(request.url()),
       method: request.method(),
       requestIdentity: this.identities.get(identity),
+      queryKeys: [...new URL(request.url()).searchParams.keys()].sort(),
       type: request.resourceType(),
       category: classifyRequest(request.url(), request.resourceType()),
       startedMs: this.clock() - this.startedAt,

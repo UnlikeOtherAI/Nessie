@@ -5,6 +5,8 @@ import { RequestLedger, safeRequestUrl } from '../e2e/interface-performance/harn
 import { distribution } from '../e2e/interface-performance/harness/statistics.mjs'
 import { validateScenario } from '../e2e/interface-performance/harness/fixture-contract.mjs'
 import { createDatabaseMeasurement } from '../e2e/interface-performance/harness/database-measurement.mjs'
+import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import { installBaselineFixture, spaceId } from '../e2e/interface-performance/scenarios/perf-00/baseline-fixture.mjs'
 
 const request = () => ({ url: () => 'http://localhost/api/threads/activity?limit=25&token=secret',
   method: () => 'GET', resourceType: () => 'fetch', failure: () => ({ errorText: 'net::ERR_ABORTED' }) })
@@ -102,4 +104,17 @@ test('a rejected marker releases measurement ownership and removes the pending d
   const measurement = createDatabaseMeasurement(client)
   await assert.rejects(measurement.measure(async () => []), /marker unavailable/)
   assert.equal((await measurement.measure(async () => [])).measurement.queryCount, 0)
+})
+
+test('the controlled Documents space satisfies the actual public response schema', async () => {
+  let respond: (route: unknown, request: unknown) => Promise<unknown>
+  const context = { addInitScript: async () => {},
+    route: async (_pattern: string, handler: typeof respond) => { respond = handler } }
+  await installBaselineFixture(context)
+  let data: unknown
+  const request = { url: () => `http://localhost/api/knowledge-base/spaces/${spaceId}`, method: () => 'GET' }
+  await respond!({ request: () => request, fulfill: async (result: { json: { data: unknown } }) => {
+    data = result.json.data
+  } }, request)
+  assert.equal(KnowledgeSpaceResponseSchema.parse(data).id, spaceId)
 })

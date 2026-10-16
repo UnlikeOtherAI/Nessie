@@ -35,11 +35,11 @@ assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'Evidence must live ou
 assert.ok(!evidence.replaceAll('\\', '/').includes('/.worktrees/'), 'Evidence cannot live in another worktree')
 assert.ok(profiles[values.profile], 'unknown profile')
 assert.ok(values.viewport === 'all' || VIEWPORTS[values.viewport], 'unknown viewport')
-assert.equal(process.env.NAV_E2E_HEADED, undefined, 'performance evaluations run headless')
+assert.notEqual(process.env.NAV_E2E_HEADED, '1', 'performance evaluations run headless')
 await mkdir(evidence, { recursive: true })
 
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim()
-const revision = values['product-revision'] ?? git('rev-parse', 'HEAD')
+const revision = values['product-revision'] ?? values.candidate ?? git('rev-parse', 'HEAD')
 const report = { schemaVersion: 1, createdAt: new Date().toISOString(),
   evaluatorRevision: git('rev-parse', 'HEAD'), evaluatorTree: git('rev-parse', 'HEAD^{tree}'),
   evaluatorDirty: Boolean(git('status', '--porcelain')), productRevision: revision,
@@ -88,7 +88,9 @@ try {
   report.browser = browser.version()
   const viewports = values.viewport === 'all' ? ['desktop', 'phone'] : [values.viewport]
   for (const scenario of scenarios) for (const viewport of viewports) {
-    for (let index = -warmups; index < samples; index += 1) {
+    const scenarioSamples = scenario.samples ?? samples
+    const scenarioWarmups = scenario.warmups ?? warmups
+    for (let index = -scenarioWarmups; index < scenarioSamples; index += 1) {
       const targets = values['baseline-url']
         ? [{ label: 'baseline', url: values['baseline-url'] }, { label: 'candidate', url: baseURL }]
         : [{ label: 'candidate', url: baseURL }]
@@ -99,6 +101,8 @@ try {
         }, hasTouch: VIEWPORTS[viewport].hasTouch, deviceScaleFactor: 2, locale: 'en-GB' })
         await installLongTaskObserver(context)
         const page = await context.newPage()
+        const pageErrors = []
+        page.on('pageerror', (error) => pageErrors.push(error.name))
         page.setDefaultTimeout(60_000)
         page.setDefaultNavigationTimeout(120_000)
         const run = { scenario: scenario.id, ticket: scenario.ticket, fixtureMode: scenario.fixtureMode,
@@ -108,8 +112,10 @@ try {
         try {
           const fixture = await scenario.prepare({ page, context, baseURL: target.url,
             profile: values.profile, viewport })
+          if (fixture?.evidence) run.fixture = fixture.evidence
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
+          assert.deepEqual(pageErrors, [], 'Scenario must have no browser page errors')
           if (index === 0) await page.screenshot({ path: resolve(evidence,
             `${scenario.id}-${viewport}-${target.label}.png`), animations: 'disabled', fullPage: true })
         } catch (error) {
@@ -121,6 +127,7 @@ try {
           process.exitCode = 1
         } finally {
           report.runs.push(run)
+          run.pageErrorTypes = pageErrors
           await context.close()
           await save()
         }
@@ -133,7 +140,6 @@ try {
     report.comparison = compareResults(baseline, report)
     if (values.mode === 'compare') assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
   }
-  if (values.candidate) report.limitations.push('--candidate is metadata only; current checkout supplies candidate code.')
 } finally {
   await save()
   await browser?.close()

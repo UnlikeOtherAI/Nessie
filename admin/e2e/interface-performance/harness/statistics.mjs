@@ -23,6 +23,7 @@ export const summarizeRuns = (runs) => {
     attempted: distribution(rows.map((row) => row.requests.attempted)),
     decodedBytes: distribution(rows.map((row) => row.requests.decodedBytes)),
     taskDurationMs: distribution(rows.map((row) => row.cpu.taskDurationMs)),
+    longestTaskMs: distribution(rows.map((row) => Math.max(0, ...row.cpu.longTasks.map((entry) => entry.duration)))),
   }]))
 }
 
@@ -32,10 +33,13 @@ export const compareResults = (baseline, candidate) => Object.fromEntries(
     if (!before) return [key, { status: 'missing-baseline' }]
     const ms = value.readyMs.median - before.readyMs.median
     const percent = before.readyMs.median ? 100 * ms / before.readyMs.median : null
+    const p95Ms = value.readyMs.p95 - before.readyMs.p95
+    const p95Percent = before.readyMs.p95 ? 100 * p95Ms / before.readyMs.p95 : null
     return [key, { status: 'comparison', sampleCounts: [before.readyMs.n, value.readyMs.n],
       medianChangeMs: ms, medianChangePercent: percent,
-      regressionNeedsInvestigation: ms > 50 && percent > 5,
-      p95ChangeMs: value.readyMs.p95 - before.readyMs.p95,
+      regressionNeedsInvestigation: (ms > 50 && percent > 5) || (p95Ms > 50 && p95Percent > 5),
+      p95ChangeMs: p95Ms, p95ChangePercent: p95Percent,
+      newLongTask: before.longestTaskMs?.p95 <= 50 && value.longestTaskMs?.p95 > 50,
       decodedByteChange: value.decodedBytes.median - before.decodedBytes.median }]
   }),
 )
