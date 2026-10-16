@@ -22,8 +22,8 @@ export const conversation = (agent, index) => ({
 })
 
 /** Real app and HTTP adapters; all data is synthetic and all delays are controlled here. */
-export const channelMenuFixture = () => {
-  const base = createReadCacheFixtures()
+export const channelMenuFixture = (options) => {
+  const base = createReadCacheFixtures(options)
   let release
   let held = new Promise((done) => { release = done })
   let failed = false
