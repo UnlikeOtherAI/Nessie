@@ -7,7 +7,7 @@ import { spendPublicFormChallenge } from '@nessie/team-admin'
 
 /**
  * The proof of work every public form asks of a script before it posts
- * (docs/standards/newsletter.md → "Keeping the forms clean"), ALTCHA's own
+ * (docs/standards/newsletter-signup-forms.md → "Keeping the forms clean"), ALTCHA's own
  * format so any ALTCHA client solves it. It proves work, not a person, so
  * passing it never lifts a limit. A challenge is signed for one form, lives
  * ten minutes, is spent once, and a solution handed in sooner than a person

@@ -25,8 +25,8 @@ import { commsAdminBaseUrl } from './comms/oauth-config.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * The addresses a signup form names (docs/standards/newsletter.md → "Signup
- * forms", `NEWSLETTER_SIGNUP_PUBLIC_PATHS`). The snippet is pasted into
+ * The addresses a signup form names (docs/standards/newsletter-signup-forms.md,
+ * `NEWSLETTER_SIGNUP_PUBLIC_PATHS`). The snippet is pasted into
  * somebody else's website, so the form read and the script's submit answer any
  * origin — and only they do: their CORS is the route's own over the API's
  * single registration, which every other route still answers by its own

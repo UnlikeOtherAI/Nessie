@@ -34,7 +34,7 @@ import { safeFetch } from './url-safety.js'
  *
  * One more kind of call acts for nobody signed in: a data subject's own act —
  * signing up, confirming, unsubscribing — whose marketing consent the worker
- * writes at once (docs/standards/newsletter.md → "Consent"). It attests
+ * writes at once (docs/standards/newsletter-signup-forms.md → "Consent"). It attests
  * `actor: "subject"` with the UOA organisation and team, the tool and its
  * argument hash, and no person and no delegation; DeepCRM takes it only for
  * the tools Nessie's app is allowed to call that way, in a tenant that already

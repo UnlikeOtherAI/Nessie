@@ -13,7 +13,7 @@ import {
 import { address, ROOT, SITE, signupWorld, type SignupWorld } from './newsletter-signup-fixture.js'
 
 /**
- * Keeping public forms clean (docs/standards/newsletter.md → "Keeping the
+ * Keeping public forms clean (docs/standards/newsletter-signup-forms.md → "Keeping the
  * forms clean"), layer by layer against real Postgres: the proof of work and
  * its single use and fill floor, the limits for script and plain posts, the
  * daily confirmation cap, the flags, the team's own managed challenge with its

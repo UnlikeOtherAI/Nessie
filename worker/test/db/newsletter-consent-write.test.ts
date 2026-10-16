@@ -19,7 +19,7 @@ import { runDatabaseTest } from './support.js'
 
 /*
  * A person's marketing consent written into their team's CRM on their own act
- * (docs/standards/newsletter.md → "Signup forms"): the job over the newsletter
+ * (docs/standards/newsletter-signup-forms.md): the job over the newsletter
  * fixture's team and list, with DeepCRM's subject call and HubSpot's API as
  * functions that keep what they were asked.
  */

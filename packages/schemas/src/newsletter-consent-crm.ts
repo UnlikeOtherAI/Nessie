@@ -8,7 +8,7 @@ import {
 
 /**
  * Where each CRM keeps a person's marketing consent
- * (docs/standards/newsletter.md → "Consent"), named once for the API, which
+ * (docs/standards/newsletter-signup-forms.md → "Consent"), named once for the API, which
  * reads and sets it as a person, and the worker, which writes it on the
  * person's own act.
  */

@@ -6,7 +6,7 @@ import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SW
 
 /**
  * What no job does for a signup: forget the people who never confirmed
- * (docs/standards/newsletter.md → "Signup forms").
+ * (docs/standards/newsletter-signup-forms.md).
  *
  * A pending signup nobody has written to for `confirmationDays` — not made,
  * submitted again, resent or sent its email since — becomes `expired`, and its

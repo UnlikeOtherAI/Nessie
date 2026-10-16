@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 /**
  * The proof-of-work challenges public forms have spent
- * (docs/standards/newsletter.md → "Keeping the forms clean"). A challenge is
+ * (docs/standards/newsletter-signup-forms.md → "Keeping the forms clean"). A challenge is
  * spent by its own signature, once: a second submit carrying it is a replay.
  * A row outlives its challenge by nothing — once the challenge has expired it
  * is refused for that anyway, and the sweep forgets it.

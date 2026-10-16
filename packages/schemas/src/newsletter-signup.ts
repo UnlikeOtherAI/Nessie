@@ -13,7 +13,7 @@ import {
 /**
  * Clients › Newsletter › Signup forms: the contract between the admin, the
  * API, the worker, the embed script and the hosted page
- * (docs/standards/newsletter.md → "Signup forms").
+ * (docs/standards/newsletter-signup-forms.md).
  *
  * A form is a team's way of letting people put themselves on one of its
  * contact lists: a snippet pasted into a website, or a link shared from

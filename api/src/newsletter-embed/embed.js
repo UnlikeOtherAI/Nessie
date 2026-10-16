@@ -1,5 +1,5 @@
 /*
- * Nessie signup forms (docs/standards/newsletter.md → "Signup forms"). ES5, no dependencies;
+ * Nessie signup forms (docs/standards/newsletter-signup-forms.md). ES5, no dependencies;
  * the API's build serves it minified, under 8 KB (api/scripts/copy-static.mjs). Configs queue
  * on window.nessieSignup in any order. Each form fetches a proof-of-work challenge (ALTCHA v2)
  * on load, which tells Nessie where it is installed; its first focus solves it while the

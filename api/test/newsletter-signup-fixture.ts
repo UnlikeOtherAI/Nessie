@@ -32,8 +32,8 @@ import { createRateLimiter, type RateLimitRule } from '../src/services/rate-limi
 import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'
 
 /**
- * The signup form suites' world (docs/standards/newsletter.md → "Signup
- * forms"), on the contacts fixture: team A with a manager and a responder,
+ * The signup form suites' world (docs/standards/newsletter-signup-forms.md), on the contacts
+ * fixture: team A with a manager and a responder,
  * team B with an outsider, a stub CRM whose properties, records and consent
  * the suite sets, the API's own CORS registration, and the real rate limiter
  * over Postgres. Nothing leaves the process.

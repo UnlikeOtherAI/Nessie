@@ -33,7 +33,7 @@ import { resolveNewsletterSender, type NewsletterSender } from './sender.js'
 /**
  * One `newsletter.signup-confirmation` job: the email that asks the person who
  * filled a signup form to confirm their address, through the form's own
- * mailbox (docs/standards/newsletter.md → "Signup forms").
+ * mailbox (docs/standards/newsletter-signup-forms.md).
  *
  * It is one transactional email, so it carries one link and nothing else: no
  * open pixel, no counted links, no `List-Unsubscribe`. The row is claimed

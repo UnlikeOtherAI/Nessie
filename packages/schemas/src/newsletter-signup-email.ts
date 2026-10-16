@@ -15,7 +15,7 @@ import { NEWSLETTER_SIGNUP_WORDS, fillNewsletterSignupWords } from './newsletter
  * mail app has without loading anything. It carries one link, the
  * confirmation's, and nothing that counts or tracks: no open pixel, no
  * counted links, no unsubscribe, because nobody is on a list yet
- * (docs/standards/newsletter.md → "Signup forms").
+ * (docs/standards/newsletter-signup-forms.md).
  */
 
 export type NewsletterSignupConfirmationInput = {

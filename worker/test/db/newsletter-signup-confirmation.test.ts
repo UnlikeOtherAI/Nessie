@@ -25,8 +25,8 @@ import {
 import { runDatabaseTest } from './support.js'
 
 /*
- * A signup form's confirmation email (docs/standards/newsletter.md → "Signup
- * forms"): the job over the newsletter fixture's team, mailbox and list, a
+ * A signup form's confirmation email (docs/standards/newsletter-signup-forms.md): the job over the
+ * newsletter fixture's team, mailbox and list, a
  * mail server that is a function, and the sweep that forgets the people who
  * never confirmed.
  */

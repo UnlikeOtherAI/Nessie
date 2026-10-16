@@ -7,7 +7,7 @@ import { ADMIN, address, ROOT, SITE, signupWorld, type SignupWorld } from './new
 
 /**
  * Where a signup form is live, and the list it fills
- * (docs/standards/newsletter.md → "Signup forms" → "Where a form is live"):
+ * (docs/standards/newsletter-signup-forms.md → "Where a form is live"):
  * the snippet's page loads and posts name the site, never Nessie's own pages,
  * at most once an hour per site, twenty sites newest first; a new form with no
  * list gets one of its own.

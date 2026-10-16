@@ -13,7 +13,7 @@ import { FIELDS, ROOT, signupWorld } from './newsletter-signup-fixture.js'
 
 /**
  * A team's signup forms through the signed-in routes
- * (docs/standards/newsletter.md → "Signup forms") against real Postgres and a
+ * (docs/standards/newsletter-signup-forms.md) against real Postgres and a
  * stub CRM: the fixed words a new form starts with, the fields held to the
  * CRM's properties as the person reads them, the mailbox and list a form may
  * name, the cap, and the team as the boundary.

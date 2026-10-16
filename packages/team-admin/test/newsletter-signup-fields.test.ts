@@ -20,8 +20,8 @@ import {
 } from '../src/newsletter-signup-fields.js'
 
 /**
- * The rules a signup form is held to (docs/standards/newsletter.md → "Signup
- * forms"), as pure functions: what the CRM lets a form ask, and what a submit
+ * The rules a signup form is held to (docs/standards/newsletter-signup-forms.md), as pure
+ * functions: what the CRM lets a form ask, and what a submit
  * must say before anything is kept.
  */
 

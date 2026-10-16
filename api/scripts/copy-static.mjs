@@ -4,7 +4,7 @@
 // script (api/src/routes/newsletter-embed.ts reads it beside the compiled
 // routes, at ../newsletter-embed/embed.js). The source is plain ES5 written to
 // be read; dist holds it minified, which is what every site downloads and what
-// its size budget is held to (docs/standards/newsletter.md → "Signup forms").
+// its size budget is held to (docs/standards/newsletter-signup-forms.md).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

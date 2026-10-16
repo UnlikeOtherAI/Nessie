@@ -5,7 +5,7 @@ import { deriveKey as sha } from 'altcha-lib/algorithms/sha'
 /**
  * The `altcha` field an ALTCHA client posts for a challenge, solved by
  * altcha-lib itself: the challenge and its solution as JSON in base64
- * (docs/standards/newsletter.md → "Signup forms"). For route tests that post
+ * (docs/standards/newsletter-signup-forms.md). For route tests that post
  * as the embed script does, and for checking what the script posted.
  */
 export const solveAltchaChallenge = async (challenge: Challenge): Promise<string> => {

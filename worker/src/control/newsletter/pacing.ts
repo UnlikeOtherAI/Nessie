@@ -95,7 +95,7 @@ export const NEWSLETTER_SWEEP_INTERVAL_MS = 60_000
  * server's "not now", a connection that failed, a mailbox that needs a person
  * — and a consent write the CRM did not answer are tried again after a minute,
  * then two, four and so on, never more than six hours apart, for one day
- * (docs/standards/newsletter.md → "Signup forms").
+ * (docs/standards/newsletter-signup-forms.md).
  */
 export const SIGNUP_RETRY_FIRST_MS = 60_000
 export const SIGNUP_RETRY_MAX_MS = 6 * 60 * 60_000

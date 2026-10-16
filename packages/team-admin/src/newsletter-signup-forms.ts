@@ -25,7 +25,7 @@ import { readNewsletterChallengeSettings } from './newsletter-settings.js'
 import { checkNewsletterSignupFields, newsletterSignupStarterFields } from './newsletter-signup-fields.js'
 
 /**
- * A team's signup forms (docs/standards/newsletter.md → "Signup forms"). Every
+ * A team's signup forms (docs/standards/newsletter-signup-forms.md). Every
  * member of the team reads and writes every form of it, as with campaigns; a
  * form of another team answers exactly as a missing one.
  */

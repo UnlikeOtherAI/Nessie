@@ -7,7 +7,7 @@ import { address, FIELDS, ROOT, signupWorld, type SignupWorld } from './newslett
 
 /**
  * The people a form staged, as the Signups tab reads them
- * (docs/standards/newsletter.md → "Signup forms"): newest first, filtered by
+ * (docs/standards/newsletter-signup-forms.md): newest first, filtered by
  * state, found by address or by the name they typed, paged without moving; a
  * pending person's email again; a row taken out.
  */

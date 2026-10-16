@@ -15,7 +15,7 @@ import { ADMIN, address, FIELDS, ROOT, SITE, signupWorld } from './newsletter-si
 
 /**
  * What a signup form does for people with no session
- * (docs/standards/newsletter.md → "Signup forms"), against real Postgres:
+ * (docs/standards/newsletter-signup-forms.md), against real Postgres:
  * the form as the world reads it, a submit in each of its encodings and every
  * refusal in the form's own words, the row per address, and the CORS that
  * lets any site read and post while every other route keeps its allow-list.

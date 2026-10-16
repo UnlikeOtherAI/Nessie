@@ -3,8 +3,8 @@ import { safeFetch } from '@nessie/runtime'
 import type { ConsentAnswer, ConsentWrite } from './consent-crm.js'
 
 /**
- * Marketing consent on HubSpot (docs/standards/newsletter.md → "Signup
- * forms"): three contact properties Nessie defines on first use, written with
+ * Marketing consent on HubSpot (docs/standards/newsletter-signup-forms.md): three contact
+ * properties Nessie defines on first use, written with
  * the team's own HubSpot connection — the CRM authority's, the token every
  * read and write of the team's HubSpot customers already uses. The contact is
  * found by its address and made only for a signup; a later act already

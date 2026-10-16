@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify'
 
 /**
  * The script every signup form's snippet loads, and the hosted page with it
- * (docs/standards/newsletter.md → "Signup forms"). It is the same file for
+ * (docs/standards/newsletter-signup-forms.md). It is the same file for
  * every form on every site and holds nothing of any team's, so it is public
  * and cached; an hour lets a change reach every site within the hour. A
  * `<script src>` is not a CORS request, so it carries no CORS headers.
