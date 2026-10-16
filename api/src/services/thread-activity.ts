@@ -33,7 +33,7 @@ type ActivityRow = {
 const prepareActivity = async (prisma: PrismaClient, input: ThreadActivityInput) => {
   const follows = await prisma.messageThreadFollow.findMany({
     where: { userId: input.userId, rootMessage: {
-      rootMessageId: null, deletedAt: null, thread: buildAccessibleThreadWhere(input),
+      rootMessageId: null, deletedAt: null, role: { not: 'system' }, thread: buildAccessibleThreadWhere(input),
     } },
     select: { rootMessage: { select: {
       id: true,
@@ -46,7 +46,7 @@ const prepareActivity = async (prisma: PrismaClient, input: ThreadActivityInput)
   if (roots.length === 0) return null
   const ids = Prisma.join(roots.map((root) => Prisma.sql`${root.id}::uuid`))
   const scope = Prisma.sql`(m.id IN (${ids}) OR m.root_message_id IN (${ids}))
-    AND m.deleted_at IS NULL AND (m.root_message_id IS NULL OR m.role <> 'system')`
+    AND m.deleted_at IS NULL AND m.role <> 'system'`
   const disclosure = await resolveMessageDisclosureReadModel(prisma, { ...input, scope })
   // Only structural identifiers/timestamps reach the aggregate. Exact unread
   // totals require visiting readable activity; rich bodies are loaded after LIMIT.

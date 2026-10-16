@@ -134,3 +134,16 @@ databaseTest('badge projections are body-free, constant-sized and fail closed fo
   await prisma.organization.update({ where: { id: fixture.input.organizationId }, data: { externalOrgId: 'perf03-uoa' } })
   assert.deepEqual(await summaries(), { threads: { unreadTotal: 0 }, direct: { unreadTotal: 0 } })
 })
+
+databaseTest('rich inbox roots cannot expose system kickoffs refused by the single-message read', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seedThreadActivityPerformance(prisma, { roots: 2, replies: 8, restricted: false })
+  t.after(async () => { await fixture.cleanup(); await prisma.$disconnect() })
+  await prisma.message.update({ where: { id: fixture.rootIds[0]! }, data: {
+    role: 'system', content: 'HIDDEN-SYSTEM-KICKOFF',
+  } })
+  const activity = await listThreadActivity(prisma, fixture.input)
+  assert.equal(activity.data.items.length, 1)
+  assert.equal(JSON.stringify(activity).includes('HIDDEN-SYSTEM-KICKOFF'), false)
+  assert.deepEqual(await summarizeThreadActivity(prisma, fixture.input), { unreadTotal: 1 })
+})

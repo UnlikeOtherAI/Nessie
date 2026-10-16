@@ -426,7 +426,7 @@ navigation buttons. Normal server authorization tests retain those boundaries.
 
 `GET /api/threads/activity` pages the selected team's followed reply roots by
 their latest readable reply from somebody else. Disclosure is applied before
-ordering, counts and pagination. Deleted roots/replies and system replies do
+ordering, counts and pagination. Deleted roots/replies and system messages do
 not contribute; the existing per-root cursor takes precedence over its legacy
 container cursor, including the message-id tie break. A hidden newest reply
 cannot move a row, increase its count or erase a later page.
