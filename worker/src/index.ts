@@ -388,7 +388,9 @@ const startWorkerRuntime = async (
   // a second drain and a second `pool.end()` — pg rejects that one, and the
   // signal handler's floating promise turned the rejection into an unhandled
   // rejection that ends the process mid-drain.
+  let removeStandaloneSignalHandlers = (): void => undefined
   const stop = memoiseShutdown(async () => {
+    removeStandaloneSignalHandlers()
     // Drain before anything closes (audit 5.1): `stop()` used to abort and end
     // the pool while a handler was still running, so a long run died
     // mid-inference with its terminal writes throwing on a closed pool.
@@ -451,8 +453,14 @@ const startWorkerRuntime = async (
         .finally(() => process.exit(0))
     }
 
-    process.once('SIGINT', () => shutdown('SIGINT'))
-    process.once('SIGTERM', () => shutdown('SIGTERM'))
+    const onSigint = (): void => shutdown('SIGINT')
+    const onSigterm = (): void => shutdown('SIGTERM')
+    process.once('SIGINT', onSigint)
+    process.once('SIGTERM', onSigterm)
+    removeStandaloneSignalHandlers = () => {
+      process.off('SIGINT', onSigint)
+      process.off('SIGTERM', onSigterm)
+    }
   }
 
   return { stop }

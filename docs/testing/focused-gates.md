@@ -27,9 +27,11 @@ Turbo with `DATABASE_URL` exported.
 API app construction rollback, reverse-order shutdown ownership, import purity,
 Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
 and maintenance shutdown use `test:app-lifecycle` through Turbo on `@nessie/api`
-with `DATABASE_URL` exported. It builds the real composition root with an
-unopened Prisma client, real `pg.Pool` objects and a passive realtime transport;
-no database connection or LISTEN client is opened.
+with `DATABASE_URL` exported. The app-construction cases use an unopened Prisma
+client, real `pg.Pool` objects and a passive realtime transport; worker
+ownership cases start the real worker against the isolated migrated database,
+including standalone signal handling, repeated stop and rollback after later
+startup resources have been acquired.
 
 ## Runs, budgets and recovery
 
