@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { hostname } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PrismaClient } from '@prisma/client'
@@ -24,6 +25,9 @@ export const runBrowserEvaluation = async ({ evidence }) => {
   const prisma = new PrismaClient()
   let api, admin, browser, fixture
   const report = { revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
+    dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
+    host: hostname(), recordedAt: new Date().toISOString(), buildMode: 'source-api-and-vite-dev',
     proof: 'authenticated-real-api-headless-browser', cells: [], httpReads: [], limitations: [
       'Synthetic local-install identity uses the real bearer and live refresh-session admission.',
       'This journey does not claim live external UOA HTTP latency.',
@@ -64,6 +68,8 @@ export const runBrowserEvaluation = async ({ evidence }) => {
         const read = await request(`/api/projects/${s.projectId}/boards/${s.board.id}/tasks`, token)
         const expectedIds = new Set([s.epicId, ...s.expected.map((row) => row.id)])
         assert.ok(read.tasks.every((task) => expectedIds.has(task.id)))
+        const visibleCard = read.tasks.find((task) => task.id !== s.epicId)
+        assert.ok(visibleCard?.title, 'the admitted page must contain an ordinary readable card')
         const channels = await request('/api/channels', token)
         const detail = await request(`/api/channels/${s.channelId}`, token)
         assert.equal(channels.find((channel) => channel.id === s.channelId)?.lastMessageAt, detail.lastMessageAt)
@@ -95,7 +101,7 @@ export const runBrowserEvaluation = async ({ evidence }) => {
               { waitUntil: 'domcontentloaded' })
             await page.locator('[data-board-list]').waitFor()
             await page.getByText('Visible performance epic', { exact: true }).filter({ visible: true }).first().waitFor()
-            await page.getByText('Performance card 1', { exact: true }).filter({ visible: true }).first().waitFor()
+            await page.getByText(visibleCard.title, { exact: true }).filter({ visible: true }).first().waitFor()
             assert.equal(await page.getByText('Performance card 2', { exact: true }).count(), 0, 'restricted run title is absent')
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-board-list.png`) })
             await page.locator(`[data-board-list-item="${s.epicId}"] > .board-list-row`)
@@ -106,6 +112,7 @@ export const runBrowserEvaluation = async ({ evidence }) => {
             assert.deepEqual(errors, [])
             await detach()
             report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
+              cacheCondition: 'fresh-browser-context', truncated: read.truncated,
               profile: constrained ? 'constrained-4x-80ms-200kBps' : 'standard',
               requests: ledger.summary(), screenshotsInspected: false })
           } catch (error) {
