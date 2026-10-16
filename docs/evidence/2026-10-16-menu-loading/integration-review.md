@@ -115,4 +115,4 @@ Projects restoration and saved-read lifecycle regressions are independently
 testable. PR attachment was attempted for #1372, but the app backend returned
 that its attachment tool was unavailable; root owns the final attachment.
 
-Output validation correction: adopted the exact canonical parseOutput primitive from 93a5c5b26 in api/src/lib/api.ts and applied it to both new C summary output sites. Strict DTO/body exclusion is unchanged. Added real-handler HTTP coverage for internal invalid output 500 and malformed query 400. Execution remains pending the final combined API gate; scoped lint is recorded separately.
+Output validation correction: adopted the exact canonical parseOutput primitive from 93a5c5b26 in api/src/lib/api.ts and applied it to both new C summary output sites. Strict DTO/body exclusion is unchanged. Added real-handler HTTP coverage for internal invalid output 500 and malformed query 400. Execution remains pending the final combined API gate. Scoped ESLint passed for all three changed TypeScript files.
