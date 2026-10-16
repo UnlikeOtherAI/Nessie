@@ -3,7 +3,7 @@ import type { ExecutorCommandEnvelope, ExecutorCommandCancellationTarget, Execut
 import { pollExecutorCommandCancellation } from './executor-command-cancellation.js'
 
 import {
-  pollExecutorCommandInTransaction,
+  pollExecutorCommandInTransaction, prepareExecutorCommandAuthorizationRead,
 } from './executor-commands.js'
 import {
   recordExecutorCommandReceiptInTransaction,
@@ -33,9 +33,9 @@ export const pollAuthorizedExecutorCommand = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   input: DaemonPollInput,
   now = new Date(),
-): Promise<ExecutorCommandEnvelope | null> => authorizeExecutorDaemonControlCall(
-  prisma,
-  {
+): Promise<ExecutorCommandEnvelope | null> => {
+  const authorization = await prepareExecutorCommandAuthorizationRead(prisma, input.executorId, now)
+  return authorizeExecutorDaemonControlCall(prisma, {
     ...input,
     payload: {
       connectionEpoch: input.connectionEpoch,
@@ -44,9 +44,9 @@ export const pollAuthorizedExecutorCommand = async (
     },
     type: 'poll',
   },
-  (tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, input.executorId, now),
-  now,
-)
+  (tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, input.executorId, authorization, now),
+  now)
+}
 
 /** Optional active-command polls opt in to cancellation without changing an old daemon's response. */
 export const pollAuthorizedExecutorControl = async (

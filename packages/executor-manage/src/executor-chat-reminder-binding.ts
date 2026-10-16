@@ -4,6 +4,7 @@ import { AGENT_REMINDER_PURPOSE, AuthorizedActionContextSchema, type RunExecuteJ
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
+import { prepareStoredExecutorAuthorizationRead } from './executor-access.js'
 import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { ExecutorError } from './executor-errors.js'
@@ -94,6 +95,9 @@ export const bindChatReminderExecutors = async (
         entry.operationKeys.includes(key)
       )))
       if (!candidate) continue
+      const authorizationRead = await prepareStoredExecutorAuthorizationRead(prisma, {
+        organizationId: origin.organizationId, userId: origin.userId,
+      })
       await prisma.$transaction(async (tx) => {
         // Pin the new candidate to this continuation before consuming it, so a
         // later self-reminder has the same provenance as the original chat.
@@ -103,7 +107,7 @@ export const bindChatReminderExecutors = async (
         await bindExecutorCandidateBundleInTransaction(tx, {
           actorUserId: origin.userId, candidateHandle: candidate.handle, operationKeys, runId,
           systemKickoff: { messageId: origin.messageId },
-        })
+        }, { authorizationRead })
       })
       bound = true
     } catch (error) {

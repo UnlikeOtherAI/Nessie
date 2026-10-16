@@ -7,6 +7,8 @@ import {
 } from '@nessie/schemas'
 
 import { canManageExecutor, resolveExecutorHumanAccess } from './executor-access.js'
+import type { ExecutorAuthorizationRead } from './executor-access.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { executorHeartbeatCutoff } from './executor-liveness.js'
 
@@ -123,7 +125,10 @@ export const offersReviewedCodingSessions = (descriptor: {
 
 export const assessStandingPolicyMachine = async (
   client: Client,
-  input: StandingPolicyMachineCheck,
+  input: StandingPolicyMachineCheck & {
+    authorizationRead?: ExecutorAuthorizationRead
+    uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
+  },
   now = new Date(),
 ): Promise<StandingPolicyMachineAssessment> => {
   const executor = await client.executor.findFirst({
@@ -146,7 +151,8 @@ export const assessStandingPolicyMachine = async (
     return refuse('paired_by_someone_else', `${name} was paired by someone else. Its coding sessions act as them, `
       + 'so only they can offer it.')
   }
-  const access = await resolveExecutorHumanAccess(client, input.organizationId, input.authorUserId, executor)
+  const access = await resolveExecutorHumanAccess(client, input.organizationId, input.authorUserId, executor,
+    input.authorizationRead, input.uoaIdentity)
   if (!canManageExecutor(executor, access)) {
     return refuse('not_administrator', `You no longer administer ${name}, so you cannot give an agent access to it.`)
   }

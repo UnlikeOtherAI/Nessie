@@ -5,6 +5,7 @@ import {
   lockExecutorMutation, requireManagedExecutor, setPrivateAssignmentInTransaction,
   removePrivateAssignmentInTransaction, nextAuthorizationRevision,
 } from './executor-access-mutations.js'
+import type { ExecutorAuthorizationRead } from './executor-access.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endExecutorConversationLeasesInTransaction, executorLeaseAuditActor, listLiveExecutorLeaseRefs } from './executor-conversation-lease.js'
 import { closeExecutorCodingSessionsInTransaction } from './executor-coding-session-closes.js'
@@ -80,9 +81,14 @@ export const getExecutorSharing = async (
       const person = people.find((candidate) => candidate.userId === entry.userId)
       return person ? [{ userId: entry.userId, name: person.displayName, role: entry.role }] : []
     }),
-    projects: projects.map((entry) => ({
-      projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? null,
-    })),
+    projects: projects.map((entry) => {
+      const accessibleProject = candidates.find((project) => project.id === entry.projectId)
+      return {
+        projectId: entry.projectId,
+        name: accessibleProject?.name ?? null,
+        nameRedacted: !accessibleProject,
+      }
+    }),
     availablePeople: people.map((entry) => ({ userId: entry.userId, name: entry.displayName })),
     availableProjects: candidates.map((entry) => ({ projectId: entry.id, name: entry.name })),
   }
@@ -92,11 +98,12 @@ export const getExecutorSharing = async (
 export const updateExecutorSharing = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { executorId: string; teamId: string; change: ExecutorSharingChange },
+  authorizationRead: ExecutorAuthorizationRead,
   authorizeCurrentTeamPeople: AuthorizeCurrentExecutorTeamPeople,
 ) => prisma.$transaction(async (tx) => {
   const { executorId, teamId, change } = input
   await lockExecutorMutation(tx, executorId)
-  await requireManagedExecutor(tx, actor, executorId)
+  await requireManagedExecutor(tx, actor, executorId, authorizationRead)
   const executor = await requireSharingBinding(tx, actor, executorId, teamId)
   const currentPeople = await authorizeCurrentTeamPeople(tx, {
     actorUserId: actor.actor.actorId,
@@ -114,12 +121,12 @@ export const updateExecutorSharing = async (
       if (currentPeople.subject?.userId !== change.userId) throw refused()
       await setPrivateAssignmentInTransaction(tx, actor, {
         executorId, assignment: { principalKind: 'user', userId: change.userId, role: change.role },
-      })
+      }, authorizationRead)
     } else {
       if (change.userId === executor.pairingOwnerUserId) throw refused()
       await removePrivateAssignmentInTransaction(tx, actor, {
         executorId, principal: { principalKind: 'user', userId: change.userId },
-      })
+      }, authorizationRead)
     }
   } else {
     await tx.executorTeamAccess.upsert({ where: { executorId },

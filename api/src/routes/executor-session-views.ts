@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client'
 import {
   EXECUTOR_ERROR_CODES, ExecutorError,
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
-  listExecutorSessionShares, changeExecutorSessionShare,
+  listExecutorSessionShares, changeExecutorSessionShare, prepareExecutorAuthorizationRead,
   type AuthorizeCurrentExecutorTeamPeople,
 } from '@nessie/executor-manage'
 import {
@@ -83,6 +83,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
         uoaIdentity: actor.actionContext.uoaIdentity,
       }) : null
       if (!receipt) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
+      const authorizationRead = await prepareExecutorAuthorizationRead(deps.prisma, actor)
       const people = actor.tenant.teamId ? await listLiveTeamPeopleWithNames(deps.prisma, {
         organizationId: actor.tenant.organizationId,
         teamId: actor.tenant.teamId,
@@ -91,7 +92,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       }) : []
       const recipient = people.find((person) => person.email?.toLowerCase() === body.email.toLowerCase())
       await changeExecutorSessionShare(deps.prisma, actor, params,
-        { shareUserId: recipient?.userId ?? '' }, rosterMutationAuthorizer(receipt))
+        { shareUserId: recipient?.userId ?? '' }, authorizationRead, rosterMutationAuthorizer(receipt))
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -111,9 +112,10 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
         uoaIdentity: actor.actionContext.uoaIdentity,
       }) : null
       if (!receipt) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
+      const authorizationRead = await prepareExecutorAuthorizationRead(deps.prisma, actor)
       await changeExecutorSessionShare(deps.prisma, actor, {
         executorId: params.executorId, sessionId: params.sessionId,
-      }, { removeUserId: params.userId }, rosterMutationAuthorizer(receipt))
+      }, { removeUserId: params.userId }, authorizationRead, rosterMutationAuthorizer(receipt))
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

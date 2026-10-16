@@ -16,6 +16,7 @@ import {
   setExecutorAgentWholeSuiteGrantInTransaction,
   setPrivateAssignmentInTransaction,
 } from './executor-access-mutations.js'
+import { prepareExecutorAuthorizationRead, type ExecutorAuthorizationRead } from './executor-access.js'
 import {
   EXECUTOR_CONTINUATION_TTL_MS,
   executorContinuationSubjectDigest,
@@ -185,22 +186,23 @@ const applyChange = async (
   actorContext: AuthorizedActionContext,
   executorId: string,
   change: ExecutorAccessChange,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<number> => {
   if (change.kind === 'agent_executor_access') {
     return setExecutorAgentAccessInTransaction(tx, actorContext, {
       executorId, agentId: change.agentId, state: change.state,
-    })
+    }, authorizationRead)
   }
   if (change.kind === 'private_assignment') {
     return change.action === 'set'
       ? setPrivateAssignmentInTransaction(tx, actorContext, {
           executorId,
           assignment: change.assignment,
-        })
+        }, authorizationRead)
       : removePrivateAssignmentInTransaction(tx, actorContext, {
           executorId,
           principal: change.principal,
-        })
+        }, authorizationRead)
   }
   if (change.kind === 'agent_operation_grant') {
     return setExecutorAgentOperationGrantInTransaction(tx, actorContext, {
@@ -208,14 +210,14 @@ const applyChange = async (
       agentId: change.agentId,
       operationKey: change.operationKey,
       state: change.state,
-    })
+    }, authorizationRead)
   }
   if (change.kind === 'agent_executor_grant') {
     return setExecutorAgentWholeSuiteGrantInTransaction(tx, actorContext, {
       executorId,
       agentId: change.agentId,
       state: change.state,
-    })
+    }, authorizationRead)
   }
   if (change.kind === 'standing_policy') {
     // Its effects were the confirming service's (`applyPolicy`), which the
@@ -231,7 +233,7 @@ const applyChange = async (
       executorId,
       revision: change.revision,
       status: change.status,
-    })
+    }, authorizationRead)
     const executor = await tx.executor.findUnique({
       where: { id: executorId },
       select: { authorizationRevision: true },
@@ -244,7 +246,7 @@ const applyChange = async (
   const result = await transitionExecutorLifecycleInTransaction(tx, actorContext, {
     executorId,
     action: change.action,
-  })
+  }, authorizationRead)
   return result.authorizationRevision
 }
 
@@ -303,14 +305,16 @@ export const prepareExecutorAccessChange = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: { executorId: string; change: ExecutorAccessChange },
-): Promise<PreparedExecutorAccessChange> => prisma.$transaction(async (tx) => {
+): Promise<PreparedExecutorAccessChange> => {
   // A standing policy is prepared by its trigger's author through its own
   // door, which checks the trigger and every pool machine first.
   if (input.change.kind === 'standing_policy') {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID, 'Prepare machine access from its trigger.')
   }
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  return prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const executor = await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
   return createExecutorAccessChangeContinuationInTransaction(tx, {
     actorUserId: actorContext.actor.actorId,
     authorizationRevision: executor.authorizationRevision,
@@ -318,7 +322,8 @@ export const prepareExecutorAccessChange = async (
     executorId: executor.id,
     requiresFreshVerification: requiresFreshExecutorVerification(input.change),
   })
-})
+  })
+}
 
 export const getExecutorAccessChangeForUser = async (
   prisma: PrismaClient | Prisma.TransactionClient,
@@ -362,7 +367,9 @@ export const confirmExecutorAccessChangeInTransaction = async (
   },
   applyPolicy?: (
     tx: Prisma.TransactionClient, input: { executorId: string; change: ExecutorAccessChange },
+    authorizationRead?: ExecutorAuthorizationRead,
   ) => Promise<void>,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<{
   authorizationRevision: number
   closedReviewCards: ClosedExecutorReviewCard[]
@@ -426,7 +433,7 @@ export const confirmExecutorAccessChangeInTransaction = async (
         'Fresh verification is required to confirm this access change.',
       )
     }
-    const executor = await requireManagedExecutor(tx, actorContext, continuation.executorId)
+    const executor = await requireManagedExecutor(tx, actorContext, continuation.executorId, authorizationRead)
     if (executor.authorizationRevision !== stored.authorizationRevision) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE,
@@ -455,12 +462,13 @@ export const confirmExecutorAccessChangeInTransaction = async (
     const liveLeases = await listLiveExecutorLeaseRefs(tx, executor.id)
     // Route-owned policy effects share this validated continuation transaction;
     // invalid tokens, stale authority or a failed access mutation write nothing.
-    await applyPolicy?.(tx, { executorId: executor.id, change: stored.change })
+    await applyPolicy?.(tx, { executorId: executor.id, change: stored.change }, authorizationRead)
     const authorizationRevision = await applyChange(
       tx,
       actorContext,
       executor.id,
       stored.change,
+      authorizationRead,
     )
     const stillLive = new Set(
       liveLeases.length > 0 ? (await listLiveExecutorLeaseRefs(tx, executor.id)).map((lease) => lease.id) : [],
@@ -478,8 +486,12 @@ export const confirmExecutorAccessChange = (
   actorContext: AuthorizedActionContext,
   input: Parameters<typeof confirmExecutorAccessChangeInTransaction>[2],
   applyPolicy?: Parameters<typeof confirmExecutorAccessChangeInTransaction>[3],
-): ReturnType<typeof confirmExecutorAccessChangeInTransaction> => prisma.$transaction((tx) =>
-  confirmExecutorAccessChangeInTransaction(tx, actorContext, input, applyPolicy))
+): ReturnType<typeof confirmExecutorAccessChangeInTransaction> => {
+  return prepareExecutorAuthorizationRead(prisma, actorContext).then((authorizationRead) =>
+    prisma.$transaction((tx) => confirmExecutorAccessChangeInTransaction(
+      tx, actorContext, input, applyPolicy, authorizationRead,
+    )))
+}
 
 export const rejectExecutorAccessChange = async (
   prisma: PrismaClient,

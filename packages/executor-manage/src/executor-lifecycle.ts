@@ -4,8 +4,10 @@ import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from
 
 import {
   canManageExecutor,
+  prepareExecutorAuthorizationRead,
   requireHumanActor,
   resolveExecutorHumanAccess,
+  type ExecutorAuthorizationRead,
 } from './executor-access.js'
 import {
   lockExecutorMutation,
@@ -40,6 +42,7 @@ const canBreakGlassRevoke = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   executorId: string,
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<boolean> => {
   const actorUserId = requireHumanActor(actorContext)
   if (!actorUserId) return false
@@ -49,7 +52,8 @@ const canBreakGlassRevoke = async (
   })
   if (!executor) return false
   const access = await resolveExecutorHumanAccess(
-    prisma, actorContext.tenant.organizationId, actorUserId, executor,
+    prisma, actorContext.tenant.organizationId, actorUserId, executor, authorizationRead,
+    actorContext.actionContext.uoaIdentity,
   )
   return isAdminRole(access.organizationRole)
 }
@@ -85,9 +89,10 @@ export const transitionExecutorLifecycle = async (
   actorContext: AuthorizedActionContext,
   input: { executorId: string; action: ExecutorLifecycleAction },
 ): Promise<{ status: string; authorizationRevision: number }> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   return prisma.$transaction(async (tx) => {
     await lockExecutorMutation(tx, input.executorId)
-    return transitionExecutorLifecycleInTransaction(tx, actorContext, input)
+    return transitionExecutorLifecycleInTransaction(tx, actorContext, input, authorizationRead)
   })
 }
 
@@ -95,11 +100,12 @@ export const transitionExecutorLifecycleInTransaction = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: { executorId: string; action: ExecutorLifecycleAction },
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<{ status: string; authorizationRevision: number }> => {
   const breakGlassRevoke = endsPairing(input.action)
-    && await canBreakGlassRevoke(tx, actorContext, input.executorId)
+    && await canBreakGlassRevoke(tx, actorContext, input.executorId, authorizationRead)
   if (!breakGlassRevoke) {
-    const managed = await requireManagedExecutor(tx, actorContext, input.executorId)
+    const managed = await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
     if (!managed) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
     }
@@ -115,7 +121,8 @@ export const transitionExecutorLifecycleInTransaction = async (
   }
   if (breakGlassRevoke) {
     const access = await resolveExecutorHumanAccess(
-      tx, executor.organizationId, actorUserId, executor,
+      tx, executor.organizationId, actorUserId, executor, authorizationRead,
+      actorContext.actionContext.uoaIdentity,
     )
     if (!isAdminRole(access.organizationRole)) {
       throw new ExecutorError(
@@ -129,6 +136,8 @@ export const transitionExecutorLifecycleInTransaction = async (
       executor.organizationId,
       actorUserId,
       executor,
+      authorizationRead,
+      actorContext.actionContext.uoaIdentity,
     )
     if (!canManageExecutor(executor, access)) {
       throw new ExecutorError(
@@ -198,8 +207,9 @@ export const reviewExecutorDescriptorInTransaction = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: { executorId: string; revision: number; status: 'active' | 'disabled' },
+  authorizationRead?: ExecutorAuthorizationRead,
 ): Promise<void> => {
-  await requireManagedExecutor(tx, actorContext, input.executorId)
+  await requireManagedExecutor(tx, actorContext, input.executorId, authorizationRead)
   const actorUserId = requireHumanActor(actorContext)
   const [revision, latest] = await Promise.all([
     tx.executorCapabilityRevision.findFirst({

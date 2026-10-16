@@ -4,6 +4,7 @@ import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessi
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
+import { prepareStoredExecutorAuthorizationRead } from './executor-access.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { ExecutorError } from './executor-errors.js'
 import {
@@ -144,6 +145,9 @@ const bindAfterChecks = async (
       EXECUTOR_LOCAL_APPS_OPERATION_KEYS.every((key) => entry.operationKeys.includes(key))
     ))
     if (!candidate) return refuse('machine_unavailable')
+    const authorizationRead = await prepareStoredExecutorAuthorizationRead(prisma, {
+      organizationId: record.organizationId, userId: policy.authorUserId,
+    })
     const bindingIds = await prisma.$transaction(async (tx) => {
       const bound = await bindExecutorCandidateBundleInTransaction(tx, {
         actorUserId: policy.authorUserId,
@@ -151,7 +155,7 @@ const bindAfterChecks = async (
         operationKeys: [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS],
         runId: run.runId,
         systemKickoff: { messageId: run.job.messageId },
-      }, now)
+      }, { authorizationRead }, now)
       const ids = bound.map((binding) => binding.bindingId)
       // Under the executor lock the binder took: a fence that ended the policy
       // or moved the record a moment ago is seen here, and nothing is bound.

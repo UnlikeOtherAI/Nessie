@@ -3,6 +3,7 @@ import {
   bindExecutorCandidateBundleInTransaction,
   createExecutorConversationLeaseInTransaction,
   isExecutorLocalAppsBundle,
+  prepareExecutorAuthorizationRead,
   type ExecutorLeaseRef,
 } from '@nessie/executor-manage'
 import { channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
@@ -61,6 +62,7 @@ export const launchExecutorRun = async (
     threadId: string
   },
 ): Promise<ExecutorRunLaunchResult> => {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   return prisma.$transaction(async (tx) => {
     const thread = await tx.thread.findFirst({
       where: {
@@ -123,7 +125,7 @@ export const launchExecutorRun = async (
       candidateHandle: input.candidateHandle,
       operationKeys: input.operationKeys,
       runId: run.id,
-    })
+    }, { authorizationRead, uoaIdentity: actorContext.actionContext.uoaIdentity })
     // Local apps, and only local apps, open a conversation lease: the person's
     // own later messages in this conversation may carry the pair forward.
     // Created here so the launch, its bindings and the lease commit together.
