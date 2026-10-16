@@ -3,7 +3,7 @@ import type test from 'node:test'
 
 import cors from '@fastify/cors'
 import { Prisma, PrismaClient } from '@prisma/client'
-import Fastify, { type InjectOptions, type LightMyRequestResponse } from 'fastify'
+import Fastify, { type FastifyInstance, type InjectOptions, type LightMyRequestResponse } from 'fastify'
 import {
   WebsiteChatAppearanceSchema,
   WebsiteChatConversationSchema,
@@ -45,6 +45,8 @@ export const websiteChatWorld = async (
     limits?: Partial<WebsiteChatLimits>
     /** Whether the responder was just seen, so the chat is `live` without an agent. Yes by default. */
     present?: boolean
+    /** Other routes the API serves beside the family, registered first. */
+    beside?: (app: FastifyInstance) => void
   } = {},
 ) => {
   const prisma = new PrismaClient()
@@ -94,6 +96,7 @@ export const websiteChatWorld = async (
     }),
   })
   registerApiErrorHandler(app)
+  options.beside?.(app)
   const deps: WebsiteChatPublicDeps = {
     prisma,
     lifecycle,
