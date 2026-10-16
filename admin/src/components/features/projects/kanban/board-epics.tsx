@@ -14,7 +14,9 @@ import { TaskTypeMark } from '../../../shared/TaskTypeMark'
  */
 const BoardEpicsContext = createContext<ReadonlyMap<string, BoardEpicDisplayRecord>>(new Map())
 
-export const BoardEpicsProvider = ({ children, epics }: { children: ReactNode; epics: readonly BoardEpicDisplayRecord[] }) => {
+export const BoardEpicsProvider = ({ children, epics }: {
+  children: ReactNode; epics: readonly BoardEpicDisplayRecord[]
+}) => {
   const byId = useMemo(() => new Map(epics.map((epic) => [epic.id as string, epic])), [epics])
   return <BoardEpicsContext.Provider value={byId}>{children}</BoardEpicsContext.Provider>
 }
