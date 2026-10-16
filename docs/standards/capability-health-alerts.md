@@ -44,9 +44,20 @@ restated there:
 - Machine-generated owner/admin recipient sets for trigger, budget, and
   automatic-membership health notices use the read-only UOA domain-backend
   roster path (`listNotificationOrganizationAdmins`) on bound organisations.
-  It filters live active roles and joins only existing scoped product
-  principals. A roster outage reaches the owning job's retry boundary; it is
-  never an empty-success alert or a fallback to copied local membership rows.
+  Team- and project-owned notices intersect live organization managers with
+  the exact owning team's active roster; only organization-scoped notices use
+  the organization roster alone. Private trigger owners must also hold the
+  trigger's exact owning-team entitlement. The reader joins only existing
+  scoped product principals. A roster outage reaches the owning job's retry
+  boundary; it is never an empty-success alert or a fallback to copied local
+  membership rows.
+- Durable budget jobs retain structural scope IDs, not copied UOA organization
+  or team labels. Automatic-membership health rows retain the rule relation and
+  reason, not a copied bound team name; the alert reader resolves a current
+  label from the live directory. The operational-alert migration promotes the
+  legacy metadata rule ID into that relation before scrubbing the old UOA team
+  label. Genuine Nessie project names and unbound local-install labels remain
+  product-owned.
 - `TriggerLaunchOriginError` carries a reason code
   (`worker/src/control/trigger-origin.ts`): unprovable identity →
   `needs_reauthorization` (a button); everything else (target, membership,

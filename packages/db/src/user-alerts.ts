@@ -113,7 +113,15 @@ export const visibleUserAlertWhere = (input: {
       // organisation.
       kind: 'trigger_health',
       trigger: {
-        is: { status: { in: ['error', 'needs_reauthorization'] } },
+        is: {
+          status: { in: ['error', 'needs_reauthorization'] },
+          ...(input.teamId ? { OR: [
+            { agent: { is: { teamId: input.teamId } } },
+            { targetChannel: { is: { teamId: input.teamId } } },
+            { workflowInstallation: { is: { teamId: input.teamId } } },
+            { scopeProject: { is: { teamId: input.teamId } } },
+          ] } : {}),
+        },
       },
     },
     {
@@ -222,7 +230,10 @@ export const visibleUserAlertWhere = (input: {
       AND: [
         {
           automaticMembershipRule: {
-            is: { healthState: 'needs_reauthorization' },
+            is: {
+              healthState: 'needs_reauthorization',
+              ...(input.teamId ? { teamId: input.teamId } : {}),
+            },
           },
         },
         // Repair permission is live, not something the alert remembered when

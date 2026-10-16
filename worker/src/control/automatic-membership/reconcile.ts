@@ -292,7 +292,7 @@ export const executeAutomaticMembershipReconcileJob = async (
             organizationId: run.domain.organizationId,
             reason: result.reason ?? 'UnlikeOtherAI refused the authorizing administrator.',
             ruleId: rule.id,
-            teamName: rule.teamName,
+            teamId: rule.teamId,
           })
         }
         await writeAutomaticMembershipAudit(prisma, {

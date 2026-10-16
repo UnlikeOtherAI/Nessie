@@ -16,12 +16,13 @@
 import type { PrismaClient } from '@prisma/client'
 import { listNotificationOrganizationAdmins, type NotificationRecipientDeps } from '@nessie/team-admin'
 
-/** Who can actually repair it: the organisation's active owners and admins. */
+/** Who can actually repair it: live organisation admins in the rule's team. */
 const repairers = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
   recipientDeps: NotificationRecipientDeps,
-): Promise<string[]> => listNotificationOrganizationAdmins(prisma, { organizationId }, recipientDeps)
+): Promise<string[]> => listNotificationOrganizationAdmins(prisma, { organizationId, teamId }, recipientDeps)
 
 /**
  * Alert once per health revision. The revision is in the event key, so a rule
@@ -33,15 +34,15 @@ export const alertAutomaticMembershipHealth = async (
   input: {
     organizationId: string
     ruleId: string
+    teamId: string
     healthRevision: number
-    teamName: string
     reason: string
   },
   recipientDeps: NotificationRecipientDeps = {},
 ): Promise<number> => {
   // A UOA outage must reach the owning reconciliation job's retry boundary;
   // it cannot be treated as an empty admin roster and permanently lose the alert.
-  const userIds = await repairers(prisma, input.organizationId, recipientDeps)
+  const userIds = await repairers(prisma, input.organizationId, input.teamId, recipientDeps)
   if (userIds.length === 0) return 0
 
   try {
@@ -55,8 +56,6 @@ export const alertAutomaticMembershipHealth = async (
         kind: 'automatic_membership_health' as const,
         metadata: {
           reason: input.reason.slice(0, 500),
-          ruleId: input.ruleId,
-          teamName: input.teamName,
         },
         organizationId: input.organizationId,
         userId,

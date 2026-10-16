@@ -34,7 +34,7 @@ import {
 /** Minimal Prisma surface this handler touches — keeps tests light. */
 export type BudgetAlertDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient,
-    'budgetAlert' | 'organization' | 'organizationMember' | 'organizationPrincipal' | 'team' | 'teamMember'
+    'budgetAlert' | 'organization' | 'organizationMember' | 'organizationPrincipal' | 'project' | 'team' | 'teamMember'
     | 'user' | 'userAlert'>
 
 export type BudgetAlertDispatchDeps = {
@@ -58,15 +58,57 @@ export type BudgetAlertDispatchDeps = {
  * project or team manager to a page they cannot read. Deactivated members are
  * excluded.
  */
+type ResolvedBudgetScope = { teamId?: string; boundHierarchy: boolean }
+
+const resolveBudgetScope = async (
+  prisma: BudgetAlertDispatchPrisma,
+  payload: BudgetAlertDispatchJobPayload,
+): Promise<ResolvedBudgetScope> => {
+  if (payload.scopeType === 'team') {
+    const team = await prisma.team.findFirst({
+      where: { id: payload.scopeId, project: { organizationId: payload.organizationId } },
+      select: { id: true, externalOrgId: true, externalTeamId: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } } },
+    })
+    if (!team) throw new Error('Budget team scope is missing from its organization.')
+    const bound = Boolean(team.project.organization.externalOrgId || team.externalOrgId || team.externalTeamId)
+    return { teamId: team.id, boundHierarchy: bound }
+  } else if (payload.scopeType === 'project') {
+    const project = await prisma.project.findFirst({
+      where: { id: payload.scopeId, organizationId: payload.organizationId },
+      select: {
+        teamId: true,
+        organization: { select: { externalOrgId: true } },
+        teams: { select: { id: true, externalOrgId: true, externalTeamId: true } },
+      },
+    })
+    if (!project) throw new Error('Budget project is missing from its organization.')
+    const anchorTeam = project.teams.find((team) => Boolean(
+      project.organization.externalOrgId || team.externalOrgId || team.externalTeamId,
+    ))
+    const teamId = project.teamId ?? anchorTeam?.id
+    if (!teamId) throw new Error('Budget project has no owning team.')
+    return { teamId, boundHierarchy: Boolean(anchorTeam) }
+  }
+  const organization = await prisma.organization.findUnique({
+    where: { id: payload.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new Error('Budget organization scope is missing.')
+  return { boundHierarchy: Boolean(organization.externalOrgId) }
+}
+
 const resolveRecipientUserIds = async (
   prisma: BudgetAlertDispatchPrisma,
   payload: BudgetAlertDispatchJobPayload,
+  scope: ResolvedBudgetScope,
   notificationRoster: NotificationRecipientDeps = {},
-): Promise<string[]> => listNotificationOrganizationAdmins(
-  prisma,
-  { organizationId: payload.organizationId },
-  notificationRoster,
-)
+): Promise<string[]> => {
+  return listNotificationOrganizationAdmins(
+    prisma,
+    { organizationId: payload.organizationId, ...(scope.teamId ? { teamId: scope.teamId } : {}) },
+    notificationRoster,
+  )
+}
 
 const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
   const scope = budgetScopeLabel(locale, payload.scopeType, payload.scopeName ?? '')
@@ -76,8 +118,7 @@ const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale:
       scope,
       percent: payload.percentUsed === null ? '' : new Intl.NumberFormat(locale).format(payload.percentUsed),
     })
-  const hasStats = payload.scopeName !== undefined
-    && payload.spentTokens !== undefined
+  const hasStats = payload.spentTokens !== undefined
     && payload.costLimitUsd !== undefined
   const body = hasStats
     ? formatPushCopy(locale, 'budgetThresholdBody', {
@@ -153,7 +194,17 @@ export const handleBudgetAlertDispatch = async (
   const retryDelayMs = deps.retryDelayMs ?? defaultPushRetryDelayMs
   const webPushEnabled = Boolean(deps.webPush)
 
-  const candidateIds = await resolveRecipientUserIds(deps.prisma, payload, deps.notificationRoster)
+  const resolvedScope = await resolveBudgetScope(deps.prisma, payload)
+  const dispatchPayload: BudgetAlertDispatchJobPayload = { ...payload }
+  if (resolvedScope.boundHierarchy) {
+    delete dispatchPayload.scopeName
+    dispatchPayload.reason = 'A budget alert needs review.'
+    dispatchPayload.scopeLabel = payload.scopeType === 'team' ? 'Team budget'
+      : payload.scopeType === 'project' ? 'Project budget' : 'Organisation budget'
+  }
+  const candidateIds = await resolveRecipientUserIds(
+    deps.prisma, payload, resolvedScope, deps.notificationRoster,
+  )
   if (candidateIds.length === 0) {
     return summary
   }
@@ -183,8 +234,8 @@ export const handleBudgetAlertDispatch = async (
     ...(deps.webPush ? { webPush: deps.webPush } : {}),
     ...(deps.senders ? { senders: deps.senders } : {}),
     retryDelayMs,
-    payload: buildBudgetAlertPayload(payload),
-    payloadForLocale: (locale) => buildBudgetAlertPayload(payload, locale),
+    payload: buildBudgetAlertPayload(dispatchPayload),
+    payloadForLocale: (locale) => buildBudgetAlertPayload(dispatchPayload, locale),
     recipientIds,
     organizationId: payload.organizationId,
     deepLinkUrl: '/admin/usage',
