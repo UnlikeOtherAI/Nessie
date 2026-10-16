@@ -55,9 +55,10 @@ export const recoveryFixture = () => {
       return route.fulfill({ headers, json: { data: { token: tokenA, me: me(teamA) } } })
     }
     if (path === '/api/projects' || path === '/api/projects/directory') {
+      // Only the already-started authorized read may finish late; new B reads are refused.
+      if (denied && team !== teamA) return error(route, 403, 'UOA_SELECTED_TEAM_REQUIRED')
       if (team !== teamA && late && call.cursor) await late.promise
       if (team === teamA && holdA) { const gate = deferred(); pendingA.push(gate); await gate.promise }
-      if (denied && team !== teamA && !late) return error(route, 403, 'UOA_SELECTED_TEAM_REQUIRED')
       const project = { id: ids.project, organizationId: ids.org, name: label(team), description: 'Fixture product work',
         visibility: 'public', avatarEmoji: null, avatarAttachmentId: null, memberCount: 1, createdAt: at }
       if (path === '/api/projects') return json([project])

@@ -62,6 +62,7 @@ try {
         await waitSavedB(page)
         // Valid member B is not silently narrowed to canonical source A.
         const admittedB = await generation(page)
+        assert.equal(typeof admittedB, 'string', 'real admitted content generation must exist')
         const meResponse = waitCalls(page, fixture, (response) => response.url().endsWith('/api/auth/me') && response.status() === 200)
         await resume(page)
         await meResponse
