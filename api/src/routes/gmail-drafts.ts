@@ -16,7 +16,7 @@ import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { EmailAttachmentError } from '@nessie/runtime'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
-import { readGmailUndoWindowMs } from '../config/gmail-undo-window.js'
+import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -125,7 +125,7 @@ export const registerGmailDraftRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
-  const undoWindowMs = readGmailUndoWindowMs()
+  const undoWindowMs = deps.gmailUndoWindowMs
   const { prisma, requireActorContext, encryptionKeyRing } = deps
   const draftDeps = { encryptionSecret: encryptionKeyRing }
 
@@ -269,7 +269,7 @@ export const registerGmailDraftRoutes = (
           ...(body.expectedFingerprint
             ? { expectedFingerprint: body.expectedFingerprint }
             : {}),
-          ...(body.immediate ? {} : { holdMs: undoWindowMs }),
+          ...gmailDraftHoldOptions(undoWindowMs, body.immediate),
         },
         draftDeps,
       )

@@ -12,7 +12,7 @@ import {
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
 import { toInputJson } from '../db/prisma-json.js'
-import { readGmailUndoWindowMs } from '../config/gmail-undo-window.js'
+import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import { emitAuditEvent } from './audit.js'
 import type { RouteDeps } from '../routes/types.js'
 
@@ -29,14 +29,14 @@ const recipients = (value: unknown): string[] => typeof value === 'string'
 
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
-  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
+  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'gmailUndoWindowMs'>
     & { authSecret?: string },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
   values: Record<string, unknown>,
   transport: Pick<ConnectedMailDeps, 'fetchImpl' | 'sendMailbox'> = {},
 ): Promise<void> => {
-  const undoWindowMs = readGmailUndoWindowMs()
+  const undoWindowMs = deps.gmailUndoWindowMs
   const record = MailComposeCardRecordSchema.safeParse(card.mailCompose)
   if (!record.success || actorContext.actor.actorType !== 'user'
     || actorContext.actionContext.agentCredentialId || card.waitRunId) {
@@ -112,7 +112,7 @@ export const sendMailComposeCard = async (
       }, serviceDeps)
       await sendDraftForUser(deps.prisma, { ...actor, connectionId: record.data.accountId,
         draftActionId: draft.id, expectedFingerprint: draft.contentFingerprint,
-        holdMs: undoWindowMs,
+        ...gmailDraftHoldOptions(undoWindowMs),
       }, serviceDeps)
     }
   }

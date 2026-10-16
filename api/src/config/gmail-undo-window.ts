@@ -6,9 +6,7 @@ const GMAIL_UNDO_WINDOW_ENV = 'NESSIE_GMAIL_UNDO_WINDOW_MS'
  * disables the undo hold; negative, fractional, unsafe or malformed values are
  * configuration errors instead of silently turning a send into an immediate one.
  */
-export const readGmailUndoWindowMs = (
-  raw: string | undefined = process.env[GMAIL_UNDO_WINDOW_ENV],
-): number => {
+export const parseGmailUndoWindowMs = (raw: string | undefined): number => {
   if (raw === undefined) return DEFAULT_GMAIL_UNDO_WINDOW_MS
   if (!/^\d+$/.test(raw)) {
     throw new Error(`${GMAIL_UNDO_WINDOW_ENV} must be a non-negative integer number of milliseconds (0 disables the undo hold).`)
@@ -19,3 +17,12 @@ export const readGmailUndoWindowMs = (
   }
   return durationMs
 }
+
+/** The API composition root is the adapter that reads and validates the environment. */
+export const resolveGmailUndoWindowMs = (env: NodeJS.ProcessEnv): number =>
+  parseGmailUndoWindowMs(env[GMAIL_UNDO_WINDOW_ENV])
+
+export const gmailDraftHoldOptions = (
+  gmailUndoWindowMs: number,
+  immediate = false,
+): { holdMs?: number } => immediate ? {} : { holdMs: gmailUndoWindowMs }
