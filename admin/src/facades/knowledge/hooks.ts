@@ -4,6 +4,7 @@ import type {
   KnowledgeIndexingState,
   KnowledgePageKind,
   KnowledgePageTransferState,
+  KnowledgePageSummary,
   KnowledgeSpaceResponse,
 } from '@nessie/schemas'
 import { KnowledgePageSummarySchema } from '@nessie/schemas'
@@ -164,7 +165,7 @@ export const fetchKnowledgeSpace = (
 export const fetchKnowledgeSpacePages = (
   apiClient: ApiClient,
   spaceId: string,
-): Promise<KnowledgePageRecord[]> =>
+): Promise<KnowledgePageSummary[]> =>
   apiClient.get<unknown>(`/api/knowledge-base/spaces/${spaceId}/page-summaries`)
     .then(data => KnowledgePageSummarySchema.array().parse(data))
 
@@ -181,7 +182,7 @@ export const useKnowledgeSpace = (spaceId?: string) => {
 export const useKnowledgePages = (spaceId?: string) => {
   const apiClient = useApiClient()
 
-  return useQuery<KnowledgePageRecord[]>({
+  return useQuery<KnowledgePageSummary[]>({
     queryKey: knowledgeKeys.pageSummaries(spaceId),
     queryFn: () => fetchKnowledgeSpacePages(apiClient, spaceId ?? ''),
     enabled: Boolean(spaceId),

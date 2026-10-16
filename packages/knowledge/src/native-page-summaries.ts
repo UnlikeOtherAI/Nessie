@@ -66,7 +66,8 @@ export const listNativePageSummaries = async (
   }
   const pages: KnowledgePageTreeNode[] = rows.map(row => ({
     ...mapPage({ ...row,
-      publishedVersion: row.publishedVersion ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
+      publishedVersion: row.publishedVersion
+        ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
       versions: row.versions.map(version => ({ ...version, body: null, bodyRef: null, changeComment: null })),
     }), childPageIds: [],
   }))
