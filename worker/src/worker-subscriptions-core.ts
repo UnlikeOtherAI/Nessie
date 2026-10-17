@@ -359,7 +359,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipRevalidateJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipRevalidateJob(
-      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
+      { enabled: automaticMembershipEnabled, prisma },
       payload,
     )
   },
