@@ -7,6 +7,7 @@ import { type NormalisedItem } from '@nessie/board-sources'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { applyInboundItem, type BoardSourceApplyContext } from '../src/board-source-apply.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 export const runDatabaseTest = (name: string, run: (context: TestContext) => Promise<void>) =>
   (process.env.DATABASE_URL ? test : test.skip)(name, async (context) => {
@@ -59,6 +60,7 @@ export const seed = async (prisma: PrismaClient, writeMode: BoardSourceWriteMode
     data: { displayName: 'Source tester', email: `source-${suffix}@example.test` },
   })
   const organization = await prisma.organization.create({ data: { name: `sources-${suffix}` } })
+  await createLocalPrincipals(prisma, organization.id, [user.id])
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, userId: user.id },
   })
