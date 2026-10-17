@@ -17,6 +17,7 @@
     "test:authority-callers": "node --test --test-concurrency=1 --import tsx test/attention-dispatch.test.ts src/run/browser-cloud/browser-session-target.test.ts src/run/execute/private-browser-write-gate.test.ts",
     "test:app-lifecycle-unit": "node --test --test-concurrency=1 --import tsx test/lifecycle-drain.test.ts",
     "test:app-lifecycle": "node --test --test-concurrency=1 --import tsx test/lifecycle-drain.test.ts test/db/worker-drain.test.ts",
+    "test:agent-owner-authority": "node --test --test-concurrency=1 --import tsx test/db/agent-owner-pa-authority.test.ts",
     "test:clients-tools": "node --test --test-concurrency=1 --import tsx test/db/clients-tools.test.ts",
     "test:people-search": "node --test --test-concurrency=1 --import tsx test/pa-people-search-roster.test.ts",
     "test:agent-email-authority": "node --test --test-concurrency=1 --import tsx src/control/agent-email/authority.test.ts",
