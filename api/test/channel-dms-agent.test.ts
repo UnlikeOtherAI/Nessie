@@ -1,0 +1,264 @@
+import test from 'node:test'
+
+import type { PrismaClient } from '@prisma/client'
+
+import {
+  findOrCreateAgentDmChannel,
+  findOrCreatePrivateConversationChannel,
+} from '../src/services/channel-dms.js'
+
+const organizationId = '00000000-0000-4000-8000-000000000001'
+const projectId = '00000000-0000-4000-8000-000000000002'
+const teamId = '00000000-0000-4000-8000-000000000003'
+const userId = '00000000-0000-4000-8000-00000000000a'
+const otherUserId = '00000000-0000-4000-8000-00000000000b'
+const agentId = '00000000-0000-4000-8000-00000000000c'
+const channelId = '00000000-0000-4000-8000-000000000010'
+const threadId = '00000000-0000-4000-8000-000000000011'
+
+const announcementRead = {
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  teamMember: {
+    findUnique: async () => null,
+    findMany: async () => [
+      { role: 'owner', user: { id: userId, displayName: 'Owner', email: null, avatarUrl: null,
+        avatarAttachmentId: null, organizationMembers: [{ role: 'owner' }] } },
+      { role: 'member', user: { id: otherUserId, displayName: 'Member', email: null, avatarUrl: null,
+        avatarAttachmentId: null, organizationMembers: [{ role: 'member' }] } },
+    ],
+  },
+}
+
+const localTeamBinding = {
+  findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+    project: { organization: { externalOrgId: null } } }),
+}
+test('findOrCreateAgentDmChannel creates a one-user agent DM', async () => {
+  let upsertArgs: {
+    create: {
+      dmKey: string
+      members: { create: { role: string; userId: string } }
+      type: string
+    }
+  } | null = null
+  const bindingRows: Array<{ agentId: string; channelId: string }> = []
+
+  const prisma = {
+    ...announcementRead,
+    // `mapChannelRecord` also answers `viewerIsMember` — the field the composer
+    // rides on — with a `channelMember.count`. A DM's participants are written
+    // by the upsert under test, so the viewer is in it.
+    channelMember: { count: async () => 1 },
+    organizationMember: {
+      findUnique: async () => null,
+      count: async () => 1,
+      // See the note above: `viewerCanManageAgents` reads the viewer's
+      // organisation role, and a missing delegate is a TypeError, not a false.
+      findFirst: async () => null,
+    },
+    agent: {
+      findFirst: async () => ({ id: agentId, name: 'Planner' }),
+    },
+    agentBinding: {
+      createMany: async (args: {
+        data: Array<{ agentId: string; channelId: string }>
+        skipDuplicates?: boolean
+      }) => {
+        let count = 0
+        for (const binding of args.data) {
+          const duplicate = bindingRows.some((row) =>
+            row.agentId === binding.agentId && row.channelId === binding.channelId)
+          if (duplicate) {
+            if (args.skipDuplicates) continue
+            throw new Error('agent binding pair must be unique')
+          }
+          bindingRows.push({ ...binding })
+          count += 1
+        }
+        return { count }
+      },
+    },
+    team: {
+      ...localTeamBinding,
+      findUnique: async () => ({
+        project: {
+          id: projectId,
+          organizationId,
+        },
+      }),
+    },
+    channel: {
+      // `mapChannelRecord`'s `viewerCanManage` re-reads the channel by id via
+      // `canModifyChannel`; a miss is enough to make it return `null`.
+      findUnique: async () => null,
+      upsert: async (args: NonNullable<typeof upsertArgs>) => {
+        upsertArgs = args
+        return {
+          archivedAt: null,
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          description: null,
+          dmKey: args.create.dmKey,
+          id: channelId,
+          label: 'Planner',
+          organizationId,
+          project: { channelRoot: false, id: projectId, name: 'Default Project' },
+          slug: null,
+          systemChannelType: null,
+          team: {
+            name: 'Default Team',
+            project: { id: projectId, name: 'Default Project' },
+          },
+          teamId,
+          topic: null,
+          type: 'dm',
+          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+          visibility: 'private',
+        }
+      },
+      // The route reads the channel back by id once `ensureSharedAgentDm` has
+      // written it, so the record it returns is the stored one.
+      findUniqueOrThrow: async () => ({
+        archivedAt: null,
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        description: null,
+        dmKey: `${organizationId}:${teamId}:${userId}:agent:${agentId}`,
+        id: channelId,
+        label: 'Planner',
+        organizationId,
+        project: { channelRoot: false, id: projectId, name: 'Default Project' },
+        slug: null,
+        systemChannelType: null,
+        team: {
+          name: 'Default Team',
+          project: { id: projectId, name: 'Default Project' },
+        },
+        teamId,
+        topic: null,
+        type: 'dm',
+        updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+        visibility: 'private',
+      }),
+    },
+    thread: {
+      findFirst: async () => ({ id: threadId }),
+    },
+    $queryRaw: async () => [{ thread_id: threadId, unread_count: 0 }],
+  } as unknown as PrismaClient
+
+  const channel = await findOrCreateAgentDmChannel(prisma, {
+    agentId,
+    currentUserId: userId,
+    organizationId,
+    teamId,
+  })
+
+  assert.equal(channel?.id, channelId)
+  assert.equal(channel?.label, 'Planner')
+  assert.equal(upsertArgs?.create.type, 'dm')
+  assert.equal(upsertArgs?.create.dmKey, `${organizationId}:${teamId}:${userId}:agent:${agentId}`)
+  assert.deepEqual(upsertArgs?.create.members.create, { userId, role: 'owner' })
+  // The binding is what makes the agent addressable in this DM at all, and
+  // what a later wake checks before starting a run.
+  assert.deepEqual(bindingRows, [{ agentId, channelId }])
+})
+
+test('findOrCreatePrivateConversationChannel creates a private mixed group DM', async () => {
+  let createArgs: {
+    data: {
+      agentBindings?: { create: Array<{ agentId: string }> }
+      dmKey: string
+      label: string
+      members: { create: Array<{ role: string; userId: string }> }
+      type: string
+      visibility: string
+    }
+  } | null = null
+
+  const prisma = {
+    ...announcementRead,
+    // `mapChannelRecord` also answers `viewerIsMember` — the field the composer
+    // rides on — with a `channelMember.count`. A DM's participants are written
+    // by the upsert under test, so the viewer is in it.
+    channelMember: { count: async () => 1 },
+    // See the note above: `viewerCanManageAgents` reads the viewer's
+    // organisation role, and a missing delegate is a TypeError, not a false.
+    organizationMember: {
+      findFirst: async () => null,
+      findUnique: async () => null,
+    },
+    user: {
+      findMany: async () => [
+        { id: userId, displayName: 'Owner' },
+        { id: otherUserId, displayName: 'Member' },
+      ],
+    },
+    agent: {
+      findMany: async () => [{ id: agentId, name: 'Planner' }],
+    },
+    team: {
+      ...localTeamBinding,
+      findUnique: async () => ({
+        project: {
+          id: projectId,
+          organizationId,
+        },
+      }),
+    },
+    channel: {
+      // `mapChannelRecord`'s `viewerCanManage` re-reads the channel by id via
+      // `canModifyChannel`; a miss is enough to make it return `null`.
+      findUnique: async () => null,
+      upsert: async (args: { create: NonNullable<typeof createArgs>['data'] }) => {
+        createArgs = { data: args.create }
+        return {
+          archivedAt: null,
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          description: null,
+          dmKey: args.create.dmKey,
+          id: channelId,
+          label: args.create.label,
+          organizationId,
+          project: { channelRoot: false, id: projectId, name: 'Default Project' },
+          slug: null,
+          systemChannelType: null,
+          team: {
+            name: 'Default Team',
+            project: { id: projectId, name: 'Default Project' },
+          },
+          teamId,
+          topic: null,
+          type: 'dm',
+          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+          visibility: 'private',
+        }
+      },
+    },
+    thread: {
+      findFirst: async () => ({ id: threadId }),
+    },
+    $queryRaw: async () => [{ thread_id: threadId, unread_count: 0 }],
+  } as unknown as PrismaClient
+
+  const channel = await findOrCreatePrivateConversationChannel(prisma, {
+    agentIds: [agentId],
+    currentUserId: userId,
+    organizationId,
+    teamId,
+    userIds: [otherUserId],
+  })
+
+  assert.equal(channel?.id, channelId)
+  assert.equal(channel?.type, 'dm')
+  assert.equal(channel?.isGroupDm, true)
+  assert.equal(createArgs?.data.label, 'Group conversation')
+  assert.equal(
+    createArgs?.data.dmKey,
+    `${organizationId}:${teamId}:group:${userId}:${otherUserId}:agents:${agentId}`,
+  )
+  assert.equal(createArgs?.data.visibility, 'private')
+  assert.deepEqual(createArgs?.data.members.create, [
+    { userId, role: 'owner' },
+    { userId: otherUserId, role: 'member' },
+  ])
+  assert.deepEqual(createArgs?.data.agentBindings?.create, [{ agentId }])
+})
