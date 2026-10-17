@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { listLiveTeamPeopleWithNames } from '../src/live-team-people.js'
+import { listLiveTeamDirectoryWithNames, listLiveTeamPeopleWithNames } from '../src/live-team-people.js'
 import { UoaRosterIdentityError } from '../src/uoa-org-roster.js'
 import { UoaRosterUnavailableError, type UoaRosterDeps } from '../src/uoa-org-request.js'
 import type { LiveTeamPeoplePrisma } from '../src/live-team-people.js'
@@ -73,6 +73,27 @@ test('exact team roster excludes returned inactive or status-less people and map
     assert.deepEqual(result, [{ userId: 'user-1', displayName: 'Current Name', email: 'current@example.test',
       avatarImageUrl: 'https://uoa.example.test/avatar.png',
       orgRole: 'owner', teamRole: 'admin' }])
+  })
+})
+
+test('the full exact-team directory retains active UOA subjects without local principal rows', async () => {
+  await withSettings(async () => {
+    const db = prisma(['linked-subject'])
+    const result = await listLiveTeamDirectoryWithNames(db, {
+      organizationId: 'local-org', teamId: 'team', uoaIdentity: identity,
+    }, deps(async () => response({ data: [
+      { subject: 'linked-subject', status: 'ACTIVE', displayName: 'Linked Person', role: 'member',
+        orgRole: 'owner' },
+      { subject: 'unmaterialized-subject', status: 'ACTIVE', displayName: 'UOA Only', role: 'admin',
+        orgRole: 'member', email: 'private@example.test' },
+      { subject: 'inactive-subject', status: 'DEACTIVATED', displayName: 'Inactive' },
+    ] })))
+    assert.deepEqual(result, [
+      { userId: 'user-1', uoaSub: 'linked-subject', displayName: 'Linked Person', email: null,
+        avatarImageUrl: null, orgRole: 'owner', teamRole: 'member' },
+      { userId: null, uoaSub: 'unmaterialized-subject', displayName: 'UOA Only',
+        email: 'private@example.test', avatarImageUrl: null, orgRole: 'member', teamRole: 'admin' },
+    ])
   })
 })
 
