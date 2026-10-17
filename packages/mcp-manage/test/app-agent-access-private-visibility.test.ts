@@ -30,6 +30,12 @@ databaseTest('an org owner never receives another member’s private agent on th
         { organizationId, role: 'owner', userId: orgOwnerId },
       ],
     })
+    await prisma.organizationPrincipal.createMany({
+      data: [
+        { organizationId, userId: privateOwnerId, uoaSub: null },
+        { organizationId, userId: orgOwnerId, uoaSub: null },
+      ],
+    })
     const project = await prisma.project.create({ data: { name: 'App access', organizationId } })
     const team = await prisma.team.create({ data: { name: 'App access', projectId: project.id } })
     const privateAgent = await createAgentRecord(prisma, {
