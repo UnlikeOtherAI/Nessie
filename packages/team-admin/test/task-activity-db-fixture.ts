@@ -4,6 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { BoardRef, TaskActor } from '../src/index.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 /**
  * One organisation with a project, three people and two tickets — one native,
@@ -58,6 +59,7 @@ export const seedTaskActivity = async (
       userId: user.id,
     })),
   })
+  await createLocalPrincipals(prisma, organization.id, [member!.id, secondMember!.id, outsider!.id])
   const project = await prisma.project.create({ data: { name: `activity-${suffix}`, organizationId: organization.id } })
   const otherProject = await prisma.project.create({ data: { name: `activity-other-${suffix}`, organizationId: organization.id } })
   await prisma.projectMember.createMany({
