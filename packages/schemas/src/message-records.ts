@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { AgentIdSchema, ThreadIdSchema } from './ids.js'
 import { MessageRoleSchema } from './messaging.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from './schema-primitives.js'
 
 export const MessageReactionRecordSchema = z.object({
   id: z.string().uuid(),
