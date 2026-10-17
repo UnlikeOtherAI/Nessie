@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { ModelConfig } from '@nessie/config'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { createModelClient } from '@nessie/runtime'
 
 import { RateLimiter } from '../src/services/rate-limit.js'
@@ -95,29 +95,39 @@ dbTest('a stale translation owner cannot publish after a claim-token takeover', 
   const replicaPrisma = new PrismaClient()
   t.after(() => replicaPrisma.$disconnect())
   let replacementToken: string | null = null
-  const racingPrisma = replicaPrisma.$extends({
-    query: {
-      websiteChatWelcomeTranslationClaim: {
-        async findFirst({ args, query }) {
-          const claim = await query(args)
-          const token = args.where.claimToken
-          if (claim && token && replacementToken === null) {
-            replacementToken = randomUUID()
-            const expiredAt = new Date(Date.now() - 1)
-            const expired = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
-              where: { ...args.where, claimToken: token },
-              data: { expiresAt: expiredAt },
-            })
-            assert.equal(expired.count, 1, 'the old lease expires after its owner read')
-            const replaced = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
-              where: { ...args.where, claimToken: token, expiresAt: { lte: new Date() } },
-              data: { claimToken: replacementToken, expiresAt: new Date(Date.now() + 60_000) },
-            })
-            assert.equal(replaced.count, 1, 'the expired lease is taken over after the owner read')
+  const racingPrisma: PrismaClient = new Proxy(replicaPrisma, {
+    get(target, property, receiver) {
+      if (property !== 'websiteChatWelcomeTranslationClaim') {
+        return Reflect.get(target, property, receiver)
+      }
+      const delegate = target.websiteChatWelcomeTranslationClaim
+      return new Proxy(delegate, {
+        get(delegateTarget, delegateProperty, delegateReceiver) {
+          if (delegateProperty !== 'findFirst') {
+            return Reflect.get(delegateTarget, delegateProperty, delegateReceiver)
           }
-          return claim
+          return async (args: Prisma.WebsiteChatWelcomeTranslationClaimFindFirstArgs) => {
+            const claim = await delegateTarget.findFirst(args)
+            const where = args.where
+            const token = where && typeof where.claimToken === 'string' ? where.claimToken : undefined
+            if (claim && where && token && replacementToken === null) {
+              replacementToken = randomUUID()
+              const expiredAt = new Date(Date.now() - 1)
+              const expired = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
+                where: { ...where, claimToken: token },
+                data: { expiresAt: expiredAt },
+              })
+              assert.equal(expired.count, 1, 'the old lease expires after its owner read')
+              const replaced = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
+                where: { ...where, claimToken: token, expiresAt: { lte: new Date() } },
+                data: { claimToken: replacementToken, expiresAt: new Date(Date.now() + 60_000) },
+              })
+              assert.equal(replaced.count, 1, 'the expired lease is taken over after the owner read')
+            }
+            return claim
+          }
         },
-      },
+      })
     },
   })
   const result = await translateWebsiteChatWelcome(racingPrisma, {
@@ -128,6 +138,7 @@ dbTest('a stale translation owner cannot publish after a claim-token takeover', 
 
   assert.equal(calls, 1)
   assert.equal(result, null, 'the stale owner cannot return a success it did not publish')
+  assert.ok(replacementToken)
   assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
   assert.equal(await world.prisma.websiteChatWelcomeTranslationClaim.count({
     where: { endpointId: world.endpointId, claimToken: replacementToken },
