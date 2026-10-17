@@ -36,7 +36,8 @@ const preparedProvider = async (): Promise<CustomerProvider> => ({
   list: async () => { throw new Error('not listed in a save') },
   get: async () => null,
   create: async () => { throw new Error('not created in a save') },
-  lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => { throw new Error('not summarised in a save') },
+  lifecycleStages: async () => ({ stages: [] }),
+  lifecycleSummary: async () => { throw new Error('not summarised in a save') },
   prepare: async () => undefined,
 })
 
@@ -110,7 +111,9 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings current team 
   let answer: 'build-1' | 'build-2' | 'down' = 'build-1'
   const probe = scriptedProbe(async (input) => {
     if (answer === 'down') throw new DeepCrmSyncFailure('deepcrm_unreachable', 'DeepCRM could not be reached.')
-    const [descriptors, etag] = answer === 'build-2' ? [build2, 'build-2'] as const : [FIXTURE_TOOLS, 'build-1'] as const
+    const [descriptors, etag] = answer === 'build-2'
+      ? [build2, 'build-2'] as const
+      : [FIXTURE_TOOLS, 'build-1'] as const
     return input.knownEtag === etag ? { unchanged: true, toolListEtag: etag } : freshList([...descriptors], etag)
   })
   registerIntegrationProductRoutes(app, deps, probe, liveOwnerRoster(s))
@@ -168,6 +171,26 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings current team 
   assert.equal(alert?.deepCrmTeamName, 'Sales EMEA (current UOA name)',
     'the bell hydrates the selected bound team label from the live UOA reader')
   assert.doesNotThrow(() => UserAlertRecordSchema.parse(alert))
+  const selectedSwitchIdentity = {
+    ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext.uoaIdentity!,
+    teamId: s.otherExternalTeamId,
+  }
+  const selectedSwitchBell = await listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.owner.id,
+    currentAuthority: ownerAuthority,
+    uoaIdentity: selectedSwitchIdentity,
+    uoaConfigured: true,
+    readTeamName: async (team, identity) => {
+      assert.deepEqual(team, { externalOrgId: s.externalOrgId, externalTeamId: s.externalTeamId })
+      assert.equal(identity.teamId, s.otherExternalTeamId,
+        'the active identity team may differ from the canonically admitted selected target')
+      return 'Sales EMEA (current UOA name)'
+    },
+  })
+  assert.equal(selectedSwitchBell.data.find((row) => row.kind === 'deep_crm_tools_changed')?.deepCrmTeamName,
+    'Sales EMEA (current UOA name)')
   const missingName = await listUserAlerts(s.prisma, {
     organizationId: s.organizationId,
     teamId: s.teamId,
@@ -179,6 +202,25 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings current team 
   })
   assert.equal(missingName.data.find((row) => row.kind === 'deep_crm_tools_changed')?.deepCrmTeamName, null,
     'a live response without a name stays explicitly unavailable')
+  let wrongIdentityLabelReads = 0
+  const wrongIdentityBell = await listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.owner.id,
+    currentAuthority: ownerAuthority,
+    uoaIdentity: {
+      ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext.uoaIdentity!,
+      subject: 'unlinked-uoa-subject',
+    },
+    uoaConfigured: true,
+    readTeamName: async () => {
+      wrongIdentityLabelReads += 1
+      return 'Wrong subject label'
+    },
+  })
+  assert.equal(wrongIdentityBell.data.find((row) => row.kind === 'deep_crm_tools_changed')?.deepCrmTeamName, null,
+    'a UOA subject not linked to the current stable principal cannot label this alert')
+  assert.equal(wrongIdentityLabelReads, 0, 'wrong-subject labels are refused before the UOA read')
   await assert.rejects(listUserAlerts(s.prisma, {
     organizationId: s.organizationId,
     teamId: s.teamId,

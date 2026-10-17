@@ -61,6 +61,7 @@ export const alertInclude = {
 } satisfies Prisma.UserAlertInclude
 
 export type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
+type AlertTeam = NonNullable<AlertWithRelations['automaticMembershipRule']>['team']
 
 const invitationReferences = TeamInvitationAlertMetadataSchema.omit({
   teamName: true, orgName: true, invitedBy: true,
@@ -153,6 +154,7 @@ const budgetScopeNamesFor = async (
 }
 
 const alertTeamNamesFor = async (
+  prisma: PrismaClient,
   alerts: readonly AlertWithRelations[],
   input: {
     organizationId: string
@@ -164,7 +166,7 @@ const alertTeamNamesFor = async (
     uoaConfigured?: boolean
   },
 ): Promise<AlertTeamNames> => {
-  const teams = new Map<string, (typeof alerts)[number]['automaticMembershipRule']['team']>()
+  const teams = new Map<string, AlertTeam>()
   for (const alert of alerts) {
     const team = alert.kind === 'deep_crm_tools_changed' || alert.kind === 'deep_crm_sync_health'
       ? alert.productTeamEnablement?.team
@@ -175,6 +177,19 @@ const alertTeamNamesFor = async (
   }
   const names: AlertTeamNames = new Map()
   const uoaConfigured = input.uoaConfigured ?? isUoaConfigured()
+  const boundTeamNeeds = [...teams.values()].some((team) =>
+    Boolean(team.project.organization.externalOrgId || team.externalOrgId || team.externalTeamId))
+  const principal = boundTeamNeeds && input.uoaIdentity && input.currentAuthority
+    ? await prisma.organizationPrincipal.findFirst({
+      where: {
+        organizationId: input.organizationId,
+        userId: input.userId,
+        uoaSub: input.uoaIdentity.subject,
+      },
+      select: { userId: true },
+    })
+    : null
+  const identityMatchesPrincipal = Boolean(principal)
   for (const [teamId, team] of teams) {
     if (team.project.organizationId !== input.organizationId) {
       names.set(teamId, null)
@@ -195,6 +210,7 @@ const alertTeamNamesFor = async (
     }
     if (
       !input.uoaIdentity
+      || !identityMatchesPrincipal
       || !input.currentAuthority
       || input.currentAuthority.kind !== 'uoa'
       || input.currentAuthority.organizationId !== input.organizationId
@@ -290,7 +306,7 @@ export const projectAlertRecords = async (
     budgetScopeNamesFor(prisma, input.organizationId, alerts, input.uoaIdentity),
     input.personNames?.(alerts.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
       ?? Promise.resolve(new Map<string, string>()),
-    alertTeamNamesFor(alerts, input),
+    alertTeamNamesFor(prisma, alerts, input),
   ])
   return alerts.map((alert) => mapAlertRecord(alert, budgetScopeNames, personNames, teamNames))
 }
