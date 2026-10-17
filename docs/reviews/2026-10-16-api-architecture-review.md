@@ -373,10 +373,10 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 ## Current implementation and acceptance status
 
 Status reconciled on 2026-10-17 against root integration
-`71d684555d683475bdcd6e5f5966b7956f9dd043`, merged into the browser branch at
-`8b08b6b28897374f9d1f56c3fd54994aa3b85422`. This includes the reviewed admin
-handoff, domains source through 637/916/e03 and authority 113. Root ff2 did not contain 916;
-the domains branch had merged ff2 before its later integration.
+`deed76ec69c9e1270c632828df7a08d270736cca`, including the reviewed provider/UI
+handoff, Authority's module splits and Domains' current labels, alerts and
+selected-team admission. Exact verification revisions remain attached to each
+proof below.
 The original assessment above is
 the dated baseline. The user authorized the integrated A01–A11 run; the table
 below keeps each benefit and acceptance boundary visible. A source change or
@@ -392,10 +392,10 @@ remaining API/worker owner, responder and read-model acceptance and combined CI.
 | ID | Benefit and implemented boundary | Verified evidence | Open acceptance |
 | --- | --- | --- | --- |
 | A01 | Bound human identity, profiles, roles and hierarchy are UOA-owned; persisted product references and grants remain separate. Local identity has an explicit unbound path, and the admin persists sensitive read snapshots only with positive `local-bootstrap` provenance. | Bound executor: 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. SQL `97b1342e…`: owner and independent pristine 2/2, 0 skips; root also applied all 625 migrations normally. Voice recovery: 34/34, 0 skips and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Open. Root passed owner PUT 1/1 and normal Turbo 73/73 at `ff2ee6cd0e7ba6adcdb6492ecce0318b21f885bc`, with 0 skips. Remaining package owner/responder/read-model callers and current combined CI are still separate acceptance gates. The real API/worker agent-conversations journey passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. No production migration has run. |
-| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; the separately classified DeepCRM required-string team-label boundary and combined CI remain open. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
+| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; DeepCRM now uses nullable current labels in both shared reads; its provider gate passes 166/166 at `bf331ab3c3`; admin physical-click verification passed at `a4a59480dc` on desktop/390px; final CI remains separate. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
 | A03 | HTTP adapters own request/response translation; application operations and protocol framing have separate contracts. | Root independently passed API transport 74/74 with 0 skips and normal API/team-admin build/typecheck 72/72 at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. | Keep HTTP and protocol gates separate; final combined CI is pending. |
-| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | Root accepted 58/58 with zero skips at `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c`, normal Turbo 73/73. It proves held-lock receipt consumption and changed-epoch refusal, superseding the historical root93 53/56 failure. | Focused request-contract acceptance is closed. Actual newsletter/contact/Meta caller proof and final combined API acceptance remain distinct pending gates. |
-| A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Transport’s PA owner fixture still needs its typed compiler probe; remaining converted caller review/acceptance stays open. Combined ordinary worker acceptance is now 2549/2549 at `8b08b6b28897374f9d1f56c3fd54994aa3b85422`, zero skips and normal Turbo 34/34. This does not audit every remaining caller. |
+| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | Root accepted 58/58 with zero skips at `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c`, normal Turbo 73/73. It proves held-lock receipt consumption and changed-epoch refusal, superseding the historical root93 53/56 failure. | Focused request-contract acceptance is closed. Root accepted the newsletter/contact caller family at 476 (166/166, zero skips). Meta and final combined API acceptance remain separate criteria. |
+| A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Transport’s PA owner fixture compiler probe passed with zero diagnostics at d966; remaining converted caller review/acceptance stays open. Combined ordinary worker acceptance is now 2549/2549 at `8b08b6b28897374f9d1f56c3fd54994aa3b85422`, zero skips and normal Turbo 34/34. This does not audit every remaining caller. |
 | A06 | CRM/contact reads, assignment and suggestion evidence have leaf owners with one-way dependencies. | Root API clients identity gate passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`. The later exact `e03ffe07b03202698c6b7c378873ade3bb66d85c` run passed API 38 + team-admin 24 = 62 tests with zero skips, normal Turbo 74/74 (70 cached), including bound assignees and UOA-only overview rows. | Keep the focused regression gate in place. |
 | A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Voice-authority and retained-row recovery are accepted; root’s newer voice gate passed 41/41 with zero skips and normal Turbo 75/75 at `c330aac597b3f7c76a5dfdb2a1a9e2edb788fb91`. Root separately passed the API catalogue/call family 18/18 at `7c743717cbb56dd457d4884f24296792cf0ce720`, within normal Turbo 83/83 and 107/107 total tests with zero skips. Those 107 comprise owner API 1, PA owner worker 1, catalogue/call API 18 and worker product 87; they are not 107 voice tests. |
 | A08 | Partial app construction and worker shutdown release resources along explicit ownership paths. | Root API 33 + runtime 4 at `e063`, plus transport worker 20 at `135195`, passed 57 unique tests with 0 skips. Root later repeated API 33 and worker 20 at `93d2c92e6a824c2f92a4ce061bd94b5221921d9e`, also with 0 skips; these are repeated coverage, not 53 additional unique tests. | Keep lifecycle regressions; this proof does not replace remaining identity-reader gates. |
@@ -584,18 +584,18 @@ durable on both hosts; their SHA256 values were checked during reconciliation.
 | `a2a6f6fd19fa717a73eb8ab2c290170dd4db7a66` | Current label readers | 2/2, zero skips; normal Turbo 35/35. | `root-labels-a2.log`; `1CCF6DAA5190C7D418D5510E49BAC08A521871D074008307D5001CBC53ED3F7D` |
 | `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c` | Request contracts | 58/58, zero skips; normal Turbo 73/73, 15 cached, 12m2.156s. Supersedes root93's 53/56. | `root-requests-2e1.log`; `C6B332BDA0C2F6615E7CDFEDBC1B71D98C8907B573F07E77FF1D98D5768A555B` |
 | `0baecab654b03bcbf077b7ec8b5802a2a031f3ba` | Knowledge ordinary package | 238/238, zero skips; normal Turbo 15/15, 14 cached, 32.955s. | `root-knowledge-0ba.log`; `27AED0D63BE51446C4E8606EEDF2E4D4615DF0545001C19D275ECFFA1A328C99` |
-| `c7f6f890ad742cc551da780962ad42fda0378275` | Selected-team admission and usage | **Red:** admission 107/113, usage 5/5; normal Turbo 36/37, 35 cached, 1m47.039s. Six admission failures remain assigned to Domains. | `root-selected-c7f.log`; `B0143D95818C6FB8E5BF04E4A1294E069D5879B7FE50CF446AD0234B394F9C4F` |
+| `c7f6f890ad742cc551da780962ad42fda0378275` | Selected-team admission and usage | **Red:** admission 107/113, usage 5/5; normal Turbo 36/37, 35 cached, 1m47.039s. Historical failure, superseded by the independent d04 admission gate below. | `root-selected-c7f.log`; `B0143D95818C6FB8E5BF04E4A1294E069D5879B7FE50CF446AD0234B394F9C4F` |
 
 Authority's integrated 701 source passed refresh 67/67 and transport 80/81;
 all owned label/account cases passed. Its remaining shared-channel case needs
 Domains' channel preflight correction on combined source. The raw log is
 `authority-api-70164-final.log`, SHA256
 `10EFFC69899FA8E5CFF2A3286AFACDD52BCE373A89580D3AA2F8EDAC5A713EC9`.
-The six selected-team failures are two guard-message expectations, three
-persisted refused-Team-B selections and one HTTP request-read 403. They are
-not superseded by the request-contract pass. Actual newsletter/contact/Meta
-caller proofs, the PA owner typed fixture and combined API/CI acceptance remain
-open. A01 and release stay held; SQL97 acceptance and the deployment stop-proof
+The six c7f selected-team failures are historical: root d04 independently
+passed all 113 admission cases after the canonical roster dependency reached
+request reads. Newsletter/contact caller proof and the PA fixture semantic
+probe are also accepted below. Meta and combined API/CI acceptance remain
+separate gates. A01 and release stay held; SQL97 acceptance and the deployment stop-proof
 policy are unchanged. No production migration has run.
 
 ### Combined ordinary worker acceptance after root 71
@@ -608,3 +608,102 @@ passed 34/34 tasks, 7 cached, in 15m33.467s. The raw log is
 `browser-closure-8b08-worker-unit.log`, preserved on both hosts outside the
 worktrees. This closes the two historical email-account fixture failures;
 it does not establish acceptance of the other worker DB legs or combined CI.
+
+### Root deed acceptance boundary
+
+Root integration `deed76ec69c9e1270c632828df7a08d270736cca` contains the
+current label/admission corrections and module splits. These later proofs
+supersede the specifically named diagnostics, without implying final API/CI
+acceptance. Every listed test result has zero failures, cancellations and skips.
+
+| Source | Accepted scope | Normal graph and raw evidence |
+| --- | --- | --- |
+| `d04d7fc8320aab3fab70b086301d7d77d594af50` | Selected-team admission 113/113; separately selected authorized targets may differ from the identity's ambient active team. | API build/typecheck and Turbo 73/73, 66 cached, 3m57.22s. `root-selected-d04.log`; SHA256 `364A310034153E86B7691999917A5F07390F7BA1A62B0119D5BCC66BD36789F7`. |
+| `476313ba9f51a94028561e324da71cd50e84fa30` | Actual newsletter/contact readers 166/166: API newsletter 37, team-admin newsletter 14, worker newsletter 53, API Clients 38, team-admin Clients 24. | Turbo 40/40, 31 cached, 7m27.506s. `root-readers-476.log`; SHA256 `B7E87B6D7D9985385FE953719CED7429EBE36C9EDC2C910ACC36939A19BC8B4F`. |
+| `8bcae5b592eec48662719a0525499ae203416fe6` | Schemas 663/663. This predates the later agent-records, HubSpot and DeepCRM changes. | Turbo 1/1, 14.876s. `root-schemas-8bc.log`; SHA256 `7E5A89D330886E08120D044764C35E1B6E9FA60D1B1EC417CE715445D00B3DE2`. |
+| `d96678f862b476e17b69f9ccac030e08a3e402dc` | PA owner fixture: zero focused compiler diagnostics with actual worker options, ambient declarations, syntax and semantic checks. This closes that A05 fixture criterion. | `pa-fixture-semantic-d966.log`; SHA256 `F2F53AFA8CDB18459A5957C6AC5EBAA6E46FDBE3790F596256EC05E5D8AC4656`. Separate owner runtime proof: PA 1/1 and mail 40/40. |
+| `5a8d861c096f0249c1cf85b78d3ce9316cea12d7` | Executor cancellation 14/14 after module splits. | Build/typecheck Turbo 36/36; `authority-cap-5a8.log`; SHA256 `00BFC9D9EC48463044D3229971D5851BDA1ADA08164AEEBAE6B6FFB9BA55CD07`. |
+
+The b044 CI diagnostic still has 76 API2 failures and 41 worker DB failures;
+ordinary team-admin has 1349/1388 passes, 39 failures and zero skips. Its green
+lint/build/typecheck/images/smoke/upgrade/executor/worker-unit jobs do not make
+CI green. Root's earlier alerts gate at 9c9 is superseded by the durable af0 gate:
+API build/typecheck plus user alerts 15/15, announcement 3/3 and selected-team
+usage 5/5, all zero skips; normal Turbo 75/75, 8 cached, 11m24.139s. Source
+`af0c8ea9e93b9945a40bf2a10913e009f9c1eea0`, raw `root-alerts-af0.log`, SHA256
+`7A27E9326DFEC412461906B50AB9858F12373F648648A25DDEFFA242B8D3B771`.
+A01, remaining caller review and release remain held. SQL97 acceptance and the
+protected compatibility floor/non-rolling holder stop proof are unchanged;
+no production migration has run.
+
+### Current provider and nullable-schema verification
+
+Actual Maxis source `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023` includes root deed and the
+DeepCRM current-label HTTP fixture. The migrated retained database, UTC and
+synthetic encryption ring were exported. All tests below had zero failures,
+cancellations and skips; these are focused results, not final API/CI acceptance.
+
+| Command | Result | Durable raw log and SHA256 |
+| --- | --- | --- |
+| `pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1` | 166/166; normal Turbo 36/36, 13 cached, 13m10.774s. Supersedes the two historical f8 DeepCRM failures. | `browser-closure-bf331-provider.log`; `886D6C90840B4A58B7A07227EC7108206FA0FF86FBD2BDC604773F8A6DA144CA` |
+| `pnpm exec turbo run test --filter=@nessie/schemas --concurrency=1` | 663/663; normal Turbo 1/1, uncached, 12.561s. Includes the later nullable agent/HubSpot/DeepCRM schemas. | `browser-closure-bf331-schemas.log`; `CBF7429C77AF790C91DEB3CBB039818F4ACCB72756C52AF950732C59C29DF8FB` |
+| `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 6m6.718s. | `browser-closure-bf331-typecheck.log`; `0A9A5A8D1FE94E012B822E184D4B983E235D736336DC4F343E5AB22293D411F1` |
+
+The new DeepCRM browser assertion at that revision expected obsolete two-team
+switch copy and failed; its raw log and screenshot are retained. That harness failure is superseded by the full desktop/390px identity-label
+journey at `a4a59480dc5710ac5098eb4e805a16802b1b3986`. It physically opens the
+DeepCRM picker, asserts the exact selected team and absent sibling, and verifies
+nullable people, HubSpot and Finder flows. Raw `browser-closure-a4a594-identity-labels.log`
+has SHA256 `F200560FA945BE03EEB12C5E81D85000B7988BEF8AF70FC4D577ABC0CC4632B4`.
+The 12 screenshots are in `browser-closure-a4a594-identity-labels/` under the
+durable artifact root on both hosts; the new DeepCRM desktop/390px captures
+were visually inspected without overlap or horizontal overflow.
+
+### Executor and private-resource acceptance
+
+Actual Maxis source `86809d826c08478a2a337d0a7c9d80e842fe794a` passed the
+registered private-resource gate with the retained migrated database, UTC and
+synthetic encryption ring exported. Normal prerequisites remained enabled;
+the compiler heap was bounded to 5 GiB and Turbo concurrency to one.
+
+| Command | Result | Durable raw log and SHA256 |
+| --- | --- | --- |
+| `pnpm exec turbo run build typecheck --filter=@nessie/api --concurrency=1` | 72/72 tasks, 70 cached, 58.09s. | `browser-closure-86809-api-build-types.log`; `CEF634DA55C566DB1E4571FB708908D89B27A0CB02D209629D90A69A11E357D0` |
+| `pnpm exec turbo run test:private-resource-authority --filter=@nessie/api --concurrency=1` | 133/133 tests; zero failures, cancellations or skips, including zero DB skips. Normal Turbo 36/36, 35 cached, 8m33.335s. | `browser-closure-86809-private-resource.log`; `943D2DB0A5AA182E469D516A8EE3D24E50E71C2484B6D1D37505155084496443` |
+| `node --max-old-space-size=5120 <artifact-root>/check-current-fixtures.cjs` | Sixteen changed API fixture/test roots, zero diagnostics with actual API compiler options and ambient declarations. This is separate from the source-only API tsconfig. | `browser-closure-86809-fixture-types.log`; `F2ED439EC71A1CF3B295EEA79A9BCFD2DF6BD93F8A4089A5DA81141E1BD37B6A` |
+| `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs ui test/deep-crm-tool-picker.test.tsx` | Local-only rendering checks: 17/17, zero failures, cancellations or skips; no post-test document exception. | `browser-closure-86809-tool-picker.log`; `194BE37A0D7D7554D7E6EA142D16ED5BAF15103FB921C6A7DFB1E41B732A5D84` |
+
+The API gate covers executor lifecycle and leases, private computer custody,
+local-inference preparation/control/replay, private-agent homes and policy,
+nested private references, and agent-document audience checks. The new bound
+pairing HTTP fixture uses distinct local/external IDs, null persisted labels,
+zero copied memberships and the canonical signed UOA transport. It proves
+exact selected-team admission, owner-role non-bypass, nullable current labels,
+403 refusal, 503 outage/malformed-body handling and stale-epoch refusal.
+Retained local or external machine team references resolve their current name
+without rewriting the stored reference. Genuine local fixtures seed principal
+attribution separately from organization/team authorization.
+
+Historical red logs remain preserved. The a4 run passed 129/131: withdrawn
+pairing membership admitted an empty authority, and a workspace-promotion
+fixture omitted local team membership. Both corrections passed at 598, whose
+131/132 result instead failed the unchanged strict 100 ms notification test
+at 128 ms. That assertion also passed in the current full 133/133 run; no
+threshold or production timing change was made. The a4 tool-picker run had
+17 passing checks followed by a document-lifetime exception; each test now
+retires its own JSDOM window before restoring globals, and the current run
+has no such exception.
+
+Scoped ESLint passed. Markdown structure (959 files), seven-language translation,
+admin-layer and test-discovery checks passed. The full owned diff against main
+`69301bcc43` contains 324 changed code files, none above 500 physical lines;
+raw static/cap logs share the `browser-closure-86809-` prefix. The unchanged
+full task-dialog proof remains attached to `9254ed3b491d05b0c6d924b05c92584b16c750be`.
+
+**Open package handoff:** `claimExecutorCodePairing` in
+`packages/executor-manage/src/executor-code-pairing.ts` validates a plain
+`PairingClaimAuthority` before waiting on pairing/key locks, then creates the
+executor without a credential-epoch recheck. Its lock-wait race requires the
+package owner's canonical receipt integration and held-lock proof. The API
+HTTP read/denial tests do not close this A01 writer criterion. A01 and release
+remain held.

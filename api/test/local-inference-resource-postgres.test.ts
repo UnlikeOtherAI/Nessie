@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 import {
   attachLocalInferenceResource, controlLocalInferenceResource, setLocalInferenceResourceCapacity,
@@ -34,6 +35,9 @@ databaseTest('two authenticated hosts share one resource and only its owner cont
     await prisma.user.delete({ where: { id: custodianUserId } })
     await prisma.$disconnect()
   })
+  for (const id of [organizationId, otherOrganizationId]) {
+    await seedLocalOrganizationPrincipals(prisma, id, [custodianUserId])
+  }
   const hosts = await Promise.all([0, 1, 2].map((index) => {
     const machine = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }).toString()
     return prisma.localInferenceHost.create({

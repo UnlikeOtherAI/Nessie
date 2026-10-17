@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import {
   ensureExecutorLogicalTools,
   resolveExecutorAvailabilityCandidates,
@@ -52,8 +53,10 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.organization.create({ data: { id: organizationId, name: `lease api ${organizationId}` } })
   await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Holder' } })
   await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [userId])
   const project = await prisma.project.create({ data: { name: 'p', organizationId } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId, role: 'owner' } })
   const channel = await prisma.channel.create({
     data: { label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id },
   })

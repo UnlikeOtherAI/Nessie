@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { createAgentRecord } from '@nessie/team-admin'
 import {
   parseOrganizationId,
@@ -62,8 +63,12 @@ const seed = async (label: string): Promise<Seed> => {
       { organizationId, role: 'owner', userId: orgOwnerUserId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [ownerUserId, otherMemberUserId, orgOwnerUserId])
   const project = await prisma.project.create({ data: { name: `${label} project`, organizationId } })
   const team = await prisma.team.create({ data: { name: `${label} team`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [ownerUserId, otherMemberUserId, orgOwnerUserId].map(userId => ({
+    teamId: team.id, userId, role: 'member' as const,
+  })) })
   const agent = await createAgentRecord(prisma, {
     name: 'Pirate',
     organizationId,
@@ -93,6 +98,7 @@ const teardown = async (context: Seed): Promise<void> => {
   await prisma.team.deleteMany({ where: { project: { organizationId } } })
   await prisma.project.deleteMany({ where: { organizationId } })
   await prisma.organizationMember.deleteMany({ where: { organizationId } })
+  await prisma.organizationPrincipal.deleteMany({ where: { organizationId } })
   await prisma.user.deleteMany({
     where: {
       id: { in: [context.ownerUserId, context.otherMemberUserId, context.orgOwnerUserId] },
