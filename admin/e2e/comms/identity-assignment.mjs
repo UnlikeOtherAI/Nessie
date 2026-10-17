@@ -389,6 +389,8 @@ const run = async () => {
           'a missing profile map must not strand a configured DeepCRM person search')
         await capture(legacyPage.page, '39-legacy-deepcrm-person-desktop')
         await legacyPage.page.setViewportSize({ width: 390, height: 844 })
+        await search(picker).fill('Casey')
+        await picker.getByRole('option', { name: /Casey Morgan.*Person/ }).waitFor()
         await capture(legacyPage.page, '40-legacy-deepcrm-person-mobile')
       } finally { await legacyPage.context.close() }
 
