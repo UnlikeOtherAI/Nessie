@@ -21,7 +21,11 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     for (const state of ['empty', 'returning', 'new', 'detail', 'denied', 'no-team']) {
       await page.goto(`${ADMIN_URL}/e2e/site-agents/index.html?state=${state}`)
-      await page.locator('h1').waitFor()
+      try { await page.locator('h1').waitFor({ timeout: 10_000 }) }
+      catch (error) {
+        const body = (await page.locator('body').innerText()).slice(0, 1500)
+        throw new Error(`${state} did not render: ${errors.join('; ')}; ${body}`, { cause: error })
+      }
       await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true })
       if (errors.length) throw new Error(errors.join('\n'))
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
