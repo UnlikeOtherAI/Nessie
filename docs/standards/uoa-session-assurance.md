@@ -172,10 +172,17 @@ UOA assurance and membership read; outages never reuse a prior allow.
 
 `prepare(scope)` returns the decision and an opaque receipt for allowed work.
 `consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable
-references, local custody and the original deadline. Unknown, serialized,
+references, local custody and the original deadline. In a protected transaction
+it takes a PostgreSQL `FOR SHARE` lock on that exact custody row and verifies
+subject, organization, team, epoch, client, revocation and expiry using the
+transaction connection. A concurrent revocation cannot pass this check and
+commit ahead of the protected transaction. Callers prepare outside their locks
+and consume inside the transaction owning the protected effect.
+Unknown, serialized,
 cross-instance, mismatched or expired receipts return `expired`, so a caller
 prepares again outside its locks. Allowed decisions include live organization
-role, team IDs and team roles. Receipts are process-local and never queued;
+role, team IDs and team roles. Public results and receipt snapshots copy their
+arrays and maps so consumer mutation cannot change a later admission. Receipts are process-local and never queued;
 queued work carries only the original stable identity and custody identifier.
 
 The entitlement reader no longer reconstructs authority from the current

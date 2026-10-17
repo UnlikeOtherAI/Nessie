@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { validateUoaAssurance } from './uoa-assurance-validation.js'
@@ -27,8 +27,17 @@ export type HumanAuthorityAdmission = {
     Promise<HumanAuthorityDecision | { status: 'expired' }>
 }
 
-export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team'>
+export type HumanAuthorityAdmissionDb = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'team' | 'uoaAssuranceCredential' | '$queryRaw'>
 type Allowed = Extract<HumanAuthorityDecision, { status: 'allowed' }>
+const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
+  recheckBy: value.recheckBy ? new Date(value.recheckBy.getTime()) : null,
+  entitlements: value.entitlements.kind === 'uoa' ? { ...value.entitlements,
+    teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles } }
+    : { ...value.entitlements },
+})
+type LockedCustody = { subject: string; organizationId: string; teamId: string; tokenVersion: number;
+  clientDomain: string | null; revokedAt: Date | null; expiresAt: Date }
+
 
 /** App-owned bounded decisions. Every use still checks exact local custody and stable references.
  * Cached deadlines are absolute UOA deadlines; hops never move them forward.
@@ -77,10 +86,15 @@ export const createUoaHumanAdmission = (
     }
     const key = scopeKey(scope)
     const cached = allowed.get(key)
-    if (cached && cached.deadline > clock()) return { ...cached.result, recheckBy: new Date(cached.deadline) }
+    if (cached && cached.deadline > clock()) {
+      return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
+    }
     allowed.delete(key)
     const pending = inFlight.get(key)
-    if (pending) return pending
+    if (pending) {
+      const result = await pending
+      return result.status === 'allowed' ? copyAllowed(result) : result
+    }
     const read = (async (): Promise<HumanAuthorityDecision> => {
       const startedAt = clock()
       const assurance = await validateUoaAssurance(settings, identity, deps)
@@ -105,18 +119,20 @@ export const createUoaHumanAdmission = (
       }
       const result: Allowed = { ...live, recheckBy }
       if (allowed.size >= 256) allowed.delete(allowed.keys().next().value!)
-      allowed.set(key, { result, deadline: recheckBy.getTime() })
-      return result
+      allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime() })
+      return copyAllowed(result)
     })().finally(() => { inFlight.delete(key) })
     inFlight.set(key, read)
-    return read
+    const result = await read
+    return result.status === 'allowed' ? copyAllowed(result) : result
   }
   const admission = check as HumanAuthorityAdmission
   admission.prepare = async scope => {
     const decision = await check(scope)
     if (decision.status !== 'allowed') return { decision }
     const receipt = Object.freeze(Object.create(null)) as HumanAuthorityReceipt
-    receipts.set(receipt, { key: scopeKey(scope), result: decision, deadline: decision.recheckBy?.getTime() ?? null })
+    receipts.set(receipt, { key: scopeKey(scope), result: copyAllowed(decision),
+      deadline: decision.recheckBy?.getTime() ?? null })
     return { decision, receipt }
   }
   admission.consume = async (db, scope, receipt) => {
@@ -145,6 +161,19 @@ export const createUoaHumanAdmission = (
     }
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!settings) return { status: 'unavailable' }
+    const rows = await db.$queryRaw<LockedCustody[]>(Prisma.sql`
+      SELECT subject, organization_id AS "organizationId", team_id AS "teamId",
+        token_version AS "tokenVersion", client_domain AS "clientDomain",
+        revoked_at AS "revokedAt", expires_at AS "expiresAt"
+      FROM uoa_assurance_credentials WHERE id = ${identity.assuranceCredentialId}::uuid FOR SHARE
+    `)
+    const custody = rows[0]
+    if (!custody || custody.subject !== identity.subject || custody.organizationId !== identity.organizationId
+      || custody.teamId !== identity.teamId || custody.tokenVersion !== identity.tokenVersion
+      || custody.clientDomain !== settings.sourceDomain || custody.revokedAt
+      || custody.expiresAt.getTime() <= clock()) {
+      return { status: 'denied', interactionRequired: true }
+    }
     try {
       await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
         clientDomain: settings.sourceDomain }, deps.assuranceResolver ?? settings.assuranceResolver)
@@ -154,7 +183,7 @@ export const createUoaHumanAdmission = (
       throw error
     }
     if (prepared.deadline === null || prepared.deadline <= clock()) return { status: 'expired' }
-    return { ...prepared.result, recheckBy: new Date(prepared.deadline) }
+    return copyAllowed({ ...prepared.result, recheckBy: new Date(prepared.deadline) })
   }
   return admission
 }
