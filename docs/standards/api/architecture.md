@@ -6,8 +6,8 @@ and the applicable subsystem standards linked from [AGENTS.md](../../../AGENTS.m
 Existing deviations are work to schedule, not patterns to copy.
 
 The [architecture review and refactoring checklist](../../reviews/2026-10-16-api-architecture-review.md)
-records the observed gaps, their benefits and acceptance criteria. That review
-is a dated assessment; this file is the continuing standard. Performance tuning
+records the A01–A11 findings, benefits, current evidence and open acceptance
+criteria. This file remains the continuing coding standard. Performance tuning
 and the admin UI's internal architecture have separate ownership.
 
 ## Ownership and dependency direction
@@ -211,6 +211,11 @@ may be retained when required by the relying-party protocol; it remains session
 material, never a local credential or profile/membership authority.
 Project membership is Nessie-owned: remove UOA-derived projection rows as part
 of the authority migration without deleting genuine product project grants.
+Bound hidden `systemManaged` product teams may have no external UOA team id
+when their `channelRoot` project belongs to a real bound UOA team in the same
+organisation. A migration preflight must preserve this exact product shape;
+it must still reject missing or malformed bound human-team bindings and a
+system-managed owner. A null external id alone does not prove a malformed team.
 
 Human names and avatars in call records and incoming-call events are nullable
 read-time projections from the current selected-team roster. The canonical
@@ -306,5 +311,7 @@ behaviour unless its approved scope includes a contract change.
 Before merging, name the operation's owner, callers, scope, schema, failure
 contract, effects and verification. Check import direction and update affected
 standards. A new human capability also names its owning surface and in-context
-doorway under Rule zero. Checklist refactors in the review are proposals; this
-standard does not authorize implementing them outside the current task.
+doorway under Rule zero. The architecture review records the authorized
+A01–A11 implementation and keeps each acceptance criterion open until its
+source-specific evidence is complete; code landing or an unrelated green gate
+does not close it.

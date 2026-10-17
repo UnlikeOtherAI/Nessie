@@ -6,8 +6,8 @@ creating files, moving code, reusing logic, or widening an existing service.
 For API work, also read [API architecture](standards/api/architecture.md): ownership,
 naming, composition, contracts, authority and resource lifecycle. The dated
 [API architecture review](reviews/2026-10-16-api-architecture-review.md) tracks
-current deviations and the unchecked refactoring work; it is not a claim that
-the target architecture is already implemented.
+the A01–A11 changes, their benefits, current evidence and open acceptance
+criteria. Source landing does not mean every criterion has passed.
 
 ## Things To Avoid
 
