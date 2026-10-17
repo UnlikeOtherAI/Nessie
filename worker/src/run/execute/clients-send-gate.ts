@@ -211,7 +211,7 @@ export const clientsReplyApprover = async (
     requesterGrant ? input.requesterUserId : null,
     endpoint.monitorUserId,
   ]) {
-    const live = await liveApproverOrNull(prisma, { organizationId, userId })
+    const live = await liveApproverOrNull(prisma, { organizationId, teamId: endpoint.teamId, userId })
     if (live) return live
   }
   const managers = await prisma.commsEndpointGrant.findMany({
@@ -220,7 +220,9 @@ export const clientsReplyApprover = async (
     select: { userId: true },
   })
   for (const manager of managers) {
-    const live = await liveApproverOrNull(prisma, { organizationId, userId: manager.userId })
+    const live = await liveApproverOrNull(prisma, {
+      organizationId, teamId: endpoint.teamId, userId: manager.userId,
+    })
     if (live) return live
   }
   return null

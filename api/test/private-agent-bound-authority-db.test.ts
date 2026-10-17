@@ -33,7 +33,7 @@ const seed = async (label: string): Promise<BoundSeed> => {
   const externalTeamId = `uoa-private-team-${randomUUID()}`
   const userIds = [randomUUID(), randomUUID(), randomUUID()]
   const subjects = new Map(userIds.map((userId, index) => [userId, `${label}-${index}-${randomUUID()}`]))
-  const organization = await prisma.organization.create({ data: { id: organizationId, externalOrgId, name: null } })
+  await prisma.organization.create({ data: { id: organizationId, externalOrgId, name: null } })
   await prisma.user.createMany({ data: userIds.map(userId => ({ id: userId, uoaSub: subjects.get(userId)! })) })
   await prisma.organizationPrincipal.createMany({ data: userIds.map(userId => ({
     organizationId, userId, uoaSub: subjects.get(userId)!,

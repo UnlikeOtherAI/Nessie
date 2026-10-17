@@ -38,7 +38,10 @@ import { deliverDeepWaterResearch, type DeepWaterDeliveryDeps } from './deepwate
 import { deepWaterTopicPreview, ensureDeepWaterResearchCard, postDeepWaterNotice } from './deepwater-messages.js'
 import { handleDeepWaterTurnWake } from './deepwater-turn-wake.js'
 import { saveDeepWaterSummary } from './deepwater-summary.js'
-import { wakeDeepWaterAgent } from './deepwater-wake.js'
+import {
+  prepareDeepWaterWakeAuthorization,
+  wakeDeepWaterAgent,
+} from './deepwater-wake.js'
 
 /**
  * One read of an open DeepWater run through Ledger (Water plan
@@ -143,7 +146,15 @@ const applyRead = (
 const followUp = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun, applied: DeepWaterProjectionOutcome) => {
   if (!applied.applied) return
   const next = applied.run
-  await runDeepWaterTransaction(deps, (tx, announce) => handleDeepWaterTurnWake(tx, announce, next))
+  const wakeAuthorization = next.originKind === 'agent' && next.originAgentId
+    ? await prepareDeepWaterWakeAuthorization(deps.prisma, next)
+    : { kind: 'unreachable' as const }
+  if (wakeAuthorization.kind === 'retry') {
+    return retryLater(deps, next, { outcome: 'unavailable', reason: 'Requester authority is temporarily unavailable' })
+  }
+  await runDeepWaterTransaction(deps, (tx, announce) => handleDeepWaterTurnWake(
+    tx, announce, next, wakeAuthorization,
+  ))
   if (applied.launched || next.status === 'running') {
     await runDeepWaterTransaction(deps, (tx, announce) => ensureDeepWaterResearchCard(tx, announce, {
       organizationId: next.organizationId,
@@ -337,6 +348,10 @@ const replayAgentScopeStart = async (
   if (read.outcome === 'refused' && !isTransientLedgerRefusal(read.error)) {
     const topic = deepWaterTopicPreview(run)
     const failureCode = read.error.code.replace(/[^a-z_]/g, '_').slice(0, 64) || 'start_rejected'
+    const wakeAuthorization = await prepareDeepWaterWakeAuthorization(deps.prisma, run)
+    if (wakeAuthorization.kind === 'retry') {
+      return retryLater(deps, run, { outcome: 'unavailable', reason: 'Requester authority is temporarily unavailable' })
+    }
     await runDeepWaterTransaction(deps, async (tx, announce) => {
       const failed = await failUnstartedDeepWaterBrief(tx, {
         organizationId: run.organizationId,
@@ -352,7 +367,7 @@ const replayAgentScopeStart = async (
         kind: 'failed',
         turnId: null,
         content: failedKickoff({ topic, failureCode }),
-      })
+      }, wakeAuthorization)
       if (wake.kind === 'unreachable') {
         await postDeepWaterNotice(tx, announce, run, { kind: 'failed', content: failedNotice({ topic, failureCode }) })
       }

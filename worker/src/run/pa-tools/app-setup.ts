@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
+  prepareUoaEntitlementRead,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type PreparedUoaEntitlementRead,
+} from '@nessie/runtime'
+import {
   AppConnectionRequestConsentSnapshotSchema,
   AppConnectRequestToolInputSchema,
   AppConnectRequestToolOutputSchema,
@@ -23,7 +29,8 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId, resolveActingMember } from './access.js'
+import { RunAuthorityUnavailableError } from '../run-live-authority.js'
+import { requireActingUserId, resolveActingMember, resolveRunTeamId } from './access.js'
 
 const OFFER_COOLDOWN_MS = 60_000
 const OFFER_EXPIRY_MS = 30 * 60_000
@@ -87,17 +94,15 @@ const resolveLiveOfferContext = async (
   tx: Prisma.TransactionClient,
   context: BuiltinToolRuntimeContext,
   userId: string,
+  preparedUoaRead: PreparedUoaEntitlementRead | null,
 ): Promise<LiveMember> => {
-  const [membership, channel, agent] = await Promise.all([
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: context.channel.organizationId,
-          userId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    }),
+  const [authority, channel, agent] = await Promise.all([
+    resolveLiveEntitlementDecision(tx, {
+      organizationId: context.channel.organizationId,
+      userId,
+      ...(context.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+    }, { preparedUoaRead }),
     tx.channel.findFirst({
       where: {
         id: context.channel.id,
@@ -116,13 +121,32 @@ const resolveLiveOfferContext = async (
     }),
   ])
 
-  if (!membership || membership.deactivatedAt) {
+  if (authority.status === 'unavailable') throw new RunAuthorityUnavailableError()
+  if (authority.status !== 'allowed') {
     throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
+  }
+  let role: string
+  if (authority.entitlements.kind === 'uoa') {
+    if (!authority.entitlements.teamIds.includes(resolveRunTeamId(context))) {
+      throw new UoaEntitlementAuthorizationError('denied')
+    }
+    role = authority.entitlements.organizationRole
+  } else {
+    const membership = await tx.organizationMember.findUnique({
+      where: { organizationId_userId: {
+        organizationId: context.channel.organizationId, userId,
+      } },
+      select: { deactivatedAt: true, role: true },
+    })
+    if (!membership || membership.deactivatedAt) {
+      throw new Error('Your access to this organisation is not active, so I cannot offer an app connection.')
+    }
+    role = membership.role
   }
   if (!channel || !agent) {
     throw new Error('You or this agent no longer have access to this conversation.')
   }
-  return { role: membership.role, userId }
+  return { role, userId }
 }
 
 const loadVisibleCandidates = async (
@@ -193,7 +217,19 @@ export const runAppConnectRequestTool = async (
   if (!runContext) {
     throw new Error('Unable to resolve the current conversation.')
   }
-  await resolveActingMember(context)
+  const organization = await context.prisma.organization.findUnique({
+    where: { id: context.channel.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new UoaEntitlementAuthorizationError('denied')
+  if (organization.externalOrgId && !context.actorContext.actionContext.uoaIdentity) {
+    throw new UoaEntitlementAuthorizationError('denied')
+  }
+  const preparedUoaRead = await prepareUoaEntitlementRead(context.prisma, {
+    organizationId: context.channel.organizationId,
+    userId,
+    ...(context.actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+  })
 
   const requestId = randomUUID()
   const result = await context.prisma.$transaction(async (tx) => {
@@ -202,7 +238,7 @@ export const runAppConnectRequestTool = async (
         hashtextextended(${`app-connect:${userId}:${context.agentId}:${context.run.threadId}`}, 0)
       )
     `
-    const member = await resolveLiveOfferContext(tx, context, userId)
+    const member = await resolveLiveOfferContext(tx, context, userId, preparedUoaRead)
     const candidates = await loadVisibleCandidates(
       tx,
       context,
