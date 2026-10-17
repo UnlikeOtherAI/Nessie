@@ -55,6 +55,24 @@ runDatabaseTest('concurrent sweeps materialize one receipt; opt-out suppresses a
   })
 })
 
+runDatabaseTest('a weekday subscriber before 07:00 is due immediately while activity can be checked', async () => {
+  await withNewsletter(async (fixture) => {
+    const form = await formFor(fixture)
+    const joinedAt = new Date('2026-10-19T02:00:00Z') // Monday 03:00 London
+    const event = await eventFor(fixture, form.id, 'awake@example.test', joinedAt)
+    const preference = await fixture.prisma.newsletterSubscriberAlertPreference.create({ data: {
+      channel: 'notification', cadence: 'immediate', digestThrough: new Date(0),
+      organizationId: fixture.organizationId, startedAt: new Date(0),
+      teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
+    } })
+    await materializeSubscriberAlerts(fixture.prisma)
+    const receipt = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: event.id },
+    })
+    assert.equal(receipt.dueAt.toISOString(), joinedAt.toISOString())
+  })
+})
+
 runDatabaseTest('Monday daily digest folds Friday through Sunday and skips an empty next window', async () => {
   await withNewsletter(async (fixture) => {
     const form = await formFor(fixture)

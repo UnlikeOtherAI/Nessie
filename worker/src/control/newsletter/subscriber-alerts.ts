@@ -52,8 +52,11 @@ export const materializeSubscriberAlerts = async (prisma: PrismaClient): Promise
           return [{
             preferenceId: preference.id, eventId: event.id, latestEventId: event.id,
             cadence: 'immediate', channel, count: 1,
-            dueAt: nextSubscriberAlertSlot(event.createdAt, preference.timezone, channel,
-              `${preference.id}:${event.id}`),
+            dueAt: channel === 'notification'
+              && subscriberAlertWindowOpen(event.createdAt, preference.timezone, 'notification')
+              ? event.createdAt
+              : nextSubscriberAlertSlot(event.createdAt, preference.timezone, channel,
+                `${preference.id}:${event.id}`),
           }]
         }),
         skipDuplicates: true,
@@ -189,25 +192,38 @@ const latestSource = async (prisma: PrismaClient, delivery: Delivery) => {
 /** A form mailbox wins; a disconnected/deleted one falls back to another active mailbox in this team. */
 const subscriberEmailSender = async (prisma: PrismaClient, preference: Preference,
   sourceMailboxId: string | null, secret: EncryptionKeyRingInput) => {
+  let lastError: unknown
   if (sourceMailboxId) {
-    const source = await resolveNewsletterSender(prisma, {
-      organizationId: preference.organizationId, teamId: preference.teamId,
-      senderConnectionId: sourceMailboxId,
-    }, secret)
-    if (source) return source
+    try {
+      const source = await resolveNewsletterSender(prisma, {
+        organizationId: preference.organizationId, teamId: preference.teamId,
+        senderConnectionId: sourceMailboxId,
+      }, secret)
+      if (source) return source
+    } catch (error) { lastError = error }
   }
   const mailboxes = await prisma.mailboxConnection.findMany({
     where: { organizationId: preference.organizationId, teamId: preference.teamId,
-      status: 'active', ...(sourceMailboxId ? { id: { not: sourceMailboxId } } : {}) },
+      status: 'active', credential: { isNot: null },
+      ...(sourceMailboxId ? { id: { not: sourceMailboxId } } : {}) },
     orderBy: { id: 'asc' }, select: { id: true },
   })
   for (const mailbox of mailboxes) {
-    const sender = await resolveNewsletterSender(prisma, {
-      organizationId: preference.organizationId, teamId: preference.teamId,
-      senderConnectionId: mailbox.id,
-    }, secret)
-    if (sender) return sender
+    try {
+      const sender = await resolveNewsletterSender(prisma, {
+        organizationId: preference.organizationId, teamId: preference.teamId,
+        senderConnectionId: mailbox.id,
+      }, secret)
+      if (sender) {
+        if (lastError) console.warn('[worker.newsletter] subscriber alert sender fallback used', {
+          teamId: preference.teamId, sourceMailboxId, fallbackMailboxId: mailbox.id,
+          cause: lastError instanceof Error ? lastError.name : 'unknown',
+        })
+        return sender
+      }
+    } catch (error) { lastError = error }
   }
+  if (lastError) throw lastError
   return null
 }
 

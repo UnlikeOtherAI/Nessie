@@ -34,6 +34,8 @@ saved timezone**. Before 07:00, the member's fresh foreground activity and
 heartbeat cause the message to appear without an overnight push; if they stay
 offline, the message is due at 07:00 and remains available whenever
 they next open Nessie. Friday and weekend subscribers appear on Monday;
+an immediate subscriber who joins between weekday midnight and 07:00 is due
+at that signup's own time, so an active member can receive it that morning.
 Monday's daily digest covers Friday through Sunday. A worker recovering after
 07:01 local defers any undelivered message to the next weekday window rather
 than first posting it during the day. The worker's 60-second sweep targets
