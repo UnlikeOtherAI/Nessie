@@ -299,6 +299,9 @@ a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spe
 The narrower `test:jwt-admission-fixtures` gate covers login recovery and
 PostgreSQL context-switch fixtures during authority cutovers. It retains the
 same prerequisites and database/encryption environment as the full JWT gate.
+Bound membership revocation and genuine local project-grant retention use
+`test:uoa-membership-revocation` through Turbo on `@nessie/api` with a migrated
+`DATABASE_URL`.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
