@@ -13,7 +13,7 @@ test('trigger lifecycle rejects a demoted owner before mutation', async () => {
     agentKind: 'shared',
     channel: { id: '00000000-0000-4000-8000-000000000002', organizationId: '00000000-0000-4000-8000-000000000003', owningTeamId: 'team-1', systemChannelType: 'system_agent' },
     actorContext: { actor: { actorId: '00000000-0000-4000-8000-000000000004', actorType: 'user', roles: ['owner'] }, tenant: { organizationId: '00000000-0000-4000-8000-000000000003' }, actionContext: {} },
-    prisma: { organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) }, agentTrigger: { update: async () => { updates += 1 } } },
+    prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) }, organizationMember: { findFirst: async () => ({ id: 'local-member' }), findUnique: async () => ({ role: 'member', deactivatedAt: null }) }, agentTrigger: { update: async () => { updates += 1 } } },
   } as unknown as BuiltinToolRuntimeContext
   await assert.rejects(() => runAgentTriggerUpdateTool(context, { triggerId: '00000000-0000-4000-8000-000000000005', enabled: false }), /Only an organisation owner/)
   assert.equal(updates, 0)
@@ -25,7 +25,7 @@ test('unbind does not disclose or mutate a private channel the admin cannot reac
     agentId: '00000000-0000-4000-8000-000000000001', agentKind: 'shared',
     channel: { id: '00000000-0000-4000-8000-000000000002', organizationId: '00000000-0000-4000-8000-000000000003', owningTeamId: 'team-1' },
     actorContext: { actor: { actorId: '00000000-0000-4000-8000-000000000004', actorType: 'user', roles: ['admin'] }, tenant: { organizationId: '00000000-0000-4000-8000-000000000003' }, actionContext: {} },
-    prisma: { organizationMember: { findUnique: async () => ({ role: 'admin', deactivatedAt: null }) }, channel: { findUnique: async () => ({ id: '00000000-0000-4000-8000-000000000005', organizationId: '00000000-0000-4000-8000-000000000003', deletedAt: null, dmKey: 'private', systemChannelType: null, type: 'dm', members: [] }) }, agentBinding: { deleteMany: async () => { deletes += 1 } } },
+    prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) }, organizationMember: { findFirst: async () => ({ id: 'local-member' }), findUnique: async () => ({ role: 'admin', deactivatedAt: null }) }, channel: { findUnique: async () => ({ id: '00000000-0000-4000-8000-000000000005', organizationId: '00000000-0000-4000-8000-000000000003', deletedAt: null, dmKey: 'private', systemChannelType: null, type: 'dm', members: [] }) }, agentBinding: { deleteMany: async () => { deletes += 1 } } },
   } as unknown as BuiltinToolRuntimeContext
   await assert.rejects(() => runAgentUnbindChannelTool(context, { agentId: '00000000-0000-4000-8000-000000000006', channelId: '00000000-0000-4000-8000-000000000005' }), /Channel not found/)
   assert.equal(deletes, 0)
@@ -38,7 +38,8 @@ test('a live organization admin can unbind a reachable standard channel', async 
     channel: { id: '00000000-0000-4000-8000-000000000002', organizationId: '00000000-0000-4000-8000-000000000003', owningTeamId: 'team-1' },
     actorContext: { actor: { actorId: '00000000-0000-4000-8000-000000000004', actorType: 'user', roles: ['admin'] }, tenant: { organizationId: '00000000-0000-4000-8000-000000000003' }, actionContext: {} },
     prisma: {
-      organizationMember: { findUnique: async () => ({ role: 'admin', deactivatedAt: null }) },
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { findFirst: async () => ({ id: 'local-member' }), findUnique: async () => ({ role: 'admin', deactivatedAt: null }) },
       channel: { findUnique: async () => ({ id: '00000000-0000-4000-8000-000000000005', organizationId: '00000000-0000-4000-8000-000000000003', deletedAt: null, dmKey: null, systemChannelType: null, type: 'standard', members: [{ id: 'member' }] }) },
       agent: { findFirst: async () => ({ id: '00000000-0000-4000-8000-000000000006' }) },
       agentBinding: { deleteMany: async () => { deletes += 1 } },
@@ -60,7 +61,7 @@ test('delete refuses a Nessie-managed agent before revocation writes', async () 
   const context = {
     agentId: '00000000-0000-4000-8000-000000000001', agentKind: 'shared', channel: { id: '00000000-0000-4000-8000-000000000002', organizationId: '00000000-0000-4000-8000-000000000003', owningTeamId: 'team-1' },
     actorContext: { actor: { actorId: '00000000-0000-4000-8000-000000000004', actorType: 'user', roles: ['owner'] }, tenant: { organizationId: '00000000-0000-4000-8000-000000000003' }, actionContext: {} },
-    prisma: { organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) }, agent: { findFirst: async () => ({ id: '00000000-0000-4000-8000-000000000005', deletedAt: null, organizationId: '00000000-0000-4000-8000-000000000003', ownerUserId: null, systemManaged: true, visibility: 'team' }) } },
+    prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) }, organizationMember: { findFirst: async () => ({ id: 'local-member' }), findUnique: async () => ({ role: 'owner', deactivatedAt: null }) }, agent: { findFirst: async () => ({ id: '00000000-0000-4000-8000-000000000005', deletedAt: null, organizationId: '00000000-0000-4000-8000-000000000003', ownerUserId: null, systemManaged: true, visibility: 'team' }) } },
   } as unknown as BuiltinToolRuntimeContext
   await assert.rejects(() => runAgentDeleteTool(context, { agentId: '00000000-0000-4000-8000-000000000005' }), /managed by Nessie|cannot be edited/i)
 })

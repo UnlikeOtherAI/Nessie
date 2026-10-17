@@ -811,6 +811,12 @@
     // `pnpm -r --if-present test` already produces in CI.
     // The worker's real executor bridge fixture imports this runtime package.
     // It is outside the worker's package dependency graph, so build it explicitly.
+    "@nessie/worker#test:unit": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/worker#test": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "outputs": [],

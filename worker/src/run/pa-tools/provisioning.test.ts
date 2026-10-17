@@ -13,6 +13,10 @@ test('channel_create makes the acting user the owner of a channel in the run tea
   const created: Array<Record<string, unknown>> = []
   const context = buildContext('member', {
     team: {
+      findFirst: async ({ where }: { where: { id: string } }) =>
+        where.id === TEAM_ID ? { id: TEAM_ID, systemManaged: false,
+          externalOrgId: null, externalTeamId: null,
+          project: { organizationId: ORG_ID, organization: { externalOrgId: null } } } : null,
       // Read twice: `canPlaceChannelInTeam` selects `systemManaged`, the
       // explicit project resolver selects the canonical project. One superset
       // row serves both.

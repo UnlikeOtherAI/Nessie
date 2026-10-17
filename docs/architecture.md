@@ -107,3 +107,10 @@ lives in `tool-authorization-contract.ts`, and family gates plus standing
 consent resolution live in `tool-standing-consent.ts`. Receipt metadata is
 admitted before the external write gate; storage bytes are opened only after
 authorized dispatch.
+
+Realtime transport owns connection and publication lifetimes. Replay reads and
+the cluster-wide retention claim live in `runtime/realtime-replay.ts`; the
+transport keeps one pruning closure per instance and the database remains the
+cadence authority. Tool denial audit records live in
+`worker/src/run/execute/tool-authorization-audit.ts`; authorization still invokes
+them before returning a refusal.

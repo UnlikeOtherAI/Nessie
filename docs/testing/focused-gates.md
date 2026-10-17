@@ -556,3 +556,37 @@ product browser references and retain their local membership rows.
 The worker login-card and secure-entry database fixtures follow that same
 ordering: stable principal for owned-agent attribution, then genuine local
 organization/team membership for authority. A principal alone grants no access.
+Runtime Kelpie job fixtures start bound, with stable subject/principal references,
+null identity labels and no copied organization/team memberships. Their job
+protocol tests consume an already-admitted owner/team; they do not replace the
+separate live owner-admission tests. Private-ticket local fixtures retain local
+membership authority, and bound billing fixtures keep anchor labels null.
+
+Worker unit/context acceptance uses `pnpm exec turbo run test:unit
+--filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and the standard
+synthetic encryption ring exported. It retains normal dependency builds and the
+local-inference-host bridge prerequisite, runs the ordinary unit discovery, and
+does not run the separate worker DB leg. Database tests colocated in that unit
+discovery still execute; a missing database is not accepted as coverage.
+
+### Typed browser and agent tool fixtures
+
+`api/test/browser-bound-authority.test.ts` admits branded tenant IDs and resolves
+a dedicated fixture encryption ring through the startup resolver.
+`worker/test/agent-config-tools-fixture.ts` constructs the complete tool context
+and owns a real realtime transport and pool for the duration of each case.
+The browser finance gate and worker unit gate execute these fixtures. Their
+source package tsconfigs exclude `test/`; a focused compiler probe must include
+the fixture roots and the package’s actual ambient declarations separately.
+Runtime execution alone is not proof that these fixtures satisfy their types.
+
+The task-dialog entry point composes editing, attachments, board work, phone
+layout and work-state proofs in their original order. Its command remains
+`pnpm --filter @nessie/admin test:e2e:task-dialog`; the existing details proof
+still owns the bounded held-refresh physical Edit regression. Browser-cloud
+Postgres tests separate account selection, session sharing, control and reset
+recovery, with tenant-scoped storage fixtures. Ordinary `test` and
+`test:finance-browser` discover every scenario through the existing test glob.
+Budget alert tests keep their existing focused selector and use a dedicated
+dispatch fixture. Runtime’s ordinary test covers replay retention; worker’s
+`test:tool-authorization` covers denial audit dispatch.

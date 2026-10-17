@@ -16,7 +16,7 @@ test('assistant management mirrors live owner/admin membership, including demoti
     prisma: {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: {
-        findFirst: async () => membership?.deactivatedAt ? null : { id: 'member' },
+        findFirst: async () => !membership || membership.deactivatedAt ? null : { id: 'member' },
         findUnique: async () => membership,
       },
     },
@@ -33,7 +33,7 @@ test('assistant management mirrors live owner/admin membership, including demoti
     }
   }
   membership = { role: 'admin', deactivatedAt: new Date() }
-  await assert.rejects(resolveActingMember(context, { uoaConfigured: false }), /not active/)
+  await assert.rejects(resolveActingMember(context, { uoaConfigured: false }), /current organisation or team access/)
   membership = null
-  await assert.rejects(resolveActingMember(context, { uoaConfigured: false }), /not active/)
+  await assert.rejects(resolveActingMember(context, { uoaConfigured: false }), /current organisation or team access/)
 })
