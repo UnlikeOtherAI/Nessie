@@ -183,3 +183,22 @@ test('a duplicate standalone slug names its own scope', async () => {
       && error.message === 'A standalone channel with slug "general" already exists',
   )
 })
+
+test('an unknown selected team does not create a standalone channel root', async () => {
+  const fake = createStandalonePrisma()
+
+  const created = await createChannelForUser(fake.prisma, {
+    label: 'Nowhere',
+    organizationId: IDS.organization,
+    selectedTeamId: '00000000-0000-4000-8000-000000000099',
+    scope: 'standalone',
+    userId: IDS.user,
+    entitlementDeps: { uoaConfigured: false },
+    visibility: 'public',
+  })
+
+  assert.equal(created, null)
+  assert.equal(fake.createdProject(), false)
+  assert.equal(fake.createdTeam(), false)
+  assert.equal(fake.getChannelCreateData(), undefined)
+})
