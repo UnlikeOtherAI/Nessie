@@ -60,7 +60,7 @@ export const runNewsDatabaseEvaluation = async ({ evidence }) => {
     assert.equal(await prisma.platformNewsArticle.count(), 0,
       'News archive is occupied; use an exclusive empty fixture database. Do not clear foreign rows.')
     fixture = await createPlatformNewsFixture(prisma)
-    const body = 'Large News body. '.repeat(1000)
+    const body = 'Large News body. '.repeat(1000).trim()
     report.bodyBytesPerArticle = Buffer.byteLength(body)
     const published = []
     const get = async (url) => {
@@ -69,7 +69,9 @@ export const runNewsDatabaseEvaluation = async ({ evidence }) => {
       return response
     }
     while (published.length < 100) {
-      published.push(await fixture.writeArticle({ title: 'Scale publication', body }))
+      const article = await fixture.writeArticle({ title: 'Scale publication', body })
+      assert.equal(article.body, body, 'the operator response must preserve the canonical fixture body exactly')
+      published.push(article)
     }
     const initialMark = await fixture.reader.inject({ method: 'POST', url: '/api/news/read',
       payload: { throughVersion: published.at(-2).publicationVersion } })
@@ -82,18 +84,23 @@ export const runNewsDatabaseEvaluation = async ({ evidence }) => {
       assert.equal(attention.selectsBody, false)
       assert.equal(attention.measurement.queryCount, 3)
       const attentionBytes = Buffer.byteLength(attention.value.body)
+      const recorded = { publishedArticles: count, attention: { jsonBytes: attentionBytes,
+        ...attention.measurement } }
+      report.samples.push(recorded)
+      await persist()
       assert.ok(attentionBytes < 512)
       const page = await measure(() => get('/api/news/archive'))
+      recorded.owningFirstPage = { articles: page.value.json().data.length,
+        jsonBytes: Buffer.byteLength(page.value.body), ...page.measurement }
+      await persist()
       assert.equal(page.measurement.queryCount, 1)
       assert.equal(page.selectsBody, true)
       assert.equal(page.value.json().data.length, Math.min(25, count))
       assert.ok(page.value.json().data.every((row) => row.body === body))
       const legacy = await measure(() => get('/api/news'))
       assert.equal(legacy.value.json().data.articles.length, count)
-      report.samples.push({ publishedArticles: count, attention: { jsonBytes: attentionBytes,
-        ...attention.measurement }, owningFirstPage: { articles: page.value.json().data.length,
-        jsonBytes: Buffer.byteLength(page.value.body), ...page.measurement },
-      legacyOpenBundle: { articles: count, jsonBytes: Buffer.byteLength(legacy.value.body), ...legacy.measurement } })
+      recorded.legacyOpenBundle = { articles: count,
+        jsonBytes: Buffer.byteLength(legacy.value.body), ...legacy.measurement }
       await persist()
       return { body: attention.value.body, measurement: attention.measurement }
     }
@@ -157,6 +164,10 @@ export const runNewsDatabaseEvaluation = async ({ evidence }) => {
       'Exclusive precondition changed; foreign publications invalidate this scale sample')
     await persist()
     return report
+  } catch (error) {
+    report.failure = { type: error.name }
+    await persist()
+    throw error
   } finally {
     try { await fixture?.close() }
     finally { await prisma.$disconnect() }
