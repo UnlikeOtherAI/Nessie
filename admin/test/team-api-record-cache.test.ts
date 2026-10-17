@@ -8,6 +8,7 @@ import { teamKeys } from '../src/facades/team/keys.js'
 const record = {
   id: '0b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d',
   name: 'Operations',
+  memberCount: null,
   projectId: '1b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d',
   callProvider: 'jitsi',
   createdAt: '2026-10-16T12:00:00.000Z',

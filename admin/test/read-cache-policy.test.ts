@@ -11,7 +11,7 @@ import { taskKeys } from '../src/facades/tasks/keys'
 import { teamKeys } from '../src/facades/team/keys'
 import { userKeys } from '../src/facades/users/keys'
 import { paginationKeys } from '../src/lib/query-keys'
-import { projectCachedRead, readCacheScope } from '../src/providers/read-cache-policy'
+import { projectCachedRead, readCacheScope, readCacheScopeForSession } from '../src/providers/read-cache-policy'
 
 const id = (n: number) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
 const at = '2026-10-16T12:00:00.000Z'
@@ -94,7 +94,7 @@ test('saved channel reads keep agent rooms but never copy a human DM profile lab
   assert(!JSON.stringify(projected).includes(forbidden))
 })
 
-test('scope is an opaque stable authority digest; profile labels never enter its material', () => {
+test('read scope contains stable identities, while local persistence scope includes entitlements', () => {
   const me = { user: { id: id(3), roleIds: ['member'], superAdmin: false, ...profile },
     context: { organizationId: id(2), projectId: id(1), teamId: id(10) },
     memberships: [{ organizationId: id(2), organizationName: forbidden, role: 'member', projects: [
@@ -106,10 +106,15 @@ test('scope is an opaque stable authority digest; profile labels never enter its
   assert(!scope.includes(forbidden))
   assert.equal(readCacheScope('https://api.example.test/', { ...me,
     user: { ...me.user, displayName: 'Changed', email: 'changed@example.test' } }), scope)
-  assert.notEqual(readCacheScope('https://api.example.test', { ...me,
+  assert.equal(readCacheScope('https://api.example.test', { ...me,
     memberships: [{ ...me.memberships![0]!, role: 'admin' }] }), scope)
   assert.notEqual(readCacheScope('https://api.example.test', { ...me,
     context: { ...me.context, teamId: id(99) as never } }), scope)
+  const local = { ...me, auth: { providerId: 'local', providerType: 'local-bootstrap' } }
+  assert.notEqual(readCacheScopeForSession('https://api.example.test', local),
+    readCacheScopeForSession('https://api.example.test', {
+      ...local, memberships: [{ ...me.memberships![0]!, role: 'admin' }],
+    }))
 })
 
 test('board card metadata cannot hydrate a full task or copy body/profile/permission fields', () => {

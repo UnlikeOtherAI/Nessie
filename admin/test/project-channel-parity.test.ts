@@ -36,7 +36,7 @@ test('the Projects menu lists a project the way the Channels menu lists one', ()
     assert.match(menu, /<ProjectAvatar/)
     assert.match(menu, /emphasis: 'strong'/)
     assert.match(menu, /mode: 'toggle'/)
-    assert.match(menu, /\('projects\.actionsFor', \{ name: project\.name \}\)/)
+    assert.match(menu, /\('projects\.actionsFor', \{ name: projectName \}\)/)
     assert.match(menu, /'sidebar\.unstar' : 'sidebar\.star'/)
     // Starred sits above the list it draws from.
     assert.match(menu, /header: \{ icon: 'star' as const, label: t(\.shell)?\('sidebar\.starred'\) \}/)
