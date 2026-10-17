@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "test:authority-cutover": "node --test --test-concurrency=1 test/uoa-authority-cutover.test.mjs",
+<<<<<<< HEAD
     "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/organization-sso.test.ts test/uoa-billing-auth.test.ts test/uoa-session-refresh.test.ts test/uoa-session-refresh-errors.test.ts test/at-rest-secret-rotation.test.ts test/mcp-uoa-identity-replay.test.ts test/mcp-agent-credential.test.ts test/mcp-device-authorization.test.ts test/uoa-revocation-route.test.ts",
+=======
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/organization-sso.test.ts test/uoa-billing-auth.test.ts test/uoa-session-refresh.test.ts test/uoa-session-refresh-errors.test.ts test/at-rest-secret-rotation.test.ts test/team-context-roles.test.ts test/team-name-heal.test.ts test/external-organization.test.ts test/local-provider-profile.test.ts test/uoa-directory-refresh.test.ts test/uoa-session-context.test.ts test/uoa-account-link-sync.test.ts test/tenant-host-team-membership.test.ts test/tenant-host-sole-team.test.ts test/tenant-host-team-path.test.ts test/uoa-membership-revocation-postgres.test.ts",
+>>>>>>> 39632d747e (Bind authority readers and automation to original live proof)
     "test:auth-provider-authority": "node --test --test-concurrency=1 --import tsx test/team-context.test.ts test/team-context-principal.test.ts test/team-context-roles.test.ts test/team-context-postgres-race.test.ts",
     "test:selected-team-admission": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/uoa-membership-authentication-postgres.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-request-authorization.test.ts test/uoa-directory-refresh.test.ts test/agent-conversations-postgres.test.ts",
@@ -75,7 +79,7 @@
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx \"test/executor-*.test.ts\" test/standing-policy-routes.test.ts test/agent-card-executor-review.test.ts test/growing-index-pagination.test.ts",
-    "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/comms-contact-lists-db.test.ts test/at-rest-secret-rotation.test.ts",
+    "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/comms-contact-lists-db.test.ts test/at-rest-secret-rotation.test.ts test/team-context-roles.test.ts test/team-name-heal.test.ts test/external-organization.test.ts test/local-provider-profile.test.ts test/uoa-directory-refresh.test.ts test/uoa-session-context.test.ts test/uoa-account-link-sync.test.ts test/tenant-host-team-membership.test.ts test/tenant-host-sole-team.test.ts test/tenant-host-team-path.test.ts test/uoa-membership-revocation-postgres.test.ts",
     "test:newsletter": "node --test --test-concurrency=2 --import tsx \"test/newsletter-*.test.ts\"",
     "test:contact-forms": "node --test --test-concurrency=2 --import tsx \"test/contact-form*.test.ts\" test/newsletter-consent-audience-db.test.ts",
     "test:newsletter-embed": "node --test --import tsx \"test/newsletter-embed-*.test.ts\"",

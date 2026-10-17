@@ -10,6 +10,7 @@ import {
   ChannelIdSchema,
   OrganizationIdSchema,
   ProjectIdSchema,
+  RunIdSchema,
   TeamIdSchema,
   ThreadIdSchema,
   UserIdSchema,

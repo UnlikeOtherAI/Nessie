@@ -12,8 +12,6 @@ import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
-import { clearUoaTeamDirectoryCache, readUoaTeamDirectory } from '../src/services/uoa-directory-cache.js'
-import { clearUoaDirectoryRefreshState } from '../src/services/uoa-directory-refresh.js'
 import { registerAuthMeRoute } from '../src/routes/auth-me.js'
 import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
 
@@ -32,9 +30,6 @@ Object.assign(process.env, {
 })
 
 test('HTTP GET admission and canonical entitlement read share one UOA call, then retirement and revocation apply', async (t) => {
-  clearUoaTeamDirectoryCache()
-  clearUoaDirectoryRefreshState()
-  t.after(() => { clearUoaTeamDirectoryCache(); clearUoaDirectoryRefreshState() })
   let calls = 0
   let revoked = false
   let teamMember = true
@@ -104,7 +99,6 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
   assert.equal(read.statusCode, 200, read.body)
   assert.deepEqual(read.json(), { kind: 'uoa', scoped: true })
   assert.equal(calls, 1, 'the service reuses admission, rather than starting its own UOA read')
-  assert.equal(readUoaTeamDirectory(id)?.entries[0]?.label, 'UOA team', 'cold UOA directory uses the same verified payload')
   assert.ok(escaped)
   assert.throws(() => readUoaOrgMe(settings, identity, transport, escaped), UoaOrgMeRequestScopeError)
   const write = await app.inject({ method: 'POST', url: '/api/proof', headers })

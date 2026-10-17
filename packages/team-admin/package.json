@@ -14,7 +14,11 @@
     }
   },
   "scripts": {
+<<<<<<< HEAD
     "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/live-person-display.test.ts",
+=======
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/automatic-membership-grant.test.ts",
+>>>>>>> 39632d747e (Bind authority readers and automation to original live proof)
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
     "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",

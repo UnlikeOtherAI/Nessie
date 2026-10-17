@@ -17,6 +17,7 @@ import {
   ensureTeamPrincipal,
   findExistingPrincipal,
   readOrgRole,
+  UoaSubjectConflictError,
 } from './team-principal.js'
 import {
   lockExternalTeam,
@@ -204,6 +205,7 @@ const initializeSharedOrganization = async (
   await lockBootstrapInitialization(transaction)
   const [sharedOrg, user] = await Promise.all([
     transaction.organization.findFirst({
+      where: { externalOrgId: null },
       orderBy: CREATED_AT_ASC,
       select: { id: true },
     }),
@@ -260,6 +262,8 @@ export const resolveUoaTeamContext = async (
   const email = input.email.trim().toLowerCase()
   const selection = resolveExternalTeamSelection(input.team)
   const externalTeamId = selection.teamId ?? undefined
+  if ((input.uoaSub || externalTeamId || selection.organizationId)
+    && (!input.uoaSub || !externalTeamId || !selection.organizationId)) throw new UoaSubjectConflictError()
 
   // A team selection carrying an external org id is structurally a UOA
   // login: the UOA organisation maps 1:1 to a local Organization. Everything
@@ -311,7 +315,7 @@ export const resolveUoaTeamContext = async (
   }
 
   // 1. Ensure the shared org exists (bootstrap the first user), and get the
-  // user — by stable UOA subject first, by email only as the adoption bridge.
+  // local principal by its local-provider email. UOA cannot enter this path.
   // The ambient fallback may only ever select an UNBOUND organisation. On a
   // deployment that also configures a generic OIDC provider, an oldest-first
   // lookup lands on a UOA-owned Organization and writes membership into it with

@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/automatic-membership-health-alert.test.ts test/automatic-membership-pacing.test.ts",
     "test:scheduled-messages": "node --test --test-concurrency=1 --import tsx src/run/schedule-message-tool.test.ts src/run/tool-catalog-adapter.test.ts src/run/tool-discovery-inventory.test.ts src/run/platform-skill-tools.test.ts src/run/schedule-tools.test.ts src/run/schedule-amendment.test.ts test/db/scheduled-message.test.ts test/db/scheduled-trigger-membership.test.ts",
     "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/connector-probe-team.test.ts",
     "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx src/run/mcp-toolset.test.ts",

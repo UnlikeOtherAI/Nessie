@@ -26,7 +26,7 @@ export class TeamExternalBindingConflictError extends Error {
 
 // The environment a login resolves to: the project/team plus its #general
 // channel, the role the joining user should get in that team, and the verified
-// UOA claims that are re-projected onto the memberships on every login.
+// UOA claims used transiently for admission.
 export type TeamTarget = {
   projectId: string
   teamId: string
@@ -68,7 +68,7 @@ export const lockExternalTeam = async (
 }
 
 // Create the project + team + #general channel for a brand-new team inside
-// the shared org, bound to the UOA team id. The first person in owns it.
+// its exact bound organization. No local role is inferred from creation order.
 const createTeamEnvironment = async (
   transaction: Prisma.TransactionClient,
   input: { organizationId: string; externalTeamId: string; externalOrgId: string | null },
