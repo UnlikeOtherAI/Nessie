@@ -4,6 +4,7 @@ import {
   removePageShare,
   setPageShareAccess,
   upsertPageShare,
+  type KnowledgePageRecord,
   type KnowledgePageShareRow,
   type SpaceViewer,
 } from '@nessie/knowledge'
