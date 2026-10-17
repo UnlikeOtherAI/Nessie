@@ -75,6 +75,12 @@ const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
   const other = await prisma.user.create({
     data: { displayName: 'Other', email: `other-${suffix}@example.com` },
   })
+  await prisma.organizationPrincipal.createMany({
+    data: [
+      { organizationId: organization.id, userId: owner.id },
+      { organizationId: organization.id, userId: other.id },
+    ],
+  })
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: organization.id, userId: owner.id, role: 'owner' },

@@ -8,8 +8,8 @@ test('a machine pairing claim preserves unavailable live UOA names as null', () 
     claimDigest: `sha256:${'a'.repeat(64)}`,
     executorId: '00000000-0000-4000-8000-000000000001',
     machineName: 'Build machine',
-    organization: { id: 'organization-1', name: null },
-    scope: { kind: 'organization', organizationId: 'organization-1' },
+    organization: { id: '00000000-0000-4000-8000-000000000002', name: null },
+    scope: { kind: 'organization', organizationId: '00000000-0000-4000-8000-000000000002' },
     team: { id: 'team-1', name: null },
   })
 
