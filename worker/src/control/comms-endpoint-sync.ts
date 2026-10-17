@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { QueueRetryAfterError, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { teamScope } from '@nessie/team-admin'
 import {
   COMMS_ENDPOINT_SWEEP_TOPIC,
