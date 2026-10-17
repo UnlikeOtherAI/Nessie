@@ -20,7 +20,8 @@ test('channel references and scoped lookup keys use actual owning project, never
   assert.doesNotMatch(formatChannelRef(projectGeneral), /Wrong legacy anchor/)
   const projectless = { ...projectGeneral, project: null }
   assert.equal(getScopedChannelSlug(projectless), 'general')
-  assert.match(formatChannelRef(projectless), /No project/)
+  assert.equal(formatChannelRef(projectless), '#general (Team workspace / Selected team)')
+  assert.doesNotMatch(formatChannelRef(projectless), /Wrong legacy anchor/)
 })
 
 test('binding summaries preserve saved IDs when two rooms share General', () => {

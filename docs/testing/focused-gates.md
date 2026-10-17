@@ -538,3 +538,10 @@ null identity labels and no copied organization/team memberships. Their job
 protocol tests consume an already-admitted owner/team; they do not replace the
 separate live owner-admission tests. Private-ticket local fixtures retain local
 membership authority, and bound billing fixtures keep anchor labels null.
+
+Worker unit/context acceptance uses `pnpm exec turbo run test:unit
+--filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and the standard
+synthetic encryption ring exported. It retains normal dependency builds and the
+local-inference-host bridge prerequisite, runs the ordinary unit discovery, and
+does not run the separate worker DB leg. Database tests colocated in that unit
+discovery still execute; a missing database is not accepted as coverage.
