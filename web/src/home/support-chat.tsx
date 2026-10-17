@@ -69,7 +69,7 @@ export function SupportChat({ apiOrigin }: { apiOrigin: string }) {
       if (cancelled) return
       handle = mountWebsiteChat({
         config,
-        pageUrl: window.location.href,
+        pageUrl: `${window.location.origin}${window.location.pathname}`,
         placement: 'viewport',
         storage: demo ? false : storageOrNone(),
         transport,

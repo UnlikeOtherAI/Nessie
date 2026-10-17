@@ -163,6 +163,7 @@
     "fixed": "Built-in limits",
     "fixedList": {
       "messages": "{{count}} messages a minute per conversation",
+      "addressMessages": "{{count}} messages a minute from one internet connection",
       "length": "{{count}} characters per message",
       "conversations": "{{count}} new conversations an hour from one internet connection",
       "open": "{{count}} open conversations per visitor",

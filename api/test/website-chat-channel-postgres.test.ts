@@ -31,7 +31,8 @@ databaseTest('the endpoint record: replies while active, agents until removed, a
       }
       const fresh = await record()
       assert.deepEqual({
-        provider: fresh.provider, address: fresh.address, canReply: fresh.canReply, repliesEnabled: fresh.repliesEnabled,
+        provider: fresh.provider, address: fresh.address, canReply: fresh.canReply,
+        repliesEnabled: fresh.repliesEnabled,
         canManage: fresh.canManage, canManageAgents: fresh.canManageAgents, canDisconnect: fresh.canDisconnect,
         canSync: fresh.canSync, health: fresh.health, activatedAt: fresh.activatedAt,
       }, {
@@ -90,14 +91,18 @@ databaseTest('a person replies to a visitor: sent, with one event for the widget
       })
       assert.deepEqual([message.kind, message.deliveryState, message.authorUserId, message.body],
         ['outbound', 'sent', fixture.adminId, input.body])
-      const events = await fixture.prisma.commsWebsiteChatEvent.findMany({ where: { conversationId: target.conversation.id } })
+      const events = await fixture.prisma.commsWebsiteChatEvent.findMany({
+        where: { conversationId: target.conversation.id },
+      })
       assert.deepEqual(events.map((event) => [event.kind, event.messageId]), [['message', message.id]])
       const stream = await fixture.prisma.commsStream.findUniqueOrThrow({ where: { id: target.stream.id } })
       assert.equal(stream.sendClaimId, null, 'the claim is released once the reply settles')
 
       const replay = await app.inject(send('POST', url, input))
       assert.deepEqual(replay.json().data, sent.json().data, 'the same key reports what happened and sends nothing')
-      assert.equal(await fixture.prisma.commsWebsiteChatEvent.count({ where: { conversationId: target.conversation.id } }), 1)
+      assert.equal(await fixture.prisma.commsWebsiteChatEvent.count({
+        where: { conversationId: target.conversation.id },
+      }), 1)
 
       const stale = await app.inject(send('POST', url, body()))
       assert.equal(stale.statusCode, 409, 'a reply written against the old revision is refused')

@@ -163,6 +163,7 @@
     "fixed": "Feste Grenzen",
     "fixedList": {
       "messages": "{{count}} Nachrichten pro Minute und Unterhaltung",
+      "addressMessages": "{{count}} Nachrichten pro Minute von einem Internetanschluss",
       "length": "{{count}} Zeichen pro Nachricht",
       "conversations": "{{count}} neue Unterhaltungen pro Stunde von einem Internetanschluss",
       "open": "{{count}} offene Unterhaltungen pro Besucher",

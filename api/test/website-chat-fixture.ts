@@ -47,6 +47,8 @@ export const websiteChatWorld = async (
     present?: boolean
     /** Other routes the API serves beside the family, registered first. */
     beside?: (app: FastifyInstance) => void
+    /** The replica's open events waits, when a test bounds them itself. */
+    heldPolls?: WebsiteChatPublicDeps['heldPolls']
   } = {},
 ) => {
   const prisma = new PrismaClient()
@@ -81,7 +83,9 @@ export const websiteChatWorld = async (
     { endpointId: endpoint.id, userId: responder.id, role: 'responder' as const, grantedByUserId: manager.id },
   ] })
   if (options.present ?? true) {
-    await prisma.userPresence.create({ data: { userId: responder.id, organizationId: organization.id, lastSeenAt: new Date() } })
+    await prisma.userPresence.create({
+      data: { userId: responder.id, organizationId: organization.id, lastSeenAt: new Date() },
+    })
   }
 
   const published: Published[] = []
@@ -101,6 +105,7 @@ export const websiteChatWorld = async (
     prisma,
     lifecycle,
     rateLimiter: new RateLimiter(prisma),
+    ...(options.heldPolls ? { heldPolls: options.heldPolls } : {}),
     realtimeHub: {
       publishWs: async (scopes, input) => {
         published.push({ scopes, event: input.event, data: input.data })
@@ -115,7 +120,9 @@ export const websiteChatWorld = async (
   const call = (
     method: 'GET' | 'POST' | 'OPTIONS',
     path: string,
-    init: { origin?: string | null; token?: string; payload?: unknown; headers?: Record<string, string>; ip?: string } = {},
+    init: {
+      origin?: string | null; token?: string; payload?: unknown; headers?: Record<string, string>; ip?: string
+    } = {},
   ): Promise<LightMyRequestResponse> => {
     const headers: Record<string, string> = { ...init.headers }
     const origin = init.origin === undefined ? PAGE : init.origin
@@ -137,7 +144,10 @@ export const websiteChatWorld = async (
         message: 'Dobrý den, máte otevřeno v sobotu?', ...input,
       },
     })
-    return { response, conversation: response.statusCode === 201 ? WebsiteChatConversationSchema.parse(response.json()) : null }
+    return {
+      response,
+      conversation: response.statusCode === 201 ? WebsiteChatConversationSchema.parse(response.json()) : null,
+    }
   }
   const started = async (input: Record<string, unknown> = {}): Promise<WebsiteChatConversation> => {
     const { response, conversation } = await start(input)

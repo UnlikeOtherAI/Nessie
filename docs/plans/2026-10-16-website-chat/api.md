@@ -144,7 +144,9 @@ form they were shown. The email is trimmed and lower-cased. The ids the widget c
 (`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
 and `pageUrl` must be a page on the admitted origin — it is shown to the
 team, so a `javascript:` address or another website's page never reaches it
-(`400 VALIDATION_ERROR`, `field`). `language` is accepted and not stored.
+(`400 VALIDATION_ERROR`, `field`). Only its origin and path are kept: a
+site's query strings and fragments often carry tokens or a person's details.
+`language` is accepted and not stored.
 
 **The visitor token.** 32 random bytes, base64url (43 characters), minted
 for each conversation start and stored only as its sha256 hex; the browser
@@ -187,7 +189,11 @@ answer), a `handling` event when the handling differs from the cursor's, a
 `state` event when the state does. It answers `{ events: [], cursor }` when
 the wait runs out, and at once when the visitor's request closes or this
 server begins to drain (`lifecycle.draining`), so `SIGTERM` is never held
-by a poll. Typing is not sent in this version.
+by a poll. Typing is not sent in this version. A replica holds at most 3
+waits for one conversation (a visitor's tabs) and 30 for one client address
+(`held-polls.ts`, counted in the replica, since they are its own
+connections); one more answers `429 RATE_LIMITED` with `Retry-After: 5`, and
+the widget rests and asks again. A wait of 0 holds nothing.
 
 **Fixed limits** (`WEBSITE_CHAT_FIXED_LIMITS`, `limits.ts`). Not settings, so
 not in the API's configurable rate-limit table; counted in the same shared
@@ -196,11 +202,15 @@ only:
 
 - 10 visitor messages a minute per conversation (bucket
   `website_chat.visitor_message.conversation`, key the conversation id);
+- 30 visitor messages a minute per client address per widget, a first
+  message included (bucket `website_chat.visitor_message.ip`, key the
+  endpoint and the address as below), so one address cannot spread
+  messages over many conversations;
 - 20 new conversations an hour per client address per widget (bucket
   `website_chat.conversation_start.ip`, key the endpoint and `request.ip` —
   the proxy's `X-Forwarded-For` as far as `NESSIE_API_TRUSTED_PROXY_HOPS`
   trusts it — an IPv6 address counted by its /64);
-- both answer `429 RATE_LIMITED` with `Retry-After`; like every limit on the
+- all three answer `429 RATE_LIMITED` with `Retry-After`; like every limit on the
   shared store they fail open when the store is down;
 - 3 open conversations per visitor: counted by intake under the stream's
   lock, `409 TOO_MANY_OPEN_CONVERSATIONS`;
@@ -236,7 +246,10 @@ nothing: not a visitor's new token, not a sighting.
    widget, else the route's `404`); the visitor row is upserted by
    `(endpoint, visitorId)` with the new token hash and whatever the form gave
    — a known name, email or consent is never blanked by a later start
-   without it; consent is recorded as the server's own time and the terms
+   without it, and a known email is never replaced: a start carries no proof
+   of who sent it (the widget forgets its token when a conversation ends), so
+   whoever learns a visitor id cannot point that contact or the CRM capture
+   at another address; consent is recorded as the server's own time and the terms
    URL the widget linked to then, and only where the widget asks for it.
    **Message**: the visitor row and the conversation's link to the
    visitor's stream are re-read (`NOT_FOUND`), and a `clientId` already
@@ -253,7 +266,9 @@ nothing: not a visitor's new token, not a sighting.
    or `closed_inactivity` — a visitor's later message starts a new one.
 4. The inbound message (`providerMessageId` = `clientId`, or a fresh uuid
    for the first message, which carries no client id; `authorLabel` = the
-   visitor's name; `occurredAt` = now); `queueCommsCrmSuggestionReview`; the
+   visitor's name; `occurredAt` = now); `queueCommsCrmSuggestionReview` only
+   where the team has a CRM (`CommsCrmAuthority`), since a model reads every
+   message it reviews and anyone can write to a website; the
    conversation to Needs reply (unless `needs_routing`), its revision and
    send fence advanced, `latestMessageAt` and `oldestNeedsReplyAt`
    recomputed; the `comms_website_chat_events` row under the conversation's
@@ -430,6 +445,9 @@ from what the run was told. For such a run:
   selected team and the restricted tier. A folder taken off the page stops
   being read on the next call. Every other run carries no such arm. Reads
   feed the disclosure sink as the team's or the organisation's material.
+- **No internal notes.** `clients_read` on a visitor's wake leaves the
+  conversation's internal notes out, from the messages and from their count:
+  a visitor can talk an agent into repeating anything it reads.
 - **The kickoff** says an anonymous visitor wrote, that nothing they say
   about themselves is verified, and "Answers from: Help centre, Pricing" —
   or that there are no folders and the conversation is to be handed over. It

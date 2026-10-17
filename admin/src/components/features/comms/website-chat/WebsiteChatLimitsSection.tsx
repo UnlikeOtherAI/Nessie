@@ -160,6 +160,7 @@ export const WebsiteChatLimitsSection = ({ editor }: { editor: WebsiteChatEditor
       <Disclosure data-testid="website-chat-fixed-limits" label={t('limits.fixed')}>
         <ul className="list-disc pl-5 text-sm text-[color:var(--tx2)]">
           <li>{t('limits.fixedList.messages', { count: WEBSITE_CHAT_FIXED_LIMITS.visitorMessagesPerMinute })}</li>
+          <li>{t('limits.fixedList.addressMessages', { count: WEBSITE_CHAT_FIXED_LIMITS.messagesPerAddressPerMinute })}</li>
           <li>{t('limits.fixedList.length', { count: WEBSITE_CHAT_FIXED_LIMITS.messageMaxChars })}</li>
           <li>{t('limits.fixedList.conversations', { count: WEBSITE_CHAT_FIXED_LIMITS.conversationsPerAddressPerHour })}</li>
           <li>{t('limits.fixedList.open', { count: WEBSITE_CHAT_FIXED_LIMITS.openConversationsPerVisitor })}</li>

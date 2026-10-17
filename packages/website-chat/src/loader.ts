@@ -26,7 +26,8 @@ void bootLoader({
       placement: 'viewport',
       config,
       transport,
-      pageUrl: location.href,
+      // The page without its query or fragment, which often carry a site's tokens or a person's details.
+      pageUrl: `${location.origin}${location.pathname}`,
       storage: storageOrNone(window),
     }),
   info: (line) => console.info(line),

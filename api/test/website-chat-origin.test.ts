@@ -129,5 +129,8 @@ test('the ids a widget chooses and the page it names are what a widget on this w
     'javascript:alert(1)', 'data:text/html,hi', 'https://evil.test/pricing', 'http://www.nessie.works/pricing',
     'https://www.nessie.works.evil.test/', 'https://www.nessie.works:8443/',
   ]) assert.equal(refusal({ pageUrl }, {})?.field, 'pageUrl', pageUrl)
-  assert.equal(refusal({ pageUrl: `${ORIGIN}/?utm_source=x#top` }, {}), null)
+  // A page's query and fragment are not kept: they often carry a site's tokens or a person's details.
+  const tagged = check({ pageUrl: `${ORIGIN}/account/orders?token=s3cret&email=jana%40example.test#top` }, {})
+  assert.ok('facts' in tagged)
+  assert.equal(tagged.facts.pageUrl, `${ORIGIN}/account/orders`)
 })

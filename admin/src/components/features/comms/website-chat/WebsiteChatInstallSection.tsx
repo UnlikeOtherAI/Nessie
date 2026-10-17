@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { useRemoveWebsiteChat, useRotateWebsiteChatKey } from '../../../../facades/comms/website-chat'
+import { useRedirect } from '../../../../navigation/redirect'
 import { Icon } from '../../../primitives/icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { CopyField } from '../../../shared/CopyField'
@@ -119,7 +119,7 @@ export const WebsiteChatInstallSection = ({ editor, endpointId }: {
 /** The end of the page: taking the bubble off the site, with what stays. */
 export const WebsiteChatRemoveSection = ({ endpointId, label }: { endpointId: string; label: string }) => {
   const { t } = useTranslation('websiteChat')
-  const navigate = useNavigate()
+  const redirect = useRedirect()
   const remove = useRemoveWebsiteChat(endpointId)
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
@@ -128,7 +128,8 @@ export const WebsiteChatRemoveSection = ({ endpointId, label }: { endpointId: st
     try {
       await remove.mutateAsync()
       setConfirm(false)
-      void navigate('/comms/accounts')
+      // The page is gone with the chat: it does not stay behind in the browser's history.
+      redirect('/comms/accounts')
     } catch {
       setError(t('remove.error'))
       setConfirm(false)

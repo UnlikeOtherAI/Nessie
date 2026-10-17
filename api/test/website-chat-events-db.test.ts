@@ -6,6 +6,7 @@ import { WebsiteChatEventSchema, type WebsiteChatConversation, type WebsiteChatE
 import { sendCommsWebReply } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { createHeldPolls } from '../src/services/comms/website-chat-public/held-polls.js'
 import { websiteChatWorld, type WebsiteChatWorld } from './website-chat-fixture.js'
 
 /**
@@ -139,7 +140,9 @@ dbTest('a poll waits for a reply and answers as soon as one is sent', async (t) 
   const startedAt = Date.now()
   const waiting = poll(f, conversation, { wait: 15_000 })
   await new Promise((resolve) => setTimeout(resolve, 2_000))
-  await f.prisma.commsConversation.update({ where: { id: conversation.conversationId }, data: { assignedUserId: f.manager.id } })
+  await f.prisma.commsConversation.update({
+    where: { id: conversation.conversationId }, data: { assignedUserId: f.manager.id },
+  })
   // The assignment alone is news to the panel; take it, and wait again for the reply.
   const assigned = await waiting
   assert.deepEqual(assigned.events, [{ type: 'handling', handling: 'person' }])
@@ -167,6 +170,27 @@ dbTest('a poll with nothing to say answers empty when its wait runs out, or at o
   f.lifecycle.draining = true
   assert.deepEqual(await draining, { events: [], cursor: conversation.cursor })
   assert.ok(Date.now() - startedAt < 5_000)
+})
+
+dbTest('a replica holds a bounded number of waits per conversation and per address', async (t) => {
+  const f = await websiteChatWorld(t, { heldPolls: createHeldPolls({ perConversation: 1, perAddress: 2 }) })
+  const [first, second, third] = [await f.started(), await f.started(), await f.started()]
+  // From where each conversation's copy ends, so nothing answers a wait early.
+  const wait = (conversation: WebsiteChatConversation, ms: number, ip = '198.51.100.7') =>
+    f.call('GET', `/conversations/${conversation.conversationId}/events?${new URLSearchParams({
+      after: conversation.cursor ?? '', wait: String(ms) }).toString()}`, { token: conversation.visitorToken, ip })
+  const holding = [wait(first, 2_500), wait(second, 2_500)]
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  const again = await wait(first, 2_500)
+  assert.equal(again.statusCode, 429, 'a second wait on one conversation')
+  assert.equal(again.json().error.code, 'RATE_LIMITED')
+  assert.equal(again.headers['retry-after'], '5')
+  assert.equal((await wait(third, 2_500)).statusCode, 429, 'a third wait from one address')
+  assert.equal((await wait(first, 0)).statusCode, 200, 'an answer without a wait holds nothing')
+  assert.equal((await wait(third, 200, '192.0.2.46')).statusCode, 200, 'another address waits apart')
+  for (const response of await Promise.all(holding)) assert.equal(response.statusCode, 200)
+  // A finished wait is released.
+  assert.equal((await wait(first, 200)).statusCode, 200)
 })
 
 dbTest('a poll names its position and its wait the way the server gave them', async (t) => {

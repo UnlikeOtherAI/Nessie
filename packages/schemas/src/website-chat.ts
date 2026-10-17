@@ -118,6 +118,7 @@ export type WebsiteChatLimits = z.infer<typeof WebsiteChatLimitsSchema>
 export const WEBSITE_CHAT_FIXED_LIMITS = {
   messageMaxChars: 2000,
   visitorMessagesPerMinute: 10,
+  messagesPerAddressPerMinute: 30,
   conversationsPerAddressPerHour: 20,
   openConversationsPerVisitor: 3,
 } as const
