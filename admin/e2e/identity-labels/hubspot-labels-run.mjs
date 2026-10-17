@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HubSpotSyncSettingsSchema } from '@nessie/schemas'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
@@ -26,7 +27,7 @@ export const runHubSpotLabelProofs = async ({ browser, adminUrl, shots }) => {
     page.on('pageerror', error => errors.push(String(error)))
     try {
       await page.goto(`${adminUrl}/admin/personal/hubspot`)
-      const team = page.getByRole('combobox')
+      const team = page.getByRole('combobox', { name: 'Team', exact: true })
       await team.getByRole('option', { name: 'Team name unavailable', exact: true }).waitFor({ state: 'attached' })
       assert.equal(await team.inputValue(), base.ids.team,
         'an unavailable current label preserves the selected stable team')
@@ -34,6 +35,10 @@ export const runHubSpotLabelProofs = async ({ browser, adminUrl, shots }) => {
       assert.deepEqual(errors, [])
       await page.screenshot({ path: join(shots, `hubspot-team-label-${width}.png`), fullPage: true })
       console.log(`HubSpot nullable current team label passed at ${width}px`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `hubspot-team-label-failure-${width}.png`), fullPage: true })
+      await writeFile(join(shots, `hubspot-team-label-failure-${width}.html`), await page.content())
+      throw error
     } finally {
       await context.close()
     }
