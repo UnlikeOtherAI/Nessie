@@ -435,7 +435,7 @@
       "email": "Email",
       "frequency": "How often",
       "deliveryWindow": "Emails are spread between 1 and 4 a.m. in {{timezone}}.",
-      "notificationWindow": "Notifications are ready from 7 a.m. in {{timezone}} and wait for you if you are offline.",
+      "notificationWindow": "On weekdays, notifications are ready after midnight and by 7 a.m. in {{timezone}}. Monday includes Friday through Sunday. They wait if you are offline.",
       "immediate": "Every new subscriber",
       "immediateEmail": "One email per new subscriber, overnight",
       "daily": "Daily digest",
