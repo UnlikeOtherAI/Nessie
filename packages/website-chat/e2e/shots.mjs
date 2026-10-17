@@ -4,6 +4,7 @@
 // the checkout, beside the primary repository, in
 // Nessie-artifacts/website-chat/widget/ (WEBSITE_CHAT_SHOTS_DIR overrides).
 import { execFileSync, spawn } from 'node:child_process'
+import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -117,6 +118,18 @@ const shoot = async (browser, { name, query, theme, viewportName, dir }) => {
   await page.waitForSelector('[data-nessie-chat]', { state: 'attached', timeout: 30_000 })
   // The open transition is 160 ms; the rest is layout settling.
   await page.waitForTimeout(500)
+  if (name === 'chat') {
+    const greeting = page.locator('nessie-chat').locator('.timeline > .run.team .msg').first()
+    const visitor = page.locator('nessie-chat').locator('.timeline > .run.visitor .msg').first()
+    const [greetingBox, visitorBox] = await Promise.all([
+      greeting.boundingBox(),
+      visitor.boundingBox(),
+    ])
+    assert.ok(greetingBox && visitorBox, 'chat fixture should render its greeting and first visitor message')
+    const gap = visitorBox.y - (greetingBox.y + greetingBox.height)
+    assert.ok(gap >= 11.5, `chat runs need a 12 px vertical gap at ${viewport.width}px; got ${gap}px`)
+    console.log(`  chat bubbles at ${viewport.width}px: ${gap.toFixed(1)}px gap`)
+  }
   const file = resolve(dir, `${name}-${theme}-${viewportName}.png`)
   await page.screenshot({ path: file })
   await context.close()
