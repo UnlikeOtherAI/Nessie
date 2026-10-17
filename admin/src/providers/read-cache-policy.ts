@@ -62,10 +62,15 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
     const first = result.success ? result.data.pages[0] : undefined
     return first ? { pages: [first], pageParams: [undefined] } : undefined
   }
+  if (same(key, channelKeys.all)) {
+    const result = ChannelRecordSchema.array().safeParse(data)
+    // Human DM labels come from the live people directory. Keep their channel
+    // IDs out of the saved list too, so a cache can never copy a profile label.
+    return result.success ? result.data.filter((channel) => !channel.dmUserId) : undefined
+  }
   let schema: z.ZodTypeAny | undefined
   if (same(key, agentKeys.menu('visible')) || same(key, agentKeys.menu('all'))) schema = AgentMenuRecordSchema.array()
   else if (same(key, channelKeys.agentNavigation)) schema = AgentDmNavigationRecordSchema.array()
-  else if (same(key, channelKeys.all)) schema = ChannelRecordSchema.array()
   else if (same(key, projectKeys.all)) schema = SavedProjectRecordSchema.array()
   else if (same(key, projectKeys.directory)) schema = ProjectDirectoryEntrySchema.array()
   else if (same(key, teamKeys.all)) schema = TeamApiRecordSchema.array()

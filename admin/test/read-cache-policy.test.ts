@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
-import { BoardTaskRecordSchema, SavedBoardCardsSchema } from '@nessie/schemas'
+import { BoardTaskRecordSchema, ChannelRecordSchema, SavedBoardCardsSchema } from '@nessie/schemas'
 import { agentKeys } from '../src/facades/agents/keys'
 import { channelKeys } from '../src/facades/channels/keys'
 import { organizationKeys } from '../src/facades/organization/keys'
@@ -78,6 +78,20 @@ test('full DTO and authority families cannot be revived as product metadata', ()
     agentKeys.roomConversations(id(4), id(5), 30)]) {
     assert.equal(projectCachedRead(key, { ...profile, permissions: [forbidden] }), undefined, JSON.stringify(key))
   }
+})
+
+test('saved channel reads keep agent rooms but never copy a human DM profile label', () => {
+  const channel = (n: number, label: string, dmUserId: string | null) => ChannelRecordSchema.parse({
+    id: id(n), label, type: 'dm', dmUserId, visibility: 'private', organizationId: id(2),
+    projectId: id(1), projectName: 'Delivery', teamId: id(10), teamName: 'Team',
+    defaultThreadId: id(n + 100), viewerCanManage: false, viewerCanManageAgents: false,
+    viewerIsMember: true, createdAt: at, updatedAt: at,
+  })
+  const human = channel(20, forbidden, id(3))
+  const agent = channel(21, 'CTO', null)
+  const projected = projectCachedRead(channelKeys.all, [human, agent])
+  assert.deepEqual(projected, [agent])
+  assert(!JSON.stringify(projected).includes(forbidden))
 })
 
 test('scope is an opaque stable authority digest; profile labels never enter its material', () => {
