@@ -350,9 +350,8 @@ export const wakeClientsConversation = async (
     }, deps)
     : null
   return prisma.$transaction(async (tx) => {
-    let answererPrepared = false
     if (preparedQuestionAnswerAuthority) {
-      try { answererPrepared = await preparedQuestionAnswerAuthority.consume(tx) }
+      try { await preparedQuestionAnswerAuthority.consume(tx) }
       catch (error) {
         if (error instanceof PreparedUoaReadExpired || error instanceof UoaEntitlementAuthorizationError
           && error.kind === 'unavailable') {

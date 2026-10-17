@@ -3,7 +3,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, PreparedUoaReadExpired,
   NESSIE_PRODUCT_SLUG, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { COMMS_AGENT_WAKE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
-import { prepareCommsMailboxAgentAuthority, prepareCommsMailboxAgentAuthorityRead,
+import { prepareCommsMailboxAgentAuthorityRead,
   type PreparedCommsMailboxAgentAuthorityRead } from './comms-mailbox-agent-authority.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
 import { lockCommsConversation } from './comms-automation-pause.js'
@@ -12,21 +12,6 @@ import { appendCommsConversationNote } from './comms-conversation-note.js'
 export class CommsQuestionError extends Error {
   readonly code = 'CLIENTS_QUESTION_UNAVAILABLE'
   constructor(message: string, readonly httpStatus: 409 | 503 = 409) { super(message) }
-}
-
-const currentMailboxAuthority = async (
-  tx: Prisma.TransactionClient, authorize: Awaited<ReturnType<typeof prepareCommsMailboxAgentAuthority>>,
-) => {
-  try {
-    const result = await authorize(tx as PrismaClient)
-    if (result === 'unavailable') throw new CommsQuestionError('Account authority is temporarily unavailable. Try again.', 503)
-    return result
-  } catch (error) {
-    if (error instanceof PreparedUoaReadExpired) {
-      throw new CommsQuestionError('Account authority must be refreshed. Try again.', 503)
-    }
-    throw error
-  }
 }
 
 /** Saving a new role/target revokes old cards without letting them block the new authorized setup. */
@@ -46,16 +31,6 @@ export const hasOpenCommsQuestion = async (
     questionRevision: role.questionRevision, answeredAt: null, card: { status: 'open' },
     conversationRevision: conversation.revision, sendFenceRevision: conversation.sendFenceRevision,
   }, select: { id: true } }))
-}
-
-/** Shared by post and share: no role, target, binding or manager snapshot grants authority. */
-export const assertCommsQuestionAuthority = async (
-  tx: Prisma.TransactionClient,
-  input: { endpointId: string; agentId: string; channelId?: string; revision?: number },
-  authorize: Awaited<ReturnType<typeof prepareCommsMailboxAgentAuthority>>,
-) => {
-  const mailboxAuthorized = await currentMailboxAuthority(tx, authorize)
-  return assertCommsQuestionCurrentState(tx, input, mailboxAuthorized)
 }
 
 /** Recheck local responder/channel state after locks using an already-consumed mailbox decision. */
