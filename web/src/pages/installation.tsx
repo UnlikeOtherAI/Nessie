@@ -315,7 +315,7 @@ $COMPOSE up -d`}</code></pre>
     <h2>Signing in</h2>
     <p>
       Nessie authenticates people through UnlikeOtherAI, which also manages the
-      organisation and team structure. The admin login page shows a single “Sign in with SSO” button.
+      organisation and team structure. The admin login page shows a single “Login / Register” button.
     </p>
     <p>
       The integration is a config-JWT flow rather than standard OIDC: the API serves a signed RS256 config
