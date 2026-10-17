@@ -7,7 +7,7 @@ import { loadLearnedMemoryService } from '../../src/run/learned-memory.js'
 import { buildRunMemoryConsolidationJobPayload, executeRunMemoryConsolidationJob } from '../../src/run/memory-consolidation.js'
 import { createRememberStandIn } from './remember-fixture.js'
 import { runDatabaseTest } from './support.js'
-import { actorContext, liveEntitlementsFor, personal, recallIn, roomContext, sameVector, shared, subjectOf, vectorFor, withSeed, type LearnedMemoryService, type Seed } from './memory-learned-fixture.js'
+import { actorContext, insertRoomThought, liveEntitlementsFor, personal, recallIn, roomContext, sameVector, shared, subjectOf, vectorFor, withSeed, type LearnedMemoryService, type Seed } from './memory-learned-fixture.js'
 
 type Candidate = Record<string, unknown>
 

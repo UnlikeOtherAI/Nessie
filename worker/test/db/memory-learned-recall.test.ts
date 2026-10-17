@@ -92,7 +92,8 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
       requestedBy: { messageId: randomUUID(), scopeKeys: new Set(), userId: s.devId },
     })
     const askedIds = (asked.learned?.descriptors ?? []).map((descriptor) => descriptor.revisionId)
-    assert.ok(askedIds.includes(unplaced.revisionId) && askedIds.includes(deploys.revisionId))
+    assert.ok(askedIds.includes(unplaced.revisionId), 'a requested search may return a memory without a Nessie thought')
+    assert.ok(askedIds.includes(deploys.revisionId), 'the live-authorized channel thought remains searchable by its reader')
     assert.ok(!askedIds.includes(finance.revisionId), 'the developer may not open finance')
 
     const inB = await recallIn(prisma, pool, s, { learnedMemory: remember.service, team: s.b, userId: s.devId })

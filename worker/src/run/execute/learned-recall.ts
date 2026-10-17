@@ -82,9 +82,9 @@ const placeDescriptors = async (
          AND COALESCE(t.metadata->>'suppressed', '') <> 'true'
          AND COALESCE(t.metadata->>'suppressionState', '') <> 'suppressed'
          AND (t.private_to_agent_id IS NULL OR t.private_to_agent_id = $5::uuid)
-         AND thought_audience_compatible_with_output(
-           t.audience_type, t.audience_id, $3::"ThoughtAudienceType", $4::uuid, t.organization_id)`,
-      [ids, input.organizationId, input.output.audienceType, input.output.audienceId, input.agentId],
+         AND ($6::boolean OR thought_audience_compatible_with_output(
+           t.audience_type, t.audience_id, $3::"ThoughtAudienceType", $4::uuid, t.organization_id))`,
+      [ids, input.organizationId, input.output.audienceType, input.output.audienceId, input.agentId, input.requested],
     )
     const inTeam = await thoughtIdsInTeam(db, (live.rows as { id: string }[]).map((row) => row.id), input.teamId)
     for (const lineage of await loadThoughtDisclosureLineage(db, [...inTeam])) {

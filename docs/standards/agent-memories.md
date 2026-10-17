@@ -246,7 +246,10 @@ exactly as before.
   card entries' sources do (the slots add none). A discovered memory Nessie
   cannot place carries no sources Nessie can see, so automatic recall in a
   room never takes it; a search the person asked for may, inside the places it
-  sent. The team boundary is applied again to everything that comes back.
+  sent. A requested search uses its live resolved scopes and whole-lineage
+  check as the audience proof; it does not rely on the durable local
+  organization-membership projection, which is absent for UOA-bound people.
+  The team boundary is applied again to everything that comes back.
 - **Context.** What passed joins the recalled thoughts in the run's memory
   context — "How the person asking wants to be treated:" for the slots, then
   "Learned memories:" — without any memory a recalled thought already shows,
