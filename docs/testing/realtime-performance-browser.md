@@ -61,6 +61,46 @@ storage, migration and maintenance costs justified. A guessed compact payload
 is not a measurement or an implemented protocol. Record a declined pilot and
 its dependent Docs extension as measured deferrals, never passes.
 
+## Global-only gap browser control
+
+`admin/e2e/interface-performance/global-gap-browser.mjs` is a prepared,
+unexecuted standalone control for three actual product surfaces at both widths:
+the rich Threads page/card, channel history and a reply panel's root/replies.
+It reuses the shared fixture, browser, profiles and per-attempt request ledger.
+The browser holds only existing SSE streams and emits one idless global gap;
+the thread stream stays idle. No fixture application, provider, revision or
+production transport is introduced. HTTP is controlled, so this supplies no
+server/UOA/SQL authority or qualified latency proof.
+
+The driver requires a production preview's externally recorded entry SHA-256
+and product commit, verifies the served entry, and records evaluator/product
+trees independently. It starts no server. After the separate rich-page rendered
+RED and coherent correction, use the root-admitted final preview, for example:
+
+```powershell
+node admin/e2e/interface-performance/global-gap-browser.mjs --url http://127.0.0.1:6055 --product-revision <actual-built-SHA> --asset-sha256 <external-entry-hash> --profile standard --viewport all --evidence C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07\global-gap-browser-standard
+```
+
+Repeat with the recorded constrained profile. Each of six cells saves settled,
+held-reveal, refused and fresh-restricted-reload screenshots, actual attempted/
+completed/failed/pending network facts and fulfilled controlled-response bytes.
+The injected stream's separate receipts identify that controlled boundary.
+Old bodies must be absent while the owning reads are held and after 403/404.
+The exact existing composer draft must survive (including when a withheld card
+unmounts its composer), then restore into the real editor on a fresh restricted
+reload. Scroll is measured on a real overflowing element, with an explicit held
+frame assertion rather than a JSDOM scroll property. Failed cells/screenshots
+must remain intact; source preparation or syntax lint is not a browser pass.
+
+Coverage is controlled by toggling `inert` on the actual existing navigation
+layer. This proves the covered-owner behavior, not that a real user action
+covers the intended layer. Root must separately drive ordinary entry, nested
+navigation/Back and draft/scroll flows and inspect every original screenshot.
+The driver deliberately fails if there is no existing owning layer or physical
+scroll range instead of inventing a fixture-only owner or accepting an empty
+retention assertion. The independent local UI query receipts remain necessary:
+current-page success must not release a dormant other page or a root/reply read.
+
 ## Actual owning-surface acceptance
 
 The following are required after the dedicated real API/DB fixture and healthy
