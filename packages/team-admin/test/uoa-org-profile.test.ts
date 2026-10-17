@@ -11,8 +11,7 @@ import {
 import { UoaRosterUnavailableError } from '../src/uoa-org-request.js'
 
 const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
-const previousEnv = { ...process.env }
-Object.assign(process.env, {
+const uoaEnv = {
   UOA_BASE_URL: 'https://uoa.test',
   UOA_CLIENT_SECRET: 'test-client-secret',
   UOA_CONFIG_JWT_KID: 'test-kid',
@@ -24,13 +23,19 @@ Object.assign(process.env, {
   UOA_DOMAIN: 'nessie.test',
   UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
   UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
-})
+}
 
-const restoreEnv = (): void => {
-  for (const name of Object.keys(process.env)) {
-    if (!(name in previousEnv)) delete process.env[name]
+const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
+  const previousEnv = { ...process.env }
+  Object.assign(process.env, uoaEnv)
+  try {
+    await run()
+  } finally {
+    for (const name of Object.keys(process.env)) {
+      if (!(name in previousEnv)) delete process.env[name]
+    }
+    Object.assign(process.env, previousEnv)
   }
-  Object.assign(process.env, previousEnv)
 }
 
 const identity = {
@@ -40,14 +45,11 @@ const identity = {
   tokenVersion: 7,
 }
 
-const read = async (payload: unknown, afterFetch?: (url: URL, init: RequestInit) => void) => {
-  const fetchImpl = (async (url: URL, init) => {
-    afterFetch?.(url, init as RequestInit)
-    return new Response(JSON.stringify(payload), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
-  }) as PinnedFetch
+const read = async (payload: unknown) => {
+  const fetchImpl = (async () => new Response(JSON.stringify(payload), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  })) as PinnedFetch
   return readUoaTeamName(
     { externalOrgId: 'org_external', externalTeamId: 'team_target' },
     identity,
@@ -55,20 +57,19 @@ const read = async (payload: unknown, afterFetch?: (url: URL, init: RequestInit)
   )
 }
 
-test('UOA team labels allow only absent/null names, not malformed profile values', async () => {
-  try {
+test('UOA team labels allow absent names but reject malformed profile values', async () => {
+  await withUoaEnv(async () => {
     assert.equal(await read({ id: 'team_target' }), null)
     assert.equal(await read({ id: 'team_target', name: null }), null)
+    assert.equal(await read({ id: 'team_target', name: ' Current team ' }), 'Current team')
     await assert.rejects(read({ id: 'team_target', name: 42 }), UoaRosterUnavailableError)
     await assert.rejects(read({ id: 'team_target', name: '   ' }), UoaRosterUnavailableError)
     await assert.rejects(read({ id: 'another-team', name: 'Wrong' }), UoaRosterUnavailableError)
-  } finally {
-    restoreEnv()
-  }
+  })
 })
 
 test('human-scoped organization label reads carry a subject assertion', async () => {
-  try {
+  await withUoaEnv(async () => {
     let requestUrl: URL | undefined
     let hasAssertion = false
     const name = await readUoaOrganizationNameForSubject(
@@ -89,7 +90,5 @@ test('human-scoped organization label reads carry a subject assertion', async ()
     assert.equal(name, 'Current name')
     assert.equal(requestUrl?.pathname, '/org/organisations/org_external')
     assert.equal(hasAssertion, true)
-  } finally {
-    restoreEnv()
-  }
+  })
 })

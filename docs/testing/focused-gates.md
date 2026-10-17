@@ -149,6 +149,10 @@ can manage a genuine Nessie project in a bound team while the UOA anchor remains
 read-only without local organization, team or project membership projections.
 The same gate covers bound project-member names from the current selected-team
 roster, refusal/outage mapping, and the unbound local profile path.
+The same gate includes the public signed-in-account route: it verifies that
+each bound cookie uses its own live subject/team profile and that a transient
+roster failure neither revives scrubbed local profile fields nor clears the
+cookie slot.
 Announcement recipient persistence and first-visit materialization across
 distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
@@ -210,6 +214,9 @@ directory returns a null label. The team-admin project-structure database test
 checks directory labels hydrate bound teams and cold misses remain null through
 `DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
 --filter=@nessie/team-admin`.
+The shared signed organization/team label readers validate UOA response IDs,
+optional team labels and subject assertions through
+`pnpm exec turbo run test:uoa-profile-labels --filter=@nessie/team-admin`.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and

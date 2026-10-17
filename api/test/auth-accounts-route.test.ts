@@ -3,6 +3,14 @@ import test from 'node:test'
 
 import cookie from '@fastify/cookie'
 import type { NessieConfig } from '@nessie/config'
+import {
+  listLiveTeamPeopleWithNames,
+  UoaRosterUnavailableError,
+  type LiveTeamPeopleInput,
+  type LiveTeamPeoplePrisma,
+  type LiveTeamPersonWithName,
+} from '@nessie/team-admin'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
@@ -45,6 +53,13 @@ const ADA_WORK: Person = {
   team: TEAM_B,
 }
 
+const UOA_ADA: UoaSessionIdentity = {
+  organizationId: 'uoa-org-ada', subject: 'uoa-subject-ada', teamId: 'uoa-team-ada', tokenVersion: 8,
+}
+const UOA_WORK: UoaSessionIdentity = {
+  organizationId: 'uoa-org-work', subject: 'uoa-subject-work', teamId: 'uoa-team-work', tokenVersion: 3,
+}
+
 type TokenRow = {
   id: string
   userId: string
@@ -79,9 +94,12 @@ const tokenRow = (rawToken: string, person: Person, overrides: Partial<TokenRow>
   }
 }
 
-const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = {}) => {
+type UoaSessionFixture = { familyId: string; identity: UoaSessionIdentity; person: Person }
+
+const createFakePrisma = (tokens: TokenRow[], options: { uoaSessions?: UoaSessionFixture[] } = {}) => {
   const people = [ADA, ADA_WORK]
   const person = (id: string) => people.find((candidate) => candidate.id === id)
+  const uoaSession = (familyId: string) => options.uoaSessions?.find((entry) => entry.familyId === familyId)
   type Where = { where: { userId: string } }
   return {
     refreshToken: {
@@ -99,8 +117,9 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
         return found
           ? {
               id: found.id,
-              email: found.email,
-              displayName: found.displayName,
+              email: options.uoaSessions?.some((session) => session.person.id === found.id) ? null : found.email,
+              displayName: options.uoaSessions?.some((session) => session.person.id === found.id)
+                ? null : found.displayName,
               avatarUrl: null,
               tokenVersion: 0,
               organizationMembers: [{ organizationId: found.org, role: 'owner' }],
@@ -137,15 +156,16 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
     uoaSessionCredential: {
       findUnique: async ({ where }: { where: { familyId: string } }) => {
         const row = tokens.find((candidate) => candidate.familyId === where.familyId)
-        return options.uoaFamily === where.familyId && row
+        const session = uoaSession(where.familyId)
+        return session && row
           ? {
               familyId: row.familyId,
               userId: row.userId,
               providerId: 'uoa',
-              subject: 'uoa-subject-work',
-              organizationId: 'uoa-org-work',
-              teamId: 'uoa-team-work',
-              tokenVersion: 3,
+              subject: session.identity.subject,
+              organizationId: session.identity.organizationId,
+              teamId: session.identity.teamId,
+              tokenVersion: session.identity.tokenVersion,
               configUrl: 'https://authentication.unlikeotherai.com/config',
               refreshTokenHash: 'h',
               refreshTokenCiphertext: 'c',
@@ -159,20 +179,37 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
       },
     },
     team: {
-      findFirst: async () => ({
-        id: TEAM_B,
-        projectId: PROJECT_B,
-        project: { id: PROJECT_B, organizationId: ORG_B, organization: { members: [{ role: 'owner' }] } },
-      }),
+      findFirst: async ({ where }: { where: { externalOrgId: string; externalTeamId: string } }) => {
+        const session = options.uoaSessions?.find((entry) =>
+          entry.identity.organizationId === where.externalOrgId
+          && entry.identity.teamId === where.externalTeamId)
+        return session ? {
+          id: session.person.team,
+          projectId: session.person.project,
+          project: { id: session.person.project, organizationId: session.person.org },
+        } : null
+      },
       findMany: async () => [],
     },
     productAccountLink: {
-      findUnique: async () => ({ id: 'link', status: 'linked', uoaSub: 'uoa-subject-work', uoaTokenVersion: 3 }),
+      findUnique: async ({ where }: { where: { organizationId_userId_productSlug: { userId: string } } }) => {
+        const session = options.uoaSessions?.find((entry) =>
+          entry.person.id === where.organizationId_userId_productSlug.userId)
+        return session ? {
+          id: `link-${session.identity.subject}`,
+          status: 'linked',
+          uoaSub: session.identity.subject,
+          uoaTokenVersion: session.identity.tokenVersion,
+        } : null
+      },
     },
   }
 }
 
-const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<FastifyInstance> => {
+const buildApp = async (
+  prisma: ReturnType<typeof createFakePrisma>,
+  readTeamPeople?: typeof listLiveTeamPeopleWithNames,
+): Promise<FastifyInstance> => {
   const app = Fastify({ logger: false })
   await app.register(cookie)
   registerAuthAccountsRoute(app, {
@@ -181,6 +218,7 @@ const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<Fa
     prisma: prisma as never,
     teamHostBaseDomain: undefined,
     uoaDirectoryRefreshDeps: { settings: null },
+    ...(readTeamPeople ? { readTeamPeople } : {}),
   })
   await app.ready()
   return app
@@ -256,26 +294,114 @@ test('a slot carrying a just-rotated predecessor is not listed, and never cleare
   await app.close()
 })
 
-test('a UOA sign-in lists its UOA directory rather than local memberships', async () => {
+test('each UOA account uses its own live identity for profile, not scrubbed local columns', async () => {
   clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(ADA_WORK.id, {
-    entries: [{ organizationId: 'uoa-org-work', teamId: 'uoa-team-work', label: 'Work', orgName: 'Work Co' }],
-    pendingInvites: [],
-  })
-  const row = tokenRow('raw-b', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
-  const app = await buildApp(createFakePrisma([row], { uoaFamily: row.familyId }))
+  const ada = tokenRow('uoa-raw-a', ADA, { providerId: 'uoa', providerType: 'uoa' })
+  const work = tokenRow('uoa-raw-b', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
+  const sessions = [
+    { familyId: ada.familyId, identity: UOA_ADA, person: ADA },
+    { familyId: work.familyId, identity: UOA_WORK, person: ADA_WORK },
+  ]
+  for (const session of sessions) {
+    rememberUoaTeamDirectory(session.person.id, {
+      entries: [{
+        organizationId: session.identity.organizationId,
+        teamId: session.identity.teamId,
+        label: session.person.displayName,
+        orgName: `${session.person.displayName} Co`,
+      }],
+      pendingInvites: [],
+    })
+  }
+  const prisma = createFakePrisma([ada, work], { uoaSessions: sessions })
+  const lookups: Array<{ subject: string; organizationId: string; teamId: string; userId?: string }> = []
+  let localProfileReads = 0
+  const originalUserFindUnique = prisma.user.findUnique
+  prisma.user.findUnique = async (input) => {
+    localProfileReads += 1
+    return originalUserFindUnique(input)
+  }
+  const readTeamPeople = async (
+    _prisma: LiveTeamPeoplePrisma,
+    input: LiveTeamPeopleInput,
+  ): Promise<LiveTeamPersonWithName[]> => {
+    assert.ok(input.uoaIdentity)
+    lookups.push({
+      subject: input.uoaIdentity.subject,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+    })
+    const session = sessions.find((entry) => entry.identity.subject === input.uoaIdentity?.subject)
+    if (!session || input.userId !== session.person.id) return []
+    return [{
+      userId: session.person.id,
+      displayName: `Live ${session.identity.subject}`,
+      email: `${session.identity.subject}@live.example`,
+      avatarImageUrl: null,
+      orgRole: 'member',
+      teamRole: 'member',
+    }]
+  }
+  const app = await buildApp(prisma, readTeamPeople)
   try {
-    const response = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
-    const [account] = response.json().data.accounts as Array<{
+    const response = await list(app, `${REFRESH_COOKIE_NAME}=uoa-raw-a; ${REFRESH_COOKIE_NAME}_${SLOT_B}=uoa-raw-b`)
+    assert.equal(response.statusCode, 200)
+    const accounts = response.json().data.accounts as Array<{
       auth: { providerType: string }
+      context: { organizationId: string; teamId: string }
       memberships?: unknown[]
+      slot: string | null
+      user: { displayName: string | null; email: string | null }
       uoaTeams?: Array<{ active: boolean; label: string; teamId: string }>
     }>
-    assert.equal(account?.auth.providerType, 'uoa')
-    assert.equal(account?.memberships, undefined)
-    assert.deepEqual(account?.uoaTeams?.map((team) => [team.teamId, team.label, team.active]), [
-      ['uoa-team-work', 'Work', true],
+    assert.deepEqual(accounts.map((account) => [
+      account.slot, account.user.displayName, account.user.email,
+      account.context.organizationId, account.context.teamId,
+    ]), [
+      [null, `Live ${UOA_ADA.subject}`, `${UOA_ADA.subject}@live.example`, ORG_A, TEAM_A],
+      [SLOT_B, `Live ${UOA_WORK.subject}`, `${UOA_WORK.subject}@live.example`, ORG_B, TEAM_B],
     ])
+    assert.ok(accounts.every((account) => account.auth.providerType === 'uoa' && account.memberships === undefined))
+    assert.deepEqual(lookups
+      .map(({ subject, organizationId, teamId, userId }) => [subject, organizationId, teamId, userId])
+      .sort(([leftSubject], [rightSubject]) => String(leftSubject).localeCompare(String(rightSubject))), [
+      [UOA_ADA.subject, ORG_A, TEAM_A, ADA.id],
+      [UOA_WORK.subject, ORG_B, TEAM_B, ADA_WORK.id],
+    ])
+    assert.equal(localProfileReads, 0, 'bound UOA account rows are not profile sources')
+    assert.equal(response.headers['set-cookie'], undefined)
+    assert.deepEqual(accounts[1]?.uoaTeams?.map((team) => [team.teamId, team.label, team.active]), [
+      ['uoa-team-work', 'Ada Work', true],
+    ])
+  } finally {
+    clearUoaTeamDirectoryCache()
+    await app.close()
+  }
+})
+
+test('a UOA roster outage does not mark the live cookie ended or read a local profile', async () => {
+  clearUoaTeamDirectoryCache()
+  const row = tokenRow('uoa-profile-down', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
+  const sessions = [{ familyId: row.familyId, identity: UOA_WORK, person: ADA_WORK }]
+  rememberUoaTeamDirectory(ADA_WORK.id, {
+    entries: [{ organizationId: UOA_WORK.organizationId, teamId: UOA_WORK.teamId, label: 'Work', orgName: 'Work Co' }],
+    pendingInvites: [],
+  })
+  const prisma = createFakePrisma([row], { uoaSessions: sessions })
+  let localProfileReads = 0
+  const originalUserFindUnique = prisma.user.findUnique
+  prisma.user.findUnique = async (input) => {
+    localProfileReads += 1
+    return originalUserFindUnique(input)
+  }
+  const app = await buildApp(prisma, async () => { throw new UoaRosterUnavailableError('temporary outage') })
+  try {
+    const response = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=uoa-profile-down`)
+    assert.equal(response.statusCode, 200)
+    assert.deepEqual(response.json().data.accounts, [])
+    assert.equal(localProfileReads, 0)
+    assert.equal(response.headers['set-cookie'], undefined)
   } finally {
     clearUoaTeamDirectoryCache()
     await app.close()

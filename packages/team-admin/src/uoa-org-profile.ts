@@ -1,18 +1,18 @@
+import type { UoaSessionIdentity } from '@nessie/schemas'
+
 import {
   orgPath,
   requireSettings,
   rosterRequest,
   teamPath,
   UoaRosterUnavailableError,
-  type UoaSessionIdentity,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from './uoa-org-request.js'
-import { withUoaRosterSubjectAssertion } from './uoa-org-roster.js'
 import { withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
+import { withUoaRosterSubjectAssertion } from './uoa-org-roster.js'
 
-/** Read the hierarchy label from UOA for a backend-owned organization display. */
-export const readUoaOrganizationName = async (
+const readOrganizationName = async (
   externalOrgId: string,
   deps: UoaRosterDeps = {},
 ): Promise<string> => {
@@ -33,28 +33,18 @@ export const readUoaOrganizationName = async (
   return name
 }
 
+/** Read the hierarchy label from UOA for a backend-owned organization display. */
+export const readUoaOrganizationName = readOrganizationName
+
 /** Read an organization label under the signed-in subject's live org authority. */
 export const readUoaOrganizationNameForSubject = async (
   externalOrgId: string,
   identity: UoaSessionIdentity,
   deps: UoaRosterDeps = {},
-): Promise<string> => {
-  const payload = await rosterRequest(
-    requireSettings(),
-    orgPath({ externalOrgId }),
-    { method: 'GET' },
-    withUoaOrgRosterSubjectAssertion(externalOrgId, identity, deps),
-  )
-  const record = payload && typeof payload === 'object' && !Array.isArray(payload)
-    ? payload as Record<string, unknown>
-    : null
-  const id = typeof record?.id === 'string' ? record.id : null
-  const name = typeof record?.name === 'string' ? record.name.trim() : ''
-  if (id !== externalOrgId || name.length === 0) {
-    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid organization profile.')
-  }
-  return name
-}
+): Promise<string> => readOrganizationName(
+  externalOrgId,
+  withUoaOrgRosterSubjectAssertion(externalOrgId, identity, deps),
+)
 
 /** Read a team's current hierarchy label as the signed-in UOA subject. */
 export const readUoaTeamName = async (

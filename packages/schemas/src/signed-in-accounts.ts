@@ -32,9 +32,10 @@ export const MAX_SIGNED_IN_ACCOUNTS = 6
  *
  * Only what the account menu and the team switcher draw: who it is, which
  * team a switch to it lands on, and the teams it can reach — UOA's directory
- * for an SSO session, the local membership tree otherwise. The profile fields
- * are the same non-authoritative mirror `GET /api/auth/me` renders; nothing
- * here is stored anywhere new.
+ * for a bound session, the local membership tree otherwise. A bound profile
+ * is projected from that cookie's own live exact-team roster; a local profile
+ * is read from the local identity. Fields may be null when no current profile
+ * is available, and this response stores none of them.
  */
 export const SignedInAccountSchema = z.object({
   /** The slot this sign-in's cookie lives in; `null` is the original cookie. */
