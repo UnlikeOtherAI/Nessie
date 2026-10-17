@@ -24,8 +24,11 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   })
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `reminders-${randomUUID()}` } })
-  const [author, peer, outsider] = await Promise.all(['Author', 'Peer', 'Outsider'].map((name) =>
-    prisma.user.create({ data: { displayName: name, email: `reminders-${randomUUID()}@test.local` } })))
+  const [author, peer, outsider] = await Promise.all([
+    prisma.user.create({ data: { displayName: 'Author', email: `reminders-${randomUUID()}@test.local` } }),
+    prisma.user.create({ data: { displayName: 'Peer', email: `reminders-${randomUUID()}@test.local` } }),
+    prisma.user.create({ data: { displayName: 'Outsider', email: `reminders-${randomUUID()}@test.local` } }),
+  ])
   await createLocalPrincipals(prisma, org.id, [author.id, peer.id, outsider.id])
   await prisma.organizationMember.createMany({ data: [author, peer].map(({ id: userId }) => ({
     organizationId: org.id, userId, role: 'member',
@@ -56,8 +59,10 @@ dbTest('conversation reminders stay in their team, author and originating run', 
     prisma.thread.create({ data: { channelId: room.id, agentId: agent.id, startedByUserId: author.id } }),
     prisma.thread.create({ data: { channelId: dm.id, agentId: agent.id, startedByUserId: author.id } }),
   ])
-  const [run, privateRun] = await Promise.all([thread.id, privateThread.id].map((threadId) =>
-    prisma.run.create({ data: { agentId: agent.id, threadId, status: 'completed' } })))
+  const [run, privateRun] = await Promise.all([
+    prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'completed' } }),
+    prisma.run.create({ data: { agentId: agent.id, threadId: privateThread.id, status: 'completed' } }),
+  ])
   t.after(async () => {
     await prisma.agentReminder.deleteMany({ where: { agentId: agent.id } })
     await prisma.runBasisScope.deleteMany({ where: { runId: { in: [run.id, privateRun.id] } } })

@@ -15,37 +15,50 @@ const seedFixture = async (prisma: PrismaClient) => {
   const sourceExternalTeamId = `source-team-${suffix}`
   const recipientExternalTeamId = `recipient-team-${suffix}`
   const sourceOrganization = await prisma.organization.create({
-    data: { name: `Source ${suffix}`, externalOrgId: sourceExternalOrgId },
+    data: { name: null, externalOrgId: sourceExternalOrgId },
   })
   const recipientOrganization = await prisma.organization.create({
-    data: { name: `Recipient ${suffix}`, externalOrgId: recipientExternalOrgId },
+    data: { name: null, externalOrgId: recipientExternalOrgId },
   })
-  const sourceProject = await prisma.project.create({
-    data: { name: `Source project ${suffix}`, organizationId: sourceOrganization.id },
+  const sourceAnchor = await prisma.project.create({
+    data: { name: null, organizationId: sourceOrganization.id },
   })
-  const recipientProject = await prisma.project.create({
-    data: { name: `Recipient project ${suffix}`, organizationId: recipientOrganization.id },
+  const recipientAnchor = await prisma.project.create({
+    data: { name: null, organizationId: recipientOrganization.id },
   })
   const sourceTeam = await prisma.team.create({
     data: {
-      name: `Source team ${suffix}`,
-      projectId: sourceProject.id,
+      name: null,
+      projectId: sourceAnchor.id,
       externalOrgId: sourceExternalOrgId,
       externalTeamId: sourceExternalTeamId,
     },
   })
   const recipientTeam = await prisma.team.create({
     data: {
-      name: `Recipient team ${suffix}`,
-      projectId: recipientProject.id,
+      name: null,
+      projectId: recipientAnchor.id,
       externalOrgId: recipientExternalOrgId,
       externalTeamId: recipientExternalTeamId,
     },
   })
   await Promise.all([
-    prisma.project.update({ where: { id: sourceProject.id }, data: { teamId: sourceTeam.id } }),
-    prisma.project.update({ where: { id: recipientProject.id }, data: { teamId: recipientTeam.id } }),
+    prisma.project.update({
+      where: { id: sourceAnchor.id },
+      data: { teamId: sourceTeam.id },
+    }),
+    prisma.project.update({
+      where: { id: recipientAnchor.id },
+      data: { teamId: recipientTeam.id },
+    }),
   ])
+  const sourceProject = await prisma.project.create({
+    data: {
+      name: `Source project ${suffix}`,
+      organizationId: sourceOrganization.id,
+      teamId: sourceTeam.id,
+    },
+  })
   const [boardA, boardB] = await Promise.all([
     prisma.board.create({
       data: {
@@ -104,7 +117,6 @@ const seedFixture = async (prisma: PrismaClient) => {
     sourceOrganization,
     recipientOrganization,
     sourceProject,
-    recipientProject,
     sourceTeam,
     recipientTeam,
     sourceExternalOrgId,
@@ -130,10 +142,6 @@ const cleanupFixture = async (prisma: PrismaClient, fixture: Fixture) => {
   })
   await prisma.boardSharePublication.deleteMany({
     where: { sourceOrganizationId: fixture.sourceOrganization.id },
-  })
-  await prisma.project.updateMany({
-    where: { id: { in: [fixture.sourceProject.id, fixture.recipientProject.id] } },
-    data: { teamId: null },
   })
   await prisma.organization.deleteMany({
     where: { id: { in: [fixture.sourceOrganization.id, fixture.recipientOrganization.id] } },

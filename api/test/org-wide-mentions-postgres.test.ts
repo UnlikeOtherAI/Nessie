@@ -76,6 +76,9 @@ const seed = async (prisma: PrismaClient) => {
   })
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.teamMember.createMany({
+    data: [authorId, memberId, outsiderId].map((userId) => ({ teamId, userId })),
+  })
   const channelBase = { organizationId: orgId, projectId, teamId }
   await prisma.channel.create({
     data: { ...channelBase, id: privateChannelId, label: `priv-${suite}`, slug: `priv-${suite}`, visibility: 'private' },
@@ -143,7 +146,7 @@ const mentionedUserIdsOf = (metadata: unknown): string[] =>
   ((metadata as { mentions?: { userIds?: string[] } } | null)?.mentions?.userIds ?? [])
 
 const visibleAlerts = async (prisma: PrismaClient, userId: string) =>
-  (await listUserAlerts(prisma, { organizationId: orgId, userId })).data
+  (await listUserAlerts(prisma, { organizationId: orgId, teamId, userId })).data
 
 dbTest('a private channel non-member mentioned without an invite receives nothing', async () => {
   await withDb(async (prisma) => {

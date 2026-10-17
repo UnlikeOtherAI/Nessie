@@ -27,6 +27,9 @@ runDatabaseTest('the bell reads a budget alert with its budget, kind and current
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'owner', userId: owner.id },
   })
+  await prisma.teamMember.create({
+    data: { role: 'owner', teamId: team.id, userId: owner.id },
+  })
   const marker = await prisma.budgetAlert.create({
     data: {
       kind: 'blocked',
@@ -54,7 +57,11 @@ runDatabaseTest('the bell reads a budget alert with its budget, kind and current
   })
 
   await prisma.team.update({ where: { id: team.id }, data: { name: 'Product design' } })
-  const page = await listUserAlerts(prisma, { organizationId: organization.id, userId: owner.id })
+  const page = await listUserAlerts(prisma, {
+    organizationId: organization.id,
+    teamId: team.id,
+    userId: owner.id,
+  })
 
   assert.equal(page.data.length, 1)
   const [alert] = page.data
