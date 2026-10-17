@@ -109,6 +109,12 @@
     "@nessie/api#test:agent-owner-authority": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/api#test:resource-sharing-foundation-migration": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL"]
+    },
+    "@nessie/team-admin#test:resource-shares": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/api#test:stable-principal-attribution": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },

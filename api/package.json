@@ -18,6 +18,7 @@
     "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx test/app-connection-request-presenter.test.ts test/protected-mcp-tool-grants.test.ts",
     "test:route-size-boundaries": "node --test --test-concurrency=1 --import tsx test/route-size-boundaries.test.ts test/agent-avatar.test.ts test/agent-binding-teams.test.ts test/agent-todo-create-routes.test.ts",
     "test:agent-owner-authority": "node --test --test-concurrency=1 --import tsx test/agent-owner-authority-routes-db.test.ts",
+    "test:resource-sharing-foundation-migration": "node --test --test-concurrency=1 --import tsx test/resource-sharing-foundation-migration.test.ts",
     "test:stable-principal-attribution": "node --test --test-concurrency=1 --import tsx test/agent-ownership.test.ts test/uoa-principal-resolution-db.test.ts test/global-agent-bootstrap-db.test.ts test/global-agent-channel-placement-db.test.ts",
     "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx test/invitation-alert-display.test.ts test/public-origin.test.ts test/mcp-managed-instance-routes.test.ts",
     "test:boundary-protocol": "node --test --test-concurrency=1 --import tsx test/request-log-url.test.ts test/board-webhook-boundary.test.ts test/board-source-webhook-idempotency.test.ts test/zip-preview.test.ts test/voice-ledger-relay.test.ts",
