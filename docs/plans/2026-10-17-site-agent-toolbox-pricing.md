@@ -210,7 +210,12 @@ and rounding come from UOA, not browser or Nessie arithmetic.
 Every actual hosted provider attempt follows Ledger's existing reservation and
 receipt path. Failed requests with confirmed usage can consume credits; unknown
 usage is unresolved, never zero. Preserve immutable `RunBillingOrigin`, original
-UOA subject, exact team/project/run and root scope through retries. Personal
+UOA subject, exact team/project/run and root scope through retries.
+Inference must remain on UOA's existing credit path during the agent-fee trial;
+do not attach it as usage to a trialing Stripe subscription. Stripe's metered
+subscription trial excludes usage accrued during that trial from the later
+charge ([Stripe usage pricing](https://docs.stripe.com/billing/subscriptions/usage-based/pricing-models)),
+which would accidentally make inference free. Personal
 subscriptions, BYOK and local inference follow their existing non-hosted-charge
 rules where the product permits those modes; they still require the Toolbox
 subscription for that installation. No cloud fallback may silently create paid work.
