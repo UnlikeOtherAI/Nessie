@@ -390,7 +390,7 @@ dbTest('HTTP setup requires Origin and JSON and ordinary members only see redact
       prisma: f.prisma,
       encryptionKeyRing: ring,
       requireActorContext: () => actor,
-      config: { integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
+      config: { mode: 'hosted', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
       sharedModelClient: null,
       allowedCorsOrigins: new Set(['https://app.example.test']),
       parseHeaderValue: value => Array.isArray(value) ? value[0] : value,
