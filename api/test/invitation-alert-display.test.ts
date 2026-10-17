@@ -49,6 +49,8 @@ const fake = (local = false, sub = identity.subject): PrismaClient => ({
     externalTeamId: identity.teamId }] },
   organizationMember: { findFirst: async () => ({ id: 'local-membership' }) },
   teamMember: { findMany: async () => [{ teamId }] },
+  project: { findMany: async () => [] },
+  thread: { findMany: async () => [] },
   announcementDelivery: { findMany: async () => [] },
 }) as unknown as PrismaClient
 const transport = (payload: unknown, status = 200) => {
