@@ -154,6 +154,19 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
     }
 
+    if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {
+      await open(tab, `${HOME}?tab=settings`)
+      await see(tab, 'New subscriber alerts')
+      const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
+      await delivery.selectOption('notification')
+      await see(tab, 'Notifications appear at 7 a.m. in Europe/London.')
+      await tab.getByRole('combobox', { name: 'How often' }).selectOption('daily')
+      await delivery.selectOption('email')
+      await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
+      assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
+      await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
+    }
+
     if (flow) {
       // A first send: new campaign from a preset, a subject, the sender, a block added in the builder,
       // then Send through the audience step to the campaign going out.
