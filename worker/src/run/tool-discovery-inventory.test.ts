@@ -74,7 +74,7 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
     assert.equal(answer.success, true, `${id}: ${answer.output}`)
     // The capability-worker door and intrinsic scheduling tools remain active beside every loaded operation.
     assert.deepEqual(catalog.snapshot().activeIds.filter((active) => active !== CAPABILITY_USE_TOOL_ID),
-      [...new Set([...intrinsicIds, id])].sort())
+      [...new Set([...intrinsicIds, id])].filter((active) => active !== CAPABILITY_USE_TOOL_ID).sort())
     assert.deepEqual(catalog.snapshot().descriptors.find((item) => item.toolName === id), operation.descriptor)
     assert.equal(catalog.execute({ action: 'release', operationIds: [id] }).success, true)
   }
