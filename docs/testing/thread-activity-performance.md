@@ -167,3 +167,57 @@ UUIDs are redacted from plan text. It changes no JIT, planner, timeout or
 session execution settings. Partial progress survives a failure; fixture cleanup
 remains scoped. Three descriptive pairs with overlapping host activity are not
 the required five-warm-up/30-pair qualified performance evidence.
+
+The evaluator completed at `8260b90b7a`: 60 requests, 30 matching pairs and ten
+separate rich-oracle checks. Each table row has three samples per variant before
+and three after explicit `ANALYZE`; bodies, content bytes and response bytes were
+identical across those samples. The full fixture has 37 total roots and 8,880
+replies; the tiny fixture has four total roots and 32 replies, of which two roots
+belong to the selected team.
+
+| Actor / page | Query events, frozen → candidate | Materialized message bodies | Content bytes | Activity response bytes |
+| --- | --- | --- | --- | --- |
+| Member / 1 | 2,608 (+ 0 or 4 unmarked `SELECT 1`) → 49 | 7,630 → 4 | 2,046,650 → 1,071 | 1,328 → 4,576 |
+| Member / 25 | 2,608 (+ 4 unmarked `SELECT 1`) → 49 | 7,630 → 100 | 2,046,650 → 26,775 | 29,432 → 110,632 |
+| Admin / 1 | 19 → 21 | 7,630 → 5 | 2,046,650 → 1,340 | 1,322 → 4,769 |
+| Admin / 25 | 19 → 21 | 7,630 → 125 | 2,046,650 → 33,500 | 29,282 → 115,457 |
+| Tiny member / 25 (2 rows) | 19 → 20 | 18 → 8 | 4,782 → 2,122 | 2,427 → 8,819 |
+
+Actual totals retain every query event, including four exact unmarked `SELECT 1`
+events in eleven of the twelve long frozen member reads; their origin is not
+assumed. The measurement helper's marked drain queries are excluded separately.
+The admin adds two queries and the tiny case adds one; the richer activity GET
+also has a larger response because it now includes the card data. These service
+counts do not include the old client's per-card reads and do not establish
+end-to-end HTTP transfer savings. The report separately retains top-level
+Prisma result rows, nested content-bearing records and all SQL fingerprints.
+
+All 84 bound `EXPLAIN (ANALYZE, BUFFERS)` plans used cached buffers (zero shared
+read blocks). None emitted a JIT section: JIT remained enabled with its normal
+100,000 cost threshold, while maximum captured cost was 72,836.96. Maximum plan
+execution was 46.950 ms and maximum planning was 87.183 ms. Thus this run does
+not reproduce a JIT explanation or a candidate SQL regression for the earlier
+timeout; it does not prove the earlier run's plans or load caused that timeout.
+
+Descriptive service medians before/after `ANALYZE` in milliseconds were member
+limit 1: frozen 15,481/10,410 and candidate 641/509; member limit 25:
+13,502/15,196 and 501/440; admin limit 1: 605/662 and 193/289; admin limit 25:
+622/683 and 248/311. Tiny medians were 217/188 and 244/168. Each has only three
+samples, no warm-up and overlapping external work. Maxis admission was 19.98 GiB
+free/25% CPU, Fedora 0%; the separate PostgreSQL host had 35.81 GiB free/100% CPU.
+These are descriptive diagnosis, not accepted latency improvements.
+
+The complete raw results, SQL, 84 plans and analysis are retained on Maxis and
+Minis under `PERF-07/thread-sql-diagnosis-8260b90b7a/`; the adjacent `.json`/`.log`
+retain launch and phase receipts. Both fixture cleanups completed before the
+SQL lane was released. The original combined 180-second failure remains intact.
+
+The admitted test repair separates member pagination, admin pagination and the
+read/mute/follow/team sequence into three independently owned 180-second cases.
+Every case still seeds the complete 35 + 2 roots × 240 replies and owns its
+cleanup. The same actor assertion block runs for each identity; state assertions
+retain their original order. AST accounting finds the exact same multiset of 22
+static assertion expressions; the frozen oracle and fixture source hashes are
+unchanged. Body-free badge, rich sentinel, system-root and HTTP cases are untouched.
+This repairs test ownership, not a reproduced production query regression. The
+normal API 24/runtime 21 rerun is required before reporting the repaired gate green.
