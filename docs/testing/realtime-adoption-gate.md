@@ -64,6 +64,43 @@ cross the fixed 16 ms window; do not assert that every browser burst is one
 timer tick. The deterministic unit regression proves the narrower coalescing
 claim separately.
 
+The first admitted structural execution completed at evaluator `8d114c5e3e`
+against immutable production C `1d167956f6ced625dc05c73f6ac158c4fa997557`.
+All 32 cells passed: 16 scenarios at desktop and phone, standard profile, one
+sample and zero warm-ups. Independent before/after reads hash-checked all 346
+served assets against the saved normal build manifest. Both changed F22/F23
+owners (`facades/agents/realtime.ts` and `facades/tasks/realtime.ts`) were blob
+identical to that product. The browser exited and C was released before D's build.
+
+| Cards per default board | Ordinary / run-derived fixture rows | Attempted / completed board GETs per cell | Fulfilled / decoded snapshot bytes per cell |
+| --- | --- | --- | --- |
+| 50 | 25 / 25 | 1 / 1 | 60,691 |
+| 500 | 250 / 250 | 1 / 1 | 607,342 |
+
+These counts held for both event types and all 1/5/20/100-frame bursts. Every
+cell had zero failed/pending board reads, one shared activity socket and no
+page/console error. Supporting HTTP reads remain in the ledger: total attempted
+requests vary from two to seven, so one board read is not one total request.
+The fixture's explicit fulfilled-body receipt and decoded browser body agree;
+Chromium's reported transport size remains a separate field. No compression or
+real API/network-byte saving is inferred from controlled fulfillment.
+
+Raw `result.json` and all 32 original PNGs are on both hosts under
+`PERF-07/board-C-1d167956f6-32-structural-attempt1`; the admission-before/after,
+preflight, exit and log receipts sit beside that directory. The local derived
+`board-C-structural-summary.json` retains each cell's exact counts and descriptive
+CPU fields. Owner lint/types ran concurrently in separate outputs. This is
+structural evidence, with no qualified latency or CPU comparison. Two 500-card
+originals (desktop and phone, 100 task frames) were inspected by the owning agent;
+the orchestrator's independent inspection of every original remains separate.
+
+The observed remaining work is one full 607,342-byte snapshot for a 500-card
+burst, rather than a snapshot per frame. This establishes a concrete remaining
+transfer cost, not measured delta savings or complete writer coverage. No
+protocol has been implemented/admitted and the broader semantic controls below
+remain open. The maintenance decision must weigh that one-snapshot cost against
+the ten distinct writer/projection families above; it cannot assume that an
+ordinary task timestamp or global SSE id covers them. F26 is still ineligible.
 The proposed retained `d9bf4fc3dc`/5975 artifact failed this prerequisite:
 its agents realtime blobs differ and it has no `facades/tasks/realtime.ts`.
 `PERF-07/board-d9-product-admission-refused.json` retains the exact blob hashes
