@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { BUILTIN_TOOL_DEFINITIONS, computeInitialScheduleRunAt } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog, computeInitialScheduleRunAt } from '@nessie/runtime'
+import { builtinCatalogOperations } from './tool-catalog-adapter.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
 import { clientsReplyRunHolds, websiteChatRunHolds } from './execute/clients-reply-setup.js'
@@ -70,4 +71,23 @@ test('untrusted customer runs and person-less runs cannot arm saved messages', a
   context.actorContext.actor = { ...context.actorContext.actor, actorType: 'agent' }
   await assert.rejects(runScheduleMessageTool(context, { content: 'spam',
     schedule: { kind: 'interval', every_minutes: 1 } }), /trusted human authorizer/)
+})
+
+
+test('scheduling schemas are active initially and survive catalog restore/release', () => {
+  const ids = ['schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task']
+  const catalog = new ToolCatalog(builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS.filter(tool => ids.includes(tool.id))))
+  for (const id of ids) assert.equal(catalog.isActive(id), true)
+  catalog.restore([])
+  catalog.execute({ action: 'release', operationIds: ids })
+  assert.deepEqual(catalog.snapshot().activeIds, [...ids].sort())
+})
+
+test('weekday local seven oclock is expressible directly in the message tool', async () => {
+  const prisma = makeFakePrisma()
+  await runScheduleMessageTool(makeContext(prisma), { content: 'Weekday update',
+    schedule: { kind: 'recurring', cron: '0 7 * * 1-5', timezone: 'America/New_York' } })
+  const created = prisma.calls['agentTrigger.create']![0] as { data: { config: Record<string, unknown> } }
+  assert.equal(created.data.config['cron'], '0 7 * * 1-5')
+  assert.equal(created.data.config['timezone'], 'America/New_York')
 })

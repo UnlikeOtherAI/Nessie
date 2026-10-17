@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { PrismaClient } from '@prisma/client'
 import { runDatabaseTest } from './support.js'
 import { deliverScheduledMessage, publishScheduledMessage } from '../../src/control/scheduled-message.js'
@@ -7,6 +8,11 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: 'Scheduled message test' } })
   t.after(async () => {
+    const messages = await prisma.message.findMany({ where: { thread: { channel: { organizationId: organization.id } } },
+      select: { id: true } })
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: messages.flatMap(message => [
+      `scheduled-message:${message.id}`, `push:${message.id}`,
+    ]) } } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
   })
@@ -49,5 +55,23 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   const delivered = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: receipt.id } })
   assert.equal(delivered.status, 'delivered')
   assert.deepEqual(delivered.result, { messageId: message.id })
-  await prisma.queueJob.delete({ where: { id: job.id } })
+  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+  const now = new Date()
+  const due = new Date(now.getTime() + 60_000)
+  const once = await prisma.agentTrigger.create({ data: {
+    agentId: agent.id, type: 'scheduled', targetChannelId: channel.id, targetThreadId: thread.id,
+    nextRunAt: due, config: { createdViaTool: true, mode: 'once', at: due.toISOString(),
+      scheduledMessage: { content: 'Tomorrow morning', basis: [], privateSources: [] } },
+  } })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now })
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1, 'no message before due time')
+  await Promise.all([
+    sweepDueScheduledTriggers(prisma, { limit: 10, now: new Date(due.getTime() + 3600_000) }),
+    sweepDueScheduledTriggers(prisma, { limit: 10, now: new Date(due.getTime() + 3600_000) }),
+  ])
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 2, 'one overdue occurrence after restart')
+  assert.equal(await prisma.run.count({ where: { triggerId: once.id } }), 0, 'delivery does not invoke a model')
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: once.id } })).nextRunAt, null)
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: new Date(due.getTime() + 7200_000) })
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 2, 'one-off cannot repeat')
 })
