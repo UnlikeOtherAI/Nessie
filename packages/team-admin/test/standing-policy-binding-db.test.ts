@@ -106,7 +106,10 @@ dbTest('a live policy binds the pinned machine for the author, and names the pol
 
     // Every command's fence names the ticket's own owner context.
     const call = await prisma.executorBinding.findFirstOrThrow({ where: { operationKey: 'mcp.call', runId: wake.runId } })
-    const facts = await prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, call.id))
+    const localAuthorization = { authorizationRead: null }
+    const facts = await prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+      tx, call.id, localAuthorization,
+    ))
     assert.deepEqual(facts.owner, {
       actorUserId: world.authorId, agentId: world.agentId, contextId: ticketWorkCodingSessionContext(policyId, taskId),
     })
@@ -234,7 +237,10 @@ dbTest('a policy ended mid-turn fences its bindings, and the next heartbeat carr
       actor: { userId: world.authorId }, policyId, reason: 'person',
     }))
     const call = await prisma.executorBinding.findFirstOrThrow({ where: { operationKey: 'mcp.call', runId: wake.runId } })
-    await assert.rejects(prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, call.id)),
+    const localAuthorization = { authorizationRead: null }
+    await assert.rejects(prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+      tx, call.id, localAuthorization,
+    )),
       (error: unknown) => error instanceof ExecutorError && error.code === 'EXECUTOR_BINDING_FENCED')
     const answer = await heartbeat(prisma, {
       executorId: minis, key, localMcp: bridgeReport([{ ownerKey, sessionId }]),

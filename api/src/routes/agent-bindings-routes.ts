@@ -8,12 +8,13 @@ import {
   bindAgentToChannel,
   loadChannelForAgentManagement,
   unbindAgentFromChannel,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import { checkPolicy } from '../services/policy.js'
 import type { RouteDeps } from './types.js'
 
 export const registerAgentBindingsRoutes = (
-  app: FastifyInstance, deps: RouteDeps,
+  app: FastifyInstance, deps: RouteDeps, ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
@@ -80,7 +81,7 @@ export const registerAgentBindingsRoutes = (
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
-      })
+      }, ownerRosterDeps)
     } catch (error) {
       if (error instanceof AgentBindingError) {
         sendApiError(reply, 403, error.code, error.message)

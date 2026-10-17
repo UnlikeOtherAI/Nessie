@@ -133,14 +133,6 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
     (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
   } finally {
     try {
-      await prisma.executor.deleteMany({ where: { id: executorId } })
-      await prisma.projectMember.deleteMany({ where: { projectId: productProjectId } })
-      await prisma.project.updateMany({ where: { id: { in: [projectAId, projectBId, productProjectId] } },
-        data: { teamId: null } })
-      await prisma.team.deleteMany({ where: { id: { in: [teamAId, teamBId] } } })
-      await prisma.project.deleteMany({ where: { id: { in: [projectAId, projectBId, productProjectId] } } })
-      await prisma.productAccountLink.deleteMany({ where: { organizationId, userId } })
-      await prisma.organizationPrincipal.deleteMany({ where: { organizationId, userId } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: userId } })
     } finally {

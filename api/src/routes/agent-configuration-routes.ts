@@ -1,9 +1,14 @@
 import { agentRealtimeScopes } from '@nessie/db'
+import type { KnowledgeProvider } from '@nessie/knowledge'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
 import { parseAgentId } from '@nessie/schemas'
 import { writeCanonicalAgentCore } from '@nessie/knowledge'
-import { attributionFromActorContext } from '@nessie/runtime'
+import {
+  attributionFromActorContext,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+} from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { updateAgentRecord } from '../services/agents.js'
@@ -11,6 +16,7 @@ import {
   assertAgentFieldAuthority,
   assertAgentModelSelection,
   ledgerAgentModelCatalogRequestHeaders,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import {
   sendAgentOwnerAuthorityError,
@@ -24,8 +30,23 @@ import type { RouteDeps } from './types.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import type { createKnowledgeAccess } from './knowledge-base-access.js'
 
+export type AgentConfigurationRouteDeps = Pick<RouteDeps,
+  | 'config'
+  | 'fileService'
+  | 'isAgentAccessibleToActor'
+  | 'ledgerIdentity'
+  | 'prisma'
+  | 'requireActorContext'
+  | 'subscriptionSecrets'
+> & { realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'> }
+
+type AgentConfigurationKnowledgeAccess = Pick<ReturnType<typeof createKnowledgeAccess>, 'buildViewer'> & {
+  provider: KnowledgeProvider
+}
+
 export const registerAgentConfigurationRoutes = (
-  app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  app: FastifyInstance, deps: AgentConfigurationRouteDeps, coreKnowledge: AgentConfigurationKnowledgeAccess,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, realtimeHub, requireActorContext, isAgentAccessibleToActor } = deps
 
@@ -79,10 +100,19 @@ export const registerAgentConfigurationRoutes = (
     // own check, taken under the policy lock against the row it writes, remains
     // the authoritative one.
     try {
+      const editDecision = await resolveLiveEntitlementDecision(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId: actorContext.actor.actorId,
+      }, ownerRosterDeps)
+      if (editDecision.status === 'unavailable') {
+        throw new UoaEntitlementAuthorizationError('unavailable')
+      }
       await assertAgentFieldAuthority(
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -91,6 +121,7 @@ export const registerAgentConfigurationRoutes = (
           ...(body.ownerUserId === undefined ? {} : { ownerUserId: body.ownerUserId }),
           ...(body.todosEnabled === undefined ? {} : { todosEnabled: body.todosEnabled }),
         },
+        editDecision.status === 'allowed' ? editDecision.entitlements : { kind: 'denied' },
       )
     } catch (error) {
       if (sendAgentOwnerAuthorityError(reply, error)) return reply
@@ -205,6 +236,7 @@ export const registerAgentConfigurationRoutes = (
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -214,6 +246,7 @@ export const registerAgentConfigurationRoutes = (
           organizationId: actorContext.tenant.organizationId,
         },
         deps.config,
+        ownerRosterDeps,
       )
     } catch (error) {
       if (sendAgentOwnerAuthorityError(reply, error)) return reply
