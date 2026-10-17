@@ -19,6 +19,7 @@ import {
   type StoredAgentStoreFinding,
 } from '../src/agent-store/checks/stored-findings.js'
 import type { AgentSnapshotConfig } from '../src/agent-store/snapshot-config.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 /**
  * Shared seeding for the Agent Store's database suites. Every row is the
@@ -52,6 +53,7 @@ export const createMember = async (
   const user = await prisma.user.create({
     data: { displayName: `Store ${role}`, email: `agent-store-${role}-${randomUUID()}@example.test` },
   })
+  await createLocalPrincipals(prisma, organizationId, [user.id])
   await prisma.organizationMember.create({ data: { organizationId, role, userId: user.id } })
   if (teamIds.length > 0) {
     await prisma.teamMember.createMany({ data: teamIds.map((teamId) => ({ role, teamId, userId: user.id })) })
@@ -208,7 +210,8 @@ export const createPreparedItem = async (prisma: PrismaClient, input: {
   const findings: StoredAgentStoreFinding[] = (input.findings ?? []).map((finding) => ({
     detector: finding.detector,
     end: finding.end,
-    id: agentStoreFindingId({ detector: finding.detector, end: finding.end, itemId: id, preparedDigest: digest, start: finding.start }),
+    id: agentStoreFindingId({ detector: finding.detector, end: finding.end, itemId: id,
+      preparedDigest: digest, start: finding.start }),
     line: lineOfOffset(input.text, finding.start),
     match: finding.match ?? null,
     rationale: finding.rationale ?? null,
@@ -236,7 +239,11 @@ export const createPreparedItem = async (prisma: PrismaClient, input: {
 }
 
 /** The four items every version has: its listing words and the two instruction documents. */
-export const createCoreItems = async (prisma: PrismaClient, versionId: string, options: { sourceText?: boolean } = {}) => [
+export const createCoreItems = async (
+  prisma: PrismaClient,
+  versionId: string,
+  options: { sourceText?: boolean } = {},
+) => [
   await createPreparedItem(prisma, { kind: 'listing', position: 0, text: '# Refund Desk\nSupport agent\n\nHandles refunds.',
     title: 'Refund Desk', versionId }),
   await createPreparedItem(prisma, { kind: 'identity', position: 1, text: 'You answer refund questions.',
@@ -351,7 +358,8 @@ export const withPublisher = async (
     await run(prisma, seed)
   } finally {
     const versions = await prisma.agentListingVersion.findMany({
-      select: { id: true }, where: { listing: { organizationId: { in: [seed.organization.id, seed.otherOrganization.id] } } },
+      select: { id: true },
+      where: { listing: { organizationId: { in: [seed.organization.id, seed.otherOrganization.id] } } },
     })
     await removePrepareJobs(prisma, versions.map((version) => version.id))
     await cleanup(prisma, seed)
