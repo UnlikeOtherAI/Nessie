@@ -75,7 +75,7 @@ export const createApiTransport = (
 
   return {
     config: async () => {
-      const language = input.browserPrimaryLanguage?.() ?? browserPrimaryLanguage()
+      const language = (input.browserPrimaryLanguage ?? browserPrimaryLanguage)()
       const query = language ? `?language=${encodeURIComponent(language)}` : ''
       return read<WebsiteChatPublicConfig>(await request(`/config${query}`, { method: 'GET' }))
     },
