@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { ModelConfig } from '@nessie/config'
@@ -9,8 +9,10 @@ import {
   createModelClient,
   type LedgerAttribution,
   type LedgerIdentitySettings,
+  type ResolveLiveEntitlementsDeps,
   type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
+import { WebsiteChatAppearanceSchema } from '@nessie/schemas'
 
 import { RateLimiter } from '../src/services/rate-limit.js'
 import { translateWebsiteChatWelcome } from '../src/services/comms/website-chat-public/welcome-translation.js'
@@ -230,9 +232,9 @@ dbTest('bound publisher signs the authorized widget team even when another team 
     teams: new Map<string, string>(),
   }
   const authorityAssertions: Record<string, unknown>[] = []
-  const authorityDeps = {
+  const authorityDeps: ResolveLiveEntitlementsDeps = {
     settings,
-    fetchImpl: (async (url: URL, init: RequestInit) => {
+    fetchImpl: async (url, init) => {
       authorityReads += 1
       assert.equal(url.pathname, '/org/me')
       if (!uoaAvailable) return new Response('unavailable', { status: 503 })
@@ -247,7 +249,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
         teams: activeExternalTeamIds,
         team_roles: {},
       } }), { status: 200, headers: { 'content-type': 'application/json' } })
-    }) as typeof fetch,
+    },
     resolveHost: async () => ['8.8.8.8'],
   }
   let world: Awaited<ReturnType<typeof websiteChatWorld>>
@@ -262,6 +264,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
     settings: ledgerSettings,
     now: () => 2_000_000_000_000,
     fetchImpl: async (_url, init) => {
+      assert.ok(init)
       const body = JSON.parse(String(init.body)) as { subject_token: string }
       const claims = body.subject_token.split('.')[1]
       assert.ok(claims)
@@ -390,11 +393,22 @@ dbTest('a result published between the first lookup and claim acquisition avoids
   const lookup = world.prisma.websiteChatWelcomeTranslation.findFirst.bind(world.prisma.websiteChatWelcomeTranslation)
   let publishedAfterMiss = false
   world.prisma.websiteChatWelcomeTranslation.findFirst = (async (args) => {
+    assert.ok(args)
     const initial = await lookup(args)
     if (!initial && !publishedAfterMiss) {
       publishedAfterMiss = true
+      const widget = await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+        where: { endpointId: world.endpointId },
+      })
+      const source = WebsiteChatAppearanceSchema.parse(widget.appearance).welcome
       await world.prisma.websiteChatWelcomeTranslation.create({ data: {
-        ...args.where,
+        endpointId: world.endpointId,
+        welcomeRevision: widget.welcomeRevision,
+        sourceHash: createHash('sha256').update(source).digest('hex'),
+        targetLanguage: 'fr',
+        provider: 'openai',
+        model: 'gpt-6-luna',
+        policyRevision: 1,
         translatedText: 'Bonjour.',
       } })
     }
