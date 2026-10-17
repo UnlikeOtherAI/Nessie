@@ -1,5 +1,11 @@
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion } from '@nessie/team-admin'
+import {
+  readUoaOrganizationTeam,
+  UoaRosterIdentityError,
+  UoaRosterRejectedError,
+  UoaRosterUnavailableError,
+  withUoaOrgRosterSubjectAssertion,
+} from '@nessie/team-admin'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 
 export type SmsTeamLabelCandidate = {
@@ -28,9 +34,14 @@ export const readSmsTeamLabels = async (
   for (const team of matching) {
     try {
       const live = await readUoaOrganizationTeam({ externalOrgId, externalTeamId: team.externalTeamId },
-        withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps))
+        withUoaOrgRosterSubjectAssertion({ externalOrgId, externalTeamId: team.externalTeamId }, identity, rosterDeps))
       result.push({ id: team.id, name: live.name })
-    } catch { /* A refused or unavailable hierarchy label cannot use a stored profile copy. */ }
+    } catch (error) {
+      if (error instanceof UoaRosterIdentityError
+        || error instanceof UoaRosterRejectedError
+        || error instanceof UoaRosterUnavailableError) continue
+      throw error
+    }
   }
   return result
 }

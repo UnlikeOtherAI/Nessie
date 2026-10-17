@@ -7,7 +7,7 @@ import {
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
-import { readSmsTeamLabels } from '../services/sms-team-labels.js'
+import { readSmsTeamLabels } from '../services/comms/sms-team-labels.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 

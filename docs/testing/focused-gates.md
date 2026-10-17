@@ -432,6 +432,7 @@ through Turbo on `@nessie/team-admin` with the same isolated migrated database.
   local fixtures create stable principals separately from local team membership.
   The gate retains private-owner, selected-team, revocation and pause/epoch assertions.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
+  Its executor-manage authority case also exercises the current UOA principal tenant guard for bound private assignments and operation grants, while retaining local-membership coverage for unbound installs.
 
 - Windows service recovery fixtures use `cargo test --manifest-path
   executor/service-windows/Cargo.toml` on Windows. Select

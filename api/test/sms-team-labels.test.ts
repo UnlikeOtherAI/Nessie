@@ -6,7 +6,7 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 
-import { readSmsTeamLabels } from '../src/services/sms-team-labels.js'
+import { readSmsTeamLabels } from '../src/services/comms/sms-team-labels.js'
 
 const externalOrgId = 'uoa-sms-org'
 const identity: UoaSessionIdentity = {
@@ -86,5 +86,15 @@ test('SMS refuses mismatched, missing, and denied UOA team bindings without loca
         headers: { 'content-type': 'application/json' } })
     })), [])
     assert.equal(calls, 1)
+  })
+})
+
+test('SMS omits a bound team label when UOA is unavailable without using its stored name', async () => {
+  await withEnvironment(async () => {
+    const result = await readSmsTeamLabels(externalOrgId, [
+      { id: 'local-team-id', externalOrgId, externalTeamId: 'uoa-selected-team', name: 'Old copied label' },
+    ], identity, rosterDeps(async () => new Response('unavailable', { status: 503 })))
+
+    assert.deepEqual(result, [])
   })
 })
