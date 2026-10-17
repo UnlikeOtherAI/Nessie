@@ -1,0 +1,38 @@
+import { WEBSITE_CHAT_FIXED_LIMITS } from '@nessie/schemas'
+
+import type { RateLimitDecision, RateLimiter } from '../../rate-limit.js'
+import { canonicalizeIpIdentity } from '../../rate-limit-identity.js'
+
+/*
+ * The website chat's fixed limits (`WEBSITE_CHAT_FIXED_LIMITS`; api.md →
+ * "Public routes"). They are not settings, so they are not in the API's
+ * configurable rate-limit table: they are the product's own bounds, counted in
+ * the same shared store every replica uses. Each is keyed by structural facts
+ * only — a conversation id, a widget and a client address — never by what a
+ * visitor wrote. The 3-open-conversations bound is not a rate: intake counts
+ * it under the stream's lock.
+ */
+
+export const WEBSITE_CHAT_LIMIT_BUCKETS = {
+  visitorMessages: 'website_chat.visitor_message.conversation',
+  conversationStarts: 'website_chat.conversation_start.ip',
+} as const
+
+const VISITOR_MESSAGES = { max: WEBSITE_CHAT_FIXED_LIMITS.visitorMessagesPerMinute, windowMs: 60_000 }
+const CONVERSATION_STARTS = { max: WEBSITE_CHAT_FIXED_LIMITS.conversationsPerAddressPerHour, windowMs: 3_600_000 }
+
+type Limiter = Pick<RateLimiter, 'check'>
+
+/** One more visitor message in a conversation: 10 a minute. */
+export const countVisitorMessage = (limiter: Limiter, conversationId: string): Promise<RateLimitDecision> =>
+  limiter.check(WEBSITE_CHAT_LIMIT_BUCKETS.visitorMessages, VISITOR_MESSAGES, `conversation:${conversationId}`)
+
+/** One more conversation started on a widget from one client address (an IPv6 /64): 20 an hour. */
+export const countConversationStart = (
+  limiter: Limiter,
+  input: { endpointId: string; ip: string },
+): Promise<RateLimitDecision> => limiter.check(
+  WEBSITE_CHAT_LIMIT_BUCKETS.conversationStarts,
+  CONVERSATION_STARTS,
+  `widget:${input.endpointId}:ip:${canonicalizeIpIdentity(input.ip)}`,
+)
