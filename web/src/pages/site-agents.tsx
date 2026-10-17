@@ -27,10 +27,11 @@ export const SiteAgentsPage = () => (
 
     <h2>Two weeks to try each site</h2>
     <p>
-      Each eligible site has one 14-day trial. Cancelling and installing the same site
-      again does not start another trial. After the trial, each installation costs
-      <strong> €29.99, £29.99 or US$34.99 per agent per month</strong>, plus inference
-      usage. A second site installation adds a second agent and monthly charge.
+      Each eligible site has one 14-day trial of the agent fee. Inference is charged
+      separately from the first use, including during the trial. Cancelling and
+      installing the same site again does not start another trial. After the trial,
+      each installation costs <strong>€29.99, £29.99 or US$34.99 per agent per month</strong>,
+      plus inference usage. A second site installation adds a second agent and monthly charge.
     </p>
     <p>
       The first paid period is prorated to your team&rsquo;s monthly invoice date. The
