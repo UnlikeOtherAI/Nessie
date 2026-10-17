@@ -174,3 +174,15 @@ export const thoughtWithinReach = (
   && lineage.audienceId !== null
   && reach.audienceTypes.some((audienceType, index) =>
     audienceType === lineage.audienceType && reach.audienceIds[index] === lineage.audienceId)
+
+/** Require live reach to both the filed audience and every source conversation. */
+export const thoughtLineageWithinReach = (
+  lineage: ThoughtDisclosureLineage,
+  reach: Pick<AccessibleScopes, 'audienceIds' | 'audienceTypes'>,
+  ownerUserId?: string | null,
+): boolean => {
+  if (!thoughtWithinReach(lineage, reach)) return false
+  if (ownerUserId && isOwnedOrphanMemoryLineage(lineage, ownerUserId)) return true
+  return lineage.sources.every((source) => reach.audienceTypes.some((audienceType, index) =>
+    audienceType === 'channel' && reach.audienceIds[index] === source.sourceChannelId))
+}

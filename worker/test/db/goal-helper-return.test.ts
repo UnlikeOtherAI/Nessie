@@ -3,12 +3,30 @@ import { randomUUID } from 'node:crypto'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispatch.js'
-import { catalogTurn, startOneOnOneHarness } from './one-on-one-run-fixture.js'
+import { catalogTurn, startOneOnOneHarness, type OneOnOneRoom } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
+
+runDatabaseTest('the one-on-one harness closes after room seeding fails', async (t) => {
+  const h = await startOneOnOneHarness()
+  try {
+    await assert.rejects(h.seedRoom(t, Number.POSITIVE_INFINITY), /Invalid array length/u)
+  } finally {
+    t.after(h.close)
+  }
+  t.after(() => assert.equal(h.isClosed(), true))
+})
 
 runDatabaseTest('a real Goal turn with two helpers returns once without manufacturing a parent checkpoint', async t => {
   const h = await startOneOnOneHarness()
-  const room = await h.seedRoom(t)
+  let room: OneOnOneRoom
+  try {
+    room = await h.seedRoom(t)
+  } catch (error) {
+    // seedRoom registers its database cleanup before creating related rows.
+    // Register process teardown after that cleanup even when seeding rejects.
+    t.after(() => h.close())
+    throw error
+  }
   t.after(() => h.close())
   const started = await h.startRun(room, 'Create a Goal and verify the supplied labels with two helpers.')
   const suspension = { reason: 'helper', detail: 'Await both label checks.', dependencyId: '' }
@@ -52,7 +70,9 @@ runDatabaseTest('a real Goal turn with two helpers returns once without manufact
       } }] },
       { text: 'Verified the supplied label.' },
     ])
-    await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
+    await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), {
+      attempt: 1, maxAttempts: 3,
+    })
     assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: helper.targetRunId } })).status, 'completed')
   }
   await Promise.all([sweepAgentDelegations(h.prisma), sweepAgentDelegations(h.prisma),
