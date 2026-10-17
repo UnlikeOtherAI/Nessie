@@ -1,5 +1,5 @@
 import {
-  createReadQueryCache, purgeAllReadCacheKeys, purgeLegacyReadCacheKeys, READ_CACHE_KEY,
+  createReadQueryCache, purgeAllReadCacheKeys, purgeLegacyReadCacheKeys, purgeLegacyReadSnapshots, READ_CACHE_KEY,
 } from '../lib/read-query-cache'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { createAdminQueryClient } from './QueryProvider'
