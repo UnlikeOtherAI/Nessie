@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseLinearBoardConfig } from '@nessie/schemas'
-import { resolveProjectAccess, type ProjectViewer } from './project-structure.js'
+import { resolveProjectAccess } from './project-access.js'
+import type { ProjectViewer } from './project-structure.js'
 
 /** Read grants include public projects; modifier membership must never stand in for this decision. */
 export const linearReadableProjectIds = async (

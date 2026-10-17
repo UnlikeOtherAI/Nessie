@@ -27,7 +27,8 @@ import {
   tenantSourceProjectIds,
 } from './board-source-identity.js'
 import type { DomainBackendTeamPeopleDeps } from './domain-backend-team-people.js'
-import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
+import { listAccessibleProjectIds } from './project-access.js'
+import type { ProjectViewer } from './project-structure.js'
 import { lockSourceMappings, managedStateMappingChanged } from './board-source-mapping-authority.js'
 import { isUoaDeploymentConfigured } from '@nessie/runtime'
 import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
