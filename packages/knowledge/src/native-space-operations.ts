@@ -202,14 +202,22 @@ export const updateSpace = async (
   const space = await prisma.$transaction(async (tx) => {
     const existing = await tx.knowledgeSpace.findFirst({
       where: { id: spaceId, organizationId, deletedAt: null },
-      select: { id: true },
+      select: { id: true, project: { select: { teamId: true, teams: { select: { id: true }, take: 2 } } } },
     })
     if (!existing) return null
+    const teamId = input.visibility === 'team'
+      ? existing.project.teamId
+        ?? (existing.project.teams.length === 1 ? existing.project.teams[0]?.id : undefined)
+      : undefined
+    if (input.visibility === 'team' && !teamId) {
+      throw new KnowledgeConflictError('A team-visible space must belong to a team')
+    }
     const data = {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
       ...(input.metadata !== undefined ? { metadata: input.metadata as Prisma.InputJsonValue } : {}),
       ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
+      ...(input.visibility === 'team' ? { teamId } : {}),
       ...(input.writeRestricted !== undefined ? { writeRestricted: input.writeRestricted } : {}),
       ...(input.sensitivityTier !== undefined ? { sensitivityTier: input.sensitivityTier } : {}),
     }

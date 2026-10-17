@@ -10,6 +10,7 @@ import {
   createAgentRecord,
   setCommsEndpointAgentAccess,
   SUPPORT_AGENT_NAME,
+  WEBSITE_SUPPORT_AGENT_NAME,
   SUPPORT_AGENT_ROLE,
   SUPPORT_AGENT_TILE_COLOR,
   SUPPORT_PROMPT,
@@ -96,9 +97,14 @@ const resolveSupportAgent = (
   if (reusable) {
     agent = reusable
   } else {
+    const existingSupport = await tx.agent.findFirst({ where: {
+      organizationId, teamId: endpoint.teamId,
+      name: { equals: SUPPORT_AGENT_NAME, mode: 'insensitive' }, deletedAt: null,
+    }, select: { id: true } })
+    const name = existingSupport ? WEBSITE_SUPPORT_AGENT_NAME : SUPPORT_AGENT_NAME
     try {
       agent = await createAgentRecord(tx, {
-        name: SUPPORT_AGENT_NAME,
+        name,
         role: SUPPORT_AGENT_ROLE,
         systemPrompt: SUPPORT_PROMPT,
         toolPolicy: supportAgentToolPolicy(),
@@ -112,7 +118,7 @@ const resolveSupportAgent = (
     } catch (error) {
       if (error instanceof AgentManagementError && error.code === AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT) {
         throw new WebsiteChatError(409, 'AGENT_NAME_CONFLICT',
-          'This team already has an agent named Support. Add it under Who answers instead.')
+          `This team already has a ${name} agent. Choose an agent under Who answers.`)
       }
       throw error
     }
