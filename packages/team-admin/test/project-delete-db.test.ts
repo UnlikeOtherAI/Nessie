@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 import { createProjectForUser, deleteProject } from '../src/index.js'
 
@@ -22,6 +23,7 @@ type Seed = {
   organizationId: string
   otherOrganizationId: string
   projectId: string
+  teamId: string
   userId: string
 }
 
@@ -48,6 +50,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.teamMember.create({
     data: { role: 'owner', teamId: team.id, userId: user.id },
   })
+  await createLocalPrincipals(prisma, organization.id, [user.id])
   const project = await createProjectForUser(prisma, {
     name: `Deletable ${suffix}`,
     organizationId: organization.id,
@@ -59,6 +62,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: organization.id,
     otherOrganizationId: otherOrganization.id,
     projectId: project.id,
+    teamId: team.id,
     userId: user.id,
   }
 }
@@ -85,14 +89,17 @@ const withSeed = async (
   }
 }
 
-const addTeam = (prisma: PrismaClient, sown: Seed, externalTeamId?: string) =>
-  prisma.team.create({
-    data: {
-      name: 'Team',
-      projectId: sown.projectId,
-      ...(externalTeamId ? { externalTeamId } : {}),
-    },
-  })
+const createBoundTeamProject = async (prisma: PrismaClient) => {
+  const externalOrgId = `uoa-org-${randomUUID()}`
+  const externalTeamId = `uoa-team-${randomUUID()}`
+  const organization = await prisma.organization.create({ data: { externalOrgId, name: null } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
+  const team = await prisma.team.create({ data: {
+    externalOrgId, externalTeamId, name: null, projectId: project.id,
+  } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  return { organization, project, team }
+}
 
 runDatabaseTest('a project is soft-deleted: kept, stamped, and not deleted twice', async () => {
   await withSeed(async (prisma, sown) => {
@@ -130,7 +137,6 @@ runDatabaseTest('a project in another organisation is not found', async () => {
 
 runDatabaseTest('channels no longer refuse: they are soft-deleted with the project', async () => {
   await withSeed(async (prisma, sown) => {
-    const team = await addTeam(prisma, sown)
     // Not `general`: the project already started with its own #general.
     const channel = await prisma.channel.create({
       data: {
@@ -138,7 +144,7 @@ runDatabaseTest('channels no longer refuse: they are soft-deleted with the proje
         slug: 'launch',
         organizationId: sown.organizationId,
         projectId: sown.projectId,
-        teamId: team.id,
+        teamId: sown.teamId,
       },
     })
     await prisma.thread.create({ data: { channelId: channel.id, title: 'General' } })
@@ -208,65 +214,53 @@ runDatabaseTest('an executor refuses with a 409-shaped refusal, not a P2003 cras
 
 runDatabaseTest('a UOA-bound team refuses; an unbound one does not', async () => {
   await withSeed(async (prisma, sown) => {
-    const bound = await addTeam(prisma, sown, `uoa-${randomUUID()}`)
-
-    const blocked = await deleteProject(prisma, {
-      organizationId: sown.organizationId,
-      projectId: sown.projectId,
-    })
-    assert.equal(blocked.kind, 'blocked')
-    assert.deepEqual(
-      blocked.kind === 'blocked' ? blocked.blocks.map((block) => block.code) : [],
-      ['PROJECT_HAS_EXTERNAL_TEAMS'],
-    )
-    // The local half of a UOA-owned object is still there.
-    assert.equal(await prisma.team.count({ where: { id: bound.id } }), 1)
-
-    // A team Nessie owns outright is not a reason to refuse: it is hidden with
-    // the project, which is the only thing it exists inside.
-    await prisma.team.update({
-      where: { id: bound.id },
-      data: { externalTeamId: null },
-    })
-    const deleted = await deleteProject(prisma, {
-      organizationId: sown.organizationId,
-      projectId: sown.projectId,
-    })
-    assert.deepEqual(deleted, { kind: 'deleted' })
-    // Soft: the team row is kept with the project for a restore.
-    assert.equal(await prisma.team.count({ where: { id: bound.id } }), 1)
+    const bound = await createBoundTeamProject(prisma)
+    try {
+      const blocked = await deleteProject(prisma, {
+        organizationId: bound.organization.id,
+        projectId: bound.project.id,
+      })
+      assert.equal(blocked.kind, 'blocked')
+      assert.deepEqual(
+        blocked.kind === 'blocked' ? blocked.blocks.map((block) => block.code) : [],
+        ['PROJECT_HAS_EXTERNAL_TEAMS'],
+      )
+      assert.equal(await prisma.team.count({ where: { id: bound.team.id } }), 1)
+      const deleted = await deleteProject(prisma, {
+        organizationId: sown.organizationId,
+        projectId: sown.projectId,
+      })
+      assert.deepEqual(deleted, { kind: 'deleted' })
+    } finally {
+      await prisma.organization.delete({ where: { id: bound.organization.id } })
+    }
   })
 })
 
 runDatabaseTest('every blocking family is reported at once', async () => {
   await withSeed(async (prisma, sown) => {
-    const team = await addTeam(prisma, sown, `uoa-${randomUUID()}`)
-    await prisma.channel.create({
-      data: {
-        label: 'launch',
-        slug: 'launch',
-        organizationId: sown.organizationId,
-        projectId: sown.projectId,
-        teamId: team.id,
-      },
-    })
-    await prisma.knowledgeSpace.create({
-      data: {
-        name: 'Handbook',
-        createdBy: sown.userId,
-        organizationId: sown.organizationId,
-        projectId: sown.projectId,
-      },
-    })
+    const bound = await createBoundTeamProject(prisma)
+    try {
+      await prisma.knowledgeSpace.create({
+        data: {
+          name: 'Handbook',
+          createdBy: sown.userId,
+          organizationId: bound.organization.id,
+          projectId: bound.project.id,
+        },
+      })
 
-    const result = await deleteProject(prisma, {
-      organizationId: sown.organizationId,
-      projectId: sown.projectId,
-    })
-    assert.equal(result.kind, 'blocked')
-    assert.deepEqual(
-      result.kind === 'blocked' ? result.blocks.map((block) => block.code) : [],
-      ['PROJECT_HAS_KNOWLEDGE', 'PROJECT_HAS_EXTERNAL_TEAMS'],
-    )
+      const result = await deleteProject(prisma, {
+        organizationId: bound.organization.id,
+        projectId: bound.project.id,
+      })
+      assert.equal(result.kind, 'blocked')
+      assert.deepEqual(
+        result.kind === 'blocked' ? result.blocks.map((block) => block.code) : [],
+        ['PROJECT_HAS_KNOWLEDGE', 'PROJECT_HAS_EXTERNAL_TEAMS'],
+      )
+    } finally {
+      await prisma.organization.delete({ where: { id: bound.organization.id } })
+    }
   })
 })

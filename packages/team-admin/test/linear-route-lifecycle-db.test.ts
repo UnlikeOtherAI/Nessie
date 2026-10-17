@@ -10,7 +10,7 @@ import { lockTicketColumn, lockTicketForWork, ticketInWorkFlow } from '../src/ti
 import { resolveProjectTaskDetailPlacement } from '../src/board-placement.js'
 import { refreshLinearSourceSchema } from '../src/linear-source-schema.js'
 import { LinearSourceContentionError } from '../src/linear-source-retry.js'
-import { putBoardSourceMappings } from '../src/board-source-structure.js'
+import { putBoardSourceMappings } from '../src/board-source-mapping-writes.js'
 import { parseStateMapping } from '../src/board-source-apply.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

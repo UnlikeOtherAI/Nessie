@@ -24,7 +24,8 @@ import {
   type TriggerMachineAccessView,
 } from '@nessie/schemas'
 
-import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
+import { isProjectAccessibleToUser } from './project-access.js'
+import { projectOwningTeamId } from './project-structure.js'
 import { agentTriggerScopeWhere } from './trigger-lifecycle.js'
 import { ticketWorkThreadTitle } from './ticket-work-thread.js'
 

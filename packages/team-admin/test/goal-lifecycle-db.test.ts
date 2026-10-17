@@ -10,6 +10,7 @@ import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedArchivedGoal
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { activateTicketGoal } from '../src/goal-ticket.js'
 import { initialGoalBudget, reserveGoalInference, settleGoalInference } from '../src/goal-budget.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -21,6 +22,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `goal-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `goal-${randomUUID()}@example.test`, displayName: 'Goal owner' } })
+  await createLocalPrincipals(prisma, organization.id, [user.id])
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Goal project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Goal team' } })

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { PaginationParamsSchema } from './api.js'
 import { ImplementedExecutorOperationKeySchema } from './executor.js'
-import { AgentVisibilitySchema } from './team-records.js'
+import { AgentVisibilitySchema } from './agent-records.js'
 
 export const ExecutorAgentAccessListQuerySchema = PaginationParamsSchema.extend({
   q: z.string().trim().max(200).optional(),

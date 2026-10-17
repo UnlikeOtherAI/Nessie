@@ -403,6 +403,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 Run Stop/Pause cancel dispatched executor commands through signed control checks;
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
+The executor cancellation gate also checks the selected-team binding rechecks
+on command delivery, including stopped and pending session refusals.
 
 ## Agents, conversations and boards
 

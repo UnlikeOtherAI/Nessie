@@ -36,8 +36,6 @@ import {
   ExecutorRecordSchema,
   ExecutorRunBindBodySchema,
   ExecutorRunBindSchema,
-  ExecutorRunLaunchBodySchema,
-  ExecutorRunLaunchSchema,
   ExecutorWorkspaceReviewRecordSchema,
   PendingExecutorEnrollmentSchema,
   PrepareExecutorAccessChangeBodySchema,
@@ -46,10 +44,6 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { launchExecutorRun } from '../services/executor-run-launch.js'
-import { UoaBillingError } from '../services/uoa-billing-client.js'
-import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
-import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
 import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
@@ -64,6 +58,7 @@ import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './execu
 import { registerExecutorPairingCodeRoutes } from './executor-pairing-codes.js'
 import { registerExecutorManagementReadRoutes } from './executor-management-reads.js'
 import { registerExecutorWorkspacePromotionRoutes } from './executor-workspace-promotions.js'
+import { registerExecutorRunLaunchRoute } from './executor-run-launch.js'
 import { registerExecutorSsoVerificationRoutes } from './executor-sso-verification.js'
 import { executorSsoVerificationAvailable } from '../services/executor-sso-verification.js'
 import type { RouteDeps } from './types.js'
@@ -88,14 +83,12 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   registerExecutorLeaseRoutes(app, deps)
   registerExecutorCodingSessionRoutes(app, deps)
   registerExecutorSessionViewRoutes(app, deps)
+  registerExecutorRunLaunchRoute(app, deps)
   const {
-    buildChannelRealtimeScopes,
     config,
     prisma,
     rateLimiter,
-    realtimeHub,
     requireActorContext,
-    requireUserActor,
   } = deps
 
   app.get('/api/executors', async (request, reply) => {
@@ -209,92 +202,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         operationKey: binding.operationKey,
         runId: binding.runId,
       }))
-    } catch (error) {
-      if (sendExecutorError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  /**
-   * Human-directed launch: select an opaque availability choice before a run
-   * exists, then create and bind the exact run in one transaction. This is
-   * deliberately distinct from asynchronous ordinary-message orchestration.
-   */
-  app.post('/api/threads/:threadId/executor-runs', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireUserActor(actorContext, reply)) return reply
-    const body = parseInput(ExecutorRunLaunchBodySchema, request.body, reply)
-    if (!body) return reply
-    if (body.creditBudgetIntent) {
-      try {
-        await assertRunCreditBudgetAuthorizer(prisma, actorContext)
-      } catch (error) {
-        if (error instanceof UoaBillingError) {
-          sendApiError(reply, error.statusCode, error.code, error.message)
-          return reply
-        }
-        throw error
-      }
-    }
-    const { threadId } = request.params as { threadId: string }
-    try {
-      const launched = await launchExecutorRun(prisma, actorContext, { ...body, threadId })
-      if (launched.kind === 'thread_not_found') {
-        sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-        return reply
-      }
-      if (launched.kind === 'agent_unavailable') {
-        sendApiError(reply, 404, 'EXECUTOR_AGENT_UNAVAILABLE', 'The selected agent is unavailable in this channel')
-        return reply
-      }
-      if (launched.kind === 'thread_busy') {
-        sendApiError(reply, 409, 'RUN_THREAD_BUSY', 'That agent already has active work in this thread')
-        return reply
-      }
-      // The channel's visibility decides whether this announcement can use
-      // broad activity lanes, so it is read rather than inferred from the run.
-      const launchChannel = await prisma.channel.findUnique({
-        select: { systemChannelType: true, visibility: true },
-        where: { id: launched.channelId },
-      })
-      await publishMessageNew({ buildChannelRealtimeScopes, realtimeHub }, {
-        channel: {
-          id: launched.channelId,
-          organizationId: actorContext.tenant.organizationId,
-          systemChannelType: launchChannel?.systemChannelType,
-          visibility: launchChannel?.visibility,
-        },
-        message: {
-          content: launched.message.content,
-          id: launched.message.id,
-          role: launched.message.role,
-          userId: actorContext.actor.actorId,
-        },
-        threadId: launched.message.threadId,
-      })
-      await emitAuditEvent(prisma, {
-        action: 'executor.run.launched',
-        actorContext,
-        metadata: {
-          agentId: launched.agentId,
-          bindingIds: launched.bindings.map((binding) => binding.bindingId),
-          operationKeys: launched.bindings.map((binding) => binding.operationKey),
-          runId: launched.runId,
-        },
-        outcome: 'success',
-        resourceId: launched.runId,
-        resourceType: 'executor_run',
-      })
-      // The launcher's own composer shows the lease it just opened (and drops
-      // any it replaced) without waiting for a refetch.
-      if (launched.lease) await notifyExecutorLeaseChanges(deps, request.log, [launched.lease])
-      return reply.code(201).send(createApiResponse(ExecutorRunLaunchSchema.parse({
-        bindings: launched.bindings,
-        messageId: launched.message.id,
-        runId: launched.runId,
-        taskId: launched.taskId,
-      })))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
       throw error
