@@ -87,5 +87,13 @@ The public page render check is `node web/e2e/site-agents/capture.mjs`, with
 `SITE_AGENTS_WEB_SCREENSHOTS` outside the worktree and the web dev server
 running at `SITE_AGENTS_WEB_URL` (default `http://127.0.0.1:5173/site-agents`).
 
+On 17 October 2026, the isolated Maxis test database applied all 627 migrations,
+and the focused `test:site-agents` Turbo gate passed its real database lifecycle
+case and channel-binding refusal. Headless Chrome captured and visually checked
+the public page at 1280 px and 390 px with explicit trial-inference copy. The
+Admin screenshots and create/edit/delete fixture were also checked at those
+widths earlier in this worktree. These are fixture results, not a live customer
+installation or UOA billing proof.
+
 Do not represent the draft path as a working site connection or begin billing
 until the above contracts and their independent tests pass.
