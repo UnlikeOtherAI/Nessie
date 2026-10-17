@@ -400,7 +400,7 @@
     },
     "test:website-chat-admin": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "TZ"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
     "test:comms-start": {
@@ -410,7 +410,7 @@
     },
     "test:website-chat-public": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "TZ"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
     "build": {
