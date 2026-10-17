@@ -22,7 +22,7 @@ import { registerCommsNewsletterRoutes } from '../src/routes/comms/newsletter.js
 import type { NewsletterRouteOptions } from '../src/routes/comms/newsletter-context.js'
 import { registerNewsletterPublicRoutes } from '../src/routes/newsletter-public.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'
+import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm, UOA_IDENTITY } from './comms-contacts-fixture.js'
 
 /**
  * The newsletter suites' world (docs/standards/newsletter.md), on the
@@ -75,7 +75,10 @@ export const email = (
   root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
 })
 
-export const newsletterWorld = async (t: test.TestContext) => {
+export const newsletterWorld = async (
+  t: test.TestContext,
+  options: Pick<NewsletterRouteOptions, 'readTeamPeople' | 'readTeamName'> = {},
+) => {
   const prisma = new PrismaClient()
   const seed = await seedContacts(prisma)
   const crm = stubCrm()
@@ -120,6 +123,7 @@ export const newsletterWorld = async (t: test.TestContext) => {
       delivered.push({ connectionId: connection.id, email: message })
     },
     fetchTeamLogo: async () => world.logo,
+    ...options,
     resolveProvider: async () => crm.provider,
   })
   registerNewsletterPublicRoutes(app, deps)
@@ -163,7 +167,10 @@ export const newsletterWorld = async (t: test.TestContext) => {
       for (const [index, providerRecordId] of recordIds.entries()) {
         clock += 1000
         await prisma.commsContactListMember.create({
-          data: { listId, authorityId, providerRecordId, addedAt: from ? new Date(from.getTime() + index) : new Date(clock) },
+          data: {
+            listId, authorityId, providerRecordId,
+            addedAt: from ? new Date(from.getTime() + index) : new Date(clock),
+          },
         })
       }
     },
@@ -237,7 +244,9 @@ export const newsletterWorld = async (t: test.TestContext) => {
   return {
     ...helpers,
     app,
-    as: (userId: string) => { current = actorFor(seed.organizationId, userId) },
+    as: (userId: string, uoaIdentity?: typeof UOA_IDENTITY) => {
+      current = actorFor(seed.organizationId, userId, uoaIdentity)
+    },
     authority,
     blobs: storage.blobs,
     crm,

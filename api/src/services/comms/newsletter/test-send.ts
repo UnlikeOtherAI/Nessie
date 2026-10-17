@@ -24,6 +24,8 @@ import {
   requireNewsletterTestable,
   type MailboxConnectionRow,
   type NewsletterScope,
+  type LiveTeamPeopleInput,
+  type LiveTeamPersonWithName,
   listLiveTeamPeopleWithNames,
 } from '@nessie/team-admin'
 
@@ -62,11 +64,11 @@ export type NewsletterTestDeps = NewsletterSendContextDeps & {
 }
 
 export const newsletterTestRecipientAddress = async (
-  deps: Pick<NewsletterTestDeps, 'prisma' | 'readTeamPeople'>,
+  readTeamPeople: (input: LiveTeamPeopleInput) => Promise<LiveTeamPersonWithName[]>,
   actor: AuthorizedActionContext,
   scope: NewsletterScope,
 ): Promise<string | null> => {
-  const people = await (deps.readTeamPeople ?? listLiveTeamPeopleWithNames)(deps.prisma, {
+  const people = await readTeamPeople({
     organizationId: scope.organizationId,
     teamId: scope.teamId,
     userId: scope.userId,
@@ -85,7 +87,9 @@ export const sendNewsletterTest = async (
   const campaign = await loadNewsletterCampaign(prisma, scope, input.campaignId)
   const sender = await requireNewsletterTestable(prisma, scope, campaign)
   // A test goes only to the requester's address from this team's current authority.
-  const to = await newsletterTestRecipientAddress(deps, actor, scope)
+  const to = await newsletterTestRecipientAddress(
+    (input) => (deps.readTeamPeople ?? listLiveTeamPeopleWithNames)(prisma, input), actor, scope,
+  )
   if (!to) throw new NewsletterError('NEWSLETTER_TEST_NO_ADDRESS', 'Your account has no email address to send a test to')
 
   const sendContext = await buildNewsletterSendContext(deps, actor, scope, {

@@ -244,7 +244,11 @@ export const loadContactSummaries = async (
   const openCounts = new Map(await Promise.all(ids.map(async (id) => [id, await deps.prisma.commsConversation.count({
     where: commsConversationWhere(scope, { state: 'open', contact: id }),
   })] as const)))
-  const peopleByTeam = new Map(await Promise.all([...new Set(contacts.map((contact) => contact.teamId))]
+  const linkedTeamIds = new Set(contacts.flatMap((contact) => {
+    const linked = records.get(contact.id)
+    return linked?.link.linkedByUserId && linked.read.status === 'ready' ? [contact.teamId] : []
+  }))
+  const peopleByTeam = new Map(await Promise.all([...linkedTeamIds]
     .map(async (teamId) => [teamId, await loadContactLinkerNames(deps, actor, teamId)] as const)))
   const summaries = new Map<string, CommsContactSummary>()
   for (const contact of contacts) {

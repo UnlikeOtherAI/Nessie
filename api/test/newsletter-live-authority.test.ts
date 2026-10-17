@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
 import {
   UoaRosterIdentityError,
   UoaRosterUnavailableError,
   type LiveTeamPeopleInput,
-  type LiveTeamPeoplePrisma,
   type LiveTeamPersonWithName,
 } from '@nessie/team-admin'
 
@@ -14,11 +12,7 @@ import { newsletterTestRecipientAddress } from '../src/services/comms/newsletter
 import { resolveNewsletterTeamLabel } from '../src/services/comms/newsletter/send-context.js'
 import { actorFor, UOA_IDENTITY } from './comms-contacts-fixture.js'
 
-const databaseTest = process.env.DATABASE_URL ? test : test.skip
-
-databaseTest('newsletter test sends only to the request actor current team email', async (t) => {
-  const prisma = new PrismaClient()
-  t.after(() => prisma.$disconnect())
+test('newsletter test address comes only from the request actor current team people', async () => {
   const organizationId = 'newsletter-org-local'
   const teamId = 'newsletter-team-local'
   const userId = 'newsletter-actor'
@@ -31,22 +25,22 @@ databaseTest('newsletter test sends only to the request actor current team email
   const other: LiveTeamPersonWithName = {
     ...person, userId: 'another-user', email: 'other@example.test',
   }
-  const readTeamPeople = async (_client: LiveTeamPeoplePrisma, input: LiveTeamPeopleInput) => {
+  const readTeamPeople = async (input: LiveTeamPeopleInput) => {
     reads.push(input)
     return [person, other]
   }
   const recipient = await newsletterTestRecipientAddress(
-    { prisma, readTeamPeople }, actor, { organizationId, teamId, userId },
+    readTeamPeople, actor, { organizationId, teamId, userId },
   )
 
   assert.equal(recipient, 'person@example.test')
   assert.deepEqual(reads, [{ organizationId, teamId, userId, uoaIdentity: UOA_IDENTITY }])
-  await assert.rejects(newsletterTestRecipientAddress({
-    prisma, readTeamPeople: async () => { throw new UoaRosterUnavailableError('temporary outage') },
+  await assert.rejects(newsletterTestRecipientAddress(async () => {
+    throw new UoaRosterUnavailableError('temporary outage')
   }, actor, { organizationId, teamId, userId }), UoaRosterUnavailableError)
-  assert.equal(await newsletterTestRecipientAddress({
-    prisma, readTeamPeople: async () => [other],
-  }, actor, { organizationId, teamId, userId }), null)
+  assert.equal(await newsletterTestRecipientAddress(async () => [other], actor, {
+    organizationId, teamId, userId,
+  }), null)
 })
 
 test('newsletter bound footer uses only the selected UOA team label', async () => {
@@ -58,14 +52,15 @@ test('newsletter bound footer uses only the selected UOA team label', async () =
     project: { organization: { externalOrgId: UOA_IDENTITY.organizationId } },
   }
   const reads: unknown[] = []
-  const label = await resolveNewsletterTeamLabel(team, actor, async (binding) => {
-    reads.push(binding)
+  const label = await resolveNewsletterTeamLabel(team, actor, async (binding, identity) => {
+    reads.push({ binding, identity })
     return 'Live team label'
   })
 
   assert.equal(label, 'Live team label')
   assert.deepEqual(reads, [{
-    externalOrgId: UOA_IDENTITY.organizationId, externalTeamId: UOA_IDENTITY.teamId,
+    binding: { externalOrgId: UOA_IDENTITY.organizationId, externalTeamId: UOA_IDENTITY.teamId },
+    identity: UOA_IDENTITY,
   }])
   await assert.rejects(resolveNewsletterTeamLabel(team, actorFor('local-org', 'actor'), async () => {
     throw new Error('The wrong team must not trigger a lookup')

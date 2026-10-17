@@ -88,7 +88,7 @@ export const CommsMetaConnectSessionSchema = z.object({
     facebook: CommsMetaConnectAccountSchema,
     instagram: CommsMetaConnectAccountSchema.extend({ username: z.string() }).nullable(),
   })),
-  teams: z.array(z.object({ id: z.string().uuid(), name: z.string() })),
+  teams: z.array(z.object({ id: z.string().uuid(), name: z.string().nullable() })),
 })
 export type CommsMetaConnectSession = z.infer<typeof CommsMetaConnectSessionSchema>
 

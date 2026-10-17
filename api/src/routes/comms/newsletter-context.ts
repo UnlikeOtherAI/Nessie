@@ -10,7 +10,7 @@ import { createContactServiceDeps, type ContactServiceDeps } from '../../service
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import type { NewsletterAudienceLimits } from '../../services/comms/newsletter/audience.js'
-import type { NewsletterTeamLogo } from '../../services/comms/newsletter/send-context.js'
+import type { NewsletterTeamLogo, NewsletterSendContextDeps } from '../../services/comms/newsletter/send-context.js'
 import {
   createNewsletterMailboxDeliver,
   type NewsletterMailboxDeliver,
@@ -46,6 +46,9 @@ export type NewsletterRouteOptions = {
   deliver?: NewsletterMailboxDeliver
   /** Tests answer for UOA here. */
   fetchTeamLogo?: (actor: AuthorizedActionContext) => Promise<NewsletterTeamLogo | null>
+  /** Tests provide the current exact-team UOA people and team-name reads. */
+  readTeamPeople?: NewsletterTestDeps['readTeamPeople']
+  readTeamName?: NewsletterSendContextDeps['readTeamName']
   /** Tests put a stub CRM here. */
   resolveProvider?: typeof resolveCustomerProvider
 }
@@ -134,6 +137,8 @@ export const createNewsletterRouteContext = (
       }),
       fileService: deps.fileService,
       prisma,
+      ...(options.readTeamPeople ? { readTeamPeople: options.readTeamPeople } : {}),
+      ...(options.readTeamName ? { readTeamName: options.readTeamName } : {}),
     },
   }
 }

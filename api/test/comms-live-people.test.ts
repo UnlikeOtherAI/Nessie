@@ -4,8 +4,8 @@ import test from 'node:test'
 import { UoaRosterUnavailableError, type LiveTeamPersonWithName } from '@nessie/team-admin'
 
 import { loadCommsTeamPeople } from '../src/services/comms/live-people.js'
-import { loadContactLinkerNames } from '../src/services/comms/contacts/read.js'
-import { actor, withFixture } from './comms-fixture.js'
+import { contactRecordLinkView, loadContactLinkerNames, loadContactRecords } from '../src/services/comms/contacts/read.js'
+import { actor, crmRecord, withFixture } from './comms-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -46,6 +46,36 @@ databaseTest('Clients human labels use the current exact-team roster and propaga
         return [person]
       } }, currentActor, fixture.teamId)
     assert.equal(linkerNames.get(fixture.outsiderId), 'Current UOA name')
+
+    const contact = await fixture.prisma.commsContact.create({ data: {
+      organizationId: fixture.organizationId, teamId: fixture.teamId,
+    } })
+    const authority = await fixture.prisma.commsCrmAuthority.create({ data: {
+      organizationId: fixture.organizationId, teamId: fixture.teamId,
+      provider: 'deepcrm', connectionRef: 'live-label-reader',
+    } })
+    await fixture.prisma.commsContactRecordLink.create({ data: {
+      contactId: contact.id, authorityId: authority.id, providerRecordId: 'live-record',
+      recordType: 'contacts', source: 'manual', linkedByUserId: fixture.memberId,
+    } })
+    const linkedRecords = await loadContactRecords({
+      prisma: fixture.prisma,
+      records: { read: async () => new Map([['live-record', {
+        status: 'ready' as const,
+        record: crmRecord('deepcrm', 'live-record', { displayName: 'CRM record' }),
+      }]]) },
+      readTeamPeople: async (_prisma, input) => {
+        assert.equal(input.teamId, fixture.teamId)
+        return [person]
+      },
+    }, currentActor, [contact.id])
+    const linked = linkedRecords.get(contact.id)
+    assert.ok(linked)
+    const view = contactRecordLinkView(linked, linkerNames)
+    assert.equal(view.status, 'ready')
+    if (view.status === 'ready') assert.deepEqual(view.linkedBy, {
+      userId: fixture.memberId, label: 'Current UOA name',
+    })
 
     await assert.rejects(
       loadContactLinkerNames({ prisma: fixture.prisma, readTeamPeople: async () => {

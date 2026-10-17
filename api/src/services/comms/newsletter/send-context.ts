@@ -74,7 +74,8 @@ export const resolveNewsletterTeamLabel = async (
     || identity?.organizationId !== externalOrgId || identity.teamId !== team.externalTeamId) {
     throw new UoaRosterIdentityError('A current UOA identity for this team is required to read its name.')
   }
-  return await readTeamName({ externalOrgId, externalTeamId: team.externalTeamId }) ?? ''
+  const binding = { externalOrgId, externalTeamId: team.externalTeamId }
+  return await readTeamName(binding, identity) ?? ''
 }
 
 const EXTENSIONS: Record<string, string> = {
