@@ -150,6 +150,20 @@ dbTest('a bound claim consumes current team authority after acquiring its pairin
       && error.code === 'SCOPE_ENTITLEMENT_DENIED')
     assert.equal(await prisma.executor.count({ where: { organizationId } }), beforeMismatch)
 
+    const expired = await start()
+    const expiredAuthority = await authorityFor()
+    await new Promise((resolve) => setTimeout(resolve, 1_050))
+    const beforeExpired = await prisma.executor.count({ where: { organizationId } })
+    const eventCountBeforeExpired = events.length
+    await assert.rejects(claimExecutorCodePairing(
+      prisma, secret, claimInput(expired.started), expiredAuthority, audit,
+    ), (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
+    assert.equal(await prisma.executor.count({ where: { organizationId } }), beforeExpired)
+    assert.equal(events.length, eventCountBeforeExpired)
+    assert.equal((await prisma.executorPairingCode.findUniqueOrThrow({
+      where: { id: expired.started.pairingId },
+    })).claimedAt, null)
+
     const delayed = await start()
     const staleAuthority = await authorityFor()
     let releaseLock!: () => void
