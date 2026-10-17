@@ -154,7 +154,12 @@ try {
         await inDialog(tab, screen.dialog)
         if (screen.tab) await tab.getByRole('dialog').getByRole('tab', { exact: true, name: screen.tab }).click()
       } else {
-        await see(tab, screen.headline, 120_000)
+        try {
+          await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
+        } catch (error) {
+          await shoot(tab, `${screen.name}-failed-${width}.png`, { fullPage: true })
+          throw error
+        }
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
     }
