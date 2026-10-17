@@ -390,7 +390,7 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
     await prisma.organizationMember.create({
       data: { organizationId: s.organization.id, userId: reader.id, role: 'member' },
     })
-    await prisma.teamMember.create({ data: { teamId: s.team.id, userId: reader.id } })
+    await prisma.teamMember.create({ data: { teamId: s.teamId, userId: reader.id } })
     const cancel = (reminderId: string) =>
       app.inject({ method: 'DELETE', url: `/api/tasks/${s.working.id}/work/reminders/${reminderId}` })
     try {
