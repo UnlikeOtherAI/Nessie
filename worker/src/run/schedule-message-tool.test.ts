@@ -54,7 +54,8 @@ test('every agent holds scheduling despite a disabled registry or ordinary per-a
       const tools = resolveAgentTools(new Set(), [...BUILTIN_TOOL_DEFINITIONS], policy, parent, kind)
       for (const id of ids) {
         assert.equal(tools.allowedIds.has(id), true, `${kind} ${parent} ${id}`)
-        assert.equal(authorizeToolCall(id, new Set(), [...BUILTIN_TOOL_DEFINITIONS], policy, parent, kind).allowed, true)
+        const decision = authorizeToolCall(id, new Set(), [...BUILTIN_TOOL_DEFINITIONS], policy, parent, kind)
+        assert.equal(decision.allowed, true)
       }
     }
   }

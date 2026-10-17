@@ -10,6 +10,7 @@ import { BasisScopeSchema, PrivateConversationSourceSchema } from '../run/execut
 
 const ScheduledMessageSchema = z.object({
   content: z.string().min(1),
+  onBehalfOfUserId: z.string().min(1).optional(),
   basis: z.array(BasisScopeSchema),
   privateSources: z.array(PrivateConversationSourceSchema),
 })
@@ -34,7 +35,8 @@ export const deliverScheduledMessage = async (
 ): Promise<void> => {
   const { trigger, message, organizationId } = input
   const created = await tx.message.create({
-    data: { id: input.deliveryId, agentId: trigger.agentId, content: message.content, role: 'assistant',
+    data: { id: input.deliveryId,
+      ...(message.onBehalfOfUserId ? { onBehalfOfUserId: message.onBehalfOfUserId } : {}), agentId: trigger.agentId, content: message.content, role: 'assistant',
       threadId: trigger.targetThreadId, metadata: { scheduledTriggerId: trigger.id } },
     select: { id: true },
   })
