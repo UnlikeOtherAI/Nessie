@@ -1,7 +1,9 @@
 # Realtime resource evaluation
 
-Two generic-gate cells have run; delivery/calls and selector acceptance remain
-pending. Actual source/failure receipts are below.
+At `85278a33dd`, all ten isolated resource cells, both real-database fixture
+cleanup controls, eleven selector cells and 22 actual plans passed. This is
+work-count/resource evidence, not final F25/F40 or latency acceptance. Sparse
+full-routing selection still has a measured scan-cost concern below.
 The immutable `938df74f4a`
 inbox/realtime/UI/type receipts remain in [the verification guide](realtime-performance.md).
 Those runs precede the main `69301bcc43` architecture integration. F25/F40 resource
@@ -14,7 +16,7 @@ actor capture omitted the current API's nullable request context. No resource
 cell, fault injection or selector statement started. The failure and complete
 logs remain under `PERF-07/resource-tranche-8d114c5e3e-attempt1*` on both hosts.
 The correction retains the existing assertion requiring a real admitted user.
-New focused-source and resource execution remain pending.
+That attempt supplied no resource/selector execution; later receipts are below.
 
 The `5a74413ed0` normal retry passed its focused TSC and all 36 normal build
 prerequisites, then stopped before any measured cell: both lifetime controls
@@ -26,7 +28,7 @@ The correction uses the repository's existing real Prisma query-extension
 pattern. Raw-client query events remain the measurement owner; observers return
 the unchanged real query result. The calls resource observer also counts rows
 through that supported seam instead of a proxy method spy. It retains numeric
-counts, not the result rows. New execution is still required.
+counts, not the result rows. Later execution is recorded below.
 
 The next `0e24f9a9d6` launch stopped at focused TSC: Prisma's extended generic
 delegate signature did not match the production `Pick<PrismaClient, 'call'>`.
@@ -106,6 +108,108 @@ than ordinary API discovery: the fixture deliberately refuses any database
 except DB07. It starts one fresh Node evaluator process before any of the ten measured
 children and retains its separate exit receipt. The existing registered task
 command is unchanged. These controls are not claimed run before their actual receipt.
+
+## Actual resource counts at 85278a33dd
+
+Maxis ran the normal task with a five-GiB heap/concurrency one, dedicated DB07,
+normal encryption fixture/TZ and all 36 real `^build` prerequisites: 37/37 tasks,
+zero cache hits, exit 0. Focused evaluator TSC and six-file ESLint also passed.
+The unchanged lockfile SHA256 is
+`0e31f2cc424c2a0fb0728928a8fc409077a2106f2cb48a4631805b7de8b5a6ae`.
+Admission recorded 77.38 GiB free, host CPU 3%, Fedora CPU 0%/12 GiB assigned.
+Those are admission observations, not a qualified timing reservation. These
+are evaluator cells/preconditions, not an ordinary package-test count.
+
+| Cell (5,000 events/questions unless stated) | Actual reads/work | Output |
+| --- | --- | --- |
+| Generic same/distinct key | 1 / 5,000 loads; each held 5,000-call expiry uses 1 load and refuses all late answers; rejection retries | No DB/admission claim |
+| Delivery same channel | 6 Prisma SQL; team/channel/org/UOA loads 1 each | 5,000 exact ordered IDs, 1,060,000 formatter bytes |
+| Delivery 5,000 channels | 10,025 Prisma SQL; 5,000 channel checks; team/org/UOA loads 6 each | 5,000 exact IDs, 1,060,000 bytes |
+| Held live then retired | 3 SQL, 1 held team load, all 5,000 promises settle | 0 late writes |
+| Hydration queue | 10,000 offered, only 5,000 addressed retained; queue 0 SQL, drain 6 SQL | 5,000 exact IDs, 1,060,390 bytes |
+| Executor custody | 20,043 SQL for the initial 5,000 events; 5,000 direct custody reads | 5,000 frames, 1,465,000 bytes; changed custody denies next event (5 SQL) |
+| Calls replay, same resource | 1 calls operation materializes 1 call/invite; 10 Prisma SQL plus 1 selector statement | 5,000 exact IDs, 1,615,000 bytes |
+| Calls replay, 5,000 terminal resources | 1 calls operation materializes 5,000 calls/invites; 10 Prisma SQL plus 1 selector | 5,000 exact IDs, 1,605,000 bytes |
+| Calls replay expiry | 1 calls operation, 16 Prisma SQL plus 1 selector | 1 real ID then 1 gap; scanned position reaches last row, delivered position stays first |
+| Calls live, 5,000 terminal resources | 5,000 calls operations, 5,000 calls/invites; 20,063 Prisma SQL, team/channel/org/UOA loads 10 each | 5,000 exact IDs, 1,605,000 bytes; retired reader 0 SQL |
+
+Formatter bytes are observed sink frames, not actual network transfer. The
+distinct-call fixture is terminal calls in one channel, not 5,000 simultaneous
+rings or distinct channels. Logical calls operations and actual SQL statements
+are separate denominators. Call cells publish `call.updated`; they do not prove
+incoming-dialog/sound recovery or the current-invites HTTP read. The synthetic
+ringing record has a 30-minute ring expiry to isolate the unchanged five-second
+delivery-proof expiry. Those product flows require their separate controls.
+A post-replay live authorization performs four SQL
+queries, proving the batch was released; a disposed calls owner performs zero.
+The explicit expiry cell has one gap and no per-event calls-query fallback.
+Both delivery cells also deny further output after real controlled UOA team
+removal plus issuance expiry; the next actual signed request returns 403.
+The five-second TTL was unchanged, and real-clock refresh counts remain visible.
+
+Generic distinct-key heap is 911,704 bytes above its explicit-GC baseline after
+drain, 912,360 after advancing expiry, and 6,472 after releasing the gate. Source
+has no expired-distinct-key sweep: this is not a bounded-cardinality claim.
+Held-live process heap grows 7,186,680 bytes while 5,000 evaluator promises wait.
+After retirement it is below its earlier baseline. Replay distinct-call drained
+heap is 1,533,768 bytes above baseline; live-call drained heap is 119,536 below.
+These include fixture, query-log, evaluator and GC effects. Negative deltas do
+not mean allocation-free delivery. The 128 live-call-record cap is source-derived;
+no private Map sizes or universal queue/heap bounds were observed or invented.
+
+The post-run independent reader found zero resource organizations, replay
+organizations and synthetic resource users. Neither failed fixtures nor the
+successful run required manual row removal. Both hosts retain raw evidence in
+`PERF-07/delivery-resources-85278a33dd-attempt9`,
+`replay-selection-85278a33dd-structural-attempt9` and
+`resource-tranche-85278a33dd-attempt9*`. The cleanup receipt is
+`resource-fixture-after-85278-success.json`. Failed attempts 6–8 retain their
+own raw outputs and a separate hash inventory; they are not overwritten by GREEN.
+
+## Actual selector plans and remaining cost
+
+The selector fixture has 60,040 rows across 14 scoped organizations, with zero
+preexisting rows: 20,000 first-audience rows, 20,000 secondary-audience rows,
+20,000 unrelated rows across ten organizations, 40 small-target rows and one
+empty organization. All eleven independent inserted-ID/cursor assertions pass;
+one read per variant/cell (zero warm-ups) plus 22 actual
+`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` plans ran. Each selected read makes one
+SQL statement. Selected event payloads are 100/99/0 rows for large cold/resumed/
+empty positions, 10/9/0 for the small target, and zero for empty logs. Each payload
+is 540 bytes. The candidate additionally finds 100/99 secondary-audience rows
+which frozen selection misses; those two cells are explicitly different work,
+not equivalent performance comparisons. Other nine cells select the same rows.
+
+| Representative cold plan | Frozen root shared hits | Candidate hits | Candidate event heap rows examined |
+| --- | --- | --- | --- |
+| First audience, 20,000 org rows / 100 matches | 106 | 2,182 | 20,000; 19,900 removed by filter |
+| Secondary audience, 20,000 / 100 matches | 6 (0 matches) | 2,182 | 20,000; 19,900 removed |
+| Small target, 40 org rows amid 60,040 total | 10 | 7 | 40; 30 removed |
+| Empty organization | 2 | 2 | 0 |
+
+All these plans have zero shared read blocks: this is cached-buffer work, not
+a cold-disk claim. First-audience cold selection invokes the JSON scope scan
+19,900 times; secondary cold invokes it 20,000 times. The first empty-after-last
+candidate returns zero events yet visits an organization index bitmap of 20,000
+entries and a global-id bitmap of 40,040; its root has 131 hits versus frozen 6.
+Inclusive buffers and nested plan visits must not be added as distinct rows.
+Raw plans and per-node summaries retain those differences.
+
+The 5,001 limit bounds returned candidates, not rows/scopes examined. This is
+an open measured replay-selection cost, not an assertion of universally bounded
+SQL work or an accepted latency regression magnitude. Current retention,
+single-MVCC cursor validation and complete-original-audience candidate coverage
+remain mandatory. A next narrow design candidate is an indexable full-routing
+superset at this runtime owner plus an index on the existing routing column,
+retaining existing first-scope indexes and NULL/unknown-version compatibility.
+No index, migration, policy change or predicate rewrite is admitted/implemented
+by this receipt. Owner review, semantic equivalence, migration cost and the same
+sparse/empty/secondary plans must precede any such change. Qualified paired
+timing remains separate; one descriptive sample cannot accept a speed target.
+
+`resource-cost-summary-85278a33dd.json` and
+`replay-cost-plan-summary-85278a33dd.json` summarize raw counts/heap/per-node plans.
+The adjacent `summarize-resource-counts-85278.js` is artifact analysis only.
 
 ## Normal task
 
@@ -198,4 +302,7 @@ observations descriptive. Secondary audiences retain explicit different-work
 non-equivalence. Neither mode measures admission, delivery/UOA work or actual
 network bytes, nor declares itself qualified latency. Normal runtime prerequisites
 and reserved DB07/load admission still apply. These selector cells and the ten
-resource cells have not run.
+resource cells ran at the source and boundary above. Their structural result
+does not replace current-main owning tests, actual HTTP/SSE/browser/rolling
+flows, root manual inspection, F29 idle/reveal/Back/pull measurement or F24/F26
+maintenance admission. Those acceptance requirements remain open.
