@@ -30,6 +30,9 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     await prisma.$disconnect()
   })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'admin' } })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: org.id, userId: user.id, uoaSub: null },
+  })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Mail' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail' } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
