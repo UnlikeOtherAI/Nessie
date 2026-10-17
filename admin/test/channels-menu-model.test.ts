@@ -13,7 +13,6 @@ import {
   row,
   notes,
   element,
-  people,
 } from './channels-menu-fixture.js'
 
 test('the menu is the Channels list the shells already find', () => {

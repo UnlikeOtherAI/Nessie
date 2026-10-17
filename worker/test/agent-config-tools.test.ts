@@ -171,7 +171,8 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
 
 dbTest('agent_update from another team refuses an organisation owner without changing the agent', async () => {
   await withDb(async (prisma, realtimeTransport) => {
-    assert.equal(await refusal(runAgentUpdateTool(buildContext(prisma, realtimeTransport, orgOwnerUserId, otherTeamId), {
+    const context = buildContext(prisma, realtimeTransport, orgOwnerUserId, otherTeamId)
+    assert.equal(await refusal(runAgentUpdateTool(context, {
       agentId: teamOwnedAgentId,
       role: 'Cross-team edit',
     })), 'Agent not found, or you cannot reach it.')
