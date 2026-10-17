@@ -60,13 +60,15 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const pairingIds: string[] = []
-  const waitForAdvisoryLockWaiter = async () => {
+  const waitForAdvisoryLockWaiter = async (blockingPid: number) => {
     for (let attempt = 0; attempt < 200; attempt += 1) {
       const waiters = await prisma.$queryRaw<Array<{ pid: number }>>(Prisma.sql`
         SELECT pid FROM pg_stat_activity
-        WHERE wait_event_type = 'Lock' AND wait_event = 'advisory'
+        WHERE datname = current_database()
+          AND wait_event_type = 'Lock' AND wait_event = 'advisory'
           AND query LIKE '%pg_advisory_xact_lock%'
           AND pid <> pg_backend_pid()
+          AND ${blockingPid} = ANY(pg_blocking_pids(pid))
       `)
       if (waiters.length > 0) return
       await new Promise((resolve) => setTimeout(resolve, 25))
@@ -185,9 +187,13 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
       const staleAuthority = await authorityFor()
       let releaseLock!: () => void
       let acquiredLock!: () => void
+      let holderPid: number | undefined
       const lockHeld = new Promise<void>((resolve) => { acquiredLock = resolve })
       const continueClaim = new Promise<void>((resolve) => { releaseLock = resolve })
       const holder = prisma.$transaction(async (tx) => {
+        const [backend] = await tx.$queryRaw<Array<{ pid: number }>>(Prisma.sql`SELECT pg_backend_pid() AS pid`)
+        holderPid = backend?.pid
+        assert.ok(holderPid)
         if (blockedLock === 'pairing') await lockPairing(tx, delayed.started.pairingId)
         else await tx.$executeRaw(Prisma.sql`
           SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${delayed.started.fingerprint}`}, 0))
@@ -203,7 +209,8 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
         pendingClaim = claimExecutorCodePairing(
           prisma, secret, claimInput(delayed.started), staleAuthority, audit,
         )
-        await waitForAdvisoryLockWaiter()
+        assert.ok(holderPid)
+        await waitForAdvisoryLockWaiter(holderPid)
         await prisma.productAccountLink.update({
           where: { organizationId_userId_productSlug: { organizationId, userId, productSlug: 'nessie' } },
           data: { uoaTokenVersion: identity.tokenVersion + 1 },
