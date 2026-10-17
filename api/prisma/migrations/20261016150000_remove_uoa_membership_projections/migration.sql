@@ -5,6 +5,20 @@ BEGIN;
 -- Nessie project grants. Stable OrganizationPrincipal attribution remains.
 -- Populated local tenants cannot be rebound in place: create the UOA-bound
 -- tenant first and migrate only after a separate explicit identity mapping.
+CREATE FUNCTION is_valid_bound_system_home(
+  p_organization_id uuid, p_channel_root boolean, p_owner_team_id uuid, p_external_org_id text
+) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT COALESCE(p_external_org_id IS NOT NULL AND p_channel_root IS TRUE AND p_owner_team_id IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM teams AS owner_team
+      JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
+      WHERE owner_team.id = p_owner_team_id AND owner_team.system_managed IS FALSE
+        AND owner_team.external_team_id IS NOT NULL
+        AND owner_team.external_org_id = p_external_org_id
+        AND owner_anchor.organization_id = p_organization_id
+    ), FALSE)
+$$;
+
 DO $$
 DECLARE
   issue record;
@@ -66,18 +80,8 @@ BEGIN
       AND NOT (
         team.system_managed IS TRUE
         AND team.external_org_id IS NULL
-        AND project.channel_root IS TRUE
-        AND project.team_id IS NOT NULL
-        AND EXISTS (
-          SELECT 1
-          FROM teams AS owner_team
-          JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
-          WHERE owner_team.id = project.team_id
-            AND owner_team.system_managed IS FALSE
-            AND owner_team.external_team_id IS NOT NULL
-            AND owner_team.external_org_id = organization.external_org_id
-            AND owner_anchor.organization_id = organization.id
-        )
+        AND is_valid_bound_system_home(
+          organization.id, project.channel_root, project.team_id, organization.external_org_id)
       ))
     OR (team.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
   LIMIT 1;
@@ -94,8 +98,7 @@ BEGIN
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE team.external_team_id IS NOT NULL
     AND organization.external_org_id IS NOT NULL
-    AND (project.organization_id <> organization.id
-      OR (project.team_id IS NOT NULL AND project.team_id <> team.id))
+    AND project.team_id IS NOT NULL AND project.team_id <> team.id
   LIMIT 1;
   IF FOUND THEN
     RAISE EXCEPTION
@@ -155,7 +158,6 @@ DELETE FROM project_members AS member
 USING teams AS team, projects AS project, organizations AS organization
 WHERE project.id = member.project_id
   AND team.project_id = project.id
-  AND project.id = member.project_id
   AND organization.id = project.organization_id
   AND organization.external_org_id IS NOT NULL
   AND team.external_team_id IS NOT NULL
@@ -406,16 +408,8 @@ BEGIN
       AND system_team.system_managed IS TRUE
       AND system_team.external_team_id IS NULL
       AND organization.external_org_id IS NOT NULL
-      AND (NEW.channel_root IS NOT TRUE OR NEW.team_id IS NULL OR NOT EXISTS (
-        SELECT 1
-        FROM teams AS owner_team
-        JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
-        WHERE owner_team.id = NEW.team_id
-          AND owner_team.system_managed IS FALSE
-          AND owner_team.external_team_id IS NOT NULL
-          AND owner_team.external_org_id = organization.external_org_id
-          AND owner_anchor.organization_id = organization.id
-      ))
+      AND NOT is_valid_bound_system_home(
+        organization.id, NEW.channel_root, NEW.team_id, organization.external_org_id)
   ) THEN
     RAISE EXCEPTION 'a bound system team must remain under its owning channel root'
       USING ERRCODE = 'check_violation';
@@ -459,6 +453,8 @@ LANGUAGE plpgsql AS $$
 DECLARE
   organization_external_id text;
   bound_organization_uuid uuid;
+  project_channel_root boolean;
+  project_owner_team_id uuid;
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.external_team_id IS NOT NULL AND (
     OLD.external_team_id IS DISTINCT FROM NEW.external_team_id
@@ -483,29 +479,17 @@ BEGIN
       USING ERRCODE = 'check_violation';
   END IF;
   IF NEW.external_team_id IS NULL THEN
-    SELECT organization.external_org_id, organization.id
-      INTO organization_external_id, bound_organization_uuid
+    SELECT organization.external_org_id, organization.id, project.channel_root, project.team_id
+      INTO organization_external_id, bound_organization_uuid, project_channel_root, project_owner_team_id
     FROM projects AS project
     JOIN organizations AS organization ON organization.id = project.organization_id
     WHERE project.id = NEW.project_id
     FOR UPDATE OF project
     FOR SHARE OF organization;
     IF NEW.external_org_id IS NOT NULL OR (
-      organization_external_id IS NOT NULL AND NOT EXISTS (
-        SELECT 1
-        FROM projects AS root
-        JOIN teams AS owner_team ON owner_team.id = root.team_id
-        JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
-        WHERE root.id = NEW.project_id
-          AND root.channel_root IS TRUE
-          AND root.team_id IS NOT NULL
-          AND NEW.system_managed IS TRUE
-          AND owner_team.system_managed IS FALSE
-          AND owner_team.external_team_id IS NOT NULL
-          AND owner_team.external_org_id = organization_external_id
-          AND owner_anchor.organization_id = bound_organization_uuid
-          AND root.organization_id = bound_organization_uuid
-      )
+      organization_external_id IS NOT NULL AND NOT (NEW.system_managed IS TRUE AND
+        is_valid_bound_system_home(
+          bound_organization_uuid, project_channel_root, project_owner_team_id, organization_external_id))
     ) THEN
       RAISE EXCEPTION 'every team in a UOA-bound organization requires its stable UOA team reference'
         USING ERRCODE = 'check_violation';
