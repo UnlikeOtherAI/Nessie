@@ -3,9 +3,9 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { CustomerProviderError, type CustomerProvider } from '../src/services/comms/customer-provider.js'
-import { createDeepCrmCustomerProvider } from '../src/services/comms/deepcrm-customer.js'
-import { createHubSpotCustomerProvider } from '../src/services/comms/hubspot-customer.js'
+import {
+  CustomerProviderError, createDeepCrmCustomerProvider, createHubSpotCustomerProvider, type CustomerProvider,
+} from '@nessie/team-admin'
 import { createCommsLifecycleReader, createCommsStagesReader } from '../src/services/comms/overview-lifecycle.js'
 import type { resolveCustomerProvider } from '../src/services/comms/customer-provider-resolution.js'
 

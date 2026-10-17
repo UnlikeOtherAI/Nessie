@@ -139,7 +139,8 @@ export const authorizeToolExecution = async (
   const standingRefusal = ticketWorkStandingRefusal({
     args, context, executorToolNames: auth.executorToolNames, toolName,
   })
-  const clientsRefusal = standingRefusal ? null : clientsReplyRunRefusal(toolName, baseActorContext)
+  const clientsRefusal = standingRefusal ? null
+    : clientsReplyRunRefusal(toolName, baseActorContext, context.websiteChatAnswerSpaceIds != null)
   const eventRefusal = (standingRefusal ?? clientsRefusal) === null
     ? internalEventRunRefusal(toolName, baseActorContext)
     : null

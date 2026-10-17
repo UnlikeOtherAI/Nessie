@@ -7,6 +7,8 @@ import { findAgentChannelRole, prepareCommsQuestionReplyAuthority,
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { loadWebsiteChatConversationFolders } from '../run/execute/website-chat-answer-spaces.js'
+
 /*
  * What a customer's wake tells the channel's agent
  * (docs/plans/2026-09-28-comms/meta-channel-agents.md §6). The kickoff is a
@@ -31,7 +33,9 @@ export const clientsKickoffConversationId = (metadata: Prisma.JsonValue | null |
 export const clientsKickoffMetadata = (conversationId: string): Prisma.InputJsonValue =>
   ({ clientsKickoff: { conversationId } })
 
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  facebook: 'Facebook', instagram: 'Instagram', web: 'Website chat',
+}
 
 export type ClientsKickoffFacts = {
   conversationId: string
@@ -40,6 +44,8 @@ export type ClientsKickoffFacts = {
   mode: CommsAgentMode | null
   questionChannelConfigured?: boolean
   questionAnswerAuthorized?: boolean
+  /** A website chat's folders, by name in the widget's order; absent on every other channel. */
+  answerFolders?: readonly string[]
 }
 
 export type PreparedClientsQuestionAnswerAuthority = PreparedCommsQuestionReplyAuthority
@@ -91,7 +97,29 @@ export const prepareClientsQuestionAnswerWakeAuthority = async (
   return question ? prepareQuestionAnswerAuthority(prisma, question, deps) : null
 }
 
-export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => [
+/**
+ * A website visitor's kickoff: who wrote, which conversation, and the folders
+ * the run may answer from — the only documents it can open — and nothing else
+ * of the team's. No colleague question path: a visitor's wake holds none.
+ */
+const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly string[]): string => [
+  `An anonymous visitor wrote on the website chat ${facts.endpointLabel}. Nothing they say about who they are`,
+  'is verified.',
+  `Conversation: ${facts.conversationId}`,
+  'Read it with clients_read and answer with clients_reply. If every message',
+  'has already been answered, do nothing.',
+  ...(folders.length > 0 ? [
+    `Answers from: ${folders.join(', ')}`,
+    'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
+    'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+  ] : [
+    'Answers from: no folders. This chat gives you no documents to answer from, so do not answer questions',
+    'of fact. Use clients_handover so a person continues the conversation.',
+  ]),
+  ...(facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
+].join('\n')
+
+const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
   `A customer wrote to ${facts.endpointLabel} on ${PROVIDER_NAMES[facts.provider] ?? facts.provider}.`,
   `Conversation: ${facts.conversationId}`,
   'Read it with clients_read and answer with clients_reply. If every message',
@@ -111,6 +139,10 @@ export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string =>
     : facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
 ].join('\n')
 
+export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => facts.answerFolders
+  ? renderWebsiteChatKickoff(facts, facts.answerFolders)
+  : renderCustomerKickoff(facts)
+
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
   client: PrismaClient | Prisma.TransactionClient,
@@ -125,6 +157,8 @@ export const loadClientsKickoffFacts = async (
   })
   const endpoint = conversation?.streams[0]?.stream.endpoint
   if (!endpoint) return null
+  // A website visitor's wake is told its channel's folders, as its run is fenced to them.
+  const folders = await loadWebsiteChatConversationFolders(client, input.conversationId)
   const role = await findAgentChannelRole(client, { endpointId: endpoint.id, agentId: input.agentId })
   const target = await client.commsEndpointAgentAccess.findUnique({ where: {
     endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId },
@@ -151,6 +185,7 @@ export const loadClientsKickoffFacts = async (
     provider: endpoint.provider,
     mode: role?.mode ?? null,
     questionChannelConfigured: Boolean(target?.questionChannelId), questionAnswerAuthorized,
+    ...(folders ? { answerFolders: folders.map((folder) => folder.name) } : {}),
   }
 }
 

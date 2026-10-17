@@ -19,6 +19,7 @@ import { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './kn
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
+import { websiteChatSpaceRefusal } from './knowledge-website-chat-scope.js'
 
 /**
  * The gates every tool that hands a page's text to a model passes, in one
@@ -50,6 +51,8 @@ export const openReadablePage = async (
   const provider = createNativeKnowledgeProvider(context.prisma)
   const page = await provider.getPage(organizationId, pageId)
   if (!page) return { refused: `Knowledge page not found: ${pageId}` }
+  const outsideFolders = websiteChatSpaceRefusal(context, page.spaceId)
+  if (outsideFolders) return { refused: outsideFolders }
   if (!emailReplyKnowledgePageAllowed(context, page)) return { refused: ACCESS_DENIED_MESSAGE }
   const space = await provider.getSpace(organizationId, page.spaceId)
   if (!space) return { refused: `Knowledge space not found for page: ${pageId}` }

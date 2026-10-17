@@ -14,7 +14,7 @@ import { createCrmRecordService } from './crm-records/service.js'
 import { createCrmRelationService } from './crm-records/relations.js'
 import { createCrmAuthorityAccess } from './crm-records/access.js'
 import { viewerOrigin } from './contacts/suggestions.js'
-import { normaliseCrmEmail } from './contacts/normalise.js'
+import { normaliseCrmEmail } from '@nessie/team-admin'
 
 export type SuggestionCrmService = ReturnType<typeof createCrmRecordService>
 type SuggestionProfile = { relations: ReturnType<typeof createCrmRelationService>;

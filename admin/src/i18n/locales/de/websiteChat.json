@@ -1,0 +1,251 @@
+{
+  "page": {
+    "loading": "Website-Chat wird geladen…",
+    "error": "Der Website-Chat konnte nicht geladen werden.",
+    "preview": "Vorschau",
+    "status": {
+      "notLive": "Noch auf keiner Website",
+      "live": "Live auf {{domain}}",
+      "paused": "Automatische Antworten pausiert · in Schritt 4 wieder einschalten",
+      "removed": "Entfernt",
+      "refused": "Live auf {{domain}} · eine Website wurde abgewiesen (Schritt 4)",
+      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)"
+    },
+    "removedBody": "Dieser Website-Chat wurde entfernt. Seine Unterhaltungen bleiben im Posteingang.",
+    "openInbox": "Posteingang öffnen",
+    "rename": "Kanal umbenennen",
+    "conflict": "Gerade von jemand anderem geändert"
+  },
+  "add": {
+    "nameLabel": "Name",
+    "namePlaceholder": "Website",
+    "domainLabel": "Für welche Website ist er?",
+    "domainPlaceholder": "ihrefirma.de",
+    "domainHelp": "Optional. Weitere Websites können Sie später hinzufügen.",
+    "domainInvalid": "Geben Sie einen Hostnamen wie ihrefirma.de ein.",
+    "create": "Erstellen",
+    "createError": "Der Website-Chat konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "nameHelp": "Nur Ihr Team sieht ihn.",
+    "back": "Anderen Kanal wählen"
+  },
+  "preview": {
+    "title": "Vorschau",
+    "states": {
+      "closed": "Chat-Blase",
+      "form": "Erster Bildschirm",
+      "chat": "Unterhaltung"
+    },
+    "address": "ihre-website.de",
+    "caption": "So sieht es ein Besucher. Änderungen erreichen Ihre Website beim nächsten Laden einer Seite."
+  },
+  "look": {
+    "title": "Nach Ihrem Geschmack",
+    "colour": "Farbe",
+    "colourHelp": "Die Chat-Blase, der Senden-Button und die Nachrichten des Besuchers.",
+    "mark": "Symbol",
+    "marks": {
+      "chat": "Sprechblase",
+      "help": "Fragezeichen",
+      "message": "Briefumschlag",
+      "sparkle": "Funkeln",
+      "headset": "Headset",
+      "wave": "Winkende Hand"
+    },
+    "emoji": "Emoji",
+    "emojiRemove": "Stattdessen ein Symbol verwenden",
+    "corner": "Ecke",
+    "corners": {
+      "bottom-right": "Unten rechts",
+      "bottom-left": "Unten links"
+    },
+    "shape": "Form",
+    "shapes": {
+      "circle": "Kreis",
+      "rounded": "Abgerundet",
+      "pill": "Mit Text"
+    },
+    "label": "Button-Text",
+    "size": "Größe",
+    "sizes": {
+      "small": "Klein",
+      "medium": "Mittel",
+      "large": "Groß"
+    },
+    "panelTitle": "Überschrift des Fensters",
+    "panelTitleHelp": "Die Überschrift oben im Chat-Fenster.",
+    "welcome": "Begrüßungsnachricht",
+    "welcomeHelp": "Das Erste, was ein Besucher liest.",
+    "more": "Weitere Optionen",
+    "theme": "Darstellung",
+    "themes": {
+      "auto": "Wie das Gerät des Besuchers",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "language": "Sprache",
+    "languageAuto": "Wie der Browser des Besuchers",
+    "languageHelp": "Die eigenen Wörter des Widgets, etwa Buttons und Hinweise. Ihr Titel und Ihre Begrüßungsnachricht werden nie übersetzt.",
+    "offset": "Abstand zur Ecke",
+    "offsetUnit": "px",
+    "poweredBy": "„Powered by Nessie“ anzeigen",
+    "required": "Darf nicht leer sein.",
+    "offsetRule": "Zwischen 8 und 64 px.",
+    "languages": {
+      "en-GB": "Englisch (UK)",
+      "en-US": "Englisch (US)",
+      "cs": "Tschechisch",
+      "de": "Deutsch",
+      "fr": "Französisch",
+      "it": "Italienisch",
+      "es": "Spanisch"
+    },
+    "emojiHint": "oder ein Emoji"
+  },
+  "intake": {
+    "title": "Bevor sie schreiben",
+    "lead": "Was ein Besucher angeben soll, bevor seine erste Nachricht abgeht.",
+    "name": "Name",
+    "email": "E-Mail",
+    "asks": {
+      "off": "Nicht fragen",
+      "optional": "Optional",
+      "required": "Pflicht"
+    },
+    "consent": "Besucher um Zustimmung zu Ihren Bedingungen bitten",
+    "consentHelp": "Sie setzen ein Häkchen, bevor ihre erste Nachricht abgeht.",
+    "consentText": "Der Satz",
+    "consentUrl": "Link zu den Bedingungen",
+    "consentUrlHelp": "Optional. Wird als „Lesen“ angezeigt.",
+    "consentUrlInvalid": "Geben Sie eine vollständige Adresse ein, die mit https:// beginnt.",
+    "emailHelpAs": "Wer eine E-Mail-Adresse angibt, wird im Namen von {{name}} in die Kundendaten aufgenommen, mit der Unterhaltung im Verlauf.",
+    "emailHelpNoIdentity": "Die E-Mail-Adresse kommt mit der Unterhaltung in den Posteingang."
+  },
+  "answers": {
+    "title": "Wer antwortet",
+    "lead": "Nachrichten landen im Posteingang von Klienten. Jeder mit Zugang kann dort antworten.",
+    "support": {
+      "name": "Support",
+      "providedBy": "Bereitgestellt von Nessie",
+      "body": "Der integrierte Support-Agent von Nessie. Antwortet aus den Ordnern unten und übergibt an Ihr Team, wenn er sich nicht sicher ist.",
+      "add": "Support automatisch antworten lassen",
+      "adding": "Wird hinzugefügt…",
+      "error": "Support konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+      "nameConflict": "Ihr Team hat bereits einen Agenten namens Support. Fügen Sie ihn unten hinzu oder benennen Sie ihn zuerst um.",
+      "responderExists": "Ein anderer Agent antwortet bereits auf diesem Kanal. Entfernen Sie ihn zuerst unten."
+    },
+    "folders": "Antwortet aus diesen Ordnern",
+    "foldersHelp": "Der Agent antwortet nur aus diesen Ordnern und übergibt den Chat an Ihr Team, wenn die Antwort dort nicht steht. Nichts, was er anderswo kann, erreicht einen Besucher.",
+    "foldersEmpty": "Noch keine Ordner, daher übergibt der Agent jeden Chat an Ihr Team.",
+    "addFolder": "Ordner hinzufügen",
+    "chooseFolder": "Ordner auswählen",
+    "removeFolder": "{{name}} entfernen",
+    "foldersError": "Ordner konnten nicht geladen werden.",
+    "noFolderCandidates": "Ihr Team hat noch keine Ordner, die alle im Team lesen können.",
+    "foldersWho": "Hier lassen sich nur Ordner auswählen, die das ganze Team lesen kann."
+  },
+  "limits": {
+    "title": "Auf der sicheren Seite",
+    "domains": "Erlaubte Websites",
+    "domainsHelp": "Die Chat-Blase lädt nur auf diesen Websites. Geben Sie *.ihrefirma.de ein, um auch shop.ihrefirma.de, blog.ihrefirma.de und so weiter einzuschließen.",
+    "domainsEmpty": "Noch keine Websites, die Chat-Blase lädt also nirgends.",
+    "domainPlaceholder": "example.com",
+    "addDomain": "Hinzufügen",
+    "removeDomain": "{{domain}} entfernen",
+    "domainInvalid": "Geben Sie einen Hostnamen wie example.com oder *.example.com ein.",
+    "domainDuplicate": "Diese Website steht schon auf der Liste.",
+    "refused": "Eine Seite auf {{origin}} hat {{when}} versucht, den Chat zu laden, und wurde abgewiesen. Fügen Sie sie hier hinzu, wenn sie Ihnen gehört.",
+    "addRefused": "{{domain}} hinzufügen",
+    "autoRepliesPerDay": "Automatische Antworten pro Tag",
+    "autoRepliesUsed": "Heute {{used}} von {{limit}} verbraucht",
+    "autoRepliesHelp": "Sind die Antworten des Tages aufgebraucht, hört der Agent auf und Ihr Team antwortet weiter. Verwalter werden einmal benachrichtigt.",
+    "pause": "Automatische Antworten pausieren",
+    "pauseHelp": "Personen antworten weiter.",
+    "fixed": "Feste Grenzen",
+    "fixedList": {
+      "messages": "{{count}} Nachrichten pro Minute und Unterhaltung",
+      "addressMessages": "{{count}} Nachrichten pro Minute von einem Internetanschluss",
+      "length": "{{count}} Zeichen pro Nachricht",
+      "conversations": "{{count}} neue Unterhaltungen pro Stunde von einem Internetanschluss",
+      "open": "{{count}} offene Unterhaltungen pro Besucher",
+      "perConversation": "{{hour}} automatische Antworten pro Stunde und {{day}} pro Tag und Unterhaltung"
+    },
+    "autoRepliesRule": "Zwischen 1 und 10.000."
+  },
+  "install": {
+    "title": "Auf Ihre Website bringen",
+    "snippetLabel": "Ihr Code",
+    "snippetHelp": "Kopieren Sie diesen Code und schicken Sie ihn der Person, die Ihre Website betreut. Er gehört vor </body> auf jede Seite, die die Chat-Blase zeigen soll.",
+    "copyCode": "Code kopieren",
+    "ai": "Bearbeiten Sie Ihre Website mit einem KI-Assistenten?",
+    "copyPrompt": "Anleitung für einen KI-Assistenten kopieren",
+    "promptCopied": "Anleitung kopiert",
+    "prompt": "Füge den Nessie-Website-Chat zu dieser Website hinzu.\n\n1. Füge diesen Code vor dem schließenden </body>-Tag jeder Seite ein, die die Chat-Blase zeigen soll. Hat die Website ein gemeinsames Layout oder Template, füge ihn dort einmal ein.\n\n{{snippet}}\n\n2. Ändere weder den Wert von data-key noch die Adresse des Skripts.\n3. Sendet die Website einen Content-Security-Policy-Header, erlaube {{origin}} in script-src und connect-src.\n4. Der Chat lädt nur auf diesen Websites: {{domains}}. Läuft die Website unter einem anderen Hostnamen, sag mir Bescheid, damit ich ihn in Nessie hinzufügen kann.\n5. Wenn du fertig bist, öffne die Website und prüfe, ob eine Chat-Blase in der Ecke „{{corner}}“ erscheint. Berichte, welche Dateien du geändert hast.",
+    "promptNoDomains": "noch keine",
+    "seen": {
+      "never": "Noch auf keiner Website. Sobald eine Seite ihn lädt, steht hier wo.",
+      "live": "Live auf {{domain}} · zuletzt gesehen {{when}}"
+    },
+    "csp": "Chat-Blase erscheint nicht? Ein Hinweis für Ihre Webentwicklung",
+    "cspHelp": "Erlauben Sie {{origin}} in script-src und connect-src der Content-Security-Policy der Website.",
+    "advanced": "Erweitert",
+    "key": "Schlüssel",
+    "keyHelp": "Der Code enthält ihn. Er ist kein Geheimnis, jeder kann ihn auf Ihrer Seite sehen.",
+    "rotate": "Neuen Schlüssel holen",
+    "rotateTitle": "Neuen Schlüssel holen?",
+    "rotateBody": "Seiten mit dem alten Code zeigen den Chat nicht mehr, bis Sie sie aktualisieren.",
+    "rotateConfirm": "Neuen Schlüssel holen",
+    "rotateError": "Ein neuer Schlüssel konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "remove": {
+    "action": "Website-Chat entfernen",
+    "title": "{{label}} entfernen?",
+    "body": "Die Chat-Blase verschwindet von Ihrer Website. Unterhaltungen, die schon im Posteingang sind, bleiben.",
+    "confirm": "Entfernen",
+    "error": "Der Website-Chat konnte nicht entfernt werden. Versuchen Sie es erneut."
+  },
+  "help": {
+    "what": {
+      "title": "Was das ist",
+      "body": "Eine Chat-Blase auf Ihrer eigenen Website. Ein Besucher öffnet sie, schreibt, und die Unterhaltung landet im Posteingang von Klienten wie eine E-Mail oder eine Facebook-Nachricht. Hier gestalten Sie die Chat-Blase und kopieren eine Zeile Code auf Ihre Website."
+    },
+    "who": {
+      "title": "Wer was entscheidet",
+      "body": "Den Kanal fügt eine Administratorin oder ein Administrator hinzu. Seine Verwalter gestalten die Chat-Blase und wählen, wer antwortet und wo sie laden darf. Antwortberechtigte antworten aus dem Posteingang. Ein Besucher sieht immer nur die Chat-Blase, das Panel und seine eigene Unterhaltung."
+    },
+    "terms": {
+      "title": "Was die Wörter bedeuten",
+      "bubble": {
+        "term": "Chat-Blase",
+        "meaning": "der Button in der Ecke Ihrer Website, der den Chat öffnet."
+      },
+      "panel": {
+        "term": "Panel",
+        "meaning": "das Chatfenster, das sich über der Chat-Blase öffnet."
+      },
+      "key": {
+        "term": "Schlüssel",
+        "meaning": "der Code im Snippet, der Nessie sagt, welches Widget gezeigt wird. Er ist kein Geheimnis."
+      },
+      "domains": {
+        "term": "Erlaubte Websites",
+        "meaning": "die einzigen Websites, auf denen die Chat-Blase lädt, auch wenn der Code anderswo eingefügt wird."
+      },
+      "responder": {
+        "term": "Antwortberechtigt",
+        "meaning": "eine Person oder ein Agent, die oder der auf diesem Kanal antwortet."
+      },
+      "folders": {
+        "term": "Ordner",
+        "meaning": "die Dokumentordner, aus denen ein Agent Besuchern antworten darf. Nichts außerhalb davon erreicht einen Besucher."
+      },
+      "handover": {
+        "term": "Übergabe",
+        "meaning": "der Agent hört auf und eine Person führt die Unterhaltung im Posteingang weiter."
+      },
+      "autoReplies": {
+        "term": "Automatische Antworten",
+        "meaning": "Antworten, die ein Agent von sich aus sendet, angerechnet auf das Tageslimit."
+      }
+    }
+  }
+}

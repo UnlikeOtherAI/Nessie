@@ -4,10 +4,9 @@ import type {
   CommsContactAssignmentKey,
 } from '@nessie/schemas'
 import { ClientProfileMappingSchema } from '@nessie/schemas'
-import { prepareCommsAgentEndpointAuthority } from '@nessie/team-admin'
+import { prepareCommsAgentEndpointAuthority, withCustomerAuthorityLock } from '@nessie/team-admin'
 
 import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
-import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
 import { visibleCommsTeamIds } from '../access.js'
 import { CrmRecordError } from '../crm-records/provider.js'
 import { ContactActionError, contactChanged, contactMerged, contactNotFound } from './errors.js'

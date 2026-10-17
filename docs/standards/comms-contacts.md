@@ -21,6 +21,12 @@ yet" with Link to a person and Create a person
 keep their own targets. The pairing process, review and agent admission are in
 [Clients identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
 
+A website chat visitor who gives an email is linked by the website chat's
+CRM capture, in the name of the widget's CRM identity, through the same link
+writer a person's link takes (`createContactRecordLink` in
+`@nessie/team-admin`); a contact already linked to another record keeps it
+([website chat](../plans/2026-10-16-website-chat/api.md#the-crm-capture-built)).
+
 The built-in `clients_identity_*` tools look up an exact observed identity,
 search live CRM people, businesses or locations, then assign with the observed contact
 revision and assignment key. `clients_affiliation_*` prepares and records a

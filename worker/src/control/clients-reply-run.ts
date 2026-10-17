@@ -23,6 +23,8 @@ import {
   pauseCommsConversationForAgent,
   prepareCommsMailboxAgentAuthorityRead,
   type PreparedCommsMailboxAgentAuthorityRead,
+  websiteChatAutoReplyAlertKey,
+  websiteChatAutoReplyBlock,
   type CommsAgentArrival,
 } from '@nessie/team-admin'
 
@@ -61,6 +63,10 @@ export type ClientsReplySkipReason =
   | 'no_responder' | 'person_owns' | 'paused' | 'channel_not_sending'
   | 'needs_routing' | 'authority_lost' | 'limit_reached' | 'historical'
   | 'automation_disabled'
+  /** A website chat's manager paused its automatic replies. */
+  | 'widget_paused'
+  /** A website chat's automatic replies for this UTC day are spent. */
+  | 'widget_day_spent'
 
 export type ClientsReplyRunOutcome =
   | { kind: 'started' | 'pended' | 'folded' }
@@ -68,7 +74,7 @@ export type ClientsReplyRunOutcome =
 
 const HOUR_MS = 60 * 60 * 1000
 const PROVIDER_NAMES: Readonly<Record<string, string>> = {
-  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email',
+  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat',
 }
 
 const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })
@@ -174,6 +180,7 @@ export const queueClientsReplyRun = async (
         smsAllocations: { where: { endedAt: null }, select: { number: { select: {
           status: true, routingReady: true, registrationReady: true,
         } } } },
+        websiteChat: { select: { limits: true, autoRepliesDay: true, autoRepliesCount: true } },
       },
     }),
     findChannelResponder(tx, arrival.endpointId),
@@ -191,7 +198,10 @@ export const queueClientsReplyRun = async (
   if (conversation.assignedUserId) return skipped('person_owns')
   if (conversation.automationPausedAt) return skipped('paused')
   const smsNumber = endpoint.smsAllocations[0]?.number
-  const providerReady = endpoint.provider === 'sms'
+  // A website chat has no provider to connect: its widget is the whole of it.
+  const providerReady = endpoint.provider === 'web'
+    ? endpoint.websiteChat !== null
+    : endpoint.provider === 'sms'
     ? smsNumber?.status === 'active' && smsNumber.routingReady && smsNumber.registrationReady
     : endpoint.provider === 'email'
       ? endpoint.mailboxConnection?.status === 'active'
@@ -242,6 +252,15 @@ export const queueClientsReplyRun = async (
   if (await atReplyLimit(tx, conversation.id, now)) {
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'limit' })
     return skipped('limit_reached')
+  }
+  // A website chat's own stop: its manager's pause, or the day's automatic
+  // replies spent. Paused like a limit, with one alert per widget and UTC day.
+  const widgetBlock = endpoint.websiteChat ? websiteChatAutoReplyBlock(endpoint.websiteChat, now) : null
+  if (widgetBlock) {
+    await pauseCommsConversationForAgent(tx, {
+      ...pause, reason: 'limit', alertKey: websiteChatAutoReplyAlertKey(endpoint.id, widgetBlock, now),
+    })
+    return skipped(widgetBlock === 'AUTO_REPLIES_PAUSED' ? 'widget_paused' : 'widget_day_spent')
   }
 
   const customerLabel = stream?.customerDisplayName ?? `${PROVIDER_NAMES[endpoint.provider] ?? 'Clients'} customer`

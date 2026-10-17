@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { emptyNewsletterSkipped } from '@nessie/schemas'
+import {
+  emptyNewsletterSkipped,
+} from '@nessie/schemas'
 
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
-import { newsletterWorld, readyNewsletter, ROOT } from './newsletter-fixture.js'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { newsletterWorld, ROOT } from './newsletter-fixture.js'
+import { readyNewsletter } from './newsletter-fixture.js'
 
 /**
  * Newsletter audience resolution against real Postgres and a stub CRM:

@@ -14,13 +14,17 @@ export type DeepTestInferenceBackend = {
   chat: (request: DeepTestInferenceChat, signal: AbortSignal) => Promise<DeepTestInferenceResult>
 }
 
-export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend: LocalInferenceBackend): DeepTestInferenceBackend => {
+export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend: LocalInferenceBackend,
+  options: { ollamaContextLength?: number } = {}): DeepTestInferenceBackend => {
+  const configuredContext = engine === 'ollama' ? options.ollamaContextLength : undefined
+  const contextCap = (architecturalCap: number | null) => configuredContext === undefined
+    ? architecturalCap : architecturalCap === null ? configuredContext : Math.min(configuredContext, architecturalCap)
   const eligible = async () => (await backend.observe()).filter((model) =>
     isStructurallyLocalOllamaModel(model) && model.capabilities.includes('completion')
     && Buffer.byteLength(model.name, 'utf8') <= 384)
   const models = async () => (await eligible()).map((model) => ({
     id: inferenceModelId(engine, model.name), label: model.name, engine,
-    model_digest: model.manifestDigest, context_length: model.numCtxCap,
+    model_digest: model.manifestDigest, context_length: contextCap(model.numCtxCap),
     max_output_tokens: model.maxOutputTokens ?? null,
     capabilities: ['text', ...(model.capabilities.includes('tools') ? ['tools'] : []),
       ...(model.capabilities.includes('thinking') ? ['thinking'] : [])],
@@ -31,8 +35,9 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
       const selected = (await eligible()).find((model) => inferenceModelId(engine, model.name) === request.model_id
         && model.manifestDigest === request.model_digest)
       if (!selected) throw new Error('MODEL_CHANGED')
-      const context = request.context_length ?? selected.numCtxCap
-      if (context === null || context === undefined || selected.numCtxCap !== null && context > selected.numCtxCap
+      const cap = contextCap(selected.numCtxCap)
+      const context = request.context_length ?? cap
+      if (context === null || context === undefined || cap !== null && context > cap
         || request.max_output_tokens !== undefined && selected.maxOutputTokens !== undefined
           && request.max_output_tokens > selected.maxOutputTokens
         || request.tools.length && !selected.capabilities.includes('tools')
@@ -56,7 +61,8 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
       let bytes = 0
       const stream = backend.stream({ attempt, origin: DEFAULT_OLLAMA_ORIGIN, signal,
         think: request.thinking === true,
-        ...(engine === 'ollama' && request.context_length === undefined ? { useModelDefaultContext: true as const } : {}),
+        ...(engine === 'ollama' && request.context_length === undefined && configuredContext === undefined
+          ? { useModelDefaultContext: true as const } : {}),
       })
       for await (const event of stream) {
         if (signal.aborted) throw new Error('CANCELLED')
@@ -95,7 +101,8 @@ export const createDeepTestInferenceBackends = async (
   stateDir: string, grant: DeepTestInferenceGrant,
 ): Promise<Partial<Record<string, DeepTestInferenceBackend>>> => ({
   ...(grant.engines.includes('ollama') ? { ollama: createDeepTestLocalBackend('ollama',
-    createOllamaBackend(DEFAULT_OLLAMA_ORIGIN, { requireUntruncatedContext: true })) } : {}),
+    createOllamaBackend(DEFAULT_OLLAMA_ORIGIN, { requireUntruncatedContext: true }),
+    { ollamaContextLength: grant.ollamaContextLength }) } : {}),
   ...(grant.engines.includes('openai') ? { openai: createDeepTestLocalBackend('openai', createLocalOpenAiBackend(() => readLocalOpenAiConfig(stateDir))) } : {}),
   ...await createDeepTestCodingBackends(stateDir, grant),
 })

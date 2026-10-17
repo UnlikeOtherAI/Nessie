@@ -9,7 +9,7 @@ import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { withCustomerAuthorityLock } from '../src/services/comms/customer-authority-lock.js'
+import { withCustomerAuthorityLock } from '@nessie/team-admin'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

@@ -45,7 +45,7 @@ export const CommsDashboardPage = () => {
   const isAdmin = useIsOrganizationAdmin()
   const endpointsQuery = useCommsEndpoints()
   const authorities = useCustomerAuthorities()
-  const { canConfigureCrm, endpoints, isLoading: teamsLoading, teams } = useCommsTeams()
+  const { canConfigureCrm, endpoints, isLoading: teamsLoading, teams, waitingWebsiteChats } = useCommsTeams()
   const help = useHelpRail('clients-home')
   const [addingChannel, setAddingChannel] = useState(false)
 
@@ -213,6 +213,7 @@ export const CommsDashboardPage = () => {
               channels={endpoints}
               mailboxesAvailable={(endpointsQuery.data?.availableMailboxes.length ?? 0) > 0}
               onAddChannel={() => setAddingChannel(true)}
+              waitingWebsiteChats={waitingWebsiteChats}
               onUseNessieRecords={useNessieRecords}
               records={{
                 canUseNessie: Boolean(activeTeam?.externalTeamId) && authorities.data?.deepCrmAvailable !== false,

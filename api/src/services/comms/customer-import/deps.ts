@@ -1,7 +1,7 @@
 import type { PrismaClient, CommsCrmAuthority } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { EncryptionKeyRingInput, ModelClient } from '@nessie/runtime'
-import type { CustomerProvider } from '../customer-provider.js'
+import type { CustomerProvider } from '@nessie/team-admin'
 import type { RemoteSourceFor } from './remote.js'
 import type { CustomerImportSourceDeps } from './source.js'
 

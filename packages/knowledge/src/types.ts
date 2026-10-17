@@ -299,6 +299,11 @@ export type HybridSearchPagesInput = {
   viewer?: SpaceViewer
   projectId?: string
   spaceId?: string
+  // When set, results come only from these spaces; an empty list matches
+  // nothing. A fence a run holds whatever the viewer may read (a website
+  // chat's answer folders), applied in the candidate queries so the limit is
+  // spent inside it.
+  spaceIds?: readonly string[]
   // When set, results are restricted to chunks whose page is bound to this
   // ticket.
   taskId?: string

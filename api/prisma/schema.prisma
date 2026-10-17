@@ -1451,6 +1451,7 @@ model User {
   endedStandingPolicies    ExecutorStandingPolicy[] @relation("ExecutorStandingPolicyEndedBy")
 
   @@map("users")
+  websiteChatCrmIdentityFor CommsWebsiteChatWidget[] @relation("WebsiteChatCrmIdentity")
 }
 
 // Instance-wide operator content. Neither row carries an organisation id:
@@ -1636,6 +1637,7 @@ model Organization {
   smsOperations SmsOperation[]
   hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
+  websiteChatWidgets CommsWebsiteChatWidget[]
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
   commsCrmAuthorities CommsCrmAuthority[]
@@ -2920,6 +2922,7 @@ model Team {
   kelpieJobs KelpieJob[]
   hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
+  websiteChatWidgets CommsWebsiteChatWidget[]
   commsEndpoints CommsEndpoint[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsContacts CommsContact[]
@@ -4135,6 +4138,7 @@ model Agent {
   @@index([localInferenceBindingId])
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
+  websiteChatSupportFor CommsWebsiteChatWidget[]
 }
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.
@@ -12350,6 +12354,9 @@ enum CommsEndpointProvider {
   // A Facebook Page's Messenger inbox. The Page's credential is its
   // CommsMetaPageConnection, which the linked Instagram endpoint shares.
   facebook
+  // A chat bubble on the team's own website; its widget is
+  // CommsWebsiteChatWidget (docs/plans/2026-10-16-website-chat/api.md).
+  web
 }
 
 enum CommsEndpointStatus {
@@ -12413,6 +12420,8 @@ enum CommsActivityKind {
   agent_access_changed
   automation_paused
   automation_resumed
+  website_chat_changed
+  website_chat_installed
 }
 
 enum CommsMetaConnectionStatus {
@@ -12497,11 +12506,100 @@ model CommsEndpoint {
   activities CommsActivity[]
   agentAccess CommsEndpointAgentAccess[]
   userAlerts UserAlert[]
+  websiteChat CommsWebsiteChatWidget?
+  websiteChatVisitors CommsWebsiteChatVisitor[]
 
   @@unique([organizationId, provider, externalAccountId])
   @@index([organizationId, teamId, status])
   @@index([metaPageConnectionId])
   @@map("comms_endpoints")
+}
+
+/// The widget behind a `web` Clients endpoint: what the bubble looks like,
+/// what it asks a visitor for, where it may load and which of the endpoint
+/// team's knowledge spaces a public run may read. The JSON columns are
+/// validated by `@nessie/schemas` website-chat.ts on every write; `key` is the
+/// public value the snippet carries (docs/plans/2026-10-16-website-chat/api.md).
+model CommsWebsiteChatWidget {
+  endpointId       String    @id @map("endpoint_id") @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  teamId           String    @map("team_id") @db.Uuid
+  key              String    @unique
+  appearance       Json      @db.JsonB
+  intake           Json      @db.JsonB
+  limits           Json      @db.JsonB
+  /// The team's knowledge spaces a visitor-woken run may read; rechecked at read.
+  answerSpaceIds   String[]  @default([]) @map("answer_space_ids") @db.Uuid
+  /// The team agent made from the built-in Support template for this team; reused by its other widgets.
+  supportAgentId   String?   @map("support_agent_id") @db.Uuid
+  /// The person a visitor's email is written to the CRM as (every DeepCRM call acts for one person); the creator.
+  crmIdentityUserId String?  @map("crm_identity_user_id") @db.Uuid
+  revision         Int       @default(0)
+  /// The first config load from an allowed origin: the moment the widget became a Clients channel.
+  firstSeenAt      DateTime? @map("first_seen_at")
+  lastSeenAt       DateTime? @map("last_seen_at")
+  lastSeenOrigin   String?   @map("last_seen_origin")
+  /// The newest load refused because its origin is not allowed.
+  refusedOrigin    String?   @map("refused_origin")
+  refusedAt        DateTime? @map("refused_at")
+  /// The UTC day `autoRepliesCount` counts, under the endpoint lock.
+  autoRepliesDay   DateTime? @map("auto_replies_day") @db.Date
+  autoRepliesCount Int       @default(0) @map("auto_replies_count")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  endpoint     CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  supportAgent Agent?        @relation(fields: [supportAgentId], references: [id], onDelete: SetNull)
+  crmIdentityUser User?      @relation("WebsiteChatCrmIdentity", fields: [crmIdentityUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, teamId])
+  @@map("comms_website_chat_widgets")
+}
+
+/// One browser that wrote through a website chat. Its stream is the
+/// endpoint's `CommsStream` whose `externalStreamId` is `visitorId`; the token
+/// that browser holds is stored hashed.
+model CommsWebsiteChatVisitor {
+  id                String    @id @default(uuid()) @db.Uuid
+  endpointId        String    @map("endpoint_id") @db.Uuid
+  visitorId         String    @map("visitor_id")
+  /// sha256 hex of the bearer the visitor's browser holds, replaced each time
+  /// it starts a conversation. Unique: a token names one visitor, found by index.
+  tokenHash         String    @unique @map("token_hash")
+  name              String?
+  email             String?
+  consentAcceptedAt DateTime? @map("consent_accepted_at")
+  consentUrl        String?   @map("consent_url")
+  firstPageUrl      String    @map("first_page_url")
+  /// When the visitor's email was written to the team's CRM.
+  crmCapturedAt     DateTime? @map("crm_captured_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, visitorId])
+  @@map("comms_website_chat_visitors")
+}
+
+/// What a visitor's widget polls. Every writer inserts while holding the
+/// conversation's row lock until it commits, so within a conversation the id
+/// order is the commit order and an `after=<id>` cursor never skips a row.
+model CommsWebsiteChatEvent {
+  id             BigInt   @id @default(autoincrement())
+  conversationId String   @map("conversation_id") @db.Uuid
+  messageId      String?  @map("message_id") @db.Uuid
+  /// `message` only, today.
+  kind           String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      CommsMessage?     @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, id])
+  @@map("comms_website_chat_events")
 }
 
 /// Scoped legal submission evidence, never an SSO identity/profile authority.
@@ -12778,6 +12876,7 @@ model CommsConversation {
   userAlerts UserAlert[]
   reads CommsConversationRead[]
   translationPreferences CommsConversationTranslationPreference[]
+  websiteChatEvents CommsWebsiteChatEvent[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
@@ -12867,6 +12966,7 @@ model CommsMessage {
   translations CommsMessageTranslation[]
   crmSuggestions CommsCrmMessageSuggestion[]
   crmReview CommsCrmMessageReview?
+  websiteChatEvents CommsWebsiteChatEvent[]
 
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])

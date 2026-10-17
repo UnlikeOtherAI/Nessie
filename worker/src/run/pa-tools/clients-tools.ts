@@ -12,13 +12,14 @@ import {
   sendCommsMailboxReply,
   CommsMailboxReplyError,
   CommsMetaReplyError,
+  CommsWebReplyError,
   commsAgentRoleAuthorized,
   hasOpenCommsQuestion,
-  commsReplyLimit,
   findAgentChannelRole,
   handOverCommsConversation,
   pauseCommsConversationAutomation,
   sendCommsMetaReply,
+  sendCommsWebReply,
   type AgentClientChannel,
   sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError, smsAgentGrantAuthorized,
   smsAgentPrepaidAuthority,
@@ -40,6 +41,7 @@ import {
 } from './clients-conversations.js'
 import { clientsReplySendKey, decodeClientsReplyToken } from '@nessie/team-admin'
 import { clientsEmailReplyAuthorizer } from './clients-email-reply-authorization.js'
+import { clientsReplyLimit, isWebsiteChat, websiteChatStopRefusal } from './clients-web-reply.js'
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
@@ -180,7 +182,7 @@ const tokenStillCurrent = async (
 const refusalSentence = async (
   context: BuiltinToolRuntimeContext,
   target: AgentConversation,
-  error: CommsMetaReplyError | SmsDomainError | CommsMailboxReplyError,
+  error: CommsMetaReplyError | SmsDomainError | CommsMailboxReplyError | CommsWebReplyError,
 ): Promise<string> => {
   switch (error.code) {
     case 'CONVERSATION_CHANGED':
@@ -188,7 +190,7 @@ const refusalSentence = async (
     case 'REPLY_WINDOW_CLOSED':
       return 'The reply window has closed. Nothing can be sent until the customer writes again.'
     case 'MESSAGE_TOO_LONG': {
-      const limit = commsReplyLimit(target.channel.provider)
+      const limit = clientsReplyLimit(target.channel.provider)
       const unit = limit?.unit === 'utf8_bytes' ? 'bytes' : 'characters'
       return `The message is too long for this channel (limit ${limit?.max ?? 'unknown'} ${unit}). Shorten it.`
     }
@@ -210,6 +212,12 @@ const refusalSentence = async (
       return CLIENTS_NOT_SENT
   }
 }
+
+const sentToCustomer = (sent: { deliveryState: string | null }): ClientsToolResult => ({
+  outputPreview: sent.deliveryState === 'sent'
+    ? 'Sent to the customer.'
+    : 'The message may or may not have been delivered. Do not send it again.',
+})
 
 export const runClientsReplyTool = async (
   context: BuiltinToolRuntimeContext,
@@ -260,6 +268,8 @@ export const runClientsReplyTool = async (
         perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay,
       },
     }
+    // A website chat has no provider to call: the visitor's widget reads the store.
+    if (isWebsiteChat(target.channel)) return sentToCustomer(await sendCommsWebReply(context.prisma, replyInput))
     const sms = context.commsSmsRuntime !== undefined ? context.commsSmsRuntime
       : resolveCommsSmsRuntime({ prisma: context.prisma, env: process.env, warn: () => undefined })
     const email = target.channel.provider === 'email'
@@ -282,14 +292,10 @@ export const runClientsReplyTool = async (
       // An agent never uses the 7-day window.
       humanAgentTag: false,
     })
-    return {
-      outputPreview: sent.deliveryState === 'sent'
-        ? 'Sent to the customer.'
-        : 'The message may or may not have been delivered. Do not send it again.',
-    }
+    return sentToCustomer(sent)
   } catch (error) {
     if (!(error instanceof CommsMetaReplyError) && !(error instanceof SmsDomainError)
-      && !(error instanceof CommsMailboxReplyError)) throw error
+      && !(error instanceof CommsMailboxReplyError) && !(error instanceof CommsWebReplyError)) throw error
     if (error.code === 'REPLY_LIMIT_REACHED' && isCustomersWake(context)) {
       await pauseCommsConversationAutomation(context.prisma, {
         organizationId: context.channel.organizationId,
@@ -299,6 +305,11 @@ export const runClientsReplyTool = async (
       })
       throw new Error(CLIENTS_PAUSED_AT_LIMIT)
     }
+    const widgetStop = error instanceof CommsWebReplyError ? await websiteChatStopRefusal(context, {
+      code: error.code, conversationId: token.c, endpointId: target.channel.endpointId,
+      customersWake: isCustomersWake(context),
+    }) : null
+    if (widgetStop) throw new Error(widgetStop)
     throw new Error(await refusalSentence(context, target, error))
   }
 }

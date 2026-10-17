@@ -1,9 +1,9 @@
 /** Repeatable synthetic provider-boundary profile; it never contacts a live CRM. */
 import { performance } from 'node:perf_hooks'
 import { writeFile } from 'node:fs/promises'
-import { createHubSpotCustomerProvider } from '../src/services/comms/hubspot-customer.js'
-import { createDeepCrmCustomerProvider } from '../src/services/comms/deepcrm-customer.js'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import {
+  createDeepCrmCustomerProvider, createHubSpotCustomerProvider, type CustomerProvider,
+} from '@nessie/team-admin'
 
 const samples = 10
 const stageCount = 10

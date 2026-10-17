@@ -4,6 +4,7 @@ import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { buildSpaceViewerPrincipal, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
+import { websiteChatAnswerReadGrant } from './knowledge-website-chat-scope.js'
 import { reviewedProjectInstructionAgents } from './knowledge-email-reply-audience.js'
 
 export type KnowledgeAccessViewers = {
@@ -52,6 +53,11 @@ export const resolveKnowledgeAccessViewers = async (
       disclosureViewer.scopes = [...disclosureViewer.scopes.filter(scope => scope.scopeType !== 'project'),
         { scopeType: 'project', scopeId: privateWork.projectId }]
     }
+  }
+  // A website visitor's wake reads the folders its channel lists; its fence takes everything else away.
+  if (viewer.agent) {
+    const answerSpaceIds = await websiteChatAnswerReadGrant(context)
+    if (answerSpaceIds.size > 0) viewer.agent = { ...viewer.agent, answerSpaceIds }
   }
   const reviewedInstructionAgentIds = await reviewedProjectInstructionAgents(context, disclosureViewer)
   return { disclosureViewer, viewer, reviewedInstructionAgentIds }
