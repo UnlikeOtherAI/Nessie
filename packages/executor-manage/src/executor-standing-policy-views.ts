@@ -91,7 +91,7 @@ export const listExecutorStandingPolicies = async (
     take: 100,
     select: {
       agent: { select: { name: true } },
-      author: { select: { displayName: true } },
+      author: { select: { displayName: true, uoaSub: true } },
       authorUserId: true,
       confirmedAt: true,
       createdAt: true,
@@ -107,7 +107,7 @@ export const listExecutorStandingPolicies = async (
     return {
       activeTickets: policy._count.ticketWork,
       agentName: policy.agent.name || null,
-      authorName: policy.author.displayName,
+      authorName: policy.author.uoaSub ? null : policy.author.displayName,
       confirmedAt: policy.confirmedAt?.toISOString() ?? null,
       createdAt: policy.createdAt.toISOString(),
       id: policy.id,
