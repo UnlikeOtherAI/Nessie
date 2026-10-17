@@ -4,6 +4,7 @@ import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError, prepareExecutorAuthorizationRead } from '@nessie/executor-manage'
 import { PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
 import type { CredentialStore } from "@nessie/dashboard";
@@ -62,6 +63,7 @@ type ResponseDeps = Omit<MailComposeCardSendDeps, 'authSecret'> & {
   config?: NessieConfig;
   subscriptionSecrets?: SubscriptionSecretStore | null;
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
+  uoaEntitlementDeps?: ResolveLiveEntitlementsDeps;
   dashboardCredentials: CredentialStore;
 };
 export class AgentCardResponseError extends Error {
@@ -312,11 +314,16 @@ export const respondToAgentCard = async (
     replyMetadata: ReplyRootMetadata | null;
     secretOutcomes: Record<string, unknown>;
   };
+  const executorAuthorizationRead = executorAccessAnswer
+    ? await prepareExecutorAuthorizationRead(deps.prisma, input.actorContext)
+    : null
+  // Prepare the short-lived mailbox and answerer receipts after all other
+  // preflight work, immediately before the transaction that consumes them.
   let shareQuestion;
   try {
     shareQuestion = prepared.card.clientsQuestionCard
       ? await prepareCommsQuestionAnswer(deps.prisma, { cardId: prepared.card.id,
-        channelId: prepared.card.channelId, actor: input.actorContext }) : null;
+        channelId: prepared.card.channelId, actor: input.actorContext }, deps.uoaEntitlementDeps) : null;
   } catch (error) {
     if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
       throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Team access is temporarily unavailable. Try again.');
@@ -329,9 +336,6 @@ export const respondToAgentCard = async (
     throw new AgentCardResponseError(422, 'CARD_INVALID_VALUES', 'Share an answer for this customer.');
   }
   if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
-  const executorAuthorizationRead = executorAccessAnswer
-    ? await prepareExecutorAuthorizationRead(deps.prisma, input.actorContext)
-    : null
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
       const claimed = await claimOpenAgentCard(tx, prepared.card, {

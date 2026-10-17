@@ -43,6 +43,7 @@ import { loadContactSummaries } from '../services/comms/contacts/read.js'
 import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
 import { loadCommsLatestDeliveries } from '../services/comms/latest-delivery.js'
 import { loadCommsLatestMessages } from '../services/comms/message-preview.js'
+import { loadCommsTeamPeople } from '../services/comms/live-people.js'
 import { deepCrmConnectionFor } from './comms/customer-read.js'
 import { commsStagesReaderFor } from './comms/overview.js'
 import type { RouteDeps } from './types.js'
@@ -115,13 +116,9 @@ export const registerCustomerCommsConversationRoutes = (
     // people only). The marker is written before the messages are read, so it
     // covers nothing this read could miss.
     await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
-    const [user, messagePage, latestMessages, lastInbound, automation, unread, translation] = await Promise.all([
-      conversation.assignedUserId
-        ? prisma.user.findUnique({
-          where: { id: conversation.assignedUserId },
-          select: { displayName: true },
-        }) : null,
-      loadCommsMessagePage(prisma, conversation),
+    const [teamPeople, messagePage, latestMessages, lastInbound, automation, unread, translation] = await Promise.all([
+      loadCommsTeamPeople(prisma, actor, conversation.streams.map(({ stream }) => stream.endpoint.teamId)),
+      loadCommsMessagePage(prisma, conversation, actor),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
         by: ['streamId'],
@@ -161,10 +158,14 @@ export const registerCustomerCommsConversationRoutes = (
       : null
     const stageNames = contactRef?.stage
       ? await loadCommsStageNames(stages, actor, request.id, [contactRef.teamId]) : null
+    const summaryTeamId = [...conversation.streams]
+      .sort((left, right) => left.streamId.localeCompare(right.streamId))[0]?.stream.endpoint.teamId
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
         ...commsConversationSummary(
-          conversation, user?.displayName ?? null, {
+          conversation,
+          conversation.assignedUserId && summaryTeamId
+            ? teamPeople.get(summaryTeamId)?.get(conversation.assignedUserId)?.displayName ?? null : null, {
             message: latestMessages.get(conversation.id) ?? null,
             delivery: latestDeliveries.get(conversation.id) ?? null,
           }, contactRef,

@@ -31,7 +31,7 @@ const seed = async (
   const suffix = randomUUID()
   const organization = await prisma.organization.create({
     data: {
-      name: `team-create-${suffix}`,
+      name: externalOrgId ? null : `team-create-${suffix}`,
       ...(externalOrgId ? { externalOrgId } : {}),
     },
   })
@@ -39,8 +39,15 @@ const seed = async (
     data: { name: `team-create-${suffix}`, organizationId: organization.id },
   })
   const user = await prisma.user.create({
-    data: { email: `team-create-${suffix}@test.local`, displayName: 'Creator' },
+    data: externalOrgId
+      ? { uoaSub: `subject-team-create-${suffix}` }
+      : { email: `team-create-${suffix}@test.local`, displayName: 'Creator' },
   })
+  if (externalOrgId) {
+    await prisma.organizationPrincipal.create({
+      data: { organizationId: organization.id, userId: user.id, uoaSub: user.uoaSub },
+    })
+  }
   return { organizationId: organization.id, projectId: project.id, userId: user.id }
 }
 

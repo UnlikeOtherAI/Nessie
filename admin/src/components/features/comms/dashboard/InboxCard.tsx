@@ -11,6 +11,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
 import { UserAvatar } from '../../../shared/UserAvatar'
+import { shortId } from '../../../shared/ActorName'
 import { CommsProviderMark } from '../CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { DashboardCard, DashboardPager } from './DashboardCard'
@@ -30,6 +31,9 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
   const { t, i18n } = useTranslation('comms')
   const { token } = useAuthSession()
   const name = row.customerLabel || t('queue.unknownCustomer')
+  const assigneeLabel = row.assignee
+    ? row.assignee.label || shortId(row.assignee.userId)
+    : t('reader.unassigned')
   const direction = row.latestMessage?.kind
   const directionLabel = direction === 'inbound' ? t('dashboard.inbox.customerWroteLast') : t('dashboard.inbox.replied')
   const Arrow = direction === 'inbound' ? ArrowDownLeft : ArrowUpRight
@@ -80,13 +84,13 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
         <span className="flex max-w-full items-center gap-1.5 text-[13px] text-[color:var(--tx2)]">
           {row.assignee ? (
             <UserAvatar
-              displayName={row.assignee.label} showPresence size={20} token={token} userId={row.assignee.userId}
+              displayName={assigneeLabel} showPresence size={20} token={token} userId={row.assignee.userId}
             />
           ) : (
             <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
           )}
           {/* A phone keeps the picture and leaves the room to the message. */}
-          <span className="sr-only sm:not-sr-only sm:truncate">{row.assignee?.label || t('reader.unassigned')}</span>
+          <span className="sr-only sm:not-sr-only sm:truncate">{assigneeLabel}</span>
         </span>
       </div>
     </Link>

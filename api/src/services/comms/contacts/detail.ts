@@ -8,6 +8,7 @@ import { mergeCrmView } from './merge.js'
 import { loadContactIdentities, loadContactLabels, loadContactSummaries } from './read.js'
 import { loadVisibleSuggestions, suggestionViews } from './suggestion-rows.js'
 import { evaluateSuggestionsForContact } from './suggestions.js'
+import { loadCommsTeamPeople } from '../live-people.js'
 
 /**
  * One contact (contact-identities/api.md §2): its summary, identities, open
@@ -37,26 +38,24 @@ export const loadContactMerges = async (
   deps: ContactServiceDeps,
   actor: AuthorizedActionContext,
   contactId: string,
+  teamId: string,
 ): Promise<CommsContactMerge[]> => {
   const rows = await deps.prisma.commsContactMerge.findMany({
     where: { OR: [{ survivorId: contactId }, { mergedId: contactId }] },
     orderBy: [{ mergedAt: 'desc' }, { id: 'asc' }],
     take: 10,
   })
-  const [labels, users] = await Promise.all([
+  const [labels, people] = await Promise.all([
     loadContactLabels(deps, actor, rows.map((row) => row.mergedId)),
-    deps.prisma.user.findMany({
-      where: { id: { in: [...new Set(rows.map((row) => row.actorUserId))] } },
-      select: { id: true, displayName: true },
-    }),
+    loadCommsTeamPeople(deps.prisma, actor, [teamId]),
   ])
-  const names = new Map(users.map((user) => [user.id, user.displayName]))
+  const names = people.get(teamId)
   return rows.map((row) => ({
     id: row.id,
     survivorId: row.survivorId,
     mergedId: row.mergedId,
     mergedLabel: labels.get(row.mergedId) ?? '',
-    actor: { userId: row.actorUserId, label: names.get(row.actorUserId) ?? '' },
+    actor: { userId: row.actorUserId, label: names?.get(row.actorUserId)?.displayName ?? null },
     mergedAt: row.mergedAt.toISOString(),
     unmergedAt: row.unmergedAt?.toISOString() ?? null,
     crm: mergeCrmView(row),
@@ -83,7 +82,7 @@ export const loadContactDetail = async (
     contactStandings(deps.prisma, actor, [contact.id]),
     loadContactIdentities(deps, actor, contact.id),
     loadVisibleSuggestions(deps, actor, { teamIds: [contact.teamId], status: 'open', contactId: contact.id }),
-    loadContactMerges(deps, actor, contact.id),
+    loadContactMerges(deps, actor, contact.id, contact.teamId),
     deps.prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contact.id } }),
   ])
   const summary = summaries.get(contact.id)

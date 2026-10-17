@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLocalBrowserMembers } from './local-browser-members.js'
 
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
 import type { CdpClient } from '../src/cdp-client.js'
@@ -31,9 +32,7 @@ const seed = async (prisma: PrismaClient) => {
     const user = await prisma.user.create({
       data: { displayName: label, email: `${label}-${suffix}@example.test` },
     })
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, role: 'member', userId: user.id },
-    })
+    await createLocalBrowserMembers(prisma, [{ organizationId: organization.id, role: 'member', userId: user.id }])
     return user.id
   }
   const owner = await person('owner')

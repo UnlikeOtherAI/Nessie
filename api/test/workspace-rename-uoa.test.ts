@@ -163,10 +163,10 @@ test('renaming a UOA-bound team writes to UnlikeOtherAI first', async () => {
     assert.deepEqual(JSON.parse(calls[0]?.body ?? '{}'), { name: 'Design guild' })
     // UOA authorizes the person, not the tenant.
     assert.ok(calls[0]?.subjectAssertion)
-    // The mirror is written from UOA's echoed record — and both rows that carry
-    // the team label are healed, not just the Team.
-    assert.deepEqual(teamUpdates, [{ name: 'Design guild' }])
-    assert.deepEqual(projectUpdates, [{ name: 'Design guild' }])
+    // UOA owns bound hierarchy names; only the bounded in-memory directory is
+    // refreshed, and neither durable mirror is written.
+    assert.deepEqual(teamUpdates, [])
+    assert.deepEqual(projectUpdates, [])
     assert.deepEqual(response.json().data, { id: teamId, name: 'Design guild' })
   })
 })
@@ -180,8 +180,8 @@ test('the mirror follows the name UOA stored, not the one that was asked for', a
 
     assert.equal(response.statusCode, 200)
     assert.equal(response.json().data.name, 'Design Guild')
-    assert.deepEqual(teamUpdates, [{ name: 'Design Guild' }])
-    assert.deepEqual(projectUpdates, [{ name: 'Design Guild' }])
+    assert.deepEqual(teamUpdates, [])
+    assert.deepEqual(projectUpdates, [])
   })
 })
 

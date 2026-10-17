@@ -53,6 +53,9 @@ dbTest('the four agent-document read implementations agree on one database fixtu
       userId: user.id,
     })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: [visibleUser, hiddenUser].map((user) => ({ organizationId: organization.id, userId: user.id })),
+  })
   const project = await prisma.project.create({
     data: { name: `agent-doc-project-${suffix}`, organizationId: organization.id },
   })
@@ -212,6 +215,7 @@ dbTest('a deactivated steward loses read access to an unbound agent home', async
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, userId: user.id },
   })
+  await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
   const project = await prisma.project.create({
     data: { name: `agent-doc-project-${suffix}`, organizationId: organization.id },
   })

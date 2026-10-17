@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLocalBrowserMembers } from './local-browser-members.js'
 
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
 import type { CdpClient } from '../src/cdp-client.js'
@@ -37,9 +38,7 @@ const seed = async (prisma: PrismaClient) => {
   const owner = await prisma.user.create({
     data: { displayName: 'Owner', email: `tabs-${suffix}@example.com` },
   })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: owner.id, role: 'owner' },
-  })
+  await createLocalBrowserMembers(prisma, [{ organizationId: organization.id, userId: owner.id, role: 'owner' }])
   const project = await prisma.project.create({
     data: { name: `p-${suffix}`, organizationId: organization.id },
   })
@@ -469,9 +468,7 @@ runDatabaseTest('a team session with an unconfirmed login is seen by nobody unti
     const stranger = await prisma.user.create({
       data: { displayName: 'Stranger', email: `stranger-${randomUUID()}@example.com` },
     })
-    await prisma.organizationMember.create({
-      data: { organizationId: s.organizationId, userId: stranger.id, role: 'member' },
-    })
+    await createLocalBrowserMembers(prisma, [{ organizationId: s.organizationId, userId: stranger.id, role: 'member' }])
     const browser = await teamSession(prisma, s, 'ctx-audience')
     const { viewerMaySeeAgentBrowser } = await import('../src/agent-browser-access.js')
     const see = (viewerId: string) =>
