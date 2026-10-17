@@ -76,6 +76,7 @@ export type DeepCrmSeed = {
   adminId: string
   ownerId: string
   adminPaThreadId: string
+  /** External DeepCRM signing coordinates; this fixture's Nessie org/team stay local and unbound. */
   uoa: { organizationId: string; teamId: string }
   cleanup: () => Promise<void>
 }
@@ -146,6 +147,8 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     organizationId: organization.id, projectId: project.id, teamId: team.id, channelId: channel.id,
     threadId: thread.id, agentId: agent.id, runId: run.id, taskId: task.id, instanceId: instance.id,
     personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id,
+    // Used only to model the identity/team bound to the external DeepCRM
+    // connector, never as Nessie organization or team authority.
     uoa: { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}` },
     cleanup: async () => {
       // A team's channel root names its team; let go of it before the team goes.
