@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, WebsiteChatPublicConfigSchema } from '@nessie/schemas'
 import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { prepareWebsiteChatIdentity } from '../src/services/comms/website-chat/identity.js'
 import { prepareWebsiteChatAuthority } from '../src/services/comms/website-chat/authority.js'
@@ -218,14 +218,16 @@ dbTest('public responder state uses its recorded grantor current team standing, 
       headers: { origin: 'https://www.widget.test' } })
     const allowed = await config()
     assert.equal(allowed.statusCode, 200, allowed.body)
-    assert.equal(allowed.json().responder.agentName, 'Product Support')
-    assert.equal(allowed.json().availability, 'live')
+    const liveConfig = WebsiteChatPublicConfigSchema.parse(allowed.json())
+    assert.equal(liveConfig.responder.agent?.name, 'Product Support')
+    assert.equal(liveConfig.availability, 'live')
     assert.equal(f.state.paths.some(path => path.endsWith('/members')), false)
     f.state.allowed = false
     const revoked = await config()
     assert.equal(revoked.statusCode, 200, revoked.body)
-    assert.equal(revoked.json().responder.agentName, null)
-    assert.equal(revoked.json().availability, 'leave_message')
+    const revokedConfig = WebsiteChatPublicConfigSchema.parse(revoked.json())
+    assert.equal(revokedConfig.responder.agent, null)
+    assert.equal(revokedConfig.availability, 'leave_message')
     assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.organizationId } }), 0)
     assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
   }))
