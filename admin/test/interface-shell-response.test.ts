@@ -3,7 +3,59 @@ import { EventEmitter } from 'node:events'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { duringShellResponse } from '../e2e/interface-performance/scenarios/perf-02/shell-response.mjs'
+import { channelReadProof } from '../e2e/interface-performance/scenarios/perf-02/channel-read-proof.mjs'
 import { measureScenario } from '../e2e/interface-performance/harness/browser-measurement.mjs'
+
+const channelId = 'channel-a'
+const threadId = 'thread-a'
+const channelRead = (id: number, url: string, startedMs: number, endedMs: number, status = 200) =>
+  ({ id, url, startedMs, endedMs, method: 'GET', state: 'completed', status })
+const initialChannelReads = () => [
+  channelRead(1, '/api/channels', 10, 160),
+  channelRead(2, `/api/channels/${channelId}`, 20, 40),
+]
+const readAck = () => ({ id: 3, url: `/api/threads/${threadId}/read`, method: 'POST',
+  state: 'completed', status: 200, startedMs: 50, endedMs: 60 })
+
+test('cold channel proof preserves one initial read and separately identifies its successful read-ack refresh', () => {
+  const rows = [...initialChannelReads(), readAck(), channelRead(4, '/api/channels', 70, 180)]
+  const proof = channelReadProof(rows, { channelId, threadId })
+  assert.deepEqual(proof.initialDirectoryIds, [1])
+  assert.deepEqual(proof.readAckDirectoryIds, [4])
+  assert.deepEqual(proof.acknowledgements, [readAck()])
+  assert.equal(proof.directoryAttempts, 2)
+  assert.equal(channelReadProof(initialChannelReads(), { channelId, threadId }).directoryAttempts, 1)
+  assert.equal(channelReadProof([...initialChannelReads(), readAck()], { channelId, threadId })
+    .directoryAttempts, 1, 'acknowledgement may join an already-pending initial directory')
+})
+
+test('a forbidden or absent channel has one directory and direct read, and no acknowledgement', () => {
+  for (const status of [403, 404]) {
+    const rows = [channelRead(1, '/api/channels', 10, 160),
+      channelRead(2, `/api/channels/${channelId}`, 20, 40, status)]
+    assert.equal(channelReadProof(rows, { channelId, denied: true }).directoryAttempts, 1)
+    assert.throws(() => channelReadProof([...rows, readAck()], { channelId, denied: true }))
+    assert.throws(() => channelReadProof([...rows, channelRead(4, '/api/channels', 70, 180)],
+      { channelId, denied: true }))
+  }
+})
+
+test('channel phase proof rejects duplicated, unpaired, premature, refused and unfinished reads', () => {
+  const initial = initialChannelReads()
+  const refresh = channelRead(4, '/api/channels', 70, 180)
+  for (const rows of [
+    [...initial, refresh],
+    [...initial, readAck(), channelRead(4, '/api/channels', 30, 180)],
+    [...initial, readAck(), channelRead(4, '/api/channels', 55, 180)],
+    [...initial, readAck(), refresh, channelRead(5, '/api/channels', 80, 180)],
+    [...initial, readAck(), { ...readAck(), id: 5 }],
+    [...initial, { ...readAck(), status: 403 }, refresh],
+    [...initial, { ...readAck(), url: '/api/threads/another-thread/read' }, refresh],
+    [...initial, readAck(), { ...refresh, state: 'failed' }],
+    [...initial, { ...readAck(), state: 'pending' }],
+    [...initial, channelRead(6, `/api/channels/${channelId}`, 20, 40)],
+  ]) assert.throws(() => channelReadProof(rows, { channelId, threadId }))
+})
 
 test('recipient events have one global shell owner even when the desktop bell is absent', () => {
   const shell = readFileSync(new URL('../src/layouts/admin-shell/useAdminShell.ts', import.meta.url), 'utf8')

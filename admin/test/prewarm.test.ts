@@ -5,6 +5,8 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { QueryClient } from '@tanstack/react-query'
+import { createApiClient } from '@nessie/client-core'
+import { AgentRecordSchema } from '@nessie/schemas'
 
 import type { ApiClient } from '../src/lib/api-client.js'
 import {
@@ -120,7 +122,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   assert.deepEqual(calls, [
     'GET /api/threads/thread-9/messages',
     'GET /api/projects/proj-1/boards',
-    'GET /api/agents/agent-1/status',
+    'GET /api/agents/agent-1',
     'GET /api/agents/agent-docs-1/docs',
     'GET /api/dashboards/dash-1',
     'GET /api/knowledge-base/spaces/space-1',
@@ -133,7 +135,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   for (const key of [
     threadKeys.messages('thread-9'),
     projectKeys.boards('proj-1'),
-    agentKeys.status('agent-1'),
+    agentKeys.record('agent-1'),
     agentKeys.documents('agent-docs-1'),
     dashboardKeys.detail('dash-1'),
     knowledgeKeys.space('space-1'),
@@ -153,6 +155,87 @@ test('a channel with no cached record warms nothing rather than guessing', async
   const queryClient = new QueryClient()
   await runFor('/channels/unknown', queryClient, fakeApiClient(calls))
   assert.deepEqual(calls, [])
+})
+
+test('configuration intent prewarms the validated record, never singleton operations', async (t) => {
+  const id = '10000000-0000-4000-8000-000000000001'
+  const at = '2026-10-16T09:00:00.000Z'
+  const identity = { id, name: 'Colleague', role: 'Research', visibility: 'team',
+    todosEnabled: false, createdAt: at, channelIds: [], systemPrompt: 'Stored instructions' }
+  const calls: string[] = []
+  let payload: unknown
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    const path = new URL(String(input)).pathname
+    calls.push(path)
+    return Response.json({ data: path.endsWith('/status')
+      ? { agentId: id, status: 'idle', since: at, activeSubAgents: [], lastActivityAt: at }
+      : payload })
+  })
+  const api = createApiClient({ baseUrl: 'https://api.example', token: null })
+  for (const systemManaged of [true, false]) {
+    payload = AgentRecordSchema.parse({ ...identity, systemManaged,
+      ...(!systemManaged ? { status: 'idle', lastActivityAt: at, updatedAt: at } : {}) })
+    for (const tab of ['', '?tab=about', '?tab=settings', '?tab=instructions', '?tab=activity']) {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+      try {
+        calls.length = 0
+        await runFor(`/admin/agents/${id}${tab}`, client, api)
+        const activity = !systemManaged && tab === '?tab=activity'
+        assert.deepEqual(calls, [`/api/agents/${id}`, ...(activity ? [`/api/agents/${id}/status`] : [])])
+        assert.deepEqual(client.getQueryData(agentKeys.record(id)), payload)
+        assert.equal(client.getQueryData(agentKeys.status(id)) !== undefined, activity)
+      } finally { client.clear() }
+    }
+  }
+  payload = { ...identity, systemManaged: true, currentRunId: id }
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  try {
+    calls.length = 0
+    await runFor(`/admin/agents/${id}?tab=activity`, client, api)
+    assert.deepEqual(calls, [`/api/agents/${id}`])
+    assert.equal(client.getQueryData(agentKeys.record(id)), undefined, 'invalid global runtime fields are rejected')
+    assert.equal(client.getQueryState(agentKeys.record(id))?.status, 'error')
+    assert.equal(client.getQueryData(agentKeys.status(id)), undefined)
+  } finally { client.clear() }
+})
+
+test('retiring a held configuration prewarm cannot resume Activity or recreate the cleared client', async (t) => {
+  const id = '10000000-0000-4000-8000-000000000001'
+  const at = '2026-10-16T09:00:00.000Z'
+  const record = AgentRecordSchema.parse({ id, name: 'Colleague', role: 'Research', visibility: 'team',
+    todosEnabled: false, createdAt: at, channelIds: [], systemManaged: false,
+    status: 'idle', lastActivityAt: at, updatedAt: at })
+  const calls: string[] = []
+  let release!: (response: Response) => void
+  let started!: () => void
+  const held = new Promise<Response>((resolve) => { release = resolve })
+  const requested = new Promise<void>((resolve) => { started = resolve })
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    calls.push(new URL(String(input)).pathname)
+    started()
+    return held
+  })
+  const api = createApiClient({ baseUrl: 'https://api.example', token: null })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const next = new QueryClient()
+  const nextId = '10000000-0000-4000-8000-000000000002'
+  const nextRecord = AgentRecordSchema.parse({ ...record, id: nextId, name: 'Other team colleague' })
+  next.setQueryData(agentKeys.record(nextId), nextRecord)
+  try {
+    const target = matchPrewarm(`/admin/agents/${id}?tab=activity`)!
+    target.entry.run(target.id, { apiClient: api, queryClient: client }, `/admin/agents/${id}?tab=activity`)
+    await requested
+    const retirement = client.cancelQueries()
+    client.clear()
+    await retirement
+    release(Response.json({ data: record }))
+    await held
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.deepEqual(calls, [`/api/agents/${id}`], 'late configuration never starts status')
+    assert.deepEqual(client.getQueryCache().getAll(), [], 'no query is recreated after retirement')
+    assert.equal(next.getQueryData(agentKeys.record(nextId)), nextRecord)
+    assert.equal(next.getQueryCache().getAll().length, 1, 'the replacement client is untouched')
+  } finally { client.clear(); next.clear() }
 })
 
 test('every project route warms the same board, and a screen with no id does not match', () => {

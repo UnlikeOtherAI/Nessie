@@ -348,3 +348,51 @@ forwarder in each extracted column, plus the page's exact callbacks and existing
 cold failed-run/list controls. This test-only repair changes no navigation.
 Its normal rerun and actual phone/desktop workflow Back proof remain required;
 source ownership assertions do not replace rendered behavior.
+
+### Current-main prewarm and cold-read phase review
+
+The unchanged `0dc331e6b5` common run is retained with all 32 cells and originals:
+seven passed and 25 failed. Its phone Alerts page has the canonical generic
+“Back” label when returning to an origin outside the declared Admin parent.
+The evaluator now uses that actual current-layer control, presses Enter, and
+still requires the real stack to return to `/channels` before reopening.
+
+Configuration intent exposed a production request bug: the navigation registry
+prewarmed global agent status for every agent route, including a system agent's
+Settings row. The page's identity and About readers already excluded that
+operation. Navigation now calls the same `fetchAgentRecord` and exact record key
+as the owning page, validating the canonical ordinary/system schema. Only an
+explicit Activity destination for a validated ordinary agent can prewarm status.
+System configuration, malformed records and other tabs never request singleton
+operations. Cold directory records remain compact; configuration stays in memory.
+The real-client prewarm regression covers both branches, each configuration tab,
+ordinary Activity and rejection of system operational fields. A held ordinary
+Activity record also crosses the existing `cancelQueries`/`clear` retirement:
+its late HTTP response must start no status request, recreate no retired query,
+and leave the replacement team's independent client untouched.
+
+A separate unchanged development diagnostic recorded query events, provider
+cancellation and actual attempts. StrictMode replay ran the team provider twice
+with one cleanup cancellation: directory reads completed twice, while News
+aborted its first page read and completed its replacement. A response-only
+StrictMode-to-Fragment diagnostic control produced one directory and one News
+page read. This is diagnostic evidence, not a production pass or permission to
+relax the exact budgets, suppress aborts or change the provider lifecycle. Final
+normal production verification must retain the original one-read assertions.
+
+An additional channel directory read also occurs without StrictMode. Its exact
+invalidation stack is `useMarkThreadRead` success through
+`invalidateThreadReadProjections`, after the owning thread's read POST. The
+cold-race evaluator therefore proves phases: one initial directory attempt
+before that POST; at most one extra directory attempt after its successful
+completion; one direct detail attempt; every read finished. It records all
+attempt IDs, timestamps and bytes, and names the acknowledgement separately.
+A denied/absent room has no acknowledgement and still requires one directory
+and one direct attempt. Unpaired duplicates, overlapping refreshes, failed
+acknowledgements and unfinished reads fail the focused oracle. This does not
+claim one directory GET for the whole arrival or change unread-marker behavior.
+
+Raw development failures and both diagnostics remain outside the worktree in
+PERF-02 evidence. The repaired normal gates and rendered production/configuration
+review are required separately; no timing or broader authority claim follows
+from these controlled browser checks.

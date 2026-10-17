@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { installShellFixture, channels, ids, uid } from './shell-fixture.mjs'
 import { duringShellResponse } from './shell-response.mjs'
+import { channelReadProof } from './channel-read-proof.mjs'
 import { waitForStackSettled } from '../../../navigation/lib/freeze.mjs'
 
 const ready = (page) => page.getByText('General saved message', { exact: true }).waitFor()
@@ -14,9 +15,12 @@ const scenario = (id, description, run, options = {}) => ({
 // response bytes. The local clock only relates content readiness to this pair
 // of controlled responses; it is not a comparative API latency measurement.
 const finishChannelProbe = ({ fixture, result }) => {
-  const paths = ['/api/channels', `/api/channels/${fixture.evidence.channelProbe.channelId}`]
-  const rows = result.requestRecords.filter(({ method, url }) => method === 'GET' && paths.includes(url))
+  const probe = fixture.evidence.channelProbe
+  const proof = channelReadProof(result.requestRecords, { ...probe, denied: probe.kind === 'denied' })
+  const rows = proof.reads
   result.channelProbe = { ...fixture.evidence.channelProbe,
+    ...proof,
+    proofLimit: 'Cold directory/detail attempts and the existing successful read-ack refresh are separate phases.',
     requestIds: {
       started: rows.map(({ id }) => id),
       completed: rows.filter(({ state }) => state === 'completed').map(({ id }) => id),
@@ -30,9 +34,6 @@ const finishChannelProbe = ({ fixture, result }) => {
     unknownByteResponses: rows.filter((row) => row.state === 'completed'
       && (row.decodedBytes === null || row.responseBodyBytes === null)).length,
   }
-  assert.equal(rows.filter(({ url }) => url === paths[0]).length, 1, 'one real directory attempt')
-  assert.equal(rows.filter(({ url }) => url === paths[1]).length, 1, 'one real direct-doorway attempt')
-  assert.ok(rows.every(({ state }) => state === 'completed'), 'both controlled responses must finish')
 }
 
 const channelResponses = (page, channelId) => {
@@ -78,7 +79,7 @@ export const scenarios = [
         }
         await waitForStackSettled(page)
         const back = page.locator('[data-phone-navigation-layer="current"]')
-          .getByRole('button', { name: /^Back to / }).filter({ visible: true }).first()
+          .getByRole('button', { name: 'Back', exact: true }).filter({ visible: true }).first()
         await back.focus(); await page.keyboard.press('Enter')
         await page.waitForURL((url) => url.pathname === '/channels')
         await waitForStackSettled(page)
@@ -196,7 +197,8 @@ export const scenarios = [
       await page.getByText(text, { exact: true }).waitFor()
       assert.equal(await page.getByText(omitted ? 'General saved message' : 'Omitted integration conversation',
         { exact: true }).count(), 0)
-      fixture.evidence.channelProbe = { channelId, kind: omitted ? 'omitted' : 'listed',
+      const threadId = omitted ? fixture.omitted.defaultThreadId : channels[0].defaultThreadId
+      fixture.evidence.channelProbe = { channelId, threadId, kind: omitted ? 'omitted' : 'listed',
         ...content, directory, detail, contentBeforeDirectory: content.contentReadyMs < directory.completedMs }
     }, { prepare: ({ context }) => installShellFixture(context, { directoryDelay: 1500, detailDelay: 100 }),
       finalize: finishChannelProbe })),
