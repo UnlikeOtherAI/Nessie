@@ -235,3 +235,7 @@ unknown-error mapping without persisting a team-name copy.
 The local `@nessie/admin test:e2e:identity-labels` journey covers those nullable
 DeepCRM sections at 1280 and 390 pixels, including physical tool-picker clicks.
 It retains the same section IDs and grant controls when the label is absent.
+The pure projection lives in `facades/designer/deep-crm-tool-sections.ts`;
+its hook supplies the current translated fallback, so a locale change also
+updates an already-loaded section. The existing tool-picker rendering suite
+checks stable grant identities and explicit translation input.

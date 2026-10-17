@@ -112,6 +112,9 @@ test('a nullable team label keeps the section and exact grant identities', () =>
     [`deep-crm-${TEAM_A}`, 'DeepCRM · Team name unavailable'],
     [`deep-crm-${TEAM_B}`, 'DeepCRM · Support'],
   ])
+  const translated = deepCrmToolSections(response(false, [team(TEAM_A, null), team(TEAM_B, 'Support', 10)]),
+    'Název týmu není dostupný')
+  assert.equal(translated.groups[0]?.name, 'DeepCRM · Název týmu není dostupný')
   assert.equal(result.options.length, 12)
   assert.equal(result.options.filter(option => option.deepCrm?.teamId === TEAM_A).length, 6)
   assert.ok(result.options.filter(option => option.deepCrm?.access === 'explicit').every(option => option.locked))
