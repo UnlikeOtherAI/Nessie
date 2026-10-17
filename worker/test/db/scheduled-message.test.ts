@@ -52,6 +52,10 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   const published: unknown[] = []
   await publishScheduledMessage(prisma, { publishWs: async (_scopes, event) => { published.push(event) } }, message.id)
   assert.equal(published.length, 1)
+  assert.equal((published[0] as { ts: string }).ts, message.createdAt.toISOString())
+  await prisma.realtimeEvent.create({ data: { organizationId: organization.id, channelId: channel.id,
+    eventType: 'message.new', payload: {}, idempotencyKey: `scheduled-message:${message.id}` } })
+  await publishScheduledMessage(prisma, { publishWs: async () => { throw new Error('must not republish') } }, message.id)
   assert.equal(JSON.stringify(published).includes('Dobré'), false)
   const delivered = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: receipt.id } })
   assert.equal(delivered.status, 'delivered')
