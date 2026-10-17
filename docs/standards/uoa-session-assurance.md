@@ -45,9 +45,35 @@ same upstream successor before any local successor is published.
 
 ## Delivery state
 
-The confidential custody and assertion transport are prerequisites. They do not
-complete the durable-profile/hierarchy/membership migration, all personal-grant
-capture and dispatch rechecks, revocation feed/receiver, or enterprise activation.
-The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md) keeps
-these release gates explicit. Expired ciphertext retention and family revocation
-must be wired into the shared lifecycle before activation.
+`POST /api/auth/uoa/revocations` is a machine-only intake. It verifies the original
+JSON bytes with the independent `UOA_REVOCATION_KEYS` overlap keyring, delivery
+timestamp, exact `UOA_DOMAIN` audience and complete scope before recording a
+receipt. The environment value is a JSON map of key IDs to separate consumer
+secrets, with at most three overlapping versions; it never contains the UOA
+OAuth client secret. UOA enables delivery only after its operator registration
+and consumer readiness handshake. Customer setup remains entirely in UOA.
+
+Signed delivery and the authenticated pull fallback share one idempotent
+receipt keyed by consumer and event ID. A conflicting reuse of an ID refuses
+the delivery. The worker owns the bounded thirty-second reconciliation sweep
+under its cross-process sweep lock. It records a feed page and its opaque cursor
+in one transaction. An expired cursor starts a full live proof walk with a
+high-water checkpoint captured **before** the walk; subsequent feed reads cover
+events that arrived during recovery. An upstream outage retains the pending
+receipt and progress for retry.
+
+Events trigger fresh UOA validation of exact captured proof; a delayed event
+cannot revoke a newer proof UOA still accepts. A refusal revokes that immutable
+custody record and its captured agent/voice credentials transactionally. A
+refresh family is revoked only when its current custody still matches, so an
+expired historical reference cannot kill a valid successor. Organisation or
+connection events never increment the person's global token version. The
+worker erases expired custody ciphertext in batches of one hundred with
+`FOR UPDATE SKIP LOCKED`; it leaves queued work and durable records intact.
+
+These mechanisms do not complete the durable-profile/hierarchy/membership
+migration, every personal-grant capture and dispatch recheck, or enterprise
+activation. The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md)
+keeps those release gates explicit. Local focused tests and an actual connected
+UOA deployment must verify receiver, pull recovery and use-time admission before
+the product advertises readiness.
