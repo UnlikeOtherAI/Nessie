@@ -161,7 +161,7 @@ dbTest('bound approval admits two requester agents in one transaction and refuse
   const identity = { organizationId: externalOrgId, subject, teamId: externalTeamId, tokenVersion: 7 }
   const previousEnv = Object.fromEntries([
     'UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_BASE_URL', 'UOA_CONFIG_JWT_PRIVATE_KEY_B64',
-    'UOA_CONFIG_JWT_KID', 'UOA_CLIENT_SECRET',
+    'UOA_CONFIG_JWT_KID', 'UOA_CLIENT_SECRET', 'UOA_JWKS_URL', 'UOA_REDIRECT_URL',
   ].map((key) => [key, process.env[key]]))
   const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
     .export({ format: 'pem', type: 'pkcs8' }).toString()
@@ -169,6 +169,8 @@ dbTest('bound approval admits two requester agents in one transaction and refuse
     UOA_DOMAIN: 'nessie.example.test', UOA_CONFIG_URL: 'https://nessie.example.test/config',
     UOA_BASE_URL: 'https://8.8.8.8', UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKey).toString('base64'),
     UOA_CONFIG_JWT_KID: `outcome-${suffix}`, UOA_CLIENT_SECRET: 'test-only-secret',
+    UOA_JWKS_URL: 'https://nessie.example.test/jwks',
+    UOA_REDIRECT_URL: 'https://nessie.example.test/auth/callback',
   })
   const originalFetch = globalThis.fetch
   let teamActive = true
