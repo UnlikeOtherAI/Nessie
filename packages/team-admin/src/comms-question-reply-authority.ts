@@ -115,8 +115,10 @@ export const prepareCommsQuestionReplyAuthority = async (
       }),
       tx.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
     ])
-    if (!answererOrganizationBinding || currentOrganizationBinding?.externalOrgId !== answererOrganizationBinding.externalOrgId
-      || currentBinding?.status !== answererBinding?.status || currentBinding?.uoaSub !== answererBinding?.uoaSub
+    if (!answererOrganizationBinding
+      || currentOrganizationBinding?.externalOrgId !== answererOrganizationBinding.externalOrgId
+      || currentBinding?.status !== answererBinding?.status
+      || currentBinding?.uoaSub !== answererBinding?.uoaSub
       || currentBinding?.uoaTokenVersion !== answererBinding?.uoaTokenVersion) return false
     if (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(role.endpoint.teamId)) return false
     if (decision.entitlements.kind === 'local') {

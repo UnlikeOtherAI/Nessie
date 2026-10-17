@@ -24,6 +24,9 @@ databaseTest('Clients human labels use the current exact-team roster and propaga
       userId: fixture.outsiderId, displayName: 'Current UOA name', email: null,
       avatarImageUrl: null, orgRole: null, teamRole: null,
     }
+    const linker: LiveTeamPersonWithName = {
+      ...person, userId: fixture.memberId, displayName: 'Current UOA linker',
+    }
     const people = await loadCommsTeamPeople(fixture.prisma, currentActor,
       [fixture.teamId, 'another-team', fixture.teamId], async (_prisma, input) => {
         calls.push(`${input.teamId}:${input.userId}:${input.uoaIdentity?.subject}`)
@@ -44,9 +47,9 @@ databaseTest('Clients human labels use the current exact-team roster and propaga
           organizationId: fixture.organizationId, teamId: fixture.teamId,
           userId: fixture.memberId, uoaIdentity: identity,
         })
-        return [person]
+        return [linker]
       } }, currentActor, fixture.teamId)
-    assert.equal(linkerNames.get(fixture.outsiderId), 'Current UOA name')
+    assert.equal(linkerNames.get(fixture.memberId), 'Current UOA linker')
 
     const contact = await fixture.prisma.commsContact.create({ data: {
       organizationId: fixture.organizationId, teamId: fixture.teamId,
@@ -67,7 +70,7 @@ databaseTest('Clients human labels use the current exact-team roster and propaga
       }]]) },
       readTeamPeople: async (_prisma, input) => {
         assert.equal(input.teamId, fixture.teamId)
-        return [person]
+        return [linker]
       },
     }, currentActor, [contact.id])
     const linked = linkedRecords.get(contact.id)
@@ -75,7 +78,7 @@ databaseTest('Clients human labels use the current exact-team roster and propaga
     const view = contactRecordLinkView(linked, linkerNames)
     assert.equal(view.status, 'ready')
     if (view.status === 'ready') assert.deepEqual(view.linkedBy, {
-      userId: fixture.memberId, label: 'Current UOA name',
+      userId: fixture.memberId, label: 'Current UOA linker',
     })
 
     await assert.rejects(
