@@ -1090,6 +1090,7 @@ try {
   await runEpicProofs({ browser, routeBytes, settled, shot })
 
   const checklistContext = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
+  await routeBytes(checklistContext)
   const checklistPage = await checklistContext.newPage()
   await runChecklistProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
   await checklistContext.close()
