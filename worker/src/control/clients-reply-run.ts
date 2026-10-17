@@ -81,7 +81,7 @@ export const prepareClientsReplyAuthority = async (
   prisma: PrismaClient,
   input: { endpointId: string; agentId: string },
   deps: ResolveLiveEntitlementsDeps = {},
-): Promise<{ status: 'allowed' | 'denied' | 'unavailable'; authorize: PreparedClientsReplyAuthority }> => {
+): Promise<{ status: 'prepared' | 'denied' | 'unavailable'; authorize: PreparedClientsReplyAuthority }> => {
   let prepared: Awaited<ReturnType<typeof prepareCommsMailboxAgentAuthority>>
   try {
     prepared = await prepareCommsMailboxAgentAuthority(prisma, {
@@ -106,15 +106,9 @@ export const prepareClientsReplyAuthority = async (
       throw error
     }
   }
-  let status: 'allowed' | 'denied' | 'unavailable'
-  try {
-    status = await prepared(prisma)
-  } catch (error) {
-    if (error instanceof UoaEntitlementAuthorizationError) status = error.kind
-    else if (error instanceof PreparedUoaReadExpired) status = 'unavailable'
-    else throw error
-  }
-  return { status, authorize }
+  // Do not consume the one-second runtime receipt here. The caller consumes
+  // it under the endpoint/conversation lock, immediately before relying on it.
+  return { status: 'prepared', authorize }
 }
 
 /** Whether the conversation is at either automatic-reply limit, counted as the send's claim counts. */
@@ -352,9 +346,6 @@ export const wakeClientsConversation = async (
       throw error
     }
   }
-  if (preparedAuthority?.status === 'unavailable') {
-    throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
-  }
   return prisma.$transaction(async (tx) => {
     const locked = await lockCommsConversation(tx, payload.conversationId)
     if (!locked) return null
@@ -368,6 +359,9 @@ export const wakeClientsConversation = async (
       || currentResponder.grantorUserId !== responder.grantorUserId)) {
       throw new QueueRetryAfterError('Clients reply authority needs a fresh preparation', 1_000)
     }
+    const agentAuthorityDecision = currentEmail && currentResponder && preparedAuthority
+      ? await preparedAuthority.authorize(tx)
+      : undefined
     const [conversation, owed] = await Promise.all([
       tx.commsConversation.findUniqueOrThrow({
         where: { id: payload.conversationId }, select: { organizationId: true },
@@ -382,9 +376,6 @@ export const wakeClientsConversation = async (
       }),
     ])
     if (!owed?.streamId) return null
-    const authority = currentResponder && responder && preparedAuthority
-      ? preparedAuthority.authorize
-      : async () => 'denied' as const
     return queueClientsReplyRun(tx, {
       organizationId: conversation.organizationId,
       endpointId: locked.endpointId,
@@ -394,7 +385,7 @@ export const wakeClientsConversation = async (
     }, {
       questionAnswerId: payload.questionAnswerId,
       ...(payload.questionAnswerId ? { questionAnswerAuthority: preparedQuestionAnswerAuthority ?? null } : {}),
-      ...(currentEmail ? { authorizeAgent: authority } : {}),
+      ...(agentAuthorityDecision ? { agentAuthorityDecision } : {}),
     })
   })
 }
