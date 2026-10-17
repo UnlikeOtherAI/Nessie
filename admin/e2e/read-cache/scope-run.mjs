@@ -73,8 +73,10 @@ const sidebarReload = async (browser) => {
     assert.deepEqual(favoriteSnapshot?.map(({ targetId, targetType }) => ({ targetId, targetType })), [
       { targetId: sidebar.personId, targetType: 'user' },
     ], 'the scoped snapshot retains the favorite that supplies the Starred row')
-    await page.waitForFunction((key) => ['Jakub Rafaj', 'Chief technology officer']
-      .every((text) => localStorage.getItem(key)?.includes(text)), scopedReadKey)
+    await page.waitForFunction((key) => {
+      const saved = localStorage.getItem(key) ?? ''
+      return saved.includes('Chief technology officer') && !saved.includes('Jakub Rafaj')
+    }, scopedReadKey)
       .catch(async (error) => {
         const storage = await page.evaluate(() => ({
           keys: Object.keys(localStorage),
