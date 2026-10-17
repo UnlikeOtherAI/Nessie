@@ -11,6 +11,7 @@ import { registerPlanRoutes } from '../src/routes/plans.js'
 import { registerToolRoutes } from '../src/routes/tools.js'
 import { registerExecutionEnvironmentRoutes } from '../src/routes/execution-environments.js'
 import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * S2-F4: `mailbox.ts`, `plans.ts`, `tools.ts`, and `execution-environments.ts`
@@ -273,6 +274,7 @@ dbTest('capabilities: an owner cannot create a session for another person’s pr
     await prisma.organizationMember.create({
       data: { organizationId: s.organizationId, role: 'member', userId: privateOwner.id },
     })
+    await seedLocalOrganizationPrincipals(prisma, s.organizationId, [privateOwner.id])
     const team = await prisma.team.findFirstOrThrow({
       where: { project: { organizationId: s.organizationId } },
       select: { id: true },

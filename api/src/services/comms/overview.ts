@@ -8,7 +8,7 @@ import {
   type CommsOverviewTeamMember,
 } from '@nessie/schemas'
 
-import { listActiveUoaTeamMembers } from './access.js'
+import { listLiveTeamDirectoryWithNames, type UoaRosterDeps } from '@nessie/team-admin'
 import {
   COMMS_INBOX_ORDER,
   commsConversationWhere,
@@ -117,48 +117,32 @@ const loadCommsRoster = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamIds: string[],
+  rosterDeps?: UoaRosterDeps,
 ): Promise<RosterPerson[]> => {
-  const organizationId = actor.tenant.organizationId
-  const activeMember = { organizationMembers: { some: { organizationId, deactivatedAt: null } } }
-  const organization = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: { externalOrgId: true },
-  })
-  if (!organization?.externalOrgId) {
-    const rows = await prisma.teamMember.findMany({
-      where: { teamId: { in: teamIds }, user: activeMember },
-      select: { userId: true, user: { select: { displayName: true } } },
-      orderBy: { userId: 'asc' },
-    })
-    const people = new Map(rows.map((row) => [row.userId, {
-      userId: row.userId, uoaSub: null, label: row.user.displayName,
-    }]))
-    return [...people.values()]
-  }
-  const teams = await prisma.team.findMany({
-    where: { id: { in: teamIds }, project: { organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
-  const bySubject = new Map<string, { label: string | null }>()
-  for (const team of teams) {
-    if (!team.externalTeamId || team.externalOrgId !== organization.externalOrgId) continue
-    const members = await listActiveUoaTeamMembers({
-      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId,
-    }, actor)
-    for (const member of members) {
-      bySubject.set(member.uoaSub, {
-        label: member.displayName ?? member.email ?? null,
-      })
+  const teams = await Promise.all([...new Set(teamIds)].map(async (teamId) =>
+    listLiveTeamDirectoryWithNames(prisma, {
+      organizationId: actor.tenant.organizationId,
+      teamId,
+      userId: actor.actor.actorId,
+      ...(actor.actionContext.uoaIdentity
+        ? { uoaIdentity: actor.actionContext.uoaIdentity }
+        : {}),
+    }, rosterDeps)))
+  const people = new Map<string, RosterPerson>()
+  for (const roster of teams) {
+    for (const person of roster) {
+      if (!person.userId && !person.uoaSub) continue
+      const key = person.userId ? `user:${person.userId}` : `uoa:${person.uoaSub}`
+      if (!people.has(key)) {
+        people.set(key, {
+          userId: person.userId,
+          uoaSub: person.uoaSub,
+          label: person.displayName,
+        })
+      }
     }
   }
-  const users = bySubject.size ? await prisma.user.findMany({
-    where: { uoaSub: { in: [...bySubject.keys()] }, ...activeMember },
-    select: { id: true, uoaSub: true },
-  }) : []
-  const localIds = new Map(users.map((user) => [user.uoaSub, user.id]))
-  return [...bySubject.entries()].map(([uoaSub, person]) => ({
-    userId: localIds.get(uoaSub) ?? null, uoaSub, label: person.label,
-  }))
+  return [...people.values()]
 }
 
 /** Team members with the open conversations assigned to each. */
@@ -167,10 +151,11 @@ export const loadCommsOverviewTeam = async (
   actor: AuthorizedActionContext,
   scope: CommsConversationScope,
   teamId?: string,
+  rosterDeps?: UoaRosterDeps,
 ): Promise<CommsOverviewTeam> => {
   const teamIds = teamId ? [teamId] : commsScopeTeamIds(scope)
   if (teamIds.length === 0) return { members: [] }
-  const roster = await loadCommsRoster(prisma, actor, teamIds)
+  const roster = await loadCommsRoster(prisma, actor, teamIds, rosterDeps)
   const grouped = await prisma.commsConversation.groupBy({
     by: ['assignedUserId'],
     where: commsConversationWhere(scope, { view: 'assigned', state: 'open', teamId }),

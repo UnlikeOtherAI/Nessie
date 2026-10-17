@@ -37,6 +37,11 @@ export const sendPreparedLiveTeamPeopleError = (
   input: { missingCode: string; missingMessage: string; staleCode: string; staleMessage: string },
 ): boolean => {
   if (!(error instanceof PreparedLiveTeamPeopleError)) return false
+  if (error.code === 'expired') {
+    reply.header('retry-after', '5')
+    sendApiError(reply, 503, 'UOA_AUTHORITY_UNAVAILABLE', 'Team access could not be confirmed in time. Try again shortly.')
+    return true
+  }
   const missing = error.code === 'target_missing'
   sendApiError(reply, missing ? 404 : 409,
     missing ? input.missingCode : input.staleCode,

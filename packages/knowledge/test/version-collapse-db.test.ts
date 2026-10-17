@@ -277,6 +277,7 @@ dbTest('agent instruction autosaves collapse into the published version unless a
 dbTest('the agent page’s instruction saves collapse per sitting, skip unchanged fields and seal on leaving', async (t) => {
   const s = await seed(t)
   await s.prisma.organizationMember.create({ data: { organizationId: s.organization.id, role: 'owner', userId: s.alice.id } })
+  await s.prisma.organizationPrincipal.create({ data: { organizationId: s.organization.id, userId: s.alice.id } })
   const agent = await s.prisma.agent.create({ data: {
     name: `Instructions ${randomUUID()}`, organizationId: s.organization.id, ownerUserId: s.alice.id,
     projectId: s.project.id, speakingStyle: 'Warm.', systemPrompt: 'Help.', visibility: 'private',

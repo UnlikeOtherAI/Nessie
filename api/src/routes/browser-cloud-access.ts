@@ -4,6 +4,7 @@ import {
   browserTeamForChannel,
   chooseBrowserSession,
   hasActiveSessionControlClaim,
+  hasBrowserCloudTeamAuthority,
   selfConversationTeam,
   loadAgentBrowserLoginStatus,
   userMayClaimCloudBrowserSessionControl,
@@ -11,7 +12,9 @@ import {
 } from '@nessie/browser-cloud'
 import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
-import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin,
+  type ResolveLiveEntitlementsDeps, type PreparedUoaEntitlementRead,
+  resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -42,17 +45,23 @@ export const browserScopeFor = async (
     teamId: string | null
     channelId: string
     threadId: string
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
   },
 ): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
-  if (!input.teamId) return null
+  if (!input.teamId || !await hasBrowserCloudTeamAuthority(prisma, {
+    ...input, teamId: input.teamId, userId: input.viewerId,
+  })) return null
   const choice = await chooseBrowserSession(prisma, {
     organizationId: input.organizationId,
     agentId: input.agentId,
     channelId: input.channelId,
     threadId: input.threadId,
     personUserId: input.viewerId,
+    uoaIdentity: input.uoaIdentity,
+    entitlementDeps: input.entitlementDeps,
   })
-  if ('refused' in choice || choice.kind === 'private') return null
+  if ('refused' in choice || choice.kind === 'private' || choice.teamId !== input.teamId) return null
   const principalUserId = choice.kind === 'personal' ? choice.userId : null
   return { where: agentBrowserScope({ teamId: choice.teamId, principalUserId }), principalUserId }
 }
@@ -64,9 +73,12 @@ export const browserScopeFor = async (
  */
 export const browserScopeForAgentPage = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null },
+  input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null;
+    uoaIdentity?: UoaSessionIdentity; entitlementDeps?: ResolveLiveEntitlementsDeps },
 ): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
-  if (!input.teamId) return null
+  if (!input.teamId || !await hasBrowserCloudTeamAuthority(prisma, {
+    ...input, teamId: input.teamId, userId: input.viewerId,
+  })) return null
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId },
     select: { ownerUserId: true, systemManaged: true, visibility: true },
@@ -272,8 +284,15 @@ export const loadViewableSession = async (
   input: {
     actorContext: Parameters<RouteDeps['isAgentAccessibleToActor']>[0]
     sessionId: string
+    entitlementDeps?: ResolveLiveEntitlementsDeps
   },
 ): Promise<ViewableCloudBrowserSession | null> => {
+  const { actorContext } = input
+  const teamId = actorContext.tenant.teamId
+  if (!teamId || actorContext.actor.actorType !== 'user' || !await hasBrowserCloudTeamAuthority(prisma, {
+    organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity, entitlementDeps: input.entitlementDeps,
+  })) return null
   const row = await prisma.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, organizationId: input.actorContext.tenant.organizationId },
     select: VIEWABLE_SELECT,
@@ -317,16 +336,22 @@ export const loadViewableSession = async (
       agentName: null,
       canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
         sessionId: session.id, teamId: selectedTeamId, userId: viewerId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity, entitlementDeps: input.entitlementDeps,
       }),
       viewerId,
     })
   }
   const agent = session.agent
-  if (!agent.systemManaged && !(await isAgentAccessibleToActor(
-    prisma,
-    input.actorContext,
-    session.agentId,
-  ))) return null
+  if (!agent.systemManaged) {
+    const access = await resolveLiveEntitlementDecision(prisma, {
+      organizationId: actorContext.tenant.organizationId, userId: viewerId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, input.entitlementDeps)
+    if (access.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+    if (access.status !== 'allowed' || !await isAgentAccessibleToActor(
+      prisma, actorContext, session.agentId, access.entitlements,
+    )) return null
+  }
   if (!(await agentInThread(prisma, {
     organizationId: input.actorContext.tenant.organizationId,
     teamId: selectedTeamIdOf(input.actorContext.tenant),
@@ -355,7 +380,10 @@ export const loadViewableSession = async (
 
   return viewableOf(session, {
     agentName: agent.name,
-    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId }),
+    canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
+      sessionId: session.id, teamId, userId: viewerId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity, entitlementDeps: input.entitlementDeps,
+    }),
     shared: browserSessionIsShared({
       agentVisibility: agent.visibility,
       principalUserId: session.agentBrowser?.principalUserId,
@@ -388,4 +416,39 @@ export const agentInThread = async (
     select: { teamId: true },
   })
   return { channelId: thread.channel.id, teamId: channel?.teamId ?? null }
+}
+
+/** Consume the pre-lock authority read and recheck the private home and lease in the driving transaction. */
+export const mayDriveBrowserSession = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    actorContext: Parameters<RouteDeps['isAgentAccessibleToActor']>[0]
+    sessionId: string
+    preparedUoaRead: PreparedUoaEntitlementRead | null
+    entitlementDeps?: ResolveLiveEntitlementsDeps
+  },
+): Promise<boolean> => {
+  const { actorContext } = input
+  const teamId = actorContext.tenant.teamId
+  if (!teamId || actorContext.actor.actorType !== 'user') return false
+  const session = await tx.cloudBrowserSession.findFirst({
+    where: { id: input.sessionId, organizationId: actorContext.tenant.organizationId,
+      status: 'active', expiresAt: { gt: new Date() }, thread: { channel: { deletedAt: null } } },
+    select: { agentId: true, controlledByUserId: true, controlClaimedAt: true,
+      requestedByUserId: true, runId: true, browser: { select: { interactionTransport: true } } },
+  })
+  if (!session || session.browser.interactionTransport !== 'mediated'
+    || session.controlledByUserId !== actorContext.actor.actorId || !hasActiveSessionControlClaim(session)
+    || session.runId === null && session.requestedByUserId !== actorContext.actor.actorId) return false
+  if (!await userMayClaimCloudBrowserSessionControl(tx, {
+    sessionId: input.sessionId, teamId, userId: actorContext.actor.actorId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    preparedUoaRead: input.preparedUoaRead, entitlementDeps: input.entitlementDeps,
+  })) return false
+  if (session.agentId === null) return true
+  const agent = await tx.agent.findFirst({
+    where: { id: session.agentId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
+    select: { agentKind: true, toolPolicy: true },
+  })
+  return agent !== null && agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)
 }

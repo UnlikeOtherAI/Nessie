@@ -12,6 +12,7 @@ import { applyExecutorAgentPolicyChange } from '@nessie/team-admin'
 import { getExecutorAttentionSummary, listExecutorAgentAccess } from '../src/services/executor-management-reads.js'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const signal = <T>() => {
@@ -53,6 +54,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     await prisma.organizationMember.createMany({ data: [
       { organizationId, userId, role: 'owner' }, { organizationId, userId: otherUserId, role: 'owner' },
     ] })
+    await seedLocalOrganizationPrincipals(prisma, organizationId, [userId, otherUserId])
     await prisma.executor.create({ data: {
       id: executorId, organizationId,
       pairingTeamId: teamId, label: 'Private workstation', scopeKind: 'private', pairingOwnerUserId: userId,
@@ -218,6 +220,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     await prisma.team.create({ data: { id: teamId, projectId: anchor.id, name: 'Machine team' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Admin' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    await seedLocalOrganizationPrincipals(prisma, organizationId, [userId])
     const tools = await ensureExecutorLogicalTools(prisma, organizationId)
     const policyKey = tools.get('file.read')!
     await prisma.agent.create({ data: {

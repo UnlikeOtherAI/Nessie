@@ -7,6 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord, listAgentsForUser } from '@nessie/team-admin'
 
 import { assignTask, createHumanTask } from '../src/services/tasks.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -41,6 +42,7 @@ const seed = async (prisma: PrismaClient) => {
       { organizationId, role: 'owner', userId: ownerId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [privateOwnerId, memberId, ownerId])
   const project = await prisma.project.create({
     data: { name: `task-agent-${organizationId}`, organizationId },
   })

@@ -2,7 +2,6 @@ import type { FastifyInstance } from 'fastify'
 import {
   attachOwnedPage,
   claimSessionControl,
-  CONTROL_CLAIM_TTL_MS,
   connectCdp,
   liveTabs,
   touchResumedSession,
@@ -11,9 +10,10 @@ import {
   withCloudBrowserSessionControlLock,
 } from '@nessie/browser-cloud'
 import { z } from 'zod'
+import { prepareUoaEntitlementRead } from '@nessie/runtime'
 
 import { HumanBrowserInputSchema } from '../contracts/browser-cloud.js'
-import { agentHasBrowserOpenGrant, loadViewableSession } from './browser-cloud-access.js'
+import { agentHasBrowserOpenGrant, loadViewableSession, mayDriveBrowserSession } from './browser-cloud-access.js'
 import { dispatchHumanBrowserInput } from './browser-cloud-live-session.js'
 import type { RouteDeps } from './types.js'
 
@@ -28,6 +28,7 @@ type BrowserCloudCanvasRouteDeps = RouteDeps & {
     dispatchHumanBrowserInput?: typeof dispatchHumanBrowserInput
     loadSessionCapability?: typeof loadSessionCapability
     loadViewableSession?: typeof loadViewableSession
+    mayDriveBrowserSession?: typeof mayDriveBrowserSession
     touchResumedSession?: typeof touchResumedSession
     withCloudBrowserSessionControlLock?: typeof withCloudBrowserSessionControlLock
   }
@@ -66,11 +67,12 @@ export const registerBrowserCloudCanvasRoutes = (
   const loadCapability = deps.browserCanvasOperations?.loadSessionCapability
     ?? loadSessionCapability
   const loadSession = deps.browserCanvasOperations?.loadViewableSession ?? loadViewableSession
+  const mayDrive = deps.browserCanvasOperations?.mayDriveBrowserSession ?? mayDriveBrowserSession
   const touchSession = deps.browserCanvasOperations?.touchResumedSession ?? touchResumedSession
   const withControlLock = deps.browserCanvasOperations?.withCloudBrowserSessionControlLock
     ?? withCloudBrowserSessionControlLock
   app.get('/api/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
-    let actorContext = request.actorContext
+    const initialActor = request.actorContext
     const { sessionId } = request.params as { sessionId: string }
     let closed = false
     let cdp: CdpClient | null = null
@@ -102,22 +104,22 @@ export const registerBrowserCloudCanvasRoutes = (
       socket.send(JSON.stringify(value))
       return true
     }
-    const current = async (database: RouteDeps['prisma'] = prisma) => {
+    const current = async () => {
       // A WebSocket request has one initial auth hook, but it may live through
       // logout, token/session revocation, deactivation, or an owner demotion.
       // Reuse the same live request verifier before every privileged action.
       const authenticated = await deps.authenticateRequest(request, null)
       if (!authenticated) return null
-      actorContext = authenticated.actorContext
-      const session = await loadSession(database, { actorContext, sessionId })
+      const actorContext = authenticated.actorContext
+      const session = await loadSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
       if (!session || session.status !== 'active' || session.expiresAt <= new Date()) return null
-      if (!(await hasBrowserOpenGrant(database, {
+      if (!(await hasBrowserOpenGrant(prisma, {
         agentId: session.agentId,
         organizationId: actorContext.tenant.organizationId,
       }))) return null
-      return session
+      return { ...session, actorContext }
     }
-    const initial = actorContext ? await current() : null
+    const initial = initialActor ? await current() : null
     if (!initial) {
       close(4003, 'Browser is unavailable')
       return
@@ -199,12 +201,17 @@ export const registerBrowserCloudCanvasRoutes = (
       if (!session.canControl || session.viewerMode !== 'controller') return
       if (!(await claimControl(prisma, {
         sessionId: session.id,
-        userId: actorContext?.actor.actorId ?? '',
+        userId: session.actorContext.actor.actorId,
+        teamId: session.actorContext.tenant.teamId ?? null,
+        uoaIdentity: session.actorContext.actionContext.uoaIdentity,
+        entitlementDeps: deps.uoaEntitlementDeps,
       }))) close(4003, 'Browser control expired')
     }
 
     frameTimer = setInterval(() => { void sendFrame() }, 450)
-    heartbeatTimer = setInterval(() => { void renewController() }, 25_000)
+    heartbeatTimer = setInterval(() => {
+      void renewController().catch(() => close(1011, 'Browser authority unavailable'))
+    }, 25_000)
     socket.on('message', (raw: Buffer) => {
       if (closed || raw.byteLength > MAX_CANVAS_MESSAGE_BYTES
         || queuedInputs >= MAX_QUEUED_INPUTS
@@ -235,35 +242,31 @@ export const registerBrowserCloudCanvasRoutes = (
         if (closed || !session || !session.canControl || session.viewerMode !== 'controller'
           || !(await claimControl(prisma, {
             sessionId: session.id,
-            userId: actorContext?.actor.actorId ?? '',
+            userId: session.actorContext.actor.actorId,
+            teamId: session.actorContext.tenant.teamId ?? null,
+            uoaIdentity: session.actorContext.actionContext.uoaIdentity,
+            entitlementDeps: deps.uoaEntitlementDeps,
           }))) {
           close(4003, 'Browser control expired')
           return
         }
         if (closed || !cdp) return
         try {
+          const actorContext = session.actorContext
+          const preparedUoaRead = actorContext.actionContext.uoaIdentity
+            ? await prepareUoaEntitlementRead(prisma, {
+              organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+              uoaIdentity: actorContext.actionContext.uoaIdentity,
+            }, deps.uoaEntitlementDeps)
+            : null
           await withControlLock(prisma, { sessionId: session.id }, async (tx) => {
-            // The socket may have waited behind a worker turn or another
-            // gesture. Reauthenticate and recheck its full audience under the
-            // same lock immediately before CDP sees the input.
-            const fresh = await current(tx as RouteDeps['prisma'])
-            if (!fresh || !fresh.canControl || fresh.viewerMode !== 'controller' || closed) {
-              throw new Error('browser access changed')
-            }
-            // `claimSessionControl` renewed the lease above. This locked read
-            // proves that a hand-back or worker turn did not win before CDP
-            // received the gesture; those writers share this same session lock.
-            const stillDriving = await tx.cloudBrowserSession.count({
-              where: {
-                id: fresh.id,
-                status: 'active',
-                expiresAt: { gt: new Date() },
-                controlledByUserId: actorContext?.actor.actorId ?? '',
-                controlClaimedAt: { gt: new Date(Date.now() - CONTROL_CLAIM_TTL_MS) },
-              },
-            })
-            if (stillDriving !== 1) throw new Error('browser control changed')
-            await dispatchInput(cdp!, input, { prisma: tx, sessionId: fresh.id })
+            // UOA I/O is complete before the row lock. The canonical receipt
+            // rechecks subject, epoch, binding and expiry inside this transaction;
+            // local home, grant and lease reads share the same locked snapshot.
+            if (closed || !await mayDrive(tx, {
+              actorContext, sessionId: session.id, preparedUoaRead, entitlementDeps: deps.uoaEntitlementDeps,
+            })) throw new Error('browser access changed')
+            await dispatchInput(cdp!, input, { prisma: tx, sessionId: session.id })
           })
           // A person actively driving a resumed browser extends its bounded
           // idle window. Frame polling and automatic lease heartbeats do not.

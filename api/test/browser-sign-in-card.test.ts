@@ -45,6 +45,7 @@ const seed = async (t: test.TestContext) => {
   })
   const person = async (label: string) => {
     const user = await prisma.user.create({ data: { displayName: label, email: `${label}-${suffix}@example.test` } })
+    await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
     await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'member', userId: user.id } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
     return user

@@ -8,6 +8,7 @@ import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schem
 
 import { getLocalUsage } from '../src/services/local-usage.js'
 import { getTokenUsageSummary } from '../src/services/token-ledger.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import {
   modelServicePricingNeeded,
   writeModelServicePrices,
@@ -44,6 +45,7 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
       data: { displayName: name, email: `usage-${name.toLowerCase()}-${suffix}@example.test` },
     })
     await prisma.organizationMember.create({ data: { organizationId: organization.id, role, userId: user.id } })
+    await seedLocalOrganizationPrincipals(prisma, organization.id, [user.id])
     return user.id
   }
   const viewer = await person('Owner', 'owner')

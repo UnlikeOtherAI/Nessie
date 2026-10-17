@@ -16,6 +16,7 @@ import {
   resolveDelegatedRequesterUserId,
   resolveIdentityDelegatedToolIds,
 } from '@nessie/worker'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * A run started in a single-member delegated system DM carries
@@ -73,6 +74,7 @@ const seed = async (label: string): Promise<Seed> => {
   await prisma.organizationMember.create({
     data: { organizationId, role: 'owner', userId },
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [userId])
   const project = await prisma.project.create({
     data: { name: `${label} project`, organizationId },
   })

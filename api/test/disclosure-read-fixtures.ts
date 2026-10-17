@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 export type Seed = {
   organizationId: string
@@ -60,12 +61,15 @@ export const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> 
     return user.id
   }
 
+  const insiderId = await makeUser('insider')
+  const outsiderId = await makeUser('outsider')
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [insiderId, outsiderId])
   return {
     agentId: agent.id,
     channelId: channel.id,
-    insiderId: await makeUser('insider'),
+    insiderId,
     organizationId: organization.id,
-    outsiderId: await makeUser('outsider'),
+    outsiderId,
     projectId: project.id,
     teamId: team.id,
     threadId: thread.id,

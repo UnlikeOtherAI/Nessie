@@ -27,6 +27,9 @@ const seed = async (prisma: PrismaClient) => {
   const colleague = await prisma.user.create({
     data: { displayName: 'Colleague', email: `team-session-colleague-${suffix}@example.test` },
   })
+  await prisma.organizationPrincipal.createMany({
+    data: [user.id, colleague.id].map((userId) => ({ organizationId: organization.id, userId })),
+  })
   await prisma.organizationMember.createMany({
     data: [user.id, colleague.id].map((userId) => ({ organizationId: organization.id, role: 'member' as const, userId })),
   })

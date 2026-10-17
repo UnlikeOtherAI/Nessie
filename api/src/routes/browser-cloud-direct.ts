@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import type { CredentialStore } from '@nessie/dashboard'
 
 import {
   agentBrowserScope,
+  hasBrowserCloudTeamAuthority,
   isCloudBrowserError,
   listAgentBrowserTabs,
   loadAgentBrowserLoginStatus,
@@ -45,9 +45,9 @@ const ResetDirectBodySchema = z.object({ session: z.enum(['personal', 'team']) }
 export const registerBrowserCloudDirectRoutes = (
   app: FastifyInstance,
   input: {
-    deps: RouteDeps & { dashboardCredentials: CredentialStore }
+    deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'requireActorContext' | 'requireUserActor' | 'uoaEntitlementDeps'>
     operations: BrowserSessionOperations
-    secretResolver: ReturnType<typeof createMcpSecretResolver>
+    secretResolver: Pick<ReturnType<typeof createMcpSecretResolver>, 'resolve'>
     sendCloudBrowserError: SendCloudBrowserError
   },
 ): void => {
@@ -78,9 +78,10 @@ export const registerBrowserCloudDirectRoutes = (
     const [teamId, selfTeam, member] = await Promise.all([
       browserTeamForThread(prisma, { channelId: thread.channel.id, organizationId, selectedTeamId }),
       selfConversationTeam(prisma, { organizationId, threadId, userId }),
-      prisma.teamMember.count({ where: { teamId: selectedTeamId, userId } }),
+      hasBrowserCloudTeamAuthority(prisma, { organizationId, teamId: selectedTeamId, userId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity, entitlementDeps: deps.uoaEntitlementDeps }),
     ])
-    return teamId !== null && selfTeam === teamId && member > 0 ? teamId : null
+    return teamId !== null && selfTeam === teamId && member ? teamId : null
   }
 
   const notFound = (reply: FastifyReply) => {

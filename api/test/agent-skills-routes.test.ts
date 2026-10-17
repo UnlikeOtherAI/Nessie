@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerAgentSkillRoutes } from '../src/routes/agent-skills.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('agent Skills routes enforce selected-team reads, live edit authority and strict optimistic policy writes', async () => {
@@ -18,6 +19,7 @@ dbTest('agent Skills routes enforce selected-team reads, live edit authority and
     await prisma.user.create({ data: { id: userId, email: `${userId}@agent-skills.test`, displayName: 'Fixture' } })
     await prisma.organization.create({ data: { id: organizationId, name: 'Skills routes' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    await seedLocalOrganizationPrincipals(prisma, organizationId, [userId])
     await prisma.project.create({ data: { id: projectId, organizationId, name: 'Project' } })
     await prisma.team.createMany({ data: [teamId, otherTeamId].map(id => ({ id, projectId, name: id })) })
     await prisma.agent.createMany({ data: [{ id: agentId, teamId, systemManaged: false },
