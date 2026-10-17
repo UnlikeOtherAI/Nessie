@@ -5,9 +5,10 @@ import test from 'node:test'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { decodeClientsReplyToken, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
 import { resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError,
-  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+  QueueRetryAfterError, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
 import { receipt, withQuestion } from './clients-question-fixture.js'
+import { message } from '../../worker/test/db/clients-email-fixture.js'
 import type { MailFixtureOptions } from '../../worker/test/db/clients-email-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -38,7 +39,7 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
       const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
       assert.deepEqual(await wakeClientsConversation(f.prisma, {
         conversationId: f.conversation.id, questionAnswerId: question.id,
-      }), { kind: 'started' })
+      }, fixtureEntitlementDeps), { kind: 'started' })
       const run = await f.prisma.run.findFirstOrThrow({ where: { agentId: f.agentId,
         id: { not: f.initialRun.id } }, orderBy: { createdAt: 'desc' } })
       const token = decodeClientsReplyToken(await receipt(f.contextFor(run.id)))
@@ -105,3 +106,82 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
       resolveEntitlementDeps: fixtureEntitlementDeps })
   })
 }
+
+databaseTest('bound email wake pauses after responder authority is revoked while monitor authority remains live', async () => {
+  await withQuestion(async f => {
+    const { cardId } = await f.ask()
+    assert.equal((await f.share(cardId)).statusCode, 200)
+    await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    await f.prisma.commsEndpointGrant.create({ data: { endpointId: f.endpointId,
+      userId: f.staff.id, role: 'manager', grantedByUserId: f.staff.id } })
+    await f.prisma.commsEndpointAgentAccess.update({
+      where: { endpointId_agentId: { endpointId: f.endpointId, agentId: f.agentId } },
+      data: { grantedByUserId: f.staff.id },
+    })
+    await f.prisma.commsEndpointGrant.delete({ where: { endpointId_userId: {
+      endpointId: f.endpointId, userId: f.staff.id,
+    } } })
+
+    const result = await wakeClientsConversation(f.prisma, { conversationId: f.conversation.id }, fixtureEntitlementDeps)
+    assert.deepEqual(result, { kind: 'skipped', reason: 'authority_lost' })
+    const paused = await f.prisma.commsConversation.findUniqueOrThrow({ where: { id: f.conversation.id },
+      select: { automationPausedReason: true } })
+    assert.equal(paused.automationPausedReason, 'authority',
+      'the bound monitor remains able to import, but the responder is paused')
+    assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
+      'a revoked responder never receives a wake')
+  }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+    resolveEntitlementDeps: fixtureEntitlementDeps })
+})
+
+databaseTest('bound email wake retries an unavailable authority read without pausing or claiming work', async () => {
+  await withQuestion(async f => {
+    const { cardId } = await f.ask()
+    assert.equal((await f.share(cardId)).statusCode, 200)
+    await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    await f.prisma.commsEndpointGrant.create({ data: { endpointId: f.endpointId,
+      userId: f.staff.id, role: 'manager', grantedByUserId: f.staff.id } })
+    await f.prisma.commsEndpointAgentAccess.update({
+      where: { endpointId_agentId: { endpointId: f.endpointId, agentId: f.agentId } },
+      data: { grantedByUserId: f.staff.id },
+    })
+    const unavailable: ResolveLiveEntitlementsDeps = { ...fixtureEntitlementDeps,
+      fetchImpl: async () => new Response('{}', { status: 503 }) }
+
+    await assert.rejects(wakeClientsConversation(f.prisma, { conversationId: f.conversation.id }, unavailable),
+      error => error instanceof QueueRetryAfterError)
+    const current = await f.prisma.commsConversation.findUniqueOrThrow({ where: { id: f.conversation.id },
+      select: { automationPausedAt: true, automationPausedReason: true } })
+    assert.equal(current.automationPausedAt, null)
+    assert.equal(current.automationPausedReason, null)
+    assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
+      'an unavailable read leaves the queued wake recoverable and creates no run')
+  }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+    resolveEntitlementDeps: fixtureEntitlementDeps })
+})
+
+databaseTest('bound email intake continues for its live monitor when a responder grant is revoked', async () => {
+  await withQuestion(async f => {
+    const { cardId } = await f.ask()
+    assert.equal((await f.share(cardId)).statusCode, 200)
+    await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    await f.prisma.commsEndpointGrant.create({ data: { endpointId: f.endpointId,
+      userId: f.staff.id, role: 'manager', grantedByUserId: f.staff.id } })
+    await f.prisma.commsEndpointAgentAccess.update({
+      where: { endpointId_agentId: { endpointId: f.endpointId, agentId: f.agentId } },
+      data: { grantedByUserId: f.staff.id },
+    })
+    await f.prisma.commsEndpointGrant.delete({ where: { endpointId_userId: {
+      endpointId: f.endpointId, userId: f.staff.id,
+    } } })
+
+    const imported = await f.sync([message({ id: 'provider-message-after-revocation' })])
+    assert.equal(imported.importedMessages, 1, 'the still-authorized mailbox monitor imports the customer message')
+    const paused = await f.prisma.commsConversation.findUniqueOrThrow({ where: { id: f.conversation.id },
+      select: { automationPausedReason: true } })
+    assert.equal(paused.automationPausedReason, 'authority')
+    assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
+      'the revoked responder is not given a run')
+  }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+    resolveEntitlementDeps: fixtureEntitlementDeps })
+})

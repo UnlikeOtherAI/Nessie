@@ -285,6 +285,15 @@ is separate from sync health. Personal mail never enters this queue. The
 endpoint's provider stream remains distinct from the operational conversation so later channels
 can join without changing provider history identity.
 
+For email responders, receive authorization and automatic-reply authority are
+separate. A live monitor may continue importing after the responder's manager
+grant is revoked; the import pauses that responder rather than creating a run.
+The `comms.agent.wake` path prepares the exact email responder and monitor UOA
+receipts before taking conversation locks, then rechecks the endpoint and
+grantor under those locks. A denied grant pauses auto-replies. An unavailable or
+expired receipt retries the wake without pausing the conversation or claiming
+work, and never falls back to local membership rows in a bound organization.
+
 The worker queues a bounded receive sweep every 60 seconds. One durable endpoint
 claim prevents overlapping automatic and manual refreshes; each provider read
 renews that claim and each database import and checkpoint checks its identity.

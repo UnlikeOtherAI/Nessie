@@ -7,7 +7,12 @@ import {
   withActionContext,
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
-import { QueueRetryAfterError } from '@nessie/runtime'
+import {
+  PreparedUoaReadExpired,
+  QueueRetryAfterError,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 import {
   bindCommsRoomAgent,
   commsAgentRoleAuthorized,
@@ -16,6 +21,7 @@ import {
   findChannelResponder,
   lockCommsConversation,
   pauseCommsConversationForAgent,
+  prepareCommsMailboxAgentAuthority,
   type CommsAgentArrival,
 } from '@nessie/team-admin'
 
@@ -61,6 +67,51 @@ const HOUR_MS = 60 * 60 * 1000
 const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email' }
 
 const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })
+
+export type PreparedClientsReplyAuthority = (tx: Prisma.TransactionClient) =>
+  Promise<'allowed' | 'denied' | 'unavailable'>
+
+/** Prepare live email delegation before taking Clients locks; only its opaque
+ * runtime receipts cross into the transaction for the current grantor/monitor. */
+export const prepareClientsReplyAuthority = async (
+  prisma: PrismaClient,
+  input: { endpointId: string; agentId: string },
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<{ status: 'allowed' | 'denied' | 'unavailable'; authorize: PreparedClientsReplyAuthority }> => {
+  let prepared: Awaited<ReturnType<typeof prepareCommsMailboxAgentAuthority>>
+  try {
+    prepared = await prepareCommsMailboxAgentAuthority(prisma, {
+      endpointId: input.endpointId, agentId: input.agentId, sending: true,
+    }, deps)
+  } catch (error) {
+    if (error instanceof UoaEntitlementAuthorizationError) {
+      return { status: error.kind, authorize: async () => error.kind }
+    }
+    if (error instanceof PreparedUoaReadExpired) {
+      return { status: 'unavailable', authorize: async () => 'unavailable' }
+    }
+    throw error
+  }
+
+  const authorize: PreparedClientsReplyAuthority = async (tx) => {
+    try {
+      return await prepared(tx)
+    } catch (error) {
+      if (error instanceof UoaEntitlementAuthorizationError) return error.kind
+      if (error instanceof PreparedUoaReadExpired) return 'unavailable'
+      throw error
+    }
+  }
+  let status: 'allowed' | 'denied' | 'unavailable'
+  try {
+    status = await prepared(prisma)
+  } catch (error) {
+    if (error instanceof UoaEntitlementAuthorizationError) status = error.kind
+    else if (error instanceof PreparedUoaReadExpired) status = 'unavailable'
+    else throw error
+  }
+  return { status, authorize }
+}
 
 /** Whether the conversation is at either automatic-reply limit, counted as the send's claim counts. */
 const atReplyLimit = async (tx: Prisma.TransactionClient, conversationId: string, now: Date): Promise<boolean> => {
@@ -250,31 +301,73 @@ export const queueClientsReplyRun = async (
  * locks intake takes, the newest unanswered customer message wakes the
  * channel's responder exactly as a new one would. Null when nothing is owed.
  */
-export const wakeClientsConversation = (
+export const wakeClientsConversation = async (
   prisma: PrismaClient,
   payload: CommsAgentWakeJobPayload,
-): Promise<ClientsReplyRunOutcome | null> => prisma.$transaction(async (tx) => {
-  const locked = await lockCommsConversation(tx, payload.conversationId)
-  if (!locked) return null
-  const [conversation, owed] = await Promise.all([
-    tx.commsConversation.findUniqueOrThrow({
-      where: { id: payload.conversationId }, select: { organizationId: true },
-    }),
-    tx.commsMessage.findFirst({
-      where: {
-        conversationId: payload.conversationId, kind: 'inbound',
-        importedAt: null, repliedAt: null, noReplyNeededAt: null,
-      },
-      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, streamId: true },
-    }),
-  ])
-  if (!owed?.streamId) return null
-  return queueClientsReplyRun(tx, {
-    organizationId: conversation.organizationId,
-    endpointId: locked.endpointId,
-    conversationId: payload.conversationId,
-    streamId: owed.streamId,
-    messageId: owed.id,
-  }, { questionAnswerId: payload.questionAnswerId })
-})
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<ClientsReplyRunOutcome | null> => {
+  // Discover and prepare before lockCommsConversation starts its transaction.
+  // The transaction below still re-reads the responder and consumes only this
+  // exact grantor's prepared authority.
+  const link = await prisma.commsConversationStream.findFirst({
+    where: { conversationId: payload.conversationId }, orderBy: { streamId: 'asc' },
+    select: { stream: { select: { endpointId: true } } },
+  })
+  const endpointId = link?.stream.endpointId
+  const endpoint = endpointId ? await prisma.commsEndpoint.findUnique({
+    where: { id: endpointId }, select: { provider: true },
+  }) : null
+  const email = endpoint?.provider === 'email'
+  const responder = email && endpointId ? await findChannelResponder(prisma, endpointId) : null
+  const preparedAuthority = responder && endpointId
+    ? await prepareClientsReplyAuthority(prisma, {
+      endpointId, agentId: responder.agentId,
+    }, deps)
+    : null
+  if (preparedAuthority?.status === 'unavailable') {
+    throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
+  }
+  return prisma.$transaction(async (tx) => {
+    const locked = await lockCommsConversation(tx, payload.conversationId)
+    if (!locked) return null
+    const currentEndpoint = await tx.commsEndpoint.findUnique({
+      where: { id: locked.endpointId }, select: { provider: true },
+    })
+    const currentEmail = currentEndpoint?.provider === 'email'
+    if (currentEmail && (!email || endpointId !== locked.endpointId || !preparedAuthority)) {
+      throw new QueueRetryAfterError('Clients reply authority needs a fresh preparation', 1_000)
+    }
+    const [conversation, owed] = await Promise.all([
+      tx.commsConversation.findUniqueOrThrow({
+        where: { id: payload.conversationId }, select: { organizationId: true },
+      }),
+      tx.commsMessage.findFirst({
+        where: {
+          conversationId: payload.conversationId, kind: 'inbound',
+          importedAt: null, repliedAt: null, noReplyNeededAt: null,
+        },
+        orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+        select: { id: true, streamId: true },
+      }),
+    ])
+    if (!owed?.streamId) return null
+    const currentResponder = currentEmail ? await findChannelResponder(tx, locked.endpointId) : null
+    const authority = currentResponder && responder
+      && endpointId === locked.endpointId
+      && currentResponder.agentId === responder.agentId
+      && currentResponder.grantorUserId === responder.grantorUserId
+      && preparedAuthority
+      ? preparedAuthority.authorize
+      : async () => 'denied' as const
+    return queueClientsReplyRun(tx, {
+      organizationId: conversation.organizationId,
+      endpointId: locked.endpointId,
+      conversationId: payload.conversationId,
+      streamId: owed.streamId,
+      messageId: owed.id,
+    }, {
+      questionAnswerId: payload.questionAnswerId,
+      ...(currentEmail ? { authorizeAgent: authority } : {}),
+    })
+  })
+}

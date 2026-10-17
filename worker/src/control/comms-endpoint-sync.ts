@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { teamScope } from '@nessie/team-admin'
@@ -13,7 +13,6 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointMonitor,
-  prepareCommsMailboxAgentAuthority,
   findChannelResponder,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
@@ -23,7 +22,11 @@ import {
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
 
-import { queueClientsReplyRun } from './clients-reply-run.js'
+import {
+  prepareClientsReplyAuthority,
+  queueClientsReplyRun,
+  type PreparedClientsReplyAuthority,
+} from './clients-reply-run.js'
 
 type SyncDeps = {
   prisma: PrismaClient
@@ -95,8 +98,7 @@ export const syncEnrolledCommsEndpoint = async (
   if (payload.folder && resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
     endpoint.teamId, [payload.folder], { automationExcluded: payload.automationExcluded }) === 'none') return
   let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
-  let preparedResponderAuthority: ((tx: Prisma.TransactionClient) =>
-    Promise<'allowed' | 'denied' | 'unavailable'>) | null = null
+  let preparedResponderAuthority: PreparedClientsReplyAuthority | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
       endpointId: endpoint.id,
@@ -125,14 +127,13 @@ export const syncEnrolledCommsEndpoint = async (
         )
         if (monitor !== 'allowed') return monitor
         const responder = await findChannelResponder(deps.prisma, endpoint.id)
-        const preparedAuthority = responder ? await prepareCommsMailboxAgentAuthority(deps.prisma, {
-          endpointId: endpoint.id, agentId: responder.agentId, sending: true,
+        const prepared = responder ? await prepareClientsReplyAuthority(deps.prisma, {
+          endpointId: endpoint.id, agentId: responder.agentId,
         }, deps.resolveEntitlementDeps) : null
-        const authority = preparedAuthority ? await preparedAuthority(deps.prisma) : 'denied'
-        authorizedResponder = authority === 'allowed' ? responder : null
-        preparedResponderAuthority = authority === 'allowed' ? preparedAuthority : null
+        authorizedResponder = responder
+        preparedResponderAuthority = prepared?.authorize ?? null
         // Keep the receipt job retryable if the delegation authority could not be read.
-        return authority === 'unavailable' ? 'unavailable' : 'allowed'
+        return prepared?.status === 'unavailable' ? 'unavailable' : 'allowed'
       },
     })
     if (result.importedThreads > 0 || result.importedMessages > 0 || result.createdIdentityIds.length > 0) {
