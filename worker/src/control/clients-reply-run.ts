@@ -150,7 +150,6 @@ export const queueClientsReplyRun = async (
     now?: Date
     questionAnswerId?: string
     questionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null
-    questionAnswerAuthorized?: boolean
     authorizeAgent?: (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable'>
     /** Consumed under the mailbox endpoint lock earlier in this same transaction. */
     agentAuthorityDecision?: 'allowed' | 'denied'
@@ -261,9 +260,7 @@ export const queueClientsReplyRun = async (
   const facts = await loadClientsKickoffFacts(tx, { conversationId: conversation.id, agentId: responder.agentId,
     ...(options.questionAnswerId ? {
       questionAnswerMessageId: options.questionAnswerId,
-      ...(options.questionAnswerAuthorized === undefined
-        ? { preparedQuestionAnswerAuthority: options.questionAnswerAuthority }
-        : { questionAnswerAuthorized: options.questionAnswerAuthorized }),
+      preparedQuestionAnswerAuthority: options.questionAnswerAuthority ?? null,
     } : {}) })
   const kickoff = await tx.message.create({
     data: {
@@ -406,8 +403,6 @@ export const wakeClientsConversation = async (
       }),
     ])
     if (!owed?.streamId) return null
-    const answererAuthorized = answererPrepared && preparedQuestionAnswerAuthority
-      ? await preparedQuestionAnswerAuthority.recheck(tx) : false
     return queueClientsReplyRun(tx, {
       organizationId: conversation.organizationId,
       endpointId: locked.endpointId,
@@ -416,7 +411,7 @@ export const wakeClientsConversation = async (
       messageId: owed.id,
     }, {
       questionAnswerId: payload.questionAnswerId,
-      ...(payload.questionAnswerId ? { questionAnswerAuthorized: answererAuthorized } : {}),
+      ...(payload.questionAnswerId ? { questionAnswerAuthority: preparedQuestionAnswerAuthority } : {}),
       ...(agentAuthorityDecision ? { agentAuthorityDecision } : {}),
     })
   })

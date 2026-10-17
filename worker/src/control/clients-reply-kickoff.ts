@@ -115,8 +115,7 @@ export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string =>
 export const loadClientsKickoffFacts = async (
   client: PrismaClient | Prisma.TransactionClient,
   input: { conversationId: string; agentId: string; questionAnswerMessageId?: string
-    preparedQuestionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null
-    questionAnswerAuthorized?: boolean },
+    preparedQuestionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null },
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
     where: { id: input.conversationId },
@@ -133,14 +132,10 @@ export const loadClientsKickoffFacts = async (
   let questionAnswerAuthorized = false
   if (input.questionAnswerMessageId) {
     try {
-      if (input.questionAnswerAuthorized !== undefined) {
-        questionAnswerAuthorized = input.questionAnswerAuthorized
-      } else {
-        const authority = input.preparedQuestionAnswerAuthority !== undefined
-          ? input.preparedQuestionAnswerAuthority
-          : await prepareClientsQuestionAnswerAuthority(client as PrismaClient, input.questionAnswerMessageId)
-        questionAnswerAuthorized = authority !== null && await authority.authorize(client as Prisma.TransactionClient)
-      }
+      const authority = input.preparedQuestionAnswerAuthority !== undefined
+        ? input.preparedQuestionAnswerAuthority
+        : await prepareClientsQuestionAnswerAuthority(client as PrismaClient, input.questionAnswerMessageId)
+      questionAnswerAuthorized = authority !== null && await authority.authorize(client as Prisma.TransactionClient)
     } catch (error) {
       if (error instanceof PreparedUoaReadExpired
         || (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')

@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, PreparedUoaReadExpired,
-  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+  NESSIE_PRODUCT_SLUG, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { COMMS_AGENT_WAKE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareCommsMailboxAgentAuthority, prepareCommsMailboxAgentAuthorityRead,
   type PreparedCommsMailboxAgentAuthorityRead } from './comms-mailbox-agent-authority.js'
@@ -101,6 +101,12 @@ export const prepareCommsQuestionAnswer = async (
     prepareCommsMailboxAgentAuthorityRead(prisma, { endpointId: pending.endpointId,
       agentId: pending.agentId, sending: true }, entitlementDeps),
   ])
+  const [answererBinding, organizationBinding] = await Promise.all([
+    prisma.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
+      organizationId: principal.organizationId, userId: principal.userId, productSlug: NESSIE_PRODUCT_SLUG,
+    } }, select: { status: true, uoaSub: true, uoaTokenVersion: true } }),
+    prisma.organization.findUnique({ where: { id: principal.organizationId }, select: { externalOrgId: true } }),
+  ])
   return async (tx: Prisma.TransactionClient, answer: string): Promise<void> => {
     // Consume every short-lived external proof before the conversation locks.
     let decision: Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
@@ -137,6 +143,17 @@ export const prepareCommsQuestionAnswer = async (
       agentId: question.agentId, channelId: input.channelId, revision: question.questionRevision }, currentMailbox)
     if (role.endpoint.organizationId !== principal.organizationId
       || role.endpoint.teamId !== input.actor.tenant.teamId) throw new CommsQuestionError('This question is in another team.')
+    const [currentBinding, currentOrganizationBinding] = await Promise.all([
+      tx.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
+        organizationId: principal.organizationId, userId: principal.userId, productSlug: NESSIE_PRODUCT_SLUG,
+      } }, select: { status: true, uoaSub: true, uoaTokenVersion: true } }),
+      tx.organization.findUnique({ where: { id: principal.organizationId }, select: { externalOrgId: true } }),
+    ])
+    if (!organizationBinding || currentOrganizationBinding?.externalOrgId !== organizationBinding.externalOrgId
+      || currentBinding?.status !== answererBinding?.status || currentBinding?.uoaSub !== answererBinding?.uoaSub
+      || currentBinding?.uoaTokenVersion !== answererBinding?.uoaTokenVersion) {
+      throw new CommsQuestionError('Your current team access could not be confirmed.')
+    }
     const localMember = decision.status === 'allowed' && decision.entitlements.kind === 'local'
       ? await tx.organizationMember.findUnique({ where: { organizationId_userId: {
         organizationId: principal.organizationId, userId: principal.userId,

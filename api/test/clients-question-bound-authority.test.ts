@@ -157,26 +157,77 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
       acquiredLock()
       await release
     }, { timeout: 10_000 })
-    await acquired
-
-    const sharing = f.share(cardId)
+    let sharing: Promise<{ statusCode: number }> | undefined
     let blocked = false
-    for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
-      const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
-        SELECT EXISTS (
-          SELECT 1 FROM pg_locks
-          WHERE locktype = 'advisory' AND granted = false
-            AND classid = 0 AND objid = hashtext(${f.endpointId})::oid AND objsubid = 1
-        ) AS waiting`
-      blocked = rows[0]?.waiting === true
-      if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
+    try {
+      await acquired
+      sharing = f.share(cardId)
+      for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
+        const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_locks
+            WHERE locktype = 'advisory' AND granted = false
+              AND classid = 0 AND objid = hashtext(${f.endpointId})::oid AND objsubid = 1
+          ) AS waiting`
+        blocked = rows[0]?.waiting === true
+        if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
+      }
+      assert.equal(blocked, true, 'the request reached the held endpoint lock')
+      await new Promise(resolve => setTimeout(resolve, 1_250))
+    } finally {
+      releaseLock()
+      await holder
+      await sharing?.catch(() => undefined)
     }
-    assert.equal(blocked, true, 'the request reached the held endpoint lock')
-    await new Promise(resolve => setTimeout(resolve, 1_250))
-    releaseLock()
-    await holder
-    assert.equal((await sharing).statusCode, 200,
+    assert.equal((await sharing!).statusCode, 200,
       'a receipt consumed before lock acquisition remains usable for the same transaction recheck')
+  }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+    resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
+})
+
+databaseTest('bound customer answer refuses an answerer epoch change while waiting on the endpoint lock', async () => {
+  await withRosterSettings(() => withQuestion(async f => {
+    const { cardId } = await f.ask()
+    let releaseLock!: () => void
+    let acquiredLock!: () => void
+    const release = new Promise<void>(resolve => { releaseLock = resolve })
+    const acquired = new Promise<void>(resolve => { acquiredLock = resolve })
+    const holder = f.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.endpointId}))`
+      await tx.productAccountLink.update({ where: { organizationId_userId_productSlug: {
+        organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie',
+      } }, data: { uoaTokenVersion: { increment: 1 } } })
+      acquiredLock()
+      await release
+    }, { timeout: 10_000 })
+    let sharing: Promise<{ statusCode: number }> | undefined
+    let blocked = false
+    try {
+      await acquired
+      sharing = f.share(cardId)
+      for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
+        const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_locks
+            WHERE locktype = 'advisory' AND granted = false
+              AND classid = 0 AND objid = hashtext(${f.endpointId})::oid AND objsubid = 1
+          ) AS waiting`
+        blocked = rows[0]?.waiting === true
+        if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
+      }
+      assert.equal(blocked, true, 'the answer request reached the held endpoint lock')
+      await new Promise(resolve => setTimeout(resolve, 1_250))
+    } finally {
+      releaseLock()
+      await holder
+      await sharing?.catch(() => undefined)
+    }
+    const result = await sharing!
+    assert.notEqual(result.statusCode, 200,
+      'a changed answerer binding cannot retain authority across the lock wait')
+    const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+    assert.equal(question.answeredAt, null)
+    assert.equal(question.answerNoteId, null)
   }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
     resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
 })
