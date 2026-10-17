@@ -359,9 +359,14 @@ export const wakeClientsConversation = async (
       || currentResponder.grantorUserId !== responder.grantorUserId)) {
       throw new QueueRetryAfterError('Clients reply authority needs a fresh preparation', 1_000)
     }
-    const agentAuthorityDecision = currentEmail && currentResponder && preparedAuthority
+    const authorityResult = currentEmail && currentResponder && preparedAuthority
       ? await preparedAuthority.authorize(tx)
       : undefined
+    if (authorityResult === 'unavailable') {
+      throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
+    }
+    const agentAuthorityDecision = authorityResult === 'allowed' || authorityResult === 'denied'
+      ? authorityResult : undefined
     const [conversation, owed] = await Promise.all([
       tx.commsConversation.findUniqueOrThrow({
         where: { id: payload.conversationId }, select: { organizationId: true },
