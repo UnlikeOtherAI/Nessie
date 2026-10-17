@@ -75,9 +75,8 @@ dbTest('entitlement follows the selected team and denies members, other teams an
     assert.deepEqual(settings.teams.map((team) => team.id), [f.team.id])
     assert.equal(settings.teams.find((team) => team.id === f.team.id)?.canConfigure, true)
     await assert.rejects(resolveSyncScope(f.prisma, f.actor, f.otherTeam.id), errorCode('SYNC_TEAM_NOT_FOUND'))
-    const member = structuredClone(f.actor)
-    member.actor.roles = ['member']
-    member.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+    const memberPerson = await f.authority.createPerson()
+    const member = await f.authority.readActor(memberPerson.id)
     assert.equal((await syncSettings(f.deps, member)).teams[0]?.canConfigure, false)
     await assert.rejects(resolveSyncScope(f.prisma, member, f.team.id), errorCode('SYNC_SETUP_FORBIDDEN'))
     await assert.rejects(resolveSyncScope(f.prisma, member, f.otherTeam.id), errorCode('SYNC_TEAM_NOT_FOUND'))
@@ -414,9 +413,8 @@ dbTest('HTTP setup requires Origin and JSON and ordinary members only see redact
         payload: { ...f.config, extra: true },
       })
       assert.equal(bad.statusCode, 400)
-      actor = structuredClone(f.actor)
-      actor.actor.roles = ['member']
-      actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+      const memberPerson = await f.authority.createPerson()
+      actor = await f.authority.readActor(memberPerson.id)
       assert.equal((await app.inject('/api/hubspot-sync')).statusCode, 200)
       const member = await app.inject({
         method: 'POST',

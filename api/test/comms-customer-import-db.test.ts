@@ -55,9 +55,11 @@ dbTest('live UOA admission, organization and owner scope are rechecked; changed 
   const batch = await f.prepare()
   await assert.rejects(readCustomerImport(f.deps, makeActor(f.org.id), batch.id), errorCode('IMPORT_NOT_FOUND'))
   await assert.rejects(readCustomerImport(f.deps, makeActor(), batch.id), errorCode('IMPORT_NOT_FOUND'))
-  f.actor.actionContext.uoaTeamRoles = {}
+  f.person.authority.teamRoles = {}
+  Object.assign(f.actor, await f.standing.readActor(f.person.id))
   await assert.rejects(executeCustomerImportPage(f.deps, f.actor, batch.id, batch.mappingHash!), errorCode('IMPORT_NOT_FOUND'))
-  f.actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+  f.person.authority.teamRoles = { [f.team.externalTeamId!]: 'member' }
+  Object.assign(f.actor, await f.standing.readActor(f.person.id))
   await f.prisma.commsCrmAuthority.update({ where: { id: f.authority.id }, data: { emailAttribute: 'other' } })
   await assert.rejects(executeCustomerImportPage(f.deps, f.actor, batch.id, batch.mappingHash!), errorCode('IMPORT_AUTHORITY_CHANGED'))
   assert.equal(f.writes.length, 0)

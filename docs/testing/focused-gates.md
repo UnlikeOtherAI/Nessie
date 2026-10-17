@@ -585,3 +585,18 @@ at desktop and 390px, reads Get Info, and cancels its delete confirmation. The
 existing document HTTP fixture supplies the read model; production navigation,
 menu focus and shared dialog composition execute unchanged. This verifies the
 Finder dialog extraction alongside nullable identity labels; it remains outside CI.
+
+### Customer provider authority fixtures
+
+`pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1`
+executes the customer-import, HubSpot sync and DeepCRM PostgreSQL adapter families
+through normal dependency builds. Export a migrated `DATABASE_URL`, `TZ=UTC` and
+the synthetic test encryption ring; the database task is never cached. The broader
+`test:customer-imports` and `test:hubspot-sync` gates retain their existing coverage.
+
+Bound import/sync fixtures start with null identity and hierarchy labels, distinct
+local IDs and UOA references, stable principals and product links. The canonical
+UOA transport/parser supplies current roles before each requested admission.
+Product document grants belong to a real project inside the selected team; team
+anchors have no copied membership. Adoption seeds a second stable principal, and
+sign-in tests retain their owner, team, revocation and provider-disclosure checks.

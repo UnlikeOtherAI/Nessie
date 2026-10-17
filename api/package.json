@@ -84,6 +84,7 @@
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx \"test/executor-*.test.ts\" test/standing-policy-routes.test.ts test/agent-card-executor-review.test.ts test/growing-index-pagination.test.ts",
+    "test:customer-provider-authority": "node --test --test-concurrency=1 --import tsx \"test/comms-customer-import*.test.ts\" \"test/hubspot-sync-*.test.ts\" \"test/deepcrm-*-postgres.test.ts\"",
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/comms-contact-lists-db.test.ts test/at-rest-secret-rotation.test.ts",
     "test:newsletter": "node --test --test-concurrency=2 --import tsx \"test/newsletter-*.test.ts\"",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",

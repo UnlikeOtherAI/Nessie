@@ -16,6 +16,7 @@ import {
   type SyncRecord,
 } from '../src/services/hubspot-sync/protocol.js'
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
+import { seedCustomerProviderAuthority } from './comms-customer-import-authority-fixture.js'
 
 export const ring = { activeVersion: 'test', keys: { test: 'isolated-hubspot-sync-test-root' } }
 export const field = (key: string, type = 'text', extra: Partial<SchemaField> = {}): SchemaField => ({
@@ -160,46 +161,16 @@ export const withSyncFixture = async (
   try {
     await body(fixture)
   } finally {
-    await fixture.prisma.organization.delete({ where: { id: fixture.organization.id } })
+    await fixture.authority.cleanup()
     await fixture.prisma.$disconnect()
   }
 }
 const seedSync = async () => {
   const prisma = new PrismaClient()
-  const organization = await prisma.organization.create({
-    data: { name: 'HubSpot sync fixture', externalOrgId: randomUUID() },
-  })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
-  const team = await prisma.team.create({
-    data: {
-      projectId: project.id,
-      name: 'Sales',
-      externalOrgId: organization.externalOrgId,
-      externalTeamId: randomUUID(),
-    },
-  })
-  const otherTeam = await prisma.team.create({
-    data: {
-      projectId: project.id,
-      name: 'Other',
-      externalOrgId: organization.externalOrgId,
-      externalTeamId: randomUUID(),
-    },
-  })
-  const actor: AuthorizedActionContext = {
-    actor: { actorId: randomUUID(), actorType: 'user', roles: ['admin'] },
-    tenant: { organizationId: organization.id, teamId: team.id },
-    actionContext: {
-      requestId: randomUUID(),
-      uoaTeamRoles: { [team.externalTeamId!]: 'owner', [otherTeam.externalTeamId!]: 'member' },
-      uoaIdentity: {
-        subject: 'fixture-subject',
-        organizationId: organization.externalOrgId!,
-        teamId: team.externalTeamId!,
-        tokenVersion: 1,
-      },
-    },
-  }
+  const authority = await seedCustomerProviderAuthority(prisma)
+  const { organization, team, otherTeam } = authority
+  const person = await authority.createPerson('admin', 'owner')
+  const actor: AuthorizedActionContext = await authority.readActor(person.id)
   const hubspot = providerFixture('hubspot'),
     deepcrm = providerFixture('deepcrm')
   const deps: SyncDependencies = {
@@ -228,5 +199,5 @@ const seedSync = async () => {
     },
   })
   const scope = await resolveSyncScope(prisma, actor, team.id)
-  return { prisma, actor, team, otherTeam, organization, connection, scope, deps, hubspot, deepcrm, config }
+  return { prisma, actor, team, otherTeam, organization, connection, scope, deps, hubspot, deepcrm, config, authority, person }
 }
