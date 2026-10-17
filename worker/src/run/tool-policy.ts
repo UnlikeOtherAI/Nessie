@@ -1,4 +1,4 @@
-import { AGENT_HANDOFF_TOOL_ID, explicitGrantKey, type BuiltinToolDefinition } from '@nessie/runtime'
+import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, AGENT_HANDOFF_TOOL_ID, explicitGrantKey, type BuiltinToolDefinition } from '@nessie/runtime'
 import { isPersonalAssistantToolEligible } from '@nessie/schemas'
 
 type ToolPolicy = Record<string, boolean>
@@ -174,7 +174,8 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'shared_agent_only' }
   }
 
-  if (!personalAssistantHolds && hasPolicyDeny(agentToolPolicy, toolId)) {
+  const intrinsicSchedule = ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(toolId)
+  if (!personalAssistantHolds && !intrinsicSchedule && hasPolicyDeny(agentToolPolicy, toolId)) {
     return { allowed: false, reason: 'agent_policy_denied' }
   }
 
@@ -246,7 +247,7 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'global_agent_handoff_denied' }
   }
 
-  if (!enabledToolIds.has(toolId)) {
+  if (!intrinsicSchedule && !enabledToolIds.has(toolId)) {
     return { allowed: false, reason: 'tool_not_granted' }
   }
 

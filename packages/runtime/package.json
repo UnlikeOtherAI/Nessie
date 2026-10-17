@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:scheduled-messages": "node --test --test-concurrency=1 --import tsx test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-org-me.test.ts test/uoa-live-entitlements.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-authorization-rejection.test.ts",
     "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx test/uoa-org-me-readers.test.ts test/uoa-org-me.test.ts",
@@ -74,7 +75,7 @@
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
     "@unlikeotherai/kelpie-shared": "0.1.7",
-    "cron-parser": "^5.5.0",
+    "cron-parser": "^5.10.2",
     "markdown-it": "^14.2.0",
     "pg": "^8.16.3",
     "sharp": "^0.35.3",

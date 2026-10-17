@@ -152,6 +152,9 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
     assert.deepEqual([row.state, row.authorityId, row.providerRecordId], ['pending', seeded.authorityId, 'person-1'],
       'the row names the record and waits for the link')
     assert.ok(row.values, 'and keeps what was typed until the person is added')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { signupId: signup.id },
+    }), 0, 'pending consent is not a subscriber')
 
     // They press the link: the API confirms the row and queues the confirmation's write.
     await fixture.prisma.newsletterSignup.update({ where: { id: signup.id }, data: { confirmedAt: new Date(), state: 'confirmed' } })
@@ -172,12 +175,30 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
     const members = await fixture.prisma.commsContactListMember.findMany({ where: { listId: fixture.listId } })
     assert.deepEqual(members.map((member) => [member.authorityId, member.providerRecordId, member.addedByUserId]),
       [[seeded.authorityId, 'person-1', null]])
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { signupId: signup.id },
+    }), 1, 'a confirmed new list membership creates one subscriber event')
 
     // Late jobs find the row moved on and write nothing, in the CRM or on the row.
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), signedUp, { attempt: 1 })
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), confirmed, { attempt: 1 })
     assert.equal(crm.calls.length, 2)
     assert.equal((await rowOf(fixture, signup.id)).state, 'added')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { signupId: signup.id },
+    }), 1, 'replayed consent does not create another event')
+
+    const alreadyListed = await signupOf(fixture, seeded.formId, {
+      confirmedAt: new Date(), state: 'confirmed',
+    })
+    await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
+      email: alreadyListed.email, formId: seeded.formId, signupId: alreadyListed.id,
+      source: 'signup_form', state: 'confirmed',
+    }), { attempt: 1 })
+    assert.equal((await rowOf(fixture, alreadyListed.id)).state, 'added')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { signupId: alreadyListed.id },
+    }), 0, 'an existing list membership does not count as a new subscriber')
   })
 })
 

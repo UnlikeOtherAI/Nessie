@@ -146,11 +146,14 @@ export type ContactFormMarketingConfirmation = {
   outcome: 'already' | 'confirmed' | 'lapsed'
 }
 
-type Held = { email: string; formId: string; id: string; listId: string | null; marketing: string; teamId: string }
+type Held = { email: string; formId: string; id: string; listId: string | null; marketing: string;
+  organizationId: string; subscriberListJoinedAt: Date | null; teamId: string }
 
 const holdSubmission = async (db: NewsletterDb, submissionId: string, lock: boolean): Promise<Held | null> => {
   const [row] = await db.$queryRaw<Held[]>(Prisma.sql`
-    SELECT s.id, s.marketing, s.email, s.form_id AS "formId", s.team_id AS "teamId", f.list_id AS "listId"
+    SELECT s.id, s.marketing, s.email, s.form_id AS "formId", s.team_id AS "teamId",
+      s.organization_id AS "organizationId", s.subscriber_list_joined_at AS "subscriberListJoinedAt",
+      f.list_id AS "listId"
       FROM contact_form_submissions s
       JOIN contact_forms f ON f.id = s.form_id
      WHERE s.id = ${submissionId}::uuid
@@ -193,6 +196,10 @@ export const confirmContactFormMarketing = (
   if (outcome !== 'confirmed') return standing(row, outcome)
   await tx.contactFormSubmission.update({
     where: { id: row.id }, data: { marketing: 'confirmed', marketingConfirmedAt: now },
+  })
+  if (row.subscriberListJoinedAt) await tx.newsletterSubscriberEvent.createMany({
+    data: [{ contactSubmissionId: row.id, organizationId: row.organizationId, teamId: row.teamId }],
+    skipDuplicates: true,
   })
   await tx.newsletterSuppression.deleteMany({
     where: {

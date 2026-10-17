@@ -426,6 +426,29 @@
     "unsubscribedDetail": "{{rate}} delle email recapitate"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Avvisi per i nuovi iscritti",
+      "help": "Scegli come sapere quando qualcuno conferma il proprio indirizzo e si iscrive a una lista newsletter di questo team. Ogni membro sceglie per sé.",
+      "delivery": "Avvisami con",
+      "off": "Non avvisarmi",
+      "notification": "Messaggio in Nessie",
+      "email": "E-mail",
+      "agent": "Messaggio da",
+      "agentHelp": "Il tuo assistente personale invia questi aggiornamenti per impostazione predefinita. Puoi scegliere un altro agente con cui puoi parlare in questo team.",
+      "agentUnavailable": "L'agente scelto non è più disponibile. Scegli il tuo assistente personale o un altro agente per riprendere i messaggi.",
+      "agentUnavailableChoice": "Agente scelto non disponibile",
+      "personalAssistant": "Il mio assistente personale",
+      "agentsLoadFailed": "Impossibile caricare gli agenti disponibili.",
+      "frequency": "Frequenza",
+      "deliveryWindow": "Le e-mail vengono distribuite tra l'1 e le 4 del mattino nel fuso {{timezone}}.",
+      "emailUnavailable": "L'invio delle e-mail attende una casella collegata in questo team e riprenderà automaticamente quando sarà disponibile.",
+      "notificationWindow": "Nei giorni feriali, i messaggi arrivano quando sei online dopo mezzanotte oppure entro le 7 del mattino nel fuso {{timezone}}. Il lunedì include da venerdì a domenica. I messaggi notturni non ti svegliano se sei offline.",
+      "immediate": "Per ogni nuovo iscritto",
+      "immediateEmail": "Una e-mail per ogni nuovo iscritto, di notte",
+      "daily": "Riepilogo giornaliero",
+      "weekly": "Riepilogo settimanale",
+      "loadFailed": "Impossibile caricare la preferenza per gli avvisi."
+    },
     "followUp": {
       "title": "Chi fa il follow-up",
       "help": "L’agente che vede chi ha aperto, cliccato o lasciato ogni campagna, e fa il follow-up secondo le sue istruzioni. Ogni email che vuole inviare aspetta la tua approvazione. Una campagna può sceglierne un altro prima dell’invio.",

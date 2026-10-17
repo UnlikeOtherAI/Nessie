@@ -61,7 +61,7 @@ export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
  */
 export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'card_post',
-  'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
+  'schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
   'email_list', 'email_search', 'email_read', 'email_send', 'email_account_list', 'email_account_connect',
   'email_account_check', 'email_account_disconnect', 'email_account_agent_access',
   'gmail_search', 'gmail_thread_read', 'gmail_message_read', 'gmail_draft_create', 'gmail_draft_update',

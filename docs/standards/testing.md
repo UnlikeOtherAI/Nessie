@@ -24,6 +24,13 @@ change does not by itself require a Windows MSI compiler or another app build.
 Root JavaScript checks run with `node --test`; the Turbo requirement below
 applies to package tests and their workspace dependencies.
 
+For `pnpm-lock.yaml`, the native CI scope compares the previous and current
+lockfile. A change only to non-native workspace importers with newly added
+package versions does not start desktop or Windows installer builds. A changed
+native importer, an edited or removed existing package record, changed lockfile
+settings, or an unreadable baseline retains native verification. Server and
+image checks still treat the lockfile as a shared input.
+
 The required CI check names remain present. Each unchanged component reports a
 successful explicit skip before installing its toolchain or compiling its
 artifacts. Shared workspace configuration can widen the Turbo graph without

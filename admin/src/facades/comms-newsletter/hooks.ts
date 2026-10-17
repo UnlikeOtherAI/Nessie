@@ -10,6 +10,10 @@ import {
   NewsletterRecordStandingSchema,
   NewsletterSendersResponseSchema,
   NewsletterSettingsSchema,
+  NewsletterSubscriberAlertPreferenceSchema,
+  NewsletterSubscriberAlertAgentsResponseSchema,
+  type NewsletterSubscriberAlertPreference,
+  type NewsletterSubscriberAlertPreferenceUpdate,
   NewsletterTemplateSchema,
   NewsletterTemplatesResponseSchema,
   NewsletterTestResultSchema,
@@ -118,6 +122,39 @@ export const useNewsletterSettings = (enabled = true) => {
     enabled,
     queryKey: commsNewsletterKeys.settings(),
     queryFn: async () => NewsletterSettingsSchema.parse(await api.get(`${ROOT}/settings`)),
+  })
+}
+
+/** How the signed-in member hears about confirmed subscribers in this team. */
+export const useNewsletterSubscriberAlerts = () => {
+  const api = useApiClient()
+  return useQuery<NewsletterSubscriberAlertPreference>({
+    queryKey: commsNewsletterKeys.subscriberAlerts(),
+    queryFn: async () => NewsletterSubscriberAlertPreferenceSchema.parse(
+      await api.get(`${ROOT}/subscriber-alerts`)),
+  })
+}
+
+/** Agents this member may use for private subscriber updates in the selected team. */
+export const useNewsletterSubscriberAlertAgents = (enabled = true) => {
+  const api = useApiClient()
+  return useQuery<NewsletterAgent[]>({
+    enabled,
+    queryKey: commsNewsletterKeys.subscriberAlertAgents(),
+    queryFn: async () => NewsletterSubscriberAlertAgentsResponseSchema.parse(
+      await api.get(`${ROOT}/subscriber-alerts/agents`)).agents,
+  })
+}
+
+export const useUpdateNewsletterSubscriberAlerts = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    scope: { id: 'newsletter-subscriber-alert-preference' },
+    mutationFn: async (value: NewsletterSubscriberAlertPreferenceUpdate) =>
+      NewsletterSubscriberAlertPreferenceSchema.parse(await api.patch(`${ROOT}/subscriber-alerts`, value)),
+    onError: () => undefined,
+    onSuccess: (value) => client.setQueryData(commsNewsletterKeys.subscriberAlerts(), value),
   })
 }
 
