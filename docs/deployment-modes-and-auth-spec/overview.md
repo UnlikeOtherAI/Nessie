@@ -71,8 +71,9 @@ Do not abstract prematurely:
 
 - [Objective, deployment modes, architecture rule](#1-objective)
 - [Authentication](authentication.md) — auth modes, bootstrap, session/JWT
-  contract, refresh families, UOA renewal/team switching, profile mirror,
-  rosters and invitations, middleware.
+  contract, refresh families, UOA renewal/team switching and middleware.
+  [UOA rosters and invitations](uoa-rosters.md) documents the live selected-
+  team boundary and local-install exception.
 - [Session token mechanics](session-tokens.md) — jose signing, claim validation,
   expired-token logout and measured admission costs.
 - [Multiple signed-in accounts](multiple-accounts.md) — one refresh-cookie slot
