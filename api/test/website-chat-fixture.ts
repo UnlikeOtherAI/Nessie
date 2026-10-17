@@ -162,7 +162,7 @@ export const websiteChatWorld = async (
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Clients' } })
   const team = await prisma.team.create({ data: {
     projectId: project.id,
-    name: 'Website chat test team',
+    name: 'Acme support',
   } })
   let activeTeamExternalId: string | null = null
   let activeTeamId: string | null = null
