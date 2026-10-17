@@ -6,7 +6,6 @@ import {
   UpdateAgentAvatarBodySchema,
 } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { hydrateAgentOwnerForActor } from '../services/agents.js'
 import {
   assertAgentEditAuthority,
   generateAgentAvatar,
@@ -14,7 +13,8 @@ import {
   resolveAgentAvatarStyleSafely,
   updateAgentAvatar,
 } from '@nessie/team-admin'
-import { sendAgentEditAuthorityError, sendAgentAvatarGenerationError } from './agent-route-errors.js'
+import { sendAgentOwnerAuthorityError, sendAgentEditAuthorityError,
+  sendAgentAvatarGenerationError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 import { validateAgentAvatarAttachment } from './agent-avatar-admission.js'
 
@@ -76,6 +76,7 @@ export const registerAgentAppearanceRoutes = (
           : body.avatarBackgroundColor,
       )
     } catch (error) {
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
       if (sendAgentEditAuthorityError(reply, error)) return reply
       throw error
     }
@@ -84,9 +85,7 @@ export const registerAgentAppearanceRoutes = (
       return reply
     }
 
-    return createApiResponse(AgentRecordSchema.parse(
-      await hydrateAgentOwnerForActor(prisma, agent, actorContext),
-    ))
+    return createApiResponse(AgentRecordSchema.parse(agent))
   })
 
   app.post('/api/agents/:agentId/avatar/generate', async (request, reply) => {

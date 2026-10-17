@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { parseTeamId } from '@nessie/schemas'
+import { parseProjectId, parseTeamId } from '@nessie/schemas'
 
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ApiClientProvider } from '../../src/providers/ApiClientProvider'
@@ -14,15 +14,19 @@ import '../../src/styles.css'
 
 const channelId = '55555555-5555-4555-8555-555555555555'
 const anotherTeamId = parseTeamId('88888888-8888-4888-8888-888888888888')
-const switchedMe = (() => {
-  const me = makeMe('member')
-  return { ...me, context: { ...me.context, teamId: anotherTeamId } }
-})()
+const anotherProjectId = parseProjectId('99999999-9999-4999-8999-999999999999')
 const SwitchTeam = () => {
-  const { applyMeResponse, me } = useAuthSession()
+  const { me, switchContext } = useAuthSession()
   return <>
     <output aria-label="Selected team">{me?.context.teamId ?? 'unavailable'}</output>
-    <button onClick={() => { void applyMeResponse(switchedMe) }} type="button">Switch selected team</button>
+    <button onClick={() => {
+      if (!me) return
+      void switchContext({
+        organizationId: me.context.organizationId,
+        projectId: anotherProjectId,
+        teamId: anotherTeamId,
+      })
+    }} type="button">Switch selected team</button>
   </>
 }
 const router = createMemoryRouter([{

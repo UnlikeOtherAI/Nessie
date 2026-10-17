@@ -13,6 +13,17 @@ import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
 } from '../services/agent-tool-policy.js'
+import { sendPreparedLiveTeamPeopleError } from '../lib/uoa-authority-errors.js'
+
+export const sendAgentOwnerAuthorityError = (
+  reply: Parameters<typeof sendApiError>[0],
+  error: unknown,
+): boolean => sendPreparedLiveTeamPeopleError(reply, error, {
+  missingCode: 'AGENT_TEAM_NOT_FOUND',
+  missingMessage: 'The selected team is no longer available.',
+  staleCode: 'AGENT_OWNER_AUTHORITY_STALE',
+  staleMessage: 'Team membership changed. Refresh and try again.',
+})
 
 export const sendAgentAvatarGenerationError = (
   reply: Parameters<typeof sendApiError>[0],
@@ -56,6 +67,13 @@ export const sendAgentManagementError = (
   reply: Parameters<typeof sendApiError>[0],
   error: unknown,
 ): boolean => {
+  if (
+    error instanceof AgentManagementError
+    && error.code === AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER
+  ) {
+    sendApiError(reply, 403, error.code, error.message)
+    return true
+  }
   if (
     error instanceof AgentManagementError
     && error.code === AGENT_MANAGEMENT_ERROR_CODES.PARENT_NOT_FOUND

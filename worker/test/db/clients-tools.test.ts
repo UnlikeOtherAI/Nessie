@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { COMMS_ATTENTION_ALERT_TOPIC } from '@nessie/schemas'
+import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import {
   CLIENTS_CUSTOMER_TEXT_NOTICE,
@@ -29,6 +30,32 @@ import { CUSTOMER_TEXT, withClients, type ClientsFixture } from './clients-fixtu
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+const rosterPrivateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+  .export({ format: 'pem', type: 'pkcs8' }).toString()
+const rosterSettings = {
+  UOA_BASE_URL: 'https://uoa.test',
+  UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt',
+  UOA_DOMAIN: 'nessie.test',
+  UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
+  UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
+  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(rosterPrivateKey).toString('base64'),
+  UOA_CONFIG_JWT_KID: 'clients-test-key',
+  UOA_CLIENT_SECRET: 'clients-roster-test-secret',
+}
+
+const withRosterSettings = async (run: () => Promise<void>): Promise<void> => {
+  const previous = Object.fromEntries(Object.keys(rosterSettings).map((key) => [key, process.env[key]]))
+  Object.assign(process.env, rosterSettings)
+  try {
+    await run()
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+}
 
 const refusal = async (work: Promise<unknown>): Promise<string> => {
   try {
@@ -116,6 +143,13 @@ databaseTest('a read stamps its team first, quotes the customer between markers 
       'an attempt to steer the agent is quoted as the customer\'s message, like any other')
     assert.ok(tokenOf(output))
 
+    await fixture.prisma.commsConversation.update({
+      where: { id: conversationId }, data: { assignedUserId: fixture.memberId },
+    })
+    assert.match((await read(fixture, conversationId)).output,
+      /Handled by: Dana Support, a person — do not reply\./,
+      'the assignee label comes from the current channel-team roster')
+
     // The conversation's own thread defaults it, and the list shows it.
     assert.match((await runClientsReadTool(fixture.toolContext({ conversationId }), {})).outputPreview,
       new RegExp(`^Conversation ${conversationId}`))
@@ -155,10 +189,73 @@ databaseTest('a read that fails after its stamp has still stamped the run', asyn
         })
         : Reflect.get(target, property, receiver),
     }) as PrismaClient
-    await assert.rejects(runClientsReadTool({ ...context, prisma: failing }, { conversationId }), /connection lost mid-read/)
+    await assert.rejects(
+      runClientsReadTool({ ...context, prisma: failing }, { conversationId }),
+      /connection lost mid-read/,
+    )
     assert.equal(context.consumedSources?.list().length, 1)
     assert.equal(context.consumedSources?.list()[0]!.scopeType, 'team')
   })
+})
+
+databaseTest('bound Clients handler labels use the live exact-team roster and fail closed on revocation or outage', async () => {
+  await withRosterSettings(async () => withClients(async (fixture) => {
+    const bound = fixture.boundUoa
+    assert.ok(bound)
+    assert.notEqual(fixture.teamId, bound.externalTeamId)
+    assert.notEqual(fixture.organizationId, bound.externalOrgId)
+    assert.deepEqual([
+      await fixture.prisma.organizationMember.count({ where: { organizationId: fixture.organizationId } }),
+      await fixture.prisma.teamMember.count({ where: { teamId: fixture.teamId } }),
+      await fixture.prisma.projectMember.count({ where: { project: { teamId: fixture.teamId } } }),
+    ], [0, 0, 0], 'a bound fixture starts without copied membership projections')
+    const copiedProfile = await fixture.prisma.user.findUniqueOrThrow({
+      where: { id: fixture.memberId }, select: { email: true, displayName: true, avatarUrl: true },
+    })
+    assert.deepEqual(copiedProfile, { email: null, displayName: null, avatarUrl: null })
+    const conversationId = await openConversation(fixture)
+    await fixture.prisma.commsConversation.update({
+      where: { id: conversationId }, data: { assignedUserId: fixture.memberId },
+    })
+    const rosterContext = fixture.toolContext({ conversationId })
+    const rosterUrls: string[] = []
+    rosterContext.uoaRosterDeps = {
+      fetchImpl: async (input) => {
+        rosterUrls.push(String(input))
+        return new Response(JSON.stringify({ data: [{
+          subject: bound.memberSubject, status: 'ACTIVE', displayName: 'Current UOA Name',
+        }] }), { status: 200 })
+      },
+      resolveHost: async () => ['8.8.8.8'],
+    }
+    const live = await read(fixture, conversationId, rosterContext)
+    assert.match(live.output, /Handled by: Current UOA Name, a person — do not reply\./)
+    assert.ok(rosterUrls.length > 0)
+    assert.ok(rosterUrls.every((url) => url.includes(
+      `/org/organisations/${encodeURIComponent(bound.externalOrgId)}/teams/${encodeURIComponent(bound.externalTeamId)}/members`,
+    )), 'every lookup targets the bound channel team, not local/session team metadata')
+    const requestsAfterLiveRoster = rosterUrls.length
+
+    await fixture.prisma.productAccountLink.update({
+      where: { organizationId_userId_productSlug: {
+        organizationId: fixture.organizationId, userId: fixture.memberId, productSlug: 'nessie',
+      } }, data: { status: 'revoked' },
+    })
+    const storedContext = fixture.toolContext({ conversationId })
+    delete storedContext.actorContext.actionContext.uoaIdentity
+    storedContext.uoaRosterDeps = rosterContext.uoaRosterDeps
+    const revoked = await read(fixture, conversationId, storedContext)
+    assert.match(revoked.output, /Handled by: a person, a person — do not reply\./)
+    assert.equal(rosterUrls.length, requestsAfterLiveRoster,
+      'the revoked stored link is denied before another provider read')
+
+    const outageContext = fixture.toolContext({ conversationId })
+    outageContext.uoaRosterDeps = {
+      fetchImpl: async () => { throw new Error('provider offline') },
+      resolveHost: async () => ['8.8.8.8'],
+    }
+    await assert.rejects(read(fixture, conversationId, outageContext), UoaRosterUnavailableError)
+  }, { boundUoa: true }))
 })
 
 databaseTest('a stale token is refused after a new message and after a role change', async () => {
