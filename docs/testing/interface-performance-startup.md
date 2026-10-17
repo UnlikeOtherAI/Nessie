@@ -3,6 +3,8 @@
 PERF-01 uses the common [performance protocol](interface-performance.md).
 The frozen product baseline is `95fa0a3860ed4042a13acb3bb8db8541eb920fee`;
 later evaluator-only commits do not change that product baseline.
+The [D production checkpoint](../evidence/2026-10-16-interface-performance/startup-production-D-checkpoint.md)
+records the current build, actual results, retained failures and open acceptance.
 
 ## Boundaries and ownership
 
@@ -143,16 +145,15 @@ Further schema-barrel/Zod changes need a package-wide side-effect and public
 export review; lazy UI imports alone do not remove those shared validators.
 The current-source [initialization audit](../evidence/2026-10-16-interface-performance/startup-schema-side-effects-audit.md)
 reviews all 290 shipped schema modules and their three external runtime import
-specifiers. It found no required import-time setup and proposes the smaller
-single-file `sideEffects: false` metadata experiment before considering any
-barrel migration. The exact metadata experiment is admitted for the normal
-three-state comparison; adoption remains conditional on measured bytes and
-unchanged rendered/schema behavior. The historical costs below are not
-evidence of its eventual saving.
+specifiers. It found no required import-time setup. The admitted single-file
+`sideEffects: false` experiment then saved 60,809 compressed response-body bytes
+in matched normal builds, with 665 schema tests passing. The current D audit
+and malformed-input controls preserve that decision without a barrel migration.
+Future import-time setup would invalidate this metadata contract.
 Namespace splitting would replace seven complete catalogs with loading and
 error boundaries across 51 namespaces per language. Retain complete selected
 and fallback catalogs for this tranche rather than add that contract expansion.
-The six selected-language chunks currently cost 227,253–258,852 gzip9 bytes
+The six selected-language chunks in D cost 227,545–259,230 gzip-9 bytes
 each. This deferral keeps the observed fallback and recovery behavior and
 requires no new loading provider.
 
@@ -464,8 +465,8 @@ passed both actual Canvas preview/workspace/retry/resize/save flows with
 evaluator `74e0ccf21a`; the earlier fixture failures remain beside them.
 
 The retained own preview PID 61168 was started on d9. Its Vite 7.3.2 CLI,
-configuration and port resolver are unchanged. It serves each completed dist
-without retirement; this is not a restart-at-new-SHA claim. The live A/B/C
+configuration and port resolver were unchanged while it served A/B/C; this
+was not a restart-at-new-SHA claim. The live A/B/C
 HTML entries and every JS/CSS asset (343/343/346 respectively) match their
 saved manifest hashes. Full dist archives, gate/cache logs, input/environment
 hashes and reports are in `canvas-schema-{A-cec12c73a0,B-b8850a8c1b,C-1d167956f6}`
@@ -477,8 +478,9 @@ frozen95fa artifacts remain separate and unchanged.
 normal build inputs, live asset receipts and the two-width counts before
 writing the attribution report. Run it from a clean committed evaluator.
 The current controls precede the later config-agent prewarm correction. Final
-production locale/native/GeoJS/chunk recovery, strict pagination, rendered
-doorways and qualified 5-warm/30 alternating measurements remain required.
+production D results are recorded separately in the checkpoint above. Strict
+pagination, independent final rendered review and qualified 5-warm/30
+alternating measurements remain open.
 
 ## Architecture review
 
@@ -503,8 +505,9 @@ doorways and qualified 5-warm/30 alternating measurements remain required.
   callbacks, identities, presence, locale, reactions, edits and disclosure.
 - **Reviewed deviations:** en-GB is deliberately embedded for reliable fallback;
   the existing 1,500 ms country suggestion remains; deeper namespace/schema
-  splitting remains conditionally deferred with the historical module costs
-  above, pending the final current-main module audit. Virtualization is now an
+  splitting is deferred with the current D owner/cost audit in the checkpoint.
+  The schema metadata retains explicit initialization and changes no validator.
+  Virtualization is now an
   independently shipped upstream owner, not an unimplemented PERF-01 experiment.
   Final paired typing still must measure that actual combined UI. No timing or final
   production acceptance is inferred from dev captures or one-sample profiles.
