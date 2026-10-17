@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { MeMembership, MeResponse, UoaSessionIdentity } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import { isAuthSessionRevoked } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
@@ -93,6 +94,7 @@ export const loadSignedInScope = async (
   prisma: PrismaClient,
   record: RefreshTokenRecord,
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
+  readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
 ): Promise<SignedInScope | null> => {
   if (record.providerType !== 'uoa') {
     const [scope, memberships] = await Promise.all([
@@ -117,7 +119,7 @@ export const loadSignedInScope = async (
     const bound = await resolveUoaLocalSessionContext(prisma, {
       identity,
       userId: record.userId,
-    })
+    }, readTeamPeople)
     context = {
       organizationId: bound.organizationId,
       projectId: bound.projectId,

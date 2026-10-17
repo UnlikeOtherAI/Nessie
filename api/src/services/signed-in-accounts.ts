@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  listLiveTeamPeopleWithNames,
+} from '@nessie/team-admin'
+import {
   AuthProviderResponseTypeSchema,
   parseOrganizationId,
   parseProjectId,
@@ -32,6 +35,7 @@ const readPresented = async (
   cookie: PresentedRefreshCookie,
   now: Date,
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps,
+  readTeamPeople: typeof listLiveTeamPeopleWithNames,
 ): Promise<PresentedRead> => {
   const record = await readLiveRefreshSession(prisma, cookie.rawToken, now)
   if (!record) {
@@ -41,23 +45,45 @@ const readPresented = async (
       ? { kind: 'ended', slot: cookie.slot }
       : { kind: 'skipped' }
   }
-  const [scope, user] = await Promise.all([
-    loadSignedInScope(prisma, record, uoaDirectoryRefreshDeps),
-    prisma.user.findUnique({
+  let currentTeamRead: ReturnType<typeof readTeamPeople> | undefined
+  const readCurrentTeam = (...args: Parameters<typeof readTeamPeople>) => {
+    currentTeamRead ??= readTeamPeople(...args)
+    return currentTeamRead
+  }
+  const scope = await loadSignedInScope(prisma, record, uoaDirectoryRefreshDeps, readCurrentTeam)
+  const providerType = AuthProviderResponseTypeSchema.safeParse(record.providerType)
+  if (!scope || !providerType.success) return { kind: 'skipped' }
+  let profile: { avatarUrl?: string; displayName: string | null; email: string | null } | null = null
+  if (scope.kind === 'uoa') {
+    // Scope validation already read this exact account's roster. Reuse only
+    // within this cookie read; never share it across account slots.
+    const person = (await readCurrentTeam(prisma, {
+      organizationId: scope.context.organizationId,
+      teamId: scope.context.teamId,
+      userId: record.userId,
+      uoaIdentity: scope.identity,
+    })).find((entry) => entry.userId === record.userId)
+    profile = person ? {
+      ...(person.avatarImageUrl ? { avatarUrl: person.avatarImageUrl } : {}),
+      displayName: person.displayName,
+      email: person.email,
+    } : null
+  } else {
+    const user = await prisma.user.findUnique({
       where: { id: record.userId },
       select: { avatarUrl: true, displayName: true, email: true, id: true },
-    }),
-  ])
-  const providerType = AuthProviderResponseTypeSchema.safeParse(record.providerType)
-  if (!scope || !user || !providerType.success) return { kind: 'skipped' }
+    })
+    if (!user) return { kind: 'skipped' }
+    profile = { avatarUrl: user.avatarUrl ?? undefined, displayName: user.displayName, email: user.email }
+  }
   return {
     account: {
       slot: cookie.slot,
       user: {
-        id: parseUserId(user.id),
-        email: user.email,
-        displayName: user.displayName,
-        ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+        id: parseUserId(record.userId),
+        email: profile?.email ?? null,
+        displayName: profile?.displayName ?? null,
+        ...(profile?.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
       },
       auth: { providerId: record.providerId, providerType: providerType.data },
       context: {
@@ -79,17 +105,24 @@ const readPresented = async (
  * rotation here would race the app's own refresh of the same family.
  *
  * Nothing is looked up by anything but the presented tokens, so the list is
- * exactly what the browser could already switch to on its own; the profile is
- * the same mirror `GET /api/auth/me` renders, and nothing is persisted.
+ * exactly what the browser could already switch to on its own. Local accounts
+ * use their local profile; each UOA account uses its own current exact-team
+ * directory read, with null presentation fields when that read is unavailable.
+ * Nothing is persisted and no refresh cookie is rotated.
  */
 export const readSignedInAccounts = async (
   prisma: PrismaClient,
   presented: readonly PresentedRefreshCookie[],
-  deps: { now?: Date; uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps } = {},
+  deps: {
+    now?: Date
+    readTeamPeople?: typeof listLiveTeamPeopleWithNames
+    uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+  } = {},
 ): Promise<SignedInAccountsRead> => {
   const now = deps.now ?? new Date()
   const reads = await Promise.all(presented.map((cookie) =>
-    readPresented(prisma, cookie, now, deps.uoaDirectoryRefreshDeps ?? {})))
+    readPresented(prisma, cookie, now, deps.uoaDirectoryRefreshDeps ?? {},
+      deps.readTeamPeople ?? listLiveTeamPeopleWithNames)))
   return {
     accounts: reads.flatMap((read) => read.kind === 'live' ? [read.account] : []),
     endedSlots: reads.flatMap((read) => read.kind === 'ended' ? [read.slot] : []),

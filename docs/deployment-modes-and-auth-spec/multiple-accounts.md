@@ -36,11 +36,15 @@ signed-in account's teams in one list.
   sign-in its slot, stable user reference and nullable profile fields, its
   provider, the team a refresh of it lands on, and the teams it reaches —
   UOA's live team directory for a bound session, the local membership tree
-  only for a genuine unbound local install. The account profile columns are
-  nullable; they are not a bound profile source or durable mirror. The route is
-  public because the cookies are the proof, and a present Origin must be one
-  the deployment serves. A browser shows at most `MAX_SIGNED_IN_ACCOUNTS` (6)
-  sign-ins.
+  only for a genuine unbound local install. A bound account's display name,
+  email and avatar come from that cookie's own admitted UOA subject and exact
+  team; the route never borrows the currently selected account's roster or
+  reads nullable local profile columns for it. If the account's team cannot be
+  verified, it is omitted for this read but its cookie is not cleared unless
+  the refresh family is definitively ended. Genuine local accounts retain
+  their local profile. The route is public because the cookies are the proof,
+  and a present Origin must be one the deployment serves. A browser shows at
+  most `MAX_SIGNED_IN_ACCOUNTS` (6) sign-ins.
 - **Switching** is `POST /api/auth/refresh` naming the target slot, queued
   through the one session coordinator like every other session change. The
   applied payload carries its slot, which becomes the tab's current one and is

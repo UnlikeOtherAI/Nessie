@@ -149,6 +149,10 @@ can manage a genuine Nessie project in a bound team while the UOA anchor remains
 read-only without local organization, team or project membership projections.
 The same gate covers bound project-member names from the current selected-team
 roster, refusal/outage mapping, and the unbound local profile path.
+The same gate includes the public signed-in-account route: it verifies that
+each bound cookie uses its own live subject/team profile and that a transient
+roster failure neither revives scrubbed local profile fields nor clears the
+cookie slot.
 Announcement recipient persistence and first-visit materialization across
 distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
