@@ -90,6 +90,7 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
         .filter(([, role]) => role === 'manager').map(([userId]) => ({ userId })),
     },
     organizationMember: {
+      count: async ({ where }: { where: { userId: string } }) => (live.has(where.userId) ? 1 : 0),
       findFirst: async ({ where }: { where: { userId: string } }) =>
         live.has(where.userId) ? { id: where.userId } : null,
     },
