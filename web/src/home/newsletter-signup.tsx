@@ -53,12 +53,12 @@ export const EmbeddedSnippet = ({ code, label }: { code: string; label: string }
  * page is also the proof that the code works where a customer would put it.
  * Nothing is drawn until a snippet is pasted (newsletter-snippet.ts).
  */
-export function NewsletterSignup() {
-  if (!newsletterSignupEmbed.trim()) return null
+export function NewsletterSignup({ code = newsletterSignupEmbed }: { code?: string }) {
+  if (!code.trim()) return null
   return (
     <section className="n-section n-newsletter" id="newsletter">
       <div className="n-container n-newsletter-inner">
-        <EmbeddedSnippet code={newsletterSignupEmbed} label="Newsletter signup" />
+        <EmbeddedSnippet code={code} label="Newsletter signup" />
       </div>
     </section>
   )
