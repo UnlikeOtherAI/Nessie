@@ -70,7 +70,8 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
     data: { config: { [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: 'an-older-descriptor' } },
   })
   // One standard row switched off by the generic agent save.
-  const policy = (await s.prisma.agent.findUniqueOrThrow({ where: { id: s.sharedAgentId } })).toolPolicy as Record<string, boolean>
+  const sharedAgent = await s.prisma.agent.findUniqueOrThrow({ where: { id: s.sharedAgentId } })
+  const policy = sharedAgent.toolPolicy as Record<string, boolean>
   await s.prisma.agent.update({
     where: { id: s.sharedAgentId }, data: { toolPolicy: { ...policy, [idOf('crm_record_get')]: false } },
   })
