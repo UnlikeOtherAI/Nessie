@@ -13,6 +13,7 @@ import {
   ledgerAgentModelCatalogRequestHeaders,
 } from '@nessie/team-admin'
 import {
+  sendAgentOwnerAuthorityError,
   sendAgentEditAuthorityError,
   sendAgentManagementError,
   sendAgentModelCatalogError,
@@ -92,6 +93,7 @@ export const registerAgentConfigurationRoutes = (
         },
       )
     } catch (error) {
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
       if (sendAgentEditAuthorityError(reply, error)) return reply
       throw error
     }
@@ -214,6 +216,7 @@ export const registerAgentConfigurationRoutes = (
         deps.config,
       )
     } catch (error) {
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
       if (sendAgentEditAuthorityError(reply, error)) return reply
       if (sendProtectedPolicyError(reply, error)) return reply
       if (sendAgentManagementError(reply, error)) return reply

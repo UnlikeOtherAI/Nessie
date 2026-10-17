@@ -1,7 +1,6 @@
 import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
 import { isAdminActor } from '@nessie/schemas'
-import { resolveOrganizationHomeTeamId } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
@@ -18,6 +17,7 @@ import {
   resolveAgentAvatarStyleSafely,
 } from '@nessie/team-admin'
 import {
+  sendAgentOwnerAuthorityError,
   sendAgentManagementError,
   sendAgentAvatarGenerationError,
   sendAgentModelCatalogError,
@@ -46,7 +46,6 @@ export const registerAgentCreationRoutes = (
     }
 
     const ownerTeamId = actorContext.tenant.teamId
-      ?? await resolveOrganizationHomeTeamId(prisma, actorContext.tenant.organizationId)
     if (!ownerTeamId) {
       sendApiError(reply, 400, 'AGENT_TEAM_REQUIRED', 'Choose a team before creating an agent.')
       return reply
@@ -171,7 +170,7 @@ export const registerAgentCreationRoutes = (
         provider: body.provider,
         role: body.role ?? 'assistant',
         systemPrompt: body.systemPrompt,
-        teamId: actorContext.tenant.teamId,
+        teamId: ownerTeamId,
         todosEnabled: body.todosEnabled,
         voiceName: body.voiceName,
         speakingStyle: body.speakingStyle,
@@ -189,6 +188,7 @@ export const registerAgentCreationRoutes = (
         sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 403, error.code, error.message)
         return reply
       }
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
       if (sendProtectedPolicyError(reply, error)) return reply
       if (sendAgentManagementError(reply, error)) return reply
       if (sendAgentModelCatalogError(reply, error)) return reply
@@ -275,18 +275,25 @@ export const registerAgentCloneRoutes = (
       throw error
     }
 
-    const cloned = await cloneAgentRecord(
-      prisma,
-      agentId,
-      actorContext.tenant.organizationId,
-      actorContext.actor.actorId,
-      sourceCore ? { speakingStyle: sourceCore.speakingStyle, systemPrompt: sourceCore.systemPrompt } : undefined,
-      {
-        userId: actorContext.actor.actorId,
-        ...(actorContext.actionContext.uoaIdentity
-          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
-      },
-    )
+    let cloned
+    try {
+      cloned = await cloneAgentRecord(
+        prisma,
+        agentId,
+        actorContext.tenant.organizationId,
+        actorContext.actor.actorId,
+        sourceCore ? { speakingStyle: sourceCore.speakingStyle, systemPrompt: sourceCore.systemPrompt } : undefined,
+        {
+          userId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+        },
+      )
+    } catch (error) {
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
+      if (sendAgentManagementError(reply, error)) return reply
+      throw error
+    }
     if (!cloned) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply

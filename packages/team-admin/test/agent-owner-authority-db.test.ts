@@ -95,11 +95,8 @@ const createFixture = async (prisma: PrismaClient): Promise<Fixture> => {
 
 const cleanupFixture = async (prisma: PrismaClient, fixture: Fixture): Promise<void> => {
   await prisma.agent.deleteMany({ where: { id: fixture.agentId } })
-  await prisma.productAccountLink.deleteMany({ where: { organizationId: fixture.organizationId } })
-  await prisma.organizationPrincipal.deleteMany({ where: { organizationId: fixture.organizationId } })
-  await prisma.project.updateMany({ where: { id: fixture.projectId }, data: { teamId: null } })
-  await prisma.team.deleteMany({ where: { id: fixture.teamId } })
-  await prisma.project.deleteMany({ where: { id: fixture.projectId } })
+  // The organization owns this entire fixture; cascading it removes the bound
+  // team and anchor together without attempting a forbidden anchor detach.
   await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
   await prisma.user.deleteMany({ where: { id: { in: [fixture.actorId, fixture.ownerAId, fixture.ownerBId] } } })
 }

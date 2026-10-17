@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveOrganizationHomeTeamId, selectedTeamIdOf } from '@nessie/db'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
 import type { AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
 import {
@@ -122,9 +123,15 @@ export const cloneAgentRecord = async (
     prisma,
     source.toolPolicy,
   )
-  const teamId = source.teamId ?? (source.organizationId
-    ? await resolveOrganizationHomeTeamId(prisma, source.organizationId)
-    : null)
+  let teamId = source.teamId
+  if (!teamId && source.organizationId) {
+    const organization = await prisma.organization.findUnique({
+      where: { id: source.organizationId },
+      select: { externalOrgId: true },
+    })
+    if (organization?.externalOrgId || isUoaDeploymentConfigured()) return null
+    teamId = await resolveOrganizationHomeTeamId(prisma, source.organizationId)
+  }
   if (!teamId) return null
   // The creation chokepoint keeps a private clone private and provisions its
   // owner-only home atomically instead of silently widening its visibility.
@@ -143,7 +150,7 @@ export const cloneAgentRecord = async (
     runLimits: readAgentRunLimits(source.runLimits),
     defaultRunCreditCap: source.defaultRunCreditCap?.toString() ?? null,
     systemPrompt: core?.systemPrompt ?? source.systemPrompt ?? undefined,
-    teamId: source.teamId ?? undefined,
+    teamId,
     todosEnabled: source.todosEnabled,
     toolPolicy,
     speakingStyle: core?.speakingStyle ?? source.speakingStyle ?? undefined,
