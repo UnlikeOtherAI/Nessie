@@ -7,15 +7,17 @@ import { openScenario, VIEWPORTS } from '../deepcrm-tools/helpers.mjs'
 export const runDeepCrmLabelProofs = async ({ browser, shots }) => {
   for (const viewport of VIEWPORTS) {
     const { close, page } = await openScenario(browser, viewport,
-      'scenario=access&viewer=owner&teams=2&unavailableTeamName=true')
+      'scenario=access&viewer=owner&teams=1&unavailableTeamName=true')
     try {
       const rows = page.getByTestId('agent-access-deep-crm')
       await rows.first().waitFor()
-      assert.equal(await rows.count(), 2, 'unavailable labels retain both granted team sections')
+      assert.equal(await rows.count(), 1, 'the exact selected team remains present without its current label')
       assert.match(await rows.nth(0).innerText(), /DeepCRM for Team name unavailable: 12 of 75 tools on/)
-      assert.match(await rows.nth(1).innerText(), /DeepCRM here belongs to Team name unavailable\. Switch teams to have it act as you\./)
+      assert.match(await rows.first().innerText(), /When you ask it, it acts in DeepCRM as you\./)
+      assert.equal(await page.locator('#agent-tool-deep-crm-70000000-0000-4000-8000-000000000003').count(), 0,
+        'no sibling team appears in the selected-team response')
       const section = page.locator('#agent-tool-deep-crm-70000000-0000-4000-8000-000000000002')
-      const header = section.getByRole('button', { name: /^DeepCRM · Team name unavailable/ }).first()
+      const header = section.getByRole('button', { name: /^DeepCRM/ }).first()
       await header.click()
       await section.getByRole('button', { name: /^Records, / }).click()
       await section.getByText('crm_record_get', { exact: true }).waitFor()
