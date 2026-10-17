@@ -1,0 +1,33 @@
+import { mkdir } from 'node:fs/promises'
+import { isAbsolute, relative, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+
+const directory = process.env.SITE_AGENTS_WEB_SCREENSHOTS
+if (!directory) throw new Error('Set SITE_AGENTS_WEB_SCREENSHOTS outside the worktree.')
+const root = resolve(import.meta.dirname, '..', '..', '..')
+const inside = relative(root, resolve(directory))
+if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))) {
+  throw new Error('Public page screenshots must live outside this disposable worktree.')
+}
+await mkdir(directory, { recursive: true })
+const url = process.env.SITE_AGENTS_WEB_URL ?? 'http://127.0.0.1:5173/site-agents'
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
+try {
+  for (const width of [1280, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    const response = await page.goto(url)
+    await page.getByRole('heading', { name: 'Give each product its own site agent' }).waitFor()
+    await page.getByText('€29.99, £29.99 or US$34.99', { exact: false }).waitFor()
+    if (errors.length) throw new Error(errors.join('\n'))
+    if (response?.status() !== 200) throw new Error(`Public page returned ${response?.status()}`)
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
+      throw new Error(`Horizontal page overflow at ${width}`)
+    }
+    await page.screenshot({ path: resolve(directory, `site-agents-${width}.png`), fullPage: true })
+    await page.close()
+  }
+  console.log(`Public screenshots verified: ${directory}`)
+} finally { await browser.close() }
