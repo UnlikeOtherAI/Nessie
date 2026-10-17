@@ -34,6 +34,9 @@ const seed = async (prisma: PrismaClient) => {
     data: [editor!, member!].map((user) => ({ projectId: project.id, userId: user.id })),
   })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({
+    data: [editor!, member!].map((user) => ({ teamId: team.id, userId: user.id })),
+  })
   const channel = (label: string, visibility: 'public' | 'protected') => prisma.channel.create({
     data: {
       label, slug: `${label}-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id, visibility,
