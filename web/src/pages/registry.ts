@@ -10,6 +10,7 @@
 import type { ComponentType } from 'react'
 
 import { ApiPage } from './api'
+import { ContactPage } from './contact'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
@@ -86,6 +87,14 @@ export const pages: Page[] = [
     path: '/eu',
     summary: 'Where Nessie is built, where your data lives, and what you control when you host it yourself.',
     title: 'EU made, and where your data lives',
+  },
+  {
+    Component: ContactPage,
+    group: 'none',
+    navLabel: 'Contact',
+    path: '/contact',
+    summary: 'Ask us anything about Nessie, from a first look to running it for your whole company.',
+    title: 'Contact us',
   },
   {
     Component: TermsPage,
