@@ -9,6 +9,9 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 import { makeMe } from '../live-entitlements/data.ts'
 
 const channelId = '55555555-5555-4555-8555-555555555555'
+const organizationId = '10000000-0000-4000-8000-000000000001'
+const anotherProjectId = '99999999-9999-4999-8999-999999999999'
+const anotherTeamId = '88888888-8888-4888-8888-888888888888'
 const callerId = '66666666-6666-4666-8666-666666666666'
 const callId = '77777777-7777-4777-8777-777777777777'
 const currentUserId = '10000000-0000-4000-8000-000000000001'
@@ -49,6 +52,7 @@ console.log(`Evidence: ${output}`)
 const unexpected = []
 let streamConnections = 0
 let callReads = 0
+const switchRequests = []
 let sentRing = false
 const heldCallReads = new Set()
 let holdCallRead = true
@@ -75,6 +79,24 @@ const server = createServer(async (request, response) => {
   if (path === '/api/auth/me' && request.method === 'GET') {
     sentRing = false
     return json(response, makeMe('member'))
+  }
+  if (path === '/api/auth/switch-context' && request.method === 'POST') {
+    const chunks = []
+    for await (const chunk of request) chunks.push(chunk)
+    const body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    switchRequests.push(body)
+    const me = makeMe('member')
+    return json(response, {
+      token: 'incoming-call-profile-switched-fixture',
+      me: {
+        ...me,
+        context: { ...me.context, projectId: anotherProjectId, teamId: anotherTeamId },
+        memberships: me.memberships.map((membership) => ({
+          ...membership,
+          projects: [{ projectId: anotherProjectId, teams: [{ teamId: anotherTeamId, organizationWide: false }] }],
+        })),
+      },
+    })
   }
   if (path === '/api/events/stream' && request.method === 'GET') {
     streamConnections += 1
@@ -110,7 +132,7 @@ try {
     await context.addInitScript(() => {
       const token = 'incoming-call-profile-fixture'
       localStorage.setItem('nessie.admin.token', token)
-      localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'imported' }))
+      localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'renewable' }))
     })
     const page = await context.newPage()
     activePage = page
@@ -138,7 +160,7 @@ try {
       await switchedContext.addInitScript(() => {
         const token = 'incoming-call-profile-fixture'
         localStorage.setItem('nessie.admin.token', token)
-        localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'imported' }))
+        localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'renewable' }))
       })
       const switchedPage = await switchedContext.newPage()
       activePage = switchedPage
@@ -150,7 +172,9 @@ try {
       await switchedPage.keyboard.press('Escape')
       await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
       await switchedPage.getByRole('button', { name: 'Switch selected team', exact: true }).click()
-      await switchedPage.getByText('88888888-8888-4888-8888-888888888888', { exact: true }).waitFor()
+      await switchedPage.getByText(anotherTeamId, { exact: true }).waitFor()
+      assert.deepEqual(switchRequests, [{ organizationId, projectId: anotherProjectId, teamId: anotherTeamId }],
+        'the fixture switches through the authenticated context endpoint')
       await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
       releaseCallReads()
       await switchedPage.waitForTimeout(150)
@@ -163,12 +187,12 @@ try {
       await switchedContext.close()
     }
     await writeFile(resolve(output, 'results.json'), JSON.stringify({
-      callReads, errors, liveName, streamConnections, unexpected,
+      callReads, errors, liveName, streamConnections, switchRequests, unexpected,
     }, null, 2))
     console.log(`Incoming call live-profile journey passed: ${output}`)
   } catch (error) {
     await writeFile(resolve(output, 'failure.json'), JSON.stringify({
-      error: String(error), callReads, streamConnections, unexpected, errors,
+      error: String(error), callReads, streamConnections, switchRequests, unexpected, errors,
       body: await activePage?.locator('body').innerText().catch(() => null),
       serverOutput: admin.output(),
     }, null, 2))
