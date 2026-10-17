@@ -55,6 +55,7 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
   const grants = fake.grants ?? { [GRANTOR]: 'manager' }
   const live = new Set(fake.live ?? [GRANTOR, ASSIGNEE, REQUESTER, MONITOR, MANAGER])
   return {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     run: {
       findFirst: async ({ where }: { where: { id: string; agentId: string; continuationOfRunId: null } }) => {
         assert.equal(where.id, 'run-1')
@@ -90,6 +91,12 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
     },
     organizationMember: {
       count: async ({ where }: { where: { userId: string } }) => (live.has(where.userId) ? 1 : 0),
+      findFirst: async ({ where }: { where: { userId: string } }) =>
+        live.has(where.userId) ? { id: where.userId } : null,
+    },
+    teamMember: {
+      findUnique: async ({ where }: { where: { teamId_userId: { userId: string } } }) =>
+        live.has(where.teamId_userId.userId) ? { userId: where.teamId_userId.userId } : null,
     },
     commsMessage: {
       count: async ({ where }: { where: { createdAt: { gt: Date } } }) =>
