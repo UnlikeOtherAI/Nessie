@@ -13,7 +13,7 @@ export const runDeepCrmLabelProofs = async ({ browser, shots }) => {
       await rows.first().waitFor()
       assert.equal(await rows.count(), 2, 'unavailable labels retain both granted team sections')
       assert.match(await rows.nth(0).innerText(), /DeepCRM for Team name unavailable: 12 of 75 tools on/)
-      assert.match(await rows.nth(1).innerText(), /Switch to Team name unavailable/)
+      assert.match(await rows.nth(1).innerText(), /DeepCRM here belongs to Team name unavailable\. Switch teams to have it act as you\./)
       const section = page.locator('#agent-tool-deep-crm-70000000-0000-4000-8000-000000000002')
       const header = section.getByRole('button', { name: /^DeepCRM · Team name unavailable/ }).first()
       await header.click()

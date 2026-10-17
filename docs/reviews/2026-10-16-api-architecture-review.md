@@ -627,8 +627,11 @@ acceptance. Every listed test result has zero failures, cancellations and skips.
 The b044 CI diagnostic still has 76 API2 failures and 41 worker DB failures;
 ordinary team-admin has 1349/1388 passes, 39 failures and zero skips. Its green
 lint/build/typecheck/images/smoke/upgrade/executor/worker-unit jobs do not make
-CI green. Root's earlier alerts gate at 9c9 is historical red; af0 contains the
-correction, while the fresh independent alerts/announcement gate is pending.
+CI green. Root's earlier alerts gate at 9c9 is superseded by the durable af0 gate:
+API build/typecheck plus user alerts 15/15, announcement 3/3 and selected-team
+usage 5/5, all zero skips; normal Turbo 75/75, 8 cached, 11m24.139s. Source
+`af0c8ea9e93b9945a40bf2a10913e009f9c1eea0`, raw `root-alerts-af0.log`, SHA256
+`7A27E9326DFEC412461906B50AB9858F12373F648648A25DDEFFA242B8D3B771`.
 A01, remaining caller review and release remain held. SQL97 acceptance and the
 protected compatibility floor/non-rolling holder stop proof are unchanged;
 no production migration has run.
