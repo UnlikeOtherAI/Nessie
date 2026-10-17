@@ -23,7 +23,9 @@ export const registerOrganizationOwnershipRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
-  app.post('/api/organization/ownership-transfer', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
+  app.post('/api/organization/ownership-transfer', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(BodySchema, request.body, reply)

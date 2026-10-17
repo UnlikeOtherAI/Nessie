@@ -165,3 +165,22 @@ test('a refused scoped read never becomes allowed and is not carried into a new 
   assert.equal(calls, 2)
   retireUoaOrgMeRequestScope(recovered)
 })
+
+
+test('separate app custody resolvers never share an in-flight authoritative read', async () => {
+  const release = gate()
+  const proofs: string[] = []
+  const transport = deps(async (_url, init) => {
+    const assertion = new Headers(init?.headers).get('x-uoa-subject-assertion')!
+    const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+    proofs.push(payload.assurance_ref)
+    await release.opened
+    return new Response(JSON.stringify(answer), { status: 200 })
+  })
+  const captured = { ...identity, assuranceCredentialId: crypto.randomUUID() }
+  const first = readUoaOrgMe({ ...settings, assuranceResolver: async () => 'app-one-proof' }, captured, transport)
+  const second = readUoaOrgMe({ ...settings, assuranceResolver: async () => 'app-two-proof' }, captured, transport)
+  release.open()
+  await Promise.all([first, second])
+  assert.deepEqual(proofs.sort(), ['app-one-proof', 'app-two-proof'])
+})

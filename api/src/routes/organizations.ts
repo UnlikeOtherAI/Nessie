@@ -43,6 +43,7 @@ export const registerOrganizationRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   registerOrganizationSsoRoutes(app, deps, rosterDeps)
   const { prisma, requireActorContext, requireUserActor } = deps
 

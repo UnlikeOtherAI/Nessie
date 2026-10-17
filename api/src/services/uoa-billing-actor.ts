@@ -1,8 +1,9 @@
-import { resolveUoaAssuranceReference } from '@nessie/runtime'
+import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from '@nessie/runtime'
 import { sign as signBytes, type KeyObject } from 'node:crypto'
 import type { UoaBillingSubject } from './uoa-billing-client.js'
 
 export type BillingActorSettings = {
+  assuranceResolver?: UoaAssuranceResolver
   actorIssuer: string
   actorKey: KeyObject
   actorKeyId: string
@@ -22,7 +23,7 @@ export const signBillingActor = async (
   nativeScope?: Readonly<Record<string, unknown>>,
 ): Promise<string> => {
   const assuranceRef = await resolveUoaAssuranceReference({ ...subject, subject: subject.userId,
-    clientDomain: new URL(settings.actorIssuer).hostname })
+    clientDomain: new URL(settings.actorIssuer).hostname }, settings.assuranceResolver)
   const header = encodeJson({
     alg: 'RS256',
     kid: settings.actorKeyId,

@@ -8,7 +8,8 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
+import { ClientsDraftPreviewError, readClientsDraftPreview,
+  readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
 import { prepareCommsEmailDraft } from '../services/comms/email-draft.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
@@ -104,6 +105,7 @@ export const registerCustomerCommsReplyRoutes = (
       const result = await sendHumanCommsReply({
         prisma: deps.prisma,
         encryptionSecret: deps.encryptionKeyRing,
+        assuranceResolver: deps.uoaAssuranceResolver,
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
         sms,
@@ -127,7 +129,8 @@ export const registerCustomerCommsReplyRoutes = (
     if (!input) return reply
     try {
       return createApiResponse(SmsConversationStartResultSchema.parse(
-        await startHumanSmsConversation({ prisma: deps.prisma, sms }, actor, input)))
+        await startHumanSmsConversation({ prisma: deps.prisma, sms,
+          assuranceResolver: deps.uoaAssuranceResolver }, actor, input)))
     } catch (error) {
       if (error instanceof CommsSmsSendFailure) return sendApiError(reply, error.status, error.code, error.message)
       throw error

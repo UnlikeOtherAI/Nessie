@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
+import { resolveAgentMailboxAuthority, type MailboxViewer, type UoaAssuranceResolver } from '@nessie/runtime'
 import { mailboxLabelFromName, previewPersonalAssistantLocalPart } from '@nessie/team-admin'
 import { validateLocalPart, buildAddress } from '@nessie/agent-mail'
 import { uoaIdentityDirectory } from './uoa-identity-directory.js'
@@ -7,7 +7,8 @@ import { channelInTeamWhere } from '@nessie/db'
 import { resolveUoaMailboxTeamAddress } from './uoa-mailbox-address.js'
 
 /** Read mutable UOA labels/profile; retain only mail-routing assignment when allocated. */
-export type AgentMailboxAddressDeps = { resolveTeamAddress?: typeof resolveUoaMailboxTeamAddress }
+export type AgentMailboxAddressDeps = { assuranceResolver?: UoaAssuranceResolver;
+  resolveTeamAddress?: typeof resolveUoaMailboxTeamAddress }
 type MailboxAuthority = Awaited<ReturnType<typeof resolveAgentMailboxAuthority>>
 export type AgentMailboxAddressProposal = MailboxAuthority & (
   | { kind: 'ready'; proposedAddress: string; domain: string; localPart: string; displayName: string;
@@ -36,7 +37,8 @@ export const proposeAgentMailbox = async (
       project: { select: { organization: { select: { externalOrgId: true } } } } } })
   const labels = team?.externalTeamId
     ? await (deps.resolveTeamAddress ?? resolveUoaMailboxTeamAddress)({ teamId: team.externalTeamId,
-      organizationId: team.project.organization.externalOrgId, identity: input.uoaIdentity }) : null
+      organizationId: team.project.organization.externalOrgId, identity: input.uoaIdentity },
+        { assuranceResolver: deps.assuranceResolver }) : null
   if (!labels) return unavailable('The team’s address labels are not available from UnlikeOtherAI.')
   const domain = `${labels.teamSlug}.${labels.orgSlug}.${input.baseDomain}`.toLowerCase()
   if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
@@ -48,7 +50,7 @@ export const proposeAgentMailbox = async (
   if (agent.agentKind === 'personal_assistant') {
     if (!input.uoaIdentity) return unavailable('A current identity is required.')
     const people = await uoaIdentityDirectory.list({ externalOrgId: input.uoaIdentity.organizationId,
-      identity: input.uoaIdentity })
+      identity: input.uoaIdentity, assuranceResolver: deps.assuranceResolver })
     const person = people.find((row) => row.uoaSub === input.uoaIdentity!.subject)
     if (!person?.displayName) return unavailable('Your name is not available from UnlikeOtherAI.')
     personalAssignment = { principalRef: input.uoaIdentity.subject,

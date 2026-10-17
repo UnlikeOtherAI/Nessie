@@ -63,7 +63,8 @@ const createDefaultServerContext = (): ServerContext => {
 }
 
 export const buildApp = async (
-  options: { serverContext?: ServerContext; smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
+  options: { serverContext?: ServerContext;
+    smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
 ) => {
   const serverContext = options.serverContext ?? createDefaultServerContext()
   const {
@@ -71,6 +72,7 @@ export const buildApp = async (
     prisma,
     databaseUrl,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     allowedCorsOrigins,
     teamHostBaseDomain,
     authenticateRequest,
@@ -115,7 +117,8 @@ export const buildApp = async (
     // Signing is attached whenever this deployment has a signer; without one the
     // Ledger API key is the whole credential and Ledger decides for itself
     // whether that token also demands signed provenance.
-    const configuredLedgerIdentity = createLedgerIdentityServiceFromEnv(prisma)
+    const configuredLedgerIdentity = createLedgerIdentityServiceFromEnv(prisma, process.env,
+      { assuranceResolver: uoaAssuranceResolver })
     ledgerIdentity = configuredLedgerIdentity
     // Say which of the two modes this process actually resolved. The signer is
     // all-or-nothing across five variables, so a single typo silently produces
@@ -282,9 +285,11 @@ export const buildApp = async (
     signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
   })
   const deepSignalMcpIdentity =
-    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
+    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing,
+      assuranceResolver: uoaAssuranceResolver })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
-  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
+  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env,
+    { assuranceResolver: uoaAssuranceResolver })
 
   // Wire the Individual Communications Connector adapters into the shared
   // registry so the OAuth callback (`connect`) and disconnect paths resolve.

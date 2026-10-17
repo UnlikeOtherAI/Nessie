@@ -12,6 +12,7 @@ import type { RouteDeps } from './types.js'
 export const registerOrganizationSsoRoutes = (
   app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   for (const management of [false, true]) app.route({
     method: management ? 'POST' : 'GET',
     url: `/api/organizations/current/sso${management ? '/management-continuation' : ''}`,
@@ -45,6 +46,11 @@ export const registerOrganizationSsoRoutes = (
           : await readOrganizationSsoStatus(organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps)
         return createApiResponse(result)
       } catch (error) {
+        if (error instanceof UoaOrgRequestRejectedError
+          && error.upstreamCode === 'SSO_MANAGEMENT_REAUTH_REQUIRED') {
+          return sendApiError(reply, 403, 'SSO_MANAGEMENT_REAUTH_REQUIRED',
+            'Sign in independently with UnlikeOtherAI again to manage single sign-on.')
+        }
         if (error instanceof UoaOrgRequestRejectedError) return sendApiError(reply, 403, 'FORBIDDEN',
           'UnlikeOtherAI could not authorize this organisation action.')
         if (error instanceof UoaOrgRequestUnavailableError) return sendApiError(reply, 503, 'UOA_UNAVAILABLE',

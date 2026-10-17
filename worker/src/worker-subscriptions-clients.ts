@@ -49,7 +49,7 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
 export const registerWorkerClientsSubscriptions = (
   deps: Pick<
     WorkerIntegrationSubscriptionDeps,
-    'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
+    'uoaAssuranceResolver' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
   > & { deepCrm: DeepCrmConnection },
 ): { metaConfigured: boolean } => {
   const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe, realtimeTransport } = deps

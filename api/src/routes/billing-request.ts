@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { BILLING_CUSTOMER_LOCALES, type BillingCustomerLocale } from '@unlikeotherai/billing-statement-protocol'
@@ -25,4 +26,5 @@ export const parseBillingLocale = (
   return parsed?.locale ?? null
 }
 
-export const billingPresentation = (locale: BillingCustomerLocale) => ({ presentationLocale: locale })
+export const billingPresentation = (locale: BillingCustomerLocale, assuranceResolver?: UoaAssuranceResolver) =>
+  ({ presentationLocale: locale, assuranceResolver })

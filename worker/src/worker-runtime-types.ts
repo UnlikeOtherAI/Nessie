@@ -11,6 +11,7 @@ import {
   type EncryptionKeyRingInput,
   type LocalInferenceFrameChannel,
   type PgListener,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 import { getPrismaClient } from '@nessie/db'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -27,6 +28,7 @@ export type WorkerCoreSubscriptionDeps = {
   config: WorkerConfig
   deepSignalMcpIdentity: ReturnType<typeof createDeepSignalMcpIdentityServiceFromEnv>
   deepCrm: DeepCrmConnection
+  uoaAssuranceResolver?: UoaAssuranceResolver
   encryptionKeyRing: EncryptionKeyRingInput
   fileService: ReturnType<typeof createFileService>
   ledgerIdentity: ReturnType<typeof createLedgerIdentityServiceFromEnv>
@@ -49,10 +51,10 @@ export type WorkerCoreSubscriptionDeps = {
 
 export type WorkerIntegrationSubscriptionDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'modelClient' | 'ledgerIdentity' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
+  'uoaAssuranceResolver' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'modelClient' | 'ledgerIdentity' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
 >
 
 export type WorkerSweepDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'abortSignal' | 'cloudBrowser' | 'encryptionKeyRing' | 'modelClient' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix'
+  'uoaAssuranceResolver' | 'abortSignal' | 'cloudBrowser' | 'encryptionKeyRing' | 'modelClient' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix'
 > & { automaticMembershipEnabled: boolean }

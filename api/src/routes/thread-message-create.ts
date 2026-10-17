@@ -82,7 +82,7 @@ export const registerCreateThreadMessageRoute = (
     }
     if (body.creditBudgetIntent) {
       try {
-        await assertRunCreditBudgetAuthorizer(prisma, actorContext)
+        await assertRunCreditBudgetAuthorizer(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver })
       } catch (error) {
         if (error instanceof UoaBillingError) {
           sendApiError(reply, error.statusCode, error.code, error.message)

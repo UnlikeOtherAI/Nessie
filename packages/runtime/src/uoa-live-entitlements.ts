@@ -238,7 +238,7 @@ const resolveLiveEntitlementsInternal = async (
       || prepared.settings !== JSON.stringify(settings) || prepared.binding !== binding)) return { kind: 'denied' }
     if (prepared && Date.now() - prepared.issuedAt > 1_000) throw new PreparedUoaReadExpired()
     const payload = prepared ? prepared.payload : await readUoaOrgMe(settings, identity, {
-      fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost,
+      fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost, assuranceResolver: deps.assuranceResolver,
     }, input.uoaReadScope)
     capture?.({ organizationId: input.organizationId, userId: input.userId, identity,
       settings: JSON.stringify(settings), binding, payload, issuedAt: Date.now() })

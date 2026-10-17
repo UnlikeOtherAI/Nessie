@@ -1,4 +1,5 @@
-import { configureUoaAssuranceCustody } from '@nessie/runtime'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -148,7 +149,10 @@ export const createServerContext = () => {
     )
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
-  configureUoaAssuranceCustody(prisma, encryptionKeyRing)
+  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const authorizeUoa = (org: string, identity: Parameters<typeof authorizeUoaRequest>[1],
+    deps: Parameters<typeof authorizeUoaRequest>[2] = {}) => authorizeUoaRequest(org, identity,
+    { ...deps, assuranceResolver: uoaAssuranceResolver })
 
   /**
    * The install's owner-bootstrap token, read from Postgres so every replica
@@ -342,6 +346,8 @@ export const createServerContext = () => {
     config,
     getAuthorizationToken,
     isSessionRevokedById,
+    authorizeUoaRequest: authorizeUoa,
+    uoaDirectoryRefreshDeps: { assuranceResolver: uoaAssuranceResolver },
     prisma,
   })
 
@@ -350,6 +356,7 @@ export const createServerContext = () => {
     defaultProviderType: DEFAULT_LOCAL_PROVIDER_TYPE,
     prisma,
     tokenTtlSeconds: config.auth.tokenTtlSeconds,
+    authorizeUoaRequest: authorizeUoa,
   })
   // One limiter, one store, one IP canonicalisation: the in-process `Map` that
   // used to sit beside this one with its own hard-coded thresholds is gone
@@ -389,6 +396,7 @@ export const createServerContext = () => {
     databaseUrl,
     authSecret,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     allowedCorsOrigins,
     landingOrigins,
     teamHostBaseDomain,

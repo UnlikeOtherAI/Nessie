@@ -205,7 +205,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!body) return reply
     if (body.creditBudgetIntent) {
       try {
-        await assertRunCreditBudgetAuthorizer(prisma, actorContext)
+        await assertRunCreditBudgetAuthorizer(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver })
       } catch (error) {
         if (error instanceof UoaBillingError) {
           sendApiError(reply, error.statusCode, error.code, error.message)
@@ -436,6 +436,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     let freshVerificationSatisfied = false
     if (accessChange.requiresFreshVerification) {
       freshVerificationSatisfied = await requireFreshExecutorVerification({
+        assuranceResolver: deps.uoaAssuranceResolver,
         actorContext,
         currentPassword: body.currentPassword,
         ...(body.ssoVerification ? { sso: {

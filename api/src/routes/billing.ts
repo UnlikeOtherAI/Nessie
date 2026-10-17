@@ -81,7 +81,7 @@ export const registerBillingRoutes = (
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await getUoaBillingCapability(prisma, actorContext),
+        await getUoaBillingCapability(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver }),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -105,7 +105,8 @@ export const registerBillingRoutes = (
       } catch (error) {
         console.warn('[billing] attention generation reservation failed', error)
       }
-      const credits = await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale))
+      const credits = await getUoaBillingCredits(prisma, actorContext, billingPresentation(locale,
+        deps.uoaAssuranceResolver))
       if (attentionGeneration !== undefined) {
         try {
           await reconcileUoaBillingAttentionAlerts(
@@ -132,7 +133,7 @@ export const registerBillingRoutes = (
     try {
       reply.header('Cache-Control', 'private, no-store')
       const result = await createUoaBillingFundingRequest(
-        prisma, actorContext, billingPresentation(locale),
+        prisma, actorContext, billingPresentation(locale, deps.uoaAssuranceResolver),
       )
       return createApiResponse(result)
     } catch (error) {
@@ -150,7 +151,8 @@ export const registerBillingRoutes = (
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await getUoaBillingRecurringAddons(prisma, actorContext, billingPresentation(locale)),
+        await getUoaBillingRecurringAddons(prisma, actorContext, billingPresentation(locale,
+          deps.uoaAssuranceResolver)),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -174,7 +176,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           params.offerId,
-          billingPresentation(locale),
+          billingPresentation(locale, deps.uoaAssuranceResolver),
         ),
       )
     } catch (error) {
@@ -201,7 +203,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             params.optionId,
-            billingPresentation(locale),
+            billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
       } catch (error) {
@@ -227,7 +229,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           params.optionId,
-          billingPresentation(locale),
+          billingPresentation(locale, deps.uoaAssuranceResolver),
         )
         return reply
           .header('Cache-Control', 'private, no-store')
@@ -248,7 +250,7 @@ export const registerBillingRoutes = (
     if (!locale) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     try {
-      await disableUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale))
+      await disableUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale, deps.uoaAssuranceResolver))
       return reply
         .header('Cache-Control', 'private, no-store')
         .status(204)
@@ -269,7 +271,7 @@ export const registerBillingRoutes = (
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await recoverUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale)),
+        await recoverUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale, deps.uoaAssuranceResolver)),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -295,7 +297,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             params.offerId,
-            billingPresentation(locale),
+            billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
       } catch (error) {
@@ -328,7 +330,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             params.subscriptionId,
-            billingPresentation(locale),
+            billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
       } catch (error) {
@@ -359,7 +361,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             body,
-            billingPresentation(locale),
+            billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
       } catch (error) {
@@ -382,7 +384,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           query.month,
-          billingPresentation(query.locale),
+          billingPresentation(query.locale, deps.uoaAssuranceResolver),
         ),
       )
     } catch (error) {
@@ -408,7 +410,7 @@ export const registerBillingRoutes = (
             prisma,
             actorContext,
             id,
-            billingPresentation(locale),
+            billingPresentation(locale, deps.uoaAssuranceResolver),
             id === 'upgrade'
               ? FixedSeatCheckoutBodySchema.parse(body).fixed_seat_quantity
               : undefined,
@@ -437,7 +439,7 @@ export const registerBillingRoutes = (
         await createUoaBillingCancellationPreview(
           prisma,
           actorContext,
-          billingPresentation(locale),
+          billingPresentation(locale, deps.uoaAssuranceResolver),
         ),
       )
     } catch (error) {
@@ -469,7 +471,7 @@ export const registerBillingRoutes = (
           prisma,
           actorContext,
           body,
-          billingPresentation(locale),
+          billingPresentation(locale, deps.uoaAssuranceResolver),
         ),
       )
     } catch (error) {
@@ -490,7 +492,7 @@ export const registerBillingRoutes = (
         prisma,
         actorContext,
         query.purchase_id,
-        billingPresentation(query.locale),
+        billingPresentation(query.locale, deps.uoaAssuranceResolver),
       ))
     } catch (error) {
       const response = sendBillingError(reply, error)

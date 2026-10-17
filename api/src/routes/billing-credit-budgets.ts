@@ -50,7 +50,7 @@ export const registerBillingCreditBudgetRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
   const requireManager = async (actor: Parameters<typeof getUoaBillingCapability>[1]) => {
-    const capability = await getUoaBillingCapability(prisma, actor)
+    const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
     if (!capability.canManageBilling) {
       throw new UoaBillingError('UOA_BILLING_FORBIDDEN',
         'Credit budgets require a current billing manager.', 403)
@@ -61,9 +61,10 @@ export const registerBillingCreditBudgetRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     try {
-      await getUoaBillingCapability(prisma, actor)
+      await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await listUoaCreditBudgets(prisma, actor))
+      return createApiResponse(await listUoaCreditBudgets(prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver }))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response
@@ -75,7 +76,7 @@ export const registerBillingCreditBudgetRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     try {
-      const capability = await getUoaBillingCapability(prisma, actor)
+      const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listHeldRunCreditBudgets(prisma, actor, {
         organizationId: capability.scope.organisationId,
@@ -94,7 +95,7 @@ export const registerBillingCreditBudgetRoutes = (
     const params = parseInput(HeldRunParams, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const capability = await getUoaBillingCapability(prisma, actor)
+      const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await retryHeldRunCreditBudget(prisma, actor, {
         organizationId: capability.scope.organisationId,
@@ -113,9 +114,10 @@ export const registerBillingCreditBudgetRoutes = (
     const body = parseInput(BudgetBody, request.body, reply)
     if (!body) return reply
     try {
-      const capability = await getUoaBillingCapability(prisma, actor)
+      const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await putUoaCreditBudget(prisma, actor, body, capability))
+      return createApiResponse(await putUoaCreditBudget(prisma, actor, body, capability,
+        { assuranceResolver: deps.uoaAssuranceResolver }))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response
@@ -134,7 +136,7 @@ export const registerBillingCreditBudgetRoutes = (
       await requireManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await deleteUoaCreditBudget(
-        prisma, actor, params.policyId, body.expected_version))
+        prisma, actor, params.policyId, body.expected_version, { assuranceResolver: deps.uoaAssuranceResolver }))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response

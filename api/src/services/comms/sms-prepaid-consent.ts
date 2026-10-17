@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -14,6 +15,7 @@ export const SmsPrepaidConsentSchema = z.object({ revision: z.number().int().non
 /** Selected-team consent uses its signed member subject and the existing UOA prepaid account. */
 export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   numberId: string, teamId: string, raw: z.infer<typeof SmsPrepaidConsentSchema>, ports: {
+    assuranceResolver?: UoaAssuranceResolver
     billing?: Pick<ReturnType<typeof createUoaSmsBilling>, 'subject' | 'standingHold' | 'grant'>
     machine?: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'revokeGrant' | 'retireStanding'>
   } = {}) => {
@@ -21,7 +23,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
   if (actor.tenant.teamId !== teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
   const machine = ports.machine ?? createUoaSmsRuntime()
   if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-  const billing = ports.billing ?? createUoaSmsBilling(await createUoaBillingClient(prisma, actor),
+  const billing = ports.billing ?? createUoaSmsBilling(await createUoaBillingClient(prisma, actor,
+    { assuranceResolver: ports.assuranceResolver }),
     actor.tenant.organizationId)
   const fingerprint = createHash('sha256').update(stableStringify({ ...input, numberId, teamId })).digest('hex')
   const operation = await prisma.$transaction(async (tx) => {
@@ -41,7 +44,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
     }
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId, endedAt: null,
       endpoint: { teamId, organizationId: actor.tenant.organizationId }, number: { revision: input.revision,
-        status: { notIn: ['released', 'suspended', 'unacquired'] } } }, include: { endpoint: { include: { agentAccess: true } } } })
+        status: { notIn: ['released', 'suspended', 'unacquired'] } } },
+          include: { endpoint: { include: { agentAccess: true } } } })
     const acquisition = await tx.smsOperation.findFirst({ where: { numberId, kind: 'acquire', state: 'succeeded' } })
     if (!allocation || !acquisition) throw new SmsDomainError('REVISION_CHANGED')
     const delegate = allocation.endpoint.agentAccess[0]

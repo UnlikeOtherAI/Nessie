@@ -96,6 +96,7 @@ export const registerTeamRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const {
     prisma,
     requireActorContext,

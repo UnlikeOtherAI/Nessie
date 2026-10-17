@@ -256,8 +256,9 @@ export const registerAuthLoginRoute = (
             organizationId: verifiedUoaTeam.organizationId,
             teamId: verifiedUoaTeam.teamId,
             tokenVersion: uoaSession.identity.uoaTokenVersion,
+            assuranceCredentialId: uoaSession.identity.assuranceCredentialId,
             userId: uoaSession.identity.externalSubject,
-          })
+          }, { assuranceResolver: deps.uoaAssuranceResolver })
         }
 
         let context
