@@ -1,12 +1,13 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 
 import { SignupFormScreen } from '../../components/features/comms/newsletter/signup/SignupFormScreen'
 import { SIGNUP_FORMS_PATH } from '../../components/features/comms/newsletter/signup/signup-model'
 import { crmRecordPath } from '../../facades/comms-crm/records'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 /** One signup form: what it asks, how it goes on a site, who came in through it. */
 export const CommsNewsletterFormPage = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { formId = '' } = useParams()
   return (
     <SignupFormScreen
