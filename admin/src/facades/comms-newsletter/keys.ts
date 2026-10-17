@@ -22,6 +22,7 @@ export const commsNewsletterKeys = {
   senders: () => ['comms-newsletter', 'senders'] as const,
   settings: () => ['comms-newsletter', 'settings'] as const,
   subscriberAlerts: () => ['comms-newsletter', 'subscriber-alerts'] as const,
+  subscriberAlertAgents: () => ['comms-newsletter', 'subscriber-alerts', 'agents'] as const,
   signupProperties: () => ['comms-newsletter', 'signup-properties'] as const,
   signups: (formId: string, filter: NewsletterSignupFilter, query: string) =>
     ['comms-newsletter', 'forms', formId, 'signups', filter, query] as const,

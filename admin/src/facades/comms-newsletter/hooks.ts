@@ -11,6 +11,7 @@ import {
   NewsletterSendersResponseSchema,
   NewsletterSettingsSchema,
   NewsletterSubscriberAlertPreferenceSchema,
+  NewsletterSubscriberAlertAgentsResponseSchema,
   type NewsletterSubscriberAlertPreference,
   NewsletterTemplateSchema,
   NewsletterTemplatesResponseSchema,
@@ -130,6 +131,17 @@ export const useNewsletterSubscriberAlerts = () => {
     queryKey: commsNewsletterKeys.subscriberAlerts(),
     queryFn: async () => NewsletterSubscriberAlertPreferenceSchema.parse(
       await api.get(`${ROOT}/subscriber-alerts`)),
+  })
+}
+
+/** Agents this member may use for private subscriber updates in the selected team. */
+export const useNewsletterSubscriberAlertAgents = (enabled = true) => {
+  const api = useApiClient()
+  return useQuery<NewsletterAgent[]>({
+    enabled,
+    queryKey: commsNewsletterKeys.subscriberAlertAgents(),
+    queryFn: async () => NewsletterSubscriberAlertAgentsResponseSchema.parse(
+      await api.get(`${ROOT}/subscriber-alerts/agents`)).agents,
   })
 }
 
