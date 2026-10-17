@@ -14,11 +14,14 @@
 // it again over REST. React Query already knows every REST read this session
 // has made, so invalidating all of them *is* that bootstrap: active queries
 // refetch immediately and everything else is marked stale for its next use.
+// Concrete thread bodies also reuse the existing gap presentation receipts:
+// a disabled covered reader cannot paint its old body before that read wins.
 
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { REALTIME_GAP_EVENT } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from './event-stream'
+import { markThreadGapReads } from '../threads/thread-gap-recovery'
 
 export { REALTIME_GAP_EVENT }
 
@@ -41,6 +44,7 @@ export const isRealtimeGapFrame = (frame: SseFrame): boolean =>
  * next use, which is the REST re-read the marker asks for.
  */
 export const createRealtimeGapBootstrap = (queryClient: QueryClient) => (): void => {
+  markThreadGapReads(queryClient)
   void queryClient.invalidateQueries()
 }
 

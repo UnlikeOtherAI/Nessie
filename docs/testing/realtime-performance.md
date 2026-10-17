@@ -100,7 +100,14 @@ Its `returned` receipts mean the controlled fetch returned a Response, not a
 real network completion or SQL measurement. The root-owned
 `test:ui:global-gap-performance` gate supplied the RED above. The bounded repair,
 identical GREEN, existing unit/rendered gates and actual desktop/phone headless
-held/refusal frames remain pending. Production gap behavior is still unchanged.
+held/refusal frames remain pending. The prepared correction now reuses the
+existing thread-gap mark-only owner before the single global invalidation.
+Concrete history, root and replies receive the same existing exact-query
+withhold receipt; undefined resource placeholders and body-free summaries do
+not. Thread-local gaps reuse that classifier while retaining their original
+thinking/document refresh and scoped invalidation. No new read, cache, provider,
+permission state or timer is added. Its unit/source lint is clean; no runtime
+GREEN or rich-activity protection is claimed from this preparation.
 UI stays out of CI, and elapsed time during other host activity is descriptive.
 
 The distinct `admin/test/global-gap-thread-activity-ui.test.tsx` control is now

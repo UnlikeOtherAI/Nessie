@@ -12,6 +12,9 @@ import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 
 import { readSseStream, type SseFrame } from '../src/lib/sse.js'
+import { threadKeys } from '../src/facades/threads/keys.js'
+import { isThreadReadPresentationWithheld } from '../src/facades/threads/message-read-reconciliation.js'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 import {
   createRealtimeGapBootstrap,
   handleRealtimeGapFrame,
@@ -115,4 +118,25 @@ test('a legacy replay scope gap refreshes active REST reads and marks dormant re
     assert.deepEqual(queryClient.getQueryData(activeKey), ['Canonical currently authorized view'])
     assert.equal(queryClient.getQueryState(dormantKey)?.isInvalidated, true)
   } finally { unsubscribe(); queryClient.clear() }
+})
+
+test('a global gap marks concrete thread bodies without inventing receipts for summaries or placeholders', () => {
+  activateTeamContent({ apiOrigin: 'https://app.example', userId: 'reader', organizationId: 'org', teamId: 'team' })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const bodyKeys = [threadKeys.messages('one'), threadKeys.repliesOf('one', 'root'), threadKeys.message('one', 'root'),
+    threadKeys.messages('sibling')]
+  const otherKeys = [threadKeys.messages(), threadKeys.repliesOf('one'), threadKeys.message('one'),
+    threadKeys.activitySummary, threadKeys.unreadDirectMessageSummary, ['channels', 'one', 'messages']]
+  try {
+    for (const key of [...bodyKeys, ...otherKeys]) client.setQueryData(key, { body: 'Retained cached result' })
+    createRealtimeGapBootstrap(client)()
+    for (const key of bodyKeys) assert.equal(isThreadReadPresentationWithheld(client, key), true)
+    for (const key of otherKeys) assert.equal(isThreadReadPresentationWithheld(client, key), false)
+    for (const key of [...bodyKeys, ...otherKeys]) {
+      assert.deepEqual(client.getQueryData(key), { body: 'Retained cached result' }, 'no body is copied or erased')
+      assert.equal(client.getQueryState(key)?.isInvalidated, true, 'all existing reads retain ordinary stale behavior')
+    }
+    retireTeamContent()
+    for (const key of bodyKeys) assert.equal(isThreadReadPresentationWithheld(client, key), false)
+  } finally { client.clear(); retireTeamContent() }
 })
