@@ -36,10 +36,34 @@ const makeMessagePrisma = (input: {
           mandatoryAnnouncements: false,
           organizationId: 'org-1',
           systemChannelType: null,
+          teamId: 'team-1',
+          type: 'group',
+          visibility: 'public',
+          project: { teamId: 'team-1' },
           agentBindings: [],
           members: input.members.map((member) => ({ user: member })),
         },
       }),
+    },
+    team: {
+      findFirst: async () => ({
+        externalOrgId: null,
+        externalTeamId: null,
+        project: { organization: { externalOrgId: null } },
+      }),
+    },
+    teamMember: {
+      findMany: async () => input.members.map((member) => ({
+        role: 'member',
+        user: {
+          id: member.id,
+          displayName: member.displayName,
+          email: `${member.id}@example.test`,
+          avatarUrl: null,
+          avatarAttachmentId: null,
+          organizationMembers: [{ role: 'member' }],
+        },
+      })),
     },
     message: {
       create: async ({ data }: { data: Record<string, unknown> }) => ({

@@ -31,6 +31,7 @@ import {
 import { withDeepCrmReadiness } from '../../services/deepcrm-readiness.js'
 import type { DeepCrmProbeFn } from '../../services/deepcrm-sync.js'
 import type { NotificationRecipientDeps } from '@nessie/team-admin'
+import type { readUoaTeamName } from '@nessie/team-admin'
 import { resolveDeepWaterResearchReadiness } from '../../services/deepwater-research-readiness.js'
 import { getIntegrationPluginManifest } from '../../services/integration-plugin-manifests.js'
 import { listIntegratedProducts, setProductTeamEnablement } from '../../services/integrations.js'
@@ -45,9 +46,10 @@ export const registerIntegrationProductRoutes = (
   // DeepCRM cannot be reached from a test; its sync's probe is the seam.
   deepCrmProbe?: DeepCrmProbeFn,
   notificationRecipientDeps: NotificationRecipientDeps = {},
+  readDeepCrmTeamName?: typeof readUoaTeamName,
 ): void => {
   // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
-  registerDeepCrmRoutes(app, deps, deepCrmProbe, notificationRecipientDeps)
+  registerDeepCrmRoutes(app, deps, deepCrmProbe, notificationRecipientDeps, readDeepCrmTeamName)
   const {
     prisma,
     requireActorContext,

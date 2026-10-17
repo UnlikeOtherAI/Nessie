@@ -19,7 +19,7 @@ import {
   type DeepCrmToolAccess,
   type DeepCrmToolGroupsResponse,
 } from '@nessie/schemas'
-import { canEditAgent } from '@nessie/team-admin'
+import { canEditAgent, isUoaConfigured, readUoaTeamName } from '@nessie/team-admin'
 
 import { visibleCommsTeamIds } from './comms/access.js'
 
@@ -70,6 +70,30 @@ const OTHER_GROUP = { id: 'other', label: 'Other', order: 999 }
 
 type DeepCrmGroup = { id: string; label: string; order: number }
 
+type DeepCrmTeamLabel = {
+  id: string
+  name: string | null
+  externalOrgId: string | null
+  externalTeamId: string | null
+  project: { organization: { externalOrgId: string | null } }
+  systemManaged?: boolean
+}
+
+const currentDeepCrmTeamName = async (
+  team: DeepCrmTeamLabel,
+  actorContext: AuthorizedActionContext,
+  readTeamName: typeof readUoaTeamName,
+): Promise<string | null> => {
+  const orgExternalId = team.project.organization.externalOrgId
+  if (team.systemManaged && !team.externalOrgId && !team.externalTeamId) return team.name
+  const bound = Boolean(orgExternalId || team.externalOrgId || team.externalTeamId)
+  if (!bound) return isUoaConfigured() ? null : team.name
+  const identity = actorContext.actionContext.uoaIdentity
+  if (!orgExternalId || !team.externalOrgId || !team.externalTeamId
+    || team.externalOrgId !== orgExternalId || !identity || identity.organizationId !== orgExternalId) return null
+  return readTeamName({ externalOrgId: orgExternalId, externalTeamId: team.externalTeamId }, identity)
+}
+
 /** DeepCRM's list order, by tool name, as the last projection stored it. */
 const listOrder = (discoveredTools: unknown): Map<unknown, number> =>
   new Map((Array.isArray(discoveredTools) ? discoveredTools : [])
@@ -114,6 +138,7 @@ export const loadDeepCrmAgentTools = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
+  readTeamName: typeof readUoaTeamName = readUoaTeamName,
 ): Promise<DeepCrmAgentToolsResponse | null> => {
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
@@ -165,7 +190,8 @@ export const loadDeepCrmAgentTools = async (
     }),
     prisma.team.findMany({
       where: { id: { in: instances.map((instance) => instance.scopeId) } },
-      select: { id: true, name: true },
+      select: { id: true, name: true, externalOrgId: true, externalTeamId: true,
+        systemManaged: true, project: { select: { organization: { select: { externalOrgId: true } } } } },
     }),
     prisma.toolRegistryEntry.findMany({
       where: { organizationId, mcpInstanceId: { in: instanceIds }, status: 'active' },
@@ -179,6 +205,9 @@ export const loadDeepCrmAgentTools = async (
       select: { agentId: true, config: true, state: true, toolId: true },
     }),
   ])
+  const liveTeamNames = new Map(await Promise.all(teams.map(async (team) => [team.id, await currentDeepCrmTeamName(
+    team, actorContext, readTeamName,
+  )] as const)))
   const policy = record(agent.toolPolicy) as Record<string, boolean>
 
   const sections = instances.flatMap((instance) => {
@@ -224,7 +253,7 @@ export const loadDeepCrmAgentTools = async (
     const all = tools.map((entry) => entry.value)
     return [{
       teamId: team.id,
-      teamName: team.name,
+      teamName: liveTeamNames.get(team.id) ?? null,
       instanceId: instance.id,
       lastSyncedAt: sync.success ? sync.data.sync.lastSyncedAt : null,
       counts: {
@@ -263,6 +292,7 @@ export const loadDeepCrmToolGroups = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   teamId: string | null,
+  readTeamName: typeof readUoaTeamName = readUoaTeamName,
 ): Promise<DeepCrmToolGroupsResponse> => {
   const organizationId = actorContext.tenant.organizationId
   if (!teamId || !(await visibleCommsTeamIds(prisma, actorContext)).includes(teamId)) {
@@ -287,7 +317,10 @@ export const loadDeepCrmToolGroups = async (
       where: { organizationId, teamId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true },
       select: { metadata: true },
     }),
-    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } }, select: { id: true, name: true } }),
+    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } }, select: {
+      id: true, name: true, externalOrgId: true, externalTeamId: true, systemManaged: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } },
+    } }),
   ])
   if (!instance || !enablement || !team) return DeepCrmToolGroupsResponseSchema.parse({ team: null })
   const rows = await prisma.toolRegistryEntry.findMany({
@@ -306,11 +339,12 @@ export const loadDeepCrmToolGroups = async (
     }
   })
   const sync = DeepCrmSyncStateSchema.safeParse(enablement.metadata)
+  const teamName = await currentDeepCrmTeamName(team, actorContext, readTeamName)
   const explicitCount = (list: Array<{ explicit: boolean }>) => list.filter((tool) => tool.explicit).length
   return DeepCrmToolGroupsResponseSchema.parse({
     team: {
       teamId: team.id,
-      teamName: team.name,
+      teamName,
       lastSyncedAt: sync.success ? sync.data.sync.lastSyncedAt : null,
       counts: { tools: entries.length, explicit: explicitCount(entries.map((entry) => entry.value)) },
       groups: byGroup(entries).map((group) => ({

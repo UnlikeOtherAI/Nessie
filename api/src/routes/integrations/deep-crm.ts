@@ -7,6 +7,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { NotificationRecipientDeps } from '@nessie/team-admin'
+import { readUoaTeamName } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { syncDeepCrmTeam } from '../../services/deepcrm-activation.js'
@@ -76,6 +77,7 @@ export const registerDeepCrmRoutes = (
   // DeepCRM cannot be reached from a test; the route's probe is its seam.
   probe: DeepCrmProbeFn = probeDeepCrmTeam,
   notificationRecipientDeps: NotificationRecipientDeps = {},
+  readTeamName: typeof readUoaTeamName = readUoaTeamName,
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
@@ -124,7 +126,7 @@ export const registerDeepCrmRoutes = (
     }
     const query = parseInput(DeepCrmAgentToolsQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const tools = await loadDeepCrmAgentTools(prisma, actorContext, query.agentId)
+    const tools = await loadDeepCrmAgentTools(prisma, actorContext, query.agentId, readTeamName)
     if (!tools) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return createApiResponse(DeepCrmAgentToolsResponseSchema.parse(tools))
   })
@@ -140,7 +142,7 @@ export const registerDeepCrmRoutes = (
       return sendApiError(reply, 404, 'INTEGRATION_PRODUCT_NOT_FOUND', 'Integration product not found')
     }
     const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null
-    const groups = await loadDeepCrmToolGroups(prisma, actorContext, teamId)
+    const groups = await loadDeepCrmToolGroups(prisma, actorContext, teamId, readTeamName)
     return createApiResponse(DeepCrmToolGroupsResponseSchema.parse(groups))
   })
 }

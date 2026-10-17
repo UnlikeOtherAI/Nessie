@@ -116,7 +116,11 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings current team 
       : [FIXTURE_TOOLS, 'build-1'] as const
     return input.knownEtag === etag ? { unchanged: true, toolListEtag: etag } : freshList([...descriptors], etag)
   })
-  registerIntegrationProductRoutes(app, deps, probe, liveOwnerRoster(s))
+  registerIntegrationProductRoutes(app, deps, probe, liveOwnerRoster(s), async (team, identity) => {
+    assert.deepEqual(team, { externalOrgId: s.externalOrgId, externalTeamId: s.externalTeamId })
+    assert.equal(identity.subject, `uoa-${s.owner.id}`)
+    return 'Sales EMEA (current UOA name)'
+  })
   const sync = (payload: Record<string, unknown> = {}) =>
     app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
 
@@ -274,6 +278,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings current team 
   assert.equal(groups.statusCode, 200, groups.body)
   const read = DeepCrmToolGroupsResponseSchema.parse(groups.json().data)
   assert.equal(read.team?.teamId, s.teamId)
+  assert.equal(read.team?.teamName, 'Sales EMEA (current UOA name)')
   assert.deepEqual(read.team?.counts, { tools: 6, explicit: 3 })
   assert.deepEqual(read.team?.groups.map((group) => [group.id, group.counts.tools, group.counts.explicit]), [
     ['schema', 1, 0], ['records', 3, 1], ['search-quality', 2, 2],
