@@ -1,22 +1,15 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
-import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
-import { attributionFromActorContext } from '@nessie/runtime'
-import { type ProjectTaskRecord, publishTaskUpdated, taskTeamScope, TicketSearchCursorError } from '@nessie/team-admin'
+import { type AuthorizedActionContext, type TaskStatus } from '@nessie/schemas'
+import { publishTaskUpdated, taskTeamScope } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
-  AssignableUserSchema,
   AssignTaskBodySchema,
   CreateTaskBodySchema,
   MoveTaskBodySchema,
-  SEARCH_TASKS_FILTERS,
-  SearchTasksQuerySchema,
-  ticketSearchFiltersOf,
   SetTaskIterationBodySchema,
-  TaskIdsFilterSchema,
   TaskRecordSchema,
-  TaskDetailRecordSchema,
   TransitionTaskBodySchema,
   UpdateTaskBodySchema,
 } from '../contracts/tasks-board.js'
@@ -27,20 +20,16 @@ import {
   assignTask,
   createHumanTask,
   getTask,
-  getTaskDetail,
-  listAssignableUsers,
-  listTasks,
   moveTaskToColumn,
   projectTaskForViewer,
   setTaskIteration,
-  searchTasksForUser,
   taskViewerOf,
   transitionTask,
   updateTask,
 } from '../services/tasks.js'
 import { sendTaskActivityError } from './task-activity-gate.js'
-import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import type { RouteDeps } from './types.js'
+import { registerTaskReadRoutes } from './task-read-routes.js'
 
 
 /**
@@ -86,6 +75,7 @@ const sendWriteBackError = (
 }
 
 export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerTaskReadRoutes(app, deps)
   const {
     prisma,
     requireActorContext,
@@ -114,14 +104,6 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       taskId: task.id,
       fallbackTeamId: selectedTeamIdOf(actorContext.tenant),
     })], task.id, task.status)
-
-  const resolveTaskUserFilter = (
-    value: string | undefined,
-    actorContext: AuthorizedActionContext,
-  ): string | undefined => {
-    if (!value) return undefined
-    return value === 'me' ? actorContext.actor.actorId : value
-  }
 
   // Every ticket read takes `taskVisibilityFor`: inside the selected team,
   // owners see every project's tickets and everyone else their project
@@ -160,102 +142,6 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   // Every ticket a route answers with names its epic only when the caller may read it.
   const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
     projectTaskForViewer(prisma, task, taskViewerOf(actorContext))
-
-  app.get('/api/tasks', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-
-    const query = request.query as Record<string, string | undefined>
-    const statusFilter = TaskStatusSchema.safeParse(query['status'])
-    const projectFilter = ProjectIdSchema.safeParse(query['project'])
-    // Unlike the loose filters above, an explicit id list that does not parse
-    // is refused: silently dropping it would answer with every ticket.
-    const ids = query['ids'] === undefined
-      ? undefined
-      : parseInput(TaskIdsFilterSchema, query['ids'], reply, 'ids')
-    if (ids === null) return reply
-    const tasks = await listTasks(
-      prisma,
-      actorContext.tenant.organizationId,
-      {
-        ...(ids ? { ids } : {}),
-        assigneeUserId: resolveTaskUserFilter(query['assignee'], actorContext),
-        ownerUserId: resolveTaskUserFilter(query['owner'], actorContext),
-        status: statusFilter.success ? statusFilter.data : undefined,
-        projectId: projectFilter.success ? projectFilter.data : undefined,
-      },
-      await taskVisibilityFor(actorContext),
-      actorContext.actor.actorId,
-      actorContext.actionContext.uoaIdentity,
-    )
-    return createApiResponse(TaskRecordSchema.array().parse(tasks))
-  })
-
-  app.get('/api/tasks/assignees', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-
-    const users = await listAssignableUsers(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-    })
-    return createApiResponse(AssignableUserSchema.array().parse(users))
-  })
-
-  // Search is deliberately its own human doorway over the same bounded,
-  // visibility-aware query the assistant uses. It is not narrowed by the
-  // project selected in the current session.
-  app.get('/api/tasks/search', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireUserActor(actorContext, reply)) return reply
-
-    const query = parseInput(SearchTasksQuerySchema, request.query ?? {}, reply)
-    if (!query) return reply
-    const mode = query.mode ?? 'fulltext'
-    const filters = ticketSearchFiltersOf(query)
-    // Semantic search takes no filters; answering one unfiltered would be a lie.
-    if (mode === 'semantic' && SEARCH_TASKS_FILTERS.some((key) => query[key] !== undefined)) {
-      sendApiError(reply, 400, 'SEARCH_FILTERS_FULLTEXT_ONLY', 'Filters apply to full-text search only', 'query')
-      return reply
-    }
-
-    let tasks
-    try {
-      const queryEmbedding = mode === 'semantic'
-        ? await getQueryEmbedding(
-            deps.sharedModelClient,
-            filters.text ?? '',
-            attributionFromActorContext(actorContext, {
-              systemComponent: 'global-search',
-            }),
-          )
-        : null
-      tasks = await searchTasksForUser(
-        prisma,
-        actorContext.tenant.organizationId,
-        filters,
-        await listAccessibleProjectIds(actorContext),
-        deps.authSecret,
-        actorContext.actor.actorId,
-        actorContext.actionContext.uoaIdentity,
-        selectedTeamIdOf(actorContext.tenant),
-        {
-          embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
-          mode,
-          queryEmbedding,
-        },
-      )
-    } catch (error) {
-      if (error instanceof TicketSearchCursorError) {
-        sendApiError(reply, 400, 'TASK_SEARCH_CURSOR_INVALID', 'Invalid task search cursor', 'query')
-        return reply
-      }
-      throw error
-    }
-    return createApiResponse(TaskRecordSchema.array().parse(tasks.data), tasks.meta)
-  })
 
   // Archive from the board's explicit, entitled project only.
   app.post('/api/tasks/archive-done', async (request, reply) => {
@@ -346,27 +232,6 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
 
     return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result))))
-  })
-
-  app.get('/api/tasks/:taskId', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-
-    const { taskId } = request.params as { taskId: string }
-    const task = await getTaskDetail(
-      prisma,
-      taskId,
-      actorContext.tenant.organizationId,
-      await taskVisibilityFor(actorContext),
-      actorContext.actor.actorId,
-      actorContext.actionContext.uoaIdentity,
-    )
-    if (!task) {
-      sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
-      return reply
-    }
-
-    return createApiResponse(TaskDetailRecordSchema.parse(task))
   })
 
 
