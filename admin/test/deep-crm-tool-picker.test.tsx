@@ -55,7 +55,7 @@ const tool = (
   stale,
 })
 
-const team = (teamId: string, teamName: string, offset = 0) => ({
+const team = (teamId: string, teamName: string | null, offset = 0) => ({
   counts: { enabled: 3, explicit: 3, tools: 6 },
   groups: [
     // Out of order on the wire: the picker orders by DeepCRM's `order`.
@@ -104,6 +104,17 @@ test('one section per team: "DeepCRM" alone, "DeepCRM · <team>" beside another'
   const two = deepCrmToolSections(response(true, [team(TEAM_A, 'Sales'), team(TEAM_B, 'Support', 10)]))
   assert.deepEqual(two.groups.map((group) => group.name), ['DeepCRM · Sales', 'DeepCRM · Support'])
   assert.equal(two.options.length, 12)
+})
+
+test('a nullable team label keeps the section and exact grant identities', () => {
+  const result = deepCrmToolSections(response(false, [team(TEAM_A, null), team(TEAM_B, 'Support', 10)]))
+  assert.deepEqual(result.groups.map(group => [group.id, group.name]), [
+    [`deep-crm-${TEAM_A}`, 'DeepCRM · Team name unavailable'],
+    [`deep-crm-${TEAM_B}`, 'DeepCRM · Support'],
+  ])
+  assert.equal(result.options.length, 12)
+  assert.equal(result.options.filter(option => option.deepCrm?.teamId === TEAM_A).length, 6)
+  assert.ok(result.options.filter(option => option.deepCrm?.access === 'explicit').every(option => option.locked))
 })
 
 test("DeepCRM's groups come in DeepCRM's order, tools in the order DeepCRM lists them", () => {
