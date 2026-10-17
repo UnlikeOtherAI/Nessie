@@ -65,18 +65,22 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
       if (property === 'team') return overlayDelegate(target.team, {
         findFirst: async (args: Prisma.TeamFindFirstArgs) => {
           const row = await target.team.findFirst(args)
-          const externalTeamId = args.where.id ? view.teams.get(args.where.id) : undefined
+          const id = args.where.id
+          const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
           return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
         },
         findUnique: async (args: Prisma.TeamFindUniqueArgs) => {
           const row = await target.team.findUnique(args)
-          const externalTeamId = view.teams.get(args.where.id)
+          const id = args.where.id
+          const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
           return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
         },
         findMany: async (args: Prisma.TeamFindManyArgs) => {
           const where = args.where
-          if (where.externalOrgId !== view.externalOrgId
-            || where.project?.organizationId !== view.organizationId) return []
+          const externalOrgId = where?.externalOrgId
+          const project = where?.project
+          if (externalOrgId !== view.externalOrgId || !project || !('organizationId' in project)
+            || project.organizationId !== view.organizationId) return []
           const requestedExternalTeamIds = where.OR?.flatMap((condition) => {
             const filter = condition.externalTeamId
             return typeof filter === 'object' && filter !== null && 'in' in filter
