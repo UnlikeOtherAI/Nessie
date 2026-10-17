@@ -27,6 +27,7 @@ import {
   withAgentOwnerProjection,
   type AgentOwnerActor,
 } from './agent-owner-read.js'
+import type { AgentOwnerTransactionAdmission } from './agent-owner-read.js'
 import type { PreparedLiveTeamPeopleRead } from './prepared-live-team-people.js'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
 
@@ -154,6 +155,8 @@ export type CreateAgentRecordInput = {
   ownerActor?: AgentOwnerActor
   /** One-use exact-team roster prepared by a caller that owns the surrounding transaction. */
   preparedOwnerRoster?: PreparedLiveTeamPeopleRead | null
+  /** One transaction-local UOA decision for a single atomic multi-agent operation. */
+  ownerTransactionAdmission?: AgentOwnerTransactionAdmission | null
   parentAgentId?: string
   projectId?: string
   provider?: string
@@ -183,11 +186,12 @@ export const assertAgentOwnerIsActiveMember = async (
   teamId: string,
   actor: AgentOwnerActor | undefined,
   preparedRoster?: PreparedLiveTeamPeopleRead | null,
+  transactionAdmission?: AgentOwnerTransactionAdmission | null,
 ): Promise<void> => {
   if (!ownerUserId) return
   try {
     await assertAgentOwnerOnCurrentTeam(prisma, {
-      organizationId, teamId, ownerUserId, actor, preparedRoster,
+      organizationId, teamId, ownerUserId, actor, preparedRoster, transactionAdmission,
     })
   } catch (error) {
     if (!(error instanceof AgentOwnerNotActiveMemberError)) throw error
@@ -205,7 +209,12 @@ export const validateAgentCreateInput = async (
     CreateAgentRecordInput,
     'organizationId' | 'ownerUserId' | 'parentAgentId' | 'toolPolicy' | 'visibility'
   >,
-  authority: { teamId: string; actor?: AgentOwnerActor; preparedRoster?: PreparedLiveTeamPeopleRead | null },
+  authority: {
+    teamId: string
+    actor?: AgentOwnerActor
+    preparedRoster?: PreparedLiveTeamPeopleRead | null
+    transactionAdmission?: AgentOwnerTransactionAdmission | null
+  },
 ): Promise<void> => {
   if (!input.organizationId) {
     throw new AgentManagementError(
@@ -221,7 +230,7 @@ export const validateAgentCreateInput = async (
     )
   }
 
-  if (input.ownerUserId && '$transaction' in prisma && !authority.preparedRoster) {
+  if (input.ownerUserId && '$transaction' in prisma && !authority.preparedRoster && !authority.transactionAdmission) {
     const profiles = await resolveAgentOwnerProfiles(prisma, {
       organizationId: input.organizationId,
       ownerUserIds: [input.ownerUserId],
@@ -238,7 +247,7 @@ export const validateAgentCreateInput = async (
     }
   } else {
     await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId,
-      authority.teamId, authority.actor, authority.preparedRoster)
+      authority.teamId, authority.actor, authority.preparedRoster, authority.transactionAdmission)
   }
 
   if (input.parentAgentId) {
@@ -359,6 +368,7 @@ export const createAgentRecord = async (
       teamId,
       ...(input.ownerActor ? { actor: input.ownerActor } : {}),
       preparedRoster: input.preparedOwnerRoster,
+      transactionAdmission: input.ownerTransactionAdmission,
     })
     const agent = await prisma.agent.create({
       data: createData(),
@@ -374,6 +384,7 @@ export const createAgentRecord = async (
       teamId,
       ...(input.ownerActor ? { actor: input.ownerActor } : {}),
       preparedRoster: input.preparedOwnerRoster,
+      transactionAdmission: input.ownerTransactionAdmission,
     })
     const ownerUserId = input.ownerUserId
     if (!ownerUserId) {

@@ -40,6 +40,9 @@ export const seedCommsArrival = async (t: TestContext) => {
   await prisma.organizationMember.createMany({
     data: people.map((person) => ({ organizationId: org.id, userId: person.id, role: 'member' })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: people.map((person) => ({ organizationId: org.id, userId: person.id, uoaSub: null })),
+  })
   const project = await prisma.project.create({ data: { name: 'Mail test', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 'Mail team', projectId: project.id } })
   await prisma.teamMember.createMany({ data: people.map((person) => ({ teamId: team.id, userId: person.id })) })

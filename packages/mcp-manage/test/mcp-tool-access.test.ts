@@ -8,6 +8,7 @@ import {
   isMcpRegistryRowExposed,
   type McpRunScopeContext,
 } from '../src/mcp-tool-access.js'
+import { resolveMcpUserAccess } from '../src/mcp-instances.js'
 
 const CREATOR = 'user-creator'
 const COLLEAGUE = 'user-colleague'
@@ -243,9 +244,9 @@ const uoaBoundPrisma = () => ({
     status: 'linked', uoaSub: 'subject-1', uoaTokenVersion: 4,
   }) },
   // The UOA-listed teams arm of the live read; no organisation-wide team is seeded.
-  team: { findMany: async ({ where }: { where: { OR: Array<{ externalTeamId?: { in: string[] } }> } }) =>
-    where.OR.flatMap((arm) => arm.externalTeamId?.in ?? [])
-      .flatMap((id) => LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
+  team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
+    where.externalTeamId.in.flatMap((id) =>
+      LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
   teamMember: { findMany: async () => [{ teamId: 'team-a' }, { teamId: 'team-x' }] },
   projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
   channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
@@ -283,6 +284,18 @@ test('live UOA membership of both teams stays confined to the selected run team'
   assert.equal(reaches(scope, 'team', 'team-a'), true)
   assert.equal(reaches(scope, 'team', 'team-x'), false)
   assert.equal(exposed({ ctx: scope, instance: creatorConnection }), true)
+})
+
+test('a bound owner cannot reach a selected team after UOA removes that team', async () => {
+  const access = await resolveMcpUserAccess(uoaBoundPrisma() as never, 'org-1', CREATOR, 'team-x',
+    uoaIdentity, { settings: uoaSettings, fetchImpl: (async () => new Response(JSON.stringify({
+      org: { org_id: 'uoa-org', org_role: 'owner', teams: ['uoa-team-a'] },
+    }), { status: 200 })), resolveHost: async () => ['8.8.8.8'] as never })
+  assert.equal(access.role, 'owner')
+  assert.deepEqual(access.teamIds, [])
+  assert.deepEqual(access.projectIds, [])
+  assert.deepEqual(access.channelIds, [])
+  assert.equal(access.organizationAuthorized, false)
 })
 
 test('revoked selected-team authority removes project and channel reach from stale local memberships', async () => {

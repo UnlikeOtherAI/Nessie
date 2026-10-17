@@ -19,6 +19,8 @@ dbTest('transfer kills old event lease and new owner starts an inert baseline wi
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Transfer events' } })
   for (const user of users) {
     await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'member' } })
+    await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id,
+      uoaSub: null } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   }
   t.after(async () => {

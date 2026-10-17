@@ -23,6 +23,7 @@
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-consent.test.ts test/send-authorization.test.ts test/gmail-drafts.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/agent-store-snapshot-config.test.ts",
     "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx test/agent-mailbox-identity-db.test.ts test/agent-mailbox-display.test.ts test/agent-conversations.test.ts",
+    "test:outcome-jobs": "node --test --test-concurrency=1 --import tsx test/outcome-jobs-db.test.ts test/outcome-job-approval-bound-db.test.ts",
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/goal-budget.test.ts test/goal-lifecycle-db.test.ts test/gmail-draft-fetch-boundary.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
