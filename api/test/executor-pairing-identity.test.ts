@@ -20,7 +20,7 @@ const input = {
   identity: { organizationId: 'org-live', teamId: 'team-live', subject: 'subject-live', tokenVersion: 3 },
 }
 const fake = () => ({
-  organization: { findUnique: async () => ({ id: organizationId, externalOrgId: 'org-live', name: 'Stale name' }) },
+  organization: { findUnique: async () => ({ id: organizationId, externalOrgId: 'org-live', name: null }) },
   productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject-live', uoaTokenVersion: 3 }) },
   team: { findMany: async () => [{ id: localTeamId, externalTeamId: 'team-live' }] },
   project: { findMany: async () => [{ id: projectId, teamId: localTeamId }] },

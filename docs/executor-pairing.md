@@ -16,7 +16,12 @@ private key and must stay owned by the account that runs the executor.
 Pair as the person whose OS account owns the programs. Pairing uses the current
 team and starts with personal access; share it afterwards from Sharing.
 API clients must use `/api/executor-pairing/options` for the selectable team
-IDs; these are UOA team identifiers, not Nessie's internal team-row IDs.
+IDs; these are UOA team identifiers for bound accounts and local team IDs for
+local installs. Options, preview and claim require current access to the exact
+selected team. Missing selection or withdrawn membership refuses pairing before
+a code is looked up or claimed; organisation administration does not supply a
+team membership. A current missing team label remains null without dropping its
+stable ID. UOA outages remain retryable, and unexpected failures stay server errors.
 
 ## Find your machines
 
