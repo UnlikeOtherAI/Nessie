@@ -2,11 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  AttachmentRecordSchema,
   ThreadMessageRecordSchema,
-  type AttachmentRecord,
   type ThreadMessageRecord,
 } from '../message-records.js'
+import { AttachmentRecordSchema, type AttachmentRecord } from '../attachments.js'
 
 const UUID = '0b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d'
 

@@ -95,7 +95,12 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     source: 'subscription', selectionDisabled: !options.some((option) =>
       option.modelSubscriptionId === subscriptionId && option.model === grant.model),
     modelSubscriptionId: subscriptionId,
-    ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }, readPeople),
+    ...await fundingDisplayNames(
+      prisma,
+      actor,
+      { supplierUserId: grant.supplierUserId, teamId: input.teamId },
+      readPeople,
+    ),
   } : null
   return { current, currentLocalBindingId: localBinding?.id ?? null, sharedDefault, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,

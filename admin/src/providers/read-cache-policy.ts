@@ -5,7 +5,7 @@ import {
   ChannelRecordSchema, FavoriteRecordSchema,
   PaginationMetaSchema, ProjectDirectoryEntrySchema, SavedBoardCardsSchema,
   SavedBoardDefinitionSchema, SavedProjectDirectoryEntrySchema, SavedProjectRecordSchema,
-  TeamApiRecordSchema, type MeResponse,
+  TeamDirectoryRecordSchema, type MeResponse,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { READ_CACHE_KEY } from '../lib/read-query-cache'
@@ -73,7 +73,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   else if (same(key, channelKeys.agentNavigation)) schema = AgentDmNavigationRecordSchema.array()
   else if (same(key, projectKeys.all)) schema = SavedProjectRecordSchema.array()
   else if (same(key, projectKeys.directory)) schema = ProjectDirectoryEntrySchema.array()
-  else if (same(key, teamKeys.all)) schema = TeamApiRecordSchema.array()
+  else if (same(key, teamKeys.all)) schema = TeamDirectoryRecordSchema.array()
   else if (same(key, favoriteKeys.all)) schema = FavoriteRecordSchema.array()
   else if (isDirectoryPage(key)) schema = DirectoryPageSchema
   else if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) schema = SavedBoardDefinitionSchema.array()

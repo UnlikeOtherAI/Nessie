@@ -31,6 +31,7 @@ import {
   updateSpace,
 } from './native-space-operations.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
+import { announcePagePublished, beginPagePublication, preparePagePublication } from './version-events.js'
 import type {
   KnowledgePageTreeNode,
   KnowledgeProvider,
@@ -43,6 +44,7 @@ import type {
 
 export type {
   KnowledgePagePublishedEvent,
+  KnowledgePublicationTransaction,
   KnowledgeVersionCreatedEvent,
   KnowledgeVersionIndexedEvent,
   NativeKnowledgeProviderOptions,
@@ -205,7 +207,10 @@ const publishPage = async (
   options: NativeKnowledgeProviderOptions,
   input: PublishPageInput,
 ) =>
-  prisma.$transaction(async (tx) => {
+{
+  const publication = await preparePagePublication(options)
+  return prisma.$transaction(async (tx) => {
+    await beginPagePublication(tx, publication)
 
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
@@ -233,18 +238,19 @@ const publishPage = async (
       // Publishing seals: a later autosave starts a new draft above it.
       data: { openVersionId: null, publishedVersionId: latest.id, status: 'published' },
     })
-    if (!wasAlreadyPublished && options.onPagePublished) {
-      await options.onPagePublished(tx, {
+    if (!wasAlreadyPublished) {
+      await announcePagePublished(tx, options, {
         actorUserId: input.actorUserId ?? null,
         organizationId: input.organizationId,
         pageId: page.id,
         projectId: page.projectId,
         spaceId: page.spaceId,
         versionId: latest.id,
-      })
+      }, publication)
     }
     return fetchPage(tx, input.organizationId, input.pageId)
   })
+}
 
 export type NativeKnowledgeProvider = KnowledgeProvider & {
   createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>

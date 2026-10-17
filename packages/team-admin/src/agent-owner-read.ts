@@ -1,10 +1,169 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AgentOwner, AgentRecord, UoaSessionIdentity } from '@nessie/schemas'
 import { isUoaDeploymentConfigured } from '@nessie/runtime'
 
+import {
+  consumePreparedLiveTeamPeople,
+  prepareLiveTeamPeopleWithNames,
+  type PreparedLiveTeamPeopleRead,
+} from './prepared-live-team-people.js'
 import type { LiveTeamPeoplePrisma } from './live-team-people.js'
 import { listLiveTeamPeopleWithNames } from './live-team-people.js'
 import { UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
+
+export type AgentOwnerActor = {
+  authorizationMode?: 'request' | 'stored-background'
+  userId: string
+  uoaIdentity?: UoaSessionIdentity
+}
+
+export class AgentOwnerNotActiveMemberError extends Error {
+  override readonly name = 'AgentOwnerNotActiveMemberError'
+}
+
+type AgentOwnerTeamAuthority = {
+  externalOrgId: string | null
+  externalTeamId: string | null
+  project: { organization: { externalOrgId: string | null } }
+}
+
+const readAgentOwnerTeamAuthority = async (
+  prisma: Pick<PrismaClient, 'team'>,
+  organizationId: string,
+  teamId: string,
+): Promise<AgentOwnerTeamAuthority> => {
+  const team = await prisma.team.findFirst({
+    where: { id: teamId, project: { organizationId } },
+    select: {
+      externalOrgId: true,
+      externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } },
+    },
+  })
+  if (!team) throw new UoaRosterIdentityError('The agent owner team no longer exists.')
+  const externalOrgId = team.project.organization.externalOrgId
+  if (externalOrgId && (team.externalOrgId !== externalOrgId || !team.externalTeamId)) {
+    throw new UoaRosterIdentityError('The agent owner team has an incomplete UOA binding.')
+  }
+  if (!externalOrgId && (team.externalOrgId || team.externalTeamId)) {
+    throw new UoaRosterIdentityError('The agent owner team has a UOA binding without a bound organization.')
+  }
+  return team
+}
+
+/** Prepare the exact-team roster before a write transaction; local writes retain their product rule. */
+export const prepareAgentOwnerAdmission = async (
+  prisma: AgentOwnerReadPrisma,
+  input: { organizationId: string; teamId: string; actor?: AgentOwnerActor },
+  deps: UoaRosterDeps = {},
+): Promise<PreparedLiveTeamPeopleRead | null> => {
+  const team = await readAgentOwnerTeamAuthority(prisma, input.organizationId, input.teamId)
+  const bound = team.project.organization.externalOrgId !== null
+  if (!bound) {
+    if (input.actor?.authorizationMode === 'stored-background' || isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot admit an agent owner from local membership rows.')
+    }
+    return null
+  }
+  const allowStoredIdentity = input.actor?.authorizationMode === 'stored-background'
+  if (!input.actor || (allowStoredIdentity && input.actor.uoaIdentity)
+    || (!allowStoredIdentity && !input.actor.uoaIdentity)) {
+    throw new UoaRosterIdentityError('A current UOA identity is required to admit an agent owner.')
+  }
+  return prepareLiveTeamPeopleWithNames(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.actor.userId,
+    ...(input.actor.uoaIdentity ? { uoaIdentity: input.actor.uoaIdentity } : {}),
+    ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+  }, deps)
+}
+
+/** Read response profiles first, then prepare the one-use write receipt last. */
+export const prepareAgentOwnerMutationRead = async (
+  prisma: AgentOwnerReadPrisma,
+  input: {
+    organizationId: string
+    teamId: string
+    actor?: AgentOwnerActor
+    ownerUserIds: readonly string[]
+    authorizeOwnerUserId?: string
+  },
+  deps: UoaRosterDeps = {},
+): Promise<{ ownerProfiles: Map<string, AgentOwner>; preparedRoster: PreparedLiveTeamPeopleRead | null }> => {
+  const ownerUserIds = [...new Set(input.ownerUserIds)]
+  const ownerProfiles = ownerUserIds.length > 0
+    ? await resolveAgentOwnerProfiles(prisma, {
+      organizationId: input.organizationId,
+      ownerUserIds,
+      teamId: input.teamId,
+      ...(input.actor?.uoaIdentity ? { uoaIdentity: input.actor.uoaIdentity } : {}),
+      ...(input.actor?.authorizationMode === 'stored-background' ? {
+        allowStoredIdentity: true,
+        userId: input.actor.userId,
+      } : {}),
+    }, deps)
+    : new Map<string, AgentOwner>()
+  const preparedRoster = input.authorizeOwnerUserId
+    ? await prepareAgentOwnerAdmission(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      ...(input.actor ? { actor: input.actor } : {}),
+    }, deps)
+    : null
+  return { ownerProfiles, preparedRoster }
+}
+
+export const withAgentOwnerProjection = (
+  record: AgentRecord,
+  ownerUserId: string | null | undefined,
+  ownerProfiles: ReadonlyMap<string, AgentOwner>,
+): AgentRecord => ({
+  ...record,
+  owner: ownerUserId ? ownerProfiles.get(ownerUserId) ?? { userId: ownerUserId, ownerState: 'unknown' } : null,
+})
+
+/** Consume the live owner roster inside the write transaction, or use the true local membership rule. */
+export const assertAgentOwnerOnCurrentTeam = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: {
+    organizationId: string
+    teamId: string
+    ownerUserId: string
+    actor?: AgentOwnerActor
+    preparedRoster?: PreparedLiveTeamPeopleRead | null
+  },
+): Promise<void> => {
+  const team = await readAgentOwnerTeamAuthority(prisma, input.organizationId, input.teamId)
+  const bound = team.project.organization.externalOrgId !== null
+  if (bound) {
+    const allowStoredIdentity = input.actor?.authorizationMode === 'stored-background'
+    if (!input.preparedRoster || !input.actor
+      || (allowStoredIdentity && input.actor.uoaIdentity)
+      || (!allowStoredIdentity && !input.actor.uoaIdentity)) {
+      throw new UoaRosterIdentityError('A prepared current UOA team roster is required to admit this agent owner.')
+    }
+    const people = await consumePreparedLiveTeamPeople(prisma, input.preparedRoster, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.actor.userId,
+      ...(input.actor.uoaIdentity ? { uoaIdentity: input.actor.uoaIdentity } : {}),
+      ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+    })
+    if (!people.some((person) => person.userId === input.ownerUserId)) {
+      throw new AgentOwnerNotActiveMemberError()
+    }
+    return
+  }
+  if (isUoaDeploymentConfigured()) {
+    throw new UoaRosterIdentityError('A UOA deployment cannot admit an agent owner from local membership rows.')
+  }
+  const membership = await prisma.organizationMember.findFirst({
+    where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.ownerUserId },
+    select: { id: true },
+  })
+  if (!membership) throw new AgentOwnerNotActiveMemberError()
+}
 
 export type AgentOwnerReadPrisma = LiveTeamPeoplePrisma & Pick<PrismaClient, 'organizationMember' | 'user'>
 
@@ -20,6 +179,8 @@ export const resolveAgentOwnerProfiles = async (
     ownerUserIds: readonly string[]
     teamId: string
     uoaIdentity?: UoaSessionIdentity
+    allowStoredIdentity?: boolean
+    userId?: string
   },
   deps: UoaRosterDeps = {},
 ): Promise<Map<string, AgentOwner>> => {
@@ -40,7 +201,7 @@ export const resolveAgentOwnerProfiles = async (
   const externalOrgId = team.project.organization.externalOrgId
   const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
   if (!externalOrgId && !hasTeamBinding) {
-    if (isUoaDeploymentConfigured()) {
+    if (input.allowStoredIdentity || isUoaDeploymentConfigured()) {
       throw new UoaRosterIdentityError('A UOA deployment cannot use local agent-owner profile rows.')
     }
     const members = await prisma.organizationMember.findMany({
@@ -65,6 +226,7 @@ export const resolveAgentOwnerProfiles = async (
     organizationId: input.organizationId,
     teamId: input.teamId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.allowStoredIdentity ? { allowStoredIdentity: true, userId: input.userId } : {}),
   }, deps)
   const current = new Map(people.map((person) => [person.userId, person]))
   for (const userId of ownerUserIds) {

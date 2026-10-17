@@ -33,7 +33,6 @@ import type {
   PolicyResourceType,
 } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
-import { prepareTeamAttentionAudience } from '../services/push-attention.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { checkPolicy } from '../services/policy.js'
@@ -192,9 +191,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const provider = deps.knowledgeProvider ?? createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps))
   const createPublicationProvider = async (actorContext: AuthorizedActionContext): Promise<KnowledgeProvider> => {
     if (deps.knowledgeProvider) return deps.knowledgeProvider
-    const audience = await prepareTeamAttentionAudience(prisma, actorContext)
-    if (!audience) throw new Error('Knowledge publication requires a human team audience')
-    return createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps, audience))
+    return createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps, actorContext))
   }
 
   // Build the live organization proof once, then reuse it for the document

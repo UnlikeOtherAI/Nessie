@@ -61,6 +61,7 @@ export {
 } from './native-provider.js'
 export type {
   KnowledgePagePublishedEvent,
+  KnowledgePublicationTransaction,
   KnowledgeVersionCreatedEvent,
   KnowledgeVersionIndexedEvent,
   NativeKnowledgeProviderOptions,

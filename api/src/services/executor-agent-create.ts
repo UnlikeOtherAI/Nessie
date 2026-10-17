@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { AgentRecordSchema } from '@nessie/schemas'
-import { activateLocalInferenceBinding, createAgentRecord, type AgentEditActor,
+import { activateLocalInferenceBinding, createAgentRecord, prepareAgentOwnerMutationRead,
+  withAgentOwnerProjection, type AgentEditActor,
   type CreateAgentRecordInput } from '@nessie/team-admin'
 import { LocalInferenceBindingError, prepareLocalInferenceBindingInTransaction,
   type PrepareLocalInferenceBindingInput } from './local-inference-bindings.js'
@@ -18,9 +19,20 @@ export const createExecutorAgentRecord = async (
     || input.organizationId !== actor.organizationId || input.teamId !== actor.teamId) {
     throw new LocalInferenceBindingError('PRIVATE_OWNER_REQUIRED', 'Choose a private agent inside your selected team.')
   }
-  return prisma.$transaction(async tx => {
+  const ownerActor = {
+    userId: actor.userId,
+    ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}),
+  }
+  const ownerRead = await prepareAgentOwnerMutationRead(prisma, {
+    organizationId: actor.organizationId,
+    teamId: actor.teamId,
+    actor: ownerActor,
+    ownerUserIds: [actor.userId],
+    authorizeOwnerUserId: actor.userId,
+  })
+  const created = await prisma.$transaction(async tx => {
     const created = await createAgentRecord(tx, { ...input, provider: undefined, model: undefined,
-      modelSubscriptionId: null })
+      modelSubscriptionId: null, ownerActor, preparedOwnerRoster: ownerRead.preparedRoster })
     const agent = await tx.agent.findUniqueOrThrow({ where: { id: created.id } })
     const prepared = await prepareLocalInferenceBindingInTransaction(tx, {
       ...selection, agentId: agent.id, config, editorUserId: actor.userId,
@@ -36,4 +48,5 @@ export const createExecutorAgentRecord = async (
     return AgentRecordSchema.parse({ ...created, provider: active.provider,
       model: active.modelName, localInferenceBindingId: active.id })
   })
+  return withAgentOwnerProjection(created, input.ownerUserId, ownerRead.ownerProfiles)
 }

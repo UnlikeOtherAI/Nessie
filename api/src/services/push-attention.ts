@@ -1,11 +1,14 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { KnowledgePagePublishedEvent, KnowledgePublicationTransaction } from '@nessie/knowledge'
 import { resolveKnowledgeSpaceTeamId, selectedTeamIdOf } from '@nessie/db'
 import { canReadSpace } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { documentTriggerOnPagePublished } from '@nessie/team-admin'
 import {
   consumePreparedLiveTeamPeople,
   prepareLiveTeamPeopleWithNames,
   PreparedLiveTeamPeopleError,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
@@ -30,6 +33,7 @@ export type PreparedTeamAttentionAudience = Readonly<{
 export const prepareTeamAttentionAudience = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<PreparedTeamAttentionAudience | null> => {
   if (actor.actor.actorType !== 'user') return null
   const teamId = selectedTeamIdOf(actor.tenant)
@@ -39,16 +43,39 @@ export const prepareTeamAttentionAudience = async (
   const uoaIdentity = actor.actionContext.uoaIdentity
   const receipt = await prepareLiveTeamPeopleWithNames(prisma, {
     organizationId, teamId, userId, uoaIdentity,
-  })
+  }, rosterDeps)
+  let consumedFor: PreparedAudienceTransaction | null = null
+  let consumedPeople: Promise<ReadonlySet<string>> | null = null
   return Object.freeze({
     organizationId,
     teamId,
     uoaMembershipVerified: Boolean(uoaIdentity),
-    consume: async (tx: PreparedAudienceTransaction) => new Set(
-      (await consumePreparedLiveTeamPeople(tx, receipt, {
+    consume: async (tx: PreparedAudienceTransaction) => {
+      if (consumedFor) {
+        if (consumedFor !== tx || !consumedPeople) throw new PreparedLiveTeamPeopleError('invalid')
+        return consumedPeople
+      }
+      consumedFor = tx
+      consumedPeople = consumePreparedLiveTeamPeople(tx, receipt, {
         organizationId, teamId, userId, uoaIdentity,
-      })).map((person) => person.userId),
-    ),
+      }, rosterDeps).then((people) => new Set(people.map((person) => person.userId)))
+      return consumedPeople
+    },
+  })
+}
+
+export const prepareKnowledgePublicationTransaction = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+): Promise<KnowledgePublicationTransaction> => {
+  const audience = await prepareTeamAttentionAudience(prisma, actor)
+  if (!audience) throw new Error('Knowledge publication requires a human team audience')
+  return Object.freeze({
+    begin: async (tx) => { await audience.consume(tx) },
+    onPagePublished: async (tx, event: KnowledgePagePublishedEvent) => {
+      await createKnowledgePublicationAttention(tx, event, audience)
+      await documentTriggerOnPagePublished(tx, event)
+    },
   })
 }
 

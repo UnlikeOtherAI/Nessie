@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamApiRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
+import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
 import type {
   ProjectMemberRecord,
   ProjectRecord,
@@ -62,7 +62,7 @@ export const useTeams = () => {
 
   return useQuery<TeamRecord[]>({
     queryKey: teamKeys.all,
-    queryFn: () => apiClient.get('/api/teams', TeamApiRecordSchema.array()),
+    queryFn: () => apiClient.get('/api/teams', TeamDirectoryRecordSchema.array()),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
@@ -113,7 +113,7 @@ export const useCreateTeam = () => {
 
   return useMutation({
     mutationFn: (input: { name: string; projectId: string }) =>
-      apiClient.post('/api/teams', input, undefined, TeamApiRecordSchema),
+      apiClient.post('/api/teams', input, undefined, TeamDirectoryRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },

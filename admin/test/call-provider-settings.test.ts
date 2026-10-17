@@ -6,13 +6,13 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { CallProviderSelect } from '../src/pages/settings/team/TeamCallProvider.js'
-import { TeamApiRecordSchema } from '@nessie/schemas'
+import { TeamDirectoryRecordSchema } from '@nessie/schemas'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
 
-const team = TeamApiRecordSchema.parse({
+const team = TeamDirectoryRecordSchema.parse({
   externallyManaged: false,
   callProvider: 'jitsi',
   callProviderAvailability: {
