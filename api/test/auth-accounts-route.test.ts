@@ -8,10 +8,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/routes/auth-accounts.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
-import {
-  clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { directoryDepsFor } from './support/tenant-host-live-fixture.js'
 
 // `GET /api/auth/accounts`: the accounts one browser is signed into, read from
 // the refresh cookies it presented without consuming any of them.
@@ -180,7 +177,9 @@ const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<Fa
     config: { mode: 'selfHosted' } as NessieConfig,
     prisma: prisma as never,
     teamHostBaseDomain: undefined,
-    uoaDirectoryRefreshDeps: { settings: null },
+    uoaAssuranceResolver: undefined,
+    uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-work', [{ organizationId: 'uoa-org-work',
+      teamId: 'uoa-team-work', label: 'Work', orgName: 'Work Co' }]),
   })
   await app.ready()
   return app
@@ -257,11 +256,6 @@ test('a slot carrying a just-rotated predecessor is not listed, and never cleare
 })
 
 test('a UOA sign-in lists its UOA directory rather than local memberships', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(ADA_WORK.id, {
-    entries: [{ organizationId: 'uoa-org-work', teamId: 'uoa-team-work', label: 'Work', orgName: 'Work Co' }],
-    pendingInvites: [],
-  })
   const row = tokenRow('raw-b', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
   const app = await buildApp(createFakePrisma([row], { uoaFamily: row.familyId }))
   try {
@@ -277,7 +271,6 @@ test('a UOA sign-in lists its UOA directory rather than local memberships', asyn
       ['uoa-team-work', 'Work', true],
     ])
   } finally {
-    clearUoaTeamDirectoryCache()
     await app.close()
   }
 })

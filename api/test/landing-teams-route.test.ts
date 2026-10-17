@@ -8,10 +8,10 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
 import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
-import {
-  clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { directoryDepsFor } from './support/tenant-host-live-fixture.js'
+import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
+let upstreamDirectory: UoaTeamDirectory | undefined
+const setDirectoryFixture = (directory: UoaTeamDirectory) => { upstreamDirectory = directory }
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
 
 const LANDING = 'https://nessie.works'
@@ -169,7 +169,7 @@ const buildApp = async (
     adminOrigin: APP,
     resolveTeamAddress: async (teamId) =>
       teamId === 'uoa-team-design' ? { teamSlug: 'design', orgSlug: 'acme' } : null,
-    uoaDirectoryRefreshDeps: { settings: null },
+    uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-acme', upstreamDirectory?.entries ?? []),
   })
   return app
 }
@@ -322,8 +322,8 @@ test('two accounts signed in on one browser: both accounts\' teams, each current
 })
 
 test('signed in through UOA: the directory, active team first, each linking to its own address', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(USER_A, {
+  upstreamDirectory = undefined
+  setDirectoryFixture({
     entries: [
       { organizationId: 'uoa-org-acme', teamId: 'uoa-team-ops', label: 'Operations', orgName: 'Acme' },
       {
@@ -366,7 +366,7 @@ test('signed in through UOA: the directory, active team first, each linking to i
     })
     assert.doesNotMatch(response.body, /uoa-subject-a|uoa-org-acme/)
   } finally {
-    clearUoaTeamDirectoryCache()
+    upstreamDirectory = undefined
     await app.close()
   }
 })
@@ -377,8 +377,8 @@ test('signed in through UOA: the directory, active team first, each linking to i
  * (docs/standards/team-hosts.md, "An organisation's address").
  */
 test('the only team listed in an organisation links to the organisation address', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(USER_A, {
+  upstreamDirectory = undefined
+  setDirectoryFixture({
     entries: [
       { organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', label: 'Design', orgName: 'Acme' },
       { organizationId: 'uoa-org-other', teamId: 'uoa-team-elsewhere', label: 'Elsewhere', orgName: 'Other' },
@@ -402,7 +402,7 @@ test('the only team listed in an organisation links to the organisation address'
       Elsewhere: `${APP}/channels`,
     })
   } finally {
-    clearUoaTeamDirectoryCache()
+    upstreamDirectory = undefined
     await app.close()
   }
 })
@@ -426,8 +426,8 @@ test('the only team listed in an organisation links to the organisation address'
  * current team, and the person switches from there.
  */
 test('a team the /domain lookup cannot resolve falls back to the app, not a dead host', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(USER_A, {
+  upstreamDirectory = undefined
+  setDirectoryFixture({
     entries: [
       {
         active: true,
@@ -454,7 +454,7 @@ test('a team the /domain lookup cannot resolve falls back to the app, not a dead
     // Every lookup refused, the way `/domain/*` refuses a cross-domain org.
     resolveTeamAddress: async () => { lookups += 1; return null },
     teamHostBaseDomain: 'nessie.works',
-    uoaDirectoryRefreshDeps: { settings: null },
+    uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-acme', upstreamDirectory?.entries ?? []),
   })
   try {
     const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
@@ -466,7 +466,7 @@ test('a team the /domain lookup cannot resolve falls back to the app, not a dead
     )
     assert.equal(lookups, 1, 'the lookup is the test of whether an address exists')
   } finally {
-    clearUoaTeamDirectoryCache()
+    upstreamDirectory = undefined
     await app.close()
   }
 })

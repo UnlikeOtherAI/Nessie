@@ -26,7 +26,13 @@ export const inventoryUoaAuthority = async (db, scope) => {
       select: { id: true, organizationId: true, userId: true, role: true, deactivatedAt: true,
         user: { select: { uoaSub: true } } }, orderBy: { id: 'asc' } }),
     db.user.findMany({ where: { uoaSub: { not: null }, ...(scope.all ? {} : {
-      organizationMembers: { some: { organizationId: { in: organizationIds } } } }) },
+      OR: [
+        { organizationMembers: { some: { organizationId: { in: organizationIds } } } },
+        { teamMembers: { some: { team: { project: { organizationId: { in: organizationIds } } } } } },
+        { projectMembers: { some: { project: { organizationId: { in: organizationIds } } } } },
+        { channelMembers: { some: { channel: { organizationId: { in: organizationIds } } } } },
+        { productAccountLinks: { some: { organizationId: { in: organizationIds } } } },
+      ] }) },
       select: { id: true, uoaSub: true, email: true, displayName: true, avatarUrl: true,
         avatarAttachmentId: true, pronouns: true, passwordHash: true }, orderBy: { id: 'asc' } }),
     db.productAccountLink.findMany({ where: { organizationId: { in: organizationIds },
@@ -39,7 +45,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
     db.channelMember.findMany({ where: { channel: { organizationId: { in: organizationIds } } },
       select: { id: true }, orderBy: { id: 'asc' } }),
     db.teamMember.findMany({ where: { team: { project: { organizationId: { in: organizationIds } } } },
-      select: { id: true, teamId: true, userId: true, role: true }, orderBy: { id: 'asc' } }),
+      select: { id: true, teamId: true, userId: true, role: true, user: { select: { uoaSub: true } } }, orderBy: { id: 'asc' } }),
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
@@ -53,6 +59,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
     }
   }
   for (const row of memberships) if (!row.user.uoaSub) conflict('PRINCIPAL_UNBOUND', row.id)
+  for (const row of teamReferences) if (!row.user.uoaSub) conflict('TEAM_PRINCIPAL_UNBOUND', row.id)
   for (const row of users) if (row.passwordHash !== null) conflict('LOCAL_CREDENTIAL_ON_UOA_PRINCIPAL', row.id)
   for (const row of links) if (row.uoaSub !== row.user.uoaSub) conflict('PRODUCT_SUBJECT_CONFLICT', row.id)
   const report = {

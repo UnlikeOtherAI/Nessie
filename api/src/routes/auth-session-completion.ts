@@ -52,7 +52,7 @@ export const completeConsumedAuthSession = async (
       uoaContext = await resolveUoaLocalSessionContext(prisma, {
         identity: consumed.uoaIdentity,
         userId: consumed.userId,
-      }, { assuranceResolver: deps.uoaAssuranceResolver })
+      }, { assuranceResolver: deps.uoaAssuranceResolver }, input.authorizeUoaRequest)
     } catch (error) {
       if (error instanceof UoaSessionAdmissionError) {
         return sendApiError(reply, error.reason === 'unavailable' ? 503 : 403,

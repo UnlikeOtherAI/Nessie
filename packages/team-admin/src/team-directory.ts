@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { parseProjectId, parseTeamId, type TeamRecord, type UoaSessionIdentity } from '@nessie/schemas'
+import { parseProjectId, parseTeamId, type TeamDirectoryRecord, type UoaSessionIdentity } from '@nessie/schemas'
 import { organizationTeamsWhere } from './organization-teams.js'
 import { readUoaOrganizationRoleContext } from './uoa-role-capabilities.js'
 import { readUoaOrganizationTeam } from './uoa-org-team-read.js'
@@ -55,7 +55,7 @@ export const listTeamsForOrganization = async (
     }
     if (!name) throw new UoaRosterUnavailableError('The team name is unavailable.')
     result.push({
-    callProvider: team.callProvider as TeamRecord['callProvider'],
+    callProvider: team.callProvider as TeamDirectoryRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
     // UOA holds a bound team's name, so a rename here is relayed to UOA
     // rather than written locally; a surface uses this to say so. The external

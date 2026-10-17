@@ -147,9 +147,7 @@ export const ensureTeamMemberships = async (
   })
 }
 
-// Read the user's org role after membership was ensured and UOA's claims were
-// projected — the role the access token is scoped to. Exported for the
-// account-bound recovery transaction in team-context.ts.
+// Local-provider membership role only. Bound UOA callers use their verified roles.
 export const readOrgRole = async (
   prisma: Prisma.TransactionClient,
   organizationId: string,
@@ -159,7 +157,8 @@ export const readOrgRole = async (
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true },
   })
-  return member?.role ?? 'member'
+  if (!member?.role) throw new UoaSubjectConflictError()
+  return member.role
 }
 
 const advisoryLock = (
