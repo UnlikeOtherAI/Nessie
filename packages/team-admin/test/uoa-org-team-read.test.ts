@@ -6,6 +6,7 @@ import type { PinnedFetch } from '@nessie/runtime'
 
 import { readUoaOrganizationTeam } from '../src/uoa-org-team-read.js'
 import { UoaRosterRejectedError, UoaRosterUnavailableError } from '../src/uoa-org-request.js'
+import type { UoaRosterDeps } from '../src/uoa-org-request.js'
 
 const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
 const uoaEnv = {
@@ -36,30 +37,31 @@ const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
 }
 
 const team = { externalOrgId: 'org_external', externalTeamId: 'team_exact' }
-const deps = (answer: Response | (() => Promise<never>), onRequest?: (url: URL) => void) => ({
-  fetchImpl: (async (url) => {
+const deps = (fetchImpl: PinnedFetch, onRequest?: (url: URL) => void): UoaRosterDeps => ({
+  fetchImpl: async (url, init) => {
     onRequest?.(url)
-    return typeof answer === 'function' ? answer() : answer
-  }) as PinnedFetch,
+    return fetchImpl(url, init)
+  },
   resolveHost: async () => ['8.8.8.8'],
 })
+const answerWith = (response: Response): PinnedFetch => async () => response
 
 test('organization team reader accepts a current null label after exact binding validation', async () => {
   await withUoaEnv(async () => {
     let requested: URL | undefined
-    const current = await readUoaOrganizationTeam(team, deps(
+    const current = await readUoaOrganizationTeam(team, deps(answerWith(
       new Response(JSON.stringify({ id: 'team_exact', orgId: 'org_external', name: null }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
-      }),
+      })),
       (url) => { requested = url },
     ))
     assert.deepEqual(current, { id: 'team_exact', orgId: 'org_external', name: null })
     assert.equal(requested?.pathname, '/org/organisations/org_external/teams/team_exact')
 
-    const named = await readUoaOrganizationTeam(team, deps(new Response(JSON.stringify({
+    const named = await readUoaOrganizationTeam(team, deps(answerWith(new Response(JSON.stringify({
       id: 'team_exact', orgId: 'org_external', name: ' Current team ',
-    }), { status: 200, headers: { 'content-type': 'application/json' } })))
+    }), { status: 200, headers: { 'content-type': 'application/json' } }))))
     assert.equal(named.name, 'Current team')
   })
 })
@@ -74,19 +76,19 @@ test('organization team reader refuses missing, malformed, or mismatched hierarc
       { id: 'other_team', orgId: 'org_external', name: 'Team' },
       { id: 'team_exact', orgId: 'other_org', name: 'Team' },
     ]) {
-      await assert.rejects(readUoaOrganizationTeam(team, deps(new Response(JSON.stringify(payload), {
+      await assert.rejects(readUoaOrganizationTeam(team, deps(answerWith(new Response(JSON.stringify(payload), {
         status: 200,
         headers: { 'content-type': 'application/json' },
-      }))), UoaRosterUnavailableError)
+      })))), UoaRosterUnavailableError)
     }
   })
 })
 
 test('organization team reader preserves upstream refusal and outage outcomes', async () => {
   await withUoaEnv(async () => {
-    await assert.rejects(readUoaOrganizationTeam(team, deps(new Response(JSON.stringify({
+    await assert.rejects(readUoaOrganizationTeam(team, deps(answerWith(new Response(JSON.stringify({
       code: 'TEAM_ACCESS_DENIED',
-    }), { status: 403, headers: { 'content-type': 'application/json' } }))), (error: unknown) =>
+    }), { status: 403, headers: { 'content-type': 'application/json' } })))), (error: unknown) =>
       error instanceof UoaRosterRejectedError && error.statusCode === 403)
     await assert.rejects(readUoaOrganizationTeam(team, deps(async () => {
       throw new Error('network unavailable')
