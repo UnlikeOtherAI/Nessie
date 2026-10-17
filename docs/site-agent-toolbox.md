@@ -79,6 +79,10 @@ phone widths. Its API is stubbed and it does not prove a live billing or
 customer-site connection. Run `node admin/e2e/site-agents/capture.mjs` with
 `SITE_AGENTS_SCREENSHOTS` pointing outside the worktree and the worktree's
 resolved dev ports available.
+The focused `test:site-agents` Turbo gate checks real database draft ownership,
+team scope, retries, synchronized instructions and removal, plus the ordinary
+channel-binding refusal. Export `DATABASE_URL` for a dedicated migrated test
+database so the database case does not skip.
 The public page render check is `node web/e2e/site-agents/capture.mjs`, with
 `SITE_AGENTS_WEB_SCREENSHOTS` outside the worktree and the web dev server
 running at `SITE_AGENTS_WEB_URL` (default `http://127.0.0.1:5173/site-agents`).

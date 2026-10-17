@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
+import {
+  createSiteAgentInstallation,
+  deleteSiteAgentInstallation,
+  findSiteAgentInstallation,
+  listSiteAgentInstallations,
+  updateSiteAgentInstallation,
+} from '../src/services/site-agent-installations.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('draft installations own distinct team agents through retry, edits and deletion', async () => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const userId = randomUUID()
+  try {
+    await prisma.organization.create({ data: { id: organizationId, name: `site-agents-${organizationId}` } })
+    await prisma.user.create({ data: {
+      id: userId, displayName: 'Site admin', email: `${userId}@test.local`,
+    } })
+    await prisma.organizationMember.create({ data: { organizationId, userId, role: 'admin' } })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Site agent project' } })
+    const [firstTeam, secondTeam] = await Promise.all([
+      prisma.team.create({ data: { projectId: project.id, name: 'First team' } }),
+      prisma.team.create({ data: { projectId: project.id, name: 'Second team' } }),
+    ])
+    const actor = (teamId: string): AuthorizedActionContext => ({
+      actor: { actorId: userId, actorType: 'user', roles: ['admin'] },
+      actionContext: { requestId: randomUUID() },
+      tenant: { organizationId, teamId },
+    }) as AuthorizedActionContext
+    const firstActor = actor(firstTeam.id)
+    const secondActor = actor(secondTeam.id)
+    const firstInput = { id: randomUUID(), name: 'Shop', frontendOrigin: 'https://shop.example.test',
+      instructions: 'Read the checkout label.' }
+    const secondInput = { id: randomUUID(), name: 'Support',
+      frontendOrigin: 'https://support.example.test', instructions: 'Read ticket status.' }
+
+    const first = await createSiteAgentInstallation(prisma, firstActor, firstInput)
+    const replay = await createSiteAgentInstallation(prisma, firstActor, firstInput)
+    const second = await createSiteAgentInstallation(prisma, firstActor, secondInput)
+    assert.equal(replay.agentId, first.agentId, 'a retry must not create another agent')
+    assert.notEqual(second.agentId, first.agentId, 'each installation has its own agent')
+    assert.equal((await listSiteAgentInstallations(prisma, firstActor)).length, 2)
+    assert.deepEqual(await listSiteAgentInstallations(prisma, secondActor), [])
+    assert.equal(await findSiteAgentInstallation(prisma, secondActor, first.id), null)
+    await assert.rejects(
+      createSiteAgentInstallation(prisma, secondActor, firstInput),
+      { code: 'SITE_AGENT_INSTALLATION_CONFLICT' },
+    )
+
+    const edited = await updateSiteAgentInstallation(prisma, firstActor, first.id, {
+      instructions: 'Confirm the saved draft receipt.',
+    })
+    assert.equal(edited.instructions, 'Confirm the saved draft receipt.')
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })).systemPrompt,
+      edited.instructions)
+
+    await deleteSiteAgentInstallation(prisma, firstActor, first.id)
+    assert.equal(await findSiteAgentInstallation(prisma, firstActor, first.id), null)
+    assert.ok((await prisma.agent.findUniqueOrThrow({ where: { id: first.agentId } })).deletedAt)
+    assert.equal((await listSiteAgentInstallations(prisma, firstActor))[0]?.id, second.id)
+  } finally {
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: userId } })
+    await prisma.$disconnect()
+  }
+})
