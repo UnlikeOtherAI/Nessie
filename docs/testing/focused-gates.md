@@ -308,3 +308,13 @@ proof and revocation before writes, alongside grant-ledger retries. The worker's
 same gate covers stable-author health alerts and pacing. The API gate also
 covers live hierarchy, reference-only materialization, exact host disclosure,
 refresh lineage and preserved product grants. All require exported `DATABASE_URL`.
+
+### Executor person display after UOA authority cutover
+
+`pnpm exec turbo run test:executor-identity --filter=@nessie/executor-manage --filter=@nessie/admin`
+checks explicit missing-person contracts and computer presentation. Export the
+isolated test `DATABASE_URL` so the executor inventory case runs against PostgreSQL.
+The local headless `admin/e2e/executor-detail/run.mjs` journey includes 390/1280
+missing-author screenshots. Bound principals never display leftover local profile
+names. Complete bound management admission and live person projection remain
+part of the enterprise SSO integration gate.

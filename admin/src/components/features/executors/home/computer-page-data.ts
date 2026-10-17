@@ -219,7 +219,7 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
       candidates: {
         people: sharing.availablePeople
           .filter((person) => !sharing.people.some((entry) => entry.userId === person.userId))
-          .map((person) => ({ id: person.userId, name: person.name })),
+          .map((person) => ({ id: person.userId, name: person.name ?? sources.personName(person.userId) })),
         projects: sharing.availableProjects
           .filter((project) => !sharing.projects.some((entry) => entry.projectId === project.projectId))
           .map((project) => ({ id: project.projectId, name: project.name })),
@@ -227,7 +227,8 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
       everyoneInTeam: sharing.everyone,
       owner,
       people: sharing.people.filter((person) => person.userId !== sharing.ownerUserId)
-        .map((person) => ({ id: person.userId, name: person.name, role: person.role })),
+        .map((person) => ({ id: person.userId,
+          name: person.name ?? sources.personName(person.userId), role: person.role })),
       projects: sharing.projects.map((project) => ({ id: project.projectId, name: project.name })),
     } : null,
   }

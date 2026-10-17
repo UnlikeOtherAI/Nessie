@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/computer-page-data.test.ts test/executor-standing-access.test.ts",
     "test:enterprise-sso": "node scripts/run-tests.mjs unit test/enterprise-sso.test.ts",
     "test:e2e:enterprise-sso": "node e2e/enterprise-sso/run.mjs",
     "test:selected-team-admission": "node scripts/run-tests.mjs unit test/selected-team-recovery.test.ts test/teams.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/session-startup.test.ts",

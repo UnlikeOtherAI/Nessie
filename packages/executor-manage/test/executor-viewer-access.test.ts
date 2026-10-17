@@ -2,8 +2,23 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { listExecutorIndex, listVisibleExecutors, updateExecutorSharing } from '../src/index.js'
 import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+import { executorViewerAccess, type ExecutorViewerAccessRow } from '../src/executor-viewer-access.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+test('a bound pairing owner never discloses a leftover local profile name', () => {
+  const row: ExecutorViewerAccessRow = {
+    pairingOwnerUserId: 'owner', scopeKind: 'private',
+    pairingOwner: { id: 'owner', displayName: 'Retired profile copy', uoaSub: 'stable-subject' },
+    privateAssignments: [{ role: 'use' }], teamAccess: null, projectAccess: [], project: null,
+  }
+  assert.deepEqual(executorViewerAccess(row, 'reader'), {
+    kind: 'person', owner: { userId: 'owner', name: null },
+  })
+  assert.deepEqual(executorViewerAccess({ ...row, pairingOwner: { ...row.pairingOwner, uoaSub: null } }, 'reader'), {
+    kind: 'person', owner: { userId: 'owner', name: 'Retired profile copy' },
+  })
+})
 
 dbTest('each listed computer says how its reader reaches it, naming only what that reader may read', async () => {
   const prisma = leaseTestPrisma()
