@@ -34,7 +34,7 @@ export const readSmsTeamLabels = async (
   for (const team of matching) {
     try {
       const live = await readUoaOrganizationTeam({ externalOrgId, externalTeamId: team.externalTeamId },
-        withUoaOrgRosterSubjectAssertion({ externalOrgId, externalTeamId: team.externalTeamId }, identity, rosterDeps))
+        withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps))
       result.push({ id: team.id, name: live.name })
     } catch (error) {
       if (error instanceof UoaRosterIdentityError
