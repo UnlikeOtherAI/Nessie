@@ -94,7 +94,11 @@ const sidebarReload = async (browser) => {
       assert.ok(fixture.pending.includes(held), `${held} is still held on the network`)
     }
     await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })
-    assert.equal(painted, settled, 'the reload paints the whole sidebar before any read answers')
+    assert.ok(fixture.pending.includes('/api/users'), 'person labels still wait for the live directory read')
+    const cachedWithoutLiveProfile = settled.replace('STARRED\nJR\nJakub Rafaj\n', '')
+    assert.notEqual(cachedWithoutLiveProfile, settled, 'the fixture includes one live-only starred profile')
+    assert.equal(painted, cachedWithoutLiveProfile,
+      'saved product rows restore while the starred identity label waits for the live directory')
     fixture.release()
     await page.waitForTimeout(2_000)
     assert.equal(await sidebarText(page), settled, 'the live answers change nothing on screen')
