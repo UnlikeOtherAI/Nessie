@@ -95,7 +95,7 @@ runDatabaseTest('UOA refresh roster expiry is retryable and recovers the same fa
     } catch (error) {
       rotationError = error
     }
-    assert.ok(rotationError instanceof UoaSessionRefreshError)
+    assert.ok(rotationError instanceof UoaSessionRefreshError, String(rotationError))
     assert.equal(rotationError.definitive, false)
 
     const previous = await prisma.refreshToken.findUniqueOrThrow({
