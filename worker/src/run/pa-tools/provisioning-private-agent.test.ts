@@ -20,8 +20,10 @@ test('agent_create refuses a private agent requested for another person', async 
     channel: { id: 'channel-1', organizationId: 'org-1', owningTeamId: 'team-1' },
     ledgerIdentity: null,
     prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
       agent: { create: async () => { createCalls += 1 } },
       organizationMember: {
+        findFirst: async () => ({ id: 'local-member' }),
         findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
       },
     },

@@ -9,6 +9,9 @@ const AUTHOR = '11111111-1111-4111-8111-111111111111'
 const CHANNEL = '22222222-2222-4222-8222-222222222222'
 const THREAD = '33333333-3333-4333-8333-333333333333'
 
+const ORG = '55555555-5555-4555-8555-555555555555'
+const TEAM = '66666666-6666-4666-8666-666666666666'
+
 const context = (): RunContext => {
   const consumedSources = createConsumedSourceSink()
   consumedSources.addPrivateConversationSource({
@@ -16,7 +19,7 @@ const context = (): RunContext => {
     sourceChannelId: CHANNEL,
   })
   return {
-    channel: { organizationId: 'org-1' },
+    channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM },
     consumedSources,
     run: { threadId: THREAD },
   } as RunContext
@@ -32,6 +35,11 @@ const rawHumanMessage = (content: string) => ({
 })
 
 const destinationPrisma = (message: ReturnType<typeof rawHumanMessage>) => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  organizationMember: {
+    findFirst: async () => ({ id: 'local-member' }),
+    findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+  },
   channel: {
     findFirst: async () => ({
       id: CHANNEL,
@@ -40,7 +48,7 @@ const destinationPrisma = (message: ReturnType<typeof rawHumanMessage>) => ({
       team: { name: 'Team', project: { name: 'Project' } },
       type: 'standard',
     }),
-    findUnique: async () => ({ agentBindings: [], organizationId: 'org-1' }),
+    findUnique: async () => ({ agentBindings: [], organizationId: ORG }),
   },
   message: { findFirst: async () => message },
   thread: {
@@ -53,6 +61,7 @@ test('a delegated user-message cannot mint automatic private-conversation consen
   let utilityCalled = false
   const allowed = await maybeAuthorizeDisclosureShare({
     actorContext: {
+      tenant: { organizationId: ORG, teamId: TEAM },
       actionContext: { effectiveUserId: AUTHOR },
       actor: { actorId: AUTHOR, actorType: 'user', roles: [] },
     } as never,
@@ -86,6 +95,7 @@ test('a raw human request remains eligible for the exact model judgement', async
   let utilityCalled = false
   const allowed = await maybeAuthorizeDisclosureShare({
     actorContext: {
+      tenant: { organizationId: ORG, teamId: TEAM },
       actionContext: { effectiveUserId: AUTHOR },
       actor: { actorId: AUTHOR, actorType: 'user', roles: [] },
     } as never,

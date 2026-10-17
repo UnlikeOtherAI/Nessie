@@ -16,6 +16,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const worldForDispatch = async () => {
   const prisma = attachmentTestPrisma()
   const world = await seedAttachmentWorld(prisma)
+  await prisma.teamMember.create({ data: { teamId: world.teamId, userId: world.holderId } })
   await prisma.executorBinding.update({ where: { id: world.bindingId }, data: { operationKey: 'sandbox.stop' } })
   await prisma.executorCapabilityRevision.updateMany({ where: { executorId: world.executorId }, data: { descriptor: {
     limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65_536, maxSessions: 1 },
@@ -43,6 +44,7 @@ const worldForDispatch = async () => {
     bindingId: world.bindingId, codingSessionsServer: null, operationKey: 'sandbox.stop', sessionId: null, sessionProfile: null,
   }
   const makeDispatch = (client = prisma) => createExecutorCommandDispatch({
+    authorization: { mode: 'request', organizationId: world.organizationId, userId: world.holderId },
     agentId: world.agentId, encryptionSecret: ATTACHMENT_SECRET, prisma: client,
     recordHostOutput: () => undefined, recordIdByProviderCall: new Map(), runId: world.runId,
   })

@@ -4,9 +4,12 @@ import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { resolveEncryptionKeyRing } from '@nessie/config'
+import type { RouteDeps } from '../src/routes/types.js'
 import { BROWSER_OPEN_TOOL_ID, prepareUoaEntitlementRead, PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { canonicalExecutorPayload } from '@nessie/executor-manage'
-import { canonicalExecutorJson, personDmKey, privateAgentHomeKey, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { canonicalExecutorJson, personDmKey, privateAgentHomeKey, OrganizationIdSchema, TeamIdSchema,
+  type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { prepareBrowserImportAuthority } from '../src/services/browser-import-authority.js'
 import { browserScopeFor, mayDriveBrowserSession } from '../src/routes/browser-cloud-access.js'
@@ -25,12 +28,12 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
     if (event.query === 'COMMIT' || event.query === 'ROLLBACK') transactions -= 1
   })
   const app = Fastify()
-  const organizationId = randomUUID()
+  const organizationId = OrganizationIdSchema.parse(randomUUID())
   const userId = randomUUID()
   const subject = `browser-subject-${randomUUID()}`
   const externalOrgId = `browser-org-${randomUUID()}`
-  const teamId = randomUUID()
-  const otherTeamId = randomUUID()
+  const teamId = TeamIdSchema.parse(randomUUID())
+  const otherTeamId = TeamIdSchema.parse(randomUUID())
   const externalTeamId = `browser-team-${randomUUID()}`
   const otherExternalTeamId = `browser-team-${randomUUID()}`
   const identity: UoaSessionIdentity = {
@@ -62,9 +65,17 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
         teams: member ? [externalTeamId] : [], team_roles: member ? { [externalTeamId]: 'admin' } : {} } })
     },
   }
-  const deps = {
-    prisma, encryptionKeyRing: undefined, uoaEntitlementDeps: entitlementDeps,
-    requireActorContext: () => actor, requireUserActor: () => true,
+  const deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'uoaEntitlementDeps'
+    | 'requireActorContext' | 'requireUserActor' | 'authenticateRequest'> = {
+    prisma,
+    encryptionKeyRing: resolveEncryptionKeyRing({ mode: 'hosted', encryption: {
+      activeKeyVersion: 'browser-fixture', keys: { 'browser-fixture': 'browser-fixture-dedicated-encryption-root' },
+    } }),
+    uoaEntitlementDeps: entitlementDeps,
+    requireActorContext: () => actor,
+    requireUserActor: (context): context is AuthorizedActionContext & {
+      actor: AuthorizedActionContext['actor'] & { actorType: 'user' }
+    } => context.actor.actorType === 'user',
     authenticateRequest: async () => null,
   }
   let imported = 0

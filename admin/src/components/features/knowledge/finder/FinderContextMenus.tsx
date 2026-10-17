@@ -1,3 +1,4 @@
+import { FinderMenuDialogs } from './FinderMenuDialogs'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,17 +10,12 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { useContextMenu } from '../../../overlays/useContextMenu'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
-import { projectSettingsPath } from '../../../../navigation/project-sections'
 import { useKnowledge } from '../KnowledgeProvider'
 import { useOpenDocument } from '../useOpenDocument'
-import { AccessReadoutDialog } from './AccessReadoutDialog'
 import { useFinderDocumentTrigger } from './FinderDocumentTrigger'
-import { GetInfoDialog } from './GetInfoDialog'
-import { ShareDialog } from './ShareDialog'
 import { useRemovePageShare } from './share-hooks'
 import { sharingSurfaceFor, buildFinderMenu, finderMenuLabel } from './finder-menu'
 import type { FinderMenuHandlers } from './finder-menu'
@@ -40,7 +36,7 @@ import type {
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
-import { deleteConfirmCopy, pageLink, spaceAccessSummary } from './finder-menu-context'
+import { pageLink, spaceAccessSummary } from './finder-menu-context'
 
 /**
  * Right-click, everywhere in the Finder (menus-and-dialogs.md §2–§4, §8).
@@ -432,8 +428,6 @@ export const useFinderMenus = ({
     [openMenu],
   )
 
-  const confirm = dialog?.kind === 'delete' ? deleteConfirmCopy(dialog.pages) : null
-
   const dialogs = (
     <>
       <ContextMenu
@@ -444,102 +438,13 @@ export const useFinderMenus = ({
         onClose={closeMenu}
         returnFocusRef={returnFocusRef}
       />
-      {dialog?.kind === 'info' ? (
-        <GetInfoDialog
-          indexing={dialog.indexing}
-          onBrowseHome={({ folderId, spaceId }) => {
-            setDialog(null)
-            void navigate(
-              `/knowledge-base/spaces/${encodeURIComponent(spaceId)}`
-              + (folderId ? `?folder=${encodeURIComponent(folderId)}` : ''),
-            )
-          }}
-          onClose={() => setDialog(null)}
-          onRetryIndexing={dialog.pageId
-            ? () => reindex.mutate(
-              dialog.pageId as string,
-              { onError: failed(t('couldNotStartIndexing')) },
-            )
-            : undefined}
-          onSharing={() => {
-            setDialog(null)
-            openSharing()
-          }}
-          open
-          target={dialog.target}
-        />
-      ) : null}
-      {dialog?.kind === 'share' ? (
-        <ShareDialog
-          onClose={() => setDialog(null)}
-          onCopyLink={() => {
-            void navigator.clipboard?.writeText(
-              pageLink(dialog.spaceId ?? '', dialog.pageId, dialog.subjectKind === 'folder'),
-            )
-            pushToast({ body: '', title: t('linkCopied') })
-          }}
-          open
-          pageId={dialog.pageId}
-          spaceId={dialog.spaceId}
-          subjectKind={dialog.subjectKind}
-          title={dialog.title}
-        />
-      ) : null}
-      {dialog?.kind === 'readout' ? (
-        <AccessReadoutDialog
-          access={dialog.access}
-          onClose={() => setDialog(null)}
-          onOpenAgent={() => {
-            const agentId = space?.ownerAgentId
-            if (agentId) void navigate(`/admin/agents/${agentId}`)
-          }}
-          onOpenProjectMembers={() => {
-            // The project's people are Settings › People.
-            if (space?.projectId) void navigate(projectSettingsPath(space.projectId, 'people'))
-          }}
-          onRemoveShare={dialog.pageId && me?.user.id
-            ? () => {
-              removeShare.mutate(
-                { granteeUserId: me.user.id, pageId: dialog.pageId as string },
-                { onError: failed(t('couldNotRemoveThat')) },
-              )
-              setDialog(null)
-            }
-            : undefined}
-          onSpaceSettings={() => {
-            setDialog(null)
-            knowledge.openSpaceSettings()
-          }}
-          open
-          projectName={dialog.projectName}
-        />
-      ) : null}
-      {dialog?.kind === 'move' && renderMoveTo
-        ? renderMoveTo({
-          currentParentPageId: dialog.pages[0]?.parentPageId ?? null,
-          onClose: () => setDialog(null),
-          open: true,
-          pages: dialog.pages,
-          sourceSpaceId: dialog.pages[0]?.spaceId ?? space?.id ?? '',
-        })
-        : null}
-      {confirm ? (
-        <ConfirmDialog
-          body={confirm.body}
-          confirmLabel={confirm.confirmLabel}
-          destructive
-          onCancel={() => setDialog(null)}
-          onConfirm={() => {
-            const pages = dialog?.kind === 'delete' ? dialog.pages : []
-            setDialog(null)
-            void Promise.all(pages.map((page) => knowledge.archivePage(page.id)))
-              .catch(failed(t('couldNotDeleteThat')))
-          }}
-          open
-          pending={knowledge.archivePending}
-          title={confirm.title}
-        />
-      ) : null}
+      <FinderMenuDialogs
+        dialog={dialog}
+        failed={failed}
+        openSharing={openSharing}
+        renderMoveTo={renderMoveTo}
+        setDialog={setDialog}
+      />
       {documentTriggerDialog}
     </>
   )

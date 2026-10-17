@@ -54,7 +54,11 @@ const harness = () => {
     $transaction: async () => { throw new Error(ADMITTED) },
   } as unknown as PrismaClient
   const context = {
-    actorContext: { tenant: { organizationId: ORG, teamId: SELECTED_TEAM } },
+    actorContext: {
+      actor: { actorType: 'user', actorId: PERSON, roles: ['member'] },
+      actionContext: {},
+      tenant: { organizationId: ORG, teamId: SELECTED_TEAM },
+    },
     agentId: '77777777-7777-4777-8777-777777777777',
     agentIdentity: { visibility: 'team', ownerUserId: null },
     channel: { id: HOME, organizationId: ORG, teamId: SYSTEM_TEAM, systemChannelType: 'personal_assistant' },

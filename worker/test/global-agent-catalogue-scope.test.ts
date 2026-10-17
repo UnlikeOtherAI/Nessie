@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   AGENT_DESIGNER_SLUG,
@@ -47,9 +48,10 @@ const unreachablePrisma = new Proxy({}, {
 // Only the fields the loader reads before it touches Prisma: the run's tenant
 // and the person it acts as, which decide whose portrait style it resolves.
 const actorContext = {
+  actor: { actorType: 'user', actorId: '66666666-6666-4666-8666-666666666666', roles: ['member'] },
   actionContext: { effectiveUserId: '66666666-6666-4666-8666-666666666666' },
-  tenant: { organizationId: ORG, teamId: null },
-} as never
+  tenant: { organizationId: ORG, teamId: '77777777-7777-4777-8777-777777777777' },
+} satisfies AuthorizedActionContext
 
 const load = (systemSlug: string | null) =>
   loadGlobalAgentCatalogueBlock(unreachablePrisma, contextFor(systemSlug), {

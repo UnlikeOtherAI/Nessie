@@ -14,6 +14,7 @@ import {
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
 const organizationId = randomUUID()
+const teamId = randomUUID()
 const delegatedUserId = randomUUID()
 const delegatedAgentId = randomUUID()
 const workflowInstallationId = randomUUID()
@@ -34,7 +35,9 @@ const createDelegatedContext = (input: {
   const installationVisible = input.installationVisible ?? true
   const writes: { auditActorId?: string; runActorId?: string } = {}
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
+      findFirst: async () => ({ id: 'active-local-member' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
     },
     workflowInstallation: {
@@ -96,14 +99,14 @@ const createDelegatedContext = (input: {
         actor: input.scheduled
           ? { actorId: delegatedAgentId, actorType: 'agent', roles: [] }
           : { actorId: delegatedUserId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId: delegatedAgentId,
       // The Personal Assistant acting for its owner — the one delegate that
       // reaches workflow_run off the project-operator arm, and only on its
       // owner's own live turn.
       agentKind: 'personal_assistant',
-      channel: { id: channelId, organizationId },
+      channel: { id: channelId, organizationId, owningTeamId: teamId },
       prisma,
       run: { id: randomUUID(), interactive: !input.scheduled, messageId, threadId },
     } as unknown as BuiltinToolRuntimeContext,
@@ -138,7 +141,9 @@ test('workflow run tool rejects inactive, inaccessible, and overlap-skipped inst
     /not active/,
   )
   await assert.rejects(
-    () => runWorkflowRunTool(createDelegatedContext({ installationVisible: false }).context, { workflowInstallationId }),
+    () => runWorkflowRunTool(
+      createDelegatedContext({ installationVisible: false }).context, { workflowInstallationId },
+    ),
     /not found/,
   )
   await assert.rejects(
@@ -168,7 +173,7 @@ test('template updates use the expected version in their atomic mutation', async
   const actorContext = {
     actionContext: {},
     actor: { actorId: delegatedUserId, actorType: 'user' as const, roles: ['owner'] },
-    tenant: { organizationId },
+    tenant: { organizationId, teamId },
   }
   const input = {
     graph: { steps: [{ id: 'read', input: { toolName: 'state_get' }, type: 'tool_call' }] },
