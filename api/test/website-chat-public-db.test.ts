@@ -225,7 +225,8 @@ dbTest('a first message becomes a visitor, a contact, a stream, a conversation, 
   })
   assert.deepEqual([stream.customerAddress, stream.customerDisplayName], ['jana.nova@example.test', 'Jana Nová'])
   assert.deepEqual(
-    [stream.identity?.provider, stream.identity?.providerScope, stream.identity?.senderKey, stream.identity?.senderLabel],
+    [stream.identity?.provider, stream.identity?.providerScope, stream.identity?.senderKey,
+      stream.identity?.senderLabel],
     ['web', f.endpointId, visitorId, 'Jana Nová'],
   )
   assert.deepEqual(stream.conversations.map((link) => link.conversationId), [conversation.conversationId])
@@ -273,8 +274,6 @@ dbTest('a first message is held to the form the page shows', async (t) => {
   }
   await refused({ consentAcceptedAt }, 'INTAKE_FIELD_REQUIRED', 'name')
   await refused({ name: 'Jana', email: 'jana@example.test' }, 'INTAKE_FIELD_REQUIRED', 'consentAcceptedAt')
-  // Nobody is here now: an email is how the team answers later.
-  await refused({ name: 'Jana', consentAcceptedAt }, 'INTAKE_FIELD_REQUIRED', 'email')
   await refused({ name: 'Jana', consentAcceptedAt, email: 'jana@example.test', company: 'Acme' }, 'VALIDATION_ERROR')
   await refused({ name: 'Jana', consentAcceptedAt, email: 'jana@example.test', message: 'x'.repeat(2001) },
     'VALIDATION_ERROR', 'body')
@@ -285,6 +284,11 @@ dbTest('a first message is held to the form the page shows', async (t) => {
   assert.equal(visitor.consentUrl, `${PAGE}/terms`)
   assert.ok(visitor.consentAcceptedAt)
   assert.equal(conversation.messages.length, 1)
+
+  // Who can answer never changes what a first message must carry: the visitor filled in the form
+  // they were shown, which can predate everyone going offline.
+  const quiet = await websiteChatWorld(t, { intake: { email: 'optional' }, present: false })
+  assert.equal((await quiet.start({})).response.statusCode, 201)
 
   const off = await websiteChatWorld(t, { intake: { name: 'off' } })
   const { response } = await off.start({ name: 'Jana', email: 'jana@example.test' })

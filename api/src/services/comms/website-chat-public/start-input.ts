@@ -1,4 +1,4 @@
-import type { WebsiteChatAvailability, WebsiteChatIntake, WebsiteChatStartInput } from '@nessie/schemas'
+import type { WebsiteChatIntake, WebsiteChatStartInput } from '@nessie/schemas'
 import type { CommsWebVisitorFacts } from '@nessie/team-admin'
 
 /*
@@ -6,9 +6,12 @@ import type { CommsWebVisitorFacts } from '@nessie/team-admin'
  * (api.md → "Public routes"). The same rules the widget applies before it
  * sends (`validateIntake` in @nessie/website-chat), asked again here because
  * nothing a browser sends is trusted: a field the page asks for is present, a
- * field it does not ask for is absent, agreement the page requires is given,
- * and while nobody can answer (`leave_message`) an email is how the team
- * answers later, so it is required. The ids the widget chooses are random
+ * name it does not ask for is absent, agreement the page requires is given.
+ * An email is required only where the page requires one, and accepted
+ * whenever a visitor offers it: the widget also asks for one while nobody can
+ * answer, and who could answer may change between the page loading and the
+ * first message, so a visitor is never refused for the form they were shown.
+ * The ids the widget chooses are random
  * url-safe strings, and the page a visitor wrote from is a page of the
  * website the request came from: that address is shown to the team, so a
  * `javascript:` or another site's address never reaches it.
@@ -33,10 +36,9 @@ const pageOrigin = (pageUrl: string): string | null => {
 
 export const visitorFactsFor = (
   input: WebsiteChatStartInput,
-  widget: { intake: WebsiteChatIntake; availability: WebsiteChatAvailability; origin: string },
+  widget: { intake: WebsiteChatIntake; origin: string },
 ): { facts: CommsWebVisitorFacts } | { refused: StartInputRefusal } => {
   const { intake } = widget
-  const offline = widget.availability === 'leave_message'
   if (!isWidgetChosenId(input.visitorId)) {
     return { refused: { code: 'VALIDATION_ERROR', field: 'visitorId', message: 'Not a visitor id this chat makes' } }
   }
@@ -49,10 +51,7 @@ export const visitorFactsFor = (
   if (intake.name === 'required' && input.name === undefined) {
     return { refused: { code: 'INTAKE_FIELD_REQUIRED', field: 'name', message: 'A name is required' } }
   }
-  if (intake.email === 'off' && !offline && input.email !== undefined) {
-    return { refused: { code: 'INTAKE_FIELD_NOT_ASKED', field: 'email', message: 'This chat does not ask for an email' } }
-  }
-  if ((intake.email === 'required' || offline) && input.email === undefined) {
+  if (intake.email === 'required' && input.email === undefined) {
     return { refused: { code: 'INTAKE_FIELD_REQUIRED', field: 'email', message: 'An email is required' } }
   }
   if (intake.consent.required && input.consentAcceptedAt === undefined) {
