@@ -52,9 +52,6 @@ dbTest('private ended-work metadata requires both historical and current ticket 
     await s.prisma.projectMember.deleteMany({ where: { projectId: s.project.id, userId } })
     assert.equal((await read()).statusCode, 404, 'current scope cannot replace historical work scope')
     await s.prisma.projectMember.create({ data: { projectId: s.project.id, userId } })
-    await s.prisma.organization.update({ where: { id: s.org.id }, data: { externalOrgId: randomUUID() } })
-    assert.equal((await read()).statusCode, 404, 'hosted authority cannot fall back to local memberships without request proof')
-    await s.prisma.organization.update({ where: { id: s.org.id }, data: { externalOrgId: null } })
     userId = outsider.id
     assert.equal((await read()).statusCode, 404, 'non-owner cannot read private history')
   } finally {
@@ -67,5 +64,27 @@ dbTest('private ended-work metadata requires both historical and current ticket 
     else process.env.UOA_DOMAIN = saved.domain
     if (saved.config === undefined) delete process.env.UOA_CONFIG_URL
     else process.env.UOA_CONFIG_URL = saved.config
+  }
+})
+
+dbTest('a bound ticket-work reader without admitted UOA identity cannot use local project grants', async () => {
+  const s = await seedTicketPublication({ bound: true })
+  const app = Fastify({ logger: false })
+  registerTicketWorkRoutes(app, {
+    prisma: s.prisma,
+    requireActorContext: () => ({
+      actor: { actorType: 'user', actorId: s.user.id, roles: ['member'] },
+      actionContext: { requestId: randomUUID() },
+      tenant: { organizationId: s.org.id, teamId: s.team.id },
+    }),
+    requireUserActor: () => true,
+  } as never)
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
+    assert.equal(response.statusCode, 404)
+    assert.equal(response.body.includes(s.task.title), false)
+  } finally {
+    await app.close()
+    await s.cleanup()
   }
 })
