@@ -194,8 +194,12 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
 
     const sent = await reply(visit, 'Ano, předplatné lze vrátit do 30 dnů od nákupu.')
     assert.equal(sent.deliveryState, 'sent')
-    const events = await prisma.commsWebsiteChatEvent.findMany({ where: { conversationId: visit.conversationId } })
-    assert.deepEqual(events.map((event) => [event.kind, event.messageId]), [['message', sent.messageId]])
+    // The visitor's own message wrote one event at intake; the reply writes the one the widget hears next.
+    const events = await prisma.commsWebsiteChatEvent.findMany({
+      where: { conversationId: visit.conversationId }, orderBy: { id: 'asc' },
+    })
+    assert.deepEqual(events.map((event) => [event.kind, event.messageId]),
+      [['message', visit.messageId], ['message', sent.messageId]])
     const widget = await prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: fixture.endpointId } })
     assert.equal(widget.autoRepliesCount, 1)
 
@@ -224,7 +228,7 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
       'the channel\'s manager is told')
     assert.equal(await prisma.userAlert.count({ where: { organizationId: fixture.organizationId,
       kind: 'clients_attention' } }), 1)
-    assert.equal(await prisma.commsWebsiteChatEvent.count({ where: { conversationId: visit.conversationId } }), 1,
+    assert.equal(await prisma.commsWebsiteChatEvent.count({ where: { conversationId: visit.conversationId } }), 2,
       'a refused reply writes no event')
   })
 })
