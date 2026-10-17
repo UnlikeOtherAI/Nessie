@@ -5,6 +5,7 @@ import {
   NewsletterListAgentUpdateSchema,
   NewsletterPublicUnsubscribeRequestSchema,
   NewsletterSettingsUpdateSchema,
+  NewsletterSubscriberAlertPreferenceUpdateSchema,
   NewsletterTemplateCreateSchema,
 } from '@nessie/schemas'
 
@@ -45,6 +46,11 @@ const page = (fields: { id: string; kind: 'file' | 'folder'; parentPageId: strin
 })
 
 const settingsRoutes = (state: MockState): MockRoute[] => [
+  route('GET', new RegExp(`^${ROOT}/subscriber-alerts$`), () => state.subscriberAlerts),
+  route('PATCH', new RegExp(`^${ROOT}/subscriber-alerts$`), ({ body }) => {
+    state.subscriberAlerts = parse(NewsletterSubscriberAlertPreferenceUpdateSchema, body, 'Subscriber alerts')
+    return state.subscriberAlerts
+  }),
   route('GET', new RegExp(`^${ROOT}/settings$`), () => state.settings),
   route('PUT', new RegExp(`^${ROOT}/settings$`), ({ body }) => {
     const patch = parse(NewsletterSettingsUpdateSchema, body, 'Settings update')
