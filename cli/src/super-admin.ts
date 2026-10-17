@@ -9,14 +9,20 @@ const COMMANDS = [
 
 type SuperAdminCommand = typeof COMMANDS[number]
 type PrismaClient = ReturnType<typeof getPrismaClient>
-type ListedSuperAdmin = {
-  displayName: string
-  email: string
+export type ListedSuperAdmin = {
+  displayName: string | null
+  email: string | null
+  id: string
 }
 
+export type SuperAdminTarget =
+  | { kind: 'email'; value: string }
+  | { kind: 'user-id'; value: string }
+  | { kind: 'uoa-subject'; value: string }
+
 export const superAdminHelpLines = [
-  'nessie grant-super-admin <email>',
-  'nessie revoke-super-admin <email>',
+  'nessie grant-super-admin <email | --user-id <id> | --uoa-subject <sub>>',
+  'nessie revoke-super-admin <email | --user-id <id> | --uoa-subject <sub>>',
   'nessie list-super-admins',
 ]
 
@@ -25,13 +31,20 @@ export const isSuperAdminCommand = (
 ): command is SuperAdminCommand =>
   typeof command === 'string' && (COMMANDS as readonly string[]).includes(command)
 
-const requireEmail = (args: string[], usage: string): string => {
+export const parseSuperAdminTarget = (args: string[], usage: string): SuperAdminTarget => {
+  if (args.length === 2 && args[1]) {
+    if (args[0] === '--user-id' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(args[1])) {
+      return { kind: 'user-id', value: args[1] }
+    }
+    if (args[0] === '--uoa-subject') return { kind: 'uoa-subject', value: args[1] }
+  }
+  if (args[0]?.startsWith('--')) throw new Error(`Usage: ${usage}`)
   const [email, ...extra] = args
   if (!email || extra.length > 0) {
     throw new Error(`Usage: ${usage}`)
   }
 
-  return email
+  return { kind: 'email', value: email }
 }
 
 const createPrismaClient = (): PrismaClient => {
@@ -45,12 +58,14 @@ const createPrismaClient = (): PrismaClient => {
   })
 }
 
-const formatUser = (user: ListedSuperAdmin): string =>
-  user.displayName ? `${user.email} (${user.displayName})` : user.email
+export const formatSuperAdminUser = (user: ListedSuperAdmin): string =>
+  user.displayName
+    ? `${user.email ?? user.id} (${user.displayName})`
+    : user.email ?? user.id
 
 const setSuperAdmin = async (
   prisma: PrismaClient,
-  email: string,
+  target: SuperAdminTarget,
   superAdmin: boolean,
 ): Promise<void> => {
   const user = await prisma.user.findUnique({
@@ -59,13 +74,14 @@ const setSuperAdmin = async (
       email: true,
       id: true,
     },
-    where: {
-      email,
-    },
+    where: target.kind === 'email' ? { email: target.value }
+      : target.kind === 'user-id' ? { id: target.value } : { uoaSub: target.value },
   })
 
   if (!user) {
-    throw new Error(`No user found with email ${email}.`)
+    const label = target.kind === 'email' ? 'email'
+      : target.kind === 'user-id' ? 'id' : 'UOA subject'
+    throw new Error(`No user found with ${label} ${target.value}.`)
   }
 
   await prisma.user.update({
@@ -78,7 +94,7 @@ const setSuperAdmin = async (
   })
 
   const action = superAdmin ? 'Granted' : 'Revoked'
-  console.log(`${action} platform super-admin for ${formatUser(user)}.`)
+  console.log(`${action} platform super-admin for ${formatSuperAdminUser(user)}.`)
 }
 
 const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
@@ -89,6 +105,7 @@ const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
     select: {
       displayName: true,
       email: true,
+      id: true,
     },
     where: {
       superAdmin: true,
@@ -101,7 +118,7 @@ const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
   }
 
   for (const user of users) {
-    console.log(formatUser(user))
+    console.log(formatSuperAdminUser(user))
   }
 }
 
@@ -115,14 +132,14 @@ export const runSuperAdminCommand = async (
       case 'grant-super-admin':
         await setSuperAdmin(
           prisma,
-          requireEmail(args, 'nessie grant-super-admin <email>'),
+          parseSuperAdminTarget(args, 'nessie grant-super-admin <email | --user-id <id> | --uoa-subject <sub>>'),
           true,
         )
         return
       case 'revoke-super-admin':
         await setSuperAdmin(
           prisma,
-          requireEmail(args, 'nessie revoke-super-admin <email>'),
+          parseSuperAdminTarget(args, 'nessie revoke-super-admin <email | --user-id <id> | --uoa-subject <sub>>'),
           false,
         )
         return

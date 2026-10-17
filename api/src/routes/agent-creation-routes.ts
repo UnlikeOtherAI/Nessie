@@ -181,9 +181,10 @@ export const registerAgentCreationRoutes = (
     // seed the first Markdown versions; no later Designer save is allowed to
     // revive a second writable prompt column.
     await coreKnowledge.buildViewer(actorContext)
+    const publicationProvider = await coreKnowledge.createPublicationProvider(actorContext)
     await migrateLegacyAgentCoreDocuments(
       prisma,
-      coreKnowledge.provider,
+      publicationProvider,
       deps.fileService,
       {
         agentId: agent.id,
