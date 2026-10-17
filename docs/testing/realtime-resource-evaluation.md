@@ -1,6 +1,7 @@
 # Realtime resource evaluation
 
-The measured cells remain pending; actual source/failure receipts are below.
+Two generic-gate cells have run; delivery/calls and selector acceptance remain
+pending. Actual source/failure receipts are below.
 The immutable `938df74f4a`
 inbox/realtime/UI/type receipts remain in [the verification guide](realtime-performance.md).
 Those runs precede the main `69301bcc43` architecture integration. F25/F40 resource
@@ -32,6 +33,29 @@ delegate signature did not match the production `Pick<PrismaClient, 'call'>`.
 The observation adapter now explicitly narrows the actual extended call delegate
 at that existing collaborator boundary, with no changed argument/result. That
 failure and its 36 successful normal builds remain in attempt 5's receipts.
+
+The `bc050c84df` attempt 6 passed focused TSC, six-file ESLint, all 36 normal
+build prerequisites and both real-DB fixture lifetime controls. Each fault
+control independently found zero remaining owned users/organizations; the
+close-failure control preserved the original setup cause. Both generic-gate
+cells passed: 5,000 same-key questions loaded once, 5,000 distinct keys loaded
+5,000 times; each held 5,000-call expiry control loaded once and refused every
+late answer, and a rejected load retried. Distinct-key drained heap grew by
+911,632 bytes versus its explicit-GC baseline and remained 912,288 bytes above
+baseline after advancing expiry; releasing the gate returned to 6,472 bytes
+above baseline. These process observations include instrumentation and are not
+private Map cardinality or qualified latency.
+
+The first actual delivery fixture then failed normal signed admission with
+503 `UOA_AUTHORIZATION_UNAVAILABLE`, before seeding/measuring delivery. Its
+synthetic environment omitted `UOA_JWKS_URL` and `UOA_REDIRECT_URL`, which the
+existing team-admin settings loader requires before issuing `/org/me`. The
+fixture now supplies both synthetic URLs using the same existing configuration
+path as the signed route fixtures. No admission/authority decision changes.
+Attempt 6's complete failure, two controls and two cell results are retained
+under `resource-tranche-bc050c84df-attempt6*` and
+`delivery-resources-bc050c84df-attempt6` on both hosts. Eight resource cells and
+all selector cells remain unrun at this checkpoint.
 
 The test-discovery gate also correctly rejected a `.test.ts` under scripts that
 ordinary API tests do not run. These DB07-only checks now live as explicit

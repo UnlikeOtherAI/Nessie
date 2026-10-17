@@ -64,6 +64,7 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
       privateKeyPem: keys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() }
     const env = { UOA_DOMAIN: settings.sourceDomain, UOA_BASE_URL: settings.authBaseUrl,
       UOA_CONFIG_URL: settings.configUrl, UOA_CONFIG_JWT_KID: settings.kid, UOA_CLIENT_SECRET: settings.clientSecret,
+      UOA_JWKS_URL: 'https://resource-nessie.test/jwks', UOA_REDIRECT_URL: 'https://resource-nessie.test/callback',
       UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(settings.privateKeyPem).toString('base64') }
     for (const [key, value] of Object.entries(env)) { restore.set(key, process.env[key]); process.env[key] = value }
     const authority = { calls: 0, responseBytes: 0, selectedTeam: true, hold: undefined as Promise<void> | undefined }
