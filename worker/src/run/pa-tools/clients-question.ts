@@ -19,7 +19,7 @@ export const runClientsAskTool = async (
   stampClientsRead(context, [target.channel])
   const mailboxAuthority = await prepareCommsMailboxAgentAuthority(context.prisma, {
     endpointId: target.channel.endpointId, agentId: context.agentId, sending: true,
-  })
+  }, context.uoaEntitlementDeps)
   const role = await assertCommsQuestionAuthority(context.prisma, { endpointId: target.channel.endpointId,
     agentId: context.agentId }, mailboxAuthority)
   const existing = await context.prisma.commsQuestion.findFirst({ where: {
