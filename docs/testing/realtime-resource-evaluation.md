@@ -210,6 +210,41 @@ timing remains separate; one descriptive sample cannot accept a speed target.
 `resource-cost-summary-85278a33dd.json` and
 `replay-cost-plan-summary-85278a33dd.json` summarize raw counts/heap/per-node plans.
 The adjacent `summarize-resource-counts-85278.js` is artifact analysis only.
+`resource-tranche-85278a33dd-attempt9-sha256.json` inventories 27 raw/summary
+artifacts (8,180,568 bytes); independent Maxis verification against the local
+Minis manifest reports zero mismatches in
+`resource-tranche-85278a33dd-cross-host-verification.json`. Failed attempts 6–8
+have their separate 38-file manifest, not a successful-evaluation receipt.
+
+## Architecture review of this resource tranche
+
+Production reuses the existing realtime-entitlements factory and canonical
+`ResolveLiveEntitlementsDeps` transport seam. Its optional default `{}` is
+forwarded unchanged to both existing resolver calls; ordinary production
+composition, authorization predicates, five-second bound and direct executor
+custody remain unchanged. Normal API owner lint/types passed at `8d114c5e3e`
+(74/74 tasks); that production file is blob-identical at measured `85278a33dd`.
+Focused script TSC and scoped ESLint independently cover the later evaluator
+changes. There is no ambient shim, route-dependency cast or fabricated actor.
+
+The fixture owns temporary resources and failure cleanup; real Prisma query
+extensions reuse an existing observation pattern and preserve every actual
+query/result. That replaces unsupported proxy method spies, without a new
+cache or policy owner. The finite fixture-only HTTP adapter obtains normal
+admission rather than adding a production capability or alternate identity
+path. All current scope decisions remain at canonical UOA/team/channel/call/
+executor owners. Synthetic required legacy User fields are fixture data, not
+copied UOA profiles or an identity-migration solution. No board revision store,
+delta protocol, permission metadata or new persistence abstraction is added.
+
+The substantive evaluator correction is explicit: distinct-call volume uses
+terminal records because the real database forbids multiple live calls in one
+channel. It preserves the 5,000-resource denominator and all original output/
+expiry assertions; it does not establish simultaneous-invite behavior. Resource
+work proves its declared collaborator/sink boundary, not live external-UOA,
+actual SSE sockets, rolling-client compatibility or rendered flows. Sparse
+selection work and source-derived unswept gate cardinality remain visible for
+owner disposition instead of being described as bounded or solved.
 
 ## Normal task
 
