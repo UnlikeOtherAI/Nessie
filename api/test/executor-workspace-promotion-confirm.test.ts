@@ -8,6 +8,7 @@ import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from 
 import { AuthorizedActionContextSchema, ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { hashPassword } from '../src/auth/password.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
@@ -56,8 +57,10 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
     },
   })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'member', userId: user.id } })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [user.id])
   const project = await prisma.project.create({ data: { name: `project-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
   const channel = await prisma.channel.create({
     data: {
       label: `promotion-${suffix}`,
@@ -238,7 +241,9 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
       where: { binding: { executor: { organization: { name: organizationName } } } },
       select: { queueJobId: true },
     })
-    await prisma.executorCommand.deleteMany({ where: { binding: { executor: { organization: { name: organizationName } } } } })
+    await prisma.executorCommand.deleteMany({
+      where: { binding: { executor: { organization: { name: organizationName } } } },
+    })
     await prisma.executorBinding.deleteMany({ where: { executor: { organization: { name: organizationName } } } })
     await prisma.queueJob.deleteMany({ where: { id: { in: queueJobs.map((job) => job.queueJobId) } } })
     await prisma.executor.deleteMany({ where: { organization: { name: organizationName } } })

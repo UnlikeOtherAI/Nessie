@@ -1,10 +1,10 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`71d684555d683475bdcd6e5f5966b7956f9dd043`, merged into the browser branch at
-`8b08b6b28897374f9d1f56c3fd54994aa3b85422`. Root 22 includes domains
-`637`, `916ccdb186` and `e03`; the earlier root `ff2ee6cd` did not
-contain `916ccdb186` (that domains branch had merged ff2).
+`deed76ec69c9e1270c632828df7a08d270736cca`, including the reviewed provider/UI
+handoff, Authority's module splits and Domains' current labels, alerts and
+selected-team admission. Exact verification revisions remain attached to each
+proof below.
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted
@@ -121,7 +121,7 @@ the remaining API, worker, call or browser reader/writer gates.
 | --- | --- | --- | --- |
 | Current profile and `/api/users` | API auth and user-directory routes; `@nessie/team-admin` live roster | `uoa-identity-users-route.test.ts`, `test:identity-readers-delivery` | A live UOA subject without an existing principal has no product user id and is omitted. |
 | Team and project membership/admission | Request admission and project reads/writes; `@nessie/team-admin` exact-team authority | `uoa-session-context.test.ts`, `switch-actor-context-postgres.test.ts`, `project-equal-rights-routes.test.ts`; accepted SQL proof below | Migration full-history proof and deploy passed; final API/worker reader and writer acceptance still gates release. |
-| Private-agent owner visibility | `private-agent-conversations.ts` proves current exact-team entitlement before omitting the legacy owner-membership relation; local installs use the local membership branch | `private-agent-conversation-db.test.ts` in `test:identity-readers-delivery` | Existing DB proof covers local mode; a provider-backed bound-owner home-open regression remains part of final acceptance. |
+| Private-agent owner visibility | `private-agent-conversations.ts` proves current exact-team entitlement before omitting the legacy owner-membership relation; local installs use the local membership branch | Local and bound home tests pass within `test:private-resource-authority`, 133/133 at `86809d826c08478a2a337d0a7c9d80e842fe794a`, zero skips | The bound provider fixture proves owner-home access with zero copied memberships and refuses other principals and organization standing. Child-list/read-model and final combined CI acceptance remain separate. |
 | Private-agent child visibility and paused count | `agent-read-model.ts` proves current exact-team entitlement before showing owned children; `private-agent-lifecycle.ts` counts the product-owned paused-trigger reason rather than owner membership rows | `agent-read-tenancy.test.ts`, `private-agent-lifecycle.test.ts` | Provider-backed bound child visibility remains pending; UOA revocation-to-trigger pause delivery is not implemented by this reader cutover. |
 | Sign-in, refresh, recovery and local membership writers | `ensureTeamMemberships` writes OrganizationMember/ProjectMember/TeamMember only for unbound orgs; bound principals retain only stable OrganizationPrincipal plus product-owned channel joins. Local user creation, local team-member management and role/deactivation routes refuse bound tenants. `projectUoaRoles` returns bound claims without projection; revocation reconciliation retains standing-policy revocation effects. | `team-context-existing-user.test.ts`, `auth-login-team-recovery-fence.test.ts`, `uoa-roles.test.ts`, `uoa-membership-revocation-postgres.test.ts` | Run exact bound login/refresh/recovery writer gates against the final integration; final DB projection contraction and constraints remain with its later owner. |
 | Ticket, alert and source person names | `organizationPersonNames` joins live names through `OrganizationPrincipal` | `ticket-person-names.test.ts` | A missing current UOA identity or unavailable provider fails closed; API acceptance is pending. |
@@ -352,7 +352,7 @@ Bound customer-import/HubSpot fixtures now use stable principals and product
 grants with canonical current UOA transport. HubSpot settings read the current
 team label, propagate its nullable shared contract and distinguish 403/503 from
 unknown 500 errors. The provider gate at `f8b158d0a17c44d854cd19b50a38002193c5a7cc`
-passed 164/166 with zero skips (normal Turbo 35/36); its two DeepCRM read/notification failures remain explicitly open in the
+passed 164/166 with zero skips (normal Turbo 35/36); its two historical DeepCRM read/notification failures are classified in the
 [classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
 These focused proofs do not close all A01/A05 callers or combined CI.
 The final1500 migration purges legacy bound projections and prevents recreation.
@@ -364,11 +364,33 @@ continue to hold release.
 Root 71 also includes request-contract source 2e1, independently verified at
 58/58 with zero skips and normal Turbo 73/73. This supersedes the old root93
 53/56 failure. Root accepted current label readers 2/2, voice 41/41 and
-knowledge 238/238 at their separately recorded revisions. Selected-team
-admission remains red at c7f (107/113, usage 5/5, whole Turbo 36/37); the
-shared-channel case in authority's 80/81 transport run also awaits the combined
-Domains correction. Actual newsletter/contact/Meta callers, the PA owner
-typed fixture and combined CI remain pending. The
-[architecture register](../reviews/2026-10-16-api-architecture-review.md#root-71-accepted-gates-and-remaining-api-boundaries)
+knowledge 238/238 at their separately recorded revisions. Root subsequently
+accepted selected-team admission 113/113 at d04, superseding c7f's six failures;
+newsletter/contact callers 166/166 at 476; and the PA owner fixture's semantic
+probe with zero diagnostics at d966. Their exact scopes and hashes are in the
+[architecture register](../reviews/2026-10-16-api-architecture-review.md#root-deed-acceptance-boundary), which
 records exact source/log/hash boundaries. These results do not change the
 accepted SQL97 cutover order or authorize a production migration.
+
+DeepCRM's af0 source, integrated in deed, now passes canonical recipient
+transport into announcement delivery and reads current team names for both
+agent-tools and tool-groups. Their shared names are nullable. The previous f8
+164/166 run remains historical evidence; it is not a current failure claim.
+The admin uses its existing unavailable-name translation while retaining stable
+team sections and controls. The current provider gate passes 166/166 at `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`,
+with zero skips and normal Turbo 36/36; schemas pass 663/663 and API/admin/client-core
+typecheck passes 40/40. The current selected-team browser journey passes desktop/390px at
+`a4a59480dc5710ac5098eb4e805a16802b1b3986`. The separate private-resource gate
+passes 133/133 at `86809d826c08478a2a337d0a7c9d80e842fe794a`, zero failures,
+cancellations or skips, with normal Turbo 36/36. It covers the actual bound
+private-home and pairing readers as well as local owner/privacy and lifecycle
+fixtures. Normal API build/typecheck passes 72/72; sixteen changed API fixture
+roots have zero compiler diagnostics with actual ambient declarations. The
+local-only tool-picker rendering suite passes 17/17 without its earlier
+document-lifetime exception. Historical red logs remain preserved and classified
+in the register; neither their assertions nor timing thresholds were relaxed.
+Pairing claim admission in `packages/executor-manage/src/executor-code-pairing.ts`
+still needs canonical receipt consumption after its locks and an epoch-revocation
+race proof; the API adapter's current membership checks do not close that writer
+criterion. Exact commands, logs and hashes are in the
+[acceptance register](../reviews/2026-10-16-api-architecture-review.md#executor-and-private-resource-acceptance).

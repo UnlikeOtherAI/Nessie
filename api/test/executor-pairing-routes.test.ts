@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, canonicalExecutorPayload, type AuthorizedActionContext } from '@nessie/schemas'
 import { rateLimitKeyHash } from '@nessie/db'
 import { registerExecutorPairingCodeRoutes } from '../src/routes/executor-pairing-codes.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { canonicalizeIpIdentity } from '../src/services/rate-limit-identity.js'
 
@@ -91,8 +92,9 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const teamId = randomUUID()
   const claimant = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = appFor(prisma, claimant)
@@ -112,7 +114,7 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     })
     const claim = await app.inject({
       method: 'POST', url: '/api/executor-pairing/claim', remoteAddress: sourceAddress(), payload: {
-        code, fingerprint, label: 'Route laptop', scope: { kind: 'private', organizationId }, teamId: null,
+        code, fingerprint, label: 'Route laptop', scope: { kind: 'private', organizationId }, teamId,
       },
     })
     const pollPayload = { pairingId, timestamp: new Date().toISOString() }
@@ -127,6 +129,10 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     await prisma.organization.create({ data: { id: organizationId, name: 'Route pairing organisation' } })
     await prisma.user.create({ data: { id: userId, displayName: 'Route claimant', email: `${userId}@example.test` } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
+    await seedLocalOrganizationPrincipals(prisma, organizationId, [userId])
+    const project = await prisma.project.create({ data: { organizationId, name: 'Local team anchor' } })
+    await prisma.team.create({ data: { id: teamId, projectId: project.id, name: 'Local team' } })
+    await prisma.teamMember.create({ data: { teamId, userId, role: 'member' } })
 
     const accepted = await pair()
     assert.equal(accepted.preview.statusCode, 200, accepted.preview.body)
@@ -157,8 +163,8 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     await prisma.rateLimitBucket.deleteMany({ where: {
       keyHash: rateLimitKeyHash('executor.pairing.lookup', `account:${userId}`),
     } })
-    await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.$disconnect()
   }
 })

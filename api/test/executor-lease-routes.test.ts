@@ -71,6 +71,9 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   ] })
   const project = await prisma.project.create({ data: { name: 'p', organizationId } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [holderId, memberId, adminId].map(userId => ({
+    teamId: team.id, userId, role: 'member' as const,
+  })) })
   const channel = await prisma.channel.create({ data: {
     label: 'launch-room', slug: `launch-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     visibility: 'private',
@@ -106,7 +109,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
     actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
-  let current = holderId
+  let current: string = holderId
   const published: Published[] = []
   const app = Fastify()
   registerExecutorRoutes(app, {
@@ -233,7 +236,9 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
       (await world.app.inject({ method: 'POST', url: `/api/executor-leases/${randomUUID()}/end` })).statusCode,
       404,
     )
-    assert.equal((await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })).endedAt, null)
+    assert.equal((await world.prisma.executorConversationLease.findUniqueOrThrow({
+      where: { id: leaseId },
+    })).endedAt, null)
 
     const noticesBefore = leaseNotices(world).length
     world.as(world.holderId)

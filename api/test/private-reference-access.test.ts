@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
 
 import {
@@ -49,15 +50,15 @@ type Seed = {
   sharedAgentId: string
   sharedRunId: string
   sharedThreadId: string
-  teamId: string
   toolId: string
 }
 
-const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext => ({
+const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext =>
+  AuthorizedActionContextSchema.parse({
   actionContext: { requestId: randomUUID() },
   actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
   tenant: { organizationId, ...(teamId ? { teamId } : {}) },
-}) as AuthorizedActionContext
+})
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const suffix = randomUUID().slice(0, 8)
@@ -73,6 +74,10 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.organizationMember.createMany({
     data: [owner, outsider].map((user) => ({ organizationId: org.id, role: 'owner', userId: user.id })),
   })
+  await seedLocalOrganizationPrincipals(prisma, org.id, [owner.id, outsider.id])
+  await prisma.teamMember.createMany({ data: [owner, outsider].map(user => ({
+    teamId: team.id, userId: user.id, role: 'member' as const,
+  })) })
   const [privateChannel, sharedChannel] = await Promise.all([
     prisma.channel.create({
       data: {
@@ -114,7 +119,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     orgId: org.id, teamId: team.id, outsider: outsider.id, owner: owner.id, privateAgentId: privateAgent.id,
     privateRunId: privateRun.id, privateThreadId: privateThread.id, sharedAgentId: sharedAgent.id,
-    sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, teamId: team.id, toolId: tool.id,
+    sharedRunId: sharedRun.id, sharedThreadId: sharedThread.id, toolId: tool.id,
   }
 }
 
@@ -152,9 +157,15 @@ dbTest('tool grants and policy mutations refuse another owner private agent but 
       actorUserId: s.outsider, actorTeamId: s.teamId, agentId: s.sharedAgentId, organizationId: s.orgId,
       toolRegistryEntryId: s.toolId,
     })
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, { teamId: s.teamId, userId: s.outsider }), false)
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, { teamId: s.teamId, userId: s.owner }), true)
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, sharedGrant.id, { teamId: s.teamId, userId: s.outsider }), true)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, {
+      teamId: s.teamId, userId: s.outsider,
+    }), false)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, {
+      teamId: s.teamId, userId: s.owner,
+    }), true)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, sharedGrant.id, {
+      teamId: s.teamId, userId: s.outsider,
+    }), true)
 
     await assert.rejects(
       () => setAgentToolPolicyKeys(prisma, {
@@ -192,10 +203,14 @@ dbTest('status rules reject another owner private agent and allow owner and shar
     const ownerStatus = await createUserStatus(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, {
       agentEnabled: true, label: 'Owner away',
     })
-    const ownerRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, ownerStatus.id, {
+    const ownerRule = await createUserStatusRule(prisma, {
+      organizationId: s.orgId, teamId: s.teamId, userId: s.owner,
+    }, ownerStatus.id, {
       ...rule, agentId: s.privateAgentId,
     })
-    const sharedRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, status.id, {
+    const sharedRule = await createUserStatusRule(prisma, {
+      organizationId: s.orgId, teamId: s.teamId, userId: s.outsider,
+    }, status.id, {
       ...rule, agentId: s.sharedAgentId,
     })
     assert.equal(ownerRule.rules[0]?.agentId, s.privateAgentId)
@@ -213,7 +228,7 @@ dbTest('capability scopes deny private agent, run, and thread; lists and drops e
       [{ threadId: s.privateThreadId, toolIds: [] }, CAPABILITY_ERROR_CODES.THREAD_NOT_FOUND],
     ] as const) {
       await assert.rejects(
-        () => createTemporaryContextSession(prisma, outsider, input),
+        () => createTemporaryContextSession(prisma, outsider, { ...input, toolIds: [...input.toolIds] }),
         (error: unknown) => error instanceof CapabilityError && error.code === code,
       )
     }
