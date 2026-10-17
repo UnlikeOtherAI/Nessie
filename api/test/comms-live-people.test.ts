@@ -4,6 +4,7 @@ import test from 'node:test'
 import { UoaRosterUnavailableError, type LiveTeamPersonWithName } from '@nessie/team-admin'
 
 import { loadCommsTeamPeople } from '../src/services/comms/live-people.js'
+import { loadContactLinkerNames } from '../src/services/comms/contacts/read.js'
 import { actor, withFixture } from './comms-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -36,10 +37,20 @@ databaseTest('Clients human labels use the current exact-team roster and propaga
     assert.equal(people.get('another-team')?.has(fixture.outsiderId), false,
       'one team cannot lend its live label to another team')
 
+    const linkerNames = await loadContactLinkerNames({ prisma: fixture.prisma,
+      readTeamPeople: async (_prisma, input) => {
+        assert.deepEqual(input, {
+          organizationId: fixture.organizationId, teamId: fixture.teamId,
+          userId: fixture.memberId, uoaIdentity: identity,
+        })
+        return [person]
+      } }, currentActor, fixture.teamId)
+    assert.equal(linkerNames.get(fixture.outsiderId), 'Current UOA name')
+
     await assert.rejects(
-      loadCommsTeamPeople(fixture.prisma, currentActor, [fixture.teamId], async () => {
+      loadContactLinkerNames({ prisma: fixture.prisma, readTeamPeople: async () => {
         throw new UoaRosterUnavailableError('The current roster is unavailable')
-      }),
+      } }, currentActor, fixture.teamId),
       UoaRosterUnavailableError,
     )
   })

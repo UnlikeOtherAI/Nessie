@@ -128,7 +128,9 @@ current bytes and the team's logo are copied to a `NewsletterAsset`
 (`fileService.copy`), and the email names that copy's public address — so a
 sent email keeps showing what was sent, and a mail app needs no session. A
 logo that is not a raster image is left out and the team's name is written
-instead.
+instead. For a bound team that name is read from UOA for the selected
+external team id at send admission; `Team.name` is only used by a genuinely
+unbound local installation.
 
 Naming the folder is what lets its pictures be shown to the world, so the
 person naming it must be able to open it, and it must be a folder of the
@@ -229,8 +231,11 @@ that shows it.
   first job as `newsletter-send:<campaign>`; the sender names every later one
   `newsletter-send:<campaign>:<minute>` (`enqueueNewsletterSend`), and a
   revival `newsletter-send:<campaign>:revive:<ten minutes>`.
-- **A test goes to the person asking**, at their own address, with no
-  counting and footer links that lead nowhere. It is not a recipient.
+- **A test goes to the person asking**, at their own address from the current
+  exact-team people authority (UOA for bound teams; local profile only in a
+  no-IdP install), with no counting and footer links that lead nowhere. A UOA
+  outage or identity refusal never falls back to a stored email. It is not a
+  recipient.
 - **Every message carries its way out**: `List-Unsubscribe` (the one-click
   address and a `mailto:` of the sender) and `List-Unsubscribe-Post`.
 

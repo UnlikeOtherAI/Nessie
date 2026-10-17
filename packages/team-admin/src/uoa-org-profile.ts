@@ -30,6 +30,27 @@ export const readUoaOrganizationName = async (
   return name
 }
 
+/** Read a team's current hierarchy label from UOA; the local name is never a bound fallback. */
+export const readUoaTeamName = async (
+  team: UoaRosterTeam,
+  deps: UoaRosterDeps = {},
+): Promise<string | null> => {
+  const payload = await rosterRequest(
+    requireSettings(),
+    teamPath(team),
+    { method: 'GET' },
+    deps,
+  )
+  const record = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown>
+    : null
+  if (record?.id !== team.externalTeamId) {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid team profile.')
+  }
+  const name = typeof record.name === 'string' ? record.name.trim() : ''
+  return name.length > 0 ? name : null
+}
+
 /**
  * The organisation's own profile on UnlikeOtherAI's `/org/*` API.
  *

@@ -9,6 +9,8 @@ import type {
   CommsContactRecordLink,
   CommsContactSummary,
 } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { loadCommsTeamPeople } from '../live-people.js'
 
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
 import { commsCustomerPictureUrl } from '../overview.js'
@@ -24,7 +26,21 @@ import type { ContactServiceDeps } from './deps.js'
  * intact and never widens what the viewer may see.
  */
 
-export type ContactReadDeps = { prisma: PrismaClient; records: ContactRecordReader }
+export type ContactReadDeps = {
+  prisma: PrismaClient
+  records: ContactRecordReader
+  readTeamPeople?: typeof listLiveTeamPeopleWithNames
+}
+
+export const loadContactLinkerNames = async (
+  deps: Pick<ContactReadDeps, 'prisma' | 'readTeamPeople'>,
+  actor: AuthorizedActionContext,
+  teamId: string,
+): Promise<Map<string, string | null>> => {
+  const people = await loadCommsTeamPeople(deps.prisma, actor, [teamId], deps.readTeamPeople)
+  return new Map([...(people.get(teamId) ?? [])]
+    .map(([userId, person]) => [userId, person.displayName] as const))
+}
 
 type LinkedRecord = { link: LinkRow; authority: CommsCrmAuthority; read: ContactRecordRead }
 
@@ -228,10 +244,8 @@ export const loadContactSummaries = async (
   const openCounts = new Map(await Promise.all(ids.map(async (id) => [id, await deps.prisma.commsConversation.count({
     where: commsConversationWhere(scope, { state: 'open', contact: id }),
   })] as const)))
-  const linkerIds = [...records.values()].flatMap(({ link }) => link.linkedByUserId ? [link.linkedByUserId] : [])
-  const users = new Map((linkerIds.length === 0 ? [] : await deps.prisma.user.findMany({
-    where: { id: { in: [...new Set(linkerIds)] } }, select: { id: true, displayName: true },
-  })).map((user) => [user.id, user.displayName]))
+  const peopleByTeam = new Map(await Promise.all([...new Set(contacts.map((contact) => contact.teamId))]
+    .map(async (teamId) => [teamId, await loadContactLinkerNames(deps, actor, teamId)] as const)))
   const summaries = new Map<string, CommsContactSummary>()
   for (const contact of contacts) {
     const rows = (identities.get(contact.id) ?? []).sort(newestFirst)
@@ -250,7 +264,9 @@ export const loadContactSummaries = async (
         provider: row.provider, senderKey: row.senderKey, handle: row.handle, endpoints: identityEndpoints(row),
       })),
       identityCount: rows.length,
-      recordLink: linked ? contactRecordLinkView(linked, users) : null,
+      recordLink: linked
+        ? contactRecordLinkView(linked, peopleByTeam.get(contact.teamId) ?? new Map<string, string | null>())
+        : null,
       lifecycle: record?.lifecycle ?? null,
       email: record?.emails[0] ?? rows.find((row) => row.provider === 'email')?.senderKey ?? null,
       phone: record?.phones[0] ?? rows.find((row) => row.provider === 'whatsapp')?.senderKey ?? null,

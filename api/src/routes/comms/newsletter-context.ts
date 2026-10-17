@@ -1,5 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { NewsletterError, type NewsletterScope } from '@nessie/team-admin'
+import { sendUoaAuthorityError } from '../../lib/uoa-authority-errors.js'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
@@ -99,6 +100,7 @@ export const createNewsletterRouteContext = (
       if (error instanceof NewsletterError) {
         return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
       }
+      if (sendUoaAuthorityError(reply, error)) return reply
       if (sendCustomerProviderError(reply, error) || sendFileServiceError(reply, error)) return reply
       if (error instanceof UoaAvatarUnavailableError) {
         return sendApiError(reply, 502, 'UOA_AVATAR_UNAVAILABLE', 'The team logo could not be read; try again')

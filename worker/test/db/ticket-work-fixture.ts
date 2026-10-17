@@ -154,7 +154,14 @@ export type TicketWorkSeed = Awaited<ReturnType<typeof seedTicketWork>>
 
 const grantMachineAccess = async (
   prisma: PrismaClient,
-  input: { agentId: string; authorUserId: string; organizationId: string; projectId: string; teamId: string; triggerId: string },
+  input: {
+    agentId: string
+    authorUserId: string
+    organizationId: string
+    projectId: string
+    teamId: string
+    triggerId: string
+  },
 ): Promise<string> => {
   const executor = await prisma.executor.create({
     data: {
