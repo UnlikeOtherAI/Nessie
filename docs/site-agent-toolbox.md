@@ -78,6 +78,9 @@ phone widths. Its API is stubbed and it does not prove a live billing or
 customer-site connection. Run `node admin/e2e/site-agents/capture.mjs` with
 `SITE_AGENTS_SCREENSHOTS` pointing outside the worktree and the worktree's
 resolved dev ports available.
+The public page render check is `node web/e2e/site-agents/capture.mjs`, with
+`SITE_AGENTS_WEB_SCREENSHOTS` outside the worktree and the web dev server
+running at `SITE_AGENTS_WEB_URL` (default `http://127.0.0.1:5173/site-agents`).
 
 Do not represent the draft path as a working site connection or begin billing
 until the above contracts and their independent tests pass.
