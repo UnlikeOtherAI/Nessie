@@ -10,7 +10,12 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 
 // Scripted model decisions exercise the real queue, tools, approval proof and
 // durable returns. This is execution coverage, not a live-model quality claim.
-runDatabaseTest('one approved outcome team returns through the original chat after nested work', async () => {
+// This twelve-run durable queue journey crosses outcome planning, approval,
+// delegation, temporary work and two automatic returns. A measured run takes
+// longer than the suite's normal 180-second per-test limit; keep this budget
+// local so unrelated context tests retain the standard deadline.
+runDatabaseTest('one approved outcome team returns through the original chat after nested work',
+  { timeout: 480_000 }, async () => {
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { readContextView } = await import('../../src/run/execute/context-state-store.js')

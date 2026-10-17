@@ -121,7 +121,10 @@ One-on-one run cleanup followed by a fresh provider-backed Goal turn uses
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
-through Turbo with `DATABASE_URL` exported.
+through Turbo with `DATABASE_URL` exported. Its outcome-cooperation case has a
+local eight-minute deadline because it executes a twelve-run approval and
+delegation journey through the durable queue; other cases keep the normal
+three-minute limit.
 
 The public thread-message and attachment runtime schemas, inferred consumer
 types, nullable live-author labels, and API attachment mapper use
