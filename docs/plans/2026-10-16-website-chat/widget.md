@@ -101,7 +101,8 @@ opens scaling from the corner (0.96 → 1) and fading over 160 ms;
   replies within a few minutes" when people do; "Leave a message and we'll
   get back to you" when `availability` is `leave_message`.
 - **Body** scrolls. It begins with the `welcome` text as the responder's
-  first message. The visitor's messages sit right, on `accent`, white
+  first message. Consecutive message runs have a 12 px vertical gap. The
+  visitor's messages sit right, on `accent`, white
   text; the team's sit left on `#f1f3f7` (dark: `#232646`) with a 12 px
   name above the first of a run and a 24 px picture beside it. Times are
   11 px under a run, in the visitor's locale. A typing indicator is three
@@ -150,9 +151,15 @@ tied to their fields with `aria-describedby`.
 The widget's own words live in `src/words.ts`, one table per language
 (`en-GB` source, `en-US`, `cs`, `de`, `fr`, `it`, `es`), chosen by
 `appearance.language`, or by `navigator.languages` when `auto`, falling
-back to `en-GB`. The team's own words — label, title, welcome, consent —
-come from the config and are never translated. A test asserts every key
-exists in every language.
+back to `en-GB`. The team's own words — label, title and consent — come from
+the config and are never translated. The authored welcome stays unchanged in
+admin; when the selected team's translation policy is enabled, the server
+returns its cached translation for the visitor's primary browser locale.
+Buttons and hints still follow the widget's own UI-language setting. A test
+asserts every key exists in every language. The headless browser shot fixture
+also mounts the widget through `createApiTransport` with `fr-CA` first in
+`navigator.languages`, verifies the requested locale and translated welcome,
+and captures the 390 px and 1280 px layouts.
 
 ## Memory in the browser
 

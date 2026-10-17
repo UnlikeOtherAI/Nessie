@@ -45,6 +45,8 @@ export type WebsiteChatLanguage = z.infer<typeof WebsiteChatLanguageSchema>
 
 /** The one spelling a colour is stored in: lowercase `#rrggbb`. */
 export const WEBSITE_CHAT_HEX = /^#[0-9a-f]{6}$/
+export const WEBSITE_CHAT_DEFAULT_WELCOME =
+  'Hi! Ask us anything. A person or our assistant will answer right here.'
 
 export const WebsiteChatAppearanceSchema = z.object({
   position: WebsiteChatPositionSchema.default('bottom-right'),
@@ -61,12 +63,18 @@ export const WebsiteChatAppearanceSchema = z.object({
   /** The panel's heading. */
   title: z.string().trim().min(1).max(60).default('Chat with us'),
   /** The first thing a visitor reads when the panel opens. */
-  welcome: z.string().trim().max(300).default('Hi! Ask us anything. A person or our assistant will answer right here.'),
+  welcome: z.string().trim().max(300).default(WEBSITE_CHAT_DEFAULT_WELCOME),
   /** "Powered by Nessie" under the composer. */
   poweredBy: z.boolean().default(true),
   language: WebsiteChatLanguageSchema.default('auto'),
 }).strict()
 export type WebsiteChatAppearance = z.infer<typeof WebsiteChatAppearanceSchema>
+
+/** Public copy may expand in translation; stored/admin-authored copy stays capped at 300 characters. */
+export const WebsiteChatPublicAppearanceSchema = WebsiteChatAppearanceSchema.extend({
+  welcome: z.string().trim().max(12_000).default(WEBSITE_CHAT_DEFAULT_WELCOME),
+})
+export type WebsiteChatPublicAppearance = z.infer<typeof WebsiteChatPublicAppearanceSchema>
 
 /** Whether the visitor is asked for something before writing, and whether they may skip it. */
 export const WebsiteChatAskSchema = z.enum(['off', 'optional', 'required'])
@@ -121,6 +129,8 @@ export const WEBSITE_CHAT_FIXED_LIMITS = {
   messagesPerAddressPerMinute: 30,
   conversationsPerAddressPerHour: 20,
   openConversationsPerVisitor: 3,
+  welcomeTranslationsPerAddressPerHour: 5,
+  welcomeTranslationsPerWidgetPerHour: 40,
 } as const
 
 /** The longest reply a person or agent sends to a visitor, in characters. */
@@ -237,7 +247,7 @@ export type WebsiteChatAvailability = z.infer<typeof WebsiteChatAvailabilitySche
 /** What the script fetches once the page's origin is allowed. */
 export const WebsiteChatPublicConfigSchema = z.object({
   key: z.string().min(1),
-  appearance: WebsiteChatAppearanceSchema,
+  appearance: WebsiteChatPublicAppearanceSchema,
   intake: WebsiteChatIntakeSchema,
   responder: z.object({
     teamName: z.string(),

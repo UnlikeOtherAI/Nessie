@@ -25,7 +25,15 @@ where this chapter is silent, that standard is the rule.
   as — the creator; null stops the capture), `firstSeenAt`, `lastSeenAt`,
   `lastSeenOrigin`, `refusedOrigin`, `refusedAt`, `autoRepliesDay` +
   `autoRepliesCount` (the UTC-day budget, counted by `sendCommsWebReply`
-  under the endpoint lock), `revision`.
+  under the endpoint lock), `revision`, `welcomeRevision` and
+  `welcomePublisherUserId` (the manager who last changed the greeting; seeded
+  from the latest recorded welcome edit, then the recorded creator, for older
+  widgets).
+- `WebsiteChatWelcomeTranslation` stores a successful public greeting by
+  endpoint, welcome generation, exact source hash, canonical browser locale,
+  selected provider/model and policy revision. `WebsiteChatWelcomeTranslationClaim`
+  briefly coordinates a cold translation across API replicas; it expires
+  without database or provider work being held open.
 - `CommsWebsiteChatEvent` (`comms_website_chat_events`) — `bigserial` id,
   conversation, message, kind `message`. Every writer inserts while holding
   the conversation's row lock until commit, so within a conversation id
@@ -125,12 +133,40 @@ errors are the API's `{ error: { code, message, field? } }`.
 | Route | Body | Answer |
 | --- | --- | --- |
 | `OPTIONS /*` | — | `204` with `Access-Control-Allow-Methods: GET, POST`, `Access-Control-Allow-Headers: Authorization, Content-Type`, `Access-Control-Max-Age: 600`, for an admitted page; a refused one gets the `403` above |
-| `GET /config` | — | `WebsiteChatPublicConfigSchema`: appearance and intake; `responder.teamName`; `responder.agent` = the channel's agent in `auto` (not deleted, its grantor still a manager of the channel) while `limits.autoRepliesPaused` is false, as `{ name, avatarUrl: null }` — no avatar address, id or person leaves the team; `availability` is `live` when that agent exists or when anybody with a grant on the channel has a presence heartbeat in this organisation from the last 10 minutes (`UserPresence.lastSeenAt`), else `leave_message`. Stamps `lastSeenAt/Origin` at most once a minute. The first allowed load ever, in one transaction claimed by `firstSeenAt IS NULL`, sets `firstSeenAt`, the endpoint's `senderActivatedAt` (the wire's `activatedAt`: the moment the website chat becomes a Clients channel for the Inbox menu and the setup guide) and one `website_chat_installed` activity with `{ origin }`. Nobody pressed anything, so that activity names no actor: the platform observed the code load, which is what null actor columns mean |
+| `GET /config?language=<browser-primary>` | — | `WebsiteChatPublicConfigSchema`: appearance and intake; when `language` is a valid BCP 47 locale and the team's explicit translation policy is enabled, `appearance.welcome` is translated for that primary locale. The widget sends `navigator.languages[0]`, falling back to `navigator.language`; it does not substitute a secondary supported UI locale. Buttons and hints still use the widget's own UI-language setting. Disabled or unavailable translation leaves the authored greeting in place. The route also returns `responder.teamName`; `responder.agent` = the channel's agent in `auto` (not deleted, its grantor still a manager of the channel) while `limits.autoRepliesPaused` is false, as `{ name, avatarUrl: null }` — no avatar address, id or person leaves the team; `availability` is `live` when that agent exists or when anybody with a grant on the channel has a presence heartbeat in this organisation from the last 10 minutes (`UserPresence.lastSeenAt`), else `leave_message`. Stamps `lastSeenAt/Origin` at most once a minute. The first allowed load ever, in one transaction claimed by `firstSeenAt IS NULL`, sets `firstSeenAt`, the endpoint's `senderActivatedAt` (the wire's `activatedAt`: the moment the website chat becomes a Clients channel for the Inbox menu and the setup guide) and one `website_chat_installed` activity with `{ origin }`. Nobody pressed anything, so that activity names no actor: the platform observed the code load, which is what null actor columns mean |
 | `POST /conversations` | `WebsiteChatStartInputSchema` (strict) | `201` `WebsiteChatConversationSchema` with a fresh `visitorToken` and `cursor` |
 | `GET /conversations/:id` | bearer | `WebsiteChatConversationSchema`: the conversation's newest 200 messages the visitor may read, its `state`, `handling` and `cursor`; `visitorToken` echoes the bearer |
 | `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` (strict) | `201` `WebsiteChatMessageSchema`; a repeated `clientId` answers `200` with the stored message |
 | `GET /conversations/:id/events?after=<cursor>&wait=<ms>` | bearer | `{ events, cursor }` |
 | `GET /api/widget/v1/chat.js` (no key; under `/api` because only that prefix is certain to reach the API through the host's edge) | — | the built loader, `Cache-Control: public, max-age=3600`, `ETag` of the build |
+
+**Welcome translation.** The admin stores only the authored source greeting
+(still limited to 300 characters). A public config request asks for the
+browser's primary locale; valid locales are canonicalized, including regional
+tags, and unrelated Unicode extensions are removed for cache identity. Any
+provider-supported BCP 47 target is allowed, not just the seven widget chrome
+languages. Translation uses only the selected team's enabled provider/model
+and its current Ledger attribution. A disabled, incomplete or unavailable
+policy, invalid locale, blank greeting, refused origin or failed model response
+serves the authored greeting. A publisher who is no longer authorized cannot
+authorize a new cold translation; existing public cache entries remain usable
+while the current widget, origin, source generation and policy remain valid.
+
+The durable success cache is shared across visitors and replicas. Its key
+contains the widget, monotonically increasing welcome revision, SHA-256 of the
+exact source, canonical target locale, provider, model and policy revision.
+Changing the welcome increments its revision and clears both cache and active
+claims in the same write transaction; editing colour or another appearance
+setting keeps the cached translation. The source greeting itself is never
+rewritten, and a failed call is never cached. Short-lived database claims
+deduplicate cold misses without holding a lock during model I/O; the winner
+rechecks the current widget key, allowed origin, source generation and
+enabled translation policy before serving a cache hit. A cold winner also
+checks the recorded publisher's current manager grant and live team entitlement
+before spending and again before publishing; cached public copy does not
+depend on that publisher remaining on the team or UOA being reachable.
+Cold misses are limited to five per client address per hour and forty per
+widget per hour, independent of the caller-controlled `Origin` header.
 
 **Starting.** The body is held to the widget's intake
 (`start-input.ts`, the same rules as the widget's `validateIntake`): a field
@@ -495,6 +531,16 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   refused-origin stamp, config with nothing private and `leave_message` from
   presence, the first load activating the channel once, what a first message
   writes and queues, the form rules and the 16 KB bound, token binding.
+- `api/test/website-chat-welcome-translation-db.test.ts` (Postgres): primary
+  regional locale canonicalization, first miss and cross-request cache hit,
+  unrelated appearance edits, A→B→A invalidation, blank and invalid locale,
+  disabled policy, refused origin, failed-call retry, cached copy surviving
+  manager revocation while a new welcome generation remains unable to spend,
+  a stored UOA publisher whose active team differs from the widget team, and a
+  replica publishing just before claim acquisition without a duplicate call.
+- `api/test/website-chat-welcome-translation-races-db.test.ts` (Postgres):
+  concurrent misses across Prisma instances make one model call, expired claims
+  recover, and a source edit during a held model call prevents stale publication.
 - `api/test/website-chat-messages-db.test.ts`: a repeated client id, a
   retired token, finished conversations, the three-open bound, both rate
   limits with `Retry-After`.

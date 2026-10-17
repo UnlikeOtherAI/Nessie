@@ -86,6 +86,7 @@ export const WIDGET_STYLES = `
 
 .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column;
   gap: 12px; }
+.timeline { display: flex; flex-direction: column; gap: 12px; }
 .run { display: flex; flex-direction: column; max-width: 85%; }
 .run.visitor { align-self: flex-end; }
 .row { display: flex; gap: 8px; align-items: flex-end; }

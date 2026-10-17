@@ -2,8 +2,9 @@ import type { WebsiteChatLanguage } from '@nessie/schemas'
 
 /*
  * The widget's own words, one table per language. The team's words — the
- * label, the title, the welcome, the consent sentence — come from the config
- * and are never translated. `en-GB` is the source; the test in
+ * label, the title and the consent sentence — come from the config. The
+ * welcome may arrive translated to the visitor's primary browser language.
+ * `en-GB` is the source; the test in
  * test/words.test.ts holds every language to the same keys and refuses a
  * sentence copied between two languages.
  */

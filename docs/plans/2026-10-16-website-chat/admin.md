@@ -80,11 +80,14 @@ Rows in one `SettingsGroup`:
   shows **Button text** (`Chat with us`) under it.
 - **Size** — `TabBar` Small · Medium · Large.
 - **Panel heading** — the heading at the top of the chat panel.
-- **Welcome message** — a textarea, "The first thing a visitor reads."
+- **Welcome message** — a textarea, "The first thing a visitor reads," with
+  **Team AI translation** opening the team's translation settings. The authored
+  text stays here; when that setting is enabled, visitors receive its cached
+  translation for their browser's primary language.
 - **More options** (`Disclosure`): **Appearance** Auto · Light · Dark;
   **Language** Follow the visitor's browser · seven languages ("The
-  widget's own words — buttons and hints. Your title and welcome are
-  never translated."); **Distance from the corner** (8–64 px);
+  widget's own words — buttons and hints. The welcome follows the team's
+  translation setting."); **Distance from the corner** (8–64 px);
   **"Powered by Nessie"** switch.
 
 ### Step 2 — Before they write

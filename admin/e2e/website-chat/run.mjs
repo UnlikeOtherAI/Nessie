@@ -22,6 +22,14 @@ const VIEWPORTS = {
 }
 
 const assert = (value, message) => { if (!value) throw new Error(message) }
+const waitFor = async (check, message) => {
+  const deadline = Date.now() + 5_000
+  while (Date.now() < deadline) {
+    if (check()) return
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+  assert(check(), message)
+}
 
 const createHarness = async (browser, { height, viewport, width }) => {
   const fixture = createWebsiteChatFixtures('first')
@@ -128,6 +136,50 @@ const walkFirstTime = async (h) => {
   await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
   const patched = fixture.posted('PATCH', webIds.endpoint)
   assert(patched.some((body) => body.appearance?.accent === '#ff2e8b'), `colour patch: ${JSON.stringify(patched)}`)
+  const welcome = 'Welcome to our support team.'
+  await page.getByRole('textbox', { name: 'Welcome message' }).fill(welcome)
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint)
+    .some((body) => body.appearance?.welcome === welcome), 'the welcome edit was persisted')
+  assert(fixture.posted('PATCH', webIds.endpoint).some((body) => body.appearance?.welcome === welcome),
+    'the authored welcome is saved without replacing it with a translation')
+  const preview = page.getByTestId('website-chat-preview')
+  if (await preview.isVisible()) {
+    const firstScreen = preview.getByRole('radio', { name: 'First screen' })
+    await firstScreen.click()
+    await page.waitForFunction(() => {
+      const preview = document.querySelector('[data-testid="website-chat-preview"]')
+      return preview?.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.includes('First screen')
+    })
+    await preview.getByText(welcome, { exact: true }).waitFor()
+    await preview.getByRole('radio', { name: 'Conversation' }).click()
+    await preview.getByText(welcome, { exact: true }).waitFor({ state: 'visible' })
+  } else {
+    await headerAction(page, 'Preview')
+    const sheet = page.getByRole('dialog', { name: 'Preview' })
+    const sheetPreview = sheet.getByTestId('website-chat-preview')
+    await sheetPreview.getByRole('radio', { name: 'First screen' }).click()
+    await sheetPreview.getByText(welcome, { exact: true }).waitFor()
+    await h.shot('page', 'welcome-preview-phone', { fullPage: false })
+    await sheetPreview.getByRole('radio', { name: 'Conversation' }).click()
+    await sheetPreview.getByText(welcome, { exact: true }).waitFor({ state: 'visible' })
+    await h.shot('page', 'welcome-conversation-preview-phone', { fullPage: false })
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+  }
+  await page.getByRole('button', { name: 'Team AI translation', exact: true }).scrollIntoViewIfNeeded()
+  await page.getByRole('textbox', { name: 'Welcome message' }).evaluate((element) => {
+    element.scrollIntoView({ block: 'center', inline: 'nearest' })
+  })
+  await h.shot('page', 'welcome-edited')
+  await page.getByRole('button', { name: 'Team AI translation', exact: true }).click()
+  await page.getByRole('heading', { name: 'Languages & translation', exact: true }).waitFor()
+  await page.getByRole('switch', { name: 'AI translation for this team', exact: true }).waitFor()
+  await h.shot('page', 'welcome-translation-settings')
+  await page.goBack()
+  const welcomeEditor = page.getByRole('textbox', { name: 'Welcome message' })
+  await welcomeEditor.waitFor()
+  assert(await welcomeEditor.inputValue() === welcome,
+    'opening team translation settings preserves the authored welcome')
   await page.getByRole('radio', { name: 'With text' }).click()
   await page.getByRole('radio', { name: 'Sparkle' }).click()
   await h.shot('page', 'first-restyled')
