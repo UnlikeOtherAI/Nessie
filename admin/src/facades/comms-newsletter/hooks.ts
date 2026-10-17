@@ -151,8 +151,8 @@ export const useUpdateNewsletterSubscriberAlerts = () => {
   const client = useQueryClient()
   return useMutation({
     scope: { id: 'newsletter-subscriber-alert-preference' },
-    mutationFn: async (value: NewsletterSubscriberAlertPreferenceUpdate) => NewsletterSubscriberAlertPreferenceSchema.parse(
-      await api.patch(`${ROOT}/subscriber-alerts`, value)),
+    mutationFn: async (value: NewsletterSubscriberAlertPreferenceUpdate) =>
+      NewsletterSubscriberAlertPreferenceSchema.parse(await api.patch(`${ROOT}/subscriber-alerts`, value)),
     onError: () => undefined,
     onSuccess: (value) => client.setQueryData(commsNewsletterKeys.subscriberAlerts(), value),
   })
