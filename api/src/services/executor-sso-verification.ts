@@ -37,9 +37,10 @@ export const executorSsoVerification = async (
         ...(verification ?? { description: `Approve machine access changes for ${machine?.label ?? 'your machine'}` }),
       },
     }, {
-      subjectAssertion: createUoaSubjectAssertion(settings, {
+      subjectAssertion: await createUoaSubjectAssertion(settings, {
         organizationId: identity.organizationId, subject: identity.subject,
         teamId: identity.teamId, tokenVersion: identity.tokenVersion,
+        assuranceCredentialId: identity.assuranceCredentialId,
       }, `${settings.authBaseUrl}/org`),
     })
   if (!verification) return ExecutorVerificationChallengeSchema.parse(result)

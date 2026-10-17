@@ -30,7 +30,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
     throw new UoaTeamSwitchError(
       'TEAM_NOT_AVAILABLE',
       'UnlikeOtherAI did not confirm Nessie access in the target team.',
-      true,
+      false,
     )
   }
   if (
@@ -40,7 +40,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
     throw new UoaTeamSwitchError(
       'INTERACTION_REQUIRED',
       'UnlikeOtherAI requires an interactive sign-in for this team.',
-      true,
+      false,
     )
   }
   throw new UoaSessionRefreshError(
@@ -49,7 +49,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
   )
 }
 
-/** Confirm exact target entitlement before presenting the source credential. */
+/** Confirm product service access only with the exact verified target proof. */
 export const confirmUoaTeamSwitchAccess = async (
   input: {
     sourceIdentity: UoaSessionIdentity
@@ -66,6 +66,7 @@ export const confirmUoaTeamSwitchAccess = async (
       organizationId: input.target.organizationId,
       teamId: input.target.teamId,
       tokenVersion: input.sourceIdentity.tokenVersion,
+      assuranceCredentialId: input.sourceIdentity.assuranceCredentialId,
       userId: input.sourceIdentity.subject,
     })
   } catch (error) {

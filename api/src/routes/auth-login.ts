@@ -1,3 +1,4 @@
+import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance } from 'fastify'
 import { MeResponseSchema, UserPreferencesSchema, type UoaSessionIdentity, type UserPreferences } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -160,6 +161,7 @@ export const registerAuthLoginRoute = (
         })
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
+        if (uoaSession) await persistUoaExchangeAssurance(prisma, uoaSession, deps.encryptionKeyRing)
         let uoaLocale: UserPreferences['language']
         let localeWriteFailed = false
         if (provider.type === 'uoa' && !uoaSession) {
@@ -370,6 +372,7 @@ export const registerAuthLoginRoute = (
             subject: uoaIdentity.externalSubject,
             teamId: verifiedUoaTeam.teamId,
             tokenVersion: uoaIdentity.uoaTokenVersion,
+            assuranceCredentialId: uoaIdentity.assuranceCredentialId,
           }
         }
 

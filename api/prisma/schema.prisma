@@ -1596,6 +1596,7 @@ model UoaSessionCredential {
   organizationId         String               @map("organization_id")
   teamId                 String               @map("team_id")
   tokenVersion           Int                  @map("token_version")
+  assuranceCredentialId  String?              @map("assurance_credential_id") @db.Uuid
   configUrl              String               @map("config_url")
   refreshTokenHash       String               @unique @map("refresh_token_hash")
   refreshTokenCiphertext String               @map("refresh_token_ciphertext")
@@ -1612,6 +1613,31 @@ model UoaSessionCredential {
 
   @@index([userId])
   @@map("uoa_session_credentials")
+}
+
+/// Confidential UOA-issued assurance custody; no profile or membership authority.
+/// Immutable records keep queued work bound to its original proof across refreshes.
+model UoaAssuranceCredential {
+  id             String    @id @db.Uuid
+  assuranceId    String    @map("assurance_id")
+  clientDomain   String?   @map("client_domain")
+  connectionId   String?   @map("connection_id")
+  familyId       String?   @map("family_id") @db.Uuid
+  subject        String
+  organizationId String    @map("organization_id")
+  teamId         String    @map("team_id")
+  tokenVersion   Int       @map("token_version")
+  ciphertext     String
+  iv             String
+  authTag        String    @map("auth_tag")
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([familyId])
+  @@index([subject, organizationId])
+  @@index([expiresAt])
+  @@map("uoa_assurance_credentials")
 }
 
 /// One crash-recoverable team rescope request for a UOA refresh family.

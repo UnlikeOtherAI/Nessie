@@ -26,7 +26,7 @@ export const resolveSelectedTeamManagement = async (
     if (!team) throw new SelectedTeamManagementError('NOT_FOUND', 404)
     if (organization.externalOrgId) {
       await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId,
-        externalTeamId: team.externalTeamId! }, withUoaOrgRosterSubjectAssertion(
+        externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
         organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps))
       const context = await readUoaOrganizationRoleContext(organization.externalOrgId,
         actor.actionContext.uoaIdentity, rosterDeps)

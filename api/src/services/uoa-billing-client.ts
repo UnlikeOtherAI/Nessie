@@ -65,6 +65,7 @@ export type UoaBillingSubject = {
   teamId: string
   tokenVersion: number
   userId: string
+  assuranceCredentialId?: string
 }
 
 export type UoaBillingClientDeps = {
@@ -286,7 +287,7 @@ const requestBilling = async (
   }
   if (query) url.search = new URLSearchParams(query).toString()
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
-  const actor = signBillingActor(
+  const actor = await signBillingActor(
     settings,
     subject,
     `${settings.baseUrl}${path}`,
@@ -437,6 +438,7 @@ export const createUoaBillingClient = async (
     organizationId: team.sessionIdentity.organizationId,
     teamId: team.sessionIdentity.teamId,
     tokenVersion: team.sessionIdentity.tokenVersion,
+    assuranceCredentialId: team.sessionIdentity.assuranceCredentialId,
     userId: team.sessionIdentity.subject,
   }
   return clientForSubject(settings, subject, deps)

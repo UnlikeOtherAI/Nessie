@@ -117,7 +117,7 @@ export const registerPeopleRoutes = (
       const page = await listTeamMembers(
         target,
         { status, ...pageQuery(query) },
-        withUoaRosterSubjectAssertion(target, identity, rosterDeps),
+        await withUoaRosterSubjectAssertion(target, identity, rosterDeps),
       )
       return createApiResponse({
         items: await withLocalIds(page.items),
@@ -133,7 +133,7 @@ export const registerPeopleRoutes = (
     const page = await listOrganisationMembers(
       externalOrgId,
       { status, ...pageQuery(query) },
-      withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps),
+      await withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps),
     )
     const teamsBySubject = identity
       ? await memberships.membershipsBySubject({

@@ -1,3 +1,4 @@
+import { resolveUoaAssuranceReference } from '@nessie/runtime'
 import { sign as signBytes, type KeyObject } from 'node:crypto'
 import type { UoaBillingSubject } from './uoa-billing-client.js'
 
@@ -12,14 +13,15 @@ const BILLING_ACTOR_TTL_SECONDS = 45
 const encodeJson = (value: unknown): string =>
   Buffer.from(JSON.stringify(value)).toString('base64url')
 
-export const signBillingActor = (
+export const signBillingActor = async (
   settings: BillingActorSettings,
   subject: UoaBillingSubject,
   audience: string,
   nowSeconds: number,
   jti: string,
   nativeScope?: Readonly<Record<string, unknown>>,
-): string => {
+): Promise<string> => {
+  const assuranceRef = await resolveUoaAssuranceReference({ ...subject, subject: subject.userId })
   const header = encodeJson({
     alg: 'RS256',
     kid: settings.actorKeyId,
@@ -33,6 +35,7 @@ export const signBillingActor = (
     organisation_id: subject.organizationId,
     team_id: subject.teamId,
     tv: subject.tokenVersion,
+    ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
     iat: nowSeconds,
     exp: nowSeconds + BILLING_ACTOR_TTL_SECONDS,
     jti,

@@ -71,7 +71,7 @@ export const readPendingInvitations = async (
   identity: UoaSessionIdentity | undefined,
   rosterDeps: UoaRosterDeps,
 ): Promise<PendingInvitations> => {
-  const deps = withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps)
+  const deps = await withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps)
   let count = 0
   let awaitingApproval = 0
   let cursor: string | undefined

@@ -41,7 +41,7 @@ export const registerOrganizationOwnershipRoutes = (
         const orgId = organization.externalOrgId
         if (!await requireOrganizationAdministrator(actorContext, orgId, reply, rosterDeps)) return reply
         // The provider rechecks canonical ownership and ACTIVE standing inside its transaction.
-        await transferOrganisationOwnership(orgId, body.memberId, withUoaOrgRosterSubjectAssertion(
+        await transferOrganisationOwnership(orgId, body.memberId, await withUoaOrgRosterSubjectAssertion(
           orgId, actorContext.actionContext.uoaIdentity, rosterDeps,
         ))
         uoaIdentityDirectory.invalidateOrganization(orgId)

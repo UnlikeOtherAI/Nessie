@@ -1,3 +1,4 @@
+import { configureUoaAssuranceCustody } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -58,6 +59,7 @@ const prisma = getPrismaClient({
   connectionLimit: config.database.poolMax,
   log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
 })
+configureUoaAssuranceCustody(prisma, encryptionKeyRing)
 
 /**
  * The package entry, so a cross-package test reaches these through

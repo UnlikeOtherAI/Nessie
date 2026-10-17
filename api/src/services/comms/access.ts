@@ -69,7 +69,7 @@ export const listActiveUoaTeamMembers = async (
       status: 'ACTIVE',
       limit: 100,
       ...(cursor ? { cursor } : {}),
-    }, withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity))
+    }, await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity))
     members.push(...page.items)
     if (!page.meta.hasMore) break
     if (!page.meta.nextCursor || pageNumber === 19) {

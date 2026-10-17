@@ -26,24 +26,16 @@ test('a UOA login resolves the principal by subject even after an email change',
   assert.equal(state.users.length, 1)
 })
 
-test('a UOA login adopts a pre-subject email row exactly once', async () => {
-  const orgId = randomUUID()
-  const { client, state } = makeFake({ organizationId: orgId })
-
-  // A row created before subject keying (or by a generic OIDC login).
-  const legacy = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-eng')))
-  assert.ok(legacy)
+test('a UOA subject never adopts an existing unbound email principal', async () => {
+  const { client, state } = makeFake({ organizationId: randomUUID(), withDefaultTeam: true })
+  const user = { id: randomUUID(), email: 'legacy@x.com', uoaSub: null,
+    displayName: 'Legacy', avatarUrl: null }
+  state.users.push(user)
+  await assert.rejects(resolveUoaTeamContext(client,
+    identityFor(user.email, team('ws-eng'), 'new-uoa-subject')),
+  (error: Error) => error.name === 'UoaSubjectConflictError')
   assert.equal(state.users[0]?.uoaSub, null)
-
-  const adopted = await resolveUoaTeamContext(
-    client,
-    identityFor('a@x.com', team('ws-eng'), 'uoa-sub-adopted'),
-  )
-
-  assert.ok(adopted)
-  assert.equal(adopted!.userId, legacy!.userId)
   assert.equal(state.users.length, 1)
-  assert.equal(state.users[0]?.uoaSub, 'uoa-sub-adopted')
 })
 
 test('a UOA login for an email bound to a different subject fails closed', async () => {
@@ -131,3 +123,16 @@ test('team switch materialization refuses a user bound to a different subject', 
 
 // --- UOA is the authority for org/team roles (gap analysis, phase 4) ---------
 
+
+
+test('direct principal boundary refuses a UOA-bound organisation before any identity write', async () => {
+  const organizationId = randomUUID()
+  const { client, state } = makeFake({ organizationId, withDefaultTeam: true })
+  state.orgs[0]!.externalOrgId = 'uoa-bound-org'
+  const before = state.users.length
+  await assert.rejects(ensureTeamPrincipal(client, {
+    email: 'direct@x.com', organizationId, projectId: randomUUID(), teamId: randomUUID(),
+    channelId: null, claims: {}, teamRole: 'member',
+  }), (error: Error) => error.name === 'UoaSubjectConflictError')
+  assert.equal(state.users.length, before)
+})

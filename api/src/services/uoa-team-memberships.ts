@@ -89,7 +89,7 @@ export const createUoaTeamMembershipDirectory = (
     listTeamMembers(
       { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId },
       query,
-      withUoaRosterSubjectAssertion(
+      await withUoaRosterSubjectAssertion(
         { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId },
         input.identity,
         rosterDeps,

@@ -139,7 +139,7 @@ export const registerOrganizationMembersRoutes = (
       const result = await run(
         orgId,
         body as TBody,
-        withUoaOrgRosterSubjectAssertion(
+        await withUoaOrgRosterSubjectAssertion(
           orgId,
           actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -188,7 +188,7 @@ export const registerOrganizationMembersRoutes = (
       const result = await run(
         orgId,
         actorContext,
-        withUoaOrgRosterSubjectAssertion(orgId, actorContext.actionContext.uoaIdentity, rosterDeps),
+        await withUoaOrgRosterSubjectAssertion(orgId, actorContext.actionContext.uoaIdentity, rosterDeps),
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {

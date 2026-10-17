@@ -178,7 +178,7 @@ export const registerTeamMembersRoutes = (
         team,
         body as TBody,
         actorContext,
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -227,7 +227,7 @@ export const registerTeamMembersRoutes = (
       const result = await run(
         team,
         actorContext,
-        withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
+        await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {

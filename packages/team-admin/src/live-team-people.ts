@@ -36,8 +36,8 @@ export const listLiveTeamPeople = async (
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId ?? '' }
   const subjectDeps = team.organizationWide
-    ? withUoaOrgRosterSubjectAssertion(externalOrgId, input.uoaIdentity, deps)
-    : withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
+    ? await withUoaOrgRosterSubjectAssertion(externalOrgId, input.uoaIdentity, deps)
+    : await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
   const people: TeamMemberRecord[] = []
   const cursors = new Set<string>()
   let cursor: string | undefined
