@@ -44,6 +44,10 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+App-owned person display uses `test:enterprise-sso` on `@nessie/team-admin`;
+see [live person display](../standards/uoa-live-person-display.md). It checks
+exact-team hydration and cache isolation without copying UOA profile data.
+
 Enterprise SSO status, UOA management handoff and bounded organisation intent
 plumbing use `test:enterprise-sso` through Turbo on admin/client-core with
 `DATABASE_URL` exported. The local-only headless
