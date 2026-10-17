@@ -178,3 +178,12 @@ produce no unproven extra inbox GET. A demonstrated committed writer that alters
 the rich card but publishes only to the thread lane would justify a narrower
 followup; none is established by the current global-gap counterexample. No
 broad activity invalidation was added from this source question.
+
+`admin/test/thread-activity-event-coverage-ui.test.tsx` now prepares that separate
+local rendered control, using the actual shared global stream, actual thread
+stream and rich page hook. It asserts the local gap's thinking/document/history
+reads, no extra inbox/summary GET and a subsequent global frame proving that
+stream remains live. Delivered disclosure and delete events each clear the
+covered rich page through the existing reset, add no covered GET, and start
+one held owning read on reveal; only a fresh empty response completes it.
+This test is unexecuted source, separate from the unchanged queued rich-gap RED.
