@@ -14,6 +14,18 @@ logs remain under `PERF-07/resource-tranche-8d114c5e3e-attempt1*` on both hosts.
 The correction retains the existing assertion requiring a real admitted user.
 New focused-source and resource execution remain pending.
 
+The `5a74413ed0` normal retry passed its focused TSC and all 36 normal build
+prerequisites, then stopped before any measured cell: both lifetime controls
+failed while installing `node:test` method spies on Prisma proxy delegates.
+No fixture write or injected post-write fault started. The two failures, zero
+skips and coordinator refusal are retained in
+`resource-tranche-5a74413ed0-attempt4*` and its separate fixture-lifetime exit.
+The correction uses the repository's existing real Prisma query-extension
+pattern. Raw-client query events remain the measurement owner; observers return
+the unchanged real query result. The calls resource observer also counts rows
+through that supported seam instead of a proxy method spy. It retains numeric
+counts, not the result rows. New execution is still required.
+
 Independent review also found fixture failure-lifetime gaps before a fault
 probe ran: a sibling user INSERT could succeed without tracked ownership, or
 an app-close error could skip database cleanup. The fixture now owns both
@@ -23,7 +35,7 @@ restores environment/disconnects. Combined setup/cleanup failure retains the
 original setup cause. No existing row was hand-deleted to conceal a failure.
 
 `api/scripts/realtime-resource-fixture.test.ts` prepares two dedicated-DB controls
-using real Prisma/Fastify instances at this fixture-only composition seam. One
+using real Prisma/Fastify instances and real query extensions at this fixture-only composition seam. One
 holds an INSERT while the sibling commits and reports failure; cleanup must wait
 and leave both owned users/their org absent. The second wraps real app close to
 report failure too, then independently checks zero remaining owned rows and the
@@ -95,8 +107,9 @@ delivery CPU. Same-key delivery records its real event start/finish intervals
 and predicate entry points. Question budgets follow the unchanged issuance TTL;
 one channel lookup is not asserted solely because a burst has 5,000 rows.
 Existing query-log drain markers exclude themselves and retain only query
-fingerprints/durations. Calls spies observe real results, then clear those
-observations before drained/disposed heap. Sinks release checked ids too.
+fingerprints/durations. The calls query observer counts real rows without retaining
+them; the ordinary PG statement spy is cleared before drained/disposed heap.
+Sinks release checked ids too.
 
 Fresh processes and GC reduce interference; heap differences include fixtures,
 instrumentation, allocator and runtime noise. They are not exact private Map

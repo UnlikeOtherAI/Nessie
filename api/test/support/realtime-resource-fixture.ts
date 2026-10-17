@@ -20,12 +20,13 @@ import { createChannelViewerAccess } from '../../src/services/channel-viewer-acc
 
 /** Isolated real PG + canonical signed UOA read; no actor/authority replacement. */
 export const createRealtimeResourceFixture = async (channelCount: number, callCount = 0, owned: {
-  prisma?: PrismaClient; app?: FastifyInstance
+  prisma?: PrismaClient; app?: FastifyInstance; queries?: (raw: PrismaClient) => PrismaClient
 } = {}) => {
   assert.ok(process.env.DATABASE_URL)
   assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_07')
-  const prisma = owned.prisma ?? new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
-  const measurement = createDatabaseMeasurement(prisma)
+  const raw = owned.prisma ?? new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  const measurement = createDatabaseMeasurement(raw)
+  const prisma = owned.queries?.(raw) ?? raw
   const app = owned.app ?? Fastify()
   const users: string[] = []
   let organizationId: string | undefined
@@ -41,7 +42,7 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
       if (ownedOrganizationId) {
         await attempt(() => prisma.project.updateMany({ where: { organizationId: ownedOrganizationId },
           data: { teamId: null } }))
-        await attempt(() => prisma.organization.delete({ where: { id: ownedOrganizationId } }))
+        await attempt(() => prisma.organization.deleteMany({ where: { id: ownedOrganizationId } }))
       }
       await attempt(() => prisma.user.deleteMany({ where: { id: { in: users } } }))
     } finally {
@@ -90,9 +91,9 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
       return new Response(body, { status: 200 })
     }) as PinnedFetch }
     const uoaDeps = { ...transport, settings, uoaConfigured: true } satisfies ResolveLiveEntitlementsDeps
-    const org = await prisma.organization.create({ data: { name: 'PERF07 resource fixture',
+    organizationId = randomUUID()
+    const org = await prisma.organization.create({ data: { id: organizationId, name: 'PERF07 resource fixture',
       externalOrgId: identity.organizationId } })
-    organizationId = org.id
     // Required inherited User columns contain synthetic local-fixture values,
     // never copied UOA profile fields; the controlled provider returns no profile.
     users.push(randomUUID(), randomUUID())

@@ -17,7 +17,18 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
   const fixture = await createRealtimeResourceFixture(1, distinct ? 5_000 : 1)
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
   const selects = mock.method(pool, 'query') // Real implementation, no replacement.
-  const calls = mock.method(fixture.prisma.call, 'findMany')
+  let callReads = 0
+  let materializedCalls = 0
+  let materializedInvites = 0
+  const observed = fixture.prisma.$extends({ query: { call: { async findMany({ args, query }) {
+    const rows = await query(args)
+    callReads += 1
+    materializedCalls += rows.length
+    for (const row of rows) if ('invites' in row && Array.isArray(row.invites)) {
+      materializedInvites += row.invites.length
+    }
+    return rows
+  } } } })
   const output = sink()
   let offset = 0
   let expired = false
@@ -27,7 +38,7 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
   const delivery = createWsNotificationDelivery({ now, entitlements: fixture.entitlements,
     canAccessChannelEvent: fixture.canAccessChannelEvent,
     createCallDelivery: (identity) => {
-      proof = createCurrentCallDelivery(fixture.prisma, identity, now)
+      proof = createCurrentCallDelivery(observed, identity, now)
       return proof
     } })
   const connection: UserSseConnection = { kind: 'user', ...fixture.identity,
@@ -41,7 +52,6 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
   delivery.userSseConnections.add(connection)
   try {
     const events = await fixture.seedNotifications(distinct, true)
-    calls.mock.resetCalls()
     const baseline = await heap()
     const before = { ...fixture.loads, uoa: fixture.authority.calls }
     const phase = await fixture.measurement.measure(async () => {
@@ -58,17 +68,7 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
         await hydration.hydrateUserConnection(connection)
       }
     })
-    const callReads = calls.mock.calls.length
-    let materializedCalls = 0
-    let materializedInvites = 0
-    for (const invocation of calls.mock.calls) {
-      const rows: unknown = await invocation.result
-      assert.ok(Array.isArray(rows))
-      materializedCalls += rows.length
-      for (const row of rows) if ('invites' in row && Array.isArray(row.invites)) {
-        materializedInvites += row.invites.length
-      }
-    }
+    const measured = { callReads, materializedCalls, materializedInvites }
     assert.equal(callReads, live ? 5_000 : 1, 'one replay batch versus distinct live resources')
     assert.equal(materializedCalls, distinct ? 5_000 : 1)
     assert.equal(selects.mock.calls.length, live ? 0 : 1, 'replay selection uses its actual PG owner')
@@ -80,9 +80,9 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
     if (!live) assert.equal(connection.scannedEventId, BigInt(events[4_999]!.eventId))
     const emitted = output.snapshot()
     output.ids.length = 0
-    // The instrumentation may retain actual results while counting rows. Clear
-    // those observations before collecting the owner's drained/retired heap.
-    calls.mock.resetCalls(); selects.mock.resetCalls()
+    // The query extension counts real results without retaining rows. Release
+    // the PG statement spy before collecting the owner's drained/retired heap.
+    selects.mock.resetCalls()
     const drained = await heap()
     assert.ok(proof)
     assert.equal(proof.takeRecoveryRequest(), false, 'hydration consumed its one recovery signal')
@@ -91,25 +91,26 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
       const release = await fixture.measurement.measure(() => proof!.authorize(events[0]!.message))
       releasedBatchSql = release.measurement
       assert.equal(release.value, true)
-      assert.equal(calls.mock.calls.length, 1, 'finally released the batch; a later live event reads current authority')
-      calls.mock.resetCalls()
+      assert.equal(callReads - measured.callReads, 1,
+        'finally released the batch; a later live event reads current authority')
     }
     delivery.userSseConnections.delete(connection); delivery.disposeConnection(connection)
+    const readsBeforeRetired = callReads
     const retired = await fixture.measurement.measure(() => proof!.authorize(events[0]!.message))
     assert.equal(retired.value, false)
-    assert.equal(calls.mock.calls.length, 0)
+    assert.equal(callReads, readsBeforeRetired)
     const disposed = await heap()
     return { baseline, drained, disposed, offered: 5_000, distinctCalls: distinct ? 5_000 : 1,
-      callReads, materializedCalls, materializedInvites, selectedRows, selectorStatements: live ? 0 : 1,
+      ...measured, selectedRows, selectorStatements: live ? 0 : 1,
       loads: { team: fixture.loads.team - before.team, channel: fixture.loads.channel - before.channel,
         organization: fixture.loads.organization - before.organization, uoa: fixture.authority.calls - before.uoa },
       emitted, sql: phase.measurement, releasedBatchSql, retiredSql: retired.measurement,
       clock: 'Real wall clock plus one forward-only 5001ms offset in the explicit expiry cell',
-      memoryBoundary: 'Fresh process; fixture/log instrumentation included; spy results cleared before drained heap.',
+      memoryBoundary: 'Fresh process; fixture/log instrumentation included; query observer retains no result rows.',
       liveCardinality: '128-record/in-flight cap is source-derived, not a private Map-size measurement.' }
   } finally {
     delivery.disposeConnection(connection)
-    calls.mock.restore(); selects.mock.restore()
+    selects.mock.restore()
     await pool.end(); await fixture.cleanup()
   }
 }

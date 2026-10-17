@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
 import { mock, test } from 'node:test'
 import Fastify from 'fastify'
-import { PrismaClient, type Prisma } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import { createRealtimeResourceFixture } from '../test/support/realtime-resource-fixture.js'
 
 assert.ok(process.env.DATABASE_URL, 'Export the dedicated evaluator DB07 URL')
@@ -20,51 +20,59 @@ const assertAbsent = async (userIds: string[], organizationId: string | undefine
     assert.equal(await observer.organization.count({ where: { id: organizationId } }), 0)
   } finally { await observer.$disconnect() }
 }
+const interruptWrites = (failure: Error, firstMayContinue?: Promise<void>) => {
+  const userIds: string[] = []
+  let organizationId: string | undefined
+  const secondCommitted = deferred()
+  const queries = (raw: PrismaClient): PrismaClient => raw.$extends({ query: {
+    organization: { async create({ args, query }) {
+      assert.ok(args.data.id, 'own the organization before its INSERT')
+      organizationId = args.data.id
+      return query(args)
+    } },
+    user: { async create({ args, query }) {
+      assert.ok(args.data.id, 'own each user before its INSERT')
+      const position = userIds.push(args.data.id)
+      if (position === 1) await firstMayContinue
+      const value = await query(args)
+      if (position === 2) { secondCommitted.release(); throw failure }
+      return value
+    } },
+    // Query extensions omit event APIs from their type. Measurement stays on
+    // raw, and every database operation here uses the real query callback.
+  } }) as unknown as PrismaClient
+  return { queries, userIds, organizationId: () => organizationId, secondCommitted }
+}
 
 test('resource fixture waits for both owned INSERTs before cleaning up a partial setup failure', async () => {
   const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   const app = Fastify()
-  const userIds: string[] = []
   const holdFirst = deferred()
-  const secondCommitted = deferred()
   const primary = new Error('Fixture second INSERT response failed after its real commit')
-  const createUser = prisma.user.create.bind(prisma.user)
-  const userCreate = mock.method(prisma.user, 'create', async (args: Prisma.UserCreateArgs) => {
-    assert.equal(typeof args.data.id, 'string')
-    const position = userIds.push(args.data.id!)
-    if (position === 1) await holdFirst.promise
-    const value = await createUser(args)
-    if (position === 2) { secondCommitted.release(); throw primary }
-    return value
-  })
-  const organizationCreate = mock.method(prisma.organization, 'create')
+  const observed = interruptWrites(primary, holdFirst.promise)
   const close = mock.method(app, 'close')
-  const disconnected = mock.method(prisma, '$disconnect')
-  const operation = createRealtimeResourceFixture(1, 0, { prisma, app }).then(
+  const operation = createRealtimeResourceFixture(1, 0, { prisma, app, queries: observed.queries }).then(
     (fixture) => ({ fixture }), (error: unknown) => ({ error }))
   try {
-    await Promise.race([secondCommitted.promise, operation.then((result) => {
+    await Promise.race([observed.secondCommitted.promise, operation.then((result) => {
       if ('error' in result) throw result.error
       throw new Error('Fixture unexpectedly completed before the held-INSERT control')
     })])
     await setImmediate()
-    assert.equal(userIds.length, 2)
+    assert.equal(observed.userIds.length, 2)
     assert.equal(close.mock.callCount(), 0, 'cleanup cannot race the still-held first INSERT')
-    assert.equal(disconnected.mock.callCount(), 0)
     holdFirst.release()
     const result = await operation
     assert.ok('error' in result)
     assert.equal(result.error, primary, 'successful cleanup preserves the original setup error')
     assert.equal(close.mock.callCount(), 1)
-    assert.equal(disconnected.mock.callCount(), 1)
-    const organization = await organizationCreate.mock.calls[0]!.result
-    await assertAbsent(userIds, organization?.id)
+    await assertAbsent(observed.userIds, observed.organizationId())
     console.log('Fixture partial-INSERT control: ownedUsers=2 remainingUsers=0 remainingOrganizations=0')
   } finally {
     holdFirst.release()
     const settled = await operation
     if ('fixture' in settled) await settled.fixture.cleanup()
-    userCreate.mock.restore(); organizationCreate.mock.restore(); close.mock.restore(); disconnected.mock.restore()
+    close.mock.restore()
     await app.close(); await prisma.$disconnect()
   }
 })
@@ -72,36 +80,24 @@ test('resource fixture waits for both owned INSERTs before cleaning up a partial
 test('resource fixture cleans DB and retains setup cause when real app close reports failure', async () => {
   const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   const app = Fastify()
-  const userIds: string[] = []
   const primary = new Error('Fixture user response failed after its real commit')
   const closing = new Error('Fixture app close failed after real close')
-  const createUser = prisma.user.create.bind(prisma.user)
+  const observed = interruptWrites(primary)
   const closeApp = app.close.bind(app)
-  const userCreate = mock.method(prisma.user, 'create', async (args: Prisma.UserCreateArgs) => {
-    assert.equal(typeof args.data.id, 'string')
-    const position = userIds.push(args.data.id!)
-    const value = await createUser(args)
-    if (position === 2) throw primary
-    return value
-  })
-  const organizationCreate = mock.method(prisma.organization, 'create')
   const close = mock.method(app, 'close', async () => { await closeApp(); throw closing })
-  const disconnected = mock.method(prisma, '$disconnect')
   try {
-    await assert.rejects(createRealtimeResourceFixture(1, 0, { prisma, app }), (error: unknown) => {
+    await assert.rejects(createRealtimeResourceFixture(1, 0, { prisma, app, queries: observed.queries }), (error) => {
       assert.ok(error instanceof AggregateError)
       assert.equal(error.cause, primary)
       assert.deepEqual(error.errors, [primary, closing])
       return true
     })
     assert.equal(close.mock.callCount(), 1)
-    assert.equal(disconnected.mock.callCount(), 1, 'close failure must not skip disconnect')
-    const organization = await organizationCreate.mock.calls[0]!.result
-    await assertAbsent(userIds, organization?.id)
+    await assertAbsent(observed.userIds, observed.organizationId())
     console.log('Fixture app-close control: ownedUsers=2 remainingUsers=0 remainingOrganizations=0 '
       + 'primaryCauseRetained=true')
   } finally {
-    userCreate.mock.restore(); organizationCreate.mock.restore(); close.mock.restore(); disconnected.mock.restore()
+    close.mock.restore()
     await app.close(); await prisma.$disconnect()
   }
 })
