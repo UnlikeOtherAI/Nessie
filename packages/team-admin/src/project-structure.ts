@@ -104,19 +104,6 @@ export type ProjectViewer = {
   uoaIdentity?: UoaSessionIdentity
 }
 
-/** A live project of the viewer's organisation, in the viewer's selected team. */
-/** The team a project is in; one implementation, in `@nessie/db`. */
-/**
- * Every live project in the selected team, shaped by who is asking
- * (`ProjectDirectoryEntrySchema`). Any active organisation member may read it:
- * a person outside a project learns its name, description and members and
- * nothing else, so they know who to ask; a member of it, or an organisation
- * owner or admin, gets the full record too.
- *
- * The limited row is built field by field rather than by deleting keys from the
- * full one, so a field added to the project read can never reach an outsider by
- * default. Only active organisation members are listed as members.
- */
 /**
  * The teams `GET /api/teams` returns: every non-system team in the caller's
  * organisation, optionally narrowed to one project. Teams are organisation

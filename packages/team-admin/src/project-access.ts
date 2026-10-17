@@ -38,8 +38,8 @@ export const listAccessibleProjectIds = async (
   return projects.map((project) => project.id)
 }
 
-/** The reads the board-edit question needs, so it runs inside a transaction too. */
-export type ProjectAccessReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'projectMember'>
+/** The exact project rows used by the selected-team access checks. */
+export type ProjectAccessReader = Pick<PrismaClient, 'project' | 'projectMember'>
 
 export const isProjectAccessibleToUser = async (
   prisma: ProjectAccessReader,
@@ -93,7 +93,7 @@ export const isProjectAccessibleToUser = async (
  * iteration and watcher.
  */
 export const resolveProjectAccess = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'project'>,
   viewer: ProjectViewer,
   projectId: string,
 ): Promise<'none' | 'limited' | 'full'> => {
