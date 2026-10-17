@@ -1,3 +1,4 @@
+import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   prepareScheduledAgentTodoTrigger,
@@ -354,6 +355,12 @@ export const queueTriggerRun = async (
         triggerId: input.trigger.id,
       })
 
+      const savedMessage = readScheduledMessage(input.trigger.config)
+      if (savedMessage) {
+        await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
+          message: savedMessage, organizationId: executionOrigin.organizationId })
+        return
+      }
       const message = await tx.message.create({
         data: {
           // A trigger kickoff is an internal directive that drives the run, not

@@ -253,3 +253,9 @@ follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
 `--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
 scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
+
+Exact agent-authored scheduled messages: `test:scheduled-messages` on
+`@nessie/worker`, with an exclusive migrated `DATABASE_URL` and `TZ=UTC`.
+Covers saved content, required recipient timezone/offset, DST, intrinsic tool
+availability, ownership and fire-time admission, transaction recovery and the
+message publishing outbox; no browser or native build is involved.

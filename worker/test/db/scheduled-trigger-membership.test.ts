@@ -310,3 +310,29 @@ runDatabaseTest('a public-channel schedule stops after its user leaves', async (
     await prisma.$disconnect()
   }
 })
+
+for (const stopped of ['authorizer removed', 'agent removed', 'paused'] as const) {
+  runDatabaseTest(`an exact saved message does not appear when ${stopped}`, async () => {
+    const prisma = new PrismaClient()
+    await assertGlobalQueuesQuiet(prisma)
+    const seed = await seedSchedule(prisma, { userOwned: true })
+    try {
+      await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: {
+        config: { ...seed.config, scheduledMessage: { content: 'Not authorized anymore', basis: [], privateSources: [] } },
+        ...(stopped === 'paused' ? { enabled: false, status: 'paused' } : {}),
+      } })
+      if (stopped === 'authorizer removed') {
+        await prisma.channelMember.deleteMany({ where: { channelId: seed.channelId, userId: seed.userId } })
+      }
+      if (stopped === 'agent removed') {
+        await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId, agentId: seed.agentId } })
+      }
+      await sweepDueScheduledTriggers(prisma, { limit: 10, now: new Date() })
+      assert.equal(await prisma.message.count({ where: { threadId: seed.threadId } }), 0)
+      assert.equal(await prisma.run.count({ where: { triggerId: seed.triggerId } }), 0)
+    } finally {
+      await cleanup(prisma, seed)
+      await prisma.$disconnect()
+    }
+  })
+}

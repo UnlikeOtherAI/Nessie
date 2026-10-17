@@ -1,3 +1,4 @@
+import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
 import type { ToolSchemaDescriptor } from './inference/types.js'
 import { searchCatalogOperations } from './tool-catalog-search.js'
 
@@ -161,7 +162,9 @@ export class ToolCatalog {
         ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
       ])
     }
-    if (this.operations.has(CAPABILITY_USE_TOOL_ID)) this.active.add(CAPABILITY_USE_TOOL_ID)
+    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]) {
+      if (this.operations.has(id)) this.active.add(id)
+    }
     this.gateway = this.buildGateway([...this.operations.values()])
     this.availabilityRevision = fingerprint({ gateway: this.gateway,
       operations: [...this.operations.values()], guides })
@@ -218,7 +221,7 @@ export class ToolCatalog {
     }
     const projectedGateway = this.buildGateway([...proposed.values()])
     const activeAfter = new Set([...this.active,
-      ...(proposed.has(CAPABILITY_USE_TOOL_ID) ? [CAPABILITY_USE_TOOL_ID] : [])])
+      ...[CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].filter(id => proposed.has(id))])
     const descriptors = [projectedGateway,
       ...[...activeAfter].map((id) => proposed.get(id)!.descriptor)]
     if (size(descriptors) > this.budgetBytes
@@ -273,7 +276,7 @@ export class ToolCatalog {
   /** A resume rechecks availability by constructing a fresh catalog first. */
   restore(ids: readonly string[]): void {
     this.active.clear()
-    for (const id of [...(this.holdsDoor() ? [CAPABILITY_USE_TOOL_ID] : []), ...ids]) {
+    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, ...ids]) {
       if (!this.operations.has(id)) continue
       const next = [...this.active, id].map((name) => this.operations.get(name)!.descriptor)
       if (size([this.gateway, ...next]) <= this.budgetBytes
@@ -397,7 +400,8 @@ export class ToolCatalog {
       }
       if (action === 'release') {
         // The door stays active: it is part of the gateway, not a loaded selection.
-        const released = ids.filter((id) => id !== CAPABILITY_USE_TOOL_ID)
+        const released = ids.filter((id) => id !== CAPABILITY_USE_TOOL_ID
+          && !ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(id))
         for (const id of released) this.active.delete(id)
         const state = this.snapshot()
         const receipt = { released, activeIds: state.activeIds, revision: state.revision }
