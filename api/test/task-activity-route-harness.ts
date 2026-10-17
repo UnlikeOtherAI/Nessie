@@ -11,6 +11,7 @@ import {
 
 import { sendApiError } from '../src/lib/api.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * The route suites for ticket labels, comments and attachments: a real
@@ -48,6 +49,7 @@ export const createRouteHarness = async (
     prisma.user.create({ data: { displayName: name, email: `route-${name}-${suffix}@example.test` } })))
   const [member, second, outsider] = users as [typeof users[number], typeof users[number], typeof users[number]]
   const organization = await prisma.organization.create({ data: { name: `route-activity-${suffix}` } })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, users.map((user) => user.id))
   await prisma.organizationMember.createMany({
     data: users.map((user) => ({ organizationId: organization.id, role: 'member', userId: user.id })),
   })

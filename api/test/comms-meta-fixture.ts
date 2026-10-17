@@ -9,6 +9,7 @@ import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import type { CommsMetaRuntime } from '../src/routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { actor } from './comms-fixture.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /*
  * A connected Facebook Page and its Instagram account as Clients channels, for
@@ -72,6 +73,7 @@ export const withMetaFixture = async (
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, userId: admin.id, role: 'admin' },
     })
+    await seedLocalOrganizationPrincipals(prisma, organization.id, [admin.id])
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Support' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: admin.id } })
@@ -83,6 +85,7 @@ export const withMetaFixture = async (
     await prisma.organizationMember.create({
       data: { organizationId: home.organizationId, userId: outsider.id, role: 'admin' },
     })
+    await seedLocalOrganizationPrincipals(prisma, home.organizationId, [home.adminId, outsider.id])
     await prisma.teamMember.create({ data: { teamId: home.teamId, userId: outsider.id } })
     const pageId = graphId()
     const instagramAccountId = graphId()

@@ -6,6 +6,7 @@ import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { registerAgentTodoRoutes } from '../src/routes/agent-todos.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 export type AgentTodoRouteSeed = {
   agentId: string
@@ -88,6 +89,9 @@ export const seedAgentTodoRoutes = async (
       { organizationId: seed.organizationId, role: 'member', userId: seed.outsiderId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, seed.organizationId, [
+    seed.ownerId, seed.memberId, seed.peerId, seed.outsiderId,
+  ])
   await prisma.project.create({
     data: {
       id: seed.projectId,

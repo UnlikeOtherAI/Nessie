@@ -126,25 +126,32 @@ export const seedDeepCrmOrganization = async (prisma = new PrismaClient()): Prom
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `uoa-team-${suffix}`
   const otherExternalTeamId = `uoa-other-${suffix}`
-  const organization = await prisma.organization.create({ data: { name: `DeepCRM ${suffix}`, externalOrgId } })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
+  const organization = await prisma.organization.create({ data: { name: null, externalOrgId } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
   const teamName = `Sales ${suffix.slice(0, 8)}`
   const team = await prisma.team.create({
-    data: { projectId: project.id, name: teamName, externalOrgId, externalTeamId },
+    data: { projectId: project.id, name: null, externalOrgId, externalTeamId },
   })
+  await prisma.project.update({ data: { teamId: team.id }, where: { id: project.id } })
+  const otherProject = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
   const otherTeam = await prisma.team.create({
-    data: { projectId: project.id, name: `Other ${suffix.slice(0, 8)}`, externalOrgId, externalTeamId: otherExternalTeamId },
+    data: { projectId: otherProject.id, name: null, externalOrgId, externalTeamId: otherExternalTeamId },
   })
-  const person = async (name: string, role: 'owner' | 'admin' | 'member'): Promise<Person> => {
+  await prisma.project.update({ data: { teamId: otherTeam.id }, where: { id: otherProject.id } })
+  const person = async (name: string): Promise<Person> => {
+    const id = randomUUID()
+    const uoaSub = `uoa-${id}`
     const user = await prisma.user.create({
-      data: { displayName: name, email: `${name.toLowerCase()}-${suffix}@deepcrm.test` },
+      data: { id, uoaSub },
     })
-    await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role } })
+    await prisma.organizationPrincipal.create({
+      data: { organizationId: organization.id, userId: user.id, uoaSub },
+    })
     return { id: user.id, name }
   }
-  const owner = await person('Olga', 'owner')
-  const admin = await person('Adam', 'admin')
-  const member = await person('Mira', 'member')
+  const owner = await person('Olga')
+  const admin = await person('Adam')
+  const member = await person('Mira')
   const channel = await prisma.channel.create({
     data: {
       label: 'sales', organizationId: organization.id, projectId: project.id,
@@ -245,7 +252,10 @@ export const routeApp = (
     encryptionKeyRing: 'isolated-test-encryption-key',
     requireActorContext: () => actor,
     requireUserActor: () => true,
-    requireOrgAdmin: (context: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+    requireOrgAdmin: (
+      context: AuthorizedActionContext,
+      reply: { code: (n: number) => { send: (b: unknown) => void } },
+    ) => {
       if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } })
       return false
