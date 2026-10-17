@@ -297,7 +297,6 @@ dbTest('bound publisher signs the authorized widget team even when another team 
       activeTeamExternalId,
       tokenVersion,
       authorityDeps,
-      activeExternalTeamIds: () => activeExternalTeamIds,
     },
     welcomeTranslation: { createClient },
   })
@@ -305,6 +304,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   signerView.teams.set(world.teamId, world.teamExternalId!)
   signerView.teams.set(world.activeTeamId!, activeTeamExternalId)
   targetTeamExternalId = world.teamExternalId ?? ''
+  activeExternalTeamIds = [activeTeamExternalId, targetTeamExternalId]
   await policy(world)
   const first = await world.call('GET', '/config?language=fr-CA')
   assert.equal(first.json().appearance.welcome, 'Translated for target team.')

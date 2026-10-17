@@ -43,7 +43,6 @@ type BoundIdentityView = {
   organizationId: string
   externalOrgId: string
   teams: ReadonlyMap<string, string>
-  activeExternalTeamIds?: () => readonly string[]
 }
 
 /** Emulates canonical bound references in memory; the fixture database stays genuinely local. */
@@ -78,7 +77,6 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
           const where = args.where
           if (where.externalOrgId !== view.externalOrgId
             || where.project?.organizationId !== view.organizationId) return []
-          const externalTeamIds = view.activeExternalTeamIds?.() ?? [...view.teams.values()]
           const requestedExternalTeamIds = where.OR?.flatMap((condition) => {
             const filter = condition.externalTeamId
             return typeof filter === 'object' && filter !== null && 'in' in filter
@@ -96,9 +94,8 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
           })
           return rows.filter((row) => {
             const externalTeamId = view.teams.get(row.id)
-            return externalTeamId !== undefined && externalTeamIds.includes(externalTeamId)
-              && requestedExternalTeamIds.includes(externalTeamId)
-              || organizationWideFilter && row.organizationWide && !row.systemManaged
+            return (externalTeamId !== undefined && requestedExternalTeamIds.includes(externalTeamId))
+              || (organizationWideFilter && row.organizationWide && !row.systemManaged)
           }).map((row) => ({ id: row.id }))
         },
       })
@@ -141,7 +138,6 @@ export const websiteChatWorld = async (
       activeTeamExternalId: string
       tokenVersion: number
       authorityDeps: ResolveLiveEntitlementsDeps
-      activeExternalTeamIds?: () => readonly string[]
     }
   } = {},
 ) => {
@@ -180,9 +176,6 @@ export const websiteChatWorld = async (
       organizationId: organization.id,
       externalOrgId: options.uoaBound.externalOrgId,
       teams: new Map([[team.id, `uoa-team-target-${suffix}`], [activeTeam.id, activeTeamExternalId]]),
-      ...(options.uoaBound.activeExternalTeamIds
-        ? { activeExternalTeamIds: options.uoaBound.activeExternalTeamIds }
-        : {}),
     })
     for (const productSlug of ['nessie', 'deep-water']) {
       await prisma.productAccountLink.create({ data: {
