@@ -163,7 +163,8 @@ identity and hierarchy labels are not copied into local profile rows.
 DeepCRM sync owner alerts use `test:deepcrm-announcement` through Turbo with an
 exported `DATABASE_URL`; the gate supplies an explicit live UOA organization
 and selected-team roster and keeps the bound team label absent from local rows.
-User-alert route, service and database behavior use `test:user-alerts` through
+User-alert route, service, selected-team workflow visibility, budget bell, and
+mention delivery behavior use `test:user-alerts` through
 Turbo with an exported `DATABASE_URL` and the normal encryption test key ring.
 The gate covers recipient-scoped listing, unread summaries, keyset paging,
 read mutations and current selected-team visibility. Live selected-team label

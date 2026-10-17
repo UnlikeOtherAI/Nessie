@@ -18,6 +18,7 @@ type Seed = {
   channelBId: string
   installationId: string
   organizationId: string
+  teamId: string
   userId: string
 }
 
@@ -108,6 +109,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     channelBId: channelB.id,
     installationId: installation.id,
     organizationId: organization.id,
+    teamId: team.id,
     userId: user.id,
   }
 }
@@ -122,7 +124,11 @@ const assertAlertAccess = async (
   fixture: Seed,
   visible: boolean,
 ): Promise<void> => {
-  const input = { organizationId: fixture.organizationId, userId: fixture.userId }
+  const input = {
+    organizationId: fixture.organizationId,
+    teamId: fixture.teamId,
+    userId: fixture.userId,
+  }
   const expectedIds = visible ? [fixture.alertId] : []
   const listed = await listUserAlerts(prisma, input)
   assert.deepEqual(listed.data.map((alert) => alert.id), expectedIds, 'the list follows current scope')
