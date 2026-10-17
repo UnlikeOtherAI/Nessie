@@ -250,6 +250,15 @@ summary acknowledgement and zero badge. This supplements the sixty-second
 foreground no-row-read observation; emitting an unchanged fixture alone is not
 an incoming-alert proof.
 
+`root-system-agent-review.js` is a separate local headless driver for the four
+owning configuration scenarios at both widths. It captures each already asserted
+table, drawer, About, Settings, Instructions and reload stage through an optional
+fixture callback, then applies the existing finalizers and records request states
+and image hashes. It requires a clean current dev source and the retained server
+launch receipt. Run with `--base-url`, `--product-revision` and an absolute durable
+`--evidence` directory. Its capture overhead excludes CPU/latency claims; root
+must inspect the originals separately. The common 32-cell runner is unchanged.
+
 The twelve existing cold/idle/News/channel scenarios are supplemented by four
 owning-configuration scenarios (member/admin, built-in/PA), each at desktop and
 phone widths. They drive the actual channel author drawer, its existing page
