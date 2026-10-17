@@ -49,7 +49,11 @@ const offersTools = (body: string): boolean => {
   }
 }
 
-const startProxy = async (target: string, onRequest: (body: string) => void, onMain: (body: string) => Promise<void>) => {
+const startProxy = async (
+  target: string,
+  onRequest: (body: string) => void,
+  onMain: (body: string) => Promise<void>,
+) => {
   const upstream = new URL(target)
   const server = createServer((incoming, outgoing) => {
     const chunks: Buffer[] = []
@@ -118,8 +122,13 @@ const seedRoom = async (prisma: PrismaClient, t: Cleanable, memberCount: number)
   await prisma.organizationMember.createMany({
     data: people.map((person) => ({ organizationId: organization.id, role: 'member', userId: person.id })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: people.map((person) => ({ organizationId: organization.id, uoaSub: null, userId: person.id })),
+  })
   const project = await prisma.project.create({ data: { name: `Books ${suffix}`, organizationId: organization.id } })
-  await prisma.projectMember.createMany({ data: people.map((person) => ({ projectId: project.id, userId: person.id })) })
+  await prisma.projectMember.createMany({
+    data: people.map((person) => ({ projectId: project.id, userId: person.id })),
+  })
   const team = await prisma.team.create({ data: { name: `Finance ${suffix}`, projectId: project.id } })
   await prisma.teamMember.createMany({ data: people.map((person) => ({ teamId: team.id, userId: person.id })) })
   const channel = await prisma.channel.create({
@@ -133,7 +142,9 @@ const seedRoom = async (prisma: PrismaClient, t: Cleanable, memberCount: number)
       visibility: 'private',
     },
   })
-  await prisma.channelMember.createMany({ data: people.map((person) => ({ channelId: channel.id, userId: person.id })) })
+  await prisma.channelMember.createMany({
+    data: people.map((person) => ({ channelId: channel.id, userId: person.id })),
+  })
   const agent = await prisma.agent.create({
     data: {
       model: 'mock-model',

@@ -62,12 +62,15 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     await prisma.organization.create({ data: { id: organizationId, name: 'Coding session tools test' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Machine owner' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId, uoaSub: null } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
     const project = await prisma.project.create({ data: { name: 'p', organizationId } })
     ids.projectId = project.id
     const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
     ids.teamId = team.id
+    await prisma.projectMember.create({ data: { projectId: project.id, userId } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId } })
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, codingSessions: facts, executorId, mcpServers: ['coding-sessions', 'kelpie'], organizationId, userId,
     })
@@ -86,7 +89,8 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
 
     const toolset = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET,
+      hostOutput: null, organizationId, runId: run.id,
     })
     assert.ok(toolset.handledNames.has('coding_session_wait'), [...toolset.handledNames].join(', '))
     const genericCall = toolset.descriptors.find((descriptor) => descriptor.toolName === 'executor_mcp_call')
@@ -145,11 +149,13 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
       content: 'Actually, stop — use the other design.', role: 'user', threadId: thread.id, userId,
     } })
     const pending = await prisma.runThreadPendingMessage.create({ data: {
-      actorContext: actor, agentId, channelId: channel.id, interactive: true, messageId: message.id, threadId: thread.id,
+      actorContext: actor, agentId, channelId: channel.id, interactive: true,
+      messageId: message.id, threadId: thread.id,
     } })
     const beforeWrite = Date.now()
     const gaveWay = await tool('coding_session_wait', { sessionId })
-    assert.match(gaveWay.output, /^The person sent a message; end your turn now with one line of status; you will read it next\./)
+    assert.match(gaveWay.output,
+      /^The person sent a message; end your turn now with one line of status; you will read it next\./)
     assert.ok(Date.now() - beforeWrite < 30_000, 'the wait did not sit out its ten minutes')
     await prisma.runThreadPendingMessage.delete({ where: { seq: pending.seq } })
 

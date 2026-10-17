@@ -71,10 +71,19 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const recipient = await prisma.user.create({
     data: { displayName: 'Recipient', email: `recipient-${randomUUID()}@example.test` },
   })
+  await prisma.organizationMember.createMany({ data: [author, recipient].map((user) => ({
+    organizationId: organization.id, userId: user.id,
+  })) })
+  await prisma.organizationPrincipal.createMany({ data: [author, recipient].map((user) => ({
+    organizationId: organization.id, userId: user.id, uoaSub: null,
+  })) })
+  await prisma.teamMember.createMany({ data: [author, recipient].map((user) => ({
+    teamId: team.id, userId: user.id,
+  })) })
+  await prisma.projectMember.createMany({ data: [author, recipient].map((user) => ({
+    projectId: project.id, userId: user.id,
+  })) })
   for (const user of [author, recipient]) {
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, userId: user.id },
-    })
     await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
   }
   const message = await prisma.message.create({
