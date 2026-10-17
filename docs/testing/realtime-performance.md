@@ -13,9 +13,9 @@ thread/global event ownership and the remaining F24/F26/F29 decision protocol.
 Source inventory and a refused old artifact do not constitute measured deferrals.
 
 F38's general paged-read cancellation is a separate bounded investigation from
-the essential current-call `get(signal)` lifetime. At the adopted current-main
-source, `getPage` does not expose/forward the optional signal that `get` already
-supports. `admin/test/paged-list-cancellation-ui.test.tsx` prepares four local-only
+the essential current-call `get(signal)` lifetime. At the original reproduction
+source, `getPage` did not expose/forward the optional signal that `get` already
+supported. `admin/test/paged-list-cancellation-ui.test.tsx` supplies four local-only
 rendered evaluations using real authenticated loopback HTTP and held response
 bodies: one same-key observer survives, a covered mounted observer is preserved,
 last-reader unmount, and filter switch. Immutable `8e99b19b1c` produced the actual
@@ -421,11 +421,14 @@ read directly because its state lives in the existing reducer; no second query
 cache or polling policy is introduced. Query-backed gap recovery keeps its
 existing shell owner.
 
-Source tests do not establish the real HTTP handshake/registry ordering, current
-UOA team admission, >5,000-event call position, expiry, or rendered ringing flow.
-Those still require the dedicated real API/DB/browser lane. Cold streams replay
-history too: every ring must pass current selected-team/member/invite verification
-before either dialog/body presentation or sound. No verification pass is claimed.
+The registered PostgreSQL and declared-collaborator cases subsequently passed
+at `fc9053c80f` and in the complete `938df74f4a` gate above. They include current
+selected-team/resource refusal, replay position, expiry and retirement controls.
+They do not establish the real HTTP socket handshake/registry ordering, live UOA
+interoperability or rendered ringing/sound behavior. Those still require the
+dedicated owning-surface browser lane. Cold streams replay history too: every
+ring must pass current selected-team/member/invite verification before either
+dialog/body presentation or sound. Later main-source acceptance remains separate.
 
 Mixed-version source regressions add admin `incoming-call-reader.test.ts` and API
 `current-call-replay.test.ts`. The former distinguishes the exact unsupported
@@ -435,7 +438,8 @@ two-announcement regression passes a revoked A and entitled B through the actual
 recovery controller/reducer, and a held A response is aborted before it can
 verify A or continue to B. Scope refusals remain distinct from checked resource
 absence. Admin reader/recovery controls passed within the 51-test zero-skip gate
-at `02e11556eb`; the API database cases have not run. The
+at `02e11556eb`; the API database cases later passed at `fc9053c80f` and
+`938df74f4a`. The
 database test stores payloads from the actual historical single-audience calls
 publisher with NULL routing, prunes a real cursor, and feeds authorized replay
 into an unchanged reducer frozen from `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
@@ -443,8 +447,8 @@ It covers an unexpired ring and accepted/ended outage transitions, original
 payloads/ids, current selected-team/membership/invite denials, mismatched facts,
 unknown routing and the five-second proof bound. A 5,000 same-call fixture checks
 one calls query with fixed relation loads using a fixed semantic clock; it is
-not a latency sample or a distinct-scope cost result. The database cases remain
-unexecuted.
+not a latency sample or a distinct-scope cost result. Actual resource-cost
+evaluation is separate from these executed database cases.
 
 Refused cursors now return bounded retained cold candidates after an id-less
 reset gap. Unknown legacy remains withheld; only the audited calls exception
@@ -485,15 +489,16 @@ delivery's entitlement gates. Initial channel subscriptions are selected-team
 scoped, but historical recipient-only rows do not carry an explicit selected
 team or full publication scope. Unknown historical authority must not be
 reconstructed from prose or guessed from a resource id. The smallest replay
-authorization seam and legacy-row disposition were subsequently reviewed and
-implemented; their actual server/runtime execution remains pending.
+authorization seam and legacy-row disposition were subsequently reviewed,
+implemented and exercised by the `fc9053c80f` and `938df74f4a` server/runtime
+gates. Physical browser, rolling-release and resource-cost acceptance remain open.
 
 ## Independent replay correction
 
 Root admitted the expiry/reset tranche. Its source reuses `realtime.gap` and
 ordinary entitled REST recovery, with no board delta contract or durable
-permission cache. It is implemented but unexecuted while Maxis is allocated
-to preceding work:
+permission cache. The following implemented controls passed in the registered
+API/runtime gates at `fc9053c80f` and `938df74f4a`:
 
 - Validate a nonzero resume point in the same database statement/snapshot as
   the bounded replay. Require a retained, in-window event in the current
@@ -514,7 +519,8 @@ to preceding work:
 - Preserve the 5,000-event bound and explicit overflow recovery. Reauthorize
   historical data through its existing authority owner or omit uncertain
   payloads and request a fresh entitled snapshot. This authorization extension
-  is implemented separately, with its execution still open at this checkpoint.
+  is implemented separately and covered by those canonical replay gates;
+  live external UOA and final rendered recovery remain separate proofs.
 
 Cursor candidate validation uses the existing channel/user columns plus the
 versioned original routing descriptor's secondary recipients/channels. It is a
@@ -532,12 +538,12 @@ race. Publication order, pending-live ordering and LISTEN reconnection must
 retain their existing owners. The gap remains a loss-of-confidence signal,
 not proof that a REST snapshot and the event log share a collection watermark.
 
-Proposed focused additions, registered by the root in the existing Turbo gate:
+Focused additions registered by the root and executed in those gates:
 
 | Package | Regression files and cases |
 | --- | --- |
 | runtime | Added `realtime-replay-cursor.test.ts`: PostgreSQL valid/empty/pruned/expired/foreign/future cursors, current channel/recipient origins, large bigint precision, cold/invalid parsing and a retained-snapshot/prune commit race. Retain `realtime-replay-truncation`, publish-order, prune-cadence and rolling notification compatibility tests. |
-| API | Extended `realtime-listen-recovery.test.ts`: actual hub queue/live delivery after a forged future cursor, an old held SQL snapshot across LISTEN recovery, at most one serialized catch-up, ordered/deduplicated pending drain, and existing-zero reconciliation. `user-event-stream.test.ts` retains a truthful query fake. Canonical replay entitlement/privacy tests remain open. |
+| API | Extended `realtime-listen-recovery.test.ts`: actual hub queue/live delivery after a forged future cursor, an old held SQL snapshot across LISTEN recovery, at most one serialized catch-up, ordered/deduplicated pending drain, and existing-zero reconciliation. `user-event-stream.test.ts` retains a truthful query fake. Canonical replay entitlement/privacy cases passed at the pinned server checkpoints; browser and current-main acceptance remain open. |
 | admin | Extended event-stream rotation/gap tests: clearing invalid resume on recovery, unchanged old-client name-only bootstrap, and a late retired-generation frame cannot clear its successor's cursor. No browser tests enter CI. |
 
 ## Board admission and rendered evaluations
@@ -581,8 +587,9 @@ Explicit pull retains all active reads on the actual team client until
 registration is complete: a partially adopted visible surface must not exclude
 its unregistered details. Covered registered observers stay disabled, while
 global projections can legitimately refresh. No page-only pull saving or
-complete isolation is claimed. The updated mixed-reader layer regression awaits
-rerun; the earlier passed layer result predates this conservative correction.
+complete isolation is claimed. The updated mixed-reader layer regression passed
+in the fresh local `938df74f4a` process; final real three-layer browser/idle work
+is not implied by that mounted model.
 
 Covered message lifecycle events retain PERF08's bounded canonical current-record
 read: disclosure/deletion and preview retirement must take effect before reveal.
@@ -591,19 +598,22 @@ skips speculative insertion and starts the existing full scoped reconciliation
 immediately; it adds no target GET and cannot await a hung target/mutation.
 Full completion reconciliation remains necessary for silent metadata writers.
 The message-read owner must preserve required full-read coverage if an earlier
-lifecycle target resumes and cancels that read. That coordinated repair and the
-held-mutation/held-history/never-settling-target regression remain open.
+lifecycle target resumes and cancels that read. The coordinated repair and
+held-mutation/held-history/never-settling-target regression passed the retained
+domain and message owner checkpoints, including the fresh `938df74f4a` UI run.
 `retained-domain-reads-ui.test.tsx`
 adds actual thread/browser/ticket observers, shell badge independence, targeted
 body retirement while covered, retained draft/scroll and independent
 completion recovery. Its controlled HTTP fixture is not a server authority proof;
-execution and rendered browser evidence remain pending.
+the fresh local rendered gate passed at `938df74f4a`. Physical rendered browser
+evidence remains pending.
 
-Proposed unit gate additions are `layer-read-activity.test.ts` and the updated
+Registered unit gate additions are `layer-read-activity.test.ts` and the updated
 `pull-to-refresh.test.ts`; the new `layer-read-activity-ui.test.tsx` is rendered
 locally only, never in CI. They cover registration lifetime, actual-client
 isolation, empty-registration refresh, surviving shared observers, three covered
-layers, one reveal read and unchanged input DOM/scroll. No test has executed.
+layers, one reveal read and unchanged input DOM/scroll. The unit and separate
+local rendered tasks passed at `938df74f4a`, with zero skips.
 Existing overlay/nested-stage/Back suites and the real desktop/phone three-layer
 journey remain required. The change follows the existing navigation→React Query
 and facade→navigation directions, adds no native bar contract or shell binary
@@ -658,10 +668,10 @@ are excluded. The generation-bound pending state stores ids/keys, not content,
 permissions or a second data cache. It retires on the existing context abort.
 `task-realtime.test.ts` prepares real QueryObserver 1/5/20 separate timer-task
 bursts, unrelated-project/facet preservation, unknown move/epic coverage,
-non-reset flush and retirement assertions. Its run and real HTTP/byte/CPU
-burst measurements remain pending; synchronous source fixtures are not a
-performance result. The F22 rendered fixture now advances this explicit window
-and requires a fresh run; its earlier immutable red/green logs are preserved.
+non-reset flush and retirement assertions. These unit cases and the F22 rendered
+fixture advancing that explicit window passed at `938df74f4a`. Actual browser
+HTTP/byte/CPU burst measurements remain separate; the earlier immutable RED/GREEN
+logs are preserved.
 
 The ordinary-delivery team predicate no longer opts into stored-identity lookup
 when a connection lacks its admitted UOA session identity. The canonical resolver
@@ -679,7 +689,8 @@ scoped local Prisma membership methods rather than accessing its deliberately
 unreachable database. The real calls fixture uses the actual delivery predicates
 and creates its own local organization/team memberships; both selected teams are
 proved current before the cross-team call-resource negative control. None is a
-claim of live UOA delivery proof. Runtime execution remains pending.
+claim of live UOA delivery proof. Runtime and canonical API cases passed at
+`fc9053c80f` and the complete `938df74f4a` checkpoint; live external UOA remains open.
 
 Source self-review found and repaired an extraction regression: the original
 executor resource predicate ran on every event, while extraction had placed it
@@ -692,8 +703,8 @@ before any ordinary team lookup; unrelated recipients/tenants cost none.
 `realtime-selected-team-delivery.test.ts` prepares explicit 5,000-event
 per-connection team-count, retained identity, missing-team/auth-control,
 unaddressed-routing and held team/channel retirement controls. Its controlled
-collaborator counts are not SQL/UOA/HTTP timings; execution and real-provider/
-DB measurement remain pending.
+collaborator counts are not SQL/UOA/HTTP timings; they passed in the pinned
+`938df74f4a` gate. Real-provider/resource-cost measurement remains separate.
 `realtime-entitlement-concurrency.test.ts` exercises 20 concurrently invoked WS
 notifications while the first team question is held. The actual original gate
 RED and existing-owner pending-promise repair are recorded below. Companion
@@ -704,7 +715,9 @@ events after team admission. Pending questions share the same issuance-bound
 five-second receipt; no wider cache policy is introduced.
 The narrow Turbo `test:realtime-gate-concurrency --filter=@nessie/api
 --concurrency=1` command retains normal dependency builds and privately exported
-database environment, but runs only these four controlled unit cases. It needs
+database environment, and now runs six controlled unit cases. The later two
+cover an expired held result without a replacement question and an old rejection
+that cannot evict a newer verdict. All six passed at `938df74f4a`. The task needs
 no migration and cannot be reported as database/provider coverage. The combined
 API realtime gate also includes the file for the final regression run.
 The original-scope PostgreSQL control creates a local person with current
@@ -725,7 +738,8 @@ The thread registration now also retains that original admitted UOA identity
 through the route/input/hub/viewer boundary, as the existing WS and user lanes
 already do. Without it, adding the required team gate would refuse every
 external human thread after admission. No identity is persisted or derived from
-the event payload; injected-route and ordinary-delivery verification are pending.
+the event payload. The injected-route and ordinary-delivery regressions passed
+in the `938df74f4a` gate; final real socket/browser delivery remains open.
 
 The actual retained-domain run at clean `9cb96aa85a` passed the covered polling,
 targeted body retirement, mixed pull and hung-target completion recovery checks,
@@ -738,8 +752,9 @@ repair were separately reviewed. The coherent consumer at `39e9ffc11f` passed
 the same retained-domain test (one pass, zero failures/skips) with all nine
 normal prerequisites cached. Ordinary held completion retained feed/draft/scroll;
 the previously failing main-history gap/reveal assertion passed. The raw log is
-`PERF-07/retained-domain-green-b202-merged-attempt1.log`. Root-detail/reply held
-refusal controls are a subsequent source extension awaiting their own run.
+`PERF-07/retained-domain-green-b202-merged-attempt1.log`. The subsequent
+root-detail/reply held-refusal controls passed at `ee50799172` and in the fresh
+`938df74f4a` retained-domain run; they are not inferred from the earlier GREEN.
 The existing thread hooks now project only the exact receipt's sticky
 `withhold` presentation state via the existing QueryCache subscription. Normal
 completion/retry receipts default to `retain`, preserving the valid feed while
@@ -780,9 +795,9 @@ fixtures now use ordinary typed `alert.read` events; genuine calls authority
 comes from the calls database test. `incoming-call-reader.test.ts` adds accepted
 presentation verification, A denial/B continuation, receipt cutoff and aborted
 exact reads. The admin reader/recovery controls executed within the 51-test
-zero-skip gate at `02e11556eb`; the server replay/resource tests remain pending.
-Actual browser/sound journeys, owner lint/types, SQL/EXPLAIN/provider counts and
-all measured TTL/distinct-scope costs remain open.
+zero-skip gate at `02e11556eb`; the registered server replay/resource cases and
+owner lint/types later passed at `938df74f4a`. Actual browser/sound journeys,
+SQL/EXPLAIN/provider counts and measured TTL/distinct-scope costs remain open.
 
 Independent source review found a separate pending-action lifetime error: held
 Accept/Decline A could settle after verified B became visible, fail the
@@ -800,8 +815,9 @@ Presentation updates additionally require the operation still to own the pending
 receipt, so a superseded action cannot replace a newer action's result. Server
 connection retirement refuses later gate creation and replay preparation; the
 database regression asserts that a retired session starts zero further calls
-reads. That server lifecycle proof remains pending; it is not implied by the
-controlled provider UI result.
+reads. That server lifecycle regression passed in the `938df74f4a` API gate;
+it is not inferred from the controlled provider UI result. Later main-source
+and physical browser acceptance still require their own evidence.
 
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent

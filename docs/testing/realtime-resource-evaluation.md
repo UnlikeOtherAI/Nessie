@@ -5,14 +5,14 @@ inbox/realtime/UI/type receipts remain in [the verification guide](realtime-perf
 Those runs precede the main `69301bcc43` architecture integration. F25/F40 resource
 acceptance, F24/F29 decisions and dependent F26 disposition remain open.
 
-## Normal task proposal
+## Registered normal task
 
-Root owns package/Turbo/focused-gate wiring. Proposed API task:
+Root owns package/Turbo/focused-gate wiring. The registered API task is
 `eval:interface-realtime-resources`, command
 `node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.realtime-resources.json && node --expose-gc --import tsx scripts/measure-realtime-resources.ts`.
 It needs normal `^build`, cache disabled, private `DATABASE_URL`, the normal
-fixture encryption ring and `TZ=UTC`; UI is absent. After registration and
-explicit resource admission, invoke from the worktree:
+fixture encryption ring and `TZ=UTC`; UI is absent. After explicit resource
+admission, invoke from the worktree:
 
 ```powershell
 pnpm.cmd exec turbo run eval:interface-realtime-resources --filter=@nessie/api --concurrency=1 -- --evidence C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07\delivery-resources
@@ -23,7 +23,9 @@ already-migrated DB07. No reset/migration. The coordinator starts one fresh chil
 per cell, sequentially, retaining nonzero exits. Children receive the private
 environment, not a URL argument. Every child verifies the exact database name
 and external evidence directory. No heap dump, inspector/private-closure access,
-credential or query parameter is written. Execution remains held.
+credential or query parameter is written. Execution is coordinated by root;
+the final source audit at `b17c33cede` has no completed resource/selector receipt
+and does not mark this task passed.
 
 ## Ten isolated cells
 
@@ -93,4 +95,5 @@ population, checks cursor reset as well as selected ids, and labels elapsed
 observations descriptive. Secondary audiences retain explicit different-work
 non-equivalence. Neither mode measures admission, delivery/UOA work or actual
 network bytes, nor declares itself qualified latency. Normal runtime prerequisites
-and reserved DB07/load admission still apply. No source in this tranche has run.
+and reserved DB07/load admission still apply. No completed resource or selector
+receipt is admitted by this prepared guide.
