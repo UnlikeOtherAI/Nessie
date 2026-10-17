@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { createLocalBrowserMembers } from './local-browser-members.js'
 
 import { ensureAgentBrowser, resolveDurableBrowserConnection } from '../src/agent-browser.js'
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
@@ -34,9 +35,9 @@ dbTest('saved browsers reuse team accounts, honour locks and fence other teams a
     await prisma.user.createMany({ data: [userId, otherUserId].map((id) => ({
       id, email: `${id}@example.test`, displayName: 'Browser test',
     })) })
-    await prisma.organizationMember.createMany({ data: [userId, otherUserId].map((id) => ({
+    await createLocalBrowserMembers(prisma, [userId, otherUserId].map((id) => ({
       organizationId, userId: id, role: 'owner' as const,
-    })) })
+    })))
     const project = await prisma.project.create({ data: { organizationId, name: 'Browser project' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Work team' } })
     const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })

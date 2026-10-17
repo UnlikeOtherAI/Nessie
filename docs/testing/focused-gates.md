@@ -231,6 +231,11 @@ profiles, local organization-wide projection boundaries, API/worker
 project-creation authority and prepared exact-team roster receipts use
 `test:live-team-people` through Turbo on team-admin; stored UOA entitlement
 reads use `test:uoa-live-entitlements` through Turbo on runtime.
+The worker's PA agent-create and bind entry points forward the admitted actor
+separately from the agent owner target; `test:agent-owner-authority` through
+Turbo on worker exercises both against a bound-from-birth team and refuses a
+missing request identity or mismatched selected team; UOA outages stay typed
+and make neither agent creation nor channel binding proceed.
 
 Outcome-job setup approval prepares the requester and approver against the
 live owning team before its transaction, then consumes one receipt at the
@@ -464,6 +469,36 @@ with a real migrated test database. The current-team relay and generated-image
 fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
 ## Selected-team admission and recovery
+
+The local-only `@nessie/admin test:e2e:identity-labels` journey renders project
+members, the Knowledge access readout, contact merge notices/history and the
+Clients assigned queue through
+their actual facade contracts. It preserves rows and actions when a current
+human label is null, distinguishes assigned-without-a-label from unassigned,
+and checks desktop/390px layouts. Set `IDENTITY_LABELS_ARTIFACTS_DIR` outside
+the checkout. Ordinary admin tests remain unit-only.
+
+Cloud-browser local PostgreSQL fixtures create stable `OrganizationPrincipal`
+references before their membership and product records. Their shared seed
+rejects bound organizations; it cannot create copied UOA memberships. Run the
+ordinary `@nessie/browser-cloud` test task through Turbo with the retained
+private `DATABASE_URL` and `TURBO_FORCE=true`. `CHROMIUM_PATH` enables the local
+request-fence CDP test. Report optional live Browserbase skips separately from
+database coverage.
+The private-home check also compares a supplied selected team to the home's
+owning project team. The ordinary gate proves cross-team refusal even when the
+same person belongs to both teams, plus exact-team control claim and hand-back.
+
+The local headless `@nessie/admin test:e2e:task-dialog` journey covers physical
+comment-menu choices, editing, drafts, attachments and navigation on desktop
+and 390px layouts. Its fixture waits for the real session provider to settle
+before mounting stubbed product queries. Signed-out refresh returns 401;
+an unhandled refresh route would keep retrying and retire those queries during
+interaction. A held-refresh regression asserts that neither readiness nor
+comment rows appear before retirement finishes, then physically clicks the
+comment menu and persists an edit at both widths. It never substitutes a
+synthetic or forced click. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves
+screenshots outside the checkout. This browser suite remains outside CI.
 
 Run `test:selected-team-admission` through Turbo on API, admin and client-core
 with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It

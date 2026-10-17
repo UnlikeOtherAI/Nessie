@@ -4,6 +4,7 @@ import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import { useProjectMembers } from '../../../../facades/projects/hooks'
 import { useUsers } from '../../../../facades/users/hooks'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
+import { memberDisplayName } from '../../../../lib/member-display-name'
 import { Dialog } from '../../../shared/Dialog'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { UserAvatar } from '../../../shared/UserAvatar'
@@ -69,6 +70,7 @@ const PersonRow = ({
 
 const ProjectMembers = ({ projectId }: { projectId: string }) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: tAgents } = useTranslation('agents')
   const session = useOptionalAuthSession()
   const me = session?.me ?? null
   const token = session?.token ?? null
@@ -81,16 +83,17 @@ const ProjectMembers = ({ projectId }: { projectId: string }) => {
   return (
     <>
       <ul className="max-h-56 overflow-y-auto">
-        {members.slice(0, MEMBER_CAP).map((member) => (
-          <PersonRow
-            displayName={member.userId === me?.user.id
-              ? t('memberNamedYou', { name: member.displayName })
-              : member.displayName}
-            key={member.userId}
-            token={token}
-            userId={member.userId}
-          />
-        ))}
+        {members.slice(0, MEMBER_CAP).map((member) => {
+          const name = memberDisplayName(member.displayName, member.email) ?? tAgents('ownership.unnamedMember')
+          return (
+            <PersonRow
+              displayName={member.userId === me?.user.id ? t('memberNamedYou', { name }) : name}
+              key={member.userId}
+              token={token}
+              userId={member.userId}
+            />
+          )
+        })}
       </ul>
       {members.length > MEMBER_CAP ? (
         <p className="text-xs text-[color:var(--tx3)]">
