@@ -6,7 +6,7 @@ import { SmtpError, type OutboundEmail } from '@nessie/agent-mail'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { NEWSLETTER_CONSENT_NO_ACT_AT, type ContactFormField } from '@nessie/schemas'
-import { verifyContactFormMarketingToken } from '@nessie/team-admin'
+import { confirmContactFormMarketing, verifyContactFormMarketingToken } from '@nessie/team-admin'
 
 import { handleContactFormSubmitted, type FormSubmittedDeps } from '../../src/control/contact/form-submitted.js'
 import { sendContactFormMarketingConfirmation } from '../../src/control/contact/marketing-confirmation.js'
@@ -146,6 +146,9 @@ runDatabaseTest('a submission writes or matches its record, asserting no consent
     const members = await fixture.prisma.commsContactListMember.findMany({ where: { listId: fixture.listId } })
     assert.deepEqual(members.map((member) => [member.authorityId, member.providerRecordId, member.addedByUserId]),
       [[authority.id, 'person-1', null]])
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { contactSubmissionId: submission.id },
+    }), 0, 'list membership before marketing confirmation does not alert')
 
     assert.equal(server.accepted.length, 1)
     const [note] = server.accepted
@@ -165,6 +168,47 @@ runDatabaseTest('a submission writes or matches its record, asserting no consent
       { submissionId: submission.id, teamId: fixture.teamId }, { attempt: 2 })
     assert.equal(crm.calls.length, 1)
     assert.equal(server.accepted.length, 1)
+    assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'confirmed')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { contactSubmissionId: submission.id },
+    }), 1, 'confirming after record settlement creates one event')
+    assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'already')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { contactSubmissionId: submission.id },
+    }), 1)
+    await fixture.prisma.queueJob.deleteMany({ where: {
+      idempotencyKey: { startsWith: `newsletter-consent:${fixture.teamId}:` },
+    } })
+  })
+})
+
+runDatabaseTest('contact marketing confirmed before record settlement creates one subscriber event', async () => {
+  await withNewsletter(async (fixture) => {
+    await deepCrmAuthority(fixture)
+    const form = await formOf(fixture)
+    const submission = await submissionOf(fixture, form.id, { marketing: 'pending' })
+    assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'confirmed')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { contactSubmissionId: submission.id },
+    }), 0, 'confirmation alone is not a new list membership')
+    const crm = deepCrm(() => completed({
+      at: NEWSLETTER_CONSENT_NO_ACT_AT, created: true, previous_state: null,
+      record_id: 'person-before-settle', state: 'confirmed', suppressed: false,
+    }))
+    const server = mailServer()
+    const job = { submissionId: submission.id, teamId: fixture.teamId }
+    await handleContactFormSubmitted(depsOf(fixture, crm, server), job, { attempt: 1 })
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { contactSubmissionId: submission.id },
+    }), 1, 'the new list membership creates the event after confirmation')
+    await handleContactFormSubmitted(depsOf(fixture, crm, server), job, { attempt: 2 })
+    assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'already')
+    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
+      where: { contactSubmissionId: submission.id },
+    }), 1, 'either replay order remains one event')
+    await fixture.prisma.queueJob.deleteMany({ where: {
+      idempotencyKey: { startsWith: `newsletter-consent:${fixture.teamId}:` },
+    } })
   })
 })
 
@@ -254,7 +298,8 @@ const hubSpot = (existing: Array<{ email: string; id: string }>) => {
       type Search = { filterGroups: Array<{ filters: Array<{ value: string }> }> }
       const email = (body as Search).filterGroups[0]?.filters[0]?.value
       return new Response(JSON.stringify({
-        results: existing.filter((contact) => contact.email === email).map((contact) => ({ id: contact.id, properties: {} })),
+        results: existing.filter((contact) => contact.email === email)
+          .map((contact) => ({ id: contact.id, properties: {} })),
       }), { status: 200 })
     }
     if (method === 'POST' && url.pathname === '/crm/v3/objects/contacts') {
@@ -325,10 +370,12 @@ runDatabaseTest('a ticked box’s confirmation email carries its one link, throu
     // A form with no mailbox sends nothing and says why; a box not ticked is nothing to ask.
     const silent = await formOf(fixture, { notifyConnectionId: null })
     const waiting = await submissionOf(fixture, silent.id, { marketing: 'pending' })
-    await sendContactFormMarketingConfirmation(deps, { submissionId: waiting.id, teamId: fixture.teamId }, { attempt: 1 })
+    await sendContactFormMarketingConfirmation(deps,
+      { submissionId: waiting.id, teamId: fixture.teamId }, { attempt: 1 })
     assert.equal((await rowOf(fixture, waiting.id)).marketingSkipped, 'noMailbox')
     const unticked = await submissionOf(fixture, form.id)
-    await sendContactFormMarketingConfirmation(deps, { submissionId: unticked.id, teamId: fixture.teamId }, { attempt: 1 })
+    await sendContactFormMarketingConfirmation(deps,
+      { submissionId: unticked.id, teamId: fixture.teamId }, { attempt: 1 })
     assert.equal(server.accepted.length, 1)
     assert.equal((await rowOf(fixture, unticked.id)).marketingSkipped, null)
 
@@ -341,7 +388,8 @@ runDatabaseTest('a ticked box’s confirmation email carries its one link, throu
       { submissionId: busy.id, teamId: fixture.teamId }, { attempt: 1 }))
     assert.equal(retry.delayMs, 60_000)
     const released = await rowOf(fixture, busy.id)
-    assert.deepEqual([released.marketingClaimedAt, released.marketingSentAt, released.marketingSkipped], [null, null, null])
+    assert.deepEqual([released.marketingClaimedAt, released.marketingSentAt, released.marketingSkipped],
+      [null, null, null])
   })
 })
 
@@ -352,7 +400,8 @@ runDatabaseTest('a pressed link writes consent from contact_form and makes the r
     const submission = await submissionOf(fixture, form.id, { marketing: 'confirmed' })
     const crm = deepCrm(() => completed({ record_id: 'person-9' }))
     const at = new Date().toISOString()
-    await writeNewsletterConsent({ deepCrmCall: crm.callFor, prisma: fixture.prisma, resolveSecret: async () => null }, {
+    await writeNewsletterConsent({ deepCrmCall: crm.callFor, prisma: fixture.prisma,
+      resolveSecret: async () => null }, {
       at, email: submission.email, source: 'contact_form', state: 'confirmed', submissionId: submission.id,
       teamId: fixture.teamId,
     }, { attempt: 1 })
@@ -371,7 +420,8 @@ runDatabaseTest('a pressed link writes consent from contact_form and makes the r
 
     // A job whose submission is no longer confirmed says nothing.
     const other = await submissionOf(fixture, form.id, { marketing: 'lapsed' })
-    await writeNewsletterConsent({ deepCrmCall: crm.callFor, prisma: fixture.prisma, resolveSecret: async () => null }, {
+    await writeNewsletterConsent({ deepCrmCall: crm.callFor, prisma: fixture.prisma,
+      resolveSecret: async () => null }, {
       at, email: other.email, source: 'contact_form', state: 'confirmed', submissionId: other.id, teamId: fixture.teamId,
     }, { attempt: 1 })
     assert.equal(crm.calls.length, 1)
@@ -394,8 +444,10 @@ runDatabaseTest('the sweep lapses unpressed marketing confirmations and forgets 
 
     // Every replica may tick at once: the rows are split, never written twice.
     await Promise.all([lapseContactFormMarketing(fixture.prisma), lapseContactFormMarketing(fixture.prisma)])
-    await Promise.all([forgetOldContactFormSubmissions(fixture.prisma), forgetOldContactFormSubmissions(fixture.prisma)])
-    const marketing = async (id: string) => (await fixture.prisma.contactFormSubmission.findUnique({ where: { id } }))?.marketing
+    await Promise.all([forgetOldContactFormSubmissions(fixture.prisma),
+      forgetOldContactFormSubmissions(fixture.prisma)])
+    const marketing = async (id: string) =>
+      (await fixture.prisma.contactFormSubmission.findUnique({ where: { id } }))?.marketing
     assert.equal(await marketing(due.id), 'lapsed')
     assert.equal(await marketing(fresh.id), 'pending')
     assert.equal(await marketing(sending.id), 'pending', 'a live worker is sending it')

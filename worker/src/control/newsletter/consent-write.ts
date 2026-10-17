@@ -62,6 +62,8 @@ type Signup = {
   fields: z.infer<typeof NewsletterSignupFieldsSchema>
   id: string
   listId: string | null
+  organizationId: string
+  teamId: string
   /** The state the job expects the row in, and the only one it moves it from. */
   state: 'confirmed' | 'pending'
   values: Record<string, string>
@@ -84,7 +86,7 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
   const row = await prisma.newsletterSignup.findUnique({
     where: { id: job.signupId },
     select: {
-      email: true, id: true, state: true, teamId: true, values: true,
+      email: true, id: true, organizationId: true, state: true, teamId: true, values: true,
       form: { select: { fields: true, listId: true } },
     },
   })
@@ -93,7 +95,8 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
   if (!fields.success) throw new Error(`Signup form fields of signup ${row.id} do not parse.`)
   const values = ValuesSchema.safeParse(row.values ?? {})
   return {
-    email: row.email, fields: fields.data, id: row.id, listId: row.form.listId, state: expected,
+    email: row.email, fields: fields.data, id: row.id, listId: row.form.listId,
+    organizationId: row.organizationId, teamId: row.teamId, state: expected,
     values: values.success ? values.data : {},
   }
 }
@@ -153,7 +156,12 @@ const addSignup = async (
       },
     })
     if (moved.count !== 1) return
-    await addContactListMembers(tx, { authorityId, listId: signup.listId, recordIds: [recordId], userId: null })
+    const added = await addContactListMembers(tx, {
+      authorityId, listId: signup.listId, recordIds: [recordId], userId: null,
+    })
+    if (added > 0) await tx.newsletterSubscriberEvent.create({ data: {
+      signupId: signup.id, organizationId: signup.organizationId, teamId: signup.teamId,
+    } })
   })
 }
 

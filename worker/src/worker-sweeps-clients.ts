@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, PgRealtimeTransport } from '@nessie/runtime'
 import { publishClientsQuestionDelivery } from './control/clients-question-delivery.js'
 import { COMMS_META_VERIFY_SWEEP_TOPIC } from '@nessie/schemas'
 
@@ -53,6 +53,7 @@ const startQuestionAnswerRecovery = (deps: {
 /** Clients' own timers: the Meta verify sweep where Meta is configured, and the newsletter sweep always. */
 export const startClientsSweeps = (deps: {
   prisma: PrismaClient
+  encryptionSecret: EncryptionKeyRingInput
   abortSignal: AbortSignal
   metaConfigured: boolean
   realtimeTransport: PgRealtimeTransport
