@@ -163,7 +163,7 @@ const walkFirstTime = async (h) => {
   await page.goBack()
   const welcomeEditor = page.getByRole('textbox', { name: 'Welcome message' })
   await welcomeEditor.waitFor()
-  assert.equal(await welcomeEditor.inputValue(), welcome,
+  assert(await welcomeEditor.inputValue() === welcome,
     'opening team translation settings preserves the authored welcome')
   await page.getByRole('radio', { name: 'With text' }).click()
   await page.getByRole('radio', { name: 'Sparkle' }).click()

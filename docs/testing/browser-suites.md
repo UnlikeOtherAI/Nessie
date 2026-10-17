@@ -62,6 +62,7 @@ They run locally on request, never in GitHub Actions; the rules are in
   translated welcome with `fr-CA` as the browser's first language and English
   second, checking the real transport query and both viewport sizes. The design is
   [`docs/plans/2026-10-16-website-chat/admin.md`](../plans/2026-10-16-website-chat/admin.md).
+  `node web/e2e/website-chat.mjs` pictures the bubble on the landing page in every state.
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,
