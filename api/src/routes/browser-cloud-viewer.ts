@@ -7,7 +7,8 @@ import { agentHasBrowserOpenGrant, loadViewableSession } from './browser-cloud-a
 import { captureLiveBrowserScreenshot } from './browser-cloud-live-session.js'
 import type { RouteDeps } from './types.js'
 
-type BrowserCloudViewerRouteDeps = RouteDeps & {
+type BrowserCloudViewerRouteDeps = Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'requireActorContext' | 'authenticateRequest' | 'uoaEntitlementDeps'> & {
   /** Route-local seams keep the authorization races testable without provider I/O. */
   browserViewerOperations?: {
     agentHasBrowserOpenGrant?: typeof agentHasBrowserOpenGrant
@@ -60,7 +61,7 @@ export const registerBrowserCloudViewerRoutes = (
     // detail, screenshot, canvas, and input. A requester field is billing
     // provenance; it is never an authorization shortcut.
     const visible = (await Promise.all(candidates.map(({ id }) =>
-      loadSession(prisma, { actorContext, sessionId: id }),
+      loadSession(prisma, { actorContext, sessionId: id, entitlementDeps: deps.uoaEntitlementDeps }),
     ))).filter((session): session is NonNullable<typeof session> => session !== null)
     return createApiResponse(CloudBrowserSessionListSchema.parse({
       sessions: visible.map((session) => ({
@@ -81,7 +82,7 @@ export const registerBrowserCloudViewerRoutes = (
     if (!actorContext) return reply
 
     const { sessionId } = request.params as { sessionId: string }
-    const session = await loadSession(prisma, { actorContext, sessionId })
+    const session = await loadSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
     if (!session) {
       // An unauthorized session is shaped exactly like an absent one.
       sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
@@ -127,7 +128,7 @@ export const registerBrowserCloudViewerRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { sessionId } = request.params as { sessionId: string }
-    const session = await loadSession(prisma, { actorContext, sessionId })
+    const session = await loadSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
     if (!session) {
       sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
       return reply
@@ -158,6 +159,7 @@ export const registerBrowserCloudViewerRoutes = (
     }
     const stillViewable = await loadSession(prisma, {
       actorContext: refreshed.actorContext,
+      entitlementDeps: deps.uoaEntitlementDeps,
       sessionId,
     })
     if (!stillViewable || !(await hasBrowserOpenGrant(prisma, {

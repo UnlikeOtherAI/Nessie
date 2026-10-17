@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
 
@@ -51,6 +52,7 @@ const seed = async (prisma: PrismaClient) => {
       userId,
     })),
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [ownerId, otherOwnerId])
   await prisma.project.create({ data: { id: projectId, name: `project-${suite}`, organizationId } })
   await prisma.team.create({ data: { id: teamId, name: `team-${suite}`, projectId } })
   await prisma.channel.create({

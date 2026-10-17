@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
+import { ticketWorkRouteDeps } from './support/ticket-work-route-deps.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -17,15 +19,12 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   await s.prisma.organizationMember.create({ data: { organizationId: s.org.id, userId: outsider.id } })
   let userId = s.user.id
   const app = Fastify({ logger: false })
-  registerTicketWorkRoutes(app, {
-    prisma: s.prisma,
-    requireActorContext: () => ({
+  const actorContext = (): AuthorizedActionContext => ({
       actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.org.id, teamId: s.team.id },
-    }),
-    requireUserActor: () => true,
-  } as never)
+      actionContext: { requestId: randomUUID(), teamId: parseTeamId(s.team.id) },
+      tenant: { organizationId: parseOrganizationId(s.org.id), teamId: parseTeamId(s.team.id) },
+    })
+  registerTicketWorkRoutes(app, ticketWorkRouteDeps(s.prisma, actorContext))
   const read = () => app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
   try {
     await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: {
@@ -52,9 +51,6 @@ dbTest('private ended-work metadata requires both historical and current ticket 
     await s.prisma.projectMember.deleteMany({ where: { projectId: s.project.id, userId } })
     assert.equal((await read()).statusCode, 404, 'current scope cannot replace historical work scope')
     await s.prisma.projectMember.create({ data: { projectId: s.project.id, userId } })
-    await s.prisma.organization.update({ where: { id: s.org.id }, data: { externalOrgId: randomUUID() } })
-    assert.equal((await read()).statusCode, 404, 'hosted authority cannot fall back to local memberships without request proof')
-    await s.prisma.organization.update({ where: { id: s.org.id }, data: { externalOrgId: null } })
     userId = outsider.id
     assert.equal((await read()).statusCode, 404, 'non-owner cannot read private history')
   } finally {
@@ -67,5 +63,24 @@ dbTest('private ended-work metadata requires both historical and current ticket 
     else process.env.UOA_DOMAIN = saved.domain
     if (saved.config === undefined) delete process.env.UOA_CONFIG_URL
     else process.env.UOA_CONFIG_URL = saved.config
+  }
+})
+
+dbTest('a bound ticket-work reader without admitted UOA identity cannot use local project grants', async () => {
+  const s = await seedTicketPublication({ bound: true })
+  const app = Fastify({ logger: false })
+  const actorContext: AuthorizedActionContext = {
+    actor: { actorType: 'user', actorId: s.user.id, roles: ['member'] },
+    actionContext: { requestId: randomUUID(), teamId: parseTeamId(s.team.id) },
+    tenant: { organizationId: parseOrganizationId(s.org.id), teamId: parseTeamId(s.team.id) },
+  }
+  registerTicketWorkRoutes(app, ticketWorkRouteDeps(s.prisma, () => actorContext))
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
+    assert.equal(response.statusCode, 404)
+    assert.equal(response.body.includes(s.task.title), false)
+  } finally {
+    await app.close()
+    await s.cleanup()
   }
 })

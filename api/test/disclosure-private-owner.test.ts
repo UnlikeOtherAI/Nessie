@@ -9,6 +9,7 @@ import {
   loadAgentMessages,
   loadRunToolCalls,
 } from '../src/services/agent-read-model.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -42,6 +43,7 @@ runDatabaseTest('an org-owner agent creator cannot read a private human source c
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'member', userId: sourceAuthor.id },
   })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [creator.id, sourceAuthor.id])
   const privateChannel = await prisma.channel.create({
     data: {
       label: `private-${suffix}`,

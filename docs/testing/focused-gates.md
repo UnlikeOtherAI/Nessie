@@ -433,6 +433,7 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
 - The populated bound owner-transfer route proof is `test:agent-owner-authority` through Turbo on API with `DATABASE_URL` exported. It covers actor/target separation, current exact-team profile hydration, refusal for an off-roster owner, UOA outage handling, and the absence of local profile or membership copies; shared create/update admission is covered by the team-admin gates above.
+- Stable local attribution anchors and organization-scoped UOA subject resolution are proved by `test:stable-principal-attribution` through Turbo on API with `DATABASE_URL` exported. The local fixture helper creates only `OrganizationPrincipal` attribution rows; local membership stays a separate authorization fact.
 
 - Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
 
@@ -499,7 +500,9 @@ before mounting stubbed product queries. Signed-out refresh returns 401;
 an unhandled refresh route would keep retrying and retire those queries during
 interaction. A held-refresh regression asserts that neither readiness nor
 comment rows appear before retirement finishes, then physically clicks the
-comment menu and persists an edit at both widths. It never substitutes a
+comment menu and persists an edit at both widths. The held request has a
+20-second arrival deadline and is always released and unrouted in `finally`,
+including when readiness assertions fail. It never substitutes a
 synthetic or forced click. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves
 screenshots outside the checkout. This browser suite remains outside CI.
 
@@ -524,3 +527,13 @@ follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
 `--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
 scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
+
+The API `test:finance-browser` gate discovers every `api/test/*browser*.test.ts`
+file, including direct/team sessions, cookie imports, sign-in cards and canvas
+races. Run it through Turbo with `--filter=@nessie/api --concurrency=1` and
+`DATABASE_URL` exported; its existing worker prerequisite remains part of the
+result. Genuine local fixtures seed stable organization principals before
+product browser references and retain their local membership rows.
+The worker login-card and secure-entry database fixtures follow that same
+ordering: stable principal for owned-agent attribution, then genuine local
+organization/team membership for authority. A principal alone grants no access.

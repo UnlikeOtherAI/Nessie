@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerLocalInferenceBindingRoutes } from '../src/routes/local-inference-binding-routes.js'
@@ -35,6 +36,7 @@ const seed = async (prisma: PrismaClient) => {
       { organizationId, role: 'admin', userId: adminId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [stewardId, adminId])
   const makeTeam = async (name: string) => {
     const project = await prisma.project.create({ data: { name: `${name} anchor`, organizationId } })
     const team = await prisma.team.create({ data: { name, projectId: project.id } })

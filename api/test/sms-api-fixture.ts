@@ -10,6 +10,7 @@ import { smsProviderFixture } from './sms-provider-fixture.js'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
 import type { SmsNumberBilling, SmsDomainDeps } from '@nessie/team-admin'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only.
@@ -28,6 +29,7 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
     { organizationId: organization.id, userId: owner.id, role: 'owner' },
     { organizationId: organization.id, userId: member.id, role: 'member' },
   ] })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [owner.id, member.id])
   await prisma.teamMember.createMany({ data: [
     { teamId: team.id, userId: owner.id, role: 'admin' }, { teamId: team.id, userId: member.id, role: 'member' },
   ] })

@@ -15,6 +15,7 @@ import { registerAgentDeleteRoutes } from '../src/routes/agent-delete.js'
 import { updateAgentAvatar } from '@nessie/team-admin'
 
 import { deleteAgent } from '../src/services/agent-delete.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * Deleting an agent, against a real database.
@@ -84,6 +85,7 @@ const seed = async (prisma: PrismaClient) => {
       userId,
     })),
   })
+  await seedLocalOrganizationPrincipals(prisma, orgId, userIds)
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
   await prisma.project.create({ data: { id: otherProjectId, name: `p2-${suite}`, organizationId: orgId } })

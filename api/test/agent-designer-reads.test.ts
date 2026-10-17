@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import {
   loadAgentToolCatalog,
   readAgentRecordForActor,
@@ -69,6 +70,7 @@ const seed = async (prisma: PrismaClient) => {
       { organizationId: orgId, role: 'owner', userId: orgOwnerUserId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, orgId, userIds)
   await prisma.project.create({
     data: { id: projectId, name: `p-${suite}`, organizationId: orgId },
   })

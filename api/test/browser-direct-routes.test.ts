@@ -29,6 +29,7 @@ const seed = async (prisma: PrismaClient) => {
     const user = await prisma.user.create({
       data: { displayName: label, email: `direct-${label}-${suffix}@example.test` },
     })
+    await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, role: 'member', userId: user.id },
     })
@@ -324,7 +325,7 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
     const confirmed = await call(app, 'POST', `/api/browser-sessions/${live.id}/control`, {
       body: { sharedWithTeamConfirmed: true },
     })
-    assert.equal(confirmed.statusCode, 200)
+    assert.equal(confirmed.statusCode, 200, confirmed.body)
     const login = await prisma.agentBrowserLogin.findFirstOrThrow({ where: { agentBrowserId: s.teamStoreId } })
     assert.equal(login.userId, s.owner)
     assert.ok(login.teamShareConfirmedAt)
@@ -356,6 +357,7 @@ runDatabaseTest('a group conversation shrunk to one member is not the person’s
     data: { displayName: 'third', email: `direct-third-${randomUUID()}@example.test` },
   })
   try {
+    await prisma.organizationPrincipal.create({ data: { organizationId: s.organizationId, userId: third.id } })
     await prisma.organizationMember.create({
       data: { organizationId: s.organizationId, role: 'member', userId: third.id },
     })
@@ -412,7 +414,7 @@ runDatabaseTest('an agent and a person share the team browser through the routes
     const confirmed = await call(app, 'POST', `/api/browser-sessions/${person.id}/control`, {
       body: { sharedWithTeamConfirmed: true },
     })
-    assert.equal(confirmed.statusCode, 200)
+    assert.equal(confirmed.statusCode, 200, confirmed.body)
     assert.equal((await prisma.cloudBrowser.findUniqueOrThrow({ where: { id: person.browserId } })).authenticated, true)
     const agentUse = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: agent.id } })
     assert.equal(agentUse.controlledByUserId, null)

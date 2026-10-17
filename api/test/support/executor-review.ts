@@ -7,6 +7,7 @@ import Fastify from 'fastify'
 import { createRequestHelpers } from '../../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../../src/routes/agent-cards.js'
 import type { RouteDeps } from '../../src/routes/types.js'
+import { seedLocalOrganizationPrincipals } from './local-principals.js'
 
 export const REVIEW_CARD = {
   schemaVersion: 1,
@@ -63,6 +64,7 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
   await prisma.organizationMember.createMany({
     data: [user!, other!].map((person) => ({ organizationId: organization.id, role: 'member' as const, userId: person.id })),
   })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [user!.id, other!.id])
   await prisma.channelMember.createMany({
     data: [user!, other!].map((person) => ({ channelId: channel.id, userId: person.id })),
   })

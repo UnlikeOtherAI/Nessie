@@ -16,6 +16,7 @@ import {
   type CustomerRecordUnmergeOutcome,
 } from '../src/services/comms/customer-provider.js'
 import type { resolveCrmRecordProvider } from '../src/services/comms/crm-records/resolution.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * One unbound organisation for the contact-identities suites
@@ -124,6 +125,7 @@ export const seedContacts = async (prisma: PrismaClient) => {
   await prisma.organizationMember.createMany({ data: [manager, responder, outsider].map((row) => ({
     organizationId: organization.id, userId: row.id, role: 'member' as const,
   })) })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [manager.id, responder.id, outsider.id])
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Clients' } })
   const teamA = await prisma.team.create({ data: { projectId: project.id, name: 'Customer service' } })
   const teamB = await prisma.team.create({ data: { projectId: project.id, name: 'Sales' } })

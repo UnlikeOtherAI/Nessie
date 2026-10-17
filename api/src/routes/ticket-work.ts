@@ -24,6 +24,14 @@ import { emitAuditEvent } from '../services/audit.js'
 import { getTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 
+export type TicketWorkRouteDeps = Pick<RouteDeps,
+  | 'isProjectAccessibleToActor'
+  | 'prisma'
+  | 'requireActorContext'
+  | 'requireUserActor'
+  | 'taskVisibilityFor'
+>
+
 /**
  * What the project sees of an agent's ticket work
  * (docs/standards/ticket-work.md → "What the project sees").
@@ -33,7 +41,7 @@ import type { RouteDeps } from './types.js'
  * ticket is told what that move did on the ticket itself. Nothing here names
  * a machine.
  */
-export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTicketWorkRoutes = (app: FastifyInstance, deps: TicketWorkRouteDeps): void => {
   const {
     prisma,
     requireActorContext,

@@ -8,6 +8,7 @@ import type { LocalInferenceResult } from '@nessie/schemas'
 
 import { announceLocalInferenceRunCancelled } from '../src/services/local-inference-attempt-cancel.js'
 import { connectHost, socketApp } from './local-inference-socket-harness.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -26,6 +27,7 @@ const fixture = async (t: TestContext) => {
     label: 'Lifecycle', slug: 'lifecycle', organizationId: org.id, projectId: project.id, teamId: team.id,
   } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+  await seedLocalOrganizationPrincipals(prisma, org.id, [user.id])
   const agent = await prisma.agent.create({ data: { name: 'Lifecycle', organizationId: org.id, ownerUserId: user.id,
     projectId: project.id, teamId: team.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })

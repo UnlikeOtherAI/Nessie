@@ -45,6 +45,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { displayName: 'Owner', email: `browser-login-card-${suffix}@example.test` },
   })
   const organization = await prisma.organization.create({ data: { name: `browser-login-card-${suffix}` } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: owner.id } })
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'owner', userId: owner.id },
   })
@@ -52,6 +53,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
   // A conversation's browser team is its project's (`browserTeamForChannel`).
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
   // A private agent is created with its home: the one-person DM the private
   // browser check (`isPrivateBrowserHome`) accepts.
   const agent = await createAgentRecord(prisma, {
@@ -70,7 +72,6 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const threadId = home.threads[0]?.id
   assert.ok(threadId, 'the home DM has its default thread')
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId } })
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
   await prisma.cloudBrowserConnection.create({
     data: {
       apiKeyRef: `secret_browserbase_${suffix}`,

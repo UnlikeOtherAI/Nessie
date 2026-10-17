@@ -13,6 +13,7 @@ import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { getTask } from '../src/services/tasks.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 // A task's comments and files through the MCP server, against a real
 // database. Each tool is an adapter over the function the comment and
@@ -83,6 +84,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const [user, other] = await Promise.all(['Owner', 'Other'].map((displayName) =>
     prisma.user.create({ data: { displayName, email: `ta-${randomUUID()}@example.test` } })))
+  await seedLocalOrganizationPrincipals(prisma, org.id, [user!.id, other!.id])
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: org.id, role: 'owner', userId: user!.id },
