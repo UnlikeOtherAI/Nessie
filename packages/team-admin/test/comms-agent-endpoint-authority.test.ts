@@ -64,6 +64,7 @@ const fixture = (provider: Provider) => {
       endpointId_userId: { userId: string }
     } }) => granted(where.endpointId_userId.userId) ? { role: 'manager' } : null },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    productAccountLink: { findUnique: async () => null },
     organizationMember: {
       findFirst: async ({ where }: { where: { userId: string } }) => active(where.userId)
         ? { id: 'membership', role: 'admin' } : null,

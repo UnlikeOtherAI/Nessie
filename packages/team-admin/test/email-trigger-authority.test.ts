@@ -25,8 +25,15 @@ const fixture = () => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject', uoaTokenVersion: epoch }) },
-    team: { findMany: async ({ where }: { where: { OR: { externalTeamId?: { in: string[] } }[] } }) =>
-      where.OR.some(arm => arm.externalTeamId?.in.includes('uoa-team')) ? [{ id: teamId }] : [] },
+    team: { findMany: async ({ where }: { where: {
+      externalOrgId: string
+      externalTeamId: { in: string[] }
+      project: { organizationId: string }
+    } }) => {
+      assert.equal(where.externalOrgId, 'uoa-org')
+      assert.equal(where.project.organizationId, organizationId)
+      return where.externalTeamId.in.includes('uoa-team') ? [{ id: teamId }] : []
+    } },
     organizationMember: { findUnique: async () => { throw new Error('Bound identity never reads local role authority') } },
   } as unknown as PrismaClient
   const deps = (role = 'member', teams = ['uoa-team']): ResolveLiveEntitlementsDeps => ({ settings,

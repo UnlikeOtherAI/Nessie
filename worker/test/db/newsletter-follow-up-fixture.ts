@@ -39,6 +39,9 @@ export const seedNewsletter = async (prisma: PrismaClient) => {
   const owner = await prisma.user.create({ data: { displayName: 'Katka', email: `nl-follow-${suffix}@example.test` } })
   const organization = await prisma.organization.create({ data: { name: `nl-follow-${suffix}` } })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'owner', userId: owner.id } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: owner.id,
+  } })
   const team = async (name: string) => {
     const project = await prisma.project.create({ data: { name: `${name} ${suffix}`, organizationId: organization.id } })
     return (await prisma.team.create({ data: { name: `${name} ${suffix}`, projectId: project.id } })).id

@@ -20,6 +20,7 @@ databaseTest('folder arrival baselines, ranges and queued work share an ownershi
     await prisma.$disconnect()
   })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'admin' } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id, uoaSub: null } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Folder work' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Folder work' } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
