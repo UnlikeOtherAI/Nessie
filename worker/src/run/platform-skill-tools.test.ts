@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash, randomUUID } from 'node:crypto'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { resolveAgentTools } from './tool-policy.js'
@@ -9,11 +9,13 @@ import { createRunToolCatalog } from './tool-catalog-adapter.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 
 test('ordinary agents receive policy-aware instructional reads without extra management capabilities', () => {
+  const scheduling = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].sort()
   const enabled = new Set(['skills_list', 'skill_read'])
   const tools = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared')
-  assert.deepEqual([...tools.allowedIds].sort(), ['skill_read', 'skills_list', 'system_tool_feedback'])
+  assert.deepEqual([...tools.allowedIds].sort(),
+    [...scheduling, 'skill_read', 'skills_list', 'system_tool_feedback'].sort())
   const restricted = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, { skill_read: false }, null, 'shared')
-  assert.deepEqual([...restricted.allowedIds].sort(), ['skills_list', 'system_tool_feedback'])
+  assert.deepEqual([...restricted.allowedIds].sort(), [...scheduling, 'skills_list', 'system_tool_feedback'].sort())
   const catalogueFor = (allowed: Set<string>) => createRunToolCatalog({
     builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => allowed.has(tool.id)),
     mcpToolset: { entries: [] } as never, executorDescriptors: [], capabilityIds: new Set(['knowledge']),

@@ -1392,6 +1392,7 @@ model User {
   commsConversationReads                CommsConversationRead[]
   commsConversationTranslationPreferences CommsConversationTranslationPreference[]
   userAlerts                            UserAlert[]
+  newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
@@ -1661,6 +1662,8 @@ model Organization {
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
   newsletterSignups NewsletterSignup[]
+  newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
+  newsletterSubscriberEvents NewsletterSubscriberEvent[]
   contactForms ContactForm[]
   contactFormSubmissions ContactFormSubmission[]
   commsImportSourceSessions CommsImportSourceSession[]
@@ -2935,6 +2938,8 @@ model Team {
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
   newsletterSignups NewsletterSignup[]
+  newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
+  newsletterSubscriberEvents NewsletterSubscriberEvent[]
   contactForms ContactForm[]
   contactFormSubmissions ContactFormSubmission[]
   commsContactIdentities CommsContactIdentity[]
@@ -14524,6 +14529,7 @@ model NewsletterSignup {
   form         NewsletterSignupForm @relation(fields: [formId], references: [id], onDelete: Cascade)
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team                 @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  subscriberEvent NewsletterSubscriberEvent?
 
   @@unique([formId, email])
   @@index([organizationId, teamId, state, createdAt])
@@ -14531,6 +14537,84 @@ model NewsletterSignup {
   @@index([teamId, email])
   @@index([state, createdAt])
   @@map("newsletter_signups")
+}
+
+/// Per-member choice inside exactly one team. A local user id is a stable
+/// product reference, never a second UOA profile or membership authority.
+model NewsletterSubscriberAlertPreference {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  agentId        String?  @map("agent_id") @db.Uuid
+  channel        String   @default("off")
+  cadence        String   @default("immediate")
+  timezone       String   @default("Europe/London")
+  startedAt      DateTime @default(now()) @map("started_at")
+  digestThrough  DateTime @default(now()) @map("digest_through")
+  nextDigestAt   DateTime? @map("next_digest_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries   NewsletterSubscriberAlertDelivery[]
+
+  @@unique([teamId, userId])
+  @@index([channel, cadence, nextDigestAt])
+  @@map("newsletter_subscriber_alert_preferences")
+}
+
+/// One actual new list membership after a confirmed form signup. Replayed
+/// consent jobs cannot make another event.
+model NewsletterSubscriberEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  signupId       String?  @unique @map("signup_id") @db.Uuid
+  contactSubmissionId String? @unique @map("contact_submission_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  materializedAt DateTime? @map("materialized_at")
+
+  signup       NewsletterSignup? @relation(fields: [signupId], references: [id], onDelete: Cascade)
+  contactSubmission ContactFormSubmission? @relation(fields: [contactSubmissionId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  deliveries   NewsletterSubscriberAlertDelivery[]
+
+  @@index([teamId, createdAt])
+  @@index([materializedAt, createdAt])
+  @@map("newsletter_subscriber_events")
+}
+
+/// A stable delivery receipt for one subscriber or one digest window. A
+/// worker claims it before any external send and never retries ambiguity.
+model NewsletterSubscriberAlertDelivery {
+  id           String   @id @default(uuid()) @db.Uuid
+  preferenceId String   @map("preference_id") @db.Uuid
+  eventId      String?  @map("event_id") @db.Uuid
+  /// immediate | daily | weekly
+  cadence      String
+  channel      String
+  dueAt        DateTime @map("due_at")
+  /// Digest window end, null for one-event delivery.
+  windowEnd    DateTime? @map("window_end")
+  count        Int
+  latestEventId String @map("latest_event_id") @db.Uuid
+  /// pending | sending | sent | unknown | skipped
+  state        String   @default("pending")
+  claimedAt    DateTime? @map("claimed_at")
+  deliveredAt  DateTime? @map("delivered_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  preference NewsletterSubscriberAlertPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  event      NewsletterSubscriberEvent? @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, eventId])
+  @@unique([preferenceId, windowEnd])
+  @@index([state, dueAt])
+  @@map("newsletter_subscriber_alert_deliveries")
 }
 
 /// A proof-of-work challenge a public form's submit spent, by the challenge's
@@ -14624,6 +14708,8 @@ model ContactFormSubmission {
   providerRecordId     String?   @map("provider_record_id")
   /// When the CRM step ended: written, matched, refused, given up on, or no CRM to write to.
   recordSettledAt      DateTime? @map("record_settled_at")
+  /// A new list membership, distinct from a record that was already on the list.
+  subscriberListJoinedAt DateTime? @map("subscriber_list_joined_at")
   /// approvalRequired | denied | duplicate | invalid | unavailable, when the CRM did not take it.
   recordBlockedCode    String?   @map("record_blocked_code")
   /// Set while a worker holds the row to email the team.
@@ -14643,6 +14729,7 @@ model ContactFormSubmission {
   form         ContactForm  @relation(fields: [formId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  subscriberEvent NewsletterSubscriberEvent?
 
   @@index([formId, createdAt])
   @@index([teamId, email])

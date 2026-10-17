@@ -426,6 +426,29 @@
     "unsubscribedDetail": "{{rate}} of emails delivered"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "New subscriber alerts",
+      "help": "Choose how you hear when someone confirms their address and joins a newsletter list in this team. This choice is yours; teammates choose their own.",
+      "delivery": "Tell me by",
+      "off": "Do not alert me",
+      "notification": "Message in Nessie",
+      "email": "Email",
+      "agent": "Message from",
+      "agentHelp": "Your Personal Assistant sends these updates by default. You can choose another agent you can chat with in this team.",
+      "agentUnavailable": "Your chosen agent is no longer available. Choose your Personal Assistant or another agent to resume messages.",
+      "agentUnavailableChoice": "Chosen agent unavailable",
+      "personalAssistant": "My Personal Assistant",
+      "agentsLoadFailed": "Available agents could not be loaded.",
+      "frequency": "How often",
+      "deliveryWindow": "Emails are spread between 1 and 4 a.m. in {{timezone}}.",
+      "emailUnavailable": "Email delivery is waiting for a connected mailbox in this team and will resume automatically when one is available.",
+      "notificationWindow": "On weekdays, messages arrive when you are online after midnight, or by 7 a.m. in {{timezone}}. Monday includes Friday through Sunday. Overnight messages do not wake you while you are offline.",
+      "immediate": "Every new subscriber",
+      "immediateEmail": "One email per new subscriber, overnight",
+      "daily": "Daily digest",
+      "weekly": "Weekly digest",
+      "loadFailed": "Your subscriber alert choice could not be loaded."
+    },
     "followUp": {
       "title": "Who follows up",
       "help": "The agent that sees who opened, clicked, or left each campaign, and follows up as its instructions say. Any email it wants to send waits for your approval. A campaign can choose another before sending.",

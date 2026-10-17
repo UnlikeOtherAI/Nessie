@@ -309,6 +309,7 @@ export const startWorker = async (
   })
   const clientsSweeps = startClientsSweeps({
     abortSignal: abortController.signal,
+    encryptionSecret: encryptionKeyRing,
     metaConfigured: clients.metaConfigured,
     prisma, realtimeTransport,
   })

@@ -426,6 +426,29 @@
     "unsubscribedDetail": "{{rate}} de los correos entregados"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Avisos de nuevos suscriptores",
+      "help": "Elige cómo enterarte cuando alguien confirme su dirección y se una a una lista de boletines de este equipo. Cada miembro elige por su cuenta.",
+      "delivery": "Avisarme por",
+      "off": "No avisarme",
+      "notification": "Mensaje en Nessie",
+      "email": "Correo electrónico",
+      "agent": "Mensaje de",
+      "agentHelp": "Tu asistente personal envía estas novedades por defecto. Puedes elegir otro agente con el que puedas conversar en este equipo.",
+      "agentUnavailable": "El agente elegido ya no está disponible. Elige tu asistente personal u otro agente para volver a recibir mensajes.",
+      "agentUnavailableChoice": "Agente elegido no disponible",
+      "personalAssistant": "Mi asistente personal",
+      "agentsLoadFailed": "No se pudieron cargar los agentes disponibles.",
+      "frequency": "Frecuencia",
+      "deliveryWindow": "Los correos se envían de forma escalonada entre la 1 y las 4 de la madrugada en {{timezone}}.",
+      "emailUnavailable": "El envío de correos espera a que haya un buzón conectado en este equipo y se reanudará automáticamente cuando esté disponible.",
+      "notificationWindow": "Los días laborables, los mensajes llegan cuando estás en línea después de medianoche o, como máximo, a las 7 de la mañana en {{timezone}}. El lunes incluye de viernes a domingo. Los mensajes nocturnos no te despiertan si no estás en línea.",
+      "immediate": "Con cada nuevo suscriptor",
+      "immediateEmail": "Un correo por cada nuevo suscriptor, de madrugada",
+      "daily": "Resumen diario",
+      "weekly": "Resumen semanal",
+      "loadFailed": "No se pudo cargar tu preferencia de avisos."
+    },
     "followUp": {
       "title": "Quién hace el seguimiento",
       "help": "El agente que ve quién abrió, hizo clic o abandonó cada campaña, y hace el seguimiento según sus instrucciones. Cualquier correo que quiera enviar espera tu aprobación. Una campaña puede elegir otro antes de enviarse.",

@@ -426,6 +426,29 @@
     "unsubscribedDetail": "{{rate}} der zugestellten E-Mails"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Hinweise zu neuen Abonnenten",
+      "help": "Wählen Sie, wie Sie erfahren, dass jemand seine Adresse bestätigt und eine Newsletter-Liste in diesem Team abonniert hat. Jedes Teammitglied entscheidet selbst.",
+      "delivery": "Benachrichtigen per",
+      "off": "Nicht benachrichtigen",
+      "notification": "Nachricht in Nessie",
+      "email": "E-Mail",
+      "agent": "Nachricht von",
+      "agentHelp": "Standardmäßig sendet Ihr Persönlicher Assistent diese Meldungen. Sie können einen anderen Agenten wählen, mit dem Sie in diesem Team chatten können.",
+      "agentUnavailable": "Der gewählte Agent ist nicht mehr verfügbar. Wählen Sie Ihren Persönlichen Assistenten oder einen anderen Agenten, um wieder Nachrichten zu erhalten.",
+      "agentUnavailableChoice": "Gewählter Agent nicht verfügbar",
+      "personalAssistant": "Mein Persönlicher Assistent",
+      "agentsLoadFailed": "Verfügbare Agenten konnten nicht geladen werden.",
+      "frequency": "Wie oft",
+      "deliveryWindow": "E-Mails werden zwischen 1 und 4 Uhr morgens in {{timezone}} verteilt versendet.",
+      "emailUnavailable": "Der E-Mail-Versand wartet auf ein verbundenes Postfach in diesem Team und wird danach automatisch fortgesetzt.",
+      "notificationWindow": "An Werktagen kommen Nachrichten an, wenn Sie nach Mitternacht online sind, sonst spätestens um 7 Uhr in {{timezone}}. Montags sind Freitag bis Sonntag enthalten. Nachts wecken Nachrichten Sie nicht, solange Sie offline sind.",
+      "immediate": "Bei jedem neuen Abonnenten",
+      "immediateEmail": "Eine E-Mail je neuem Abonnenten, nachts",
+      "daily": "Tägliche Zusammenfassung",
+      "weekly": "Wöchentliche Zusammenfassung",
+      "loadFailed": "Ihre Benachrichtigungseinstellung konnte nicht geladen werden."
+    },
     "followUp": {
       "title": "Wer nachfasst",
       "help": "Der Agent, der bei jeder Kampagne sieht, wer geöffnet, geklickt oder sich abgemeldet hat, und gemäß seinen Anweisungen nachfasst. Jede E-Mail, die er senden möchte, wartet auf Ihre Freigabe. Eine Kampagne kann vor dem Senden einen anderen wählen.",

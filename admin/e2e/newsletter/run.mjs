@@ -46,6 +46,13 @@ const SCREENS = [
   { headline: 'Sent to 400 of 1,812', name: 'home-sending', query: page(HOME, 'state=sending&help=0') },
   { headline: 'Opened on average', name: 'home-performance', query: page(`${HOME}?tab=performance`) },
   { headline: 'Who follows up', name: 'home-settings', query: page(`${HOME}?tab=settings`) },
+  { headline: 'New subscriber alerts', name: 'subscriber-alerts-off', query: page(`${HOME}?tab=settings`) },
+  { headline: 'between 1 and 4 a.m.', name: 'subscriber-alerts-email',
+    query: page(`${HOME}?tab=settings`, 'state=subscriber-alerts') },
+  { headline: 'Your chosen agent is no longer available', name: 'subscriber-agent-unavailable',
+    query: page(`${HOME}?tab=settings`, 'state=subscriber-agent-unavailable') },
+  { headline: 'Email delivery is waiting for a connected mailbox', name: 'subscriber-email-unavailable',
+    query: page(`${HOME}?tab=settings`, 'state=subscriber-email-unavailable') },
   { dialog: 'New campaign', name: 'dialog-new-campaign', open: 'New campaign', query: page(HOME) },
   { dialog: 'New campaign', name: 'dialog-new-campaign-designs', open: 'New campaign', query: page(HOME), tab: 'Designs' },
   { dialog: 'Uploads from the email builder', name: 'dialog-pictures-folder', open: 'Change', query: page(`${HOME}?tab=settings`) },
@@ -130,7 +137,8 @@ const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)
 try {
   await mkdir(output, { recursive: true })
   for (const width of widths) {
-    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
+    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB',
+      timezoneId: 'Europe/London', viewport: { height: 900, width } })
     const tab = await context.newPage()
     const errors = []
     tab.on('pageerror', (error) => { errors.push(String(error)); console.error(`page error at ${width}px: ${String(error)}`) })
@@ -146,9 +154,38 @@ try {
         await inDialog(tab, screen.dialog)
         if (screen.tab) await tab.getByRole('dialog').getByRole('tab', { exact: true, name: screen.tab }).click()
       } else {
-        await see(tab, screen.headline, 120_000)
+        try {
+          await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
+        } catch (error) {
+          await shoot(tab, `${screen.name}-failed-${width}.png`, { fullPage: true })
+          throw error
+        }
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
+      if (screen.name === 'subscriber-agent-unavailable') {
+        const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
+        assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')
+        await unavailableAgent.selectOption('')
+        assert.equal(await unavailableAgent.inputValue(), '')
+      }
+    }
+
+    if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {
+      if (screens.at(-1)?.name !== 'subscriber-alerts-off') await open(tab, `${HOME}?tab=settings`)
+      await see(tab, 'New subscriber alerts')
+      const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
+      await delivery.selectOption('notification')
+      await see(tab, 'On weekdays, messages arrive when you are online after midnight, or by 7 a.m. in Europe/London')
+      const agent = tab.getByRole('combobox', { name: 'Message from' })
+      assert.equal(await agent.inputValue(), '')
+      await agent.selectOption('60000000-0000-4000-8000-000000000003')
+      assert.equal(await agent.inputValue(), '60000000-0000-4000-8000-000000000003')
+      await shoot(tab, `subscriber-alerts-agent-${width}.png`, { fullPage: true })
+      await tab.getByRole('combobox', { name: 'How often' }).selectOption('daily')
+      await delivery.selectOption('email')
+      await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
+      assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
+      await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
     }
 
     if (flow) {

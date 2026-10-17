@@ -66,9 +66,19 @@ export const settleSubmissionRecord = async (
       data: { authorityId, providerRecordId: recordId, recordBlockedCode: null, recordSettledAt: new Date() },
     })
     if (submission.form.listId) {
-      await addContactListMembers(tx, {
+      const added = await addContactListMembers(tx, {
         authorityId, listId: submission.form.listId, recordIds: [recordId], userId: null,
       })
+      if (added > 0) {
+        const row = await tx.contactFormSubmission.update({
+          where: { id: submission.id }, data: { subscriberListJoinedAt: new Date() },
+          select: { marketing: true, organizationId: true, teamId: true },
+        })
+        if (row.marketing === 'confirmed') await tx.newsletterSubscriberEvent.createMany({
+          data: [{ contactSubmissionId: submission.id, organizationId: row.organizationId, teamId: row.teamId }],
+          skipDuplicates: true,
+        })
+      }
     }
   })
 }
