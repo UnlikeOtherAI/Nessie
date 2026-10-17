@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { setTimeout } from 'node:timers/promises'
 import { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission } from '../src/uoa-human-admission.js'
 import { createUoaAssuranceResolver } from '../src/uoa-assurance-custody.js'
@@ -51,7 +52,39 @@ databaseTest('transaction admission observes immutable PostgreSQL custody revoca
       assert.deepEqual(allowed.entitlements.teamIds, [team.id])
     }
     const before = requests
-    await prisma.uoaAssuranceCredential.update({ where: { id: proofId }, data: { revokedAt: new Date() } })
+    let consumedSignal!: () => void
+    let release!: () => void
+    const consumed = new Promise<void>(resolve => { consumedSignal = resolve })
+    const released = new Promise<void>(resolve => { release = resolve })
+    let consumerPid = 0
+    let revokerPid = 0
+    const protectedTransaction = prisma.$transaction(async tx => {
+      consumerPid = (await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`)[0]!.pid
+      assert.equal((await admit.consume(tx, scope, prepared.receipt!)).status, 'allowed')
+      consumedSignal()
+      await released
+    }, { timeout: 10_000 })
+    await consumed
+    const revocation = prisma.$transaction(async tx => {
+      revokerPid = (await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`)[0]!.pid
+      await tx.uoaAssuranceCredential.update({ where: { id: proofId }, data: { revokedAt: new Date() } })
+    }, { timeout: 10_000 })
+    try {
+      let blocked = false
+      for (let attempt = 0; attempt < 100 && !blocked; attempt += 1) {
+        if (revokerPid) {
+          const rows = await prisma.$queryRaw<Array<{ blockers: number[] }>>`
+            SELECT pg_blocking_pids(${revokerPid}::int) AS blockers`
+          blocked = rows[0]!.blockers.includes(consumerPid)
+        }
+        if (!blocked) await setTimeout(20)
+      }
+      assert.equal(blocked, true, 'revocation waits for the protected transaction custody lock')
+    } finally {
+      release()
+      await protectedTransaction
+      await revocation
+    }
     assert.equal((await prisma.$transaction(tx => admit.consume(tx, scope, prepared.receipt!))).status, 'denied')
     assert.equal((await admit(scope)).status, 'denied')
     assert.equal(requests, before)

@@ -21,6 +21,10 @@ const fixture = () => {
   const paths: string[] = []
   let custodyReads = 0
   const prisma = {
+    uoaAssuranceCredential: {},
+    $queryRaw: async () => [{ subject: identity.subject, organizationId: identity.organizationId,
+      teamId: identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
+      revokedAt: revoked ? new Date() : null, expiresAt: new Date(now + 600_000) }],
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     user: { findUnique: async () => ({ uoaSub: principal }) },
     productAccountLink: { findUnique: async () => { throw new Error('Latest login is never authority') } },
@@ -105,4 +109,27 @@ test('missing, substituted and differently selected human proof is refused befor
   assert.equal(f.paths.length, 0)
   f.rebind()
   assert.equal((await admit(scope)).status, 'denied')
+})
+
+test('mutating returned decisions cannot poison cached or prepared role and team authority', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const first = await admit(scope)
+  assert.equal(first.status, 'allowed')
+  if (first.status !== 'allowed' || first.entitlements.kind !== 'uoa') return
+  ;(first.entitlements.teamIds as string[]).push('foreign-team')
+  ;(first.entitlements.teamRoles as Record<string, string>)[identity.teamId] = 'owner'
+  const prepared = await admit.prepare(scope)
+  assert.ok(prepared.receipt)
+  if (prepared.decision.status === 'allowed' && prepared.decision.entitlements.kind === 'uoa') {
+    ;(prepared.decision.entitlements.teamIds as string[]).push('another-team')
+    ;(prepared.decision.entitlements.teamRoles as Record<string, string>)[identity.teamId] = 'owner'
+  }
+  for (const result of [await admit(scope), await admit.consume(f.prisma, scope, prepared.receipt)]) {
+    assert.equal(result.status, 'allowed')
+    if (result.status === 'allowed' && result.entitlements.kind === 'uoa') {
+      assert.deepEqual(result.entitlements.teamIds, ['local-team'])
+      assert.equal(result.entitlements.teamRoles[identity.teamId], 'member')
+    }
+  }
 })
