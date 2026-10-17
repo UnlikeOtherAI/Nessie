@@ -50,7 +50,7 @@ const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
 
 type PrismaCalls = {
   localSearches: number
-  subjectJoins: string[][]
+  principalReads: string[][]
   localTeamIds: string[]
   localRequiresActiveOrganizationMember: boolean
 }
@@ -81,6 +81,13 @@ const makePrisma = (
         return { teamId: TEAM_ID }
       },
     },
+    organizationPrincipal: {
+      findMany: async ({ where }: { where: { organizationId: string; uoaSub: { in: string[] } } }) => {
+        assert.equal(where.organizationId, ORGANIZATION_ID)
+        calls.principalReads.push(where.uoaSub.in)
+        return (options.linkedUsers ?? []).filter((user) => where.uoaSub.in.includes(user.uoaSub))
+      },
+    },
     team: {
       findFirst: async () => ({
         externalOrgId: options.teamExternalOrgId ?? options.externalOrgId,
@@ -93,9 +100,7 @@ const makePrisma = (
           teamMembers?: { some?: { teamId?: string } } }
       }) => {
         if (where.uoaSub) {
-          calls.subjectJoins.push(where.uoaSub.in)
-          return (options.linkedUsers ?? []).filter((user) =>
-            where.uoaSub?.in.includes(user.uoaSub))
+          assert.fail('UOA subject lookup must use the organization principal, not a local user profile')
         }
         calls.localSearches += 1
         const teamId = where.teamMembers?.some?.teamId
@@ -173,7 +178,7 @@ const respondRoster = (url: string): Response => {
 test('a UOA-linked team answers from the UOA roster, not local rows', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
@@ -197,14 +202,14 @@ test('a UOA-linked team answers from the UOA roster, not local rows', async () =
     assert.match(result.outputPreview, /role=owner/)
     assert.match(result.outputPreview, /status=ACTIVE/)
     assert.equal(calls.localSearches, 0)
-    assert.deepEqual(calls.subjectJoins, [['usr_ada']])
+    assert.deepEqual(calls.principalReads, [['usr_ada']])
   })
 })
 
 test('an active roster row without a returned role does not invent member standing', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
@@ -225,7 +230,7 @@ test('an active roster row without a returned role does not invent member standi
 test('the roster is cached briefly per (org, team) across repeated calls', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
@@ -248,7 +253,7 @@ test('the roster is cached briefly per (org, team) across repeated calls', async
 test('a configured UOA deployment does not fall back to local people for an unbound team', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     const prisma = makePrisma(calls, {
       externalOrgId: null,
@@ -273,7 +278,7 @@ test('a configured UOA deployment does not fall back to local people for an unbo
 test('a deployment without UOA credentials uses current local team membership only', async () => {
   clearPeopleSearchRosterCache()
   assert.equal(process.env.UOA_DOMAIN, undefined)
-  const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+  const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
     localRequiresActiveOrganizationMember: false }
   const prisma = makePrisma(calls, {
     externalOrgId: null,
@@ -296,7 +301,7 @@ test('a deployment without UOA credentials uses current local team membership on
   assert.equal(calls.localSearches, 1)
   assert.deepEqual(calls.localTeamIds, [TEAM_ID])
   assert.equal(calls.localRequiresActiveOrganizationMember, true)
-  assert.deepEqual(calls.subjectJoins, [])
+  assert.deepEqual(calls.principalReads, [])
   assert.match(result.outputPreview, /Local Lena/)
   assert.doesNotMatch(result.outputPreview, /Other Team Leo|Inactive Isla/)
 })
@@ -304,7 +309,7 @@ test('a deployment without UOA credentials uses current local team membership on
 test('a bound tenant with an incomplete team mapping never falls back to local profiles', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     for (const mapping of [
       { externalOrgId: null, externalTeamId: null },
@@ -325,7 +330,7 @@ test('a bound tenant with an incomplete team mapping never falls back to local p
 test('a bound roster cannot be read without UOA configuration', async () => {
   clearPeopleSearchRosterCache()
   assert.equal(process.env.UOA_DOMAIN, undefined)
-  const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+  const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
     localRequiresActiveOrganizationMember: false }
   const prisma = makePrisma(calls, {
     externalOrgId: EXTERNAL_ORG_ID,
@@ -339,7 +344,7 @@ test('a bound roster cannot be read without UOA configuration', async () => {
 test('a failed UOA read reports failure in words — never a local fallback', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
@@ -367,7 +372,7 @@ test('a failed UOA read reports failure in words — never a local fallback', as
 test('an upstream refusal is also reported, not localized', async () => {
   await withUoaEnv(async () => {
     clearPeopleSearchRosterCache()
-    const calls: PrismaCalls = { localSearches: 0, subjectJoins: [], localTeamIds: [],
+    const calls: PrismaCalls = { localSearches: 0, principalReads: [], localTeamIds: [],
       localRequiresActiveOrganizationMember: false }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
