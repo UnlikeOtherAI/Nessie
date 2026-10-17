@@ -9,7 +9,7 @@ import type { DeepCrmToolCaller } from '../../src/run/deepcrm-transport.js'
 /*
  * One website chat visitor who gave an email, against real rows: an
  * organisation bound to UOA with its owner as the widget's CRM identity (and
- * their linked UOA identity), the widget's `web` endpoint, the visitor, their
+ * their stable UOA principal/link), the widget's `web` endpoint, the visitor, their
  * contact, identity, stream and conversation, and — unless a case says
  * otherwise — the team's DeepCRM choice. DeepCRM itself is a recording fake.
  */
@@ -23,6 +23,7 @@ export type CaptureSeed = {
   prisma: PrismaClient
   organizationId: string
   teamId: string
+  projectId: string
   endpointId: string
   ownerId: string
   visitorRowId: string
@@ -44,10 +45,10 @@ export const seedVisitor = async (input: {
   const suffix = randomUUID()
   const uoa = { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}`, subject: `uoa-subject-${suffix}` }
   const owner = await prisma.user.create({
-    data: { email: `wc-crm-owner-${suffix}@example.test`, displayName: 'Ondrej Owner' },
+    data: { uoaSub: uoa.subject },
   })
   const organization = await prisma.organization.create({
-    data: { name: `Website chat CRM ${suffix}`, externalOrgId: uoa.organizationId },
+    data: { name: null, externalOrgId: uoa.organizationId },
   })
   const cleanup = async () => {
     await prisma.commsConversation.deleteMany({ where: { organizationId: organization.id } })
@@ -57,16 +58,19 @@ export const seedVisitor = async (input: {
     await prisma.$disconnect()
   }
   try {
-    await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: owner.id, role: 'owner' } })
-    const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Shop' } })
-    const team = await prisma.team.create({
-      data: { projectId: project.id, name: 'Shop', externalOrgId: uoa.organizationId, externalTeamId: uoa.teamId },
-    })
-    await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId: organization.id, userId: owner.id, uoaSub: uoa.subject,
+    } })
     await prisma.productAccountLink.create({ data: {
       organizationId: organization.id, userId: owner.id, productSlug: 'nessie', status: 'linked',
       uoaSub: uoa.subject, uoaTokenVersion: 4, activeOrgId: uoa.organizationId, activeTeamId: uoa.teamId,
     } })
+    const project = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
+    const team = await prisma.team.create({
+      data: { projectId: project.id, name: null,
+        externalOrgId: uoa.organizationId, externalTeamId: uoa.teamId },
+    })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     const endpoint = await prisma.commsEndpoint.create({ data: {
       organizationId: organization.id, teamId: team.id, provider: 'web', externalAccountId: `wc_${suffix}`,
       label: 'Harbour Books website', address: 'harbour-books.example', status: 'active',
@@ -104,7 +108,8 @@ export const seedVisitor = async (input: {
       } })
     }
     return {
-      prisma, organizationId: organization.id, teamId: team.id, endpointId: endpoint.id, ownerId: owner.id,
+      prisma, organizationId: organization.id, teamId: team.id, projectId: project.id,
+      endpointId: endpoint.id, ownerId: owner.id,
       visitorRowId: visitor.id, conversationId: conversation.id, conversationCreatedAt: conversation.createdAt,
       contactId: contact.id, uoa, name, email, cleanup,
     }

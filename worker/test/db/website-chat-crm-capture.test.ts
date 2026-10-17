@@ -82,6 +82,25 @@ const withSeed = async (input: Parameters<typeof seedVisitor>[0], run: (seed: Ca
 
 runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM identity, linked and stamped once', async () => {
   await withSeed({ consent: true }, async (seed) => {
+    const [owner, organization, project, team, organizationMembers, teamMembers] = await Promise.all([
+      seed.prisma.user.findUniqueOrThrow({ where: { id: seed.ownerId },
+        select: { email: true, displayName: true, avatarUrl: true, uoaSub: true } }),
+      seed.prisma.organization.findUniqueOrThrow({ where: { id: seed.organizationId },
+        select: { externalOrgId: true, name: true } }),
+      seed.prisma.project.findUniqueOrThrow({ where: { id: seed.projectId },
+        select: { name: true, teamId: true } }),
+      seed.prisma.team.findUniqueOrThrow({ where: { id: seed.teamId },
+        select: { externalOrgId: true, externalTeamId: true, name: true } }),
+      seed.prisma.organizationMember.count({ where: { organizationId: seed.organizationId } }),
+      seed.prisma.teamMember.count({ where: { teamId: seed.teamId } }),
+    ])
+    assert.deepEqual(owner, { email: null, displayName: null, avatarUrl: null, uoaSub: seed.uoa.subject })
+    assert.deepEqual(organization, { externalOrgId: seed.uoa.organizationId, name: null })
+    assert.deepEqual(project, { name: null, teamId: seed.teamId })
+    assert.deepEqual(team, { externalOrgId: seed.uoa.organizationId,
+      externalTeamId: seed.uoa.teamId, name: null })
+    assert.equal(organizationMembers, 0)
+    assert.equal(teamMembers, 0)
     const deepCrm = fakeDeepCrm()
     const deps = depsFor(seed, { deepCrm })
     const outcome = await captureWebsiteChatVisitor(deps, payloadOf(seed))
