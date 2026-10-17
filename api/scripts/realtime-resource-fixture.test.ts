@@ -43,7 +43,10 @@ test('resource fixture waits for both owned INSERTs before cleaning up a partial
   const operation = createRealtimeResourceFixture(1, 0, { prisma, app }).then(
     (fixture) => ({ fixture }), (error: unknown) => ({ error }))
   try {
-    await secondCommitted.promise
+    await Promise.race([secondCommitted.promise, operation.then((result) => {
+      if ('error' in result) throw result.error
+      throw new Error('Fixture unexpectedly completed before the held-INSERT control')
+    })])
     await setImmediate()
     assert.equal(userIds.length, 2)
     assert.equal(close.mock.callCount(), 0, 'cleanup cannot race the still-held first INSERT')

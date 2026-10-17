@@ -97,8 +97,8 @@ Raw `result.json` and all 32 original PNGs are on both hosts under
 preflight, exit and log receipts sit beside that directory. The local derived
 `board-C-structural-summary.json` retains each cell's exact counts and descriptive
 CPU fields. Owner lint/types ran concurrently in separate outputs. This is
-structural evidence, with no qualified latency or CPU comparison. Two 500-card
-originals (desktop and phone, 100 task frames) were inspected by the owning agent;
+structural evidence, with no qualified latency or CPU comparison. Four originals
+(50 and 500 cards, desktop and phone) were inspected by the owning agent;
 the orchestrator's independent inspection of every original remains separate.
 
 The observed remaining work is one full 607,342-byte snapshot for a 500-card
