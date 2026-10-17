@@ -9,10 +9,12 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('Support retries interrupted document provisioning on the same retained agent before enabling replies', async () =>
   withWebsiteChatFixture(async fixture => {
     let refuseStore = true
-    const fileService = { ...fixture.fileService, store: async (...args: Parameters<typeof fixture.fileService.store>) => {
-      if (refuseStore) throw new Error('Fixture storage temporarily unavailable')
-      return fixture.fileService.store(...args)
-    } }
+    const fileService = { ...fixture.fileService,
+      store: async (...args: Parameters<typeof fixture.fileService.store>) => {
+        if (refuseStore) throw new Error('Fixture storage temporarily unavailable')
+        return fixture.fileService.store(...args)
+      },
+    }
     const app = websiteChatApp({ ...fixture, fileService }, fixture.adminId)
     try {
       const endpointId = await createChat(app)
