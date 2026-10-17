@@ -1,6 +1,6 @@
-import { hashKey, type InfiniteData, type QueryKey, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type InfiniteData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { AgentConversationRecord, RenameThreadBody } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
@@ -10,25 +10,13 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useLayerRead } from '../../providers/LayerReadActivityProvider'
 import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
-import { isThreadReadPresentationWithheld } from './message-read-reconciliation'
-
-/** Project the existing exact-query recovery receipt; never copy or clear bodies. */
-const useThreadReadReconciliation = (key: QueryKey): boolean => {
-  const client = useQueryClient()
-  const keyRef = useRef(key)
-  keyRef.current = key
-  const subscribe = useCallback((changed: () => void) => client.getQueryCache().subscribe((event) => {
-    if (event.query.queryHash === hashKey(keyRef.current)) changed()
-  }), [client])
-  const snapshot = useCallback(() => isThreadReadPresentationWithheld(client, keyRef.current), [client])
-  return useSyncExternalStore(subscribe, snapshot, snapshot)
-}
+import { useThreadReadPresentation } from './useThreadReadPresentation'
 
 export const useThreadMessages = (threadId?: string, options?: { refetchInterval?: number }) => {
   const apiClient = useApiClient()
   const read = threadMessagesInfiniteQueryOptions(apiClient, threadId ?? '')
   const enabled = useLayerRead(read.queryKey, Boolean(threadId))
-  const pendingReconciliation = useThreadReadReconciliation(read.queryKey)
+  const pendingReconciliation = useThreadReadPresentation(read.queryKey)
   const query = useInfiniteQuery({
     ...read,
     // Reuse this thread's cache; never paint another conversation's messages.
@@ -53,7 +41,7 @@ export const useThreadReplies = (threadId?: string, rootMessageId?: string) => {
   const apiClient = useApiClient()
   const read = threadMessagesInfiniteQueryOptions(apiClient, threadId ?? '', rootMessageId)
   const enabled = useLayerRead(read.queryKey, Boolean(threadId && rootMessageId))
-  const pendingReconciliation = useThreadReadReconciliation(read.queryKey)
+  const pendingReconciliation = useThreadReadPresentation(read.queryKey)
   const query = useInfiniteQuery({
     ...read,
     // A reply panel must belong to its own root while the network catches up.
@@ -81,7 +69,7 @@ export const useThreadMessage = (threadId?: string, messageId?: string) => {
   const apiClient = useApiClient()
   const key = threadKeys.message(threadId, messageId)
   const enabled = useLayerRead(key, Boolean(threadId && messageId))
-  const pendingReconciliation = useThreadReadReconciliation(key)
+  const pendingReconciliation = useThreadReadPresentation(key)
   const query = useQuery<ThreadMessageDetail>({
     // Root identity changes must never borrow another reply thread's message.
     placeholderData: undefined,

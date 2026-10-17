@@ -9,6 +9,7 @@ import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
+import { useThreadReadPresentation } from './useThreadReadPresentation'
 
 export type ThreadActivity = ThreadActivityWireRecord
 export type ThreadActivityResponse = ThreadActivityWireResponse
@@ -25,12 +26,23 @@ export const useThreadActivitySummary = () => {
 }
 
 /** The owning Inbox pages; compact badges keep their bounded unread projection. */
-export const useThreadActivityPage = (unreadOnly: boolean) => usePagedList<ThreadActivity, ThreadActivityResponse>({
-  preferenceKey: 'inbox-threads', backward: 'trail', path: '/api/threads/activity',
-  queryKey: threadKeys.activity(unreadOnly), items: (data) => data.items,
-  schema: ThreadActivityResponseSchema,
-  params: { unread: unreadOnly ? 'true' : undefined }, scope: String(unreadOnly), refetchInterval: 15_000,
-})
+export const useThreadActivityPage = (unreadOnly: boolean) => {
+  const list = usePagedList<ThreadActivity, ThreadActivityResponse>({
+    preferenceKey: 'inbox-threads', backward: 'trail', path: '/api/threads/activity',
+    queryKey: threadKeys.activity(unreadOnly), items: (data) => data.items,
+    schema: ThreadActivityResponseSchema,
+    params: { unread: unreadOnly ? 'true' : undefined }, scope: String(unreadOnly), refetchInterval: 15_000,
+  })
+  // Another dormant cursor page may still owe a read. Only this exact page's
+  // receipt controls its bodies; the generic pager owns no thread policy.
+  const withheld = useThreadReadPresentation(list.readKey)
+  return { ...list, items: withheld ? [] : list.items, query: { ...list.query,
+    data: withheld ? undefined : list.query.data,
+    isLoading: list.query.isLoading || withheld && !list.query.isError,
+    isPending: list.query.isPending || withheld && !list.query.isError,
+    isSuccess: list.query.isSuccess && !withheld,
+  } }
+}
 
 // Keep the inbox mounted while a read marker is acknowledged. A query reset
 // clears every page and makes the scroll container jump before its refetch

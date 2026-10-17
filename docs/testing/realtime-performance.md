@@ -115,8 +115,13 @@ permission state or timer is added. Its unit/source lint is clean; no runtime
 GREEN or rich-activity protection is claimed from this preparation.
 UI stays out of CI, and elapsed time during other host activity is descriptive.
 
-The distinct `admin/test/global-gap-thread-activity-ui.test.tsx` control is now
-prepared but unexecuted. It uses the actual `useThreadActivityPage` facade and
+The distinct `admin/test/global-gap-thread-activity-ui.test.tsx` control produced
+an actual RED at `d68381af1c`: root and reply body flags remained true during one
+held current-page reveal GET. The dormant second page made no GET and the
+compact summary refreshed once; draft/scroll properties survived. All nine
+normal prerequisites hit cache, with one failed test and zero skips/cancellations.
+`activity-gap-ui-d68381af1c-red-attempt1.{json,log}` is retained on Maxis and Minis.
+It uses the actual `useThreadActivityPage` facade and
 shared schemas to render the inline root/recent reply body projection, with no
 per-card detail/history or thread-stream requests. It visits two real cursor
 pages, covers the first, then sends only the global gap. Its held reveal and
@@ -125,8 +130,18 @@ own new bodies even while the dormant other page's exact receipt remains owed;
 that page's later 404 cannot revive its bodies, and a fresh empty result releases
 only its own receipt. The global body-free summary remains active. This local
 projection does not substitute for real `ThreadInboxCard` browser screenshots,
-composer/scroll retention or desktop/phone refusal frames. No paged-read key or
-activity presentation production change is admitted as verified by this source.
+composer/scroll retention or desktop/phone refusal frames.
+
+The bounded correction extracts the existing exact-query subscription into one
+thread-domain `useThreadReadPresentation` hook before reuse. The common pager
+exposes its already computed `readKey` as readonly controller metadata; it gains
+no thread import, permission rule, cache or copied key algorithm. The activity
+wrapper projects only that exact receipt, so another dormant page cannot keep a
+fresh current page blank. The global mark-only owner includes cached activity
+filter/cursor variants but excludes the compact summary. Thread-local gaps keep
+their scoped owners; no extra inbox GET is added. Common pagination/cancellation
+and footer metadata remain unchanged. Source lint passes; identical GREEN,
+lifecycle controls, owner types and actual browser frames remain pending.
 
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
