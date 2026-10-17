@@ -24,7 +24,7 @@ export const registerCustomerCommsMessageRoutes = (app: FastifyInstance, deps: R
     const before = query.before ? parseCommsMessageCursor(query.before, params.id) : undefined
     if (before === null) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid message cursor')
     return createApiResponse(CommsMessageListResponseSchema.parse(
-      await loadCommsMessagePage(deps.prisma, access.conversation, before),
+      await loadCommsMessagePage(deps.prisma, access.conversation, actor, before),
     ))
   })
 

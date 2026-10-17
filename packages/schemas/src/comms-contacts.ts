@@ -259,7 +259,7 @@ export const CommsContactMergeSchema = z.object({
   survivorId: z.string().uuid(),
   mergedId: z.string().uuid(),
   mergedLabel: z.string(),
-  actor: z.object({ userId: z.string().uuid(), label: z.string() }).strict(),
+  actor: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).strict(),
   mergedAt: z.string().datetime(),
   unmergedAt: z.string().datetime().nullable(),
   crm: CommsContactMergeCrmSchema,

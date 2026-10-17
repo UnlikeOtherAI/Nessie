@@ -67,7 +67,7 @@ export const CommsOverviewQueueRowSchema = z.object({
   latestMessage: CommsLatestMessageSchema.nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
-  assignee: z.object({ userId: z.string().uuid(), label: z.string() }).strict().nullable(),
+  assignee: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).strict().nullable(),
 }).strict()
 export type CommsOverviewQueueRow = z.infer<typeof CommsOverviewQueueRowSchema>
 

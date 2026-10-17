@@ -166,7 +166,8 @@ databaseTest('a stored customer picture is sent as its thumbnail on the row, the
 
 databaseTest('message records say who wrote them, what came with them and how they failed', async () => {
   await withFixture(async (fixture) => {
-    const { prisma, organizationId, conversationId, streamId, memberId } = fixture
+    const { prisma, organizationId, conversationId, streamId } = fixture
+    await prisma.teamMember.create({ data: { teamId: fixture.teamId, userId: fixture.outsiderId } })
     const agent = await prisma.agent.create({ data: { name: 'Juno', organizationId } })
     const at = (minute: number) => new Date(Date.UTC(2026, 8, 28, 10, minute))
     const inbound = await prisma.commsMessage.create({ data: {
@@ -181,7 +182,7 @@ databaseTest('message records say who wrote them, what came with them and how th
     } })
     const person = await prisma.commsMessage.create({ data: {
       conversationId, streamId, kind: 'outbound', occurredAt: at(3),
-      body: 'Omlouváme se, posíláme náhradu.', authorUserId: memberId, deliveryState: 'sent',
+      body: 'Omlouváme se, posíláme náhradu.', authorUserId: fixture.outsiderId, deliveryState: 'sent',
     } })
     const outside = await prisma.commsMessage.create({ data: {
       conversationId, streamId, kind: 'outbound', occurredAt: at(4),
@@ -227,6 +228,13 @@ databaseTest('message records say who wrote them, what came with them and how th
     await withApp(fixture, routes, async (get) => {
       check((await get(`/api/comms/conversations/${conversationId}`)).messages as Json[])
       check((await get(`/api/comms/conversations/${conversationId}/messages`)).messages as Json[])
+      const author = (await get(`/api/comms/conversations/${conversationId}/messages`)).messages as Json[]
+      assert.equal(author.find((message) => message.id === person.id)?.authorLabel, 'Other member')
+      await prisma.teamMember.deleteMany({ where: { teamId: fixture.teamId, userId: fixture.outsiderId } })
+      const afterRemoval = (await get(`/api/comms/conversations/${conversationId}/messages`)).messages as Json[]
+      assert.ok(afterRemoval.some((message) => message.id === person.id), 'historical author ID remains')
+      assert.equal(afterRemoval.find((message) => message.id === person.id)?.authorLabel, null,
+        'a former team member does not keep a copied profile label')
     })
   })
 })
