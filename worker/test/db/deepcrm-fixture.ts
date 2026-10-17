@@ -94,9 +94,8 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     { organizationId: organization.id, userId: owner.id, role: 'owner' },
   ] })
   const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
-  const uoa = { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}` }
   const team = await prisma.team.create({
-    data: { name: 'Sales', projectId: project.id, externalOrgId: uoa.organizationId, externalTeamId: uoa.teamId },
+    data: { name: 'Sales', projectId: project.id },
   })
   await prisma.teamMember.createMany({ data: users.map((user) => ({ teamId: team.id, userId: user.id })) })
   const channel = await prisma.channel.create({
@@ -146,7 +145,8 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     prisma,
     organizationId: organization.id, projectId: project.id, teamId: team.id, channelId: channel.id,
     threadId: thread.id, agentId: agent.id, runId: run.id, taskId: task.id, instanceId: instance.id,
-    personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id, uoa,
+    personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id,
+    uoa: { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}` },
     cleanup: async () => {
       // A team's channel root names its team; let go of it before the team goes.
       await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
