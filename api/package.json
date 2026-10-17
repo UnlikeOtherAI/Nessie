@@ -40,6 +40,7 @@
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-replies.test.ts",
     "test:comms-start": "node --test --test-concurrency=1 --import tsx test/comms-start-postgres.test.ts test/comms-sync-claim-postgres.test.ts",
     "test:website-chat-public": "node --test --test-concurrency=1 --import tsx test/website-chat-origin.test.ts test/website-chat-held-polls.test.ts test/website-chat-public-db.test.ts test/website-chat-messages-db.test.ts test/website-chat-events-db.test.ts",
+    "test:comms-meta": "node --test --test-concurrency=1 --import tsx test/comms-meta-webhooks-postgres.test.ts test/comms-meta-connect-postgres.test.ts test/comms-meta-endpoints-postgres.test.ts test/comms-meta-typing-postgres.test.ts",
     "test:run-billing-origin": "node --test --test-concurrency=1 --import tsx test/uoa-credit-budgets.test.ts",
     "test:channel-scope": "node --test --test-concurrency=1 --import tsx test/approval-visibility.test.ts test/security-scoping.test.ts test/agent-binding-teams.test.ts test/agent-binding-teams-db.test.ts",
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog-routes.test.ts test/seed-apps.test.ts test/seed-connectors.test.ts",

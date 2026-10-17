@@ -426,6 +426,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "@nessie/api#test:comms-meta": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]
