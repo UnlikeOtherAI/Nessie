@@ -1,4 +1,4 @@
-import type { NewsletterErrorCode } from '@nessie/schemas'
+import type { ContactFormErrorCode, NewsletterErrorCode } from '@nessie/schemas'
 
 /**
  * The few pieces every mocked route shares: a request as a route sees it, a
@@ -18,7 +18,7 @@ type OtherCode = 'CRM_UNAVAILABLE' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_ERR
 export class Refusal extends Error {
   constructor(
     readonly status: number,
-    readonly code: NewsletterErrorCode | OtherCode,
+    readonly code: ContactFormErrorCode | NewsletterErrorCode | OtherCode,
     readonly details?: Record<string, unknown>,
   ) {
     super(code)

@@ -22,7 +22,8 @@
     "crmRecords": "Daten",
     "businessesAll": "Alle",
     "lists": "Listen",
-    "signupForms": "Anmeldeformulare"
+    "signupForms": "Anmeldeformulare",
+    "contactForms": "Kontaktformulare"
   },
   "accounts": {
     "title": "Kanäle",
@@ -167,7 +168,8 @@
     "choosePerson": "Person wählen",
     "websites": {
       "title": "Websites",
-      "seen": "Anmeldeformular · zuletzt gesehen {{when}}"
+      "seen": "Anmeldeformular · zuletzt gesehen {{when}}",
+      "seenContact": "Kontaktformular · zuletzt gesehen {{when}}"
     }
   },
   "sync": {

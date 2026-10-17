@@ -79,7 +79,7 @@ test('an audience is read a slice a request, and only one read to the end admits
   assert.deepEqual(readAudience(empty, nobody, true, false),
     {
       looked: 0, recipients: 0,
-      skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 },
+      skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, notConfirmed: 0, unreadable: 0, unsubscribed: 0 },
       state: 'ready', total: 0,
     })
 })

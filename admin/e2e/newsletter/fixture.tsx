@@ -6,6 +6,9 @@ import { createRoot } from 'react-dom/client'
 import { useTranslation } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 
+import { ContactFormScreen } from '../../src/components/features/comms/contact-forms/ContactFormScreen'
+import { ContactFormsHome } from '../../src/components/features/comms/contact-forms/ContactFormsHome'
+import { CONTACT_FORMS_PATH, contactFormPath } from '../../src/components/features/comms/contact-forms/contact-form-model'
 import { NewsletterBuilder } from '../../src/components/features/comms/newsletter/builder/NewsletterBuilder'
 import { CampaignScreen } from '../../src/components/features/comms/newsletter/CampaignScreen'
 import { NewsletterHome } from '../../src/components/features/comms/newsletter/NewsletterHome'
@@ -21,6 +24,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { buildClientsMenuModel } from '../../src/layouts/admin-shell/clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-menu/useClientsMenuExpansion'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { ContactFormPublicPage } from '../../src/pages/ContactFormPublicPage'
 import { NewsletterSubscribePage } from '../../src/pages/NewsletterSubscribePage'
 import { NewsletterUnsubscribePage } from '../../src/pages/NewsletterUnsubscribePage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
@@ -142,8 +146,26 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
   )
 }
 
+const ContactForms = () => {
+  const navigate = useNavigate()
+  return <ContactFormsHome onOpen={(id) => void navigate(contactFormPath(id))} />
+}
+
+const ContactFormRoute = () => {
+  const navigate = useNavigate()
+  const { formId = '' } = useParams()
+  return (
+    <ContactFormScreen formId={formId} onBack={() => void navigate(CONTACT_FORMS_PATH)}
+      onDeleted={() => void navigate(CONTACT_FORMS_PATH)} onOpenRecord={() => undefined} />
+  )
+}
+
 const Fixture = () => (
   <Routes>
+    <Route element={<ContactFormPublicPage />} path="/contact/:formId" />
+    <Route element={<ContactFormPublicPage />} path="/contact/:formId/:outcome" />
+    <Route element={<Shell><ContactForms /></Shell>} path="/comms/contact-forms" />
+    <Route element={<Shell><ContactFormRoute /></Shell>} path="/comms/contact-forms/:formId" />
     <Route element={<NewsletterUnsubscribePage />} path="/newsletter/unsubscribe/:token" />
     <Route element={<NewsletterSubscribePage />} path="/newsletter/subscribe/:formId" />
     <Route element={<NewsletterSubscribePage />} path="/newsletter/subscribe/:formId/:outcome" />

@@ -127,9 +127,10 @@ try {
       // A field added and the preview following it; the look changed to horizontal.
       await open(tab, WEBSITE)
       await see(tab, 'Who joins where')
-      await tab.getByRole('combobox', { name: 'Add a field…' }).selectOption({ label: 'Company' })
+      // A signup form asks only who someone is, so the field offered is a second name: the family name.
+      await tab.getByRole('combobox', { name: 'Add a field…' }).selectOption({ label: 'Name' })
       await tab.getByRole('textbox', { name: 'Label' }).nth(3).waitFor({ timeout: 60_000 })
-      await tab.locator('iframe').first().contentFrame().getByText('Company', { exact: true }).waitFor({ timeout: 60_000 })
+      await tab.locator('iframe').first().contentFrame().getByText('Name', { exact: true }).waitFor({ timeout: 60_000 })
       await tab.getByText('Horizontal', { exact: true }).click()
       await tab.locator('iframe').first().contentFrame().locator('.nessie-signup--horizontal').waitFor({ timeout: 60_000 })
       await shoot(tab, `flow-field-added-${width}.png`, { fullPage: true })
