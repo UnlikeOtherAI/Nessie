@@ -318,8 +318,8 @@ export const approveOutcomeJobSetup = async (
   input: { revisionId: string; responseMessageId: string },
   ownerRosterDeps: UoaRosterDeps = {},
 ) => {
-  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
-  const editor = await resolveSpecialistViewer(prisma, context)
+  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId, ownerRosterDeps)
+  const editor = await resolveSpecialistViewer(prisma, context, ownerRosterDeps)
   const candidate = await prisma.outcomeJobSetupRevision.findFirst({
     where: { id: input.revisionId, outcomeJobId: job.id },
     select: { approvedAt: true, id: true, proposal: true },
