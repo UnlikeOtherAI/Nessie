@@ -66,10 +66,11 @@ type FakeMessage = {
   user: { id?: string; displayName?: string } | null
 }
 
-type FakeState = {
+export type FakeState = {
   creds: CredRow[]
   members: MemberRow[]
   teamMemberIds?: string[]
+  teamMembershipReads?: Array<{ teamId: string; userId: string }>
   users?: UserRow[]
   tokens: TokenRow[]
   secrets: SecretRow[]
@@ -185,13 +186,15 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
           organizationMembers: [{ role: 'member' }],
         },
       })),
-      findUnique: async ({ where }: { where: { teamId_userId: { teamId: string; userId: string } } }) =>
-        where.teamId_userId.teamId === 'team-1'
+      findUnique: async ({ where }: { where: { teamId_userId: { teamId: string; userId: string } } }) => {
+        state.teamMembershipReads?.push(where.teamId_userId)
+        return where.teamId_userId.teamId === 'team-1'
         && (state.teamMemberIds ?? state.members.map(member => member.userId)).includes(where.teamId_userId.userId)
         && (state.activeOrganizationMemberIds === undefined
           || state.activeOrganizationMemberIds.includes(where.teamId_userId.userId))
           ? { userId: where.teamId_userId.userId }
-          : null,
+          : null
+      },
       count: async () => 1,
     },
     thread: { findMany: async () => [] },

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { handlePushDispatch } from '../src/control/push-dispatch.js'
 import {
+  type FakeState,
   ENCRYPTION_KEY_RING,
   apnsCred,
   apnsSecret,
@@ -43,12 +44,8 @@ for (const visibility of ['public', 'private'] as const) {
       deleted: [],
     } as FakeState
     const prisma = makeFakePrisma(state)
-    const lookedUp: unknown[] = []
-    const findTeamMember = prisma.teamMember.findUnique.bind(prisma.teamMember)
-    prisma.teamMember.findUnique = async (...args: Parameters<typeof findTeamMember>) => {
-      lookedUp.push(args[0].where.teamId_userId?.userId)
-      return findTeamMember(...args)
-    }
+    const lookedUp: Array<{ teamId: string; userId: string }> = []
+    state.teamMembershipReads = lookedUp
     const { senders, apnsCalls, apnsPayloads } = recordingSenders()
     await handlePushDispatch(
       { prisma, encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
@@ -63,7 +60,7 @@ for (const visibility of ['public', 'private'] as const) {
     const byToken = new Map(apnsCalls.map((call, index) => [call.token, apnsPayloads[index]]))
     assert.equal(byToken.has('tok-u2'), false, 'a member it does not address is never rung')
     if (visibility === 'public') {
-      assert.deepEqual(lookedUp, ['u3'], 'only addressed people are ever candidates')
+      assert.deepEqual(lookedUp, [{ teamId: 'team-1', userId: 'u3' }], 'only addressed people are ever candidates')
       assert.match(byToken.get('tok-u3')?.subtitle ?? '', /mentioned you/)
       assert.equal(byToken.get('tok-u3')?.title, 'DeepWater')
     } else {

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { handlePushDispatch } from '../src/control/push-dispatch.js'
 import {
+  type FakeState,
   ENCRYPTION_KEY_RING,
   apnsCred,
   apnsSecret,
