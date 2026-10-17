@@ -13,7 +13,7 @@ const StatusWire = z.object({ ok: z.literal(true), version: z.literal(1), client
   capabilities: z.object({ manage_sso: z.boolean() }),
 })
 const ManagementWire = z.object({ ok: z.literal(true), management_url: z.string().url(),
-  expires_at: z.string().datetime() })
+  expires_at: z.null() })
 
 type SsoDeps = UoaOrgRequestDeps & { settings?: UoaDelegatedIdentitySettings | null }
 const settingsFor = (deps: SsoDeps): UoaDelegatedIdentitySettings => {
@@ -58,12 +58,15 @@ export const createOrganizationSsoManagementContinuation = async (
   const parsed = ManagementWire.safeParse(payload)
   if (!parsed.success) throw new UoaOrgRequestUnavailableError('UOA_SSO_RESPONSE_INVALID')
   const url = new URL(parsed.data.management_url)
-  const token = new URLSearchParams(url.hash.slice(1))
-  const expires = new Date(parsed.data.expires_at).getTime()
-  if (url.origin !== new URL(settings.authBaseUrl).origin || url.pathname !== '/auth/organisation-access'
-    || url.username || url.password || url.search || [...token.keys()].length !== 1
-    || !/^[A-Za-z0-9_-]{43,128}$/.test(token.get('continuation') ?? '')
-    || expires <= Date.now() || expires > Date.now() + 15 * 60_000) {
+  const query = url.searchParams
+  const expectedKeys = ['config_url', 'flow', 'management_org_id', 'code_challenge', 'code_challenge_method', 'state']
+  if (url.origin !== new URL(settings.authBaseUrl).origin || url.pathname !== '/auth'
+    || url.username || url.password || url.hash || [...query.keys()].length !== expectedKeys.length
+    || expectedKeys.some(key => query.getAll(key).length !== 1)
+    || query.get('config_url') !== settings.configUrl || query.get('flow') !== 'organisation_management'
+    || query.get('management_org_id') !== externalOrgId || query.get('code_challenge_method') !== 'S256'
+    || !/^[A-Za-z0-9_-]{43}$/.test(query.get('code_challenge') ?? '')
+    || !/^[A-Za-z0-9_-]{43}$/.test(query.get('state') ?? '')) {
     throw new UoaOrgRequestUnavailableError('UOA_SSO_CONTINUATION_INVALID')
   }
   return OrganizationSsoManagementContinuationSchema.parse({
