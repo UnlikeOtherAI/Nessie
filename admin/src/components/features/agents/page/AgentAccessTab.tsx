@@ -47,6 +47,7 @@ export const NewAgentTools = ({ form }: { form: AgentConfigForm }) => (
  */
 const DeepCrmAccessRows = ({ agent }: { agent: AgentRecord }) => {
   const { t: tc } = useTranslation('deepCrm')
+  const { t: ts } = useTranslation('settings')
   const tools = useDeepCrmAgentTools(agent.id)
   const { readiness } = useDeepCrmReadiness()
   const { me } = useAuthSession()
@@ -55,17 +56,18 @@ const DeepCrmAccessRows = ({ agent }: { agent: AgentRecord }) => {
   if (!tools.data) return null
   if (tools.data.teams.length > 0) {
     return <>{tools.data.teams.map((team) => {
+      const teamName = team.teamName ?? ts('team.teamNameUnavailable')
       const here = team.teamId === me?.context.teamId
       const actsAs = !here
-        ? tc('access.wrongTeam', { team: team.teamName })
+        ? tc('access.wrongTeam', { team: teamName })
         : readiness?.viewer.signedIn === false
           ? tc('access.notSignedIn')
           : tc('access.actsAsYou')
       return (
         <li data-testid="agent-access-deep-crm" key={team.teamId}>
           {team.counts.enabled === 0
-            ? tc('access.noToolsYet', { team: team.teamName })
-            : tc('access.toolsOn', { enabled: team.counts.enabled, team: team.teamName, total: team.counts.tools })}
+            ? tc('access.noToolsYet', { team: teamName })
+            : tc('access.toolsOn', { enabled: team.counts.enabled, team: teamName, total: team.counts.tools })}
           {' '}
           {actsAs}
           <span className="block text-xs text-[color:var(--tx3)]">{tc('access.unattended')}</span>

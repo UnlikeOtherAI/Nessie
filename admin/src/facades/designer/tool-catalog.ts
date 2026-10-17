@@ -1,5 +1,6 @@
 import { ticketChecklistPolicyValue } from '@nessie/schemas'
 import { useMemo } from 'react'
+import i18n from '../../i18n/i18n'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   TOOL_CATEGORIES,
@@ -404,7 +405,8 @@ export const deepCrmToolSections = (
   if (!response || response.teams.length === 0) return { groups: [], options: [] }
   const options: DesignerToolOption[] = []
   const groups = response.teams.map((team): DesignerToolGroup => {
-    const title = response.teams.length === 1 ? DEEP_CRM_NAME : `${DEEP_CRM_NAME} · ${team.teamName}`
+    const title = response.teams.length === 1 ? DEEP_CRM_NAME
+      : `${DEEP_CRM_NAME} · ${team.teamName ?? i18n.t('settings:team.teamNameUnavailable')}`
     const sectionId = `deep-crm-${team.teamId}`
     const subgroups = [...team.groups]
       .sort((a, b) => a.order - b.order)

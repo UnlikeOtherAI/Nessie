@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 
 import { MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
-import type { AuthorizedActionContext, DeepCrmAgentToolsResponse } from '@nessie/schemas'
+import { readUoaTeamName } from '@nessie/team-admin'
+import type { DeepCrmAgentToolsResponse } from '@nessie/schemas'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
+import { withUoaRosterEnvironment } from './support/uoa-session-context-fixture.js'
 
 import { registerDeepCrmRoutes } from '../src/routes/integrations/deep-crm.js'
 import { registerMcpToolsRoutes } from '../src/routes/mcp/tools.js'
@@ -48,7 +51,7 @@ const toolsOf = (response: DeepCrmAgentToolsResponse) =>
   new Map(response.teams.flatMap((team) => team.groups.flatMap((group) => group.tools))
     .map((tool) => [tool.name, tool]))
 
-withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope, and nothing to leak', async (s) => {
+withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope, and nothing to leak', async (s) => withUoaRosterEnvironment(async () => {
   const ids = await projectTeam(s, s.teamId, s.externalTeamId)
   await projectTeam(s, s.otherTeamId, s.otherExternalTeamId)
   const idOf = (name: string): string => {
@@ -77,7 +80,31 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
 
   const member = actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })
   const { app, deps, as } = routeApp(s, member)
-  registerDeepCrmRoutes(app, deps, scriptedProbe(async () => freshList()))
+  let label: string | null = null
+  let upstreamStatus = 200
+  let unexpected = false
+  let labelReads = 0
+  registerApiErrorHandler(app)
+  registerDeepCrmRoutes(app, deps, scriptedProbe(async () => freshList()), {}, (team, identity) => {
+    if (unexpected) throw new Error('private-fixture-detail')
+    assert.deepEqual(team, { externalOrgId: s.externalOrgId, externalTeamId: s.externalTeamId })
+    return readUoaTeamName(team, identity, {
+      resolveHost: async () => ['8.8.8.8'],
+      fetchImpl: async (url, init) => {
+        assert.equal(new URL(String(url)).pathname,
+          `/org/organisations/${s.externalOrgId}/teams/${s.externalTeamId}`)
+        const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
+        assert.ok(assertion)
+        const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+        assert.equal(claims.sub, identity.subject)
+        labelReads++
+        return upstreamStatus === 200
+          ? Response.json({ id: s.externalTeamId, name: label })
+          : new Response('', { status: upstreamStatus })
+      },
+    })
+  })
+  try {
   const read = (agentId: string) =>
     app.inject({ method: 'GET', url: `/api/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
 
@@ -88,6 +115,11 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
   assert.equal(body.viewerCanGrant, false)
   assert.deepEqual(body.teams.map((team) => team.teamId), [s.teamId], 'a team the viewer is not in is absent')
   const [team] = body.teams
+  assert.equal(team?.teamName, null, 'missing current labels retain the selected stable team and tools')
+  label = 'Sales from current UOA'
+  assert.equal((await read(s.sharedAgentId)).json().data.teams[0].teamName, label)
+  assert.equal((await s.prisma.team.findUniqueOrThrow({ where: { id: s.teamId } })).name, null)
+  assert.ok(labelReads >= 2, 'each read consults the current UOA transport')
   assert.deepEqual(team?.counts, { tools: 5, enabled: 2, explicit: 3 })
   assert.deepEqual(team?.groups.map((group) => group.id), ['schema', 'records', 'search-quality', 'other'])
   assert.deepEqual(team?.groups.find((group) => group.id === 'records')?.tools.map((tool) => tool.name),
@@ -134,14 +166,30 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
   as({
     ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }),
     actionContext: {
+      ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext,
       requestId: 'owner-both-teams',
       uoaTeamRoles: { [s.externalTeamId]: 'owner', [s.otherExternalTeamId]: 'member' },
     },
-  } as unknown as AuthorizedActionContext)
+  })
   const owner = (await read(s.sharedAgentId)).json().data as DeepCrmAgentToolsResponse
   assert.equal(owner.viewerCanGrant, true)
   assert.equal(owner.teams.length, 1, 'one section, the selected team’s, though the viewer is in two')
-})
+  for (const url of [
+    `/api/integrations/products/deep-crm/agent-tools?agentId=${s.sharedAgentId}`,
+    '/api/integrations/products/deep-crm/tool-groups',
+  ]) {
+    upstreamStatus = 403
+    assert.equal((await app.inject(url)).statusCode, 403, 'current UOA denial remains a refusal')
+    upstreamStatus = 503
+    assert.equal((await app.inject(url)).statusCode, 503, 'current UOA outage remains retryable')
+    unexpected = true
+    const failure = await app.inject(url)
+    assert.equal(failure.statusCode, 500, 'unknown failures are not identity denials')
+    assert.ok(!failure.body.includes('private-fixture-detail'))
+    unexpected = false
+  }
+  } finally { await app.close() }
+}))
 
 withDeepCrmSeed('the batch grant: organisation admin required, all or nothing, named refusals, one audit row', async (s) => {
   const ids = await projectTeam(s, s.teamId, s.externalTeamId)
