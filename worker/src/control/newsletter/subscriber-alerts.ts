@@ -73,9 +73,10 @@ export const materializeSubscriberAlerts = async (prisma: PrismaClient): Promise
  * A digest is one window per member. The cursor moves in the same transaction
  * as the delivery receipt; retries cannot count a subscriber twice.
  */
-export const materializeSubscriberDigests = async (prisma: PrismaClient, now = new Date()): Promise<number> => {
+export const materializeSubscriberDigests = async (prisma: PrismaClient, now = new Date(),
+  channelFilter?: Channel): Promise<number> => {
   const preferences = await prisma.newsletterSubscriberAlertPreference.findMany({
-    where: { channel: { in: ['notification', 'email'] }, cadence: { in: ['daily', 'weekly'] },
+    where: { channel: channelFilter ?? { in: ['notification', 'email'] }, cadence: { in: ['daily', 'weekly'] },
       OR: [{ nextDigestAt: null }, { nextDigestAt: { lte: now } }] },
     orderBy: [{ nextDigestAt: 'asc' }, { id: 'asc' }], take: BATCH, select: preferenceSelect,
   })
@@ -312,10 +313,11 @@ export type SubscriberAlertDispatchDeps = {
 export const dispatchSubscriberAlerts = async (
   deps: SubscriberAlertDispatchDeps,
   now = new Date(),
+  channelFilter?: Channel,
 ): Promise<number> => {
   const { prisma } = deps
   const pending = await prisma.newsletterSubscriberAlertDelivery.findMany({
-    where: { state: 'pending', dueAt: { lte: now } },
+    where: { state: 'pending', dueAt: { lte: now }, ...(channelFilter ? { channel: channelFilter } : {}) },
     orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: BATCH,
     include: { preference: { select: preferenceSelect } },
   })

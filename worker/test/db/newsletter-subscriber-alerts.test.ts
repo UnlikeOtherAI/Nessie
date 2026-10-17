@@ -309,6 +309,20 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
       organizationId: fixture.organizationId, startedAt: new Date(0),
       teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
     } })
+    const notificationMember = await fixture.prisma.user.create({ data: {
+      email: `subscriber-lane-${fixture.organizationId}@example.test`, displayName: 'Lane observer',
+    } })
+    await fixture.prisma.organizationMember.create({ data: {
+      organizationId: fixture.organizationId, userId: notificationMember.id, role: 'member',
+    } })
+    await fixture.prisma.teamMember.create({ data: {
+      teamId: fixture.teamId, userId: notificationMember.id,
+    } })
+    const notificationPreference = await fixture.prisma.newsletterSubscriberAlertPreference.create({ data: {
+      channel: 'notification', cadence: 'immediate', digestThrough: new Date(0),
+      organizationId: fixture.organizationId, startedAt: new Date(0),
+      teamId: fixture.teamId, timezone: 'Europe/London', userId: notificationMember.id,
+    } })
     const event = await eventFor(fixture, form.id, 'batch@example.test',
       new Date('2026-10-16T10:00:00Z'))
     await materializeSubscriberAlerts(fixture.prisma)
@@ -330,8 +344,11 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
         senders.push(sender.connection.id)
       },
     }
-    await dispatchSubscriberAlerts(deps, delivery.dueAt)
-    await dispatchSubscriberAlerts(deps, delivery.dueAt)
+    await dispatchSubscriberAlerts(deps, delivery.dueAt, 'email')
+    await dispatchSubscriberAlerts(deps, delivery.dueAt, 'email')
+    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: notificationPreference.id, eventId: event.id },
+    })).state, 'pending', 'SMTP work does not claim notification receipts')
     const member = await fixture.prisma.user.findUniqueOrThrow({
       where: { id: fixture.memberId }, select: { email: true },
     })
@@ -349,7 +366,7 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
       data: { status: 'disabled' } })
     at = second.dueAt
-    await dispatchSubscriberAlerts(deps, at)
+    await dispatchSubscriberAlerts(deps, at, 'email')
     const waiting = await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
       where: { id: second.id },
     })
@@ -359,7 +376,7 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
       data: { status: 'active' } })
     at = waiting.dueAt
-    await dispatchSubscriberAlerts(deps, at)
+    await dispatchSubscriberAlerts(deps, at, 'email')
     assert.deepEqual(recipients, [member.email, member.email])
     assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
       where: { id: second.id },
@@ -389,9 +406,10 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
       where: { preferenceId: preference.id, eventId: thirdEvent.id },
     })
     at = third.dueAt
-    await dispatchSubscriberAlerts(deps, at)
+    await dispatchSubscriberAlerts(deps, at, 'email')
     assert.deepEqual(recipients, [member.email, member.email, member.email])
     assert.deepEqual(senders, [fixture.mailboxId, fixture.mailboxId, fallback.id],
       'an unreadable source mailbox falls back only within the same team')
+    await fixture.prisma.user.delete({ where: { id: notificationMember.id } })
   })
 })
