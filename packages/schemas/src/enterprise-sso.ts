@@ -14,7 +14,7 @@ export const OrganizationSsoStatusSchema = z.object({
 export type OrganizationSsoStatus = z.infer<typeof OrganizationSsoStatusSchema>
 
 export const OrganizationSsoManagementContinuationSchema = z.object({
-  managementUrl: z.string().url(), expiresAt: z.string().datetime(),
+  managementUrl: z.string().url(), expiresAt: z.null(),
 }).strict()
 export type OrganizationSsoManagementContinuation = z.infer<typeof OrganizationSsoManagementContinuationSchema>
 
