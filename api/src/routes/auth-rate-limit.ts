@@ -66,6 +66,13 @@ export const RATE_LIMIT_BUCKETS = {
   newsletterSubscribePlainIp: 'newsletter.subscribe.plain_ip',
   newsletterSignupAddressDay: 'newsletter.signup.address_day',
   newsletterChallengeIp: 'newsletter.challenge.ip',
+  // Contact forms, likewise handler-applied, with buckets of their own.
+  contactSubmitIp: 'contact.submit.ip',
+  contactSubmitPlainIp: 'contact.submit.plain_ip',
+  contactSubmitForm: 'contact.submit.form',
+  contactMarketingAddress: 'contact.marketing.address',
+  contactMarketingAddressDay: 'contact.marketing.address_day',
+  contactChallengeIp: 'contact.challenge.ip',
 } as const
 
 export type RateLimitBucketName = keyof typeof RATE_LIMIT_BUCKETS

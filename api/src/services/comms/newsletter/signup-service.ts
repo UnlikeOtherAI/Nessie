@@ -1,9 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { COMMS_CONTACT_LIST_LIMITS } from '@nessie/schemas'
 import type {
   AuditAction,
   AuthorizedActionContext,
-  CommsCustomerImportProperty,
   NewsletterSignup,
   NewsletterSignupForm,
   NewsletterSignupFormCreate,
@@ -26,12 +24,8 @@ import {
 
 import { emitAuditEvent } from '../../audit.js'
 import type { ContactServiceDeps } from '../contacts/deps.js'
-import { ContactActionError } from '../contacts/errors.js'
-import { contactCrmProvider, contactViewer } from '../contacts/record-reader.js'
-import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
-import { CustomerImportError } from '../customer-import/errors.js'
-import { importAuthorityNameKeys } from '../customer-import/provider.js'
-import { requireCustomerImportAuthority } from '../customer-import/store.js'
+import { auditPublicFormOwnList, requirePublicFormListRoom } from '../public-forms/own-list.js'
+import { publicFormCrmProperties as crmProperties, publicFormNameKeys as nameKeysFor } from '../public-forms/crm.js'
 
 /**
  * Signup forms as a person of the team works on them
@@ -39,22 +33,6 @@ import { requireCustomerImportAuthority } from '../customer-import/store.js'
  * `@nessie/team-admin` function of the same job, with the CRM read as the
  * person where the job needs it and the audit entry their change leaves.
  */
-
-/**
- * The CRM's properties as this person reads them, through the import's own
- * gate (`requireCustomerImportAuthority`) and the import's own provider: what
- * a form's fields are held to, and where its email field is written.
- */
-const crmProperties = async (
-  contacts: ContactServiceDeps, actor: AuthorizedActionContext, scope: NewsletterScope,
-): Promise<CommsCustomerImportProperty[]> => {
-  const authority = await requireCustomerImportAuthority(contacts.prisma, actor, scope.teamId)
-  const provider = await contactCrmProvider(contacts, authority, contactViewer(actor))
-  if (!provider.import) {
-    throw new CustomerImportError(503, 'IMPORT_PROVIDER_UNAVAILABLE', 'This CRM cannot be written from Nessie.')
-  }
-  return (await provider.import.properties()).properties
-}
 
 const record = (
   prisma: PrismaClient,
@@ -85,18 +63,9 @@ export const createSignupForm = async (
 ): Promise<NewsletterSignupForm> => {
   const emailPropertyKey = newsletterSignupEmailProperty(await crmProperties(contacts, actor, scope))
   // A form's own list is a list like any other, and counts against the team's.
-  if (!input.listId && await contacts.prisma.commsContactList.count({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId },
-  }) >= COMMS_CONTACT_LIST_LIMITS.listsPerTeam) {
-    throw new ContactActionError(409, 'CONTACT_LIST_LIMIT', 'This team has as many lists as it can keep')
-  }
+  if (!input.listId) await requirePublicFormListRoom(contacts.prisma, scope)
   const form = await createNewsletterSignupForm(contacts.prisma, scope, input, emailPropertyKey)
-  if (!input.listId && form.listId) {
-    await emitAuditEvent(contacts.prisma, {
-      action: 'comms.contact_list.created', actorContext: actor, metadata: { formId: form.id, teamId: scope.teamId },
-      outcome: 'success', resourceId: form.listId, resourceType: 'comms_contact_list',
-    })
-  }
+  if (!input.listId && form.listId) await auditPublicFormOwnList(contacts.prisma, actor, scope, form.id, form.listId)
   await record(contacts.prisma, actor, scope, 'comms.newsletter.form_created', formOf(form.id), {
     language: form.language, listId: form.listId, ownList: !input.listId,
   })
@@ -121,12 +90,6 @@ export const deleteSignupForm = async (
 ): Promise<void> => {
   await deleteNewsletterSignupForm(prisma, scope, id)
   await record(prisma, actor, scope, 'comms.newsletter.form_deleted', formOf(id))
-}
-
-/** Which CRM properties hold a person's name, from the team's CRM choice, so a page needs no CRM read. */
-const nameKeysFor = async (prisma: PrismaClient, actor: AuthorizedActionContext, scope: NewsletterScope) => {
-  const authority = (await listVisibleCustomerAuthorities(prisma, actor)).find((row) => row.teamId === scope.teamId)
-  return authority ? importAuthorityNameKeys(authority) : []
 }
 
 export const listSignups = async (
