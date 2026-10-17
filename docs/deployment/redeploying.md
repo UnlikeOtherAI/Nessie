@@ -426,9 +426,11 @@ Both edges set baseline security headers:
   alone breaks every workbook on web and in both desktop shells
   ([docs/standards/spreadsheets.md](../standards/spreadsheets.md)). It does not
   permit `eval()` on JavaScript, and `'unsafe-eval'` must never replace it.
-- **Public web** (`infrastructure/docker/web-nginx.conf`) — the holding page
-  uses the same baseline document headers and an enforcing CSP because it only
-  serves static local assets.
+- **Public web** (`infrastructure/docker/web-nginx.conf`) — the site uses the
+  same baseline document headers and an enforcing CSP. Its newsletter and
+  contact forms load only Nessie's API embed script and send their fallback
+  forms to that origin. Their generated JSON configuration is queued by the
+  site's own bundle, so `script-src` does not allow inline JavaScript.
 
 Verify after deploy: `curl -sI https://api.nessie.works/api/health`,
 `curl -sI https://app.nessie.works/`, and `curl -sI https://nessie.works/`
