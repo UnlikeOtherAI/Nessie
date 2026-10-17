@@ -1,5 +1,4 @@
-import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from './team-content-context'
-import { useEffect, useState } from 'react'
+import { assertCurrentTeamContent, readTeamContentContext } from './team-content-context'
 import { AttachmentRecordSchema, createApiResponseSchema, type AttachmentRecord } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 
