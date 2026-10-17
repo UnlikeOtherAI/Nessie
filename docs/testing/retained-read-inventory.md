@@ -33,7 +33,7 @@ needed by a surviving global observer.
 
 ## Existing navigation coverage and remaining channel/board readers
 
-`layer-read-activity.tsx` adapts observers against the existing layer and actual
+`providers/LayerReadActivityProvider.tsx` adapts observers against the existing layer and actual
 team QueryClient. Covered observers are disabled without
 cancelling shared work; reveal marks their key stale before enabling it.
 
@@ -57,7 +57,8 @@ registration is complete. Narrowing as soon as one reader registered silently
 excluded other visible unadapted readers, so both empty and partially registered
 surfaces retain the existing behavior. Covered adapted observers remain disabled;
 global projections can legitimately refresh. No page-only pull saving or complete
-adoption is claimed. The mixed-reader source regression needs its updated run.
+adoption is claimed. The mixed-reader regression passed at `ee50799172`, through
+the normal fresh local UI gate, including visible adapted and unadapted reads.
 The unused per-layer key/count registry was removed: all-active manual refresh
 does not need it. Exact-key reveal belongs to each existing observer; the layer
 context retains only covered state. No speculative completeness flag remains.
@@ -93,8 +94,9 @@ thread completion/gap reconciliation also remains in the request inventory.
 The additional 34 observers above reuse their exact existing keys and enabled
 predicates; query functions, backend execution and summary invalidation keys do
 not change. The workflow/task-set hooks were coordinated with PERF09 before
-editing. These adapters have syntax inspection only; owner lint/types and actual
-covered/reveal requests remain pending. Payment-status POST reads and operation
+editing. Their normal admin owner lint/typecheck closure passed at `ee50799172`;
+that compilation does not prove every caller's actual covered/reveal requests.
+Payment-status POST reads and operation
 foreground watchers are deliberately still under lifecycle audit rather than
 treated as ordinary list polling.
 
@@ -107,6 +109,16 @@ leases and Apps connection watchers require separate lifecycle inspection; an
 interval's existence is not evidence that cancellation is safe.
 
 ## Required measurements and dispositions
+
+The existing three-layer rendered test is a controlled lifecycle model: its
+synthetic observers poll every 20 ms and it advances the mocked clock by 60 ms.
+Covered page counts stay unchanged, the global observer advances, reveal adds
+one exact owning read and explicit pull adds one visible adapted, one unadapted
+and one global read. It preserves DOM/draft and the JSDOM scroll property.
+Those actual passing assertions do not establish a real 60-second product idle
+trace, physical browser scroll retention, all page registrations or an F29
+cadence saving. The new global-only gap controls separately address unknown
+message coverage; the earlier thread-gap pass did not prove that path.
 
 Trace three actual covered layers, including live board work, a channel/tool
 rail and a detail/dialog with a draft. Record every attempted/completed/failed/
