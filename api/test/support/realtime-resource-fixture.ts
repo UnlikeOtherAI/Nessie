@@ -12,6 +12,8 @@ import { issueSessionToken } from '../../src/auth/session.js'
 import { recordAuthSession, createAuthSessionRevocationChecker } from '../../src/services/auth-session-registry.js'
 import { createRequestAdmission, getAuthorizationToken } from '../../src/services/request-admission.js'
 import { authorizeUoaRequest } from '../../src/services/uoa-request-authorization.js'
+import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
+import { RateLimiter } from '../../src/services/rate-limit.js'
 import { createRealtimeDeliveryEntitlements } from '../../src/realtime/delivery-entitlements.js'
 import { createChannelViewerAccess } from '../../src/services/channel-viewer-access.js'
 
@@ -118,19 +120,20 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     await prisma.refreshToken.create({ data: { userId: reader.id, sessionId: session.sessionId,
       familyId: randomUUID(), tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 30 * 60_000),
       providerId: 'uoa', providerType: 'uoa' } })
-    const admission = createRequestAdmission({ authSecret: secret, prisma, getAuthorizationToken,
-      config: loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } }),
+    const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
+    const admission = createRequestAdmission({ authSecret: secret, prisma, getAuthorizationToken, config,
       isSessionRevokedById: createAuthSessionRevocationChecker(prisma), uoaDirectoryRefreshDeps: transport,
       authorizeUoaRequest: (orgId, subject, scope) => authorizeUoaRequest(orgId, subject, { ...scope, ...transport }) })
     let admitted: AuthorizedActionContext | undefined
-    app.addHook('preHandler', async (request, reply) => {
-      if (!await admission(request, reply)) return reply
+    registerGlobalAuthHook(app, { config, prisma, authenticateRequest: admission,
+      rateLimiter: new RateLimiter(prisma, undefined, 0) })
+    // The real global hook owns admission and request-proof retirement.
+    app.get('/api/resource-fixture', { config: { reuseUoaRead: true } }, async (request) => {
       admitted = request.actorContext
-      return undefined
+      return { admitted: true }
     })
     // Test-only finite adapter obtains the genuine admitted identity. No actor
     // is fabricated; delivery below exercises the declared owner, not HTTP SSE.
-    app.get('/api/resource-fixture', { config: { reuseUoaRead: true } }, async () => ({ admitted: true }))
     const admit = async () => {
       admitted = undefined
       return app.inject({ url: '/api/resource-fixture', headers: { authorization: `Bearer ${session.token}` } })
