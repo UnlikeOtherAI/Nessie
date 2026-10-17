@@ -6,9 +6,12 @@ import {
   type WebsiteChatCreateInput,
 } from '@nessie/schemas'
 import { advanceCommsEndpointFences, removeCommsEndpointAgents } from '@nessie/team-admin'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 
 import { websiteChatNotFound, websiteChatRemoved } from './errors.js'
 import { lockWebsiteChatEndpoint, newWebsiteChatKey } from './widget-record.js'
+import { assertWebsiteChatAuthority, assertWebsiteChatEndpointAuthority,
+  type WebsiteChatAuthority } from './authority.js'
 
 /*
  * A website chat's life as a channel: made in one transaction with its
@@ -18,6 +21,9 @@ import { lockWebsiteChatEndpoint, newWebsiteChatKey } from './widget-record.js'
  */
 
 type Actor = { organizationId: string; actorUserId: string }
+const actorIds = ({ actor }: WebsiteChatAuthority): Actor => ({
+  organizationId: actor.tenant.organizationId, actorUserId: actor.actor.actorId,
+})
 
 const recordChange = (
   tx: Prisma.TransactionClient,
@@ -37,12 +43,16 @@ const recordChange = (
  */
 export const createWebsiteChat = async (
   prisma: PrismaClient,
-  input: Actor & { teamId: string; chat: WebsiteChatCreateInput },
+  input: { authority: WebsiteChatAuthority; chat: WebsiteChatCreateInput },
 ): Promise<{ endpointId: string }> => prisma.$transaction(async (tx) => {
+  await assertWebsiteChatAuthority(tx, input.authority)
+  const actor = actorIds(input.authority)
+  const teamId = input.authority.actor.tenant.teamId
+  if (!teamId) throw new UoaEntitlementAuthorizationError('denied')
   const key = newWebsiteChatKey()
   const endpoint = await tx.commsEndpoint.create({ data: {
-    organizationId: input.organizationId,
-    teamId: input.teamId,
+    organizationId: actor.organizationId,
+    teamId,
     provider: 'web',
     externalAccountId: key,
     label: input.chat.label,
@@ -52,20 +62,20 @@ export const createWebsiteChat = async (
     status: 'active',
     syncHealthCode: 'healthy',
     grants: { create: {
-      userId: input.actorUserId, role: 'manager', grantedByUserId: input.actorUserId,
+      userId: actor.actorUserId, role: 'manager', grantedByUserId: actor.actorUserId,
     } },
   } })
   await tx.commsWebsiteChatWidget.create({ data: {
     endpointId: endpoint.id,
-    organizationId: input.organizationId,
-    teamId: input.teamId,
+    organizationId: actor.organizationId,
+    teamId,
     key,
     appearance: WebsiteChatAppearanceSchema.parse({}),
     intake: WebsiteChatIntakeSchema.parse({}),
     limits: WebsiteChatLimitsSchema.parse({ allowedDomains: input.chat.domain ? [input.chat.domain] : [] }),
-    crmIdentityUserId: input.actorUserId,
+    crmIdentityUserId: actor.actorUserId,
   } })
-  await recordChange(tx, { ...input, endpointId: endpoint.id, detail: { created: true } })
+  await recordChange(tx, { ...actor, endpointId: endpoint.id, detail: { created: true } })
   return { endpointId: endpoint.id }
 })
 
@@ -85,9 +95,11 @@ const lockLiveWidget = async (tx: Prisma.TransactionClient, endpointId: string) 
  */
 export const rotateWebsiteChatKey = async (
   prisma: PrismaClient,
-  input: Actor & { endpointId: string },
+  input: { authority: WebsiteChatAuthority; endpointId: string },
 ): Promise<{ key: string; revision: number }> => prisma.$transaction(async (tx) => {
   const { endpoint, widget } = await lockLiveWidget(tx, input.endpointId)
+  await assertWebsiteChatEndpointAuthority(tx, input.authority, input.endpointId)
+  const actor = actorIds(input.authority)
   if (endpoint.status === 'disconnected') throw websiteChatRemoved()
   const key = newWebsiteChatKey()
   const updated = await tx.commsWebsiteChatWidget.update({
@@ -97,7 +109,7 @@ export const rotateWebsiteChatKey = async (
   })
   await tx.commsEndpoint.update({ where: { id: input.endpointId }, data: { externalAccountId: key } })
   await advanceCommsEndpointFences(tx, input.endpointId)
-  await recordChange(tx, { ...input, detail: { changed: ['key'] } })
+  await recordChange(tx, { ...actor, endpointId: input.endpointId, detail: { changed: ['key'] } })
   return updated
 })
 
@@ -108,17 +120,19 @@ export const rotateWebsiteChatKey = async (
  */
 export const removeWebsiteChat = async (
   prisma: PrismaClient,
-  input: Actor & { endpointId: string },
+  input: { authority: WebsiteChatAuthority; endpointId: string },
 ): Promise<{ removed: true }> => prisma.$transaction(async (tx) => {
   const { endpoint } = await lockLiveWidget(tx, input.endpointId)
+  await assertWebsiteChatEndpointAuthority(tx, input.authority, input.endpointId)
+  const actor = actorIds(input.authority)
   if (endpoint.status === 'disconnected') return { removed: true as const }
   await tx.commsEndpoint.update({ where: { id: input.endpointId }, data: { status: 'disconnected' } })
   await removeCommsEndpointAgents(tx, { endpointId: input.endpointId, roomChannelId: endpoint.roomChannelId })
   await advanceCommsEndpointFences(tx, input.endpointId)
   await tx.commsActivity.create({ data: {
-    organizationId: input.organizationId,
+    organizationId: actor.organizationId,
     endpointId: input.endpointId,
-    actorUserId: input.actorUserId,
+    actorUserId: actor.actorUserId,
     kind: 'endpoint_disconnected',
     detail: { provider: 'web' },
   } })

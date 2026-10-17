@@ -2,22 +2,20 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { isAdminRole } from '@nessie/schemas'
 import {
-  prepareUoaEntitlementRead, resolveLiveEntitlementDecision, hasLiveTeamEntitlement,
-  PreparedUoaReadExpired, UoaEntitlementAuthorizationError, type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps,
+  resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError, type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 import { listLiveTeamPeopleWithNames, readUoaTeamName, type UoaRosterDeps } from '@nessie/team-admin'
 import { websiteChatNotFound } from './errors.js'
+import { prepareWebsiteChatAuthority, assertWebsiteChatEndpointAuthority, type WebsiteChatAuthority } from './authority.js'
 
 export type WebsiteChatIdentityDeps = {
   entitlements?: ResolveLiveEntitlementsDeps
   roster?: UoaRosterDeps
 }
-export type WebsiteChatIdentity = {
-  actor: AuthorizedActionContext
+export type WebsiteChatIdentity = WebsiteChatAuthority & {
   endpointId: string
   teamName: string | null
   crmIdentity: { userId: string; name: string | null } | null
-  authorizationRead: PreparedUoaEntitlementRead | null
 }
 
 /** Live labels are response-only. Finish provider I/O before taking an endpoint lock. */
@@ -46,38 +44,24 @@ export const prepareWebsiteChatIdentity = async (
   }
   const userId = endpoint.websiteChat.crmIdentityUserId
   const people = userId ? await listLiveTeamPeopleWithNames(prisma, { ...subject, teamId }, deps.roster) : []
-  const crmIdentity = userId ? { userId, name: people.find(person => person.userId === userId)?.displayName ?? null } : null
+  const crmIdentity = userId
+    ? { userId, name: people.find(person => person.userId === userId)?.displayName ?? null } : null
   // Prepare last: label/profile latency must not consume or renew the receipt's lifetime.
-  const authorizationRead = await prepareUoaEntitlementRead(prisma, subject, deps.entitlements)
-  const result = { actor, endpointId, teamName, crmIdentity, authorizationRead }
+  const authority = await prepareWebsiteChatAuthority(prisma, actor, deps.entitlements)
+  const result = { ...authority, endpointId, teamName, crmIdentity }
   await assertWebsiteChatIdentity(prisma, result)
   return result
-}
-
-const receiptFailure = (error: unknown): never => {
-  if (error instanceof PreparedUoaReadExpired) throw new UoaEntitlementAuthorizationError('unavailable')
-  throw error
 }
 
 /** Recheck exact scope and local epoch after a write's endpoint lock; this performs no provider I/O. */
 export const assertWebsiteChatIdentity = async (
   client: PrismaClient | Prisma.TransactionClient, identity: WebsiteChatIdentity,
 ): Promise<void> => {
-  const { actor, authorizationRead, endpointId } = identity
+  await assertWebsiteChatEndpointAuthority(client, identity, identity.endpointId)
+  const { actor, endpointId } = identity
   const organizationId = actor.tenant.organizationId
   const userId = actor.actor.actorId
   const teamId = actor.tenant.teamId
-  if (!teamId || !await hasLiveTeamEntitlement(client, {
-    organizationId, teamId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
-  }, { preparedUoaRead: authorizationRead }).catch(receiptFailure)) throw new UoaEntitlementAuthorizationError('denied')
-  const decision = await resolveLiveEntitlementDecision(client, {
-    organizationId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
-  }, { preparedUoaRead: authorizationRead }).catch(receiptFailure)
-  if (decision.status !== 'allowed') throw new UoaEntitlementAuthorizationError(decision.status)
-  const role = decision.entitlements.kind === 'uoa' ? decision.entitlements.organizationRole
-    : (await client.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
-      select: { role: true } }))?.role
-  if (!isAdminRole(role)) throw new UoaEntitlementAuthorizationError('denied')
   const endpoint = await client.commsEndpoint.findFirst({ where: {
     id: endpointId, organizationId, teamId, provider: 'web',
     grants: { some: { userId, role: 'manager' } },

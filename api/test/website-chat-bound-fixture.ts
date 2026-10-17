@@ -79,8 +79,12 @@ const seed = async () => {
       }
       assert.equal(path, `${teamPath}/members`)
       assert.ok(assertion, 'only the admitted admin may read the private roster')
-      return Response.json({ data: state.hasCrmPerson ? [{ subject: crmSubject, displayName: state.personName,
-        email: null, avatarImageUrl: null, orgRole: 'member', teamRole: 'member', status: 'ACTIVE' }] : [],
+      return Response.json({ data: [
+        { subject, displayName: null, email: null, avatarImageUrl: null,
+          orgRole: 'owner', teamRole: 'owner', status: 'ACTIVE' },
+        ...(state.hasCrmPerson ? [{ subject: crmSubject, displayName: state.personName,
+          email: null, avatarImageUrl: null, orgRole: 'member', teamRole: 'member', status: 'ACTIVE' }] : []),
+      ],
         meta: { hasMore: false, nextCursor: null } })
     } }
   return { prisma, organizationId, userId, crmUserId, team, otherTeam, key, endpoint, actor, state, transport }
@@ -91,7 +95,7 @@ export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<ty
 }) => Promise<void>) => withUoaRosterEnvironment(async () => {
   const f = await seed()
   const storagePath = join(tmpdir(), `website-bound-${randomUUID()}`)
-  const fileService = createFileService({ prisma: f.prisma, maxUploadBytes: 1024,
+  const fileService = createFileService({ prisma: f.prisma, maxUploadBytes: 1024 * 1024,
     storage: getStorage({ provider: 'filesystem', localPath: storagePath }) })
   const deps = { ...websiteChatDeps({ ...f, teamId: f.team.id, projectId: f.team.projectId,
     otherTeamId: f.otherTeam.id, otherProjectId: f.otherTeam.projectId,
@@ -110,7 +114,7 @@ export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<ty
     await admin.close()
     await publicApp.close()
     await f.prisma.commsConversation.deleteMany({ where: { organizationId: f.organizationId } })
-    await f.prisma.commsEndpoint.delete({ where: { id: f.endpoint.id } })
+    await f.prisma.commsEndpoint.deleteMany({ where: { organizationId: f.organizationId } })
     await f.prisma.organization.delete({ where: { id: f.organizationId } })
     await f.prisma.user.deleteMany({ where: { id: { in: [f.userId, f.crmUserId] } } })
     await f.prisma.$disconnect()

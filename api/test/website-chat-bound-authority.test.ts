@@ -4,6 +4,8 @@ import test from 'node:test'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { prepareWebsiteChatIdentity } from '../src/services/comms/website-chat/identity.js'
+import { prepareWebsiteChatAuthority } from '../src/services/comms/website-chat/authority.js'
+import { rotateWebsiteChatKey } from '../src/services/comms/website-chat/lifecycle.js'
 import { patchWebsiteChat } from '../src/services/comms/website-chat/patch.js'
 import { mintVisitorToken } from '../src/services/comms/website-chat-public/conversation.js'
 import { send } from './website-chat-admin-fixture.js'
@@ -109,7 +111,9 @@ dbTest('public config reads only the configured exact team label and bound human
     assert.ok(f.state.paths[0]?.endsWith('/teams/' + f.team.externalTeamId))
     const token = mintVisitorToken()
     const visitorId = `visitor-${randomUUID()}`
-    await f.prisma.commsWebsiteChatVisitor.create({ data: { endpointId: f.endpoint.id, visitorId, tokenHash: token.hash } })
+    await f.prisma.commsWebsiteChatVisitor.create({ data: {
+      endpointId: f.endpoint.id, visitorId, tokenHash: token.hash,
+    } })
     const conversation = await f.prisma.commsConversation.create({ data: { organizationId: f.organizationId,
       topic: 'Visitor question', state: 'needs_reply' } })
     const stream = await f.prisma.commsStream.create({ data: { endpointId: f.endpoint.id, externalStreamId: visitorId,
@@ -145,4 +149,43 @@ dbTest('a public widget removed during its exact-team label read cannot publish 
     assert.equal((await f.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
       where: { endpointId: f.endpoint.id },
     })).firstSeenAt, null)
+  }))
+
+dbTest('bound create, rekey, remove and Support adapters carry current exact-team authority', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    const base = `/api/comms/website-chat/${f.endpoint.id}`
+    for (const status of [403, 503]) {
+      f.state.status = status
+      for (const request of [send('POST', '/api/comms/website-chat', { label: 'Must not create' }),
+        send('POST', `${base}/key`), send('DELETE', base, { remove: true }), send('POST', `${base}/support`)]) {
+        const response = await f.admin.inject(request)
+        assert.equal(response.statusCode, status, response.body)
+      }
+      assert.equal(await f.prisma.commsEndpoint.count({ where: { organizationId: f.organizationId } }), 1)
+      assert.equal(await f.prisma.agent.count({ where: { organizationId: f.organizationId } }), 0)
+    }
+    f.state.status = 200
+    const created = await f.admin.inject(send('POST', '/api/comms/website-chat', { label: 'Second website' }))
+    assert.equal(created.statusCode, 200, created.body)
+    const support = await f.admin.inject(send('POST', `${base}/support`))
+    assert.equal(support.statusCode, 200, support.body)
+    const agent = await f.prisma.agent.findUniqueOrThrow({ where: { id: support.json().data.agentId } })
+    assert.equal(agent.teamId, f.team.id)
+    assert.equal(agent.ownerUserId, f.userId)
+    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.organizationId } }), 0)
+    assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
+    const rotated = await f.admin.inject(send('POST', `${base}/key`))
+    assert.equal(rotated.statusCode, 200, rotated.body)
+    assert.notEqual(rotated.json().data.key, f.key)
+    const authority = await prepareWebsiteChatAuthority(f.prisma, f.actor, f.transport)
+    await f.prisma.productAccountLink.update({ where: { organizationId_userId_productSlug: {
+      organizationId: f.organizationId, userId: f.userId, productSlug: 'nessie',
+    } }, data: { uoaTokenVersion: 2 } })
+    const reads = f.state.paths.length
+    await assert.rejects(rotateWebsiteChatKey(f.prisma, { endpointId: f.endpoint.id, authority }),
+      (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
+    assert.equal(f.state.paths.length, reads)
+    assert.equal((await f.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+      where: { endpointId: f.endpoint.id },
+    })).key, rotated.json().data.key)
   }))

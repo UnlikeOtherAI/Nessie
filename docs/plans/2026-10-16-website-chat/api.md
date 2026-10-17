@@ -552,3 +552,12 @@ websites after the hierarchy request, before returning config or recording an
 installation. A removed/rekeyed widget cannot publish a stale live response.
 A patch's prepared identity must name the same actor, organization and endpoint
 as the mutation; a projection from another operation is not mutation authority.
+
+WebsiteChat create, key rotation, removal and Support actions carry the same
+admitted actor and canonical exact-team receipt. Creation checks it at
+transaction entry; existing endpoints check it after their lock and current
+manager grant. Support prepares the current owner roster before taking the
+team/endpoint locks and passes it to the existing agent writer. Its separate
+channel-role write prepares a fresh receipt after document publication and
+consumes it through the existing endpoint writer's authorization callback.
+No UOA request is performed under either writer's locks.
