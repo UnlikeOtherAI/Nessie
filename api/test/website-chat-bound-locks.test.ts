@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
+import type { LightMyRequestResponse } from 'fastify'
 import { lockWebsiteChatEndpoint } from '../src/services/comms/website-chat/widget-record.js'
 import { send } from './website-chat-admin-fixture.js'
 import { withWebsiteChatBoundFixture } from './website-chat-bound-fixture.js'
@@ -25,7 +26,7 @@ dbTest('an HTTP patch waiting on the endpoint lock refuses a changed actor epoch
     const deadline = delay(10_000, undefined, { signal: controller.signal }).then(() => {
       throw new Error('WebsiteChat endpoint lock was not acquired within the harness deadline')
     })
-    let request: ReturnType<typeof f.admin.inject> | undefined
+    let request: Promise<LightMyRequestResponse> | undefined
     try {
       const holderPid = await Promise.race([held, deadline])
       controller.abort()
