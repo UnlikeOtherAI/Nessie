@@ -63,7 +63,7 @@ its dependent Docs extension as measured deferrals, never passes.
 
 ## Global-only gap browser control
 
-`admin/e2e/interface-performance/global-gap-browser.mjs` is a prepared,
+`admin/e2e/interface-performance/global-gap-browser.js` is a prepared,
 unexecuted standalone control for three actual product surfaces at both widths:
 the rich Threads page/card, channel history and a reply panel's root/replies.
 It reuses the shared fixture, browser, profiles and per-attempt request ledger.
@@ -78,7 +78,7 @@ trees independently. It starts no server. After the separate rich-page rendered
 RED and coherent correction, use the root-admitted final preview, for example:
 
 ```powershell
-node admin/e2e/interface-performance/global-gap-browser.mjs --url http://127.0.0.1:6055 --product-revision <actual-built-SHA> --asset-sha256 <external-entry-hash> --profile standard --viewport all --evidence C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07\global-gap-browser-standard
+node admin/e2e/interface-performance/global-gap-browser.js --url http://127.0.0.1:6055 --product-revision <actual-built-SHA> --asset-sha256 <external-entry-hash> --profile standard --viewport all --evidence C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07\global-gap-browser-standard
 ```
 
 Repeat with the recorded constrained profile. Each of six cells saves settled,
