@@ -5,7 +5,6 @@ import {
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
-  ChannelDefaultTitleKindSchema,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
   parseRunId, parseUserId,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,

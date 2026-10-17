@@ -7,7 +7,6 @@ import {
   ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
   MESSAGE_ATTACHMENT_LIMIT,
-  MessageRoleSchema,
   RunIdSchema,
   RunCreditBudgetIntentSchema,
   RunStatusSchema,

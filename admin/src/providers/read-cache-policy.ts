@@ -3,7 +3,7 @@ import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationSummarySchema, AgentDmNavigationRecordSchema, AgentMenuRecordSchema,
   BoardTasksResponseSchema, ChannelRecordSchema, FavoriteRecordSchema,
-  PaginationMetaSchema, ProjectDirectoryEntrySchema, ProjectRecordSchema, SavedBoardCardsSchema,
+  PaginationMetaSchema, ProjectDirectoryEntrySchema, SavedBoardCardsSchema,
   SavedBoardDefinitionSchema, SavedProjectDirectoryEntrySchema, SavedProjectRecordSchema,
   TeamApiRecordSchema, type MeResponse,
 } from '@nessie/schemas'
@@ -34,10 +34,14 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
 }
 
 const ConversationPagesSchema = z.object({
-  pages: z.array(z.object({ data: AgentConversationSummarySchema.array(), meta: PaginationMetaSchema.optional() })).min(1),
+  pages: z.array(z.object({
+    data: AgentConversationSummarySchema.array(), meta: PaginationMetaSchema.optional(),
+  })).min(1),
   pageParams: z.array(z.unknown()),
 })
-const DirectoryPageSchema = z.object({ data: SavedProjectDirectoryEntrySchema.array(), meta: PaginationMetaSchema.optional() })
+const DirectoryPageSchema = z.object({
+  data: SavedProjectDirectoryEntrySchema.array(), meta: PaginationMetaSchema.optional(),
+})
 const isDirectoryPage = (key: QueryKey): boolean => {
   const [, , params, cursor, direction, limit] = key
   if (typeof params !== 'string' || (cursor !== null && typeof cursor !== 'string')
