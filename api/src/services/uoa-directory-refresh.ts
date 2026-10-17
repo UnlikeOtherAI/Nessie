@@ -9,6 +9,7 @@ import {
   type ResolveHost,
   type UoaDelegatedIdentitySettings,
   type UoaOrgMeRequestScope,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 
 import { syncTeamInviteAlerts } from './team-invite-alerts.js'
@@ -60,6 +61,7 @@ import {
  */
 
 export type UoaDirectoryRefreshDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
   /** Test seam / explicit injection; defaults to the process environment. */
@@ -107,6 +109,7 @@ const readDirectoryFromUoa = async (
       settings,
       identity,
       {
+        assuranceResolver: deps.assuranceResolver,
         ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
         ...(deps.resolveHost ? { resolveHost: deps.resolveHost } : {}),
       },

@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { UoaSessionIdentity, TeamMemberRecord } from '@nessie/schemas'
 
 import {
@@ -20,6 +21,7 @@ const MAX_PAGES = 50
 type DirectoryPage = UoaRosterPage<TeamMemberRecord, unknown>
 
 export type UoaIdentityDirectoryInput = {
+  assuranceResolver?: UoaAssuranceResolver
   externalOrgId: string
   identity: UoaSessionIdentity
 }
@@ -53,7 +55,8 @@ const defaultLoadPage = (
   listOrganisationMembers(
     input.externalOrgId,
     query,
-    await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, rosterDeps),
+    await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, { ...rosterDeps,
+      assuranceResolver: input.assuranceResolver ?? rosterDeps.assuranceResolver }),
   )
 
 /**

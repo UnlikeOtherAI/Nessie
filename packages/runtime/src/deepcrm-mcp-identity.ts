@@ -1,3 +1,5 @@
+import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import crypto, { randomUUID } from 'node:crypto'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -272,10 +274,14 @@ export const createDeepCrmMcpIdentityService = (input: {
     // One delegation per audience, person, credential epoch and UOA team.
     const key = [
       audience, call.identity.subject, call.identity.tokenVersion,
-      call.team.externalOrgId, call.team.externalTeamId,
+      call.team.externalOrgId, call.team.externalTeamId, call.identity.assuranceCredentialId ?? '',
     ].join('\n')
     const cached = delegations.get(key)
-    if (cached && cached.expiresAt - DELEGATION_CACHE_SKEW_SECONDS > nowSeconds) return cached
+    if (cached && cached.expiresAt - DELEGATION_CACHE_SKEW_SECONDS > nowSeconds) {
+      await resolveUoaAssuranceReference({ ...call.identity, organizationId: call.team.externalOrgId,
+        teamId: call.team.externalTeamId, clientDomain: settings.sourceDomain }, settings.assuranceResolver)
+      return cached
+    }
     const subjectToken = await createUoaSubjectAssertion(settings, {
       organizationId: call.team.externalOrgId,
       subject: call.identity.subject,
@@ -385,12 +391,13 @@ export const createDeepCrmMcpIdentityService = (input: {
  */
 export const createDeepCrmMcpIdentityServiceFromEnv = (
   env: NodeJS.ProcessEnv = process.env,
-  options: { fetchImpl?: UoaExchangeFetch; now?: () => number } = {},
+  options: { assuranceResolver?: UoaAssuranceResolver; fetchImpl?: UoaExchangeFetch; now?: () => number } = {},
 ): DeepCrmMcpIdentityService | null => {
   const appKey = envValue(env, DEEPCRM_MCP_CREDENTIAL_REF)
   if (!appKey) return null
   assertAppKey(env, appKey)
   const settings = loadUoaDelegatedIdentitySettings(env)
   if (!settings) return null
-  return createDeepCrmMcpIdentityService({ appKey, settings, ...options })
+  return createDeepCrmMcpIdentityService({ appKey, settings: { ...settings,
+    assuranceResolver: options.assuranceResolver }, ...options })
 }

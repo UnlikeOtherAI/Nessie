@@ -10,6 +10,7 @@ import {
   createUoaSubjectAssertion,
   type UoaDelegatedIdentitySettings,
   type UoaSubjectAssertionIdentity,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 
 import {
@@ -136,9 +137,10 @@ export const requireOrgSessionIdentity = (
 }
 
 /** Exported for `uoa-org-members.ts`'s org-scoped subject assertion. */
-export const delegatedSettings = (): UoaDelegatedIdentitySettings => {
+export const delegatedSettings = (assuranceResolver?: UoaAssuranceResolver): UoaDelegatedIdentitySettings => {
   const settings = requireSettings()
   return {
+    assuranceResolver,
     authBaseUrl: settings.baseUrl,
     clientSecret: settings.clientSecret,
     configUrl: settings.configUrl,
@@ -169,7 +171,7 @@ export const withUoaRosterSubjectAssertion = async (
       'A current UnlikeOtherAI session for this organisation is required.',
     )
   }
-  const settings = delegatedSettings()
+  const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
     subjectAssertion: await createUoaSubjectAssertion(

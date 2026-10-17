@@ -83,7 +83,8 @@ export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realti
     client: connection
       ? createRememberClient({
         connection,
-        delegation: createUoaDelegatedIdentityService({ prisma: deps.prisma, settings: connection.signing }),
+        delegation: createUoaDelegatedIdentityService({ prisma: deps.prisma,
+          settings: { ...connection.signing, assuranceResolver: deps.uoaAssuranceResolver } }),
       })
       : null,
     connection,
@@ -200,7 +201,8 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
         return reply.send({ decisionToken: signMemorySourceDecision(connection, decision, memories.now) })
       } catch (failure) {
         const status = failure instanceof MemorySourceAuthorityError ? failure.status : 503
-        if (!(failure instanceof MemorySourceAuthorityError)) request.log.error({ err: failure }, 'memory source check failed')
+        if (!(failure instanceof MemorySourceAuthorityError)) request.log.error({ err: failure },
+          'memory source check failed')
         return reply.code(status).send({ error: status === 403 ? 'source_authority_denied' : 'source_authority_unavailable' })
       }
     })

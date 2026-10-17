@@ -50,6 +50,7 @@ export const registerTeamAutomaticMembershipRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma } = deps
 
   const teamContext = async (

@@ -9,7 +9,8 @@ import type { AuthorizedActionContext, ExecutorPairingOptions, UoaSessionIdentit
 import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
 
 function refuse(): never {
-  throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Your organisation or team access is unavailable.')
+  throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
+    'Your organisation or team access is unavailable.')
 }
 const LiveOrgSchema = z.object({ org: z.object({
   org_id: z.string(), org_role: z.string(), teams: z.array(z.string()),
@@ -36,7 +37,7 @@ export const executorPairingAuthority = async (
     if (link?.status !== 'linked' || link.uoaSub !== identity.subject || link.uoaTokenVersion !== identity.tokenVersion) refuse()
     const payload = await requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
       ...deps,
-      subjectAssertion: await createUoaSubjectAssertion(settings, {
+      subjectAssertion: await createUoaSubjectAssertion({ ...settings, assuranceResolver: deps.assuranceResolver }, {
         organizationId: identity.organizationId, subject: identity.subject,
         teamId: identity.teamId, tokenVersion: identity.tokenVersion,
         assuranceCredentialId: identity.assuranceCredentialId,
@@ -87,15 +88,17 @@ export const executorPairingAuthority = async (
   return { userId: input.userId, projectIds, options: {
     organization: { id: organization.id, name: organizationName },
     teams: teams.map((team) => ({ ...team, projectIds: team.projectIds.filter((id) => projectIds.includes(id)) })),
-    scopes: ['private', ...(projectIds.length ? ['project' as const] : []), ...(manager ? ['organization' as const] : [])],
+    scopes: ['private', ...(projectIds.length ? ['project' as const] : []),
+      ...(manager ? ['organization' as const] : [])],
   } }
 }
 
-export const pairingAuthorityForActor = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
+export const pairingAuthorityForActor = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  deps: UoaOrgRequestDeps = {}) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) refuse()
   const authority = await executorPairingAuthority(prisma, {
     organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, identity: actor.actionContext.uoaIdentity,
-  })
+  }, deps)
   const team = actor.tenant.teamId ? await prisma.team.findFirst({
     where: { id: actor.tenant.teamId, project: { organizationId: actor.tenant.organizationId } },
     select: { id: true, externalTeamId: true },

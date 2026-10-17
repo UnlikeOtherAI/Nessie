@@ -3,7 +3,7 @@ import type { AuthorizedActionContext, ExecutorSsoVerification } from '@nessie/s
 import { ExecutorVerificationChallengeSchema } from '@nessie/schemas'
 import { executorAccessVerificationBinding, ExecutorError, EXECUTOR_ERROR_CODES } from '@nessie/executor-manage'
 import {
-  createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization,
+  createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization, type UoaAssuranceResolver,
 } from '@nessie/runtime'
 import { z } from 'zod'
 
@@ -14,6 +14,7 @@ export const executorSsoVerificationAvailable = (actor: AuthorizedActionContext)
 export const executorSsoVerification = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { accessChangeId: string; confirmationToken: string; verification?: ExecutorSsoVerification },
+  assuranceResolver?: UoaAssuranceResolver,
 ) => {
   const identity = actor.actionContext.uoaIdentity
   const settings = loadUoaDelegatedIdentitySettings()
@@ -37,7 +38,7 @@ export const executorSsoVerification = async (
         ...(verification ?? { description: `Approve machine access changes for ${machine?.label ?? 'your machine'}` }),
       },
     }, {
-      subjectAssertion: await createUoaSubjectAssertion(settings, {
+      subjectAssertion: await createUoaSubjectAssertion({ ...settings, assuranceResolver }, {
         organizationId: identity.organizationId, subject: identity.subject,
         teamId: identity.teamId, tokenVersion: identity.tokenVersion,
         assuranceCredentialId: identity.assuranceCredentialId,

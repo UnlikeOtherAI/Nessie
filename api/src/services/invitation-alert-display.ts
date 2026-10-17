@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, UserAlertRecord } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings, readUoaOrgMe,
   UoaOrgRequestRejectedError, type PinnedFetch, type ResolveHost,
-  type UoaDelegatedIdentitySettings } from '@nessie/runtime'
+  type UoaDelegatedIdentitySettings, type UoaAssuranceResolver } from '@nessie/runtime'
 import { z } from 'zod'
 
 export class InvitationAlertDisplayError extends Error {
@@ -13,6 +13,7 @@ export class InvitationAlertDisplayError extends Error {
 }
 
 export type InvitationAlertDisplayDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
   settings?: UoaDelegatedIdentitySettings | null
@@ -63,7 +64,9 @@ export const projectInvitationAlertDisplay = async (
   let payload: unknown
   try {
     payload = await readUoaOrgMe(settings, { organizationId: identity.organizationId,
-      subject: identity.subject, teamId: identity.teamId, tokenVersion: identity.tokenVersion }, {
+      subject: identity.subject, teamId: identity.teamId, tokenVersion: identity.tokenVersion,
+      assuranceCredentialId: identity.assuranceCredentialId }, {
+      assuranceResolver: deps.assuranceResolver,
       ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
       ...(deps.resolveHost ? { resolveHost: deps.resolveHost } : {}),
     })

@@ -75,3 +75,18 @@ it does not turn the cache into an authorization source. The exact-team person
 hydrator reuses the existing roster's bounded `subject_ids` filter. Missing or
 unreadable identities remain null, never inferred as globally deleted and never
 replaced by durable profile columns.
+
+
+### App-owned proof resolution
+
+Each API context and worker owns its encrypted-custody resolver. Signer settings,
+roster request dependencies, billing actors and downstream identity clients receive
+that resolver explicitly. Constructing another app cannot replace its database or
+key ring. A captured custody identifier without an injected resolver fails closed
+as unavailable; it never produces a proofless assertion. Resolver closures are
+process-local service dependencies and never enter actor records or queued payloads.
+
+The legacy display-directory and remaining product-reader migration is still in
+progress. Its callers must bind their per-app resolver while moving to the live
+identity boundary; server assurance readiness must remain disabled until the full
+consumer inventory and focused flows pass.

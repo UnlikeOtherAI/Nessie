@@ -20,6 +20,7 @@ export const registerAdminOverviewRoutes = (
   deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext'>,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
   app.get('/api/admin/overview', async (request, reply) => {

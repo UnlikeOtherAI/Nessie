@@ -15,6 +15,7 @@ import type { RouteDeps } from './types.js'
 export const registerAgentMailboxRoutes = (
   app: FastifyInstance, deps: RouteDeps, addressDeps: AgentMailboxAddressDeps = {},
 ): void => {
+  addressDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...addressDeps }
   const { prisma, requireActorContext } = deps
   const readiness = () => resolveAgentMailReadiness(deps.config.email)
   const viewer = (actor: NonNullable<ReturnType<typeof requireActorContext>>, agentId: string) => ({
@@ -66,7 +67,8 @@ export const registerAgentMailboxRoutes = (
     const authority = await resolveAgentMailboxAuthority(prisma, input)
     if (!authority.canManage) return sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
     const state = readiness()
-    if (!state.ready) return sendApiError(reply, 409, 'AGENT_MAIL_UNCONFIGURED', 'Agent email is not available on this server.')
+    if (!state.ready) return sendApiError(reply, 409, 'AGENT_MAIL_UNCONFIGURED',
+      'Agent email is not available on this server.')
     const body = parseInput(CreateAgentMailboxBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain,
@@ -81,7 +83,8 @@ export const registerAgentMailboxRoutes = (
         inferenceOrigin: inferenceOrigin(actor),
         personalAssignment: proposal.personalAssignment })
       await emitAuditEvent(prisma, { action: 'email.mailbox.created', actorContext: actor,
-        metadata: { address: mailbox.address, agentId }, outcome: 'success', resourceId: mailbox.id, resourceType: 'agent_mailbox' })
+        metadata: { address: mailbox.address, agentId }, outcome: 'success', resourceId: mailbox.id,
+          resourceType: 'agent_mailbox' })
       const readable = await readableMailboxForAgent(prisma, input)
       return reply.code(201).send(createApiResponse(presentMailbox(readable ?? { ...mailbox, canManage: true })))
     } catch (error) {
@@ -105,7 +108,8 @@ export const registerAgentMailboxRoutes = (
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null })
       if (!updated) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       await emitAuditEvent(prisma, { action: 'email.mailbox.updated', actorContext: actor,
-        metadata: { enabled: updated.enabled, canSend: updated.canSend }, outcome: 'success', resourceId: updated.id, resourceType: 'agent_mailbox' })
+        metadata: { enabled: updated.enabled, canSend: updated.canSend }, outcome: 'success',
+          resourceId: updated.id, resourceType: 'agent_mailbox' })
       return reply.send(createApiResponse(presentMailbox({ ...updated, canManage: true })))
     } catch (error) {
       if (!(error instanceof AgentMailboxError)) throw error
@@ -121,7 +125,8 @@ export const registerAgentMailboxRoutes = (
     await retireAgentMailbox(prisma, { mailboxId: existing.id, organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId ?? null })
     await emitAuditEvent(prisma, { action: 'email.mailbox.deleted', actorContext: actor,
-      metadata: { address: existing.address, addressRetired: true }, outcome: 'success', resourceId: existing.id, resourceType: 'agent_mailbox' })
+      metadata: { address: existing.address, addressRetired: true }, outcome: 'success',
+        resourceId: existing.id, resourceType: 'agent_mailbox' })
     return reply.code(204).send()
   })
   app.get('/api/agents/:agentId/mailbox/conversations', async (request, reply) => {
@@ -145,6 +150,7 @@ export const registerAgentMailboxRoutes = (
     const filter = (request.query as { filter?: string }).filter
     const messages = await listConversationMessages(prisma, { conversationId, mailboxId: readable.id,
       filter: filter === 'spam' || filter === 'sent' ? filter : 'inbox' })
-    return messages ? reply.send(createApiResponse(messages)) : sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found.')
+    return messages ? reply.send(createApiResponse(messages)) : sendApiError(reply, 404, 'NOT_FOUND',
+      'Conversation not found.')
   })
 }

@@ -9,20 +9,16 @@ export type UoaAssuranceScope = {
 }
 
 type CustodyStore = Pick<PrismaClient, 'uoaAssuranceCredential'>
-let custody: { prisma: CustodyStore; encryption: EncryptionKeyRingInput } | undefined
-
-/** Startup injects the same independent key ring in API and embedded/standalone worker. */
-export const configureUoaAssuranceCustody = (
-  prisma: CustodyStore, encryption: EncryptionKeyRingInput,
-): void => { custody = { prisma, encryption } }
+export type UoaAssuranceResolver = (scope: UoaAssuranceScope) => Promise<string>
 
 export class UoaAssuranceUnavailableError extends UoaOrgRequestUnavailableError {}
 
 /** Resolve only exact immutable provenance; never borrow another family's current proof. */
-export const resolveUoaAssuranceReference = async (scope: UoaAssuranceScope): Promise<string | undefined> => {
-  if (!scope.assuranceCredentialId) return undefined // Legacy proof is refused by UOA's advertised minimum.
-  if (!custody) throw new UoaAssuranceUnavailableError('UOA_ASSURANCE_CUSTODY_UNAVAILABLE')
-  const row = await custody.prisma.uoaAssuranceCredential.findUnique({
+export const createUoaAssuranceResolver = (
+  prisma: CustodyStore, encryption: EncryptionKeyRingInput,
+): UoaAssuranceResolver => async (scope) => {
+  if (!scope.assuranceCredentialId) throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403)
+  const row = await prisma.uoaAssuranceCredential.findUnique({
     where: { id: scope.assuranceCredentialId },
   })
   if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()
@@ -32,8 +28,18 @@ export const resolveUoaAssuranceReference = async (scope: UoaAssuranceScope): Pr
     throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403, 'SSO_TEAM_REAUTH_REQUIRED')
   }
   try {
-    return decryptWithKeyRing(toEncryptionKeyRing(custody.encryption), 'uoa.assurance', {
+    return decryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', {
       ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag,
     }).plaintext
   } catch { throw new UoaAssuranceUnavailableError('UOA_ASSURANCE_CUSTODY_INVALID') }
+}
+
+
+/** Callers must supply the resolver owned by their app/worker instance. */
+export const resolveUoaAssuranceReference = async (
+  scope: UoaAssuranceScope, resolver?: UoaAssuranceResolver,
+): Promise<string | undefined> => {
+  if (!scope.assuranceCredentialId) return undefined // UOA's server minimum controls legacy admission.
+  if (!resolver) throw new UoaAssuranceUnavailableError('UOA_ASSURANCE_CUSTODY_UNAVAILABLE')
+  return resolver(scope)
 }

@@ -123,6 +123,7 @@ export const registerAuthUoaTeamRoute = (
         } }),
         ...createUoaRefreshCallbacks(prisma, {
           encryption: deps.encryptionKeyRing,
+          assuranceResolver: deps.uoaAssuranceResolver,
           onSystemAgentsBootstrapError: (error) =>
             request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
         }),
