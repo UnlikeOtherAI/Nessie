@@ -38,6 +38,8 @@ export const persistScheduledAgentMessage = async (
     organizationId: string
     message: ScheduledMessage
     metadata?: Prisma.InputJsonObject
+    /** Quiet in-app delivery must never wake a sleeping recipient. Defaults to normal. */
+    push?: 'none' | 'normal'
   },
 ): Promise<void> => {
   const { message, organizationId, agentId, channelId, threadId } = input
@@ -51,6 +53,7 @@ export const persistScheduledAgentMessage = async (
   await insertMessageDisclosureSources(tx, { messageId: created.id, organizationId, sources: message.privateSources })
   await enqueueQueueJob(tx, { topic: SCHEDULED_MESSAGE_PUBLISH_TOPIC,
     idempotencyKey: `scheduled-message:${created.id}`, payload: { messageId: created.id } })
+  if (input.push === 'none') return
   const members = await tx.channelMember.findMany({ where: { channelId }, select: { userId: true } })
   if (members.length > 0) {
     await enqueueQueueJob(tx, { topic: 'push.dispatch', idempotencyKey: `push:${created.id}`,

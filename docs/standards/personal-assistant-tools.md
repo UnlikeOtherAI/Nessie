@@ -773,3 +773,15 @@ and retry paths. A cancelled schedule produces no future occurrence.
 
 Focused verification: export an exclusive migrated `DATABASE_URL` and run
 `pnpm exec turbo run test:scheduled-messages --filter=@nessie/worker --concurrency=2`.
+
+
+Authorized system updates reuse `persistScheduledAgentMessage` in the worker.
+The caller resolves and rechecks the human recipient, selected team, agent and
+private destination first, then passes a stable receipt UUID as `messageId` and
+commits its receipt in the same transaction. The helper persists the assistant
+message, disclosure lineage and realtime publishing outbox; `push: 'none'`
+provides quiet in-app delivery, while the default `normal` uses the existing
+push entitlement/preference checks. It grants no authority by itself and
+never interprets or composes content. Producer-specific batching, presence and
+quiet-hour policies remain with their producer. Personal Assistant messages
+use the existing team-scoped PA home; another selected agent uses its own DM.
