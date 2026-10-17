@@ -7,7 +7,6 @@ import {
   WebsiteChatIntakeSchema,
   WebsiteChatLimitsSchema,
   WebsiteChatPublicConfigSchema,
-  WebsiteChatAppearanceSchema,
   WebsiteChatStartInputSchema,
   WebsiteChatWidgetPatchSchema,
 } from '../website-chat.js'

@@ -80,6 +80,54 @@ dbTest('simultaneous replicas share one model call and an expired claim can be r
   assert.equal(calls, 2, 'the expired claim is taken over and translated once')
 })
 
+dbTest('a stale translation owner cannot publish after a claim-token takeover', async (t) => {
+  let calls = 0
+  const createClient = (() => ({
+    chatJson: async () => {
+      calls += 1
+      return { sourceLanguage: 'en', translatedText: 'Stale owner result.' }
+    },
+    close: () => undefined,
+  })) as unknown as typeof createModelClient
+  const world = await websiteChatWorld(t, { modelConfig, welcomeTranslation: { createClient } })
+  await enabledPolicy(world)
+
+  const replicaPrisma = new PrismaClient()
+  t.after(() => replicaPrisma.$disconnect())
+  let replacementToken: string | null = null
+  const racingPrisma = replicaPrisma.$extends({
+    query: {
+      websiteChatWelcomeTranslationClaim: {
+        async findFirst({ args, query }) {
+          const claim = await query(args)
+          const token = args.where.claimToken
+          if (claim && token && replacementToken === null) {
+            replacementToken = randomUUID()
+            const replaced = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
+              where: { ...args.where, claimToken: token },
+              data: { claimToken: replacementToken, expiresAt: new Date(Date.now() + 60_000) },
+            })
+            assert.equal(replaced.count, 1, 'the test takes over the old owner after its read')
+          }
+          return claim
+        },
+      },
+    },
+  })
+  const result = await translateWebsiteChatWelcome(racingPrisma, {
+    endpointId: world.endpointId, key: world.key, locale: 'de-DE', origin: PAGE,
+    ip: '198.51.100.109', modelConfig, createClient,
+    logger: { warn: () => undefined }, rateLimiter: new RateLimiter(replicaPrisma),
+  })
+
+  assert.equal(calls, 1)
+  assert.equal(result, null, 'the stale owner cannot return a success it did not publish')
+  assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
+  assert.equal(await world.prisma.websiteChatWelcomeTranslationClaim.count({
+    where: { endpointId: world.endpointId, claimToken: replacementToken },
+  }), 1, 'a newer owner claim survives stale-owner cleanup')
+})
+
 dbTest('a welcome edit while a model call is held prevents the stale result from publishing', async (t) => {
   let announceCall!: () => void
   let releaseCall!: () => void
