@@ -47,12 +47,14 @@ type BoundIdentityView = {
 
 /** Emulates canonical bound references in memory; the fixture database stays genuinely local. */
 export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityView): PrismaClient => {
-  const wrap = (client: PrismaClient): PrismaClient => new Proxy(client, {
+  const wrap = <T extends PrismaClient | Prisma.TransactionClient>(client: T): T => new Proxy(client, {
     get(target, property) {
-      if (property === '$transaction') return (operation: unknown, ...rest: unknown[]) => {
-        if (typeof operation !== 'function') return Reflect.get(target, property, target).call(target, operation, ...rest)
-        return Reflect.get(target, property, target).call(target,
-          (tx: Prisma.TransactionClient) => operation(wrap(tx as PrismaClient)), ...rest)
+      if (property === '$transaction') return (
+        operation: (tx: Prisma.TransactionClient) => Promise<unknown>,
+        options?: Prisma.TransactionOptions,
+      ) => {
+        if (!('$transaction' in target)) throw new Error('A transaction cannot start from a transaction client.')
+        return target.$transaction((tx) => operation(wrap(tx)), options)
       }
       if (property === 'organization') return overlayDelegate(target.organization, {
         findUnique: async (args: Prisma.OrganizationFindUniqueArgs) => {
@@ -64,6 +66,7 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
       })
       if (property === 'team') return overlayDelegate(target.team, {
         findFirst: async (args: Prisma.TeamFindFirstArgs) => {
+          if (!args.where) return target.team.findFirst(args)
           const row = await target.team.findFirst(args)
           const id = args.where.id
           const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
@@ -77,6 +80,7 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
         },
         findMany: async (args: Prisma.TeamFindManyArgs) => {
           const where = args.where
+          if (!where) return []
           const externalOrgId = where?.externalOrgId
           const project = where?.project
           if (externalOrgId !== view.externalOrgId || !project || !('organizationId' in project)
