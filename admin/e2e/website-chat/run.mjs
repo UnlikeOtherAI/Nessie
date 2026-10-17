@@ -186,6 +186,17 @@ const walkStates = async (h) => {
   await openPage(h, 'nofolders')
   await page.getByText('No folders yet').waitFor()
   await h.shot('page', 'no-folders')
+  await openPage(h, 'unavailable')
+  await page.getByText(/Unnamed member/).waitFor()
+  assert(!await page.getByText('Alex Example', { exact: true }).count(), 'no retained CRM person label is shown')
+  assert(await page.getByTestId('website-chat-intake').isVisible(), 'the same intake controls remain available')
+  await h.shot('page', 'unavailable-labels')
+  if (h.viewport === 'phone') {
+    await page.getByRole('button', { name: 'Preview' }).click()
+    await page.getByTestId('website-chat-preview').waitFor()
+    await h.shot('page', 'unavailable-preview', { fullPage: false })
+    await page.keyboard.press('Escape')
+  }
   await openPage(h, 'removed')
   await h.shot('page', 'removed')
 }

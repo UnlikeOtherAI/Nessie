@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import type test from 'node:test'
 
 import cors from '@fastify/cors'
@@ -61,6 +62,7 @@ export const websiteChatWorld = async (
   await prisma.organizationMember.createMany({ data: [manager, responder].map((row) => ({
     organizationId: organization.id, userId: row.id, role: 'member' as const,
   })) })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [manager.id, responder.id])
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Clients' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Acme support' } })
   await prisma.teamMember.createMany({ data: [manager, responder].map((row) => ({ teamId: team.id, userId: row.id })) })

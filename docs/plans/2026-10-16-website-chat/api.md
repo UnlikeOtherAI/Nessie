@@ -160,8 +160,11 @@ conversation that is not on the visitor's stream, or a malformed id, answers
 
 **What a visitor reads.** Their own messages (`inbound`, author `visitor`,
 no name) and replies whose `deliveryState` is `sent` (author `agent` when
-`authorAgentId` is set, else `person`). A person signs with the first word of
-their display name, and with nothing when that reads as an address; an agent
+`authorAgentId` is set, else `person`). A genuinely local person signs with the first word of
+their current local display name, and with nothing when that reads as an address.
+Bound human replies keep `author: person` and `authorName: null`: the visitor's
+conversation grant does not authorize a private UOA roster read. No stored UOA
+profile fallback is used. An agent
 signs with its name, the one the panel's header shows. Notes, drafts,
 `pending`, `failed` and uncertain replies, ids other than the message's own,
 and every email address stay in the Inbox.
@@ -517,3 +520,29 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   `website-chat-channel-postgres.test.ts` and `website-chat-script.test.ts`
   (`test:website-chat-admin`): the admin routes, the `web` endpoint record, a
   person's reply and `chat.js`.
+
+## Identity authority at the API boundary
+
+The authenticated widget read resolves the exact selected team's current label
+and CRM identity's nullable current name through the admitted actor's UOA
+transport. A missing current person label preserves the stable CRM user
+reference. Local profiles and membership remain exclusive to genuinely unbound
+installs. Labels are response projections and are never written to the widget,
+team or user as UOA copies.
+
+PATCH prepares labels before the endpoint transaction, then prepares a fresh
+canonical authority receipt last. After the endpoint lock it rechecks the
+selected team, current credential epoch, manager grant and CRM reference before
+CAS or any write. Neither response hydration nor stale-revision hydration
+performs provider I/O under that lock. Refusal and outage remain distinct;
+an unavailable authority never produces a successful save.
+
+The active configured widget and admitted website origin grant disclosure of
+that exact team's label in public config. The public adapter uses
+`readUoaOrganizationTeam`, which discards roster/profile fields; it never signs
+as an arbitrary person or asks for a private roster. The shared reader's typed
+refusal/outage contract is retained. Missing current labels are nullable in the
+wire contract; the widget uses its configured title as neutral context when no
+responder label is available. Human replies without a name do not inherit the
+agent's name. Agent names and visitor-supplied intake values retain their
+separate product contracts.

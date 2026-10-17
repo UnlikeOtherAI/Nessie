@@ -21,7 +21,9 @@ const runsOf = (ctx: RenderContext, timeline: readonly TimelineEntry[]): (Run | 
     }
     const { message } = entry
     const author = message.author === 'visitor' ? 'visitor' : 'team'
-    const name = message.author === 'visitor' ? '' : (message.authorName ?? responderName(ctx.config))
+    const neutral = ctx.config.responder.teamName ?? ctx.config.appearance.title
+    const name = message.author === 'visitor' ? ''
+      : message.authorName ?? (message.author === 'person' ? neutral : responderName(ctx.config))
     const last = out[out.length - 1]
     if (last && 'messages' in last && last.author === author && last.name === name) {
       last.messages.push(message)

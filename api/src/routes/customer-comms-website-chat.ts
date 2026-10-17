@@ -28,6 +28,7 @@ import {
 import { patchWebsiteChat } from '../services/comms/website-chat/patch.js'
 import { enableWebsiteChatSupport } from '../services/comms/website-chat/support.js'
 import { readWebsiteChatWidget, websiteChatScriptUrl } from '../services/comms/website-chat/widget-record.js'
+import { prepareWebsiteChatIdentity } from '../services/comms/website-chat/identity.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
@@ -108,6 +109,9 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     try {
       const widget = await readWebsiteChatWidget(prisma, {
         endpointId: endpoint.id, scriptUrl: scriptUrl(request), now: new Date(),
+        identity: await prepareWebsiteChatIdentity(prisma, actor, endpoint.id, {
+          entitlements: deps.uoaEntitlementDeps, roster: deps.uoaEntitlementDeps,
+        }),
       })
       return widget ? createApiResponse(widget) : refuse(reply, websiteChatNotFound())
     } catch (error) {
@@ -133,6 +137,9 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
       return createApiResponse(await patchWebsiteChat(prisma, {
         ...actorIds(actor),
         endpointId: endpoint.id,
+        identity: await prepareWebsiteChatIdentity(prisma, actor, endpoint.id, {
+          entitlements: deps.uoaEntitlementDeps, roster: deps.uoaEntitlementDeps,
+        }),
         patch,
         ...(answerSpaceIds ? { answerSpaceIds } : {}),
         scriptUrl: scriptUrl(request),

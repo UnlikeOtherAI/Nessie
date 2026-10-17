@@ -117,6 +117,11 @@ const shoot = async (browser, { name, query, theme, viewportName, dir }) => {
   await page.waitForSelector('[data-nessie-chat]', { state: 'attached', timeout: 30_000 })
   // The open transition is 160 ms; the rest is layout settling.
   await page.waitForTimeout(500)
+  if (query.includes('labels=unavailable')) {
+    const host = page.locator('[data-nessie-chat]')
+    if (!await host.getByText('Chat with Acme', { exact: true }).count()) throw new Error('Neutral configured title missing')
+    if (await host.getByText('Acme Bikes', { exact: true }).count()) throw new Error('Retained team label appeared')
+  }
   const file = resolve(dir, `${name}-${theme}-${viewportName}.png`)
   await page.screenshot({ path: file })
   await context.close()
@@ -137,6 +142,10 @@ const main = async () => {
           written.push(await shoot(browser, { name: state, query: `state=${state}`, theme, viewportName, dir }))
         }
       }
+    }
+    for (const viewportName of Object.keys(VIEWPORTS)) {
+      written.push(await shoot(browser, { name: 'unavailable-labels', query: 'state=form&labels=unavailable',
+        theme: 'light', viewportName, dir }))
     }
     for (const variant of VARIANTS) {
       written.push(await shoot(browser, { name: variant.name, query: variant.query, theme: 'light', viewportName: 'desktop', dir }))

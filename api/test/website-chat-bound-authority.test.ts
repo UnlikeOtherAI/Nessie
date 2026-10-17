@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import { prepareWebsiteChatIdentity } from '../src/services/comms/website-chat/identity.js'
+import { patchWebsiteChat } from '../src/services/comms/website-chat/patch.js'
+import { mintVisitorToken } from '../src/services/comms/website-chat-public/conversation.js'
+import { send } from './website-chat-admin-fixture.js'
+import { withWebsiteChatBoundFixture } from './website-chat-bound-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('bound widget admin reads current nullable labels and patches without durable profiles or memberships', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    const url = `/api/comms/website-chat/${f.endpoint.id}`
+    const initial = await f.admin.inject(url)
+    assert.equal(initial.statusCode, 200, initial.body)
+    assert.equal(initial.json().data.teamName, null)
+    assert.deepEqual(initial.json().data.crmIdentity, { userId: f.crmUserId, name: null })
+    f.state.teamName = 'Current Support'
+    f.state.personName = 'Current Person'
+    const patched = await f.admin.inject(send('PATCH', url, { revision: 0, appearance: { title: 'Welcome' } }))
+    assert.equal(patched.statusCode, 200, patched.body)
+    assert.equal(patched.json().data.revision, 1)
+    assert.equal(patched.json().data.teamName, f.state.teamName)
+    assert.deepEqual(patched.json().data.crmIdentity, { userId: f.crmUserId, name: f.state.personName })
+    const stale = await f.admin.inject(send('PATCH', url, { revision: 0, label: 'Stale' }))
+    assert.equal(stale.statusCode, 409, stale.body)
+    assert.equal(stale.json().error.details.widget.revision, 1)
+    f.state.hasCrmPerson = false
+    assert.deepEqual((await f.admin.inject(url)).json().data.crmIdentity, { userId: f.crmUserId, name: null })
+    assert.equal((await f.prisma.team.findUniqueOrThrow({ where: { id: f.team.id } })).name, null)
+    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.organizationId } }), 0)
+    assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
+    assert.equal(await f.prisma.projectMember.count({ where: { project: { organizationId: f.organizationId } } }), 0)
+    assert.equal(await f.prisma.user.count({ where: { id: { in: [f.userId, f.crmUserId] },
+      OR: [{ displayName: { not: null } }, { email: { not: null } }, { avatarUrl: { not: null } }] } }), 0)
+  }))
+
+dbTest('widget admin refuses revoked, wrong-team and old-epoch readers; outages never save a patch', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    const url = `/api/comms/website-chat/${f.endpoint.id}`
+    for (const status of [403, 503]) {
+      f.state.status = status
+      const response = await f.admin.inject(send('PATCH', url, { revision: 0, label: 'Must not save' }))
+      assert.equal(response.statusCode, status, response.body)
+    }
+    f.state.status = 200
+    f.state.allowed = false
+    assert.equal((await f.admin.inject(url)).statusCode, 403)
+    f.state.allowed = true
+    f.state.actor = AuthorizedActionContextSchema.parse({ ...f.actor, tenant: {
+      organizationId: f.organizationId, teamId: f.otherTeam.id,
+    } })
+    assert.equal((await f.admin.inject(url)).statusCode, 404)
+    f.state.actor = f.actor
+    const identity = await prepareWebsiteChatIdentity(f.prisma, f.actor, f.endpoint.id,
+      { entitlements: f.transport, roster: f.transport })
+    await f.prisma.productAccountLink.update({ where: { organizationId_userId_productSlug: {
+      organizationId: f.organizationId, userId: f.userId, productSlug: 'nessie',
+    } }, data: { uoaTokenVersion: 2 } })
+    const reads = f.state.paths.length
+    await assert.rejects(patchWebsiteChat(f.prisma, { organizationId: f.organizationId, actorUserId: f.userId,
+      endpointId: f.endpoint.id, identity, patch: { revision: 0, label: 'Old epoch' },
+      scriptUrl: 'https://api.example.test/api/widget/v1/chat.js', now: new Date(),
+    }), (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
+    assert.equal(f.state.paths.length, reads, 'receipt consumption after the lock performs no provider I/O')
+    assert.equal((await f.admin.inject(url)).statusCode, 403)
+    const stored = await f.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: f.endpoint.id } })
+    assert.equal(stored.revision, 0)
+    assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: f.endpoint.id } })).label, 'Website')
+  }))
+
+dbTest('public config reads only the configured exact team label and bound human replies keep their identity without names', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    f.state.teamName = 'Public Support'
+    const base = `/api/widget/v1/${f.key}`
+    const headers = { origin: 'https://www.widget.test' }
+    const wrongOrigin = await f.publicApp.inject({ url: `${base}/config`, headers: { origin: 'https://other.test' } })
+    assert.equal(wrongOrigin.statusCode, 403)
+    assert.equal(f.state.paths.length, 0, 'an unapproved website causes no provider read')
+    const config = await f.publicApp.inject({ url: `${base}/config`, headers })
+    assert.equal(config.statusCode, 200, config.body)
+    assert.equal(config.json().responder.teamName, f.state.teamName)
+    assert.equal(config.body.includes('MUST NOT DISCLOSE'), false)
+    assert.equal(f.state.paths.length, 1)
+    assert.ok(f.state.paths[0]?.endsWith('/teams/' + f.team.externalTeamId))
+    const token = mintVisitorToken()
+    const visitorId = `visitor-${randomUUID()}`
+    await f.prisma.commsWebsiteChatVisitor.create({ data: { endpointId: f.endpoint.id, visitorId, tokenHash: token.hash } })
+    const conversation = await f.prisma.commsConversation.create({ data: { organizationId: f.organizationId,
+      topic: 'Visitor question', state: 'needs_reply' } })
+    const stream = await f.prisma.commsStream.create({ data: { endpointId: f.endpoint.id, externalStreamId: visitorId,
+      customerAddress: `web:${visitorId}`, conversations: { create: { conversationId: conversation.id } } } })
+    const message = await f.prisma.commsMessage.create({ data: { conversationId: conversation.id, streamId: stream.id,
+      kind: 'outbound', deliveryState: 'sent', body: 'A retained reply', authorUserId: f.userId, occurredAt: new Date() } })
+    f.state.paths.length = 0
+    const response = await f.publicApp.inject({ url: `${base}/conversations/${conversation.id}`,
+      headers: { ...headers, authorization: `Bearer ${token.token}` } })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json().messages.map((row: { id: string; author: string; authorName: string | null }) =>
+      [row.id, row.author, row.authorName]), [[message.id, 'person', null]])
+    assert.deepEqual(f.state.paths, [], 'a visitor conversation never opens a private UOA roster')
+    f.state.status = 503
+    assert.equal((await f.publicApp.inject({ url: `${base}/config`, headers })).statusCode, 503)
+    f.state.status = 403
+    assert.equal((await f.publicApp.inject({ url: `${base}/config`, headers })).statusCode, 403)
+  }))
