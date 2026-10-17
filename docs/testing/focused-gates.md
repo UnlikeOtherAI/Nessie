@@ -55,6 +55,12 @@ Worker notification team admission and browser private-write preflight use
 exported. It covers missing-team refusal before viewer reads, admitted UOA
 identity propagation and the private-browser write gate.
 
+Platform super-admin CLI target parsing and profile-free output use
+`test:super-admin-contract` on `@nessie/cli` through Turbo; run the CLI typecheck
+and build to verify nullable user-profile consumers. UOA operators select by
+stable user ID or UOA subject, while local-only installations can keep using
+email.
+
 ## Runs, budgets and recovery
 
 Request validation, safe server response-schema failures, project/team member
