@@ -199,7 +199,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     if (!endpoint) return reply
     try {
       const enabled = await enableWebsiteChatSupport(
-        { prisma, knowledge: knowledge.provider, fileService: deps.fileService,
+        { prisma, knowledge: await knowledge.createPublicationProvider(actor), fileService: deps.fileService,
           authorityDeps: deps.uoaEntitlementDeps, rosterDeps: deps.uoaEntitlementDeps }, actor, endpoint.id,
       )
       return createApiResponse(WebsiteChatSupportEnabledSchema.parse(enabled))
