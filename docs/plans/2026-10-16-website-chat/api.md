@@ -430,9 +430,10 @@ from what the run was told. For such a run:
   reply built from them needs no approval for that reason alone; what a page
   in them was built from still counts on its own.
 
-`handling` events for the widget are not emitted here; they belong to the
-outbound events. This is the one place the boundary is enforced; the admin
-page describes it and nothing else re-derives it.
+Nothing here writes a `handling` event: the events poll derives handling
+from the conversation, so a pause the boundary writes reads as `waiting`.
+This is the one place the boundary is enforced; the admin page describes it
+and nothing else re-derives it.
 
 ## Removal
 
