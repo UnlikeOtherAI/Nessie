@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { useAgents } from '../facades/agents/hooks'
@@ -16,7 +17,7 @@ import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
   const { t: tCommon } = useTranslation('common')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me, token } = useAuthSession()
   const { toggleUnreadOnly, unreadOnly } = useThreadInboxUnreadOnly()
   const list = useThreadActivityPage(unreadOnly)

@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  TeamDirectoryRecordSchema,
-  TeamRecordSchema,
-} from '@nessie/schemas'
+import { TeamRecordSchema } from '@nessie/schemas'
 import {
   mapCreatedTeamApiRecord,
   mapTeamDirectoryApiRecords,
@@ -21,27 +18,27 @@ const CALL_PROVIDER_AVAILABILITY = {
 test('team GET mapping decorates live UOA labels, preserves null, and adds deployment state', () => {
   const records = [
     {
-      ...TeamDirectoryRecordSchema.parse({
+      ...TeamRecordSchema.parse({
         id: TEAM_ID,
         name: 'Verified live UOA name',
         projectId: PROJECT_ID,
         callProvider: 'jitsi',
         createdAt: '2026-10-16T12:00:00.000Z',
-        externallyManaged: true,
         organizationWide: true,
       }),
+      externallyManaged: true,
       externalTeamId: 'uoa-private-team-reference',
-      memberCount: 3,
+      memberCount: null,
     },
     {
-      ...TeamDirectoryRecordSchema.parse({
+      ...TeamRecordSchema.parse({
         id: MISSING_LABEL_TEAM_ID,
         name: null,
         projectId: PROJECT_ID,
         callProvider: 'google_meet',
         createdAt: '2026-10-16T12:00:00.000Z',
-        externallyManaged: true,
       }),
+      externallyManaged: true,
       memberCount: 0,
     },
   ]
@@ -53,6 +50,8 @@ test('team GET mapping decorates live UOA labels, preserves null, and adds deplo
   assert.equal(missing?.externallyManaged, true)
   assert.equal(live?.organizationWide, undefined, 'a local projection is not a UOA grant or display claim')
   assert.deepEqual(live?.callProviderAvailability, CALL_PROVIDER_AVAILABILITY)
+  assert.equal(live?.memberCount, null, 'bound membership counts remain unavailable')
+  assert.equal(missing?.memberCount, 0, 'a verified empty local team remains distinct from unavailable')
   assert.equal('externalTeamId' in (live ?? {}), false)
 })
 
@@ -68,5 +67,6 @@ test('local team creation maps to the same API record without UOA ownership', ()
 
   assert.equal(response.name, 'Locally created team')
   assert.equal(response.externallyManaged, false)
+  assert.equal(response.memberCount, 0)
   assert.deepEqual(response.callProviderAvailability, CALL_PROVIDER_AVAILABILITY)
 })

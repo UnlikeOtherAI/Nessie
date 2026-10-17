@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 
 import { PairedAgentDetail } from '../../components/features/paired-agents/PairedAgentDetail'
 import { credentialLifecycle, credentialTone } from '../../components/features/paired-agents/paired-agent-presentation'
@@ -29,7 +30,7 @@ type PairedAgentDetailPageProps = {
 
 const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const { credentialId } = useParams<{ credentialId?: string }>()
   const organization = scope === 'organization'

@@ -30,7 +30,8 @@ import { activateTeamContent, retireTeamContent } from '../lib/team-content-cont
 import { resetScreenBars } from '../navigation/screen-bar'
 import { resetScreenTitles } from '../navigation/screen'
 import { clearBlobCache } from '../lib/blob-cache'
-import { readCacheScopeForSession } from './read-cache-policy'
+import { sessionEntitlementKey } from './auth-session-query-reset'
+import { readCacheScopeForSession, retireSessionReadSnapshot } from './read-cache-policy'
 import { getSessionClientType } from '../lib/session-client'
 import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
 import i18n from '../i18n/i18n'
@@ -111,6 +112,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const sessionQueryBoundary = useMemo(
     () => createSessionQueryBoundary({
       cacheScope: (session) => readCacheScopeForSession(getBaseUrl(), session),
+      entitlementKey: (session) => sessionEntitlementKey(getBaseUrl(), session),
       readCurrentMe: () => meRef.current,
       resetTenantQueries,
     }),
@@ -295,11 +297,23 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
 
   // A bearer the API's request admission refuses: one renewal for
   // UnlikeOtherAI's live check, otherwise the session ends with its reason.
+  const withholdSelectedContext = useCallback(async (expectedToken: string | null): Promise<void> => {
+    if (tokenRef.current !== expectedToken) return
+    retireSessionReadSnapshot(
+      () => window.localStorage, getBaseUrl() || window.location.origin, expectedToken, tokenRef.current,
+    )
+    meRef.current = null
+    setMe(null)
+    setSessionState('loading')
+    await sessionQueryBoundary.clear()
+  }, [sessionQueryBoundary])
+
   const admission = useAdmissionRecovery({
     clearSessionIfCurrent: clearImportedSession,
     readSessionCredential,
     refreshAccessToken,
     setSignedOutReason,
+    withholdSelectedContext,
   })
 
   const refreshSessionFor = useCallback(async (
@@ -307,8 +321,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   ): Promise<void> => {
     await restoreSessionSnapshot({ admission, ambientRefreshGate, authApi, expected,
       importedSessionTokenRef, meRef, refreshAccessToken, sessionQueryBoundary,
-      setBootstrapState, setMe, setSessionState, tokenRef })
-  }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
+      setBootstrapState, setMe, setSessionState, tokenRef, withholdSelectedContext })
+  }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary, withholdSelectedContext])
 
   const refreshSession = useCallback(
     (): Promise<void> => refreshSessionFor(readSessionCredential()),

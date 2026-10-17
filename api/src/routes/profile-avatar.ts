@@ -55,7 +55,7 @@ export const registerProfileAvatarRoutes = (
     return { uoaSub }
   }
 
-  app.put('/api/auth/me/avatar/uoa', async (request, reply) => {
+  app.put('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
 
@@ -78,7 +78,7 @@ export const registerProfileAvatarRoutes = (
     return createApiResponse({ ok: true })
   })
 
-  app.delete('/api/auth/me/avatar/uoa', async (request, reply) => {
+  app.delete('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
 

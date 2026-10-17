@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { MessageMarkdown } from '../channels/MessageMarkdown'
 import { KnowledgePane } from '../knowledge/KnowledgePane'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
@@ -33,7 +34,7 @@ export const SkillSourceFooter = ({ source }: { source: PublishedSkillDocument['
 
 export const PublishedSkillReader = ({ document, onBack, onReference }: { document: PublishedSkillDocument;
   onBack: () => void; onReference: (path: string) => void }) => {
-  const { t } = useTranslation('platformSkills'), navigate = useNavigate(), superuser = useIsSuperAdmin()
+  const { t } = useTranslation('platformSkills'), navigate = useOpenRoute(), superuser = useIsSuperAdmin()
   return <KnowledgePane leading={<Icon name="book" />} onBack={onBack}
     title={document.path === 'SKILL.md' ? document.name : document.path}
     bottomActions={superuser ? [{ id: 'edit-skills', label: t('editInSkills'), priority: 100,

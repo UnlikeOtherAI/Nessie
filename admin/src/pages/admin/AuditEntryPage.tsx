@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AuditEntryDetails } from '../../components/features/audit/AuditEntryDetails'
@@ -9,7 +10,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useAuditEntry } from '../../facades/audit/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 /**
  * Admin › Security › one audit entry (`/admin/security/audit/:entryId`),
@@ -22,7 +23,7 @@ export const AuditEntryPage = () => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const entry = useAuditEntry(entryId, isOrganizationAdmin)
   const navigation = usePhoneNavigation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // Back pops to the filtered trail the row was opened from; a cold link
   // lands on the trail itself.
   const back = () => {

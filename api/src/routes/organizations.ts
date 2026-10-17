@@ -173,7 +173,7 @@ export const registerOrganizationRoutes = (
     )?.orgName ?? null
   }
 
-  app.get('/api/organizations/current', async (request, reply) => {
+  app.get('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -214,7 +214,7 @@ export const registerOrganizationRoutes = (
     )
   })
 
-  app.patch('/api/organizations/current', async (request, reply) => {
+  app.patch('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

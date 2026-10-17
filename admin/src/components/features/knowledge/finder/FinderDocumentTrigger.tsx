@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+
 
 import { useAgents } from '../../../../facades/agents/queries'
 import { useChannels } from '../../../../facades/channels/hooks'
@@ -99,7 +100,7 @@ export const FinderDocumentTriggerDialog = ({ onClose, page, projectId }: Finder
  */
 export const useFinderDocumentTrigger = (space: KnowledgeSpaceRecord | null) => {
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // A space no public channel may watch is never asked about: nothing there can be offered.
   const watchable = space && !spaceNarrowerThanChannel(space) ? space : null
   const projectId = useDocumentTriggerAccess(watchable?.id)

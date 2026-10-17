@@ -1,5 +1,7 @@
 import {
   AgentIdSchema,
+  AttachmentRecordSchema,
+  type AttachmentRecord,
   AgentMessageNoticeSchema,
   AgentMentionSchema,
   ChannelIdSchema,
@@ -10,8 +12,6 @@ import {
   RunStatusSchema,
   ThreadIdSchema,
   ToolCallAttachmentSchema,
-  AttachmentRecordSchema,
-  type AttachmentRecord,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -20,6 +20,8 @@ import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
 // ─── File uploads / attachments (Slack-parity files slice) ──────────────────
 // sizeBytes is a BigInt column (uploads up to 5 GB), serialized as a decimal
 // string so it survives JSON without precision loss.
+export { AttachmentRecordSchema } from '@nessie/schemas'
+export type { AttachmentRecord } from '@nessie/schemas'
 // Shape the FileService / Prisma attachment row carries when building a record.
 type AttachmentRowLike = {
   id: string

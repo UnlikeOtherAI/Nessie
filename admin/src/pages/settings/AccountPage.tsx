@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountDetail, AccountRecord } from '@nessie/schemas'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { MailAutomationSettings } from '../../components/features/accounts/MailAutomationSettings'
@@ -24,7 +25,7 @@ import { ORGANISATION_SCOPE, teamScopedPath } from '../../lib/admin-scope'
 import { AiPlanAccountControls } from './connections/AiPlanAccountControls'
 import { CommsAccountSections } from './connections/CommsAccountSections'
 import { TicketsAccountControls } from './connections/TicketsAccountControls'
-import { connectedAccountsPath, type ConnectionTab } from './connections/connection-tabs'
+import { connectedAccountsPath, type ConnectionTab } from '../../facades/connections/connection-tabs'
 
 /**
  * One account's page (plan §6.7), whatever it is: its status in the five
@@ -164,7 +165,7 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
 
 export const AccountPage = ({ home }: { home: Home }) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const { accountId } = useParams<{ accountId?: string }>()
   const detail = useAccount(accountId ?? null)

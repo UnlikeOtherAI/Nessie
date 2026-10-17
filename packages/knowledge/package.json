@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
     "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",
     "test:spreadsheet-actor-authority": "node --test --test-concurrency=1 --import tsx test/spreadsheet-actor-authority.test.ts",
     "test:documents-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/native-create-policy-order.test.ts test/native-page-lock.test.ts test/provider-version-writer.test.ts test/version-events-db.test.ts",

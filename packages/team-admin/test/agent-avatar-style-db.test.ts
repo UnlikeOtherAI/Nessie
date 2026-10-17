@@ -5,6 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { writeScopedSetting } from '@nessie/runtime'
 import { AGENT_AVATAR_STYLE_SETTING_KEY } from '@nessie/schemas'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 import {
   resolveAgentAvatarStyle,
@@ -39,6 +40,7 @@ const seed = async (prisma: PrismaClient): Promise<SeedWithTeam> => {
   const organization = await prisma.organization.create({
     data: { name: `avatar-style-${suffix}` },
   })
+  await createLocalPrincipals(prisma, organization.id, [user.id])
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'owner', userId: user.id },
   })

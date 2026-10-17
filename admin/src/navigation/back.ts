@@ -6,6 +6,7 @@ import {
 } from './phone-navigation-ledger'
 import { getPhoneNavigationBackTarget } from './phone-navigation'
 import { matchSurface } from './surfaces'
+import { readMenuReturnTo } from './menu-return'
 
 // The one Back decision. Every entry point — the header button, the edge
 // swipe, Android hardware Back, Escape, a browser POP landing on a parent —
@@ -45,6 +46,7 @@ export type ResolveBackInput = {
   owners: LocalBackSnapshot | null
   // The ledger, or null when the caller has no history (metadata-only Back).
   ledger: PhoneHistoryLedger | null
+  state?: unknown
 }
 
 // A cold detail link can carry linkable list state without having a prior list
@@ -62,7 +64,7 @@ const parentStateFromCurrentEntry = (ledger: PhoneHistoryLedger | null, parentPa
   return query ? `?${query}` : ''
 }
 
-export const resolveBack = ({ pathname, owners, ledger }: ResolveBackInput): BackAction | null => {
+export const resolveBack = ({ pathname, owners, ledger, state }: ResolveBackInput): BackAction | null => {
   const owner = owners?.active ?? null
   if (owner) {
     return {
@@ -76,6 +78,18 @@ export const resolveBack = ({ pathname, owners, ledger }: ResolveBackInput): Bac
 
   const target = getPhoneNavigationBackTarget(pathname)
   if (!target) return null
+
+  const menu = readMenuReturnTo(pathname, state)
+  if (menu) {
+    const previous = ledger?.entries[ledger.index - 1]?.path.split(/[?#]/, 1)[0]
+    return {
+      kind: 'route',
+      label: 'Back to Channels',
+      mode: previous === menu ? 'pop' : 'replace',
+      to: menu,
+      swipeable: true,
+    }
+  }
 
   const action = ledger ? resolvePhoneLedgerBackAction(ledger) : null
   // A pop to somewhere other than the declared parent — an origin screen's

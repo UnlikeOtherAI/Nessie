@@ -351,6 +351,16 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
       url: `/api/knowledge-base/spaces/${seeded.personalSpaceId}/pages?sharedRootPageId=${folderId}`,
     })
     assert.equal(strangerSubtree.statusCode, 403)
+    const summaryUrl = `/api/knowledge-base/spaces/${seeded.personalSpaceId}/page-summaries?sharedRootPageId=${folderId}`
+    const summarySubtree = await as('grantee', { method: 'GET', url: summaryUrl })
+    assert.equal(summarySubtree.statusCode, 200, summarySubtree.body)
+    const summaryRows = dataOf<{ id: string; latestVersion: { body: string | null } | null }[]>(summarySubtree)
+    assert.deepEqual(summaryRows.map(row => row.id).sort(), subtreeIds.sort())
+    assert.ok(summaryRows.every(row => row.latestVersion?.body == null), 'shared rows are metadata-only')
+    assert.equal((await as('stranger', { method: 'GET', url: summaryUrl })).statusCode, 403)
+    assert.equal((await as('grantee', { method: 'GET',
+      url: `/api/knowledge-base/spaces/${seeded.personalSpaceId}/page-summaries` })).statusCode, 403,
+    'a subtree grant never becomes a whole-space summary grant')
 
     // Shared with me: one row for the folder, for the grantee only.
     const granteeInbox = await as('grantee', {

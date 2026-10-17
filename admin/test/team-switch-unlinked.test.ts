@@ -44,10 +44,11 @@ test('the server refuses an unlinked team before it considers re-authentication'
 
   // Order matters: a null externalTeamId would otherwise fall into the
   // credential-mismatch branch and be reported as a sign-in problem.
-  const unlinked = source.indexOf("'TEAM_NOT_UOA_LINKED'")
-  const reauth = source.indexOf("'SSO_TEAM_REAUTH_REQUIRED'", source.indexOf('providerType === \'uoa\''))
+  const boundPath = source.indexOf('if (targetIsUoaBound) {')
+  const unlinked = source.indexOf("'TEAM_NOT_UOA_LINKED'", boundPath)
+  const reauth = source.indexOf("'SSO_TEAM_REAUTH_REQUIRED'", boundPath)
   assert.ok(unlinked !== -1 && reauth !== -1 && unlinked < reauth)
-  assert.match(source, /!team\.externalOrgId \|\| !team\.externalTeamId/)
+  assert.match(source, /!organization\?\.externalOrgId \|\| !team\?\.externalOrgId \|\| !team\.externalTeamId/)
   // It must stay a refusal. Minting a local session for a team UOA does not
   // know is the parallel identity path UOA ownership exists to prevent.
   assert.doesNotMatch(source, /TEAM_NOT_UOA_LINKED[\s\S]{0,200}buildSessionForUser/)

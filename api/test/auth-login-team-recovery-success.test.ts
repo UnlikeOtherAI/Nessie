@@ -123,6 +123,10 @@ test('a cross-org reauthorization lands in the freshly materialized TARGET org',
   assert.equal(spy.cookieIssued, true)
   assert.equal(upstream.billingConfirms, 1)
   assert.equal(upstream.orgReads > 0, true)
+  assert.equal(upstream.rosterReads > 0, true)
+  assert.equal(upstream.orgMeReads, 2)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject'])
+  assert.equal(upstream.directoryReads, 1)
   assert.equal(response.json().data.me.user.id, ALICE.id)
   // The target Organization was materialized and its link CREATED (the claim's
   // first-entry branch), rather than the source link being reused cross-org.
@@ -180,6 +184,9 @@ test('same subject with a newer epoch and an email colliding with another local 
   assert.equal(upstream.billingConfirms, 1)
   assert.equal(upstream.orgReads > 0, true)
   assert.equal(upstream.rosterReads > 0, true)
+  assert.equal(upstream.orgMeReads, 2)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject', 'subject'])
+  assert.equal(upstream.directoryReads, 1)
   const payload = response.json().data
   assert.equal(payload.token.length > 0, true)
   assert.equal(payload.me.user.id, ALICE.id)
@@ -201,6 +208,9 @@ test('ordinary UOA login saves the pre-login language before returning the sessi
   const response = await recoveryExchange(app, { locale: 'cs' })
 
   assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
+  assert.equal(upstream.orgMeReads, 1)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject'])
+  assert.equal(upstream.directoryReads, 1)
   assert.deepEqual(upstream.localeWrites, ['cs'])
   assert.equal(response.json().data.me.user.preferences.language, 'cs')
   assert.equal(response.json().data.localeWriteFailed, undefined)
@@ -217,6 +227,9 @@ test('a failed UOA locale write keeps login usable and reports the retry signal'
   const response = await recoveryExchange(app, { locale: 'fr' })
 
   assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
+  assert.equal(upstream.orgMeReads, 1)
+  assert.deepEqual(upstream.readModes, ['directory', 'subject'])
+  assert.equal(upstream.directoryReads, 1)
   assert.deepEqual(upstream.localeWrites, ['fr'])
   assert.equal(response.json().data.localeWriteFailed, true)
 })

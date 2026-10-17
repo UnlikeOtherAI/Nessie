@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { agentDisplayName } from '../../components/features/agents/agent-display-name';
 import { isExternalAgentChannel } from '../../facades/personal-assistant/channel-kinds';
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
+import { useAgentMenu } from '../../facades/agents/menu-navigation';
+import { useAgentDmNavigation } from '../../facades/channels/menu-navigation';
 import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client';
 import { channelDisplayTitle } from '../../lib/channel-display-title';
 import {
@@ -70,6 +72,10 @@ export const useSidebarDms = ({
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
   const { t: agentT } = useTranslation('agents');
   const { t: channelT } = useTranslation('channels');
+  const menuAgents = useAgentMenu('visible') ?? agents;
+  const menuSystemAgents = useAgentMenu('all')?.filter((agent) => agent.systemManaged === true) ?? systemAgents;
+  const savedAgentChannels = useAgentDmNavigation();
+  const agentChannels = channels.length ? channels : savedAgentChannels ?? channels;
   const peopleDirectory = useMemo<SidebarPerson[]>(
     () => resolvePeopleDirectory(me, users, channels, agentT('ownership.unnamedMember')),
     [agentT, channels, me, users],
@@ -112,22 +118,22 @@ export const useSidebarDms = ({
   const sidebarAgentDms = useMemo<SidebarAgentDm[]>(
     () =>
       resolveAgentDms({
-        agents,
-        channels,
+        agents: menuAgents,
+        channels: agentChannels,
         currentChannelId,
         displayAgentName: (agent) => agentDisplayName(agent, agentT),
         pinnedChannelIds: productAssistantChannelIds,
         starredChannelIds,
-        systemAgents,
+        systemAgents: menuSystemAgents,
       }),
     [
       agentT,
-      agents,
-      channels,
+      menuAgents,
+      agentChannels,
       currentChannelId,
       productAssistantChannelIds,
       starredChannelIds,
-      systemAgents,
+      menuSystemAgents,
     ],
   );
 

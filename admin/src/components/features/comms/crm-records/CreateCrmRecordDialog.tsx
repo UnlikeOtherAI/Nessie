@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import type { ClientProfileRole, CrmRecordKind } from '@nessie/schemas'
 import { crmRecordPath, type CrmScope } from '../../../../facades/comms-crm/records'
 import { Dialog } from '../../../shared/Dialog'
@@ -52,7 +53,7 @@ export const CreateCrmRecordDialog = ({
     }
 )) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [pending, setPending] = useState(false)
   const lead = leadKey(kind, role)
   return (

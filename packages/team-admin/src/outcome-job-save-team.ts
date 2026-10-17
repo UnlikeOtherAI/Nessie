@@ -3,6 +3,7 @@ import type { Agent, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { createAgentRecord } from './agent-create.js'
+import type { AgentOwnerActor } from './agent-owner-read.js'
 import { requireSpecialistAgent, resolveSpecialistViewer } from './agent-specialist-access.js'
 import { specialistEdgeCreatesCycle, upsertAgentSpecialist } from './agent-specialists.js'
 import { DELIVERY_MANAGER_BLUEPRINT } from './global-agent-blueprints.js'
@@ -12,6 +13,7 @@ import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
 const savedCoordinator = async (
   prisma: PrismaClient,
   job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
+  ownerActor: AgentOwnerActor,
 ): Promise<string> => {
   await prisma.outcomeJobConfiguredAgent.createMany({
     data: [{ outcomeJobId: job.id, proposedKey: 'saved:lead', plannedAgentId: randomUUID() }],
@@ -35,6 +37,7 @@ const savedCoordinator = async (
     try {
       await createAgentRecord(prisma, {
         id: reserved.plannedAgentId, organizationId: job.organizationId, ownerUserId: job.requesterUserId,
+        ownerActor,
         teamId,
         name: `${job.title} team`.slice(0, 120), role: 'Delivery coordinator', visibility: 'private',
         systemPrompt: DELIVERY_MANAGER_BLUEPRINT.buildSystemPrompt({ organizationId: job.organizationId }),
@@ -93,7 +96,10 @@ export const saveOutcomeJobTeam = async (
     }
   }
   const savedLeadAgentId = providedLead
-    ? await savedCoordinator(prisma, job)
+    ? await savedCoordinator(prisma, job, {
+      userId: context.actor.actorId,
+      ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
+    })
     : lead.id
   const mapped = members.map((member) => ({
     ...member, coordinatorAgentId: member.coordinatorAgentId === lead.id ? savedLeadAgentId : member.coordinatorAgentId,

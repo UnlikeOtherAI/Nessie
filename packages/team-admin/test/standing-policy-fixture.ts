@@ -11,6 +11,7 @@ import {
 import { applyExecutorAccessChangeEffects } from '../src/executor-access-change-effects.js'
 import { prepareStandingPolicy } from '../src/standing-policy-prepare.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 /**
  * One organisation with a ticket trigger and the machines its author could
@@ -73,6 +74,7 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
       { displayName: 'Stranger', email: `stranger-${suffix}@example.test`, id: strangerId },
     ],
   })
+  await createLocalPrincipals(prisma, organizationId, [authorId, colleagueId, ownerId, strangerId])
   await prisma.organizationMember.createMany({
     data: [
       { organizationId, role: 'member', userId: authorId },

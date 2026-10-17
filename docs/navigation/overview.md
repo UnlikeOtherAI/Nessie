@@ -16,9 +16,9 @@ framework; do not go around it.
 The admin's declared routes compose `router.tsx` and the owning Clients route
 module `router-clients-routes.tsx`. The navigation totality and route code-splitting gates
 share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
-check those declarations against the same surface and lazy-page registries. Splitting a route
-family must update this declared list, without discovering routes by scanning
-unrelated page files.
+check those declarations against the same surface and lazy-page registries. The gate follows actual composition, rejects omitted/stale modules and unsupported
+path/composition syntax, and keeps the manifest explicit. Splitting a route family
+must update it; unrelated page files are never scanned for routes.
 
 ## Table of Contents
 
@@ -61,9 +61,7 @@ where it belongs and listed here so nothing hides:
 
 - The centred-panel rendering of a Flow on `split` (§7).
 - Per-layer `useScrollMemory` on `split` and the second-scroller lint (§11).
-- The controller's shared push operation and imperative caller migration needed
-  to enable the route-action restriction (§11); direct React Router changes
-  still reach the framework through its route observer.
+- Further navigation changes remain subject to the route-action gate (§11).
 - The remaining `NAVIGATION_KEYFRAME_ALLOWLIST` / `BESPOKE_DIALOG_ALLOWLIST`
   entries in `admin/test/navigation-gates.test.ts`: each is one conversion
   away from deletion, and the gate refuses new entries.
@@ -108,3 +106,12 @@ retains existing routes and entitlement gates, so reorganization does not
 grant access or change what a page displays.
 
 Modal-owned phone action sheets read the enclosing overlay owner just as popovers do. They keep sheet motion and a focus trap, and use the modal-owned menu layer and Back precedence so the dialog underneath cannot intercept a menu choice.
+
+Person-requested route changes use `navigation/useOpenRoute`; the shared
+controller preserves state, replacement, relative paths and ledger origins.
+Queued actions wait for transitions and expire when their location/team changes.
+The consumer contract is `navigation/PhoneNavigationContext`, independent of
+shell composition. Automatic redirects use the existing `useRedirect` owner.
+Navigation browser runs exit 0 only after selected cases execute successfully,
+1 for a failed case, and 2 for blocked prerequisites or an empty selection.
+A blocked result must never be recorded as a passing journey.

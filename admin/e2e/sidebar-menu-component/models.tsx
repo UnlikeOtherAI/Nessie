@@ -9,7 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 import { IdentityTile } from '../../src/components/primitives/IdentityTile'
 import { Pill } from '../../src/components/primitives/Pill'
-import { ProjectAvatar } from '../../src/components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../src/components/shared/ProjectAvatar'
 import type { IconName } from '../../src/components/primitives/icons'
 import {
   sidebarBranch,

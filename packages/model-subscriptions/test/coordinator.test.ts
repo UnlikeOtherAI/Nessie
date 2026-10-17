@@ -87,7 +87,8 @@ const makeFake = (seed: {
       findUnique: async () => ({ externalOrgId: seed.externalOrgId ?? null }),
     },
     organizationMember: {
-      findFirst: async () => state.membership,
+      findFirst: async ({ where }: { where: { deactivatedAt: null } }) =>
+        state.membership?.deactivatedAt === where.deactivatedAt ? state.membership : null,
     },
     productAccountLink: {
       findUnique: async () => seed.link ?? null,

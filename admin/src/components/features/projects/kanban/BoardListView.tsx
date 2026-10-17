@@ -1,8 +1,9 @@
 import { useId, useMemo } from 'react'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import type { BoardTicketWorkRecord, EpicSummary, TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
+import type { BoardTicketWorkRecord, BoardEpicDisplayRecord, TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 
-import type { BoardColumnRecord, BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardColumnRecord } from '../../../../facades/boards/hooks'
 import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
@@ -15,12 +16,12 @@ import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { useCollapsedEpics } from './useCollapsedEpics'
 
-type Node = BoardListNode<BoardTaskRecord>
+type Node = BoardListNode<BoardCardDisplayRecord>
 
 type BoardListViewProps = {
   board: { id: string; columns: readonly BoardColumnRecord[] }
   /** The board read's epics: the rows name them, and a context row is drawn from one. */
-  epics: readonly EpicSummary[]
+  epics: readonly BoardEpicDisplayRecord[]
   /** The filter in force, or null. While one narrows the board every group opens. */
   filterKey: string | null
   /** *Add a ticket to "…"* — the create dialog with the epic preset; absent where nobody may add. */
@@ -28,7 +29,7 @@ type BoardListViewProps = {
   onOpenTask: (task: { id: string }) => void
   showArchived: boolean
   /** The cards to draw, already narrowed by the board's filters. */
-  tasks: readonly BoardTaskRecord[]
+  tasks: readonly BoardCardDisplayRecord[]
   ticketWork?: BoardTicketWorkRecord | undefined
 }
 
@@ -40,7 +41,7 @@ type RowContext = {
   workByTask: ReadonlyMap<string, TicketWorkCardRecord | DelegatedTicketCard>
 }
 
-const isOpen = (epic: EpicSummary): boolean =>
+const isOpen = (epic: BoardEpicDisplayRecord): boolean =>
   !epic.archivedAt && epic.status !== 'failed' && epic.status !== 'cancelled'
 
 /**

@@ -59,6 +59,10 @@ run admission all enter the same idempotent `ensureCanonicalAgentCore` seam.
 It creates the complete pair in one database transaction; there is no blank or
 one-file cutover. Staged bytes are removed when the transaction loses a race or
 fails. The former marker-zero legacy state is resumable through the same seam.
+Human publication receipts are prepared after staged attachment reads and
+consumed as the first action in the write transaction. The same transaction may
+publish both core files using that consumed audience; a receipt cannot cross
+transactions or requests.
 Authorship is truthful: human creation/editing records `user`; run-time repair
 records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.

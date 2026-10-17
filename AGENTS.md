@@ -61,6 +61,9 @@ delivery.
 Anything that moves a person between screens, opens an overlay, or handles
 Back goes through the navigation framework — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
+Route composition/action and browser-prerequisite gates run with
+`pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
+redirects use `useRedirect`, as defined in the navigation guide.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)

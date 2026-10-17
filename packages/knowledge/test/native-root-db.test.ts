@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { KnowledgeRootSchema } from '@nessie/schemas'
 import type { SpaceViewer } from '../src/access.js'
 import { buildKnowledgeRoot } from '../src/native-root.js'
@@ -40,7 +40,19 @@ const memberViewer = (
 })
 
 dbTest('the root provisions every accessible project’s folder, once, and mirrors the project filters', async (t) => {
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  const statements: string[] = []
+  let finishMarker: (() => void) | undefined
+  prisma.$on('query', (event) => {
+    if (event.query.includes('AS menu_loading_marker')) finishMarker?.()
+    else statements.push(event.query)
+  })
+  const drainQueries = async () => {
+    const logged = new Promise<void>(resolve => { finishMarker = resolve })
+    await prisma.$queryRaw(Prisma.sql`SELECT 1 AS menu_loading_marker`)
+    await logged
+    finishMarker = undefined
+  }
   const suffix = randomUUID()
   const email = `kb-root-build-${suffix}@test.local`
   let organizationId: string | null = null
@@ -97,8 +109,13 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
   assert.equal(first.root.shared.some((space) => space.spaceId === apolloSpaceId), false)
 
   // A repeat read is idempotent: the same space, and still exactly one.
+  await drainQueries()
+  statements.length = 0
   const again = await build([apollo.id])
+  await drainQueries()
   assert.equal(again.root.projects[0]?.space.spaceId, apolloSpaceId)
+  assert.equal(statements.filter(sql => sql.includes('pg_advisory_xact_lock')).length, 1,
+    'an existing project folder never enters provisioning; only My Documents retains its locked ensure')
   const apolloSpaces = await prisma.knowledgeSpace.count({
     where: {
       deletedAt: null,

@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ApiClientError } from '@nessie/client-core'
 import { CommsCustomerImportBatchSchema, type CrmObject } from '@nessie/schemas'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import { useAddContactListMembers, useContactLists, useCreateContactList } from '../../../../facades/comms-contact-lists/hooks'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
@@ -58,7 +59,7 @@ const AddContactsFlow = ({
 }: Omit<AddContactsDialogProps, 'open'> & { scope: string }) => {
   const { t, i18n } = useTranslation('commsCrm')
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? ''

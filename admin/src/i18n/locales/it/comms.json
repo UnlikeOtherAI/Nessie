@@ -219,7 +219,8 @@
     "unread": "{{count}} messaggi non letti",
     "stageTitle": "Fase del ciclo di vita: {{stage}}",
     "stageError": "Non è stato possibile leggere la fase dai record dei clienti. Rimuovi il filtro della fase o riprova tra un minuto.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Impossibile aggiornare le conversazioni. Viene mostrato l’ultimo elenco caricato."
   },
   "crmSuggestions": {
     "found": "Trovato in questo messaggio",
@@ -433,7 +434,9 @@
       "unavailable": "Le fasi del ciclo di vita non sono disponibili da {{provider}} in questo momento",
       "retry": "Riprova",
       "loading": "Caricamento delle fasi del ciclo di vita…",
-      "error": "Impossibile caricare le fasi del ciclo di vita."
+      "error": "Impossibile caricare le fasi del ciclo di vita.",
+      "refreshFailed": "Impossibile aggiornare le fasi.",
+      "denied": "Non hai accesso a queste fasi."
     },
     "inbox": {
       "title": "Posta in arrivo",

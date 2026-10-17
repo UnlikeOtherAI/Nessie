@@ -3,6 +3,7 @@ import type { SessionPayload } from '@nessie/client-core'
 import { isSameMeResponse } from './me-response-identity'
 
 type TenantQueryResetInput = {
+  entitlementKey?: (me: MeResponse) => string
   cacheScope?: (me: MeResponse) => string
   readCurrentMe: () => MeResponse | null
   resetTenantQueries: () => Promise<void>
@@ -89,13 +90,30 @@ export const createSessionQueryBoundary = (
 } => ({
   beforeApply: async (payload) => {
     const current = input.readCurrentMe()
-    const entitlementsChanged = current && (
-      JSON.stringify([current.user.roleIds, current.user.superAdmin, current.memberships ?? []])
-        !== JSON.stringify([payload.me.user.roleIds, payload.me.user.superAdmin, payload.me.memberships ?? []])
-      || input.cacheScope && input.cacheScope(current) !== input.cacheScope(payload.me)
-    )
-    if (!hasSessionBoundaryChanged(current, payload.me) && !entitlementsChanged) return
+    const entitlementsChanged = current && input.entitlementKey
+      && input.entitlementKey(current) !== input.entitlementKey(payload.me)
+    const cacheScopeChanged = current && input.cacheScope
+      && input.cacheScope(current) !== input.cacheScope(payload.me)
+    if (!hasSessionBoundaryChanged(current, payload.me) && !entitlementsChanged && !cacheScopeChanged) return
     await input.resetTenantQueries()
   },
   clear: input.resetTenantQueries,
 })
+
+/** Live in-memory admission fingerprint. Never serialize this into browser storage. */
+export const sessionEntitlementKey = (baseUrl: string, me: MeResponse): string => JSON.stringify([
+  baseUrl,
+  me.user.id,
+  me.context.organizationId,
+  me.context.projectId,
+  me.context.teamId,
+  [...me.user.roleIds].sort(),
+  me.user.superAdmin,
+  (me.memberships ?? []).map((membership) => [
+    membership.organizationId,
+    membership.role,
+    membership.projects.map((project) => [
+      project.projectId, project.teams.map((team) => [team.teamId, team.organizationWide ?? false]).sort(),
+    ]).sort(),
+  ]).sort(),
+])
