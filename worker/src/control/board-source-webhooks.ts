@@ -62,4 +62,3 @@ export const webhookCallbackUrl = (
   provider: string,
   token: string,
 ): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
-
