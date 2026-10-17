@@ -71,6 +71,9 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   ] })
   const project = await prisma.project.create({ data: { name: 'p', organizationId } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [holderId, memberId, adminId].map(userId => ({
+    teamId: team.id, userId, role: 'member' as const,
+  })) })
   const channel = await prisma.channel.create({ data: {
     label: 'launch-room', slug: `launch-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     visibility: 'private',

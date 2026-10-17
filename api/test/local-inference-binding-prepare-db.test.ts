@@ -139,7 +139,7 @@ dbTest('the owner prepares a model on their own computer and Save pins it, with 
     assert.equal(pending.status, 'pending')
     assert.equal(await prisma.localInferenceChallenge.count({ where: { organizationId: f.organizationId } }), 0)
 
-    const saved = await updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, userId: f.ownerId }, {
+    const saved = await updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, teamId: f.team.id, userId: f.ownerId }, {
       localInferenceBindingId: bindingId, organizationId: f.organizationId,
     })
     assert.deepEqual([saved?.provider, saved?.model, saved?.localInferenceBindingId], ['local/ollama', MODEL, bindingId])
@@ -178,7 +178,7 @@ dbTest('nobody but the computer\'s owner can bind it, an organisation admin incl
     assert.equal(prepared.statusCode, 200, prepared.body)
     const { bindingId } = prepared.json().data as { bindingId: string }
     await assert.rejects(
-      () => updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, userId: f.adminId }, {
+      () => updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, teamId: f.team.id, userId: f.adminId }, {
         localInferenceBindingId: bindingId, organizationId: f.organizationId,
       }),
       (error: unknown) => error instanceof AgentManagementError
