@@ -147,21 +147,6 @@ export const consumeRefreshToken = async (
 
     const requestTime = readClock()
     if (presented.revokedAt || presented.replacedById) {
-      if (
-        input.uoaTeamSwitch
-        && (
-          presented.userId !== input.uoaTeamSwitch.sourceUserId
-          || presented.providerId !== input.uoaTeamSwitch.sourceProviderId
-          || presented.providerType !== 'uoa'
-          || presented.sessionId !== input.uoaTeamSwitch.sourceSessionId
-        )
-      ) {
-        throw new UoaTeamSwitchError(
-          'TEAM_SWITCH_CONFLICT',
-          'The UnlikeOtherAI access token and refresh cookie do not identify the same session.',
-          false,
-        )
-      }
       return {
         kind: 'result',
         result: await resolveRefreshTokenReplay(tx, {

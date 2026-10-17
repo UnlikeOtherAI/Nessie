@@ -1,8 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
-import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId } from '@nessie/schemas'
-import { listOwnedCommsConnections } from '@nessie/team-admin'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
+import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId, type UoaSessionIdentity } from '@nessie/schemas'
+import { listOwnedCommsConnections, readUoaTeamName, type UoaRosterDeps } from '@nessie/team-admin'
 
 import {
   projectAiPlanAccount,
@@ -30,6 +31,9 @@ export type AccountViewer = {
   /** The selected team: the agents named beside an account are its alone. */
   teamId: string
   userId: string
+  uoaIdentity?: UoaSessionIdentity
+  /** UOA transport seam for focused read tests; production leaves it unset. */
+  ownerRosterDeps?: UoaRosterDeps
 }
 
 const stringArray = (value: Prisma.JsonValue): string[] =>
@@ -88,30 +92,75 @@ export const readMailboxAccounts = async (
       lastVerifiedAt: true,
       ownerUserId: true,
       status: true,
-      team: { select: { id: true, name: true } },
+      team: { select: {
+        externalTeamId: true,
+        id: true,
+        name: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } },
+      } },
     },
-    where: { ...where, organizationId: viewer.organizationId },
+    where: {
+      AND: [
+        where,
+        { organizationId: viewer.organizationId },
+        // A mailbox attached to a team is inside that team's boundary, even
+        // when the current viewer originally connected it.
+        { OR: [{ teamId: null }, { teamId: viewer.teamId }] },
+      ],
+    },
   })
-  return rows.map((row) => projectMailboxAccount(
-    {
-      address: row.address,
-      agentIds: row.agentAccess.map((access) => access.agentId),
-      createdAt: row.createdAt,
-      id: row.id,
-      label: row.label,
-      lastVerifiedAt: row.lastVerifiedAt,
-      ownerUserId: row.ownerUserId,
-      status: row.status,
-      team: row.team,
-    },
-    {
-      // The mailbox routes' own rule (`loadManageableMailboxConnection`): the
-      // person who connected a personal one, or an owner or admin for a
-      // shared one — never anyone else's personal mailbox.
-      canManage: row.ownerUserId === viewer.userId || (row.team !== null && viewer.isManager),
-      userId: viewer.userId,
-    },
-  ))
+  return Promise.all(rows.map(async (row) => {
+    const team = row.team ? {
+      id: row.team.id,
+      name: await mailboxTeamName(row.team, viewer),
+    } : null
+    return projectMailboxAccount(
+      {
+        address: row.address,
+        agentIds: row.agentAccess.map((access) => access.agentId),
+        createdAt: row.createdAt,
+        id: row.id,
+        label: row.label,
+        lastVerifiedAt: row.lastVerifiedAt,
+        ownerUserId: row.ownerUserId,
+        status: row.status,
+        team,
+      },
+      {
+        // The mailbox routes' own rule (`loadManageableMailboxConnection`): the
+        // person who connected a personal one, or an owner or admin for a
+        // shared one — never anyone else's personal mailbox.
+        canManage: row.ownerUserId === viewer.userId || (row.team !== null && viewer.isManager),
+        userId: viewer.userId,
+      },
+    )
+  }))
+}
+
+const mailboxTeamName = async (
+  team: {
+    externalTeamId: string | null
+    id: string
+    name: string | null
+    project: { organization: { externalOrgId: string | null } }
+  },
+  viewer: AccountViewer,
+): Promise<string | null> => {
+  const externalOrgId = team.project.organization.externalOrgId
+  const externalTeamId = team.externalTeamId
+  if (externalOrgId === null && externalTeamId === null) {
+    return (viewer.ownerRosterDeps?.uoaConfigured ?? isUoaDeploymentConfigured()) ? null : team.name
+  }
+  const identity = viewer.uoaIdentity
+  if (
+    !externalOrgId
+    || !externalTeamId
+    || !identity
+    || team.id !== viewer.teamId
+    || identity.organizationId !== externalOrgId
+    || identity.teamId !== externalTeamId
+  ) return null
+  return readUoaTeamName({ externalOrgId, externalTeamId }, identity, viewer.ownerRosterDeps)
 }
 
 // ─── Ticket and code tools — always the viewer's own ────────────────────────
