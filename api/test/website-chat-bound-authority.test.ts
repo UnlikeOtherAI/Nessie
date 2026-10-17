@@ -125,6 +125,24 @@ dbTest('public config reads only the configured exact team label and bound human
     assert.deepEqual(f.state.paths, [], 'a visitor conversation never opens a private UOA roster')
     f.state.status = 503
     assert.equal((await f.publicApp.inject({ url: `${base}/config`, headers })).statusCode, 503)
+    f.state.paths.length = 0
+    assert.equal((await f.publicApp.inject({ url: `${base}/conversations/${conversation.id}`,
+      headers: { ...headers, authorization: `Bearer ${token.token}` } })).statusCode, 200)
+    assert.deepEqual(f.state.paths, [], 'retained replies do not depend on a private profile service')
     f.state.status = 403
     assert.equal((await f.publicApp.inject({ url: `${base}/config`, headers })).statusCode, 403)
+  }))
+
+dbTest('a public widget removed during its exact-team label read cannot publish configuration or installation state', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    f.state.teamName = 'Current Support'
+    f.state.onTeamRead = async () => {
+      await f.prisma.commsEndpoint.update({ where: { id: f.endpoint.id }, data: { status: 'disconnected' } })
+    }
+    const response = await f.publicApp.inject({ url: `/api/widget/v1/${f.key}/config`,
+      headers: { origin: 'https://www.widget.test' } })
+    assert.equal(response.statusCode, 404, response.body)
+    assert.equal((await f.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+      where: { endpointId: f.endpoint.id },
+    })).firstSeenAt, null)
   }))

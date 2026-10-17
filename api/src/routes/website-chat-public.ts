@@ -203,10 +203,19 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
     scope.options(`${BASE}/*`, ROUTE, async (_request, reply) =>
       reply.code(204).headers(WEBSITE_CHAT_PREFLIGHT_HEADERS).send())
 
-    scope.get(`${BASE}/config`, READ, async (request) => {
-      const { widget, origin } = admission(request)
+    scope.get(`${BASE}/config`, READ, async (request, reply) => {
+      const admittedWidget = admission(request)
+      const { origin } = admittedWidget
       const now = new Date()
-      const teamName = await readPublicWidgetTeamName(prisma, widget, deps.uoaEntitlementDeps)
+      const teamName = await readPublicWidgetTeamName(prisma, admittedWidget.widget, deps.uoaEntitlementDeps)
+      // Provider I/O can outlive a key rotation, removal or Allowed websites edit.
+      const widget = await loadPublicWidget(prisma, admittedWidget.widget.key)
+      if (!widget || widget.endpointId !== admittedWidget.widget.endpointId
+        || widget.teamId !== admittedWidget.widget.teamId
+        || widget.organizationId !== admittedWidget.widget.organizationId) return notFound(reply)
+      if (!websiteChatHostAllowed(new URL(origin).hostname, widget.limits.allowedDomains)) {
+        return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
+      }
       const agent = await findAutoAgent(prisma, widget)
       const availability = await readAvailability(prisma, { ...widget, agent, now })
       await stampSeen(prisma, { widget, origin, now })

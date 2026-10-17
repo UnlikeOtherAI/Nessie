@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { rm } from 'node:fs/promises'
-import Fastify from 'fastify'
+import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, WebsiteChatAppearanceSchema,
@@ -27,9 +27,9 @@ const seed = async () => {
   const externalTeamId = `widget-team-${randomUUID()}`
   const externalOtherTeamId = `widget-other-${randomUUID()}`
   await prisma.organization.create({ data: { id: organizationId, externalOrgId, name: null } })
-  for (const [id, uoaSub] of [[userId, subject], [crmUserId, crmSubject]]) {
+  for (const [id, uoaSub] of [[userId, subject], [crmUserId, crmSubject]] as const) {
     await prisma.user.create({ data: { id, uoaSub } })
-    await prisma.organizationPrincipal.create({ data: { organizationId, userId: id!, uoaSub } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId: id, uoaSub } })
   }
   await prisma.productAccountLink.create({ data: { organizationId, userId, productSlug: 'nessie',
     uoaSub: subject, status: 'linked', uoaTokenVersion: 1, activeOrgId: externalOrgId,
@@ -57,12 +57,12 @@ const seed = async () => {
       uoaTeamRoles: { [externalTeamId]: 'owner' }, uoaIdentity: { subject, organizationId: externalOrgId,
         teamId: externalOtherTeamId, tokenVersion: 1 } } })
   const state = { actor, teamName: null as string | null, personName: null as string | null,
-    hasCrmPerson: true, allowed: true, status: 200, unexpected: false, paths: [] as string[] }
+    hasCrmPerson: true, allowed: true, status: 200, paths: [] as string[],
+    onTeamRead: undefined as (() => Promise<void>) | undefined }
   const transport: ResolveLiveEntitlementsDeps = { resolveHost: async () => ['8.8.8.8'],
     fetchImpl: async (url, init) => {
       const path = new URL(String(url)).pathname
       state.paths.push(path)
-      if (state.unexpected) throw new Error('PRIVATE_WIDGET_PROVIDER_DETAIL')
       if (state.status !== 200) return new Response('', { status: state.status })
       const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
       if (assertion) assert.equal(JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()).sub, subject)
@@ -72,8 +72,11 @@ const seed = async () => {
           teams: state.allowed ? [externalTeamId] : [], team_roles: { [externalTeamId]: 'owner' } } })
       }
       const teamPath = `/org/organisations/${externalOrgId}/teams/${externalTeamId}`
-      if (path === teamPath) return Response.json({ id: externalTeamId, orgId: externalOrgId, name: state.teamName,
-        members: [{ displayName: 'MUST NOT DISCLOSE' }] })
+      if (path === teamPath) {
+        await state.onTeamRead?.()
+        return Response.json({ id: externalTeamId, orgId: externalOrgId, name: state.teamName,
+          members: [{ displayName: 'MUST NOT DISCLOSE' }] })
+      }
       assert.equal(path, `${teamPath}/members`)
       assert.ok(assertion, 'only the admitted admin may read the private roster')
       return Response.json({ data: state.hasCrmPerson ? [{ subject: crmSubject, displayName: state.personName,
@@ -84,7 +87,7 @@ const seed = async () => {
 }
 
 export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<typeof seed>> & {
-  admin: ReturnType<typeof Fastify>; publicApp: ReturnType<typeof Fastify>
+  admin: FastifyInstance; publicApp: FastifyInstance
 }) => Promise<void>) => withUoaRosterEnvironment(async () => {
   const f = await seed()
   const storagePath = join(tmpdir(), `website-bound-${randomUUID()}`)
@@ -100,7 +103,9 @@ export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<ty
   const publicApp = Fastify()
   registerApiErrorHandler(publicApp)
   registerWebsiteChatPublicRoutes(publicApp, { prisma: f.prisma, lifecycle: createLifecycleState(),
-    rateLimiter: new RateLimiter(f.prisma), realtimeHub: { publishWs: async (_scopes, event) => ({ type: 'event', ...event, ts: new Date().toISOString() }) }, uoaEntitlementDeps: f.transport })
+    rateLimiter: new RateLimiter(f.prisma), realtimeHub: {
+      publishWs: async (_scopes, event) => ({ type: 'event', ...event, ts: new Date().toISOString() }),
+    }, uoaEntitlementDeps: f.transport })
   try { await run({ ...f, admin, publicApp }) } finally {
     await admin.close()
     await publicApp.close()
