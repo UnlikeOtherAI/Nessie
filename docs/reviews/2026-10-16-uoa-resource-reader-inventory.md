@@ -279,8 +279,7 @@ uses the same presented cookie, a fresh roster and a deterministic upstream
 successor. Root subsequently accepted refresh 67/67, zero skips, with normal
 Turbo 73/73 at `0e407d8b3e224fdb605a5b22f1cf9fccb2f91c1e`. The separate
 signed-in-account route uses the same cookie’s validated roster; owner 113
-passed 114/114 with zero skips and normal prerequisites 36/36. Root’s b107
-independent run was pending at reconciliation. Final combined gates remain open.
+passed 114/114 with zero skips and normal prerequisites 36/36. Root independently accepted b107 114/114 with zero skips and normal Turbo 73/73. Final combined gates remain open.
 
 ### Typed fixtures and responsibility boundaries
 
@@ -380,3 +379,21 @@ unavailable; the explicit no-new-server constraint prevented starting them.
 **Zero browser cases executed.** Historical `486` and `726` captures remain
 valid only for their original revisions. This leaves current rendered-flow
 acceptance open without weakening its physical-click or attachment assertions.
+
+
+### Root 71 consumer acceptance
+
+Root integration `71d684555d683475bdcd6e5f5966b7956f9dd043` includes the
+email-account unit fixture correction and transaction-entry receipt checks.
+Independent root evidence now accepts signed accounts 114/114 at b107, voice
+41/41 at c330, label readers 2/2 at a2, knowledge 238/238 at 0ba and request
+contracts 58/58 at 2e1, all with zero skips and normal dependency graphs. The
+58-test result supersedes the historical root93 53/56; it does not establish
+newsletter/contact/Meta caller acceptance. Exact SHAs, task counts, raw logs
+and hashes are in the [architecture register](2026-10-16-api-architecture-review.md#root-71-accepted-gates-and-remaining-api-boundaries).
+
+Selected-team admission remains red at c7f: 107/113, alongside usage 5/5, whole
+Turbo 36/37. Authority's integrated 701 transport proof is 80/81; its remaining
+shared-channel case needs Domains' channel preflight fix on combined source.
+Transport's PA owner fixture typed probe remains an A05 review item. These
+results do not close A01 or final API/CI acceptance.
