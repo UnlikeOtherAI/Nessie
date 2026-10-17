@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { rateLimitKeyHash } from '@nessie/db'
+import { canonicalizeIpIdentity } from '../src/services/rate-limit-identity.js'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { createRealtimeHub } from '../src/realtime/hub.js'
@@ -49,6 +51,8 @@ dbTest('bound pairing HTTP requires the selected current team and retains nullab
     let upstreamStatus = 200
     let label: string | null = null
     let reads = 0
+    let malformed = false
+    const sourceAddress = `2001:db8:${randomUUID().slice(0, 4)}:${randomUUID().slice(0, 4)}::1`
     const hub = await createRealtimeHub({
       prisma, databaseUrl: process.env.DATABASE_URL!, poolMax: 2, poolMin: 0,
     })
@@ -69,6 +73,7 @@ dbTest('bound pairing HTTP requires the selected current team and retains nullab
           assert.equal(claims.sub, subject)
           reads++
           if (upstreamStatus !== 200) return new Response('', { status: upstreamStatus })
+          if (malformed) return Response.json({})
           return Response.json({ org: {
             org_id: externalOrgId, org_role: 'owner', teams: allowed,
             team_directory: [
@@ -102,7 +107,7 @@ dbTest('bound pairing HTTP requires the selected current team and retains nullab
       assert.equal(refused.statusCode, 403, refused.body)
       assert.equal(refused.json().error.code, 'SCOPE_ENTITLEMENT_DENIED')
       const preview = await app.inject({ method: 'POST', url: '/api/executor-pairing/preview',
-        payload: { code: '12345678' }, remoteAddress: `2001:db8:${randomUUID().slice(0, 4)}::1` })
+        payload: { code: '12345678' }, remoteAddress: sourceAddress })
       assert.equal(preview.statusCode, 403, preview.body)
       assert.equal(await prisma.executor.count({ where: { organizationId } }), 0)
 
@@ -114,6 +119,9 @@ dbTest('bound pairing HTTP requires the selected current team and retains nullab
       upstreamStatus = 403
       assert.equal((await options()).statusCode, 403)
       upstreamStatus = 200
+      malformed = true
+      assert.equal((await options()).statusCode, 503, 'an unusable provider body is not a membership denial')
+      malformed = false
       const before = reads
       actor = AuthorizedActionContextSchema.parse({ ...actor, tenant: { organizationId } })
       assert.equal((await options()).statusCode, 403, 'a missing selected team cannot create an unplaced connection')
@@ -127,6 +135,10 @@ dbTest('bound pairing HTTP requires the selected current team and retains nullab
     } finally {
       await app.close()
       await hub.close()
+      await prisma.rateLimitBucket.deleteMany({ where: { bucket: 'executor.pairing.lookup', keyHash: { in: [
+        rateLimitKeyHash('executor.pairing.lookup', `account:${userId}`),
+        rateLimitKeyHash('executor.pairing.lookup', `ip:${canonicalizeIpIdentity(sourceAddress)}`),
+      ] } } })
       await prisma.organization.delete({ where: { id: organizationId } })
       await prisma.user.delete({ where: { id: userId } })
       await prisma.$disconnect()

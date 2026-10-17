@@ -157,9 +157,15 @@ dbTest('tool grants and policy mutations refuse another owner private agent but 
       actorUserId: s.outsider, actorTeamId: s.teamId, agentId: s.sharedAgentId, organizationId: s.orgId,
       toolRegistryEntryId: s.toolId,
     })
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, { teamId: s.teamId, userId: s.outsider }), false)
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, { teamId: s.teamId, userId: s.owner }), true)
-    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, sharedGrant.id, { teamId: s.teamId, userId: s.outsider }), true)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, {
+      teamId: s.teamId, userId: s.outsider,
+    }), false)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, ownerGrant.id, {
+      teamId: s.teamId, userId: s.owner,
+    }), true)
+    assert.equal(await deleteGrant(prisma, s.orgId, s.toolId, sharedGrant.id, {
+      teamId: s.teamId, userId: s.outsider,
+    }), true)
 
     await assert.rejects(
       () => setAgentToolPolicyKeys(prisma, {
@@ -197,10 +203,14 @@ dbTest('status rules reject another owner private agent and allow owner and shar
     const ownerStatus = await createUserStatus(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, {
       agentEnabled: true, label: 'Owner away',
     })
-    const ownerRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.owner }, ownerStatus.id, {
+    const ownerRule = await createUserStatusRule(prisma, {
+      organizationId: s.orgId, teamId: s.teamId, userId: s.owner,
+    }, ownerStatus.id, {
       ...rule, agentId: s.privateAgentId,
     })
-    const sharedRule = await createUserStatusRule(prisma, { organizationId: s.orgId, teamId: s.teamId, userId: s.outsider }, status.id, {
+    const sharedRule = await createUserStatusRule(prisma, {
+      organizationId: s.orgId, teamId: s.teamId, userId: s.outsider,
+    }, status.id, {
       ...rule, agentId: s.sharedAgentId,
     })
     assert.equal(ownerRule.rules[0]?.agentId, s.privateAgentId)
@@ -218,7 +228,7 @@ dbTest('capability scopes deny private agent, run, and thread; lists and drops e
       [{ threadId: s.privateThreadId, toolIds: [] }, CAPABILITY_ERROR_CODES.THREAD_NOT_FOUND],
     ] as const) {
       await assert.rejects(
-        () => createTemporaryContextSession(prisma, outsider, input),
+        () => createTemporaryContextSession(prisma, outsider, { ...input, toolIds: [...input.toolIds] }),
         (error: unknown) => error instanceof CapabilityError && error.code === code,
       )
     }

@@ -53,7 +53,8 @@ export const executorPairingAuthority = async (
       throw error
     })
     const parsed = LiveOrgSchema.safeParse(payload)
-    if (!parsed.success || parsed.data.org.org_id !== organization.externalOrgId) refuse()
+    if (!parsed.success) throw new UoaEntitlementAuthorizationError('unavailable')
+    if (parsed.data.org.org_id !== organization.externalOrgId) refuse()
     const org = parsed.data.org
     if (org.teams.length === 0) refuse()
     manager = org.org_role === 'owner' || org.org_role === 'admin'
