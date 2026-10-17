@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient, TaskPriority } from '@prisma/client'
-import { claimTaskEmbeddingInTransaction } from '@nessie/db'
+import { claimTaskEmbeddingInTransaction, projectOwningTeamId, selectedTeamIdOf } from '@nessie/db'
 import { renumberTicketWorkQueuesForTaskInTransaction } from '@nessie/executor-manage'
 import type { AuthorizedActionContext, TaskEmbedOrigin, TaskEventOrigin } from '@nessie/schemas'
 
@@ -24,6 +24,8 @@ import {
 } from './task-hierarchy.js'
 import { SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
 import { recordTaskEvent, taskDetailSha256 } from './task-event-dispatch.js'
+import { listLiveTeamPeople } from './live-team-people.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import {
   type BoardSourceWriteBack,
   type BoardSourceWriteBackError,
@@ -85,6 +87,7 @@ export const updateProjectTask = async (
     parentReadable?: ParentReadable
   },
   writeBack?: BoardSourceWriteBack,
+  deps: { uoaRoster?: UoaRosterDeps } = {},
 ): Promise<
   | ProjectTaskRecord
   | { error: 'NOT_FOUND' }
@@ -154,20 +157,30 @@ export const updateProjectTask = async (
     const userIds = Object.entries(patch)
       .filter(([fieldId, value]) => userFieldIds.has(fieldId) && typeof value === 'string')
       .map(([, value]) => value as string)
-    const activeMembers = new Set(
-      (
-        await prisma.organizationMember.findMany({
-          // Liveness is on the membership, not the user: a deactivated member
-          // keeps their row so an owner can reactivate them.
-          where: {
-            organizationId: input.organizationId,
-            userId: { in: userIds },
-            deactivatedAt: null,
-          },
-          select: { userId: true },
-        })
-      ).map((member) => member.userId),
-    )
+    let activeMembers = new Set<string>()
+    if (userIds.length > 0) {
+      const owningTeamId = await projectOwningTeamId(prisma, existing.projectId)
+      const selectedTeamId = input.actorContext
+        ? selectedTeamIdOf(input.actorContext.tenant)
+        : owningTeamId
+      if (!owningTeamId || selectedTeamId !== owningTeamId
+        || (input.actorContext?.tenant.organizationId !== undefined
+          && input.actorContext.tenant.organizationId !== input.organizationId)) {
+        if (input.actorContext) return { error: 'NOT_FOUND' }
+        return {
+          error: 'FIELD_VALUE_INVALID',
+          fieldId: Object.entries(patch).find(([fieldId]) => userFieldIds.has(fieldId))?.[0] ?? '',
+          reason: 'User values must belong to the task project’s team.',
+        }
+      }
+      const currentPeople = await listLiveTeamPeople(prisma, {
+        organizationId: input.organizationId,
+        teamId: owningTeamId,
+        ...(input.actorContext?.actionContext.uoaIdentity
+          ? { uoaIdentity: input.actorContext.actionContext.uoaIdentity } : {}),
+      }, deps.uoaRoster)
+      activeMembers = new Set(currentPeople.map((person) => person.userId))
+    }
     const failure = validateFieldValuesPatch(definitions, patch, (userId) =>
       activeMembers.has(userId),
     )

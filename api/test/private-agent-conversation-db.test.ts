@@ -59,6 +59,14 @@ const seed = async (label: string): Promise<Seed> => {
       { id: orgOwnerUserId, email: `${orgOwnerUserId}@test.local`, displayName: 'Org owner' },
     ],
   })
+  // Product-owned agents reference a stable local principal even in an
+  // unbound installation; profile and membership rows remain locally owned.
+  await prisma.organizationPrincipal.createMany({
+    data: [ownerUserId, otherMemberUserId, orgOwnerUserId].map((userId) => ({
+      organizationId,
+      userId,
+    })),
+  })
   await prisma.organizationMember.createMany({
     data: [
       { organizationId, userId: ownerUserId, role: 'member' },

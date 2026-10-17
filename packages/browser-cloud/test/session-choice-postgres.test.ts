@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLocalBrowserMembers } from './local-browser-members.js'
 
 import { chooseBrowserSession, personalSessionAllowed } from '../src/session-choice.js'
 
@@ -20,9 +21,7 @@ const seed = async (prisma: PrismaClient) => {
     const user = await prisma.user.create({
       data: { displayName: label, email: `${label}-${suffix}@example.test` },
     })
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, role: 'member', userId: user.id },
-    })
+    await createLocalBrowserMembers(prisma, [{ organizationId: organization.id, role: 'member', userId: user.id }])
     return user.id
   }
   const owner = await person('owner')
@@ -194,6 +193,15 @@ runDatabaseTest('another person, or the same person in another team, never reach
       threadId: s.assistantHome.threadId,
       userId: s.owner,
     }), false)
+    await prisma.teamMember.create({ data: { teamId: s.otherTeamId, userId: s.owner } })
+    assert.equal(await personalSessionAllowed(prisma, {
+      agentId: s.assistant, organizationId: s.organizationId, teamId: s.otherTeamId,
+      threadId: s.assistantHome.threadId, userId: s.owner,
+    }), false, 'membership in both teams cannot move a personal session across the selected boundary')
+    assert.equal(await personalSessionAllowed(prisma, {
+      agentId: s.assistant, organizationId: s.organizationId, teamId: s.teamId,
+      threadId: s.assistantHome.threadId, userId: s.owner,
+    }), true, 'the same home remains available in its exact owning team')
     // A conversation in no team has neither a team nor a personal session.
     assert.deepEqual(await chooseBrowserSession(prisma, {
       organizationId: s.organizationId,

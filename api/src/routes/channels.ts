@@ -104,6 +104,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     try {
       channel = await createChannelForUser(prisma, {
         isOrganizationAdmin: isAdminActor(actorContext),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
         label: body.label,
         visibility: body.visibility ?? 'public',
         organizationId: actorContext.tenant.organizationId,

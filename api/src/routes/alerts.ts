@@ -11,7 +11,8 @@ import {
 import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
-  AnnouncementMembershipDeniedError, currentAnnouncementAudience, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
+  AnnouncementMembershipDeniedError, currentAnnouncementAudience, materializeAnnouncementAlerts,
+  type AnnouncementAudienceDeps } from '../services/announcement-audience.js'
 import { teamPersonNames } from '../services/team-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
@@ -21,6 +22,7 @@ import type { RouteDeps } from './types.js'
 // channel so the recipient's other devices sync read state.
 export const registerAlertRoutes = (
   app: FastifyInstance, deps: RouteDeps, invitationDisplay: InvitationAlertDisplayDeps = {},
+  audienceDeps: AnnouncementAudienceDeps = {},
 ): void => {
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
@@ -45,8 +47,8 @@ export const registerAlertRoutes = (
 
     let audience: Awaited<ReturnType<typeof currentAnnouncementAudience>>
     try {
-      await materializeAnnouncementAlerts(prisma, actorContext)
-      audience = await currentAnnouncementAudience(prisma, actorContext)
+      await materializeAnnouncementAlerts(prisma, actorContext, audienceDeps)
+      audience = await currentAnnouncementAudience(prisma, actorContext, audienceDeps)
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
@@ -84,8 +86,8 @@ export const registerAlertRoutes = (
     if (!actorContext) return reply
     let audience: Awaited<ReturnType<typeof currentAnnouncementAudience>>
     try {
-      await materializeAnnouncementAlerts(prisma, actorContext)
-      audience = await currentAnnouncementAudience(prisma, actorContext)
+      await materializeAnnouncementAlerts(prisma, actorContext, audienceDeps)
+      audience = await currentAnnouncementAudience(prisma, actorContext, audienceDeps)
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
@@ -121,7 +123,7 @@ export const registerAlertRoutes = (
     const userId = actorContext.actor.actorId
     let audience: Awaited<ReturnType<typeof currentAnnouncementAudience>>
     try {
-      audience = await currentAnnouncementAudience(prisma, actorContext)
+      audience = await currentAnnouncementAudience(prisma, actorContext, audienceDeps)
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')

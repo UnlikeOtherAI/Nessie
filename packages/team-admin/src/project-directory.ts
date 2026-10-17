@@ -2,7 +2,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, parseProjectId, parseUserId,
   type PaginationParams, type ProjectDirectoryEntry } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from './live-team-people.js'
 import { mapProjectRecord, projectCountsInclude, type ProjectViewer } from './project-structure.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 
 type DirectoryOptions = { includeProtectedMatches?: boolean; limit?: number; query?: string }
 
@@ -45,6 +47,7 @@ const directoryWhere = (viewer: ProjectViewer, options: DirectoryOptions): Prism
 const readDirectory = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   viewer: ProjectViewer,
+  teamPeople: Awaited<ReturnType<typeof listLiveTeamPeopleWithNames>>,
   options: {
     /** Explicit search is the doorway through which a protected project is discoverable. */
     includeProtectedMatches?: boolean
@@ -59,38 +62,29 @@ const readDirectory = async (
     { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
     { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
   ] } : {}
-  const [projects, activeMembers] = await Promise.all([
-    prisma.project.findMany({
-      where: { AND: [directoryWhere(viewer, options), boundary] },
-      include: {
-        ...projectCountsInclude,
-        members: {
-          select: {
-            role: true,
-            userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
-          },
-          orderBy: { createdAt: 'asc' },
-        },
+  const projects = await prisma.project.findMany({
+    where: { AND: [directoryWhere(viewer, options), boundary] },
+    include: {
+      ...projectCountsInclude,
+      members: {
+        select: { role: true, userId: true },
+        orderBy: { createdAt: 'asc' },
       },
-      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
-      ...(options.limit ? { take: options.limit } : {}),
-    }),
-    prisma.organizationMember.findMany({
-      where: { organizationId: viewer.organizationId, deactivatedAt: null },
-      select: { userId: true },
-    }),
-  ])
-  const active = new Set(activeMembers.map((member) => member.userId))
+    },
+    orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
+    ...(options.limit ? { take: options.limit } : {}),
+  })
+  const currentPeople = new Map(teamPeople.map((person) => [person.userId, person]))
   const data = projects.map((project): ProjectDirectoryEntry => {
-    const members = project.members
-      .filter((member) => active.has(member.userId))
-      .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
+    const members = project.members.flatMap((member) => {
+      const person = currentPeople.get(member.userId)
+      return person ? [{
+        avatarAttachmentId: person.avatarAttachmentId ?? null,
+        avatarUrl: person.avatarImageUrl,
+        displayName: person.displayName,
         userId: parseUserId(member.userId),
-      }))
+      }] : []
+    })
     const viewerIsMember = project.members.some((member) => member.userId === viewer.userId)
     const base = {
       description: project.description,
@@ -107,17 +101,34 @@ const readDirectory = async (
   return { rows: projects, data }
 }
 
+const currentTeamPeople = (
+  prisma: PrismaClient,
+  viewer: ProjectViewer,
+  rosterDeps?: UoaRosterDeps,
+) =>
+  listLiveTeamPeopleWithNames(prisma, {
+    organizationId: viewer.organizationId,
+    teamId: viewer.teamId,
+    userId: viewer.userId,
+    ...(viewer.uoaIdentity ? { uoaIdentity: viewer.uoaIdentity } : {}),
+  }, rosterDeps)
+
 export const listProjectDirectory = async (
   prisma: PrismaClient, viewer: ProjectViewer, options: DirectoryOptions = {},
-): Promise<ProjectDirectoryEntry[]> => (await readDirectory(prisma, viewer, options)).data
+  rosterDeps?: UoaRosterDeps,
+): Promise<ProjectDirectoryEntry[]> => {
+  const teamPeople = await currentTeamPeople(prisma, viewer, rosterDeps)
+  return (await readDirectory(prisma, viewer, teamPeople, options)).data
+}
 
 export const listProjectDirectoryPage = async (
-  prisma: PrismaClient, viewer: ProjectViewer, query: PaginationParams = {},
+  prisma: PrismaClient, viewer: ProjectViewer, query: PaginationParams = {}, rosterDeps?: UoaRosterDeps,
 ) => {
+  const teamPeople = await currentTeamPeople(prisma, viewer, rosterDeps)
   const limit = resolvePageLimit(query.limit)
   const [total, result] = await prisma.$transaction((tx) => Promise.all([
     tx.project.count({ where: directoryWhere(viewer, {}) }),
-    readDirectory(tx, viewer, { limit: limit + 1, page: query }),
+    readDirectory(tx, viewer, teamPeople, { limit: limit + 1, page: query }),
   ]), { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows: result.rows, total, limit,
     direction: query.direction, hasCursor: Boolean(query.cursor) })

@@ -55,6 +55,12 @@ Worker notification team admission and browser private-write preflight use
 exported. It covers missing-team refusal before viewer reads, admitted UOA
 identity propagation and the private-browser write gate.
 
+Channel creation and agent placement, project-directory profile projection,
+and user task-field validation use `test:live-team-people` on team-admin and
+`test:api-transport-contracts` on API through Turbo with a migrated
+`DATABASE_URL`. The package gate covers exact-team local and UOA roster use;
+the API gate covers selected-team channel creation and refusal.
+
 Platform super-admin CLI target parsing and profile-free output use
 `test:super-admin-contract` on `@nessie/cli` through Turbo; run the CLI typecheck
 and build to verify nullable user-profile consumers. UOA operators select by
@@ -138,7 +144,11 @@ grants against exact UOA team membership use `test:identity-readers-delivery`
 through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
 selected-team DM recipients, private-agent owner admission, and live author
-hydration for thread reads and activity.
+hydration for thread reads and activity. It also proves that a project member
+can manage a genuine Nessie project in a bound team while the UOA anchor remains
+read-only without local organization, team or project membership projections.
+The same gate covers bound project-member names from the current selected-team
+roster, refusal/outage mapping, and the unbound local profile path.
 Announcement recipient persistence and first-visit materialization across
 distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
@@ -300,7 +310,7 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; the gate includes the contact suggestion database regression suite.
+- Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves Clients author labels follow the current owning-team roster while historical message IDs remain after a person leaves.
 
 Clients agent conversation reads and replies use `test:clients-tools` through
 Turbo with `DATABASE_URL` exported; it verifies current team-scoped assignee
@@ -459,6 +469,36 @@ with a real migrated test database. The current-team relay and generated-image
 fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
 ## Selected-team admission and recovery
+
+The local-only `@nessie/admin test:e2e:identity-labels` journey renders project
+members, the Knowledge access readout, contact merge notices/history and the
+Clients assigned queue through
+their actual facade contracts. It preserves rows and actions when a current
+human label is null, distinguishes assigned-without-a-label from unassigned,
+and checks desktop/390px layouts. Set `IDENTITY_LABELS_ARTIFACTS_DIR` outside
+the checkout. Ordinary admin tests remain unit-only.
+
+Cloud-browser local PostgreSQL fixtures create stable `OrganizationPrincipal`
+references before their membership and product records. Their shared seed
+rejects bound organizations; it cannot create copied UOA memberships. Run the
+ordinary `@nessie/browser-cloud` test task through Turbo with the retained
+private `DATABASE_URL` and `TURBO_FORCE=true`. `CHROMIUM_PATH` enables the local
+request-fence CDP test. Report optional live Browserbase skips separately from
+database coverage.
+The private-home check also compares a supplied selected team to the home's
+owning project team. The ordinary gate proves cross-team refusal even when the
+same person belongs to both teams, plus exact-team control claim and hand-back.
+
+The local headless `@nessie/admin test:e2e:task-dialog` journey covers physical
+comment-menu choices, editing, drafts, attachments and navigation on desktop
+and 390px layouts. Its fixture waits for the real session provider to settle
+before mounting stubbed product queries. Signed-out refresh returns 401;
+an unhandled refresh route would keep retrying and retire those queries during
+interaction. A held-refresh regression asserts that neither readiness nor
+comment rows appear before retirement finishes, then physically clicks the
+comment menu and persists an edit at both widths. It never substitutes a
+synthetic or forced click. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves
+screenshots outside the checkout. This browser suite remains outside CI.
 
 Run `test:selected-team-admission` through Turbo on API, admin and client-core
 with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It

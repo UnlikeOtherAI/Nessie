@@ -267,3 +267,52 @@ runDatabaseTest('a patch merges rather than replacing the whole bag', async () =
     await prisma.$disconnect()
   }
 })
+
+runDatabaseTest('user task fields accept only active people in the project team', async () => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organizationId = randomUUID()
+  const anchorProjectId = randomUUID()
+  const teamId = randomUUID()
+  const projectId = randomUUID()
+  const taskId = randomUUID()
+  const memberId = randomUUID()
+  const otherTeamMemberId = randomUUID()
+  const userIds = [memberId, otherTeamMemberId]
+  try {
+    await prisma.organization.create({ data: { id: organizationId, name: `fields-team-${suffix}` } })
+    await prisma.user.createMany({ data: userIds.map((id, index) => ({
+      id, displayName: `Fields team ${index}`, email: `fields-team-${suffix}-${index}@test.local`,
+    })) })
+    await prisma.organizationMember.createMany({ data: userIds.map((userId) => ({
+      organizationId, userId, role: 'member',
+    })) })
+    await prisma.project.create({ data: { id: anchorProjectId, organizationId, name: `anchor-${suffix}` } })
+    await prisma.team.create({ data: { id: teamId, projectId: anchorProjectId, name: `team-${suffix}` } })
+    await prisma.project.update({ where: { id: anchorProjectId }, data: { teamId } })
+    await prisma.teamMember.create({ data: { teamId, userId: memberId, role: 'member' } })
+    await prisma.project.create({ data: {
+      id: projectId, organizationId, teamId, name: `project-${suffix}`,
+    } })
+    await prisma.task.create({ data: {
+      id: taskId, organizationId, projectId, status: 'inbox', title: 'User field task',
+    } })
+    const field = await createTaskFieldDefinition(prisma, { id: projectId, organizationId }, {
+      name: 'Assignee', type: 'user',
+    })
+    assert.ok('id' in field)
+
+    const accepted = await updateProjectTask(prisma, {
+      taskId, organizationId, fields: { fieldValues: { [field.id]: memberId } },
+    })
+    assert.ok(!('error' in accepted))
+    const refused = await updateProjectTask(prisma, {
+      taskId, organizationId, fields: { fieldValues: { [field.id]: otherTeamMemberId } },
+    })
+    assert.ok('error' in refused && refused.error === 'FIELD_VALUE_INVALID')
+  } finally {
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+    await prisma.$disconnect()
+  }
+})

@@ -715,6 +715,8 @@ runDatabaseTest('an expired control claim remains private until explicit hand-ba
   const deps = depsFor(prisma, calls)
   let privateRunId: string | null = null
   try {
+    await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+    await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.ownerUserId } })
     const thread = await prisma.thread.findUniqueOrThrow({
       where: { id: s.threadId },
       select: { channelId: true },
@@ -746,8 +748,12 @@ runDatabaseTest('an expired control claim remains private until explicit hand-ba
       requestedByUserId: s.ownerUserId,
     })
     assert.equal(await claimSessionControl(prisma, {
+      sessionId: opened.sessionId, userId: s.ownerUserId, teamId: s.otherTeamId,
+    }), false, 'control of a private home cannot be claimed from another selected team')
+    assert.equal(await claimSessionControl(prisma, {
       sessionId: opened.sessionId,
       userId: s.ownerUserId,
+      teamId: s.teamId,
     }), true)
     await prisma.cloudBrowserSession.update({
       where: { id: opened.sessionId },
