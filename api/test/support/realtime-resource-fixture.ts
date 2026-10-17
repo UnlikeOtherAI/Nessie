@@ -101,11 +101,10 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     const inserted = await Promise.allSettled(['reader', 'caller'].map((kind, index) => prisma.user.create({ data: {
       id: users[index]!, displayName: `Synthetic ${kind}`, email: `${randomUUID()}@resource.invalid`,
     } })))
-    const people = []
-    for (const result of inserted) {
+    const people = inserted.map((result) => {
       if (result.status === 'rejected') throw result.reason
-      people.push(result.value)
-    }
+      return result.value
+    })
     const [reader, caller] = people
     assert.ok(reader && caller)
     const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Resources' } })
