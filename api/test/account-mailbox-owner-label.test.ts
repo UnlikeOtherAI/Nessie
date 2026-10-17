@@ -55,14 +55,18 @@ const viewer = (fields: Partial<AccountViewer> = {}): AccountViewer => ({
 
 const team = (fields: {
   externalOrgId?: string | null
+  organizationExternalOrgId?: string | null
   externalTeamId?: string | null
   id?: string
   name?: string | null
 } = {}) => ({
-  externalTeamId: fields.externalTeamId ?? externalTeamId,
+  externalOrgId: fields.externalOrgId === undefined ? externalOrgId : fields.externalOrgId,
+  externalTeamId: fields.externalTeamId === undefined ? externalTeamId : fields.externalTeamId,
   id: fields.id ?? localTeamId,
   name: fields.name === undefined ? 'Obsolete local label' : fields.name,
-  project: { organization: { externalOrgId: fields.externalOrgId ?? externalOrgId } },
+  project: { organization: { externalOrgId: fields.organizationExternalOrgId === undefined
+    ? externalOrgId
+    : fields.organizationExternalOrgId } },
 })
 
 test('a bound mailbox team name comes from the matching live UOA subject and exact team', async () => {
@@ -102,6 +106,14 @@ test('bound labels never fall back to local names for another team or another id
     ownerRosterDeps,
     uoaIdentity: identity,
   })), null)
+  assert.equal(await resolveMailboxTeamName(team({ externalOrgId: null }), viewer({
+    ownerRosterDeps,
+    uoaIdentity: identity,
+  })), null)
+  assert.equal(await resolveMailboxTeamName(team({ externalOrgId: 'org_other' }), viewer({
+    ownerRosterDeps,
+    uoaIdentity: identity,
+  })), null)
   assert.equal(await resolveMailboxTeamName(team(), viewer({
     ownerRosterDeps,
     uoaIdentity: { ...identity, teamId: 'team_other' },
@@ -110,11 +122,16 @@ test('bound labels never fall back to local names for another team or another id
     ownerRosterDeps,
     uoaIdentity: identity,
   })), null)
+  assert.equal(await resolveMailboxTeamName(team({ organizationExternalOrgId: null }), viewer({
+    ownerRosterDeps,
+    uoaIdentity: identity,
+  })), null)
   assert.equal(fetchCount, 0)
 })
 
 test('genuine unbound local team names remain available, but configured UOA has no local fallback', async () => {
-  assert.equal(await resolveMailboxTeamName(team({ externalOrgId: null, externalTeamId: null }), viewer({
+  assert.equal(await resolveMailboxTeamName(team({ externalOrgId: null,
+    organizationExternalOrgId: null, externalTeamId: null }), viewer({
     ownerRosterDeps: { uoaConfigured: false },
   })), 'Obsolete local label')
   assert.equal(await resolveMailboxTeamName(team({ externalOrgId: null, externalTeamId: null }), viewer({

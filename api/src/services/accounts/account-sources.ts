@@ -93,6 +93,7 @@ export const readMailboxAccounts = async (
       ownerUserId: true,
       status: true,
       team: { select: {
+        externalOrgId: true,
         externalTeamId: true,
         id: true,
         name: true,
@@ -139,6 +140,7 @@ export const readMailboxAccounts = async (
 
 export const resolveMailboxTeamName = async (
   team: {
+    externalOrgId: string | null
     externalTeamId: string | null
     id: string
     name: string | null
@@ -147,13 +149,15 @@ export const resolveMailboxTeamName = async (
   viewer: AccountViewer,
 ): Promise<string | null> => {
   const externalOrgId = team.project.organization.externalOrgId
+  const teamExternalOrgId = team.externalOrgId
   const externalTeamId = team.externalTeamId
-  if (externalOrgId === null && externalTeamId === null) {
+  if (externalOrgId === null && teamExternalOrgId === null && externalTeamId === null) {
     return (viewer.ownerRosterDeps?.uoaConfigured ?? isUoaDeploymentConfigured()) ? null : team.name
   }
   const identity = viewer.uoaIdentity
   if (
     !externalOrgId
+    || teamExternalOrgId !== externalOrgId
     || !externalTeamId
     || !identity
     || team.id !== viewer.teamId
