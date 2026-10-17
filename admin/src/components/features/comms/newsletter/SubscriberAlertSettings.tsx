@@ -43,7 +43,7 @@ export const SubscriberAlertSettings = () => {
                   {saved.channel === 'notification' ? (
                     <SettingsRow description={t(saved.agentUnavailable
                       ? 'settings.subscriberAlerts.agentUnavailable' : 'settings.subscriberAlerts.agentHelp')}
-                      title={t('settings.subscriberAlerts.agent')}>
+                      layout="stacked" title={t('settings.subscriberAlerts.agent')}>
                       <QueryState errorLabel={t('settings.subscriberAlerts.agentsLoadFailed')}
                         loadingLabel={t('settings.loading')} query={agents}>
                         {() => (
@@ -71,7 +71,7 @@ export const SubscriberAlertSettings = () => {
                   { timezone: saved.timezone }),
                   ...(saved.channel === 'email' && saved.emailUnavailable
                     ? [t('settings.subscriberAlerts.emailUnavailable')] : [])].join(' ')}
-                    title={t('settings.subscriberAlerts.frequency')}>
+                    layout="stacked" title={t('settings.subscriberAlerts.frequency')}>
                     <SavedSelect disabled={update.isPending} label={t('settings.subscriberAlerts.frequency')}
                       onSave={(cadence) => save({ cadence: cadence as typeof saved.cadence })}
                       size="compact" value={saved.cadence}>
