@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import {
@@ -40,7 +41,10 @@ export type AccountRouteDeps = Pick<RouteDeps,
   | 'requireActorContext'
   | 'requireOrgAdmin'
   | 'requireUserActor'
-> & { config: Pick<RouteDeps['config'], 'mode'> }
+> & {
+  config: Pick<RouteDeps['config'], 'mode'>
+  ownerRosterDeps?: UoaRosterDeps
+}
 
 /**
  * Accounts (plan §6.7, §10.1, §10.2): one read model over every login a
@@ -62,12 +66,17 @@ export type AccountRouteDeps = Pick<RouteDeps,
 
 const AgentParams = z.object({ agentId: z.string().uuid() }).strict()
 
-export const accountViewer = (actor: AuthorizedActionContext): AccountViewer => ({
+export const accountViewer = (
+  actor: AuthorizedActionContext,
+  ownerRosterDeps?: UoaRosterDeps,
+): AccountViewer => ({
   isManager: isAdminActor(actor),
   isOrganizationAdmin: isAdminActor(actor),
   organizationId: actor.tenant.organizationId,
   teamId: selectedTeamIdOf(actor.tenant),
   userId: actor.actor.actorId,
+  ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
+  ...(ownerRosterDeps ? { ownerRosterDeps } : {}),
 })
 
 const notFound = (reply: FastifyReply): FastifyReply => {
@@ -77,6 +86,7 @@ const notFound = (reply: FastifyReply): FastifyReply => {
 
 export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDeps): void => {
   const { prisma } = deps
+  const viewerFor = (actor: AuthorizedActionContext): AccountViewer => accountViewer(actor, deps.ownerRosterDeps)
 
   /** A person asking, never a program or an agent: these are a person's accounts. */
   const requirePerson = (
@@ -115,7 +125,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
         }
       }
     }
-    const accounts = await listAccounts(prisma, accountViewer(actor), scope)
+    const accounts = await listAccounts(prisma, viewerFor(actor), scope)
     return createApiResponse(AccountListResponseSchema.parse({ accounts }))
   })
 
@@ -124,7 +134,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
     if (!params) return reply
-    const viewer = accountViewer(actor)
+    const viewer = viewerFor(actor)
     const agent = await prisma.agent.findFirst({
       select: { agentKind: true, id: true, toolPolicy: true },
       where: {
@@ -173,7 +183,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
     if (!actor) return reply
     const target = parseListedAccountId((request.params as { accountId: string }).accountId)
     if (!target) return notFound(reply)
-    const viewer = accountViewer(actor)
+    const viewer = viewerFor(actor)
     const account = await loadAccount(prisma, viewer, target)
     if (!account) return notFound(reply)
     const usedIn = await readAccountUsedIn(
@@ -195,7 +205,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
       if (!target) return notFound(reply)
       const body = method === 'PUT' ? parseInput(SetMailSyncSettingsSchema, request.body, reply) : undefined
       if (method === 'PUT' && !body) return reply
-      const result = await mailSyncSettings(prisma, accountViewer(actor), target, body ?? undefined, actor)
+      const result = await mailSyncSettings(prisma, viewerFor(actor), target, body ?? undefined, actor)
       if (result === 'forbidden') {
         sendApiError(reply, 403, 'ACCOUNT_NOT_MANAGEABLE', 'Only the account owner or team manager can change this setting.')
         return reply
@@ -220,7 +230,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
       }
       const write = method === 'PUT' ? parseInput(MailAutomationSettingsInputSchema, request.body, reply) : undefined
       if (method === 'PUT' && !write) return reply
-      const settings = await mailAutomationSettings(deps, accountViewer(actor), actor, target, write ?? undefined)
+      const settings = await mailAutomationSettings(deps, viewerFor(actor), actor, target, write ?? undefined)
       if (settings === 'forbidden' || settings === 'invalid') {
         sendApiError(reply, settings === 'forbidden' ? 403 : 409, 'MAIL_AUTOMATION_REFUSED',
           'Choose an agent that currently has permission to use this mailbox in this team.')
@@ -236,7 +246,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
     if (!actor) return reply
     const target = parseAccountId((request.params as { accountId: string }).accountId)
     if (!target) return notFound(reply)
-    const viewer = accountViewer(actor)
+    const viewer = viewerFor(actor)
     const grants = await readAccountAgentGrants(prisma, viewer, actor, target, async () =>
       target.kind !== 'computer' && (await loadAccount(prisma, viewer, { id: target.id, kind: target.kind })) !== null)
     if (!grants) return notFound(reply)
@@ -258,7 +268,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDe
       allowed: body.allowed,
     })
     if (outcome === 'refused') return reply
-    const viewer = accountViewer(actor)
+    const viewer = viewerFor(actor)
     const grants = await readAccountAgentGrants(prisma, viewer, actor, target, async () => true)
     const row = grants?.agents.find((entry) => entry.agentId === agent.agentId) ?? null
     return createApiResponse({ agent: row, subjectId: grants?.subjectId ?? accountId })
