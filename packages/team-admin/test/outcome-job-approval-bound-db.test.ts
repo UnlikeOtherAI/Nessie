@@ -202,4 +202,3 @@ dbTest('bound approval admits two requester agents in one transaction and refuse
     }
   }
 })
-
