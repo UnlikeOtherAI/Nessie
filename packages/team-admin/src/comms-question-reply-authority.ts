@@ -96,8 +96,14 @@ export const prepareCommsQuestionReplyAuthority = async (
       throw new CommsQuestionError('Customer answer authority is temporarily unavailable. Try again.', 503)
     }
     if (mailbox !== 'allowed') return false
-    const role = await assertCommsQuestionCurrentState(tx, { endpointId: question.endpointId,
-      agentId: input.agentId, revision: question.questionRevision }, mailbox)
+    let role
+    try {
+      role = await assertCommsQuestionCurrentState(tx, { endpointId: question.endpointId,
+        agentId: input.agentId, revision: question.questionRevision }, mailbox)
+    } catch (error) {
+      if (error instanceof CommsQuestionError && error.httpStatus === 409) return false
+      throw error
+    }
     const decision = authority.answerer
     if (decision.status !== 'allowed') return false
     const [currentBinding, currentOrganizationBinding] = await Promise.all([

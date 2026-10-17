@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import type { CommsContactJobOrigin } from '@nessie/schemas'
-import { listConnectedMailThreads, readConnectedMailConversation } from './connected-mail.js'
+import type { listConnectedMailThreads, readConnectedMailConversation } from './connected-mail.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 
 export class CommsMailboxReadAuthorizationError extends Error {

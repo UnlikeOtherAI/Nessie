@@ -65,6 +65,9 @@ const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => 
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'member', userId: user.id },
   })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: organization.id, userId: user.id },
+  })
   await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
   const cardMessage = await prisma.message.create({
     data: { agentId: agent.id, content: 'Create the CTO?', role: 'assistant', threadId: thread.id },
