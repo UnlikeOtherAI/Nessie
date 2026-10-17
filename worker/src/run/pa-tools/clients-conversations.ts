@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
 import { CommsMessageAttachmentSchema, type CommsConversationState, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
