@@ -314,6 +314,11 @@ export const respondToAgentCard = async (
     replyMetadata: ReplyRootMetadata | null;
     secretOutcomes: Record<string, unknown>;
   };
+  const executorAuthorizationRead = executorAccessAnswer
+    ? await prepareExecutorAuthorizationRead(deps.prisma, input.actorContext)
+    : null
+  // Prepare the short-lived mailbox and answerer receipts after all other
+  // preflight work, immediately before the transaction that consumes them.
   let shareQuestion;
   try {
     shareQuestion = prepared.card.clientsQuestionCard
@@ -331,9 +336,6 @@ export const respondToAgentCard = async (
     throw new AgentCardResponseError(422, 'CARD_INVALID_VALUES', 'Share an answer for this customer.');
   }
   if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
-  const executorAuthorizationRead = executorAccessAnswer
-    ? await prepareExecutorAuthorizationRead(deps.prisma, input.actorContext)
-    : null
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
       const claimed = await claimOpenAgentCard(tx, prepared.card, {

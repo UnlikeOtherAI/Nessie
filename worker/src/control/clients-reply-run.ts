@@ -327,11 +327,6 @@ export const wakeClientsConversation = async (
   }) : null
   const email = endpoint?.provider === 'email'
   const responder = email && endpointId ? await findChannelResponder(prisma, endpointId) : null
-  const preparedAuthority = responder && endpointId
-    ? await prepareClientsReplyAuthority(prisma, {
-      endpointId, agentId: responder.agentId,
-    }, deps)
-    : null
   let preparedQuestionAnswerAuthority: PreparedClientsQuestionAnswerAuthority | null | undefined
   if (payload.questionAnswerId) {
     try {
@@ -346,6 +341,13 @@ export const wakeClientsConversation = async (
       throw error
     }
   }
+  // Finish the potentially slower answerer proof first; the mailbox responder
+  // receipt is the last preflight and is consumed immediately after the lock.
+  const preparedAuthority = responder && endpointId
+    ? await prepareClientsReplyAuthority(prisma, {
+      endpointId, agentId: responder.agentId,
+    }, deps)
+    : null
   return prisma.$transaction(async (tx) => {
     const locked = await lockCommsConversation(tx, payload.conversationId)
     if (!locked) return null
