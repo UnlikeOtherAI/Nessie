@@ -12,7 +12,6 @@ export type WebsiteChatErrorCode =
   | 'CHANNEL_REMOVED'
   | 'FOLDER_NOT_AVAILABLE'
   | 'AGENT_NAME_CONFLICT'
-  | 'SUPPORT_AGENT_UNAVAILABLE'
 
 export class WebsiteChatError extends Error {
   constructor(

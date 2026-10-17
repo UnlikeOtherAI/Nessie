@@ -1,12 +1,10 @@
 # Website chat — a speech bubble on the team's own website
 
-Status: design and interface, 16 October 2026. The admin page, the widget
-itself, its place on the Nessie landing page and the shared contract are
-built in this change (the "Built here" column below). The server side —
-the channel, the public API, the agent wake and the built-in Support
-agent — is specified here for the next implementer and is **not built**;
-every surface built here reads the contract in
-`packages/schemas/src/website-chat.ts` and waits for it.
+Status: built, 17 October 2026. The admin page, the widget, its place on the
+Nessie landing page, the shared contract and the server side — the `web`
+channel, the admin and public routes, intake, replies, the public-run
+boundary, the Support template and the CRM capture — are built to this plan.
+What is left is under "Not built" and "Going live on nessie.works".
 
 Ondrej asked for: a configurable chat bubble (colours, mark, shape,
 corner), optionally asking for a name, an email and agreement to terms
@@ -113,50 +111,34 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 - `packages/schemas/src/website-chat.ts` — the contract: appearance,
   intake, limits, answer sources, the admin's widget record and patch,
   the public config, the visitor wire.
-- `CommsEndpointProviderSchema` gains `web`; the admin's provider mark,
-  provider names and customer naming know it.
+- `CommsEndpointProvider` gains `web`; the admin's provider mark, provider
+  names and customer naming know it.
 - `packages/website-chat/` — the widget: bubble, panel, pre-chat form,
   conversation, composer, states, seven languages, demo transport, API
   transport (long-poll), loader (`dist/chat.js`). [widget.md](widget.md).
 - Admin: the **Website chat** card in Add channel; the widget's page with
   its five steps and the scaled live preview; the help rail; the facade
-  (`admin/src/facades/comms/website-chat.ts`) over the routes below;
-  the `websiteChat` catalog in seven locales; the browser fixture
-  `admin/e2e/website-chat/` (`test:e2e:website-chat`) with every state at
-  1280 and 390 px. [admin.md](admin.md).
+  (`admin/src/facades/comms/website-chat.ts`); the `websiteChat` catalog in
+  seven locales; the browser fixture `admin/e2e/website-chat/`. A web channel
+  joins the Clients menu and the setup guide's first step only once its code
+  has loaded on an allowed website. [admin.md](admin.md).
+- Server: the widget, visitor and event tables; the admin routes, the
+  Support route and the public routes under `/api/widget/v1/`; intake into
+  the Clients store and the agent wake; `sendCommsWebReply` for a person's
+  and an agent's reply; the public-run boundary in the worker; the CRM
+  capture as the widget's CRM identity. [api.md](api.md),
+  [support-agent.md](support-agent.md).
 - Landing page (`web/`): the widget mounted on nessie.works in the bottom
-  right, in demo mode for the pictures (`?chat=demo`) and in live mode
-  once the server side exists (`VITE_NESSIE_CHAT_KEY`).
+  right, in demo mode for the pictures (`?chat=demo`) and in live mode once
+  `VITE_NESSIE_CHAT_KEY` is set.
 
-## Not built — the server side, for the next implementer
+## Not built
 
-Read [api.md](api.md) for the routes and rules and
-[support-agent.md](support-agent.md) for the blueprint. In one list:
-
-1. Prisma: `CommsEndpointProvider` gains `web`; a `CommsWebsiteChatWidget`
-   row (1:1 with the endpoint: key, appearance, intake, limits, answer
-   sources, seen/refused, revision) and `CommsWebsiteChatVisitor`
-   (visitor id, token hash, name, email, consent, conversation).
-2. Admin routes: create, read, patch (revision-guarded), rotate key,
-   delete; folder candidates from the existing spaces list.
-3. Public routes under `/api/widget/v1/:key/…` with the origin check,
-   the fixed limits, the visitor token, long-poll events, and
-   `GET /api/widget/v1/chat.js` serving the built loader with a long cache.
-4. Intake: the message into the Clients store as an inbound `web` stream
-   message (contact identity `web:<visitorId>`, email identity when
-   given), the CRM write through the facade, `onEligibleInbound` and the
-   agent wake exactly as a Meta message does.
-5. The public-run boundary at run setup: Clients tools and reads of the
-   listed folders only; the per-widget daily budget and pause counted in
-   `claimCommsReply` beside the per-conversation caps.
-6. `support` global agent blueprint, `customerFacing: true`, eligible in
-   `setCommsEndpointAgentAccess` and listed first among candidates.
-7. Outbound: a person's or agent's reply becomes an event the widget
-   hears; typing from the reader's existing typing route; resolve as a
-   `state` event.
-8. Follow-ups: a team's own picture as the bubble's mark (the third
-   choice in the same row, through `POST /api/uploads`); email transcript
-   to the visitor on resolve; office hours; a DeepCRM consent object.
+- A team's own picture as the bubble's mark (the third choice in the same
+  row, through `POST /api/uploads`).
+- Typing: the contract carries the event and nothing emits it yet.
+- An email transcript to the visitor on resolve, and office hours.
+- A first-class consent object in DeepCRM; the agreement is a note today.
 
 ## Going live on nessie.works
 
@@ -186,17 +168,16 @@ as a build value because the web image is static.
 ## Verification built here
 
 - `pnpm --filter @nessie/schemas test` — the contract's own tests
-  (`src/__tests__/website-chat.test.ts`): defaults, the domain pattern,
-  the colour spelling, a patch that names nothing else.
-- `pnpm --filter @nessie/website-chat test` — state, transport, the
-  language table (every key in every language), the loader's guards.
-- `pnpm --filter @nessie/admin test:e2e:website-chat` — the fixture at
-  1280 and 390 px: Add channel with the new card, the widget page in its
-  first-time and returning states, each preview state, a refused origin,
-  automatic replies paused, an agent with no folders, the help rail open
-  and closed, the phone preview sheet. Pictures in
-  `e2e/screenshots/website-chat/`.
-- `node web/e2e/website-chat.mjs` — the landing page with the bubble
-  closed, opening, the pre-chat form, a conversation and a hand-over, at
-  1280 and 390 px. Pictures in `e2e/screenshots/website-chat-landing/`.
+  (`src/__tests__/website-chat.test.ts`).
+- `pnpm --filter @nessie/website-chat test` — state, transport, the poller,
+  the language table (every key in every language), the loader's guards.
+- `pnpm --filter @nessie/admin test:e2e:website-chat` — the admin fixture at
+  1280 and 390 px. Pictures in `e2e/screenshots/website-chat/`.
+- `node web/e2e/website-chat.mjs` — the landing page with the bubble closed,
+  opening, the pre-chat form, a conversation and a hand-over, at 1280 and
+  390 px. Pictures in `e2e/screenshots/website-chat-landing/`.
+- On a migrated database with `DATABASE_URL` and `TZ=UTC`:
+  `test:website-chat-admin` and `test:website-chat-public` on `@nessie/api`,
+  `test:website-chat-crm` and `test:website-chat-agent` on `@nessie/worker`
+  ([focused gates](../../testing/focused-gates.md)).
 - Translations: `pnpm lint:translations`.

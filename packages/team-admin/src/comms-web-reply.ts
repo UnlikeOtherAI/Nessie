@@ -2,13 +2,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
   WEBSITE_CHAT_REPLY_MAX_CHARS,
-  WebsiteChatLimitsSchema,
 } from '@nessie/schemas'
 
 import { claimCommsReply, type CommsReplyClaimInput } from './comms-reply-admission.js'
 import { commsAgentRoleAuthorized, findAgentChannelRole } from './comms-channel-responder.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
+import { websiteChatAutoReplyBlock, websiteChatUtcDay } from './comms-web-auto-replies.js'
 
 /*
  * A reply on a website chat (docs/plans/2026-10-16-website-chat/api.md →
@@ -49,8 +49,6 @@ export type CommsWebReplyResult = {
   deliveryState: 'pending' | 'dispatching' | 'delivery_unknown' | 'sent' | 'failed' | null
 }
 
-const utcDay = (now: Date): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
-
 /**
  * Takes one of the widget's automatic replies for the current UTC day. Called
  * only inside the admission transaction, under the endpoint lock, so two runs
@@ -66,11 +64,10 @@ const takeWidgetAutoReply = async (
     select: { limits: true, autoRepliesDay: true, autoRepliesCount: true },
   })
   if (!widget) return 'REPLY_UNAVAILABLE'
-  const limits = WebsiteChatLimitsSchema.parse(widget.limits)
-  if (limits.autoRepliesPaused) return 'AUTO_REPLIES_PAUSED'
-  const day = utcDay(now)
+  const block = websiteChatAutoReplyBlock(widget, now)
+  if (block) return block
+  const day = websiteChatUtcDay(now)
   const used = widget.autoRepliesDay?.getTime() === day.getTime() ? widget.autoRepliesCount : 0
-  if (used >= limits.autoRepliesPerDay) return 'WIDGET_DAILY_LIMIT_REACHED'
   await tx.commsWebsiteChatWidget.update({
     where: { endpointId },
     data: { autoRepliesDay: day, autoRepliesCount: used + 1 },
