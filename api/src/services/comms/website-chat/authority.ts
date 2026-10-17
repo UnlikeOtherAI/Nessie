@@ -35,15 +35,15 @@ export const assertWebsiteChatAuthority = async (
   const organizationId = actor.tenant.organizationId
   const userId = actor.actor.actorId
   const teamId = actor.tenant.teamId
-  if (actor.actor.actorType !== 'user' || !teamId || !await hasLiveTeamEntitlement(client, {
-    organizationId, teamId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
-  }, { preparedUoaRead: authorizationRead }).catch(receiptFailure)) throw new UoaEntitlementAuthorizationError('denied')
+  if (actor.actor.actorType !== 'user' || !teamId) throw new UoaEntitlementAuthorizationError('denied')
   const decision = await resolveLiveEntitlementDecision(client, {
     organizationId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, { preparedUoaRead: authorizationRead }).catch(receiptFailure)
   if (decision.status !== 'allowed') throw new UoaEntitlementAuthorizationError(decision.status)
   const inTeam = decision.entitlements.kind === 'uoa' ? decision.entitlements.teamIds.includes(teamId)
-    : await client.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { userId: true } })
+    : await client.teamMember.findFirst({ where: { teamId, userId,
+      team: { externalOrgId: null, externalTeamId: null, project: { organizationId } },
+    }, select: { userId: true } })
   if (!inTeam) throw new UoaEntitlementAuthorizationError('denied')
   const role = decision.entitlements.kind === 'uoa' ? decision.entitlements.organizationRole
     : (await client.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
