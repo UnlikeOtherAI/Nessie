@@ -21,7 +21,9 @@ dbTest('bound import authority keeps no identity projections and ignores ambient
   assert.equal(anchor.name, null)
   assert.equal(await f.prisma.projectMember.count({ where: { projectId: anchor.id } }), 0)
   assert.equal(await f.prisma.organizationPrincipal.count({ where: { organizationId: f.org.id, userId: user.id } }), 1)
-  const link = await f.prisma.productAccountLink.findFirstOrThrow({ where: { organizationId: f.org.id, userId: user.id } })
+  const link = await f.prisma.productAccountLink.findFirstOrThrow({
+    where: { organizationId: f.org.id, userId: user.id },
+  })
   assert.equal(link.activeTeamId, f.standing.otherTeam.externalTeamId)
   assert.equal(f.actor.tenant.teamId, f.team.id)
   assert.ok(f.standing.reads() > 0)

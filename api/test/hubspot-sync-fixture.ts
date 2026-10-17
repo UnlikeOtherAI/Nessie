@@ -201,7 +201,8 @@ const seedSync = async () => {
       },
     })
     const scope = await resolveSyncScope(prisma, actor, team.id)
-    return { prisma, actor, team, otherTeam, organization, connection, scope, deps, hubspot, deepcrm, config, authority, person }
+    return { prisma, actor, team, otherTeam, organization, connection, scope, deps,
+      hubspot, deepcrm, config, authority, person }
   } catch (error) {
     try { await authority.cleanup() } finally { await prisma.$disconnect() }
     throw error

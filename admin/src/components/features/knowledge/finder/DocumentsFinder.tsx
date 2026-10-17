@@ -135,7 +135,7 @@ export const DocumentsFinder = ({
       }
       openDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
     },
-    [browseTo, knowledge, openDocument, pagePath],
+    [browseTo, dispatch, knowledge, openDocument, pagePath],
   )
 
   // ── Spreadsheets ──────────────────────────────────────────────────────────

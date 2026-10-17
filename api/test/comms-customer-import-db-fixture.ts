@@ -29,7 +29,8 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
   const summary = (id: string): CommsCustomerSummary => ({
     key: { provider: providerKind, orgId: org.externalOrgId!, teamId: team.externalTeamId!, recordId: id },
     displayName: 'Fixture', fetchedAt: now.toISOString(), sourceVersion: '1', emails: [], phones: [] })
-  const provider: CustomerProvider = { list: async () => ({ records: [], nextCursor: null }), get: async (id) => summary(id),
+  const provider: CustomerProvider = {
+    list: async () => ({ records: [], nextCursor: null }), get: async (id) => summary(id),
     create: async () => { throw new Error('manual creation must not be called') },
     findByIdentity: async () => [], lifecycleStages: async () => ({ stages: [] }),
     lifecycleSummary: async () => ({ total: 0, stages: [] }),
@@ -81,7 +82,8 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
     return { page, version, attachment, space }
   }
   return { prisma, org, project, team, authority, actor, deps, provider, live, writes, definitions, upload, prepare,
-    summary, document, scopes, standing, person, sourceReads: () => sourceReads, setNow: (value: Date) => { now = value } }
+    summary, document, scopes, standing, person, sourceReads: () => sourceReads,
+    setNow: (value: Date) => { now = value } }
 }
 
 export const errorCode = (code: string) => (error: unknown) =>

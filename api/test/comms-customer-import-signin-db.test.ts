@@ -3,7 +3,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
-import { CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema, CommsImportSourceStartSchema, CommsImportSourcesSchema,
+import { CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema, CommsImportSourceStartSchema,
+  CommsImportSourcesSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerCommsImportSourceRoutes } from '../src/routes/comms/import-sources.js'
@@ -72,7 +73,9 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
   const remoteSourceFor = createRemoteSourceFor({ prisma, encryptionKeyRing: KEY as never,
     secretResolver: createMcpSecretResolver(prisma, KEY), fetchImpl })
   // The sweep is instance-wide; a test on a shared database sweeps its own organisation only.
-  const own = <T extends { where?: object }>(input: T): T => ({ ...input, where: { ...input.where, organizationId: seed.organizationId } })
+  const own = <T extends { where?: object }>(input: T): T => ({
+    ...input, where: { ...input.where, organizationId: seed.organizationId },
+  })
   const sessions = prisma.commsImportSourceSession
   const scoped = { mcpOAuthSecret: prisma.mcpOAuthSecret, commsImportSourceSession: {
     findMany: (input: Parameters<typeof sessions.findMany>[0]) => sessions.findMany(own(input!)),
@@ -88,7 +91,8 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   const f = await setup(t)
   const sources = CommsImportSourcesSchema.parse((await f.get('/api/comms/import-sources')).json().data)
   // A source the server has no app for, or no model for, is not offered.
-  assert.deepEqual([sources.mailchimp.available, sources.linkedin.available, sources.text.available], [true, false, false])
+  assert.deepEqual([sources.mailchimp.available, sources.linkedin.available, sources.text.available],
+    [true, false, false])
   assert.deepEqual(sources.hubspot, { state: 'not_connected', account: null })
   const unconfigured = await f.app.inject({ method: 'POST', url: '/api/comms/import-sources/linkedin/connect', headers: { origin: ORIGIN } })
   assert.equal(unconfigured.json().error.code, 'IMPORT_SOURCE_NOT_CONFIGURED')
@@ -150,7 +154,9 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   await source.close()
   assert.equal((await f.session(start.sessionId)).status, 'closed')
   assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: row.credentialRef! } }), 0)
-  assert.equal((await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: start.sessionId } })).credentialRef, null)
+  assert.equal((await f.prisma.commsImportSourceSession.findUniqueOrThrow({
+    where: { id: start.sessionId },
+  })).credentialRef, null)
   assert.equal((await f.get(audiences)).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'mailchimp', sessionId: start.sessionId, target: 'a1b2c3' }),
     errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
@@ -163,7 +169,9 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   // The service's own description of the error is its text: only the kind of outcome is kept.
   await f.callback('linkedin', { state: declined.state, error: 'user_cancelled_authorize', error_description: 'The user said <b>no</b>' })
   assert.deepEqual(await f.session(declined.sessionId), { id: declined.sessionId, provider: 'linkedin', status: 'failed', failure: 'denied', account: null })
-  assert.doesNotMatch(JSON.stringify(await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: declined.sessionId } })), /said/)
+  assert.doesNotMatch(JSON.stringify(await f.prisma.commsImportSourceSession.findUniqueOrThrow({
+    where: { id: declined.sessionId },
+  })), /said/)
 
   const broken = await f.connect('linkedin')
   await f.callback('linkedin', { state: broken.state, error: 'unauthorized_scope_error' })
@@ -189,7 +197,9 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   // Half an hour on, a sign-in nobody finished cannot be finished, and one that was authorizes nothing.
   const late = await f.connect()
   const past = new Date(Date.now() - 1000)
-  await f.prisma.commsImportSourceSession.updateMany({ where: { id: { in: [late.sessionId, linkedin.sessionId] } }, data: { expiresAt: past } })
+  await f.prisma.commsImportSourceSession.updateMany({
+    where: { id: { in: [late.sessionId, linkedin.sessionId] } }, data: { expiresAt: past },
+  })
   const before = f.calls.length
   await f.callback('mailchimp', { state: late.state, code: 'too-late' })
   assert.equal(f.calls.length, before)

@@ -65,7 +65,9 @@ export const seedCustomerProviderAuthority = async (prisma: PrismaClient) => {
       await prisma.user.create({ data: { id, uoaSub: subject } })
       people.set(id, { subject, authority: { organizationRole, available: true,
         teamRoles: { [team.externalTeamId!]: teamRole, [otherTeam.externalTeamId!]: 'member' } } })
-      await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: id, uoaSub: subject } })
+      await prisma.organizationPrincipal.create({
+        data: { organizationId: organization.id, userId: id, uoaSub: subject },
+      })
       await prisma.productAccountLink.create({ data: { organizationId: organization.id, userId: id,
         productSlug: 'nessie', status: 'linked', uoaSub: subject, uoaTokenVersion: 1,
         activeOrgId: externalOrgId, activeTeamId: otherTeam.externalTeamId } })
@@ -83,7 +85,8 @@ export const seedCustomerProviderAuthority = async (prisma: PrismaClient) => {
       assert.equal(decision.entitlements.kind, 'uoa')
       if (decision.entitlements.kind !== 'uoa') throw new Error('Bound provider fixture received local authority')
       return { actor: { actorId: userId, actorType: 'user', roles: [decision.entitlements.organizationRole] },
-        tenant: { organizationId: OrganizationIdSchema.parse(organization.id), teamId: TeamIdSchema.parse(selectedTeam.id) },
+        tenant: { organizationId: OrganizationIdSchema.parse(organization.id),
+          teamId: TeamIdSchema.parse(selectedTeam.id) },
         actionContext: { requestId: randomUUID(), uoaIdentity: identity,
           uoaTeamRoles: { ...decision.entitlements.teamRoles } } }
     }
