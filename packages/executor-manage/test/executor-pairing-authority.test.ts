@@ -76,6 +76,7 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const pairingIds: string[] = []
+  const agentIds: string[] = []
   const waitForAdvisoryLockWaiter = async (blockingPid: number) => {
     for (let attempt = 0; attempt < 200; attempt += 1) {
       const waiters = await prisma.$queryRaw<Array<{ pid: number }>>(Prisma.sql`
@@ -179,6 +180,7 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
     assert.equal(confirmed.status, 'confirmed')
     assert.equal(await prisma.executor.count({ where: { organizationId } }), 1)
     const agentId = randomUUID()
+    agentIds.push(agentId)
     await prisma.agent.create({ data: { id: agentId, organizationId, name: 'Guard test agent' } })
     await prisma.executorAgentOperationGrant.create({ data: {
       executorId: confirmed.executorId, agentId, operationKey: 'file.list', state: 'allowed',
@@ -299,6 +301,8 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
   } finally {
     try {
       await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })
+      await prisma.executorAgentOperationGrant.deleteMany({ where: { agentId: { in: agentIds } } })
+      await prisma.agent.deleteMany({ where: { id: { in: agentIds } } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.organization.deleteMany({ where: { id: foreignOrganizationId } })
       await prisma.user.deleteMany({ where: { id: userId } })

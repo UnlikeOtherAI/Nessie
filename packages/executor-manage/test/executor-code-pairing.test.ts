@@ -10,7 +10,7 @@ import {
   claimExecutorCodePairing, decideExecutorCodePairing, pollExecutorCodePairing,
   previewExecutorCodePairing, startExecutorCodePairing,
   claimExecutorConnection, recordExecutorDaemonChallenge,
-  type PairingAudit, type PairingClaimAuthority, type PairingNames,
+  EXECUTOR_ERROR_CODES, type PairingAudit, type PairingClaimAuthority, type PairingNames,
 } from '../src/index.js'
 import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 import { pairingCode, pairingCodeVerifier, pairingStartPayload } from '../src/executor-code-proof.js'
@@ -118,7 +118,8 @@ dbTest('a code binds one machine, and the one claim on it activates that machine
     assert.deepEqual(retriedClaim, { executorId: executor.id, pairingId: started.pairingId, status: 'confirmed' })
     await assert.rejects(claimExecutorCodePairing(prisma, secret, { ...claimInput, label: executor.label }, {
       ...authority, userId: randomUUID(),
-    }, audit), /no longer available/)
+    }, audit), (error: unknown) => error instanceof Error
+      && 'code' in error && error.code === EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED)
     assert.equal(events.length, 2)
     await assert.rejects(previewExecutorCodePairing(prisma, secret, started.code), /no longer available/)
 
