@@ -34,7 +34,7 @@ export type MockState = {
   senders: NewsletterSender[]
   serial: number
   settings: NewsletterSettings
-  subscriberAlerts: { agentId: string | null; cadence: 'immediate' | 'daily' | 'weekly';
+  subscriberAlerts: { agentId: string | null; agentUnavailable: boolean; cadence: 'immediate' | 'daily' | 'weekly';
     channel: 'off' | 'notification' | 'email'; timezone: string }
   /** What the newsletters know about the one record the fixture opens. */
   standing: NewsletterRecordStanding
@@ -48,6 +48,7 @@ export const SCENARIOS = [
   'challenge-set', 'conflict', 'crm-down', 'empty', 'empty-list', 'failing', 'list-moved', 'loading', 'no-address', 'no-senders',
   'consent-declined', 'consent-none', 'paused-limit', 'paused-mailbox', 'picture-gone', 'reading', 'sending',
   'subscriber-alerts',
+  'subscriber-agent-unavailable',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -80,9 +81,12 @@ export const createState = (scenario: ReadonlySet<Scenario>): MockState => {
       ...(scenario.has('challenge-set')
         ? { challenge: { provider: 'turnstile' as const, secretSet: true, siteKey: '1x00000000000000000000AA' } } : {}),
     },
-    subscriberAlerts: scenario.has('subscriber-alerts')
-      ? { agentId: null, cadence: 'daily', channel: 'email', timezone: 'Europe/London' }
-      : { agentId: null, cadence: 'immediate', channel: 'off', timezone: 'Europe/London' },
+    subscriberAlerts: scenario.has('subscriber-agent-unavailable')
+      ? { agentId: '60000000-0000-4000-8000-000000000099', agentUnavailable: true,
+        cadence: 'daily', channel: 'notification', timezone: 'Europe/London' }
+      : scenario.has('subscriber-alerts')
+        ? { agentId: null, agentUnavailable: false, cadence: 'daily', channel: 'email', timezone: 'Europe/London' }
+        : { agentId: null, agentUnavailable: false, cadence: 'immediate', channel: 'off', timezone: 'Europe/London' },
     standing: {
       consent: scenario.has('consent-none') ? null
         : scenario.has('consent-declined') ? { at: '2026-06-06T08:12:00.000Z', source: 'unsubscribe', state: 'declined' }

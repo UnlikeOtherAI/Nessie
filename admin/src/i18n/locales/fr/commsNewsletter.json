@@ -435,6 +435,8 @@
       "email": "E-mail",
       "agent": "Message de",
       "agentHelp": "Votre assistant personnel envoie ces nouvelles par défaut. Vous pouvez choisir un autre agent avec lequel vous pouvez discuter dans cette équipe.",
+      "agentUnavailable": "L'agent choisi n'est plus disponible. Choisissez votre assistant personnel ou un autre agent pour reprendre les messages.",
+      "agentUnavailableChoice": "Agent choisi indisponible",
       "personalAssistant": "Mon assistant personnel",
       "agentsLoadFailed": "Impossible de charger les agents disponibles.",
       "frequency": "Fréquence",
