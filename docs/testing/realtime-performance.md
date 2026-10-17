@@ -140,8 +140,26 @@ wrapper projects only that exact receipt, so another dormant page cannot keep a
 fresh current page blank. The global mark-only owner includes cached activity
 filter/cursor variants but excludes the compact summary. Thread-local gaps keep
 their scoped owners; no extra inbox GET is added. Common pagination/cancellation
-and footer metadata remain unchanged. Source lint passes; identical GREEN,
-lifecycle controls, owner types and actual browser frames remain pending.
+and footer metadata remain unchanged.
+
+At `41743ee5f8`, the unchanged three-read and activity-gap tests each passed
+their separate fresh local UI gate, with zero skips/cancellations and all nine
+normal prerequisite builds cached. Held body flags were false; the original
+query-specific 403/404, successful current-page/dormant-page and fresh-empty
+controls all passed. The separate lifecycle control also passed: a local thread
+gap refreshed history/thinking/documents once and added zero inbox/summary GETs;
+the healthy global stream continued dispatching. Delivered disclosure/delete
+events each cleared covered inline bodies through the existing reset, added no
+covered inbox GET and started one held owning read on reveal. No broader
+thread-gap activity refetch was needed.
+
+Raw receipts/logs are `test-ui-global-gap-performance-41743ee5f8-green-attempt1`,
+`test-ui-global-gap-activity-performance-41743ee5f8-green-attempt1` and
+`test-ui-activity-event-coverage-performance-41743ee5f8-green-attempt1`, each
+`.json`/`.log`, on both hosts. These are real rendered hooks/SSE parsing with
+controlled HTTP, not real API/UOA/SQL proof or physical browser scroll/screenshot
+acceptance. Owner types, the wider existing gates and actual browser frames
+remain pending for this new correction.
 
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
