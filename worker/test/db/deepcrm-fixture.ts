@@ -85,6 +85,7 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
   const prisma = new PrismaClient()
   await ensureDeepCrmCatalog(prisma)
   const suffix = randomUUID()
+  const uoa = { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}` }
   const users = await Promise.all(['Ondrej', 'Adela Admin', 'Otto Owner'].map((displayName) =>
     prisma.user.create({ data: { displayName, email: `deepcrm-w2b-${displayName.split(' ')[0]}-${suffix}@example.test` } })))
   const [person, admin, owner] = users as [typeof users[number], typeof users[number], typeof users[number]]
@@ -149,7 +150,7 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id,
     // Used only to model the identity/team bound to the external DeepCRM
     // connector, never as Nessie organization or team authority.
-    uoa: { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}` },
+    uoa,
     cleanup: async () => {
       // A team's channel root names its team; let go of it before the team goes.
       await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
