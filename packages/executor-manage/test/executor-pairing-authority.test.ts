@@ -41,7 +41,6 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
   const selectedTeamId = randomUUID()
   const otherTeamId = randomUUID()
   const secret = randomUUID()
-  const previousEnvironment = { ...process.env }
   const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
   const privateKeyPem = key.export({ format: 'pem', type: 'pkcs1' }).toString()
   const identity = { organizationId: externalOrgId, subject, teamId: externalTeamId, tokenVersion: 7 }
@@ -61,6 +60,19 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const pairingIds: string[] = []
+  const waitForAdvisoryLockWaiter = async () => {
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      const waiters = await prisma.$queryRaw<Array<{ pid: number }>>(Prisma.sql`
+        SELECT pid FROM pg_stat_activity
+        WHERE wait_event_type = 'Lock' AND wait_event = 'advisory'
+          AND query LIKE '%pg_advisory_xact_lock%'
+          AND pid <> pg_backend_pid()
+      `)
+      if (waiters.length > 0) return
+      await new Promise((resolve) => setTimeout(resolve, 25))
+    }
+    assert.fail('claim did not reach the held advisory lock')
+  }
   try {
     await prisma.user.create({ data: { id: userId, uoaSub: subject } })
     await prisma.organization.create({ data: { id: organizationId, externalOrgId, name: null } })
@@ -123,6 +135,18 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
         },
       }
     }
+    const missingReceipt = await start()
+    const incompleteAuthority = await authorityFor()
+    Reflect.deleteProperty(incompleteAuthority, 'authorizationRead')
+    const eventsBeforeMissingReceipt = events.length
+    await assert.rejects(claimExecutorCodePairing(
+      prisma, secret, claimInput(missingReceipt.started), incompleteAuthority, audit,
+    ), (error: unknown) => error instanceof Error
+      && error.message === 'EXECUTOR_PAIRING_AUTHORIZATION_READ_REQUIRED')
+    assert.equal(events.length, eventsBeforeMissingReceipt)
+    assert.equal((await prisma.executorPairingCode.findUniqueOrThrow({
+      where: { id: missingReceipt.started.pairingId },
+    })).claimedAt, null)
     const current = await start()
     const confirmed = await claimExecutorCodePairing(
       prisma, secret, claimInput(current.started), await authorityFor(), audit,
@@ -172,12 +196,14 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
         await continueClaim
       })
       await lockHeld
+      let pendingClaim: Promise<unknown> | undefined
       try {
         const before = await prisma.executor.count({ where: { organizationId } })
         const eventCount = events.length
-        const pendingClaim = claimExecutorCodePairing(
+        pendingClaim = claimExecutorCodePairing(
           prisma, secret, claimInput(delayed.started), staleAuthority, audit,
         )
+        await waitForAdvisoryLockWaiter()
         await prisma.productAccountLink.update({
           where: { organizationId_userId_productSlug: { organizationId, userId, productSlug: 'nessie' } },
           data: { uoaTokenVersion: identity.tokenVersion + 1 },
@@ -198,6 +224,7 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
       } finally {
         releaseLock()
         await holder
+        await pendingClaim?.catch(() => undefined)
       }
     }
   } finally {
@@ -205,8 +232,6 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.$disconnect()
-    for (const name of Object.keys(process.env)) if (!(name in previousEnvironment)) delete process.env[name]
-    Object.assign(process.env, previousEnvironment)
   }
 })
 
