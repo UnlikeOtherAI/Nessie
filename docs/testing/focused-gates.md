@@ -375,6 +375,14 @@ Knowledge publication races, owner-memory sharing proofs and automatic-email
 prompt admission use `test:source-provenance` through Turbo with an exclusive
 migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
+Resource-share foundation constraints, immutable lifecycle audit, unique live grants and
+board-publication revision triggers use `test:resource-sharing-foundation-migration`
+through Turbo on `@nessie/api` with an exclusive migrated `DATABASE_URL`. The fixture
+uses bound organizations and teams with null UOA-owned labels, separate local product
+project names, and cascaded organization cleanup that preserves the final anchor guards.
+The live resource-share lifecycle and access regressions use `test:resource-shares`
+through Turbo on `@nessie/team-admin` with the same isolated migrated database.
+
 - Exact human [published-body sharing](../standards/document-body-sharing.md), same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](../standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
 
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](platform-skills-ui.md).
