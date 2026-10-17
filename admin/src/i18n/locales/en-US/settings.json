@@ -1102,5 +1102,34 @@
     "body": "{{name}} will become the organization owner. You will become an Admin and keep the same management access.",
     "confirm": "Hand over ownership",
     "failed": "Ownership could not be handed over. Refresh the page and try again."
+  },
+  "sso": {
+    "title": "Single sign-on",
+    "organization": "For {{name}}",
+    "loading": "Checking single sign-on…",
+    "unavailable": "Single sign-on status is unavailable. Try again shortly.",
+    "local": "This install does not use UnlikeOtherAI. Organisation single sign-on is not available here.",
+    "connectionTitle": "Identity providers",
+    "uoaHome": "UnlikeOtherAI manages sign-in connections and who must use them.",
+    "manage": "Manage in UnlikeOtherAI",
+    "opening": "Opening UnlikeOtherAI…",
+    "ownerManages": "Only your organization’s UnlikeOtherAI owner can change single sign-on.",
+    "empty": "Your organization has not connected an identity provider yet.",
+    "requiredTitle": "Required sign-in",
+    "doorway": "See your organization’s sign-in status and open its UnlikeOtherAI settings.",
+    "openFailed": "We couldn’t open UnlikeOtherAI settings. Your access settings have not changed. Try again.",
+    "states": {
+      "draft": "Setup is not finished.",
+      "testing": "A sign-in test is in progress.",
+      "active": "People can sign in through this connection.",
+      "disabled": "This connection is turned off.",
+      "suspended": "This connection is suspended. Check its settings in UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "People can still use other permitted sign-in methods.",
+      "required_for_verified_domains": "People with a verified organization email domain must use single sign-on.",
+      "required_for_all_members": "Everyone in this organization must use single sign-on."
+    },
+    "reauthRequired": "UnlikeOtherAI needs a fresh sign-in with your independent authentication method. This verification step is not available here yet."
   }
 }

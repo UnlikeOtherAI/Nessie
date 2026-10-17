@@ -6,8 +6,9 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { AuditLogPage } from '../AuditLogPage'
 import { OrganizationPairedAgentsPage } from '../settings/OrganizationPairedAgentsPage'
+import { OrganizationSsoPage } from './OrganizationSsoPage'
 
-const SECURITY_TABS = ['audit', 'programs'] as const
+const SECURITY_TABS = ['audit', 'programs', 'sso'] as const
 
 // The audit log's filters and its page belong to that tab's list: the
 // programs tab has no use for them, and coming back starts the trail afresh.
@@ -32,7 +33,8 @@ export const OrganizationSecurityPage = () => {
       <TabBar
         ariaLabel={t('security.sections')}
         items={[{ label: shellT('adminNav.items.auditLog'), value: 'audit' },
-          { label: t('security.programs'), value: 'programs' }]}
+          { label: t('security.programs'), value: 'programs' },
+          ...(isOrganizationAdmin ? [{ label: t('sso.title'), value: 'sso' as const }] : [])]}
         onChange={setActiveTab}
         value={activeTab}
       />
@@ -40,6 +42,7 @@ export const OrganizationSecurityPage = () => {
     title: t('security.title'),
   }
 
+  if (activeTab === 'sso') return <OrganizationSsoPage host={host} />
   return activeTab === 'audit'
     ? <AuditLogPage host={host} />
     : <OrganizationPairedAgentsPage host={host} />

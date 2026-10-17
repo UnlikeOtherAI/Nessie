@@ -1102,5 +1102,34 @@
     "body": "{{name}} diventerà il proprietario dell’organizzazione. Diventerai amministratore e manterrai gli stessi permessi di gestione.",
     "confirm": "Trasferisci la proprietà",
     "failed": "Non è stato possibile trasferire la proprietà. Aggiorna la pagina e riprova."
+  },
+  "sso": {
+    "title": "Accesso unico",
+    "organization": "Per {{name}}",
+    "loading": "Verifica dell’accesso unico…",
+    "unavailable": "Lo stato dell’accesso unico non è disponibile. Riprova tra poco.",
+    "local": "Questa installazione non usa UnlikeOtherAI. L’accesso unico dell’organizzazione non è disponibile qui.",
+    "connectionTitle": "Provider di identità",
+    "uoaHome": "UnlikeOtherAI gestisce le connessioni di accesso e stabilisce chi deve usarle.",
+    "manage": "Gestisci in UnlikeOtherAI",
+    "opening": "Apertura di UnlikeOtherAI…",
+    "ownerManages": "Solo il proprietario della tua organizzazione in UnlikeOtherAI può modificare l’accesso unico.",
+    "empty": "La tua organizzazione non ha ancora collegato un provider di identità.",
+    "requiredTitle": "Accesso obbligatorio",
+    "doorway": "Visualizza lo stato di accesso dell’organizzazione e apri le sue impostazioni UnlikeOtherAI.",
+    "openFailed": "Impossibile aprire le impostazioni UnlikeOtherAI. Le impostazioni di accesso non sono cambiate. Riprova.",
+    "states": {
+      "draft": "La configurazione non è completa.",
+      "testing": "È in corso una prova di accesso.",
+      "active": "Le persone possono accedere tramite questa connessione.",
+      "disabled": "Questa connessione è disattivata.",
+      "suspended": "Questa connessione è sospesa. Controlla le sue impostazioni in UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "È ancora possibile usare altri metodi di accesso consentiti.",
+      "required_for_verified_domains": "Chi ha un dominio email dell’organizzazione verificato deve usare l’accesso unico.",
+      "required_for_all_members": "Tutte le persone di questa organizzazione devono usare l’accesso unico."
+    },
+    "reauthRequired": "UnlikeOtherAI richiede un nuovo accesso con il tuo metodo di autenticazione indipendente. Questa verifica non è ancora disponibile qui."
   }
 }

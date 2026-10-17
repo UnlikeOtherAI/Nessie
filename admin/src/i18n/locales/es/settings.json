@@ -1102,5 +1102,34 @@
     "body": "{{name}} será el propietario de la organización. Pasarás a ser administrador y conservarás los mismos permisos de gestión.",
     "confirm": "Transferir la propiedad",
     "failed": "No se pudo transferir la propiedad. Actualiza la página e inténtalo de nuevo."
+  },
+  "sso": {
+    "title": "Inicio de sesión único",
+    "organization": "Para {{name}}",
+    "loading": "Comprobando el inicio de sesión único…",
+    "unavailable": "El estado del inicio de sesión único no está disponible. Reintenta dentro de un momento.",
+    "local": "Esta instalación no usa UnlikeOtherAI. El inicio de sesión único de la organización no está disponible aquí.",
+    "connectionTitle": "Proveedores de identidad",
+    "uoaHome": "UnlikeOtherAI gestiona las conexiones de acceso y quién debe usarlas.",
+    "manage": "Gestionar en UnlikeOtherAI",
+    "opening": "Abriendo UnlikeOtherAI…",
+    "ownerManages": "Solo el propietario de tu organización en UnlikeOtherAI puede cambiar el inicio de sesión único.",
+    "empty": "Tu organización aún no ha conectado un proveedor de identidad.",
+    "requiredTitle": "Inicio de sesión obligatorio",
+    "doorway": "Consulta el estado de acceso de tu organización y abre su configuración en UnlikeOtherAI.",
+    "openFailed": "No pudimos abrir la configuración de UnlikeOtherAI. La configuración de acceso no ha cambiado. Reintenta.",
+    "states": {
+      "draft": "La configuración no está terminada.",
+      "testing": "Hay una prueba de acceso en curso.",
+      "active": "Las personas pueden iniciar sesión con esta conexión.",
+      "disabled": "Esta conexión está desactivada.",
+      "suspended": "Esta conexión está suspendida. Revisa su configuración en UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Se pueden seguir usando otros métodos de acceso permitidos.",
+      "required_for_verified_domains": "Las personas con un dominio de correo verificado de la organización deben usar el inicio de sesión único.",
+      "required_for_all_members": "Todas las personas de esta organización deben usar el inicio de sesión único."
+    },
+    "reauthRequired": "UnlikeOtherAI requiere un nuevo inicio de sesión con tu método de autenticación independiente. Esta verificación aún no está disponible aquí."
   }
 }

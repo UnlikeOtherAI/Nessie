@@ -1102,5 +1102,34 @@
     "body": "{{name}} deviendra propriétaire de l’organisation. Vous deviendrez administrateur et conserverez les mêmes droits de gestion.",
     "confirm": "Transférer la propriété",
     "failed": "La propriété n’a pas pu être transférée. Actualisez la page et réessayez."
+  },
+  "sso": {
+    "title": "Authentification unique",
+    "organization": "Pour {{name}}",
+    "loading": "Vérification de l’authentification unique…",
+    "unavailable": "L’état de l’authentification unique est indisponible. Réessayez dans un instant.",
+    "local": "Cette installation n’utilise pas UnlikeOtherAI. L’authentification unique de l’organisation n’est pas disponible ici.",
+    "connectionTitle": "Fournisseurs d’identité",
+    "uoaHome": "UnlikeOtherAI gère les connexions et détermine qui doit les utiliser.",
+    "manage": "Gérer dans UnlikeOtherAI",
+    "opening": "Ouverture d’UnlikeOtherAI…",
+    "ownerManages": "Seul le propriétaire de votre organisation dans UnlikeOtherAI peut modifier l’authentification unique.",
+    "empty": "Votre organisation n’a pas encore connecté de fournisseur d’identité.",
+    "requiredTitle": "Connexion obligatoire",
+    "doorway": "Consultez l’état de connexion de votre organisation et ouvrez ses paramètres UnlikeOtherAI.",
+    "openFailed": "Impossible d’ouvrir les paramètres UnlikeOtherAI. Vos paramètres d’accès n’ont pas changé. Réessayez.",
+    "states": {
+      "draft": "La configuration n’est pas terminée.",
+      "testing": "Un test de connexion est en cours.",
+      "active": "Les personnes peuvent se connecter avec cette connexion.",
+      "disabled": "Cette connexion est désactivée.",
+      "suspended": "Cette connexion est suspendue. Vérifiez ses paramètres dans UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Les autres méthodes de connexion autorisées restent disponibles.",
+      "required_for_verified_domains": "Les personnes dont le domaine de messagerie de l’organisation est vérifié doivent utiliser l’authentification unique.",
+      "required_for_all_members": "Toutes les personnes de cette organisation doivent utiliser l’authentification unique."
+    },
+    "reauthRequired": "UnlikeOtherAI exige une nouvelle connexion avec votre méthode d’authentification indépendante. Cette vérification n’est pas encore disponible ici."
   }
 }
