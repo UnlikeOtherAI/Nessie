@@ -4,7 +4,7 @@
   "intro": "Jede Website hat ihren eigenen Agenten und ihre eigene Einrichtung. Nur Administratoren können sie verwalten.",
   "loading": "Website-Agenten werden geladen…",
   "loadError": "Website-Agenten konnten nicht geladen werden.",
-  "emptyTitle": "Noch keine Website verbunden",
+  "emptyTitle": "Noch keine Website eingerichtet",
   "empty": "Geben Sie zuerst einen Namen und die sichere Webadresse ein. Das Speichern startet weder Testphase noch Zahlung.",
   "name": "Produktname",
   "site": "Website-Adresse",

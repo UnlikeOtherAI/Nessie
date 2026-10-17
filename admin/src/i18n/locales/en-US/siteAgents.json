@@ -4,7 +4,7 @@
   "intro": "Each site has its own agent and setup. Only administrators can manage them.",
   "loading": "Loading site agents…",
   "loadError": "Site agents could not be loaded.",
-  "emptyTitle": "No sites connected yet",
+  "emptyTitle": "No site setups yet",
   "empty": "Start by naming the site and entering its secure web address. Saving setup does not start a trial or charge.",
   "name": "Product name",
   "site": "Site address",
