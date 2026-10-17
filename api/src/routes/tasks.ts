@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { type AuthorizedActionContext, type TaskStatus } from '@nessie/schemas'
-import { publishTaskUpdated, taskTeamScope } from '@nessie/team-admin'
+import { publishTaskUpdated, taskTeamScope, type ProjectTaskRecord } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
   AssignTaskBodySchema,
@@ -22,7 +22,6 @@ import {
   getTask,
   moveTaskToColumn,
   projectTaskForViewer,
-  type ProjectTaskRecord,
   setTaskIteration,
   taskViewerOf,
   transitionTask,

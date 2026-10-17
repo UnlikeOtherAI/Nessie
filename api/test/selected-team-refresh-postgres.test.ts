@@ -29,11 +29,11 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
       organizationId: organization.id, userId: user.id, uoaSub: suffix,
     } })
     const a = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
-      organizationId: organization.id, externalOrgId, externalTeamId: `a-${suffix}`, name: 'Source A',
+      organizationId: organization.id, externalOrgId, externalTeamId: `a-${suffix}`, name: null,
     }))
     const b = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
       organizationId: organization.id, externalOrgId, externalTeamId: `b-${suffix}`,
-      name: 'Projected B',
+      name: null,
     }))
     const identity = { organizationId: externalOrgId, teamId: `a-${suffix}`, subject: suffix, tokenVersion: 1 }
     const scope = { organizationId: organization.id, externalOrganizationId: externalOrgId, teamId: b.teamId }
