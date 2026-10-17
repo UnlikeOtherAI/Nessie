@@ -4,7 +4,7 @@ import test from 'node:test'
 import cookie from '@fastify/cookie'
 import Fastify from 'fastify'
 
-import { REFRESH_COOKIE_NAME, registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
+import { registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
 import {
   clearUoaTeamDirectoryCache,
   rememberUoaTeamDirectory,
@@ -21,6 +21,7 @@ import {
   getLandingTeams,
   liveUoaActor,
   tokenRow,
+  REFRESH_COOKIE_NAME,
 } from './landing-teams-route-fixture.js'
 test('signed out: 200 with no teams, readable only by the landing origin', async () => {
   const app = await buildApp(createFakePrisma({ tokens: [] }))
