@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
+import { isAbsolute, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
-import { mock, test } from 'node:test'
+import { mock } from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createRealtimeResourceFixture } from '../test/support/realtime-resource-fixture.js'
 
 assert.ok(process.env.DATABASE_URL, 'Export the dedicated evaluator DB07 URL')
 assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_07')
+const directory = process.argv[2]
+assert.ok(directory && isAbsolute(directory))
+assert.ok(!directory.replaceAll('\\', '/').includes('/.worktrees/'))
 const deferred = () => {
   let release!: () => void
   return { promise: new Promise<void>((done) => { release = done }), release: () => release() }
@@ -44,7 +49,7 @@ const interruptWrites = (failure: Error, firstMayContinue?: Promise<void>) => {
   return { queries, userIds, organizationId: () => organizationId, secondCommitted }
 }
 
-test('resource fixture waits for both owned INSERTs before cleaning up a partial setup failure', async () => {
+const verifyPartialSetup = async () => {
   const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   const app = Fastify()
   const holdFirst = deferred()
@@ -75,9 +80,9 @@ test('resource fixture waits for both owned INSERTs before cleaning up a partial
     close.mock.restore()
     await app.close(); await prisma.$disconnect()
   }
-})
+}
 
-test('resource fixture cleans DB and retains setup cause when real app close reports failure', async () => {
+const verifyCloseFailure = async () => {
   const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   const app = Fastify()
   const primary = new Error('Fixture user response failed after its real commit')
@@ -100,4 +105,19 @@ test('resource fixture cleans DB and retains setup cause when real app close rep
     close.mock.restore()
     await app.close(); await prisma.$disconnect()
   }
-})
+}
+
+// Dedicated-DB evaluator preconditions, run by the registered resource task;
+// these are not represented as ordinary package/CI unit-test coverage.
+const completed: string[] = []
+try {
+  await verifyPartialSetup()
+  completed.push('partial-setup-after-real-write')
+  await verifyCloseFailure()
+  completed.push('real-close-failure-with-original-setup-cause')
+} finally {
+  await writeFile(resolve(directory, 'fixture-lifetime-controls.json'), `${JSON.stringify({
+    requiredControls: 2, completed,
+    boundary: 'Real DB07 ownership/failure controls before measured resource children; no application test claim.',
+  }, null, 2)}\n`)
+}

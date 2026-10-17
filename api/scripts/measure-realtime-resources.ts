@@ -276,8 +276,8 @@ const executorCell = async () => {
 if (!values.cell) {
   assert.equal(typeof global.gc, 'function', 'Launch through the registered --expose-gc normal Turbo task')
   console.log('BEGIN resource fixture lifetime controls: two real-PG cases before measured children.')
-  const lifetime = spawnSync(process.execPath, ['--test', '--test-concurrency=1', '--import', 'tsx',
-    fileURLToPath(new URL('./realtime-resource-fixture.test.ts', import.meta.url))],
+  const lifetime = spawnSync(process.execPath, ['--import', 'tsx',
+    fileURLToPath(new URL('./realtime-resource-lifetime.ts', import.meta.url)), directory],
   { stdio: 'inherit', env: process.env, windowsHide: true })
   await writeFile(resolve(directory, 'fixture-lifetime-exit.json'), `${JSON.stringify({
     exit: lifetime.status, signal: lifetime.signal, launchError: lifetime.error?.name,

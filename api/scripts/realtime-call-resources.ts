@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mock } from 'node:test'
 import { Pool } from 'pg'
+import type { PrismaClient } from '@prisma/client'
 import { listRealtimeEventsAfterCursor } from '@nessie/runtime'
 import { parseChannelId } from '@nessie/schemas'
 import { createRealtimeResourceFixture } from '../test/support/realtime-resource-fixture.js'
@@ -29,6 +30,9 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
     }
     return rows
   } } } })
+  // Prisma extensions have different generic delegate signatures. This is the
+  // same real query/result, narrowed to the one production collaborator used.
+  const callReader = observed as unknown as Pick<PrismaClient, 'call'>
   const output = sink()
   let offset = 0
   let expired = false
@@ -38,7 +42,7 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
   const delivery = createWsNotificationDelivery({ now, entitlements: fixture.entitlements,
     canAccessChannelEvent: fixture.canAccessChannelEvent,
     createCallDelivery: (identity) => {
-      proof = createCurrentCallDelivery(observed, identity, now)
+      proof = createCurrentCallDelivery(callReader, identity, now)
       return proof
     } })
   const connection: UserSseConnection = { kind: 'user', ...fixture.identity,

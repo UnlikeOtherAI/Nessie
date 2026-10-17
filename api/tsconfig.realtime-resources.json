@@ -9,7 +9,7 @@
     "scripts/measure-realtime-resources.ts",
     "scripts/realtime-call-resources.ts",
     "scripts/measure-realtime-replay.ts",
-    "scripts/realtime-resource-fixture.test.ts",
+    "scripts/realtime-resource-lifetime.ts",
     "test/support/realtime-resource-fixture.ts",
     "src/types/fastify.d.ts"
   ]

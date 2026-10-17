@@ -1,6 +1,7 @@
 # Realtime resource evaluation
 
-This is prepared source, not an executed result. The immutable `938df74f4a`
+The measured cells remain pending; actual source/failure receipts are below.
+The immutable `938df74f4a`
 inbox/realtime/UI/type receipts remain in [the verification guide](realtime-performance.md).
 Those runs precede the main `69301bcc43` architecture integration. F25/F40 resource
 acceptance, F24/F29 decisions and dependent F26 disposition remain open.
@@ -26,6 +27,20 @@ the unchanged real query result. The calls resource observer also counts rows
 through that supported seam instead of a proxy method spy. It retains numeric
 counts, not the result rows. New execution is still required.
 
+The next `0e24f9a9d6` launch stopped at focused TSC: Prisma's extended generic
+delegate signature did not match the production `Pick<PrismaClient, 'call'>`.
+The observation adapter now explicitly narrows the actual extended call delegate
+at that existing collaborator boundary, with no changed argument/result. That
+failure and its 36 successful normal builds remain in attempt 5's receipts.
+
+The test-discovery gate also correctly rejected a `.test.ts` under scripts that
+ordinary API tests do not run. These DB07-only checks now live as explicit
+evaluator preconditions in `realtime-resource-lifetime.ts`, with the same real
+write/cleanup assertions and a separate completed-controls JSON. They are run
+by the registered resource coordinator and are not claimed as ordinary package
+or CI unit tests. No package glob or CI discovery policy was relaxed; the
+test-discovery gate subsequently passed (3,037 files across 41 packages).
+
 Independent review also found fixture failure-lifetime gaps before a fault
 probe ran: a sibling user INSERT could succeed without tracked ownership, or
 an app-close error could skip database cleanup. The fixture now owns both
@@ -34,15 +49,16 @@ failure, attempts every scoped teardown despite an app-close error, and always
 restores environment/disconnects. Combined setup/cleanup failure retains the
 original setup cause. No existing row was hand-deleted to conceal a failure.
 
-`api/scripts/realtime-resource-fixture.test.ts` prepares two dedicated-DB controls
-using real Prisma/Fastify instances and real query extensions at this fixture-only composition seam. One
+`api/scripts/realtime-resource-lifetime.ts` prepares two dedicated-DB controls
+using real Prisma/Fastify instances and real query extensions at this fixture-only
+composition seam. One
 holds an INSERT while the sibling commits and reports failure; cleanup must wait
 and leave both owned users/their org absent. The second wraps real app close to
 report failure too, then independently checks zero remaining owned rows and the
 preserved original cause. No admission or resource verdict is replaced. Keep
 this file in the dedicated evaluator coordinator after its focused typecheck, rather
 than ordinary API discovery: the fixture deliberately refuses any database
-except DB07. It starts one fresh Node test process before any of the ten measured
+except DB07. It starts one fresh Node evaluator process before any of the ten measured
 children and retains its separate exit receipt. The existing registered task
 command is unchanged. These controls are not claimed run before their actual receipt.
 
@@ -90,7 +106,7 @@ or allow verdict is substituted. This is not live external-UOA interoperability.
 The existing factory accepts optional `ResolveLiveEntitlementsDeps`, unchanged
 at its two existing resolver calls. Defaults preserve production composition.
 The focused config extends the existing built-declaration configuration, includes
-only these five evaluator/support/test files and existing Fastify augmentation, and
+only these five evaluator/support files and existing Fastify augmentation, and
 uses no ambient declaration shim. Ordinary API typecheck independently covers
 the factory seam; neither typecheck is claimed passed before actual execution.
 Channel, executor and calls decisions reuse production owners. No authority
