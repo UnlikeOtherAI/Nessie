@@ -45,7 +45,11 @@ are spread over five-minute slots from **01:00 to before 04:00** in the same
 timezone. A delayed or retried worker checks that local window immediately
 before SMTP and defers to the next one outside it. Daily digests run each day;
 weekly digests run on Monday. A digest with zero new subscribers creates no
-alert. Both channels use bounded worker batches. Distinct source and window
+alert. The source form's active team mailbox sends the alert; if that mailbox
+is missing or disconnected, another active mailbox in the same team is chosen
+by stable ID. With no active team mailbox, the receipt waits for the next
+email window and Settings shows an unavailable-email warning until a mailbox
+recovers. Both channels use bounded worker batches. Distinct source and window
 keys prevent replay duplicates, and an ambiguous SMTP outcome is recorded as
 unknown rather than sent twice. The default timezone until a member saves
 their browser's IANA zone is Europe/London.

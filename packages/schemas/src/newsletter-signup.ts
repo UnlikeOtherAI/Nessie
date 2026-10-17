@@ -430,6 +430,7 @@ export const NewsletterSubscriberAlertPreferenceUpdateSchema = z.object({
 export type NewsletterSubscriberAlertPreferenceUpdate = z.infer<typeof NewsletterSubscriberAlertPreferenceUpdateSchema>
 export const NewsletterSubscriberAlertPreferenceSchema = NewsletterSubscriberAlertPreferenceUpdateSchema.extend({
   agentUnavailable: z.boolean(),
+  emailUnavailable: z.boolean(),
 }).strict()
 export type NewsletterSubscriberAlertPreference = z.infer<typeof NewsletterSubscriberAlertPreferenceSchema>
 

@@ -256,7 +256,7 @@ runDatabaseTest('a selected team or private agent writes only in the recipient D
   })
 })
 
-runDatabaseTest('immediate email hands off once in its member-local batch slot', async () => {
+runDatabaseTest('email uses a same-team fallback sender, waits without one, and sends once per batch', async () => {
   await withNewsletter(async (fixture) => {
     const form = await formFor(fixture)
     const preference = await fixture.prisma.newsletterSubscriberAlertPreference.create({ data: {
@@ -270,12 +270,15 @@ runDatabaseTest('immediate email hands off once in its member-local batch slot',
     const delivery = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
       where: { preferenceId: preference.id, eventId: event.id },
     })
+    await fixture.prisma.newsletterSignupForm.update({ where: { id: form.id },
+      data: { senderConnectionId: null } })
     const local = subscriberLocalMinute(delivery.dueAt, 'Europe/London')
     assert.ok(local.hour >= 1 && local.hour < 4)
     assert.equal(local.minute % 5, 0)
     const recipients: string[] = []
+    let at = delivery.dueAt
     const deps = { prisma: fixture.prisma, encryptionSecret: NEWSLETTER_ENCRYPTION,
-      clock: () => delivery.dueAt,
+      clock: () => at,
       deliver: async (_sender: unknown, message: { to: string[] }) => {
         recipients.push(message.to[0] ?? '')
       },
@@ -288,6 +291,31 @@ runDatabaseTest('immediate email hands off once in its member-local batch slot',
     assert.deepEqual(recipients, [member.email])
     assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
       where: { id: delivery.id },
+    })).state, 'sent')
+
+    const secondEvent = await eventFor(fixture, form.id, 'recovered@example.test',
+      new Date('2026-10-16T10:01:00Z'))
+    await materializeSubscriberAlerts(fixture.prisma)
+    const second = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: secondEvent.id },
+    })
+    await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
+      data: { status: 'disabled' } })
+    at = second.dueAt
+    await dispatchSubscriberAlerts(deps, at)
+    const waiting = await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
+      where: { id: second.id },
+    })
+    assert.equal(waiting.state, 'pending')
+    assert.ok(waiting.dueAt > second.dueAt)
+    assert.equal(recipients.length, 1)
+    await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
+      data: { status: 'active' } })
+    at = waiting.dueAt
+    await dispatchSubscriberAlerts(deps, at)
+    assert.deepEqual(recipients, [member.email, member.email])
+    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
+      where: { id: second.id },
     })).state, 'sent')
   })
 })

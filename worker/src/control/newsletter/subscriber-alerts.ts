@@ -186,6 +186,31 @@ const latestSource = async (prisma: PrismaClient, delivery: Delivery) => {
   } : null
 }
 
+/** A form mailbox wins; a disconnected/deleted one falls back to another active mailbox in this team. */
+const subscriberEmailSender = async (prisma: PrismaClient, preference: Preference,
+  sourceMailboxId: string | null, secret: EncryptionKeyRingInput) => {
+  if (sourceMailboxId) {
+    const source = await resolveNewsletterSender(prisma, {
+      organizationId: preference.organizationId, teamId: preference.teamId,
+      senderConnectionId: sourceMailboxId,
+    }, secret)
+    if (source) return source
+  }
+  const mailboxes = await prisma.mailboxConnection.findMany({
+    where: { organizationId: preference.organizationId, teamId: preference.teamId,
+      status: 'active', ...(sourceMailboxId ? { id: { not: sourceMailboxId } } : {}) },
+    orderBy: { id: 'asc' }, select: { id: true },
+  })
+  for (const mailbox of mailboxes) {
+    const sender = await resolveNewsletterSender(prisma, {
+      organizationId: preference.organizationId, teamId: preference.teamId,
+      senderConnectionId: mailbox.id,
+    }, secret)
+    if (sender) return sender
+  }
+  return null
+}
+
 /** Same fresh heartbeat/activity thresholds as the presence API; a sleeping device is not online. */
 const recipientOnline = async (prisma: PrismaClient, preference: Preference, now: Date): Promise<boolean> => {
   const presence = await prisma.userPresence.findFirst({ where: {
@@ -355,16 +380,14 @@ export const dispatchSubscriberAlerts = async (
       await settle(prisma, delivery.id, 'pending', retryAt(delivery))
       continue
     }
-    if (!to || !source.senderConnectionId) {
+    if (!to) {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery))
       continue
     }
     let sender: Awaited<ReturnType<typeof resolveNewsletterSender>>
     try {
-      sender = await resolveNewsletterSender(prisma, {
-        organizationId: preference.organizationId, teamId: preference.teamId,
-        senderConnectionId: source.senderConnectionId,
-      }, deps.encryptionSecret)
+      sender = await subscriberEmailSender(prisma, preference,
+        source.senderConnectionId, deps.encryptionSecret)
     } catch {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery))
       continue
