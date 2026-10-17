@@ -184,7 +184,7 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
       available = false
       assert.equal((await poll()).statusCode, 503)
       available = true
-      const cookies = { imports: [{ origin: 'https://example.test', cookies: [{
+      const cookies = { version: 1, imports: [{ origin: 'https://example.test', cookies: [{
         domain: 'example.test', hostOnly: true, httpOnly: true, name: 'session', path: '/',
         sameSite: 'lax', secure: true, session: true, value: 'fixture-cookie',
       }] }] }
