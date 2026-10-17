@@ -69,6 +69,8 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
         return crm.respond({ fulfill: (answer) => {
           const body = JSON.parse(answer.body)
           body.data.mapping = null
+          body.data.objects = body.data.objects.map((object) => object.id === 'obj-person'
+            ? { ...object, key: 'person' } : object)
           return route.fulfill({ ...answer, body: JSON.stringify(body) })
         } }, request)
       }
