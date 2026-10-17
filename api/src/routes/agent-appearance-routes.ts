@@ -12,6 +12,7 @@ import {
   randomAgentAvatarBackgroundColor,
   resolveAgentAvatarStyleSafely,
   updateAgentAvatar,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import { sendAgentOwnerAuthorityError, sendAgentEditAuthorityError,
   sendAgentAvatarGenerationError } from './agent-route-errors.js'
@@ -19,7 +20,7 @@ import type { RouteDeps } from './types.js'
 import { validateAgentAvatarAttachment } from './agent-avatar-admission.js'
 
 export const registerAgentAppearanceRoutes = (
-  app: FastifyInstance, deps: RouteDeps,
+  app: FastifyInstance, deps: RouteDeps, ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
@@ -74,6 +75,7 @@ export const registerAgentAppearanceRoutes = (
         body.avatarAttachmentId
           ? body.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor()
           : body.avatarBackgroundColor,
+        ownerRosterDeps,
       )
     } catch (error) {
       if (sendAgentOwnerAuthorityError(reply, error)) return reply

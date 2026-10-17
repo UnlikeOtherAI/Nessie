@@ -308,7 +308,8 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
     assert.equal(await prisma.teamMember.count({ where: { userId: fixture.userId } }), 0)
     assert.equal(await prisma.projectMember.count({ where: { userId: fixture.userId } }), 0)
 
-    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
+    await prisma.organization.update({ where: { id: fixture.organizationId },
+      data: { externalOrgId: binding.organizationId } })
 
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.

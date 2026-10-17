@@ -15,6 +15,7 @@ import {
   generateAvatarForNewAgent,
   ledgerAgentModelCatalogRequestHeaders,
   resolveAgentAvatarStyleSafely,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import {
   sendAgentOwnerAuthorityError,
@@ -31,6 +32,7 @@ import type { createKnowledgeAccess } from './knowledge-base-access.js'
 
 export const registerAgentCreationRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, requireActorContext } = deps
 
@@ -87,6 +89,7 @@ export const registerAgentCreationRoutes = (
         visibility: body.visibility,
       }, {
         teamId: ownerTeamId,
+        ownerRosterDeps,
         actor: {
           userId: actorContext.actor.actorId,
           ...(actorContext.actionContext.uoaIdentity
@@ -181,8 +184,8 @@ export const registerAgentCreationRoutes = (
         ? await createExecutorAgentRecord(prisma, createInput, {
           organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
           userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }, body.executorModelSelection, deps.config)
-        : await createAgentRecord(prisma, createInput)
+        }, body.executorModelSelection, deps.config, ownerRosterDeps)
+        : await createAgentRecord(prisma, createInput, ownerRosterDeps)
     } catch (error) {
       if (error instanceof LocalInferenceBindingError) {
         sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 403, error.code, error.message)
@@ -233,6 +236,7 @@ export const registerAgentCreationRoutes = (
 
 export const registerAgentCloneRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
@@ -288,6 +292,7 @@ export const registerAgentCloneRoutes = (
           ...(actorContext.actionContext.uoaIdentity
             ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
         },
+        ownerRosterDeps,
       )
     } catch (error) {
       if (sendAgentOwnerAuthorityError(reply, error)) return reply

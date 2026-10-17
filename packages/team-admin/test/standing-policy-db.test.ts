@@ -10,11 +10,12 @@ import {
   rejectExecutorAccessChange,
   standingPolicyTermsDigest,
 } from '@nessie/executor-manage'
-import { AgentCardSpecSchema } from '@nessie/schemas'
+import { AgentCardSpecSchema, AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '../src/executor-access-change-effects.js'
 import { StandingPolicyRefusal } from '../src/standing-policy-trigger.js'
 import { deleteAgentTrigger, updateAgentTrigger } from '../src/trigger-lifecycle.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 import { seedStandingPolicyWorld, testPrisma, type StandingPolicyWorld } from './standing-policy-fixture.js'
 
 /**
@@ -76,10 +77,32 @@ dbTest('only the trigger\'s author may prepare, and a stranger to the organisati
     assert.match(byColleague.message, /Ask Ondrej to set it up/)
     // Not even an organisation owner stands in for the author.
     await refusal(world.prepare({ executorIds: [minis] }, world.contextFor(world.ownerId)))
-    const elsewhere = await refusal(world.prepare({ executorIds: [minis] }, {
-      ...world.authorContext, tenant: { organizationId: randomUUID() },
-    } as never))
-    assert.equal(elsewhere.message, 'Trigger not found.')
+    const otherOrganization = await prisma.organization.create({ data: { name: `other-${randomUUID()}` } })
+    try {
+      await createLocalPrincipals(prisma, otherOrganization.id, [world.strangerId])
+      const otherProject = await prisma.project.create({
+        data: { name: 'Other project', organizationId: otherOrganization.id },
+      })
+      const otherTeam = await prisma.team.create({
+        data: { name: 'Other team', projectId: otherProject.id },
+      })
+      await prisma.organizationMember.create({ data: {
+        organizationId: otherOrganization.id, role: 'member', userId: world.strangerId,
+      } })
+      await prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: world.strangerId } })
+      await prisma.projectMember.create({ data: {
+        projectId: otherProject.id, role: 'member', userId: world.strangerId,
+      } })
+      const elsewhere = await refusal(world.prepare({ executorIds: [minis] },
+        AuthorizedActionContextSchema.parse({
+          actionContext: { requestId: randomUUID() },
+          actor: { actorId: world.strangerId, actorType: 'user' },
+          tenant: { organizationId: otherOrganization.id, teamId: otherTeam.id },
+        })))
+      assert.equal(elsewhere.message, 'Trigger not found.')
+    } finally {
+      await prisma.organization.delete({ where: { id: otherOrganization.id } })
+    }
     assert.equal(await prisma.executorStandingPolicy.count({ where: { triggerId: world.triggerId } }), 0)
   })
 })

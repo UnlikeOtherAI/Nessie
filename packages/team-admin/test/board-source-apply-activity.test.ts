@@ -70,6 +70,7 @@ const comment = (over: Partial<NormalisedComment> = {}): NormalisedComment => ({
 type Seed = {
   organizationId: string
   projectId: string
+  teamId: string
   sourceId: string
   userId: string
   ownerUserId: string
@@ -89,6 +90,11 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const project = await prisma.project.create({
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({
+    data: { name: `activity-team-${suffix}`, projectId: project.id },
+  })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const board = await prisma.board.create({
     data: {
       projectId: project.id,
@@ -123,6 +129,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     sourceId: source.id,
     userId: user.id,
     ownerUserId: user.id,
