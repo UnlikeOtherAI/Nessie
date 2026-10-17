@@ -207,6 +207,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             <button
               aria-label={t('comments.actions')}
               className={`${iconButtonClass} ml-auto`}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={(event) => menu.openFor(event.currentTarget)}
               ref={menuButtonRef}
               type="button"
