@@ -68,6 +68,7 @@ export const registerAlertRoutes = (
       currentTeamIds: audience.teamIds,
       currentAuthority: audience.currentAuthority,
       teamProductScopes: audience.teamProductScopes,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,

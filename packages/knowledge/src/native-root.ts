@@ -4,7 +4,8 @@ import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 
 import { canWriteSpace, type SpaceViewer } from './access.js'
 import { ensureMyDocsSpace, ensureProjectDocumentsSpace } from './provisioning.js'
-import type { KnowledgeProvider, KnowledgeSpaceRecord } from './types.js'
+import type { KnowledgeSpaceRecord } from './types.js'
+import type { KnowledgeProvider } from './provider-contract.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
 
 /**

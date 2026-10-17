@@ -3,13 +3,10 @@ import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
-  isOpenMentionChannel,
   followReplyThread,
-  mergeMentionCandidates,
   notificationPreview,
-  resolveMessageMentions,
 } from '@nessie/runtime'
-import { channelRoomTeamId, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -17,7 +14,6 @@ import {
 } from '@nessie/schemas'
 import {
   enqueueTicketWorkThreadMessage,
-  listLiveTeamPeopleWithNames,
   nameConversationFromMessage,
   type ConversationTitleOrigin,
 } from '@nessie/team-admin'
@@ -40,6 +36,7 @@ import { linkMessageAttachments } from './message-attachment-link.js'
 import { enqueueMessageAgentWake } from './message-agent-wake.js'
 import { claimSentMessageEmbedding } from './message-embedding.js'
 import { recordThoughtSteerChatSend } from './run-steering-inputs.js'
+import { resolveHumanMessageMentions } from './message-mention-candidates.js'
 export { messageEmbeddingForSender } from './message-embedding.js'
 export type { MessageEmbeddingRequest } from './message-embedding.js'
 export type { CreateThreadMessageResult } from './message-create-contract.js'
@@ -173,27 +170,11 @@ export const createThreadMessage = async (
   // when the channel is open. A non-member of a private or protected channel is
   // never a candidate, so a send that did not invite them writes no alert, no
   // follow and no mention push for them.
-  const liveTeamPeople = input.content.includes('@') && thread.channel.teamId
-    ? await listLiveTeamPeopleWithNames(prisma, {
-      organizationId: thread.channel.organizationId,
-      teamId: channelRoomTeamId(thread.channel),
-      userId: input.userId,
-      uoaIdentity: input.actorContext?.actionContext.uoaIdentity,
-    })
-    : []
-  const livePeopleById = new Map(liveTeamPeople.map((person) => [person.userId, person]))
-  const channelMentionCandidates = thread.channel.members.flatMap((member) => {
-    const livePerson = livePeopleById.get(member.user.id)
-    return livePerson ? [livePerson] : []
-  })
-  const openMentionCandidates = isOpenMentionChannel(thread.channel)
-    ? liveTeamPeople
-    : []
-  const mentions = resolveMessageMentions(input.content, {
-    members: mergeMentionCandidates(
-      channelMentionCandidates,
-      openMentionCandidates,
-    ),
+  const mentions = await resolveHumanMessageMentions(prisma, {
+    actorUserId: input.userId,
+    channel: thread.channel,
+    content: input.content,
+    uoaIdentity: input.actorContext?.actionContext.uoaIdentity,
   })
 
   const mergedMentions = {

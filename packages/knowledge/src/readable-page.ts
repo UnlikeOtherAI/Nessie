@@ -1,7 +1,8 @@
 import type { DisclosureViewer } from '@nessie/runtime'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 import { publishedPageProjection } from './published-page-projection.js'
-import type { KnowledgePageRecord, KnowledgePageVersionRecord, KnowledgeProvider } from './types.js'
+import type { KnowledgePageRecord, KnowledgePageVersionRecord } from './types.js'
+import type { KnowledgeProvider } from './provider-contract.js'
 
 type VersionDisclosure = Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
 

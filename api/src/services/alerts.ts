@@ -12,6 +12,7 @@ import {
   resolvePageLimit,
   type PaginationDirection,
   type PaginationMeta,
+  type UoaSessionIdentity,
   ClientsAttentionSummarySchema,
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
@@ -159,10 +160,11 @@ const budgetScopeNamesFor = async (
   prisma: PrismaClient,
   organizationId: string,
   alerts: readonly AlertWithRelations[],
+  uoaIdentity?: UoaSessionIdentity,
 ): Promise<BudgetScopeNames> => {
   const scopes = alerts.flatMap((alert) => (alert.budgetAlert ? [alert.budgetAlert] : []))
   if (scopes.length === 0) return new Map()
-  const named = await withBudgetScopeNames(prisma, organizationId, scopes)
+  const named = await withBudgetScopeNames(prisma, organizationId, scopes, { uoaIdentity })
   return new Map(named.map((scope) => [budgetScopeKey(scope), scope.scopeName]))
 }
 
@@ -256,6 +258,7 @@ export const listUserAlerts = async (
     teamId: string
     currentAuthority?: UserAlertCurrentAuthority
     teamProductScopes?: readonly UserAlertTeamProductScope[]
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
@@ -305,7 +308,7 @@ export const listUserAlerts = async (
     total,
   })
 
-  const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
+  const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data, input.uoaIdentity)
   const names = await input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
   return {
     data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),

@@ -5,11 +5,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { sharedAgentDmKey } from '@nessie/schemas'
 
-import {
-  listThreadMessages,
-  mapMessageRecordWithAttachments,
-  messageInclude,
-} from '../src/services/message-read-model.js'
+import { mapMessageRecordWithAttachments, messageInclude } from '../src/services/message-read-model.js'
+import { listThreadMessages } from '../src/services/message-thread-feed.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
