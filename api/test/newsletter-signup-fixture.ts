@@ -27,7 +27,7 @@ import { commsAdminBaseUrl } from '../src/routes/comms/oauth-config.js'
 import { registerNewsletterPublicRoutes } from '../src/routes/newsletter-public.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { CustomerProviderError, type CustomerProvider } from '../src/services/comms/customer-provider.js'
-import { issuePublicFormChallenge } from '../src/services/comms/newsletter/form-challenge.js'
+import { issuePublicFormChallenge } from '../src/services/comms/public-forms/challenge.js'
 import { createRateLimiter, type RateLimitRule } from '../src/services/rate-limit.js'
 import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'
 
