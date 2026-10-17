@@ -254,9 +254,15 @@ export const createDeepCrmCustomerProvider = (input: {
       const value = email ?? phone
       // A mapping the team never set is not an error: there is nothing to match.
       if (!attribute || !value) return []
+      // DeepCRM compares an entire multi-value attribute for `eq`. A single
+      // email or phone must instead use `contains`, which matches one item.
+      const shape = (await attributeShapes(input.call, input.objectType)).get(attribute)
+      if (!shape) {
+        throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM no longer has the mapped identity attribute.')
+      }
       const payload = toolPayload(await input.call('crm_records_query', {
         object_type: input.objectType,
-        filter: { attribute, op: 'eq', value },
+        filter: { attribute, op: shape.isMulti ? 'contains' : 'eq', value },
         limit: FIND_BY_IDENTITY_LIMIT,
       }))
       const results = summaries(payload.records)

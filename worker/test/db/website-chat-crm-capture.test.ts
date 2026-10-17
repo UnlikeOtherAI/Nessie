@@ -88,9 +88,9 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     assert.deepEqual(outcome, { outcome: 'captured', recordId: 'rec-created', created: true, link: 'linked' })
 
     assert.deepEqual(deepCrm.calls.map((call) => call.tool),
-      ['crm_records_query', 'crm_schema_get', 'crm_record_create', 'crm_activity_log', 'crm_note_add'])
+      ['crm_schema_get', 'crm_records_query', 'crm_schema_get', 'crm_record_create', 'crm_activity_log', 'crm_note_add'])
     assert.deepEqual(deepCrm.callsTo('crm_records_query')[0], {
-      object_type: 'person', filter: { attribute: 'emails', op: 'eq', value: seed.email }, limit: 10,
+      object_type: 'person', filter: { attribute: 'emails', op: 'contains', value: seed.email }, limit: 10,
     })
     assert.deepEqual(deepCrm.callsTo('crm_record_create')[0], {
       object_type: 'person',
@@ -137,7 +137,7 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
 
     const again = await captureWebsiteChatVisitor(deps, payloadOf(seed))
     assert.deepEqual(again, { outcome: 'skipped', reason: 'already_captured' })
-    assert.equal(deepCrm.calls.length, 5, 'a second delivery calls nothing')
+    assert.equal(deepCrm.calls.length, 6, 'a second delivery calls nothing')
     assert.equal(await seed.prisma.commsContactRecordLink.count({ where: { contactId: seed.contactId } }), 1)
   })
 })
@@ -147,7 +147,7 @@ runDatabaseTest('a person DeepCRM already holds under the email is reused, and a
     const deepCrm = fakeDeepCrm({ existing: { id: 'rec-existing', email: seed.email, name: 'Zdeňka N.' } })
     const outcome = await captureWebsiteChatVisitor(depsFor(seed, { deepCrm }), payloadOf(seed))
     assert.deepEqual(outcome, { outcome: 'captured', recordId: 'rec-existing', created: false, link: 'linked' })
-    assert.deepEqual(deepCrm.calls.map((call) => call.tool), ['crm_records_query', 'crm_activity_log'],
+    assert.deepEqual(deepCrm.calls.map((call) => call.tool), ['crm_schema_get', 'crm_records_query', 'crm_activity_log'],
       'nothing is created, and no note is written without accepted terms')
     assert.equal((await seed.prisma.commsContactRecordLink.findFirstOrThrow({
       where: { contactId: seed.contactId },
@@ -231,7 +231,8 @@ runDatabaseTest('a DeepCRM policy refusal is recorded and not retried', async ()
     const deepCrm = fakeDeepCrm({ refuse: { tool: 'crm_record_create', code: 'POLICY_DENIED' } })
     const outcome = await captureWebsiteChatVisitor(depsFor(seed, { deepCrm }), payloadOf(seed))
     assert.deepEqual(outcome, { outcome: 'refused', reason: 'crm_refused', code: 'POLICY_DENIED' })
-    assert.deepEqual(deepCrm.calls.map((call) => call.tool), ['crm_records_query', 'crm_schema_get', 'crm_record_create'])
+    assert.deepEqual(deepCrm.calls.map((call) => call.tool),
+      ['crm_schema_get', 'crm_records_query', 'crm_schema_get', 'crm_record_create'])
     assert.equal(await capturedAt(seed), null)
     assert.equal(await seed.prisma.commsContactRecordLink.count({ where: { contactId: seed.contactId } }), 0)
     const line = logged.at(-1)!.line

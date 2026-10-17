@@ -302,6 +302,10 @@ const deepCrmAnswering = (answer: (tool: string, args: Record<string, unknown>) 
     ...(phone ? { phoneAttribute: 'phones' } : {}),
     call: async (tool, args) => {
       calls.push({ tool, args })
+      if (tool === 'crm_schema_get') return ok({ attributes: [
+        { slug: 'emails', type: 'email', is_multi: true },
+        { slug: 'phones', type: 'phone', is_multi: false },
+      ] })
       return answer(tool, args)
     },
   })
@@ -322,8 +326,13 @@ test('DeepCRM finds by its mapped attributes and skips phone evidence without a 
   const found = await provider.findByIdentity({ phone: '+420777123456' })
   assert.deepEqual(found.map((row) => [row.key.recordId, row.emails, row.phones]),
     [['rec-1', ['jana@example.cz'], ['+420777123456']]])
-  assert.deepEqual(calls[0], { tool: 'crm_records_query', args: {
+  assert.deepEqual(calls[0], { tool: 'crm_schema_get', args: { object_type: 'person' } })
+  assert.deepEqual(calls[1], { tool: 'crm_records_query', args: {
     object_type: 'person', filter: { attribute: 'phones', op: 'eq', value: '+420777123456' }, limit: 10,
+  } })
+  assert.equal((await provider.findByIdentity({ email: 'jana@example.cz' }))[0]?.key.recordId, 'rec-1')
+  assert.deepEqual(calls[3], { tool: 'crm_records_query', args: {
+    object_type: 'person', filter: { attribute: 'emails', op: 'contains', value: 'jana@example.cz' }, limit: 10,
   } })
   const unmapped = deepCrmAnswering(() => ok({ records: [record] }), false)
   assert.deepEqual(await unmapped.provider.findByIdentity({ phone: '+420777123456' }), [])
