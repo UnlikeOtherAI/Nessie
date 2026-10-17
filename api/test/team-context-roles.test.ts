@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import type { ExternalAuthTeam } from '../src/services/identity-display.js'
 import { resolveUoaTeamContext } from '../src/services/team-context.js'
 import { identityFor, makeFake, team } from './support/team-context-fixture.js'
 import { projectUoaRoles } from '../src/services/uoa-roles.js'
@@ -174,7 +175,7 @@ test('the last-owner floor survives only for a null-externalOrgId (legacy shared
   assert.equal(state.orgMembers.find((m) => m.userId === userId)?.role, 'owner')
 })
 
-test('a login with no UOA claims leaves an existing role untouched', async () => {
+test('a non-UOA login cannot enter an existing UOA principal or change its role', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId, withDefaultTeam: true })
 
@@ -183,12 +184,10 @@ test('a login with no UOA claims leaves an existing role untouched', async () =>
     identityFor('a@x.com', { ...team('ws-eng', 'admin'), orgRole: 'admin' }, 'uoa-sub-1'),
   )
   assert.ok(first)
-  // A generic (non-UOA) OIDC login: no team claim at all. It scopes to
-  // the legacy shared org and projects nothing — the UOA org's rows stay put.
-  const again = await resolveUoaTeamContext(client, identityFor('a@x.com', undefined))
-
-  assert.ok(again)
-  assert.equal(again!.organizationId, orgId)
+  await assert.rejects(
+    resolveUoaTeamContext(client, identityFor('a@x.com', undefined)),
+    { name: 'UoaSubjectConflictError' },
+  )
   assert.equal(
     state.orgMembers.find(
       (m) => m.userId === first!.userId && m.organizationId === first!.organizationId,
