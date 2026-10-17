@@ -13,6 +13,7 @@ import {
 } from '@nessie/schemas'
 
 import { NewsletterError } from './newsletter-errors.js'
+import { publicFormHoneypotFilled } from './public-form-challenges.js'
 
 /**
  * What a signup form may ask and what a submit must say
@@ -100,7 +101,7 @@ export const newsletterSignupStarterFields = (
 
 /** A filled honeypot: no person sees the field, so whatever filled it is not a person. */
 export const newsletterSignupIsBot = (formId: string, input: Readonly<Record<string, string>>): boolean =>
-  (input[newsletterSignupHoneypotName(formId)] ?? '').trim() !== ''
+  publicFormHoneypotFilled(input[newsletterSignupHoneypotName(formId)])
 
 /** Which of the fixed refusals a submit earned, and the field it is about. */
 export type NewsletterSubscribeRefusal = { field: string; refusal: 'email' | 'required' }

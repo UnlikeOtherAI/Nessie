@@ -1,7 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
-  NewsletterChallengeProviderSchema,
   NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
   NewsletterSignupConfirmationJobSchema,
   type NewsletterSignupConfirmationJob,
@@ -20,6 +19,7 @@ import {
 } from './newsletter-signup-forms.js'
 import { enqueueNewsletterConsentWrite } from './newsletter-consent.js'
 import { NEWSLETTER_ALL_LISTS } from './newsletter-suppression.js'
+import { publicFormManagedChallenge, type PublicFormManagedChallenge } from './public-form-challenges.js'
 
 /**
  * What a signup form does for people with no session
@@ -61,13 +61,8 @@ export type NewsletterSignupPublicForm = Prisma.NewsletterSignupFormGetPayload<{
  */
 export const newsletterSignupFormManagedChallenge = (
   row: NewsletterSignupPublicForm,
-): { provider: 'hcaptcha' | 'turnstile'; secretRef: string; siteKey: string } | null => {
-  const settings = row.team.newsletterSettings
-  const provider = NewsletterChallengeProviderSchema.safeParse(settings?.challengeProvider)
-  return row.challenge && provider.success && settings?.challengeSiteKey && settings.challengeSecretRef
-    ? { provider: provider.data, secretRef: settings.challengeSecretRef, siteKey: settings.challengeSiteKey }
-    : null
-}
+): PublicFormManagedChallenge | null =>
+  publicFormManagedChallenge(row.challenge, row.team.newsletterSettings)
 
 /** The form by its id alone, as a public address names it; null when it is not there. */
 export const loadNewsletterSignupPublicForm = (
