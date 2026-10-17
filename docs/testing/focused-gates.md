@@ -14,6 +14,15 @@ browser suites these entries name are catalogued in
 
 ## Interface loading
 
+Run `eval:interface-realtime-resources --filter=@nessie/api --concurrency=1`
+through Turbo with the private dedicated DB07 URL and fixture encryption ring
+exported, followed by `-- --evidence` and an absolute durable directory.
+The opt-in task first typechecks its evaluators against normal built declarations,
+then measures actual delivery, canonical controlled UOA reads, Postgres work,
+queue retirement and current-call resources in ten isolated processes.
+It does not run in CI. See [resource evaluation](realtime-resource-evaluation.md)
+for authority, heap and descriptive-timing limits and the separate SQL selector.
+
 Run `test:interface-performance` through Turbo with filters for the changed
 packages and `DATABASE_URL` exported. It covers render-free measurement and
 domain contract regressions, with normal dependency builds and no cached DB

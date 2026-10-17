@@ -109,13 +109,22 @@ test('a pushed column browser column owns Back through its stage, registered onc
 // Triggers and Tools both left the column browser: each is its own route now
 // (`/admin/automations/triggers/:triggerId`, `/admin/advanced/tools/:toolId`), so their Back is
 // the surface registry's rather than a column's. Workflows is the one stateful
-// column browser left, and it owns four.
+// column browser left. Two detail owners are inline; two are extracted columns.
 test('every stateful column-browser detail column owns exactly one Back action', () => {
   const workflows = readSource('../src/pages/WorkflowsPage.tsx')
   // Template, installation, its run, and the cold-linked failed-run detail
   // each own one Back; the failed-runs list extracted to its own file (06-F7)
   // owns its own return doorway.
-  assert.equal((workflows.match(/^        showBack$/gm) ?? []).length, 4, workflows)
+  assert.equal((workflows.match(/^\s*showBack\s*$/gm) ?? []).length, 2, workflows)
+  for (const name of ['WorkflowTemplateColumn', 'WorkflowInstallationColumn']) {
+    const column = readSource(`../src/components/features/workflows/${name}.tsx`)
+    assert.equal((column.match(/<ColumnBrowserColumn\b/g) ?? []).length, 1, name)
+    assert.match(column, /<ColumnBrowserColumn\s+showBack\s+onBack=\{onBack\}/, name)
+  }
+  assert.match(workflows,
+    /<WorkflowTemplateColumn\b[\s\S]*?onBack=\{\(\) => updateParams\(\{ template: null \}\)\}/)
+  assert.match(workflows,
+    /<WorkflowInstallationColumn\b[\s\S]*?onBack=\{\(\) => updateParams\(\{ installation: null, run: null \}\)\}/)
   assert.match(
     workflows,
     new RegExp(

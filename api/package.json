@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "eval:interface-realtime-resources": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.realtime-resources.json && node --expose-gc --import tsx scripts/measure-realtime-resources.ts",
     "test:realtime-gate-concurrency": "node --test --test-concurrency=1 --import tsx test/realtime-entitlement-concurrency.test.ts",
     "test:realtime-performance": "node --test --test-concurrency=1 --import tsx test/current-incoming-calls.test.ts test/current-call-replay.test.ts test/realtime-replay-authorization.test.ts test/realtime-listen-recovery.test.ts test/realtime-delivery-revocation.test.ts test/realtime-subscription-authz.test.ts test/realtime-ref-envelope-compat.test.ts test/realtime-watermark-duplicate.test.ts test/realtime-ws-publish-once.test.ts test/user-event-stream.test.ts test/realtime-selected-team-delivery.test.ts test/executor-status-delivery.test.ts test/thread-stream-route.test.ts test/realtime-entitlement-concurrency.test.ts",
     "test:incremental-message-reads": "node --test --test-concurrency=1 --import tsx test/thread-message-incremental-read.test.ts test/reply-threads.test.ts test/message-read-disclosure.test.ts",
