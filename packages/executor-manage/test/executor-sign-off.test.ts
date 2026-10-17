@@ -42,11 +42,12 @@ dbTest('a computer that removes its team signs off with its own key and reads as
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const selectedTeamId = randomUUID()
   const secret = randomUUID()
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const authority: PairingClaimAuthority = {
-    userId, projectIds: [], options: {
+    organizationId, selectedTeamId, userId, authorizationRead: null, projectIds: [], options: {
       organization: { id: organizationId, name: 'Sign-off organisation' }, teams: [], scopes: ['private'],
     },
   }
@@ -55,6 +56,9 @@ dbTest('a computer that removes its team signs off with its own key and reads as
     await prisma.organization.create({ data: { id: organizationId, name: 'Sign-off test' } })
     await prisma.user.create({ data: { id: userId, displayName: 'Sign-off tester', email: `${userId}@example.test` } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Sign-off team anchor' } })
+    await prisma.team.create({ data: { id: selectedTeamId, projectId: anchor.id, name: 'Selected team' } })
+    await prisma.teamMember.create({ data: { teamId: selectedTeamId, userId, role: 'member' } })
     const started = await startExecutorCodePairing(prisma, secret, computer.input, audit)
     const { executorId } = await claimExecutorCodePairing(prisma, secret, ExecutorPairingClaimRequestSchema.parse({
       code: started.code, fingerprint: started.fingerprint, label: 'Laptop',

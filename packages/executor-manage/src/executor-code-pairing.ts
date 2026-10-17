@@ -1,9 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import {
   ExecutorPairingStartRequestSchema, ExecutorSignedDescriptorSchema,
   type ExecutorPairingStartRequest, type ExecutorPairingStartResponse,
   type ExecutorPairingPreview, type ExecutorPairingClaimRequest,
-  type ExecutorPairingClaimResponse, type ExecutorPairingOptions,
+  type ExecutorPairingClaimResponse, type ExecutorPairingOptions, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { canonicalExecutorJson } from './executor-canonical-json.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
@@ -13,6 +14,7 @@ import {
   type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
+import { executorHasLiveTeamEntitlement, type ExecutorAuthorizationRead } from './executor-access.js'
 
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
   action: 'executor.pairing.claimed' | 'executor.pairing.confirmed' | 'executor.pairing.rejected'
@@ -109,7 +111,13 @@ export const previewExecutorCodePairing = async (
 }
 
 export type PairingClaimAuthority = {
-  userId: string; options: ExecutorPairingOptions; projectIds: string[]
+  organizationId: string
+  selectedTeamId: string
+  userId: string
+  uoaIdentity?: UoaSessionIdentity
+  authorizationRead: ExecutorAuthorizationRead
+  options: ExecutorPairingOptions
+  projectIds: string[]
 }
 
 /**
@@ -124,8 +132,11 @@ export const claimExecutorCodePairing = async (
   prisma: PrismaClient, secret: string, input: ExecutorPairingClaimRequest,
   authority: PairingClaimAuthority, audit: PairingAudit, now = new Date(),
 ): Promise<ExecutorPairingClaimResponse> => {
+  if (authority.options.organization.id !== authority.organizationId || !authority.selectedTeamId) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Choose a team you may access.')
+  }
   if (
-    input.scope.organizationId !== authority.options.organization.id
+    input.scope.organizationId !== authority.organizationId
     || !authority.options.scopes.includes(input.scope.kind)
     || (input.scope.kind === 'project' && !authority.projectIds.includes(input.scope.projectId))
     || (input.scope.kind === 'project' && !authority.options.teams.some((team) =>
@@ -145,6 +156,21 @@ export const claimExecutorCodePairing = async (
       where: { id: reference.id }, include: { executor: true },
     })
     if (!pairing || pairing.expiresAt <= now || pairing.rejectedAt) pairingUnavailable()
+    let hasSelectedTeamAuthority: boolean
+    try {
+      hasSelectedTeamAuthority = await executorHasLiveTeamEntitlement(tx, {
+        organizationId: authority.organizationId,
+        teamId: authority.selectedTeamId,
+        userId: authority.userId,
+        ...(authority.uoaIdentity ? { uoaIdentity: authority.uoaIdentity } : {}),
+      }, authority.authorizationRead)
+    } catch (error) {
+      if (error instanceof PreparedUoaReadExpired) throw new UoaEntitlementAuthorizationError('unavailable')
+      throw error
+    }
+    if (!hasSelectedTeamAuthority) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Your selected team access has changed.')
+    }
     if (pairing.fingerprint !== input.fingerprint) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.FINGERPRINT_NOT_CONFIRMED, 'Confirm this machine’s fingerprint.')
     }
