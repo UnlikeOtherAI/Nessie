@@ -159,6 +159,14 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     const teamSpaceId = (teamSpace.json() as { data: { id: string } }).data.id
     assert.equal((await seeded.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: teamSpaceId } })).teamId,
       seeded.teamId)
+    await seeded.prisma.knowledgeSpace.update({ where: { id: teamSpaceId }, data: { teamId: null } })
+    const repairTeamSpace = await requestAs('owner', {
+      method: 'PATCH', url: `/api/knowledge-base/spaces/${teamSpaceId}`,
+      payload: { visibility: 'team' },
+    })
+    assert.equal(repairTeamSpace.statusCode, 200)
+    assert.equal((await seeded.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: teamSpaceId } })).teamId,
+      seeded.teamId)
 
     const createParent = await requestAs('owner', {
       method: 'POST',
