@@ -14,12 +14,12 @@
     "crmSettings": "Záznamy zákazníků",
     "dashboard": "Přehled",
     "contacts": "Kontakty",
+    "people": "Lidé",
+    "unlinked": "Zatím nejsou v CRM",
     "teams": "Týmy",
     "accounts": "Účty",
-    "contactsAll": "Všechny",
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
-    "crmRecords": "Záznamy",
     "businessesAll": "Všechny",
     "lists": "Seznamy",
     "signupForms": "Přihlašovací formuláře"
@@ -105,7 +105,11 @@
       "mailboxConnect": "Přidat e-mailovou adresu",
       "sms": "SMS",
       "smsDescription": "SMS na mobilní číslo, ze kterého váš tým odesílá.",
-      "smsAction": "Telefonní čísla"
+      "smsAction": "Telefonní čísla",
+      "web": "Webový chat",
+      "webDescription": "Chatová bublina na vašem vlastním webu. Návštěvníci vám sem píší; vy odpovídáte ze Schránky, nebo to necháte na agentovi.",
+      "webAction": "Přidat webový chat",
+      "webAdminOnly": "Kanály přidává administrátor."
     },
     "channelState": {
       "connected": "Připojeno",
@@ -165,6 +169,9 @@
     "monitorHelp": "Nessie čte sdílenou schránku s přístupem této osoby. Vyberte někoho, kdo v týmu zůstává.",
     "accessHelp": "Odpovídající čtou a odpovídají. Správci navíc mění, kdo má přístup a jak je kanál nastavený.",
     "choosePerson": "Vyberte osobu",
+    "webNoSite": "Zatím žádný web",
+    "webWaiting": "Čeká na kód na vašem webu",
+    "webLive": "Živě",
     "websites": {
       "title": "Weby",
       "seen": "Přihlašovací formulář · naposledy {{when}}"
@@ -225,7 +232,8 @@
     "unread": "{{count}} nepřečtených zpráv",
     "stageTitle": "Fáze životního cyklu: {{stage}}",
     "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Konverzace se nepodařilo obnovit. Zobrazuje se naposledy načtený seznam."
   },
   "crmSuggestions": {
     "found": "Nalezeno v této zprávě",
@@ -276,6 +284,7 @@
     "added": "{{name}} · přidáno",
     "notConfirmed": "{{name}} · přidání se nepodařilo ověřit",
     "openRecords": "Otevřít záznamy",
+    "findPerson": "Najít mezi lidmi",
     "nameLabel": "Jméno",
     "targetLoading": "Načítání záznamů…",
     "targetFailed": "Záznamy se nepodařilo načíst.",
@@ -381,14 +390,14 @@
     "openCount_few": "{{count}} otevřené konverzace",
     "openCount_other": "{{count}} otevřených konverzací",
     "openCount": "{{count}} otevřených konverzací",
-    "contactCount_one": "{{count}} kontakt",
-    "contactCount_few": "{{count}} kontakty",
-    "contactCount_other": "{{count}} kontaktů",
-    "contactCount": "{{count}} kontaktů",
     "suggestionCount_one": "{{count}} otevřený návrh sloučení",
     "suggestionCount_few": "{{count}} otevřené návrhy sloučení",
     "suggestionCount_other": "{{count}} otevřených návrhů sloučení",
     "suggestionCount": "{{count}} otevřených návrhů sloučení",
+    "unlinkedCount_one": "{{count}} kontakt zatím není v CRM",
+    "unlinkedCount_few": "{{count}} kontakty zatím nejsou v CRM",
+    "unlinkedCount_other": "{{count}} kontaktů zatím není v CRM",
+    "unlinkedCount": "{{count}} kontaktů zatím není v CRM",
     "stageCount_one": "{{count}} zákazník v této fázi",
     "stageCount_few": "{{count}} zákazníci v této fázi",
     "stageCount_other": "{{count}} zákazníků v této fázi",
@@ -400,8 +409,8 @@
     "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
     "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
     "reorderCancelled": "Přesun schránky {{label}} zrušen.",
-    "expandRecords": "Rozbalit záznamy",
-    "collapseRecords": "Sbalit záznamy",
+    "expandPeople": "Zobrazit fáze životního cyklu",
+    "collapsePeople": "Skrýt fáze životního cyklu",
     "addContacts": "Přidat kontakty",
     "newList": "Nový seznam",
     "contactsMenu": "Přidat do Kontaktů",
@@ -446,7 +455,9 @@
       "unavailable": "Fáze životního cyklu teď nejsou z {{provider}} dostupné",
       "retry": "Zkusit znovu",
       "loading": "Načítám fáze životního cyklu…",
-      "error": "Fáze životního cyklu se nepodařilo načíst."
+      "error": "Fáze životního cyklu se nepodařilo načíst.",
+      "refreshFailed": "Fáze se nepodařilo obnovit.",
+      "denied": "K těmto fázím nemáte přístup."
     },
     "inbox": {
       "title": "Doručené",
@@ -510,9 +521,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Zákazník z Facebooku",
-      "instagram": "Zákazník z Instagramu"
+      "instagram": "Zákazník z Instagramu",
+      "web": "Návštěvník webu"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Webový chat"
   },
   "sort": {
     "label": "Řazení konverzací",
@@ -733,7 +746,9 @@
         "add": "Přidat kanál",
         "askAdmin": "Kanály přidává administrátor. Požádejte svého, aby jeden připojil.",
         "mailboxFirst": "Pro e-mail nejdřív připojte sdílenou schránku v",
-        "companyConnections": "Firemní připojení"
+        "companyConnections": "Firemní připojení",
+        "webWaiting": "{{label}} čeká na svůj kód na vašem webu.",
+        "webFinish": "Dokončit nastavení"
       },
       "answer": {
         "title": "Rozhodněte, kdo odpovídá",
@@ -787,12 +802,12 @@
           "meaning": "konverzace, které si ještě nikdo nevzal."
         },
         "contact": {
-          "term": "Kontakt",
-          "meaning": "člověk, který napsal na kanál, nebo někdo, koho jste přidali."
+          "term": "Lidé",
+          "meaning": "všichni ve vašem CRM, s e-maily a čísly, ze kterých píšou."
         },
         "records": {
-          "term": "Záznamy",
-          "meaning": "kontakty vedené ve vašem CRM, ať už napsali, nebo ne."
+          "term": "Zatím nejsou v CRM",
+          "meaning": "někdo, kdo napsal na kanál, ale ve vašem CRM zatím nemá osobu."
         },
         "business": {
           "term": "Firma",
@@ -804,7 +819,7 @@
         },
         "lifecycle": {
           "term": "Obchodní cyklus",
-          "meaning": "fáze, ve které kontakt je, od zájemce po klienta, tak jak ji pojmenovává vaše CRM."
+          "meaning": "fáze, ve které člověk je, od zájemce po klienta, tak jak ji pojmenovává vaše CRM."
         },
         "mergeSuggestions": {
           "term": "Návrhy sloučení",

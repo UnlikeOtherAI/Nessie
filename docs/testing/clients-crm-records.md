@@ -12,12 +12,18 @@ cover native structures, relationships, typed fields and recoverable setup.
 
 `pnpm --filter @nessie/admin test:e2e:crm-records` starts the hot-reload admin
 on the worktree's resolved ports, then walks the real router/components with
-intercepted HTTP responses for HubSpot and DeepCRM at 1440 and 390 pixels.
-It covers business creation and changed-key edits, custom definitions and
-values for both kinds, field archive/confirmation, permission refusals,
-same-ID object separation, redaction, legacy-link ambiguity and discovery
-failure/retry. Screenshots use `CRM_SHOTS_DIR`, or the user-state testing
-directory outside the checkout; Chromium runs headless.
+intercepted HTTP responses for HubSpot and DeepCRM at 1280 and 390 pixels.
+It covers business creation and record fields saved as they change: a
+changed-key PATCH on Enter and on leaving a field, the versions read again
+between writes (the fixture refuses a stale record or authority version), a
+change made elsewhere reloading the record with "Updated by someone else just
+now", a DeepCRM confirmation declined and confirmed, a required field held
+with its rule and nothing sent, and a refused long text kept for Retry. It
+also covers custom definitions and values for both kinds, field
+archive/confirmation, permission refusals, same-ID object separation,
+redaction, legacy-link ambiguity and discovery failure/retry. Screenshots
+use `CRM_SHOTS_DIR`, or the user-state testing directory outside the
+checkout; Chromium runs headless.
 An admitted create whose response cannot be confirmed sends one request and
 asks the person to check the CRM before another attempt.
 
@@ -28,13 +34,14 @@ migrated `DATABASE_URL`. The route fixture supplies the admitted human ID and
 UOA subject directly; it stores no human profile or membership copy.
 
 `pnpm --filter @nessie/admin test:e2e:crm-profiles` walks HubSpot and DeepCRM
-at 1440, 820 and 390 pixels. It creates two venues belonging to one business,
-overnight opening hours and a dated closure, concurrent and historical
-affiliations, precise turnover observations and a selected current turnover,
-social profiles, and a custom native record type with an editable field.
-It checks lossless structured values, parent-specific creation drafts,
-relationship replacement recovery after reload, native confirmation, and
-identity changes. Every feature screenshot asserts no horizontal overflow.
+at 1280, 820 and 390 pixels (`CRM_PROFILE_WIDTHS=1280,390` walks only
+those). It creates two venues belonging to one business, overnight opening
+hours and a dated closure, concurrent and historical affiliations, precise
+turnover observations and a selected current turnover, social profiles, and a
+custom native record type with an editable field. It checks lossless
+structured values saved as the composite field is left, parent-specific
+creation drafts, relationship replacement recovery after reload, native
+confirmation, and identity changes. Every feature screenshot asserts no horizontal overflow.
 `CRM_PROFILE_SHOTS_DIR` overrides the user-state screenshot directory.
 
 The same suite exercises reviewed model mappings and setup continuation at
@@ -49,6 +56,30 @@ live HubSpot or DeepCRM account.
 uppercase toggle-only sections with chevrons, and the Contacts plus opening
 the shared creation dialog for the current team. `test:e2e:comms` covers the
 full existing Clients workflow, including import recovery in seven locales.
+
+`pnpm --filter @nessie/admin test:e2e:clients-loading` exercises the actual
+Clients menu, Inbox, Contacts and conversation reader at 1280 and 390 pixels.
+It holds definition reads to inspect the shared loading state, then holds counts
+while asserting stage links work, reloads a collapsed Lifecycle branch and
+reopens it, holds a background Inbox refresh while checking existing rows, and
+verifies collapsed parents do not fetch their expanded children. It retains
+rows during transient Inbox/Contacts failures and checks accurate refresh copy
+remains visible after scrolling long lists. It tests both HTTP 503 and a
+typed provider-unavailable answer after stage labels were ready, then a 403
+that removes those labels and shows an access note without Retry. Restoring
+access and reloading restores the choices. A separate cold failure retains
+load-failure wording and Retry. `COMMS_SHOTS_DIR` chooses its
+screenshot directory. The HTTP fixture boundary is explicit; it makes no live
+CRM requests. The focused `test:clients-lifecycle` Turbo gate includes provider
+metadata/count contracts, caller-scoped cache/revision/denial checks, and the
+PostgreSQL Inbox and overview route suites. Export `DATABASE_URL` for that gate.
+
+For a repeatable call-count profile, run `node --import tsx
+api/scripts/profile-comms-stage-reads.ts <output.json>` after the focused Turbo
+prerequisites. It compares the previous label operation (`lifecycleSummary`)
+against `lifecycleStages` using the actual HubSpot and DeepCRM adapters, ten
+stages and a synthetic delayed transport. Its timings exclude authentication,
+SQL and actual CRM latency; they are not production latency measurements.
 
 With a dedicated migrated `DATABASE_URL` exported, run the focused API
 prerequisites and suites together:

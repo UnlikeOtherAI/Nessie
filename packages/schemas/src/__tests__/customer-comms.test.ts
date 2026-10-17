@@ -123,8 +123,8 @@ test('an endpoint refuses a provider or connection status outside the vocabulary
   assert.equal(CommsEndpointSchema.safeParse({ ...oldEndpoint, roomChannelId: 'room-1' }).success, false)
 })
 
-test('the provider vocabulary is one enum that names Facebook', () => {
-  assert.deepEqual(CommsEndpointProviderSchema.options, ['email', 'whatsapp', 'instagram', 'facebook', 'sms'])
+test('the provider vocabulary is one enum that names Facebook and the website chat', () => {
+  assert.deepEqual(CommsEndpointProviderSchema.options, ['email', 'whatsapp', 'instagram', 'facebook', 'sms', 'web'])
 })
 
 test('an old-shaped conversation summary reads as one no agent answers', () => {

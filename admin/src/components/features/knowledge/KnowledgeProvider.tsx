@@ -1,3 +1,5 @@
+import { useKnowledgeRouteSelection } from './useKnowledgeRouteSelection'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   createContext,
   useCallback,
@@ -6,7 +8,7 @@ import {
   useMemo,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { reportPushSurface } from '../../../lib/push-surface'
 import {
@@ -176,7 +178,7 @@ export const KnowledgeProvider = ({
   spaceId?: string
 }) => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
   const spacesQuery = useKnowledgeSpaces(projectId, !spaceId)
   const spaceQuery = useKnowledgeSpace(spaceId)
@@ -204,11 +206,7 @@ export const KnowledgeProvider = ({
     spaceSettingsOpen,
   } = navigation
   const selectedSpace = useDisplayedKnowledgeSpace(spaces, selectedSpaceId)
-  const routeSpaceId = /\/spaces\/([^/]+)/.exec(location.pathname)?.[1]
-  useEffect(() => {
-    if (routeSpaceId && selectedSpaceId !== routeSpaceId) navigation.selectSpace(routeSpaceId)
-  }, [navigation, routeSpaceId, selectedSpaceId])
-
+  useKnowledgeRouteSelection(navigation, spaceId)
 
   const pagesQuery = useKnowledgePages(selectedSpaceId)
   // A previous space's pages are useful to the query cache, but cannot be

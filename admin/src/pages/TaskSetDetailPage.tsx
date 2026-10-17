@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../facades/local-inference/keys'
@@ -28,7 +29,7 @@ import {
 export const TaskSetDetailPage = () => {
   const { t } = useTranslation('taskSets')
   const { taskSetId = '' } = useParams<{ taskSetId: string }>()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const cache = useQueryClient()
   const query = useTaskSet(taskSetId)
   const processors = useTaskSetProcessors()

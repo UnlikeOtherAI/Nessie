@@ -5748,12 +5748,14 @@ select.admin-input.admin-input-compact {
    target large enough to activate without overlapping adjacent controls. */
 @media (pointer: coarse) {
   .admin-button,
+  .admin-button.admin-button-compact,
   .admin-dialog-close {
     min-width: 44px;
     min-height: 44px;
   }
 
-  .admin-button {
+  .admin-button,
+  .admin-button.admin-button-compact {
     height: auto;
   }
 }
@@ -6125,6 +6127,48 @@ select.admin-input.admin-input-compact {
 
 .admin-expandable-table__viewport > table[data-layout='fixed'] > :is(thead, tbody, tfoot) > tr > :is(th, td) {
   min-width: 0;
+}
+
+/* `DataTable stackBelowSm`: below `sm` a row is a block of its cells, one
+   under another, each with its column's heading (drawn by the component), and
+   rows are parted by the table's own rule rather than framed again — no box
+   in a box. The headings row stays for assistive technology only. Written
+   here because the row and cell rules above are unlayered and would outrank
+   any utility at the call site. */
+@media (max-width: 639px) {
+  .admin-expandable-table__viewport > table[data-stack='sm'],
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--sep);
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr > td {
+    display: block;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
 }
 
 .admin-table-expand-button {
@@ -8913,6 +8957,19 @@ select.admin-input:disabled {
 
 .settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {
   min-width: min(16rem, 100%);
+}
+
+/* A colour field keeps its own two widths in a row: the 36px swatch and the
+   nine-character hex box beside it, which the row's minimum would otherwise
+   stretch past a phone's width. */
+.settings-row-control .admin-input.admin-input-colour {
+  flex: none;
+  width: 2.25rem;
+  min-width: 2.25rem;
+}
+
+.settings-row-control .admin-input-colour + .admin-input {
+  min-width: 0;
 }
 
 /* A row's controls wrap under its words on a narrow screen rather than

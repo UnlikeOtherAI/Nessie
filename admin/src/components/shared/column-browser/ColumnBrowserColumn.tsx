@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../PageBody'
-import { useNavigate } from 'react-router-dom'
+
 import { pageHeaderRenderProps } from '../screen-bar-actions'
 import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -203,7 +204,7 @@ export const ColumnBrowserColumn = ({
   title,
   scrollKey,
 }: ColumnBrowserColumnProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const scroll = useScrollMemory(scrollKey)
   const { index, reportBack } = useColumnBackContext()
   const stacked = reportBack !== null && index !== null

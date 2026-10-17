@@ -23,6 +23,14 @@ export type SpaceViewerAgentScopes = {
   projectIds: Set<string>
   // Spaces the agent was explicitly granted via KnowledgeSpaceMember.
   memberSpaceIds: Set<string>
+  /**
+   * Folders one tool call may read because the channel it answers on lists
+   * them: a website chat's answer folders on a visitor's wake
+   * (docs/plans/2026-10-16-website-chat/api.md → "The public-run boundary"),
+   * loaded from the live widget record for that call and never stored. Read
+   * only — never a write grant — and still behind the team and restricted gates.
+   */
+  answerSpaceIds?: ReadonlySet<string>
 }
 
 /**
@@ -66,7 +74,7 @@ export type SpaceViewerPrincipal =
   | { actorType: 'agent'; actorId: string }
   | { actorType: 'service'; actorId: string | null }
 
-type SpaceAccessFacts = Pick<
+type SpaceAccessFacts = Partial<Pick<KnowledgeSpaceRecord, 'id'>> & Pick<
   KnowledgeSpaceRecord,
   | 'visibility'
   | 'writeRestricted'
@@ -146,6 +154,7 @@ const canAgentReadSpace = (
   // including the agent's own private space or explicit membership.
   if (space.sensitivityTier === 'restricted') return false
   return agentHasExplicitGrant(space, agent) || agentReachesByVisibility(space, agent)
+    || (space.id !== undefined && agent.answerSpaceIds?.has(space.id) === true)
 }
 
 const canAgentWriteSpace = (
@@ -246,6 +255,9 @@ export const readableKnowledgeSpaceWhere = (
   }
   if (agent.channelIds.size > 0) {
     reach.push({ visibility: 'channel', channelId: { in: Array.from(agent.channelIds) } })
+  }
+  if (agent.answerSpaceIds && agent.answerSpaceIds.size > 0) {
+    reach.push({ id: { in: Array.from(agent.answerSpaceIds) } })
   }
   return {
     organizationId,

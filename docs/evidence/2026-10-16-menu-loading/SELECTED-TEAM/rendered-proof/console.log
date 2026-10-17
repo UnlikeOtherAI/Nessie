@@ -1,0 +1,48 @@
+
+> @nessie/admin@0.0.0 test:e2e:selected-team-recovery C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/selected-team-recovery/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 557 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+  ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+  ➜  Network: http://172.28.0.1:5925/
+[admin] 21:22:06 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:22:06 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:22:45 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:22:45 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:22:53 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:22:53 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:23:14 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:23:14 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:24:06 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:24:06 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:24:15 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 21:24:15 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Selected-team recovery: 14 scenarios passed; C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\docs\evidence\2026-10-16-menu-loading\SELECTED-TEAM\rendered-proof

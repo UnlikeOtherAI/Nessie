@@ -61,6 +61,9 @@ delivery.
 Anything that moves a person between screens, opens an overlay, or handles
 Back goes through the navigation framework — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
+Route composition/action and browser-prerequisite gates run with
+`pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
+redirects use `useRedirect`, as defined in the navigation guide.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
@@ -306,6 +309,8 @@ when one changes, the same turn updates it, not this section.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
 - Follow the architecture guardrails and anti-pattern list in `docs/architecture.md` before creating files, reorganizing code, or reusing logic.
+- For API work, follow [API architecture](docs/standards/api/architecture.md); the [architecture review](docs/reviews/2026-10-16-api-architecture-review.md) tracks deviations and refactoring acceptance criteria.
+- For admin UI work, follow [admin architecture](docs/standards/admin/architecture.md); the [admin review](docs/reviews/2026-10-16-admin-architecture-review.md) tracks verified gaps and refactoring acceptance criteria.
 - Follow the provider system and frontend architecture in `docs/provider-system-and-frontend-architecture.md`.
 - Follow the implementation phases in `docs/implementation-phases.md`.
 - **Agent voice, reactions and the working marker.** Agents answer at
@@ -627,6 +632,13 @@ when one changes, the same turn updates it, not this section.
   is uncertain, and an agent that answers only on a channel it was added to,
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
+  before writing code here.
+- **A website chat is a Clients channel, and the channel decides what a
+  public run may touch.** The bubble a team puts on its own site is one more
+  `web` endpoint designed on a page of its own; a visitor's wake holds only
+  the Clients reply tools and reads only the folders the page names, whatever
+  the agent's own access says, and the key is public while Allowed websites
+  is the lock. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),

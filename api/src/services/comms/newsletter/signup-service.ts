@@ -16,6 +16,7 @@ import {
   createNewsletterSignupForm,
   deleteNewsletterSignup,
   deleteNewsletterSignupForm,
+  importAuthorityNameKeys,
   listNewsletterSignups,
   newsletterSignupEmailProperty,
   newsletterSignupProperties,
@@ -30,7 +31,6 @@ import { ContactActionError } from '../contacts/errors.js'
 import { contactCrmProvider, contactViewer } from '../contacts/record-reader.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { CustomerImportError } from '../customer-import/errors.js'
-import { importAuthorityNameKeys } from '../customer-import/provider.js'
 import { requireCustomerImportAuthority } from '../customer-import/store.js'
 
 /**

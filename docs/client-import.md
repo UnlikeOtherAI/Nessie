@@ -25,9 +25,10 @@ tick, and the list they go into. Nothing is written before **Add** is pressed.
   with a byte-order mark; CSV columns use commas or semicolons. Formulas and
   macros are never run; a formula cell needs a saved result that can be
   verified. **Use a spreadsheet saved in Documents** takes one exact saved
-  version instead of an upload: later edits are not part of it, and a version
-  that carries a private conversation's content is refused before anything
-  reads it.
+  version instead of an upload: a search box and one **Spreadsheet** choice,
+  whose line, once one is chosen, says when it was saved and that later edits
+  are not included. A version that carries a private conversation's content is
+  refused before anything reads it.
 - **LinkedIn.** LinkedIn's own export: `Connections.csv`, or the ZIP it
   arrives in, with the three steps to get it. Where the server has a LinkedIn
   app, **Connect LinkedIn** reads the connections directly; LinkedIn allows
@@ -48,20 +49,30 @@ fields, and every row checked, with nothing pressed. A given name and a
 family name in two columns become one name. Another service is read a page at
 a time while the dialog is open, and says how many people it has read so far.
 
-Where the columns cannot be matched unaided, the dialog shows the importer's
-column step: the literal sample, one destination per column (a CRM field,
-**Ignore**, or **New text property** with a label), **Retry AI suggestions**,
-and **Change worksheet or header**. **Change columns** on the review opens
-the same step at any time before adding.
+Where the columns cannot be matched unaided, the dialog asks **Say what each
+column holds.** in one table, a row per source column: its heading (or
+*Column 4* when it has none), the first value in it, and a select of the CRM's
+fields by label — the name marked *needed* — then **Leave out** and **A new
+detail…**, which asks for the detail's name in the same cell. When the model
+could not read the columns the sentence says so and ends in **Try again**, the
+only retry. **Change worksheet or header row** is a link above the table when
+the file has more than one worksheet or its header row is not the first.
+**Back** returns to the file, or to the people when the step was opened from
+them; **Continue** waits until a column holds the name, and what is still
+missing is said under the table ("Choose the column with the name.", "Email
+is chosen for two columns."). Below `sm` each column is a block of its own,
+one under another; the table never scrolls sideways. **Change** on the review
+opens the same step at any time before adding.
 
 ## Checking the people
 
 The review lists everyone found. Each row is a name and the first few values
 that will be saved. A row that cannot be added (an email that is not one, a
 phone number without a country code, a missing required value) says why and
-has no tick to give. Above the list: how many empty rows were left out, how
-many cannot be added, and which column each field came from and which columns
-are not used. Search narrows the list; **Tick all** and **Untick all** act on
+has no tick to give. Under the intro, one quiet line says how many empty rows
+were left out and how many cannot be added, with **Show them**; a second
+names the fields the columns fill (the headings left out are its tooltip) and
+**Change**. Search narrows the list; **Tick all** and **Untick all** act on
 everyone.
 
 Whether somebody is already a contact is known only when they are added: the

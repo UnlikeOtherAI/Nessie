@@ -21,7 +21,9 @@ type Conversation = CommsConversationDetail['conversation']
  * Meta could not name reads as where they wrote from.
  */
 export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false,
-  suggestionsByMessage, translation }: {
+  suggestionsByMessage, translation, showMeta = true, showAvatar = true }: {
+  showMeta?: boolean
+  showAvatar?: boolean
   readOnly?: boolean
   conversation: Conversation
   messages: CommsMessage[]
@@ -64,7 +66,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
     return (
       <div className="flex justify-center">
         <section aria-label={t('messages.note')} className="comms-note">
-          <div className="comms-note-label">{t('timeline.noteLabel', { author: authorName, time })}</div>
+          {showMeta ? <div className="comms-note-label">{t('timeline.noteLabel', { author: authorName, time })}</div> : null}
           {bubbles}
         </section>
       </div>
@@ -80,7 +82,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
       className={`flex items-end gap-2 ${inbound ? '' : 'flex-row-reverse'}`}
       data-author-kind={first.authorKind ?? undefined}
     >
-      <span className="mb-0.5 shrink-0">
+      <span className="mb-0.5 shrink-0" style={{ visibility: showAvatar ? undefined : 'hidden' }} aria-hidden={!showAvatar}>
         {inbound ? (
           <CustomerIdentityTile name={authorName} pictureUrl={conversation.pictureUrl} seed={customerSeed} size={28} />
         ) : (
@@ -88,14 +90,14 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
         )}
       </span>
       <div className={`flex min-w-0 ${hasSuggestions ? 'max-w-[88%]' : 'max-w-[72%]'} flex-col gap-1 ${inbound ? 'items-start' : 'items-end'}`}>
-        <div className="comms-message-meta">
+        {showMeta ? <div className="comms-message-meta">
           <span className="min-w-0 truncate">{authorName}</span>
           {first.authorKind === 'agent' ? (
             <Pill radius="chip" size="sm" uppercase={false}>{t('messages.agent')}</Pill>
           ) : null}
           <span aria-hidden="true">·</span>
           <time dateTime={first.occurredAt}>{time}</time>
-        </div>
+        </div> : null}
         {bubbles}
       </div>
     </div>

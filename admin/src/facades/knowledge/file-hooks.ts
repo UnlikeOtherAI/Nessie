@@ -4,7 +4,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { knowledgeKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import type { AttachmentRecord } from '../../lib/uploads'
+import { AttachmentRecordSchema, type AttachmentRecord } from '@nessie/schemas'
 import {
   startFileUpload,
   uploadFileWithProgress,
@@ -121,7 +121,7 @@ export const usePageAttachments = (pageId?: string) => {
   return useQuery<AttachmentRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: knowledgeKeys.attachments(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/attachments`),
+    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/attachments`, AttachmentRecordSchema.array()),
     enabled: Boolean(pageId),
   })
 }
@@ -136,6 +136,8 @@ export const useUploadPageAttachment = (pageId?: string) => {
         file,
         token,
         onProgress,
+        undefined,
+        AttachmentRecordSchema,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.attachments(pageId) })

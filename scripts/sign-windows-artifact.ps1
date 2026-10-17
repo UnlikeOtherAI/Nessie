@@ -16,13 +16,20 @@ foreach ($name in @(
 }
 
 $resolvedFile = (Resolve-Path -LiteralPath $FilePath).Path
-$clientToolsRoots = @(
-  (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\ArtifactSigningClientTools'),
-  (Join-Path $env:ProgramFiles 'Microsoft\ArtifactSigningClientTools'),
-  (Join-Path $env:LOCALAPPDATA 'Microsoft\MicrosoftArtifactSigningClientTools'),
-  (Join-Path $env:LOCALAPPDATA 'Microsoft\MicrosoftTrustedSigningClientTools'),
-  (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages')
-) | Where-Object { Test-Path -LiteralPath $_ }
+$clientToolsRoots = if ($env:NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT) {
+  if (-not (Test-Path -LiteralPath $env:NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT -PathType Container)) {
+    throw 'The configured Artifact Signing client directory is unavailable.'
+  }
+  @($env:NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT)
+} else {
+  @(
+    (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\ArtifactSigningClientTools'),
+    (Join-Path $env:ProgramFiles 'Microsoft\ArtifactSigningClientTools'),
+    (Join-Path $env:LOCALAPPDATA 'Microsoft\MicrosoftArtifactSigningClientTools'),
+    (Join-Path $env:LOCALAPPDATA 'Microsoft\MicrosoftTrustedSigningClientTools'),
+    (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages')
+  ) | Where-Object { Test-Path -LiteralPath $_ }
+}
 $dlib = @(
   foreach ($root in $clientToolsRoots) {
     Get-ChildItem -LiteralPath $root -Filter 'Azure.CodeSigning.Dlib.dll' `

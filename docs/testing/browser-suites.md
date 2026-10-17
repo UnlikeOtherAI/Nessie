@@ -51,6 +51,15 @@ They run locally on request, never in GitHub Actions; the rules are in
   real Admin with an isolated HTTP mock, never a standalone product template.
   Activation, artifacts and documented Twilio boundaries are in the
   [provider contract](clients-sms-provider-contract.md#running-the-review).
+- **Website chat in Clients browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:website-chat` manually. It walks the
+  Channels list with a website chat, the Add channel card and its form, and the
+  widget's page in every state — first time, live, a refused origin, automatic
+  replies paused, no folders, removed — with the real widget in its preview, the
+  help rail and the phone's preview sheet, at 1280 and 390 px, asserting the
+  bodies the admin patched. `node web/e2e/website-chat.mjs` pictures the bubble on
+  the landing page in every state. The design is
+  [`docs/plans/2026-10-16-website-chat/admin.md`](../plans/2026-10-16-website-chat/admin.md).
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,
@@ -565,6 +574,15 @@ They run locally on request, never in GitHub Actions; the rules are in
   at ports of its own with `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`. The invariants it
   defends are in
   [`docs/standards/spreadsheets.md`](../standards/spreadsheets.md).
+- **Team switcher avatar coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:team-avatar-switcher`. A pure fixture
+  suite over the sidebar-menus organisation with a UnlikeOtherAI sign-in, so it
+  needs the admin server only. UOA's public team URL keeps answering the
+  generated picture a browser cached before an upload; the suite pins that the
+  selected team's trigger and menu row draw the relay's uploaded picture in its
+  place, that a generated relay answer leaves the public picture alone, and that
+  another team's row keeps its public URL. Pictures land in
+  `e2e/screenshots/team-avatar-switcher`.
 - **Organisation address coverage:** run
   `pnpm --filter @nessie/admin test:e2e:tenant-org-address`. A pure fixture
   suite — the real admin on `acme.localhost` over answered HTTP, the
@@ -668,3 +686,9 @@ Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:fi
 Hosted agent email’s canonical human Send/Cancel and failed-preview refusal use
 local headless `test:e2e:agent-email-review`; see
 [agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.
+
+- **Chat virtualization:** `test:e2e:chat-virtualization` checks a 2,000-message
+  transcript at 1280 and 390 px, including reading anchors, loaded offscreen
+  jumps, keyboard movement, stream and viewport growth, reset and mail arrival.
+  See [the transcript contract](../standards/chat-virtualization.md) for the
+  complete surface map, evidence location and limits.

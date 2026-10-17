@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
 import { NAV_ITEMS } from '../../navigation/nav-items';
-import { usePhoneNavigation } from './PhoneNavigationProvider';
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { useNavLabel } from '../../navigation/useNavLabel';
 import { TabNavigationMenu } from './TabNavigationMenu';

@@ -1,0 +1,300 @@
+• turbo 2.9.5
+
+   • Packages in scope: @nessie/api
+   • Running test:selected-team-admission in 1 packages
+   • Remote caching disabled, using shared worktree cache
+
+@nessie/connectors:build: cache hit, replaying logs 3a519b996b45eec3
+@nessie/connectors:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/connectors:build: 
+@nessie/connectors:build: > @nessie/connectors@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\.worktrees\save-versions\packages\connectors
+@nessie/connectors:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/connectors:build: 
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@nessie/push:build: cache hit, replaying logs 38a39a09b2fd3fa0
+@nessie/push:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/push:build: 
+@nessie/push:build: > @nessie/push@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\.worktrees\save-versions\packages\push
+@nessie/push:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/push:build: 
+@nessie/schemas:build: cache hit, replaying logs 8518ced2b81a4b4b
+@nessie/schemas:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/spreadsheet:build: cache hit, replaying logs 48d4a2b37dd4cb7c
+@nessie/spreadsheet:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/local-inference-host:build: cache hit, replaying logs 820b91673a25a32a
+@nessie/local-inference-host:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/local-inference-host:build: 
+@nessie/local-inference-host:build: > @nessie/local-inference-host@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\local-inference-host
+@nessie/local-inference-host:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/local-inference-host:build: 
+@nessie/retrieval:build: cache hit, replaying logs 1f8f5d7adf8caa41
+@nessie/retrieval:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/retrieval:build: 
+@nessie/retrieval:build: > @nessie/retrieval@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\retrieval
+@nessie/retrieval:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/retrieval:build: 
+@nessie/db:build: cache hit, replaying logs 3c500e31986420ba
+@nessie/db:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/runtime:build: cache hit, replaying logs 0619d54b95cac8bc
+@nessie/runtime:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/mock-llm:build: cache hit, replaying logs 88a510173f7544f1
+@nessie/mock-llm:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/browser-cloud:build: cache hit, replaying logs 4348f7594c114c72
+@nessie/browser-cloud:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/browser-cloud:build: 
+@nessie/browser-cloud:build: > @nessie/browser-cloud@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\browser-cloud
+@nessie/browser-cloud:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/browser-cloud:build: 
+@nessie/memory:build: cache hit, replaying logs fc39fc57c72e0727
+@nessie/memory:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/memory:build: 
+@nessie/memory:build: > @nessie/memory@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\memory
+@nessie/memory:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/memory:build: 
+@nessie/board-sources:build: cache hit, replaying logs b5517bc156a9b84d
+@nessie/board-sources:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-sources:build: 
+@nessie/board-sources:build: > @nessie/board-sources@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-sources
+@nessie/board-sources:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-sources:build: 
+@nessie/comms-meta:build: cache hit, replaying logs 805a0ba7ad063b61
+@nessie/comms-meta:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-meta:build: 
+@nessie/comms-meta:build: > @nessie/comms-meta@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-meta
+@nessie/comms-meta:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-meta:build: 
+@nessie/agent-mail:build: cache hit, replaying logs 5ec8a50bd7ab6e74
+@nessie/agent-mail:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/agent-mail:build: 
+@nessie/agent-mail:build: > @nessie/agent-mail@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\agent-mail
+@nessie/agent-mail:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/agent-mail:build: 
+@nessie/mcp-client:build: cache hit, replaying logs cc9a1f042c4fb335
+@nessie/mcp-client:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mcp-client:build: 
+@nessie/mcp-client:build: > @nessie/mcp-client@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-client
+@nessie/mcp-client:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-client:build: 
+@nessie/xero-connect:build: cache hit, replaying logs de9a9dd0ae9fc07b
+@nessie/xero-connect:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/xero-connect:build: 
+@nessie/xero-connect:build: > @nessie/xero-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\xero-connect
+@nessie/xero-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/xero-connect:build: 
+@nessie/model-subscriptions:build: cache hit, replaying logs c55723bae151df75
+@nessie/model-subscriptions:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/model-subscriptions:build: 
+@nessie/model-subscriptions:build: > @nessie/model-subscriptions@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\model-subscriptions
+@nessie/model-subscriptions:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/model-subscriptions:build: 
+@nessie/executor-manage:build: cache hit, replaying logs 0eedfe68c9a64b4f
+@nessie/executor-manage:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/executor-manage:build: 
+@nessie/executor-manage:build: > @nessie/executor-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\executor-manage
+@nessie/executor-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/executor-manage:build: 
+@nessie/comms-connect:build: cache hit, replaying logs d8c8d529a8874cab
+@nessie/comms-connect:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-connect:build: 
+@nessie/comms-connect:build: > @nessie/comms-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-connect
+@nessie/comms-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-connect:build: 
+@nessie/knowledge:build: cache hit, replaying logs 4820b6ac0ac20d73
+@nessie/knowledge:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/knowledge:build: 
+@nessie/knowledge:build: > @nessie/knowledge@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/knowledge:build: 
+@nessie/board-source-linear:build: cache hit, replaying logs e3cf465fb074ca52
+@nessie/board-source-linear:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-linear:build: 
+@nessie/board-source-linear:build: > @nessie/board-source-linear@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-linear
+@nessie/board-source-linear:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-linear:build: 
+@nessie/board-source-github:build: cache hit, replaying logs 3f5174b94e03a4be
+@nessie/board-source-github:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-github:build: 
+@nessie/board-source-github:build: > @nessie/board-source-github@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-github
+@nessie/board-source-github:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-github:build: 
+@nessie/board-source-jira:build: cache hit, replaying logs e28a4cbf8074ffdf
+@nessie/board-source-jira:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-jira:build: 
+@nessie/board-source-jira:build: > @nessie/board-source-jira@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-jira
+@nessie/board-source-jira:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-jira:build: 
+@nessie/board-source-trello:build: cache hit, replaying logs 3754ab40fc566b33
+@nessie/board-source-trello:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-trello:build: 
+@nessie/board-source-trello:build: > @nessie/board-source-trello@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-trello
+@nessie/board-source-trello:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-trello:build: 
+@nessie/comms-microsoft:build: cache hit, replaying logs 1ce2bc2530285547
+@nessie/comms-microsoft:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-microsoft:build: 
+@nessie/comms-microsoft:build: > @nessie/comms-microsoft@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-microsoft
+@nessie/comms-microsoft:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-microsoft:build: 
+@nessie/comms-google:build: cache hit, replaying logs 432cdf98d2c66077
+@nessie/comms-google:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-google:build: 
+@nessie/comms-google:build: > @nessie/comms-google@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-google
+@nessie/comms-google:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-google:build: 
+@nessie/comms-slack:build: cache hit, replaying logs bf0499eaea7df91f
+@nessie/comms-slack:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-slack:build: 
+@nessie/comms-slack:build: > @nessie/comms-slack@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-slack
+@nessie/comms-slack:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-slack:build: 
+@nessie/board-source-providers:build: cache hit, replaying logs 7b2fdfe540813e1d
+@nessie/board-source-providers:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-providers:build: 
+@nessie/board-source-providers:build: > @nessie/board-source-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-providers
+@nessie/board-source-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-providers:build: 
+@nessie/team-admin:build: cache hit, replaying logs 4c39c407a08d7895
+@nessie/team-admin:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/team-admin:build: 
+@nessie/team-admin:build: > @nessie/team-admin@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/team-admin:build: 
+@nessie/comms-providers:build: cache hit, replaying logs 8608e84c68d5ec23
+@nessie/comms-providers:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-providers:build: 
+@nessie/comms-providers:build: > @nessie/comms-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-providers
+@nessie/comms-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-providers:build: 
+@nessie/dashboard:build: cache hit, replaying logs e8e0105dac299f6c
+@nessie/dashboard:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/dashboard:build: 
+@nessie/dashboard:build: > @nessie/dashboard@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\dashboard
+@nessie/dashboard:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/dashboard:build: 
+@nessie/mcp-manage:build: cache hit, replaying logs cdac61313b71edd5
+@nessie/mcp-manage:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mcp-manage:build: 
+@nessie/mcp-manage:build: > @nessie/mcp-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-manage
+@nessie/mcp-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-manage:build: 
+@nessie/worker:build: cache hit, replaying logs ec76e215d82931ed
+@nessie/worker:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/worker:build: 
+@nessie/worker:build: > @nessie/worker@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\worker
+@nessie/worker:build: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/worker:build: 
+@nessie/api:test:selected-team-admission: cache bypass, force executing a1b0f0a055b1d2ce
+@nessie/api:test:selected-team-admission:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/api:test:selected-team-admission: 
+@nessie/api:test:selected-team-admission: > @nessie/api@0.0.0 test:selected-team-admission C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\api
+@nessie/api:test:selected-team-admission: > node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts
+@nessie/api:test:selected-team-admission: 
+@nessie/api:test:selected-team-admission: ✔ Alice reauthorizing as Bob on the SAME target is an identity mismatch (121.5404ms)
+@nessie/api:test:selected-team-admission: ✔ a wrong organization target is refused BEFORE the billing confirm (7.5213ms)
+@nessie/api:test:selected-team-admission: ✔ a wrong team within the same organization is refused BEFORE the billing confirm (5.532ms)
+@nessie/api:test:selected-team-admission: ✔ same subject and target with a REGRESSED epoch is refused BEFORE any effect (5.4914ms)
+@nessie/api:test:selected-team-admission: [uoa] directory freshness read refused: [uoa] the org API refused the request (401)
+@nessie/api:test:selected-team-admission: ✔ a cross-org reauthorization lands in the freshly materialized TARGET org (171.0929ms)
+@nessie/api:test:selected-team-admission: ✔ same subject with a newer epoch and an email colliding with another local user succeeds (13.8994ms)
+@nessie/api:test:selected-team-admission: ✔ ordinary UOA login saves the pre-login language before returning the session (13.077ms)
+@nessie/api:test:selected-team-admission: ✔ a failed UOA locale write keeps login usable and reports the retry signal (10.4747ms)
+@nessie/api:test:selected-team-admission: ✔ expectedTeam with a password login is refused before any exchange (103.8284ms)
+@nessie/api:test:selected-team-admission: ✔ a team recovery cannot change the account language (7.83ms)
+@nessie/api:test:selected-team-admission: ✔ expectedTeam with a required code tuple field omitted is refused (4.9211ms)
+@nessie/api:test:selected-team-admission: ✔ expectedTeam with a non-uoa provider is refused before any exchange (4.1553ms)
+@nessie/api:test:selected-team-admission: ✔ expectedTeam without a bearer is refused before the upstream exchange (4.0631ms)
+@nessie/api:test:selected-team-admission: ✔ an invalid bearer is refused before the upstream exchange (3.348ms)
+@nessie/api:test:selected-team-admission: ✔ a revoked bearer (stale tokenVersion) is refused before the upstream exchange (3.7956ms)
+@nessie/api:test:selected-team-admission: ✔ a bearer whose exact session was revoked is refused before the upstream exchange (3.6298ms)
+@nessie/api:test:selected-team-admission: ✔ a local (non-UOA) bearer is refused before the upstream exchange (4.192ms)
+@nessie/api:test:selected-team-admission: ✔ a bearer with a different providerId is refused before the upstream exchange (3.8977ms)
+@nessie/api:test:selected-team-admission: ✔ verified identity with service access 503 issues no session (19.0145ms)
+@nessie/api:test:selected-team-admission: ✔ verified identity with service access 403 issues no session (6.0349ms)
+@nessie/api:test:selected-team-admission: ✔ the visitor country comes from the bundled address database (30.676ms)
+@nessie/api:test:selected-team-admission: ✔ /api/auth/me names the country of the trusted client address, and nothing a caller says (120.6934ms)
+@nessie/api:test:selected-team-admission: ✔ an owner or admin makes an organisation-wide team, everyone in the organisation is in it, and a member cannot make one (262.7928ms)
+@nessie/api:test:selected-team-admission: ✔ a person in neither team's rows enters the organisation-wide team and not the member-only one (326.8582ms)
+@nessie/api:test:selected-team-admission: ✔ the organisation-wide team's content is absent while the other team is selected, and the other way round (388.3006ms)
+@nessie/api:test:selected-team-admission: ✔ a refresh lands back in the organisation-wide team the session entered, and forgets it after another switch (390.0065ms)
+@nessie/api:test:selected-team-admission: ✔ somebody added to the organisation later is in it; somebody removed from it can no longer enter (490.3997ms)
+@nessie/api:test:selected-team-admission: ✔ a local organisation-wide projection never lets a UOA session enter a team its credential does not prove (415.1627ms)
+@nessie/api:test:selected-team-admission: ✔ UOA withdrawing the organisation withdraws the organisation-wide team, which never keeps the organisation membership alive (341.5156ms)
+@nessie/api:test:selected-team-admission: ✔ a persisted UOA rotation with refused remembered B and allowed source A (526.5742ms)
+@nessie/api:test:selected-team-admission: ✔ a persisted UOA rotation with refused remembered B and unavailable source A (275.9775ms)
+@nessie/api:test:selected-team-admission: ✔ a persisted UOA rotation with refused remembered B and refused source A (273.9645ms)
+@nessie/api:test:selected-team-admission: ✔ a full member switches and gets a token carrying the new context (192.013ms)
+@nessie/api:test:selected-team-admission: ✔ a non-member, a deactivated member and a foreign project are all refused (213.4128ms)
+@nessie/api:test:selected-team-admission: ✔ a member of the org but not the team is refused (167.5388ms)
+@nessie/api:test:selected-team-admission: ✔ a UOA session cannot open a team UnlikeOtherAI has never heard of (153.7418ms)
+@nessie/api:test:selected-team-admission: ✔ a UOA session cannot switch to a team its credential was not issued for (150.1068ms)
+@nessie/api:test:selected-team-admission: ✔ a UOA session opens the team its credential was issued for (201.4084ms)
+@nessie/api:test:selected-team-admission: ✔ a non-UOA session cannot enter a UOA-bound team either (199.1755ms)
+@nessie/api:test:selected-team-admission: ✔ a local-mode team is still enterable with a local session (172.2045ms)
+@nessie/api:test:selected-team-admission: ✔ PUT /api/auth/me/avatar/uoa relays the crop to the actor's own subject (128.4157ms)
+@nessie/api:test:selected-team-admission: ✔ DELETE /api/auth/me/avatar/uoa clears the photo at UOA (6.327ms)
+@nessie/api:test:selected-team-admission: ✔ a member with no UOA subject cannot reach the full-trust relay (5.1716ms)
+@nessie/api:test:selected-team-admission: ✔ PUT /api/auth/me/avatar/uoa rejects a non-raster upload before relaying (14.5817ms)
+@nessie/api:test:selected-team-admission: ✔ PUT /api/auth/me/avatar/uoa rejects an image over the 1 MiB ceiling (5.4035ms)
+@nessie/api:test:selected-team-admission: ✔ a UOA refusal surfaces as a 400 and an outage as a 502 (9.1418ms)
+@nessie/api:test:selected-team-admission: ✔ the relay is inert when the deployment has no UOA (3.187ms)
+@nessie/api:test:selected-team-admission: ✔ HTTP GET admission and canonical entitlement read share one UOA call, then retirement and revocation apply (152.1395ms)
+@nessie/api:test:selected-team-admission: ✔ selected-team admission requires an admitted exact binding, not local roles (0.4374ms)
+@nessie/api:test:selected-team-admission: ✔ request proof binds the original actor, organisation, selected team and identity (1.1847ms)
+@nessie/api:test:selected-team-admission: ✔ the credential is recognisable without being verified (1.3427ms)
+@nessie/api:test:selected-team-admission: ✔ the token is never recoverable from what is stored (0.3947ms)
+@nessie/api:test:selected-team-admission: ✔ a native credential retains original UOA provenance and checks live access on every call (354.8105ms)
+@nessie/api:test:selected-team-admission: ✔ a minted credential authenticates as its own person, in its own team (206.1415ms)
+@nessie/api:test:selected-team-admission: ✔ signing out on the web ends the call credential in someone’s pocket (212.1557ms)
+@nessie/api:test:selected-team-admission: ✔ a forced sign-out of every session ends it too (229.4757ms)
+@nessie/api:test:selected-team-admission: ✔ deactivating the member ends it (267.1875ms)
+@nessie/api:test:selected-team-admission: ✔ revoking the device ends it (239.9257ms)
+@nessie/api:test:selected-team-admission: ✔ minting again retires the token left on the old install (252.0738ms)
+@nessie/api:test:selected-team-admission: ✔ rotation retires the credential it came from, and only once (227.2608ms)
+@nessie/api:test:selected-team-admission: ✔ an expired credential is refused as expired, not as invalid (194.1377ms)
+@nessie/api:test:selected-team-admission: ✔ the credential reaches a call route and nothing else (399.1998ms)
+@nessie/api:test:selected-team-admission: ✔ a revoked credential is refused even on a route it was scoped to (256.369ms)
+@nessie/api:test:selected-team-admission: ✔ a device credential cannot mint another one (233.1147ms)
+@nessie/api:test:selected-team-admission: ℹ tests 64
+@nessie/api:test:selected-team-admission: ℹ suites 0
+@nessie/api:test:selected-team-admission: ℹ pass 64
+@nessie/api:test:selected-team-admission: ℹ fail 0
+@nessie/api:test:selected-team-admission: ℹ cancelled 0
+@nessie/api:test:selected-team-admission: ℹ skipped 0
+@nessie/api:test:selected-team-admission: ℹ todo 0
+@nessie/api:test:selected-team-admission: ℹ duration_ms 72289.2865
+
+ Tasks:    36 successful, 36 total
+Cached:    35 cached, 36 total
+  Time:    1m13.852s 
+

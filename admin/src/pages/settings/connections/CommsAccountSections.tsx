@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import type { CommsConnectionSummary } from '../../../lib/api-client'
@@ -22,7 +23,7 @@ import {
 import { useSendGrants } from '../../../facades/gmail/hooks'
 import { AddSendAuthorization } from './AddSendAuthorization'
 import { ConnectionPermissions } from './ConnectionPermissions'
-import { PROVIDER_LABEL } from './connection-tabs'
+import { PROVIDER_LABEL } from '../../../facades/connections/connection-tabs'
 import { SendAuthorizationSection } from './SendAuthorizationSection'
 
 /**
@@ -45,7 +46,7 @@ const errorText = (cause: unknown, fallback: string): string =>
 /** How many of the channels and labels an import found are included, in words. */
 export const CommsAccountSections = ({ connection }: { connection: CommsConnectionSummary }) => {
   const { t, i18n } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const detail = useCommsConnection(connection.id)
   const sendGrants = useSendGrants()
   const updateResources = useUpdateCommsResources()

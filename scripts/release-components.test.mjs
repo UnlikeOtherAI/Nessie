@@ -148,6 +148,18 @@ test('only a component whose inputs changed since its edge build is rebuilt', (t
   assert.equal(executorInput.executor.changed, true);
 });
 
+test('a signing-tool recipe change rebuilds both signed Windows downloads', (t) => {
+  const { directory, run, commit } = repository(t);
+  for (const path of ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1']) {
+    run('tag', '--force', 'executor-edge');
+    run('tag', '--force', 'desktop-edge');
+    commit(path, 'updated signing recipe');
+    const changed = edgeChanges(directory);
+    assert.equal(changed.desktop.changed, true, path);
+    assert.equal(changed.executor.changed, true, path);
+  }
+});
+
 test('an edge release already ahead of HEAD is never replaced by an older build', (t) => {
   const { directory, run, commit } = repository(t);
   const older = commit('executor/src/index.ts', 'older');

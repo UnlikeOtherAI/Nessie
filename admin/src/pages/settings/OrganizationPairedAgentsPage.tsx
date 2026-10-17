@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { PairedAgentsTable } from '../../components/features/paired-agents/PairedAgentsTable'
@@ -41,7 +42,7 @@ const orgPairedAgentsListStore = createListPageStore()
  */
 const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // A revoke or a switch that silently failed would leave an owner believing
   // they had ended access they had not, which is the one outcome this surface
   // must never produce.

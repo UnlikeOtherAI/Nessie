@@ -5,9 +5,11 @@ import type {
   NewsletterRecordStanding,
 } from '@nessie/schemas'
 import {
+  CustomerProviderError,
   newsletterRecordAddress,
   NewsletterError,
   readNewsletterRecordStanding,
+  type CustomerProvider,
   type NewsletterScope,
 } from '@nessie/team-admin'
 
@@ -15,7 +17,6 @@ import { emitAuditEvent } from '../../audit.js'
 import type { ContactServiceDeps } from '../contacts/deps.js'
 import { contactCrmProvider, contactViewer } from '../contacts/record-reader.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
-import { CustomerProviderError, type CustomerProvider } from '../customer-provider.js'
 
 /**
  * A person's marketing consent on their record page (docs/standards/newsletter.md

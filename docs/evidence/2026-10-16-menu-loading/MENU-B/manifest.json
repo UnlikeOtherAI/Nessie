@@ -1,0 +1,392 @@
+{
+  "testedCodeSha": "2a60ee33a59c12f26d0f2d5ad5e76f24b6d7cb39",
+  "host": "MINIS Windows 11",
+  "browser": "headless Chromium",
+  "apiPort": 5884,
+  "adminPort": 5885,
+  "commands": [
+    "pnpm --filter @nessie/admin test:e2e:clients-loading",
+    "pnpm --filter @nessie/admin test:e2e:clients-lifecycle"
+  ],
+  "screenshots": [
+    {
+      "file": "menu-cold-loading-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "d2966b2f2eac44b9910ee5702691190653a3edbf671a0c9a8a6d2750cb2498cb"
+    },
+    {
+      "file": "menu-labels-counts-held-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "47552f3bd98ef4da36f4c759fac0091b58bc055032d5f3b4eb62d5638ab5eba7"
+    },
+    {
+      "file": "records-labels-counts-held-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "a46d0d34deee49dd84b51dab1074e48928427f1e444a8d39356d62aef2f3d3ad"
+    },
+    {
+      "file": "inbox-stage-filter-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all&stage=lead",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "341b55575998c8b1a24e89148c9c8381dcead5ef48f4442009ee7d749414b17d"
+    },
+    {
+      "file": "inbox-refresh-held-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "300c6483718020d6f4b569149ebe0cdf75e3804accdbd2537f68ce1be82f5bca"
+    },
+    {
+      "file": "inbox-transient-refresh-failed-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "63d9d31c74eb99bdcd8f307d325743ee63de051569f8f8b1eb978d830e07f249"
+    },
+    {
+      "file": "conversation-open-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "bbe73dc07815e32222713cb18e280414f86db48090c2f1faa8bc48451385c66e"
+    },
+    {
+      "file": "stage-http-refresh-failed-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "1b0330281e80a2f4f91efe7331f3d49ba8dee2600b8472a51fed4dfae99cb1db"
+    },
+    {
+      "file": "stage-provider-refresh-unavailable-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "ca1c92c8dd8b66c37ceb336939b984c97ff3e3d6165249eff7835f97ccb6176b"
+    },
+    {
+      "file": "stage-access-denied-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "7764ff054f42b8182bc601683a742650f1630bad04930a5ac1679ef3593b45ac"
+    },
+    {
+      "file": "contacts-settled-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/customers?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "9116061c57a95f0458aec83edcfea32bd0787a5427d8b659322c6aaac34089b4"
+    },
+    {
+      "file": "contacts-transient-refresh-failed-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/customers?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "507d25ce351aec080d99953939caccf1942ef88dfd09a82dfaa106adfa27a31a"
+    },
+    {
+      "file": "stage-unavailable-1280.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "0f23dfa5409faf8392820dfccef8011c640ec91ae32ac3e35df8edfc93d7a12b"
+    },
+    {
+      "file": "menu-cold-loading-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b9325ffff5a52dee327f1522f6f342952bdaa40f795aba8376437d51c2b860f4"
+    },
+    {
+      "file": "menu-labels-counts-held-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "df9cc63d1e3c094dfb492802c36bb95937744e93f596cc79939ec90aa9357f86"
+    },
+    {
+      "file": "records-labels-counts-held-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "932eee29151197ee52a310850e3de5977c7c358ad1f0b8e6a3a2de17b069ccef"
+    },
+    {
+      "file": "inbox-stage-filter-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all&stage=lead",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "7eb958bdc3aa2f19ee9ba9c05bd9e1a6560c7868fdb35923639247d910dcedf2"
+    },
+    {
+      "file": "inbox-refresh-held-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "49bf6fe640f266823f792cfda8aa5bc7e5d676b710bcefdf4aab79e8a6f989b9"
+    },
+    {
+      "file": "inbox-transient-refresh-failed-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/inbox?view=all",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "f10c7b7d57d57fb93e702a607940bf3b96c24ef766a61bfdfa249207c6ed541c"
+    },
+    {
+      "file": "conversation-open-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0a0e39fad411195bf62730c2fe893fac168089ccddae74a01a08e5803d81f7fe"
+    },
+    {
+      "file": "stage-http-refresh-failed-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3d4c20ae3aea9416cffad1a5235670c208f784ffb3b55ed1d40b662dd4edd029"
+    },
+    {
+      "file": "stage-provider-refresh-unavailable-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1d14f4fe4c5dfae03a494c282f2b7cdd13eb664c9f44ac84ad067dc958b545aa"
+    },
+    {
+      "file": "stage-access-denied-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "903f50c7c12e1f73150ec38a59e546002b7c2518eb1e8c4485fcde413da9926b"
+    },
+    {
+      "file": "contacts-settled-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/customers?view=all",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "2481d354fa4668a39c769055eb6017eb5314d4aeed97bc7357bda29a38708f1e"
+    },
+    {
+      "file": "contacts-transient-refresh-failed-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms/customers?view=all",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c943e25dce0f818bdbc1d1e7c7431ca5bb8ec8c45828684abd9bb7036b440c8a"
+    },
+    {
+      "file": "stage-unavailable-390.png",
+      "suite": "test:e2e:clients-loading",
+      "fixture": "admin/e2e/comms/fixtures.mjs, held HTTP reads and long lists",
+      "route": "/comms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "bce614454b01e8d563dc0aa19452a9cb3f492ba0b08b5c059a8669450f43af58"
+    },
+    {
+      "file": "deepcrm-1280-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, deepcrm HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sha256": "690b641496d05afa521e92408abb95f2b215e8e80856b46221f710613292de2c"
+    },
+    {
+      "file": "deepcrm-1280-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, deepcrm HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sha256": "e6da78f67c7eef9e654ed6d6d39650445477c8c73e0a7cfc601098acee50774a"
+    },
+    {
+      "file": "deepcrm-390-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, deepcrm HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "sha256": "3a7bb56309e1d11f6631eab089f3338875ccc803bec283cab2201a8c5a8ad147"
+    },
+    {
+      "file": "deepcrm-390-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, deepcrm HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "sha256": "942c8ae85d6f072ea5ddb221f0c72eacd64e3f5377cbb3a2ba3bd8bbb8128dfb"
+    },
+    {
+      "file": "hubspot-1280-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, hubspot HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sha256": "6760b61fc06bf5c125822dd23b02d0de2524ebfbf7eda465aeb8dfe3dbe5729c"
+    },
+    {
+      "file": "hubspot-1280-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, hubspot HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sha256": "c036a40085f889a1f37fd6accb848c5e547ca319aa33e07cd2e60ddeef728ddc"
+    },
+    {
+      "file": "hubspot-390-autosaved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, hubspot HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "sha256": "72fb21b0f6fa074e7f45f0f8ab6abe9188906033095acf23c831b74a5f8f6978"
+    },
+    {
+      "file": "hubspot-390-saved.png",
+      "suite": "test:e2e:clients-lifecycle",
+      "fixture": "admin/e2e/crm-records/fixtures.mjs, hubspot HTTP fixture",
+      "route": "/comms/customers?view=all&stage=lead",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "sha256": "72321b1def9bddb61f4f33e644e6bec6c17903a1f61061f2f5d91d2457371a9d"
+    }
+  ],
+  "omissions": [
+    "No live CRM calls or production latency measurement",
+    "HTTP fixture browser journeys; server PostgreSQL and provider adapter seams verified separately",
+    "No native bundle or unrelated full-workspace build"
+  ]
+}

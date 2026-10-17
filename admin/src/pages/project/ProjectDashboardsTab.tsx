@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 /**
  * `/projects/:projectId/dashboards` — a project's dashboards, listed.
  *
@@ -13,7 +14,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Pill } from '../../components/primitives/Pill'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCreateDashboard, useDashboards } from '../../facades/dashboards/hooks'
@@ -28,7 +29,7 @@ type ProjectDashboardsTabProps = {
 export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) => {
   const { t, i18n } = useTranslation('projects')
   const prewarm = usePrewarm()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const dashboardsQuery = useDashboards(projectId)
   const dashboards = dashboardsQuery.data
   const createDashboard = useCreateDashboard()

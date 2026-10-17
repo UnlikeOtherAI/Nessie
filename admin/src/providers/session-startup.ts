@@ -28,6 +28,7 @@ const REFUSAL_REASONS: Record<AdmissionRefusalCode, SignedOutReason> = {
   ACCOUNT_DEACTIVATED: 'access-deactivated',
   ORGANIZATION_MEMBERSHIP_REQUIRED: 'membership-ended',
   UOA_ACCESS_REVOKED: 'access-unverified',
+  UOA_SELECTED_TEAM_REQUIRED: 'access-unverified',
 }
 
 export const signedOutReasonForRefusal = (code: AdmissionRefusalCode): SignedOutReason =>

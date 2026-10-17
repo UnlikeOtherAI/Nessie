@@ -5,7 +5,7 @@ import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import type { CustomerProvider } from '@nessie/team-admin'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
@@ -35,7 +35,7 @@ const preparedProvider = async (): Promise<CustomerProvider> => ({
   list: async () => { throw new Error('not listed in a save') },
   get: async () => null,
   create: async () => { throw new Error('not created in a save') },
-  lifecycleSummary: async () => { throw new Error('not summarised in a save') },
+  lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => { throw new Error('not summarised in a save') },
   prepare: async () => undefined,
 })
 
@@ -199,7 +199,9 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
   // An unchanged etag moves the timestamps and nothing else.
   as(owner)
   const projectedRows = { where: { mcpInstanceId: (await instanceOf(s))?.id ?? '' }, orderBy: { id: 'asc' as const } }
-  const rowsBefore = await s.prisma.toolRegistryEntry.findMany({ ...projectedRows, select: { id: true, updatedAt: true } })
+  const rowsBefore = await s.prisma.toolRegistryEntry.findMany({
+    ...projectedRows, select: { id: true, updatedAt: true },
+  })
   const refreshed = await sync()
   assert.equal(refreshed.statusCode, 200, refreshed.body)
   const second = (await syncStateOf(s)).sync
@@ -237,7 +239,9 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
 
   // The sweep found the sync identity no longer verifies: the page says so, and so does the Overview.
   const key = { organizationId: s.organizationId, teamId: s.teamId, productSlug: 'deep-crm' }
-  const row = await s.prisma.productTeamEnablement.findUniqueOrThrow({ where: { organizationId_teamId_productSlug: key } })
+  const row = await s.prisma.productTeamEnablement.findUniqueOrThrow({
+    where: { organizationId_teamId_productSlug: key },
+  })
   const metadata = DeepCrmSyncStateSchema.parse(row.metadata)
   await s.prisma.productTeamEnablement.update({
     where: { organizationId_teamId_productSlug: key },

@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { formatAccountId, type PreparedExecutorAccessChangeResponse } from '@nessie/schemas'
 import { ExecutorDesktopCompanionPanel } from '../components/features/executors/ExecutorDesktopCompanionPanel'
 import type { PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
@@ -15,7 +16,7 @@ import type { ComputerPageActions } from '../components/features/executors/home/
 import { accessErrorKey } from '../components/features/executors/home/computer-page-data'
 import { useComputerPageData } from '../components/features/executors/home/useComputerPageData'
 import { LocalInferenceHostStatus } from '../components/features/local-inference/LocalInferenceHostStatus'
-import { PersonalChatgptSection } from './settings/connections/PersonalChatgptSection'
+import { PersonalChatgptSection } from '../components/features/local-inference/PersonalChatgptSection'
 import { Dialog } from '../components/shared/Dialog'
 import { PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -30,7 +31,7 @@ import { useRenameExecutor, useUpdateExecutorSharing } from '../facades/executor
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useUsers } from '../facades/users/hooks'
 import { useTitleRename } from '../hooks/useTitleRename'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { activeTeam } from '../lib/teams'
 import { COMPUTERS_PATH, computerSessionPath } from '../navigation/computers'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -57,7 +58,7 @@ type ComputerDetailContentProps = {
 
 export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: ComputerDetailContentProps) => {
   const { t } = useTranslation('computerPage')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const shell = useShellEnvironment()
   const { executorId = '' } = useParams<{ executorId?: string }>()

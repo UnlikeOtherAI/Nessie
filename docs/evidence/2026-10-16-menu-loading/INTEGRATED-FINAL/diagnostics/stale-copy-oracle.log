@@ -1,0 +1,22 @@
+Documents loading 1280px passed: cold pending, safe destination, body opening, Project Docs reload, retry.
+{
+  errors: [],
+  unhandled: [],
+  url: 'http://127.0.0.1:5945/knowledge-base/spaces/00000000-0000-4000-8000-000000000091?view=tree'
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-phone-navigation-layer="current"]').getByText('Nothing here yet — use New, or drop a file to upload.', { exact: true }) to be visible
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin\e2e\document-menu-loading\run.mjs:105:112 {
+  log: [
+    `  - waiting for locator('[data-phone-navigation-layer="current"]').getByText('Nothing here yet — use New, or drop a file to upload.', { exact: true }) to be visible`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0

@@ -2,6 +2,7 @@ import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
 import sms from './sms.json'
+import websiteChat from './websiteChat.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -104,4 +105,5 @@ export default {
   sms,
   toolFeedback,
   platformSkills,
+  websiteChat,
 } satisfies Record<TranslationNamespace, unknown>

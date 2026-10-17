@@ -29,6 +29,7 @@ export const knowledgeKeys = {
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
   pageShares: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'shares'] as const,
   pages: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none'] as const,
+  pageSummaries: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none', 'summaries'] as const,
   // A listed folder's review badges and whether the viewer may set up a
   // document trigger: views of the space's pages, so a page write (a save, a
   // move) that invalidates the listing re-reads its badges with it.
