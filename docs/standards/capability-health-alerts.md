@@ -152,4 +152,6 @@ restated there:
   keep the tools they have, the app page says when DeepCRM was last reached,
   and the next tick retries. A team in `needs_reauthorization` is skipped
   until a person presses Sync as me — recovery is explicit, never a side
-  effect of someone signing in.
+  effect of someone signing in. The bell resolves the current team label from
+  UOA for bound teams; a missing label stays unavailable, and a directory
+  outage fails the read rather than presenting a copied local team name.

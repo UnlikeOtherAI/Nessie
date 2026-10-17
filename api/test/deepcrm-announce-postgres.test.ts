@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/schemas'
 import type { TeamMemberRecord } from '@nessie/schemas'
-import type { NotificationRecipientDeps } from '@nessie/team-admin'
+import { UoaRosterUnavailableError, type NotificationRecipientDeps } from '@nessie/team-admin'
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
@@ -141,12 +141,89 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings current team 
   assert.equal((await toolsChangedAlerts(s)).length, 2)
   assert.ok(productFrames(published).every((frame) => JSON.stringify(frame) === JSON.stringify(expectedFrame(s))))
 
-  const bell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.owner.id })
+  const ownerAuthority = {
+    kind: 'uoa' as const,
+    organizationId: s.organizationId,
+    userId: s.owner.id,
+    selectedTeamId: s.teamId,
+    selectedExternalTeamId: s.externalTeamId,
+    externalTeamIds: [s.externalTeamId],
+    localTeamIds: [s.teamId],
+    organizationRole: 'owner',
+  }
+  const liveTeamName = async (team: { externalOrgId: string; externalTeamId: string }) => {
+    assert.deepEqual(team, { externalOrgId: s.externalOrgId, externalTeamId: s.externalTeamId })
+    return 'Sales EMEA (current UOA name)'
+  }
+  const bell = await listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.owner.id,
+    currentAuthority: ownerAuthority,
+    uoaIdentity: actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext.uoaIdentity,
+    uoaConfigured: true,
+    readTeamName: liveTeamName,
+  })
   const alert = bell.data.find((row) => row.kind === 'deep_crm_tools_changed')
-  assert.equal(alert?.deepCrmTeamName, null,
-    'identity-neutral service reads never substitute a copied bound team label')
+  assert.equal(alert?.deepCrmTeamName, 'Sales EMEA (current UOA name)',
+    'the bell hydrates the selected bound team label from the live UOA reader')
   assert.doesNotThrow(() => UserAlertRecordSchema.parse(alert))
-  const adminBell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.admin.id })
+  const missingName = await listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.owner.id,
+    currentAuthority: ownerAuthority,
+    uoaIdentity: actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext.uoaIdentity,
+    uoaConfigured: true,
+    readTeamName: async () => null,
+  })
+  assert.equal(missingName.data.find((row) => row.kind === 'deep_crm_tools_changed')?.deepCrmTeamName, null,
+    'a live response without a name stays explicitly unavailable')
+  await assert.rejects(listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.owner.id,
+    currentAuthority: ownerAuthority,
+    uoaIdentity: actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext.uoaIdentity,
+    uoaConfigured: true,
+    readTeamName: async () => { throw new UoaRosterUnavailableError('simulated UOA outage') },
+  }), UoaRosterUnavailableError, 'UOA label outages remain typed for the shared HTTP mapper')
+  let crossTeamLabelReads = 0
+  const otherTeamBell = await listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.otherTeamId,
+    userId: s.owner.id,
+    currentAuthority: {
+      ...ownerAuthority,
+      selectedTeamId: s.otherTeamId,
+      selectedExternalTeamId: s.otherExternalTeamId,
+      externalTeamIds: [s.otherExternalTeamId],
+      localTeamIds: [s.otherTeamId],
+    },
+    uoaIdentity: {
+      ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext.uoaIdentity!,
+      teamId: s.otherExternalTeamId,
+    },
+    uoaConfigured: true,
+    readTeamName: async () => {
+      crossTeamLabelReads += 1
+      return 'Wrong team'
+    },
+  })
+  assert.equal(otherTeamBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), false,
+    'a selected sibling team cannot surface this DeepCRM alert')
+  assert.equal(crossTeamLabelReads, 0, 'no cross-team label read is attempted')
+  const adminBell = await listUserAlerts(s.prisma, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.admin.id,
+    currentAuthority: {
+      ...ownerAuthority, userId: s.admin.id, organizationRole: 'admin',
+    },
+    uoaIdentity: actorFor(s, s.admin, { orgRole: 'admin', teamRole: 'admin' }).actionContext.uoaIdentity,
+    uoaConfigured: true,
+    readTeamName: liveTeamName,
+  })
   assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), true,
     'owners and admins both receive the protected-tool management doorway')
 
