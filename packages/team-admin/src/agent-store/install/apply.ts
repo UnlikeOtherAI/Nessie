@@ -285,6 +285,10 @@ export const installAgentListing = async (
     modelSubscriptionId: selection.modelSubscriptionId,
     name: body.name,
     organizationId: place.organizationId,
+    ownerActor: {
+      userId: actor.actor.actorId,
+      ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
+    },
     ownerUserId: actor.actor.actorId,
     ...(actor.tenant.projectId ? { projectId: actor.tenant.projectId } : {}),
     provider: body.provider,

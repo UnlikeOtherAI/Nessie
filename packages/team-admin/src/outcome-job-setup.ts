@@ -6,10 +6,17 @@ import { z } from 'zod'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
   type OutcomeJobSetupProposal } from '@nessie/schemas'
 import { createAgentRecord } from './agent-create.js'
+import {
+  consumeAgentOwnerTransactionAdmission,
+  prepareAgentOwnerAdmission,
+  type AgentOwnerActor,
+  type AgentOwnerTransactionAdmission,
+} from './agent-owner-read.js'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
 import { specialistEdgeCreatesCycle } from './agent-specialists.js'
 import { OutcomeJobError, requireOutcomeJob, type OutcomeJobDb } from './outcome-job-authority.js'
 import { resolveLiveProfileRoute } from './outcome-job-profiles.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 
 const validateProposalReferences = (proposal: OutcomeJobSetupProposal): void => {
   const keys = new Set<string>()
@@ -41,8 +48,9 @@ export const proposeOutcomeJobSetup = async (
   input: OutcomeJobSetupProposal,
   proposedByAgentId?: string,
   proposedByRunId?: string,
+  uoaDeps?: UoaRosterDeps,
 ) => {
-  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId, uoaDeps)
   if (job.status === 'completed' || job.status === 'stopped') {
     throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'This job is closed.', 409)
   }
@@ -54,7 +62,7 @@ export const proposeOutcomeJobSetup = async (
     select: { id: true } })
     if (!proposer) throw new OutcomeJobError('OUTCOME_JOB_PROPOSER_INVALID', 'Proposing run is invalid.', 400)
   }
-  const editor = await resolveSpecialistViewer(prisma, context)
+  const editor = await resolveSpecialistViewer(prisma, context, uoaDeps)
   const pinProfile = async (profileId: string, revisionId?: string) => {
     const profile = await prisma.inferenceRoutingProfile.findFirst({
       where: { id: profileId, organizationId: job.organizationId },
@@ -142,6 +150,40 @@ export const bindOutcomeJobSetupCard = async (
   }
 }
 
+const lockAndReadOriginTeam = async (tx: Prisma.TransactionClient, job: {
+  id: string; organizationId: string; originThreadId: string
+}): Promise<string | null> => {
+  const threadLock = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "threads" WHERE "id" = ${job.originThreadId}::uuid FOR SHARE
+  `
+  if (threadLock.length === 0) return null
+  const thread = await tx.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
+    select: { channelId: true } })
+  const channelLock = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "channels"
+    WHERE "id" = ${thread.channelId}::uuid
+      AND "organization_id" = ${job.organizationId}::uuid
+    FOR SHARE
+  `
+  if (channelLock.length === 0) return null
+  const channel = await tx.channel.findFirst({ where: {
+    id: thread.channelId, organizationId: job.organizationId,
+  }, select: { projectId: true } })
+  if (!channel) return null
+  if (channel.projectId) {
+    const projectLock = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "projects"
+      WHERE "id" = ${channel.projectId}::uuid
+        AND "organization_id" = ${job.organizationId}::uuid
+      FOR SHARE
+    `
+    if (projectLock.length === 0) return null
+  }
+  return resolveChannelOwningTeamId(tx, {
+    channelId: thread.channelId, organizationId: job.organizationId,
+  })
+}
+
 const PreparedApproval = z.object({
   accept: z.object({
     tool: z.literal('outcome_job_approve'),
@@ -181,18 +223,12 @@ const applyApprovedOutcomeJobSetup = async (
   revision: { id: string; proposal: Prisma.JsonValue },
   viewer: Awaited<ReturnType<typeof requireOutcomeJob>>['viewer'],
   editor: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
+  teamId: string,
+  ownerActor: AgentOwnerActor,
+  ownerTransactionAdmission: AgentOwnerTransactionAdmission | null,
+  ownerRosterDeps: UoaRosterDeps,
 ): Promise<void> => {
   const proposal = OutcomeJobSetupProposalSchema.parse(revision.proposal)
-  const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
-    select: { channelId: true } })
-  // The owning team of the job's room, never `Channel.teamId` (a system team
-  // for a home DM).
-  const teamId = await resolveChannelOwningTeamId(prisma, {
-    channelId: origin.channelId, organizationId: job.organizationId,
-  })
-  if (!teamId) {
-    throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'Approve this setup from inside a team.', 409)
-  }
   const createdByKey = new Map<string, string>()
   for (const definition of proposal.proposedAgents) {
     const proposedKey = `proposed:${revision.id}:${definition.key}`
@@ -225,6 +261,8 @@ const applyApprovedOutcomeJobSetup = async (
           id: reservation.plannedAgentId,
           organizationId: job.organizationId,
           ownerUserId: job.requesterUserId,
+          ownerActor,
+          ownerTransactionAdmission,
           projectId: job.projectId ?? undefined,
           teamId,
           name: definition.name,
@@ -235,7 +273,7 @@ const applyApprovedOutcomeJobSetup = async (
           routingProfileId: selectedProfileId,
           visibility: proposal.scope.audience.kind === 'private' ? 'private' : 'team',
           toolPolicy,
-        })
+        }, ownerRosterDeps)
       } catch (error) {
         agent = await prisma.agent.findUnique({ where: { id: reservation.plannedAgentId } })
         if (!agent) throw error
@@ -312,15 +350,59 @@ export const approveOutcomeJobSetup = async (
   context: AuthorizedActionContext,
   outcomeJobId: string,
   input: { revisionId: string; responseMessageId: string },
+  ownerRosterDeps: UoaRosterDeps = {},
 ) => {
-  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
-  const editor = await resolveSpecialistViewer(prisma, context)
+  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId, ownerRosterDeps)
+  const editor = await resolveSpecialistViewer(prisma, context, ownerRosterDeps)
+  const candidate = await prisma.outcomeJobSetupRevision.findFirst({
+    where: { id: input.revisionId, outcomeJobId: job.id },
+    select: { approvedAt: true, id: true, proposal: true },
+  })
+  if (!candidate) throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'Setup revision not found.', 409)
+  const proposal = OutcomeJobSetupProposalSchema.parse(candidate.proposal)
+  const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
+    select: { channelId: true } })
+  // The owning team of the job's room, never `Channel.teamId` (a system team
+  // for a home DM).
+  const teamId = await resolveChannelOwningTeamId(prisma, {
+    channelId: origin.channelId, organizationId: job.organizationId,
+  })
+  if (!teamId) {
+    throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'Approve this setup from inside a team.', 409)
+  }
+  const ownerActor: AgentOwnerActor = {
+    userId: context.actor.actorId,
+    ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
+  }
+  const alreadyApplied = candidate.approvedAt !== null
+    && job.approvedSetupRevisionId === input.revisionId
+    && ['working', 'needs_access'].includes(job.status)
+  const preparedOwnerRoster = proposal.proposedAgents.length > 0 && !alreadyApplied
+    ? await prepareAgentOwnerAdmission(prisma, {
+      organizationId: job.organizationId, teamId, actor: ownerActor,
+    }, ownerRosterDeps)
+    : null
   return prisma.$transaction(async (tx) => {
+    const ownerTransactionAdmission = proposal.proposedAgents.length > 0 && !alreadyApplied
+      ? await consumeAgentOwnerTransactionAdmission(tx, {
+        organizationId: job.organizationId,
+        teamId,
+        actor: ownerActor,
+        ownerUserIds: [job.requesterUserId],
+        agentCreationCount: proposal.proposedAgents.length,
+        preparedRoster: preparedOwnerRoster,
+      }, ownerRosterDeps)
+      : null
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if (current.currentSetupRevisionId !== input.revisionId
       || ['completed', 'stopped'].includes(current.status)) {
       throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup is no longer current.', 409)
+    }
+    const lockedOriginTeamId = current.originThreadId === job.originThreadId
+      ? await lockAndReadOriginTeam(tx, current) : null
+    if (lockedOriginTeamId !== teamId) {
+      throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'The origin team changed during approval.', 409)
     }
     const revision = await tx.outcomeJobSetupRevision.findFirst({
       where: { id: input.revisionId, outcomeJobId: job.id },
@@ -329,6 +411,9 @@ export const approveOutcomeJobSetup = async (
     await verifySetupCardResponse(tx, current, revision, input.responseMessageId)
     if (revision.approvedAt && current.approvedSetupRevisionId === revision.id
       && ['working', 'needs_access'].includes(current.status)) return current
+    if (alreadyApplied && proposal.proposedAgents.length > 0) {
+      throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'Retry approval after refreshing team access.', 409)
+    }
     if (revision.approvedAt) {
       throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup approval is incomplete.', 409)
     }
@@ -336,7 +421,8 @@ export const approveOutcomeJobSetup = async (
       data: { approvedAt: new Date(), approvedByUserId: job.requesterUserId } })
     await tx.outcomeJob.update({ where: { id: job.id },
       data: { approvedSetupRevisionId: revision.id } })
-    await applyApprovedOutcomeJobSetup(tx, job, revision, viewer, editor)
+    await applyApprovedOutcomeJobSetup(tx, job, revision, viewer, editor,
+      teamId, ownerActor, ownerTransactionAdmission, ownerRosterDeps)
     return tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
   }, { timeout: 30000 })
 }

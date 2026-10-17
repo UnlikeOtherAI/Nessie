@@ -52,6 +52,9 @@
     "@nessie/team-admin#test:live-team-people": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/team-admin#test:outcome-jobs": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/team-admin#test:task-set-identity": {
       "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
     },
