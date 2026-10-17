@@ -5,7 +5,8 @@ import { PrismaClient } from '@prisma/client'
 import { itemFingerprint } from '@nessie/board-sources'
 
 import { applyInboundItem } from '../src/board-source-apply.js'
-import { applyInboundComments, reprojectIdentityLinks } from '../src/board-source-apply-activity.js'
+import { applyInboundComments } from '../src/board-source-apply-activity.js'
+import { reprojectIdentityLinks } from '../src/board-source-identity.js'
 import { activityContext, applyContext, cleanup, comment, item, runDatabaseTest, seed, SHOT } from './board-source-apply-activity-fixture.js'
 test('comments and files do not move the item fingerprint', () => {
   const bare = item()
