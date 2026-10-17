@@ -12,6 +12,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:uoa-membership-revocation": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/cli#test:super-admin-contract": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ"]
@@ -87,6 +91,15 @@
       "env": ["DATABASE_URL", "TZ"]
     },
     "@nessie/team-admin#test:uoa-profile-labels": {
+      "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
+    },
+    "@nessie/team-admin#test:uoa-org-team-read": {
+      "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
+    },
+    "@nessie/schemas#test:sms-directory": {
+      "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
+    },
+    "@nessie/api#test:sms-team-labels": {
       "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
     },
     "test:app-recovery-delivery": {

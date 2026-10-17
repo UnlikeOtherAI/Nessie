@@ -232,6 +232,14 @@ checks directory labels hydrate bound teams and cold misses remain null through
 The shared signed organization/team label readers validate UOA response IDs,
 optional team labels and subject assertions through
 `pnpm exec turbo run test:uoa-profile-labels --filter=@nessie/team-admin`.
+`test:uoa-org-team-read` through Turbo on team-admin verifies exact organization
+and team binding for selected-team hierarchy reads, including an explicit null
+current team name, malformed responses, upstream refusal and availability errors.
+The SMS directory's nullable team-name wire contract is covered by
+`test:sms-directory` through Turbo on schemas; the API's selected-team
+projection is covered by `test:sms-team-labels` through Turbo on API. A
+still-authorized team remains present when its current UOA name is unavailable,
+while mismatched or refused team bindings cannot use a stored label.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and
@@ -299,6 +307,9 @@ a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spe
 The narrower `test:jwt-admission-fixtures` gate covers login recovery and
 PostgreSQL context-switch fixtures during authority cutovers. It retains the
 same prerequisites and database/encryption environment as the full JWT gate.
+Bound membership revocation and genuine local project-grant retention use
+`test:uoa-membership-revocation` through Turbo on `@nessie/api` with a migrated
+`DATABASE_URL`.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
@@ -421,6 +432,7 @@ through Turbo on `@nessie/team-admin` with the same isolated migrated database.
   local fixtures create stable principals separately from local team membership.
   The gate retains private-owner, selected-team, revocation and pause/epoch assertions.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
+  Its executor-manage authority case also exercises the current UOA principal tenant guard for bound private assignments and operation grants, while retaining local-membership coverage for unbound installs.
 
 - Windows service recovery fixtures use `cargo test --manifest-path
   executor/service-windows/Cargo.toml` on Windows. Select

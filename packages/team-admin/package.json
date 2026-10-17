@@ -20,6 +20,7 @@
     "test:resource-shares": "node --test --test-concurrency=1 --import tsx test/resource-share-records.test.ts test/resource-share-authority.test.ts test/resource-shares-db.test.ts",
     "test:uoa-team-directory": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/project-structure-db.test.ts test/project-structure-uoa-labels.test.ts",
     "test:uoa-profile-labels": "node --test --test-concurrency=1 --import tsx test/uoa-org-profile.test.ts",
+    "test:uoa-org-team-read": "node --test --test-concurrency=1 --import tsx test/uoa-org-team-read.test.ts",
     "test:live-team-people": "node --test --test-concurrency=1 --import tsx test/live-team-people.test.ts test/uoa-org-profile.test.ts test/agent-owner-read.test.ts test/agent-owner-authority-db.test.ts test/organization-wide-teams-bound-uoa.test.ts test/resource-authority-uoa.test.ts test/notification-recipients.test.ts test/prepared-live-team-people.test.ts test/project-create-authority.test.ts test/project-directory-authority-uoa.test.ts test/task-fields.test.ts test/task-fields-authority-uoa.test.ts test/channel-agent-authority.test.ts test/channel-create.test.ts test/channel-create-authority-uoa.test.ts test/message-author-hydration.test.ts",
     "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-consent.test.ts test/send-authorization.test.ts test/gmail-drafts.test.ts",

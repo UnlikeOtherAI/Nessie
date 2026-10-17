@@ -34,8 +34,12 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const foreignOrganizationId = randomUUID()
+  const foreignUserId = randomUUID()
   const subject = `pairing-subject-${randomUUID()}`
+  const foreignSubject = `pairing-subject-${randomUUID()}`
   const externalOrgId = `pairing-org-${randomUUID()}`
+  const foreignExternalOrgId = `pairing-org-${randomUUID()}`
   const externalTeamId = `pairing-team-${randomUUID()}`
   const otherExternalTeamId = `pairing-team-${randomUUID()}`
   const ambientTeamId = randomUUID()
@@ -91,6 +95,13 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
     await prisma.user.create({ data: { id: userId, uoaSub: subject } })
     await prisma.organization.create({ data: { id: organizationId, externalOrgId, name: null } })
     await prisma.organizationPrincipal.create({ data: { organizationId, userId, uoaSub: subject } })
+    await prisma.user.create({ data: { id: foreignUserId, uoaSub: foreignSubject } })
+    await prisma.organization.create({ data: {
+      id: foreignOrganizationId, externalOrgId: foreignExternalOrgId, name: null,
+    } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId: foreignOrganizationId, userId: foreignUserId, uoaSub: foreignSubject,
+    } })
     await prisma.productAccountLink.create({ data: {
       organizationId, userId, productSlug: 'nessie', status: 'linked', uoaSub: subject,
       uoaTokenVersion: identity.tokenVersion, activeOrgId: externalOrgId, activeTeamId: externalTeamId,
@@ -167,6 +178,27 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
     )
     assert.equal(confirmed.status, 'confirmed')
     assert.equal(await prisma.executor.count({ where: { organizationId } }), 1)
+    const agentId = randomUUID()
+    await prisma.agent.create({ data: { id: agentId, organizationId, name: 'Guard test agent' } })
+    await prisma.executorAgentOperationGrant.create({ data: {
+      executorId: confirmed.executorId, agentId, operationKey: 'file.list', state: 'allowed',
+      authorizationRevision: 1, updatedByUserId: userId,
+    } })
+    await assert.rejects(prisma.executorAgentOperationGrant.create({ data: {
+      executorId: confirmed.executorId, agentId, operationKey: 'file.read', state: 'allowed',
+      authorizationRevision: 1, updatedByUserId: foreignUserId,
+    } }), (error: unknown) => error instanceof Error
+      && error.message.includes('executor operation grants must be changed by an organization user'))
+    assert.equal(await prisma.executorAgentOperationGrant.count({
+      where: { executorId: confirmed.executorId, agentId, operationKey: 'file.read' },
+    }), 0)
+    await assert.rejects(prisma.executorPrivateAssignment.create({ data: {
+      executorId: confirmed.executorId, principalKind: 'user', userId: foreignUserId, role: 'viewer',
+    } }), (error: unknown) => error instanceof Error
+      && error.message.includes('private executor user must belong to its organization'))
+    assert.equal(await prisma.executorPrivateAssignment.count({
+      where: { executorId: confirmed.executorId, userId: foreignUserId },
+    }), 0)
 
     const mismatched = await start()
     const beforeMismatch = await prisma.executor.count({ where: { organizationId } })
@@ -268,7 +300,9 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
     try {
       await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
+      await prisma.organization.deleteMany({ where: { id: foreignOrganizationId } })
       await prisma.user.deleteMany({ where: { id: userId } })
+      await prisma.user.deleteMany({ where: { id: foreignUserId } })
     } finally {
       for (const key of Object.keys(settingEnvironment)) {
         const previous = previousEnvironment[key]
