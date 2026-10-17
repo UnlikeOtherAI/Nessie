@@ -26,10 +26,12 @@ export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: 
   await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
     organizationId: actor.organizationId, subscriptionId: binding.subscriptionId,
     expectedOwnerUserId: actor.userId, expectedEpoch: binding.epoch, refreshMetadata: true,
+    ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}),
   })
   await assertAgentModelSelection(prisma, {
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,
     actingUserId: actor.userId, ownerUserId: actor.userId, organizationId: actor.organizationId,
+    ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}),
     model: input.model, provider: binding.provider, modelSubscriptionId: binding.subscriptionId,
   })
   const entitlements = await resolveLiveEntitlements(prisma, {

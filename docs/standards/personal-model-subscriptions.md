@@ -199,6 +199,11 @@ credential generation, with a 200-entry bound. Authorization, active status,
 owner membership and model restrictions are re-read on every use. Metadata reads
 use pinned safe fetch, no redirects, a ten-second timeout and a one-MiB response
 limit. No credential or provider diagnostic enters the metadata cache or response.
+Human HTTP reads and model-selection writes pass the admitted UOA identity for
+the same user whose subscriptions are being checked. They never reuse the
+request actor's identity for a different effective user. Server-owned agent
+execution may opt into the stored session identity explicitly when it acts for
+the resolved owner; ordinary human paths do not use that mode.
 `POST /api/model-subscriptions/:id/models/refresh` is owner-scoped, rate-limited,
 and invalidates that generation's metadata. A successful explicit refresh also
 clears its recorded model restrictions so a changed plan can be tried again.

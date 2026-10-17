@@ -50,6 +50,8 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await prisma.user.createMany({ data: users.map((id) => ({
       id, email: `${id}@example.test`, displayName: 'Connection test',
     })) })
+    await prisma.organizationPrincipal.createMany({ data: organizations.flatMap((organizationId) =>
+      users.map((userId) => ({ organizationId, userId }))) })
     await prisma.organizationMember.createMany({ data: organizations.flatMap((organizationId) =>
       users.map((userId) => ({ organizationId, userId, role: 'member' as const }))) })
     for (const [index, id] of teams.entries()) {
@@ -141,13 +143,6 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     assert.equal(unrelatedReads, 0, 'unrequested account families are never queried')
     await assert.rejects(runAccountConnectionsListTool(context, { area: 'invented' }))
 
-    // A UOA-bound organisation without a live assertion cannot become a false empty directory.
-    await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: randomUUID() } })
-    const unreadable = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(unreadable, /Browserbase connections could not be read/)
-    assert.doesNotMatch(unreadable, /No Browserbase connection/)
-    assert.match(unreadable, /Kimi for Coding/)
-
     const brokenPlans = prisma.$extends({ query: { modelSubscription: {
       findMany: async () => { throw new Error('provider read canary') },
     } } })
@@ -161,7 +156,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       where: { organizationId_userId: { organizationId: organizations[0]!, userId: users[0]! } },
       data: { deactivatedAt: new Date() },
     })
-    await assert.rejects(runAccountConnectionsListTool(context), /access.*not active/)
+    await assert.rejects(runAccountConnectionsListTool(context), /current organisation or team access does not allow this action/)
     const unattended = { ...context, run: { ...context.run, interactive: false } }
     await assert.rejects(runAccountConnectionsListTool(unattended), /live turn/)
   } finally {
@@ -170,4 +165,45 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await prisma.mcpOAuthSecret.deleteMany({ where: { ref: { in: secretRefs } } })
     await prisma.$disconnect()
   }
+})
+
+dbTest('bound account discovery refuses a request without current UOA authority', async (t) => {
+  const prisma = new PrismaClient()
+  const externalOrgId = `uoa-org-${randomUUID()}`
+  const externalTeamId = `uoa-team-${randomUUID()}`
+  const organization = await prisma.organization.create({ data: { name: null, externalOrgId } })
+  const user = await prisma.user.create({ data: {
+    uoaSub: `uoa-sub-${randomUUID()}`, email: null, displayName: null, avatarUrl: null,
+  } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: user.id, uoaSub: user.uoaSub,
+  } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
+  const team = await prisma.team.create({ data: {
+    projectId: project.id, name: null, externalOrgId, externalTeamId,
+  } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const channel = await prisma.channel.create({ data: {
+    organizationId: organization.id, projectId: project.id, teamId: team.id,
+    label: 'UOA-owned home', slug: `uoa-${randomUUID()}`, visibility: 'private',
+  } })
+  const context = {
+    actorContext: {
+      actionContext: { requestId: randomUUID() },
+      actor: { actorId: user.id, actorType: 'user', roles: [] },
+      tenant: { organizationId: organization.id, teamId: team.id },
+    },
+    channel: { id: channel.id, organizationId: organization.id, teamId: team.id },
+    consumedSources: createConsumedSourceSink(), prisma, run: { interactive: true },
+  } as unknown as BuiltinToolRuntimeContext
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+
+  await assert.rejects(
+    runAccountConnectionsListTool(context),
+    /current organisation or team access does not allow this action/,
+  )
 })

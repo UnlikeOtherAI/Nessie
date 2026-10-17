@@ -12,6 +12,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/cli#test:super-admin-contract": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:dependency-contracts": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -47,6 +51,9 @@
     },
     "@nessie/team-admin#test:live-team-people": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/team-admin#test:task-set-identity": {
+      "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
     },
     "@nessie/worker#test:uoa-live-recipient-delivery": {
       "dependsOn": ["^build"], "cache": false,
