@@ -308,7 +308,9 @@ test('a live roster with missing profile or role does not fall back to copied us
   assert.equal(record?.displayName, null)
   assert.equal(record?.email, member.email)
   assert.equal(record?.role, null)
-  assert.deepEqual(fixture.calls(), { roster: 1, users: 0 })
+  // The route still joins stable IDs to Nessie-owned status/channel data; the
+  // absent UOA fields above must remain null despite copied local profiles.
+  assert.deepEqual(fixture.calls(), { roster: 1, users: 1 })
   await fixture.app.close()
 })
 
