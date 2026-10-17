@@ -44,6 +44,12 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+Provider authority and principal resolution use `test:auth-provider-authority`
+through Turbo on `@nessie/api` with an exported migrated `DATABASE_URL`, plus
+`test` on `@nessie/config`. The gate covers UOA subject isolation, unbound
+principal behavior, team and role continuity, and PostgreSQL refusal before
+profile or membership writes; see [authentication](../deployment-modes-and-auth-spec/authentication.md).
+
 Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
 safe Documents list projections and paginated saved reads use `test:menu-loading`
 through Turbo with `DATABASE_URL` exported. Run only the packages changed by the

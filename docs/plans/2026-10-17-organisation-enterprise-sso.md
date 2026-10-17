@@ -1,0 +1,28 @@
+# Organisation enterprise sign-in
+
+The [UOA implementation plan](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/blob/main/Docs/plans/2026-10-17-organisation-enterprise-sso.md)
+owns the enterprise sign-in design, delivery dependencies and review findings.
+This document tracks Nessie's part without duplicating the design.
+
+## Product decisions
+
+- Customer identity providers are connected, enabled and managed only in UOA.
+- Nessie shows the current status and a link to the organisation's UOA settings.
+- Custom SSO is outside Nessie's billing and subscription gates.
+- Setup must be short and guided, with plain-language outcomes and advanced
+  protocol settings shown only when needed.
+
+## Delivery boundaries
+
+The first Nessie change closes the direct-provider takeover path: incompatible
+UOA and direct-provider configuration must be refused, and a non-UOA sign-in
+must never resolve a principal bound to a UOA subject through an email match.
+
+Existing durable copies of UOA profiles and membership are an authority
+violation, not a model for new SSO code. Enterprise sign-in requires the
+API-backed identity and membership refactor and data migration described in
+the UOA plan and [Nessie's identity contract](../brief.md#current-sso-identity-invariant).
+Product-owned project grants must survive that migration.
+
+Implementation and verification are pending. This plan pointer does not claim
+that enterprise sign-in or its prerequisites have shipped.
