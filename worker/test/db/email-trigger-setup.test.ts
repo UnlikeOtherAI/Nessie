@@ -26,6 +26,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Email setup fixture' } })
   userId = user.id
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'member' } })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: organization.id, userId: user.id, uoaSub: null },
+  })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Selected team anchor' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })

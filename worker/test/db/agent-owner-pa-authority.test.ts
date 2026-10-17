@@ -4,7 +4,12 @@ import test from 'node:test'
 import { Pool } from 'pg'
 
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type UoaSessionIdentity } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema,
+  parseOrganizationId,
+  parseTeamId,
+  type UoaSessionIdentity,
+} from '@nessie/schemas'
 import { PgRealtimeTransport, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 
@@ -22,9 +27,9 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const realtimeTransport = new PgRealtimeTransport(pool, process.env.DATABASE_URL ?? '')
   const suffix = randomUUID()
-  const organizationId = randomUUID()
+  const organizationId = parseOrganizationId(randomUUID())
   const projectId = randomUUID()
-  const teamId = randomUUID()
+  const teamId = parseTeamId(randomUUID())
   const channelId = randomUUID()
   const actorId = randomUUID()
   const ownerId = randomUUID()
@@ -212,7 +217,7 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
     )
     assert.equal(await prisma.agent.count({ where: { organizationId } }), 0)
 
-    const wrongTeamId = randomUUID()
+    const wrongTeamId = parseTeamId(randomUUID())
     const otherTeamContext: BuiltinToolRuntimeContext = {
       ...toolContext,
       actorContext: {

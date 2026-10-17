@@ -1,4 +1,5 @@
 import {
+  isOwnedOrphanMemoryLineage,
   loadThoughtDisclosureLineage,
   thoughtIdsInTeam,
   thoughtOfRecord,
@@ -66,8 +67,10 @@ const placeDescriptors = async (
   input: {
     admit: (lineage: ThoughtDisclosureLineage) => boolean
     agentId: string
+    allowedSourceChannelIds: ReadonlySet<string>
     organizationId: string
     output: { audienceId: string; audienceType: 'channel' | 'user' }
+    requestedBy: string | null
     requested: boolean
     teamId: string
   },
@@ -82,13 +85,19 @@ const placeDescriptors = async (
          AND COALESCE(t.metadata->>'suppressed', '') <> 'true'
          AND COALESCE(t.metadata->>'suppressionState', '') <> 'suppressed'
          AND (t.private_to_agent_id IS NULL OR t.private_to_agent_id = $5::uuid)
-         AND thought_audience_compatible_with_output(
-           t.audience_type, t.audience_id, $3::"ThoughtAudienceType", $4::uuid, t.organization_id)`,
-      [ids, input.organizationId, input.output.audienceType, input.output.audienceId, input.agentId],
+         -- Explicit searches prove the audience against live resolved scopes
+         -- below; the SQL user-audience helper depends on local membership copies.
+         AND ($6::boolean OR thought_audience_compatible_with_output(
+           t.audience_type, t.audience_id, $3::"ThoughtAudienceType", $4::uuid, t.organization_id))`,
+      [ids, input.organizationId, input.output.audienceType, input.output.audienceId, input.agentId, input.requested],
     )
     const inTeam = await thoughtIdsInTeam(db, (live.rows as { id: string }[]).map((row) => row.id), input.teamId)
     for (const lineage of await loadThoughtDisclosureLineage(db, [...inTeam])) {
-      if (input.admit(lineage)) placed.set(lineage.thoughtId, lineage)
+      const ownedOrphan = input.requestedBy !== null
+        && isOwnedOrphanMemoryLineage(lineage, input.requestedBy)
+      const sourceIsReachable = !input.requested || ownedOrphan || lineage.sources.every((source) =>
+        input.allowedSourceChannelIds.has(source.sourceChannelId))
+      if (sourceIsReachable && input.admit(lineage)) placed.set(lineage.thoughtId, lineage)
     }
   }
   const kept = descriptors.filter((descriptor) => {
@@ -137,14 +146,18 @@ export const learnedRecallFor = async (
   const recall = await recallLearnedMemories(service, person, {
     limit: input.limit, query: input.query, queryVector, scopeKeys,
   })
+  const allowedSourceChannelIds = new Set(scopeKeys.flatMap((key) =>
+    key.startsWith('channel:') ? [key.slice('channel:'.length)] : []))
   const placed = await placeDescriptors(deps.searchConfig.pool, recall.descriptors, {
     admit: input.admit,
     agentId: context.agent.id,
+    allowedSourceChannelIds,
     organizationId: context.channel.organizationId,
     output: input.requestedBy
       ? { audienceId: input.requestedBy, audienceType: 'user' }
       : { audienceId: context.channel.id, audienceType: 'channel' },
     requested,
+    requestedBy: input.requestedBy,
     teamId: input.teamId,
   })
   reportLearnedUse(service, person, {
