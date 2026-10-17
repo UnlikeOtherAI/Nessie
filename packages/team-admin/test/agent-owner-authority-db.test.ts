@@ -187,7 +187,9 @@ databaseTest('bound agent ownership uses a live exact-team roster without member
       role: 'assistant',
     }, rosterDeps), (error: unknown) => error instanceof AgentManagementError
       && error.code === AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER)
-    assert.equal(await prisma.agent.count({ where: { name: `Denied owner ${fixture.agentId}` } }), 0)
+    assert.equal(await prisma.agent.count({ where: {
+      organizationId: fixture.organizationId, name: `Denied owner ${fixture.agentId}`,
+    } }), 0)
 
     const currentOwner = await updateAgentRecord(prisma, fixture.agentId, {
       organizationId: fixture.organizationId, teamId: fixture.teamId, userId: fixture.actorId,
@@ -313,7 +315,9 @@ databaseTest('one owner receipt authorizes a multi-agent transaction only for it
       teamId: fixture!.teamId, ownerUserId: fixture!.ownerAId, ownerActor: actor,
       ownerTransactionAdmission: transactionAdmission, role: 'assistant',
     }, rosterDeps)), /does not match this transaction/)
-    assert.equal(await prisma.agent.count({ where: { name: 'Cross-transaction owner' } }), 0)
+    assert.equal(await prisma.agent.count({ where: {
+      organizationId: fixture.organizationId, name: 'Cross-transaction owner',
+    } }), 0)
 
     unavailable = true
     await assert.rejects(prepareAgentOwnerAdmission(prisma, {
@@ -339,7 +343,9 @@ databaseTest('one owner receipt authorizes a multi-agent transaction only for it
         ownerTransactionAdmission: missingOwnerAdmission, role: 'assistant',
       }, rosterDeps)
     }))
-    assert.equal(await prisma.agent.count({ where: { name: 'Must not publish partial setup' } }), 0)
+    assert.equal(await prisma.agent.count({ where: {
+      organizationId: fixture.organizationId, name: 'Must not publish partial setup',
+    } }), 0)
     liveSubjects.add(ownerASubject(fixture))
 
     await prisma.productAccountLink.update({ where: { organizationId_userId_productSlug: {
@@ -348,7 +354,7 @@ databaseTest('one owner receipt authorizes a multi-agent transaction only for it
     await assert.rejects(prepareAgentOwnerAdmission(prisma, {
       organizationId: fixture.organizationId, teamId: fixture.teamId, actor,
     }, rosterDeps))
-    assert.equal(await prisma.agent.count({ where: { name: { in: [
+    assert.equal(await prisma.agent.count({ where: { organizationId: fixture.organizationId, name: { in: [
       'First approved specialist', 'Second approved specialist', 'Cross-transaction owner',
     ] } } }), 2)
   } finally {

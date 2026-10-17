@@ -150,6 +150,38 @@ export const bindOutcomeJobSetupCard = async (
   }
 }
 
+const lockAndReadOriginTeam = async (tx: Prisma.TransactionClient, job: {
+  id: string; organizationId: string; originThreadId: string
+}): Promise<string | null> => {
+  const threadLock = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "threads" WHERE "id" = ${job.originThreadId} FOR SHARE
+  `
+  if (threadLock.length === 0) return null
+  const thread = await tx.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
+    select: { channelId: true } })
+  const channelLock = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "channels"
+    WHERE "id" = ${thread.channelId} AND "organization_id" = ${job.organizationId}
+    FOR SHARE
+  `
+  if (channelLock.length === 0) return null
+  const channel = await tx.channel.findFirst({ where: {
+    id: thread.channelId, organizationId: job.organizationId,
+  }, select: { projectId: true } })
+  if (!channel) return null
+  if (channel.projectId) {
+    const projectLock = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "projects"
+      WHERE "id" = ${channel.projectId} AND "organization_id" = ${job.organizationId}
+      FOR SHARE
+    `
+    if (projectLock.length === 0) return null
+  }
+  return resolveChannelOwningTeamId(tx, {
+    channelId: thread.channelId, organizationId: job.organizationId,
+  })
+}
+
 const PreparedApproval = z.object({
   accept: z.object({
     tool: z.literal('outcome_job_approve'),
@@ -364,6 +396,11 @@ export const approveOutcomeJobSetup = async (
     if (current.currentSetupRevisionId !== input.revisionId
       || ['completed', 'stopped'].includes(current.status)) {
       throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup is no longer current.', 409)
+    }
+    const lockedOriginTeamId = current.originThreadId === job.originThreadId
+      ? await lockAndReadOriginTeam(tx, current) : null
+    if (lockedOriginTeamId !== teamId) {
+      throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'The origin team changed during approval.', 409)
     }
     const revision = await tx.outcomeJobSetupRevision.findFirst({
       where: { id: input.revisionId, outcomeJobId: job.id },
