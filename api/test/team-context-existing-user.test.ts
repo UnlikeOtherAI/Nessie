@@ -24,6 +24,7 @@ type FakeState = {
   channelMembers: Row[]
   orgMembers: Row[]
   orgs: Row[]
+  organizationPrincipals: Row[]
   projectMembers: Row[]
   projects: Row[]
   teamMembers: Row[]
@@ -47,6 +48,7 @@ const makeFake = (seed: {
       id: seed.organizationId,
       externalOrgId: seed.organizationExternalOrgId ?? null,
     }],
+    organizationPrincipals: [],
     projectMembers: [],
     projects: [],
     teamMembers: [],
@@ -238,6 +240,23 @@ const makeFake = (seed: {
         state.orgMembers.filter((m) => m.organizationId === where.organizationId).length
       ),
     },
+    organizationPrincipal: {
+      count: async ({ where }: { where: Row }) => (
+        record('organizationPrincipal.count'),
+        state.organizationPrincipals.filter((principal) =>
+          principal.organizationId === where.organizationId).length
+      ),
+      upsert: async ({ where, create }: { where: Row; create: Row }) => {
+        record('organizationPrincipal.upsert')
+        const key = where.organizationId_userId as Row
+        const found = state.organizationPrincipals.find((principal) =>
+          principal.organizationId === key.organizationId && principal.userId === key.userId)
+        if (found) return found
+        const row = { ...create }
+        state.organizationPrincipals.push(row)
+        return row
+      },
+    },
     projectMember: {
       upsert: async (args: { where: Row; create: Row }) => {
         record('projectMember.upsert')
@@ -291,7 +310,6 @@ test('recovery reuses the exact existing principal without any email lookup', as
     organizationId: orgId,
     // The target org mirrors the team claim's UOA organisation.
     organizationExternalOrgId: 'uoa-org-1',
-    orgMembers: [{ organizationId: orgId, userId: aliceId, role: 'member' }],
     teams: [{
       id: teamId,
       externalOrgId: 'uoa-org-1',
@@ -300,9 +318,7 @@ test('recovery reuses the exact existing principal without any email lookup', as
     }],
     users: [{
       id: aliceId,
-      email: 'alice@example.com',
-      displayName: 'Alice Example',
-      avatarUrl: null,
+      uoaSub: 'subject-alice',
     }],
   })
   state.projects.push({ id: projectId, organizationId: orgId })
@@ -331,11 +347,17 @@ test('recovery reuses the exact existing principal without any email lookup', as
   assert.ok(state.calls.includes('$queryRaw'))
   // The org was resolved, never created.
   assert.equal(state.calls.includes('organization.create'), false)
-  // Memberships were materialized for exactly the existing principal.
-  assert.equal(state.orgMembers.length, 1)
-  assert.equal(state.orgMembers[0]?.userId, aliceId)
-  assert.equal(state.teamMembers.length, 1)
-  assert.equal(state.teamMembers[0]?.userId, aliceId)
+  // The stable principal is linked to the target UOA organization. Bound
+  // membership remains upstream-owned, so recovery writes no local copies.
+  assert.equal(state.organizationPrincipals.length, 1)
+  assert.deepEqual(state.organizationPrincipals[0], {
+    organizationId: orgId,
+    userId: aliceId,
+    uoaSub: 'subject-alice',
+  })
+  assert.equal(state.orgMembers.length, 0)
+  assert.equal(state.teamMembers.length, 0)
+  assert.equal(state.projectMembers.length, 0)
 })
 
 test('a cross-org recovery materializes the TARGET org and claims ITS link', async () => {
@@ -350,9 +372,7 @@ test('a cross-org recovery materializes the TARGET org and claims ITS link', asy
     organizationExternalOrgId: 'uoa-org-source',
     users: [{
       id: aliceId,
-      email: 'alice@example.com',
-      displayName: 'Alice Example',
-      avatarUrl: null,
+      uoaSub: 'subject-alice',
     }],
   })
   const claimedOrgIds: string[] = []
@@ -456,9 +476,7 @@ test('the conditional claim runs BEFORE the target existing-or-create branch', a
     organizationExternalOrgId: 'uoa-org-1',
     users: [{
       id: aliceId,
-      email: 'alice@example.com',
-      displayName: 'Alice Example',
-      avatarUrl: null,
+      uoaSub: 'subject-alice',
     }],
   })
 
@@ -514,9 +532,7 @@ test('a refusing claim leaves no shared target rows behind for a NEW team', asyn
     organizationExternalOrgId: 'uoa-org-1',
     users: [{
       id: aliceId,
-      email: 'alice@example.com',
-      displayName: 'Alice Example',
-      avatarUrl: null,
+      uoaSub: 'subject-alice',
     }],
   })
 
@@ -558,9 +574,7 @@ test('a mismatch between the claim org and the resolved org is impossible by con
     }],
     users: [{
       id: aliceId,
-      email: 'alice@example.com',
-      displayName: 'Alice Example',
-      avatarUrl: null,
+      uoaSub: 'subject-alice',
     }],
   })
   state.projects.push({ id: projectId, organizationId: orgId })
