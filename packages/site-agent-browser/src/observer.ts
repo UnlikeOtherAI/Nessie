@@ -74,7 +74,9 @@ export class SiteObserver {
   private nextRef = 0
   private revision = 0
 
-  constructor(private readonly document: Document, private readonly redact: (text: string) => string = (text) => text) {}
+  // A customer has to opt into sharing semantic labels. The default never
+  // exports page text, including names embedded in buttons or links.
+  constructor(private readonly document: Document, private readonly redact: (text: string) => string = () => '') {}
 
   invalidate(): void {
     this.refs.clear()
@@ -114,9 +116,10 @@ export class SiteObserver {
         sliceStarted = performance.now()
       }
     }
-    const originPath = `${this.document.location.origin}${this.document.location.pathname}`
+    // A pathname can contain a person's name, record key or a secret token.
+    const origin = this.document.location.origin
     return {
-      url: originPath,
+      url: origin,
       controls,
       visited,
       truncated: node !== null,

@@ -61,7 +61,14 @@ export const startSiteAgent = (options: SiteAgentOptions): SiteAgentHandle => {
       payload,
     }
     const raw = JSON.stringify(frame)
-    if (new TextEncoder().encode(raw).length <= MAX_SITE_AGENT_FRAME_BYTES) socket.send(raw)
+    if (new TextEncoder().encode(raw).length <= MAX_SITE_AGENT_FRAME_BYTES) {
+      socket.send(raw)
+    } else if (type === 'operation.result') {
+      // Never silently lose a reliable result; an action may already have
+      // happened even when its evidence cannot fit in this control frame.
+      socket.send(JSON.stringify({ ...frame,
+        payload: { status: 'outcome_unknown', error: 'result_too_large' } }))
+    }
   }
 
   const close = (): void => {
