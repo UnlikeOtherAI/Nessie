@@ -87,12 +87,15 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
       { id: otherUserId, email: `${otherUserId}@example.test`, displayName: 'Someone else' },
     ] })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId, uoaSub: null } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
     const project = await prisma.project.create({ data: { name: 'p', organizationId } })
     ids.projectId = project.id
     const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
     ids.teamId = team.id
+    await prisma.projectMember.create({ data: { projectId: project.id, userId } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId } })
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, codingSessions: facts, executorId, mcpServers: ['coding-sessions', 'kelpie'], organizationId, userId,
     })
@@ -112,7 +115,8 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     const { delivered } = daemon
 
     const toolset = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET,
+      hostOutput: null, organizationId, runId: run.id,
     })
     const execute = createExecutorToolExecution(
       { prisma } as unknown as ExecutionDependencies,
@@ -183,13 +187,17 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     // Kelpie is still reached.
     await prisma.executor.update({ where: { id: executorId }, data: { pairingOwnerUserId: otherUserId } })
     const commandsBefore = await commands()
-    const ownerOnly = /^The call did not complete \(EXECUTOR_CODING_SESSIONS_OWNER_ONLY\)\. Coding sessions on this machine act as the person who paired it/
+    const ownerOnly = new RegExp(
+      '^The call did not complete \\(EXECUTOR_CODING_SESSIONS_OWNER_ONLY\\)\\. ' +
+        'Coding sessions on this machine act as the person who paired it',
+    )
     const refused = await execute('coding_session_list', {}, 'provider-call-5', actor)
     assert.equal(refused.success, false)
     assert.equal(refused.correctable, undefined, 'not something the model fixes by changing its call')
     assert.match(refused.output, ownerOnly)
     const rebuilt = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET,
+      hostOutput: null, organizationId, runId: run.id,
     })
     assert.equal(rebuilt.codingSessions, null, 'someone else’s machine offers no coding tools')
     const executeRebuilt = createExecutorToolExecution(

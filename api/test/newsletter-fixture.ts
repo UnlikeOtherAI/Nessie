@@ -262,6 +262,17 @@ export const newsletterWorld = async (
 
 export type NewsletterWorld = Awaited<ReturnType<typeof newsletterWorld>>
 
+export const futureNewsletterTime = (): string => new Date(Date.now() + 3_600_000).toISOString()
+
+/** A minimal audience and sending account for the admission-focused scenarios. */
+export const readyNewsletter = async (f: NewsletterWorld) => {
+  f.person('r1', 'Jana Nováková')
+  f.person('r2', 'Marek Horák')
+  const list = await f.list('Regulars', ['r1', 'r2'])
+  const sender = await f.mailbox('News')
+  return { list, sender }
+}
+
 /** A Documents folder in team A with one picture in it, as the builder's uploads leave them. */
 export const picturesFolder = async (world: NewsletterWorld, input: { visibility?: 'organization' | 'private' } = {}) => {
   const { fileService, prisma, seed } = world

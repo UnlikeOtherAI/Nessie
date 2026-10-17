@@ -69,6 +69,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     await prisma.organization.create({ data: { id: organizationId, name: `host-output-checkpoint-${suffix}` } })
     await prisma.user.create({ data: { id: ownerId, email: `${ownerId}@example.test`, displayName: 'Machine owner' } })
     await prisma.organizationMember.create({ data: { organizationId, role: 'owner', userId: ownerId } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId: ownerId, uoaSub: null } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
 
@@ -89,6 +90,8 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     }
     const product = await homeFor('product')
     actor.tenant.teamId = parseTeamId(product.teamId)
+    await prisma.projectMember.create({ data: { projectId: product.projectId, userId: ownerId } })
+    await prisma.teamMember.create({ data: { teamId: product.teamId, userId: ownerId } })
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
     })

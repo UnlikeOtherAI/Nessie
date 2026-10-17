@@ -57,12 +57,15 @@ runDatabaseTest('a launched local-apps run lists a paged catalog once and shapes
     await prisma.organization.create({ data: { id: organizationId, name: 'Local apps lane test' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Machine owner' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId, uoaSub: null } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
     const project = await prisma.project.create({ data: { name: 'p', organizationId } })
     ids.projectId = project.id
     const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
     ids.teamId = team.id
+    await prisma.projectMember.create({ data: { projectId: project.id, userId } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId } })
     await seedLocalAppsExecutor(prisma, actor, { agentId, executorId, mcpServers: ['kelpie'], organizationId, userId })
 
     const channel = await prisma.channel.create({ data: {

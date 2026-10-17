@@ -80,6 +80,9 @@ runDatabaseTest('host program output reaches its launch project’s board only f
       { organizationId, role: 'owner', userId: ownerId },
       { organizationId, role: 'member', userId: collaboratorId },
     ] })
+    await prisma.organizationPrincipal.createMany({ data: [ownerId, collaboratorId].map((userId) => ({
+      organizationId, userId, uoaSub: null,
+    })) })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     // The board lend ticket_board_create needs on a person's turn: it is an
     // explicit grant, and the handler re-reads it as well as the gate.
@@ -108,6 +111,8 @@ runDatabaseTest('host program output reaches its launch project’s board only f
     }
     const product = await projectFor('product')
     actor.tenant.teamId = parseTeamId(product.teamId)
+    await prisma.projectMember.create({ data: { projectId: product.projectId, userId: ownerId } })
+    await prisma.teamMember.create({ data: { teamId: product.teamId, userId: ownerId } })
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
     })

@@ -49,6 +49,9 @@ runDatabaseTest('a continuation reads the chat message that answered its card, i
   const person = await prisma.user.create({ data: { displayName: 'Asker', email: `chat-answer-${suffix}@test.local` } })
   try {
     await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: person.id } })
+    await prisma.organizationPrincipal.create({
+      data: { organizationId: organization.id, userId: person.id, uoaSub: null },
+    })
     const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
     const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: person.id } })
