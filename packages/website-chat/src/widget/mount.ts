@@ -2,7 +2,7 @@ import type { WebsiteChatAvailability, WebsiteChatEvent, WebsiteChatStartInput }
 import type { WebsiteChatHandle, WebsiteChatMountOptions, WebsiteChatWidgetEvent } from '../index.js'
 import { createContext, type RenderContext } from './context.js'
 import { createMemory, randomId } from './memory.js'
-import { createPoller } from './poller.js'
+import { createPoller, isConversationGone } from './poller.js'
 import { previewState } from './preview.js'
 import { validateIntake } from './render-intake.js'
 import { buildPanel, statusLine, type PanelView } from './render-panel.js'
@@ -80,7 +80,15 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       if (state.stage === 'resolved') poller.stop()
     },
     onError: (detail) => emit({ type: 'error', detail }),
+    onGone: () => forgetConversation(),
   })
+
+  /** This browser's conversation is no longer its own: back to a new one, the panel as it was. */
+  const forgetConversation = (): void => {
+    memory.clearConversation()
+    clientId = null
+    dispatch({ type: 'reset' })
+  }
 
   const announce = (text: string): void => {
     shell.live.textContent = ''
@@ -168,8 +176,13 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       emit({ type: 'sent', messageId: message.id })
     } catch (detail) {
       if (destroyed) return
-      dispatch({ type: 'sendFailed' })
       emit({ type: 'error', detail })
+      if (isConversationGone(detail)) {
+        poller.stop()
+        forgetConversation()
+        return
+      }
+      dispatch({ type: 'sendFailed' })
     }
   }
 
