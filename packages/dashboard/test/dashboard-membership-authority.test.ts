@@ -63,6 +63,7 @@ test('dashboard project grants still require current selected-team membership', 
       organizationId, organization: { externalOrgId: 'uoa-org-1' },
     } }) },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    productAccountLink: { findUnique: async () => null },
     projectMember: { count: async () => { projectGrantReads += 1; return 1 } },
   } as unknown as PrismaClient
   const membership = createDashboardMembership(prisma, {

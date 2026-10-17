@@ -27,8 +27,9 @@ The gate's parser and baseline regressions run with
 `node --test scripts/lint-api-architecture.test.mjs`.
 Transport-neutral Agent Designer and newsletter event loops, the HTTP/SSE
 framing adapter, local password refusal, and live UOA request-admission and
-access-check HTTP contracts plus selected-team board-source connection owner
-labels use `test:api-transport-contracts` on API through Turbo with
+access-check HTTP contracts, subject-scoped mailbox team labels, and
+selected-team board-source connection owner labels use
+`test:api-transport-contracts` on API through Turbo with
 `DATABASE_URL` exported.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,
@@ -56,7 +57,7 @@ exported. It covers missing-team refusal before viewer reads, admitted UOA
 identity propagation and the private-browser write gate.
 
 Channel creation and agent placement, project-directory profile projection,
-and user task-field validation use `test:live-team-people` on team-admin and
+subject-scoped UOA organization/team labels, and user task-field validation use `test:live-team-people` on team-admin and
 `test:api-transport-contracts` on API through Turbo with a migrated
 `DATABASE_URL`. The package gate covers exact-team local and UOA roster use;
 the API gate covers selected-team channel creation and refusal.
@@ -214,6 +215,9 @@ directory returns a null label. The team-admin project-structure database test
 checks directory labels hydrate bound teams and cold misses remain null through
 `DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
 --filter=@nessie/team-admin`.
+The shared signed organization/team label readers validate UOA response IDs,
+optional team labels and subject assertions through
+`pnpm exec turbo run test:uoa-profile-labels --filter=@nessie/team-admin`.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and

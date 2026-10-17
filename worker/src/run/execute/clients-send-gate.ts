@@ -159,7 +159,7 @@ const assess = async (
       purpose: input.purpose, conversationId: context.commsConversationId ?? undefined, receipt: token,
     }, entitlementDeps) : null
   const authorized = target.endpoint.provider === 'email'
-    ? questionReply !== null && await questionReply(prisma)
+    ? questionReply !== null && await prisma.$transaction(tx => questionReply.authorize(tx))
     : target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
       endpointId: target.endpoint.id,
       grantedByUserId: target.access.grantedByUserId,

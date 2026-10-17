@@ -79,6 +79,8 @@ export const postAgentCard = async (
     preparedActions?: PreparedCardActions
     /** Only the admission gate may supply this recovery binding. */
     modelReplacement?: AgentModelReplacement
+    /** Consume external receipts before any card write or domain lock can wait. */
+    beforeCardCreated?: (tx: Prisma.TransactionClient) => Promise<void>
     /** Canonical mail compose authority; generic card_post never supplies it. */
     mailCompose?: MailComposeCardRecord
     /** Bind a domain record to the card in the same transaction as its message. */
@@ -109,6 +111,7 @@ export const postAgentCard = async (
     run: { ...runContext.run, threadId: input.destination.threadId }, replyRootMessageId: undefined,
     soleReaderUserId: undefined, soleReaderScopes: undefined } : runContext
   const created = await context.prisma.$transaction(async (tx) => {
+    await input.beforeCardCreated?.(tx)
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
       content: renderAgentCardPlainText(input.card),

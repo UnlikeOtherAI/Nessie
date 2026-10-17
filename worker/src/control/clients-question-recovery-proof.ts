@@ -55,5 +55,5 @@ export const admitsFreshQuestionRecoveryContext = async (prisma: PrismaClient,
     receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
       r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
   })
-  return authority ? prisma.$transaction(tx => authority(tx)) : false
+  return authority ? prisma.$transaction(tx => authority.authorize(tx)) : false
 }

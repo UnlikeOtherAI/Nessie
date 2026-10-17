@@ -9,10 +9,7 @@ import {
   revokeSendAuthorization,
   undoHeldSend,
   updateDraftForUser,
-  SEND_GRANT_DURATIONS,
 } from '@nessie/team-admin'
-import { z } from 'zod'
-import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { EmailAttachmentError } from '@nessie/runtime'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
 import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
@@ -20,6 +17,14 @@ import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
+import {
+  DraftIdParamsSchema,
+  DraftUpdateSchema,
+  FrozenGmailApprovalSchema,
+  FromApprovalSchema,
+  GrantSchema,
+  SendSchema,
+} from './gmail-draft-contracts.js'
 import type { GmailDraftRouteDeps } from './types.js'
 
 /**
@@ -30,69 +35,6 @@ import type { GmailDraftRouteDeps } from './types.js'
  * identifiers, so this is the boundary that actually keeps a draft's recipients
  * and body away from everybody but the person whose mailbox it is.
  */
-
-/** Every draft route keys on a uuid; an unvalidated id reaches Prisma as P2023
- *  and answers 500 where an unknown draft answers 404. */
-const DraftIdParamsSchema = z.object({ id: z.string().uuid() }).strict()
-
-const DraftUpdateSchema = z.object({
-  attachmentIds: EmailAttachmentIdsSchema.optional(),
-  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
-  to: z.array(z.string()).min(1).max(50),
-  cc: z.array(z.string()).max(50).optional(),
-  bcc: z.array(z.string()).max(50).optional(),
-  subject: z.string().max(500),
-  body: z.string().max(100_000),
-}).strict()
-
-const SendSchema = z.object({
-  /**
-   * The fingerprint the card was showing. Sent back so a draft that changed
-   * between render and click is refused instead of delivered.
-   */
-  expectedFingerprint: z.string().optional(),
-  /** Skip the undo hold; used when the person explicitly says send now. */
-  immediate: z.boolean().optional(),
-}).strict()
-
-const GrantSchema = z.object({
-  connectionId: z.string().uuid(),
-  agentId: z.string().uuid(),
-  duration: z.enum(SEND_GRANT_DURATIONS),
-  /**
-   * `always` sends whenever the owner asks. `judged` has the assistant weigh
-   * each action against `boundary` and ask when it is unsure — so a boundary
-   * is required with it, and a judged grant without one would have nothing to
-   * judge against.
-   */
-  mode: z.enum(['always', 'judged']).optional(),
-  boundary: z.string().max(4000).optional(),
-}).strict().refine(
-  (value) => value.mode !== 'judged' || (value.boundary ?? '').trim().length > 0,
-  { message: 'Deciding for you needs a note saying what you are happy with.' },
-)
-
-const FromApprovalSchema = z.object({
-  approvalId: z.string().uuid(),
-  duration: z.enum(SEND_GRANT_DURATIONS),
-  mode: z.enum(['always', 'judged']).optional(),
-  boundary: z.string().max(4000).optional(),
-}).strict().refine(
-  (value) => value.mode !== 'judged' || (value.boundary ?? '').trim().length > 0,
-  { message: 'Deciding for you needs a note saying what you are happy with.' },
-)
-
-const FrozenGmailApprovalSchema = z.object({
-  args: z.object({
-    connectionId: z.string().uuid(),
-    draftId: z.string().uuid(),
-    expectedFingerprint: z.string().min(1),
-    reviewed: z.object({
-      bcc: z.array(z.string()), body: z.string(), cc: z.array(z.string()),
-      subject: z.string(), to: z.array(z.string()),
-    }).strict(),
-  }).strict(),
-}).passthrough()
 
 const statusForDraftError = (code: GmailDraftError['code']): number => {
   if (code === 'DRAFT_NOT_FOUND') return 404

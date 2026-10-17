@@ -128,7 +128,10 @@ export type MailboxSendActionInput = {
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
-    authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
+    authorizeDraftSend?: ((tx?: Prisma.TransactionClient) => Promise<boolean>) & {
+      consume(tx: Prisma.TransactionClient): Promise<boolean>
+      recheck(tx: Prisma.TransactionClient): Promise<boolean>
+    }
   }
 }
 
@@ -160,6 +163,9 @@ const requireCommsDispatchClaim = async (
   }
   const approvedDraft = claim.author?.kind === 'agent' && await claim.authorizeDraftSend?.() === true
   const admitted = await prisma.$transaction(async (tx) => {
+    // Consume the short-lived external proof before waiting on endpoint or conversation locks.
+    const draftPrepared = claim.author?.kind === 'agent'
+      && await claim.authorizeDraftSend?.consume(tx) === true
     // Grant changes and ingestion use this endpoint lock. Lock the rows used
     // for the final decision so owner takeover and account disable serialize
     // with admission, then update the durable stream claim in this transaction.
@@ -212,7 +218,7 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
-      if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)) return false
+      if (!approvedDraft || !draftPrepared || !await claim.authorizeDraftSend?.recheck(tx)) return false
     }
     if (claim.replyCoverage) {
       if (claim.author?.kind === 'agent' && !approvedDraft) return false

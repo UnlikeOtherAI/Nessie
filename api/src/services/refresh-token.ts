@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { type Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { SessionClientType, UoaSessionIdentity } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
@@ -15,8 +15,6 @@ import {
   type RefreshTokenRecord,
 } from './refresh-token-family.js'
 import {
-  identityFromCredential,
-  loadBoundUoaCredential,
   prepareUoaRefresh,
   UoaRefreshBindingError,
   validateUoaRefresh,
@@ -36,6 +34,10 @@ import type { UoaTeamSwitchTarget } from './uoa-session.js'
 import type { ExternalAuthTeam } from './identity-display.js'
 import type { UoaTeamDirectory } from './uoa-team-directory.js'
 import type { ConsumeRefreshTokenResult } from './refresh-token-result.js'
+import {
+  refreshTokenSuccessResult,
+  resolveRefreshTokenReplay,
+} from './refresh-token-replay.js'
 import {
   assertTeamSwitchSource,
   clearRefusedTeamSwitchIntent,
@@ -109,34 +111,6 @@ type RefreshPreflight =
       } | null
     }
 
-type RefreshCredentialStore = Pick<
-  Prisma.TransactionClient,
-  'uoaSessionCredential' | 'uoaTeamSwitchIntent'
->
-
-const successResult = async (
-  prisma: RefreshCredentialStore,
-  record: RefreshTokenRecord,
-  rawToken: string,
-  replayed: boolean,
-): Promise<ConsumeRefreshTokenResult> => {
-  const uoaIdentity = record.providerType === 'uoa'
-    ? identityFromCredential(await loadBoundUoaCredential(prisma, record))
-    : undefined
-  return {
-    ok: true,
-    expiresAt: record.expiresAt,
-    familyId: record.familyId,
-    rawToken,
-    replayed,
-    sessionId: record.sessionId,
-    userId: record.userId,
-    providerId: record.providerId,
-    providerType: record.providerType,
-    ...(uoaIdentity ? { uoaIdentity } : {}),
-  }
-}
-
 // Consume an active refresh token and create its deterministic successor. UOA
 // renewal runs between two short family-locked transactions: its refresh-token
 // endpoint deterministically replays one exact successor, so concurrent or
@@ -173,52 +147,15 @@ export const consumeRefreshToken = async (
 
     const requestTime = readClock()
     if (presented.revokedAt || presented.replacedById) {
-      if (
-        input.uoaTeamSwitch
-        && (
-          presented.userId !== input.uoaTeamSwitch.sourceUserId
-          || presented.providerId !== input.uoaTeamSwitch.sourceProviderId
-          || presented.providerType !== 'uoa'
-          || presented.sessionId !== input.uoaTeamSwitch.sourceSessionId
-        )
-      ) {
-        throw new UoaTeamSwitchError(
-          'TEAM_SWITCH_CONFLICT',
-          'The UnlikeOtherAI access token and refresh cookie do not identify the same session.',
-          false,
-        )
-      }
-      const replay = await resolveReplayDescendant(tx, {
-        authSecret: input.authSecret,
-        now: requestTime,
-        root: presented,
-        rootRawToken: input.rawToken,
-      })
-      const result = replay.ok
-        ? await successResult(tx, replay.record, replay.rawToken, true)
-        : replay
-      if (
-        input.uoaTeamSwitch
-        && result.ok
-        && (
-          !result.uoaIdentity
-          || result.uoaIdentity.subject
-            !== input.uoaTeamSwitch.sourceIdentity.subject
-          || !identityMatchesTarget(
-            result.uoaIdentity,
-            input.uoaTeamSwitch.target,
-          )
-        )
-      ) {
-        throw new UoaTeamSwitchError(
-          'TEAM_SWITCH_CONFLICT',
-          'A different session rotation completed before this team switch.',
-          false,
-        )
-      }
       return {
         kind: 'result',
-        result,
+        result: await resolveRefreshTokenReplay(tx, {
+          authSecret: input.authSecret,
+          now: requestTime,
+          presented,
+          rawToken: input.rawToken,
+          ...(input.uoaTeamSwitch ? { teamSwitch: input.uoaTeamSwitch } : {}),
+        }),
       }
     }
     if (presented.expiresAt.getTime() <= requestTime.getTime()) {
@@ -237,7 +174,7 @@ export const consumeRefreshToken = async (
       ) {
         return {
           kind: 'result',
-          result: await successResult(tx, presented, input.rawToken, true),
+          result: await refreshTokenSuccessResult(tx, presented, input.rawToken, true),
         }
       }
       return { kind: 'rotate', presented, uoa: null }
@@ -277,7 +214,7 @@ export const consumeRefreshToken = async (
     ) {
       return {
         kind: 'result',
-        result: await successResult(tx, presented, input.rawToken, true),
+        result: await refreshTokenSuccessResult(tx, presented, input.rawToken, true),
       }
     }
     if (intent && !input.beforeUoaTeamSwitch) {
@@ -398,7 +335,7 @@ export const consumeRefreshToken = async (
         rootRawToken: input.rawToken,
       })
       const result = replay.ok
-        ? await successResult(tx, replay.record, replay.rawToken, true)
+        ? await refreshTokenSuccessResult(tx, replay.record, replay.rawToken, true)
         : replay
       if (
         rotatedUoaIntent
@@ -441,7 +378,7 @@ export const consumeRefreshToken = async (
           preparedBindingRoster,
         )
       }
-      return successResult(tx, presented, input.rawToken, true)
+      return refreshTokenSuccessResult(tx, presented, input.rawToken, true)
     }
 
     const successorId = randomUUID()
@@ -485,7 +422,7 @@ export const consumeRefreshToken = async (
       )
     }
 
-    return successResult(
+    return refreshTokenSuccessResult(
       tx,
       {
         ...presented,

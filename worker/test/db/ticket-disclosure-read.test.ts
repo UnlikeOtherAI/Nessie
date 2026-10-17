@@ -40,6 +40,13 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       { organizationId: organization.id, role: 'member', userId: sourceAuthor.id },
     ],
   })
+  await prisma.organizationPrincipal.createMany({
+    data: [owner, sourceAuthor].map((user) => ({
+      organizationId: organization.id,
+      userId: user.id,
+      uoaSub: null,
+    })),
+  })
   const project = await prisma.project.create({
     data: { name: `ticket-project-${suffix}`, organizationId: organization.id },
   })
