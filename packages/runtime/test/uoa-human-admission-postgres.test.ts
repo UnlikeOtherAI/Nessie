@@ -26,7 +26,8 @@ databaseTest('transaction admission observes immutable PostgreSQL custody revoca
       teamId: team.externalTeamId!, tokenVersion: 4, assuranceCredentialId: proofId }
     await prisma.uoaAssuranceCredential.create({ data: { id: proofId, assuranceId: 'upstream-assurance',
       subject: identity.subject, organizationId: identity.organizationId, teamId: identity.teamId,
-      tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + 600_000),
+      tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
+      expiresAt: new Date(Date.now() + 600_000),
       ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', 'confidential-reference') } })
     let requests = 0
     const admit = createUoaHumanAdmission(prisma, { settings,
