@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AgentOwner, AgentRecord, UoaSessionIdentity } from '@nessie/schemas'
 import { isUoaDeploymentConfigured } from '@nessie/runtime'
 
