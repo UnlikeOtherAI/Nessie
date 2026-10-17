@@ -43,7 +43,7 @@ export const runFinderMenuProofs = async ({ browser, adminUrl, shots }) => {
         await page.getByRole('menu').waitFor()
       }
       await openMenu()
-      await page.getByRole('menuitem', { name: 'Get Info', exact: true }).click()
+      await page.getByRole('menuitem').filter({ has: page.getByText('Get Info', { exact: true }) }).click()
       const dialog = page.getByRole('dialog', { name: 'Hotel operations', exact: true })
       await dialog.getByText('3 documents', { exact: false }).waitFor()
       await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
