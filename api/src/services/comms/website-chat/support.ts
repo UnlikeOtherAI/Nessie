@@ -169,15 +169,15 @@ export const enableWebsiteChatSupport = async (
   const authority = await prepareWebsiteChatAuthority(deps.prisma, actor, deps.authorityDeps)
   const { agent, created } = await resolveSupportAgent(deps, actor, endpointId, authority, preparedOwnerRoster)
     .catch(ownerAuthorityFailure)
+  // Provisioning can fail after the agent commits. The existing idempotent
+  // provisioner must also run on a retry before this agent may answer.
+  await migrateLegacyAgentCoreDocuments(deps.prisma, deps.knowledge, deps.fileService, {
+    agentId: agent.id,
+    attribution: attributionFromActorContext(actor),
+    organizationId: actor.tenant.organizationId,
+    userId: actor.actor.actorId,
+  })
   if (created) {
-    // The template's instructions cross onto the agent's canonical AGENTS.md
-    // exactly as an agent made from the form does.
-    await migrateLegacyAgentCoreDocuments(deps.prisma, deps.knowledge, deps.fileService, {
-      agentId: agent.id,
-      attribution: attributionFromActorContext(actor),
-      organizationId: actor.tenant.organizationId,
-      userId: actor.actor.actorId,
-    })
     await emitAuditEvent(deps.prisma, {
       actorContext: actor,
       action: 'agent.created',

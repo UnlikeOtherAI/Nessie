@@ -561,3 +561,7 @@ team/endpoint locks and passes it to the existing agent writer. Its separate
 channel-role write prepares a fresh receipt after document publication and
 consumes it through the existing endpoint writer's authorization callback.
 No UOA request is performed under either writer's locks.
+
+Support retries use the existing idempotent core-document provisioner before enabling
+automatic replies, including when an earlier request committed the agent but failed
+to store its instructions. The retry retains that agent and endpoint reference.
