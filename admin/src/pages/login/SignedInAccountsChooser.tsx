@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import type { SignedInAccount } from '@nessie/schemas'
 
@@ -22,7 +23,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
 }) => {
   const { t } = useTranslation('auth')
   const { switchAccount } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const accounts = useSignedInAccounts({ enabled })
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [failedEmail, setFailedEmail] = useState<string | null>(null)

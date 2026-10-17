@@ -5,7 +5,7 @@ import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { listUserAlerts } from '../src/services/alerts.js'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import type { CustomerProvider } from '@nessie/team-admin'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
@@ -34,7 +34,7 @@ const preparedProvider = async (): Promise<CustomerProvider> => ({
   list: async () => { throw new Error('not listed in a save') },
   get: async () => null,
   create: async () => { throw new Error('not created in a save') },
-  lifecycleSummary: async () => { throw new Error('not summarised in a save') },
+  lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => { throw new Error('not summarised in a save') },
   prepare: async () => undefined,
 })
 

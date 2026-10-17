@@ -31,6 +31,7 @@ export const releasedPublishedPage = async <T extends KnowledgePageRecord>(
 /** Validate grants before search SQL sees candidate bytes. No raw ancestor ever becomes a candidate. */
 export const releasedSearchVersions = async (db: PrismaClient, input: {
   organizationId: string; disclosureViewer?: DisclosureViewer; projectId?: string; spaceId?: string
+  spaceIds?: readonly string[]
 }): Promise<Map<string, PublishedBodyDisclosure>> => {
   const viewer = input.disclosureViewer
   const released = new Map<string, PublishedBodyDisclosure>()
@@ -42,7 +43,8 @@ export const releasedSearchVersions = async (db: PrismaClient, input: {
     revokedAt: null, teamId: viewer.teamId,
     OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
     knowledgeVersion: { page: { ...(input.projectId ? { projectId: input.projectId } : {}),
-      ...(input.spaceId ? { spaceId: input.spaceId } : {}) } },
+      ...(input.spaceId ? { spaceId: input.spaceId } : {}),
+      ...(input.spaceIds ? { AND: [{ spaceId: { in: [...input.spaceIds] } }] } : {}) } },
   }, select: { knowledgeVersionId: true } })
   for (const candidate of candidates) {
     if (!candidate.knowledgeVersionId) continue

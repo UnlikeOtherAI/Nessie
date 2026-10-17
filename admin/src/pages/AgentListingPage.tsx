@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { AgentListingHero } from '../components/features/agent-store/AgentListingHero'
 import { InstallListingDialog } from '../components/features/agent-store/InstallListingDialog'
 import { ListingAboutTab } from '../components/features/agent-store/ListingAboutTab'
@@ -20,7 +21,7 @@ import { Skeleton } from '../components/primitives/Skeleton'
 import { TabBar } from '../components/primitives/TabBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgentListing } from '../facades/agent-store/hooks'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useConsumedIntent } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
 
@@ -34,7 +35,7 @@ import { useTabParam } from '../navigation/useTabParam'
  */
 export const AgentListingPage = () => {
   const { t } = useTranslation('agentStore')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const phoneNavigation = usePhoneNavigation()
   const { slug } = useParams<{ slug?: string }>()
   const { data: listing, error, isPending } = useAgentListing(slug)

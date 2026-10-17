@@ -1,15 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { SystemToolFeedbackQuerySchema, type SystemToolFeedbackList, type SystemToolFeedbackReport } from '@nessie/schemas'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { SystemToolFeedbackQuerySchema } from '@nessie/schemas'
 import { ToolFeedbackDetailView, ToolFeedbackView, feedbackWordKeys,
   type FeedbackFilters, type FeedbackWords } from '../../components/features/tool-feedback/ToolFeedbackView'
 import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
-import { systemToolFeedbackKeys } from '../../facades/system-tool-feedback/keys'
+import { useToolFeedbackList, useToolFeedbackDetail } from '../../facades/system-tool-feedback/hooks'
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { validPageSize } from '../../facades/pagination/page-size-preference'
 
@@ -20,8 +19,7 @@ export const ToolFeedbackPage = () => {
   const { t } = useTranslation('toolFeedback')
   const words = Object.fromEntries(feedbackWordKeys.map((key) => [key, t(key)])) as FeedbackWords
   const permitted = useIsSuperAdmin()
-  const api = useApiClient()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const location = useLocation()
   const { reportId } = useParams<{ reportId: string }>()
@@ -36,18 +34,8 @@ export const ToolFeedbackPage = () => {
   const tool = useDebouncedValue(query.tool, 300)
   const settled = search === query.query && tool === query.tool
   const requestQuery = { ...query, query: search, tool }
-  const list = useQuery<SystemToolFeedbackList>({
-    queryKey: systemToolFeedbackKeys.list(requestQuery), staleTime: 30_000, enabled: permitted && !reportId && settled,
-    queryFn: () => api.get(`/api/ops/tool-feedback?${new URLSearchParams(
-      Object.entries(requestQuery).filter(([, value]) => value !== undefined)
-        .map(([key, value]) => [key, String(value)]),
-    )}`),
-  })
-  const anchorId = reportId ?? query.similarTo
-  const detail = useQuery<SystemToolFeedbackReport>({
-    queryKey: systemToolFeedbackKeys.detail(anchorId), enabled: permitted && Boolean(anchorId),
-    queryFn: () => api.get(`/api/ops/tool-feedback/${encodeURIComponent(anchorId ?? '')}`),
-  })
+  const list = useToolFeedbackList(requestQuery, !reportId && settled)
+  const detail = useToolFeedbackDetail(reportId ?? query.similarTo)
   const change = (next: Partial<FeedbackFilters>) => {
     if (next.limit !== undefined) saveLimit(next.limit)
     setParams((current) => {

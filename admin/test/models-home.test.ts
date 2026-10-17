@@ -19,7 +19,7 @@ import {
 import type { ModelTiersSettings } from '../src/facades/inference-models/model-tiers.js'
 import type { CuratedProfile } from '../src/facades/inference-profiles/hooks.js'
 import { toChoicesSettings } from '../src/pages/admin/choices-settings.js'
-import { currentTeamScopes } from '../src/pages/admin/scope-entitlements.js'
+import { currentTeamScopes } from '../src/facades/admin-scope/entitlements.js'
 
 // The English catalogue, read as the screens read it, so a sentence is asserted
 // in the words a person sees rather than in key names.

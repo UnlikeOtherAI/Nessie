@@ -1,0 +1,318 @@
+[
+  {
+    "viewport": "desktop",
+    "passed": true,
+    "settledMsIncludingIntentionalFailure": 43710,
+    "requests": [
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": "15",
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": "15",
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": "15",
+        "settled": true
+      }
+    ],
+    "limits": "Synthetic HTTP boundary; saved summary restoration is owned by MENU-D."
+  },
+  {
+    "viewport": "phone",
+    "passed": true,
+    "settledMsIncludingIntentionalFailure": 8490,
+    "requests": [
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": "15",
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000002",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000003",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000004",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000005",
+        "cursor": null,
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": "15",
+        "settled": true
+      },
+      {
+        "agentId": "77777777-7777-4777-8777-000000000001",
+        "cursor": "15",
+        "settled": true
+      }
+    ],
+    "limits": "Synthetic HTTP boundary; saved summary restoration is owned by MENU-D."
+  }
+]

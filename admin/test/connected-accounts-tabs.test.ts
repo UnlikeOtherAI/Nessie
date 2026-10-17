@@ -9,7 +9,7 @@ import {
   PROVIDER_TAB,
   connectedAccountsPath,
   tabForProvider,
-} from '../src/pages/settings/connections/connection-tabs'
+} from '../src/facades/connections/connection-tabs'
 import { landingMessage } from '../src/pages/settings/connections/useConnectionLanding'
 
 // Connected accounts groups a person's accounts by what they are for, in six

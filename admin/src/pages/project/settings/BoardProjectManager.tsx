@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import { FormError } from '../../../components/shared/FormActions'
 import { Section } from '../../../components/shared/PageBody'
@@ -9,7 +10,7 @@ import { useOpenGlobalAgentHome } from '../../../facades/global-agents/hooks'
 /** The board's sole automation doorway opens the ordinary global-agent conversation. */
 export const BoardProjectManager = (board: { projectId: string; boardId: string }) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const openHome = useOpenGlobalAgentHome(board)
   return (
     <Section title={t('boardSettings.projectManager')} description={t('boardSettings.projectManagerDescription')}>

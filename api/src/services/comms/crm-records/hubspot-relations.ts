@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { CrmRelationIdentity } from '@nessie/schemas'
-import { HUBSPOT_API_VERSION } from '../hubspot-request.js'
+import { HUBSPOT_API_VERSION } from '@nessie/team-admin'
 import { CrmRecordError } from './provider.js'
 
 export type HubSpotRequest = (url: URL, method?: string, body?: unknown) => Promise<unknown>

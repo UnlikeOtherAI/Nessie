@@ -38,45 +38,40 @@ const DEFAULT_SPACE_VISIBILITY = 'project'
  * Silent when the run carries no sink — sub-agent and utility paths construct a
  * runtime context without one, and they materialise no message of their own.
  */
+export type KnowledgeSpaceScopeFields = Pick<
+  KnowledgeSpaceRecord,
+  'organizationId' | 'ownerAgentId' | 'projectId' | 'teamId' | 'channelId' | 'userId' | 'visibility'
+>
+
+/** The one scope a read of this space records: its owner agent, else its visibility on the tenant chain. */
+export const knowledgeSpaceReadScope = (space: KnowledgeSpaceScopeFields): BasisScope => {
+  // A hand-enumerated mapper or partial Prisma projection can defeat a TypeScript
+  // Pick through a cast. Fail loudly here: treating omission as null recreates
+  // the empty-basis publication bug this bridge exists to prevent.
+  if (!Object.hasOwn(space, 'ownerAgentId')) {
+    throw new Error('Knowledge space disclosure projection omitted ownerAgentId.')
+  }
+  if (space.ownerAgentId) return { scopeId: space.ownerAgentId, scopeType: 'agent' }
+  // Never empty: a space nobody can place is its person's, or nobody's.
+  return scopeForVisibility({
+    channelId: space.channelId ?? null,
+    organizationId: space.organizationId,
+    projectId: space.projectId,
+    teamId: space.teamId ?? null,
+    userId: space.userId ?? null,
+    visibility: space.visibility ?? DEFAULT_SPACE_VISIBILITY,
+  })
+}
+
 export const recordKnowledgeSpaceRead = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
-  spaces: readonly Pick<
-    KnowledgeSpaceRecord,
-    | 'organizationId'
-    | 'ownerAgentId'
-    | 'projectId'
-    | 'teamId'
-    | 'channelId'
-    | 'userId'
-    | 'visibility'
-  >[],
+  spaces: readonly KnowledgeSpaceScopeFields[],
 ): void => {
   const sink = context.consumedSources
   if (!sink || spaces.length === 0) {
     return
   }
-
-  for (const space of spaces) {
-    // A hand-enumerated mapper or partial Prisma projection can defeat a TypeScript
-    // Pick through a cast. Fail loudly here: treating omission as null recreates
-    // the empty-basis publication bug this bridge exists to prevent.
-    if (!Object.hasOwn(space, 'ownerAgentId')) {
-      throw new Error('Knowledge space disclosure projection omitted ownerAgentId.')
-    }
-    if (space.ownerAgentId) {
-      sink.add({ scopeId: space.ownerAgentId, scopeType: 'agent' })
-      continue
-    }
-    // Never empty: a space nobody can place is its person's, or nobody's.
-    sink.add(scopeForVisibility({
-      channelId: space.channelId ?? null,
-      organizationId: space.organizationId,
-      projectId: space.projectId,
-      teamId: space.teamId ?? null,
-      userId: space.userId ?? null,
-      visibility: space.visibility ?? DEFAULT_SPACE_VISIBILITY,
-    }))
-  }
+  for (const space of spaces) sink.add(knowledgeSpaceReadScope(space))
 }
 
 /**

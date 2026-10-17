@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AppConnectionSummaryRecord } from '@nessie/schemas'
 import { AppConnectDialog } from '../components/features/apps/AppConnectDialog'
@@ -21,7 +22,7 @@ import { useRemoveAppConnections } from '../facades/apps/connection-hooks'
 import { useApp } from '../facades/apps/hooks'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useConsumedIntent } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
 
@@ -41,7 +42,7 @@ import { useTabParam } from '../navigation/useTabParam'
  */
 export const AppDetailPage = () => {
   const { t } = useTranslation('apps')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { slug } = useParams<{ slug?: string }>()
   const { data: app, isPending } = useApp(slug)
   const administers = useIsOrganizationAdmin()

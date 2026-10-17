@@ -22,6 +22,8 @@ export const customerCommsKeys = {
   endpointAgents: (id: string) => ['customer-comms', 'endpoint-agents', id] as const,
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
+  websiteChat: (endpointId: string) => ['customer-comms', 'website-chat', endpointId] as const,
+  websiteChatFolders: (endpointId: string) => ['customer-comms', 'website-chat', endpointId, 'folders'] as const,
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,
   accountAttention: ['customer-comms', 'counts', 'account-attention'] as const,
   countsRoot: ['customer-comms', 'counts'] as const,
@@ -38,4 +40,5 @@ export const customerCommsKeys = {
     ['customer-comms', 'overview', 'trend', days, timeZone, teamId] as const,
   overviewLifecycle: (teamId: string, identity?: string) =>
     ['customer-comms', 'overview', 'lifecycle', teamId, ...(identity === undefined ? [] : [identity])] as const,
+  stages: (teamId: string, identity: string) => ['customer-comms', 'overview', 'stages', teamId, identity] as const,
 }

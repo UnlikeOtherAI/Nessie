@@ -14,12 +14,12 @@
     "crmSettings": "Customer records",
     "dashboard": "Dashboard",
     "contacts": "Contacts",
+    "people": "People",
+    "unlinked": "Not in your CRM yet",
     "teams": "Teams",
     "accounts": "Accounts",
-    "contactsAll": "All",
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
-    "crmRecords": "Records",
     "businessesAll": "All",
     "lists": "Lists",
     "signupForms": "Signup forms",
@@ -106,7 +106,11 @@
       "mailboxConnect": "Add email address",
       "sms": "SMS",
       "smsDescription": "Texts to a mobile number your team sends from.",
-      "smsAction": "Phone numbers"
+      "smsAction": "Phone numbers",
+      "web": "Website chat",
+      "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
+      "webAction": "Add website chat",
+      "webAdminOnly": "An administrator adds channels."
     },
     "channelState": {
       "connected": "Connected",
@@ -166,6 +170,9 @@
     "monitorHelp": "Nessie reads the shared mailbox with this person's access. Choose someone who stays on the team.",
     "accessHelp": "Responders read and answer. Managers also change who has access and how the channel is set up.",
     "choosePerson": "Choose a person",
+    "webNoSite": "No website yet",
+    "webWaiting": "Waiting for the code on your website",
+    "webLive": "Live",
     "websites": {
       "title": "Websites",
       "seen": "Signup form · seen {{when}}",
@@ -226,7 +233,8 @@
     "unread": "{{count}} unread messages",
     "stageTitle": "Lifecycle stage: {{stage}}",
     "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Couldn’t refresh conversations. Showing the last loaded list."
   },
   "crmSuggestions": {
     "found": "Found in this message",
@@ -274,6 +282,7 @@
     "added": "{{name}} · added",
     "notConfirmed": "{{name}} · couldn't confirm it was added",
     "openRecords": "Open records",
+    "findPerson": "Find in People",
     "nameLabel": "Name",
     "targetLoading": "Loading records…",
     "targetFailed": "Records couldn't be loaded.",
@@ -378,12 +387,12 @@
     "openCount_one": "{{count}} open conversation",
     "openCount_other": "{{count}} open conversations",
     "openCount": "{{count}} open conversations",
-    "contactCount_one": "{{count}} contact",
-    "contactCount_other": "{{count}} contacts",
-    "contactCount": "{{count}} contacts",
     "suggestionCount_one": "{{count}} open merge suggestion",
     "suggestionCount_other": "{{count}} open merge suggestions",
     "suggestionCount": "{{count}} open merge suggestions",
+    "unlinkedCount_one": "{{count}} contact not in your CRM yet",
+    "unlinkedCount_other": "{{count}} contacts not in your CRM yet",
+    "unlinkedCount": "{{count}} contacts not in your CRM yet",
     "stageCount_one": "{{count}} customer in this stage",
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
@@ -394,8 +403,8 @@
     "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
     "reorderCancelled": "Moving {{label}} canceled.",
-    "expandRecords": "Expand records",
-    "collapseRecords": "Collapse records",
+    "expandPeople": "Show lifecycle stages",
+    "collapsePeople": "Hide lifecycle stages",
     "addContacts": "Add contacts",
     "newList": "New list",
     "contactsMenu": "Add to Contacts",
@@ -439,7 +448,9 @@
       "unavailable": "Lifecycle stages are unavailable from {{provider}} right now",
       "retry": "Retry",
       "loading": "Loading lifecycle stages…",
-      "error": "Lifecycle stages could not be loaded."
+      "error": "Lifecycle stages could not be loaded.",
+      "refreshFailed": "Couldn’t refresh stages.",
+      "denied": "You don’t have access to these stages."
     },
     "inbox": {
       "title": "Inbox",
@@ -501,9 +512,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Facebook customer",
-      "instagram": "Instagram customer"
+      "instagram": "Instagram customer",
+      "web": "Website visitor"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Website chat"
   },
   "sort": {
     "label": "Sort conversations",
@@ -722,7 +735,9 @@
         "add": "Add channel",
         "askAdmin": "An administrator adds channels. Ask yours to connect one.",
         "mailboxFirst": "To use email, connect a shared mailbox first in",
-        "companyConnections": "Company connections"
+        "companyConnections": "Company connections",
+        "webWaiting": "{{label}} is waiting for its code on your website.",
+        "webFinish": "Finish setting up"
       },
       "answer": {
         "title": "Decide who answers",
@@ -776,12 +791,12 @@
           "meaning": "conversations nobody has taken yet."
         },
         "contact": {
-          "term": "Contact",
-          "meaning": "a person who wrote to a channel, or someone you added."
+          "term": "People",
+          "meaning": "everyone in your CRM, with the emails and numbers they write from."
         },
         "records": {
-          "term": "Records",
-          "meaning": "contacts kept in your CRM, whether or not they have written in."
+          "term": "Not in your CRM yet",
+          "meaning": "someone who wrote to a channel but has no person in your CRM yet."
         },
         "business": {
           "term": "Business",
@@ -793,7 +808,7 @@
         },
         "lifecycle": {
           "term": "Lifecycle",
-          "meaning": "the stage a contact is at, from prospect to client, as your CRM names it."
+          "meaning": "the stage a person is at, from prospect to client, as your CRM names it."
         },
         "mergeSuggestions": {
           "term": "Merge suggestions",

@@ -1372,7 +1372,8 @@ button {
 /* Cookie consent */
 .n-cookie {
   position: fixed;
-  right: 16px;
+  /* Stops short of the chat bubble in the corner (56px plus its 24px offset), so Accept all is never under it. */
+  right: 104px;
   bottom: 16px;
   left: 16px;
   z-index: 100;

@@ -9,6 +9,8 @@ import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.CRM_PROFILE_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'rich-clients-20260930')
+// `CRM_PROFILE_WIDTHS=1280,390` walks only those widths.
+const widths = (process.env.CRM_PROFILE_WIDTHS || '1280,820,390').split(',').map(Number)
 const shot = async (page, name) => {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     `Rich profile overflowed horizontally: ${name}`)
@@ -16,10 +18,11 @@ const shot = async (page, name) => {
 }
 const field = (scope, name) => scope.getByRole('group', { name: new RegExp(`^${name}\\s*\\*?$`) })
 const headerLink = async (page, name) => {
-  const link = page.getByRole('link', { name, exact: true })
-  const more = page.getByRole('button', { name: 'More page actions', exact: true })
+  // The screen left behind stays mounted under the one in front, so only what is visible counts.
+  const link = page.getByRole('link', { name, exact: true }).filter({ visible: true }).first()
+  const more = page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first()
   await link.or(more).first().waitFor()
-  if (await link.isVisible()) await link.click()
+  if (await link.isVisible() || !(await more.isVisible())) await link.click()
   else { await more.click(); await page.getByRole('menuitem', { name, exact: true }).click() }
 }
 const section = async (page, name) => {
@@ -31,10 +34,19 @@ const section = async (page, name) => {
     await page.getByRole('option', { name, exact: true }).click()
   } else await tab.click()
 }
+// The fields a person fills in first, then the rest behind "More fields (n)".
 const details = async (scope) => {
-  await scope.getByRole('button', { name: 'Show all fields', exact: true }).waitFor()
-  const more = scope.getByText('More fields', { exact: true })
-  if (await more.count()) await more.click()
+  await scope.getByLabel(/^Name\s*\*?$/).or(scope.getByRole('group', { name: /^Name\s*\*?$/ })).first().waitFor()
+  const more = scope.getByText(/^More fields/)
+  if (await more.count() && !(await more.evaluate((summary) => summary.parentElement.open))) await more.click()
+}
+/** A screen sliding in stays inert until it lands; what is typed into it before then goes nowhere. */
+const live = (page, locator) => locator.and(page.locator(':not([inert] *)'))
+/** A record's field saves as it changes: waits for the write, then for the form's line to say it landed. */
+const saved = async (page, fixture, before) => {
+  for (let tries = 0; fixture.writes.length <= before && tries < 100; tries += 1) await page.waitForTimeout(100)
+  assert(fixture.writes.length > before, 'The change was never sent')
+  await page.getByRole('status').getByText('Saved', { exact: true }).waitFor()
 }
 const reference = async (scope, label, name) => {
   const group = field(scope, label)
@@ -43,13 +55,13 @@ const reference = async (scope, label, name) => {
 }
 const address = async (scope, label, city) => {
   const group = field(scope, label)
-  await group.getByLabel('Address line 1', { exact: true }).fill('12 Harbour Street')
-  await group.getByLabel('City / locality', { exact: true }).fill(city)
-  await group.getByLabel('Country code', { exact: true }).fill('GB')
+  await group.getByLabel('Street and number', { exact: true }).fill('12 Harbour Street')
+  await group.getByLabel('City', { exact: true }).fill(city)
+  await group.getByLabel('Country', { exact: true }).selectOption('GB')
 }
 const submit = async (page, title) => {
   const dialog = page.getByRole('dialog')
-  await dialog.getByRole('button', { name: /^(Create business|Create record|Add client)$/ }).click()
+  await dialog.getByRole('button', { name: /^(Create business|Create record|Add client|Add affiliation|Add location)$/ }).click()
   await dialog.waitFor({ state: 'hidden' })
   await page.getByRole('heading', { name: title, exact: true }).waitFor()
   return decodeURIComponent(new URL(page.url()).pathname.split('/').at(-1))
@@ -70,7 +82,7 @@ const location = async (page, name, city) => {
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel(/^Name\s*\*?$/).fill(name)
   await details(dialog)
-  await dialog.getByLabel('Kind', { exact: true }).selectOption('venue')
+  await dialog.getByLabel('Type', { exact: true }).selectOption('venue')
   await address(dialog, 'Address', city)
   const hours = field(dialog, 'Opening hours')
   await hours.getByLabel(/Time zone/).fill('Europe/London')
@@ -103,16 +115,21 @@ const walk = async (browser, provider, width) => {
     nativeBusiness.values.preferences = provider === 'deepcrm'
       ? { delivery: 'At reception', native_note: 'preserve-json' } : 'At reception'
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await field(page, 'Registered address').getByLabel('City / locality', { exact: true }).fill('Bath')
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByRole('status').getByText('Saved in the CRM.', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'The record form kept a Save button')
+    let before = fixture.writes.length
+    const city = field(page, 'Registered address').getByLabel('City', { exact: true })
+    await city.fill('Bath')
+    await city.blur()
+    await saved(page, fixture, before)
+    assert.deepEqual(Object.keys(fixture.writes.at(-1).body.values), ['registered_address'])
     assert.equal(nativeBusiness.values.registered_address.city, 'Bath')
     assert.deepEqual(nativeBusiness.values.registered_address.native_extension, { delivery_gate: 'west' })
     assert.equal(await page.getByLabel('Private note', { exact: true }).count(), 0)
-    await page.getByLabel(provider === 'deepcrm' ? 'Delivery instructions' : 'Preferences', { exact: true })
-      .fill('Use west gate')
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByRole('status').getByText('Saved in the CRM.', { exact: true }).waitFor()
+    before = fixture.writes.length
+    const preferences = page.getByLabel(provider === 'deepcrm' ? 'Delivery instructions' : 'Preferences', { exact: true })
+    await preferences.fill('Use west gate')
+    await preferences.blur()
+    await saved(page, fixture, before)
     if (provider === 'deepcrm') assert.equal(nativeBusiness.values.preferences.native_note, 'preserve-json')
     await shot(page, `${provider}-${width}-business.png`)
 
@@ -154,6 +171,12 @@ const walk = async (browser, provider, width) => {
     await page.goto(recordPath('business', 'second-business'))
     await affiliation(page, 'Group adviser')
     await page.goto(recordPath('person', 'person-1'))
+    // A person's record is the page about them, at the generic address too:
+    // who they are in Clients sits under their CRM fields.
+    await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'Emails and numbers', exact: true }).waitFor()
+    assert.equal(await page.getByRole('tab', { name: 'Conversations', exact: true }).count(), 0,
+      'A person nobody has reached showed an empty Conversations tab')
     await section(page, 'Affiliations')
     assert.equal(await page.getByRole('button', { name: 'Add financial observation', exact: true }).count(), 0)
     assert.equal(await page.getByRole('button', { name: 'Add social profile', exact: true }).count(), 0)
@@ -163,9 +186,12 @@ const walk = async (browser, provider, width) => {
     await shot(page, `${provider}-${width}-person-affiliations.png`)
     if (provider === 'deepcrm') {
       await section(page, 'Details')
-      await field(page, 'Name').getByLabel('First name', { exact: true }).fill('Casey Jean')
-      await page.getByRole('button', { name: 'Save', exact: true }).click()
-      await page.getByRole('status').getByText('Saved in the CRM.', { exact: true }).waitFor()
+      before = fixture.writes.length
+      const first = field(page, 'Name').getByLabel('First name', { exact: true })
+      await first.fill('Casey Jean')
+      await first.press('Enter')
+      await saved(page, fixture, before)
+      assert.equal(fixture.records.get(fixture.objects.person).get('person-1').values.name.first, 'Casey Jean')
       assert.equal(fixture.records.get(fixture.objects.person).get('person-1').values.name.native_extension, 'preserve-name')
     }
 
@@ -212,7 +238,7 @@ const walk = async (browser, provider, width) => {
     await dialog.getByLabel(/^URL\s*\*?$/).fill('https://www.linkedin.com/company/harbour-example')
     await submit(page, 'Company LinkedIn')
 
-    if (provider === 'hubspot' && width === 1440) {
+    if (provider === 'hubspot' && width === 1280) {
       fixture.add('business', 'another-holding', { name: 'Another holding' })
       nativeBusiness.values.nessie_legal_parent = { objectId: fixture.objects.business,
         recordId: 'second-business', displayName: 'Harbour Holdings' }
@@ -256,23 +282,26 @@ const walk = async (browser, provider, width) => {
     }
     await dialog.waitFor({ state: 'hidden' })
     await page.getByRole('heading', { name: 'Vehicles', exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Create record', exact: true }).click()
+    // The header's Create record; an empty directory offers the same in its table.
+    await page.getByRole('button', { name: 'Create record', exact: true }).first().click()
     await page.getByRole('dialog').getByLabel(/^Name\s*\*?$/).fill('Harbour van')
     await submit(page, 'Harbour van')
     await headerLink(page, 'Fields')
     await page.getByRole('button', { name: 'Add field', exact: true }).click()
     dialog = page.getByRole('dialog')
-    await dialog.getByLabel(/^Label\s*\*?$/).fill('Registration')
-    await dialog.getByLabel(/^Field key\s*\*?$/).fill('registration')
+    await dialog.getByLabel(/^Name\s*\*?$/).fill('Registration')
+
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     await headerLink(page, 'Record types')
     await page.getByRole('link', { name: 'Vehicles', exact: true }).click()
     await page.getByRole('link', { name: /^Harbour van/ }).click()
     await details(page)
-    await page.getByLabel('Registration', { exact: true }).fill('AB26 CRM')
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByRole('status').getByText('Saved in the CRM.', { exact: true }).waitFor()
+    before = fixture.writes.length
+    const registration = live(page, page.getByLabel('Registration', { exact: true }))
+    await registration.fill('AB26 CRM')
+    await registration.press('Enter')
+    await saved(page, fixture, before)
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByLabel('Registration', { exact: true }).waitFor()
     assert.equal(await page.getByLabel('Registration', { exact: true }).inputValue(), 'AB26 CRM')
@@ -297,6 +326,6 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms/businesses')
-  for (const provider of ['hubspot', 'deepcrm']) for (const width of [1440, 820, 390]) await walk(browser, provider, width)
+  for (const provider of ['hubspot', 'deepcrm']) for (const width of widths) await walk(browser, provider, width)
   await walkProfileSetup({ browser, adminUrl, shots })
 } finally { await browser.close(); await admin.stop() }

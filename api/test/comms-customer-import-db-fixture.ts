@@ -4,7 +4,7 @@ import type { TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import * as XLSX from 'xlsx'
 import type { CommsCustomerImportCreate, CommsCustomerImportMapping, CommsCustomerSummary } from '@nessie/schemas'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import type { CustomerProvider } from '@nessie/team-admin'
 import type { CustomerImportDeps } from '../src/services/comms/customer-import/deps.js'
 import { createCustomerImport, previewCustomerImport, mapCustomerImport, confirmCustomerImport } from '../src/services/comms/customer-import/preparation.js'
 import { actor as makeActor, mappings, properties, property } from './comms-customer-import-values.js'
@@ -26,11 +26,14 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
   const live = { properties: properties(), schemaHash: 'initial-schema' }
   const writes: Array<{ values: Record<string, unknown>; idempotencyKey: string }> = []
   const definitions: Array<{ key: string; label: string }> = []
-  const summary = (id: string): CommsCustomerSummary => ({ key: { provider: providerKind, orgId: org.externalOrgId!, teamId: team.externalTeamId!, recordId: id },
+  const summary = (id: string): CommsCustomerSummary => ({
+    key: { provider: providerKind, orgId: org.externalOrgId!, teamId: team.externalTeamId!, recordId: id },
     displayName: 'Fixture', fetchedAt: now.toISOString(), sourceVersion: '1', emails: [], phones: [] })
   const provider = { list: async () => ({ records: [], nextCursor: null }), get: async (id) => summary(id),
     create: async () => { throw new Error('manual creation must not be called') },
-    findByIdentity: async () => [], lifecycleSummary: async () => ({ stages: [] }), listByLifecycle: async () => ({ records: [], nextCursor: null, total: null }),
+    findByIdentity: async () => [], lifecycleStages: async () => ({ stages: [] }),
+    lifecycleSummary: async () => ({ stages: [] }),
+    listByLifecycle: async () => ({ records: [], nextCursor: null, total: null }),
     mergeRecords: async () => { throw new Error('merge must not be called') }, unmergeRecords: async () => null,
     import: { properties: async () => structuredClone(live), defineTextProperty: async (input) => {
       definitions.push(input); live.properties.push(property(input.key, { label: input.label })); live.schemaHash = `schema-${definitions.length}`

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { createPrivateKey, createPublicKey, verify } from 'node:crypto'
 import test from 'node:test'
 
-import { canonicalExecutorPayload, ExecutorScopeSchema, type ExecutorPairingClaim } from '@nessie/schemas'
+import { canonicalExecutorPayload, EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS,
+  ExecutorScopeSchema, type ExecutorPairingClaim } from '@nessie/schemas'
 
 import { createPairingCodeClient } from '../src/pairing-code.js'
 import type { PendingPairingCode } from '../src/pairing-code-store.js'
@@ -127,11 +128,59 @@ test('pairing preserves the key through response loss and saves the pairing on t
   assert.equal(view.teamName, 'Platform')
   assert.ok(!f.events.includes('confirm'), 'the computer never asks for or sends a second consent')
   assert.equal(f.state()?.executorId, executorId)
+  assert.deepEqual(f.state()?.descriptor.operationKeys, EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS)
   assert.deepEqual(f.state()?.commandPolicy, { mode: 'all', allowlist: [], denylist: [] })
   assert.equal(Object.hasOwn(f.state()!.descriptor, 'commandPolicy'), false)
   assert.ok(f.requests.every((request) => !JSON.stringify(request).includes('"commandPolicy"')))
   assert.equal(f.pending(), null)
   assert.equal(Object.hasOwn(f.state()!, 'organizationName'), false)
+})
+
+test('read-only pairing binds and retains the exact operations across response loss and browser claim', async () => {
+  const f = fixture()
+  const operationKeys = ['file.list', 'file.read']
+  f.loseResponse()
+  await assert.rejects(f.client.startPairingCode({ ...input, operationKeys }), /response lost/)
+  const pending = f.pending()!
+  assert.deepEqual(pending.request.descriptor.descriptor.operationKeys, operationKeys)
+  const publicKey = createPublicKey(createPrivateKey({
+    key: Buffer.from(pending.machinePrivateKey, 'base64url'), format: 'der', type: 'pkcs8',
+  }))
+  assert.ok(verify(null, Buffer.from(canonicalExecutorPayload(
+    'nessie.executor.descriptor.v1', pending.request.descriptor.descriptor,
+  )), publicKey, Buffer.from(pending.request.descriptor.signature, 'base64url')))
+  const request = structuredClone(pending.request)
+  await f.client.startPairingCode({ ...input, operationKeys: [...operationKeys].reverse() })
+  assert.deepEqual(f.pending()?.request.descriptor, request.descriptor)
+  assert.equal(f.pending()?.request.requestId, request.requestId)
+  assert.equal(f.pending()?.request.machinePublicKey, request.machinePublicKey)
+  f.claim()
+  await f.client.pairingCodeStatus(input.stateDir)
+  assert.deepEqual(f.state()?.descriptor.operationKeys, operationKeys)
+  assert.deepEqual(f.state()?.descriptor.workspaceFolders, ['work'])
+  assert.equal(f.pending(), null)
+})
+
+test('a selected operation policy cannot replace an unfinished or existing pairing implicitly', async () => {
+  const f = fixture()
+  await f.client.startPairingCode(input)
+  const requestCount = f.requests.length
+  await assert.rejects(f.client.startPairingCode({ ...input, operationKeys: ['file.list', 'file.read'] }),
+    /already uses different operations/)
+  assert.equal(f.requests.length, requestCount)
+  f.claim()
+  await f.client.pairingCodeStatus(input.stateDir)
+  await assert.rejects(f.client.startPairingCode({ ...input, operationKeys: ['file.list', 'file.read'] }),
+    /already paired with different operations/)
+})
+
+test('initial pairing rejects empty, duplicate, unknown and host-execution operations before network', async () => {
+  for (const operationKeys of [[], ['file.read', 'file.read'], ['command.run'], ['mcp.call'], ['unknown']]) {
+    const f = fixture()
+    await assert.rejects(f.client.startPairingCode({ ...input, operationKeys }), /distinct workspace operations/)
+    assert.equal(f.requests.length, 0)
+    assert.equal(f.pending(), null)
+  }
 })
 
 test('replacement signs with both keys and retains the old key until retirement is acknowledged', async () => {

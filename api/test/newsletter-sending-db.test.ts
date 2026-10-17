@@ -10,7 +10,7 @@ import {
   emptyNewsletterSkipped,
 } from '@nessie/schemas'
 
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import { API_ORIGIN, email, newsletterWorld, picturesFolder, PNG, ROOT, type NewsletterWorld } from './newsletter-fixture.js'
 
 /**

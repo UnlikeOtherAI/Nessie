@@ -1,0 +1,516 @@
+
+> @nessie/admin@0.0.0 test:e2e:read-cache C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/read-cache/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 613 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+  ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+  ➜  Network: http://172.28.0.1:5925/
+[admin] 18:21:46 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:21:46 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+dialog lifecycle {
+  url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+  changes: [
+    {
+      time: 9392.200000017881,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 9953.300000011921,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 10653,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 11351.700000017881,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 11880.200000017881,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 12611.700000017881,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 13291.40000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 13842,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 14561.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 15147.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 15816.800000011921,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 16450.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 16926.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 17516.09999999404,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 18075.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 18687.30000001192,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 19234.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 19944.30000001192,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 20775.40000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 21355.09999999404,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 22017.20000001788,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 22593.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 23460.59999999404,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 24284.20000001788,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 25023.70000001788,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 25575.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 26127.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 26614,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 27254.80000001192,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 27720.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 28365.40000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 28898,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 29632.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 30268.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 30744.09999999404,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 31346.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 31892.80000001192,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 32461.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 33047,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 33653.59999999404,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 34242.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 34962.40000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 35572.30000001192,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 36014.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 36561.59999999404,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 37140.30000001192,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 37851.90000000596,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    },
+    {
+      time: 38579.5,
+      url: 'http://127.0.0.1:5925/projects/11111111-1111-4111-8111-000000000002/board?task=11111111-1111-4111-8111-000000000007',
+      parent: '<div class="admin-overlay-root"></div>',
+      removed: 1,
+      stack: 'Error\n' +
+        '    at MutationObserver.eval (eval at evaluate (:311:30), <anonymous>:11:47)'
+    }
+  ],
+  dialogs: []
+}
+{
+  errors: [],
+  pending: [
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards',
+    '/api/projects',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/organizations/current',
+    '/api/themes',
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards',
+    '/api/projects',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/push-surfaces/heartbeat',
+    '/api/billing/capability',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/tasks',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    '/api/tasks/assignees',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/ticket-work',
+    '/api/projects/11111111-1111-4111-8111-000000000002/sources',
+    '/api/tasks/11111111-1111-4111-8111-000000000007'
+  ],
+  recent: [
+    '/api/tasks/11111111-1111-4111-8111-000000000007',
+    '/api/projects/11111111-1111-4111-8111-000000000002/sources',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/tasks/11111111-1111-4111-8111-000000000007/work',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
+    '/api/projects/11111111-1111-4111-8111-000000000002/fields',
+    '/api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
+    '/api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    '/api/tasks/11111111-1111-4111-8111-000000000007/comments',
+    '/api/tasks/88888888-8888-4888-8888-000000000700'
+  ],
+  saved: '{"version":2,"scope":"4e51bacff646966a45146b58b899689ff27c2922e25105defc52353b69554a1b","entries":[{"key":["agents","all","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792171303521},{"key":["agents","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792171303521},{"key":["channels","agent-navigation"],"data":[{"id":"11111111-1111-4111-8111-000000000008","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"11111111-1111-4111-8111-000000000009","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"77777777-7777-4777-8777-000000000011","type":"dm","lastMessageAt":"2026-10-16T17:22:24.862Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000012","type":"dm","lastMessageAt":"2026-10-16T17:22:24.862Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000013","type":"dm","lastMessageAt":"2026-10-16T17:22:24.862Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000014","type":"dm","lastMessageAt":"2026-10-16T17:22:24.862Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000015","type":"dm","lastMessageAt":"2026-10-16T17:22:24.862Z","unreadCount":0},{"id":"11111111-1111-4111-8111-000000000044","type":"dm","lastMessageAt":"2026-10-16T17:22:24.862Z","unreadCount":0}],"updatedAt":1792171345009},{"key":["favorites"],"data":[],"updatedAt":1792171303255},{"key":["projects","11111111-1111-4111-8111-000000000002","boards"],"data":[{"id":"11111111-1111-4111-8111-000000000005","projectId":"11111111-1111-4111-8111-000000000002","name":"Delivery board","systemNameKey":null,"iconEmoji":null,"style":"kanban","isDefault":true,"position":0,"filter":{"sources":"all"},"columns":[{"id":"11111111-1111-4111-8111-000000000006","boardId":"11111111-1111-4111-8111-000000000005","name":"To do","iconEmoji":null,"systemNameKey":null,"category":"todo","position":0,"stateBindings":[]}]}],"updatedAt":1792171303834},{"key":["projects"],"data":[{"id":"11111111-1111-4111-8111-000000000002","name":"Delivery","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000001","name":"Project 02","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000002","name":"Project 03","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000003","name":"Project 04","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000004","name":"Project 05","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000005","name":"Project 06","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000006","name":"Project 07","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000007","name":"Project 08","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000008","name":"Project 09","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000009","name":"Project 10","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000010","name":"Project 11","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000011","name":"Project 12","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000012","name":"Project 13","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000013","name":"Project 14","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000014","name":"Project 15","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000015","name":"Project 16","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000016","name":"Project 17","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000017","name":"Project 18","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000018","name":"Project 19","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000019","name":"Project 20","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000020","name":"Project 21","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000021","name":"Project 22","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000022","name":"Project 23","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000023","name":"Project 24","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000024","name":"Project 25","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCou'... 2916 more characters
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true })
+    14 × locator resolved to <button type="button" class="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--danger-text)]">Cancel task</button>
+     - attempting click action
+       - waiting for element to be visible, enabled and stable
+     - element was detached from the DOM, retrying
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin\e2e\read-cache\run.mjs:250:96 {
+  log: [
+    "  - waiting for getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true })",
+    '    14 × locator resolved to <button type="button" class="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--danger-text)]">Cancel task</button>',
+    '     - attempting click action',
+    '       - waiting for element to be visible, enabled and stable',
+    '     - element was detached from the DOM, retrying'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:read-cache: `node e2e/read-cache/run.mjs`
+Exit status 1

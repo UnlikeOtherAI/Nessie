@@ -1,0 +1,217 @@
+pnpm.cmd : ÔÇó turbo 2.9.5
+At line:4 char:1
++ pnpm.cmd exec turbo run typecheck --filter=@nessie/api --filter=@ness ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ÔÇó turbo 2.9.5:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+   ÔÇó Packages in scope: @nessie/admin, @nessie/api
+   ÔÇó Running typecheck in 2 packages
+   ÔÇó Remote caching disabled, using shared worktree cache
+
+@nessie/screen-bar:typecheck: cache hit, replaying logs 5ce973ec4bdf6792
+@nessie/screen-bar:typecheck: 
+@nessie/screen-bar:typecheck: > @nessie/screen-bar@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\screen-bar
+@nessie/screen-bar:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit
+@nessie/screen-bar:typecheck: 
+@nessie/schemas:typecheck: cache miss, executing 57b869185c9d3106
+@nessie/schemas:typecheck: 
+@nessie/schemas:typecheck: > @nessie/schemas@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/schemas:typecheck: 
+@nessie/sign-in-surface:typecheck: cache hit, replaying logs c17d1624029f2af0
+@nessie/sign-in-surface:typecheck: 
+@nessie/sign-in-surface:typecheck: > @nessie/sign-in-surface@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\sign-in-surface
+@nessie/sign-in-surface:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/sign-in-surface:typecheck: 
+@nessie/push:typecheck: cache hit, replaying logs 3b38d1a5b6010f6a
+@nessie/push:typecheck: 
+@nessie/push:typecheck: > @nessie/push@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-boundaries-20261014\packages\push
+@nessie/push:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/push:typecheck: 
+@nessie/connectors:typecheck: cache hit, replaying logs e86c5a3edc0d1f95
+@nessie/connectors:typecheck: 
+@nessie/connectors:typecheck: > @nessie/connectors@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-boundaries-20261014\packages\connectors
+@nessie/connectors:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/connectors:typecheck: 
+@nessie/config:typecheck: cache hit, replaying logs b568aea13bb1d2da
+@nessie/config:typecheck: 
+@nessie/config:typecheck: > @nessie/config@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\config
+@nessie/config:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/config:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: cache hit, replaying logs add419578493ae34
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: > @unlikeotherai/billing-statement-protocol@5.8.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\sol-audit-fixes-admin-20261014\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:typecheck: > tsc -p tsconfig.json
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@nessie/local-inference-host:typecheck: cache miss, executing d1c3ccdd35e39170
+@nessie/local-inference-host:typecheck: 
+@nessie/local-inference-host:typecheck: > @nessie/local-inference-host@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\local-inference-host
+@nessie/local-inference-host:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/local-inference-host:typecheck: 
+@nessie/client-core:typecheck: cache miss, executing 1762e91990ea7111
+@nessie/client-core:typecheck: 
+@nessie/client-core:typecheck: > @nessie/client-core@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\client-core
+@nessie/client-core:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/client-core:typecheck: 
+@nessie/db:typecheck: cache miss, executing 1fb9137ce72e26b8
+@nessie/db:typecheck: 
+@nessie/db:typecheck: > @nessie/db@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/db:typecheck: 
+@nessie/spreadsheet:typecheck: cache miss, executing 138d62d28faef118
+@nessie/spreadsheet:typecheck: 
+@nessie/spreadsheet:typecheck: > @nessie/spreadsheet@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/spreadsheet:typecheck: 
+@nessie/retrieval:typecheck: cache miss, executing 3ce1a3f01160e5d8
+@nessie/retrieval:typecheck: 
+@nessie/retrieval:typecheck: > @nessie/retrieval@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\retrieval
+@nessie/retrieval:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/retrieval:typecheck: 
+@nessie/runtime:typecheck: cache miss, executing bffd822a1155ff38
+@nessie/runtime:typecheck: 
+@nessie/runtime:typecheck: > @nessie/runtime@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/runtime:typecheck: 
+@nessie/browser-cloud:typecheck: cache miss, executing 6c7f5eb04ce681c3
+@nessie/browser-cloud:typecheck: 
+@nessie/browser-cloud:typecheck: > @nessie/browser-cloud@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\browser-cloud
+@nessie/browser-cloud:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/browser-cloud:typecheck: 
+@nessie/xero-connect:typecheck: cache miss, executing c38ff6f6bdce3fbf
+@nessie/xero-connect:typecheck: 
+@nessie/xero-connect:typecheck: > @nessie/xero-connect@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\xero-connect
+@nessie/xero-connect:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/xero-connect:typecheck: 
+@nessie/mcp-client:typecheck: cache miss, executing 576efe76a3f4a5c3
+@nessie/mcp-client:typecheck: 
+@nessie/mcp-client:typecheck: > @nessie/mcp-client@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-client
+@nessie/mcp-client:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mcp-client:typecheck: 
+@nessie/comms-connect:typecheck: cache miss, executing 46c6ac3bf2879a38
+@nessie/comms-connect:typecheck: 
+@nessie/comms-connect:typecheck: > @nessie/comms-connect@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-connect
+@nessie/comms-connect:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-connect:typecheck: 
+@nessie/executor-manage:typecheck: cache miss, executing f855a47d0e361bbb
+@nessie/executor-manage:typecheck: 
+@nessie/executor-manage:typecheck: > @nessie/executor-manage@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\executor-manage
+@nessie/executor-manage:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/executor-manage:typecheck: 
+@nessie/comms-meta:typecheck: cache miss, executing bbab7a8d7acc1713
+@nessie/comms-meta:typecheck: 
+@nessie/comms-meta:typecheck: > @nessie/comms-meta@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-meta
+@nessie/comms-meta:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-meta:typecheck: 
+@nessie/agent-mail:typecheck: cache miss, executing 744a7dd3a1dc11c8
+@nessie/agent-mail:typecheck: 
+@nessie/agent-mail:typecheck: > @nessie/agent-mail@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\agent-mail
+@nessie/agent-mail:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/agent-mail:typecheck: 
+@nessie/mock-llm:typecheck: cache miss, executing 61b1e217146fdedd
+@nessie/mock-llm:typecheck: 
+@nessie/mock-llm:typecheck: > @nessie/mock-llm@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mock-llm:typecheck: 
+@nessie/memory:typecheck: cache miss, executing 0919dd35f1e81d58
+@nessie/memory:typecheck: 
+@nessie/memory:typecheck: > @nessie/memory@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\memory
+@nessie/memory:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/memory:typecheck: 
+@nessie/model-subscriptions:typecheck: cache miss, executing c006b971a3c300e8
+@nessie/model-subscriptions:typecheck: 
+@nessie/model-subscriptions:typecheck: > @nessie/model-subscriptions@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\model-subscriptions
+@nessie/model-subscriptions:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/model-subscriptions:typecheck: 
+@nessie/board-sources:typecheck: cache miss, executing 1c9a3484296fe299
+@nessie/board-sources:typecheck: 
+@nessie/board-sources:typecheck: > @nessie/board-sources@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-sources
+@nessie/board-sources:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-sources:typecheck: 
+@nessie/comms-microsoft:typecheck: cache miss, executing 668d6c3c1c81ad75
+@nessie/comms-microsoft:typecheck: 
+@nessie/comms-microsoft:typecheck: > @nessie/comms-microsoft@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-microsoft
+@nessie/comms-microsoft:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-microsoft:typecheck: 
+@nessie/comms-slack:typecheck: cache miss, executing 762b6b3ea6bf5e48
+@nessie/comms-slack:typecheck: 
+@nessie/comms-slack:typecheck: > @nessie/comms-slack@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-slack
+@nessie/comms-slack:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-slack:typecheck: 
+@nessie/comms-google:typecheck: cache miss, executing a75a96821d640790
+@nessie/comms-google:typecheck: 
+@nessie/comms-google:typecheck: > @nessie/comms-google@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-google
+@nessie/comms-google:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-google:typecheck: 
+@nessie/admin:typecheck: cache miss, executing 994ec1ab02553ca0
+@nessie/admin:typecheck: 
+@nessie/admin:typecheck: > @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin
+@nessie/admin:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/admin:typecheck: 
+@nessie/knowledge:typecheck: cache miss, executing 13a5135c70d4d305
+@nessie/knowledge:typecheck: 
+@nessie/knowledge:typecheck: > @nessie/knowledge@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/knowledge:typecheck: 
+@nessie/board-source-linear:typecheck: cache miss, executing 9d2dc3dbf674ea87
+@nessie/board-source-linear:typecheck: 
+@nessie/board-source-linear:typecheck: > @nessie/board-source-linear@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-linear
+@nessie/board-source-linear:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-linear:typecheck: 
+@nessie/board-source-trello:typecheck: cache miss, executing 041393f60bfb2bc5
+@nessie/board-source-trello:typecheck: 
+@nessie/board-source-trello:typecheck: > @nessie/board-source-trello@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-trello
+@nessie/board-source-trello:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-trello:typecheck: 
+@nessie/board-source-github:typecheck: cache miss, executing 4ade50f917deb97c
+@nessie/board-source-github:typecheck: 
+@nessie/board-source-github:typecheck: > @nessie/board-source-github@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-github
+@nessie/board-source-github:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-github:typecheck: 
+@nessie/board-source-jira:typecheck: cache miss, executing b4a0e15f457e3c56
+@nessie/board-source-jira:typecheck: 
+@nessie/board-source-jira:typecheck: > @nessie/board-source-jira@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-jira
+@nessie/board-source-jira:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-jira:typecheck: 
+@nessie/comms-providers:typecheck: cache miss, executing 84c0a6c4f62736d4
+@nessie/comms-providers:typecheck: 
+@nessie/comms-providers:typecheck: > @nessie/comms-providers@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-providers
+@nessie/comms-providers:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/comms-providers:typecheck: 
+@nessie/team-admin:typecheck: cache miss, executing f5599387f6b76f54
+@nessie/team-admin:typecheck: 
+@nessie/team-admin:typecheck: > @nessie/team-admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/team-admin:typecheck: 
+@nessie/board-source-providers:typecheck: cache miss, executing 996e33fde83ea0ac
+@nessie/board-source-providers:typecheck: 
+@nessie/board-source-providers:typecheck: > @nessie/board-source-providers@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-providers
+@nessie/board-source-providers:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/board-source-providers:typecheck: 
+@nessie/mcp-manage:typecheck: cache miss, executing 5ecb2c60afadb154
+@nessie/mcp-manage:typecheck: 
+@nessie/mcp-manage:typecheck: > @nessie/mcp-manage@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-manage
+@nessie/mcp-manage:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mcp-manage:typecheck: 
+@nessie/dashboard:typecheck: cache miss, executing 940aee379bd20c61
+@nessie/dashboard:typecheck: 
+@nessie/dashboard:typecheck: > @nessie/dashboard@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\dashboard
+@nessie/dashboard:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/dashboard:typecheck: 
+@nessie/worker:typecheck: cache miss, executing ae74b5b1d7566f90
+@nessie/worker:typecheck: 
+@nessie/worker:typecheck: > @nessie/worker@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\worker
+@nessie/worker:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/worker:typecheck: 
+@nessie/api:typecheck: cache miss, executing d4642a6fb07f0965
+@nessie/api:typecheck: 
+@nessie/api:typecheck: > @nessie/api@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\api
+@nessie/api:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/api:typecheck: 
+
+ Tasks:    40 successful, 40 total
+Cached:    6 cached, 40 total
+  Time:    7m34.27s 
+

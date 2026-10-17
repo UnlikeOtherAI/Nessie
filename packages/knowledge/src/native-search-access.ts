@@ -81,12 +81,14 @@ const scopedVisibilityArm = (
 // Mirrors `canReadSpace`'s agent arm exactly: restricted spaces are excluded
 // outright, then privateToAgentId / creator / explicit member / owner-or-parent
 // grants, then visibility-scoped reach (organization / project / team /
-// channel). `private` visibility has no reach arm, matching the app-level rule.
+// channel), then the folders the call's channel lists (`answerSpaceIds`).
+// `private` visibility has no reach arm, matching the app-level rule.
 export const readableSpaceIdsSqlForAgent = (
   organizationId: string,
   agent: SpaceViewerAgentScopes,
 ): Prisma.Sql => {
   const memberSpaceIds = Array.from(agent.memberSpaceIds)
+  const answerSpaceIds = Array.from(agent.answerSpaceIds ?? [])
   const ownerAgentIds = [agent.id, ...(agent.parentAgentId ? [agent.parentAgentId] : [])]
   return Prisma.sql`
     SELECT s.id
@@ -107,6 +109,9 @@ export const readableSpaceIdsSqlForAgent = (
         ${scopedVisibilityArm('project', 's.project_id', agent.projectIds)}
         ${scopedVisibilityArm('team', 's.team_id', agent.teamIds)}
         ${scopedVisibilityArm('channel', 's.channel_id', agent.channelIds)}
+        ${answerSpaceIds.length > 0
+          ? Prisma.sql`OR s.id IN (${Prisma.join(answerSpaceIds.map((id) => Prisma.sql`${id}::uuid`))})`
+          : Prisma.empty}
       )
   `
 }

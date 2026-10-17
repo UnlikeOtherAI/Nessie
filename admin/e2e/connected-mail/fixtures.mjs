@@ -211,7 +211,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       uploadSequence += 1
       return json({ id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(uploadSequence).padStart(12, '0')}`,
         organizationId: ids.organization, uploaderId: ids.user, filename: 'fixture-file', mime: 'application/pdf',
-        sizeBytes: '4', kind: 'file', createdAt: now })
+        sizeBytes: '4', kind: 'file', hasThumbnail: false, createdAt: now })
     }
     if (pathname.startsWith('/api/attachments/') && method === 'DELETE') return json(null)
 
@@ -251,7 +251,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
     if (pathname === '/api/comms/contact-lists') return json({ lists: [] })
-    if (pathname === '/api/comms/contacts/counts') return json({ all: 0, suggestions: 0 })
+    if (pathname === '/api/comms/contacts/counts') return json({ all: 0, unlinked: 0, suggestions: 0 })
     if (pathname === '/api/comms/overview/lifecycle') return json({ state: 'not_configured' })
     if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
     if (pathname === '/api/comms/endpoints') return json({ endpoints: clientsApproval ? [{

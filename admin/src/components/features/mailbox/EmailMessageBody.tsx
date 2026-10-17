@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage, EmailMessageRecord } from '@nessie/schemas'
 import { emailTextParts } from './email-text-links'
@@ -31,7 +32,7 @@ export const EmailMessageBody = ({ message, preview = false }: {
   const { t } = useTranslation('mailConnections')
   const body = bodyOf(message)
   const imageIdentity = `${message.id}:${body.html ?? ''}`
-  const [loadedImageIdentity, setLoadedImageIdentity] = useState<string | null>(null)
+  const [loadedImageIdentity, setLoadedImageIdentity] = useTranscriptRowState<string | null>('mail:loaded-images', null)
   const imagesLoaded = loadedImageIdentity === imageIdentity
   const previewText = useMemo(() => {
     if (!preview) return body.text
