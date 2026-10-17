@@ -103,11 +103,17 @@ dbTest('a stale translation owner cannot publish after a claim-token takeover', 
           const token = args.where.claimToken
           if (claim && token && replacementToken === null) {
             replacementToken = randomUUID()
-            const replaced = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
+            const expiredAt = new Date(Date.now() - 1)
+            const expired = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
               where: { ...args.where, claimToken: token },
+              data: { expiresAt: expiredAt },
+            })
+            assert.equal(expired.count, 1, 'the old lease expires after its owner read')
+            const replaced = await world.prisma.websiteChatWelcomeTranslationClaim.updateMany({
+              where: { ...args.where, claimToken: token, expiresAt: { lte: new Date() } },
               data: { claimToken: replacementToken, expiresAt: new Date(Date.now() + 60_000) },
             })
-            assert.equal(replaced.count, 1, 'the test takes over the old owner after its read')
+            assert.equal(replaced.count, 1, 'the expired lease is taken over after the owner read')
           }
           return claim
         },
