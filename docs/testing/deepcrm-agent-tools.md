@@ -222,3 +222,20 @@ shared agent in one of the team's rooms. Read DeepCRM's database on its host
 
 Afterwards, revoke the proof grant (step 3) and leave the deleted proof record
 as it is: DeepCRM's audit rows are the compliance record.
+
+## Current UOA team labels
+
+The API agent-tools and tool-groups reads preserve the stable selected team
+when its current UOA name is unavailable. Their shared schemas admit a null
+`teamName`; the Access tab and tool picker use the existing translated team-name
+unavailable label. The `test:customer-provider-authority` API gate exercises the
+signed UOA label transport, current rename, null response, refusal, outage and
+unknown-error mapping without persisting a team-name copy.
+
+The local `@nessie/admin test:e2e:identity-labels` journey covers those nullable
+DeepCRM sections at 1280 and 390 pixels, including physical tool-picker clicks.
+It retains the same section IDs and grant controls when the label is absent.
+The pure projection lives in `facades/designer/deep-crm-tool-sections.ts`;
+its hook supplies the current translated fallback, so a locale change also
+updates an already-loaded section. The existing tool-picker rendering suite
+checks stable grant identities and explicit translation input.

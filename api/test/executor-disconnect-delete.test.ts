@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
@@ -50,9 +51,11 @@ dbTest('an account without a password disconnects an executor, then deletes it f
     await prisma.organization.create({ data: { id: organizationId, name: 'Executor delete test' } })
     const project = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
     await prisma.team.create({ data: { id: teamId, projectId: project.id, name: 'Machine team' } })
-    // An SSO account: no password hash, so no fresh factor can be checked.
+    // A genuine local account with no password hash: destructive lifecycle needs no fresh factor.
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Owner' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    await seedLocalOrganizationPrincipals(prisma, organizationId, [userId])
+    await prisma.teamMember.create({ data: { teamId, userId, role: 'owner' } })
     await prisma.executor.createMany({ data: [
       { id: pairedId, organizationId, pairingTeamId: teamId, label: 'Studio Mac',
         scopeKind: 'organization', pairingOwnerUserId: userId, status: 'offline' },
@@ -92,6 +95,8 @@ dbTest('an account without a password disconnects an executor, then deletes it f
       await app.close()
       await prisma.executor.deleteMany({ where: { organizationId } })
       await prisma.organizationMember.deleteMany({ where: { organizationId } })
+      await prisma.organizationPrincipal.deleteMany({ where: { organizationId } })
+      await prisma.teamMember.deleteMany({ where: { teamId } })
       await prisma.user.deleteMany({ where: { id: userId } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
     } finally { await prisma.$disconnect() }

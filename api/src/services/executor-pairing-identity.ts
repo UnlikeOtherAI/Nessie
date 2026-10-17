@@ -2,6 +2,8 @@ import type { Executor, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
   createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization,
+  isUoaAuthorizationUnavailableRejection, UoaEntitlementAuthorizationError,
+  UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps, type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
 import { ExecutorError, EXECUTOR_ERROR_CODES, type PairingClaimAuthority } from '@nessie/executor-manage'
@@ -15,10 +17,12 @@ const LiveOrgSchema = z.object({ org: z.object({
   org_id: z.string(), org_role: z.string(), teams: z.array(z.string()),
 }) })
 
+export type ExecutorPairingAuthorityDeps = UoaOrgRequestDeps & { settings?: UoaDelegatedIdentitySettings | null }
+
 /** UOA names are response-only; no directory or profile mirror is written. */
 export const executorPairingAuthority = async (
   prisma: PrismaClient, input: { organizationId: string; userId: string; identity?: UoaSessionIdentity },
-  deps: UoaOrgRequestDeps & { settings?: UoaDelegatedIdentitySettings | null } = {},
+  deps: ExecutorPairingAuthorityDeps = {},
 ): Promise<PairingClaimAuthority> => {
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId } })
   if (!organization) refuse()
@@ -40,24 +44,34 @@ export const executorPairingAuthority = async (
         organizationId: identity.organizationId, subject: identity.subject,
         teamId: identity.teamId, tokenVersion: identity.tokenVersion,
       }, `${settings.authBaseUrl}/org`),
+    }).catch((error: unknown) => {
+      if (error instanceof UoaOrgRequestUnavailableError
+        || error instanceof UoaOrgRequestRejectedError && isUoaAuthorizationUnavailableRejection(error)) {
+        throw new UoaEntitlementAuthorizationError('unavailable')
+      }
+      if (error instanceof UoaOrgRequestRejectedError) throw new UoaEntitlementAuthorizationError('denied')
+      throw error
     })
     const parsed = LiveOrgSchema.safeParse(payload)
-    if (!parsed.success || parsed.data.org.org_id !== organization.externalOrgId) refuse()
+    if (!parsed.success) throw new UoaEntitlementAuthorizationError('unavailable')
+    if (parsed.data.org.org_id !== organization.externalOrgId) refuse()
     const org = parsed.data.org
+    if (org.teams.length === 0) refuse()
     manager = org.org_role === 'owner' || org.org_role === 'admin'
     const entries = parseUoaTeamDirectoryPayload(payload, settings.authBaseUrl)?.entries.filter((entry) =>
       entry.organizationId === organization.externalOrgId && org.teams.includes(entry.teamId)) ?? []
     organizationName = entries.find((entry) => entry.orgName)?.orgName ?? null
     const references = await prisma.team.findMany({ where: {
-      externalOrgId: organization.externalOrgId, externalTeamId: { in: entries.map((entry) => entry.teamId) },
+      externalOrgId: organization.externalOrgId, externalTeamId: { in: org.teams },
       project: { organizationId: organization.id },
     }, select: { id: true, externalTeamId: true } })
     const projects = await prisma.project.findMany({ where: {
       organizationId: organization.id, teamId: { in: references.map((team) => team.id) }, channelRoot: false,
     }, select: { id: true, teamId: true } })
-    teams = entries.map((entry) => ({ id: entry.teamId, name: entry.label,
+    teams = [...new Set(org.teams)].map((teamId) => ({ id: teamId,
+      name: entries.find((entry) => entry.teamId === teamId)?.label ?? null,
       projectIds: projects.filter((project) => references.some((team) =>
-        team.id === project.teamId && team.externalTeamId === entry.teamId)).map((project) => project.id),
+        team.id === project.teamId && team.externalTeamId === teamId)).map((project) => project.id),
     }))
   } else {
     const member = await prisma.organizationMember.findUnique({ where: { organizationId_userId: {
@@ -68,7 +82,7 @@ export const executorPairingAuthority = async (
     manager = member.role === 'owner' || member.role === 'admin'
     const localTeams = await prisma.team.findMany({ where: {
       project: { organizationId: organization.id }, systemManaged: false,
-      ...(manager ? {} : { members: { some: { userId: input.userId } } }),
+      members: { some: { userId: input.userId } },
     }, select: { id: true, name: true } })
     const projects = await prisma.project.findMany({ where: {
       organizationId: organization.id, teamId: { in: localTeams.map((team) => team.id) }, channelRoot: false,
@@ -89,24 +103,28 @@ export const executorPairingAuthority = async (
   } }
 }
 
-export const pairingAuthorityForActor = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) refuse()
+export const pairingAuthorityForActor = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, deps: ExecutorPairingAuthorityDeps = {},
+) => {
+  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId || !actor.tenant.teamId) refuse()
   const authority = await executorPairingAuthority(prisma, {
     organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, identity: actor.actionContext.uoaIdentity,
-  })
+  }, deps)
   const team = actor.tenant.teamId ? await prisma.team.findFirst({
     where: { id: actor.tenant.teamId, project: { organizationId: actor.tenant.organizationId } },
     select: { id: true, externalTeamId: true },
   }) : null
-  return { ...authority, options: { ...authority.options, scopes: ['private' as const],
-    teams: authority.options.teams.filter((entry) =>
-      team && (entry.id === team.id || entry.id === team.externalTeamId)),
-  } }
+  const selected = authority.options.teams.filter((entry) =>
+    team && (entry.id === team.id || entry.id === team.externalTeamId))
+  if (selected.length !== 1) refuse()
+  return { ...authority, options: { ...authority.options, scopes: ['private' as const], teams: selected } }
 }
 
 /** An authenticated machine may resolve names through its pairing owner's live
  * subject reference, but never reads a retained name or membership projection. */
-export const executorPairingNames = async (prisma: PrismaClient, executor: Executor) => {
+export const executorPairingNames = async (
+  prisma: PrismaClient, executor: Executor, deps: ExecutorPairingAuthorityDeps = {},
+) => {
   const link = await prisma.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
     organizationId: executor.organizationId, userId: executor.pairingOwnerUserId, productSlug: 'nessie',
   } } })
@@ -118,11 +136,22 @@ export const executorPairingNames = async (prisma: PrismaClient, executor: Execu
     : undefined
   const authority = await executorPairingAuthority(prisma, {
     organizationId: executor.organizationId, userId: executor.pairingOwnerUserId, identity,
-  })
-  const team = executor.pairingTeamId
-    ? authority.options.teams.find((entry) => entry.id === executor.pairingTeamId) : null
+  }, deps)
+  let team = executor.pairingTeamId
+    ? authority.options.teams.find((entry) => entry.id === executor.pairingTeamId) : undefined
+  if (!team && executor.pairingTeamId && z.string().uuid().safeParse(executor.pairingTeamId).success) {
+    // Retained connections may store the local anchor ID; resolve only its stable binding.
+    const anchor = await prisma.team.findFirst({
+      where: { id: executor.pairingTeamId, systemManaged: false, project: { organizationId: executor.organizationId } },
+      select: { externalTeamId: true },
+    })
+    team = authority.options.teams.find((entry) => entry.id === anchor?.externalTeamId)
+  }
   if (executor.pairingTeamId && !team) refuse()
   if (!authority.options.scopes.includes(executor.scopeKind)
     || (executor.scopeKind === 'project' && !authority.projectIds.includes(executor.projectId ?? ''))) refuse()
-  return { organization: authority.options.organization, team: team ? { id: team.id, name: team.name } : null }
+  return {
+    organization: authority.options.organization,
+    team: team && executor.pairingTeamId ? { id: executor.pairingTeamId, name: team.name } : null,
+  }
 }

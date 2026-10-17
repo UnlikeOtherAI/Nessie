@@ -9,8 +9,9 @@ path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
 Status reconciled on 2026-10-17 against root integration
-`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
-`42475517c565c6a19d744318587537df3d92fc5e`. The bound-executor proof passed
+`deed76ec69c9e1270c632828df7a08d270736cca`. The current provider/UI and
+private-resource fixture changes are classified below; their acceptance uses
+exact test revisions rather than the integration timestamp. The bound-executor proof passed
 185/185 with 0 skips at
 `a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration `20261016150000` is
 accepted at SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`: authority and
@@ -308,8 +309,8 @@ normal API/worker build/typecheck 73/73, 70 cached, 5m8.495s; raw log
 `548EF2DBCD0799F9FA73C3B96736C0181B36B05F4BF0852AA020FC379AF8C3D2`.
 The newer domains diagnostic API run at d9 reported 3,396/3,701 passed,
 296 failed and 9 skipped. Transport owns the remaining mail/question/receipt,
-newsletter sender/footer and contact-linker label corrections. Their staged
-source is not a combined pass. A01, remaining A05 callers and release stay held.
+newsletter sender/footer and contact-linker label corrections. Root later accepted the newsletter/contact family at 476 (166/166, zero skips);
+the old d9 full-suite result remains diagnostic, not a current combined pass. A01, remaining A05 callers and release stay held.
 
 
 ### Typed-fixture and split verification
@@ -413,11 +414,11 @@ contracts 58/58 at 2e1, all with zero skips and normal dependency graphs. The
 newsletter/contact/Meta caller acceptance. Exact SHAs, task counts, raw logs
 and hashes are in the [architecture register](2026-10-16-api-architecture-review.md#root-71-accepted-gates-and-remaining-api-boundaries).
 
-Selected-team admission remains red at c7f: 107/113, alongside usage 5/5, whole
-Turbo 36/37. Authority's integrated 701 transport proof is 80/81; its remaining
-shared-channel case needs Domains' channel preflight fix on combined source.
-Transport's PA owner fixture typed probe remains an A05 review item. These
-results do not close A01 or final API/CI acceptance.
+Root's d04 admission gate now passes 113/113, superseding c7f. The PA owner
+fixture semantic probe at d966 has zero diagnostics. Newsletter/contact callers
+passed 166/166 at 476. These close those focused criteria, with exact source,
+commands and hashes in the [later root register](2026-10-16-api-architecture-review.md#root-deed-acceptance-boundary).
+They do not close A01 or final API/CI acceptance.
 
 ### Combined ordinary worker gate
 
@@ -447,7 +448,7 @@ On actual Maxis at `0b465e22ec`, the normal focused provider gate executed
 **166 tests: 164 passed, 2 failed, zero skipped or cancelled**; Turbo **35/36**,
 4 cached, 10m52.183s. Raw log: `browser-closure-0b465-customer-provider.log`.
 This supersedes the 7-failure `64f47` diagnostic for the import/HubSpot family;
-the earlier raw log remains retained. The final current-source rerun below
+the earlier raw log remains retained. The historical f8 rerun below
 reproduced only the two classified DeepCRM failures.
 
 At `f8b158d0a17c44d854cd19b50a38002193c5a7cc` on actual Maxis:
@@ -468,19 +469,52 @@ only its owned canonical Vite server at 5467; readiness returned HTTP 200 with
 The full diff against main `69301bcc43` contains 300 owned changed code files,
 zero above 500 lines (`browser-closure-f8b158-cap.log`).
 
-**Remaining DeepCRM boundaries:**
+**DeepCRM after root deed:**
 
-- `api/src/services/deepcrm-agent-tools.ts:227,313` supplies null local team
-  names to required-string fields in `packages/schemas/src/deepcrm.ts`. The
-  actual `deepcrm-agent-tools-postgres.test.ts` HTTP read fails at line 85.
-  Domains owns the API/shared reader reconciliation.
-- `packages/mcp-manage/src/deepcrm-announce.ts` invokes the current notification
-  directory without a typed fixture transport seam; the bound announcement
-  case receives no owner/admin alerts at `deepcrm-announce-postgres.test.ts:117`.
-  That test also writes a bound team name at line 129. Transport owns the shared
-  recipient implementation; the test must use current authority and must not
-  restore a copied profile or membership.
+The two f8 failures are historical. Domains' af0 source now transports canonical
+notification authority into announcement delivery and removes the forbidden
+bound-team name write from its fixture. Both `loadDeepCrmAgentTools` and
+`loadDeepCrmToolGroups` hydrate current UOA labels through `readUoaTeamName`;
+their single shared schemas admit null. The fourth worker's consumer changes
+reuse the translated unavailable-name label in Access summaries and tool-picker
+section titles, retaining stable team IDs and grant controls. The agent-tools
+HTTP fixture exercises the canonical signed label transport and distinct
+403/503/unknown-500 outcomes. At `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`, actual
+Maxis passed the provider gate 166/166 with zero skips and normal Turbo 36/36;
+schemas passed 663/663 and API/admin/client-core typecheck passed 40/40.
+This supersedes the two f8 DeepCRM failures. Current selected-team browser verification passes at
+`a4a59480dc5710ac5098eb4e805a16802b1b3986`, desktop and 390px, superseding the
+retained first two-team copy assertion failure. The 12 captures include physical
+DeepCRM picker controls and were saved outside the worktrees. Exact commands/log hashes are in the
+[acceptance register](2026-10-16-api-architecture-review.md#current-provider-and-nullable-schema-verification).
 
-The aggregate provider gate is red while these two boundaries remain. A01,
-remaining A05 caller review, current combined API/CI and release stay held.
-No production migration has run; SQL97 acceptance and cutover policy are unchanged.
+### Executor, local inference and private resource classification
+
+| Family | Authority and fixture boundary | Acceptance |
+| --- | --- | --- |
+| Executor lifecycle and conversation launch | A stable local principal attributes the executor owner; explicit local team membership separately admits the selected team. Revoke/remove and conversation-lease tests retain real routes and transaction assertions. | Passed within the 133/133 gate at `86809d826c`; separate package claim-lock handoff remains below. |
+| Local inference prepare and shared resource | Local custodians and owned agents reference principals; local team membership remains separate. Owner-only model binding, cross-tenant attachment refusal, pause and revision checks remain. | Passed within the same gate, including the unchanged strict notification timing assertion. |
+| Private agent conversations and nested references | Genuine local principals and memberships seed private owners; organization administrators gain no private audience. Product channels, grants and session references retain their own access checks. | Local routes/policy and the real bound current-roster home test passed within the same gate, with zero copied bound memberships. This does not prove a different child-list/read-model path. |
+| Agent documents | The fixture's expected local owner predicate follows explicit unbound organization membership; it does not treat the stable owner principal as entitlement. The shared audience predicate still gates the home read. | Audience route tests passed within the same gate; this is not a claim of separate bound document-provider coverage. |
+
+`@nessie/api test:private-resource-authority` runs these existing families with
+normal Turbo build prerequisites, exported migrated database, UTC and synthetic
+encryption ring. On actual Maxis at `86809d826c08478a2a337d0a7c9d80e842fe794a`,
+all 133 tests passed with zero failures, cancellations or skips; normal Turbo
+passed 36/36, 35 cached, in 8m33.335s. API build/typecheck passed 72/72, and the
+sixteen changed API fixture/test roots had zero focused compiler diagnostics
+with the real API options and ambient declarations. Raw commands, historical
+red classifications and hashes are in the
+[acceptance register](2026-10-16-api-architecture-review.md#executor-and-private-resource-acceptance).
+No migration, bound membership copy or production privacy exception is part of
+these fixture corrections. A01, remaining A05 callers,
+current combined API/CI and release remain held.
+
+The pairing read now requires the exact selected current team and keeps missing
+labels nullable. Local and external stored team references resolve through the
+same current authority without rewriting their identity. Its real bound HTTP
+fixture has zero copied memberships or profiles. Package-level claim admission
+still passes a plain authority before waiting on locks; canonical receipt
+consumption and a held-lock epoch-revocation test remain an A01 writer handoff
+for `packages/executor-manage/src/executor-code-pairing.ts`. Current API read
+proof is not proof of that write race.

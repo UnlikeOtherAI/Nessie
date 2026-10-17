@@ -21,9 +21,13 @@ import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
-export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export type ExecutorPairingCodeRouteDeps = Pick<RouteDeps,
+  'prisma' | 'authSecret' | 'requireActorContext' | 'requireUserActor' | 'realtimeHub' | 'uoaEntitlementDeps'>
+
+export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: ExecutorPairingCodeRouteDeps): void => {
   const { prisma } = deps
-  const names = (executor: Parameters<typeof executorPairingNames>[1]) => executorPairingNames(prisma, executor)
+  const names = (executor: Parameters<typeof executorPairingNames>[1]) =>
+    executorPairingNames(prisma, executor, deps.uoaEntitlementDeps)
   // Eight digits need a shared, fail-CLOSED limiter. The general-purpose
   // limiter intentionally fails open, so this uses its atomic DB store directly.
   const guard = async (
@@ -54,7 +58,7 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {
-      const authority = await pairingAuthorityForActor(prisma, actor)
+      const authority = await pairingAuthorityForActor(prisma, actor, deps.uoaEntitlementDeps)
       return createApiResponse(ExecutorPairingOptionsSchema.parse(authority.options))
     } catch (error) { return fail(reply, error) }
   })
@@ -65,7 +69,7 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
     const body = parseInput(ExecutorPairingPreviewRequestSchema, request.body, reply)
     if (!body) return reply
     try {
-      await pairingAuthorityForActor(prisma, actor)
+      await pairingAuthorityForActor(prisma, actor, deps.uoaEntitlementDeps)
       return createApiResponse(ExecutorPairingPreviewSchema.parse(
         await previewExecutorCodePairing(prisma, deps.authSecret, body.code),
       ))
@@ -78,7 +82,7 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
     const body = parseInput(ExecutorPairingClaimRequestSchema, request.body, reply)
     if (!body) return reply
     try {
-      const authority = await pairingAuthorityForActor(prisma, actor)
+      const authority = await pairingAuthorityForActor(prisma, actor, deps.uoaEntitlementDeps)
       const result = await claimExecutorCodePairing(
         prisma, deps.authSecret, ExecutorPairingClaimRequestSchema.parse(body), authority, audit,
       )

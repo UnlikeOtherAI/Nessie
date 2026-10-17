@@ -206,7 +206,8 @@ const agentTools = (agentId: string): DeepCrmAgentToolsResponse => {
           explicit: rows.filter((tool) => tool.access === 'explicit').length,
           tools: rows.length,
         },
-        groups, instanceId: team.instanceId, lastSyncedAt: ago(5), teamId: team.teamId, teamName: team.teamName,
+        groups, instanceId: team.instanceId, lastSyncedAt: ago(5), teamId: team.teamId,
+        teamName: params.has('unavailableTeamName') ? null : team.teamName,
       }
     }),
     viewerCanEdit: viewerCanEdit(agentId),

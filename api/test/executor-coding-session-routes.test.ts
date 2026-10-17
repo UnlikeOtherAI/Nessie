@@ -65,6 +65,9 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   })) })
   const project = await prisma.project.create({ data: { name: 'p', organizationId } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [ownerId, coadminId, outsiderId].map(userId => ({
+    teamId: team.id, userId, role: 'member' as const,
+  })) })
   const privateRoom = await prisma.channel.create({ data: {
     label: 'cto', slug: `cto-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     visibility: 'private', members: { create: [{ userId: ownerId }] },
@@ -130,7 +133,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
     actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
-  let current = ownerId
+  let current: string = ownerId
   const app = Fastify()
   registerExecutorRoutes(app, {
     prisma,
@@ -212,25 +215,34 @@ dbTest('the pairing owner’s Close is accepted, and that row reads as closing w
     const response = await close(world, world.ownerId, { ownerKey: world.ctoKey, sessionId: world.sessions.cto })
     assert.equal(response.statusCode, 202, response.body)
     assert.deepEqual((response.json() as { data: unknown }).data, { closing: true, sessionId: world.sessions.cto })
-    const rows = await world.prisma.executorCodingSessionCloseRequest.findMany({ where: { executorId: world.executorId } })
-    assert.deepEqual(rows.map((row) => [row.ownerKey, row.sessionId, row.reason, row.requestedByUserId, row.resolvedAt]), [
+    const rows = await world.prisma.executorCodingSessionCloseRequest.findMany({
+      where: { executorId: world.executorId },
+    })
+    assert.deepEqual(rows.map((row) => [
+      row.ownerKey, row.sessionId, row.reason, row.requestedByUserId, row.resolvedAt,
+    ]), [
       [world.ctoKey, world.sessions.cto, 'person', world.ownerId, null],
     ])
     const after = await listed(world, world.ownerId)
     assert.deepEqual(after.sessions.map((session) => session.closing), [true, false, false], 'that session only')
     const again = await close(world, world.ownerId, { ownerKey: world.ctoKey, sessionId: world.sessions.cto })
     assert.equal(again.statusCode, 202, 'pressing twice is the same request')
-    assert.equal(await world.prisma.executorCodingSessionCloseRequest.count({ where: { executorId: world.executorId } }), 1)
+    assert.equal(await world.prisma.executorCodingSessionCloseRequest.count({
+      where: { executorId: world.executorId },
+    }), 1)
 
     // A request past its day is settled by the next heartbeat whatever the
     // machine says, so it stops reading as closing here too.
     await world.prisma.executorCodingSessionCloseRequest.updateMany({
       where: { executorId: world.executorId }, data: { createdAt: new Date(Date.now() - 25 * 60 * 60 * 1_000) },
     })
-    assert.deepEqual((await listed(world, world.ownerId)).sessions.map((session) => session.closing), [false, false, false])
+    assert.deepEqual((await listed(world, world.ownerId)).sessions.map((session) => session.closing),
+      [false, false, false])
 
     // The next report no longer carries it, and neither does the list.
-    const row = await world.prisma.executor.findUniqueOrThrow({ where: { id: world.executorId }, select: { localMcp: true } })
+    const row = await world.prisma.executor.findUniqueOrThrow({
+      where: { id: world.executorId }, select: { localMcp: true },
+    })
     const [bridge] = row.localMcp as Array<{ codingSessions: Array<{ sessionId: string }> }>
     assert.ok(bridge)
     bridge.codingSessions = bridge.codingSessions.filter((session) => session.sessionId !== world.sessions.cto)
@@ -264,7 +276,9 @@ dbTest('Close is refused to everyone but the pairing owner, and for anything the
     for (const malformed of [{ ...body, ownerKey: 'owner-a' }, { sessionId: world.sessions.cto }, { ...body, reason: 'person' }]) {
       assert.equal((await close(world, world.ownerId, malformed)).statusCode, 400)
     }
-    assert.equal(await world.prisma.executorCodingSessionCloseRequest.count({ where: { executorId: world.executorId } }), 0)
+    assert.equal(await world.prisma.executorCodingSessionCloseRequest.count({
+      where: { executorId: world.executorId },
+    }), 0)
   })
 })
 
@@ -282,7 +296,9 @@ dbTest('on a shared machine not even the person who paired it may Close: no sess
     const refused = await close(world, world.ownerId, { ownerKey: world.ctoKey, sessionId: world.sessions.cto })
     assert.equal(refused.statusCode, 403, refused.body)
     assert.equal((refused.json() as { error: { code: string } }).error.code, 'EXECUTOR_CODING_SESSIONS_OWNER_ONLY')
-    assert.equal(await world.prisma.executorCodingSessionCloseRequest.count({ where: { executorId: world.executorId } }), 0)
+    assert.equal(await world.prisma.executorCodingSessionCloseRequest.count({
+      where: { executorId: world.executorId },
+    }), 0)
   })
 })
 
