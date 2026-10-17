@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
+import { loadConfig } from '@nessie/config'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { InferenceAbortedError } from '../inference-abort.js'
@@ -90,7 +91,8 @@ const harness = async (t: TestContext, control?: AbortSignal) => {
   run: { id: 'run', createdAt: new Date(), threadId: 'thread', replyPlacement: null, delegationAwaitingResults: true },
   task: { id: 'task' } } as unknown as RunContext
   const { createRunInference } = await import('./run-inference.js')
-  const inference = createRunInference({ prisma } as ExecutionDependencies, payload, context, {
+  const inference = createRunInference({ prisma, modelConfig: loadConfig().model } as ExecutionDependencies,
+    payload, context, {
     budgetModelOverride: null, subscription: null, utilityModel: null,
     thinkingRecorder: { appendReasoning: async () => undefined } as unknown as ThinkingRecorder,
     ...(control ? { controlSignal: () => control } : {}),

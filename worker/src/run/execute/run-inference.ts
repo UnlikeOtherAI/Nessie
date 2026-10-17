@@ -1,4 +1,3 @@
-import { loadConfig } from '@nessie/config'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { runRootBudgetedInference } from './root-inference-admission.js'
 import { runInterruptionOf } from './run-control.js'
@@ -43,8 +42,6 @@ import {
   coverGeneratedUtilityInput,
   finalizeProvenancedProviderInput,
 } from './provenanced-provider-input.js'
-
-const runtimeModelConfig = loadConfig().model
 
 export type RunUtilityOptions = {
   /** Structural child attribution for root reservations, never model-supplied authority. */
@@ -162,9 +159,9 @@ export const createRunInference = (
   }
   const workerModelSnapshot = admitRunModelSnapshot(context, {
     cloudRoute: !options.local && !options.subscription
-      ? buildDirectRoute(runModel, runtimeModelConfig).stages[0]! : null,
+      ? buildDirectRoute(runModel, deps.modelConfig).stages[0]! : null,
     local: options.local ?? null, subscription: options.subscription,
-    temperature: runtimeModelConfig.temperature ?? null,
+    temperature: deps.modelConfig.temperature ?? null,
   })
 
   const subscription = options.subscription ? {
@@ -266,7 +263,7 @@ export const createRunInference = (
         },
         baseMessages: messages, admittedOutputCapacity,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokensOverride: maxOutputTokens }),
-        modelConfig: { ...runtimeModelConfig,
+        modelConfig: { ...deps.modelConfig,
           temperature: workerModelSnapshot.temperature! },
         subscription,
         onInferenceAttempt: ({ invocationId }) => {
@@ -389,8 +386,8 @@ export const createRunInference = (
       args[5] = undefined // SIWC does not support max_output_tokens; natural capacity remains pinned.
     }
     if (!options.local) {
-      const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
-      args[9] = await resolveRunOutputCapacity(deps.prisma, { modelConfig: runtimeModelConfig,
+      const selected = buildDirectRoute(args[2], deps.modelConfig).stages[0]!
+      args[9] = await resolveRunOutputCapacity(deps.prisma, { modelConfig: deps.modelConfig,
         organizationId: context.channel.organizationId, providerKey: selected.provider,
         requestedModel: selected.model, requestHeadersForProvider, subscription })
       args[5] = resolveStageOutputTokens({ capabilityMaxOutputTokens: args[9].maxOutputTokens,

@@ -11,6 +11,13 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 // Scripted model decisions exercise the real queue, tools, approval proof and
 // durable returns. This is execution coverage, not a live-model quality claim.
 runDatabaseTest('one approved outcome team returns through the original chat after nested work', async () => {
+  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
+  const { executeRunJob } = await import('../../src/run/execute.js')
+  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+  const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
+  const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
+  const { assertGenericWorkerParent } = await import('../../src/run/generic-worker-assignment.js')
+  const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.', latencyMs: 0 }] })
   let admittedOffset: number | null = null
@@ -21,13 +28,6 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     return parseScenario({ ...scenario, turns: [...unused, ...scenario.turns] })
   } })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
-  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
-  const { executeRunJob } = await import('../../src/run/execute.js')
-  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
-  const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
-  const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
-  const { assertGenericWorkerParent } = await import('../../src/run/generic-worker-assignment.js')
-  const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   let ownedPipeline: Awaited<ReturnType<typeof startMockPipeline>> | undefined
   let ownedScope: Awaited<ReturnType<typeof seedScope>> | undefined
   try {

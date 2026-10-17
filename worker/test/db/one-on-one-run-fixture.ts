@@ -17,8 +17,8 @@ import {
 // suite sends a message "while the agent works". Shared by the steering and
 // pause suites; not a test file itself (`test:db` globs `*.test.ts`).
 //
-// Model config must be in place before any worker module loads, so this module
-// sets it at load and imports worker code only inside `startOneOnOneHarness`.
+// The mock provider base URL must be set before each pipeline is constructed;
+// worker modules may stay cached because routing config is passed per instance.
 
 process.env['NESSIE_MODEL_PROVIDER'] ??= 'openai'
 process.env['NESSIE_MODEL_API_KEY'] ??= 'mock-token'
@@ -212,37 +212,16 @@ export const startOneOnOneHarness = async () => {
     scenario: scenarioOf(),
     utilityResponder: () => CHECKPOINT_NOTE,
   })
-  const requests: string[] = []
-  const inferenceRequests: string[] = []
-  let beforeMain: ((body: string, index: number) => Promise<void>) | null = null
-  const proxy = await startProxy(mock.url, body => inferenceRequests.push(body), async (body) => {
-    requests.push(body)
-    await beforeMain?.(body, requests.length - 1)
-  })
-  process.env['NESSIE_MODEL_BASE_URL'] = `${proxy.url}/v1`
-  const { claimThreadRunOrPend } = await import('@nessie/db')
-  const { startMockPipeline } = await import('../../test-harness/pipeline.js')
-  const pipeline = await startMockPipeline({ workers: 0 })
-  // Every thread-stream event, as an open chat would receive it: the bubble's
-  // `stream.start` and `stream.done`, and the reactions on messages.
-  const sse: Array<{ data: Record<string, unknown>; event: string; threadId: string }> = []
-  const publishSse = pipeline.deps.realtimeTransport.publishSse.bind(pipeline.deps.realtimeTransport)
-  pipeline.deps.realtimeTransport.publishSse = async (...args: Parameters<typeof publishSse>) => {
-    sse.push({ data: args[2] as Record<string, unknown>, event: args[1], threadId: args[0] })
-    return publishSse(...args)
-  }
-  const { executeRunJob } = await import('../../src/run/execute.js')
-  const { loadCrashCheckpoint } = await import('../../src/run/execute/crash-checkpoint.js')
-  const { RunDrainedError } = await import('../../src/run/loop-resume.js')
-  const prisma = pipeline.prisma
+  let proxy: Awaited<ReturnType<typeof startProxy>> | null = null
+  let pipeline: import('../../test-harness/pipeline.js').MockPipeline | null = null
   let closePromise: Promise<void> | null = null
   let closed = false
-  const close = (): Promise<void> => closePromise ??= (async () => {
+  const closeResources = async (): Promise<void> => {
     let failed = false
     let failure: unknown
     for (const cleanup of [
-      () => pipeline.stop(),
-      () => new Promise<void>((resolve) => proxy.server.close(() => resolve())),
+      ...(pipeline ? [() => pipeline!.stop()] : []),
+      ...(proxy ? [() => new Promise<void>((resolve) => proxy!.server.close(() => resolve()))] : []),
       () => mock.close(),
     ]) {
       try { await cleanup() } catch (error) {
@@ -251,7 +230,42 @@ export const startOneOnOneHarness = async () => {
     }
     closed = true
     if (failed) throw failure
-  })()
+  }
+  const requests: string[] = []
+  const inferenceRequests: string[] = []
+  let beforeMain: ((body: string, index: number) => Promise<void>) | null = null
+  let claimThreadRunOrPend: typeof import('@nessie/db').claimThreadRunOrPend
+  let executeRunJob: typeof import('../../src/run/execute.js').executeRunJob
+  let loadCrashCheckpoint: typeof import('../../src/run/execute/crash-checkpoint.js').loadCrashCheckpoint
+  let RunDrainedError: typeof import('../../src/run/loop-resume.js').RunDrainedError
+  try {
+    proxy = await startProxy(mock.url, body => inferenceRequests.push(body), async (body) => {
+      requests.push(body)
+      await beforeMain?.(body, requests.length - 1)
+    })
+    process.env['NESSIE_MODEL_BASE_URL'] = `${proxy.url}/v1`
+    const db = await import('@nessie/db')
+    claimThreadRunOrPend = db.claimThreadRunOrPend
+    const { startMockPipeline } = await import('../../test-harness/pipeline.js')
+    pipeline = await startMockPipeline({ workers: 0 })
+    executeRunJob = (await import('../../src/run/execute.js')).executeRunJob
+    loadCrashCheckpoint = (await import('../../src/run/execute/crash-checkpoint.js')).loadCrashCheckpoint
+    RunDrainedError = (await import('../../src/run/loop-resume.js')).RunDrainedError
+  } catch (error) {
+    try { await closeResources() } catch { /* Preserve the startup failure. */ }
+    throw error
+  }
+  if (!proxy || !pipeline) throw new Error('one-on-one harness startup completed without its resources')
+  // Every thread-stream event, as an open chat would receive it: the bubble's
+  // `stream.start` and `stream.done`, and the reactions on messages.
+  const sse: Array<{ data: Record<string, unknown>; event: string; threadId: string }> = []
+  const publishSse = pipeline.deps.realtimeTransport.publishSse.bind(pipeline.deps.realtimeTransport)
+  pipeline.deps.realtimeTransport.publishSse = async (...args: Parameters<typeof publishSse>) => {
+    sse.push({ data: args[2] as Record<string, unknown>, event: args[1], threadId: args[0] })
+    return publishSse(...args)
+  }
+  const prisma = pipeline.prisma
+  const close = (): Promise<void> => closePromise ??= closeResources()
 
   const message = (room: OneOnOneRoom, input: { content: string; rootMessageId?: string; userId: string }) =>
     prisma.message.create({

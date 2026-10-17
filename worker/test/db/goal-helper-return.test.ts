@@ -6,6 +6,18 @@ import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispat
 import { catalogTurn, startOneOnOneHarness, type OneOnOneRoom } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
+// Force teardown of the first harness before the next test imports and uses
+// the worker. The second harness must route to its own provider endpoint.
+runDatabaseTest('the one-on-one harness closes after room seeding fails', async (t) => {
+  const h = await startOneOnOneHarness()
+  try {
+    await assert.rejects(h.seedRoom(t, Number.POSITIVE_INFINITY), /Invalid array length/u)
+  } finally {
+    t.after(h.close)
+  }
+  t.after(() => assert.equal(h.isClosed(), true))
+})
+
 runDatabaseTest('a real Goal turn with two helpers returns once without manufacturing a parent checkpoint', async t => {
   const h = await startOneOnOneHarness()
   let room: OneOnOneRoom
@@ -73,18 +85,4 @@ runDatabaseTest('a real Goal turn with two helpers returns once without manufact
   assert.equal(successors[0]!.goalOwnerId, parent.goalOwnerId)
   assert.equal(await h.prisma.agentDelegation.count({ where: { parentRunId: parent.id, deliveredAt: null } }), 0)
   assert.equal(await dispatchGoalContinuation(h.prisma, dispatch), null)
-})
-
-// Exercise cleanup after the run that first imports and captures the mock
-// provider configuration. Worker modules remain cached in this process, so a
-// closed one-off endpoint must not precede a second harness that expects fresh
-// inference configuration.
-runDatabaseTest('the one-on-one harness closes after room seeding fails', async (t) => {
-  const h = await startOneOnOneHarness()
-  try {
-    await assert.rejects(h.seedRoom(t, Number.POSITIVE_INFINITY), /Invalid array length/u)
-  } finally {
-    t.after(h.close)
-  }
-  t.after(() => assert.equal(h.isClosed(), true))
 })
