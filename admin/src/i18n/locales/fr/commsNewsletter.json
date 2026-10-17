@@ -441,6 +441,7 @@
       "agentsLoadFailed": "Impossible de charger les agents disponibles.",
       "frequency": "Fréquence",
       "deliveryWindow": "Les e-mails sont répartis entre 1 h et 4 h du matin dans le fuseau {{timezone}}.",
+      "emailUnavailable": "L'envoi des e-mails attend une boîte connectée dans cette équipe et reprendra automatiquement dès qu'elle sera disponible.",
       "notificationWindow": "En semaine, les messages arrivent quand vous êtes en ligne après minuit, ou au plus tard à 7 h dans le fuseau {{timezone}}. Le lundi comprend le vendredi, le samedi et le dimanche. Les messages nocturnes ne vous réveillent pas si vous êtes hors ligne.",
       "immediate": "À chaque nouvel abonné",
       "immediateEmail": "Un e-mail par nouvel abonné, pendant la nuit",

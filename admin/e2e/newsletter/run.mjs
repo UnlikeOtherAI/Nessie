@@ -51,6 +51,8 @@ const SCREENS = [
     query: page(`${HOME}?tab=settings`, 'state=subscriber-alerts') },
   { headline: 'Your chosen agent is no longer available', name: 'subscriber-agent-unavailable',
     query: page(`${HOME}?tab=settings`, 'state=subscriber-agent-unavailable') },
+  { headline: 'Email delivery is waiting for a connected mailbox', name: 'subscriber-email-unavailable',
+    query: page(`${HOME}?tab=settings`, 'state=subscriber-email-unavailable') },
   { dialog: 'New campaign', name: 'dialog-new-campaign', open: 'New campaign', query: page(HOME) },
   { dialog: 'New campaign', name: 'dialog-new-campaign-designs', open: 'New campaign', query: page(HOME), tab: 'Designs' },
   { dialog: 'Uploads from the email builder', name: 'dialog-pictures-folder', open: 'Change', query: page(`${HOME}?tab=settings`) },

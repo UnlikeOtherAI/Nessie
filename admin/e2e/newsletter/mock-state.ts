@@ -35,7 +35,7 @@ export type MockState = {
   serial: number
   settings: NewsletterSettings
   subscriberAlerts: { agentId: string | null; agentUnavailable: boolean; cadence: 'immediate' | 'daily' | 'weekly';
-    channel: 'off' | 'notification' | 'email'; timezone: string }
+    channel: 'off' | 'notification' | 'email'; emailUnavailable: boolean; timezone: string }
   /** What the newsletters know about the one record the fixture opens. */
   standing: NewsletterRecordStanding
   /** The unsubscribe links that verify, by token, and where each address stands. */
@@ -49,6 +49,7 @@ export const SCENARIOS = [
   'consent-declined', 'consent-none', 'paused-limit', 'paused-mailbox', 'picture-gone', 'reading', 'sending',
   'subscriber-alerts',
   'subscriber-agent-unavailable',
+  'subscriber-email-unavailable',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -83,10 +84,15 @@ export const createState = (scenario: ReadonlySet<Scenario>): MockState => {
     },
     subscriberAlerts: scenario.has('subscriber-agent-unavailable')
       ? { agentId: '60000000-0000-4000-8000-000000000099', agentUnavailable: true,
-        cadence: 'daily', channel: 'notification', timezone: 'Europe/London' }
-      : scenario.has('subscriber-alerts')
-        ? { agentId: null, agentUnavailable: false, cadence: 'daily', channel: 'email', timezone: 'Europe/London' }
-        : { agentId: null, agentUnavailable: false, cadence: 'immediate', channel: 'off', timezone: 'Europe/London' },
+        cadence: 'daily', channel: 'notification', emailUnavailable: false, timezone: 'Europe/London' }
+      : scenario.has('subscriber-email-unavailable')
+        ? { agentId: null, agentUnavailable: false, cadence: 'daily', channel: 'email',
+          emailUnavailable: true, timezone: 'Europe/London' }
+        : scenario.has('subscriber-alerts')
+          ? { agentId: null, agentUnavailable: false, cadence: 'daily', channel: 'email',
+            emailUnavailable: false, timezone: 'Europe/London' }
+          : { agentId: null, agentUnavailable: false, cadence: 'immediate', channel: 'off',
+            emailUnavailable: false, timezone: 'Europe/London' },
     standing: {
       consent: scenario.has('consent-none') ? null
         : scenario.has('consent-declined') ? { at: '2026-06-06T08:12:00.000Z', source: 'unsubscribe', state: 'declined' }
