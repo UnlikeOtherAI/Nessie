@@ -186,3 +186,27 @@ Eval: the [adoption inventory](../../testing/realtime-adoption-gate.md) maps raw
 counts, bytes, SQL plans, physical retained state and maintenance costs to each
 decision. Source inventory alone is not measured deferral. Quiet alternating
 timing evidence is separate from structural probes under overlapping host load.
+
+## Small schema-package startup experiment
+
+Owner: PERF-01, Sol with extra high reasoning. Finding: F28.
+
+Worker prompt:
+
+```text
+Before deferring broad schema/namespace work, inspect the smaller package
+metadata alternative. The retained bundle contains1.62MB of pre-minification
+schema/Zod modules and packages/schemas has no sideEffects declaration. Audit
+all top-level package behavior and imports before proposing sideEffects:false
+or a narrower accurate annotation. Do not assert purity speculatively.
+If semantically safe, propose the exact one-file normal production comparison
+and verification first. If unsafe, name the concrete side effect and defer.
+Keep this separate from the existing current-main eager/lazy Canvas comparison.
+Preserve public contracts and normal builds; no broad schema rewrite is admitted.
+```
+
+Eval: root reviews the side-effect audit before admitting a change. A same-source
+production pair records actual startup chunks/decoded bytes/gzip and the owning
+route/editor/locale/attachment interactions. A module-size estimate alone is no
+saving. Keep a cheap correct improvement even if smaller than a broad protocol's
+adoption threshold; reject unsafe metadata or unsupported gain claims.
