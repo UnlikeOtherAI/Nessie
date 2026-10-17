@@ -191,3 +191,15 @@ dbTest('bound create, rekey, remove and Support adapters carry current exact-tea
       where: { endpointId: f.endpoint.id },
     })).key, rotated.json().data.key)
   }))
+
+dbTest('public configuration retains a null current team label without disclosing a private roster', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    const response = await f.publicApp.inject({ url: `/api/widget/v1/${f.key}/config`,
+      headers: { origin: 'https://www.widget.test' } })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.equal(response.json().responder.teamName, null)
+    assert.equal(response.body.includes('MUST NOT DISCLOSE'), false)
+    assert.equal(f.state.paths.length, 1)
+    assert.ok(f.state.paths[0]?.endsWith('/teams/' + f.team.externalTeamId))
+    assert.equal((await f.prisma.team.findUniqueOrThrow({ where: { id: f.team.id } })).name, null)
+  }))
