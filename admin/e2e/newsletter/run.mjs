@@ -133,15 +133,6 @@ const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
 const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
-const recoverSubscriberPage = async (tab) => {
-  try {
-    await see(tab, 'New subscriber alerts', 12_000)
-  } catch {
-    // Vite may invalidate its cold prebundle between fixture navigations.
-    await tab.reload({ timeout: 120_000 })
-    await see(tab, 'New subscriber alerts', 120_000)
-  }
-}
 
 try {
   await mkdir(output, { recursive: true })
@@ -154,7 +145,6 @@ try {
     for (const screen of screens) {
       // A cold Vite pre-bundles on the first request, which can take a while once.
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 300_000 })
-      if (screen.name.startsWith('subscriber-')) await recoverSubscriberPage(tab)
       if (screen.open) {
         await tab.locator('main').getByRole('heading', { level: 1 }).first().waitFor({ timeout: 120_000 })
         // The button is there once what it acts on has loaded.
@@ -172,11 +162,17 @@ try {
         }
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
+      if (screen.name === 'subscriber-agent-unavailable') {
+        const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
+        assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')
+        await unavailableAgent.selectOption('')
+        assert.equal(await unavailableAgent.inputValue(), '')
+      }
     }
 
     if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {
       await open(tab, `${HOME}?tab=settings`)
-      await recoverSubscriberPage(tab)
+      await see(tab, 'New subscriber alerts')
       const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
       await delivery.selectOption('notification')
       await see(tab, 'On weekdays, messages arrive when you are online after midnight, or by 7 a.m. in Europe/London')
@@ -190,12 +186,6 @@ try {
       await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
       assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
       await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
-      await open(tab, `${HOME}?tab=settings`, 'state=subscriber-agent-unavailable')
-      await recoverSubscriberPage(tab)
-      const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
-      assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')
-      await unavailableAgent.selectOption('')
-      assert.equal(await unavailableAgent.inputValue(), '')
     }
 
     if (flow) {
