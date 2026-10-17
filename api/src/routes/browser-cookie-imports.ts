@@ -70,7 +70,8 @@ const daemonError = (reply: FastifyReply, error: unknown): boolean => {
   return true
 }
 
-type BrowserCookieImportRouteDeps = RouteDeps & {
+type BrowserCookieImportRouteDeps = Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'requireActorContext' | 'requireUserActor' | 'uoaEntitlementDeps'> & {
   /** Keeps the route's signed/CAS boundary testable without a Browserbase call. */
   browserCookieImporter?: typeof importBrowserCookies
   /** Rechecked at every boundary; injectable for the isolated protocol test. */
