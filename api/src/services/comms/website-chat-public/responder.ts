@@ -38,15 +38,16 @@ export const findAutoAgent = async (
     select: { agentId: true, grantedByUserId: true, agent: { select: { name: true } } },
   })
   if (!row) return null
+  const currentGrant = () => prisma.commsEndpointGrant.findUnique({ where: {
+    endpointId_userId: { endpointId: widget.endpointId, userId: row.grantedByUserId },
+  }, select: { role: true } })
+  if ((await currentGrant())?.role !== 'manager') return null
   // The recorded grantor authorizes this background role; visitors never read a private roster.
   const standing = await hasLiveTeamEntitlement(prisma, {
     organizationId: widget.organizationId, teamId: widget.teamId, userId: row.grantedByUserId,
   }, deps)
-  if (!standing) return null
-  const grant = await prisma.commsEndpointGrant.findUnique({ where: {
-    endpointId_userId: { endpointId: widget.endpointId, userId: row.grantedByUserId },
-  }, select: { role: true } })
-  return grant?.role === 'manager' ? { agentId: row.agentId, name: row.agent.name } : null
+  if (!standing || (await currentGrant())?.role !== 'manager') return null
+  return { agentId: row.agentId, name: row.agent.name }
 }
 
 /**

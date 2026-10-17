@@ -228,6 +228,15 @@ dbTest('public responder state uses its recorded grantor current team standing, 
     const revokedConfig = WebsiteChatPublicConfigSchema.parse(revoked.json())
     assert.equal(revokedConfig.responder.agent, null)
     assert.equal(revokedConfig.availability, 'leave_message')
+    f.state.allowed = true
+    await f.prisma.commsEndpointGrant.delete({ where: {
+      endpointId_userId: { endpointId: f.endpoint.id, userId: f.userId },
+    } })
+    f.state.paths.length = 0
+    const ungranted = await config()
+    assert.equal(ungranted.statusCode, 200, ungranted.body)
+    assert.equal(WebsiteChatPublicConfigSchema.parse(ungranted.json()).responder.agent, null)
+    assert.equal(f.state.paths.includes('/org/me'), false, 'a removed product grant cannot open a delegated read')
     assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.organizationId } }), 0)
     assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
   }))
