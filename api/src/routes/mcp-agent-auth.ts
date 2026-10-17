@@ -19,6 +19,7 @@ import {
 import { loadLedgerIdentitySettings, resolveScopedSetting } from '@nessie/runtime'
 import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, isAdminActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 /**
  * Pairing an agent with a person's account (RFC 8628), and managing what that
@@ -109,7 +110,8 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       const result = await redeemDeviceAuthorization(prisma, {
         deviceCode: body.deviceCode,
         ...(body.label === undefined ? {} : { label: body.label }),
-      })
+      }, (organizationId, identity) => authorizeUoaRequest(organizationId, identity,
+        { assuranceResolver: deps.uoaAssuranceResolver }))
 
       if (result.kind === 'issued') {
         return reply.code(201).send({

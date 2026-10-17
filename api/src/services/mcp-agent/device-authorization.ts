@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
-import { AgentCredentialAuthorityError } from './credential-authority.js'
+import { DelegatedCredentialAuthorityError } from '../uoa-delegated-credential-authority.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 
 /**
@@ -273,7 +273,7 @@ export const redeemDeviceAuthorization = async (
       return { credential, kind: 'issued' as const }
     }, { timeout: 30_000 })
   } catch (error) {
-    if (error instanceof AgentCredentialAuthorityError) {
+    if (error instanceof DelegatedCredentialAuthorityError) {
       return { kind: error.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 'authorization_pending' : 'access_denied' }
     }
     throw error

@@ -280,6 +280,8 @@ exact subject/organisation/team/epoch binding, expiry and revocation refusal,
 corrupt ciphertext refusal and signed assertion propagation. It also checks raw
 revocation signatures, tenant/scope binding, concurrent PostgreSQL receipts,
 delayed-event validation, retry progress, and checkpoint-before-walk recovery.
+It also verifies scoped endpoint/personal-grant revocation, preserves unrelated
+organisations and shared computers, and retains historical receipt keys.
 Run through Turbo
 with `DATABASE_URL` exported. It does not establish full enterprise activation
 readiness or the identity-authority migration.

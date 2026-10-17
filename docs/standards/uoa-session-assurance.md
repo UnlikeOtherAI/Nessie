@@ -95,6 +95,24 @@ Device-grant redemption and credential creation commit together. A transient
 UOA failure rolls back redemption, so the same approved request can recover
 without deleting or recreating it.
 
+## Voice and retained delegation provenance
+
+Voice device issuance and rotation use the same captured-proof admission as
+agent grants. Bound credentials retain their original custody ID and cannot
+extend beyond its expiry. A voice call keeps that original ID and epoch through
+team switches; new tool calls and credential rotation recheck that source.
+An unavailable upstream remains retryable.
+
+Native and web push registrations and executor pairings carry the originating
+identity proof as product delegation metadata. Personal inference challenges
+and grants retain that source separately from their public principal. The
+source is never reconstructed from a later login. These additive columns are
+migration prerequisites; activation also requires the corresponding delivery,
+worker and revocation paths to pass their focused gates.
+
+Invitation attention rows retain stable invitation, organisation and team IDs
+only. UOA provides their current names and invitation details at read time.
+
 ## Organisation settings and start intents
 
 Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`

@@ -21,4 +21,21 @@ export const revokeCapturedUoaCredentials = async (
   const captured = proofIds.map((id) => ({ uoaIdentity: { path: ['assuranceCredentialId'], equals: id } }))
   await tx.agentAccessCredential.updateMany({ where: { OR: captured, revokedAt: null }, data: { revokedAt: now } })
   await tx.voiceDeviceCredential.updateMany({ where: { OR: captured, revokedAt: null }, data: { revokedAt: now } })
+  await tx.voiceSession.updateMany({ where: { uoaAssuranceCredentialId: { in: proofIds }, status: 'active' },
+    data: { status: 'ended', endedAt: now } })
+  await tx.deviceToken.updateMany({ where: { OR: captured, inactiveAt: null }, data: { inactiveAt: now } })
+  await tx.webPushSubscription.updateMany({ where: { OR: captured, inactiveAt: null }, data: { inactiveAt: now } })
+  const personal = await tx.executorPersonalInferenceDelegation.findMany({
+    where: { OR: captured, revokedAt: null }, select: { id: true },
+  })
+  if (personal.length) {
+    const delegationIds = { in: personal.map(row => row.id) }
+    await tx.executorPersonalInferenceDelegation.updateMany({ where: { id: delegationIds, revokedAt: null },
+      data: { revokedAt: now, receiptOnlyAt: now } })
+    // Retain the key and original namespace for historical receipt settlement.
+    await tx.localInferenceHost.updateMany({ where: { personalDelegationId: delegationIds, revokedAt: null },
+      data: { revokedAt: now, lastSeenAt: null } })
+  }
+  // Pairing keys establish machine custody. They do not grant their former
+  // owner's human authority, and shared users' current grants must survive.
 }

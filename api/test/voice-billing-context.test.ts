@@ -18,22 +18,29 @@ const call = {
   uoaOrganizationId: 'external-org',
   uoaTeamId: 'external-team-a',
   uoaTokenVersion: 3,
+  uoaAssuranceCredentialId: '00000000-0000-4000-8000-000000000007',
 } as VoiceSession
 const actor = (identity: AuthorizedActionContext['actionContext']['uoaIdentity']): AuthorizedActionContext => ({
   actor: { actorId: ids.user, actorType: 'user' },
   tenant: { organizationId: ids.org, projectId: ids.project, teamId: ids.newTeam },
   actionContext: { requestId: 'voice-context-test', teamId: ids.newTeam, uoaIdentity: identity },
 }) as AuthorizedActionContext
-const prisma = (options: { linkedEpoch?: number; teamPresent?: boolean } = {}): PrismaClient => ({
+const prisma = (options: { proofRevoked?: boolean; teamPresent?: boolean } = {}): PrismaClient => ({
+  user: { findUnique: async () => ({ tokenVersion: 0, uoaSub: 'subject-a' }) },
+  organization: { findUnique: async () => ({ externalOrgId: 'external-org' }) },
+  organizationMember: { findUnique: async () => null },
+  uoaAssuranceCredential: { findUnique: async () => ({ subject: 'subject-a', organizationId: 'external-org',
+    teamId: 'external-team-a', tokenVersion: 3, revokedAt: options.proofRevoked ? new Date() : null,
+    expiresAt: new Date(Date.now() + 60_000) }) },
   channel: { findUnique: async () => ({ teamId: ids.oldTeam, projectId: ids.project }) },
   team: { findFirst: async () => options.teamPresent === false ? null : ({
-    id: ids.oldTeam, projectId: ids.project, project: {
+    externalTeamId: 'external-team-a', externalOrgId: 'external-org', id: ids.oldTeam, projectId: ids.project, project: {
       id: ids.project, organizationId: ids.org,
       organization: { members: [{ role: 'member' }] },
     },
   }) },
   productAccountLink: { findUnique: async () => ({
-    id: 'link', status: 'linked', uoaSub: 'subject-a', uoaTokenVersion: options.linkedEpoch ?? 4,
+    id: 'link', status: 'linked', uoaSub: 'subject-a', uoaTokenVersion: 99,
   }) },
 }) as unknown as PrismaClient
 const identity = { subject: 'subject-a', organizationId: 'external-org',
@@ -53,16 +60,20 @@ test('a switched team replays old usage with the original local and UOA tuple', 
   assert.equal(restored.actionContext.teamId, ids.oldTeam)
   assert.deepEqual(restored.actionContext.uoaIdentity, {
     subject: 'subject-a', organizationId: 'external-org',
-    teamId: 'external-team-a', tokenVersion: 4,
+    teamId: 'external-team-a', tokenVersion: 3, assuranceCredentialId: call.uoaAssuranceCredentialId,
   })
 })
 
-test('credential rotation checks original team membership and live link epoch', async () => {
-  for (const options of [{ teamPresent: false }, { linkedEpoch: 3 }]) {
-    await assert.rejects(voiceSessionBillingContext(prisma(options), actor(identity), call, true),
+test('credential rotation rechecks the original proof and selected team without borrowing a later login', async () => {
+  const deps = { authorize: async (_org: string, proof: unknown) => {
+    assert.equal((proof as { tokenVersion: number }).tokenVersion, 3)
+    return { status: 'allowed' as const, role: 'member', externalTeamIds: ['external-team-a'] }
+  } }
+  for (const options of [{ teamPresent: false }, { proofRevoked: true }]) {
+    await assert.rejects(voiceSessionBillingContext(prisma(options), actor(identity), call, true, deps),
       (error: unknown) => error instanceof VoiceSessionError
         && error.code === 'VOICE_SESSION_TEAM_REVOKED')
   }
-  const valid = await voiceSessionBillingContext(prisma(), actor(identity), call, true)
+  const valid = await voiceSessionBillingContext(prisma(), actor(identity), call, true, deps)
   assert.equal(valid.actionContext.uoaIdentity?.teamId, 'external-team-a')
 })

@@ -1,3 +1,4 @@
+import type { UoaRosterDeps } from './uoa-org-request.js'
 import type { PrismaClient, Prisma } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { samePersonalInferenceCustodian, ExecutorInferenceSourceSchema, sameExecutorInferenceSource,
@@ -14,6 +15,7 @@ export const resolvePersonalInferenceHostPrincipal = async (
       parentConnectionEpoch: string
     }
   },
+  deps: UoaRosterDeps = {},
 ): Promise<PersonalInferencePrincipal> => {
   if (input.config.mode !== 'local' && !input.config.api.publicUrl) throw new Error('CHATGPT_ORIGIN_INVALID')
   const host = await prisma.localInferenceHost.findFirst({ where: {
@@ -37,7 +39,8 @@ export const resolvePersonalInferenceHostPrincipal = async (
   const principal = await resolveExecutorPersonalPrincipal(prisma, {
     config: input.config, executorId: host.executorId,
     connectionEpoch: delegation.parentConnectionEpoch.toString(), serverOrigin: delegation.serverOrigin,
-  })
+    capturedIdentity: { value: delegation.uoaIdentity },
+  }, deps)
   if (!samePersonalInferenceCustodian(principal, delegation)
     || principal.organizationId !== delegation.organizationId || principal.teamId !== delegation.teamId
     || principal.organizationId !== input.organizationId || principal.teamId !== input.teamId

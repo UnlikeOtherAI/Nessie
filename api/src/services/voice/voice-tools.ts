@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import {
   attributionFromActorContext,
   runWebSearch,
@@ -53,6 +54,7 @@ export const hashToolArguments = (args: Record<string, unknown>): string =>
     .digest('hex')
 
 export type VoiceToolContext = {
+  rosterDeps?: UoaRosterDeps
   providerCallId?: string
   actorContext: AuthorizedActionContext
   ledgerIdentity: LedgerIdentityService | null
@@ -362,6 +364,9 @@ export const runVoiceToolCall = async (
   prisma: PrismaClient,
   input: RunVoiceToolCallInput,
 ): Promise<RunVoiceToolCallResult> => {
+  input = { ...input, context: { ...input.context,
+    actorContext: await voiceSessionBillingContext(prisma, input.context.actorContext,
+      input.session, true, input.context.rosterDeps) } }
   if (!isVoiceTool(input.name)) {
     throw new VoiceSessionError('VOICE_TOOL_UNKNOWN', `Unknown tool: ${input.name}`, 400)
   }
