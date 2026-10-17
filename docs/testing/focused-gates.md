@@ -284,7 +284,10 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
-see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+the dedicated roster-expiry test in that gate proves a delayed prepared-roster
+receipt returns retryable `503`, preserves the current refresh family and
+upstream credential, and permits a subsequent same-cookie rotation. See
+[authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
 Invitation attention keeps stable references in alerts and hydrates current UOA
 labels at read time. Run `test:uoa-invitation-attention` on API through Turbo

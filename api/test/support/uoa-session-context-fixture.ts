@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { listLiveTeamPeopleWithNames, type UoaRosterDeps } from '@nessie/team-admin'
 
-import { advanceUoaLocalSessionBinding, resolveUoaLocalSessionContext } from '../../src/services/uoa-session-context.js'
+import {
+  advanceUoaLocalSessionBinding,
+  prepareUoaLocalSessionBindingRoster,
+  resolveUoaLocalSessionContext,
+} from '../../src/services/uoa-session-context.js'
 
 export const USER_ID = '00000000-0000-4000-8000-000000000001'
 export const IDENTITY = {
@@ -11,6 +16,35 @@ export const IDENTITY = {
   teamId: 'uoa-team',
   tokenVersion: 7,
 } as const
+
+export const withUoaRosterEnvironment = async <T>(operation: () => Promise<T>): Promise<T> => {
+  const keys = [
+    'UOA_BASE_URL', 'UOA_CLIENT_SECRET', 'UOA_CONFIG_JWT_KID', 'UOA_CONFIG_JWT_PRIVATE_KEY_B64',
+    'UOA_CONFIG_URL', 'UOA_DOMAIN', 'UOA_JWKS_URL', 'UOA_REDIRECT_URL',
+  ]
+  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]))
+  const keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  Object.assign(process.env, {
+    UOA_BASE_URL: 'https://uoa.example.test',
+    UOA_CLIENT_SECRET: 'session-context-test-secret',
+    UOA_CONFIG_JWT_KID: `session-context-${randomUUID()}`,
+    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(keyPair.privateKey.export({
+      format: 'pem', type: 'pkcs8',
+    })).toString('base64'),
+    UOA_CONFIG_URL: 'https://nessie.example.test/config',
+    UOA_DOMAIN: 'nessie.example.test',
+    UOA_JWKS_URL: 'https://nessie.example.test/.well-known/jwks.json',
+    UOA_REDIRECT_URL: 'https://app.example.test/auth/uoa/callback',
+  })
+  try {
+    return await operation()
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+}
 
 export class FakeBindingPrisma {
   teamAvailable = true
@@ -107,6 +141,20 @@ export class FakeBindingPrisma {
           organization: { externalOrgId: this.expectedOrganizationId },
         },
       }
+    },
+  }
+
+  readonly organizationPrincipal = {
+    findMany: async (input: { where: {
+      uoaSub?: { in: string[] }
+      userId?: { in: string[] }
+    } }) => {
+      const matchesSubject = input.where.uoaSub?.in.includes(IDENTITY.subject) ?? false
+      const matchesUser = input.where.userId?.in.includes(USER_ID) ?? false
+      return matchesSubject || matchesUser
+        ? [{ organizationId: '00000000-0000-4000-8000-000000000040',
+          userId: USER_ID, uoaSub: IDENTITY.subject }]
+        : []
     },
   }
 
@@ -242,6 +290,21 @@ export class FakeBindingPrisma {
     }]
   }
 
+  readonly rosterDeps: UoaRosterDeps = {
+    fetchImpl: async () => Response.json({
+      data: this.liveOrgRole === null ? [] : [{
+        subject: IDENTITY.subject,
+        status: 'ACTIVE',
+        orgRole: this.liveOrgRole,
+        teamRole: 'member',
+        identity: { displayName: 'Live member' },
+      }],
+      meta: { hasMore: false },
+    }),
+    resolveHost: async () => ['8.8.8.8'],
+    uoaConfigured: true,
+  }
+
   async $transaction<T>(operation: (tx: PrismaClient) => Promise<T>): Promise<T> {
     return operation(this.asClient())
   }
@@ -257,15 +320,14 @@ export const resolveContext = (fake: FakeBindingPrisma, identity = IDENTITY) =>
 export const advanceContext = (
   fake: FakeBindingPrisma,
   input: Parameters<typeof advanceUoaLocalSessionBinding>[1],
-) => advanceUoaLocalSessionBinding(fake.asClient(), input, fake.readTeamPeople)
+) => withUoaRosterEnvironment(() => advanceUoaLocalSessionBinding(fake.asClient(), input, fake.rosterDeps))
 
-export const preparedRoster = async (fake: FakeBindingPrisma, identity = IDENTITY) => ({
-  organizationId: '00000000-0000-4000-8000-000000000040',
-  people: await fake.readTeamPeople(fake.asClient(), {
-    organizationId: '00000000-0000-4000-8000-000000000040',
-    teamId: '00000000-0000-4000-8000-000000000020',
-    userId: USER_ID,
-    uoaIdentity: identity,
-  }),
-  teamId: '00000000-0000-4000-8000-000000000020',
-})
+export const preparedRoster = async (
+  fake: FakeBindingPrisma,
+  identity = IDENTITY,
+  previousIdentity = IDENTITY,
+) => prepareUoaLocalSessionBindingRoster(fake.asClient(), {
+  identity,
+  previousIdentity,
+  userId: USER_ID,
+}, fake.rosterDeps)

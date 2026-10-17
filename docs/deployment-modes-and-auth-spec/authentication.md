@@ -324,9 +324,13 @@ Claims:
   credential, but identical finalizers converge, so SSO latency cannot pin the
   database pool. A replay of the
   local predecessor returns the already-committed local successor without a
-  second UOA call. Transient UOA/network failures preserve the family and return
-  `503`; a changed subject, a regressed epoch, or a malformed family proof
-  returns `401` and erases it. Legacy UOA families without encrypted proof
+  second UOA call. A prepared in-memory team-roster receipt that expires before
+  the locked binding update is retryable: the API returns `503`, leaves the
+  refresh family and upstream credential unchanged, and the same cookie can
+  retry with a fresh roster. Transient UOA/network failures likewise preserve
+  the family and return `503`; a changed subject, a regressed epoch, or a
+  malformed family proof returns `401` and erases it. Legacy UOA families
+  without encrypted proof
   reauthenticate; [response recovery](../testing/uoa-session-refresh-recovery.md) covers cold starts.
 - **Team drift on renewal is adopted, not refused** (estate-wide rule;
   water, DeepSignal and DeepTest behave the same way). When the successor

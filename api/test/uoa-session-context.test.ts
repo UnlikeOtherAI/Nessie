@@ -17,6 +17,7 @@ import {
   preparedRoster,
   resolveContext,
   USER_ID,
+  withUoaRosterEnvironment,
 } from './support/uoa-session-context-fixture.js'
 
 test('resolves the exact UOA-bound Nessie team and live role', async () => {
@@ -105,11 +106,13 @@ test('an ordinary refresh adopts a successor that drifted to another team', asyn
   fake.expectedOrganizationId = nextIdentity.organizationId
   fake.expectedTeamId = nextIdentity.teamId
 
-  const context = await advanceUoaLocalSessionBindingInTransaction(
-    fake.asClient() as never,
-    { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID,
-      preparedBindingRoster: await preparedRoster(fake, nextIdentity) },
-  )
+  const context = await withUoaRosterEnvironment(async () =>
+    advanceUoaLocalSessionBindingInTransaction(
+      fake.asClient() as never,
+      { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID,
+        preparedBindingRoster: await preparedRoster(fake, nextIdentity) },
+      fake.rosterDeps,
+    ))
 
   // The local binding is re-derived from the successor's own team and the
   // last-seen metadata follows it.
@@ -131,14 +134,15 @@ test('an adopted team that maps to no local team still fails closed', async () =
   fake.expectedTeamId = nextIdentity.teamId
   fake.teamAvailable = false
 
-  await assert.rejects(
+  await withUoaRosterEnvironment(async () => assert.rejects(
     advanceUoaLocalSessionBindingInTransaction(
       fake.asClient() as never,
       { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID,
         preparedBindingRoster: await preparedRoster(fake, nextIdentity) },
+      fake.rosterDeps,
     ),
     UoaLocalSessionBindingError,
-  )
+  ))
 })
 
 // The two checks that actually prove identity stay strictly enforced: a
