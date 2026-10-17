@@ -205,8 +205,10 @@ export const updateSpace = async (
       select: { id: true, project: { select: { teamId: true, teams: { select: { id: true }, take: 2 } } } },
     })
     if (!existing) return null
-    const teamId = existing.project.teamId
-      ?? (existing.project.teams.length === 1 ? existing.project.teams[0]?.id : undefined)
+    const teamId = input.visibility === 'team'
+      ? existing.project.teamId
+        ?? (existing.project.teams.length === 1 ? existing.project.teams[0]?.id : undefined)
+      : undefined
     if (input.visibility === 'team' && !teamId) {
       throw new KnowledgeConflictError('A team-visible space must belong to a team')
     }
