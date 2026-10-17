@@ -20,6 +20,7 @@ export const withVoiceCredentialSeed = async (
     installationId: randomUUID(), organizationId: randomUUID(), projectId: randomUUID(),
     sessionId: randomUUID(), teamId: randomUUID(), userId: randomUUID(),
   }
+  const bound = options.bound === true
   try {
     const identity = {
       subject: `voice-subject-${seeded.userId}`,
@@ -27,7 +28,6 @@ export const withVoiceCredentialSeed = async (
       teamId: `voice-team-${seeded.teamId}`,
       tokenVersion: 4,
     }
-    const bound = options.bound === true
     await prisma.organization.create({
       data: {
         id: seeded.organizationId,
@@ -93,10 +93,17 @@ export const withVoiceCredentialSeed = async (
       await tx.productAccountLink.deleteMany({ where: { organizationId: seeded.organizationId } })
       await tx.organizationPrincipal.deleteMany({ where: { organizationId: seeded.organizationId } })
       await tx.organizationMember.deleteMany({ where: { organizationId: seeded.organizationId } })
-      await tx.project.updateMany({ where: { id: seeded.projectId }, data: { teamId: null } })
-      await tx.team.deleteMany({ where: { id: seeded.teamId } })
-      await tx.project.deleteMany({ where: { id: seeded.projectId } })
-      await tx.organization.delete({ where: { id: seeded.organizationId } })
+      if (bound) {
+        // An established UOA anchor cannot be detached while its team exists;
+        // remove this fixture's owning tenant and let its product hierarchy
+        // cascade in foreign-key order.
+        await tx.organization.delete({ where: { id: seeded.organizationId } })
+      } else {
+        await tx.project.updateMany({ where: { id: seeded.projectId }, data: { teamId: null } })
+        await tx.team.deleteMany({ where: { id: seeded.teamId } })
+        await tx.project.deleteMany({ where: { id: seeded.projectId } })
+        await tx.organization.delete({ where: { id: seeded.organizationId } })
+      }
       await tx.user.delete({ where: { id: seeded.userId } })
     })
   } catch (error) {
