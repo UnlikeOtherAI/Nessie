@@ -267,6 +267,21 @@ export const createChannelForUser = async (
   // A team named in the request never replaces the selected one: another
   // team's id answers exactly as a missing team does.
   if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
+
+  // Check current entitlement before `ensureStandaloneChannelTeam` can create
+  // a hidden root and seed its default channels. A revoked or unavailable
+  // roster must leave the database untouched.
+  if (!(await canPlaceChannelInTeam(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.selectedTeamId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    userId: input.userId,
+  }, input.entitlementDeps))) {
+    throw new ChannelTeamAccessError(
+      'You are not a member of that team, so a channel cannot be created in it.',
+    )
+  }
+
   const teamProject = input.scope === 'standalone'
     ? await ensureStandaloneChannelTeam(prisma, {
       organizationId: input.organizationId, teamId: input.selectedTeamId,
@@ -280,20 +295,6 @@ export const createChannelForUser = async (
       : null
   if (!teamProject) {
     return null
-  }
-
-  // Every channel belongs to the selected team's data boundary. A standalone
-  // channel's hidden root is not itself an entitlement: the person creating it
-  // must belong to the selected human team.
-  if (!(await canPlaceChannelInTeam(prisma, {
-    organizationId: input.organizationId,
-    teamId: input.selectedTeamId,
-    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-    userId: input.userId,
-  }, input.entitlementDeps))) {
-    throw new ChannelTeamAccessError(
-      'You are not a member of that team, so a channel cannot be created in it.',
-    )
   }
 
   if (input.scope !== 'standalone') {

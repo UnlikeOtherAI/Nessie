@@ -205,7 +205,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const members = project.members.flatMap((member) => {
       const live = liveById.get(member.userId)
       return live ? [{
-        avatarAttachmentId: null,
+        avatarAttachmentId: live.avatarAttachmentId ?? null,
         avatarUrl: live.avatarImageUrl,
         displayName: live.displayName,
         userId: parseUserId(member.userId),

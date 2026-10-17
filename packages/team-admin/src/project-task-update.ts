@@ -25,6 +25,7 @@ import {
 import { SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
 import { recordTaskEvent, taskDetailSha256 } from './task-event-dispatch.js'
 import { listLiveTeamPeople } from './live-team-people.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import {
   type BoardSourceWriteBack,
   type BoardSourceWriteBackError,
@@ -86,6 +87,7 @@ export const updateProjectTask = async (
     parentReadable?: ParentReadable
   },
   writeBack?: BoardSourceWriteBack,
+  deps: { uoaRoster?: UoaRosterDeps } = {},
 ): Promise<
   | ProjectTaskRecord
   | { error: 'NOT_FOUND' }
@@ -176,7 +178,7 @@ export const updateProjectTask = async (
         teamId: owningTeamId,
         ...(input.actorContext?.actionContext.uoaIdentity
           ? { uoaIdentity: input.actorContext.actionContext.uoaIdentity } : {}),
-      })
+      }, deps.uoaRoster)
       activeMembers = new Set(currentPeople.map((person) => person.userId))
     }
     const failure = validateFieldValuesPatch(definitions, patch, (userId) =>

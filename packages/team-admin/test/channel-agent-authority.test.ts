@@ -86,6 +86,19 @@ test('a copied admin role cannot authorize a bound organization when no live rol
   assert.deepEqual(calls, ['organization.findUnique'])
 })
 
+test('an unbound organization cannot fall back to copied roles in a UOA deployment', async () => {
+  const previous = process.env.UOA_DOMAIN
+  process.env.UOA_DOMAIN = 'uoa.example.test'
+  try {
+    const { calls, prisma } = prismaFor({ role: 'admin' })
+    assert.equal(await canManageChannelAgents(prisma, { channel: CHANNEL, userId: USER }), false)
+    assert.deepEqual(calls, ['organization.findUnique'])
+  } finally {
+    if (previous === undefined) delete process.env.UOA_DOMAIN
+    else process.env.UOA_DOMAIN = previous
+  }
+})
+
 test('no system conversation admits a second agent, whoever is asking', async () => {
   const { calls, prisma } = prismaFor({ role: 'owner' })
   for (const systemChannelType of ['personal_assistant', 'system_agent', 'agent_email']) {

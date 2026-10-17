@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
 
 /**
  * "May this person add or remove an agent in this channel?"
@@ -57,7 +58,7 @@ export const canManageChannelAgents = async (
   })
   // Bound roles are supplied by the request's verified UOA context. The local
   // OrganizationMember row is only valid in a local install.
-  if (organization?.externalOrgId) return false
+  if (organization?.externalOrgId || isUoaDeploymentConfigured()) return false
   const member = await prisma.organizationMember.findFirst({
     where: { organizationId: input.channel.organizationId, userId: input.userId },
     select: { role: true },

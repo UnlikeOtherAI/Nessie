@@ -31,7 +31,12 @@ const deps: ResolveLiveEntitlementsDeps = {
 test('a stale bound TeamMember or ProjectMember row cannot place a channel after UOA team removal', async () => {
   let staleTeamProjectionRead = false
   let createAttempted = false
+  let standaloneRootTransactionStarted = false
   const prisma = {
+    $transaction: async () => {
+      standaloneRootTransactionStarted = true
+      throw new Error('revoked request tried to create the standalone root')
+    },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     productAccountLink: { findUnique: async () => ({
       activeOrgId: 'uoa-org', activeTeamId: 'external-team-a',
@@ -72,4 +77,33 @@ test('a stale bound TeamMember or ProjectMember row cannot place a channel after
   }), ChannelTeamAccessError)
   assert.equal(staleTeamProjectionRead, false)
   assert.equal(createAttempted, false)
+  assert.equal(standaloneRootTransactionStarted, false)
+})
+
+test('a bound UOA outage cannot create a standalone root or its default channels', async () => {
+  let writes = 0
+  const unavailableDeps: ResolveLiveEntitlementsDeps = {
+    ...deps,
+    fetchImpl: async () => new Response('{}', { status: 503 }),
+  }
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    productAccountLink: { findUnique: async () => ({
+      activeOrgId: 'uoa-org', activeTeamId: 'external-team-a', status: 'linked',
+      uoaSub: identity.subject, uoaTokenVersion: identity.tokenVersion,
+    }) },
+    team: {
+      findFirst: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'external-team-a',
+        project: { organization: { externalOrgId: 'uoa-org' } } }),
+      findMany: async () => [],
+    },
+    $transaction: async () => { writes += 1; throw new Error('unexpected transaction') },
+  } as unknown as PrismaClient
+
+  await assert.rejects(createChannelForUser(prisma, {
+    label: 'Unavailable', organizationId: 'organization-a', selectedTeamId: 'team-a',
+    scope: 'standalone', userId: 'user-a', uoaIdentity: identity,
+    entitlementDeps: unavailableDeps, visibility: 'public',
+  }))
+  assert.equal(writes, 0)
 })
