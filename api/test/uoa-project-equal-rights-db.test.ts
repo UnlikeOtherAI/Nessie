@@ -127,6 +127,7 @@ dbTest('bound project member profiles use the current team roster and preserve k
       const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
       requestedPaths.push(url.pathname)
       return Response.json({ data: [{
+        orgRole: 'member',
         subject: `subject-${memberId}`,
         status: 'ACTIVE',
         teamRole: 'member',

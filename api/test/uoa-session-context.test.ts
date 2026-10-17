@@ -79,12 +79,13 @@ test('advances every exact first-party link to the same monotonic epoch', async 
   )
 })
 
-test('concurrent replay accepts an already-advanced epoch', async () => {
+test('binding refresh accepts the already-current UOA epoch', async () => {
   const fake = new FakeBindingPrisma()
   fake.link.uoaTokenVersion = 8
+  const alreadyCurrent = { ...IDENTITY, tokenVersion: 8 }
   const context = await advanceContext(fake, {
-    nextIdentity: { ...IDENTITY, tokenVersion: 8 },
-    previousIdentity: IDENTITY,
+    nextIdentity: alreadyCurrent,
+    previousIdentity: alreadyCurrent,
     userId: USER_ID,
   })
 
@@ -134,15 +135,14 @@ test('an adopted team that maps to no local team still fails closed', async () =
   fake.expectedTeamId = nextIdentity.teamId
   fake.teamAvailable = false
 
-  await withUoaRosterEnvironment(async () => assert.rejects(
-    advanceUoaLocalSessionBindingInTransaction(
+  await withUoaRosterEnvironment(async () => assert.rejects(async () => {
+    const preparedBindingRoster = await preparedRoster(fake, nextIdentity)
+    await advanceUoaLocalSessionBindingInTransaction(
       fake.asClient() as never,
-      { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID,
-        preparedBindingRoster: await preparedRoster(fake, nextIdentity) },
+      { nextIdentity, previousIdentity: IDENTITY, userId: USER_ID, preparedBindingRoster },
       fake.rosterDeps,
-    ),
-    UoaLocalSessionBindingError,
-  ))
+    )
+  }, UoaLocalSessionBindingError))
 })
 
 // The two checks that actually prove identity stay strictly enforced: a

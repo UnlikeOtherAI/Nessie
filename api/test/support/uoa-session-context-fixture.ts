@@ -87,8 +87,11 @@ export class FakeBindingPrisma {
   organizationExternalOrgId: string | null = IDENTITY.organizationId
 
   readonly organization = {
-    findUnique: async () => ({
-      externalOrgId: this.organizationExternalOrgId,
+    findUnique: async (input: { where: { externalOrgId?: string; id?: string } }) => ({
+      externalOrgId: input.where.id === '00000000-0000-4000-8000-000000000040'
+        || input.where.externalOrgId === IDENTITY.organizationId
+        ? this.organizationExternalOrgId
+        : null,
       id: '00000000-0000-4000-8000-000000000040',
     }),
   }
@@ -146,14 +149,18 @@ export class FakeBindingPrisma {
 
   readonly organizationPrincipal = {
     findMany: async (input: { where: {
+      organization?: { externalOrgId?: { not?: null } }
       uoaSub?: { in: string[] }
-      userId?: { in: string[] }
+      userId?: string | { in: string[] }
     } }) => {
       const matchesSubject = input.where.uoaSub?.in.includes(IDENTITY.subject) ?? false
-      const matchesUser = input.where.userId?.in.includes(USER_ID) ?? false
+      const matchesUser = typeof input.where.userId === 'string'
+        ? input.where.userId === USER_ID
+        : input.where.userId?.in.includes(USER_ID) ?? false
       return matchesSubject || matchesUser
         ? [{ organizationId: '00000000-0000-4000-8000-000000000040',
-          userId: USER_ID, uoaSub: IDENTITY.subject }]
+          userId: USER_ID, uoaSub: IDENTITY.subject,
+          organization: { externalOrgId: this.organizationExternalOrgId } }]
         : []
     },
   }
