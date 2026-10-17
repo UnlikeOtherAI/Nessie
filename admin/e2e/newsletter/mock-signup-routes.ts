@@ -68,7 +68,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
     // A new form may name a new list in the same dialog; Contacts' own route answers it.
     route('POST', /^\/api\/comms\/contact-lists$/, ({ body }) => {
       const input = parse(CommsContactListInputSchema, body, 'List create')
-      const list = { count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
+      const list = { consentRequired: false, count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
       state.lists = [...state.lists, list]
       return created(list)
     }),
@@ -94,7 +94,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
       // No list chosen: the form gets one of its own, named after it, as the server does.
       let listId = input.listId
       if (listId === null) {
-        const own = { count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
+        const own = { consentRequired: false, count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
         state.lists = [...state.lists, own]
         listId = own.id
       }
