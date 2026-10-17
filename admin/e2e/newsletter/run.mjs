@@ -171,7 +171,7 @@ try {
     }
 
     if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {
-      await open(tab, `${HOME}?tab=settings`)
+      if (screens.at(-1)?.name !== 'subscriber-alerts-off') await open(tab, `${HOME}?tab=settings`)
       await see(tab, 'New subscriber alerts')
       const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
       await delivery.selectOption('notification')
