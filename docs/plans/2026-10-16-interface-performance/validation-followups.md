@@ -127,3 +127,62 @@ final matrix only after implementations and conditional decisions are accepted.
 Eval: every finding has an explicit acceptance or measured conditional decision;
 mandatory gaps remain open. The manifest accounts for every standalone driver,
 baseline outcome, current candidate gate, browser mode and evidence limitation.
+
+## Shell doorway and phone alert corrections
+
+Owner: PERF-02, Sol with extra high reasoning. Findings: F11, F13 and F29.
+
+Worker prompt:
+
+```text
+Repair the three failures preserved in root-shell-c1f9-failure-review.json.
+Supply the real scoped-settings fixture envelope and requested registered key;
+do not make the product tolerate an invalid API response. Make a system agent's
+in-context drawer action use the existing entitled all-scope directory and
+navigation framework to open its existing configuration page. Keep ordinary
+agent quicklook behavior. Reuse the existing translated Open page wording.
+Follow the real page's default tab in the evaluator, then explicitly open About;
+do not change a product default merely to satisfy the scenario.
+Move the existing single alert event subscription from the desktop bell to the
+existing shell so mobile receives the same immediate summary invalidation.
+Keep the fifteen-second recovery poll and closed-row disabling. Add no provider,
+transport, cache or navigation owner. Extract selected-agent lifecycle coherently
+if needed to keep the shell below500lines. Preserve team/directory retirement.
+Correct the phone evaluator to open its real Alerts page, use ordinary Back and
+reopen, and promptly handle response-waiter rejections. Preserve strict desktop
+keyboard/mark-read/reopen and configuration privacy assertions. Commit and push
+source preparation before requesting the shared normal validation lane.
+```
+
+Eval: one shared subscription causes exactly one immediate summary invalidation
+for a relevant event at both widths, zero closed rows, and no foreign-recipient
+effect. Root repeats the same failed phone event before the poll, the complete
+shell matrix and all44 owning configuration stage captures, including stored
+instructions, full internal voice, reload, ordinary quicklook and team retirement.
+Fixture controls do not substitute for existing real API/UOA/privacy gates.
+
+## Remaining realtime measurement and delta decision
+
+Owner: PERF-07, Sol with extra high reasoning. Findings: F24, F25, F26 and F29.
+
+Worker prompt:
+
+```text
+Use the exact accepted integrated product and the realtime-adoption-gate.md
+inventory. Reject stale production artifacts before launching. Measure all32
+board burst cells first as structural controls, then the named semantic/authority
+and writer-cost controls. Trace the complete source collection rather than its
+saved narrow projection. Measure replay selector, entitlement and queue/resource
+work with current authority, exact same/distinct-key denominators and retained
+expiry/revocation behavior. Observe actual three-layer idle/reveal/Back/pull
+requests and preserve necessary global/operation/targeted retirement reads.
+Keep all work scoped to your assigned worktree/database and the granted lane.
+Return an evidence-backed board pilot admission or measured maintenance-cost
+deferral, the explicit dependent Docs decision, and a per-owner polling decision.
+Do not introduce a broad delta platform, widen TTLs or waive mandatory gap proof.
+```
+
+Eval: the [adoption inventory](../../testing/realtime-adoption-gate.md) maps raw
+counts, bytes, SQL plans, physical retained state and maintenance costs to each
+decision. Source inventory alone is not measured deferral. Quiet alternating
+timing evidence is separate from structural probes under overlapping host load.
