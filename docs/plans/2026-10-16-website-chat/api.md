@@ -570,3 +570,8 @@ The prepared receipt is consumed at the read boundary or after the mutation lock
 Preparation does not run redundant receipt checks that spend its one-second
 freshness window before transaction entry; consumption resolves the current
 binding once for the exact-team and administrator decisions. The TTL is unchanged.
+
+Public automatic-responder state checks the recorded grantor through current
+exact-team authority, then rechecks its manager grant. It never relies on bound
+`OrganizationMember` rows or reads a visitor a private roster. A revoked role
+loses its responder label while the configured widget can still accept messages.

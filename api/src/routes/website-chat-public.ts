@@ -216,7 +216,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       if (!websiteChatHostAllowed(new URL(origin).hostname, widget.limits.allowedDomains)) {
         return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
       }
-      const agent = await findAutoAgent(prisma, widget)
+      const agent = await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps)
       const availability = await readAvailability(prisma, { ...widget, agent, now })
       await stampSeen(prisma, { widget, origin, now })
       return WebsiteChatPublicConfigSchema.parse({
@@ -251,7 +251,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
       const answer = await conversationAnswer(result.conversationId, token.token,
-        await findAutoAgent(prisma, widget), widget.organizationId)
+        await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps), widget.organizationId)
       return answer ? reply.code(201).send(answer) : notFound(reply)
     })
 
@@ -261,7 +261,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       if (!found) return reply
       const token = readBearerToken(request.headers.authorization) ?? ''
       const answer = await conversationAnswer(found.conversationId, token,
-        await findAutoAgent(prisma, widget), widget.organizationId)
+        await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps), widget.organizationId)
       return answer ?? notFound(reply)
     })
 
@@ -313,7 +313,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
           organizationId: widget.organizationId,
           prisma,
           conversationId: found.conversationId,
-          agent: await findAutoAgent(prisma, widget),
+          agent: await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps),
           after,
           waitMs,
           signal: gone.signal,

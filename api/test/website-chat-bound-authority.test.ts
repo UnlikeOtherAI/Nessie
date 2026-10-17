@@ -203,3 +203,29 @@ dbTest('public configuration retains a null current team label without disclosin
     assert.ok(f.state.paths[0]?.endsWith('/teams/' + f.team.externalTeamId))
     assert.equal((await f.prisma.team.findUniqueOrThrow({ where: { id: f.team.id } })).name, null)
   }))
+
+dbTest('public responder state uses its recorded grantor current team standing, never copied memberships', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    f.state.teamName = 'Current Support'
+    const agent = await f.prisma.agent.create({ data: { organizationId: f.organizationId, teamId: f.team.id,
+      ownerUserId: f.userId, name: 'Product Support', role: 'Support', visibility: 'team', agentKind: 'shared' } })
+    await f.prisma.commsEndpointAgentAccess.create({ data: { organizationId: f.organizationId,
+      endpointId: f.endpoint.id, agentId: agent.id, mode: 'auto', grantedByUserId: f.userId } })
+    await f.prisma.commsWebsiteChatWidget.update({ where: { endpointId: f.endpoint.id }, data: {
+      limits: { allowedDomains: ['www.widget.test'], autoRepliesPaused: false, autoRepliesPerDay: 200 },
+    } })
+    const config = () => f.publicApp.inject({ url: `/api/widget/v1/${f.key}/config`,
+      headers: { origin: 'https://www.widget.test' } })
+    const allowed = await config()
+    assert.equal(allowed.statusCode, 200, allowed.body)
+    assert.equal(allowed.json().responder.agentName, 'Product Support')
+    assert.equal(allowed.json().availability, 'live')
+    assert.equal(f.state.paths.some(path => path.endsWith('/members')), false)
+    f.state.allowed = false
+    const revoked = await config()
+    assert.equal(revoked.statusCode, 200, revoked.body)
+    assert.equal(revoked.json().responder.agentName, null)
+    assert.equal(revoked.json().availability, 'leave_message')
+    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.organizationId } }), 0)
+    assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
+  }))
