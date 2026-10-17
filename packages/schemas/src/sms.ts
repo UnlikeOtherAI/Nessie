@@ -97,7 +97,7 @@ export const SmsInventorySchema = z.object({
 export const SmsDirectorySchema = z.object({
   businesses: z.array(SmsBusinessSchema), numbers: z.array(SmsNumberSchema), applications: z.array(
     SmsApplicationSchema),
-  teams: z.array(z.object({ id: Id, name: z.string() })),
+  teams: z.array(z.object({ id: Id, name: z.string().nullable() })),
 })
 /**
  * The five server settings that together turn the SMS provider on, by name only. The runtime reads exactly

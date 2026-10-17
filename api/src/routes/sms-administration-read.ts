@@ -23,7 +23,7 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       externalOrgId: org.externalOrgId, externalTeamId: { not: null },
     } : { ...(selectedTeamId ? { id: selectedTeamId } : {}), project: { organizationId: actor.tenant.organizationId } },
     select: { id: true, name: true, externalTeamId: true } })
-    const result: { id: string; name: string }[] = []
+    const result: { id: string; name: string | null }[] = []
     for (const team of refs) {
       if (!org.externalOrgId) {
         if (team.name) result.push({ id: team.id, name: team.name })
@@ -33,7 +33,7 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
         const live = await readUoaOrganizationTeam({ externalOrgId: org.externalOrgId,
           externalTeamId: team.externalTeamId! }, withUoaOrgRosterSubjectAssertion(
           org.externalOrgId, actor.actionContext.uoaIdentity, {}))
-        if (live.name) result.push({ id: team.id, name: live.name })
+        result.push({ id: team.id, name: live.name })
       } catch { /* A disabled/deleted/unavailable target cannot be offered for allocation. */ }
     }
     return result

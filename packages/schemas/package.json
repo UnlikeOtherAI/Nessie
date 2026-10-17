@@ -17,6 +17,7 @@
     "test:mail-reply": "node --test --import tsx src/__tests__/connected-mail.test.ts src/__tests__/mail-reply.test.ts",
     "test:message-record-contract": "node --test --import tsx src/__tests__/message-record-contract.test.ts",
     "test:team-api-record-contract": "node --test --import tsx src/__tests__/team-api-record-contract.test.ts",
+    "test:sms-directory": "node --test --import tsx src/__tests__/sms-directory.test.ts",
     "test:personal-inference": "node --test --import tsx src/__tests__/personal-inference-authority.test.ts",
     "test:kelpie": "node --test --import tsx src/__tests__/kelpie.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
