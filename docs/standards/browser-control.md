@@ -151,3 +151,20 @@ browser themselves only from their conversation with themselves, and a team
 sign-in needs their "shared with the whole team" confirmation. Read
 [docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
 before touching login stores, saved tabs or the Browser column's resting face.
+
+## API session authority
+
+Browser session selection, direct-session reads and control claims carry the
+admitted human's UOA identity and exact selected team into the shared browser
+predicates. A bound request without that identity fails closed; organization
+administration does not admit another team's browser. Native installs use the
+same predicate's genuine local membership branch. Stable principal references
+on login records do not confer membership or preserve a human profile.
+
+The canvas authenticates before preparing a canonical UOA entitlement receipt
+and acquiring the browser control lock. The transaction consumes that receipt
+and rechecks the private home, agent grant and live control lease before CDP
+dispatch. It never authenticates over the network while holding the row lock,
+extends the receipt's freshness deadline, or retries an ambiguous gesture.
+The API `test:finance-browser` family includes bound HTTP and receipt checks;
+provider acceptance remains a separate opt-in gate.

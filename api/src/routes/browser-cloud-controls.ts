@@ -1,6 +1,5 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import type { CredentialStore } from '@nessie/dashboard'
 
 import {
   captureUndrivenSessionTabs,
@@ -35,7 +34,7 @@ import type { RouteDeps } from './types.js'
 export const registerBrowserCloudControlRoutes = (
   app: FastifyInstance,
   input: {
-    deps: RouteDeps & { dashboardCredentials: CredentialStore }
+    deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'requireActorContext' | 'requireUserActor' | 'uoaEntitlementDeps'>
     operations: BrowserSessionOperations
   },
 ): void => {
@@ -56,7 +55,7 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId })
+  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply
@@ -91,6 +90,8 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
   let claimed: boolean
   try {
     claimed = await claimSessionControl(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      entitlementDeps: deps.uoaEntitlementDeps,
       sessionId,
       sharedWithTeamConfirmed: body.sharedWithTeamConfirmed === true,
       teamId: actorContext.tenant.teamId ?? null,
@@ -167,7 +168,7 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
   if (!viewport) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId })
+  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
   if (!session || session.agentId !== null
     || !session.canControl || !session.controlLeaseActive
     || session.viewerMode !== 'controller') {
@@ -254,6 +255,8 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
   // The same scoping the tabs and the resume use, so a person can only size
   // the browser they can already open.
   const scope = await browserScopeFor(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    entitlementDeps: deps.uoaEntitlementDeps,
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
@@ -344,7 +347,7 @@ app.post('/api/browser-sessions/:sessionId/continue', async (request, reply) => 
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId })
+  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply
@@ -395,7 +398,7 @@ app.post('/api/browser-sessions/:sessionId/home', async (request, reply) => {
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId })
+  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply

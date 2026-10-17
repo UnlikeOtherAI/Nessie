@@ -84,6 +84,8 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
     userId: actorContext.actor.actorId,
   })
   const scope = await browserScopeFor(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    entitlementDeps: deps.uoaEntitlementDeps,
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
@@ -183,6 +185,8 @@ app.post(
     // takes the same audience as watching it. A browser nobody signed in is
     // anyone's to open.
     const resumeScope = await browserScopeFor(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      entitlementDeps: deps.uoaEntitlementDeps,
       organizationId,
       agentId,
       viewerId: actorContext.actor.actorId,
@@ -317,7 +321,7 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
   if (!requireUserActor(actorContext, reply)) return reply;
 
   const { sessionId } = request.params as { sessionId: string };
-  const session = await loadViewableSession(prisma, { actorContext, sessionId });
+  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps });
   if (!session || session.runId !== null) {
     sendApiError(
       reply,
