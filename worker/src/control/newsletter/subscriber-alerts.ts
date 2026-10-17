@@ -286,8 +286,9 @@ export const dispatchSubscriberAlerts = async (
       await settle(prisma, delivery.id, 'skipped')
       continue
     }
-    if (!subscriberAlertWindowOpen(new Date(), preference.timezone, channel)) {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+    if (!subscriberAlertWindowOpen(channel === 'email' ? new Date() : now,
+      preference.timezone, channel)) {
+      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
     let standing: Awaited<ReturnType<typeof memberStanding>>
@@ -341,7 +342,7 @@ export const dispatchSubscriberAlerts = async (
             data: { state: 'sent', claimedAt: null, deliveredAt: new Date() } })
           return 'sent'
         })
-        if (result === 'unavailable') await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+        if (result === 'unavailable') await settle(prisma, delivery.id, 'skipped')
       } catch {
         await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       }

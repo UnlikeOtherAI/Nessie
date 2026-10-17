@@ -161,6 +161,16 @@ runDatabaseTest('an active member receives a quiet PA message overnight; an offl
     })
     assert.equal(await prisma.message.count({ where: { id: second.id, agentId: assistant.id } }), 1)
     assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `push:${second.id}` } }), 1)
+    await eventFor(fixture, form.id, 'late@example.test', new Date('2026-10-18T11:00:00Z'))
+    await materializeSubscriberAlerts(prisma)
+    await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION },
+      new Date('2026-10-19T13:00:00Z'))
+    const late = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, id: { notIn: [first.id, second.id] } },
+    })
+    assert.equal(await prisma.message.count({ where: { id: late.id } }), 0)
+    assert.equal(late.dueAt.toISOString(), '2026-10-19T23:00:00.000Z',
+      'a late worker defers the first message to Tuesday local midnight')
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [
       `scheduled-message:${first.id}`, `scheduled-message:${second.id}`, `push:${second.id}`,
     ] } } })

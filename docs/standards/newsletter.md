@@ -572,7 +572,7 @@ Signup forms, their confirmation email, the embed script, marketing consent
 and the layers that keep the forms clean follow
 [newsletter signup forms](newsletter-signup-forms.md).
 
-Members can opt into new subscriber bells or email and choose per-subscriber,
+Members can opt into new subscriber agent messages or email and choose per-subscriber,
 daily or weekly delivery in Clients › Newsletter › Settings; the event,
 team-scoped entitlement and local-time delivery rules are in
 [new subscriber alerts](newsletter-signup-forms.md#new-subscriber-alerts).

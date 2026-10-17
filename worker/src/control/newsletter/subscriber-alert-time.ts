@@ -28,7 +28,7 @@ const stableBucket = (key: string, length: number): number =>
   createHash('sha256').update(key).digest().readUInt32BE(0) % length
 
 /**
- * The next local delivery slot. Bell rows appear from midnight on weekdays,
+ * The next local delivery slot. Agent messages are due from midnight on weekdays,
  * so Friday, Saturday and Sunday activity rolls into Monday. Mail is placed
  * in five-minute slots across 01:00–03:55. Enumerating actual UTC instants
  * handles skipped/repeated wall-clock times on DST changes without a server
@@ -72,6 +72,7 @@ export const subscriberAlertWindowOpen = (
 ): boolean => {
   const local = subscriberLocalMinute(now, timezone)
   if (channel === 'notification') return local.weekday !== 'Sat' && local.weekday !== 'Sun'
+    && (local.hour < 7 || (local.hour === 7 && local.minute < 10))
   return local.hour >= 1 && local.hour < 4
 }
 
@@ -81,6 +82,7 @@ export const subscriberNotificationMode = (
 ): 'hold' | 'silent' | 'normal' => {
   const local = subscriberLocalMinute(now, timezone)
   if (local.weekday === 'Sat' || local.weekday === 'Sun') return 'hold'
-  if (local.hour >= 7) return 'normal'
+  if (local.hour === 7 && local.minute < 10) return 'normal'
+  if (local.hour >= 7) return 'hold'
   return online ? 'silent' : 'hold'
 }

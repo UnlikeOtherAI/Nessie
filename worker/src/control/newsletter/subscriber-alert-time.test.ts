@@ -10,7 +10,7 @@ import {
 
 const zone = 'Europe/London'
 
-test('subscriber bell is durable from weekday midnight; Friday and weekend activity rolls to Monday', () => {
+test('subscriber agent message is due on weekdays; Friday and weekend activity rolls to Monday', () => {
   for (const day of ['2026-10-16T00:01:00Z', '2026-10-17T06:59:00Z',
     '2026-10-18T07:01:00Z']) {
     const due = nextSubscriberAlertSlot(new Date(day), zone, 'notification', day)
@@ -24,6 +24,9 @@ test('subscriber bell is durable from weekday midnight; Friday and weekend activ
   assert.equal(subscriberNotificationMode(mondayOvernight, zone, false), 'hold')
   assert.equal(subscriberNotificationMode(mondayOvernight, zone, true), 'silent')
   assert.equal(subscriberNotificationMode(new Date('2026-10-19T06:00:00Z'), zone, false), 'normal')
+  assert.equal(subscriberAlertWindowOpen(new Date('2026-10-19T06:09:00Z'), zone, 'notification'), true)
+  assert.equal(subscriberAlertWindowOpen(new Date('2026-10-19T06:10:00Z'), zone, 'notification'), false)
+  assert.equal(subscriberNotificationMode(new Date('2026-10-19T13:00:00Z'), zone, true), 'hold')
   assert.equal(subscriberNotificationMode(new Date('2026-10-17T04:00:00Z'), zone, true), 'hold')
 })
 

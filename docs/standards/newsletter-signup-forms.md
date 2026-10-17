@@ -32,10 +32,15 @@ events cannot be delivered under the new choice.
 Agent messages are due after **midnight on the next weekday in that member's
 saved timezone**. Before 07:00, the member's fresh foreground activity and
 heartbeat cause the message to appear without an overnight push; if they stay
-offline, the message is persisted at 07:00 and remains available whenever
+offline, the message is due at 07:00 and remains available whenever
 they next open Nessie. Friday and weekend subscribers appear on Monday;
 Monday's daily digest covers Friday through Sunday. A worker recovering after
-07:00 catches up on that weekday. Email messages
+07:10 local defers any undelivered message to the next weekday window rather
+than first posting it during the day. The worker's 60-second sweep has a
+07:00–07:10 grace for scheduler lag; an outage across that grace misses that
+day's target. If a selected agent becomes unavailable, its undelivered
+receipts are skipped and Settings reports that the member must choose another
+agent or return to their Personal Assistant. Email messages
 are spread over five-minute slots from **01:00 to before 04:00** in the same
 timezone. A delayed or retried worker checks that local window immediately
 before SMTP and defers to the next one outside it. Daily digests run each day;

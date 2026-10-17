@@ -34,7 +34,14 @@ export const registerNewsletterSubscriberAlertRoutes = (
       where: { teamId_userId: { teamId: scope.teamId, userId: scope.userId } },
       select: { agentId: true, cadence: true, channel: true, timezone: true },
     })
-    return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse(row ?? DEFAULT))
+    const value = row ?? DEFAULT
+    const agentAvailable = !value.agentId || await deps.prisma.agent.findFirst({
+      where: { id: value.agentId, ...eligibleAgentWhere(scope.organizationId, scope.teamId, scope.userId) },
+      select: { id: true },
+    })
+    return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse({
+      ...value, agentUnavailable: !agentAvailable,
+    }))
   })
 
   app.get(`${path}/agents`, async (request, reply) => {
@@ -74,6 +81,8 @@ export const registerNewsletterSubscriberAlertRoutes = (
       update: changed ? { ...body, digestThrough: now, nextDigestAt: null, startedAt: now } : {},
       select: { agentId: true, cadence: true, channel: true, timezone: true },
     })
-    return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse(row))
+    return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse({
+      ...row, agentUnavailable: false,
+    }))
   })
 }
