@@ -4,6 +4,12 @@ The owning surfaces remain the existing bell/Alerts list, News, Agents and
 Apps. Their current navigation entries are the doorways. No new product screen,
 client provider, cache, navigation or pagination framework is introduced.
 
+The root configuration and incremental-message review drivers honor the shared
+`NAV_E2E_ADMIN_MODE` resolver. Final production review uses `preview`, verifies
+the absence of Vite development scripts and retains the build owner's immutable
+served-asset manifest. Development repeats still require the Vite client. Both
+record their actual mode; neither Git nor HTML alone proves artifact provenance.
+
 ## Contracts and scope
 
 - The closed bell disables its row observer. The summary and recipient events

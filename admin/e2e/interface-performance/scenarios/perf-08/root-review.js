@@ -6,7 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launchBrowser } from '../../../navigation/lib/browser.mjs'
-import { VIEWPORTS } from '../../../navigation/lib/config.mjs'
+import { VIEWPORTS, adminMode } from '../../../navigation/lib/config.mjs'
 import { waitForStackSettled } from '../../../navigation/lib/freeze.mjs'
 import { scenarios } from './messages.mjs'
 import { canonicalRead, pathOf, reveal, targetId, targetRow, threadId, verifyMessageHistory } from './message-fixture.mjs'
@@ -20,10 +20,10 @@ assert.ok(!evidence.replaceAll('\\', '/').includes('/.worktrees/'))
 await mkdir(evidence, { recursive: true })
 const baseURL = values['base-url']
 const html = await fetch(baseURL).then(response => response.text())
-assert.ok(html.includes('@vite/client'), 'review uses the explicitly retained Vite candidate')
+assert.equal(html.includes('@vite/client'), adminMode() === 'dev', 'Review uses the explicitly retained build mode')
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const report = { productRevision: values['product-revision'], evaluatorRevision: git('rev-parse', 'HEAD'),
-  fixtureMode: 'mock-http', timingAccepted: false, browser: '', cells: [] }
+  fixtureMode: 'mock-http', buildMode: adminMode(), timingAccepted: false, browser: '', cells: [] }
 const browser = await launchBrowser()
 report.browser = browser.version()
 const saveReport = () => writeFile(resolve(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`)

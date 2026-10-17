@@ -6,7 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launchBrowser } from '../../../navigation/lib/browser.mjs'
-import { REPO_ROOT, VIEWPORTS } from '../../../navigation/lib/config.mjs'
+import { REPO_ROOT, VIEWPORTS, adminMode } from '../../../navigation/lib/config.mjs'
 import { waitForStackSettled } from '../../../navigation/lib/freeze.mjs'
 import { RequestLedger } from '../../harness/request-ledger.mjs'
 import { scenarios } from './system-agents.mjs'
@@ -21,22 +21,22 @@ assert.ok(relative(REPO_ROOT, evidence).startsWith('..'))
 assert.ok(!evidence.replaceAll('\\', '/').includes('/.worktrees/'))
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim()
 assert.equal(git('status', '--porcelain'), '', 'Freeze a clean evaluator/source before review')
-assert.equal(git('rev-parse', 'HEAD'), values['product-revision'], 'Review the current frozen dev checkout')
+assert.equal(git('rev-parse', 'HEAD'), values['product-revision'], 'Review the current frozen source checkout')
 const baseURL = values['base-url']
 const html = await fetch(baseURL).then(response => {
   assert.equal(response.status, 200)
   return response.text()
 })
-assert.ok(html.includes('@vite/client'), 'Use the explicitly retained Vite candidate')
+assert.equal(html.includes('@vite/client'), adminMode() === 'dev', 'Use the explicitly retained build mode')
 const sha256 = data => createHash('sha256').update(data).digest('hex')
-const report = { schemaVersion: 1, fixtureMode: 'mock-http', buildMode: 'dev',
+const report = { schemaVersion: 1, fixtureMode: 'mock-http', buildMode: adminMode(),
   productRevision: values['product-revision'], evaluatorRevision: git('rev-parse', 'HEAD'),
   evaluatorTree: git('rev-parse', 'HEAD^{tree}'), servedHtmlSha256: sha256(html),
   timingAccepted: false, createdAt: new Date().toISOString(), browser: '', cells: [],
   limitations: [
     'Controlled HTTP and routed status frames; signed UOA/real-PG/internal voice have separate owner tests.',
     'Screenshot settling and capture occur inside this interaction. Counts are structural; no CPU/latency improvement claim.',
-    'Git and Vite HTML alone cannot prove dependency-output provenance; retain the server owner launch/freeze receipt.',
+    'Git and HTML alone cannot prove output provenance; retain the server owner launch/freeze and served-asset receipts.',
     'Root must personally inspect these originals before marking their visual review complete.',
   ] }
 await mkdir(evidence, { recursive: true })
