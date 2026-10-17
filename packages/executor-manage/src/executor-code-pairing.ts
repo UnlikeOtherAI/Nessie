@@ -135,6 +135,9 @@ export const claimExecutorCodePairing = async (
   if (authority.options.organization.id !== authority.organizationId || !authority.selectedTeamId) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Choose a team you may access.')
   }
+  if (authority.authorizationRead === undefined) {
+    throw new Error('EXECUTOR_PAIRING_AUTHORIZATION_READ_REQUIRED')
+  }
   if (
     input.scope.organizationId !== authority.organizationId
     || !authority.options.scopes.includes(input.scope.kind)
@@ -156,6 +159,29 @@ export const claimExecutorCodePairing = async (
       where: { id: reference.id }, include: { executor: true },
     })
     if (!pairing || pairing.expiresAt <= now || pairing.rejectedAt) pairingUnavailable()
+    // The key is the second mutation lock. Acquire it before consuming the
+    // short-lived receipt so time spent waiting for either lock is covered.
+    await tx.$executeRaw(Prisma.sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${pairing.fingerprint}`}, 0))
+    `)
+    const selectedTeam = await tx.team.findFirst({
+      where: { id: authority.selectedTeamId, project: { organizationId: authority.organizationId } },
+      select: { id: true, externalOrgId: true, externalTeamId: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } } },
+    })
+    const externalOrgId = selectedTeam?.project.organization.externalOrgId
+    const expectedClaimTeamId = externalOrgId
+      ? selectedTeam?.externalOrgId === externalOrgId ? selectedTeam.externalTeamId : null
+      : selectedTeam?.externalOrgId || selectedTeam?.externalTeamId ? null : selectedTeam?.id
+    if (!selectedTeam || !expectedClaimTeamId || input.teamId !== expectedClaimTeamId
+      || (externalOrgId
+        ? !authority.uoaIdentity || authority.authorizationRead === null
+          || authority.uoaIdentity.organizationId !== externalOrgId
+          || authority.uoaIdentity.teamId !== selectedTeam.externalTeamId
+        : authority.uoaIdentity !== undefined || authority.authorizationRead !== null)) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
+        'The selected team or its current authority has changed.')
+    }
     let hasSelectedTeamAuthority: boolean
     try {
       hasSelectedTeamAuthority = await executorHasLiveTeamEntitlement(tx, {
@@ -186,9 +212,6 @@ export const claimExecutorCodePairing = async (
       return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }
     }
     // One machine key belongs to one executor row, decided under the key's lock.
-    await tx.$executeRaw(Prisma.sql`
-      SELECT pg_advisory_xact_lock(hashtextextended(${`executor-key:${pairing.fingerprint}`}, 0))
-    `)
     const collision = await tx.executor.findUnique({
       where: { machineKeyFingerprint: pairing.fingerprint }, select: { id: true },
     })

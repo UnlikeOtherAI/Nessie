@@ -48,7 +48,8 @@ dbTest('a computer that removes its team signs off with its own key and reads as
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const authority: PairingClaimAuthority = {
     organizationId, selectedTeamId, userId, authorizationRead: null, projectIds: [], options: {
-      organization: { id: organizationId, name: 'Sign-off organisation' }, teams: [], scopes: ['private'],
+      organization: { id: organizationId, name: 'Sign-off organisation' },
+      teams: [{ id: selectedTeamId, name: 'Selected team', projectIds: [] }], scopes: ['private'],
     },
   }
   const computer = machine()
@@ -62,7 +63,7 @@ dbTest('a computer that removes its team signs off with its own key and reads as
     const started = await startExecutorCodePairing(prisma, secret, computer.input, audit)
     const { executorId } = await claimExecutorCodePairing(prisma, secret, ExecutorPairingClaimRequestSchema.parse({
       code: started.code, fingerprint: started.fingerprint, label: 'Laptop',
-      scope: { kind: 'private', organizationId }, teamId: null,
+      scope: { kind: 'private', organizationId }, teamId: selectedTeamId,
     }), authority, audit)
     // The claim alone activates the executor; the computer confirms nothing.
     const before = await prisma.executor.findUniqueOrThrow({ where: { id: executorId } })
