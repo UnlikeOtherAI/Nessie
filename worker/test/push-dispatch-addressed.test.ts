@@ -182,12 +182,14 @@ for (const visibility of ['public', 'private'] as const) {
     assert.equal(byToken.has('tok-u4'), false, 'a mention never grants another team access')
     if (visibility === 'public') {
       assert.deepEqual(lookedUp, [
+        { teamId: 'team-1', userId: 'u2' },
         { teamId: 'team-1', userId: 'u3' }, { teamId: 'team-1', userId: 'u4' },
       ])
       assert.match(byToken.get('tok-u3')?.subtitle ?? '', /mentioned you/)
     } else {
       assert.equal(byToken.has('tok-u3'), false)
-      assert.deepEqual(lookedUp, [], 'a private channel never widens its recipients')
+      assert.deepEqual(lookedUp, [{ teamId: 'team-1', userId: 'u2' }],
+        'a private channel checks its current member and never widens its recipients')
     }
   })
 }
