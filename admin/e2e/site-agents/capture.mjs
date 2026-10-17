@@ -35,5 +35,28 @@ try {
     }
     await page.close()
   }
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(`${ADMIN_URL}/e2e/site-agents/index.html?state=empty`)
+  await page.getByRole('button', { name: 'Add site agent' }).first().click()
+  await page.getByRole('textbox', { name: /product name/i }).fill('Support')
+  await page.getByRole('textbox', { name: /site address/i }).fill('https://support.example.test')
+  await page.getByRole('textbox', { name: /agent instructions/i }).fill('Prepare support drafts.')
+  await page.getByRole('button', { name: 'Save setup' }).click()
+  await page.getByRole('heading', { name: 'Support' }).waitFor()
+  await page.getByRole('textbox', { name: /agent instructions/i }).fill('Prepare reviewed support drafts.')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByText('Changes saved.').waitFor()
+  await page.getByRole('button', { name: 'Delete setup' }).click()
+  await page.getByTestId('confirm-dialog-confirm').click()
+  await page.getByText('No site setups yet').waitFor()
+  const writes = await page.evaluate(() => window.__siteAgentsFixture.writes)
+  if (writes.length !== 3 || !writes[0].startsWith('POST')
+    || !writes[1].startsWith('PATCH') || !writes[2].startsWith('DELETE')) {
+    throw new Error(`Draft lifecycle did not use create, update and delete: ${writes.join(', ')}`)
+  }
+  if (errors.length) throw new Error(errors.join('\n'))
+  await page.close()
   console.log(`Screenshots verified: ${directory}`)
 } finally { await browser?.close(); await stopProcess(admin) }

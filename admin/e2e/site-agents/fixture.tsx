@@ -38,7 +38,9 @@ Object.assign(window, { __siteAgentsFixture: { rows, writes } })
 const client = {
   get: async (path: string) => {
     if (path === '/api/site-agents') return rows
-    if (path === `/api/site-agents/${id}`) return rows.find((row) => row.id === id)
+    if (path.startsWith('/api/site-agents/')) {
+      return rows.find((row) => row.id === path.slice('/api/site-agents/'.length))
+    }
     throw new Error(`Unexpected fixture read: ${path}`)
   },
   post: async (path: string, input: SiteAgentInstallation) => {
