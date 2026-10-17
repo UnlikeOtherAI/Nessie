@@ -223,5 +223,21 @@ cleanup. The same actor assertion block runs for each identity; state assertions
 retain their original order. AST accounting finds the exact same multiset of 22
 static assertion expressions; the frozen oracle and fixture source hashes are
 unchanged. Body-free badge, rich sentinel, system-root and HTTP cases are untouched.
-This repairs test ownership, not a reproduced production query regression. The
-normal API 24/runtime 21 rerun is required before reporting the repaired gate green.
+This repairs test ownership, not a reproduced production query regression.
+
+At immutable `938df74f4a`, the normal Maxis Turbo rerun passed API 24/24 and
+runtime 21/21, with zero failures, cancellations or skips. All 38 normal tasks
+passed, with 36 prerequisite cache hits. Member, admin and state cases completed
+with their independent cleanups in 27,248.5 ms, 20,589.3 ms and 23,744.7 ms. The
+same full fixtures, frozen reference and original assertion accounting remain
+unchanged. Signed-session and fresh controlled-UOA request-proof cases also
+passed, including the next-request selected-team refusal.
+
+`inbox-oracle-maxis-938df74f4a-attempt1.{json,log}` and its sanitized `-plan.json`
+are retained on Maxis and Minis. The gate's 2m6.226s elapsed time is descriptive;
+it is neither a qualified production latency sample nor evidence that the
+earlier combined timeout was a production query regression. That failed run and
+the sixty-read/eighty-four-plan diagnosis above remain retained independently.
+The adjacent `gap-and-original-inbox-938df74f4a-manifest.json` records byte counts
+and SHA-256 hashes for the raw original/rich gap REDs, their three rendered
+GREENs and this actual inbox gate, on both hosts.

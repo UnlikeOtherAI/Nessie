@@ -148,8 +148,8 @@ that an initial primary-list registration covers all 34 traced adapters.
 
 ## Thread-local gap versus the rich inbox
 
-The currently demonstrated defect is a global-only user-SSE gap. Its actual
-three-read RED is retained; the distinct rich page RED is still queued. Do not
+The demonstrated defect is a global-only user-SSE gap. Its actual three-read and
+distinct rich-page REDs are retained beside their corrected rendered GREENs. Do not
 generalize either into an extra full inbox read on every thread-stream gap.
 
 Current source separates the paths:
