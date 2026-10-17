@@ -20,6 +20,11 @@ admission before a cached UOA directory can be shown, uses
 canonical live-team reader at its boundary; anonymous and local-cookie cases
 remain independent of UOA.
 
+System-team bootstrap, standalone channel placement, and the historical
+channel-root migration use `test:system-teams` on `@nessie/api` through Turbo.
+The migration SQL runs unchanged in a unique temporary PostgreSQL schema so
+its deployment-wide lock and backfill cannot touch another suite's rows.
+
 The deployment encryption preflight, credential installers and internal-service
 secret recovery tests require POSIX shell behavior; run `test:deployment-posix-contracts`
 on Linux through Turbo. A Windows `spawnSync` failure is a platform mismatch, not

@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { Prisma, PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
+import pg from 'pg'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   createChannelForUser,
@@ -126,7 +127,9 @@ dbTest('system teams hang from the team’s channel root, and deleting its first
       { kind: 'deleted' },
     )
 
-    const listed = await listChannelsForUser(value.prisma, value.userId, value.organizationId, { selectedTeamId: value.teamId })
+    const listed = await listChannelsForUser(
+      value.prisma, value.userId, value.organizationId, { selectedTeamId: value.teamId },
+    )
     const listedIds = new Set(listed.map((channel) => channel.id))
     assert.ok(listedIds.has(assistant.channelId), 'the Personal Assistant DM still lists')
     assert.ok(listedIds.has(designer.channelId), 'the Agent Designer DM still lists')
@@ -176,125 +179,129 @@ dbTest('a standalone channel still lands in the root\'s own team beside the syst
   }
 })
 
-/**
- * The layout the migration and the ensure paths both have to leave behind:
- * system teams under a user's project, with a DM that project's deletion took.
- */
-const seedLegacyLayout = async (value: Seed) => {
-  const now = new Date()
-  const paTeam = await value.prisma.team.create({
-    data: { name: 'Personal Assistant System', projectId: value.projectId, systemManaged: true },
+dbTest('the migration moves the legacy rows and restores the DMs a deletion took', async (t) => {
+  const databaseUrl = process.env.DATABASE_URL
+  assert.ok(databaseUrl)
+  const schema = `system_teams_${randomUUID().replaceAll('-', '')}`
+  const client = new pg.Client({ connectionString: databaseUrl })
+  await client.connect()
+  await client.query(`CREATE SCHEMA "${schema}"`)
+  await client.query(`SET search_path TO "${schema}"`)
+  t.after(async () => {
+    await client.query('ROLLBACK').catch(() => undefined)
+    try {
+      await client.query(`DROP SCHEMA "${schema}" CASCADE`)
+    } finally {
+      await client.end()
+    }
   })
-  const paDm = await value.prisma.channel.create({
-    data: {
-      archivedAt: now,
-      deletedAt: now,
-      dmKey: `pa:${value.organizationId}:${value.userId}`,
-      label: 'Personal Assistant',
-      members: { create: { userId: value.userId } },
-      organizationId: value.organizationId,
-      projectId: value.projectId,
-      systemChannelType: 'personal_assistant',
-      teamId: paTeam.id,
-      type: 'dm',
-      visibility: 'private',
-    },
-  })
-  const designerTeam = await value.prisma.team.create({
-    data: { name: 'Global Agent System', projectId: value.projectId, systemManaged: true },
-  })
-  const designerDm = await value.prisma.channel.create({
-    data: {
-      archivedAt: now,
-      deletedAt: now,
-      // The key as it was then, before homes named their team.
-      dmKey: `gagent:${AGENT_DESIGNER_BLUEPRINT.slug}:${value.organizationId}:${value.userId}`,
-      label: AGENT_DESIGNER_BLUEPRINT.name,
-      members: { create: { role: 'owner', userId: value.userId } },
-      organizationId: value.organizationId,
-      projectId: value.projectId,
-      systemChannelType: 'system_agent',
-      teamId: designerTeam.id,
-      type: 'dm',
-      visibility: 'private',
-    },
-  })
-  return { designerDm, designerTeam, paDm, paTeam }
-}
 
-dbTest('the migration moves the legacy rows and restores the DMs a deletion took', async () => {
-  const value = await seed('system-teams-migration')
+  // This migration's complete SQL footprint is these four tables. An
+  // isolated schema lets its global backfill and deployment lock operate on
+  // the historical fixture only, without replaying either against other
+  // suites' organisations or holding their write tables locked.
+  await client.query(`
+    CREATE TABLE organizations (id uuid PRIMARY KEY);
+    CREATE TABLE projects (
+      id uuid PRIMARY KEY,
+      name text NOT NULL,
+      organization_id uuid NOT NULL REFERENCES organizations(id),
+      team_id uuid,
+      channel_root boolean NOT NULL DEFAULT false,
+      created_at timestamptz NOT NULL,
+      updated_at timestamptz NOT NULL
+    );
+    CREATE TABLE teams (
+      id uuid PRIMARY KEY,
+      name text NOT NULL,
+      project_id uuid NOT NULL REFERENCES projects(id),
+      system_managed boolean NOT NULL DEFAULT false,
+      created_at timestamptz NOT NULL,
+      updated_at timestamptz NOT NULL
+    );
+    CREATE TABLE channels (
+      id uuid PRIMARY KEY,
+      organization_id uuid NOT NULL REFERENCES organizations(id),
+      project_id uuid NOT NULL REFERENCES projects(id),
+      team_id uuid NOT NULL REFERENCES teams(id),
+      system_channel_type text,
+      deleted_at timestamptz,
+      archived_at timestamptz,
+      updated_at timestamptz NOT NULL
+    );
+  `)
+  const organizationId = randomUUID()
+  const projectId = randomUUID()
+  const teamId = randomUUID()
+  const paTeamId = randomUUID()
+  const designerTeamId = randomUUID()
+  const paDmId = randomUUID()
+  const designerDmId = randomUUID()
+  const now = new Date()
+  await client.query('INSERT INTO organizations (id) VALUES ($1)', [organizationId])
+  await client.query(
+    'INSERT INTO projects (id, name, organization_id, team_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $5)',
+    [projectId, 'Legacy user project', organizationId, teamId, now],
+  )
+  await client.query(
+    'INSERT INTO teams (id, name, project_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $4)',
+    [teamId, 'User team', projectId, now],
+  )
+  await client.query(
+    `INSERT INTO teams (id, name, project_id, system_managed, created_at, updated_at)
+     VALUES ($1, $2, $3, true, $4, $4), ($5, $6, $3, true, $4, $4)`,
+    [paTeamId, 'Personal Assistant System', projectId, now, designerTeamId, 'Global Agent System'],
+  )
+  await client.query(
+    `INSERT INTO channels (
+       id, organization_id, project_id, team_id, system_channel_type,
+       deleted_at, archived_at, updated_at
+     ) VALUES ($1, $2, $3, $4, $5, $6, $6, $7), ($8, $2, $3, $9, $10, $6, $6, $7)`,
+    [
+      paDmId, organizationId, projectId, paTeamId, 'personal_assistant', now, now,
+      designerDmId, designerTeamId, 'system_agent',
+    ],
+  )
+  const legacy = { designerDmId, paDmId }
   try {
-    const legacy = await seedLegacyLayout(value)
     // No root yet: this organisation predates the shared-channel root too.
     assert.equal(
-      await value.prisma.project.count({ where: { channelRoot: true, organizationId: value.organizationId } }),
+      Number((await client.query('SELECT count(*) FROM projects WHERE channel_root')).rows[0].count),
       0,
     )
 
-    // The migration's own statements, applied to these rows exactly as
-    // `prisma migrate deploy` applies them to a deployment's — minus its
-    // `LOCK TABLE`, which is the deployment's blue-green fence: held here it
-    // stalls every other suite writing projects, teams or channels in the
-    // shared test database until this transaction ends, and deadlocks some.
     const sql = await readFile(
       new URL('../prisma/migrations/20260926170000_system_teams_under_channel_root/migration.sql', import.meta.url),
       'utf8',
     )
-    const statements = sql
-      .split('\n')
-      .filter((line) => !line.trimStart().startsWith('--'))
-      .join('\n')
-      .split(';')
-      .map((statement) => statement.trim())
-      .filter((statement) => statement.length > 0 && !/^LOCK TABLE/i.test(statement))
-    // Without that lock the replay races the rest of the shared database: its
-    // first statement backfills a root project for *every* organisation still
-    // lacking one, and another suite deleting its own organisation between
-    // that statement's read and its insert fails the foreign key (23503). The
-    // deployment's lock is exactly what excludes that; here a fresh attempt
-    // simply reads the organisations again.
-    const isForeignKeyRace = (error: unknown): boolean =>
-      error instanceof Prisma.PrismaClientKnownRequestError
-      && (error.meta as { code?: unknown } | undefined)?.code === '23503'
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        await value.prisma.$transaction(async (tx) => {
-          for (const statement of statements) {
-            await tx.$executeRaw(Prisma.raw(statement))
-          }
-        })
-        break
-      } catch (error) {
-        if (attempt >= 3 || !isForeignKeyRace(error)) throw error
-      }
-    }
+    await client.query('BEGIN')
+    await client.query(`SET LOCAL search_path TO "${schema}"`)
+    await client.query(sql)
+    await client.query('COMMIT')
 
-    const root = await value.prisma.project.findFirstOrThrow({
-      where: { channelRoot: true, organizationId: value.organizationId },
-      select: { id: true, teams: { select: { name: true, systemManaged: true } } },
-    })
+    const rootResult = await client.query(
+      'SELECT id FROM projects WHERE channel_root AND organization_id = $1', [organizationId],
+    )
+    assert.equal(rootResult.rowCount, 1)
+    const rootId = rootResult.rows[0].id as string
+    const root = await client.query('SELECT name, system_managed FROM teams WHERE project_id = $1', [rootId])
     assert.deepEqual(
-      root.teams.map((team) => team.name).sort(),
+      root.rows.map((team) => team.name).sort(),
       ['Global Agent System', 'Personal Assistant System', STANDALONE_CHANNEL_TEAM_NAME],
     )
-    assert.ok(root.teams.every((team) => team.systemManaged))
-    for (const channelId of [legacy.paDm.id, legacy.designerDm.id]) {
-      const dm = await value.prisma.channel.findUniqueOrThrow({
-        where: { id: channelId },
-        select: { archivedAt: true, deletedAt: true, projectId: true },
-      })
-      assert.equal(dm.projectId, root.id)
-      assert.equal(dm.deletedAt, null)
-      assert.equal(dm.archivedAt, null)
+    assert.ok(root.rows.every((team) => team.system_managed))
+    for (const channelId of [legacy.paDmId, legacy.designerDmId]) {
+      const dm = await client.query(
+        'SELECT archived_at, deleted_at, project_id FROM channels WHERE id = $1', [channelId],
+      )
+      assert.equal(dm.rows[0].project_id, rootId)
+      assert.equal(dm.rows[0].deleted_at, null)
+      assert.equal(dm.rows[0].archived_at, null)
     }
     // The user's own project and team are untouched.
-    const seedTeam = await value.prisma.team.findUniqueOrThrow({
-      where: { id: value.teamId },
-      select: { projectId: true },
-    })
-    assert.equal(seedTeam.projectId, value.projectId)
+    const originalTeam = await client.query('SELECT project_id FROM teams WHERE id = $1', [teamId])
+    assert.equal(originalTeam.rows[0].project_id, projectId)
   } finally {
-    await teardown(value)
+    await client.query('ROLLBACK').catch(() => undefined)
   }
 })
