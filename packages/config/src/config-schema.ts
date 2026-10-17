@@ -190,7 +190,17 @@ export const NessieConfigSchema = z.object({
   // drain buys nothing.
   shutdownTimeoutMs: z.number().int().positive().default(25_000),
   auth: z.object({
-    providers: z.array(AuthProviderConfigSchema),
+    providers: z.array(AuthProviderConfigSchema).superRefine((providers, context) => {
+      const usesUoa = providers.some((provider) => provider.enabled && provider.type === 'uoa')
+      const usesDirectProvider = providers.some((provider) => provider.enabled
+        && (provider.type === 'oidc' || provider.type === 'custom' || provider.type === 'saml'))
+      if (usesUoa && usesDirectProvider) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'UOA and direct identity providers cannot be enabled together.',
+        })
+      }
+    }),
     autoRedirectToSso: z.boolean().default(false),
     secret: z.string().min(1).optional(),
     // Access JWT is short-lived (30 min); the long-lived refresh token (30 days)

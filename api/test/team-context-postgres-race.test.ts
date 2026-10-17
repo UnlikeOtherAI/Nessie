@@ -5,8 +5,43 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 import { resolveUoaTeamContext } from '../src/services/team-context.js'
+import { ensureTeamPrincipal } from '../src/services/team-principal.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+runDatabaseTest('a direct-provider transaction cannot claim a UOA-bound principal', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const email = `provider-authority-${suffix}@example.com`
+  const user = await prisma.user.create({
+    data: { email, displayName: 'UOA person', uoaSub: `provider-authority-${suffix}` },
+    select: { id: true, email: true, displayName: true, uoaSub: true },
+  })
+  t.after(async () => {
+    await prisma.user.deleteMany({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+
+  // Deliberately call the transaction owner directly, bypassing the early
+  // lookup. Refusal must precede profile and membership writes.
+  await assert.rejects(ensureTeamPrincipal(prisma, {
+    email,
+    displayName: 'Untrusted replacement',
+    claims: {},
+    channelId: null,
+    organizationId: randomUUID(),
+    projectId: randomUUID(),
+    teamId: randomUUID(),
+    teamRole: 'owner',
+  }), { name: 'UoaSubjectConflictError' })
+
+  assert.deepEqual(await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { id: true, email: true, displayName: true, uoaSub: true },
+  }), user)
+  assert.equal(await prisma.organizationMember.count({ where: { userId: user.id } }), 0)
+  assert.equal(await prisma.teamMember.count({ where: { userId: user.id } }), 0)
+})
 
 // A UOA login resolves its Organization 1:1 by `Organization.externalOrgId`
 // under a per-external-org advisory lock — never the old "globally oldest

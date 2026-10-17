@@ -26,6 +26,14 @@ That means:
 - the login experience shows a language picker and the configured providers
   before opening SSO, including when a provider advertises `autoRedirect`.
 
+UOA is the sole identity authority on a UOA-backed installation. Configuration
+is rejected when UOA and any direct OIDC, custom or SAML provider are enabled
+together. Disabled alternatives may remain in the configuration. Independently
+of configuration, direct-provider sign-in refuses any email row already bound
+to a UOA subject, including at the locked principal-resolution boundary.
+Enterprise customer connections are enabled and managed in UOA, outside
+Nessie's billing gates; see the [enterprise sign-in plan](../plans/2026-10-17-organisation-enterprise-sso.md).
+
 Supported auth-provider concept shape:
 
 - `providerId`

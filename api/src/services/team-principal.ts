@@ -11,7 +11,7 @@ import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 // Local principal resolution for SSO logins. UOA principals are keyed by the
 // stable UOA subject (`User.uoaSub`); email is only a one-time adoption bridge
 // for rows created before the subject column existed (or seeded by the
-// SSO-first bootstrap). Generic OIDC providers keep email keying unchanged.
+// SSO-first bootstrap). Generic providers may resolve only unbound email rows.
 
 export class UoaSubjectConflictError extends Error {
   constructor() {
@@ -58,10 +58,14 @@ export const findExistingPrincipal = async (
       return bySubject
     }
   }
-  return reader.user.findUnique({
+  const byEmail = await reader.user.findUnique({
     where: { email: input.email },
-    select: { id: true },
+    select: { id: true, uoaSub: true },
   })
+  if (!input.uoaSub && byEmail && byEmail.uoaSub !== null) {
+    throw new UoaSubjectConflictError()
+  }
+  return byEmail ? { id: byEmail.id } : null
 }
 
 // Resolve-or-create the principal row. UOA path: subject first; on a miss, a
@@ -75,11 +79,9 @@ const resolvePrincipalUser = async (
   input: PrincipalIdentityInput,
 ): Promise<{ id: string }> => {
   if (!input.uoaSub) {
-    // Generic (non-UOA) OIDC providers: email keying, unchanged.
-    const existing = await transaction.user.findUnique({
-      where: { email: input.email },
-      select: { id: true },
-    })
+    // Recheck under the email lock: a UOA adoption may have completed since
+    // the caller's early lookup. A direct provider cannot take that principal.
+    const existing = await findExistingPrincipal(transaction, input)
     return existing ?? transaction.user.create({
       data: {
         avatarUrl: input.avatarUrl,
