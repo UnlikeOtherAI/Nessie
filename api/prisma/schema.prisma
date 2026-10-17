@@ -4168,6 +4168,7 @@ model SiteAgentInstallation {
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
 
+  @@unique([organizationId, agentId])
   @@index([organizationId, teamId, state])
   @@map("site_agent_installations")
 }
