@@ -156,6 +156,8 @@ export const queueClientsReplyRun = async (
     questionAnswerId?: string
     questionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null
     authorizeAgent?: (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable'>
+    /** Consumed under the mailbox endpoint lock earlier in this same transaction. */
+    agentAuthorityDecision?: 'allowed' | 'denied'
   } = {},
 ): Promise<ClientsReplyRunOutcome> => {
   const now = options.now ?? new Date()
@@ -222,11 +224,14 @@ export const queueClientsReplyRun = async (
   const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,
     endpointId: endpoint.id, agentId: responder.agentId, now }
   const authorizeGrant = endpoint.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
-  const authority = endpoint.provider === 'email' && options.authorizeAgent
-    ? await options.authorizeAgent(tx)
-    : await authorizeGrant(tx, {
-      endpointId: endpoint.id, grantedByUserId: responder.grantorUserId, organizationId: endpoint.organizationId,
-    }) ? 'allowed' : 'denied'
+  const authority = endpoint.provider === 'email' && options.agentAuthorityDecision
+    ? options.agentAuthorityDecision
+    : endpoint.provider === 'email' && options.authorizeAgent
+      ? await options.authorizeAgent(tx)
+      : await authorizeGrant(tx, {
+        endpointId: endpoint.id, grantedByUserId: responder.grantorUserId,
+        organizationId: endpoint.organizationId,
+      }) ? 'allowed' : 'denied'
   if (authority === 'unavailable') {
     throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
   }

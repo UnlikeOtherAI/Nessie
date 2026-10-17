@@ -17,6 +17,7 @@ import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
 export type MailFixture = ClientsFixture & {
   endpointId: string; mailboxId: string; teamId: string; address: string
+  uoaEntitlementDeps?: ResolveLiveEntitlementsDeps
   providerCalls: { list: number; body: number }
   sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string,
     scope?: Omit<CommsEndpointSyncJobPayload, 'endpointId'>)
@@ -48,6 +49,7 @@ export const withEmail = (
   } })
   const fixture: MailFixture = {
     ...base, endpointId: endpoint.id, mailboxId: mailbox.id, teamId, address: mailbox.address,
+    ...(options.resolveEntitlementDeps ? { uoaEntitlementDeps: options.resolveEntitlementDeps } : {}),
     providerCalls: { list: 0, body: 0 },
     toolContext: (contextInput) => {
       const context = base.toolContext(contextInput)

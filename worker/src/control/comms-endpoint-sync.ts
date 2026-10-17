@@ -112,11 +112,19 @@ export const syncEnrolledCommsEndpoint = async (
           uidValidity: payload.uidValidity }, cursor: payload.cursor, automationExcluded: payload.automationExcluded,
       } : {}),
     }, {
-      onEligibleInbound: async (tx, arrival) => {
+      authorizeEligibleInbound: async (tx) => {
         const current = await findChannelResponder(tx, endpoint.id)
-        if (current && authorizedResponder && current.agentId === authorizedResponder.agentId
-          && current.grantorUserId === authorizedResponder.grantorUserId && preparedResponderAuthority) {
-          await queueClientsReplyRun(tx, arrival, { authorizeAgent: preparedResponderAuthority })
+        if (!current || !authorizedResponder || !preparedResponderAuthority
+          || current.agentId !== authorizedResponder.agentId
+          || current.grantorUserId !== authorizedResponder.grantorUserId) return null
+        return preparedResponderAuthority(tx)
+      },
+      onEligibleInbound: async (tx, arrival, authority) => {
+        if (authority === 'unavailable') {
+          throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
+        }
+        if (authority === 'allowed' || authority === 'denied') {
+          await queueClientsReplyRun(tx, arrival, { agentAuthorityDecision: authority })
         }
       },
       encryptionSecret: deps.encryptionSecret,

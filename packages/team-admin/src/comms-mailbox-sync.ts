@@ -50,7 +50,10 @@ type MailDeps = {
   threadTokenSecret?: string
   listThreads?: typeof listConnectedMailThreads
   readThread?: typeof readConnectedMailConversation
-  onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival) => Promise<void>
+  onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival,
+    authority?: 'allowed' | 'denied' | 'unavailable' | null) => Promise<void>
+  /** Consume live responder authority under the endpoint lock, before importing the page. */
+  authorizeEligibleInbound?: (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable' | null>
   authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
   /**
    * What a new sender name's projection needs (contact-identities/
@@ -196,6 +199,16 @@ export const syncCommsMailboxEndpoint = async (
           select: { id: true },
         })
         if (!current) throw new CommsMailboxReadAuthorizationError()
+        const mayContainEligibleInbound = !input.history && remote.messages.some((message) => {
+          const occurredAt = message.arrivedAt ? new Date(message.arrivedAt)
+            : message.receivedAt ? new Date(message.receivedAt) : new Date()
+          return message.from?.toLowerCase() !== endpoint.address.toLowerCase()
+            && Boolean(message.messageId && message.arrivedAt)
+            && occurredAt >= (endpoint.senderActivatedAt ?? endpoint.createdAt)
+            && !message.automated
+        })
+        const eligibleInboundAuthority = mayContainEligibleInbound
+          ? await deps.authorizeEligibleInbound?.(tx) : undefined
         let stream = await tx.commsStream.findUnique({
           where: { endpointId_externalStreamId: {
             endpointId: endpoint.id, externalStreamId: remote.id,
@@ -403,7 +416,7 @@ export const syncCommsMailboxEndpoint = async (
         if (latestEligibleId) await deps.onEligibleInbound?.(tx, {
           organizationId: input.organizationId, endpointId: endpoint.id, conversationId,
           streamId: stream.id, messageId: latestEligibleId,
-        })
+        }, eligibleInboundAuthority)
         return added
       })
       // Assigned inside the transaction callback, which control flow cannot see.
