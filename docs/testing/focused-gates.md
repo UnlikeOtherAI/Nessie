@@ -75,6 +75,9 @@ held-authority unit cases with normal `^build`, exported `DATABASE_URL` and
 `TZ=UTC`, without the runtime database-suite prerequisite. It proves same-key
 concurrent WS questions, different keys/failure retry, issuance expiry and
 retirement; it does not prove SQL, session admission or UOA transport authority.
+The isolated cases also cover issuance expiry without a replacement question
+and an older rejection arriving after a newer verdict; neither may extend or
+erase the current authorization window.
 Preserve its actual RED before changing the existing gate, then run the identical
 GREEN and the full `test:realtime-performance` gate for real database coverage.
 Run `test:ui:realtime-layer-performance`,
@@ -99,7 +102,15 @@ coverage and never runs in CI.
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact
 agent/product contracts, live signed UOA admission, the News page and attention
-reads, agent visibility and websocket/query-key regressions. The separate
+reads, agent visibility and websocket/query-key regressions. System singletons
+must have no aggregate operational metadata in current directory/configuration
+reads, participant-readable placements, or realtime directory patches; legacy
+strict full-record clients receive ordinary records only. PA shell GET/bootstrap
+omit configuration while the internal voice reader remains complete. These
+controls include real PostgreSQL and actual injected HTTP. Run
+`test:ui:interface-shell-performance --filter=@nessie/admin` through Turbo locally
+for the shared system/ordinary identity rendering control in its own UI process;
+it never runs in CI. The separate
 headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
 they remain outside CI. See [shell read verification](interface-shell-reads.md).
 The local-only `eval:interface-shell-news`, filtered to `@nessie/api`, runs

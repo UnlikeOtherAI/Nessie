@@ -14,6 +14,13 @@ before any edits. Remaining criteria stay open until measured; another run's
 ownership does not count as completion. The user authorized direct coordination
 of ownership and shared Maxis build/test slots.
 
+The menu run is now merged through PR #1379 at `d908ef0f87`; root adopted that
+verified main ancestry at `b886cff879`. Its final People, selected-team,
+navigation and callback fixes remain attributed to that run. Source integration
+preserves this run's focused task registrations and the PERF-04 batched project
+recency proof. Earlier rendered receipts retain their exact source pins; final
+combined acceptance and this run's release checks remain open.
+
 The separately authorized [menu-loading run](2026-10-16-menu-loading.md) supplies
 the reviewed Channels/UOA precursor integrated at `64ba603b1`. Its reported
 checks passed; this run's personal rendered acceptance remains open. The same
@@ -402,9 +409,13 @@ load article bodies on the existing News surface.
 
 Use one entitled compact agent directory for shell identity/placement, deriving
 ordinary/all views from structural fields. Keep prompts/policies on owning
-configuration reads. Preserve team and agent visibility. Remove the per-product
-manifest waterfall using compact surface declarations in an appropriate existing
-catalogue or one small registry response. Do not create a giant bootstrap API.
+configuration reads. Preserve team and agent visibility.
+Honor system-agent config-only policy: omit unavailable runtime metadata and
+use real member-readable placement; realtime must not reintroduce it. Preserve
+ordinary records; withhold system rows from the legacy wire that requires unsafe
+fields. Keep current config doorways/voice complete and PA shell config-free.
+Remove the per-product manifest waterfall using compact surface declarations in
+an appropriate existing catalogue or one small registry response. Do not create a giant bootstrap API.
 
 Measure the cold channel directory/detail race. Coordinate cache reuse if it
 reduces work without delaying useful conversation content. Preserve direct links
@@ -426,6 +437,8 @@ Eval:
 - Cold shell: one compact agent-directory request, with zero prompts/tool policy
   fields. Directory payload is independent of prompt length; all prior identity,
   mention and configuration doorways work. Same-key observers remain deduplicated.
+- System singleton privacy: own/public/private/sibling placements, truthful field
+  absence, no realtime reintroduction, ordinary legacy compatibility and PA cold/voice controls pass.
 - Product surface discovery takes at most two requests in total, independent of
   whether there are 1 or 20 products; requirements and enabled-state gates match.
 - Compare cold listed-channel and omitted-integrated-channel links. Retain a
@@ -931,8 +944,9 @@ not create or merge the PR; the orchestrator owns final delivery.
 ## Complete finding ledger
 
 The [finding ledger](2026-10-16-interface-performance/findings.md) records all
-41 findings, their owning tickets, adoption decisions and remaining evidence.
-It is part of this plan and must be audited before final acceptance.
+41 findings, their tickets, decisions and evidence. It must be audited before
+final acceptance. [Validation followups](2026-10-16-interface-performance/validation-followups.md)
+contain additional worker prompts and evals from the independent review.
 
 ## Integration and completion
 

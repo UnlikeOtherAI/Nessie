@@ -1,0 +1,122 @@
+# Interface performance validation followups
+
+These tickets extend the [implementation plan](../2026-10-16-interface-performance.md)
+and its existing finding IDs. They repair integration defects and close specific
+evaluation gaps found by the independent source review. The single final PR
+still requires the complete finding ledger and the orchestrator's rendered review.
+
+## Saved Replies import and selection
+
+Owner: PERF-09, Sol with extra high reasoning. Findings: F31 and F34.
+
+Worker prompt:
+
+```text
+Work only in your assigned pagination worktree and branch. Adopt the exact
+integrated base supplied by the orchestrator after checking that it is clean.
+Repair these two related Saved Replies integration defects as one coherent
+tranche, including focused tests, documentation and self-review.
+
+The import now requires continuation metadata, but the actual native page-list
+route returns its complete unpaged array without metadata. Do not waive the
+strict continuation guard or fabricate a paged response in a fixture. Inspect
+the canonical Knowledge provider contract first. If its full list is complete,
+make that completion explicit at the owning HTTP route and document the existing
+unpaged behavior. Preserve capped shared-subtree refusal and old browser clients.
+Do not introduce a second pagination protocol or broadly paginate the document tree.
+
+Native list records deliberately omit version bodies. Re-import must read the
+canonical entitled detail only for selected matching imported records before
+checking content hashes. Keep full bodies out of the inventory response and
+avoid a detail read for every unrelated page. Validate the whole inventory and
+all selected existing records before the first write, including duplicate source
+IDs, archived records, local edits and refused or inconsistent detail responses.
+Preserve publication, source metadata and local editorial corrections.
+
+Creating a space on a later selector page currently leaves its cursor unchanged.
+The new space sorts before that cursor, so fallback selection chooses an old
+space. Use the existing page controller or exact entitled selection to make
+create then select reliable. Do not add a second selection/cache owner. Creating
+the next reply must target the newly created space, including after reload.
+
+Add an actual native-route HTTP import regression rather than relying only on
+permissive metadata/body fakes. Use existing test and browser infrastructure;
+keep UI suites outside CI. Cover the real null-body list contract, empty first
+import, unchanged re-import, one source update, local-edit refusal, missing or
+broken continuation, late-page creation and selected-team isolation. Run normal
+focused Turbo prerequisites with an exclusive DATABASE_URL and coordinate the
+Maxis lane before builds. Store screenshots and measurements outside worktrees.
+Commit and push scoped changes; report exact pins, actual gates, request counts
+and limitations. Do not create or merge a PR.
+```
+
+Eval:
+
+- The actual native route explicitly reports its complete inventory; a capped
+  or inconsistent inventory still causes zero import writes.
+- First import into an empty native space succeeds. Re-import creates no
+  duplicate and performs no update when content/source metadata are unchanged.
+  A changed source updates exactly one matching draft. Local edits remain intact.
+- Listing retains null version bodies. Only selected matching records cause
+  owning detail reads; denied, moved, archived or inconsistent details fail
+  before every write, even when a new source appears earlier in the export.
+- On a later page among 237 spaces, create a space and then create a reply.
+  The new space stays selected and receives the reply. Reload and Back preserve
+  truthful selection; foreign-team spaces never become options or write targets.
+- The existing pagination unit/UI gates and strict production browser matrix
+  pass, including the new create/import cases. Root drives both widths and
+  inspects the original screenshots. Request counts separate page arrival,
+  explicit import preflight and writes.
+
+## Global reconnect and covered message reads
+
+Owner: PERF-07, Sol with extra high reasoning. Findings: F21, F25 and F27.
+
+Worker prompt:
+
+```text
+On the admitted integrated base, reproduce a gap carried only by the global
+user SSE stream while the message surface is covered. The existing regression
+uses the thread stream; do not assume it proves this distinct path.
+Reveal the surface with its history, root detail and replies responses held,
+then refuse those reads after a missed disclosure change. Check actual body
+visibility, composer draft, scroll and query-specific release receipts.
+If this exposes a defect, preserve its actual RED and repair the existing
+canonical gap/presentation owners. Do not add another cache, provider, polling
+loop or navigation state. A success for one query cannot release another's
+fence; a refusal cannot revive a body. Retain legitimate global projections
+and the conservative mixed-adoption pull-refresh behavior.
+Run the existing normal unit and separate local rendered gates and the affected
+headless desktop/phone flows. Report exact source/evaluator pins and root-ready
+screenshots. No source inspection or thread-gap pass substitutes for this run.
+```
+
+Eval: a global-only gap triggers the required entitled reconciliation. Covered
+history does not display a withheld body on reveal while proof is pending or
+refused. Independent query receipts, surviving drafts/scroll and unrelated
+thread state remain correct. Root inspects both rendered widths.
+
+## Final evaluation coverage
+
+Owner: PERF-00, Sol with extra high reasoning.
+
+Worker prompt:
+
+```text
+Build an explicit final evaluation manifest for all 41 findings on the supplied
+integrated pin. The umbrella runner discovers .mjs scenarios only: include the
+standalone PERF-04 and PERF-05 browser, SQL, index and release drivers by their
+actual commands and pins. Map each ticket to implementation, tests, documented
+decision, structural budget, measurement and root-inspected rendered evidence.
+
+Separate scenarios eligible for a paired timing comparison from candidate-only
+structural gates. Frozen95fa intentionally violates the new closed-bell and
+bounded-message budgets. Preserve those baseline work counts and expected REDs;
+do not claim an all-green paired umbrella exit or relax candidate assertions.
+Keep fixture errors distinct from expected old behavior. Run the independent
+final matrix only after implementations and conditional decisions are accepted.
+```
+
+Eval: every finding has an explicit acceptance or measured conditional decision;
+mandatory gaps remain open. The manifest accounts for every standalone driver,
+baseline outcome, current candidate gate, browser mode and evidence limitation.

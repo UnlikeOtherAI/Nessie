@@ -54,7 +54,7 @@ test('the agent update contract likewise rejects routingProfileId', () => {
 
 test('the agent record contract does not promise a routing profile either', () => {
   assert.equal(
-    Object.keys(AgentRecordSchema.shape).includes('routingProfileId'),
+    AgentRecordSchema.options.some((branch) => Object.keys(branch.shape).includes('routingProfileId')),
     false,
   )
 })

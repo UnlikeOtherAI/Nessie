@@ -96,7 +96,10 @@ export const buildAgentEntitlementWhere = (
 /** The joins `mapAgentRecord` reads, scoped to channels the caller can see. */
 export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
   const visibleChannelWhere = buildAccessibleChannelWhere({
-    includeAllOrgChannels: scope.includeUnbound,
+    // Management reach does not disclose another person's private home or its
+    // activity. This is the existing participant-readable channel predicate.
+    includeAllOrgChannels: false,
+    isOrganizationAdmin: scope.includeUnbound,
     organizationId: scope.organizationId,
     teamId: scope.teamId,
     userId: scope.userId,
@@ -110,7 +113,7 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
       select: { channelId: true },
     },
     messages: {
-      where: { thread: { channel: visibleChannelWhere } },
+      where: { agent: { systemManaged: false }, thread: { channel: visibleChannelWhere } },
       orderBy: { createdAt: 'desc' },
       select: { createdAt: true },
       take: 1,
@@ -127,7 +130,7 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
           take: 1,
         },
       },
-      where: { thread: { channel: visibleChannelWhere } },
+      where: { agent: { systemManaged: false }, thread: { channel: visibleChannelWhere } },
       orderBy: { createdAt: 'desc' },
       take: 1,
     },

@@ -35,7 +35,7 @@ const AgentRow = ({ agent, onOpen }: { agent: AgentRecord; onOpen: () => void })
           <span className="truncate text-sm font-semibold text-[color:var(--tx)]">
             {agent.name}
           </span>
-          <AgentStatusDot status={agent.status} />
+          {!agent.systemManaged ? <AgentStatusDot status={agent.status} /> : null}
         </span>
         <span className="mt-0.5 block truncate text-xs text-[color:var(--tx3)]">
           {agent.role}

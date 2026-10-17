@@ -24,7 +24,9 @@ client provider, cache, navigation or pagination framework is introduced.
   `/api/agents/{id}` on their existing owning intent. The same agent family
   invalidates directory and detail; live status patches target the directory.
   PA HTTP responses use the compact projection while the internal voice broker
-  retains its full configuration read.
+  retains its full configuration read. Shell GET/bootstrap omit the optional
+  `configSummary` too: it contains prompt previews/tool ids and a singleton
+  update clock, none of which belongs in a cold identity payload.
 - `/api/integrations/product-surfaces` returns only product identity, the
   existing requirement facts and surface declarations. Its SQL shares the
   complete catalogue's joins and team/organisation/system installation
@@ -38,9 +40,17 @@ client provider, cache, navigation or pagination framework is introduced.
 The new agent readers use canonical live entitlements, selected-team admission
 and the existing entitlement predicate. UOA owner labels are resolved through
 the existing people directory; they are not read from copied local profiles.
-The legacy complete-list API remains an existing authority-debt boundary and
-is not used by the new shell. No new disk-read admission is added: the
+The legacy complete-list API is not used by the new shell. Its unpaged branch
+withholds system-managed rows even with `scope=all`: an already-open strict
+bundle requires operational fields that this singleton cannot safely expose.
+Ordinary records retain their required real status/activity/update fields and
+the old full-record shape. Old bundles must reload to recover built-in directory
+and configuration access; current directory, bounded built-in pages and exact
+configuration reads remain complete. No new disk-read admission is added: the
 separately owned UOA-safe snapshot migration must be adopted before final eval.
+This system-metadata correction does not resolve the separately identified
+legacy full-list local membership/profile authority debt. The new directory
+and owning reader retain canonical fresh UOA entitlements.
 
 New response validation lives in the HTTP adapters through `parseOutput` beside
 `parseInput`. An invalid service result is a server failure; it cannot become a
@@ -102,12 +112,42 @@ checks the assertion signature and exact subject/org/team/epoch, then returns
 admission, revocation or outage. The database projection is doubled in that
 HTTP test; PostgreSQL exclusion/query coverage remains in the database gate.
 It proves freshness at the controlled UOA boundary, not production UOA uptime.
+The projection double asserts the canonical selected-team lookup's exact local
+id, external organisation, owning organisation and non-system predicate. Both
+directory and detail must refuse a removed UOA team membership despite a live
+organisation role and stale team-role entry, or a missing local binding, before
+either agent source is read. These refusals use the real admission guard.
 
 The browser scenarios cover the 60-second closed bell, fresh/keyboard open,
 incoming-event/read controls, 1/20-product discovery, 1/100-News shell reads,
 all 100 archive articles, Previous/reload, and delayed listed/omitted channel
 links plus missing-route refusal. Record desktop 1280 and phone 390 screenshots,
 zero console/page/router-boundary errors and request starts/completions.
+The listed/omitted probes now await both actual controlled responses and retain
+the first useful-content timestamp separately from the delayed directory's
+completion. Their report reuses the shared request ledger's exact started,
+completed, failed, aborted and pending ids, decoded bytes, browser-reported
+body bytes and unknown-byte responses. A useful direct read remains intact.
+Both HTTP 403 and 404 controls require the actual refused response and completed
+directory, then prove no fallback conversation or composer appeared. The only
+allowed console error is that control's exact refused URL/status. These are
+source-prepared count/order controls, not measured API latency improvements.
+
+### Remaining cadence coverage
+
+| Read | Current foreground cadence | Existing freshness/recovery coverage |
+| --- | --- | --- |
+| Alert attention | 15 seconds | Recipient `alert.created`/`alert.read` invalidate the family; read mutations invalidate locally. The periodic summary also covers private categories. |
+| Open alert rows | 15 seconds | Same family events; the closed observer is disabled and opening revalidates. |
+| News attention | 30 seconds | This client's read/mute/operator mutations invalidate their owning keys. No cross-client News publication event is produced by the existing operator routes. |
+| Owning News page | 30 seconds | This client's operator mutation invalidates the archive. An already-published article's body-only edit retains its publication version, so unchanged attention cannot prove its body is current. |
+| Banner | 60 seconds | This client's operator write invalidates its key; no banner update event is produced by that route. |
+
+No cadence change follows from that inventory alone. The final idle/request-byte
+capture must retain these ordinary costs, and any proposal to suppress a read
+must preserve its current freshness and failure/reconnect recovery. In
+particular, publication identity is not an article-body revision. Authentication
+polling is outside this change.
 
 Configuration loading/retry consumers use explicit `agents` and `common`
 translators alongside the existing `channels` translator. These reuse the
@@ -116,11 +156,23 @@ component's default namespace.
 
 ## Acceptance state
 
-Source checkpoint only. Compilation, lint, focused package/database execution,
-headless flows, personal screenshot inspection, paired latency samples, UOA
-positive/revocation API proof, and the conditional channel-race/polling
-disposition remain pending the assigned Maxis verification slot and prerequisite
-adoption. No measured performance gain is claimed by this document.
+The normal backend shell gate plus owner lint/typecheck ran on Maxis at
+`8f82c87ad1`, with the dedicated PERF-08 database exported: 109/110 tasks passed,
+105 cached. The sole failure was the signed agent-directory admission fixture,
+which omitted `team.findFirst` required by the current selected-team guard.
+The fixture now models and asserts that exact lookup, with removed-membership
+and missing-binding refusals. Its normal Turbo rerun is pending; the failed
+log remains `PERF-08/focused-shell-backend-8f82.log`. No production guard was
+changed. This partial run does not pass the entire shell gate.
+
+The subsequent system-agent privacy correction is source-prepared on Minis;
+that earlier backend run does not verify it. Its schema, mapper, real-database
+HTTP/placement, PA cold/bootstrap/voice, realtime and rendered identity cases
+must execute through their normal focused owners before acceptance.
+
+Full headless shell flows, personal screenshot inspection, the exclusive News
+scale probe, paired latency samples and conditional channel-race/polling
+dispositions remain open. No measured shell performance gain is claimed here.
 
 Durable evidence belongs outside all worktrees at
 `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-02`.
@@ -141,26 +193,58 @@ server clone operation. New-agent creation starts a fresh form. PA voice
 sessions retain the internal full loader; the shell GET/bootstrap serialize
 only the compact agent projection.
 
-The new full-detail reader preserves the previous complete-list entitlement
-through `findEntitledAgent` and adds live UOA proof; it grants no wider audience
-and fabricates no full record from compact fields. An inherited distinction
-remains open for parent architecture review: the complete system-agent list
-returns activity metadata, whereas the existing assistant-tool
-`readAgentRecordForActor` intentionally returns configuration only for a
-system-managed agent. This checkpoint does not claim that inherited privacy
-policy discrepancy is resolved. It must be reviewed before acceptance.
+The old complete-list mapper already carried singleton status and activity at
+the PERF-02 base `094b40fdf`. PERF-02 reused that mapper for its new directory
+and exact detail route. That introduced a new doorway to an inherited privacy
+defect: the global-agent standard and canonical `readAgentRecordForActor`
+already allowed configuration while returning `record: null` for a system agent.
+Its singleton serves every member's private homes. Fresh UOA proof did not make
+those aggregate operational facts safe.
 
-The concrete inherited privacy risk is metadata from a system-managed
-organisation singleton: `status`, `currentRunId`, `currentToolName`,
-`currentToolStartedAt`, `lastActivityAt` and `channelIds`. The administrator's
-existing unbound-list arm also widens its relation reads within the selected
-team, so a global agent's last tool/run timing and private DM references may
-come from another member's conversation. Ordinary members' relation reads keep
-the existing public/participant filter, but the stored singleton status is
-still aggregate state. No message body or prompt content is added by the
-compact projection. The new detail route uses the same existing entitled list
-predicate with fresh UOA proof and does not widen that audience. Resolving the
-policy mismatch requires one reviewed system-agent display/configuration
-contract and its owning UI consumers; inventing operational values to satisfy
-`AgentRecord` would hide the issue. Parent acceptance must explicitly decide
-that inherited boundary before this ticket is considered complete.
+The reviewed correction gives `AgentRecordSchema` ordinary/system branches
+from one field owner in `packages/schemas/src/agent-record.ts`, re-exported
+through the established `team-records` entry. Ordinary records still require
+their actual `status`, `lastActivityAt` and `updatedAt`. A system record forbids
+all three plus `currentRunId`, `currentToolName` and `currentToolStartedAt`.
+Omission is the contract: no idle status, zero timestamp or creation-time
+substitute. Its `updatedAt` is not a configuration revision because status
+writes update that column too. The directory derives the same branches; the
+existing saved menu keeps exactly its previous explicit field pick.
+
+The shared mapper emits genuine configuration/static identity for a system
+agent. Placement bindings use the existing participant-readable channel
+predicate inside the selected team, even for an administrator: own homes and
+readable public/member rooms remain, other private homes and sibling-team
+bindings do not. System message/run joins are excluded. The tool's canonical
+configuration projection and `record: null` distinction remain unchanged.
+The ordinary page, roster, table and drawer omit the singleton's operational
+display. Realtime snapshots/status hints cannot restore those fields to its
+directory record; the existing scoped conversation working/presence state
+continues independently.
+
+The PostgreSQL regression seeds real own/other-person private homes, public
+and private room placements, another selected team and a busy private run/tool.
+It compares member/admin directory/detail placements, the canonical tool read,
+new HTTP directory/built-in/detail responses and strict legacy ordinary lists.
+The PA regression drives actual cold GET/bootstrap responses while retaining a
+full internal voice read. Schema cases reject each forbidden field and require
+each ordinary operational field. Realtime and local rendered identity cases
+cover reintroduction and invented display state. These new cases are prepared,
+not runtime passes. This correction does not claim an audit of every unrelated
+system-agent endpoint, event publisher or working-state consumer.
+
+The twelve existing cold/idle/News/channel scenarios are supplemented by four
+owning-configuration scenarios (member/admin, built-in/PA), each at desktop and
+phone widths. They drive the actual channel author drawer, its existing page
+doorway, the bounded built-in table (Designer) or Mine (PA), Settings and
+Instructions, then reload. The fixture follows the production tab partition:
+PA is absent from built-in, Designer is absent from Mine and unpaged system rows
+remain absent. Each scenario checks its actual `listTab` request and the other
+agent's missing row, so the fixture cannot manufacture a cross-tab doorway.
+Stored instructions and voice remain present and read-only; global activity
+sections and operational GETs remain absent. A routed status canary exercises
+the directory consumer alongside the render-free realtime regression. The PA
+scenario distinguishes its compact cold shell response from the full owning
+configuration form. Its voice assertion concerns the stored voice selector;
+the PostgreSQL control proves the internal broker input retains instructions,
+style and voice. Neither control claims a live voice-provider call.

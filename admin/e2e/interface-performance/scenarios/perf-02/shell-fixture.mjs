@@ -7,7 +7,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Controlled HTTP proves client counts and races; real SQL has a separate DB gate. */
 export const installShellFixture = async (context, { products = 1, news = 1,
-  role = 'admin', team = 'primary', uoa = false, directoryDelay = 0, detailDelay = 0 } = {}) => {
+  role = 'admin', team = 'primary', uoa = false, directoryDelay = 0, detailDelay = 0, deniedStatus = 404 } = {}) => {
   const base = await installBaselineFixture(context, { products, news, role, team, uoa })
   const requests = []
   let lastSeen = 0
@@ -59,8 +59,9 @@ export const installShellFixture = async (context, { products = 1, news = 1,
       const channel = [...channels, omitted].find((row) => path === `/api/channels/${row.id}`)
       return json({ access: 'full', channel, viewerIsMember: true })
     }
-    if (path === `/api/channels/${uid(99_999)}`) return route.fulfill({ status: 404,
-      json: { error: { code: 'CHANNEL_NOT_FOUND', message: 'Channel not found' } } })
+    if (path === `/api/channels/${uid(99_999)}`) return route.fulfill({ status: deniedStatus,
+      json: { error: deniedStatus === 403 ? { code: 'FORBIDDEN', message: 'Channel is not available' }
+        : { code: 'CHANNEL_NOT_FOUND', message: 'Channel not found' } } })
     if (path === `/api/threads/${omitted.defaultThreadId}/messages`) return json([{
       id: uid(40_003), threadId: omitted.defaultThreadId, role: 'user', userId: ids.user,
       content: 'Omitted integration conversation', agentId: null, createdAt: at,
@@ -100,6 +101,6 @@ export const installShellFixture = async (context, { products = 1, news = 1,
     readVersion: () => lastSeen,
     newsMuted: () => muted,
     candidate: () => requests.some(({ path }) => path === '/api/agents/directory'),
-    evidence: { ...base.evidence, directoryDelay, detailDelay,
+    evidence: { ...base.evidence, directoryDelay, detailDelay, deniedStatus,
       proofLimit: 'Controlled HTTP only; UOA-shaped fixture is not live UOA authorization evidence.' } }
 }

@@ -103,7 +103,7 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
     ? t('about.workingUsing', { tool: status.currentToolName })
     : activity?.currentRun
       ? t('activity.workingOnRequest')
-      : agentStatusSentence(agent.status).sentence
+      : !agent.systemManaged ? agentStatusSentence(agent.status).sentence : null
 
   return (
     <PageBody>

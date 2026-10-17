@@ -159,27 +159,25 @@ export const loadPersonalAssistantStateRecord = async (
           id: parseAgentId(agent.id),
           name: agent.name,
           role: agent.role,
-          status: agent.status,
           agentKind: agent.agentKind,
           systemManaged: agent.systemManaged,
           visibility: agent.visibility,
           surfacePolicy: agent.surfacePolicy,
           delegationMode: agent.delegationMode,
-          currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
-          currentToolName:
-            isActiveRun && latestToolCall?.endedAt === null ? latestToolCall.toolName : undefined,
-          currentToolStartedAt:
-            isActiveRun && latestToolCall?.endedAt === null
-              ? latestToolCall.startedAt.toISOString()
-              : undefined,
-          lastActivityAt: lastActivityAt.toISOString(),
+          ...(agent.systemManaged ? {} : {
+            status: agent.status,
+            currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
+            currentToolName: isActiveRun && latestToolCall?.endedAt === null ? latestToolCall.toolName : undefined,
+            currentToolStartedAt: isActiveRun && latestToolCall?.endedAt === null
+              ? latestToolCall.startedAt.toISOString() : undefined,
+            lastActivityAt: lastActivityAt.toISOString(), updatedAt: agent.updatedAt.toISOString(),
+          }),
           parentAgentId: null,
           provider: agent.provider ?? undefined,
           model: agent.model ?? undefined,
           avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
           avatarBackgroundColor: agent.avatarBackgroundColor ?? undefined,
           createdAt: agent.createdAt.toISOString(),
-          updatedAt: agent.updatedAt.toISOString(),
           channelIds: agent.bindings.map((binding) => parseChannelId(binding.channelId)),
           todosEnabled: agent.todosEnabled,
           // Every other agent record carries the prompt (`mapAgentRecord`);
