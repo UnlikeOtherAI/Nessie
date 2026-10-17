@@ -134,7 +134,11 @@ test('genuine unbound local team names remain available, but configured UOA has 
     organizationExternalOrgId: null, externalTeamId: null }), viewer({
     ownerRosterDeps: { uoaConfigured: false },
   })), 'Obsolete local label')
-  assert.equal(await resolveMailboxTeamName(team({ externalOrgId: null, externalTeamId: null }), viewer({
+  assert.equal(await resolveMailboxTeamName(team({
+    externalOrgId: null,
+    externalTeamId: null,
+    organizationExternalOrgId: null,
+  }), viewer({
     ownerRosterDeps: { uoaConfigured: true },
   })), null)
 })
