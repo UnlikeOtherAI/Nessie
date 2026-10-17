@@ -21,7 +21,11 @@ const fixture = async () => {
   const membership = { deactivatedAt: null as Date | null }
   const prisma = {
     modelSubscription: { findFirst: async () => row, findUnique: async () => row },
-    organizationMember: { findUnique: async () => membership },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findFirst: async ({ where }: { where: { deactivatedAt: null } }) =>
+        membership.deactivatedAt === where.deactivatedAt ? membership : null,
+    },
     modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-bundle' }) },
     modelSubscriptionModelRestriction: {
       findMany: async ({ where }: { where: { epoch: number } }) => restrictions.filter((r) => r.epoch === where.epoch),
@@ -32,7 +36,8 @@ const fixture = async () => {
   const store = createInMemorySubscriptionSecretStore()
   await store.write({ name: 'test-bundle', bundle: { accessToken: 'test-only-key' } })
   let time = 0
-  const deps = { prisma, secretStore: store, now: () => new Date(time) }
+  const deps = { prisma, secretStore: store, now: () => new Date(time),
+    entitlementDeps: { uoaConfigured: false } }
   const input = { organizationId: 'org', subscriptionId: row.id, expectedOwnerUserId: 'owner' }
   return { row, membership, restrictions, deps, input, advance: () => { time += 300_001 } }
 }
