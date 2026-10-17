@@ -99,6 +99,33 @@ runDatabaseTest('Monday daily digest folds Friday through Sunday and skips an em
     assert.equal(await fixture.prisma.newsletterSubscriberAlertDelivery.count({
       where: { preferenceId: preference.id },
     }), 1)
+
+  })
+})
+
+runDatabaseTest('Monday weekly digest includes Friday and the full weekend once', async () => {
+  await withNewsletter(async (fixture) => {
+    const form = await formFor(fixture)
+    for (const [index, day] of ['2026-10-16', '2026-10-17', '2026-10-18'].entries()) {
+      await eventFor(fixture, form.id, `weekly-${index}@example.test`, new Date(`${day}T10:00:00Z`))
+    }
+    const monday = new Date('2026-10-18T23:00:00Z')
+    const preference = await fixture.prisma.newsletterSubscriberAlertPreference.create({ data: {
+      channel: 'notification', cadence: 'weekly', digestThrough: new Date('2026-10-16T00:00:00Z'),
+      nextDigestAt: monday, organizationId: fixture.organizationId,
+      startedAt: new Date('2026-10-15T00:00:00Z'), teamId: fixture.teamId,
+      timezone: 'Europe/London', userId: fixture.memberId,
+    } })
+    await materializeSubscriberDigests(fixture.prisma, new Date('2026-10-19T00:00:00Z'))
+    const receipt = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id },
+    })
+    assert.equal(receipt.count, 3)
+    assert.equal(receipt.dueAt.toISOString(), monday.toISOString())
+    await materializeSubscriberDigests(fixture.prisma, new Date('2026-10-20T00:00:00Z'))
+    assert.equal(await fixture.prisma.newsletterSubscriberAlertDelivery.count({
+      where: { preferenceId: preference.id },
+    }), 1, 'the same Monday digest is not repeated')
   })
 })
 
