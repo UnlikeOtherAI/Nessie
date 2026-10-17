@@ -912,3 +912,7 @@ before writing code here.
 - Finished documents belong in `docs/done/`.
 
 
+
+Exact agent-authored message scheduling and its always-available agent tools
+follow [personal-assistant tools](docs/standards/personal-assistant-tools.md#exact-scheduled-messages-for-every-agent);
+verify with the focused `test:scheduled-messages` Turbo gate.

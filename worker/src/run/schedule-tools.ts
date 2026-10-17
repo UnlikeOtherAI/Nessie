@@ -4,6 +4,8 @@ import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
 import { resolveScheduleTarget } from './schedule-target.js'
+import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
+import type { ScheduledMessage } from '../control/scheduled-message.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
@@ -103,6 +105,7 @@ export const runScheduleTaskTool = async (
     schedule?: unknown
     target?: unknown
   },
+  scheduledMessage?: Pick<ScheduledMessage, 'content'>,
 ): Promise<ToolExecutionResult> => {
   const instructions = requireString(input.instructions, 'instructions')
   if (input.id !== undefined) return amendScheduledTask(context, input, instructions)
@@ -162,8 +165,14 @@ export const runScheduleTaskTool = async (
     )
   }
 
+  const messageDisclosure = scheduledMessage ? {
+    ...scheduledMessage,
+    basis: await resolveToolPostBasis(context, target.channelId),
+    privateSources: context.consumedSources?.privateConversationSources() ?? [],
+  } : null
   const config: Record<string, unknown> = {
     ...parsed.config,
+    ...(messageDisclosure ? { scheduledMessage: messageDisclosure } : {}),
     prompt: instructions,
     createdViaTool: true,
     ...(userId
@@ -218,7 +227,7 @@ export const runScheduleTaskTool = async (
       `Scheduled task ${name ? `"${name}" ` : ''}created (id ${trigger.id}). ` +
       `Runs ${parsed.describe}, reporting into ${target.label}. ` +
       `Next run: ${nextRunAt.toISOString()}.`,
-    toolName: 'schedule_task',
+    toolName: scheduledMessage ? 'schedule_message' : 'schedule_task',
   }
 }
 
@@ -347,6 +356,9 @@ const amendScheduledTask = async (
     Object.assign(config, parsed.config)
   }
   config['prompt'] = instructions
+  if (config['scheduledMessage']) {
+    throw new Error('A saved message cannot be amended as a task. Cancel it and use schedule_message again.')
+  }
   const nextRunAt = parsed
     ? computeInitialScheduleRunAt({ config, now: new Date(), type: parsed.type })
     : trigger.nextRunAt

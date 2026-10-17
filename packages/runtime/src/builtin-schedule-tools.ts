@@ -207,9 +207,34 @@ export const CANCEL_CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'schedule_message', category: 'scheduling', summary: 'Schedule an exact message from this agent.',
+  label: 'Schedule Message', safe: false,
+  description: 'Save the exact content to appear as a message from you at the scheduled time, without another '
+    + 'model run. Defaults to this conversation; target may name another channel you are allowed to post in. '
+    + 'For 7am in a recipient’s local time, use cron 0 7 * * * and that recipient’s IANA timezone. '
+    + 'A shared conversation has one delivery time: schedule separately in each recipient conversation when '
+    + 'their local times differ. Never use the server timezone or assume UTC for a local time. '
+    + 'If the recipient timezone is unknown, ask. For a one-off use an ISO timestamp with offset/Z. '
+    + 'Use list_scheduled_tasks and cancel_scheduled_task to inspect or cancel saved messages. '
+    + 'Use schedule_task when you need to do work or generate fresh content later.',
+  parameters: { type: 'object', properties: {
+    content: { type: 'string', description: 'Exact message text to deliver later.' },
+    schedule: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['schedule'],
+    target: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['target'],
+    name: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['name'],
+  }, required: ['content', 'schedule'] },
+}
+
+/** Scheduling is intrinsic to every agent; destination and owner admission still apply. */
+export const ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS: ReadonlySet<string> = new Set([
+  'schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
+])
+
 /** Every scheduling tool, in the order the catalogue lists them. */
 export const SCHEDULE_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = [
   SCHEDULE_TASK_TOOL_DEFINITION,
+  SCHEDULE_MESSAGE_TOOL_DEFINITION,
   LIST_SCHEDULED_TASKS_TOOL_DEFINITION,
   CANCEL_SCHEDULED_TASK_TOOL_DEFINITION,
   CHECK_BACK_IN_TOOL_DEFINITION,

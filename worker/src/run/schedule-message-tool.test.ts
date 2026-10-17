@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { BUILTIN_TOOL_DEFINITIONS, computeInitialScheduleRunAt } from '@nessie/runtime'
+import { runScheduleMessageTool } from './schedule-message-tool.js'
+import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
+import { authorizeToolCall, resolveAgentTools } from './tool-policy.js'
+
+test('exact messages are saved without creating a visible message or a run', async () => {
+  const prisma = makeFakePrisma()
+  const result = await runScheduleMessageTool(makeContext(prisma), {
+    content: '  Good morning!\nČas na kávu.  ',
+    schedule: { kind: 'recurring', cron: '0 7 * * *', timezone: 'Europe/Prague' },
+  })
+  assert.equal(result.toolName, 'schedule_message')
+  const created = prisma.calls['agentTrigger.create']![0] as { data: { config: Record<string, unknown> } }
+  assert.deepEqual(created.data.config['scheduledMessage'], {
+    content: '  Good morning!\nČas na kávu.  ', basis: [], privateSources: [],
+  })
+  assert.equal(created.data.config['timezone'], 'Europe/Prague')
+  assert.equal(prisma.calls['message.create'], undefined)
+})
+
+test('wall-clock delivery uses recipient zone across DST instead of the server zone', () => {
+  for (const [now, zone, expected] of [
+    ['2026-03-28T23:00:00Z', 'Europe/Prague', '2026-03-29T05:00:00.000Z'],
+    ['2026-10-24T23:00:00Z', 'Europe/Prague', '2026-10-25T06:00:00.000Z'],
+    ['2026-10-17T01:00:00Z', 'America/New_York', '2026-10-17T11:00:00.000Z'],
+  ]) {
+    assert.equal(computeInitialScheduleRunAt({ type: 'scheduled', now: new Date(now!),
+      config: { cron: '0 7 * * *', timezone: zone } })?.toISOString(), expected)
+  }
+})
+
+test('local schedules require an explicit valid recipient timezone or ISO offset', async () => {
+  for (const schedule of [
+    { kind: 'recurring', cron: '0 7 * * *' },
+    { kind: 'recurring', cron: '0 7 * * *', timezone: 'Nonsense/Unknown' },
+    { kind: 'once', at: '2099-10-17T07:00:00' },
+  ]) {
+    const prisma = makeFakePrisma()
+    await assert.rejects(runScheduleMessageTool(makeContext(prisma), { content: 'Hello', schedule }))
+    assert.equal(prisma.calls['agentTrigger.create'], undefined)
+  }
+})
+
+test('every agent holds scheduling despite a disabled registry or ordinary per-agent policy', () => {
+  const ids = ['schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task']
+  const policy = Object.fromEntries(ids.map(id => [id, false]))
+  for (const kind of ['shared', 'personal_assistant'] as const) {
+    for (const parent of [null, 'parent-agent']) {
+      const tools = resolveAgentTools(new Set(), [...BUILTIN_TOOL_DEFINITIONS], policy, parent, kind)
+      for (const id of ids) {
+        assert.equal(tools.allowedIds.has(id), true, `${kind} ${parent} ${id}`)
+        assert.equal(authorizeToolCall(id, new Set(), [...BUILTIN_TOOL_DEFINITIONS], policy, parent, kind).allowed, true)
+      }
+    }
+  }
+})
