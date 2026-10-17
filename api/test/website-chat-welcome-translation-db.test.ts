@@ -14,7 +14,7 @@ import {
 
 import { RateLimiter } from '../src/services/rate-limit.js'
 import { translateWebsiteChatWelcome } from '../src/services/comms/website-chat-public/welcome-translation.js'
-import { PAGE, websiteChatWorld } from './website-chat-fixture.js'
+import { PAGE, websiteChatWorld, withBoundIdentityView } from './website-chat-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -221,6 +221,10 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   let uoaAvailable = true
   let authorityReads = 0
   let targetTeamExternalId = ''
+  const signerView = {
+    organizationId: '', externalOrgId,
+    teams: new Map<string, string>(),
+  }
   const authorityAssertions: Record<string, unknown>[] = []
   const authorityDeps = {
     settings,
@@ -250,7 +254,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   }
   const signerPrisma = new PrismaClient()
   const ledgerIdentity = createLedgerIdentityService({
-    prisma: signerPrisma,
+    prisma: withBoundIdentityView(signerPrisma, signerView),
     settings: ledgerSettings,
     now: () => 2_000_000_000_000,
     fetchImpl: async (_url, init) => {
@@ -295,6 +299,9 @@ dbTest('bound publisher signs the authorized widget team even when another team 
     },
     welcomeTranslation: { createClient },
   })
+  signerView.organizationId = world.organizationId
+  signerView.teams.set(world.teamId, world.teamExternalId!)
+  signerView.teams.set(world.activeTeamId!, activeTeamExternalId)
   targetTeamExternalId = world.teamExternalId ?? ''
   await policy(world)
   const first = await world.call('GET', '/config?language=fr-CA')
@@ -415,9 +422,6 @@ dbTest('failed welcome translations are retried and a mid-flight manager revocat
   assert.equal(second.json().appearance.welcome, 'Hola, ¿en qué podemos ayudarte?')
   assert.equal(calls, 2)
 
-  await world.prisma.commsEndpointGrant.create({ data: {
-    endpointId: world.endpointId, userId: world.manager.id, role: 'manager', grantedByUserId: world.manager.id,
-  } })
   await world.prisma.websiteChatWelcomeTranslation.deleteMany({ where: { endpointId: world.endpointId } })
   await world.prisma.commsWebsiteChatWidget.update({ where: { endpointId: world.endpointId }, data: {
     welcomeRevision: { increment: 1 },
