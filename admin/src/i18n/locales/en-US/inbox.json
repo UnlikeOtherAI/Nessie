@@ -34,6 +34,10 @@
     "loadMore": "Load more threads"
   },
   "alertRow": {
+    "newsletterSubscriber": "New newsletter subscribers",
+    "newsletterSubscriberImmediate": "{{email}} joined a newsletter list",
+    "newsletterSubscriberDaily": "Daily subscriber digest: {{count}} new",
+    "newsletterSubscriberWeekly": "Weekly subscriber digest: {{count}} new",
     "someone": "Someone",
     "smsApplicationDecision": {
       "approved": "Your {{country}} SMS number application was approved — choose a number",

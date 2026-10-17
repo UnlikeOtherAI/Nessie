@@ -426,6 +426,21 @@
     "unsubscribedDetail": "{{rate}} des e-mails distribués"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Alertes de nouveaux abonnés",
+      "help": "Choisissez comment être informé lorsqu'une personne confirme son adresse et rejoint une liste de newsletter de cette équipe. Chaque membre choisit pour soi.",
+      "delivery": "Me prévenir par",
+      "off": "Ne pas me prévenir",
+      "notification": "Notification Nessie",
+      "email": "E-mail",
+      "frequency": "Fréquence",
+      "deliveryWindow": "Les e-mails sont répartis entre 1 h et 4 h du matin dans le fuseau {{timezone}}.",
+      "immediate": "À chaque nouvel abonné",
+      "immediateEmail": "Un e-mail par nouvel abonné, pendant la nuit",
+      "daily": "Résumé quotidien",
+      "weekly": "Résumé hebdomadaire",
+      "loadFailed": "Votre préférence d'alerte n'a pas pu être chargée."
+    },
     "followUp": {
       "title": "Qui assure le suivi",
       "help": "L’agent qui voit qui a ouvert, cliqué ou quitté chaque campagne, et assure le suivi selon ses instructions. Tout e-mail qu’il veut envoyer attend votre approbation. Une campagne peut en choisir un autre avant l’envoi.",

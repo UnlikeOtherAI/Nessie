@@ -122,6 +122,15 @@ const describeAlert = (
       ? translate('alertRow.clientsRepliesPaused', { customer: summary.customerLabel })
       : translate('alertRow.clientsRepliesPausedUnnamed')
   }
+  if (alert.kind === 'newsletter_subscriber') {
+    const subscriber = alert.newsletterSubscriber
+    if (!subscriber) return translate('alertRow.newsletterSubscriber')
+    if (subscriber.cadence === 'immediate' && subscriber.email) {
+      return translate('alertRow.newsletterSubscriberImmediate', { email: subscriber.email })
+    }
+    return translate(`alertRow.newsletterSubscriber${subscriber.cadence === 'weekly' ? 'Weekly' : 'Daily'}`,
+      { count: String(subscriber.count) })
+  }
   if (alert.kind === 'local_inference_health') {
     // No host label, model name or failure detail travels through the bell:
     // that data names a private computer and belongs only on its owner-only

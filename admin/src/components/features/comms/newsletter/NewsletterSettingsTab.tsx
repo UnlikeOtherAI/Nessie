@@ -21,6 +21,7 @@ import { useNewsletterRefusal } from './newsletter-errors'
 import { picturesFolderLabel } from './newsletter-format'
 import { EMAIL_ADDRESSES_PATH } from './newsletter-model'
 import { SavedSelect } from './SavedFields'
+import { SubscriberAlertSettings } from './SubscriberAlertSettings'
 import { ChallengeSettings } from './signup/ChallengeSettings'
 
 const NONE = ''
@@ -150,6 +151,7 @@ export const NewsletterSettingsTab = () => {
         const defaultAgent = offered.find((agent) => agent.id === stored.followUp.defaultAgentId)
         return (
           <div className="grid gap-6">
+            <SubscriberAlertSettings />
             <SettingsGroup description={t('settings.followUp.help')} title={t('settings.followUp.title')}>
               <SettingsRow description={t('settings.followUp.defaultHelp')} title={t('settings.followUp.default')}>
                 <SavedSelect label={t('settings.followUp.default')} onSave={(value) => update.mutateAsync({ defaultAgentId: value || null })}

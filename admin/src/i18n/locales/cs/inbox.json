@@ -34,6 +34,10 @@
     "loadMore": "Načíst další vlákna"
   },
   "alertRow": {
+    "newsletterSubscriber": "Noví odběratelé newsletteru",
+    "newsletterSubscriberImmediate": "{{email}} se přidal(a) k odběru newsletteru",
+    "newsletterSubscriberDaily": "Denní přehled odběratelů: {{count}} nových",
+    "newsletterSubscriberWeekly": "Týdenní přehled odběratelů: {{count}} nových",
     "someone": "Někdo",
     "smsApplicationDecision": {
       "approved": "Vaše žádost o SMS číslo ({{country}}) byla schválena — vyberte číslo",

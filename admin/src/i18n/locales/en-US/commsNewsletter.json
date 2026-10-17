@@ -426,6 +426,21 @@
     "unsubscribedDetail": "{{rate}} of emails delivered"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "New subscriber alerts",
+      "help": "Choose how you hear when someone confirms their address and joins a newsletter list in this team. This choice is yours; teammates choose their own.",
+      "delivery": "Tell me by",
+      "off": "Do not alert me",
+      "notification": "Nessie notification",
+      "email": "Email",
+      "frequency": "How often",
+      "deliveryWindow": "Emails are spread between 1 and 4 a.m. in {{timezone}}.",
+      "immediate": "Every new subscriber",
+      "immediateEmail": "One email per new subscriber, overnight",
+      "daily": "Daily digest",
+      "weekly": "Weekly digest",
+      "loadFailed": "Your subscriber alert choice could not be loaded."
+    },
     "followUp": {
       "title": "Who follows up",
       "help": "The agent that sees who opened, clicked, or left each campaign, and follows up as its instructions say. Any email it wants to send waits for your approval. A campaign can choose another before sending.",

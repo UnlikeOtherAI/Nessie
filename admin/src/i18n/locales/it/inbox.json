@@ -34,6 +34,10 @@
     "loadMore": "Carica altre discussioni"
   },
   "alertRow": {
+    "newsletterSubscriber": "Nuovi iscritti alla newsletter",
+    "newsletterSubscriberImmediate": "{{email}} si è iscritto a una lista newsletter",
+    "newsletterSubscriberDaily": "Riepilogo giornaliero: {{count}} nuovi iscritti",
+    "newsletterSubscriberWeekly": "Riepilogo settimanale: {{count}} nuovi iscritti",
     "someone": "Qualcuno",
     "smsApplicationDecision": {
       "approved": "La tua richiesta di numero SMS ({{country}}) è stata approvata — scegli un numero",
