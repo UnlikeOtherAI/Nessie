@@ -176,3 +176,9 @@ and compares the offer's actor, team, agent and thread before consuming it.
 Active-team metadata never selects the destination. A changed binding, expired
 receipt or revoked private home prevents the import; cookies and current human
 profiles are not copied into an authority cache.
+
+Control hand-back is resolved in the requesting team before the lease is
+released. Live viewport changes consume the prepared authority under the same
+session lock as gestures; durable viewport changes recheck team authority in
+their write transaction. An expired receipt is a retryable authority failure,
+not permission to refresh authority while holding the lock.

@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { BROWSER_OPEN_TOOL_ID, prepareUoaEntitlementRead, PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { canonicalExecutorPayload } from '@nessie/executor-manage'
-import { canonicalExecutorJson, privateAgentHomeKey, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { canonicalExecutorJson, personDmKey, privateAgentHomeKey, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { prepareBrowserImportAuthority } from '../src/services/browser-import-authority.js'
 import { browserScopeFor, mayDriveBrowserSession } from '../src/routes/browser-cloud-access.js'
@@ -96,7 +96,7 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
     await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeamId } })
     const channel = await prisma.channel.create({ data: { label: 'Browser self conversation',
       organizationId, teamId, projectId: project.id,
-      type: 'dm', visibility: 'private', dmKey: `self:${userId}:${teamId}`,
+      type: 'dm', visibility: 'private', dmKey: personDmKey({ organizationId, teamId, userIds: [userId, userId] }),
       members: { create: { userId } } } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const connection = await prisma.cloudBrowserConnection.create({ data: { organizationId,

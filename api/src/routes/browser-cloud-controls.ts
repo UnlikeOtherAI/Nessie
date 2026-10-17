@@ -201,17 +201,6 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
     if (!await mayDriveBrowserSession(tx, {
       actorContext, sessionId, preparedUoaRead, entitlementDeps: deps.uoaEntitlementDeps,
     })) return 'control' as const
-    const now = new Date()
-    const holding = await tx.cloudBrowserSession.count({
-      where: {
-        id: session.id,
-        status: 'active',
-        expiresAt: { gt: now },
-        controlledByUserId: actorContext.actor.actorId,
-        controlClaimedAt: { gt: new Date(now.getTime() - CONTROL_CLAIM_TTL_MS) },
-      },
-    })
-    if (holding !== 1) return 'control' as const
     const changed = await tx.cloudBrowser.updateMany({
       where: {
         id: session.browserId,
@@ -221,6 +210,9 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
       data: { viewportHeight: viewport.height, viewportWidth: viewport.width },
     })
     return changed.count === 1 ? 'changed' as const : 'shared' as const
+  }).catch((error: unknown) => {
+    if (error instanceof PreparedUoaReadExpired) throw new UoaEntitlementAuthorizationError('unavailable')
+    throw error
   })
   if (outcome === 'control') {
     sendApiError(reply, 409, 'CLOUD_BROWSER_CONTROL_HELD', 'Take control to change this browser size.')
@@ -353,6 +345,9 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
         },
       },
     })
+  }).catch((error: unknown) => {
+    if (error instanceof PreparedUoaReadExpired) throw new UoaEntitlementAuthorizationError('unavailable')
+    throw error
   })
 
   return createApiResponse(AgentBrowserViewportResponseSchema.parse({ viewport }))
