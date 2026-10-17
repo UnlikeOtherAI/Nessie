@@ -341,6 +341,12 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves exact-team Clients assignees and responders come from live UOA people joined by existing principals and endpoint grants, and historical message IDs remain after a person leaves.
 
+- Meta webhooks, account connection, channel lifecycle, replies and typing use
+  `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:comms-meta --filter=@nessie/api`.
+  The gate verifies signed raw-body acknowledgement and duplicate delivery,
+  callback/session ownership, channel/reply state transitions and typing
+  authorization against the persisted endpoint/conversation rows.
+
 - Local operational usage is fenced to the selected team and resolves people from the current UOA team roster (or local team membership only when UOA is not configured). The same `test:selected-team-usage` gate proves budget scope labels use subject-scoped UOA organization/team names, identify only canonical team-anchor projects as UOA labels, keep product project names, and suppress local org/team labels in configured-IdP mode. Run it through Turbo with `DATABASE_URL` and `TZ=UTC`; its Postgres cases keep usage from other teams out of every grouping.
 
 Clients agent conversation reads and replies use `test:clients-tools` through
