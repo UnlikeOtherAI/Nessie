@@ -390,8 +390,7 @@ export const updateAgentRecord = async (
     return mapAgentRecord(agent)
   }).catch(rejectAgentNameConflict)
   if (!updated) return null
-  const nextOwnerUserId = input.ownerUserId === undefined ? ownershipTarget.ownerUserId : input.ownerUserId
-  return withAgentOwnerProjection(updated, nextOwnerUserId, ownerRead.ownerProfiles)
+  return withAgentOwnerProjection(updated, updated.ownerUserId, ownerRead.ownerProfiles)
 }
 
 /**
