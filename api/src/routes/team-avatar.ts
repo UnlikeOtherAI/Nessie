@@ -76,11 +76,11 @@ const requireTeam = async (
  * here is not a refusal — it means only the `/domain/*` route is available, and
  * that route is legitimate (and is all a non-UOA deployment ever had).
  */
-export const teamAvatarRelayCredentials = (
+export const teamAvatarRelayCredentials = async (
   actorContext: AuthorizedActionContext,
   team: UoaTeam,
   deps: UoaAvatarDeps,
-): UoaAvatarDeps => {
+): Promise<UoaAvatarDeps> => {
   // UOA pins an assertion to the session's active team. A picker row for a
   // different team must stay on the membership-scoped `/domain/*` read.
   if (
@@ -88,7 +88,7 @@ export const teamAvatarRelayCredentials = (
     || actorContext.actionContext.uoaIdentity?.teamId !== team.externalTeamId
   ) return deps
   try {
-    return withUoaRosterSubjectAssertion(
+    return await withUoaRosterSubjectAssertion(
       {
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
@@ -173,7 +173,7 @@ export const registerTeamAvatarRoutes = (
       request,
       reply,
       team,
-      teamAvatarRelayCredentials(actorContext, team, avatarDeps),
+      await teamAvatarRelayCredentials(actorContext, team, avatarDeps),
     )
   })
 
@@ -199,7 +199,7 @@ export const registerTeamAvatarRoutes = (
       request,
       reply,
       team,
-      teamAvatarRelayCredentials(actorContext, team, avatarDeps),
+      await teamAvatarRelayCredentials(actorContext, team, avatarDeps),
     )
   })
 
@@ -218,7 +218,7 @@ export const registerTeamAvatarRoutes = (
       const written = await putUoaTeamAvatar(
         team,
         image,
-        teamAvatarRelayCredentials(actorContext, team, avatarDeps),
+        await teamAvatarRelayCredentials(actorContext, team, avatarDeps),
       )
       if (!written) {
         return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)
@@ -242,7 +242,7 @@ export const registerTeamAvatarRoutes = (
     try {
       const cleared = await deleteUoaTeamAvatar(
         team,
-        teamAvatarRelayCredentials(actorContext, team, avatarDeps),
+        await teamAvatarRelayCredentials(actorContext, team, avatarDeps),
       )
       if (!cleared) {
         return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)

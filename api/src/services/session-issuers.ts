@@ -89,6 +89,16 @@ export const createSessionIssuers = (input: {
       select: { tokenVersion: true },
     })
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
+    let ttlSeconds = input.tokenTtlSeconds
+    const custodyId = session.uoaIdentity?.assuranceCredentialId
+    if (custodyId) {
+      const custody = await input.prisma.uoaAssuranceCredential.findUnique({
+        where: { id: custodyId }, select: { expiresAt: true, revokedAt: true },
+      })
+      if (!custody || custody.revokedAt) throw new UoaSessionAdmissionError('refused')
+      ttlSeconds = Math.min(ttlSeconds, Math.floor((custody.expiresAt.getTime() - Date.now()) / 1000))
+      if (ttlSeconds <= 0) throw new UoaSessionAdmissionError('refused')
+    }
     const issued = (await issueSessionToken(
       {
         sub: session.userId,
@@ -103,7 +113,7 @@ export const createSessionIssuers = (input: {
         ...(session.uoaIdentity ? { uoaIdentity: session.uoaIdentity } : {}),
       },
       input.authSecret,
-      input.tokenTtlSeconds,
+      ttlSeconds,
       session.sessionId,
     ))
     // Same registry write as buildLocalSession — both issuance funnels record

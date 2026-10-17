@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/uoa-assurance-custody.test.ts test/uoa-org-me.test.ts",
     "test:scheduled-messages": "node --test --test-concurrency=1 --import tsx test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-org-me.test.ts test/uoa-live-entitlements.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-authorization-rejection.test.ts",

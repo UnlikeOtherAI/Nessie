@@ -1,0 +1,53 @@
+# UOA session assurance custody
+
+UOA owns authentication assurance. Nessie stores only an encrypted UOA-issued
+reference and immutable product provenance; a credential epoch or matching
+subject cannot replace that proof.
+
+## Custody and publication
+
+`UoaAssuranceCredential` stores the confidential reference under the independent
+at-rest encryption key ring with purpose `uoa.assurance`. Its random local UUID
+is the only custody value carried by `UoaSessionIdentity` in access JWTs, queued
+work and personal authorizations. The row binds the original UOA assurance id,
+subject, exact client domain, organisation, team and epoch. Connection id is
+captured only when UOA signs `assurance_connection_id`; absence is never inferred
+from an email or provider label. The source refresh family is linked when the
+local family or its successor is committed.
+
+A verified code/debug/refresh exchange commits encrypted custody before using
+its proof for admission. This creates no membership or local session. A failed
+admission can leave an expiring encrypted reference, never a locally authoritative
+allow. Session issuance and refresh rotation publish its stable custody id in
+the same transaction as their local family/successor. Previous records retain
+their immutable scope so queued work never borrows a later session's context.
+
+`createUoaSubjectAssertion` and billing actors resolve and decrypt the exact
+custody id at the signing boundary. A missing, expired, revoked or differently
+scoped row cannot borrow another proof. Confidential references never enter Me,
+queue payloads, logs or browser redirect parameters. At-rest key rotation covers
+both refresh credentials and assurance custody.
+
+## Live admission
+
+`validateUoaAssurance` performs a fresh authenticated
+`POST /org/assurance/validate` for the captured scope. It returns allowed, denied
+or unavailable; failures never reuse an allow. `recheckBy` remains an absolute
+UOA deadline, capped at sixty seconds from the read, and may not slide forward
+without a new authoritative read. UOA's server-owned minimum assurance version
+refuses legacy assertions lacking proof; a Nessie setting cannot downgrade it.
+
+Explicit team switching obtains UOA's verified target successor before signing
+service-access confirmation with that target proof. Confirmation remains the
+ordinary product service-access operation, independent of custom SSO billing.
+A lost confirmation response preserves the pending intent so replay recovers the
+same upstream successor before any local successor is published.
+
+## Delivery state
+
+The confidential custody and assertion transport are prerequisites. They do not
+complete the durable-profile/hierarchy/membership migration, all personal-grant
+capture and dispatch rechecks, revocation feed/receiver, or enterprise activation.
+The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md) keeps
+these release gates explicit. Expired ciphertext retention and family revocation
+must be wired into the shared lifecycle before activation.

@@ -102,14 +102,14 @@ export type AutomaticGrantResult = {
  * this design exists to provide. The audience matches
  * `withUoaOrgRosterSubjectAssertion`, which is what UOA validates.
  */
-const assertionDepsFor = (
+const assertionDepsFor = async (
   rule: AutomaticGrantRule,
   deps: UoaRosterDeps,
-): UoaRosterDeps => {
+): Promise<UoaRosterDeps> => {
   const settings = delegatedSettings()
   return {
     ...deps,
-    subjectAssertion: createUoaSubjectAssertion(
+    subjectAssertion: await createUoaSubjectAssertion(
       settings,
       {
         organizationId: rule.externalOrgId,
@@ -257,7 +257,7 @@ export const grantAutomaticMembership = async (
   }
 
   try {
-    const assertionDeps = assertionDepsFor(rule, deps)
+    const assertionDeps = await assertionDepsFor(rule, deps)
     await upstream.pace?.()
     const access = await upstream.listTeamAccess(
       rule.externalOrgId,

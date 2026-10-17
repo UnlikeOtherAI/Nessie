@@ -1,3 +1,4 @@
+import type { UoaAssuranceInput } from './uoa-assurance.js'
 import { randomUUID } from 'node:crypto'
 
 import { type Prisma, type PrismaClient } from '@prisma/client'
@@ -71,6 +72,7 @@ type ConsumeInput = UoaRotationCallbacks & {
     teamSwitch?: UoaTeamSwitchTarget
   }) => Promise<{
     accessToken: string
+    assurance?: UoaAssuranceInput
     identity: UoaSessionIdentity
     refreshToken: string
     refreshTokenExpiresAt: Date
@@ -333,6 +335,7 @@ export const consumeRefreshToken = async (
       rotatedUoa = validateUoaRefresh({
         encryption: input.encryption ?? input.authSecret,
         accessToken: refreshed.accessToken,
+        assurance: refreshed.assurance,
         credential: preflight.uoa.credential,
         expectedIdentity: preflight.uoa.expectedIdentity,
         identity: refreshed.identity,
@@ -439,7 +442,9 @@ export const consumeRefreshToken = async (
       input.authSecret,
     )
     const successorExpiresAt = new Date(
-      commitTime.getTime() + input.ttlSeconds * 1000,
+      Math.min(commitTime.getTime() + input.ttlSeconds * 1000,
+        rotatedUoa?.refreshTokenExpiresAt.getTime() ?? Infinity,
+        rotatedUoa?.assurance?.expiresAt.getTime() ?? Infinity),
     )
     const claimed = await tx.refreshToken.updateMany({
       where: { id: presented.id, revokedAt: null, replacedById: null },

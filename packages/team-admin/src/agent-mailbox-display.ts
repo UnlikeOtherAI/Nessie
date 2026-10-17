@@ -23,10 +23,10 @@ export const resolveMailboxDisplayName = async (
     select: { collision: true },
   })
   if (!assignment) throw new Error('The Personal Assistant’s mail assignment is unavailable.')
-  const readMembers = deps.readMembers ?? ((current: UoaSessionIdentity, cursor?: string) =>
+  const readMembers = deps.readMembers ?? (async (current: UoaSessionIdentity, cursor?: string) =>
     listOrganisationMembers(current.organizationId,
       { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) },
-      withUoaOrgRosterSubjectAssertion(current.organizationId, current)))
+      await withUoaOrgRosterSubjectAssertion(current.organizationId, current)))
   let cursor: string | undefined
   for (let page = 0; page < 50; page += 1) {
     const people = await readMembers(identity, cursor)

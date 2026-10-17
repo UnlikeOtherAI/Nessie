@@ -85,7 +85,7 @@ export const registerOrganizationRoutes = (
       return await renameUoaOrganization(
         team,
         input.name,
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           input.actorContext.actionContext.uoaIdentity,
           rosterDeps,

@@ -95,15 +95,15 @@ const finish = async (
 }
 
 /** The run's own principal, minted fresh for this page. */
-const assertionDepsFor = (
+const assertionDepsFor = async (
   run: { authorizedByUoaSub: string; authorizedTeamId: string; authorizedTokenVersion: number },
   externalOrgId: string,
   deps: UoaRosterDeps,
-): UoaRosterDeps => {
+): Promise<UoaRosterDeps> => {
   const settings = delegatedSettings()
   return {
     ...deps,
-    subjectAssertion: createUoaSubjectAssertion(
+    subjectAssertion: await createUoaSubjectAssertion(
       settings,
       {
         organizationId: externalOrgId,
@@ -181,7 +181,7 @@ export const executeAutomaticMembershipReconcileJob = async (
     where: { id: payload.reconciliationId, status: 'queued' },
   })
 
-  const assertionDeps = assertionDepsFor(run, externalOrgId, deps.rosterDeps ?? {})
+  const assertionDeps = await assertionDepsFor(run, externalOrgId, deps.rosterDeps ?? {})
 
   let page
   try {

@@ -44,6 +44,7 @@ const basePrisma = (
   mailboxConnectionCredential: { findMany: emptyFindMany },
   mcpOAuthSecret: { findMany: emptyFindMany },
   productWebhookSecret: { findMany: emptyFindMany },
+  uoaAssuranceCredential: { findMany: emptyFindMany },
   uoaSessionCredential,
   ...overrides,
 })
@@ -67,12 +68,16 @@ test('rotates batch-bound import staging and cannot restore a concurrently cance
   const original = rows.map((row) => ({ ...row }))
   const prisma = basePrisma({ findMany: emptyFindMany }, {
     commsCustomerImportBatch: {
-      findMany: async (args: { where: { id?: { gt: string }; stagingCiphertext: { not: null } }; take: number }) => {
+      findMany: async (args: {
+        where: { id?: { gt: string }; stagingCiphertext: { not: null } }; take: number
+      }) => {
         assert.deepEqual(args.where.stagingCiphertext, { not: null })
         return rows.filter((row) => row.stagingCiphertext && row.id > (args.where.id?.gt ?? ''))
           .slice(0, args.take).map((row) => ({ ...row }))
       },
-      updateMany: async (args: { where: { id: string; stagingCiphertext: string }; data: { stagingCiphertext: string } }) => {
+      updateMany: async (args: {
+        where: { id: string; stagingCiphertext: string }; data: { stagingCiphertext: string }
+      }) => {
         const row = rows.find((row) => row.id === args.where.id)!
         assert.equal(args.where.stagingCiphertext, original.find((item) => item.id === row.id)!.stagingCiphertext)
         assert.deepEqual(Object.keys(args.data), ['stagingCiphertext'])

@@ -96,18 +96,18 @@ export const listAnnouncementRecipients = async (
     // An organisation-wide team's members are everyone in the organisation,
     // which UOA's roster of that one team does not list.
     const roster = audienceTeam.organizationWide
-      ? await listAllPages((cursor) => listOrganisationMembers(
+      ? await listAllPages(async (cursor) => listOrganisationMembers(
         externalOrgId,
         { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-        withUoaOrgRosterSubjectAssertion(externalOrgId, identity),
+        await withUoaOrgRosterSubjectAssertion(externalOrgId, identity),
       ))
-      : await listAllPages((cursor) => {
+      : await listAllPages(async (cursor) => {
         if (!audienceTeam.externalTeamId) throw new Error('Team has no UOA reference')
         const team = { externalOrgId, externalTeamId: audienceTeam.externalTeamId }
         return listTeamMembers(
           team,
           { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-          withUoaRosterSubjectAssertion(team, identity),
+          await withUoaRosterSubjectAssertion(team, identity),
         )
       })
     if (roster.some((member) => member.status !== 'ACTIVE')) {

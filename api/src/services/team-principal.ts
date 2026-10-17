@@ -9,9 +9,8 @@ import { projectUoaRoles, type UoaRoleClaims } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
 // Local principal resolution for SSO logins. UOA principals are keyed by the
-// stable UOA subject (`User.uoaSub`); email is only a one-time adoption bridge
-// for rows created before the subject column existed (or seeded by the
-// SSO-first bootstrap). Generic providers may resolve only unbound email rows.
+// stable UOA subject (`User.uoaSub`). Email cannot adopt a local account.
+// Generic providers may resolve only unbound email rows.
 
 export class UoaSubjectConflictError extends Error {
   constructor() {
@@ -54,9 +53,7 @@ export const findExistingPrincipal = async (
       where: { uoaSub: input.uoaSub },
       select: { id: true },
     })
-    if (bySubject) {
-      return bySubject
-    }
+    return bySubject
   }
   const byEmail = await reader.user.findUnique({
     where: { email: input.email },
@@ -68,12 +65,8 @@ export const findExistingPrincipal = async (
   return byEmail ? { id: byEmail.id } : null
 }
 
-// Resolve-or-create the principal row. UOA path: subject first; on a miss, a
-// ONE-TIME adoption claims an email row only while it is unbound
-// (`uoaSub IS NULL`). An email row bound to a DIFFERENT subject fails the
-// login closed — matching by email alone is the account-takeover vector
-// documented in external-auth.ts, so the conflict is never resolved by taking
-// the row over or by creating a duplicate (email stays unique).
+// A new UOA subject cannot claim any existing principal through email. Existing
+// historical bindings must be reconciled by the reviewed migration, never login.
 const resolvePrincipalUser = async (
   transaction: Prisma.TransactionClient,
   input: PrincipalIdentityInput,
@@ -102,19 +95,7 @@ const resolvePrincipalUser = async (
     where: { email: input.email },
     select: { id: true, uoaSub: true },
   })
-  if (byEmail) {
-    if (byEmail.uoaSub !== null) {
-      throw new UoaSubjectConflictError()
-    }
-    // Adoption: claim the pre-subject row. Serialized by the subject + email
-    // advisory locks held by the enclosing transaction, so no conditional
-    // update is needed — no competing claim can interleave.
-    await transaction.user.update({
-      where: { id: byEmail.id },
-      data: { uoaSub: input.uoaSub },
-    })
-    return { id: byEmail.id }
-  }
+  if (byEmail) throw new UoaSubjectConflictError()
   return transaction.user.create({
     data: {
       avatarUrl: input.avatarUrl,
@@ -283,6 +264,12 @@ export const ensureTeamPrincipal = async (
     await advisoryLock(transaction, `nessie:uoa-principal-sub:${input.uoaSub}`)
   }
   await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
+  if (!input.uoaSub) {
+    const organization = await transaction.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    if (organization?.externalOrgId) throw new UoaSubjectConflictError()
+  }
   const user = await resolvePrincipalUser(transaction, input)
   // The profile columns are a mirror of the provider's claims, not a Nessie
   // record: re-sync them from this exchange's verified assertions so a rename

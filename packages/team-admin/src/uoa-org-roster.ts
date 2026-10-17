@@ -129,6 +129,7 @@ export const requireOrgSessionIdentity = (
     subject: identity.subject,
     teamId: identity.teamId,
     tokenVersion: identity.tokenVersion,
+    assuranceCredentialId: identity.assuranceCredentialId,
   }
 }
 
@@ -152,11 +153,11 @@ export const delegatedSettings = (): UoaDelegatedIdentitySettings => {
  * intentionally not a target constraint: a manager may select another team
  * they are entitled to administer, and UOA authorizes that exact target.
  */
-export const withUoaRosterSubjectAssertion = (
+export const withUoaRosterSubjectAssertion = async (
   team: UoaRosterTeam,
   identity: UoaSessionIdentity | undefined,
   deps: UoaRosterDeps = {},
-): UoaRosterDeps => {
+): Promise<UoaRosterDeps> => {
   if (
     !identity
     || identity.tokenVersion === null
@@ -169,13 +170,14 @@ export const withUoaRosterSubjectAssertion = (
   const settings = delegatedSettings()
   return {
     ...deps,
-    subjectAssertion: createUoaSubjectAssertion(
+    subjectAssertion: await createUoaSubjectAssertion(
       settings,
       {
         organizationId: identity.organizationId,
         subject: identity.subject,
         teamId: identity.teamId,
         tokenVersion: identity.tokenVersion,
+        assuranceCredentialId: identity.assuranceCredentialId,
       },
       `${settings.authBaseUrl}/org`,
     ),

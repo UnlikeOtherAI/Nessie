@@ -1,3 +1,4 @@
+import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { MeResponseSchema } from '@nessie/schemas'
@@ -80,10 +81,12 @@ export const registerAuthDebugLoginRoutes = (
     if (!body) return reply
     try {
       const exchange = await upstream.redeem(body.token)
+      await persistUoaExchangeAssurance(deps.prisma, exchange, deps.encryptionKeyRing)
       const identity = exchange.identity
       const selected = resolveExternalTeamSelection(identity.team)
       const uoaIdentity = { subject: identity.externalSubject,
-        organizationId: selected.organizationId!, teamId: selected.teamId!, tokenVersion: identity.uoaTokenVersion }
+        organizationId: selected.organizationId!, teamId: selected.teamId!,
+        tokenVersion: identity.uoaTokenVersion, assuranceCredentialId: identity.assuranceCredentialId }
       const link = await deps.prisma.productAccountLink.findFirst({
         where: { productSlug: 'nessie', status: 'linked', uoaSub: identity.externalSubject,
           organization: { externalOrgId: uoaIdentity.organizationId } }, select: { userId: true },

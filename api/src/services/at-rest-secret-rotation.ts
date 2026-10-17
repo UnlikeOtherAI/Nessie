@@ -125,6 +125,21 @@ export const rotateDurableAtRestSecrets = async (
   const result: AtRestSecretRotationResult = {}
 
   await rotatePages(
+    'uoa_assurance_credentials',
+    async (after) => (await prisma.uoaAssuranceCredential.findMany({
+      ...(after ? { where: { id: { gt: after } } } : {}), orderBy: { id: 'asc' },
+      select: { id: true, ciphertext: true, iv: true, authTag: true }, take: batchSize,
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const replacement = envelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.uoaAssurance, row)
+      const updated = await prisma.uoaAssuranceCredential.updateMany({
+        where: { id: row.id, ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag }, data: replacement,
+      })
+      return updated.count === 1
+    }, countsFor(result, 'uoa_assurance_credentials'),
+  )
+
+  await rotatePages(
     'uoa_session_credentials',
     async (after) => (await prisma.uoaSessionCredential.findMany({
       ...(after ? { where: { familyId: { gt: after } } } : {}),

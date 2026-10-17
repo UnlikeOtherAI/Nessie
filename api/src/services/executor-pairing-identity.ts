@@ -36,9 +36,10 @@ export const executorPairingAuthority = async (
     if (link?.status !== 'linked' || link.uoaSub !== identity.subject || link.uoaTokenVersion !== identity.tokenVersion) refuse()
     const payload = await requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
       ...deps,
-      subjectAssertion: createUoaSubjectAssertion(settings, {
+      subjectAssertion: await createUoaSubjectAssertion(settings, {
         organizationId: identity.organizationId, subject: identity.subject,
         teamId: identity.teamId, tokenVersion: identity.tokenVersion,
+        assuranceCredentialId: identity.assuranceCredentialId,
       }, `${settings.authBaseUrl}/org`),
     })
     const parsed = LiveOrgSchema.safeParse(payload)

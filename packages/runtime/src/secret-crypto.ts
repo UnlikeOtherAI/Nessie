@@ -89,6 +89,7 @@ export const AT_REST_SECRET_PURPOSE = {
   productWebhook: 'product.webhook',
   pushCredential: 'push.credential',
   uoaRefresh: 'uoa.refresh',
+  uoaAssurance: 'uoa.assurance',
 } as const
 
 const keyForPurpose = (

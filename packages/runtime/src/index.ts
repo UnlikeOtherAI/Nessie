@@ -150,3 +150,6 @@ export * from './catalog-content-review.js'
 export * from './instruction-characters.js'
 export * from './instruction-markup.js'
 export * from './catalog-content-evaluation.js'
+
+export * from './uoa-assurance-custody.js'
+export * from './uoa-assurance-validation.js'

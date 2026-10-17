@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto'
+import { persistUoaAssurance, type UoaAssuranceInput } from './uoa-assurance.js'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -23,6 +24,7 @@ type IssueInput = {
   encryption?: EncryptionKeyRingInput
   uoaSession?: {
     configUrl: string
+    assurance?: UoaAssuranceInput
     identity: UoaSessionIdentity
     refreshToken: string
     refreshTokenExpiresAt: Date
@@ -103,9 +105,12 @@ export const issueRefreshToken = async (
       throw new RefreshTokenIssuanceError()
     }
 
-    const lockedExpiresAt = new Date(Date.now() + input.ttlSeconds * 1000)
+    const lockedExpiresAt = new Date(Math.min(Date.now() + input.ttlSeconds * 1000,
+      input.uoaSession?.refreshTokenExpiresAt.getTime() ?? Infinity,
+      input.uoaSession?.assurance?.expiresAt.getTime() ?? Infinity))
     await createLocalToken(tx, lockedExpiresAt)
     if (input.uoaSession && encrypted) {
+      await persistUoaAssurance(tx, input.uoaSession.identity, input.uoaSession.assurance, input.encryption!, familyId)
       await tx.uoaSessionCredential.create({
         data: {
           familyId,
@@ -115,6 +120,7 @@ export const issueRefreshToken = async (
           organizationId: input.uoaSession.identity.organizationId,
           teamId: input.uoaSession.identity.teamId,
           tokenVersion: input.uoaSession.identity.tokenVersion!,
+          assuranceCredentialId: input.uoaSession.identity.assuranceCredentialId,
           configUrl: input.uoaSession.configUrl,
           refreshTokenHash: hashRefreshToken(input.uoaSession.refreshToken),
           refreshTokenCiphertext: encrypted.ciphertext,

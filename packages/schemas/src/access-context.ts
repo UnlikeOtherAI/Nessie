@@ -41,6 +41,8 @@ export const UoaSessionIdentitySchema = z.object({
   organizationId: NonEmptyStringSchema,
   teamId: NonEmptyStringSchema,
   tokenVersion: z.number().int().nonnegative().nullable(),
+  // Opaque local custody reference; confidential UOA proof never enters JWTs or jobs.
+  assuranceCredentialId: z.string().uuid().optional(),
 })
 export type UoaSessionIdentity = z.infer<typeof UoaSessionIdentitySchema>
 
