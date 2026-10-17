@@ -192,11 +192,12 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     const seedNotifications = async (distinct: boolean, call = false) => {
       const data = Array.from({ length: 5_000 }, (_, index) => {
         const channelId = channelIds[distinct && !call ? index : 0]!
-        const event = call ? { type: 'event' as const, event: 'call.updated', ts: new Date().toISOString(), data: {
+        const at = new Date().toISOString()
+        const event = WsEventSchema.parse(call ? { type: 'event', event: 'call.updated', ts: at, data: {
           callId: callIds[distinct ? index : 0]!, channelId, status: 'ringing', revision: 1,
           meetingUri: `https://meet.invalid/${callIds[distinct ? index : 0]!}`,
-        } } : { type: 'event' as const, event: 'alert.read', ts: new Date().toISOString(),
-          data: { userId: reader.id, alertIds: [] } }
+        } } : { type: 'event', event: 'alert.read', ts: at,
+          data: { userId: reader.id, alertIds: [], readAt: at } })
         const original = call ? [{ kind: 'channel' as const, channelId: parseChannelId(channelId) }]
           : [...scopes, { kind: 'channel' as const, channelId: parseChannelId(channelId) }]
         return { organizationId: org.id, channelId, recipientUserId: call ? null : reader.id,

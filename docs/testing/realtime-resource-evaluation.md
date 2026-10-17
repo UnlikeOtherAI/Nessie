@@ -57,6 +57,15 @@ under `resource-tranche-bc050c84df-attempt6*` and
 `delivery-resources-bc050c84df-attempt6` on both hosts. Eight resource cells and
 all selector cells remain unrun at this checkpoint.
 
+Attempt 7 at `3480e40a79` passed signed admission with the complete configuration,
+then the canonical event schema rejected the fixture's `alert.read` payload:
+its required `readAt` was missing. The raw Zod failure remains under the attempt
+7 receipts; no measured delivery began. The fixture now supplies that timestamp
+and validates every seed event with the same authoritative schema before any
+INSERT, as well as parsing actual stored rows. No wire schema or production
+handling is relaxed. Both cleanup controls and generic-gate cells passed again;
+the remaining eight cells and selector proof still need execution.
+
 The test-discovery gate also correctly rejected a `.test.ts` under scripts that
 ordinary API tests do not run. These DB07-only checks now live as explicit
 evaluator preconditions in `realtime-resource-lifetime.ts`, with the same real
