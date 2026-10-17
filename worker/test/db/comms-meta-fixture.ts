@@ -78,6 +78,9 @@ export const withWorkerMetaChannel = async (
         externalOrgId: boundUoa.externalOrgId, externalTeamId: boundUoa.externalTeamId,
       } : {}) } })
     await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    if (!boundUoa) {
+      await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id, role: 'member' } })
+    }
     const pageId = graphId()
     const instagramAccountId = graphId()
     const pageToken = `page-token-${suffix}`
