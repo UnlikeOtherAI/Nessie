@@ -124,12 +124,14 @@
     "title": "Quién responde",
     "lead": "Los mensajes llegan a la Bandeja de Clientes. Cualquiera con acceso puede responder desde allí.",
     "support": {
-      "name": "Soporte",
+      "name": "Support",
       "providedBy": "Proporcionado por Nessie",
       "body": "El agente de soporte integrado de Nessie. Responde desde las carpetas de abajo y pasa la conversación a tu equipo cuando no está seguro.",
       "add": "Dejar que Soporte responda automáticamente",
       "adding": "Añadiendo…",
-      "error": "No se pudo añadir Soporte. Inténtalo de nuevo."
+      "error": "No se pudo añadir Soporte. Inténtalo de nuevo.",
+      "nameConflict": "Tu equipo ya tiene un agente llamado Support. Añádelo abajo o cámbiale el nombre primero.",
+      "responderExists": "Otro agente ya responde en este canal. Quítalo primero abajo."
     },
     "folders": "Responde desde estas carpetas",
     "foldersHelp": "El agente responde solo desde estas carpetas y pasa el chat a tu equipo cuando la respuesta no está ahí. Nada de lo que puede hacer en otro sitio llega a un visitante.",

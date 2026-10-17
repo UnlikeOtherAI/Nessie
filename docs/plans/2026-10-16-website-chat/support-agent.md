@@ -27,14 +27,18 @@ the agent's (below), so it holds whoever edits the agent later.
 | owner | the manager who pressed the button |
 | `systemPrompt` | `SUPPORT_PROMPT` below, written through the canonical agent core so `AGENTS.md` holds it |
 | `toolPolicy` | every builtin `false` except the Clients tools and `kb_search`, `kb_page_read`, `kb_list` |
-| avatar | the tile colour `#0266fa`; no generated portrait |
+| avatar | the avatar palette's blue tile (`#D5E8FA`) — `#0266fa`, the widget's accent, is not an avatar colour; no generated portrait |
 
 `POST /api/comms/website-chat/:endpointId/support` (a channel manager): under
 the endpoint lock, reuse the Support agent any widget of the same team
 already names (`CommsWebsiteChatWidget.supportAgentId`, not deleted), else
 make one from the template; set its role on this channel to `auto` through
 the existing `setCommsEndpointAgentAccess`; record it on this widget; answer
-`WebsiteChatSupportEnabledSchema`. A second press is a no-op.
+`WebsiteChatSupportEnabledSchema`. A second press is a no-op. The team's lock is
+taken before the endpoint's, so two of a team's widgets pressed at once still
+make one agent. A team agent of the team's own already called Support is never
+taken over: the press answers `409 AGENT_NAME_CONFLICT`, and the manager adds
+that agent under Who answers instead.
 
 ## The public-run boundary applies to every agent, this one included
 
