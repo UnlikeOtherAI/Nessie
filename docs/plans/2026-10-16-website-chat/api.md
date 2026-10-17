@@ -1,9 +1,7 @@
 # The server side — channel, public API, intake, boundaries
 
-Status: specification, 16 October 2026; the data, the shared contract and
-the send (`packages/team-admin/src/comms-web-reply.ts`) are built, and the
-routes, intake, the agent boundary and the CRM capture are being built to
-this chapter. Shapes are in
+Status: built, 17 October 2026: the data, the admin and public routes,
+intake, replies, the public-run boundary and the CRM capture. Shapes are in
 `packages/schemas/src/website-chat.ts`; this chapter says what each route
 does and what the server enforces. Everything reuses the Clients machinery
 a Meta channel uses ([clients-meta-channels.md](../../standards/clients-meta-channels.md));
@@ -60,7 +58,20 @@ where this chapter is silent, that standard is the rule.
 | `PATCH /api/comms/website-chat/:endpointId` | `WebsiteChatWidgetPatchSchema` | the widget; `409 REVISION_STALE` when `revision` is behind, with the live widget in `details` |
 | `POST /api/comms/website-chat/:endpointId/key` | `{}` | `WebsiteChatKeyRotationSchema`; the old key answers `404` from then on |
 | `DELETE /api/comms/website-chat/:endpointId` | `{ remove: true }` | `{ removed: true }`; the endpoint is disconnected, conversations stay in the Inbox |
-| `GET /api/comms/website-chat/:endpointId/folder-candidates` | — | `{ spaces: { spaceId, name, visibility }[] }` — the team's knowledge spaces the manager may read, for **Answers from these folders** |
+| `GET /api/comms/website-chat/:endpointId/folder-candidates` | — | `{ spaces: { spaceId, name, visibility }[] }` — the team's knowledge spaces the manager may read whose visibility is `team` or `organization`, for **Answers from these folders** |
+| `POST /api/comms/website-chat/:endpointId/support` | `{}` | `WebsiteChatSupportEnabledSchema`; see [The Support route](#the-support-route) |
+
+Refusals, each with a stable code and words the page shows:
+
+| Status | Code | When |
+| --- | --- | --- |
+| 403 | `FORBIDDEN` | creating without being an organisation admin, or for a team the caller is not in |
+| 404 | `NOT_FOUND` | no website chat with that id the caller may manage |
+| 409 | `REVISION_STALE` | the patch's `revision` is behind; `details` carries the live widget |
+| 409 | `CHANNEL_REMOVED` | a write to a removed website chat |
+| 409 | `FOLDER_NOT_AVAILABLE` | a picked folder is not among the candidates |
+| 409 | `AGENT_NAME_CONFLICT` | the Support route, when a team agent already called Support exists |
+| 409 | `RESPONDER_EXISTS` | the Support route, when another agent already drafts or replies on the channel |
 
 Every write takes the endpoint's advisory lock, validates with the
 schemas, advances `revision`, records a `CommsActivity`
@@ -390,10 +401,11 @@ from what the run was told. For such a run:
 
 - **The fence.** `RunContext.websiteChatAnswerSpaceIds`
   (`worker/src/run/execute/website-chat-answer-spaces.ts`) is the widget's
-  `answerSpaceIds` kept only where each is still a live knowledge space of
-  the endpoint's team, in the widget's order; a conversation reached through
-  two website chats keeps what both list. It is non-null exactly for a
-  visitor's wake, and empty when no folder survives.
+  `answerSpaceIds` kept only where each is still a live, unrestricted
+  knowledge space of the endpoint's team shared with the whole team (`team`
+  or `organization` visibility), in the widget's order; a conversation
+  reached through two website chats keeps what both list. It is non-null
+  exactly for a visitor's wake, and empty when no folder survives.
 - **The toolset** is `clients_read`, `clients_reply`, `clients_handover`,
   `kb_search`, `kb_page_read` and `kb_list` (and the `tool_catalog` gateway
   that offers them) — not the agent's policy, not a project's lent tools, not
@@ -403,15 +415,21 @@ from what the run was told. For such a run:
   built, and `authorizeToolExecution` refuses any other name on every call
   (`clientsReplyRunRefusal`, audited `clients_reply_confined`). The agent's
   own documents home is not advertised to it.
-- **The knowledge reads** take the fence and only ever take away: each read
-  inside it still passes every access gate and feeds the disclosure sink.
-  `kb_search` searches inside the fence in the query itself (`spaceIds` on
-  `searchNativePagesHybrid`, so the limit is spent there), `kb_page_read`
-  refuses a page outside in words a model can relay
-  (`FOLDER_NOT_ON_THIS_CHANNEL`), `kb_list` lists only the folders, and an
-  empty fence reads nothing (`NO_FOLDERS_ON_THIS_CHANNEL`). The fence grants
-  nothing: an agent that cannot read a listed folder by its own access reads
-  nothing from it.
+- **The knowledge reads** take the fence. `kb_search` searches inside it in
+  the query itself (`spaceIds` on `searchNativePagesHybrid`, so the limit is
+  spent there), `kb_page_read` refuses a page outside in words a model can
+  relay (`FOLDER_NOT_ON_THIS_CHANNEL`), `kb_list` lists only the folders, and
+  an empty fence reads nothing (`NO_FOLDERS_ON_THIS_CHANNEL`).
+- **The channel's choice is the read grant.** A Clients agent is bound only
+  to its channel's room, which has no project, so its own access reaches no
+  team folder. On each knowledge call of a visitor's wake,
+  `resolveKnowledgeAccessViewers` re-reads the conversation's folders from
+  the widget record and puts the ones still in the run's fence on the agent
+  viewer as `answerSpaceIds`: a read-only arm of `canReadSpace` and of the
+  search query, never a write grant, never stored, and still behind the
+  selected team and the restricted tier. A folder taken off the page stops
+  being read on the next call. Every other run carries no such arm. Reads
+  feed the disclosure sink as the team's or the organisation's material.
 - **The kickoff** says an anonymous visitor wrote, that nothing they say
   about themselves is verified, and "Answers from: Help centre, Pricing" —
   or that there are no folders and the conversation is to be handed over. It
@@ -425,10 +443,12 @@ from what the run was told. For such a run:
   cause and UTC day (`clients-attention:website-chat:<endpoint>:<paused |
   day-spent>:<date>`), never one per visitor message.
 - **The send.** `clients_reply` on a web channel calls `sendCommsWebReply`;
-  its refusals reach the model as sentences, never as codes. The send gate
-  counts the widget's folders as material the channel already publishes, so a
-  reply built from them needs no approval for that reason alone; what a page
-  in them was built from still counts on its own.
+  its refusals reach the model as sentences, never as codes. The send gate is
+  every Clients channel's: a read of a team or organisation folder records the
+  team's or the organisation's scope, which the channel's room already
+  implies, so a reply built from the folders needs no approval for that reason
+  alone. What a page in them was built from still counts on its own: a page
+  carrying a project's scope fails closed to approval.
 
 Nothing here writes a `handling` event: the events poll derives handling
 from the conversation, so a pause the boundary writes reads as `waiting`.
@@ -471,6 +491,11 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   calls nothing; no CRM, a CRM identity who left, UOA refusing them and a
   policy refusal, none retried; an outage retried; no log line with the
   visitor's email or name.
-- Still to write: `worker/test/db/website-chat-wake.test.ts` (the boundary,
-  see [support-agent.md](support-agent.md)) and the upgrade path (the `web`
-  enum value and the tables).
+- `worker/test/website-chat-run.test.ts` and
+  `worker/test/db/website-chat-wake.test.ts` (`test:website-chat-agent`): the
+  run setup's toolset and kickoff, the fenced reads, a wake through the real
+  intake that answers in the visitor's language, the widget's day and pause.
+- `api/test/website-chat-admin-postgres.test.ts`,
+  `website-chat-channel-postgres.test.ts` and `website-chat-script.test.ts`
+  (`test:website-chat-admin`): the admin routes, the `web` endpoint record, a
+  person's reply and `chat.js`.

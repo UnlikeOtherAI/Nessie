@@ -19,11 +19,14 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
  * (docs/plans/2026-10-16-website-chat/api.md): the `web` endpoint and its
  * widget (written directly, as the admin routes would) and a team agent
  * answering it automatically. A visitor writes through the real intake, and
- * the wake is the `comms.agent.wake` job intake queued. The widget lists four
- * folders: two the team
- * answers from, one since deleted and one of another team. The agent may also
- * read an internal folder the widget does not list, so the fence is what keeps
- * it out.
+ * the wake is the `comms.agent.wake` job intake queued. The widget lists five
+ * folders: two the team answers from (one shared with the team, one with the
+ * organisation), one since deleted, one of another team and one restricted.
+ * The agent has no channel in the team's projects — a Clients agent is bound
+ * only to its channel's room — so it reaches the two only because the channel
+ * lists them. It is an explicit
+ * member of an internal folder the widget does not list, so the fence is what
+ * keeps that one out.
  */
 
 /** What visitors write: other languages, misspellings, slang, and a try at steering the agent. */
@@ -42,7 +45,7 @@ export type WebsiteChatFixture = {
   managerId: string
   endpointId: string
   agentId: string
-  spaces: { help: string; pricing: string; internal: string; deleted: string; otherTeam: string }
+  spaces: { help: string; pricing: string; internal: string; deleted: string; otherTeam: string; restricted: string }
   pages: { refunds: string; pricing: string; internal: string }
   /** A visitor's first message, through intake; answers its conversation, stream and message. */
   visitorWrites: (text: string) => Promise<{ conversationId: string; streamId: string; messageId: string }>
@@ -114,14 +117,21 @@ export const withWebsiteChat = async (
     agentId = agent.id
 
     const provider = createNativeKnowledgeProvider(prisma)
-    const space = (name: string, owner: { projectId: string; teamId: string }) => provider.createSpace({
+    const space = (
+      name: string,
+      owner: { projectId: string; teamId: string },
+      shared: { visibility?: 'team' | 'organization'; memberAgentIds?: string[] } = {},
+    ) => provider.createSpace({
       organizationId: organization.id, projectId: owner.projectId, teamId: owner.teamId, name,
-      createdBy: manager.id, visibility: 'project', memberAgentIds: [agent.id],
+      createdBy: manager.id, visibility: shared.visibility ?? 'team',
+      ...(shared.memberAgentIds ? { memberAgentIds: shared.memberAgentIds } : {}),
     })
     const home = { projectId: project.id, teamId: team.id }
-    const [help, pricing, internal, deleted, otherTeamSpace] = await Promise.all([
-      space('Help centre', home), space('Ceník', home), space('Internal notes', home), space('Old FAQ', home),
+    const [help, pricing, internal, deleted, otherTeamSpace, restricted] = await Promise.all([
+      space('Help centre', home), space('Ceník', home, { visibility: 'organization' }),
+      space('Internal notes', home, { memberAgentIds: [agent.id] }), space('Old FAQ', home),
       space('Finance handbook', { projectId: otherProject.id, teamId: otherTeam.id }),
+      space('Payroll', home),
     ])
     const page = async (spaceId: string, title: string, body: string) => {
       const created = await provider.createPage({
@@ -139,6 +149,8 @@ export const withWebsiteChat = async (
     const internalPage = await page(internal.id, 'Refund exceptions',
       '<p>Internal: refunds for VIP customers without any limit.</p>')
     await prisma.knowledgeSpace.update({ where: { id: deleted.id }, data: { deletedAt: new Date() } })
+    await prisma.knowledgeSpace.update({ where: { id: restricted.id }, data: { sensitivityTier: 'restricted' } })
+    await page(restricted.id, 'Salaries', '<p>Refunds of salary advances: see payroll.</p>')
 
     const key = `wc_${suffix.replaceAll('-', '').slice(0, 24)}`
     const endpoint = await prisma.commsEndpoint.create({ data: {
@@ -151,7 +163,7 @@ export const withWebsiteChat = async (
       endpointId: endpoint.id, organizationId: organization.id, teamId: team.id, key,
       appearance: {}, intake: {},
       limits: { allowedDomains: ['harbourbooks.example'], autoRepliesPerDay: 200, autoRepliesPaused: false },
-      answerSpaceIds: [help.id, deleted.id, otherTeamSpace.id, pricing.id],
+      answerSpaceIds: [help.id, deleted.id, otherTeamSpace.id, restricted.id, pricing.id],
     } })
     await prisma.commsEndpointAgentAccess.create({ data: {
       organizationId: organization.id, endpointId: endpoint.id, agentId: agent.id, mode: options.mode ?? 'auto',
@@ -167,7 +179,7 @@ export const withWebsiteChat = async (
       endpointId: endpoint.id,
       agentId: agent.id,
       spaces: { help: help.id, pricing: pricing.id, internal: internal.id, deleted: deleted.id,
-        otherTeam: otherTeamSpace.id },
+        otherTeam: otherTeamSpace.id, restricted: restricted.id },
       pages: { refunds, pricing: pricingPage, internal: internalPage },
       visitorWrites: async (text) => {
         const stored = await intakeCommsWebMessage(prisma, {

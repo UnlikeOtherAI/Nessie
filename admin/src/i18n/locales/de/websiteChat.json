@@ -140,7 +140,8 @@
     "chooseFolder": "Ordner auswählen",
     "removeFolder": "{{name}} entfernen",
     "foldersError": "Ordner konnten nicht geladen werden.",
-    "noFolderCandidates": "Ihr Team hat noch keine Dokumentordner."
+    "noFolderCandidates": "Ihr Team hat noch keine Ordner, die alle im Team lesen können.",
+    "foldersWho": "Hier lassen sich nur Ordner auswählen, die das ganze Team lesen kann."
   },
   "limits": {
     "title": "Auf der sicheren Seite",

@@ -140,7 +140,8 @@
     "chooseFolder": "Vyberte složku",
     "removeFolder": "Odebrat {{name}}",
     "foldersError": "Složky se nepodařilo načíst.",
-    "noFolderCandidates": "Váš tým zatím nemá žádné složky s dokumenty."
+    "noFolderCandidates": "Váš tým zatím nemá žádné složky, které si může přečíst každý jeho člen.",
+    "foldersWho": "Vybrat lze jen složky, které si může přečíst celý tým."
   },
   "limits": {
     "title": "Zabezpečení",

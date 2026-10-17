@@ -140,7 +140,8 @@
     "chooseFolder": "Scegli una cartella",
     "removeFolder": "Rimuovi {{name}}",
     "foldersError": "Impossibile caricare le cartelle.",
-    "noFolderCandidates": "Il tuo team non ha ancora cartelle di documenti."
+    "noFolderCandidates": "Il tuo team non ha ancora cartelle che tutti possono leggere.",
+    "foldersWho": "Qui si possono scegliere solo le cartelle che tutto il team può leggere."
   },
   "limits": {
     "title": "Al sicuro",

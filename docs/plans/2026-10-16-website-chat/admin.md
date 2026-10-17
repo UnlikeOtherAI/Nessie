@@ -111,10 +111,13 @@ Rows in one `SettingsGroup`:
   through the existing writer.
 - **Answers from these folders** — the chosen folders as chips with a ×
   each, and **Add folder**, a select of the team's folders the manager
-  can read. Under it, always: "The agent answers only from these folders
-  and hands the chat to your team when the answer isn't there. Nothing
-  else it can do elsewhere reaches a visitor." With no folders: "No
-  folders yet, so the agent hands every chat to your team."
+  can read that are shared with the whole team or organisation and are not
+  restricted. Choosing one is what lets the channel's agent read it for a
+  visitor, and only there. Under it, always: "The agent answers only from
+  these folders and hands the chat to your team when the answer isn't
+  there. Nothing else it can do elsewhere reaches a visitor." and "Only
+  folders your whole team can read can be listed here." With no folders:
+  "No folders yet, so the agent hands every chat to your team."
 
 ### Step 4 — Keep it safe
 

@@ -6,11 +6,19 @@ import { WebsiteChatError } from './errors.js'
  * "Answers from these folders": the knowledge spaces a website chat's agent
  * may read for a visitor. What a manager may pick is the existing spaces list
  * (`listSpaces` under the caller's viewer, which is bounded by the selected
- * team), the endpoint team's shared folders the caller can read — never an
- * agent's own documents home and never the caller's personal space. There is
- * no second permission model: the list is the rule, and a pick outside it is
- * refused (docs/plans/2026-10-16-website-chat/api.md → Admin routes).
+ * team) narrowed to the folders shared with the whole team — `team` or
+ * `organization` visibility — and not restricted: never a project's, a
+ * channel's or a private folder, an agent's own documents home, the caller's
+ * personal space or a restricted folder, which no agent reads. Listing one is
+ * what lets the channel's agent read it on a visitor's wake, and only then;
+ * its content is the team's, so the channel's existing disclosure rule covers
+ * the answers. There is no second permission model: the list is the rule, and
+ * a pick outside it is refused
+ * (docs/plans/2026-10-16-website-chat/api.md → Admin routes).
  */
+
+/** The visibilities whose folders a website chat may answer from. */
+export const WEBSITE_CHAT_FOLDER_VISIBILITIES: ReadonlySet<string> = new Set(['team', 'organization'])
 
 export type WebsiteChatFolderCandidate = { spaceId: string; name: string; visibility: string }
 
@@ -33,7 +41,10 @@ export const listWebsiteChatFolderCandidates = async (
     })
     for (const space of page.data) {
       // Every stored space has a visibility; the provider's record type leaves it optional.
-      if (space.visibility) folders.push({ spaceId: space.id, name: space.name, visibility: space.visibility })
+      if (space.visibility && WEBSITE_CHAT_FOLDER_VISIBILITIES.has(space.visibility)
+        && space.sensitivityTier !== 'restricted') {
+        folders.push({ spaceId: space.id, name: space.name, visibility: space.visibility })
+      }
     }
     if (!page.meta.hasMore || !page.meta.cursor) break
     cursor = page.meta.cursor
@@ -54,7 +65,7 @@ export const admitWebsiteChatAnswerSources = async (
   if (picked.length === 0) return []
   const offered = new Set((await listWebsiteChatFolderCandidates(provider, input)).map((folder) => folder.spaceId))
   if (picked.some((spaceId) => !offered.has(spaceId))) {
-    throw new WebsiteChatError(409, 'FOLDER_NOT_AVAILABLE', 'Choose folders of this team that you can read')
+    throw new WebsiteChatError(409, 'FOLDER_NOT_AVAILABLE', 'Choose folders your whole team can read')
   }
   return picked
 }
