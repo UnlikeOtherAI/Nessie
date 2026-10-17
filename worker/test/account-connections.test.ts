@@ -156,7 +156,10 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       where: { organizationId_userId: { organizationId: organizations[0]!, userId: users[0]! } },
       data: { deactivatedAt: new Date() },
     })
-    await assert.rejects(runAccountConnectionsListTool(context), /current organisation or team access does not allow this action/)
+    await assert.rejects(
+      runAccountConnectionsListTool(context),
+      /current organisation or team access does not allow this action/,
+    )
     const unattended = { ...context, run: { ...context.run, interactive: false } }
     await assert.rejects(runAccountConnectionsListTool(unattended), /live turn/)
   } finally {
