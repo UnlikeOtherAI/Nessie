@@ -62,7 +62,7 @@ export class DeepCrmMcpIdentityError extends Error {
 /** One DeepCRM tool call made for a signed-in person. */
 export type DeepCrmHumanToolCall = {
   /** The person's current UOA session: subject and credential epoch. */
-  identity: { subject: string; tokenVersion: number }
+  identity: { subject: string; tokenVersion: number; assuranceCredentialId?: string }
   /** The UOA organisation and team whose DeepCRM tenant the call acts in. */
   team: { externalOrgId: string; externalTeamId: string }
   /** The DeepCRM origin, e.g. `https://api.deepcrm.live`. */
@@ -128,7 +128,8 @@ export type DeepCrmMcpIdentityService = {
 /** The one person a DeepCRM call acts for, and the UOA proof the run holds for them. */
 export type DeepCrmPerson = {
   userId: string
-  identity: { subject: string; tokenVersion: number; organizationId: string; teamId: string }
+  identity: { subject: string; tokenVersion: number; organizationId: string; teamId: string;
+    assuranceCredentialId?: string }
 }
 
 export type DeepCrmPersonRefusal =
@@ -180,6 +181,7 @@ export const resolveDeepCrmPerson = (
       identity: {
         subject: identity.subject,
         tokenVersion: identity.tokenVersion,
+        assuranceCredentialId: identity.assuranceCredentialId,
         organizationId: identity.organizationId,
         teamId: identity.teamId,
       },
@@ -274,11 +276,12 @@ export const createDeepCrmMcpIdentityService = (input: {
     ].join('\n')
     const cached = delegations.get(key)
     if (cached && cached.expiresAt - DELEGATION_CACHE_SKEW_SECONDS > nowSeconds) return cached
-    const subjectToken = createUoaSubjectAssertion(settings, {
+    const subjectToken = await createUoaSubjectAssertion(settings, {
       organizationId: call.team.externalOrgId,
       subject: call.identity.subject,
       teamId: call.team.externalTeamId,
       tokenVersion: call.identity.tokenVersion,
+      assuranceCredentialId: call.identity.assuranceCredentialId,
     }, `${settings.authBaseUrl}/auth/token`, nowSeconds)
     const exchanged = await exchangeUoaDelegation(settings, fetchImpl, {
       subjectToken,

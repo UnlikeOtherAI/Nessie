@@ -53,7 +53,7 @@ const defaultLoadPage = (
   listOrganisationMembers(
     input.externalOrgId,
     query,
-    withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, rosterDeps),
+    await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, rosterDeps),
   )
 
 /**

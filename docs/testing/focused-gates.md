@@ -265,3 +265,12 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
+
+
+## Enterprise sign-in assurance
+
+`test:enterprise-sso` on `@nessie/runtime` checks confidential assurance custody,
+exact subject/organisation/team/epoch binding, expiry and revocation refusal,
+corrupt ciphertext refusal and signed assertion propagation. Run through Turbo
+with `DATABASE_URL` exported. It does not establish full enterprise activation
+readiness or the identity-authority migration.

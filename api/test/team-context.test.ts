@@ -10,7 +10,7 @@ test('auto-provisions the per-UOA-org Organization and its team', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId })
 
-  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-backend')))
+  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-backend'), "uoa-test-a@x.com"))
 
   assert.ok(ctx)
   // The UOA organisation maps 1:1 to its OWN local Organization â€” never the
@@ -89,7 +89,7 @@ test('auto-provisions the sole UOA team when the chooser omits active', async ()
 
   const ctx = await resolveUoaTeamContext(
     client,
-    identityFor('a@x.com', soleTeam),
+    identityFor('a@x.com', soleTeam, "uoa-test-a@x.com"),
   )
 
   assert.ok(ctx)
@@ -102,8 +102,8 @@ test('two different teams resolve to two different Nessie teams (isolated enviro
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId })
 
-  const backend = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-backend')))
-  const design = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-design')))
+  const backend = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-backend'), "uoa-test-a@x.com"))
+  const design = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-design'), "uoa-test-a@x.com"))
 
   assert.ok(backend && design)
   assert.notEqual(backend!.teamId, design!.teamId)
@@ -115,8 +115,8 @@ test('the same team resolves to the same team for a second user (shared environm
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId })
 
-  const first = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-shared', 'owner')))
-  const second = await resolveUoaTeamContext(client, identityFor('b@x.com', team('ws-shared', 'member')))
+  const first = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-shared', 'owner'), "uoa-test-a@x.com"))
+  const second = await resolveUoaTeamContext(client, identityFor('b@x.com', team('ws-shared', 'member'), "uoa-test-b@x.com"))
 
   assert.ok(first && second)
   assert.equal(first!.teamId, second!.teamId)
@@ -130,7 +130,7 @@ test('rejects an existing team bound to the same team id under another external 
   const { client, state } = makeFake({ organizationId: orgId })
   const first = await resolveUoaTeamContext(
     client,
-    identityFor('owner@x.com', team('ws-shared', 'owner')),
+    identityFor('owner@x.com', team('ws-shared', 'owner'), "uoa-test-owner@x.com"),
   )
   assert.ok(first)
   const boundTeam = state.teams.find((team) => team.id === first.teamId)
@@ -141,7 +141,7 @@ test('rejects an existing team bound to the same team id under another external 
   await assert.rejects(
     resolveUoaTeamContext(
       client,
-      identityFor('attacker@x.com', team('ws-shared')),
+      identityFor('attacker@x.com', team('ws-shared'), "uoa-test-attacker@x.com"),
     ),
     /conflict with an existing team binding/,
   )
@@ -157,7 +157,7 @@ test('no team selection scopes to the shared org, never a UOA org (legacy behavi
   // team claim at all (generic OIDC shape) stays in the legacy shared
   // org's default team â€” it cannot reach into a UOA organization it holds no
   // claim for.
-  const first = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-only')))
+  const first = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-only'), "uoa-test-a@x.com"))
   const again = await resolveUoaTeamContext(client, identityFor('a@x.com', undefined))
 
   assert.ok(first && again)
@@ -181,8 +181,8 @@ test('an existing team maps the UOA team role to the Nessie member role', async 
   const { client, state } = makeFake({ organizationId: orgId })
 
   // Owner materialises the team; a later admin joins with role mapped admin.
-  await resolveUoaTeamContext(client, identityFor('owner@x.com', team('ws-eng', 'owner')))
-  const adminCtx = await resolveUoaTeamContext(client, identityFor('admin@x.com', team('ws-eng', 'admin')))
+  await resolveUoaTeamContext(client, identityFor('owner@x.com', team('ws-eng', 'owner'), "uoa-test-owner@x.com"))
+  const adminCtx = await resolveUoaTeamContext(client, identityFor('admin@x.com', team('ws-eng', 'admin'), "uoa-test-admin@x.com"))
 
   assert.ok(adminCtx)
   const adminMembership = state.teamMembers.find(
@@ -197,7 +197,7 @@ test('team switch materialization uses the authoritative target role and is idem
   const target = { organizationId: 'uoa-org-1', teamId: 'ws-target' }
   await resolveUoaTeamContext(
     client,
-    identityFor('owner@x.com', team(target.teamId, 'owner')),
+    identityFor('owner@x.com', team(target.teamId, 'owner'), "uoa-test-owner@x.com"),
   )
   const source = await resolveUoaTeamContext(
     client,

@@ -24,5 +24,9 @@ API-backed identity and membership refactor and data migration described in
 the UOA plan and [Nessie's identity contract](../brief.md#current-sso-identity-invariant).
 Product-owned project grants must survive that migration.
 
-Implementation and verification are pending. This plan pointer does not claim
-that enterprise sign-in or its prerequisites have shipped.
+The assurance custody implementation is described in
+[the session assurance contract](../standards/uoa-session-assurance.md). Its
+focused gate covers encrypted exact-scope custody and signed assertion transport.
+The full identity migration, credential revocation/admission inventory and
+enterprise activation verification remain pending; this pointer does not claim
+that customer enterprise sign-in is ready.

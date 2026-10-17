@@ -733,10 +733,10 @@ export const registerTeamProvisioningRoutes = (
           slug: body.slug,
           resourceType: 'team',
         },
-        () => createUoaTeamTeam(
+        async () => createUoaTeamTeam(
           team,
           { name: body.name, slug: body.slug },
-          withUoaRosterSubjectAssertion(
+          await withUoaRosterSubjectAssertion(
             team,
             actorContext.actionContext.uoaIdentity,
             rosterDeps,

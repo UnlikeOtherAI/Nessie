@@ -35,6 +35,7 @@ const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie => async
           encryption: encryptionKeyRing,
           uoaSession: {
             configUrl: params.uoaSession.exchange.configUrl,
+            assurance: params.uoaSession.exchange.assurance,
             identity: params.uoaSession.identity,
             refreshToken: params.uoaSession.exchange.refreshToken,
             refreshTokenExpiresAt: new Date(

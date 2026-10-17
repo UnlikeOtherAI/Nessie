@@ -141,7 +141,7 @@ export const registerTeamRoutes = (
       const stored = await updateUoaTeamIdentity(
         team,
         { name: input.name, ...(input.slug === undefined ? {} : { slug: input.slug }) },
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           input.actorContext.actionContext.uoaIdentity,
           rosterDeps,

@@ -23,6 +23,7 @@ export type ExternalAuthIdentity = {
   email: string
   externalSubject?: string
   uoaTokenVersion?: number
+  assuranceCredentialId?: string
   team?: ExternalAuthTeam
 }
 

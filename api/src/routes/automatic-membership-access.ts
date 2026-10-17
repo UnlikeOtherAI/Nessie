@@ -111,7 +111,7 @@ export const canAdministerTeam = async (
     const page = await listTeamMembers(
       team,
       { limit: 1 },
-      withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
+      await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
     )
     return { allowed: page.permissions.addMember === true, team }
   } catch (error) {

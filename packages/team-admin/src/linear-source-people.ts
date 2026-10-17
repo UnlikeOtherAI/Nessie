@@ -32,7 +32,7 @@ export const readLinearSourceTeamUsers = async (
     identity = { organizationId: link.activeOrgId, teamId: link.activeTeamId, subject: link.uoaSub,
       tokenVersion: link.uoaTokenVersion }
   }
-  const deps = withUoaRosterSubjectAssertion(team, identity)
+  const deps = await withUoaRosterSubjectAssertion(team, identity)
   const subjects = new Set<string>()
   const cursors = new Set<string>()
   let cursor: string | undefined

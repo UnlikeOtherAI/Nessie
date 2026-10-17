@@ -28,7 +28,7 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       if (!org.externalOrgId) { result.push({ id: team.id, name: team.name }); continue }
       try {
         const live = await readUoaOrganizationTeam({ externalOrgId: org.externalOrgId,
-          externalTeamId: team.externalTeamId! }, withUoaOrgRosterSubjectAssertion(
+          externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
           org.externalOrgId, actor.actionContext.uoaIdentity, {}))
         result.push({ id: team.id, name: live.name })
       } catch { /* A disabled/deleted/unavailable target cannot be offered for allocation. */ }

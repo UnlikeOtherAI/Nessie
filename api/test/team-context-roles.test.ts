@@ -16,7 +16,7 @@ test('the first materializer still owns a team UOA sent no role for', async () =
     teamRoles: {},
   }
 
-  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', roleless))
+  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', roleless, "uoa-test-a@x.com"))
 
   assert.ok(ctx)
   assert.equal(state.teamMembers.find((m) => m.teamId === ctx!.teamId)?.role, 'owner')
@@ -30,7 +30,7 @@ test('the org_role claim decides the org membership at first login', async () =>
     orgRole: 'admin',
   }
 
-  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', asAdmin))
+  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', asAdmin, "uoa-test-a@x.com"))
 
   assert.ok(ctx)
   assert.equal(ctx!.orgRole, 'admin')
@@ -43,7 +43,7 @@ test('the org_role claim decides the org membership at first login', async () =>
 test('with no org_role claim the FIRST materializer of a brand-new org owns it', async () => {
   const { client, state } = makeFake({})
 
-  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-eng')))
+  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-eng'), "uoa-test-a@x.com"))
 
   assert.ok(ctx)
   // Mirror of the first-materializer team rule: somebody must be able to
@@ -55,8 +55,8 @@ test('with no org_role claim the FIRST materializer of a brand-new org owns it',
 test('with no org_role claim a LATER joiner of an existing org defaults to member', async () => {
   const { client, state } = makeFake({})
 
-  await resolveUoaTeamContext(client, identityFor('first@x.com', team('ws-eng')))
-  const ctx = await resolveUoaTeamContext(client, identityFor('later@x.com', team('ws-eng')))
+  await resolveUoaTeamContext(client, identityFor('first@x.com', team('ws-eng'), "uoa-test-first@x.com"))
+  const ctx = await resolveUoaTeamContext(client, identityFor('later@x.com', team('ws-eng'), "uoa-test-later@x.com"))
 
   assert.ok(ctx)
   assert.equal(ctx!.orgRole, 'member')
@@ -70,7 +70,7 @@ test('a verified org_role claim outranks the first-org-materializer rule', async
     orgRole: 'member',
   }
 
-  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', asMember))
+  const ctx = await resolveUoaTeamContext(client, identityFor('a@x.com', asMember, "uoa-test-a@x.com"))
 
   assert.ok(ctx)
   // First into a brand-new org, but UOA SAID member — the claim is complete.

@@ -78,6 +78,7 @@ type AssertionIdentity = {
   subject: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string
 }
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -123,6 +124,7 @@ const identityFromRequest = async (
     subject: identity.subject,
     teamId: identity.teamId,
     tokenVersion: identity.tokenVersion,
+    assuranceCredentialId: identity.assuranceCredentialId,
   }
 }
 

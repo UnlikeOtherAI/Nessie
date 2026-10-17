@@ -1,3 +1,4 @@
+import { configureUoaAssuranceCustody } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -147,6 +148,7 @@ export const createServerContext = () => {
     )
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
+  configureUoaAssuranceCustody(prisma, encryptionKeyRing)
 
   /**
    * The install's owner-bootstrap token, read from Postgres so every replica
