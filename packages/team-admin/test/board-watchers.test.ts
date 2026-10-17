@@ -10,6 +10,7 @@ import {
   listBoardWatchers,
   setBoardWatchers,
 } from '../src/index.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -34,6 +35,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { displayName: 'Other', email: `watch-other-${suffix}@example.test` },
   })
   const organization = await prisma.organization.create({ data: { name: `watch-${suffix}` } })
+  await createLocalPrincipals(prisma, organization.id, [adder.id, other.id])
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: organization.id, userId: adder.id, role: 'owner' },
