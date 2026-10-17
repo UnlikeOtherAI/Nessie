@@ -32,7 +32,7 @@ import { executorKeys } from '../facades/executors/keys'
 import { knowledgeKeys } from '../facades/knowledge/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { useApiClient } from '../providers/ApiClientProvider'
-import { fetchAgentDocuments, fetchAgentStatus } from '../facades/agents/queries'
+import { fetchAgentDocuments, fetchAgentRecord, fetchAgentStatus } from '../facades/agents/queries'
 import { fetchAgentListing } from '../facades/agent-store/hooks'
 import { fetchApp } from '../facades/apps/hooks'
 import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/hooks'
@@ -158,9 +158,20 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
   {
     // `new` is the creation flow, never an agent id.
     pattern: /^\/admin\/agents\/(?!new$)([^/]+)$/,
-    run: (agentId, context) => {
-      prefetch(context, agentKeys.status(agentId), () =>
-        fetchAgentStatus(context.apiClient, agentId))
+    run: (agentId, context, destination = `/admin/agents/${agentId}`) => {
+      // Every tab first reads the canonical configuration. Only an explicit
+      // ordinary Activity destination needs singleton operations; system
+      // configuration never opens those reads, including during row intent.
+      void context.queryClient.fetchQuery({
+        queryKey: agentKeys.record(agentId),
+        queryFn: () => fetchAgentRecord(context.apiClient, agentId),
+        staleTime: PREWARM_TTL_MS,
+        retry: false,
+      }).then((agent) => {
+        if (agent.systemManaged || new URL(destination, 'https://navigation.invalid')
+          .searchParams.get('tab') !== 'activity') return
+        prefetch(context, agentKeys.status(agentId), () => fetchAgentStatus(context.apiClient, agentId))
+      }).catch(() => undefined)
     },
   },
   {

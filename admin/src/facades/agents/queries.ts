@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   AgentModelOption,
+  AgentRecord,
   AgentDirectoryRecord,
   AgentAvailabilityProjection,
   AgentActivityResponse,
@@ -51,6 +52,10 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
   return { ...query, data }
 }
 
+/** Shared by the owning page and its navigation-intent prewarm. */
+export const fetchAgentRecord = (apiClient: ApiClient, agentId: string): Promise<AgentRecord> =>
+  apiClient.get(`/api/agents/${agentId}`, AgentRecordSchema)
+
 /** Configuration is read only when its existing owning surface is opened. */
 export const useAgentRecord = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
@@ -58,7 +63,7 @@ export const useAgentRecord = (agentId?: string, enabled = true) => {
   const active = useLayerRead(key, Boolean(agentId) && enabled)
   return useQuery({
     queryKey: key,
-    queryFn: () => apiClient.get(`/api/agents/${agentId}`, AgentRecordSchema),
+    queryFn: () => fetchAgentRecord(apiClient, agentId ?? ''),
     enabled: active,
     retry: false,
   })

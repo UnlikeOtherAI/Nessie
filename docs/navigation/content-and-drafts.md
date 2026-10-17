@@ -58,6 +58,12 @@ restore selected reads before the authenticated app mounts.
 
 ### Saved reads and freshness
 
+An agent page prewarms its canonical configuration record under the owning
+facade's record key. Global status is not a configuration dependency: only
+explicit ordinary-agent Activity intent warms it, after the validated record
+confirms that the agent is ordinary. Built-in and Personal Assistant configuration
+never prewarm singleton operational data.
+
 `lib/read-query-cache.ts` persists the explicit product-only allowlist in
 `providers/read-cache-policy.ts`: projects, paged project directory metadata,
 board definitions, favourites, agent menu records, agent-DM navigation bindings
