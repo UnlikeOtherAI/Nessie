@@ -76,6 +76,7 @@ const seed = async (prisma: PrismaClient) => {
   const suffix = randomUUID()
   const owner = await prisma.user.create({ data: { displayName: 'Owner', email: `secret-entry-${suffix}@example.test` } })
   const organization = await prisma.organization.create({ data: { name: `secret-entry-${suffix}` } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: owner.id } })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'owner', userId: owner.id } })
   const project = await prisma.project.create({ data: { name: `project-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })

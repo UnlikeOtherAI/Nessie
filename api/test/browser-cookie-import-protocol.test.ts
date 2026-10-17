@@ -132,6 +132,7 @@ const appWithProtocol = async (harness: ReturnType<typeof protocolHarness>) => {
     authSecret: 'test-auth-secret-for-cookie-import-protocol',
     browserCookieImporter: harness.importer,
     prisma: harness.prisma,
+    browserImportAuthorityPreparer: async (_prisma, input) => input.teamId ? { preparedUoaRead: null } : null,
     privateImportTargetLoader: async () => ({ agentName: 'Private agent', agentOwnerUserId: 'user-1' }),
   } as never)
   await harness.app.ready()

@@ -284,7 +284,10 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
-see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+the dedicated roster-expiry test in that gate proves a delayed prepared-roster
+receipt returns retryable `503`, preserves the current refresh family and
+upstream credential, and permits a subsequent same-cookie rotation. See
+[authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
 Invitation attention keeps stable references in alerts and hydrates current UOA
 labels at read time. Run `test:uoa-invitation-attention` on API through Turbo
@@ -497,7 +500,9 @@ before mounting stubbed product queries. Signed-out refresh returns 401;
 an unhandled refresh route would keep retrying and retire those queries during
 interaction. A held-refresh regression asserts that neither readiness nor
 comment rows appear before retirement finishes, then physically clicks the
-comment menu and persists an edit at both widths. It never substitutes a
+comment menu and persists an edit at both widths. The held request has a
+20-second arrival deadline and is always released and unrouted in `finally`,
+including when readiness assertions fail. It never substitutes a
 synthetic or forced click. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves
 screenshots outside the checkout. This browser suite remains outside CI.
 
@@ -522,3 +527,13 @@ follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
 `--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
 scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
+
+The API `test:finance-browser` gate discovers every `api/test/*browser*.test.ts`
+file, including direct/team sessions, cookie imports, sign-in cards and canvas
+races. Run it through Turbo with `--filter=@nessie/api --concurrency=1` and
+`DATABASE_URL` exported; its existing worker prerequisite remains part of the
+result. Genuine local fixtures seed stable organization principals before
+product browser references and retain their local membership rows.
+The worker login-card and secure-entry database fixtures follow that same
+ordering: stable principal for owned-agent attribution, then genuine local
+organization/team membership for authority. A principal alone grants no access.

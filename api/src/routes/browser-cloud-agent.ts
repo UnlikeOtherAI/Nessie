@@ -3,7 +3,7 @@ import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
-import { loginStatusOf, resetAgentBrowser } from '@nessie/browser-cloud'
+import { hasBrowserCloudTeamAuthority, loginStatusOf, resetAgentBrowser } from '@nessie/browser-cloud'
 import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import { AgentBrowserResponseSchema, BrowserLoginListSchema } from '../contracts/browser-cloud.js'
@@ -42,6 +42,8 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
   }
 
   const browserScope = await browserScopeForAgentPage(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    entitlementDeps: deps.uoaEntitlementDeps,
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
@@ -130,6 +132,8 @@ app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
   const userId = actorContext.actor.actorId
 
   const resetScope = await browserScopeForAgentPage(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    entitlementDeps: deps.uoaEntitlementDeps,
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
@@ -175,7 +179,10 @@ app.get('/api/browser-cloud/my-logins', async (request, reply) => {
   if (!actorContext) return reply
 
   const teamId = actorContext.tenant.teamId
-  if (!teamId) return createApiResponse(BrowserLoginListSchema.parse({ logins: [] }))
+  if (!teamId || !await hasBrowserCloudTeamAuthority(prisma, {
+    organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity, entitlementDeps: deps.uoaEntitlementDeps,
+  })) return createApiResponse(BrowserLoginListSchema.parse({ logins: [] }))
   const logins = await prisma.agentBrowserLogin.findMany({
     where: {
       organizationId: actorContext.tenant.organizationId,

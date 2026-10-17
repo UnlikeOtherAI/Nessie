@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { PreparedLiveTeamPeopleError } from '@nessie/team-admin'
 
 import { UoaRefreshBindingError } from './refresh-token-uoa.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
@@ -159,10 +160,20 @@ export const createUoaRefreshCallbacks = (
         'The UnlikeOtherAI session roster was not prepared before the refresh transaction.',
       )
     }
-    await advanceUoaLocalSessionBindingInTransaction(transaction, {
-      ...input,
-      preparedBindingRoster: input.preparedBindingRoster,
-    })
+    try {
+      await advanceUoaLocalSessionBindingInTransaction(transaction, {
+        ...input,
+        preparedBindingRoster: input.preparedBindingRoster,
+      })
+    } catch (error) {
+      if (error instanceof PreparedLiveTeamPeopleError && error.code === 'expired') {
+        throw new UoaSessionRefreshError(
+          'The team membership check expired before the refresh could commit.',
+          false,
+        )
+      }
+      throw error
+    }
   },
   afterUoaSessionBinding: async (input: {
     nextIdentity: UoaSessionIdentity

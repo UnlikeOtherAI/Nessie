@@ -54,7 +54,11 @@ const prismaFor = (access: AccessState) => ({
   },
   channelMember: { count: async () => 1 },
   cloudBrowserConnection: { count: async () => access.connection },
-  organizationMember: { count: async () => access.membership },
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  organizationMember: { findFirst: async () => access.membership ? { id: 'member' } : null },
+  team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+    project: { organization: { externalOrgId: null } } }) },
+  teamMember: { findUnique: async () => access.membership ? { userId: 'user-1' } : null },
   thread: {
     findFirst: async () => access.thread
       ? {

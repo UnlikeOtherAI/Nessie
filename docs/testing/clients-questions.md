@@ -6,7 +6,7 @@ card. Choose **Draft**, not On request, for ordinary customer intake. Ordinary
 drafts require human Send; there is no unrestricted automatic email role.
 `email_account_clients_access` mirrors this exact named-agent target;
 `clients_ask` is the responder's ordinary shared question tool, enabled by default unless its agent policy disables it. See
-[connected mailboxes](../standards/connected-mailboxes.md#customer-questions-in-a-project-channel).
+[incoming mail](../standards/connected-mailboxes/incoming-mail.md#customer-questions-in-a-project-channel).
 
 Run `DATABASE_URL=… pnpm exec turbo run test:clients-questions --filter=@nessie/api --concurrency=1`
 against an exclusive migrated test database. The fixture uses real Clients

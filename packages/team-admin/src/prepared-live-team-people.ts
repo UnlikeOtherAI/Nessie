@@ -32,7 +32,7 @@ type PreparedPeopleRecord = {
 const preparedPeople = new WeakMap<PreparedLiveTeamPeopleRead, PreparedPeopleRecord>()
 
 export class PreparedLiveTeamPeopleError extends Error {
-  constructor(readonly code: 'target_missing' | 'invalid' | 'binding_changed' | 'identity_changed') {
+  constructor(readonly code: 'target_missing' | 'invalid' | 'expired' | 'binding_changed' | 'identity_changed') {
     super(`Prepared team roster ${code.replaceAll('_', ' ')}.`)
     this.name = 'PreparedLiveTeamPeopleError'
   }
@@ -179,8 +179,9 @@ export const consumePreparedLiveTeamPeople = async (
   const stableInput = snapshotInput(input)
   const prepared = preparedPeople.get(receipt)
   preparedPeople.delete(receipt)
-  if (!prepared || Date.now() - prepared.issuedAt > 1_000
-    || prepared.organizationId !== stableInput.organizationId
+  if (!prepared) throw new PreparedLiveTeamPeopleError('invalid')
+  if (Date.now() - prepared.issuedAt > 1_000) throw new PreparedLiveTeamPeopleError('expired')
+  if (prepared.organizationId !== stableInput.organizationId
     || prepared.teamId !== stableInput.teamId
     || prepared.userId !== stableInput.userId
     || prepared.allowStoredIdentity !== Boolean(stableInput.allowStoredIdentity)
