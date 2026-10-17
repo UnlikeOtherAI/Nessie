@@ -116,6 +116,12 @@ need their own exact-page receipt: successful current-page recovery must not
 release a dormant page. Preserve the actual RED before repair, then repeat the
 same held/refused/empty-success and draft/scroll controls. This is a local UI
 task with normal `^build`, exported `DATABASE_URL` and no CI invocation.
+Run `test:ui:activity-event-coverage-performance --filter=@nessie/admin` in
+another fresh local process. Actual global/thread streams prove that a healthy
+global lane needs no extra inbox read for a local gap. Delivered global
+disclosure/delete events reset covered rich bodies without a covered GET;
+one held reveal read then accepts a fresh empty result. This task also keeps
+normal `^build`, exported database/TZ and no CI invocation.
 `test:ui:paged-read-cancellation-performance --filter=@nessie/admin` is a separate
 local-only fresh UI process with normal `^build`. Its actual loopback HTTP
 controls cover last-reader unmount/filter replacement, a surviving same-key

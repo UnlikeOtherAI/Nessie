@@ -12,6 +12,7 @@
     "test:ui:retained-domain-performance": "node scripts/run-tests.mjs ui test/retained-domain-reads-ui.test.tsx",
     "test:ui:global-gap-performance": "node scripts/run-tests.mjs ui test/global-gap-retained-reads-ui.test.tsx",
     "test:ui:global-gap-activity-performance": "node scripts/run-tests.mjs ui test/global-gap-thread-activity-ui.test.tsx",
+    "test:ui:activity-event-coverage-performance": "node scripts/run-tests.mjs ui test/thread-activity-event-coverage-ui.test.tsx",
     "test:ui:incoming-call-performance": "node scripts/run-tests.mjs ui test/incoming-call-provider-ui.test.tsx",
     "test:incremental-message-reads": "node scripts/run-tests.mjs unit test/thread-message-updates.test.ts test/thread-message-update-races.test.ts test/thread-message-update-previews.test.ts test/thread-message-reconciliation.test.ts test/thread-reaction-updates.test.ts test/thread-message-history.test.ts test/sent-message-cache.test.ts test/query-key-invariants.test.ts",
     "test:pagination-performance": "node scripts/run-tests.mjs unit test/pagination-continuation.test.ts test/comms-saved-replies-import.test.ts test/query-key-invariants.test.ts test/read-cache-policy.test.ts test/navigation-surfaces-total.test.ts",
