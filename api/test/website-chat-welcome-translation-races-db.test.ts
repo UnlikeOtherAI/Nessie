@@ -54,6 +54,11 @@ dbTest('simultaneous replicas share one model call and an expired claim can be r
   while (Date.now() < claimDeadline && await world.prisma.websiteChatWelcomeTranslationClaim.count({
     where: { endpointId: world.endpointId },
   }) === 0) await delay(10)
+  assert.equal(await world.prisma.websiteChatWelcomeTranslationClaim.count({
+    where: { endpointId: world.endpointId },
+  }), 1, 'the first replica owns the shared claim')
+  // This exceeds the former 500 ms wait, which incorrectly exposed source text.
+  await delay(650)
   releaseCall()
   const [firstResponse, replicaResponse] = await Promise.all([first, replica])
   assert.equal(firstResponse.json().appearance.welcome, 'Willkommen!')
