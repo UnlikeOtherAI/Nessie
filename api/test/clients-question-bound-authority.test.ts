@@ -165,8 +165,12 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
     const { cardId } = await f.ask()
     let releaseLock!: () => void
     let acquiredLock!: () => void
+    let rejectAcquired!: (reason?: unknown) => void
     const release = new Promise<void>(resolve => { releaseLock = resolve })
-    const acquired = new Promise<void>(resolve => { acquiredLock = resolve })
+    const acquired = new Promise<void>((resolve, reject) => {
+      acquiredLock = resolve
+      rejectAcquired = reject
+    })
     let heldEndpointLock: HeldEndpointLock | undefined
     const holder = f.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.endpointId}))`
@@ -180,7 +184,10 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
       assert.ok(heldEndpointLock, 'the holder owns the endpoint advisory lock')
       acquiredLock()
       await release
-    }, { timeout: 10_000 })
+    }, { timeout: 10_000 }).catch(error => {
+      rejectAcquired(error)
+      throw error
+    })
     let sharing: Promise<{ statusCode: number }> | undefined
     let earlyResponse: { statusCode: number; body: string } | undefined
     let blocked = false
@@ -213,8 +220,12 @@ databaseTest('bound customer answer refuses an answerer epoch change while waiti
     const { cardId } = await f.ask()
     let releaseLock!: () => void
     let acquiredLock!: () => void
+    let rejectAcquired!: (reason?: unknown) => void
     const release = new Promise<void>(resolve => { releaseLock = resolve })
-    const acquired = new Promise<void>(resolve => { acquiredLock = resolve })
+    const acquired = new Promise<void>((resolve, reject) => {
+      acquiredLock = resolve
+      rejectAcquired = reject
+    })
     let heldEndpointLock: HeldEndpointLock | undefined
     const holder = f.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.endpointId}))`
@@ -231,7 +242,10 @@ databaseTest('bound customer answer refuses an answerer epoch change while waiti
       } }, data: { uoaTokenVersion: { increment: 1 } } })
       acquiredLock()
       await release
-    }, { timeout: 10_000 })
+    }, { timeout: 10_000 }).catch(error => {
+      rejectAcquired(error)
+      throw error
+    })
     let sharing: Promise<{ statusCode: number }> | undefined
     let blocked = false
     try {
