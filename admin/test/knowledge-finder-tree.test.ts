@@ -9,7 +9,9 @@ const readSource = (relativePath: string): string =>
 
 test('List forwards row and background menu gestures to the shared Finder menu owner', () => {
   const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
-  const list = documents.slice(documents.indexOf('<FinderListHost'), documents.indexOf('<FinderColumnsHost'))
+  const start = documents.indexOf('<FinderListHost')
+  assert.ok(start >= 0, 'the list is mounted through its shared host')
+  const list = documents.slice(start, documents.indexOf('/>', start))
   assert.match(list, /rowProps=\{\(page\) => menus\.rowProps\(\{ kind: 'page', page \}\)\}/)
   assert.match(list, /backgroundProps=\{menus\.backgroundProps\(\{ kind: 'folder',/)
   assert.match(list, /parentPageId: levels\.at\(-1\)\?\.parentPageId \?\? null/)
