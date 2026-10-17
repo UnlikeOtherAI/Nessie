@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
@@ -13,7 +14,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const seed = async () => {
+const seed = async (uoaRoster?: UoaRosterDeps) => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const externalOrgId = `uoa-project-${randomUUID()}`
@@ -74,7 +75,7 @@ const seed = async () => {
     },
     resolveMembershipRole: (role?: string) => role ?? 'member',
   } as unknown as RouteDeps
-  registerProjectRoutes(app, routeDeps)
+  registerProjectRoutes(app, routeDeps, { ...(uoaRoster ? { uoaRoster } : {}) })
   await app.ready()
 
   const cleanup = async () => {
@@ -90,8 +91,85 @@ const seed = async () => {
 }
 
 const call = (app: Awaited<ReturnType<typeof seed>>['app'], userId: string,
-  method: 'PATCH' | 'POST' | 'DELETE', url: string, payload?: Record<string, unknown>) =>
+  method: 'GET' | 'PATCH' | 'POST' | 'DELETE', url: string, payload?: Record<string, unknown>) =>
   app.inject({ headers: { 'x-test-user': userId }, method, url, ...(payload ? { payload } : {}) })
+
+dbTest('bound project member profiles use the current team roster and preserve known UOA failures', async () => {
+  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateKeyPem = pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
+  const suffix = randomUUID()
+  const priorEnvironment = {
+    UOA_BASE_URL: process.env.UOA_BASE_URL,
+    UOA_CLIENT_SECRET: process.env.UOA_CLIENT_SECRET,
+    UOA_CONFIG_JWT_KID: process.env.UOA_CONFIG_JWT_KID,
+    UOA_CONFIG_JWT_PRIVATE_KEY_B64: process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64,
+    UOA_CONFIG_URL: process.env.UOA_CONFIG_URL,
+    UOA_DOMAIN: process.env.UOA_DOMAIN,
+    UOA_JWKS_URL: process.env.UOA_JWKS_URL,
+    UOA_REDIRECT_URL: process.env.UOA_REDIRECT_URL,
+  }
+  process.env.UOA_BASE_URL = 'https://uoa.example.test'
+  process.env.UOA_CLIENT_SECRET = 'project-member-test-secret'
+  process.env.UOA_CONFIG_JWT_KID = `project-member-${suffix}`
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(privateKeyPem).toString('base64')
+  process.env.UOA_CONFIG_URL = 'https://nessie.example.test/config'
+  process.env.UOA_DOMAIN = 'nessie.example.test'
+  process.env.UOA_JWKS_URL = 'https://nessie.example.test/.well-known/jwks.json'
+  process.env.UOA_REDIRECT_URL = 'https://app.example.test/auth/uoa/callback'
+  let authority: 'available' | 'refused' | 'unavailable' = 'available'
+  const uoaRoster: UoaRosterDeps = {
+    uoaConfigured: true,
+    resolveHost: async () => ['8.8.8.8'],
+    fetchImpl: async (input) => {
+      if (authority === 'unavailable') throw new Error('UOA is offline')
+      if (authority === 'refused') return Response.json({ code: 'ACCESS_DENIED' }, { status: 403 })
+      const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
+      assert.match(url.pathname, /\/teams\/uoa-team-[^/]+\/members$/)
+      return Response.json({ data: [{
+        subject: `subject-${memberId}`,
+        status: 'ACTIVE',
+        teamRole: 'member',
+        identity: { displayName: 'Current UOA name' },
+      }], meta: { hasMore: false } })
+    },
+  }
+  let context: Awaited<ReturnType<typeof seed>> | undefined
+  try {
+    context = await seed(uoaRoster)
+    const { app, memberId, organizationId, prisma, teamId, targetId } = context
+    const project = await prisma.project.create({ data: {
+      organizationId, teamId, name: `Project members ${suffix}`,
+    } })
+    await prisma.projectMember.createMany({ data: [memberId, targetId].map((userId) => ({
+      projectId: project.id, role: 'viewer', userId,
+    })) })
+
+    const response = await call(app, memberId, 'GET', `/api/projects/${project.id}/members`)
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json().data, [{
+      userId: memberId,
+      displayName: 'Current UOA name',
+      email: null,
+      role: 'viewer',
+    }], 'a product grant is returned only while its stable principal is on this live team')
+
+    authority = 'refused'
+    const refused = await call(app, memberId, 'GET', `/api/projects/${project.id}/members`)
+    assert.equal(refused.statusCode, 403, refused.body)
+    assert.equal(refused.json().error.code, 'SCOPE_ENTITLEMENT_DENIED')
+
+    authority = 'unavailable'
+    const unavailable = await call(app, memberId, 'GET', `/api/projects/${project.id}/members`)
+    assert.equal(unavailable.statusCode, 503, unavailable.body)
+    assert.equal(unavailable.headers['retry-after'], '5')
+  } finally {
+    if (context) await context.cleanup()
+    for (const [key, value] of Object.entries(priorEnvironment)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+})
 
 dbTest('a bound team project member keeps equal rights over a genuine Nessie project', async () => {
   const context = await seed()

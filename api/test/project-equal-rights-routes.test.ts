@@ -205,6 +205,15 @@ dbTest('any project member renames it, manages its members and deletes it', asyn
   await withApp(async (app, prisma) => {
     const projectId = await createProjectWithPeer(app, prisma)
 
+    const members = await call(app, peerUserId, 'GET', `/api/projects/${projectId}/members`)
+    assert.equal(members.statusCode, 200, members.body)
+    assert.deepEqual((members.json() as { data: Array<{
+      userId: string; displayName: string | null; email: string | null
+    }> }).data.map(({ userId, displayName, email }) => ({ userId, displayName, email })), [
+      { userId: creatorUserId, displayName: 'Project rights 0', email: `project-rights-${suite}-0@test.local` },
+      { userId: peerUserId, displayName: 'Project rights 1', email: `project-rights-${suite}-1@test.local` },
+    ])
+
     const renamed = await call(app, peerUserId, 'PATCH', `/api/projects/${projectId}`, {
       name: `Renamed by a viewer ${suite}`,
     })

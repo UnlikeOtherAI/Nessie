@@ -22,8 +22,8 @@ import {
 
 import { ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
 import type { RouteDeps } from './types.js'
-import { sendMemberManagementError } from './member-management-errors.js'
 
 const toProjectRecord = mapProjectRecord
 
@@ -99,7 +99,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       }, query)
     } catch (error) {
-      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      if (sendUoaAuthorityError(reply, error)) return reply
       throw error
     }
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
@@ -132,7 +132,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         },
       )
     } catch (error) {
-      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      if (sendUoaAuthorityError(reply, error)) return reply
       throw error
     }
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
@@ -198,7 +198,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     try {
       livePeople = await currentTeamPeople(prisma, actorContext)
     } catch (error) {
-      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      if (sendUoaAuthorityError(reply, error)) return reply
       throw error
     }
     const liveById = new Map(livePeople.map((person) => [person.userId, person]))

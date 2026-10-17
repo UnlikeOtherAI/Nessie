@@ -49,8 +49,8 @@ export type BootstrapModeResponse = {
 }
 
 export type ProjectMemberRecord = {
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   role: string
   userId: string
 }

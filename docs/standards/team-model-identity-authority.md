@@ -18,31 +18,24 @@ asking UOA possible. The remaining consumer cutover and membership cleanup are
 in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md)
 uses live exact-team proof.
 
-The first identity-read migration slice is deliberately narrower than that
-target. In a UOA-bound organisation, legacy `GET /api/users` now reads the live
-ACTIVE UOA organisation roster through the current actor's subject assertion,
-paginates it to completion, and joins only product-owned fields by
-`User.uoaSub`. Its 30-second in-memory display cache is scoped by organisation,
-actor, active team and credential epoch; it has entry and total-member bounds,
-coalesces same-key misses under a bounded in-flight set, prevents invalidated
-loads from refilling it, never serves expired data after an upstream failure,
-and is never an authorization input. A missing legacy subject binding is a migration error,
-never an email/name join. The unbound organisation retains the local route.
+The people-directory route `GET /api/users` is scoped to the caller's selected
+team. In a UOA-bound organisation it reads that team's live ACTIVE roster with
+the current actor's subject assertion and joins entries only through existing
+`OrganizationPrincipal` references. It never joins by email or name, creates
+missing principals, or falls back to copied `User` profile fields. UOA-owned
+display name, email, and avatar values are ephemeral and may be null; Nessie
+adds only product-owned channel, status, and timestamp data by stable user ID.
+The local install continues to use its own local roster and profile records.
 
-`GET /api/users` is the people directory every addressing doorway is built on
-(DM picker, sidebar, search, mentions, project and watcher pickers), so any
-authenticated member of the organisation may read it; the response, not the
-door, is shaped by role. An owner receives the management record. Everyone
-else receives `toMemberDirectoryView` (`api/src/services/users.ts`): id,
-display name, email, organisation role, avatar sources, active status and
-timestamps, with deactivated people omitted, `deactivatedAt` never sent, and
-`channelIds` narrowed to channels the viewer shares. That view is rebuilt
-field by field so a new owner-record field never reaches members by default,
-and it adds no local profile copy — in a bound organisation it is the same
-live UOA roster read.
-Other renderers and authorization checks still read the mirrors/projections
-named above, so this slice does not complete the authority migration; the
-audited sequence and upstream blockers are recorded in the unification plan.
+`GET /api/people` is the distinct management surface for the organisation's
+roster and each person's team memberships. A request naming `?team=<id>` is
+scoped to that exact team's roster. These two routes serve different decisions:
+the selected-team `/api/users` directory feeds in-team addressing, while
+`/api/people` supports organisation and team membership management. Neither
+route makes a durable copy of UOA identity or membership. Other renderers and
+authorization checks still read the mirrors/projections named above, so this
+does not complete the authority migration; the audited sequence and upstream
+blockers are recorded in the unification plan.
 
 ### The people read model: `GET /api/people`
 

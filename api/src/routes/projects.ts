@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { listLiveTeamPeopleWithNames, type UoaRosterDeps } from '@nessie/team-admin'
 import {
   createProjectForUser,
   deleteProject,
@@ -24,6 +24,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
+import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
 
 const toProjectRecord = mapProjectRecord
 
@@ -56,7 +57,11 @@ const sendTeamProjectedRefusal = (reply: Parameters<typeof sendApiError>[0]): vo
   )
 }
 
-export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerProjectRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  options: { uoaRoster?: UoaRosterDeps } = {},
+): void => {
   const {
     prisma,
     requireActorContext,
@@ -87,7 +92,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       },
       include: {
         members: {
-          include: { user: { select: { id: true, displayName: true, email: true } } },
+          select: { role: true, userId: true },
           orderBy: { createdAt: 'asc' },
         },
       },
@@ -97,12 +102,29 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    return createApiResponse(parseApiResponse(ProjectMemberRecordSchema.array(), project.members.map((m) => ({
-      userId: m.userId,
-      displayName: m.user.displayName,
-      email: m.user.email,
-      role: m.role,
-    }))))
+    let people: Awaited<ReturnType<typeof listLiveTeamPeopleWithNames>>
+    try {
+      people = await listLiveTeamPeopleWithNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+      }, options.uoaRoster)
+    } catch (error) {
+      if (sendUoaAuthorityError(reply, error)) return reply
+      throw error
+    }
+    const livePeople = new Map(people.map((person) => [person.userId, person]))
+    return createApiResponse(parseApiResponse(ProjectMemberRecordSchema.array(), project.members.flatMap((member) => {
+      const person = livePeople.get(member.userId)
+      return person ? [{
+        userId: member.userId,
+        displayName: person.displayName,
+        email: person.email,
+        role: member.role,
+      }] : []
+    })))
   })
 
   // Any member of the organisation may create a project. What has to be earned

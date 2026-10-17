@@ -544,6 +544,13 @@ member of the organisation. The admin manages it in the project's Settings ›
 People, which the header's Members and the Overview's People tile open; that
 refusal is said there in the page's own words.
 
+Reading a project's `ProjectMember` grants does not make the bound member list
+an identity directory: `GET /api/projects/:projectId/members` joins stable user
+IDs to the caller's current selected-team roster and omits grants for people no
+longer in that team. Display name and email come from that live roster and may
+be unavailable. An unbound install continues to use its local team roster and
+profiles; the product-owned project grant itself remains durable in either mode.
+
 ### Deleting a project or a channel
 
 **Every member may delete** — deleting is inside rule 2, like archiving and

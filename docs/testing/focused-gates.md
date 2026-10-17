@@ -147,6 +147,8 @@ selected-team DM recipients, private-agent owner admission, and live author
 hydration for thread reads and activity. It also proves that a project member
 can manage a genuine Nessie project in a bound team while the UOA anchor remains
 read-only without local organization, team or project membership projections.
+The same gate covers bound project-member names from the current selected-team
+roster, refusal/outage mapping, and the unbound local profile path.
 Announcement recipient persistence and first-visit materialization across
 distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
