@@ -134,8 +134,11 @@ strict full-record clients receive ordinary records only. PA shell GET/bootstrap
 omit configuration while the internal voice reader remains complete. These
 controls include real PostgreSQL and actual injected HTTP. Run
 `test:ui:interface-shell-performance --filter=@nessie/admin` through Turbo locally
-for the shared system/ordinary identity rendering control in its own UI process;
-it never runs in CI. The separate
+for shared identity rendering, one global alert subscription with one/two
+summary readers, and ordinary/system selection with delayed directory and team
+retirement. Each file runs in its own fresh UI process; these never run in CI.
+The unit task includes the bounded shell response-listener failure lifecycle.
+The separate
 headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
 they remain outside CI. See [shell read verification](interface-shell-reads.md).
 The local-only `eval:interface-shell-news`, filtered to `@nessie/api`, runs
