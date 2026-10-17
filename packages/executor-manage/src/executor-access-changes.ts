@@ -32,6 +32,8 @@ import {
   type ExecutorLifecycleAction,
 } from './executor-lifecycle.js'
 
+export { requiresFreshExecutorVerification } from './executor-access-change-record.js'
+
 export type ExecutorAccessChange =
   | { kind: 'agent_executor_access'; agentId: string; state: 'allowed' | 'denied' }
   | {
