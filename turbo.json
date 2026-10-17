@@ -255,6 +255,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:website-chat-admin": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:comms-start": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],

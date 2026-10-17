@@ -124,12 +124,14 @@
     "title": "Kdo odpovídá",
     "lead": "Zprávy přistávají ve Schránce Klientů. Odpovědět tam může kdokoli s přístupem.",
     "support": {
-      "name": "Podpora",
+      "name": "Support",
       "providedBy": "Poskytuje Nessie",
       "body": "Vestavěný agent podpory od Nessie. Odpovídá ze složek níže, a když si není jistý, předá konverzaci vašemu týmu.",
       "add": "Nechat Podporu odpovídat automaticky",
       "adding": "Přidává se…",
-      "error": "Podporu se nepodařilo přidat. Zkuste to znovu."
+      "error": "Podporu se nepodařilo přidat. Zkuste to znovu.",
+      "nameConflict": "Váš tým už má agenta jménem Support. Přidejte ho níže, nebo ho nejdřív přejmenujte.",
+      "responderExists": "Tento kanál už odpovídá jiný agent. Nejdřív ho níže odeberte."
     },
     "folders": "Odpovídá z těchto složek",
     "foldersHelp": "Agent odpovídá jen z těchto složek a předá chat vašemu týmu, když v nich odpověď není. Nic jiného, co umí jinde, se k návštěvníkovi nedostane.",
