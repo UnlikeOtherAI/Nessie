@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-import { COMMS_ATTENTION_ALERT_TOPIC, CommsAttentionAlertJobPayloadSchema, RunExecuteJobPayloadSchema,
-  CLIENTS_AGENT_REPLY_CAPS } from '@nessie/schemas'
-import { CommsWebReplyError, sendCommsWebReply, type AgentClientChannel } from '@nessie/team-admin'
+import { COMMS_ATTENTION_ALERT_TOPIC, CommsAttentionAlertJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { writeCommsAttentionAlerts } from '../../src/control/comms-attention-alerts.js'
+import { agentHoldsClientsChannel } from '../../src/run/execute/clients-reply-setup.js'
 import { loadRunContext } from '../../src/run/execute/run-context.js'
-import { roleStillAuthorized } from '../../src/run/pa-tools/clients-tools.js'
-import { websiteChatStopRefusal } from '../../src/run/pa-tools/clients-web-reply.js'
+import { runClientsHandoverTool, runClientsReadTool, runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from '../../src/run/pa-tools/knowledge.js'
 import {
   FOLDER_NOT_ON_THIS_CHANNEL,
@@ -69,6 +67,10 @@ runDatabaseTest('a visitor\'s message wakes the agent, told only the folders tha
     const context = await loadRunContext(prisma, RunExecuteJobPayloadSchema.parse(job.payload))
     assert.deepEqual(context?.websiteChatAnswerSpaceIds, [fixture.spaces.help, fixture.spaces.pricing])
     assert.equal(context?.commsConversationId, visit.conversationId)
+    // The agent's only channel is the website chat, and it still holds the Clients tools the six are drawn from.
+    assert.equal(await agentHoldsClientsChannel(prisma, {
+      organizationId: fixture.organizationId, agentId: fixture.agentId,
+    }), true)
   })
 })
 
@@ -87,6 +89,12 @@ runDatabaseTest('a channel with no live folders leaves the agent only the hand-o
     const job = await fixture.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
     const context = await loadRunContext(fixture.prisma, RunExecuteJobPayloadSchema.parse(job.payload))
     assert.deepEqual(context?.websiteChatAnswerSpaceIds, [], 'a fence that reads no folder, never no fence')
+    // What it can still do: hand the visitor to a person.
+    const handover = await runClientsHandoverTool(fixture.toolContext({ answerSpaceIds: [],
+      conversationId: visit.conversationId }), { reason: 'Nothing in the folders answers this; a person should.' })
+    assert.match(handover.outputPreview, /^Handed to a person\./)
+    assert.equal((await fixture.prisma.commsConversation.findUniqueOrThrow({ where: { id: visit.conversationId },
+      select: { automationPausedReason: true } })).automationPausedReason, 'agent')
   })
 })
 
@@ -170,50 +178,41 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
   await withWebsiteChat(async (fixture) => {
     const { prisma } = fixture
     const visit = await fixture.visitorWrites(VISITOR_TEXT.czech)
-    const context = fixture.toolContext({ answerSpaceIds: [fixture.spaces.help], conversationId: visit.conversationId })
-    const channel = {
-      endpointId: fixture.endpointId, organizationId: fixture.organizationId, teamId: fixture.teamId, provider: 'web',
-      label: 'Harbour Books', status: 'active', mode: 'auto', grantedByUserId: fixture.managerId,
-      roomChannelId: null, monitorUserId: null,
-    } as unknown as AgentClientChannel
-    // The reply `runClientsReplyTool` builds for a token clients_read gave.
-    const reply = async (conversation: typeof visit, body: string) => {
-      const current = await prisma.commsConversation.findUniqueOrThrow({
-        where: { id: conversation.conversationId }, select: { revision: true, sendFenceRevision: true },
-      })
-      return sendCommsWebReply(prisma, {
-        organizationId: fixture.organizationId, conversationId: conversation.conversationId,
-        streamId: conversation.streamId, idempotencyKey: randomUUID(), body,
-        expectedRevision: current.revision, expectedSendFenceRevision: current.sendFenceRevision,
-        inReplyToMessageId: conversation.messageId, author: { kind: 'agent', agentId: fixture.agentId },
-        authorize: () => roleStillAuthorized(context, channel),
-        limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
-          perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay },
-      })
+    const base = fixture.toolContext({ answerSpaceIds: [fixture.spaces.help], conversationId: visit.conversationId })
+    // Each call is its own tool call, as the loop makes it.
+    const call = () => ({ ...base, toolCallId: randomUUID() })
+    const replyToken = async () => {
+      const read = await runClientsReadTool(call(), {})
+      assert.match(read.outputPreview, /on Harbour Books on Website chat\./)
+      assert.match(read.outputPreview, /Reply window: no provider reply deadline\./, 'not Meta\'s 24 hours')
+      const token = /^replyToken: (\S+)$/m.exec(read.outputPreview)?.[1]
+      assert.ok(token, 'clients_read gives a reply token')
+      return token
     }
 
-    const sent = await reply(visit, 'Ano, předplatné lze vrátit do 30 dnů od nákupu.')
-    assert.equal(sent.deliveryState, 'sent')
+    const sent = await runClientsReplyTool(call(), {
+      replyToken: await replyToken(), text: 'Ano, předplatné lze vrátit do 30 dnů od nákupu.',
+    })
+    assert.equal(sent.outputPreview, 'Sent to the customer.')
+    const reply = await prisma.commsMessage.findFirstOrThrow({
+      where: { conversationId: visit.conversationId, kind: 'outbound' },
+      select: { id: true, deliveryState: true, authorAgentId: true },
+    })
+    assert.deepEqual([reply.deliveryState, reply.authorAgentId], ['sent', fixture.agentId])
     // The visitor's own message wrote one event at intake; the reply writes the one the widget hears next.
     const events = await prisma.commsWebsiteChatEvent.findMany({
       where: { conversationId: visit.conversationId }, orderBy: { id: 'asc' },
     })
     assert.deepEqual(events.map((event) => [event.kind, event.messageId]),
-      [['message', visit.messageId], ['message', sent.messageId]])
+      [['message', visit.messageId], ['message', reply.id]])
     const widget = await prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: fixture.endpointId } })
     assert.equal(widget.autoRepliesCount, 1)
 
     // The day's last automatic reply was that one.
     await fixture.setLimits({ autoRepliesPerDay: 1 })
-    const refusal = await reply(visit, 'Ještě něco?').then(() => null, (error: unknown) => error)
-    assert.ok(refusal instanceof CommsWebReplyError)
-    assert.equal(refusal.code, 'WIDGET_DAILY_LIMIT_REACHED')
-    const sentence = await websiteChatStopRefusal(context, {
-      code: refusal.code, conversationId: visit.conversationId, endpointId: fixture.endpointId, customersWake: true,
-    })
-    assert.equal(sentence, 'This website chat has used all of today\'s automatic replies, so nothing was sent. '
-      + 'A person has been told. Do not reply.')
-    assert.doesNotMatch(sentence ?? '', /WIDGET_DAILY_LIMIT_REACHED/, 'no code reaches the model\'s words')
+    await assert.rejects(runClientsReplyTool(call(), { replyToken: await replyToken(), text: 'Ještě něco?' }),
+      (error: unknown) => error instanceof Error && error.message === 'This website chat has used all of today\'s '
+        + 'automatic replies, so nothing was sent. A person has been told. Do not reply.')
     assert.equal(await pausedReason(fixture, visit.conversationId), 'limit')
 
     // A second visitor the same day is stopped at the wake: paused, and nobody is told twice.
@@ -230,5 +229,23 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
       kind: 'clients_attention' } }), 1)
     assert.equal(await prisma.commsWebsiteChatEvent.count({ where: { conversationId: visit.conversationId } }), 2,
       'a refused reply writes no event')
+  })
+})
+
+runDatabaseTest('a paused widget\'s refusal reaches the model as words, and a person-asked run pauses nothing', async () => {
+  await withWebsiteChat(async (fixture) => {
+    const visit = await fixture.visitorWrites(VISITOR_TEXT.slang)
+    const context = fixture.toolContext({ answerSpaceIds: [], conversationId: visit.conversationId })
+    const read = await runClientsReadTool({ ...context, toolCallId: randomUUID() }, {})
+    const replyToken = /^replyToken: (\S+)$/m.exec(read.outputPreview)?.[1]
+    assert.ok(replyToken)
+    await fixture.setLimits({ autoRepliesPaused: true })
+    const asked = { ...context, toolCallId: randomUUID(),
+      actorContext: { ...context.actorContext, actionContext: { requestId: randomUUID() } } }
+    await assert.rejects(runClientsReplyTool(asked, { replyToken, text: 'Hned to zjistím.' }),
+      (error: unknown) => error instanceof Error
+        && error.message === 'Automatic replies on this website chat are paused, so nothing was sent.')
+    assert.equal(await pausedReason(fixture, visit.conversationId), null, 'only a customer\'s wake pauses')
+    assert.equal((await widgetAlertJobs(fixture)).length, 0)
   })
 })
