@@ -334,6 +334,17 @@ Focused additions are the render-free `interface-shell-response.test.ts` and
 local-only `shell-alert-events-ui.test.tsx` / `system-agent-doorway-ui.test.tsx`.
 The latter tests the actual selection hook and React Router; it does not replace
 the full-form browser reload or canonical HTTP authority controls. These new
-controls and the repaired rendered matrix still require normal execution after
-the reserved compiler lane is released. No passing runtime claim follows from
-this source checkpoint; all original failed evidence remains intact.
+controls ran normally at current-main integration `42b32554ec`: all 47 shell
+units and the three fresh UI processes passed, with normal admin lint/types.
+The repaired full rendered matrix still awaits the new frozen dev server and
+personal review; all original failed evidence remains intact.
+
+Current-main architecture validation separately retained its actual 94/95 admin
+unit failure and 7/7 API pass against DB08 after normal 619→620 migration and
+schema validation. Its failing Back source assertion counted four inline
+columns, while the template and installation had moved into named owners. The
+corrected assertion retains all four: two inline details and exactly one Back
+forwarder in each extracted column, plus the page's exact callbacks and existing
+cold failed-run/list controls. This test-only repair changes no navigation.
+Its normal rerun and actual phone/desktop workflow Back proof remain required;
+source ownership assertions do not replace rendered behavior.
