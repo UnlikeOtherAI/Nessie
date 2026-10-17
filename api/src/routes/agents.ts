@@ -28,6 +28,6 @@ export const registerAgentRoutes = (
   registerAgentConfigurationRoutes(app, deps, coreKnowledge, ownerRosterDeps)
   registerAgentAppearanceRoutes(app, deps, ownerRosterDeps)
   registerAgentBindingsRoutes(app, deps, ownerRosterDeps)
-  registerAgentCloneRoutes(app, deps, coreKnowledge)
+  registerAgentCloneRoutes(app, deps, coreKnowledge, ownerRosterDeps)
   registerAgentActivityRoutes(app, deps)
 }

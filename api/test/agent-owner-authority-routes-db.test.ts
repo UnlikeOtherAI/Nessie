@@ -148,6 +148,7 @@ dbTest('PUT agent owner uses the actor live identity and exact-team roster at th
       ownerUserId: previousOwnerUserId,
       visibility: 'team',
     } })
+    assert.equal(await prisma.agent.count({ where: { id: agentId, organizationId } }), 1)
 
     registerAgentConfigurationRoutes(app, routeDeps, coreKnowledge, rosterDeps)
 

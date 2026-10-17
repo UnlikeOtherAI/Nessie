@@ -229,6 +229,7 @@ export const registerAgentConfigurationRoutes = (
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },

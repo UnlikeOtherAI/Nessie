@@ -236,6 +236,7 @@ export const registerAgentCreationRoutes = (
 
 export const registerAgentCloneRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
