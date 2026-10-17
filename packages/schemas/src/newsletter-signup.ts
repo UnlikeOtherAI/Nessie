@@ -418,6 +418,24 @@ export const NewsletterSignupConfirmationJobSchema = z.object({
 }).strict()
 export type NewsletterSignupConfirmationJob = z.infer<typeof NewsletterSignupConfirmationJobSchema>
 
+/** One member's selected-team alerts for newly confirmed and added subscribers. */
+export const NewsletterSubscriberAlertPreferenceSchema = z.object({
+  agentId: z.string().uuid().nullable(),
+  channel: z.enum(['off', 'notification', 'email']),
+  cadence: z.enum(['immediate', 'daily', 'weekly']),
+  timezone: z.string().min(1).max(100).refine((value) => {
+    try { new Intl.DateTimeFormat('en', { timeZone: value }); return true } catch { return false }
+  }, 'Use an IANA time zone'),
+}).strict()
+export type NewsletterSubscriberAlertPreference = z.infer<typeof NewsletterSubscriberAlertPreferenceSchema>
+export const NewsletterSubscriberAlertPreferenceUpdateSchema = NewsletterSubscriberAlertPreferenceSchema
+
+export const NewsletterSubscriberAlertAgentsResponseSchema = z.object({
+  agents: z.array(z.object({
+    id: z.string().uuid(), name: z.string().min(1), visibility: z.enum(['private', 'team']),
+  }).strict()),
+}).strict()
+
 /**
  * The worker job that writes a person's marketing consent into the team's
  * CRM on the person's own act (a signup, its confirmation, an unsubscribe, a

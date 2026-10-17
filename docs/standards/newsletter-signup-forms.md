@@ -5,6 +5,46 @@ from the team's own website, an app or a hosted link. This standard is the
 signup chapter of [the newsletter standard](newsletter.md), which owns
 campaigns, sending, the people and who may do what.
 
+## New subscriber alerts
+
+The member-facing home is **Clients › Newsletter › Settings › New subscriber
+alerts**. A member chooses alerts for themselves in the selected team: off
+(default), a Nessie agent message, or email; and each new subscriber,
+daily digest, or weekly digest. Agent messages come from the member's own
+Personal Assistant by default, or from a selected agent they may use in that
+team. The setting stores only the member's stable
+local product reference and selected IANA timezone. In a UOA-bound team,
+delivery rechecks current UOA entitlement and membership and reads the
+recipient's current email from UOA's live team roster by stable subject;
+Nessie's local profile mirror is never an email authority.
+
+A subscriber event exists only when confirmed consent has produced a **new**
+contact-list membership. A replay or a person already on the list creates no
+event. A contact form's marketing confirmation also counts when its submission
+created a new list membership; its pending marketing state does not. The
+source set is these two website forms: a manual import or CRM list edit has no
+form-confirmation proof here and does not make a subscriber alert. The
+event and its source row are committed together. A worker turns the event
+into unique per-member delivery receipts; digest cursors and their receipts
+move together. A changed preference starts a new window so old pending
+events cannot be delivered under the new choice.
+
+Agent messages are due after **midnight on the next weekday in that member's
+saved timezone**. Before 07:00, the member's fresh foreground activity and
+heartbeat cause the message to appear without an overnight push; if they stay
+offline, the message is persisted at 07:00 and remains available whenever
+they next open Nessie. Friday and weekend subscribers appear on Monday;
+Monday's daily digest covers Friday through Sunday. A worker recovering after
+07:00 catches up on that weekday. Email messages
+are spread over five-minute slots from **01:00 to before 04:00** in the same
+timezone. A delayed or retried worker checks that local window immediately
+before SMTP and defers to the next one outside it. Daily digests run each day;
+weekly digests run on Monday. A digest with zero new subscribers creates no
+alert. Both channels use bounded worker batches. Distinct source and window
+keys prevent replay duplicates, and an ambiguous SMTP outcome is recorded as
+unknown rather than sent twice. The default timezone until a member saves
+their browser's IANA zone is Europe/London.
+
 ## The forms
 
 Clients › Newsletter › Signup forms lets people put themselves on one of the
