@@ -61,6 +61,11 @@ export function Pricing() {
             </div>
           </article>
         </div>
+        <p>
+          Need an agent inside your web product? <Link className="n-text-link" to="/site-agents">
+            See Site Agent Toolbox <FontAwesomeIcon icon={faArrowRight} />
+          </Link>
+        </p>
       </div>
     </section>
   )

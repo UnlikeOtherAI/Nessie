@@ -191,6 +191,7 @@
         "automationsDescription": "Gérez les horaires, les déclencheurs, les tâches par lots et les workflows."
       },
       "items": {
+        "siteAgents": "Agents de site",
         "agents": "Agents",
         "apps": "Applications",
         "agentStore": "Boutique d’agents",
