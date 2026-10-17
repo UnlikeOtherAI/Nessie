@@ -88,8 +88,12 @@ export const deliverScheduledMessage = async (
 export const publishScheduledMessage = async (
   prisma: PrismaClient, publisher: MessageEnvelopePublisher, messageId: string,
 ): Promise<void> => {
+  const key = `scheduled-message:${messageId}`
+  // A queue acknowledgement may be lost after the replay event committed.
+  // Do not rebuild its immutable payload from a message somebody since edited.
+  if (await prisma.realtimeEvent.findUnique({ where: { idempotencyKey: key }, select: { id: true } })) return
   const message = await prisma.message.findUnique({ where: { id: messageId },
-    select: { id: true, content: true, role: true, agentId: true, threadId: true, deletedAt: true,
+    select: { id: true, content: true, role: true, agentId: true, threadId: true, deletedAt: true, createdAt: true,
       basisScopes: { select: { scopeId: true }, take: 1 },
       thread: { select: { channelId: true, channel: { select: { deletedAt: true } } } } },
   })
@@ -98,5 +102,5 @@ export const publishScheduledMessage = async (
     channelId: message.thread.channelId, threadId: message.threadId,
     message: { id: message.id, content: message.content, role: message.role, agentId: message.agentId,
       restricted: message.basisScopes.length > 0 },
-  }, { idempotencyKey: `scheduled-message:${message.id}` })
+  }, { idempotencyKey: key, timestamp: message.createdAt.toISOString() })
 }

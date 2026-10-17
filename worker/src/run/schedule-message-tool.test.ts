@@ -66,7 +66,9 @@ test('every agent holds scheduling despite a disabled registry or ordinary per-a
 test('untrusted customer runs and person-less runs cannot arm saved messages', async () => {
   assert.equal(clientsReplyRunHolds('schedule_message'), false)
   assert.equal(websiteChatRunHolds('schedule_message'), false)
-  assert.ok(ticketWorkToolRefusal('schedule_message', { actionContext: { purpose: TICKET_WORK_PURPOSE } }))
+  assert.ok(ticketWorkToolRefusal('schedule_message', {
+    actionContext: { requestId: 'scheduling-test', purpose: TICKET_WORK_PURPOSE },
+  }))
   const context = makeContext(makeFakePrisma())
   context.actorContext.actor = { ...context.actorContext.actor, actorType: 'agent' }
   await assert.rejects(runScheduleMessageTool(context, { content: 'spam',
