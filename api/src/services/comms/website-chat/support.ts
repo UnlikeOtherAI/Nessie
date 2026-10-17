@@ -98,7 +98,8 @@ const resolveSupportAgent = (
     agent = reusable
   } else {
     const existingSupport = await tx.agent.findFirst({ where: {
-      organizationId, teamId: endpoint.teamId, name: SUPPORT_AGENT_NAME, deletedAt: null,
+      organizationId, teamId: endpoint.teamId,
+      name: { equals: SUPPORT_AGENT_NAME, mode: 'insensitive' }, deletedAt: null,
     }, select: { id: true } })
     const name = existingSupport ? WEBSITE_SUPPORT_AGENT_NAME : SUPPORT_AGENT_NAME
     try {
