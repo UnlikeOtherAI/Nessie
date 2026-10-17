@@ -48,7 +48,8 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
     }), { status: revoked ? 403 : 200 })
   }) as PinnedFetch }
   const prisma = {
-    user: { findUnique: async () => ({ id, tokenVersion: 0, email: 'reader@example.test', displayName: 'Reader', superAdmin: false }) },
+    user: { findUnique: async () => ({ id, uoaSub: identity.subject, tokenVersion: 0,
+      email: 'reader@example.test', displayName: 'Reader', superAdmin: false }) },
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }), findMany: async () => [] },
     projectMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },

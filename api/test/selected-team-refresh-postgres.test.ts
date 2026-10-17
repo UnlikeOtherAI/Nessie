@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
-import { createTeamEnvironmentInTransaction } from '@nessie/team-admin'
+import { createTeamEnvironmentInTransaction, type UoaRosterDeps } from '@nessie/team-admin'
 import { completeConsumedAuthSession } from '../src/routes/auth-session-completion.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { createSessionIssuers } from '../src/services/session-issuers.js'
@@ -13,12 +13,14 @@ import { consumeRefreshToken, hashRefreshToken, issueRefreshToken } from '../src
 import { rememberUoaTeamDirectory } from '../src/services/uoa-directory-cache.js'
 import type { UoaRequestAuthorization } from '../src/services/uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
+import { withUoaRosterEnvironment } from './support/uoa-session-context-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const secret = 'selected-context-rotation-fixture'
 
 for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
-  dbTest(`a persisted UOA rotation with refused remembered B and ${outcome} source A`, async (t) => {
+  dbTest(`a persisted UOA rotation with refused remembered B and ${outcome} source A`, async (t) =>
+    withUoaRosterEnvironment(async () => {
     const prisma = new PrismaClient()
     t.after(() => prisma.$disconnect())
     const suffix = randomUUID()
@@ -94,6 +96,13 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
       pendingInvites: undefined,
     })
     const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
+    const rosterDeps: UoaRosterDeps = {
+      fetchImpl: async () => Response.json({ data: [{ subject: suffix, status: 'ACTIVE',
+        orgRole: 'member', teamRole: 'member', identity: { displayName: 'Current member' } }],
+      meta: { hasMore: false } }),
+      resolveHost: async () => ['8.8.8.8'],
+      uoaConfigured: true,
+    }
     const issuers = createSessionIssuers({ authSecret: secret, defaultProviderType: 'local-bootstrap',
       prisma, tokenTtlSeconds: 3600, authorizeUoaRequest: authorize })
     const app = Fastify()
@@ -102,20 +111,20 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
     registerApiErrorHandler(app)
     app.post('/api/auth/refresh', async (_request, reply) => completeConsumedAuthSession(
       { prisma, config, ...issuers }, reply, { consumed, presentedRawToken: issued.rawToken,
-        authorizeUoaRequest: authorize },
+        authorizeUoaRequest: authorize, uoaRosterDeps: rosterDeps },
     ))
     const response = await app.inject({ method: 'POST', url: '/api/auth/refresh' })
+    assert.equal(response.statusCode,
+      outcome === 'allowed' ? 200 : outcome === 'unavailable' ? 503 : 401, response.body)
     const remembered = await prisma.authSession.findUniqueOrThrow({ where: { id: sid } })
     assert.equal(remembered.organizationWideTeamId, null, 'only the refused B selection is forgotten')
     const live = await prisma.refreshToken.findUniqueOrThrow({
       where: { tokenHash: hashRefreshToken(consumed.rawToken) },
     })
     if (outcome === 'allowed') {
-      assert.equal(response.statusCode, 200, response.body)
       assert.equal(response.json().data.me.context.teamId, a.teamId)
       assert.equal(response.json().data.me.context.projectId, a.projectId)
     } else {
-      assert.equal(response.statusCode, outcome === 'unavailable' ? 503 : 401, response.body)
       assert.equal(response.json().error.code,
         outcome === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED')
       assert.equal(response.json().data, undefined, 'no partial B or A Me payload on failure')
@@ -126,5 +135,5 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
       const credential = await prisma.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: consumed.familyId } })
       assert.equal(credential.refreshTokenHash, hashRefreshToken(`successor-${suffix}`))
     } else assert.ok(live.revokedAt, 'definitive source refusal retains the existing family retirement policy')
-  })
+  }))
 }

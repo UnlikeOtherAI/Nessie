@@ -343,6 +343,9 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const subject = `sub-${randomUUID()}`
   // Bound principals retain only the stable provider subject, not a copied profile.
   const person = await prisma.user.create({ data: { uoaSub: subject } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: person.id, uoaSub: subject,
+  } })
   const own = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: `uoa-team-${randomUUID()}`,
@@ -404,7 +407,7 @@ dbTest('organization-wide metadata does not replace UOA membership in the exact 
 
     await assert.rejects(
       prisma.teamMember.create({ data: { teamId: fixture.other.teamId, userId: fixture.person.id } }),
-      /UOA team membership is owned by UOA/i,
+      /bound team membership is owned by UOA/i,
       'bound team membership cannot be copied into TeamMember',
     )
     await assert.rejects(
