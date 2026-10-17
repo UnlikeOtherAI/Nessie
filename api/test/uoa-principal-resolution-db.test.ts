@@ -30,7 +30,7 @@ dbTest('UOA subject resolution uses only an organization-scoped stable principal
       ],
     })
     await prisma.user.create({
-      data: { id: userId, displayName: null, email: null, uoaSub: null },
+      data: { id: userId, displayName: null, email: null, uoaSub: subject },
     })
     await prisma.organizationPrincipal.create({
       data: { organizationId: otherOrganizationId, userId, uoaSub: subject },

@@ -279,7 +279,7 @@ dbTest('private agent transfer is refused before its owner-only home can break',
         () => updateAgentRecord(
           prisma,
           privateAgent.id,
-          { organizationId: orgId, userId: ownerUserId },
+          { organizationId: orgId, teamId, userId: ownerUserId },
           { organizationId: orgId, ownerUserId: nextOwnerUserId },
         ),
         (error: unknown) =>
