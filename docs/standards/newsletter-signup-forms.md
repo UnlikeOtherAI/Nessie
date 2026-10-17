@@ -5,6 +5,71 @@ from the team's own website, an app or a hosted link. This standard is the
 signup chapter of [the newsletter standard](newsletter.md), which owns
 campaigns, sending, the people and who may do what.
 
+## New subscriber alerts
+
+The member-facing home is **Clients › Newsletter › Settings › New subscriber
+alerts**. A member chooses alerts for themselves in the selected team: off
+(default), a Nessie agent message, or email; and each new subscriber,
+daily digest, or weekly digest. Agent messages come from the member's own
+Personal Assistant by default, or from a selected agent they may use in that
+team. The setting stores only the member's stable
+local product reference and selected IANA timezone. In a UOA-bound team,
+delivery rechecks current UOA entitlement and membership and reads the
+recipient's current email from UOA's live team roster by stable subject;
+Nessie's local profile mirror is never an email authority.
+
+A subscriber event exists only when confirmed consent has produced a **new**
+contact-list membership. A replay or a person already on the list creates no
+event. A contact form's marketing confirmation also counts when its submission
+created a new list membership; its pending marketing state does not. The
+source set is these two website forms: a manual import or CRM list edit has no
+form-confirmation proof here and does not make a subscriber alert. The
+event and its source row are committed together. A worker turns the event
+into unique per-member delivery receipts; digest cursors and their receipts
+move together. A changed preference starts a new window so old pending
+events cannot be delivered under the new choice.
+
+At delivery, the worker resolves the member's private Personal Assistant home
+or the selected eligible agent's private DM in that team. It rechecks both
+membership and agent access at that moment, then passes the receipt's stable ID,
+a deterministic subscriber summary, recipient-only user basis and a quiet or
+normal push mode to `persistScheduledAgentMessage`. That helper commits the
+assistant Message and its durable realtime/push outbox with the receipt, so a
+replica or retry cannot create another conversation message. The member can
+open the same conversation and reply to the Personal Assistant or chosen agent.
+The summary is fixed English copy; delivering it does not start a model run.
+
+Agent messages are due after **midnight on the next weekday in that member's
+saved timezone**. Before 07:00, the member's fresh foreground activity and
+heartbeat cause the message to appear without an overnight push; if they stay
+offline, the message is due at 07:00 and remains available whenever
+they next open Nessie. Friday and weekend subscribers appear on Monday;
+an immediate subscriber who joins between weekday midnight and 07:00 is due
+at that signup's own time, so an active member can receive it that morning.
+Monday's daily digest covers Friday through Sunday. A worker recovering after
+07:01 local defers any undelivered message to the next weekday window rather
+than first posting it during the day. A separate 15-second notification sweep
+targets the 07:00 local minute; campaign work and SMTP batches have independent
+guards, so they cannot hold that sweep. An outage or delayed notification sweep
+across that minute misses that day's target. If a selected agent becomes
+unavailable, its undelivered receipts are skipped and Settings reports that
+the member must choose another
+agent or return to their Personal Assistant. Email messages
+are spread over five-minute slots from **01:00 to before 04:00** in the same
+timezone. A delayed or retried worker checks that local window immediately
+before SMTP and defers to the next one outside it. Daily digests run each day;
+weekly digests run on Monday. A digest with zero new subscribers creates no
+alert. The source form's active team mailbox sends the alert; if that mailbox
+is missing or disconnected, another active mailbox in the same team is chosen
+by stable ID. With no active team mailbox, the receipt waits for the next
+email window and Settings shows an unavailable-email warning until a mailbox
+recovers. That warning checks for an active same-team mailbox with a stored
+credential; it does not claim the remote SMTP server is reachable. Both
+channels use bounded worker batches. Distinct source and window
+keys prevent replay duplicates, and an ambiguous SMTP outcome is recorded as
+unknown rather than sent twice. The default timezone until a member saves
+their browser's IANA zone is Europe/London.
+
 ## The forms
 
 Clients › Newsletter › Signup forms lets people put themselves on one of the

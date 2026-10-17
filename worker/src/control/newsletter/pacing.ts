@@ -90,6 +90,12 @@ export const NEWSLETTER_STALLED_AFTER_MS = 10 * 60_000
 /** How often each worker looks for scheduled campaigns that are due and for stalled ones. */
 export const NEWSLETTER_SWEEP_INTERVAL_MS = 60_000
 
+/** A separate, short notification sweep can hit the 07:00 local delivery minute. */
+export const NEWSLETTER_SUBSCRIBER_NOTIFICATION_SWEEP_INTERVAL_MS = 15_000
+
+/** Email batches have their own guard so SMTP cannot hold up notifications. */
+export const NEWSLETTER_SUBSCRIBER_EMAIL_SWEEP_INTERVAL_MS = 60_000
+
 /**
  * A signup's confirmation email that could not be handed over — a mail
  * server's "not now", a connection that failed, a mailbox that needs a person
