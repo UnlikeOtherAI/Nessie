@@ -119,8 +119,11 @@ Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`
 and obtains a one-purpose UOA management URL through
 `POST /api/organizations/current/sso/management-continuation`. Only UOA's live
 `manage_sso` capability enables that action. The returned URL must use the
-configured UOA origin, exact `/auth/organisation-access` path and a single bounded
-continuation fragment; it carries no person token. Nessie exposes no enablement,
+configured UOA origin and exact `/auth` management-entry query: source config
+URL, `flow=organisation_management`, exact organization ID, random S256 challenge
+and state. It carries no fragment, person token or authority and has no expiry.
+UOA requires fresh independent authentication before minting its browser-bound
+management continuation. Nessie exposes no enablement,
 connection editor or SSO subscription gate.
 
 A UOA tile opens the server-registered Nessie login entry with a bounded opaque
