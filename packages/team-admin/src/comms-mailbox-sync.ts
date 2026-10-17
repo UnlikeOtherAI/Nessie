@@ -1,13 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, pendingCommsAttachments } from '@nessie/schemas'
 import {
   evaluateLocalContactEvidence,
   resolveContactIdentity,
 } from './comms-contact-identity.js'
 import {
-  listConnectedMailThreads,
   readConnectedMailConversation,
   ConnectedMailError,
 } from './connected-mail.js'
@@ -20,7 +19,6 @@ import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 import {
   assertReadAuthorized,
   CommsMailboxReadAuthorizationError,
-  CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
   CommsMailboxSyncInProgressError,
   type MailDeps,
