@@ -39,9 +39,13 @@ databaseTest('the endpoint record: replies while active, agents until removed, a
         canManageAgents: true, canDisconnect: false, canSync: false, health: 'healthy', activatedAt: null,
       })
 
+      // The first allowed config load stamps both in one transaction (the public routes).
       const firstSeenAt = new Date('2026-10-16T09:00:00.000Z')
       await fixture.prisma.commsWebsiteChatWidget.update({ where: { endpointId }, data: { firstSeenAt } })
-      assert.equal((await record()).activatedAt, firstSeenAt.toISOString(), 'installed is what makes it a channel')
+      await fixture.prisma.commsEndpoint.update({ where: { id: endpointId }, data: { senderActivatedAt: firstSeenAt } })
+      const installed = await record()
+      assert.equal(installed.activatedAt, firstSeenAt.toISOString(), 'installed is what makes it a channel')
+      assert.equal(installed.canReply, true)
 
       const sync = await app.inject(send('POST', `/api/comms/endpoints/${endpointId}/sync`, { history: false }))
       assert.deepEqual([sync.statusCode, sync.json().error.code], [409, 'PROVIDER_UNSUPPORTED'])

@@ -9,7 +9,6 @@ export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   smsAllocations: { where: { endedAt: null }, select: { number: {
     select: { status: true, routingReady: true, registrationReady: true },
   } } },
-  websiteChat: { select: { firstSeenAt: true } },
   grants: { where: { userId: viewerUserId } },
 }) satisfies Prisma.CommsEndpointInclude
 
@@ -19,7 +18,6 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
     mailboxConnection: { select: { status: true } }
     metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
     smsAllocations: { select: { number: { select: { status: true; routingReady: true; registrationReady: true } } } }
-    websiteChat: { select: { firstSeenAt: true } }
     grants: true
   }
 }>
@@ -33,8 +31,9 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
  * to call, so it sends while it is active. Only a Meta endpoint can be
  * disconnected here; email, Meta and website chat channels can be given
  * agents. Email lifecycle belongs to its shared mailbox, a website chat's to
- * its own page, and a website chat counts as a Clients channel from the first
- * time its code loads on an allowed website (`activatedAt`).
+ * its own page. A website chat replies from creation, but counts as a Clients
+ * channel only from the first time its code loads on an allowed website, which
+ * is when the public config route stamps `senderActivatedAt` (`activatedAt`).
  */
 export const commsEndpointRecord = (
   endpoint: CommsEndpointRecordRow,
@@ -68,7 +67,7 @@ export const commsEndpointRecord = (
     canManage: manages,
     historyComplete: endpoint.historyCompleteAt !== null,
     historyTruncated: endpoint.historyTruncated,
-    activatedAt: (web ? endpoint.websiteChat?.firstSeenAt : endpoint.senderActivatedAt)?.toISOString() ?? null,
+    activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
     health: web ? 'healthy'
       : endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
         : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
