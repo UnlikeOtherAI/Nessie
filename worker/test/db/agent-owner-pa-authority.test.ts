@@ -217,7 +217,7 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
     )
     assert.equal(await prisma.agent.count({ where: { organizationId } }), 0)
 
-  const wrongTeamId = parseTeamId(randomUUID())
+    const wrongTeamId = parseTeamId(randomUUID())
     const otherTeamContext: BuiltinToolRuntimeContext = {
       ...toolContext,
       actorContext: {

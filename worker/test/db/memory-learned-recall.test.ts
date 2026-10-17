@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import { recallMemories } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { createRememberStandIn } from './remember-fixture.js'
 import { runDatabaseTest } from './support.js'
-import { actorContext, insertRoomThought, insertThought, liveEntitlementsFor, personal, recallDeps, recallIn, roomContext, shared, withSeed } from './memory-learned-fixture.js'
+import { actorContext, insertRoomThought, insertThought, liveEntitlementsFor, personal, recallDeps, recallIn, roomContext, shared, subjectOf, withSeed } from './memory-learned-fixture.js'
 
 runDatabaseTest('a card slot loads for the asker in a shared room; their other entries only where the room may read them', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
