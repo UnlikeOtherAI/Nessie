@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
-import { createApiClient } from '@nessie/client-core'
+import { ApiClientError, createApiClient } from '@nessie/client-core'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
@@ -113,6 +113,12 @@ dbTest('Saved Reply imports use native HTTP completion and body-free inventory b
 
   // Refusal is from the actual selected team's owning detail, after a real list.
   const earlier = { ...source, sourceId: 'new-before-existing', title: 'New reply before conflict' }
+  const selectedTeam404 = (code: string) => (error: unknown) => {
+    assert.ok(error instanceof ApiClientError)
+    assert.equal(error.status, 404)
+    assert.equal(error.code, code)
+    return true
+  }
   const moveBeforeRead = { ...api, get: async <T>(path: string) => {
     if (path.endsWith(first.id)) await prisma.knowledgePage.update({ where: { id: first.id },
       data: { spaceId: spaces[1], projectId: projects[1], teamId: teams[1] } })
@@ -120,7 +126,8 @@ dbTest('Saved Reply imports use native HTTP completion and body-free inventory b
   } }
   requests.length = 0
   try {
-    await assert.rejects(importSavedReplies(moveBeforeRead, spaces[0]!, [earlier, corrected]), /access denied|not found/i)
+    await assert.rejects(importSavedReplies(moveBeforeRead, spaces[0]!, [earlier, corrected]),
+      selectedTeam404('KNOWLEDGE_PAGE_NOT_FOUND'))
     assert.equal(writes().length, 0, 'new source earlier in the batch must not write before an entitled detail succeeds')
   } finally {
     await prisma.knowledgePage.update({ where: { id: first.id },
@@ -134,7 +141,7 @@ dbTest('Saved Reply imports use native HTTP completion and body-free inventory b
   assert.equal((await provider.getPage(organizationId, first.id))?.latestVersion?.body,
     '<p>Local editorial correction.</p>')
   requests.length = 0
-  await assert.rejects(importSavedReplies(api, spaces[1]!, [earlier]), /access denied/i)
+  await assert.rejects(importSavedReplies(api, spaces[1]!, [earlier]), selectedTeam404('KNOWLEDGE_SPACE_NOT_FOUND'))
   assert.equal(writes().length, 0)
   assert.equal(await prisma.knowledgePage.count({ where: { organizationId } }), 3)
   t.diagnostic(JSON.stringify({ proof: 'real-loopback-HTTP/native-provider/PostgreSQL/import-client',
