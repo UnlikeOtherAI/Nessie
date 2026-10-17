@@ -119,7 +119,9 @@ dbTest('public config reads only the configured exact team label and bound human
     const stream = await f.prisma.commsStream.create({ data: { endpointId: f.endpoint.id, externalStreamId: visitorId,
       customerAddress: `web:${visitorId}`, conversations: { create: { conversationId: conversation.id } } } })
     const message = await f.prisma.commsMessage.create({ data: { conversationId: conversation.id, streamId: stream.id,
-      kind: 'outbound', deliveryState: 'sent', body: 'A retained reply', authorUserId: f.userId, occurredAt: new Date() } })
+      kind: 'outbound', deliveryState: 'sent', body: 'A retained reply',
+      authorUserId: f.userId, occurredAt: new Date(),
+    } })
     f.state.paths.length = 0
     const response = await f.publicApp.inject({ url: `${base}/conversations/${conversation.id}`,
       headers: { ...headers, authorization: `Bearer ${token.token}` } })

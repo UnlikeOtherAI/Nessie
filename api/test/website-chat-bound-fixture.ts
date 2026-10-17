@@ -65,7 +65,9 @@ const seed = async () => {
       state.paths.push(path)
       if (state.status !== 200) return new Response('', { status: state.status })
       const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
-      if (assertion) assert.equal(JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()).sub, subject)
+      if (assertion) {
+        assert.equal(JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()).sub, subject)
+      }
       if (path === '/org/me') {
         assert.ok(assertion)
         return Response.json({ org: { org_id: externalOrgId, org_role: 'owner',

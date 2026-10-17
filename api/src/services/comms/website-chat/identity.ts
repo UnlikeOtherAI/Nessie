@@ -6,7 +6,9 @@ import {
 } from '@nessie/runtime'
 import { listLiveTeamPeopleWithNames, readUoaTeamName, type UoaRosterDeps } from '@nessie/team-admin'
 import { websiteChatNotFound } from './errors.js'
-import { prepareWebsiteChatAuthority, assertWebsiteChatEndpointAuthority, type WebsiteChatAuthority } from './authority.js'
+import {
+  prepareWebsiteChatAuthority, assertWebsiteChatEndpointAuthority, type WebsiteChatAuthority,
+} from './authority.js'
 
 export type WebsiteChatIdentityDeps = {
   entitlements?: ResolveLiveEntitlementsDeps

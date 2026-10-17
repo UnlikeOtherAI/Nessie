@@ -25,7 +25,9 @@ import { migrateLegacyAgentCoreDocuments } from '../../agent-core-documents.js'
 import { emitAuditEvent } from '../../audit.js'
 import { WebsiteChatError, websiteChatNotFound, websiteChatRemoved } from './errors.js'
 import { lockWebsiteChatEndpoint } from './widget-record.js'
-import { prepareWebsiteChatAuthority, assertWebsiteChatEndpointAuthority, type WebsiteChatAuthority } from './authority.js'
+import {
+  prepareWebsiteChatAuthority, assertWebsiteChatEndpointAuthority, type WebsiteChatAuthority,
+} from './authority.js'
 
 /*
  * "Let Support answer automatically" (docs/plans/2026-10-16-website-chat/support-agent.md).
