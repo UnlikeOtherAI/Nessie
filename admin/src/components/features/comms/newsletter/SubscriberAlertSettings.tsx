@@ -24,12 +24,14 @@ export const SubscriberAlertSettings = () => {
           const saved = preference.data
           if (!saved) return null
           const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || saved.timezone
+          const save = (change: Partial<Pick<typeof saved, 'agentId' | 'cadence' | 'channel'>>) =>
+            update.mutateAsync({ agentId: saved.agentId, cadence: saved.cadence, channel: saved.channel,
+              timezone: browserTimezone(), ...change })
           return (
             <>
               <SettingsRow title={t('settings.subscriberAlerts.delivery')}>
                 <SavedSelect disabled={update.isPending} label={t('settings.subscriberAlerts.delivery')}
-                  onSave={(channel) => update.mutateAsync({ ...saved,
-                    channel: channel as typeof saved.channel, timezone: browserTimezone() })}
+                  onSave={(channel) => save({ channel: channel as typeof saved.channel })}
                   size="compact" value={saved.channel}>
                   <option value="off">{t('settings.subscriberAlerts.off')}</option>
                   <option value="notification">{t('settings.subscriberAlerts.notification')}</option>
@@ -39,16 +41,21 @@ export const SubscriberAlertSettings = () => {
               {saved.channel === 'off' ? null : (
                 <>
                   {saved.channel === 'notification' ? (
-                    <SettingsRow description={t('settings.subscriberAlerts.agentHelp')}
+                    <SettingsRow description={t(saved.agentUnavailable
+                      ? 'settings.subscriberAlerts.agentUnavailable' : 'settings.subscriberAlerts.agentHelp')}
                       title={t('settings.subscriberAlerts.agent')}>
                       <QueryState errorLabel={t('settings.subscriberAlerts.agentsLoadFailed')}
                         loadingLabel={t('settings.loading')} query={agents}>
                         {() => (
                           <SavedSelect disabled={update.isPending} label={t('settings.subscriberAlerts.agent')}
-                            onSave={(agentId) => update.mutateAsync({ ...saved, agentId: agentId || null,
-                              timezone: browserTimezone() })}
+                            onSave={(agentId) => save({ agentId: agentId || null })}
                             size="compact" value={saved.agentId ?? ''}>
                             <option value="">{t('settings.subscriberAlerts.personalAssistant')}</option>
+                            {saved.agentUnavailable && saved.agentId ? (
+                              <option disabled value={saved.agentId}>
+                                {t('settings.subscriberAlerts.agentUnavailableChoice')}
+                              </option>
+                            ) : null}
                             {(agents.data ?? []).map((agent) => (
                               <option key={agent.id} value={agent.id}>
                                 {agentSelectionLabel(agent.name, agent.visibility)}
@@ -64,8 +71,7 @@ export const SubscriberAlertSettings = () => {
                   { timezone: saved.timezone })}
                     title={t('settings.subscriberAlerts.frequency')}>
                     <SavedSelect disabled={update.isPending} label={t('settings.subscriberAlerts.frequency')}
-                      onSave={(cadence) => update.mutateAsync({ ...saved,
-                        cadence: cadence as typeof saved.cadence, timezone: browserTimezone() })}
+                      onSave={(cadence) => save({ cadence: cadence as typeof saved.cadence })}
                       size="compact" value={saved.cadence}>
                       <option value="immediate">{t(saved.channel === 'email'
                         ? 'settings.subscriberAlerts.immediateEmail' : 'settings.subscriberAlerts.immediate')}</option>

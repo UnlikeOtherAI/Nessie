@@ -435,6 +435,8 @@
       "email": "E-Mail",
       "agent": "Nachricht von",
       "agentHelp": "Standardmäßig sendet Ihr Persönlicher Assistent diese Meldungen. Sie können einen anderen Agenten wählen, mit dem Sie in diesem Team chatten können.",
+      "agentUnavailable": "Der gewählte Agent ist nicht mehr verfügbar. Wählen Sie Ihren Persönlichen Assistenten oder einen anderen Agenten, um wieder Nachrichten zu erhalten.",
+      "agentUnavailableChoice": "Gewählter Agent nicht verfügbar",
       "personalAssistant": "Mein Persönlicher Assistent",
       "agentsLoadFailed": "Verfügbare Agenten konnten nicht geladen werden.",
       "frequency": "Wie oft",

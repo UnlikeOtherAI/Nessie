@@ -467,6 +467,8 @@
       "email": "E-mail",
       "agent": "Zpráva od",
       "agentHelp": "Ve výchozím nastavení posílá novinky váš osobní asistent. Můžete zvolit jiného agenta, se kterým si v tomto týmu můžete psát.",
+      "agentUnavailable": "Zvolený agent už není dostupný. Vyberte osobního asistenta nebo jiného agenta, aby zprávy znovu chodily.",
+      "agentUnavailableChoice": "Zvolený agent není dostupný",
       "personalAssistant": "Můj osobní asistent",
       "agentsLoadFailed": "Dostupné agenty se nepodařilo načíst.",
       "frequency": "Jak často",

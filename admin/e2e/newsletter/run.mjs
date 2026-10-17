@@ -49,6 +49,8 @@ const SCREENS = [
   { headline: 'New subscriber alerts', name: 'subscriber-alerts-off', query: page(`${HOME}?tab=settings`) },
   { headline: 'between 1 and 4 a.m.', name: 'subscriber-alerts-email',
     query: page(`${HOME}?tab=settings`, 'state=subscriber-alerts') },
+  { headline: 'Your chosen agent is no longer available', name: 'subscriber-agent-unavailable',
+    query: page(`${HOME}?tab=settings`, 'state=subscriber-agent-unavailable') },
   { dialog: 'New campaign', name: 'dialog-new-campaign', open: 'New campaign', query: page(HOME) },
   { dialog: 'New campaign', name: 'dialog-new-campaign-designs', open: 'New campaign', query: page(HOME), tab: 'Designs' },
   { dialog: 'Uploads from the email builder', name: 'dialog-pictures-folder', open: 'Change', query: page(`${HOME}?tab=settings`) },
@@ -171,6 +173,11 @@ try {
       await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
       assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
       await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
+      await open(tab, `${HOME}?tab=settings`, 'state=subscriber-agent-unavailable')
+      const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
+      assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')
+      await unavailableAgent.selectOption('')
+      assert.equal(await unavailableAgent.inputValue(), '')
     }
 
     if (flow) {

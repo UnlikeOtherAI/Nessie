@@ -435,6 +435,8 @@
       "email": "Email",
       "agent": "Message from",
       "agentHelp": "Your Personal Assistant sends these updates by default. You can choose another agent you can chat with in this team.",
+      "agentUnavailable": "Your chosen agent is no longer available. Choose your Personal Assistant or another agent to resume messages.",
+      "agentUnavailableChoice": "Chosen agent unavailable",
       "personalAssistant": "My Personal Assistant",
       "agentsLoadFailed": "Available agents could not be loaded.",
       "frequency": "How often",
