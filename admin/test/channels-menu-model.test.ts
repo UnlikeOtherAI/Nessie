@@ -85,6 +85,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     starredUserIds: new Set(),
     t: {
       agents: i18n.getFixedT('en-GB', 'agents'),
+      channels: i18n.getFixedT('en-GB', 'channels'),
       common: i18n.getFixedT('en-GB', 'common'),
       conversations: i18n.getFixedT('en-GB', 'agentConversations'),
       shell: i18n.getFixedT('en-GB', 'shell'),
