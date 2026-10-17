@@ -1,3 +1,4 @@
+import { registerOrganizationSsoRoutes } from './organization-sso.js'
 import { Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -42,6 +43,7 @@ export const registerOrganizationRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  registerOrganizationSsoRoutes(app, deps, rosterDeps)
   const { prisma, requireActorContext, requireUserActor } = deps
 
   /**

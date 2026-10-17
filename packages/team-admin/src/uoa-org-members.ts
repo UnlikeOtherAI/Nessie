@@ -13,6 +13,7 @@ import {
   orgPath,
   requireSettings,
   rosterRequest,
+  toRosterError,
   type UoaRosterDeps,
 } from './uoa-org-request.js'
 import {
@@ -80,7 +81,7 @@ export const withUoaOrgRosterSubjectAssertion = async (
       settings,
       assertionIdentity,
       `${settings.authBaseUrl}/org`,
-    ),
+    ).catch(error => { throw toRosterError(error) }),
   }
 }
 

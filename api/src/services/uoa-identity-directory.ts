@@ -8,7 +8,7 @@ import {
   type UoaRosterListQuery,
   type UoaRosterPage,
 } from './uoa-org-roster.js'
-import { createLiveOrganizationCache, liveCacheKey } from './uoa-live-cache.js'
+import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
 
 const DEFAULT_TTL_MS = 30_000
 const DEFAULT_MAX_ENTRIES = 100

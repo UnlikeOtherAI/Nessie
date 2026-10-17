@@ -16,12 +16,20 @@ export const persistUoaAssurance = async (
   if (!proof || proof.id !== identity.assuranceCredentialId || identity.tokenVersion === null
     || proof.expiresAt.getTime() <= Date.now()) throw new Error('UOA_ASSURANCE_BINDING_INVALID')
   const sealed = encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', proof.reference)
-  await tx.uoaAssuranceCredential.upsert({ where: { id: proof.id }, update: familyId ? { familyId } : {}, create: {
+  await tx.uoaAssuranceCredential.upsert({ where: { id: proof.id }, update: {}, create: {
     id: proof.id, familyId, clientDomain: proof.clientDomain, connectionId: proof.connectionId,
     assuranceId: proof.assuranceId, subject: identity.subject,
     organizationId: identity.organizationId, teamId: identity.teamId, tokenVersion: identity.tokenVersion,
     ciphertext: sealed.ciphertext, iv: sealed.iv, authTag: sealed.authTag, expiresAt: proof.expiresAt,
   } })
+  if (familyId) {
+    const bound = await tx.uoaAssuranceCredential.updateMany({ where: { id: proof.id,
+      subject: identity.subject, organizationId: identity.organizationId, teamId: identity.teamId,
+      tokenVersion: identity.tokenVersion, clientDomain: proof.clientDomain, assuranceId: proof.assuranceId,
+      OR: [{ familyId: null }, { familyId }],
+    }, data: { familyId } })
+    if (bound.count !== 1) throw new Error('UOA_ASSURANCE_FAMILY_CONFLICT')
+  }
 }
 
 /** A verified exchange may be admitted only after its confidential custody commits.

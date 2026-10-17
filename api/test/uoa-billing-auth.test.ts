@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import { configureUoaAssuranceCustody, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
+import { createUoaBillingClient } from '../src/services/uoa-billing-client.js'
 
 import {
   confirmUoaDirectServiceAccess,
@@ -103,5 +106,34 @@ test('credential-bearing UOA billing calls never follow redirects', async () => 
       error instanceof UoaBillingError
       && error.code === 'UOA_BILLING_UPSTREAM_REJECTED',
   )
+  assert.equal(calls, 1)
+})
+
+
+test('billing request preserves captured assurance custody through the client and actor signer', async () => {
+  const encryption = toEncryptionKeyRing('isolated-assurance-billing-test-key')
+  const assuranceCredentialId = randomUUID()
+  const sealed = encryptWithKeyRing(encryption, 'uoa.assurance', 'confidential-billing-proof')
+  let stored = { id: assuranceCredentialId, subject: 'uoa-user', organizationId: 'uoa-org', teamId: 'uoa-team',
+    tokenVersion: 7, clientDomain: 'api.nessie.example', ...sealed,
+    expiresAt: new Date(Date.now() + 60_000), revokedAt: null }
+  configureUoaAssuranceCustody({ uoaAssuranceCredential: { findUnique: async () => stored } } as never, encryption)
+  const actor = { ...actorContext, actionContext: { ...actorContext.actionContext,
+    uoaIdentity: { ...actorContext.actionContext.uoaIdentity, assuranceCredentialId } } }
+  let calls = 0
+  const client = await createUoaBillingClient(prisma() as never, actor as never, { env,
+    fetchImpl: (async (_input, init) => {
+      calls++
+      const assertion = new Headers(init?.headers).get('X-UOA-Actor')!
+      const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+      assert.equal(payload.assurance_ref, 'confidential-billing-proof')
+      assert.equal(payload.assuranceCredentialId, undefined)
+      assert.ok(!String(init?.body).includes('confidential-billing-proof'))
+      return new Response(JSON.stringify({ ok: true }))
+    }) as typeof fetch })
+  await client.requestJson('GET', '/billing/v1/statement')
+  assert.equal(calls, 1)
+  stored = { ...stored, teamId: 'other-team' }
+  await assert.rejects(client.requestJson('GET', '/billing/v1/statement'), /UOA_ASSURANCE_REQUIRED/)
   assert.equal(calls, 1)
 })
