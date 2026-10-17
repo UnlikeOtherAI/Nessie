@@ -31,6 +31,10 @@ live roster with existing product endpoint grants; copied `OrganizationMember`
 and `TeamMember` rows are never a bound eligibility gate. Bound candidates are
 joined by stable `OrganizationPrincipal` references, so an upstream person
 without an existing product principal is not materialized for assignment.
+The Clients Team members overview separately displays the full current UOA
+team roster, including people without a product principal, with `userId: null`;
+they have no product assignment count or assignable action until a stable
+principal exists.
 Message-author, endpoint-grant, and contact-merge labels use the current roster
 of the record's owning team. Historical records keep their stable user IDs
 when a person leaves; the current label becomes null.

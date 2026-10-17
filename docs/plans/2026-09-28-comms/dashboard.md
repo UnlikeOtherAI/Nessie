@@ -399,12 +399,15 @@ follow `query-keys.ts`:
 - **Scope.** Every endpoint resolves `visibleCommsEndpointIds` /
   `visibleCommsTeamIds` for the caller. Scope comes from entitlement, never
   from the session's active team.
-- **Team roster.** The roster is the union of the active members of the visible
-  Clients teams. Bound tenants read names and `uoaSub` from UOA
-  (`listTeamMembers` under the roster subject assertion, as
-  `eligibleCommsAssignees` does) and keep no local copy. Unbound tenants read
-  `TeamMember`. Open counts are grouped by local user id. The client filters
-  by status using `usePresenceLookup` and pages five rows at a time.
+- **Team roster.** The Team members card shows the union of each visible
+  Clients team's current active roster. Bound tenants read the full selected
+  team directory from UOA under the roster subject assertion, including
+  people without a materialized local principal; those rows have `userId: null`
+  and no product-assignment count. Open counts are grouped by stable local user
+  id. Unbound tenants read `TeamMember`. Assignee and responder choices remain
+  limited to existing local principals with the relevant product grants. The
+  client filters by status using `usePresenceLookup` and pages five rows at a
+  time.
 - **Trend.** Opened counts conversations by `createdAt`. Closed counts distinct
   conversations per day with a `state_changed` activity whose `detail.to` is
   `resolved` or `closed_inactivity`. Conversations whose `resolutionOutcome` is

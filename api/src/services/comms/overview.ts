@@ -8,7 +8,7 @@ import {
   type CommsOverviewTeamMember,
 } from '@nessie/schemas'
 
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { listLiveTeamDirectoryWithNames, type UoaRosterDeps } from '@nessie/team-admin'
 import {
   COMMS_INBOX_ORDER,
   commsConversationWhere,
@@ -117,25 +117,26 @@ const loadCommsRoster = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamIds: string[],
+  rosterDeps?: UoaRosterDeps,
 ): Promise<RosterPerson[]> => {
   const teams = await Promise.all([...new Set(teamIds)].map(async (teamId) =>
-    listLiveTeamPeopleWithNames(prisma, {
+    listLiveTeamDirectoryWithNames(prisma, {
       organizationId: actor.tenant.organizationId,
       teamId,
       userId: actor.actor.actorId,
       ...(actor.actionContext.uoaIdentity
         ? { uoaIdentity: actor.actionContext.uoaIdentity }
         : {}),
-    })))
+    }, rosterDeps)))
   const people = new Map<string, RosterPerson>()
   for (const roster of teams) {
     for (const person of roster) {
-      if (!people.has(person.userId)) {
-        people.set(person.userId, {
+      if (!person.userId && !person.uoaSub) continue
+      const key = person.userId ? `user:${person.userId}` : `uoa:${person.uoaSub}`
+      if (!people.has(key)) {
+        people.set(key, {
           userId: person.userId,
-          // This Clients projection is keyed by an existing stable local
-          // principal. It does not expose unmaterialized UOA subjects.
-          uoaSub: null,
+          uoaSub: person.uoaSub,
           label: person.displayName,
         })
       }
@@ -150,10 +151,11 @@ export const loadCommsOverviewTeam = async (
   actor: AuthorizedActionContext,
   scope: CommsConversationScope,
   teamId?: string,
+  rosterDeps?: UoaRosterDeps,
 ): Promise<CommsOverviewTeam> => {
   const teamIds = teamId ? [teamId] : commsScopeTeamIds(scope)
   if (teamIds.length === 0) return { members: [] }
-  const roster = await loadCommsRoster(prisma, actor, teamIds)
+  const roster = await loadCommsRoster(prisma, actor, teamIds, rosterDeps)
   const grouped = await prisma.commsConversation.groupBy({
     by: ['assignedUserId'],
     where: commsConversationWhere(scope, { view: 'assigned', state: 'open', teamId }),

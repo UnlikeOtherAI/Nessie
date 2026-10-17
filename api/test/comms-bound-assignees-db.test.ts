@@ -7,6 +7,7 @@ import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '
 import { UoaRosterUnavailableError, type UoaRosterDeps } from '@nessie/team-admin'
 
 import { eligibleCommsAssignees, eligibleCommsResponders } from '../src/services/comms/access.js'
+import { loadCommsOverviewTeam } from '../src/services/comms/overview.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -50,6 +51,9 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
       const people = [
         { subject: actorSubject, displayName: 'Current UOA name' },
         { subject: `subject-${ungrantedMemberId}`, displayName: 'Unassigned colleague' },
+        ...(responseMode === 'current'
+          ? [{ subject: `not-materialized-${suffix}`, displayName: 'New UOA teammate' }]
+          : []),
         ...(responseMode === 'current'
           ? [{ subject: `subject-${formerMemberId}`, displayName: 'Former grant holder' }]
           : []),
@@ -109,6 +113,19 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
       { id: formerMemberId, displayName: 'Former grant holder' },
     ],
       'the live team roster still intersects with the endpoint grant')
+
+    const overview = await loadCommsOverviewTeam(prisma, actor, {
+      actorUserId: memberId,
+      endpoints: [{ id: endpointId, teamId }],
+      organizationId,
+      teamIds: [teamId],
+    }, teamId, roster)
+    assert.deepEqual(overview.members.find((person) => person.uoaSub === `not-materialized-${suffix}`), {
+      userId: null,
+      uoaSub: `not-materialized-${suffix}`,
+      label: 'New UOA teammate',
+      openAssigned: 0,
+    }, 'the team overview keeps current UOA people who have not yet signed in')
 
     responseMode = 'former-absent'
     assert.deepEqual(await eligibleCommsAssignees(prisma, actor, [teamId], roster), [
