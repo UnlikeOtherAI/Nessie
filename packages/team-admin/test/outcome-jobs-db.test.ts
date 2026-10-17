@@ -36,6 +36,9 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.create({ data: {
     organizationId: organization.id, userId: user.id, role: 'member',
   } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: user.id,
+  } })
   const project = await prisma.project.create({ data: {
     organizationId: organization.id, name: 'Outcome project',
   } })
