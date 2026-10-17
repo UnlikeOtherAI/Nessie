@@ -464,6 +464,13 @@ fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
 ## Selected-team admission and recovery
 
+The local-only `@nessie/admin test:e2e:identity-labels` journey renders project
+members, contact merge notices/history and the Clients assigned queue through
+their actual facade contracts. It preserves rows and actions when a current
+human label is null, distinguishes assigned-without-a-label from unassigned,
+and checks desktop/390px layouts. Set `IDENTITY_LABELS_ARTIFACTS_DIR` outside
+the checkout. Ordinary admin tests remain unit-only.
+
 Cloud-browser local PostgreSQL fixtures create stable `OrganizationPrincipal`
 references before their membership and product records. Their shared seed
 rejects bound organizations; it cannot create copied UOA memberships. Run the

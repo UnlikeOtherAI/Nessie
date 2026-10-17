@@ -123,6 +123,12 @@ reconstruct that policy. A generic `get<T>` annotation is a compile-time claim,
 not runtime validation. Parse untrusted protocol payloads at their owning
 boundary, using the shared schema, rather than coercing them with casts.
 
+Project membership reads parse the shared `ProjectMemberRecordSchema`.
+Nullable current human labels do not remove historical rows, product grants
+or assignments. Member rows use their existing translated unnamed fallback;
+Clients history and assignment labels use the stable short ID when no live
+label is available. An assigned person with a withheld label is still assigned.
+
 Binary uploads, downloads, streams and external protocol handoffs can need a
 different transport. Keep that adapter named and bounded, preserve its abort,
 scope, response validation and failure contracts, and expose it through the

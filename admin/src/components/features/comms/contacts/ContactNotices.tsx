@@ -10,6 +10,7 @@ import {
 } from '../../../../facades/comms-contacts/hooks'
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { Notice } from '../../../primitives/Notice'
+import { shortId } from '../../../shared/ActorName'
 import { standingEndpoint } from './contact-presentation'
 import type { ReviewContact } from './merge-review'
 import { SuggestionRow } from './SuggestionRow'
@@ -114,7 +115,7 @@ export const ContactNotices = ({ contact, merges = true, onReview }: {
             <span className="min-w-0 flex-1">
               {t('merge.undone', {
                 name: undoable.mergedLabel,
-                actor: undoable.actor.label,
+                actor: undoable.actor.label || shortId(undoable.actor.userId),
                 when: formatRelativeTime(undoable.mergedAt, i18n.language),
               })}
             </span>

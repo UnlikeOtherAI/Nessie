@@ -85,7 +85,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   return result?.success ? result.data : undefined
 }
 
-/** The in-memory fingerprint includes live admission; storage gets only its digest. */
+/** Stable scope IDs address storage; sessionEntitlementKey separately fences live admission. */
 export const readCacheScope = (baseUrl: string, me: MeResponse): string => {
   const authority = JSON.stringify([
     baseUrl.replace(/\/$/, ''), me.user.id, me.context.organizationId, me.context.projectId, me.context.teamId,
