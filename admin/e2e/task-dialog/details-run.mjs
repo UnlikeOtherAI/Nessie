@@ -77,9 +77,32 @@ export const runDetailsProofs = async ({ browser, calls, open, routeBytes, settl
       await page.close()
     }
     {
-      const page = await open(context, 'scenario=details')
+      let releaseRefresh
+      let refreshStarted
+      const refreshHeld = new Promise((resolve) => { releaseRefresh = resolve })
+      const refreshReached = new Promise((resolve) => { refreshStarted = resolve })
+      const refreshRoute = '**/api/auth/refresh'
+      await context.route(refreshRoute, async (route) => {
+        refreshStarted()
+        await refreshHeld
+        await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
+      })
+      const created = context.waitForEvent('page')
+      const opening = open(context, 'scenario=details')
+      const page = await created
+      await refreshReached
+      assert.equal(await page.locator('[data-ready="true"]').count(), 0,
+        'the fixture cannot advertise readiness while session retirement is pending')
+      assert.equal(await page.locator('[data-comment-id]').count(), 0,
+        'product queries mount only after session restoration has finished clearing the cache')
+      releaseRefresh()
+      await opening
+      await context.unroute(refreshRoute)
       const dialog = page.getByRole('dialog', { name: 'Task details' })
       await dialog.getByRole('button', { name: 'Comment actions' }).click()
+      await page.getByRole('menuitem', { name: 'Edit', exact: true }).waitFor()
+      await settled(page)
+      await page.screenshot({ path: shot(`64-comment-menu-${width}.png`) })
       await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
       const editor = dialog.getByRole('textbox', { name: 'Edit comment', exact: true })
       assert.equal(await editor.evaluate((node) => node.tagName), 'TEXTAREA')
