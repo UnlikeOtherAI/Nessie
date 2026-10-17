@@ -151,6 +151,8 @@ const walkFirstTime = async (h) => {
       return preview?.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.includes('First screen')
     })
     await preview.getByText(welcome, { exact: true }).waitFor()
+    await preview.getByRole('radio', { name: 'Conversation' }).click()
+    await preview.getByText(welcome, { exact: true }).waitFor({ state: 'visible' })
   } else {
     await headerAction(page, 'Preview')
     const sheet = page.getByRole('dialog', { name: 'Preview' })
@@ -158,9 +160,16 @@ const walkFirstTime = async (h) => {
     await sheetPreview.getByRole('radio', { name: 'First screen' }).click()
     await sheetPreview.getByText(welcome, { exact: true }).waitFor()
     await h.shot('page', 'welcome-preview-phone', { fullPage: false })
+    await sheetPreview.getByRole('radio', { name: 'Conversation' }).click()
+    await sheetPreview.getByText(welcome, { exact: true }).waitFor({ state: 'visible' })
+    await h.shot('page', 'welcome-conversation-preview-phone', { fullPage: false })
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
   }
+  await page.getByRole('button', { name: 'Team AI translation', exact: true }).scrollIntoViewIfNeeded()
+  await page.getByRole('textbox', { name: 'Welcome message' }).evaluate((element) => {
+    element.scrollIntoView({ block: 'center', inline: 'nearest' })
+  })
   await h.shot('page', 'welcome-edited')
   await page.getByRole('button', { name: 'Team AI translation', exact: true }).click()
   await page.getByRole('heading', { name: 'Languages & translation', exact: true }).waitFor()
