@@ -38,9 +38,11 @@ an immediate subscriber who joins between weekday midnight and 07:00 is due
 at that signup's own time, so an active member can receive it that morning.
 Monday's daily digest covers Friday through Sunday. A worker recovering after
 07:01 local defers any undelivered message to the next weekday window rather
-than first posting it during the day. The worker's 60-second sweep targets
-the 07:00 local minute; an outage or delayed sweep across that minute misses
-that day's target. If a selected agent becomes unavailable, its undelivered
+than first posting it during the day. A separate 15-second notification sweep
+targets the 07:00 local minute; campaign work and SMTP batches have independent
+guards, so they cannot hold that sweep. An outage or delayed notification sweep
+across that minute misses that day's target. If a selected agent becomes
+unavailable, its undelivered
 receipts are skipped and Settings reports that the member must choose another
 agent or return to their Personal Assistant. Email messages
 are spread over five-minute slots from **01:00 to before 04:00** in the same

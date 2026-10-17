@@ -14,7 +14,8 @@ import { newsletterOrigins } from '@nessie/team-admin'
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
 import type { DeepCrmSubjectCallFor } from './consent-deepcrm.js'
 import { writeNewsletterConsent } from './consent-write.js'
-import { NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
+import { NEWSLETTER_SUBSCRIBER_EMAIL_SWEEP_INTERVAL_MS,
+  NEWSLETTER_SUBSCRIBER_NOTIFICATION_SWEEP_INTERVAL_MS, NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
 import { sendNewsletterBatch } from './send-batch.js'
 import { sendNewsletterSignupConfirmation } from './signup-confirmation.js'
 import { sweepNewsletterCampaigns } from './sweep.js'
@@ -102,30 +103,47 @@ export const registerNewsletterConsentWriteSubscription = (
 }
 
 /**
- * Every worker looks for due and stalled campaigns, and for signups nobody
- * confirmed, on its own timer. The sweep's writes are the claim (see
- * `sweep.ts` and `signup-sweep.ts`), so there is no leader and no job in
- * between.
+ * Every worker looks for due work on independent timers. Campaign work and
+ * SMTP can take longer than the 07:00 notification minute, so neither holds
+ * the notification guard. The sweep's writes are the claim; no leader is
+ * required.
  */
 export const startNewsletterSweep = (deps: {
   abortSignal: AbortSignal
   encryptionSecret: EncryptionKeyRingInput
   prisma: PrismaClient
 }): { stop: () => void } => {
-  let running = false
-  const timer = setInterval(() => {
-    if (deps.abortSignal.aborted || running) return
-    running = true
-    void (async () => {
-      await sweepNewsletterCampaigns({ prisma: deps.prisma })
+  const startLane = (intervalMs: number, label: string, run: () => Promise<unknown>): NodeJS.Timeout => {
+    let running = false
+    const timer = setInterval(() => {
+      if (deps.abortSignal.aborted || running) return
+      running = true
+      void run().catch((error: unknown) => {
+        console.error(`[worker.newsletter] ${label} sweep failed`, error)
+      }).finally(() => { running = false })
+    }, intervalMs)
+    timer.unref()
+    return timer
+  }
+  const campaignTimer = startLane(NEWSLETTER_SWEEP_INTERVAL_MS, 'campaign',
+    () => sweepNewsletterCampaigns({ prisma: deps.prisma }))
+  const notificationTimer = startLane(NEWSLETTER_SUBSCRIBER_NOTIFICATION_SWEEP_INTERVAL_MS,
+    'subscriber notification', async () => {
       await materializeSubscriberAlerts(deps.prisma)
-      await materializeSubscriberDigests(deps.prisma)
+      await materializeSubscriberDigests(deps.prisma, new Date(), 'notification')
       await settleStaleSubscriberClaims(deps.prisma)
-      await dispatchSubscriberAlerts({ prisma: deps.prisma, encryptionSecret: deps.encryptionSecret })
-    })().catch((error: unknown) => {
-      console.error('[worker.newsletter] sweep failed', error)
-    }).finally(() => { running = false })
-  }, NEWSLETTER_SWEEP_INTERVAL_MS)
-  timer.unref()
-  return { stop: () => clearInterval(timer) }
+      await dispatchSubscriberAlerts({ prisma: deps.prisma,
+        encryptionSecret: deps.encryptionSecret }, new Date(), 'notification')
+    })
+  const emailTimer = startLane(NEWSLETTER_SUBSCRIBER_EMAIL_SWEEP_INTERVAL_MS,
+    'subscriber email', async () => {
+      await materializeSubscriberDigests(deps.prisma, new Date(), 'email')
+      await dispatchSubscriberAlerts({ prisma: deps.prisma,
+        encryptionSecret: deps.encryptionSecret }, new Date(), 'email')
+    })
+  return { stop: () => {
+    clearInterval(campaignTimer)
+    clearInterval(notificationTimer)
+    clearInterval(emailTimer)
+  } }
 }
