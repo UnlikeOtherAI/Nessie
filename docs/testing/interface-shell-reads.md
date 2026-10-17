@@ -346,7 +346,9 @@ columns, while the template and installation had moved into named owners. The
 corrected assertion retains all four: two inline details and exactly one Back
 forwarder in each extracted column, plus the page's exact callbacks and existing
 cold failed-run/list controls. This test-only repair changes no navigation.
-Its normal rerun and actual phone/desktop workflow Back proof remain required;
+Its normal rerun at `b038f8088e` passed all 95 architecture units, eight local
+architecture UI controls and two canonical blob-sharing UI controls, with normal
+admin lint/typecheck. Actual phone/desktop workflow Back proof remains required;
 source ownership assertions do not replace rendered behavior.
 
 ### Current-main prewarm and cold-read phase review
@@ -392,7 +394,14 @@ and one direct attempt. Unpaired duplicates, overlapping refreshes, failed
 acknowledgements and unfinished reads fail the focused oracle. This does not
 claim one directory GET for the whole arrival or change unread-marker behavior.
 
-Raw development failures and both diagnostics remain outside the worktree in
-PERF-02 evidence. The repaired normal gates and rendered production/configuration
-review are required separately; no timing or broader authority claim follows
-from these controlled browser checks.
+The follow-up ran through the normal Maxis Turbo closure at `a56b0160ec` with
+DB08/TZ/encryption fixture environment exported, a 5 GiB heap and concurrency
+one: 34/34 tasks passed, including 122 menu units, 50 shell units, all three fresh
+local UI processes, admin lint and typecheck. All tests had zero failures, skips
+or cancellations. The held-response retirement regression passed using the
+existing canonical cancellation; no new retirement mechanism was introduced.
+
+Raw development failures, diagnostics and normal logs remain outside the
+worktree in PERF-02/PERF-08 evidence. Rendered production/configuration review
+and the unchanged exact production request budgets remain required. No timing
+or broader authority claim follows from these controlled browser checks.
