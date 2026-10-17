@@ -1,11 +1,7 @@
-import { useEffect } from 'react'
-import { useLocation, useParams } from 'react-router-dom'
-import { useKnowledge } from '../components/features/knowledge/KnowledgeProvider'
+import { useParams } from 'react-router-dom'
 import { useKnowledgePageDeepLink } from '../components/features/knowledge/useKnowledgePageDeepLink'
-import { useKnowledgeRootDirectory } from '../components/features/knowledge/useKnowledgeRootDirectory'
 import { KnowledgeWorkspace } from '../components/features/knowledge/KnowledgeWorkspace'
 import { useAgentDocuments } from '../facades/agents/hooks'
-import { useOverlayLayerCovered } from '../navigation/overlay-layer'
 import { AgentKnowledgeTabs } from '../components/features/agents/AgentKnowledgeTabs'
 
 /**
@@ -19,65 +15,17 @@ import { AgentKnowledgeTabs } from '../components/features/agents/AgentKnowledge
  * above it carrying them on one.
  */
 export const KnowledgeBasePage = () => {
-  const { pathname } = useLocation()
-  const routeCovered = useOverlayLayerCovered()
-  const { agentId, productView } = useParams<{
+  const { agentId } = useParams<{
     agentId?: string
     productView?: string
     spaceId?: string
   }>()
-  const {
-    activeProductView,
-    selectedRoot,
-    selectAgentSpace,
-    selectProductView,
-    selectVirtual,
-  } = useKnowledge()
   const agentDocuments = useAgentDocuments(agentId)
 
   // Deep link from elsewhere (an approval's "Open page" link, a search result,
   // a DeepWater research run's native Knowledge document) — shared with the
   // project Docs tab, which accepts the same `?spaceId=&pageId=` params.
   useKnowledgePageDeepLink()
-
-  // The routes are addressable so the phone shell can keep and animate the
-  // outgoing screen. Sync them back into the shared browser, so a cold deep
-  // link opens the same content.
-  // The provider restores space ids from the route before resolving documents.
-  // Page callbacks are user navigation; calling one to hydrate this route would
-  // reset its document path to the space root.
-
-  useEffect(() => {
-    if (routeCovered) return
-    const home = agentDocuments.data?.space
-    if (!agentId || !home?.canRead) return
-    if (selectedRoot?.kind !== 'agent-space'
-      || selectedRoot.agentId !== agentId
-      || selectedRoot.spaceId !== home.id) {
-      selectAgentSpace(agentId, home.id)
-    }
-  }, [agentDocuments.data?.space, agentId, routeCovered, selectAgentSpace, selectedRoot])
-
-  useEffect(() => {
-    if (routeCovered) return
-    if (productView && activeProductView !== productView) selectProductView(productView)
-  }, [activeProductView, productView, routeCovered, selectProductView])
-
-  useEffect(() => {
-    if (routeCovered) return
-    const wanted = pathname.endsWith('/latest')
-      ? 'latest'
-      : pathname.endsWith('/shared-with-me')
-        ? 'shared-with-me'
-        : pathname.endsWith('/agents')
-          ? 'agents'
-          : null
-    if (wanted && selectedRoot?.kind !== wanted) selectVirtual(wanted)
-  }, [pathname, routeCovered, selectedRoot, selectVirtual])
-
-  useKnowledgeRootDirectory({
-    activeProductView, pathname, routeCovered, selectedRoot, selectVirtual,
-  })
 
   return (
     <div className="flex h-full flex-col">

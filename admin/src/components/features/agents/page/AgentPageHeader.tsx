@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { useCloneAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -9,7 +10,7 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { useAgentStorePublication } from '../../../../facades/agent-store/publish-hooks'
 import { agentPublishHref } from '../../agent-store/agent-store-view'
-import { useAgentDmDoorway } from '../../../../facades/channels/dm-navigation'
+import { useAgentDmDoorway } from '../../../../providers/useDirectConversationNavigation'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
 import { AgentIdentityBlock } from '../AgentIdentityBlock'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
@@ -44,7 +45,7 @@ export const AgentPageHeader = ({
   focused = false,
 }: AgentPageHeaderProps) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const viewer = useAgentEditViewer()
   const { pushToast } = useToasts()
   const conversationDoorway = useAgentDmDoorway()

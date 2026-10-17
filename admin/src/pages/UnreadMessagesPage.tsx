@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '../components/shared/EmptyState'
@@ -24,7 +25,7 @@ const MessageIcon = () => (
 
 export const UnreadMessagesPage = () => {
   const { t, i18n } = useTranslation('inbox')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const unreadMessages = useUnreadDirectMessages()
   const items = unreadMessages.data ?? []
   const previewFor = (item: {

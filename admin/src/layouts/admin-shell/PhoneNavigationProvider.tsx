@@ -1,6 +1,6 @@
+import { PhoneNavigationContext, type PhoneNavigationApi } from '../../navigation/PhoneNavigationContext'
+import { createRouteOpener } from '../../navigation/route-action'
 import {
-  createContext,
-  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -11,6 +11,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   createPhoneHistoryLedger,
+  previousPhoneHistoryPathname,
   recordPhoneHistory,
   resolvePhoneTabPress,
   resolvePhoneTabSelect,
@@ -18,11 +19,11 @@ import {
   type PhoneTabAction,
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
-import type { NavSectionId } from '../../navigation/nav-items'
 import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
+import { menuRootState, menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
@@ -33,57 +34,6 @@ import {
   type RedirectOptions,
   type RedirectTarget,
 } from '../../navigation/redirect'
-
-export type BackOptions = {
-  // An explicit return address wins over history: it is the one case where
-  // the caller knows more than the ledger (a designer opened from a specific
-  // row). Otherwise a real previous entry is popped, else `fallback` replaces.
-  returnTo?: string | null
-  returnToState?: unknown
-  fallback: string
-}
-
-export type NavigationHistory = {
-  canBack: boolean
-  canForward: boolean
-  // History controls (the desktop top bar, the iPad toolbar) walk the ledger
-  // across sections — which Back never does — but consult the Back registry
-  // first, so a toolbar Back over an open owner closes the owner.
-  goBack: () => void
-  goForward: () => void
-}
-
-export type PhoneNavigationApi = {
-  // Run Back for the current location through the one resolver.
-  performBack: () => void
-  // The route's own Back — its parent, popping real history when the ledger's
-  // previous entry is that parent and replacing otherwise — with no registered
-  // owner consulted. For an overlay that *is* a route's presentation (a
-  // conversation's Details sheet on `split`): its close must be the route's
-  // Back, and asking the one resolver would answer with the overlay itself.
-  performRouteBack: () => void
-  performBackAction: (action: BackAction) => void
-  // The one Back decision, for the current location (ledger-aware) or for a
-  // named pathname (metadata only).
-  resolveBackAction: (pathname?: string) => BackAction | null
-  hasBack: () => boolean
-  // The shared smart Back for screens opened with a return address.
-  back: (options: BackOptions) => void
-  // A navigation the person did not ask for: replaces, forwards state, waits
-  // for the stack to settle, and is dropped if the location moved on.
-  redirect: (to: RedirectTarget, options?: RedirectOptions) => void
-  history: NavigationHistory
-  // Where a section's rail tab goes: the last place visited there this
-  // session, else the section root.
-  sectionTarget: (section: NavSectionId, root: string) => string
-  // Reselect the active tab: no-op at its root, pop/replace home from a detail.
-  pressActiveTab: () => void
-  // Tap any tab: reselect semantics for the active one, root navigation for
-  // the others.
-  selectTab: (tabRoot: string) => void
-}
-
-const PhoneNavigationContext = createContext<PhoneNavigationApi | null>(null)
 
 const fullPath = (location: { pathname: string; search: string; hash: string }): string =>
   `${location.pathname}${location.search}${location.hash}`
@@ -140,6 +90,8 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     stateRef.current = { localBack, location, navigate }
   }, [localBack, location, navigate])
 
+  const open = useMemo(() => createRouteOpener(() => stateRef.current), [])
+
   const redirect = useMemo(
     () => (to: RedirectTarget, options?: RedirectOptions) => {
       const { location: current, navigate: nav } = stateRef.current
@@ -185,6 +137,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         // received no second render to correct the label.
         owners: localBack,
         ledger: target === current ? currentLedger() : null,
+        state: target === current ? stateRef.current.location.state : null,
       })
       if (action?.kind === 'route') {
         const translationKey = routeBackLabelKey(action.label)
@@ -203,6 +156,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
       }
     }
     return {
+      open,
       performBack: () => {
         const action = resolveBackAction()
         if (action) performBackAction(action)
@@ -212,6 +166,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
           ledger: currentLedger(),
           owners: null,
           pathname: stateRef.current.location.pathname,
+          state: stateRef.current.location.state,
         })
         if (action) performBackAction(action)
       },
@@ -229,13 +184,35 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         }
       },
       redirect,
+      openFromMenu: (to, state) => {
+        // One admitted action owns both history writes, including transition
+        // waiting and cancellation against ordinary route selections.
+        void open(to, { state }, () => {
+          const { location: current, navigate: nav } = stateRef.current
+          const root = getPhoneTabRootPath(to)
+          const plan = menuSelectionHistory(
+            current.pathname,
+            previousPhoneHistoryPathname(currentLedger()),
+            root,
+          )
+          if (plan === 'replace-root-then-push') {
+            void nav(root, { replace: true, state: menuRootState(), flushSync: true })
+          }
+          void nav(to, { replace: plan === 'replace', state, flushSync: true })
+        })
+      },
       history: {
-        canBack: canGoBack(ledger),
+        canBack: canGoBack(ledger) || readMenuReturnTo(location.pathname, location.state) !== null,
         canForward: canGoForward(ledger),
         goBack: () => {
           const owner = localBack?.active ?? null
           if (owner) {
             owner.onBack()
+            return
+          }
+          if (readMenuReturnTo(stateRef.current.location.pathname, stateRef.current.location.state)) {
+            const action = resolveBackAction()
+            if (action) performBackAction(action)
             return
           }
           if (canGoBack(currentLedger())) void stateRef.current.navigate(-1)
@@ -259,7 +236,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         else select()
       },
     }
-  }, [ledger, localBack, redirect, t])
+  }, [ledger, localBack, location.pathname, location.state, open, redirect, t])
 
   return (
     <PhoneNavigationContext.Provider value={value}>
@@ -272,9 +249,3 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     </PhoneNavigationContext.Provider>
   )
 }
-
-// Every navigation consumer shares this context. It is only null outside the
-// authenticated shell (login/bootstrap), where navigation chrome is never
-// rendered.
-export const usePhoneNavigation = (): PhoneNavigationApi | null =>
-  useContext(PhoneNavigationContext)

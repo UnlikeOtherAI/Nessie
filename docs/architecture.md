@@ -3,6 +3,12 @@
 This is the living checklist for Nessie architecture decisions. Read it before
 creating files, moving code, reusing logic, or widening an existing service.
 
+For API work, also read [API architecture](standards/api/architecture.md): ownership,
+naming, composition, contracts, authority and resource lifecycle. The dated
+[API architecture review](reviews/2026-10-16-api-architecture-review.md) tracks
+current deviations and the unchecked refactoring work; it is not a claim that
+the target architecture is already implemented.
+
 ## Things To Avoid
 
 - Do not create new broad buckets like `helpers`, `extras`, `common`, or

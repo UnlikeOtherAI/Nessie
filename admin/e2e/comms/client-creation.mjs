@@ -41,6 +41,16 @@ const creationFixture = (createCommsFixtures, {
         created.push(record)
         return json(route, { state: 'done', recordId: 'created-17' })
       }
+      // A team with no CRM lists its contacts, and this one has nobody yet.
+      if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && !configured) return json(route, {
+        rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 },
+      })
+      // People lists the person just created, as the CRM now holds them.
+      if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && created.length
+        && url.searchParams.get('view') !== 'unlinked') return json(route, {
+        rows: created.map((record) => ({ kind: 'record', record, seed: record.key.recordId })),
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: created.length },
+      })
       if (url.pathname === '/api/comms/customers' && request.method() === 'GET') return json(route, {
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
@@ -57,6 +67,8 @@ const creationFixture = (createCommsFixtures, {
             values: { firstname: record.displayName, email: record.emails[0] }, redactedKeys: [] } })
       }
       if (url.pathname.endsWith('/created-17')) return json(route, created[0])
+      // The person page asks what newsletters know about the new person: nothing yet.
+      if (url.pathname.startsWith('/api/comms/newsletter/records/')) return json(route, { recent: [], skipped: [] })
       return base.respond(route, request)
     },
   }
@@ -92,12 +104,15 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     await dialog.getByRole('button', { name: 'Add contact', exact: true }).click()
     await dialog.getByRole('button', { name: 'Adding…', exact: true }).waitFor()
     assert(await dialog.getByRole('button', { name: 'Adding…', exact: true }).isDisabled(), 'Pending create stayed clickable')
-    await page.waitForURL('**/comms/records/hubspot/*/0-1/created-17')
+    // A new person opens on the one page about them.
+    await page.waitForURL('**/comms/customers/hubspot/*/created-17')
     await page.getByRole('heading', { name: 'Robin Smith', exact: true }).waitFor()
+    await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await page.screenshot({ path: join(shots, 'client-created-person.png'), fullPage: true })
     assert(fixture.creates.length === 2, 'One retry caused extra CRM creates')
     assert(fixture.creates[1].teamId === fixture.ids.team, 'The create used the directory filter instead of the active team')
-    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'Records', exact: true }).click()
-    await page.getByRole('heading', { name: 'Records', exact: true }).waitFor()
+    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'People', exact: true }).click()
+    await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
     await page.getByRole('table').getByRole('link', { name: 'Robin Smith', exact: true }).waitFor()
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('table').getByRole('link', { name: 'Robin Smith', exact: true }).waitFor()
@@ -122,14 +137,16 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     assert(bounds.x >= 0 && bounds.x + bounds.width <= 390, 'The phone create dialog overflows')
     await phone.page.screenshot({ path: join(shots, 'client-create-phone.png'), fullPage: true })
     await dialog.getByRole('button', { name: 'Add contact', exact: true }).click()
-    await phone.page.waitForURL('**/created-17')
+    await phone.page.waitForURL('**/comms/customers/hubspot/*/created-17')
     await phone.page.getByRole('heading', { name: 'Phone client', exact: true }).waitFor()
+    await phone.page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await phone.page.screenshot({ path: join(shots, 'client-created-person-phone.png'), fullPage: true })
     assert(phoneFixture.creates[0].teamId === phoneFixture.ids.team, 'Phone creation lost the active team')
   } finally { await phone.context.close() }
 
-  // A team with no records yet: the page offers no Add contact (it would open
-  // onto a refusal) and the Records list says where to set them up; the menu's
-  // plus still opens the dialog, which says the same in its no-records state.
+  // A team with no records yet: an old Records link opens People, which offers
+  // no Add contacts (it would open onto a refusal) and says where to set them
+  // up; the menu's plus still opens the dialog, which says the same.
   for (const canConfigure of [true, false]) {
     const noCrm = creationFixture(createCommsFixtures, {
       configured: false, canConfigure, multiple: true, otherConfigured: true,
@@ -137,7 +154,8 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     const empty = await createPage(browser, noCrm, 1024, 800)
     try {
       await empty.page.goto(`${adminUrl}/comms/customers?view=records`, { waitUntil: 'domcontentloaded' })
-      await empty.page.getByText('Customer records are not set up for this team yet.').waitFor()
+      await empty.page.getByRole('heading', { name: 'People', exact: true }).waitFor()
+      await empty.page.getByText(/^No contacts yet\. .*Customer records keep their details\./).waitFor()
       assert(await empty.page.getByRole('main').getByRole('button', { name: 'Add contacts', exact: true }).count() === 0,
         'No-records state offered a dead Add contacts')
       if (canConfigure) await empty.page.getByRole('main').getByRole('link', { name: 'Set up records' }).waitFor()

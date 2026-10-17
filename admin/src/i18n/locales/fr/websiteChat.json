@@ -1,0 +1,251 @@
+{
+  "page": {
+    "loading": "Chargement du chat du site…",
+    "error": "Impossible de charger le chat du site.",
+    "preview": "Aperçu",
+    "status": {
+      "notLive": "Sur aucun site pour l’instant",
+      "live": "En ligne sur {{domain}}",
+      "paused": "Réponses automatiques en pause · réactivez-les à l'étape 4",
+      "removed": "Retiré",
+      "refused": "En ligne sur {{domain}} · un site a été refusé (étape 4)",
+      "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)"
+    },
+    "removedBody": "Ce chat de site a été retiré. Ses conversations restent dans la boîte de réception.",
+    "openInbox": "Ouvrir la boîte de réception",
+    "rename": "Renommer le canal",
+    "conflict": "Modifié par quelqu’un d’autre à l’instant"
+  },
+  "add": {
+    "nameLabel": "Nom",
+    "namePlaceholder": "Site web",
+    "domainLabel": "Pour quel site web ?",
+    "domainPlaceholder": "votreentreprise.fr",
+    "domainHelp": "Facultatif. Vous pourrez ajouter d’autres sites plus tard.",
+    "domainInvalid": "Saisissez un nom d’hôte comme votreentreprise.fr.",
+    "create": "Créer",
+    "createError": "Impossible de créer le chat du site. Réessayez.",
+    "nameHelp": "Seule votre équipe le voit.",
+    "back": "Choisir un autre canal"
+  },
+  "preview": {
+    "title": "Aperçu",
+    "states": {
+      "closed": "Bulle",
+      "form": "Premier écran",
+      "chat": "Conversation"
+    },
+    "address": "votre-site.fr",
+    "caption": "Voici ce que voit un visiteur. Les changements arrivent sur votre site au prochain chargement d'une page."
+  },
+  "look": {
+    "title": "À votre image",
+    "colour": "Couleur",
+    "colourHelp": "La bulle, le bouton d’envoi et les messages du visiteur.",
+    "mark": "Icône",
+    "marks": {
+      "chat": "Bulle de dialogue",
+      "help": "Point d’interrogation",
+      "message": "Enveloppe",
+      "sparkle": "Étincelle",
+      "headset": "Casque",
+      "wave": "Main qui salue"
+    },
+    "emoji": "Emoji",
+    "emojiRemove": "Utiliser une icône à la place",
+    "corner": "Coin",
+    "corners": {
+      "bottom-right": "En bas à droite",
+      "bottom-left": "En bas à gauche"
+    },
+    "shape": "Forme",
+    "shapes": {
+      "circle": "Cercle",
+      "rounded": "Arrondie",
+      "pill": "Avec texte"
+    },
+    "label": "Texte du bouton",
+    "size": "Taille",
+    "sizes": {
+      "small": "Petite",
+      "medium": "Moyenne",
+      "large": "Grande"
+    },
+    "panelTitle": "Titre du panneau",
+    "panelTitleHelp": "Le titre en haut du panneau de chat.",
+    "welcome": "Message de bienvenue",
+    "welcomeHelp": "La première chose que lit un visiteur.",
+    "more": "Plus d’options",
+    "theme": "Apparence",
+    "themes": {
+      "auto": "Selon l’appareil du visiteur",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "language": "Langue",
+    "languageAuto": "Selon le navigateur du visiteur",
+    "languageHelp": "Les mots propres au widget, comme les boutons et les indications. Votre titre et votre message de bienvenue ne sont jamais traduits.",
+    "offset": "Distance du coin",
+    "offsetUnit": "px",
+    "poweredBy": "Afficher « Powered by Nessie »",
+    "required": "Ne peut pas être vide.",
+    "offsetRule": "Entre 8 et 64 px.",
+    "languages": {
+      "en-GB": "Anglais (Royaume-Uni)",
+      "en-US": "Anglais (États-Unis)",
+      "cs": "Tchèque",
+      "de": "Allemand",
+      "fr": "Français",
+      "it": "Italien",
+      "es": "Espagnol"
+    },
+    "emojiHint": "ou un emoji"
+  },
+  "intake": {
+    "title": "Avant qu’ils n’écrivent",
+    "lead": "Ce qui est demandé au visiteur avant l’envoi de son premier message.",
+    "name": "Nom",
+    "email": "E-mail",
+    "asks": {
+      "off": "Ne pas demander",
+      "optional": "Facultatif",
+      "required": "Obligatoire"
+    },
+    "consent": "Demander aux visiteurs d’accepter vos conditions",
+    "consentHelp": "Ils cochent une case avant l’envoi de leur premier message.",
+    "consentText": "La phrase",
+    "consentUrl": "Lien vers les conditions",
+    "consentUrlHelp": "Facultatif. Affiché sous la forme « Les lire ».",
+    "consentUrlInvalid": "Saisissez une adresse complète commençant par https://.",
+    "emailHelpAs": "Un visiteur qui donne son e-mail est ajouté aux Fiches au nom de {{name}}, avec la conversation dans son historique.",
+    "emailHelpNoIdentity": "Son e-mail arrive avec la conversation dans la boîte de réception."
+  },
+  "answers": {
+    "title": "Qui répond",
+    "lead": "Les messages arrivent dans la boîte de réception de Clients. Toute personne qui y a accès peut y répondre.",
+    "support": {
+      "name": "Support",
+      "providedBy": "Fourni par Nessie",
+      "body": "L’agent d’assistance intégré de Nessie. Il répond à partir des dossiers ci-dessous et passe la main à votre équipe quand il n’est pas sûr.",
+      "add": "Laisser Assistance répondre automatiquement",
+      "adding": "Ajout…",
+      "error": "Impossible d’ajouter Assistance. Réessayez.",
+      "nameConflict": "Votre équipe a déjà un agent nommé Support. Ajoutez-le ci-dessous ou renommez-le d'abord.",
+      "responderExists": "Un autre agent répond déjà sur ce canal. Retirez-le d'abord ci-dessous."
+    },
+    "folders": "Répond à partir de ces dossiers",
+    "foldersHelp": "L'agent répond uniquement à partir de ces dossiers et passe la main à votre équipe quand la réponse ne s'y trouve pas. Rien de ce qu'il peut faire ailleurs n'atteint un visiteur.",
+    "foldersEmpty": "Pas encore de dossier : l'agent passe donc chaque conversation à votre équipe.",
+    "addFolder": "Ajouter un dossier",
+    "chooseFolder": "Choisir un dossier",
+    "removeFolder": "Retirer {{name}}",
+    "foldersError": "Impossible de charger les dossiers.",
+    "noFolderCandidates": "Votre équipe n'a pas encore de dossier que tout le monde peut lire.",
+    "foldersWho": "Seuls les dossiers que toute l'équipe peut lire peuvent être choisis ici."
+  },
+  "limits": {
+    "title": "En toute sécurité",
+    "domains": "Sites autorisés",
+    "domainsHelp": "La bulle ne se charge que sur ces sites. Saisissez *.votreentreprise.fr pour inclure shop.votreentreprise.fr, blog.votreentreprise.fr, etc.",
+    "domainsEmpty": "Aucun site pour l’instant, la bulle ne se charge donc nulle part.",
+    "domainPlaceholder": "example.com",
+    "addDomain": "Ajouter",
+    "removeDomain": "Retirer {{domain}}",
+    "domainInvalid": "Saisissez un nom d’hôte comme example.com ou *.example.com.",
+    "domainDuplicate": "Ce site est déjà dans la liste.",
+    "refused": "Une page sur {{origin}} a tenté de charger le chat {{when}} et a été refusée. Ajoutez-la ici si elle est à vous.",
+    "addRefused": "Ajouter {{domain}}",
+    "autoRepliesPerDay": "Réponses automatiques par jour",
+    "autoRepliesUsed": "{{used}} sur {{limit}} utilisées aujourd’hui",
+    "autoRepliesHelp": "Quand les réponses du jour sont épuisées, l’agent s’arrête et votre équipe continue de répondre. Les gestionnaires sont prévenus une fois.",
+    "pause": "Mettre en pause les réponses automatiques",
+    "pauseHelp": "Les personnes continuent de répondre.",
+    "fixed": "Limites intégrées",
+    "fixedList": {
+      "messages": "{{count}} messages par minute et par conversation",
+      "addressMessages": "{{count}} messages par minute depuis une même connexion internet",
+      "length": "{{count}} caractères par message",
+      "conversations": "{{count}} nouvelles conversations par heure depuis une même connexion internet",
+      "open": "{{count}} conversations ouvertes par visiteur",
+      "perConversation": "{{hour}} réponses automatiques par heure et {{day}} par jour et par conversation"
+    },
+    "autoRepliesRule": "Entre 1 et 10 000."
+  },
+  "install": {
+    "title": "Installez-le sur votre site",
+    "snippetLabel": "Votre code",
+    "snippetHelp": "Copiez ce code et envoyez-le à la personne qui gère votre site. Il se place avant </body> sur chaque page qui doit afficher la bulle.",
+    "copyCode": "Copier le code",
+    "ai": "Vous modifiez votre site avec un assistant IA ?",
+    "copyPrompt": "Copier les instructions pour un assistant IA",
+    "promptCopied": "Instructions copiées",
+    "prompt": "Ajoute le chat de site web Nessie à ce site.\n\n1. Colle cet extrait avant la balise fermante </body> de chaque page qui doit afficher la bulle de chat. Si le site a une mise en page ou un gabarit commun, mets-le là une seule fois.\n\n{{snippet}}\n\n2. Ne modifie ni la valeur de data-key ni l’adresse du script.\n3. Si le site envoie un en-tête Content-Security-Policy, autorise {{origin}} dans script-src et connect-src.\n4. Le chat ne se charge que sur ces sites : {{domains}}. Si le site tourne sur un autre nom d’hôte, dis-le-moi pour que je l’ajoute dans Nessie.\n5. Quand tu as terminé, ouvre le site et vérifie qu’une bulle de chat apparaît dans le coin « {{corner}} ». Indique quels fichiers tu as modifiés.",
+    "promptNoDomains": "aucun pour l’instant",
+    "seen": {
+      "never": "Sur aucun site pour l’instant. Dès qu’une page le charge, le site s’affiche ici.",
+      "live": "En ligne sur {{domain}} · vu pour la dernière fois {{when}}"
+    },
+    "csp": "La bulle n'apparaît pas ? Une note pour votre développeur web",
+    "cspHelp": "Autorisez {{origin}} dans script-src et connect-src de la Content-Security-Policy du site.",
+    "advanced": "Avancé",
+    "key": "Clé",
+    "keyHelp": "L’extrait la contient. Ce n’est pas un secret : tout le monde peut la voir dans votre page.",
+    "rotate": "Obtenir une nouvelle clé",
+    "rotateTitle": "Obtenir une nouvelle clé ?",
+    "rotateBody": "Les pages avec l’ancien extrait n’affichent plus le chat tant que vous ne les mettez pas à jour.",
+    "rotateConfirm": "Obtenir une nouvelle clé",
+    "rotateError": "Impossible de créer une nouvelle clé. Réessayez."
+  },
+  "remove": {
+    "action": "Retirer le chat du site",
+    "title": "Retirer {{label}} ?",
+    "body": "La bulle disparaît de votre site. Les conversations déjà dans la boîte de réception restent.",
+    "confirm": "Retirer",
+    "error": "Impossible de retirer le chat du site. Réessayez."
+  },
+  "help": {
+    "what": {
+      "title": "Ce que c’est",
+      "body": "Une bulle de chat sur votre propre site web. Un visiteur l’ouvre, écrit, et la conversation arrive dans la boîte de réception de Clients comme un e-mail ou un message Facebook. Vous concevez la bulle ici et copiez une ligne de code sur votre site."
+    },
+    "who": {
+      "title": "Qui décide de quoi",
+      "body": "Un administrateur ajoute le canal. Ses gestionnaires conçoivent la bulle, choisissent qui répond et où elle peut se charger. Les répondants répondent depuis la boîte de réception. Un visiteur ne voit jamais que la bulle, le panneau et sa propre conversation."
+    },
+    "terms": {
+      "title": "Ce que veulent dire les mots",
+      "bubble": {
+        "term": "Bulle",
+        "meaning": "le bouton dans le coin de votre site qui ouvre le chat."
+      },
+      "panel": {
+        "term": "Panneau",
+        "meaning": "la fenêtre de chat qui s’ouvre au-dessus de la bulle."
+      },
+      "key": {
+        "term": "Clé",
+        "meaning": "le code dans l’extrait qui indique à Nessie quel widget afficher. Ce n’est pas un secret."
+      },
+      "domains": {
+        "term": "Sites autorisés",
+        "meaning": "les seuls sites où la bulle se charge, même si l’extrait est copié ailleurs."
+      },
+      "responder": {
+        "term": "Répondant",
+        "meaning": "une personne ou un agent qui répond sur ce canal."
+      },
+      "folders": {
+        "term": "Dossiers",
+        "meaning": "les dossiers de documents à partir desquels un agent peut répondre aux visiteurs. Rien en dehors n’atteint un visiteur."
+      },
+      "handover": {
+        "term": "Passer la main",
+        "meaning": "l’agent s’arrête et une personne poursuit la conversation dans la boîte de réception."
+      },
+      "autoReplies": {
+        "term": "Réponses automatiques",
+        "meaning": "les réponses qu’un agent envoie de lui-même, comptées dans la limite du jour."
+      }
+    }
+  }
+}

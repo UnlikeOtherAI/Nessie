@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import type { AppConnectionFailureCode, AppSetupCardPresenter } from '@nessie/schemas'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -52,6 +53,8 @@ export const AppSetupOwnAppForm = ({
   const noteId = useId()
   const [clientId, setClientId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
+
+  useTranscriptRowRetention(Boolean(clientId || clientSecret) || pending)
 
   return (
     <form

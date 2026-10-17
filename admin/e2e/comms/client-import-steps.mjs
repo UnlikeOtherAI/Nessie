@@ -11,6 +11,12 @@ export const words = (locale = 'en-GB') => {
 }
 export const assert = (value, message) => { if (!value) throw new Error(message) }
 export const fill = (text, values = {}) => text.replace(/{{(\w+)}}/g, (_, key) => values[key] ?? '')
+/** A sentence with a link in it, as the person reads it, and the link's own words. */
+export const plain = (text) => text.replace(/<\/?\w+>/g, '')
+export const tagged = (text, tag) => text.match(new RegExp(`<${tag}>(.*?)</${tag}>`))[1]
+/** The select saying what one source column holds, by its place in the file. */
+export const holds = (dialog, copy, index) =>
+  dialog.getByRole('table', { name: copy.imp.columnsTable }).getByRole('combobox').nth(index)
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export const field = (scope, label) => scope.getByLabel(new RegExp(`^${escape(label)}\\s*\\*?$`))
 export const executes = (fixture) => fixture.importCalls.filter((call) => call.pathname.endsWith('/execute-next-page'))
@@ -22,7 +28,8 @@ export const importedFile = { name: 'clients.txt', mimeType: 'text/plain',
 
 export const openAdd = async (page, adminUrl, copy = words()) => {
   await page.goto(`${adminUrl}/comms/customers`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('main').getByRole('button', { name: copy.add.title, exact: true }).click()
+  // The header's Add contacts, first on the page; an empty People offers it again in its empty state.
+  await page.getByRole('main').getByRole('button', { name: copy.add.title, exact: true }).first().click()
   const dialog = page.getByRole('dialog', { name: copy.add.title, exact: true })
   await dialog.getByRole('tab', { name: copy.add.ways.hand, exact: true }).waitFor()
   return dialog

@@ -149,36 +149,23 @@ const withOrganizationWideTeam = (sessionTeamId: string, creatorListed = false) 
   ],
 }) as unknown as MeResponse
 
-test('a UOA session lists its organisation\'s organisation-wide team as a local row', () => {
-  const teams = teamsFromMe(withOrganizationWideTeam('local-team'))
-  const wide = teams.find((team) => team.organizationWide)
-  assert.deepEqual(wide, {
-    organizationId: 'local-org',
-    projectId: WIDE_PROJECT_ID,
-    teamId: WIDE_TEAM_ID,
-    avatarTeamId: WIDE_TEAM_ID,
-    label: 'Everyone',
-    orgName: 'Local organization',
-    active: false,
-    organizationWide: true,
-  })
-  // Not a UOA row, so choosing it re-scopes through switch-context.
-  assert.equal(wide?.uoaTeam, undefined)
-  assert.equal(activeTeam(withOrganizationWideTeam('local-team'))?.teamId, 'uoa-team-current')
+test('a UOA session never supplements its directory with projected organisation-wide rows', () => {
+  const me = withOrganizationWideTeam('local-team')
+  assert.equal(teamsFromMe(me).some((team) => team.label === 'Everyone'), false)
+  assert.equal(activeTeam(me)?.teamId, 'uoa-team-current')
+  assert.deepEqual(teamsFromMe({ ...me, uoaTeams: [] }), [])
+  assert.deepEqual(teamsFromMe({ ...me, uoaTeams: undefined }), [])
 })
 
-test('standing in the organisation-wide team, it is the current row and the credential\'s own team is not', () => {
-  const me = withOrganizationWideTeam(WIDE_TEAM_ID)
-  const teams = teamsFromMe(me)
-  assert.equal(teams.filter((team) => team.active).length, 1)
-  assert.equal(activeTeam(me)?.teamId, WIDE_TEAM_ID)
-  assert.equal(teams.find((team) => team.teamId === 'uoa-team-current')?.active, false)
-})
-
-test('the creator, whom UOA also lists in the team, sees it once', () => {
+test('a creator or actual member enters a flagged team through its verified external UOA target', () => {
   const teams = teamsFromMe(withOrganizationWideTeam('local-team', true))
+  const wide = teams.find((team) => team.label === 'Everyone')
+  assert.ok(wide)
   assert.equal(teams.filter((team) => team.label === 'Everyone').length, 1)
-  assert.equal(teams.find((team) => team.label === 'Everyone')?.organizationWide, true)
+  assert.equal(wide.teamId, 'uoa-team-everyone')
+  assert.equal(wide.organizationId, 'uoa-org-current')
+  assert.equal(wide.uoaTeam, true)
+  assert.equal(wide.organizationWide, undefined, 'no claim that a local flag grants automatic membership')
 })
 
 test('a local session carries the organisation-wide flag on its membership row', () => {

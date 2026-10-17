@@ -305,6 +305,11 @@ export type HybridSearchPagesInput = {
   viewer?: SpaceViewer
   projectId?: string
   spaceId?: string
+  // When set, results come only from these spaces; an empty list matches
+  // nothing. A fence a run holds whatever the viewer may read (a website
+  // chat's answer folders), applied in the candidate queries so the limit is
+  // spent inside it.
+  spaceIds?: readonly string[]
   // When set, results are restricted to chunks whose page is bound to this
   // ticket.
   taskId?: string
@@ -491,6 +496,9 @@ export type KnowledgeProvider = {
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
+  listPageSummaries: (
+    input: import('./native-page-summaries.js').ListPageSummariesInput,
+  ) => Promise<KnowledgePageTreeNode[]>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (

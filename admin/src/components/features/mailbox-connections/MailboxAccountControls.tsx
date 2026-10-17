@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import type { MailboxConnectionRecord } from '../../../lib/api-client'
 import { useDisconnectMailbox, useTestMailboxConnection } from '../../../facades/mailbox-connections/hooks'
@@ -26,7 +27,7 @@ export const MailboxAccountControls = ({
   onDisconnected: () => void
 }) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const test = useTestMailboxConnection()
   const disconnect = useDisconnectMailbox()
   const [confirming, setConfirming] = useState(false)

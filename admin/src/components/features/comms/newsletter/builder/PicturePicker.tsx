@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useAuthedObjectUrlFromPath } from '../../../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../../../providers/AuthSessionProvider'
 import { Notice } from '../../../../primitives/Notice'
 import { Dialog } from '../../../../shared/Dialog'

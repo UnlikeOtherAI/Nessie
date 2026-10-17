@@ -349,7 +349,7 @@ export const ChannelAgentInfoDrawer = ({
             ref={drawerScroll.containerRef}
           >
             <div ref={drawerScroll.contentRef}>
-              <ChannelMessageFeed
+              <ChannelMessageFeed scopeKey={agent.id}
                 channelId={activeChannel.id}
                 agentById={agentMap}
                 agentMap={agentMap}

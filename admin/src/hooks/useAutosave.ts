@@ -22,38 +22,49 @@ export const AUTOSAVE_REST_MS = 800
  * fields back to what the server holds, and `retry` sends that patch again.
  * `state` feeds the one `SaveStatus` line a screen shows. The state follows
  * each write itself — "saving" as it starts, "saved" as it lands — so a write
- * that resolves inside one render batch still says it was saved.
+ * that resolves inside one render batch still says it was saved. A `send`
+ * that resolves `false` found nothing ready to go (every value in it held by
+ * its rule), so the line goes back to what it said before.
  */
 export const useAutosave = <Patch extends object>(
   send: (patch: Patch) => Promise<unknown>,
   onFailed?: (patch: Patch, error: unknown) => void,
 ) => {
   const [state, setState] = useState<AutosaveState>('idle')
+  // What the line says now, readable between the awaits of one write.
+  const shown = useRef<AutosaveState>('idle')
+  const show = useCallback((next: AutosaveState) => {
+    shown.current = next
+    setState(next)
+  }, [])
   const [error, setError] = useState<unknown>(null)
   const failed = useRef<Patch | null>(null)
   const handlers = useRef({ onFailed, send })
   handlers.current = { onFailed, send }
   const { save: queue } = usePatchQueue<Patch>(
     async (patch) => {
-      setState('saving')
-      await handlers.current.send(patch)
-      setState('saved')
+      const before = shown.current
+      show('saving')
+      const sent = await handlers.current.send(patch)
+      show(sent === false ? before : 'saved')
     },
     (patch, cause) => {
       // The status line says it; the app-wide toast must not say it again.
       claimError(cause)
       failed.current = patch
       setError(cause)
-      setState('failed')
+      show('failed')
       handlers.current.onFailed?.(patch, cause)
     },
   )
 
   useEffect(() => {
     if (state !== 'saved') return undefined
-    const timer = window.setTimeout(() => setState((current) => (current === 'saved' ? 'idle' : current)), SAVED_FOR_MS)
+    const timer = window.setTimeout(() => {
+      if (shown.current === 'saved') show('idle')
+    }, SAVED_FOR_MS)
     return () => window.clearTimeout(timer)
-  }, [state])
+  }, [show, state])
 
   const save = useCallback((patch: Patch) => {
     failed.current = null

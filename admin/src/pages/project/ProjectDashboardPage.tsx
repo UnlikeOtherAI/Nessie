@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 /**
  * `/projects/:projectId/dashboards/:dashboardId` — one dashboard, full screen.
  *
@@ -17,7 +18,7 @@
 
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DashboardWidgetKind } from '@nessie/schemas'
@@ -35,7 +36,7 @@ import { NestedStage } from '../../navigation/NestedStage'
 import { runExpandTransition, type ExpandRect } from '../../navigation/motion'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useReducedMotion } from '../../navigation/reduced-motion'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { WorkspaceDrawer } from '../../components/shared/WorkspaceDrawer'
 import { DashboardConversation } from '../../components/features/dashboards/DashboardConversation'
 import { useDashboardRealtime } from '../../components/features/dashboards/DashboardRealtimeProvider'
@@ -68,7 +69,7 @@ export const ProjectDashboardPage = () => {
   const { t: common } = useTranslation('common')
   const { projectId, dashboardId } = useParams<{ projectId: string; dashboardId: string }>()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const dashboardPath = `/projects/${projectId}/dashboards/${dashboardId}`
   const designerOpen = location.pathname.startsWith(`${dashboardPath}/designer`)

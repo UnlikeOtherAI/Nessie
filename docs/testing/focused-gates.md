@@ -44,6 +44,20 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
+safe Documents list projections and paginated saved reads use `test:menu-loading`
+through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
+tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
+remain local and headless. The checklist and exact evidence are in
+[the menu-loading plan](../plans/2026-10-16-menu-loading.md).
+The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
+use `test:documents-menu-loading` and local-only
+`test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
+Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
+expired-token exact-session logout, live revocation, UOA admission and Gmail
+RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
+a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spec/session-tokens.md).
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
@@ -51,6 +65,8 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
@@ -61,6 +77,10 @@ follow the [mail verification checklist](../standards/testing.md#mail-verificati
 which retains their focused Turbo gates and local headless journeys.
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
+
+- Website chat — the contract's own tests run in `@nessie/schemas` `test` (`src/__tests__/website-chat.test.ts`), the widget's in `@nessie/website-chat` `test`, and the admin page's headless journey is `test:e2e:website-chat` on `@nessie/admin`; see [browser suites](browser-suites.md) and [the plan](../plans/2026-10-16-website-chat/overview.md#verification-built-here). The server's admin routes, the `web` endpoint record, a person's reply to a visitor and `GET /api/widget/v1/chat.js` are `test:website-chat-admin` on `@nessie/api` (Turbo, with a migrated `DATABASE_URL` and `TZ=UTC`); the Support template's prompt and policy are in `@nessie/team-admin` `test` (`test/website-chat-support-template.test.ts`). The public routes and intake have the Postgres gate `test:website-chat-public` on `@nessie/api` (export `DATABASE_URL`); [api.md → Tests](../plans/2026-10-16-website-chat/api.md#tests) lists what it covers.
+- Website chat CRM capture — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-crm --filter=@nessie/worker` on a migrated database: the worker job against real rows with a fake DeepCRM that records every call and whom it was signed as ([the plan](../plans/2026-10-16-website-chat/api.md#the-crm-capture-built)). It proves no live DeepCRM or HubSpot write.
+- Website chat agent boundary — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-agent --filter=@nessie/worker` on a migrated database: a visitor's wake gets only the Clients tools and knowledge reads fenced to the widget's team-wide answer folders, a read outside them is refused, and the widget's daily budget and pause stop the agent ([the Support agent](../plans/2026-10-16-website-chat/support-agent.md#verification-to-write-with-it)).
 
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
@@ -109,6 +129,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
+- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
+
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](executor-chatgpt-backend.md).
@@ -121,6 +143,14 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
   Shared browser requests and product-specific session operations follow [browser control](../standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
+
+- Windows service recovery fixtures use `cargo test --manifest-path
+  executor/service-windows/Cargo.toml` on Windows. Select
+  `recovery_retries_an_offline_connect` as the test-name filter for repeated
+  offline/recovery/shutdown regression runs. The fixture waits for the failed
+  connect child to be observed and its future backoff scheduled before restoring
+  connectivity; Start's initial retry timestamp alone is not that proof.
+  Phase names identify a timed-out wait. These checks do not require an installer.
 
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](../standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](../standards/agent-voice.md).
 
@@ -168,3 +198,58 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+
+## Admin architecture boundaries
+
+Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
+`DATABASE_URL` exported and concurrency 1. The API task requires a real migrated PostgreSQL database: it creates isolated
+fixtures and verifies regular and organisation-wide team creation responses.
+It also covers public policy action serialization, wire response rejection,
+identity-snapshot migration, in-memory entitlement retirement, route dispatch, key families and registry totality.
+Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
+policy command refusal/invalidation, cache retirement and avatar presentation.
+The unit-only ordinary admin test command remains unchanged.
+`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
+and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
+with selected phone, split, cold-link, retained-layer and Knowledge cases;
+blocked exit 2 is never a pass. The state contract is
+[Knowledge selection](../standards/admin/knowledge-selection.md).
+
+`test:e2e:admin-architecture` runs the actual team settings and Ops routes with
+controlled HTTP at desktop/phone widths: parsed externally managed teams,
+reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.
+Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
+`node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
+form journey to the moved policy operations; the unfiltered fixture also tests
+unrelated news, security and backlog flows. Billing-cycle/invoice and routed
+tool-feedback journeys cover the other moved facades. The composer-send-recovery
+journey verifies uploaded attachment persistence/retry; the connected-mail
+journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
+reload and send without unrelated mail workflows. Contextual menu history uses
+`NESSIE_TREE_RETURN_ONLY=1 node --import tsx admin/e2e/agent-conversations/run.mjs`
+with a real migrated test database. The current-team relay and generated-image
+fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
+
+## Selected-team admission and recovery
+
+Run `test:selected-team-admission` through Turbo on API, admin and client-core
+with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It
+covers exact UOA team admission, real Me/HTTP refusal before resource reads,
+identity-only receipt isolation, actual PostgreSQL refresh rotation with refused
+remembered selection and preserved source credential, explicit target switching,
+local-mode controls, shared renewal mapping and admin mutation replay fences.
+The existing real-app headless recovery flow remains local only; prove denied B
+is retired while A renewal is held/unavailable, then only fresh A can activate.
+See [selected-team recovery](selected-team-admission.md).
+
+Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
+## Chat transcripts
+
+`@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
+scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
+headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
+reset, long histories and first-message mail arrival. For a scoped mail/date
+follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
+`--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
+scope reset. See
+[chat virtualization](../standards/chat-virtualization.md).

@@ -11,6 +11,9 @@ import {
   sendCommsMailboxReply,
   CommsMailboxReplyError,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
+  CommsWebReplyError,
+  sendCommsWebReply,
+  type CommsWebReplyErrorCode,
 } from '@nessie/team-admin'
 import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
@@ -132,6 +135,49 @@ const sendMetaReply = async (
   }
 }
 
+/** A website chat refusal as the HTTP answer its Meta and SMS siblings give the same refusal. */
+const WEB_REFUSALS: Readonly<Record<CommsWebReplyErrorCode, { status: number; message: string }>> = {
+  SEND_KEY_REUSED: { status: 409, message: 'This send request changed' },
+  REPLY_UNAVAILABLE: { status: 409, message: 'This channel cannot send this reply now' },
+  MESSAGE_TOO_LONG: { status: 422, message: "The reply is longer than this channel's limit" },
+  CONVERSATION_CHANGED: { status: 409, message: 'A new message or send changed this conversation' },
+  REPLY_LIMIT_REACHED: { status: 409, message: 'The agent has reached its reply limit for this conversation' },
+  WIDGET_DAILY_LIMIT_REACHED: { status: 409, message: "The website chat's automatic replies for today are used up" },
+  AUTO_REPLIES_PAUSED: { status: 409, message: "The website chat's automatic replies are paused" },
+}
+
+/** A person's reply to a website visitor: there is no provider, so the send settles in the store. */
+const sendWebReply = async (
+  deps: ReplyDeps,
+  actor: AuthorizedActionContext,
+  target: { conversationId: string; endpointTeamId: string; input: ReplyInput },
+) => {
+  const { prisma } = deps
+  const { conversationId, input } = target
+  const replyingTo = await findReplyTarget(prisma, conversationId, input)
+  await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
+  try {
+    return await sendCommsWebReply(prisma, {
+      organizationId: actor.tenant.organizationId,
+      conversationId,
+      streamId: input.streamId,
+      idempotencyKey: input.idempotencyKey,
+      body: input.body,
+      expectedRevision: input.expectedRevision,
+      expectedSendFenceRevision: input.expectedSendFenceRevision,
+      inReplyToMessageId: input.inReplyToMessageId,
+      author: { kind: 'person', userId: actor.actor.actorId },
+      authorize: authorizeReplier(prisma, actor, conversationId, target.endpointTeamId),
+    })
+  } catch (error) {
+    if (error instanceof CommsWebReplyError) {
+      const refusal = WEB_REFUSALS[error.code]
+      throw new CommsReplyFailure(refusal.status, error.code, refusal.message)
+    }
+    throw error
+  }
+}
+
 const filesUnavailable = () =>
   new CommsReplyFailure(409, 'ATTACHMENTS_UNAVAILABLE', 'A file is no longer available to send; attach it again')
 
@@ -223,8 +269,13 @@ export const sendHumanCommsReply = async (
   const link = access.conversation.streams.find((item) => item.streamId === input.streamId)
   const endpoint = link?.stream.endpoint
   // An SMS goes out as words: MMS sending needs a public link to the file, which Nessie does not mint.
-  if (endpoint?.provider === 'sms' && input.attachmentIds.length > 0) {
+  // A website visitor's widget shows words only.
+  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web') && input.attachmentIds.length > 0) {
     throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'This channel sends words only')
+  }
+  if (link && endpoint?.provider === 'web') {
+    const result = await sendWebReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+    return rememberTranslationSource(prisma, conversationId, input, result)
   }
   const files = await loadFiles(deps, actor, input)
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {

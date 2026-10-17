@@ -7,7 +7,7 @@ import type { CommsOverviewLifecycle } from '@nessie/schemas'
 
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 
 import {
   actorFor,
@@ -54,13 +54,18 @@ type Inbox = {
   get: (url: string) => Promise<{ status: number; body: Body }>
 }
 
-const withInbox = async (run: (inbox: Inbox) => Promise<void>) => {
+const withInbox = async (run: (inbox: Inbox) => Promise<void>, options: {
+  beforeAssignees?: () => Promise<void>; onStages?: () => void
+} = {}) => {
   const seed = await seedContacts(prisma)
   const crm = stubCrm()
   const app = Fastify()
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
-    prisma,
+    prisma: prisma.$extends({ query: { user: { async findMany({ args, query }) {
+      await options.beforeAssignees?.()
+      return query(args)
+    } } } }),
     encryptionKeyRing: 'isolated-test-encryption-key',
     requireActorContext: () => current,
     requireUserActor: () => true,
@@ -71,10 +76,13 @@ const withInbox = async (run: (inbox: Inbox) => Promise<void>) => {
     sharedModelClient: { embeddingModel: TEST_EMBEDDING_MODEL },
   } as unknown as RouteDeps
   // The team's CRM lists its stages as the Dashboard reads them.
-  const lifecycle = async (): Promise<CommsOverviewLifecycle> => ({
-    state: 'ready', teamId: seed.teamA, provider: 'hubspot', stages: STAGES, total: 0,
+  const lifecycle = async (): Promise<CommsOverviewLifecycle> => {
+    options.onStages?.()
+    return { state: 'ready', teamId: seed.teamA, provider: 'hubspot', stages: STAGES, total: 0 }
+  }
+  registerCustomerCommsConversationRoutes(app, deps, null, {
+    stages: lifecycle, resolveProvider: async () => crm.provider,
   })
-  registerCustomerCommsConversationRoutes(app, deps, null, { lifecycle, resolveProvider: async () => crm.provider })
   try {
     await run({
       seed,
@@ -90,6 +98,27 @@ const withInbox = async (run: (inbox: Inbox) => Promise<void>) => {
     await seed.cleanup()
   }
 }
+
+dbTest('stage metadata starts while independent assignee enrichment is held', async () => {
+  let stageStarted: () => void = () => undefined
+  const stages = new Promise<void>((resolve) => { stageStarted = resolve })
+  await withInbox(async ({ seed, get }) => {
+    const heard = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'parallel@example.test' })
+    const response = await get('/api/comms/conversations?view=all')
+    assert.equal(response.status, 200, JSON.stringify(response.body))
+    assert.ok(response.body.data.conversations.some((row) => row.id === heard.conversationId))
+  }, {
+    onStages: stageStarted,
+    beforeAssignees: async () => {
+      let timeout: ReturnType<typeof setTimeout> | undefined
+      try {
+        await Promise.race([stages, new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('Stage metadata waited for unrelated assignee enrichment')), 5_000)
+        })])
+      } finally { clearTimeout(timeout) }
+    },
+  })
+})
 
 const message = (conversationId: string, kind: 'inbound' | 'outbound' | 'note', createdAt: Date, extra = {}) =>
   prisma.commsMessage.create({ data: {

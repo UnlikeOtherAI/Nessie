@@ -2,7 +2,7 @@ import type { SecretResolver } from '@nessie/mcp-manage'
 import type { CommsCrmAuthority, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CommsCustomerKey } from '@nessie/schemas'
 
-import { CustomerProviderError, type CustomerProvider, type CustomerRecord } from '../customer-provider.js'
+import { CustomerProviderError, type CustomerProvider, type CustomerRecord } from '@nessie/team-admin'
 import {
   customerViewer,
   resolveCustomerProvider,

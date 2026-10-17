@@ -16,7 +16,7 @@ import {
 
 import type { ContactServiceDeps } from '../contacts/deps.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
-import { CustomerProviderError } from '../customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 
 /**
  * Working out who a campaign goes to (docs/standards/newsletter.md → "The

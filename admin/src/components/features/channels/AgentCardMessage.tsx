@@ -1,3 +1,5 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import {
   AgentCardMessageMetadataSchema,
   findQuickAnswerChoice,
@@ -8,7 +10,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useNavigate } from 'react-router-dom'
+
 
 import {
   useAgentCard,
@@ -110,7 +112,7 @@ export const AgentCardMessage = ({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
   const cardId = parsed.success ? parsed.data.agentCard.cardId : undefined
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
   const query = useAgentCard(cardId)
   const respond = useRespondToAgentCard()
@@ -132,6 +134,9 @@ export const AgentCardMessage = ({
   // change is pending, so closing the review without confirming — or losing
   // this state to a reload or another device — only means pressing again.
   const [executorReview, setExecutorReview] = useState<AgentCardExecutorReview | null>(null)
+
+  useTranscriptRowRetention(query.data?.status === 'open' && (values !== null
+    || Object.keys(ownAnswers).length > 0 || Object.keys(secrets).length > 0 || respond.isPending))
 
   if (!cardId) return null
   const card = query.data ? clientsQuestionCardLabels(query.data, t) : null

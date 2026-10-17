@@ -5,6 +5,9 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
+const selectedSurface = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
+if (selectedSurface && !['policy', 'news', 'security'].includes(selectedSurface)) throw new Error('Unknown surface')
+
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
@@ -17,7 +20,7 @@ try {
     const page = await context.newPage()
     await page.emulateMedia({ reducedMotion: 'reduce' })
     page.on('pageerror', (error) => errors.push(String(error)))
-    for (const surface of ['policy', 'news', 'security']) {
+    for (const surface of ['policy', 'news', 'security'].filter((value) => !selectedSurface || value === selectedSurface)) {
       await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=${surface}${surface === 'news' ? '&tab=news' : ''}`)
       const footer = page.locator('.admin-page-footer')
       await footer.getByLabel('Items per page').selectOption('10')
@@ -63,6 +66,7 @@ try {
         await page.screenshot({ path: resolve(artifacts, `security-programs-${width}.png`), fullPage: true })
       }
     }
+    if (selectedSurface) { await context.close(); continue }
     await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=backlog`)
     await page.getByRole('button', { name: 'Add sprint', exact: true }).click()
     const sprintDialog = page.getByRole('dialog')

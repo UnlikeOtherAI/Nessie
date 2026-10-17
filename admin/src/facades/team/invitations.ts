@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { UoaPendingTeamInvite } from '@nessie/schemas'
-import { useTeamSwitchNavigation } from './navigation'
+import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { alertKeys } from '../alerts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -34,7 +34,7 @@ export const useAcceptTeamInvitation = () => {
         teamId: accepted.teamId,
       })
       // Not a bare `/channels`: on a tenant host that would leave the accepted
-      // team under the previous team's URL (facades/team/navigation.ts).
+      // team under the previous team's URL (providers/useTeamSwitchNavigation.ts).
       await landInTeam(accepted.teamId)
       return accepted
     },

@@ -1,4 +1,5 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -73,7 +74,7 @@ export const ConversationDetails = ({
   threadId,
 }: ConversationDetailsProps) => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('channels')
   const layout = useNavigationLayout()
   const route = getConversationRoute(location.pathname)

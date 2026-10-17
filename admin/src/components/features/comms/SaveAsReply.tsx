@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useCreateSavedReply, useTeamReplySpaces } from '../../../facades/comms-saved-replies/hooks'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
@@ -17,7 +18,7 @@ type SaveAsReplyProps = { teamId: string; body: string; open: boolean; onClose: 
  */
 export const SaveAsReply = ({ teamId, body, open, onClose }: SaveAsReplyProps) => {
   const { t } = useTranslation('commsSavedReplies')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [spaceId, setSpaceId] = useState('')
   const [title, setTitle] = useState('')
   const [draftBody, setDraftBody] = useState('')
