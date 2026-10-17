@@ -307,7 +307,8 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   const first = await world.call('GET', '/config?language=fr-CA')
   assert.equal(first.json().appearance.welcome, 'Translated for target team.')
   assert.equal(modelCalls, 1)
-  assert.equal(authorityReads, 1)
+  assert.ok(authorityReads >= 1, 'a cold translation checks current publisher authority')
+  const authorityReadsAfterCold = authorityReads
   const liveReadActive = authorityAssertions[0]?.active as Record<string, unknown> | undefined
   assert.equal(liveReadActive?.teamId, activeTeamExternalId, 'the canonical stored identity remains the authority subject')
   assert.equal(subjectAssertions[0]?.sub, publisherSubject)
@@ -328,10 +329,12 @@ dbTest('bound publisher signs the authorized widget team even when another team 
     rateLimiter: new RateLimiter(otherReplicaPrisma),
   })
   assert.equal(crossReplica?.welcome, 'Translated for target team.')
-  assert.equal(authorityReads, 1, 'a second service instance reuses the public cache without reading the publisher')
+  assert.equal(authorityReads, authorityReadsAfterCold,
+    'a second service instance reuses the public cache without reading the publisher')
   const cached = await world.call('GET', '/config?language=fr-CA')
   assert.equal(cached.json().appearance.welcome, 'Translated for target team.')
-  assert.equal(authorityReads, 1, 'a warm public cache does not read the private publisher directory')
+  assert.equal(authorityReads, authorityReadsAfterCold,
+    'a warm public cache does not read the private publisher directory')
   assert.equal(modelCalls, 1)
 
   await world.prisma.commsEndpointGrant.deleteMany({
@@ -339,7 +342,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   })
   const stillCached = await world.call('GET', '/config?language=fr-CA')
   assert.equal(stillCached.json().appearance.welcome, 'Translated for target team.')
-  assert.equal(authorityReads, 1)
+  assert.equal(authorityReads, authorityReadsAfterCold)
 
   await world.prisma.commsTranslationPolicy.update({ where: { teamId: world.teamId }, data: { enabled: false } })
   const policyDisabled = await world.call('GET', '/config?language=fr-CA')

@@ -123,14 +123,14 @@ export const websiteChatWorld = async (
 ) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const user = (name: string, subject?: string) => prisma.user.create({
+  const user = (name: string) => prisma.user.create({
     data: {
-      email: subject ? null : `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
-      displayName: subject ? null : name,
+      email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
+      displayName: name,
     },
   })
   const [manager, responder] = await Promise.all([
-    user('Marta Nováková', options.uoaBound?.publisherSubject), user('Rui Costa'),
+    user('Marta Nováková'), user('Rui Costa'),
   ])
   const organization = await prisma.organization.create({ data: {
     name: `Website chat ${suffix}`,
