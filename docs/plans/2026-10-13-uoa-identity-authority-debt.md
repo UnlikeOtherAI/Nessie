@@ -302,5 +302,8 @@ records each reader/writer boundary and its exact verification limit.
 
 Normal finance-browser passed worker 32/32 plus API 55/55 with zero skips or
 cancellations at `110222ca477f188ac49db5cfdb8988dc9498f289`, Turbo 37/37.
-This closes the previous ten local owner-principal FK failures. It does not
-close ordinary runtime/worker suites, excluded mail/other DB legs or A01.
+This closes the previous ten local owner-principal FK failures. The ordinary
+runtime suite separately passed 819/819 with zero skips/cancellations at
+`6fdc328ea03d93322cad0b81610511fffc27ee73`, forced normal Turbo 3/3 on Maxis;
+raw log: `browser-closure-6fd-runtime.log`. Ordinary worker units, excluded
+mail/other DB legs and A01 retain their own acceptance gates.

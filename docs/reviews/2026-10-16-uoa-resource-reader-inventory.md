@@ -150,6 +150,14 @@ No runtime or non-mail worker production behavior has been changed by this
 fixture tranche. A source fix or a successful build does not close an ordinary
 suite. Excluded mail failures remain visible in the full unit run.
 
+At `6fdc328ea03d93322cad0b81610511fffc27ee73`, the ordinary runtime suite
+passed 819/819 with zero failures, skips or cancellations on Maxis:
+`pnpm exec turbo run test --filter=@nessie/runtime --concurrency=1 --force`.
+All three Turbo tasks executed, in 32.816 seconds. The raw log is
+`browser-closure-6fd-runtime.log` on both hosts. This closes the runtime
+fixture failures, including bound Kelpie roots, private-ticket attribution and
+immutable billing origins; worker unit acceptance remains a separate gate.
+
 ## Browser branch verification
 
 Runs below used actual Maxis, the owned verifier and the retained private
