@@ -9,6 +9,7 @@ import {
   type CommsTranslationResult,
   UserPreferencesSchema,
 } from '@nessie/schemas'
+import type { LedgerAttribution } from '@nessie/runtime'
 import {
   attributionFromActorContext,
   createModelClient,
@@ -88,7 +89,7 @@ export const conversationTranslationState = async (
 }
 
 type TranslateTextInput = {
-  actor: AuthorizedActionContext
+  attribution: LedgerAttribution
   config: ModelConfig
   ledgerIdentity: LedgerIdentityService | null
   logger: { warn: (bindings: unknown, message: string) => void }
@@ -102,7 +103,8 @@ type TranslateTextInput = {
   createClient?: typeof createModelClient
 }
 
-const translateText = async (input: TranslateTextInput) => {
+/** Shared exact-model translation primitive for an already-authorized product action. */
+export const translateCommsText = async (input: TranslateTextInput) => {
   const signer = isLedgerEndpoint(input.config.baseUrl) && input.ledgerIdentity
     ? input.ledgerIdentity
     : null
@@ -132,9 +134,8 @@ const translateText = async (input: TranslateTextInput) => {
       reasoningEffort: 'none',
       temperature: 0,
       usage: {
-        ...attributionFromActorContext(input.actor, {
-          systemComponent: 'clients-translation',
-        }),
+        ...input.attribution,
+        systemComponent: 'clients-translation',
         teamId: input.teamId,
       },
     })
@@ -161,7 +162,8 @@ const translateText = async (input: TranslateTextInput) => {
 
 export const translateCommsMessage = async (
   prisma: PrismaClient,
-  input: Omit<TranslateTextInput, 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
+  input: Omit<TranslateTextInput, 'attribution' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
+    actor: AuthorizedActionContext
     messageId: string
     conversationId: string
     teamId: string
@@ -199,8 +201,9 @@ export const translateCommsMessage = async (
       model: cached.model,
     }
   }
-  const translated = await translateText({
+  const translated = await translateCommsText({
     ...input,
+    attribution: attributionFromActorContext(input.actor, { systemComponent: 'clients-translation' }),
     prisma,
     sourceText: message.body,
     model: policy.model,
@@ -227,14 +230,16 @@ export const translateCommsMessage = async (
 
 export const translateCommsReply = async (
   prisma: PrismaClient,
-  input: Omit<TranslateTextInput, 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
+  input: Omit<TranslateTextInput, 'attribution' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
+    actor: AuthorizedActionContext
     body: string
     teamId: string
   },
 ): Promise<CommsTranslationResult> => {
   const policy = await sendableTranslationPolicy(prisma, input.teamId)
-  const translated = await translateText({
+  const translated = await translateCommsText({
     ...input,
+    attribution: attributionFromActorContext(input.actor, { systemComponent: 'clients-translation' }),
     prisma,
     sourceText: input.body,
     model: policy.model,

@@ -64,6 +64,7 @@ export const createWebsiteChat = async (
     intake: WebsiteChatIntakeSchema.parse({}),
     limits: WebsiteChatLimitsSchema.parse({ allowedDomains: input.chat.domain ? [input.chat.domain] : [] }),
     crmIdentityUserId: input.actorUserId,
+    welcomePublisherUserId: input.actorUserId,
   } })
   await recordChange(tx, { ...input, endpointId: endpoint.id, detail: { created: true } })
   return { endpointId: endpoint.id }

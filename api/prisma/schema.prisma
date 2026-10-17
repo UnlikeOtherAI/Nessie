@@ -1462,6 +1462,7 @@ model User {
 
   @@map("users")
   websiteChatCrmIdentityFor CommsWebsiteChatWidget[] @relation("WebsiteChatCrmIdentity")
+  websiteChatWelcomePublishedFor CommsWebsiteChatWidget[] @relation("WebsiteChatWelcomePublisher")
 }
 
 // Instance-wide operator content. Neither row carries an organisation id:
@@ -12543,6 +12544,10 @@ model CommsWebsiteChatWidget {
   supportAgentId   String?   @map("support_agent_id") @db.Uuid
   /// The person a visitor's email is written to the CRM as (every DeepCRM call acts for one person); the creator.
   crmIdentityUserId String?  @map("crm_identity_user_id") @db.Uuid
+  /// Monotonic source generation; returning to an earlier welcome never revives its old translation.
+  welcomeRevision   Int      @default(0) @map("welcome_revision")
+  /// Stable product principal that last authored this welcome; checked against live team authority before AI use.
+  welcomePublisherUserId String? @map("welcome_publisher_user_id") @db.Uuid
   revision         Int       @default(0)
   /// The first config load from an allowed origin: the moment the widget became a Clients channel.
   firstSeenAt      DateTime? @map("first_seen_at")
@@ -12562,6 +12567,9 @@ model CommsWebsiteChatWidget {
   team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
   supportAgent Agent?        @relation(fields: [supportAgentId], references: [id], onDelete: SetNull)
   crmIdentityUser User?      @relation("WebsiteChatCrmIdentity", fields: [crmIdentityUserId], references: [id], onDelete: SetNull)
+  welcomePublisher User?     @relation("WebsiteChatWelcomePublisher", fields: [welcomePublisherUserId], references: [id], onDelete: SetNull)
+  welcomeTranslations WebsiteChatWelcomeTranslation[]
+  welcomeTranslationClaims WebsiteChatWelcomeTranslationClaim[]
 
   @@index([organizationId, teamId])
   @@map("comms_website_chat_widgets")
@@ -12591,6 +12599,46 @@ model CommsWebsiteChatVisitor {
 
   @@unique([endpointId, visitorId])
   @@map("comms_website_chat_visitors")
+}
+
+/// Shared visitor-language copy keyed to an exact welcome generation and model policy.
+model WebsiteChatWelcomeTranslation {
+  id              String   @id @default(uuid()) @db.Uuid
+  endpointId      String   @map("endpoint_id") @db.Uuid
+  welcomeRevision Int      @map("welcome_revision")
+  sourceHash      String   @map("source_hash") @db.Char(64)
+  targetLanguage  String   @map("target_language") @db.VarChar(64)
+  provider        String   @db.VarChar(128)
+  model           String   @db.VarChar(255)
+  policyRevision  Int      @map("policy_revision")
+  translatedText  String   @map("translated_text") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  widget CommsWebsiteChatWidget @relation(fields: [endpointId], references: [endpointId], onDelete: Cascade)
+
+  @@unique([endpointId, welcomeRevision, sourceHash, targetLanguage, provider, model, policyRevision], map: "website_chat_welcome_translation_key")
+  @@map("website_chat_welcome_translations")
+}
+
+/// Short-lived cross-replica claim; provider I/O happens after its insert transaction commits.
+model WebsiteChatWelcomeTranslationClaim {
+  id              String   @id @default(uuid()) @db.Uuid
+  endpointId      String   @map("endpoint_id") @db.Uuid
+  welcomeRevision Int      @map("welcome_revision")
+  sourceHash      String   @map("source_hash") @db.Char(64)
+  targetLanguage  String   @map("target_language") @db.VarChar(64)
+  provider        String   @db.VarChar(128)
+  model           String   @db.VarChar(255)
+  policyRevision  Int      @map("policy_revision")
+  claimToken      String   @map("claim_token") @db.Uuid
+  expiresAt       DateTime @map("expires_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  widget CommsWebsiteChatWidget @relation(fields: [endpointId], references: [endpointId], onDelete: Cascade)
+
+  @@unique([endpointId, welcomeRevision, sourceHash, targetLanguage, provider, model, policyRevision], map: "website_chat_welcome_claim_key")
+  @@index([expiresAt])
+  @@map("website_chat_welcome_translation_claims")
 }
 
 /// What a visitor's widget polls. Every writer inserts while holding the

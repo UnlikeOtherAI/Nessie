@@ -7,6 +7,7 @@ import {
   WebsiteChatIntakeSchema,
   WebsiteChatLimitsSchema,
   WebsiteChatPublicConfigSchema,
+  WebsiteChatAppearanceSchema,
   WebsiteChatStartInputSchema,
   WebsiteChatWidgetPatchSchema,
 } from '../website-chat.js'
@@ -74,6 +75,18 @@ describe('website chat contract', () => {
     assert.equal(WebsiteChatPublicConfigSchema.safeParse({
       key: 'wc_x', appearance: {}, intake: {}, responder: { teamName: 'Nessie', agent: null },
       availability: 'live', limits: {},
+    }).success, false)
+  })
+
+  it('allows translated public greetings to expand without changing the authored source limit', () => {
+    assert.equal(WebsiteChatAppearanceSchema.safeParse({ welcome: 'x'.repeat(301) }).success, false)
+    assert.equal(WebsiteChatPublicConfigSchema.safeParse({
+      key: 'wc_x', appearance: { welcome: 'x'.repeat(301) }, intake: {},
+      responder: { teamName: 'Nessie', agent: null }, availability: 'live',
+    }).success, true)
+    assert.equal(WebsiteChatPublicConfigSchema.safeParse({
+      key: 'wc_x', appearance: { welcome: 'x'.repeat(12_001) }, intake: {},
+      responder: { teamName: 'Nessie', agent: null }, availability: 'live',
     }).success, false)
   })
 })

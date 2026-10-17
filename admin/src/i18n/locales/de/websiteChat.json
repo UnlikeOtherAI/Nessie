@@ -74,7 +74,8 @@
     "panelTitle": "Überschrift des Fensters",
     "panelTitleHelp": "Die Überschrift oben im Chat-Fenster.",
     "welcome": "Begrüßungsnachricht",
-    "welcomeHelp": "Das Erste, was ein Besucher liest.",
+    "welcomeHelp": "Wenn die Team-KI-Übersetzung aktiviert ist, sehen Besucher diese Nachricht in der Hauptsprache ihres Browsers.",
+    "translationSettings": "Team-KI-Übersetzung",
     "more": "Weitere Optionen",
     "theme": "Darstellung",
     "themes": {
@@ -84,7 +85,7 @@
     },
     "language": "Sprache",
     "languageAuto": "Wie der Browser des Besuchers",
-    "languageHelp": "Die eigenen Wörter des Widgets, etwa Buttons und Hinweise. Ihr Titel und Ihre Begrüßungsnachricht werden nie übersetzt.",
+    "languageHelp": "Schaltflächen und Hinweise richten sich nach dieser Einstellung. Bei aktivierter Team-KI-Übersetzung erscheint die Begrüßung in der Hauptsprache des Besucherbrowsers.",
     "offset": "Abstand zur Ecke",
     "offsetUnit": "px",
     "poweredBy": "„Powered by Nessie“ anzeigen",

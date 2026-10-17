@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type test from 'node:test'
+import type { ModelConfig } from '@nessie/config'
+import type { LedgerIdentityService } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 
 import cors from '@fastify/cors'
 import { Prisma, PrismaClient } from '@prisma/client'
@@ -49,21 +52,73 @@ export const websiteChatWorld = async (
     beside?: (app: FastifyInstance) => void
     /** The replica's open events waits, when a test bounds them itself. */
     heldPolls?: WebsiteChatPublicDeps['heldPolls']
+    welcomeTranslation?: WebsiteChatPublicDeps['welcomeTranslation']
+    modelConfig?: ModelConfig
+    ledgerIdentity?: LedgerIdentityService | null
+    /** A bound fixture is created bound from birth and keeps provider labels out of local rows. */
+    uoaBound?: {
+      externalOrgId: string
+      publisherSubject: string
+      activeTeamExternalId: string
+      tokenVersion: number
+      authorityDeps: ResolveLiveEntitlementsDeps
+    }
   } = {},
 ) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const user = (name: string) => prisma.user.create({
-    data: { email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`, displayName: name },
+  const user = (name: string, subject?: string) => prisma.user.create({
+    data: {
+      email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
+      displayName: name,
+      ...(subject ? { uoaSub: subject } : {}),
+    },
   })
-  const [manager, responder] = await Promise.all([user('Marta Nováková'), user('Rui Costa')])
-  const organization = await prisma.organization.create({ data: { name: `Website chat ${suffix}` } })
-  await prisma.organizationMember.createMany({ data: [manager, responder].map((row) => ({
-    organizationId: organization.id, userId: row.id, role: 'member' as const,
-  })) })
+  const [manager, responder] = await Promise.all([
+    user('Marta Nováková', options.uoaBound?.publisherSubject), user('Rui Costa'),
+  ])
+  const organization = await prisma.organization.create({ data: {
+    name: `Website chat ${suffix}`,
+    ...(options.uoaBound ? { externalOrgId: options.uoaBound.externalOrgId } : {}),
+  } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Clients' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Acme support' } })
-  await prisma.teamMember.createMany({ data: [manager, responder].map((row) => ({ teamId: team.id, userId: row.id })) })
+  const team = await prisma.team.create({ data: {
+    projectId: project.id,
+    name: 'Website chat test team',
+    ...(options.uoaBound ? {
+      externalOrgId: options.uoaBound.externalOrgId,
+      externalTeamId: `uoa-team-target-${suffix}`,
+    } : {}),
+  } })
+  let activeTeamExternalId: string | null = null
+  if (options.uoaBound) {
+    activeTeamExternalId = options.uoaBound.activeTeamExternalId
+    const activeProject = await prisma.project.create({ data: {
+      organizationId: organization.id, name: 'Active team test project',
+    } })
+    await prisma.team.create({ data: {
+      projectId: activeProject.id, name: 'Active team test target',
+      externalOrgId: options.uoaBound.externalOrgId,
+      externalTeamId: activeTeamExternalId,
+    } })
+    for (const productSlug of ['nessie', 'deep-water']) {
+      await prisma.productAccountLink.create({ data: {
+        organizationId: organization.id, userId: manager.id, productSlug,
+        activeOrgId: options.uoaBound.externalOrgId,
+        activeTeamId: activeTeamExternalId,
+        uoaSub: options.uoaBound.publisherSubject,
+        uoaTokenVersion: options.uoaBound.tokenVersion,
+        status: 'linked',
+      } })
+    }
+  } else {
+    await prisma.organizationMember.createMany({ data: [manager, responder].map((row) => ({
+      organizationId: organization.id, userId: row.id, role: 'member' as const,
+    })) })
+    await prisma.teamMember.createMany({ data: [manager, responder].map((row) => ({
+      teamId: team.id, userId: row.id,
+    })) })
+  }
   const key = `wc_${suffix.replace(/-/g, '').slice(0, 24)}`
   const endpoint = await prisma.commsEndpoint.create({ data: {
     organizationId: organization.id, teamId: team.id, provider: 'web', label: 'Website',
@@ -77,6 +132,7 @@ export const websiteChatWorld = async (
       allowedDomains: ['www.acme.test', '*.shop.acme.test', 'localhost'], ...options.limits,
     }),
     crmIdentityUserId: manager.id,
+    welcomePublisherUserId: manager.id,
   } })
   await prisma.commsEndpointGrant.createMany({ data: [
     { endpointId: endpoint.id, userId: manager.id, role: 'manager' as const, grantedByUserId: manager.id },
@@ -106,6 +162,13 @@ export const websiteChatWorld = async (
     lifecycle,
     rateLimiter: new RateLimiter(prisma),
     ...(options.heldPolls ? { heldPolls: options.heldPolls } : {}),
+    ...(options.welcomeTranslation ? { welcomeTranslation: options.welcomeTranslation } : {}),
+    ...(options.modelConfig ? { modelConfig: options.modelConfig } : {}),
+    ...(options.ledgerIdentity ? { ledgerIdentity: options.ledgerIdentity } : {}),
+    ...(options.uoaBound ? { welcomeTranslation: {
+      ...options.welcomeTranslation,
+      authorityDeps: options.uoaBound.authorityDeps,
+    } } : {}),
     realtimeHub: {
       publishWs: async (scopes, input) => {
         published.push({ scopes, event: input.event, data: input.data })
@@ -189,7 +252,7 @@ export const websiteChatWorld = async (
   return {
     prisma, app, key, base, published, lifecycle,
     organizationId: organization.id, teamId: team.id, endpointId: endpoint.id,
-    manager, responder,
+    manager, responder, activeTeamExternalId, teamExternalId: team.externalTeamId,
     call, start, started, jobs,
   }
 }

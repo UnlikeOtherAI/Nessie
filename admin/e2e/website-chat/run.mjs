@@ -128,6 +128,14 @@ const walkFirstTime = async (h) => {
   await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
   const patched = fixture.posted('PATCH', webIds.endpoint)
   assert(patched.some((body) => body.appearance?.accent === '#ff2e8b'), `colour patch: ${JSON.stringify(patched)}`)
+  const welcome = 'Welcome to our support team.'
+  await page.getByRole('textbox', { name: 'Welcome message' }).fill(welcome)
+  await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
+  assert(fixture.posted('PATCH', webIds.endpoint).some((body) => body.appearance?.welcome === welcome),
+    'the authored welcome is saved without replacing it with a translation')
+  const preview = page.getByTestId('website-chat-preview')
+  if (await preview.isVisible()) await preview.getByText(welcome, { exact: true }).waitFor()
+  await h.shot('page', 'welcome-edited')
   await page.getByRole('radio', { name: 'With text' }).click()
   await page.getByRole('radio', { name: 'Sparkle' }).click()
   await h.shot('page', 'first-restyled')

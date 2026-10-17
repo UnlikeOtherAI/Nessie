@@ -68,6 +68,12 @@ export const WebsiteChatAppearanceSchema = z.object({
 }).strict()
 export type WebsiteChatAppearance = z.infer<typeof WebsiteChatAppearanceSchema>
 
+/** Public copy may expand in translation; stored/admin-authored copy stays capped at 300 characters. */
+export const WebsiteChatPublicAppearanceSchema = WebsiteChatAppearanceSchema.extend({
+  welcome: z.string().max(12_000),
+})
+export type WebsiteChatPublicAppearance = z.infer<typeof WebsiteChatPublicAppearanceSchema>
+
 /** Whether the visitor is asked for something before writing, and whether they may skip it. */
 export const WebsiteChatAskSchema = z.enum(['off', 'optional', 'required'])
 export type WebsiteChatAsk = z.infer<typeof WebsiteChatAskSchema>
@@ -121,6 +127,8 @@ export const WEBSITE_CHAT_FIXED_LIMITS = {
   messagesPerAddressPerMinute: 30,
   conversationsPerAddressPerHour: 20,
   openConversationsPerVisitor: 3,
+  welcomeTranslationsPerAddressPerHour: 5,
+  welcomeTranslationsPerWidgetPerHour: 40,
 } as const
 
 /** The longest reply a person or agent sends to a visitor, in characters. */
@@ -237,7 +245,7 @@ export type WebsiteChatAvailability = z.infer<typeof WebsiteChatAvailabilitySche
 /** What the script fetches once the page's origin is allowed. */
 export const WebsiteChatPublicConfigSchema = z.object({
   key: z.string().min(1),
-  appearance: WebsiteChatAppearanceSchema,
+  appearance: WebsiteChatPublicAppearanceSchema,
   intake: WebsiteChatIntakeSchema,
   responder: z.object({
     teamName: z.string(),

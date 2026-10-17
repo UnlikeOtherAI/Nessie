@@ -74,7 +74,8 @@
     "panelTitle": "Nadpis panelu",
     "panelTitleHelp": "Nadpis v horní části chatovacího panelu.",
     "welcome": "Uvítací zpráva",
-    "welcomeHelp": "První věc, kterou si návštěvník přečte.",
+    "welcomeHelp": "Pokud je zapnutý týmový překlad pomocí AI, návštěvníci uvidí tuto zprávu v hlavním jazyce svého prohlížeče.",
+    "translationSettings": "Týmový překlad pomocí AI",
     "more": "Další možnosti",
     "theme": "Vzhled",
     "themes": {
@@ -84,7 +85,7 @@
     },
     "language": "Jazyk",
     "languageAuto": "Podle prohlížeče návštěvníka",
-    "languageHelp": "Vlastní slova widgetu, jako jsou tlačítka a nápovědy. Váš nadpis a uvítací zpráva se nikdy nepřekládají.",
+    "languageHelp": "Tlačítka a nápovědy se řídí tímto nastavením. Uvítací zpráva se při zapnutém týmovém překladu zobrazí v hlavním jazyce prohlížeče návštěvníka.",
     "offset": "Vzdálenost od rohu",
     "offsetUnit": "px",
     "poweredBy": "Zobrazit „Powered by Nessie“",

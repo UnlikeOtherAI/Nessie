@@ -16,6 +16,11 @@ import type { WebsiteChatTransport } from '../index.js'
 
 export type WidgetFetch = (input: string, init?: RequestInit) => Promise<Response>
 
+const browserPrimaryLanguage = (): string | null => {
+  if (typeof navigator === 'undefined') return null
+  return navigator.languages?.[0] || navigator.language || null
+}
+
 /** The API's one error envelope is `{ error: { code, message } }`; the code becomes the Error's message. */
 const errorCode = (body: unknown): string | null => {
   if (typeof body !== 'object' || body === null || !('error' in body)) return null
@@ -35,7 +40,13 @@ const failure = async (response: Response): Promise<Error> => {
 }
 
 export const createApiTransport = (
-  input: { apiOrigin: string; key: string; fetch?: WidgetFetch },
+  input: {
+    apiOrigin: string
+    key: string
+    fetch?: WidgetFetch
+    /** Test seam for the browser's primary locale; production reads navigator directly. */
+    browserPrimaryLanguage?: () => string | null
+  },
 ): WebsiteChatTransport => {
   const dial: WidgetFetch = input.fetch ?? ((url, init) => fetch(url, init))
   const base = `${input.apiOrigin.replace(/\/+$/, '')}/api/widget/v1/${encodeURIComponent(input.key)}`
@@ -63,7 +74,11 @@ export const createApiTransport = (
   }
 
   return {
-    config: async () => read<WebsiteChatPublicConfig>(await request('/config', { method: 'GET' })),
+    config: async () => {
+      const language = input.browserPrimaryLanguage?.() ?? browserPrimaryLanguage()
+      const query = language ? `?language=${encodeURIComponent(language)}` : ''
+      return read<WebsiteChatPublicConfig>(await request(`/config${query}`, { method: 'GET' }))
+    },
     start: async (startInput) =>
       read<WebsiteChatConversation>(await request('/conversations', { method: 'POST', body: startInput })),
     resume: async (conversationId, visitorToken) => {

@@ -112,6 +112,19 @@ to a cached translation still starts with the normal conversation access check.
 Draft replies stay in the local review flow and are not shared as a durable
 cache entry before they are sent.
 
+Website Chat uses the same explicit team policy and exact selected model for
+its authored welcome. The public widget requests the visitor's primary browser
+locale; it does not change the source greeting. Successful translations are
+shared across visitors and replicas until a new welcome is saved, and are
+scoped by widget generation, exact source hash, canonical target locale,
+provider, model and policy revision. Every cache hit still checks the current
+widget, public key, allowed origin, enabled policy and unchanged source
+generation. Cold misses use bounded public-request limits and require the
+recorded publisher's current manager grant and live team entitlement before
+the model call and again before publication. A visitor never supplies an
+identity or arbitrary text to translate. A disabled policy or failed call
+leaves the authored welcome visible and creates no successful cache entry.
+
 ## Local verification
 
 After applying the migration to an exclusive test database, verify:

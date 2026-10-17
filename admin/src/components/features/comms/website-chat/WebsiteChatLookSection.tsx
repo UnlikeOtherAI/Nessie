@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   WebsiteChatLanguageSchema,
   WebsiteChatPositionSchema,
@@ -107,6 +108,12 @@ export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }
             validate={() => true}
             value={look.welcome}
           />
+          <Link
+            className="mt-2 inline-block text-sm text-[color:var(--accent)] underline underline-offset-2"
+            to="/comms/translation-settings"
+          >
+            {t('look.translationSettings')}
+          </Link>
         </SettingsRow>
       </Card>
       <Disclosure data-testid="website-chat-look-more" label={t('look.more')}>
