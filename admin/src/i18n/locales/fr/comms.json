@@ -23,7 +23,7 @@
     "businessesAll": "Toutes",
     "lists": "Listes",
     "signupForms": "Formulaires d’inscription",
-    "contactForms": "Contact forms"
+    "contactForms": "Formulaires de contact"
   },
   "accounts": {
     "title": "Canaux",
@@ -169,7 +169,7 @@
     "websites": {
       "title": "Sites web",
       "seen": "Formulaire d’inscription · vu {{when}}",
-      "seenContact": "Contact form · seen {{when}}"
+      "seenContact": "Formulaire de contact · vu {{when}}"
     }
   },
   "sync": {
