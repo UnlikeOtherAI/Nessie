@@ -13,6 +13,10 @@ const noop: KelpieTerminalHook = async () => undefined
 
 dbTest('database deadline expires a late completion before any sweep and acknowledges its terminal receipt', async t => {
   const f = await kelpieFixture(t)
+  assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.org.id } }), 0)
+  assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
+  assert.notEqual(f.user.id, f.owner.subject)
+  assert.deepEqual([f.user.displayName, f.user.email, f.user.avatarUrl], [null, null, null])
   const job = await createKelpieJob(f.prisma, f.ring, f.input)
   const command = (await pollKelpieCommands(f.prisma, f.ring, f.connection))![0]!
   await f.prisma.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET deadline = clock_timestamp() - interval '1 millisecond'

@@ -533,3 +533,8 @@ product browser references and retain their local membership rows.
 The worker login-card and secure-entry database fixtures follow that same
 ordering: stable principal for owned-agent attribution, then genuine local
 organization/team membership for authority. A principal alone grants no access.
+Runtime Kelpie job fixtures start bound, with stable subject/principal references,
+null identity labels and no copied organization/team memberships. Their job
+protocol tests consume an already-admitted owner/team; they do not replace the
+separate live owner-admission tests. Private-ticket local fixtures retain local
+membership authority, and bound billing fixtures keep anchor labels null.

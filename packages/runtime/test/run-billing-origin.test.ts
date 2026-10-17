@@ -20,7 +20,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
   const owner = `billing-owner-${suffix}`
   const jobIds: string[] = []
   try {
-    const project = await prisma.project.create({ data: { name: 'Billing', organizationId: org.id } })
+    const project = await prisma.project.create({ data: { name: null, organizationId: org.id } })
     const team = await prisma.team.create({ data: {
       name: null, projectId: project.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId,
     } })
