@@ -60,11 +60,28 @@ const validAssertion = (value) => {
 undici.fetch = async (input, init) => {
   const url = requestUrl(input)
   if (url.origin !== fixtureOrigin) return originalFetch(input, init)
-  if (url.pathname !== '/org/me') return orgMeResponse(404, { code: 'NOT_FOUND' })
   const headers = new Headers(init?.headers)
   if (!validAssertion(assertion(headers.get('x-uoa-subject-assertion')))) {
     return orgMeResponse(403, { code: 'INVALID_SUBJECT_TOKEN' })
   }
+  const teamRosterPath = `/org/organisations/${encodeURIComponent(expectedOrganizationId)}`
+    + `/teams/${encodeURIComponent(expectedTeamId)}/members`
+  if (url.pathname === teamRosterPath && init?.method === 'GET') {
+    return orgMeResponse(200, {
+      data: [{
+        subject: expectedSubject,
+        status: 'ACTIVE',
+        teamRole: 'member',
+        orgRole: 'owner',
+        identity: {
+          displayName: 'Multi Instance Smoke',
+          email: 'multi-instance-smoke@uoa.test',
+        },
+      }],
+      meta: { hasMore: false, nextCursor: null },
+    })
+  }
+  if (url.pathname !== '/org/me') return orgMeResponse(404, { code: 'NOT_FOUND' })
   return orgMeResponse(200, {
     org: {
       org_id: expectedOrganizationId,
