@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 
+import { sendPersonDisplayError } from './person-display-errors.js'
 import { sendApiError } from './api.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
@@ -35,6 +36,7 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if (sendPersonDisplayError(reply, error)) return
     if (error instanceof UoaSessionAdmissionError) {
       sendApiError(reply, error.reason === 'unavailable' ? 503 : 401,
         error.reason === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED', error.message)

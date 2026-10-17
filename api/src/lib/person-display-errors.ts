@@ -1,7 +1,7 @@
 import type { FastifyReply } from 'fastify'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { UoaRosterIdentityError, UoaRosterRejectedError, UoaRosterUnavailableError } from '@nessie/team-admin'
-import { sendApiError } from '../lib/api.js'
+import { sendApiError } from './api.js'
 
 /** Display reads never turn an unavailable authority into a copied profile or a missing person. */
 export const sendPersonDisplayError = (reply: FastifyReply, error: unknown): boolean => {
