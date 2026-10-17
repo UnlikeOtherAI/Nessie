@@ -21,6 +21,8 @@ try {
     const response = await page.goto(url)
     await page.getByRole('heading', { name: 'Give each product its own site agent' }).waitFor()
     await page.getByText('€29.99, £29.99 or US$34.99', { exact: false }).waitFor()
+    const rejectCookies = page.getByRole('button', { name: /reject non-essential/i })
+    if (await rejectCookies.isVisible()) await rejectCookies.click()
     if (errors.length) throw new Error(errors.join('\n'))
     if (response?.status() !== 200) throw new Error(`Public page returned ${response?.status()}`)
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
