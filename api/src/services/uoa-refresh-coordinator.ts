@@ -4,10 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { UoaRefreshBindingError } from './refresh-token-uoa.js'
-import { syncExternalOrganizationNames } from './external-organization.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
-import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
-import { syncExternalTeamNames } from './team-target.js'
 import { advanceUoaLocalSessionBindingInTransaction } from './uoa-session-context.js'
 import { syncUoaDirectoryAfterSessionCommit } from './uoa-session-context.js'
 import {
@@ -126,28 +123,6 @@ export const createUoaRefreshCallbacks = (
       throw new UoaRefreshBindingError(
         'UnlikeOtherAI did not return the bound session team.',
       )
-    }
-    // The renewed access token carries the same verified profile claims a
-    // login does, and the binding checks above have already proven it belongs
-    // to this user, so a UOA rename reaches Nessie within a refresh rather
-    // than waiting for the next interactive sign-in. The mirror is display
-    // data: a write failure must never break session renewal.
-    try {
-      await syncProfileMirrorFromClaims(prisma, upstream.userId, {
-        avatarUrl: refreshed.identity.avatarUrl,
-        displayName: refreshed.identity.displayName,
-      })
-    } catch {
-      // Intentionally ignored — see above.
-    }
-    // Same doctrine for `Organization.name`: a non-authoritative mirror of
-    // UOA's `orgName` (per-UOA-org model), refreshed where the verified
-    // directory arrives — never allowed to break session renewal.
-    try {
-      await syncExternalOrganizationNames(prisma, refreshed.teamDirectory?.entries)
-      await syncExternalTeamNames(prisma, refreshed.teamDirectory?.entries)
-    } catch {
-      // Intentionally ignored — see above.
     }
     return {
       accessToken: refreshed.accessToken,

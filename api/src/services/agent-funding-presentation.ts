@@ -5,8 +5,7 @@ import { resolveDirectModelSelection } from '@nessie/runtime'
 import { listSubscriptionModelOptions } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { uoaIdentityDirectory } from './uoa-identity-directory.js'
-import { refreshStaleUoaTeamDirectory } from './uoa-directory-refresh.js'
-import { readUoaTeamDirectory } from './uoa-directory-cache.js'
+import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 
 /** Attribution is display-only UOA data. It exposes neither a supplier's catalogue nor account label. */
 export const fundingDisplayNames = async (prisma: PrismaClient, actor: AuthorizedActionContext,
@@ -18,15 +17,15 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
   if (organization?.externalOrgId) {
     const identity = actor.actionContext.uoaIdentity
     if (!identity) throw new Error('UOA_SESSION_REQUIRED')
-    const [members, supplier, team] = await Promise.all([
+    const [members, supplier, team, directory] = await Promise.all([
       uoaIdentityDirectory.list({ externalOrgId: organization.externalOrgId, identity }),
       prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { uoaSub: true } }),
       input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
         select: { externalTeamId: true } }) : null,
-      refreshStaleUoaTeamDirectory(prisma, { organizationId, identity, userId: actor.actor.actorId }),
+      readCurrentUoaTeamDirectory(identity),
     ])
     const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName
-    const teamName = readUoaTeamDirectory(actor.actor.actorId)?.entries.find((entry) =>
+    const teamName = directory.entries.find((entry) =>
       entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label
     return { fundingOwnerName: ownerName, fundingTeamName: teamName }
   }

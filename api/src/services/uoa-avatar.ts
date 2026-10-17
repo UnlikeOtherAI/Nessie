@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   safeFetch,
@@ -7,53 +8,8 @@ import {
 
 import { clientHash, isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-auth.js'
 
-/**
- * UOA-hosted avatars, for users and for teams ("teams").
- *
- * UOA always has an avatar for a subject it knows: an image uploaded through
- * UOA, a server-side proxy of the social-provider picture (users) or the team's
- * `iconUrl` (teams), or a deterministic generated SVG. The `GET` endpoints
- * therefore return `200` + image bytes for anything visible to the authenticated
- * domain, and the standard generic `404` for anything else.
- *
- * Two upstream families are used, and which one a team call takes is not
- * cosmetic:
- *
- * - `/domain/*`, the domain-hash bearer alone. It is the only path for a call
- *   with no acting person (a user avatar read, a team the caller is not
- *   currently standing in), and it is scoped to organisations that were
- *   **created on** this product's domain. An organisation founded on another
- *   UOA-integrated domain answers the generic `404` here for every method —
- *   which is why the team avatar looked empty in settings, and why an
- *   upload could never replace the team's SSO icon, for exactly the tenants
- *   who joined Nessie from an organisation they already had.
- * - `/org/*`, the same domain hash plus a short-lived product-signed assertion
- *   of the signed-in person (`withUoaRosterSubjectAssertion`). UOA re-resolves
- *   that person's live membership and their `teams.manage` capability, and the
- *   organisation's origin domain is deliberately not a predicate — "one
- *   organisation is usable from every UOA-integrated product". This is the path
- *   for the current team, and the assertion pins it there: UOA requires the
- *   asserted team to equal the one named in the route.
- *
- * The domain hash is a server-side secret, so the browser can never call UOA
- * directly — the API relays the bytes (`routes/users.ts`,
- * `routes/team-avatar.ts`).
- *
- * It is also full system trust for the domain: the `/domain/*` mutations apply
- * no role check of their own, and UOA requires the calling product to gate
- * first. That gate lives in `routes/team-avatar.ts` and is load-bearing.
- */
-
-const NESSIE_PRODUCT_SLUG = 'nessie'
-
-const AVATAR_TIMEOUT_MS = 10_000
-
-// UOA caps its own provider proxy at 5 MiB and uploads at 1 MiB; anything
-// larger is not an avatar and must not be buffered.
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024
-
-/** UOA's own upload ceiling; Nessie rejects at the same size before buffering. */
-export const MAX_AVATAR_UPLOAD_BYTES = 1024 * 1024
+/** UOA-hosted images. Human requests carry exact scoped subject assertions;
+ * domain-only image reads remain limited to the registered product domain. */
 
 // Exactly what UOA documents it can return. Allowlisting here keeps the relay
 // from ever becoming a general-purpose proxy for upstream content.
@@ -96,10 +52,11 @@ export type UoaTeam = {
   externalOrgId: string | null
   // The UOA team id — `Team.externalTeamId`.
   externalTeamId: string
-  name: string
+  name: string | null
 }
 
 export type UoaAvatarDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
   /**

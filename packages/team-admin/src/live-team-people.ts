@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
-import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import {
   UoaRosterIdentityError, UoaRosterUnavailableError,
@@ -17,7 +16,7 @@ export const listLiveTeamPeople = async (
 ): Promise<LiveTeamPerson[]> => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { externalTeamId: true, organizationWide: true,
+    select: { externalTeamId: true,
       project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) return []
@@ -31,21 +30,17 @@ export const listLiveTeamPeople = async (
     })
     return members.map((member) => ({ userId: member.user.id }))
   }
-  if (!team.organizationWide && !team.externalTeamId) {
+  if (!team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI roster binding.')
   }
-  const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId ?? '' }
-  const subjectDeps = team.organizationWide
-    ? await withUoaOrgRosterSubjectAssertion(externalOrgId, input.uoaIdentity, deps)
-    : await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
+  const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
+  const subjectDeps = await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
   const people: TeamMemberRecord[] = []
   const cursors = new Set<string>()
   let cursor: string | undefined
   for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
     const query = { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }
-    const page = team.organizationWide
-      ? await listOrganisationMembers(externalOrgId, query, subjectDeps)
-      : await listTeamMembers(rosterTeam, query, subjectDeps)
+    const page = await listTeamMembers(rosterTeam, query, subjectDeps)
     people.push(...page.items)
     if (!page.meta.hasMore) {
       const local = await prisma.user.findMany({

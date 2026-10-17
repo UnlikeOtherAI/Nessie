@@ -279,7 +279,7 @@ export const ContactFormPublicSchema = z.object({
   language: UiLanguageSchema,
   style: NewsletterSignupFormStyleSchema,
   successMessage: z.string(),
-  teamName: z.string(),
+  brandName: z.string(),
   title: z.string(),
 }).strict()
 export type ContactFormPublic = z.infer<typeof ContactFormPublicSchema>

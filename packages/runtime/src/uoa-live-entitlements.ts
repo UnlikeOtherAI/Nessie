@@ -179,10 +179,7 @@ const localTeamIds = async (
     where: {
       externalOrgId,
       project: { organizationId },
-      OR: [
-        ...(externalTeamIds.length > 0 ? [{ externalTeamId: { in: [...externalTeamIds] } }] : []),
-        { organizationWide: true, systemManaged: false },
-      ],
+      externalTeamId: { in: [...externalTeamIds] },
     },
     select: { id: true },
   })

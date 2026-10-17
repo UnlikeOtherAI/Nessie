@@ -1,7 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { DEEP_CRM_PRODUCT_SLUG, type IntegratedProductResponse } from '@nessie/schemas'
-import { syncExternalOrganizationNames } from './external-organization.js'
-import { syncExternalTeamNames } from './team-target.js'
 import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
@@ -11,7 +9,6 @@ import {
   type IntegratedProductRow,
   type ProductTeamEnablementRow,
 } from './integration-product-rows.js'
-import { rememberUoaTeamDirectory } from './uoa-directory-cache.js'
 import type { UoaTeamDirectory } from './uoa-session.js'
 import { syncTeamInviteAlerts } from './team-invite-alerts.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
@@ -35,20 +32,6 @@ type ProductSlugRow = {
 }
 
 const FIRST_PARTY_PLUGIN_MANIFEST_PREFIX = 'first-party/'
-
-const uoaLinkMetadata = (
-  team?: ExternalAuthTeam,
-): Prisma.InputJsonObject => {
-  const metadata = {
-    provider: 'uoa',
-    teamIds: team?.teamIds ?? [],
-    teamRoles: team?.teamRoles ?? {},
-  }
-  return {
-    ...metadata,
-    ...(team?.orgRole ? { orgRole: team.orgRole } : {}),
-  }
-}
 
 export const syncUoaProductAccountLinks = async (
   prisma: PrismaClient,
@@ -76,7 +59,7 @@ export const syncUoaProductAccountLinks = async (
   }
 
   const now = new Date()
-  const metadata = uoaLinkMetadata(input.team)
+  const metadata = { provider: 'uoa' }
   const externalAccountId = input.externalSubject
   const {
     organizationId: activeOrgId,
@@ -152,7 +135,6 @@ export const syncUoaProductAccountLinks = async (
 
   // The directory UOA returned with this login is display-only, UOA-owned data:
   // it goes to the bounded in-memory cache, never into the link row.
-  rememberUoaTeamDirectory(input.userId, input.teamDirectory)
   // Same rule as every other reconciliation site: an answer that did not state
   // its invitations must not delete the ones already on the bell.
   const pendingInvites = input.teamDirectory?.pendingInvites
@@ -167,15 +149,7 @@ export const syncUoaProductAccountLinks = async (
       console.warn('[uoa] team invitation alert sync failed after login', error)
     }
   }
-  // `Organization.name` is a non-authoritative mirror of UOA's `orgName`
-  // (per-UOA-org model): refresh it wherever the verified directory arrives.
-  // Display data — a failure must never fail the login.
-  try {
-    await syncExternalOrganizationNames(prisma, input.teamDirectory?.entries)
-    await syncExternalTeamNames(prisma, input.teamDirectory?.entries)
-  } catch {
-    // Intentionally ignored — see above.
-  }
+
 }
 
 /**
@@ -285,7 +259,8 @@ export const setProductTeamEnablement = async (
           "product_team_enablements"."external_team_id"
         ),
         "configured_by_user_id" = EXCLUDED."configured_by_user_id",
-        "metadata_json" = EXCLUDED."metadata_json",
+        "metadata_json" = ("product_account_links"."metadata_json" - 'teamIds' - 'teamRoles' - 'orgRole')
+            || EXCLUDED."metadata_json",
         "updated_at" = CURRENT_TIMESTAMP
       RETURNING
         "id"::text AS "id",

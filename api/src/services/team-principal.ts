@@ -1,11 +1,12 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 import { projectOrganizationWideMemberships } from '@nessie/team-admin'
+import { ensureUoaPrincipalReference } from '@nessie/runtime'
 
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
 import { seedDefaultPolicies } from './policy-seed.js'
-import { syncProfileMirrorFromClaims } from './uoa-profile-mirror.js'
-import { projectUoaRoles, type UoaRoleClaims } from './uoa-roles.js'
+import { syncLocalProviderProfile } from './local-provider-profile.js'
+import { requireUoaRoleClaims, type UoaRoleClaims } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
 // Local principal resolution for SSO logins. UOA principals are keyed by the
@@ -15,9 +16,8 @@ import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 export class UoaSubjectConflictError extends Error {
   constructor() {
     super(
-      'This email address belongs to a Nessie account bound to a different '
-      + 'UnlikeOtherAI identity. An operator must resolve the conflict before '
-      + 'this sign-in can continue.',
+      'The identity or organization binding does not match this sign-in. '
+      + 'An operator must resolve the conflict before this sign-in can continue.',
     )
     this.name = 'UoaSubjectConflictError'
   }
@@ -33,15 +33,14 @@ export type PrincipalIdentityInput = {
   uoaSub?: string
 }
 
-// A brand-new row still needs a value in the non-null column. The email address
-// is the honest placeholder: it is what we actually know about the person.
+// Local-provider accounts retain their provider profile. This never runs for UOA references.
 const initialDisplayName = (input: PrincipalIdentityInput): string =>
   input.displayName?.trim() || input.email
 
 /**
  * Read-only principal lookup: by stable subject first (UOA path), then by
  * email. Used for pre-transaction reads (default-target discovery, bootstrap
- * corruption checks); the authoritative resolve/adopt/create decision happens
+ * corruption checks); the authoritative resolve/create decision happens
  * under the advisory locks in `ensureTeamPrincipal`.
  */
 export const findExistingPrincipal = async (
@@ -84,27 +83,7 @@ const resolvePrincipalUser = async (
       select: { id: true },
     })
   }
-  const bySubject = await transaction.user.findUnique({
-    where: { uoaSub: input.uoaSub },
-    select: { id: true },
-  })
-  if (bySubject) {
-    return bySubject
-  }
-  const byEmail = await transaction.user.findUnique({
-    where: { email: input.email },
-    select: { id: true, uoaSub: true },
-  })
-  if (byEmail) throw new UoaSubjectConflictError()
-  return transaction.user.create({
-    data: {
-      avatarUrl: input.avatarUrl,
-      displayName: initialDisplayName(input),
-      email: input.email,
-      uoaSub: input.uoaSub,
-    },
-    select: { id: true },
-  })
+  return ensureUoaPrincipalReference(transaction, input.uoaSub)
 }
 
 // Ensure a user has org/project/team/channel membership for a team. The
@@ -130,23 +109,21 @@ export const ensureTeamMemberships = async (
     teamRole: MemberRole
   },
 ): Promise<void> => {
-  // `deactivatedAt` is local state in an unbound organisation and a projection
-  // in a UOA-bound one: `reconcileUoaMembershipProjection` sets it when UOA
-  // stops placing this person in the organisation, so a freshly proven
-  // UOA-asserted team membership there must clear it again. Without that the
-  // withdrawal would be irreversible — a bound organisation has no local
-  // reactivation route (`routes/membership-mode-gate.ts`). An unbound
-  // organisation keeps the create-only rule: a locally deactivated member
-  // stays deactivated until an owner reactivates them.
   const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId },
-    select: { externalOrgId: true },
+    where: { id: input.organizationId }, select: { externalOrgId: true },
   })
+  if (!organization) throw new UoaSubjectConflictError()
+  const bound = organization.externalOrgId !== null
+  if (bound) requireUoaRoleClaims(input.claims)
   await prisma.organizationMember.upsert({
     where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-    update: organization?.externalOrgId ? { deactivatedAt: null } : {},
-    create: { organizationId: input.organizationId, userId: input.userId, role: input.orgRole },
+    update: {},
+    create: { organizationId: input.organizationId, userId: input.userId, role: bound ? null : input.orgRole },
   })
+  if (bound) {
+    // The anchor retains product tenancy foreign keys. No roster or role is copied.
+    return
+  }
   await prisma.projectMember.upsert({
     where: { projectId_userId: { projectId: input.projectId, userId: input.userId } },
     update: {},
@@ -164,39 +141,11 @@ export const ensureTeamMemberships = async (
       create: { channelId: input.channelId, userId: input.userId },
     })
   }
-  await projectUoaRoles(prisma, {
-    claims: input.claims,
-    organizationId: input.organizationId,
-    projectId: input.projectId,
-    teamId: input.teamId,
-    userId: input.userId,
-  })
-  // Everyone in the organisation is in its organisation-wide teams, so a
-  // person who joined after one was made is in it from this sign-in on. Last,
-  // so an organisation-wide team's role follows the organisation role even
-  // when UOA's claims named a role for it above.
   await projectOrganizationWideMemberships(prisma, {
     organizationId: input.organizationId,
     userId: input.userId,
   })
 }
-
-/**
- * First entry into a brand-new UOA organization: with no verified `org_role`
- * claim, the first materializer of the ORG becomes its owner — the exact
- * mirror of the first-materializer team rule, for the same reason (somebody
- * must be able to administer what was just created; a verified claim always
- * wins). Evaluated as "no organization member exists yet" under the
- * per-external-org advisory lock rather than as a created-this-call flag, so
- * an org row orphaned by a failed first login still gets an owner on the next
- * one. Exported for the account-bound recovery transaction, which holds the
- * same lock.
- */
-export const isFirstOrganizationMember = async (
-  tx: Prisma.TransactionClient,
-  organizationId: string,
-): Promise<boolean> =>
-  (await tx.organizationMember.count({ where: { organizationId } })) === 0
 
 // Read the user's org role after membership was ensured and UOA's claims were
 // projected — the role the access token is scoped to. Exported for the
@@ -237,8 +186,7 @@ export const ensureTeamPrincipal = async (
     claims: UoaRoleClaims
     /**
      * The UOA organisation id when `organizationId` is a per-UOA-org
-     * Organization (the 1:1 model). Enables the first-org-materializer owner
-     * rule and default-policy seeding under the external-org advisory lock.
+     * Organization (the 1:1 model). Pins the verified binding under its advisory lock.
      * Absent on the legacy shared-org / generic-OIDC path, which keeps its
      * behaviour byte-for-byte.
      */
@@ -249,38 +197,23 @@ export const ensureTeamPrincipal = async (
     teamRole: MemberRole
   },
 ): Promise<{ id: string; orgRole: MemberRole }> => prisma.$transaction(async (transaction) => {
-  // Lock order: external-org first (when this is a per-UOA-org login — the
-  // first-member decision below must serialize org-wide), then the stable
-  // subject — the principal key — then the email. Always in this order, so
-  // the set cannot deadlock: the adoption path resolves and claims rows
-  // through the unique `email` column, and non-UOA logins keep email keying
-  // entirely, so two different subjects racing one email address — or a UOA
-  // login racing a generic OIDC login for the same address — must meet on a
-  // common lock rather than on the read-then-create window.
+  // Serialize stable UOA references; only local principals need an email lock.
   if (input.externalOrgId) {
     await lockExternalOrganization(transaction, input.externalOrgId)
   }
   if (input.uoaSub) {
     await advisoryLock(transaction, `nessie:uoa-principal-sub:${input.uoaSub}`)
   }
-  await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
-  if (!input.uoaSub) {
-    const organization = await transaction.organization.findUnique({
-      where: { id: input.organizationId }, select: { externalOrgId: true },
-    })
-    if (organization?.externalOrgId) throw new UoaSubjectConflictError()
-  }
-  const user = await resolvePrincipalUser(transaction, input)
-  // The profile columns are a mirror of the provider's claims, not a Nessie
-  // record: re-sync them from this exchange's verified assertions so a rename
-  // or a new picture in UOA propagates instead of being frozen at provisioning.
-  await syncProfileMirrorFromClaims(transaction, user.id, {
-    avatarUrl: input.avatarUrl,
-    displayName: input.displayName,
+  if (!input.uoaSub) await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
+  const organization = await transaction.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
   })
-  const firstOrgMember = input.externalOrgId
-    ? await isFirstOrganizationMember(transaction, input.organizationId)
-    : false
+  if (!organization || (input.uoaSub
+    ? !input.externalOrgId || organization.externalOrgId !== input.externalOrgId
+    : organization.externalOrgId !== null)) throw new UoaSubjectConflictError()
+  const verifiedRoles = input.uoaSub ? requireUoaRoleClaims(input.claims) : null
+  const user = await resolvePrincipalUser(transaction, input)
+  if (!input.uoaSub) await syncLocalProviderProfile(transaction, user.id, input)
   await ensureTeamMemberships(transaction, {
     userId: user.id,
     organizationId: input.organizationId,
@@ -288,13 +221,10 @@ export const ensureTeamPrincipal = async (
     teamId: input.teamId,
     channelId: input.channelId,
     claims: input.claims,
-    // UOA's verified `org_role` decides the org membership. With no claim,
-    // the first materializer of a brand-new UOA organization owns it (mirror
-    // of the team rule); everyone else defaults to `member`.
-    orgRole: input.claims.orgRole ?? (firstOrgMember ? 'owner' : 'member'),
+    orgRole: verifiedRoles?.orgRole ?? 'member',
     teamRole: input.teamRole,
   })
-  if (firstOrgMember) {
+  if (input.uoaSub) {
     // A freshly materialized organization has no policy rules, and the engine
     // denies by default — seed the same defaults the bootstrap org gets, once,
     // attributed to the first member (idempotent; also self-healed at startup).
@@ -315,6 +245,6 @@ export const ensureTeamPrincipal = async (
   }
   return {
     id: user.id,
-    orgRole: await readOrgRole(transaction, input.organizationId, user.id),
+    orgRole: verifiedRoles?.orgRole ?? await readOrgRole(transaction, input.organizationId, user.id),
   }
 }, AUTH_LOCK_TRANSACTION_OPTIONS)

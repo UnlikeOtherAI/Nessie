@@ -85,10 +85,10 @@ export const resolveChannelPolicyAuthorizer = async (
     where: { organizationId_userId: { organizationId: input.organizationId, userId: userId.data } },
     select: { role: true, deactivatedAt: true },
   }) : null
-  if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt)) {
+  if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt || !membership.role)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer is no longer an active organisation member')
   }
-  const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role
+  const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role!
   if (entitlements.kind === 'uoa') {
     const identity = context.actionContext.uoaIdentity
     const teamId = context.tenant.teamId

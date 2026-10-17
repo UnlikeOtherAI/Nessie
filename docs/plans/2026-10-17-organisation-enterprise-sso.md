@@ -36,3 +36,8 @@ focused gate covers encrypted exact-scope custody and signed assertion transport
 The full identity migration, credential revocation/admission inventory and
 enterprise activation verification remain pending; this pointer does not claim
 that customer enterprise sign-in is ready.
+
+The [authority cutover contract](../standards/uoa-authority-cutover.md) describes
+nullable references, live hierarchy reads, original automatic-rule proof custody
+and the read-only inventory/reviewed migration tool. Apply remains disabled until
+the full consumer audit and integrated verification are complete.

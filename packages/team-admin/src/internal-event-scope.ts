@@ -14,7 +14,7 @@ import { recordTriggerHealthFailureInTransaction } from './trigger-health-transi
  * (`pauseInternalEventTriggersForScope`) — nothing cascades.
  */
 
-export type ScopeResolution = { ok: true; label: string } | { ok: false; reason: string }
+export type ScopeResolution = { ok: true; label: string | null } | { ok: false; reason: string }
 
 type ScopeResolver = (
   tx: Prisma.TransactionClient,
@@ -25,8 +25,9 @@ type ScopeResolver = (
 export const INTERNAL_EVENT_SCOPE_RESOLVERS: Readonly<Record<InternalEventScopeKind, ScopeResolver>> = {
   organization: async (tx, input) => {
     if (input.ref !== input.organizationId) return { ok: false, reason: 'no such organisation' }
-    const organization = await tx.organization.findUnique({ where: { id: input.ref }, select: { name: true } })
-    return organization ? { ok: true, label: organization.name } : { ok: false, reason: 'no such organisation' }
+    const organization = await tx.organization.findUnique({ where: { id: input.ref },
+      select: { name: true, externalOrgId: true } })
+    return organization ? { ok: true, label: organization.externalOrgId ? null : organization.name } : { ok: false, reason: 'no such organisation' }
   },
   comms_endpoint: async (tx, input) => {
     const endpoint = await tx.commsEndpoint.findFirst({

@@ -205,7 +205,7 @@ export const renderContactFormAssistantBrief = (form: ContactFormPublic, origins
     return `- \`${field.tag}\` — ${field.label}: ${KIND_WORDS[field.kind]}${field.required ? ', required' : ''}${options}`
   })
   return [
-    `# Add the "${form.title}" contact form from ${form.teamName}`,
+    `# Add the "${form.title}" contact form from ${form.brandName}`,
     '',
     'Pick one of the three ways below. Each sends the same submission to the same team.',
     '',

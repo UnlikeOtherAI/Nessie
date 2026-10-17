@@ -25,7 +25,7 @@ import {
   type AutomaticMembershipReconcileJobPayload,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '@nessie/db'
-import { createUoaSubjectAssertion } from '@nessie/runtime'
+import { createUoaSubjectAssertion, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
 import {
   defaultAutomaticGrantUpstream,
@@ -96,10 +96,13 @@ const finish = async (
 
 /** The run's own principal, minted fresh for this page. */
 const assertionDepsFor = async (
-  run: { authorizedByUoaSub: string; authorizedTeamId: string; authorizedTokenVersion: number },
+  run: { authorizedByUoaSub: string; authorizedTeamId: string; authorizedTokenVersion: number;
+    authorizedAssuranceCredentialId: string | null },
   externalOrgId: string,
   deps: UoaRosterDeps,
 ): Promise<UoaRosterDeps> => {
+  if (!run.authorizedAssuranceCredentialId) throw new UoaRosterRejectedError(
+    'Original sign-in assurance is required; start reconciliation again.', 403)
   const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
@@ -110,6 +113,7 @@ const assertionDepsFor = async (
         subject: run.authorizedByUoaSub,
         teamId: run.authorizedTeamId,
         tokenVersion: run.authorizedTokenVersion,
+        assuranceCredentialId: run.authorizedAssuranceCredentialId,
       },
       `${settings.authBaseUrl}/org`,
     ),
@@ -130,6 +134,7 @@ export const executeAutomaticMembershipReconcileJob = async (
       authorizedByUoaSub: true,
       authorizedTeamId: true,
       authorizedTokenVersion: true,
+      authorizedAssuranceCredentialId: true,
       cursor: true,
       domainId: true,
       failed: true,
@@ -181,18 +186,18 @@ export const executeAutomaticMembershipReconcileJob = async (
     where: { id: payload.reconciliationId, status: 'queued' },
   })
 
-  const assertionDeps = await assertionDepsFor(run, externalOrgId, deps.rosterDeps ?? {})
-
   let page
   try {
     await awaitUpstreamSlot(prisma, run.domain.organizationId)
+    const assertionDeps = await assertionDepsFor(run, externalOrgId, deps.rosterDeps ?? {})
     page = await listOrganisationMembers(
       externalOrgId,
       { limit: PAGE_SIZE, status: 'ACTIVE', ...(run.cursor ? { cursor: run.cursor } : {}) },
       assertionDeps,
     )
   } catch (error) {
-    if (error instanceof UoaRosterUnavailableError && run.attempts + 1 < MAX_ATTEMPTS) {
+    if ((error instanceof UoaRosterUnavailableError || error instanceof UoaOrgRequestUnavailableError)
+      && run.attempts + 1 < MAX_ATTEMPTS) {
       // Transient: re-enqueue this exact page after a backoff.
       await prisma.automaticMembershipReconciliation.update({
         data: { attempts: { increment: 1 }, lastError: error.message.slice(0, 500) },
