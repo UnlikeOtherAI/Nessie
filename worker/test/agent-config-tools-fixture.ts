@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
-import { PgRealtimeTransport } from '@nessie/runtime'
+import { ModelUsageTracker, PgRealtimeTransport, type ModelClient } from '@nessie/runtime'
 import { OrganizationIdSchema, ProjectIdSchema, TeamIdSchema } from '@nessie/schemas'
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
@@ -180,3 +180,21 @@ export const buildContext = (
     run: { id: `run-${suite}`, interactive: true, messageId: `message-${suite}`, threadId },
     toolCallId: `call-${suite}`,
   })
+
+/** A configured model boundary which records a test failure for any inference. */
+export const refusalModel = (): ModelClient => {
+  const refused = async (): Promise<never> => { throw new Error('no generation may be attempted here') }
+  return {
+    chatModel: 'fixture-chat',
+    embeddingModel: 'fixture-embedding',
+    usage: new ModelUsageTracker(),
+    chat: refused,
+    chatResult: refused,
+    chatJson: refused,
+    embed: refused,
+    embedMany: refused,
+    fetchCompletion: refused,
+    stream: async function* () { await refused() },
+    close: () => {},
+  }
+}

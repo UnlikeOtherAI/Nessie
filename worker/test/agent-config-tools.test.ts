@@ -27,7 +27,7 @@ import {
 
 import {
   suite, orgId, otherTeamId, stewardUserId, otherMemberUserId, orgOwnerUserId,
-  personOwnedAgentId, teamOwnedAgentId, designerAgentId, withDb, buildContext,
+  personOwnedAgentId, teamOwnedAgentId, designerAgentId, withDb, buildContext, refusalModel,
 } from './agent-config-tools-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -317,13 +317,8 @@ dbTest('agent_avatar_generate asks the edit question before it spends anything',
     // them is authority and not a missing dependency.
     const withModel = (userId: string) => {
       const context = buildContext(prisma, realtimeTransport, userId)
-      return Object.assign(context, {
-        modelClient: {
-          chat: async () => {
-            throw new Error('no generation may be attempted here')
-          },
-        },
-      })
+      context.modelClient = refusalModel()
+      return context
     }
 
     assert.match(
