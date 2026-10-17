@@ -167,6 +167,8 @@ export const runScheduleTaskTool = async (
 
   const messageDisclosure = scheduledMessage ? {
     ...scheduledMessage,
+    ...(context.agentKind === 'personal_assistant' && context.run.principalUserId
+      ? { onBehalfOfUserId: context.run.principalUserId } : {}),
     basis: await resolveToolPostBasis(context, target.channelId),
     privateSources: context.consumedSources?.privateConversationSources() ?? [],
   } : null
