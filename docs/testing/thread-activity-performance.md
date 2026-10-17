@@ -211,6 +211,10 @@ The complete raw results, SQL, 84 plans and analysis are retained on Maxis and
 Minis under `PERF-07/thread-sql-diagnosis-8260b90b7a/`; the adjacent `.json`/`.log`
 retain launch and phase receipts. Both fixture cleanups completed before the
 SQL lane was released. The original combined 180-second failure remains intact.
+The [root SQL review](../evidence/2026-10-16-interface-performance/root-thread-sql-review.json)
+checks all thirty matching semantic-hash pairs and eighty-four plan metadata
+records, plus the operators in three named representative plans. It preserves
+the extra admin/tiny queries and remaining history-wide metadata work.
 
 The admitted test repair separates member pagination, admin pagination and the
 read/mute/follow/team sequence into three independently owned 180-second cases.
