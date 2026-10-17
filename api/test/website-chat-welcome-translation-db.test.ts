@@ -221,6 +221,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   let uoaAvailable = true
   let authorityReads = 0
   let targetTeamExternalId = ''
+  let activeExternalTeamIds = [activeTeamExternalId]
   const signerView = {
     organizationId: '', externalOrgId,
     teams: new Map<string, string>(),
@@ -240,7 +241,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
       return new Response(JSON.stringify({ org: {
         org_id: externalOrgId,
         org_role: 'member',
-        teams: [activeTeamExternalId, targetTeamExternalId],
+        teams: activeExternalTeamIds,
         team_roles: {},
       } }), { status: 200, headers: { 'content-type': 'application/json' } })
     }) as typeof fetch,
@@ -296,6 +297,7 @@ dbTest('bound publisher signs the authorized widget team even when another team 
       activeTeamExternalId,
       tokenVersion,
       authorityDeps,
+      activeExternalTeamIds: () => activeExternalTeamIds,
     },
     welcomeTranslation: { createClient },
   })
@@ -308,6 +310,14 @@ dbTest('bound publisher signs the authorized widget team even when another team 
   assert.equal(first.json().appearance.welcome, 'Translated for target team.')
   assert.equal(modelCalls, 1)
   assert.ok(authorityReads >= 1, 'a cold translation checks current publisher authority')
+
+  activeExternalTeamIds = [activeTeamExternalId]
+  const removedFromTarget = await world.call('GET', '/config?language=de-DE')
+  assert.equal(removedFromTarget.json().appearance.welcome,
+    'Hi! Ask us anything. A person or our assistant will answer right here.')
+  assert.equal(modelCalls, 1, 'a missing selected-team entitlement blocks a new cold model call')
+  activeExternalTeamIds = [activeTeamExternalId, targetTeamExternalId]
+
   const authorityReadsAfterCold = authorityReads
   const liveReadActive = authorityAssertions[0]?.active as Record<string, unknown> | undefined
   assert.equal(liveReadActive?.teamId, activeTeamExternalId, 'the canonical stored identity remains the authority subject')
