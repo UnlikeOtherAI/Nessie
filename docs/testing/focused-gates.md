@@ -88,7 +88,8 @@ Voice configuration, tool declarations/catalogue, call records and live session
 tool behavior use `test:product-awareness` and `test:soft-budgets` through Turbo
 on API with `DATABASE_URL` exported. Agent-todo route ownership and lifecycle
 use `test:todo-lifecycle` through Turbo on API with the same database and test
-encryption ring.
+encryption ring. It also verifies that a locally created agent retains its
+to-do setting under the selected team's current owner and principal authority.
 
 Call records use the shared nullable `@nessie/schemas` contract. API
 `test:call-profile-contract`, `test:call-incoming-delivery` on API, and
