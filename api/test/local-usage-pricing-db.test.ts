@@ -4,7 +4,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { recomputeTokenLedgerCosts } from '@nessie/runtime'
-import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
+import { parseOrganizationId, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { createTeamEnvironmentInTransaction, type LiveTeamPeopleInput, type LiveTeamPersonWithName } from '@nessie/team-admin'
 
 import { getLocalUsage } from '../src/services/local-usage.js'
 import { getTokenUsageSummary } from '../src/services/token-ledger.js'
@@ -28,6 +29,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 type Fixture = {
   agentIds: { mine: string; researcher: string }
   organizationId: string
+  teamId: string
   teamName: string
   userIds: { colleague: string; viewer: string }
 }
@@ -40,11 +42,18 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
   })
   const teamName = `Design ${suffix.slice(0, 6)}`
   const team = await prisma.team.create({ data: { name: teamName, projectId: project.id } })
+  const otherProject = await prisma.project.create({
+    data: { name: `other usage project ${suffix}`, organizationId: organization.id },
+  })
+  const otherTeam = await prisma.team.create({
+    data: { name: `Other ${suffix.slice(0, 6)}`, projectId: otherProject.id },
+  })
   const person = async (name: string, role: 'owner' | 'member') => {
     const user = await prisma.user.create({
       data: { displayName: name, email: `usage-${name.toLowerCase()}-${suffix}@example.test` },
     })
     await prisma.organizationMember.create({ data: { organizationId: organization.id, role, userId: user.id } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role } })
     await seedLocalOrganizationPrincipals(prisma, organization.id, [user.id])
     return user.id
   }
@@ -96,6 +105,7 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
       event({ agentId: hiddenA, cost: null, total: 300, userId: colleague }),
       event({ agentId: hiddenB, cost: 0.2, total: 200, userId: colleague }),
       event({ cost: 0.1, teamId: null, total: 100 }),
+      event({ cost: 0.4, teamId: otherTeam.id, total: 400 }),
       // A personal plan is never priced; its tokens are not "unpriced".
       event({ agentId: researcher, billingSource: 'personal_subscription', cost: null, total: 50, userId: colleague }),
       // Last year: outside every period below.
@@ -133,10 +143,11 @@ runDatabaseTest('usage is named, keeps other people\'s private agents nameless, 
       by: 'agent',
       organizationId: fixture.organizationId,
       period: 'month',
+      teamId: fixture.teamId,
       viewerUserId: fixture.userIds.viewer,
     })
-    assert.equal(byAgent.totalTokens, 2150)
-    assert.ok(Math.abs(byAgent.estimatedCost - 1.8) < 1e-9)
+    assert.equal(byAgent.totalTokens, 2050)
+    assert.ok(Math.abs(byAgent.estimatedCost - 1.7) < 1e-9)
     assert.equal(byAgent.unpricedTokens, 300)
     assert.equal(byAgent.rows[0]?.name, 'Researcher')
     assert.equal(byAgent.rows[0]?.totalTokens, 1050)
@@ -146,7 +157,7 @@ runDatabaseTest('usage is named, keeps other people\'s private agents nameless, 
     assert.equal(byAgent.rows.find((row) => row.name === 'My notes')?.cacheReadTokens, 250)
     assert.equal(byAgent.rows.find((row) => row.kind === 'private_agents')?.cacheReadTokens, 0)
     assert.equal(byAgent.cacheReadTokens, 4250)
-    assert.equal(byAgent.inputTokens, 2150)
+    assert.equal(byAgent.inputTokens, 2050)
     const named = byAgent.rows.filter((row) => row.kind === 'named').map((row) => row.name).sort()
     assert.deepEqual(named, ['My notes', 'Researcher'])
     const folded = byAgent.rows.find((row) => row.kind === 'private_agents')
@@ -154,33 +165,128 @@ runDatabaseTest('usage is named, keeps other people\'s private agents nameless, 
     assert.equal(folded?.totalTokens, 500)
     assert.equal(folded?.unpricedTokens, 300)
     assert.equal(folded?.name, null)
-    assert.equal(byAgent.rows.find((row) => row.kind === 'unattributed')?.totalTokens, 100)
+    assert.equal(byAgent.rows.find((row) => row.kind === 'unattributed'), undefined)
     assert.doesNotMatch(JSON.stringify(byAgent), /Hidden/)
 
     const byTeam = await getLocalUsage(prisma, {
       by: 'team',
       organizationId: fixture.organizationId,
       period: 'year',
+      teamId: fixture.teamId,
       viewerUserId: fixture.userIds.viewer,
     })
     assert.deepEqual(
       byTeam.rows.map((row) => [row.kind, row.name, row.totalTokens]),
-      [['named', fixture.teamName, 2050], ['unattributed', null, 100]],
+      [['named', fixture.teamName, 2050]],
+    )
+    const configuredLocalByTeam = await getLocalUsage(prisma, {
+      by: 'team',
+      organizationId: fixture.organizationId,
+      period: 'year',
+      teamId: fixture.teamId,
+      viewerUserId: fixture.userIds.viewer,
+    }, { uoaConfigured: true })
+    assert.deepEqual(
+      configuredLocalByTeam.rows.map((row) => [row.kind, row.name, row.totalTokens]),
+      [['named', null, 2050]],
     )
 
     const byPerson = await getLocalUsage(prisma, {
       by: 'person',
       organizationId: fixture.organizationId,
       period: 'week',
+      teamId: fixture.teamId,
       viewerUserId: fixture.userIds.viewer,
     })
     assert.deepEqual(
       byPerson.rows.map((row) => [row.kind, row.name, row.totalTokens]),
-      [['named', 'Colleague', 1550], ['named', 'Owner', 500], ['unattributed', null, 100]],
+      [['named', 'Colleague', 1550], ['named', 'Owner', 500]],
     )
   } finally {
     await cleanup(prisma, fixture)
     await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('bound usage names a person from the admitted live team profile without copied identity rows', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const suffix = randomUUID()
+  const externalOrgId = `usage-org-${suffix}`
+  const externalTeamId = `usage-team-${suffix}`
+  const subject = `usage-sub-${suffix}`
+  const organization = await prisma.organization.create({ data: { externalOrgId, name: null } })
+  const user = await prisma.user.create({ data: { uoaSub: subject } })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: organization.id, userId: user.id, uoaSub: subject },
+  })
+  const team = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
+    externalOrgId,
+    externalTeamId,
+    name: null,
+    organizationId: organization.id,
+  }))
+  await prisma.tokenLedgerEvent.create({
+    data: {
+      actorId: user.id,
+      estimatedCostAmount: 0.2,
+      inputTokens: 100,
+      model: 'gpt-5-mini',
+      occurredAt: new Date(),
+      operationType: 'chat',
+      organizationId: organization.id,
+      outputTokens: 0,
+      provider: 'openai',
+      requestId: randomUUID(),
+      teamId: team.teamId,
+      totalTokens: 100,
+      userId: user.id,
+    },
+  })
+  const identity: UoaSessionIdentity = {
+    organizationId: externalOrgId,
+    teamId: externalTeamId,
+    subject,
+    tokenVersion: 1,
+  }
+  const readTeamPeople = async (
+    _db: PrismaClient,
+    input: LiveTeamPeopleInput,
+  ): Promise<LiveTeamPersonWithName[]> => {
+    assert.equal(input.organizationId, organization.id)
+    assert.equal(input.teamId, team.teamId)
+    assert.equal(input.userId, user.id)
+    assert.deepEqual(input.uoaIdentity, identity)
+    return [{
+      userId: user.id,
+      displayName: 'Current UOA name',
+      email: null,
+      avatarImageUrl: null,
+      orgRole: 'member',
+      teamRole: 'member',
+    }]
+  }
+
+  try {
+    const usage = await getLocalUsage(prisma, {
+      by: 'person',
+      organizationId: organization.id,
+      period: 'month',
+      teamId: team.teamId,
+      uoaIdentity: identity,
+      viewerUserId: user.id,
+    }, { readTeamPeople })
+    assert.deepEqual(usage.rows.map((row) => [row.id, row.name, row.totalTokens]), [
+      [user.id, 'Current UOA name', 100],
+    ])
+    assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { teamId: team.teamId } }), 0)
+    const persisted = await prisma.user.findUniqueOrThrow({ where: { id: user.id } })
+    assert.equal(persisted.displayName, null)
+    assert.equal(persisted.email, null)
+  } finally {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
   }
 })
 

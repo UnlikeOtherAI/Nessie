@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
-import type { KnowledgeAuthorType, KnowledgeProvider } from './types.js'
+import type { KnowledgeAuthorType } from './types.js'
+import type { KnowledgeProvider } from './provider-contract.js'
 
 const MY_DOCS_SPACE_NAME = 'My Docs'
 const PROJECT_DOCS_SPACE_NAME = 'Project Documents'

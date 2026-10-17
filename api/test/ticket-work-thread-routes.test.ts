@@ -10,7 +10,7 @@ import Fastify from 'fastify'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
-import { listThreadMessages } from '../src/services/message-read-model.js'
+import { listThreadMessages } from '../src/services/message-thread-feed.js'
 
 // A ticket's work thread through the real message route and read model
 // (docs/standards/ticket-work.md → "The work thread"): only people who can

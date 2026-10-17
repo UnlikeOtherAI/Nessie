@@ -258,12 +258,13 @@ export const resolveUoaLocalSessionContext = async (
   prisma: UoaSessionContextPrisma,
   input: { identity: UoaSessionIdentity; userId: string },
   readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<UoaLocalSessionContext> => {
   const tokenVersion = requireTokenVersion(input.identity)
   const binding = await loadBinding(prisma, {
     ...input,
     tokenVersions: [tokenVersion],
-  }, undefined, readTeamPeople)
+  }, undefined, readTeamPeople, rosterDeps)
   return {
     organizationId: binding.organizationId,
     projectId: binding.projectId,

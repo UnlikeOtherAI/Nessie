@@ -53,18 +53,10 @@ export class TeamHomeUnavailableError extends Error {
 /**
  * May this person place a channel in this team?
  *
- * A team is the unit people are members of, so an organisation membership is
- * not enough: without this, any member could drop a channel into a team they
- * are not in by naming its id in the request body. The arms, in the order they
- * are cheapest to justify:
- *
- * - a `systemManaged` team (the standalone channel root, the Personal
- *   Assistant's team) has no members by construction — it is one of the two
- *   exceptions `docs/standards/team-model.md` names, and the channels that land
- *   in it are system surfaces, not somebody else's team's rooms;
- * A current team entitlement is required even for an owner or admin: the
- * selected team is the data boundary. The project gate below separately keeps
- * product-owned ProjectMember grants and current owner/admin placement rights.
+ * A current entitlement to this exact selected team is required. Organization
+ * roles, system-team membership, and product project grants cannot expand that
+ * boundary; the project check separately preserves project-specific placement
+ * rights within the selected team.
  */
 const canPlaceChannelInTeam = async (
   prisma: PrismaClient,
@@ -102,8 +94,8 @@ const seedDefaultSharedChannels = async (
   transaction: Prisma.TransactionClient,
   root: { organizationId: string; projectId: string; teamId: string },
 ): Promise<void> => {
-  // Public and memberless: every organisation member reaches a public channel,
-  // and nobody in particular created these.
+  // These rooms are public within their owning team. Public visibility never
+  // widens the team boundary, and nobody in particular created them.
   await transaction.channel.createMany({
     data: DEFAULT_SHARED_CHANNEL_NAMES.map((name) => ({
       label: name,
@@ -267,6 +259,12 @@ export const createChannelForUser = async (
   // A team named in the request never replaces the selected one: another
   // team's id answers exactly as a missing team does.
   if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
+
+  const selectedTeam = await prisma.team.findFirst({
+    where: { id: input.selectedTeamId, project: { organizationId: input.organizationId } },
+    select: { id: true },
+  })
+  if (!selectedTeam) return null
 
   // Check current entitlement before `ensureStandaloneChannelTeam` can create
   // a hidden root and seed its default channels. A revoked or unavailable

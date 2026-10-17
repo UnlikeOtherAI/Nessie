@@ -9,7 +9,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { issueSessionToken } from '../src/auth/session.js'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
-import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
+import { createRequestAdmission, getAuthorizationToken } from '../src/lib/request-admission.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 import { clearUoaTeamDirectoryCache, readUoaTeamDirectory } from '../src/services/uoa-directory-cache.js'
@@ -48,7 +48,8 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
     }), { status: revoked ? 403 : 200 })
   }) as PinnedFetch }
   const prisma = {
-    user: { findUnique: async () => ({ id, tokenVersion: 0, email: 'reader@example.test', displayName: 'Reader', superAdmin: false }) },
+    user: { findUnique: async () => ({ id, uoaSub: identity.subject, tokenVersion: 0,
+      email: 'reader@example.test', displayName: 'Reader', superAdmin: false }) },
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }), findMany: async () => [] },
     projectMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },

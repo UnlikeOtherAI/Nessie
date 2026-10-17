@@ -5,7 +5,8 @@ import { UoaRosterUnavailableError, type LiveTeamPersonWithName } from '@nessie/
 
 import { loadCommsTeamPeople } from '../src/services/comms/live-people.js'
 import { contactRecordLinkView, loadContactLinkerNames, loadContactRecords } from '../src/services/comms/contacts/read.js'
-import { actor, crmRecord, withFixture } from './comms-fixture.js'
+import { crmRecord } from './comms-contacts-fixture.js'
+import { actor, withFixture } from './comms-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 

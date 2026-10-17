@@ -323,6 +323,8 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves exact-team Clients assignees and responders come from live UOA people joined by existing principals and endpoint grants, and historical message IDs remain after a person leaves.
 
+- Local operational usage is fenced to the selected team and resolves people from the current UOA team roster (or local team membership only when UOA is not configured). The same `test:selected-team-usage` gate proves budget scope labels use subject-scoped UOA organization/team names, identify only canonical team-anchor projects as UOA labels, keep product project names, and suppress local org/team labels in configured-IdP mode. Run it through Turbo with `DATABASE_URL` and `TZ=UTC`; its Postgres cases keep usage from other teams out of every grouping.
+
 Clients agent conversation reads and replies use `test:clients-tools` through
 Turbo with `DATABASE_URL` exported; it verifies current team-scoped assignee
 labels from the bound live UOA roster and unbound local roster alongside the
@@ -344,6 +346,11 @@ through Turbo with `DATABASE_URL` exported, and the local headless
 ## Documents and knowledge
 
 Spreadsheet actor-reference/profile projection uses `test:spreadsheet-actor-authority` on `@nessie/knowledge` through Turbo. It verifies that persisted human references carry no copied display name and product-owned agent labels remain available.
+
+The API MCP spreadsheet mirror and current-team author projection use
+`test:mcp-spreadsheet-tools` through Turbo with `DATABASE_URL` exported. It
+covers credential scope, write history and version author labels against
+PostgreSQL.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
 
@@ -522,6 +529,10 @@ remembered selection and preserved source credential, explicit target switching,
 local-mode controls, shared renewal mapping and admin mutation replay fences.
 The existing real-app headless recovery flow remains local only; prove denied B
 is retired while A renewal is held/unavailable, then only fresh A can activate.
+The team-context recovery cases also prove exact stable-principal reuse without
+local profile or bound-membership copies, and refusal before target writes.
+The `team-context-roles.test.ts` companion records token role scope without
+writing UOA-owned organization, team, or project membership projections.
 See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
