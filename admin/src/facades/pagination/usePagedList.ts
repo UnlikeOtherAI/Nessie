@@ -124,6 +124,8 @@ export type PagedList<T, TData = T[]> = {
   pageCount: number
   pageSize: number
   query: UseQueryResult<PagedResponse<TData>>
+  /** Exact canonical read identity for domain-owned projections/subscriptions. */
+  readonly readKey: readonly unknown[]
   /** The server's count of matching records, for a `ListToolbar`. */
   total: number | undefined
 }
@@ -317,6 +319,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
     pageCount,
     pageSize: limit,
     query,
+    readKey: pageReadKey,
     total,
   }
 }

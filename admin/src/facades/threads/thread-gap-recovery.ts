@@ -7,6 +7,10 @@ import { requireThreadReads } from './message-read-reconciliation'
 /** Mark concrete body reads before either stream's existing entitled refetch. */
 export const markThreadGapReads = (client: QueryClient, threadId?: string): void => {
   const queries = client.getQueryCache().findAll({ predicate: (query) => {
+    // The rich inbox embeds bodies too. A global gap covers both filters and
+    // every cached cursor, while each reader projects only its exact receipt.
+    if (threadId === undefined && [false, true].some((unreadOnly) =>
+      matchQuery({ queryKey: threadKeys.activity(unreadOnly) }, query))) return true
     const id = query.queryKey[1]
     if (typeof id !== 'string' || !id || threadId !== undefined && id !== threadId) return false
     if (matchQuery({ queryKey: threadKeys.messages(id) }, query)) return true
