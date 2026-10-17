@@ -77,7 +77,7 @@ const sendFailure = (reply: FastifyReply, failure: unknown) => {
 }
 
 /** The memory service connection as this process's environment configures it, built once. */
-export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realtimeHub'>): AgentMemoriesDeps => {
+export const createAgentMemoriesDeps = (deps: Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'uoaAssuranceResolver'>): AgentMemoriesDeps => {
   const connection = loadRememberConnection()
   return {
     client: connection

@@ -17,7 +17,7 @@ import type { RouteDeps } from './types.js'
  */
 export const registerAdminOverviewRoutes = (
   app: FastifyInstance,
-  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext'>,
+  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }

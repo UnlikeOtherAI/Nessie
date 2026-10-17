@@ -269,7 +269,7 @@ export const renderNewsletterSignupAssistantBrief = (
   const example = form.fields.map((field) => `${field.tag}=${field.kind === 'email' ? 'jane%40example.com'
     : field.kind === 'choice' ? encodeURIComponent(field.options[0]?.value ?? '') : field.kind === 'phone' ? '%2B420777123456' : 'Jane'}`)
   return [
-    `# Add the "${form.title}" signup form from ${form.teamName}`,
+    `# Add the "${form.title}" signup form from ${form.brandName}`,
     '',
     'You are wiring a newsletter signup into a website or an app. Do exactly this; do not invent fields or endpoints.',
     '',
@@ -350,9 +350,9 @@ export const newsletterSignupEmailField = <Field extends { tag: string }>(fields
   fields.find((field) => field.tag === NEWSLETTER_SIGNUP_EMAIL_TAG) ?? null
 
 /** The fixed words a form falls back on, with the team and title filled in where they appear. */
-export const newsletterSignupPageWords = (form: Pick<NewsletterSignupFormPublic, 'language' | 'teamName' | 'title'>) => {
+export const newsletterSignupPageWords = (form: Pick<NewsletterSignupFormPublic, 'language' | 'brandName' | 'title'>) => {
   const words = NEWSLETTER_SIGNUP_WORDS[form.language]
-  const fill = (text: string, email = '') => fillNewsletterSignupWords(text, { email, team: form.teamName, title: form.title })
+  const fill = (text: string, email = '') => fillNewsletterSignupWords(text, { email, team: form.brandName, title: form.title })
   return {
     confirmed: (email: string) => ({ lead: fill(words.confirmedPage.lead, email), title: words.confirmedPage.title }),
     invalid: { lead: words.invalidPage.lead, title: words.invalidPage.title },

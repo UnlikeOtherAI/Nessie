@@ -18,7 +18,6 @@ import {
   SetDeploymentModelsEnabledBodySchema,
   SetDeploymentModelsEnabledResultSchema,
 } from '../contracts/inference-model-catalog.js'
-import { renameCachedUoaTeam } from '../services/uoa-directory-cache.js'
 import {
   updateUoaTeamIdentity,
   resolveUoaRosterTeam,
@@ -28,7 +27,7 @@ import {
   withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
-import { mirrorExternalTeamName } from '../services/team-target.js'
+import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import {
   TeamModelCatalogError,
   listTeamModelCatalog,
@@ -291,15 +290,7 @@ export const registerTeamRoutes = (
     if (team.externalTeamId) {
       // Both rows carry the team label, so heal them exactly as the
       // directory sync would rather than leaving the Project on the old name.
-      await mirrorExternalTeamName(prisma, team.externalTeamId, stored.name)
-      // The switcher reads its labels from the cached UOA directory, so a
-      // rename that did not reach it would show the old name until the next
-      // rotation — the team a person renamed while looking at it.
-      renameCachedUoaTeam(
-        actorContext.actor.actorId,
-        team.externalTeamId,
-        stored.name,
-      )
+      invalidateUoaLiveCaches()
       // `slug` only when UOA actually echoed one. Every existing caller of this
       // route asked to rename a team and nothing else; returning a field that
       // is null for all of them would change the answer's shape for everybody

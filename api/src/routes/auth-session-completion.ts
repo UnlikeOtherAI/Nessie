@@ -19,7 +19,7 @@ import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 type ConsumedSession = Extract<ConsumeRefreshTokenResult, { ok: true }>
-type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma'>
+type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma' | 'uoaAssuranceResolver'>
 
 /** Issue the common token/me/cookie response after refresh or UOA rescoping. */
 export const completeConsumedAuthSession = async (
@@ -52,8 +52,12 @@ export const completeConsumedAuthSession = async (
       uoaContext = await resolveUoaLocalSessionContext(prisma, {
         identity: consumed.uoaIdentity,
         userId: consumed.userId,
-      })
+      }, { assuranceResolver: deps.uoaAssuranceResolver })
     } catch (error) {
+      if (error instanceof UoaSessionAdmissionError) {
+        return sendApiError(reply, error.reason === 'unavailable' ? 503 : 403,
+          error.reason === 'unavailable' ? 'UOA_UNAVAILABLE' : 'SSO_TEAM_REAUTH_REQUIRED', error.message)
+      }
       if (!(error instanceof UoaLocalSessionBindingError)) throw error
       await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
       clearRefreshCookie(reply, config, input.accountSlot)

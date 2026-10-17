@@ -55,7 +55,7 @@ import type { RouteDeps } from './types.js'
  * the member routes, which authorise each target as before.
  */
 
-type PeopleRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext'>
+type PeopleRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>
 
 const pageQuery = (query: PeopleQuery) => ({
   ...(query.cursor ? { cursor: query.cursor } : {}),

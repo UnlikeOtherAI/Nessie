@@ -70,11 +70,14 @@ export const projectOrganizationWideMemberships = async (
   db: Db,
   input: { organizationId: string; teamId?: string; userId: string },
 ): Promise<{ projectId: string; teamId: string }[]> => {
+  const organization = await db.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization || organization.externalOrgId !== null) return []
   const member = await db.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
     select: { deactivatedAt: true, role: true },
   })
-  if (!member || member.deactivatedAt) return []
+  if (!member || member.deactivatedAt || !member.role) return []
   const teams = await db.team.findMany({
     where: organizationWideTeamsWhere(input.organizationId, input.teamId),
     select: { id: true, projectId: true },
@@ -91,6 +94,9 @@ export const projectOrganizationIntoTeam = async (
   db: Db,
   input: { organizationId: string; teamId: string },
 ): Promise<void> => {
+  const organization = await db.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization || organization.externalOrgId !== null) return
   const team = await db.team.findFirst({
     where: organizationWideTeamsWhere(input.organizationId, input.teamId),
     select: { id: true, projectId: true },
@@ -100,8 +106,8 @@ export const projectOrganizationIntoTeam = async (
     where: { deactivatedAt: null, organizationId: input.organizationId },
     select: { role: true, userId: true },
   })
-  await writeProjection(db, team, members.map((member) => ({
-    role: organizationWideTeamRole(member.role),
+  await writeProjection(db, team, members.filter((member) => member.role !== null).map((member) => ({
+    role: organizationWideTeamRole(member.role!),
     userId: member.userId,
   })))
 }
@@ -133,21 +139,21 @@ export const createTeamEnvironmentInTransaction = async (
   input: {
     externalOrgId?: string | null
     externalTeamId?: string | null
-    name: string
+    name: string | null
     organizationId: string
     organizationWide?: boolean
   },
 ): Promise<{ channelId: string; projectId: string; teamId: string }> => {
   const project = await tx.project.create({
-    data: { name: input.name, organizationId: input.organizationId },
+    data: { name: input.externalTeamId ? 'General' : input.name!, organizationId: input.organizationId },
   })
   await seedDefaultBoard(tx, project)
   const team = await tx.team.create({
     data: {
       externalOrgId: input.externalOrgId ?? null,
       externalTeamId: input.externalTeamId ?? null,
-      name: input.name,
-      organizationWide: input.organizationWide ?? false,
+      name: input.externalTeamId ? null : input.name,
+      organizationWide: input.externalTeamId ? false : input.organizationWide ?? false,
       projectId: project.id,
     },
   })

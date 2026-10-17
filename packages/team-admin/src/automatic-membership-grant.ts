@@ -24,7 +24,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client'
-import { createUoaSubjectAssertion } from '@nessie/runtime'
+import { createUoaSubjectAssertion, UoaOrgRequestRejectedError } from '@nessie/runtime'
 
 import { addTeamMember } from './uoa-org-roster-pages.js'
 import { listOrganisationMemberTeamAccess } from './uoa-org-members.js'
@@ -77,11 +77,12 @@ export type AutomaticGrantRule = {
   id: string
   teamId: string
   /** For the health alert's message; never used for authorization. */
-  teamName: string
+  teamName: string | null
   externalOrgId: string
   externalTeamId: string
   authorizedByUoaSub: string
   authorizedTokenVersion: number
+  authorizedAssuranceCredentialId: string | null
   authorizedTeamId: string
 }
 
@@ -106,6 +107,8 @@ const assertionDepsFor = async (
   rule: AutomaticGrantRule,
   deps: UoaRosterDeps,
 ): Promise<UoaRosterDeps> => {
+  if (!rule.authorizedAssuranceCredentialId) throw new UoaRosterRejectedError(
+    'Original sign-in assurance is required; authorize this rule again.', 403)
   const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
@@ -116,6 +119,7 @@ const assertionDepsFor = async (
         subject: rule.authorizedByUoaSub,
         teamId: rule.authorizedTeamId,
         tokenVersion: rule.authorizedTokenVersion,
+        assuranceCredentialId: rule.authorizedAssuranceCredentialId,
       },
       `${settings.authBaseUrl}/org`,
     ),
@@ -124,7 +128,7 @@ const assertionDepsFor = async (
 
 /** UOA refusing the authorizer is an authorization loss, not a transport fault. */
 const isAuthorizationLoss = (error: unknown): boolean =>
-  error instanceof UoaRosterRejectedError
+  (error instanceof UoaRosterRejectedError || error instanceof UoaOrgRequestRejectedError)
   && (error.statusCode === 401 || error.statusCode === 403)
 
 /**
@@ -257,8 +261,8 @@ export const grantAutomaticMembership = async (
   }
 
   try {
-    const assertionDeps = await assertionDepsFor(rule, deps)
     await upstream.pace?.()
+    const assertionDeps = await assertionDepsFor(rule, deps)
     const access = await upstream.listTeamAccess(
       rule.externalOrgId,
       uoaSub,
@@ -295,7 +299,7 @@ export const grantAutomaticMembership = async (
     await upstream.addTeamMember(
       { externalOrgId: rule.externalOrgId, externalTeamId: rule.externalTeamId },
       { uoaSub },
-      assertionDeps,
+      await assertionDepsFor(rule, deps),
     )
     await settleGrant(prisma, rule.id, uoaSub, 'granted')
     return { outcome: 'granted' }
