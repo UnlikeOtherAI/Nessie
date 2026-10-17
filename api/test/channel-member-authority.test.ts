@@ -229,10 +229,6 @@ dbTest('a plain channel member removes another member, the creator included', as
 
 dbTest('a plain channel member renames and archives the channel', async () => {
   await withDb(async (prisma) => {
-    await prisma.channel.update({
-      where: { id: channelId },
-      data: { defaultTitleKind: 'group_conversation' },
-    })
     const renamed = await updateChannel(prisma, {
       ...manageInput(channelId, plainMemberUserId),
       label: `renamed-${suite}`,

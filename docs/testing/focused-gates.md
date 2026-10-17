@@ -144,7 +144,9 @@ grants against exact UOA team membership use `test:identity-readers-delivery`
 through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
 selected-team DM recipients, private-agent owner admission, and live author
-hydration for thread reads and activity.
+hydration for thread reads and activity. It also proves that a project member
+can manage a genuine Nessie project in a bound team while the UOA anchor remains
+read-only without local organization, team or project membership projections.
 Announcement recipient persistence and first-visit materialization across
 distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an

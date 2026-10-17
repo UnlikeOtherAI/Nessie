@@ -43,7 +43,10 @@ const fake = (local = false, sub = identity.subject): PrismaClient => ({
     return { uoaSub: local ? null : sub }
   } },
   // No standing lookup is needed for unrelated announcement alerts in this fixture.
-  productAccountLink: { findUnique: async () => null },
+  productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: identity.subject,
+    uoaTokenVersion: identity.tokenVersion }) },
+  team: { findMany: async () => [{ id: teamId, externalOrgId: identity.organizationId,
+    externalTeamId: identity.teamId }] },
   organizationMember: { findFirst: async () => ({ id: 'local-membership' }) },
   teamMember: { findMany: async () => [{ teamId }] },
   announcementDelivery: { findMany: async () => [] },
@@ -155,6 +158,19 @@ test('registered alerts GET preserves row/paging/action references, including mi
       expiresAt: metadata.expiresAt } }
   const source = body([])
   const wire = transport(source)
+  const audienceDeps = {
+    resolveEntitlementDeps: {
+      settings,
+      uoaConfigured: true,
+      resolveHost: async () => ['93.184.216.34'],
+      fetchImpl: async () => new Response(JSON.stringify({ org: {
+        org_id: identity.organizationId,
+        org_role: 'member',
+        teams: [identity.teamId],
+        team_roles: { [identity.teamId]: 'member' },
+      } }), { status: 200, headers: { 'content-type': 'application/json' } }),
+    },
+  }
   const scope = (where: { AND: Array<{ organizationId: string; userId: string }> }) => {
     assert.equal(where.AND[0]?.organizationId, organizationId)
     assert.equal(where.AND[0]?.userId, userId)
@@ -164,7 +180,8 @@ test('registered alerts GET preserves row/paging/action references, including mi
     findMany: async ({ where }: { where: Parameters<typeof scope>[0] }) => { scope(where); return [raw] },
   } } as unknown as PrismaClient
   registerApiErrorHandler(app)
-  registerAlertRoutes(app, { prisma, requireActorContext: () => actor } as unknown as RouteDeps, wire.deps)
+  registerAlertRoutes(app, { prisma, requireActorContext: () => actor } as unknown as RouteDeps,
+    wire.deps, audienceDeps)
   try {
     const response = await app.inject({ method: 'GET', url: '/api/alerts' })
     assert.equal(response.statusCode, 200, response.body)
