@@ -8,6 +8,7 @@ import { listAgentsForUser } from '@nessie/team-admin'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { provisionVisibleAgentCoreDocuments } from '../src/services/agent-core-documents.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('root repair has one cheap complete-marker read and retries only entitled incomplete agents', async t => {
@@ -37,6 +38,7 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   await prisma.organizationMember.createMany({ data: [userId, otherId].map(id => ({
     organizationId: organization.id, userId: id, role: 'owner' as const,
   })) })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [userId, otherId])
   const project = await prisma.project.create({ data: { name: 'Root repair', organizationId: organization.id } })
   const siblingProject = await prisma.project.create({ data: { name: 'Other team', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'This team', projectId: project.id } })

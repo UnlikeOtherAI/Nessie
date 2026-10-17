@@ -9,6 +9,7 @@ import { PrismaClient } from '@prisma/client'
 import { TicketChangedWorkConfigSchema } from '@nessie/schemas'
 
 import { resumeAgentTrigger, TriggerResumeError } from '../src/services/trigger-crud.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * `20260924000000_board_agent_watchers_to_ticket_triggers`, run against rows
@@ -37,6 +38,7 @@ const seed = async (prisma: PrismaClient) => {
       { organizationId: organization.id, userId: other.id, role: 'member' },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organization.id, [adder.id, other.id])
   const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
   const board = await prisma.board.create({

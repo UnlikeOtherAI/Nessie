@@ -17,6 +17,7 @@ import {
 } from '@nessie/team-admin'
 import { listChannelsForUser } from '../src/services/channels.js'
 import { updateAgentRecord } from '../src/services/agent-management.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * Agent stewardship, exercised against a real database because every guarantee
@@ -72,6 +73,9 @@ const seed = async (prisma: PrismaClient) => {
     ],
     skipDuplicates: true,
   })
+  await seedLocalOrganizationPrincipals(prisma, orgId, [
+    ownerUserId, memberUserId, adminUserId, orgOwnerUserId,
+  ])
   await prisma.project.createMany({
     data: [{ id: projectId, name: `p-${suite}`, organizationId: orgId }],
     skipDuplicates: true,
@@ -158,12 +162,18 @@ dbTest('a team agent stays visible to its steward and a member through a public 
       visible.some((entry) => entry.id === agent.id),
       'a member should see the unbound agent they own',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }), true)
+    assert.equal(
+      await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }),
+      true,
+    )
 
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
     const memberVisible = await listAgentsForUser(prisma, memberUserId, orgId, teamId, false)
     assert.equal(memberVisible.some((entry) => entry.id === agent.id), true)
-    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: memberUserId }), true)
+    assert.equal(
+      await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: memberUserId }),
+      true,
+    )
   })
 })
 
@@ -236,7 +246,10 @@ dbTest('private visibility beats member, admin, and org-owner entitlement', asyn
 
     const ownerVisible = await listAgentsForUser(prisma, ownerUserId, orgId, teamId, false)
     assert.equal(ownerVisible.some((entry) => entry.id === agent.id), true)
-    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }), true)
+    assert.equal(
+      await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }),
+      true,
+    )
     assert.equal(
       await isAgentAccessibleToActor(
         prisma,
@@ -308,7 +321,10 @@ dbTest('deactivating the owner withdraws the ownership-only visibility', async (
       false,
       'a deactivated member must not keep ownership-derived visibility',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }), false)
+    assert.equal(
+      await isAgentVisibleToUser(prisma, { agentId: agent.id, organizationId: orgId, teamId, userId: ownerUserId }),
+      false,
+    )
     assert.equal(
       await isAgentAccessibleToActor(
         prisma,
@@ -433,7 +449,10 @@ dbTest('a spawned subtask child never enters its owner\'s agent list', async () 
       false,
       'subtask children are run workers, not staff, and must stay out of the list',
     )
-    assert.equal(await isAgentVisibleToUser(prisma, { agentId: child.id, organizationId: orgId, teamId, userId: ownerUserId }), false)
+    assert.equal(
+      await isAgentVisibleToUser(prisma, { agentId: child.id, organizationId: orgId, teamId, userId: ownerUserId }),
+      false,
+    )
   })
 })
 
@@ -455,10 +474,11 @@ dbTest('an owner from another organization is refused', async () => {
   })
 })
 
-dbTest('the database refuses cross-tenant stewardship even without the service check', async () => {
+dbTest('the database refuses cross-tenant attribution even without the service check', async () => {
   await withDb(async (prisma) => {
-    // Bypass the service entirely: the composite foreign key is the guarantee,
-    // because one writer (spawn_subtask) creates agents outside the chokepoint.
+    // Bypass the service entirely: the composite principal foreign key keeps
+    // an agent owner reference inside its organization. Local membership is a
+    // separate service authorization decision.
     await assert.rejects(
       () =>
         prisma.agent.create({
@@ -469,7 +489,7 @@ dbTest('the database refuses cross-tenant stewardship even without the service c
             role: 'assistant',
           },
         }),
-      'the composite FK must reject an owner who is not a member of this org',
+      'the composite FK must reject an owner without an organization principal',
     )
   })
 })

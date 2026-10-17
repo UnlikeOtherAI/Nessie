@@ -21,6 +21,7 @@ import {
 } from '@nessie/team-admin'
 
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -65,6 +66,7 @@ const seed = async (label: string): Promise<Seed> => {
       { organizationId, userId: otherUserId, role: 'member' },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [userId, otherUserId])
   const project = await prisma.project.create({
     data: { name: `${label} project`, organizationId },
   })
