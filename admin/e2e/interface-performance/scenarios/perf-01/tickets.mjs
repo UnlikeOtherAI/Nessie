@@ -34,7 +34,8 @@ export const prepareTicketFixture = async ({ context, page }) => {
     if (path === '/api/uploads') {
       fixture.uploads += 1
       return json({ id: imageId, organizationId: ids.org, uploaderId: ids.user, kind: 'image', mime: 'image/png',
-        filename: 'performance.png', sizeBytes: String(image.length), width: 1, height: 1, createdAt: at })
+        filename: 'performance.png', sizeBytes: String(image.length), width: 1, height: 1,
+        hasThumbnail: false, createdAt: at })
     }
     if (path === `/api/attachments/${imageId}/download` || path === `/api/attachments/${imageId}`) {
       return route.fulfill({ contentType: 'image/png', body: image })
