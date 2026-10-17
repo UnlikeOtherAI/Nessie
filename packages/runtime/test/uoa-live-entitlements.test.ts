@@ -30,7 +30,7 @@ const identity = {
 
 const prisma = (input: {
   externalOrgId?: string | null
-  link?: Record<string, unknown> | null
+  subject?: string | null
   missingOrganization?: boolean
   teamIds?: string[]
 } = {}): UoaLiveEntitlementsPrisma => ({
@@ -38,13 +38,8 @@ const prisma = (input: {
     ? null
     : ({ externalOrgId: input.externalOrgId === undefined ? 'uoa-org' : input.externalOrgId }) },
   organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
-  productAccountLink: { findUnique: async () => input.link ?? {
-    activeOrgId: 'uoa-org',
-    activeTeamId: 'uoa-team-a',
-    status: 'linked',
-    uoaSub: 'subject-1',
-    uoaTokenVersion: 4,
-  } },
+  user: { findUnique: async () => ({ uoaSub: input.subject !== undefined ? input.subject
+    : input.externalOrgId === null ? null : 'subject-1' }) },
   team: { findMany: async () => (input.teamIds ?? ['team-a']).map((id) => ({ id })) },
 } as unknown as UoaLiveEntitlementsPrisma)
 
@@ -99,13 +94,12 @@ test('a supplied mismatched session cannot fall back to a stored background iden
   assert.equal(calls, 0)
 })
 
-test('an intentional background recheck uses its exact stable link and fresh response', async () => {
+test('a background request without original proof cannot borrow a stored identity', async () => {
   const resolved = await resolveLiveEntitlements(prisma(), {
     allowStoredIdentity: true, organizationId: 'local-org', userId: 'user-1',
   }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] })))
 
-  assert.equal(resolved.kind, 'uoa')
-  assert.deepEqual(resolved.kind === 'uoa' ? resolved.teamIds : [], ['team-a'])
+  assert.equal(resolved.kind, 'denied')
 })
 
 test('an unbound organization is local only when the deployment has no UOA mode', async () => {
@@ -152,11 +146,9 @@ test('prepared canonical reads bind subject, org, team and epoch and remap local
   assert.equal((await resolveLiveEntitlements(prisma({ externalOrgId: 'rebound-org' }), input, consume)).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma({ externalOrgId: null }), input,
     { ...consume, uoaConfigured: false })).kind, 'denied')
-  assert.equal((await resolveLiveEntitlements(prisma({ link: { status: 'revoked' } }), input, consume)).kind, 'denied')
+  assert.equal((await resolveLiveEntitlements(prisma({ subject: 'rebound-subject' }), input, consume)).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma(), input, { ...transport,
     preparedUoaRead: JSON.parse(JSON.stringify(receipt)) })).kind, 'denied')
-  assert.equal((await resolveLiveEntitlements(prisma({ link: { status: 'linked', uoaSub: 'subject-1',
-    uoaTokenVersion: 4, activeOrgId: 'uoa-org', activeTeamId: 'changed-binding' } }), input, consume)).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma(), { ...input, userId: 'other-user' },
     Object.create(consume))).kind, 'denied')
   assert.equal(calls, 1)

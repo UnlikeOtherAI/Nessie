@@ -318,3 +318,9 @@ The local headless `admin/e2e/executor-detail/run.mjs` journey includes 390/1280
 missing-author screenshots. Bound principals never display leftover local profile
 names. Complete bound management admission and live person projection remain
 part of the enterprise SSO integration gate.
+
+The runtime enterprise gate also covers app-owned human admission, absolute
+freshness deadlines, custody checks on cached uses, opaque under-lock receipt
+scope/instance/expiry checks, and real PostgreSQL revocation during transaction
+consumption. Its principal race test concurrently materializes twelve identical
+stable subjects without duplicate references or copied profile fields.

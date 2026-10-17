@@ -12,10 +12,8 @@ import {
   type UoaOrgRequestDeps,
 } from './uoa-org-request.js'
 
-const NESSIE_PRODUCT_SLUG = 'nessie'
-
 export type UoaLiveEntitlementsPrisma = Pick<PrismaClient,
-  'organization' | 'organizationMember' | 'productAccountLink' | 'team'>
+  'organization' | 'organizationMember' | 'user' | 'team'>
 
 /** Stable local references derived from one fresh UOA `/org/me` response. */
 export type LiveEntitlements =
@@ -40,11 +38,11 @@ export type LiveEntitlementDecision =
   | { status: 'unavailable' }
 
 /**
- * Request identity is required at an interactive boundary. The stored-link arm
- * is deliberately opt-in for delivery/grant rechecks that have no request
- * session; its subject and epoch still have to survive `/org/me`.
+ * Every UOA read requires its original captured identity. Stored product links
+ * cannot reconstruct authority for unattended work.
  */
 export type ResolveLiveEntitlementsInput = {
+  /** Transitional input only; never supplies identity. Removed with remaining callers. */
   allowStoredIdentity?: boolean
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
@@ -69,6 +67,7 @@ export type PreparedUoaEntitlementRead = { readonly [preparedReadBrand]: true }
 type PreparedRecord = {
   organizationId: string; userId: string; identity: AssertionIdentity
   settings: string; binding: string; payload: unknown; issuedAt: number
+  assuranceResolver: ResolveLiveEntitlementsDeps['assuranceResolver']
 }
 const preparedReads = new WeakMap<PreparedUoaEntitlementRead, PreparedRecord>()
 export class PreparedUoaReadExpired extends Error {}
@@ -106,19 +105,10 @@ const identityFromRequest = async (
     || identity.tokenVersion === null
   ) return null
 
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: input.organizationId,
-      productSlug: NESSIE_PRODUCT_SLUG,
-      userId: input.userId,
-    } },
-    select: { status: true, uoaSub: true, uoaTokenVersion: true },
+  const principal = await prisma.user.findUnique({
+    where: { id: input.userId }, select: { uoaSub: true },
   })
-  if (
-    link?.status !== 'linked'
-    || link.uoaSub !== identity.subject
-    || link.uoaTokenVersion !== identity.tokenVersion
-  ) return null
+  if (principal?.uoaSub !== identity.subject) return null
   return {
     organizationId: identity.organizationId,
     subject: identity.subject,
@@ -128,47 +118,7 @@ const identityFromRequest = async (
   }
 }
 
-const identityFromStoredLink = async (
-  prisma: UoaLiveEntitlementsPrisma,
-  input: ResolveLiveEntitlementsInput,
-  externalOrgId: string,
-): Promise<AssertionIdentity | null> => {
-  if (!input.allowStoredIdentity || input.uoaIdentity) return null
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: input.organizationId,
-      productSlug: NESSIE_PRODUCT_SLUG,
-      userId: input.userId,
-    } },
-    select: {
-      activeOrgId: true,
-      activeTeamId: true,
-      status: true,
-      uoaSub: true,
-      uoaTokenVersion: true,
-    },
-  })
-  if (
-    link?.status !== 'linked'
-    || link.activeOrgId !== externalOrgId
-    || !link.activeTeamId
-    || !link.uoaSub
-    || link.uoaTokenVersion === null
-  ) return null
-  return {
-    organizationId: link.activeOrgId,
-    subject: link.uoaSub,
-    teamId: link.activeTeamId,
-    tokenVersion: link.uoaTokenVersion,
-  }
-}
-
-/**
- * The local teams a live `/org/me` answer places the person in: the teams UOA
- * lists, and — because an organisation-wide team admits everyone in the
- * organisation, and this answer has just proved that membership — every
- * organisation-wide team of the organisation (docs/standards/team-model.md).
- */
+/** Stable exact-team references present in the canonical UOA answer. */
 const localTeamIds = async (
   prisma: UoaLiveEntitlementsPrisma,
   organizationId: string,
@@ -205,7 +155,9 @@ const resolveLiveEntitlementsInternal = async (
   if (!organization.externalOrgId) {
     if (deps.preparedUoaRead) return { kind: 'denied' }
     const uoaConfigured = deps.uoaConfigured ?? isUoaDeploymentConfigured()
-    if (uoaConfigured) return { kind: 'denied' }
+    if (uoaConfigured || input.uoaIdentity) return { kind: 'denied' }
+    const principal = await prisma.user.findUnique({ where: { id: input.userId }, select: { uoaSub: true } })
+    if (!principal || principal.uoaSub !== null) return { kind: 'denied' }
     const membership = await prisma.organizationMember.findFirst({
       where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },
       select: { id: true },
@@ -216,29 +168,27 @@ const resolveLiveEntitlementsInternal = async (
   }
 
   const identity = await identityFromRequest(prisma, input, organization.externalOrgId)
-    ?? await identityFromStoredLink(prisma, input, organization.externalOrgId)
   const settings = deps.settings === undefined
     ? loadUoaDelegatedIdentitySettings()
     : deps.settings
   if (!identity || !settings) return { kind: 'denied' }
 
   try {
-    const binding = capture || ('preparedUoaRead' in deps)
-      ? JSON.stringify(await prisma.productAccountLink.findUnique({ where: {
-      organizationId_userId_productSlug: { organizationId: input.organizationId,
-        userId: input.userId, productSlug: NESSIE_PRODUCT_SLUG },
-    }, select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true } })) : ''
+    const binding = JSON.stringify(await prisma.user.findUnique({
+      where: { id: input.userId }, select: { uoaSub: true } }))
     const prepared = deps.preparedUoaRead ? preparedReads.get(deps.preparedUoaRead) : undefined
     if (('preparedUoaRead' in deps) && (!prepared
       || prepared.organizationId !== input.organizationId || prepared.userId !== input.userId
       || JSON.stringify(prepared.identity) !== JSON.stringify(identity)
-      || prepared.settings !== JSON.stringify(settings) || prepared.binding !== binding)) return { kind: 'denied' }
+      || prepared.settings !== JSON.stringify(settings) || prepared.binding !== binding
+      || prepared.assuranceResolver !== (deps.assuranceResolver ?? settings.assuranceResolver))) return { kind: 'denied' }
     if (prepared && Date.now() - prepared.issuedAt > 1_000) throw new PreparedUoaReadExpired()
     const payload = prepared ? prepared.payload : await readUoaOrgMe(settings, identity, {
       fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost, assuranceResolver: deps.assuranceResolver,
     }, input.uoaReadScope)
     capture?.({ organizationId: input.organizationId, userId: input.userId, identity,
-      settings: JSON.stringify(settings), binding, payload, issuedAt: Date.now() })
+      settings: JSON.stringify(settings), binding, payload, issuedAt: Date.now(),
+      assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver })
     const org = record(record(payload)?.org)
     const resolvedOrgId = text(org?.org_id)
     const organizationRole = text(org?.org_role)

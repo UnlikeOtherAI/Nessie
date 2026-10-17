@@ -16,6 +16,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'disclosureGrant'
   | 'organization'
   | 'organizationMember'
+  | 'user'
   | 'productAccountLink'
   | 'project'
   | 'projectMember'
