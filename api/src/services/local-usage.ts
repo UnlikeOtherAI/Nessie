@@ -7,7 +7,7 @@ import type {
   LocalUsageRow,
 } from '@nessie/schemas'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
+import { listLiveTeamPeopleWithNames, readUoaTeamName } from '@nessie/team-admin'
 
 /**
  * Admin › Usage and limits: what the selected team, its agents and its people
@@ -92,14 +92,35 @@ const resolveNames = async (
   const names = new Map<string, Named>()
   if (input.ids.length === 0) return names
   if (input.by === 'team') {
-    const teams = await prisma.team.findMany({
+    const team = await prisma.team.findFirst({
       where: {
         id: input.teamId,
         project: { organizationId: input.organizationId },
       },
-      select: { id: true, name: true },
+      select: {
+        id: true,
+        name: true,
+        externalOrgId: true,
+        externalTeamId: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } },
+      },
     })
-    for (const team of teams) names.set(team.id, { name: team.name })
+    if (!team) return names
+    const externalOrgId = team.project.organization.externalOrgId
+    const hasUoaBinding = Boolean(externalOrgId || team.externalOrgId || team.externalTeamId)
+    if (!hasUoaBinding) {
+      names.set(team.id, { name: team.name })
+      return names
+    }
+    const identity = input.uoaIdentity
+    const name = externalOrgId
+      && team.externalOrgId === externalOrgId
+      && team.externalTeamId
+      && identity?.organizationId === externalOrgId
+      && identity.teamId === team.externalTeamId
+      ? await readUoaTeamName({ externalOrgId, externalTeamId: team.externalTeamId }, identity)
+      : null
+    names.set(team.id, { name })
     return names
   }
   if (input.by === 'person') {

@@ -332,7 +332,9 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const organizationId = actorContext.tenant.organizationId
     const statuses = await listBudgetStatuses(prisma, organizationId)
-    const named = await withBudgetScopeNames(prisma, organizationId, statuses)
+    const named = await withBudgetScopeNames(prisma, organizationId, statuses, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
     return createApiResponse(BudgetStatusResponseSchema.array().parse(named))
   })
 
@@ -351,7 +353,9 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
 
     const status = await setBudgetConfig(prisma, { organizationId, ...body })
-    const [named] = await withBudgetScopeNames(prisma, organizationId, [status])
+    const [named] = await withBudgetScopeNames(prisma, organizationId, [status], {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
     return createApiResponse(BudgetStatusResponseSchema.parse(named))
   })
 
