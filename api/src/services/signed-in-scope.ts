@@ -117,7 +117,7 @@ export const loadSignedInScope = async (
     const bound = await resolveUoaLocalSessionContext(prisma, {
       identity,
       userId: record.userId,
-    }, { assuranceResolver: uoaDirectoryRefreshDeps.assuranceResolver })
+    }, uoaDirectoryRefreshDeps)
     context = {
       organizationId: bound.organizationId,
       projectId: bound.projectId,

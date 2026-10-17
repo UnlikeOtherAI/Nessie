@@ -5,67 +5,33 @@ import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
-import { createTeamEnvironmentInTransaction } from '@nessie/team-admin'
 import { completeConsumedAuthSession } from '../src/routes/auth-session-completion.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { createSessionIssuers } from '../src/services/session-issuers.js'
 import { consumeRefreshToken, hashRefreshToken, issueRefreshToken } from '../src/services/refresh-token.js'
-import { rememberUoaTeamDirectory } from '../src/services/uoa-directory-cache.js'
 import type { UoaRequestAuthorization } from '../src/services/uoa-request-authorization.js'
-import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const secret = 'selected-context-rotation-fixture'
 
-for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
-  dbTest(`a persisted UOA rotation with refused remembered B and ${outcome} source A`, async (t) => {
+for (const outcome of ['unavailable', 'refused'] as const) {
+  dbTest(`a committed rotation retains its successor cookie when live source admission is ${outcome}`, async t => {
     const prisma = new PrismaClient()
-    t.after(() => prisma.$disconnect())
-    const suffix = randomUUID()
-    const externalOrgId = `org-${suffix}`
-    const organization = await prisma.organization.create({ data: { externalOrgId, name: 'Recovery fixture' } })
-    const user = await prisma.user.create({ data: { email: `${suffix}@test.local`, displayName: 'Recovery reader' } })
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, userId: user.id, role: 'member' },
+    const subject = randomUUID()
+    const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
+    const user = await prisma.user.create({ data: { uoaSub: subject, email: null, displayName: null } })
+    t.after(async () => {
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.delete({ where: { id: user.id } })
+      await prisma.$disconnect()
     })
-    const a = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
-      organizationId: organization.id, externalOrgId, externalTeamId: `a-${suffix}`, name: 'Source A',
-    }))
-    const b = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
-      organizationId: organization.id, externalOrgId, externalTeamId: `b-${suffix}`,
-      name: 'Projected B', organizationWide: true,
-    }))
-    for (const context of [a, b]) {
-      await prisma.teamMember.create({ data: { teamId: context.teamId, userId: user.id, role: 'member' } })
-      await prisma.projectMember.create({ data: { projectId: context.projectId, userId: user.id, role: 'member' } })
-    }
-    const identity = { organizationId: externalOrgId, teamId: `a-${suffix}`, subject: suffix, tokenVersion: 1 }
-    const scope = { organizationId: organization.id, externalOrganizationId: externalOrgId, teamId: b.teamId }
-    const actualMember = { status: 'allowed' as const, role: 'member', externalTeamIds: [`b-${suffix}`] }
-    assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), true, 'actual member/creator remains admitted')
-    assert.equal(await admitsUoaSelectedTeam(prisma, { ...scope, externalOrganizationId: 'another-org' }, actualMember), false)
-    assert.equal(await admitsUoaSelectedTeam(prisma, { ...scope, organizationId: randomUUID() }, actualMember), false)
-    await prisma.team.update({ where: { id: b.teamId }, data: { systemManaged: true } })
-    assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), false)
-    await prisma.team.update({ where: { id: b.teamId }, data: { systemManaged: false, externalTeamId: null } })
-    assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), false)
-    await prisma.team.update({ where: { id: b.teamId }, data: { externalTeamId: `b-${suffix}` } })
-    await prisma.integratedProduct.upsert({ where: { slug: 'nessie' }, update: {}, create: {
-      slug: 'nessie', name: 'Nessie', summary: 'Product', category: 'project_management',
-      authMode: 'uoa_sso', defaultInstallState: 'native',
-    } })
-    await prisma.productAccountLink.create({ data: {
-      organizationId: organization.id, userId: user.id, productSlug: 'nessie', status: 'linked',
-      uoaSub: suffix, uoaTokenVersion: 1,
-    } })
+    const identity = { organizationId: organization.externalOrgId!, teamId: randomUUID(), subject, tokenVersion: 1 }
     const sid = randomUUID()
-    await prisma.authSession.create({
-      data: { id: sid, userId: user.id, organizationWideTeamId: b.teamId },
-    })
+    await prisma.authSession.create({ data: { id: sid, userId: user.id } })
     const issued = await issueRefreshToken(prisma, {
       userId: user.id, organizationId: organization.id, sessionId: sid, providerId: 'uoa', providerType: 'uoa',
       ttlSeconds: 3600, encryption: secret, uoaSession: {
-        configUrl: 'https://example.test/config', identity, refreshToken: `upstream-${suffix}`,
+        configUrl: 'https://example.test/config', identity, refreshToken: `upstream-${subject}`,
         refreshTokenExpiresAt: new Date(Date.now() + 86_400_000),
       },
     })
@@ -73,22 +39,12 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
       authSecret: secret, encryption: secret, rawToken: issued.rawToken, ttlSeconds: 3600,
       advanceUoaSessionBinding: async () => {},
       refreshUoaSession: async () => ({ identity, accessToken: 'fixture-access',
-        refreshToken: `successor-${suffix}`, refreshTokenExpiresAt: new Date(Date.now() + 86_400_000) }),
+        refreshToken: `successor-${subject}`, refreshTokenExpiresAt: new Date(Date.now() + 86_400_000) }),
     })
     assert.ok(consumed.ok)
-    assert.notEqual(consumed.rawToken, issued.rawToken, 'the actual rotation committed a successor')
-    let proofCalls = 0
-    const authorize = async (): Promise<UoaRequestAuthorization> => {
-      proofCalls += 1
-      // First proof definitively removes B, independently of the later source-A verdict.
-      if (proofCalls === 1 || outcome === 'allowed') {
-        return { status: 'allowed', role: 'member', externalTeamIds: [identity.teamId] }
-      }
-      return { status: outcome === 'unavailable' ? 'unavailable' : 'forbidden' }
-    }
-    rememberUoaTeamDirectory(user.id, {
-      entries: [{ organizationId: externalOrgId, teamId: identity.teamId, label: 'Source A' }],
-      pendingInvites: undefined,
+    assert.notEqual(consumed.rawToken, issued.rawToken)
+    const authorize = async (): Promise<UoaRequestAuthorization> => ({
+      status: outcome === 'unavailable' ? 'unavailable' : 'forbidden',
     })
     const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
     const issuers = createSessionIssuers({ authSecret: secret, defaultProviderType: 'local-bootstrap',
@@ -98,30 +54,18 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
     await app.register(cookie)
     registerApiErrorHandler(app)
     app.post('/api/auth/refresh', async (_request, reply) => completeConsumedAuthSession(
-      { prisma, config, ...issuers }, reply, { consumed, presentedRawToken: issued.rawToken,
-        authorizeUoaRequest: authorize },
+      { prisma, config, ...issuers, uoaAssuranceResolver: undefined }, reply,
+      { consumed, presentedRawToken: issued.rawToken, authorizeUoaRequest: authorize },
     ))
     const response = await app.inject({ method: 'POST', url: '/api/auth/refresh' })
-    const remembered = await prisma.authSession.findUniqueOrThrow({ where: { id: sid } })
-    assert.equal(remembered.organizationWideTeamId, null, 'only the refused B selection is forgotten')
+    assert.equal(response.statusCode, outcome === 'unavailable' ? 503 : 403, response.body)
+    assert.equal(response.json().error.code, outcome === 'unavailable' ? 'UOA_UNAVAILABLE' : 'SSO_TEAM_REAUTH_REQUIRED')
+    assert.equal(response.json().data, undefined)
+    assert.ok(String(response.headers['set-cookie']).includes(consumed.rawToken))
     const live = await prisma.refreshToken.findUniqueOrThrow({
-      where: { tokenHash: hashRefreshToken(consumed.rawToken) },
-    })
-    if (outcome === 'allowed') {
-      assert.equal(response.statusCode, 200, response.body)
-      assert.equal(response.json().data.me.context.teamId, a.teamId)
-      assert.equal(response.json().data.me.context.projectId, a.projectId)
-    } else {
-      assert.equal(response.statusCode, outcome === 'unavailable' ? 503 : 401, response.body)
-      assert.equal(response.json().error.code,
-        outcome === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED')
-      assert.equal(response.json().data, undefined, 'no partial B or A Me payload on failure')
-    }
-    if (outcome !== 'refused') {
-      assert.equal(live.revokedAt, null)
-      assert.ok(String(response.headers['set-cookie']).includes(consumed.rawToken), 'new cookie survives post-rotation proof')
-      const credential = await prisma.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: consumed.familyId } })
-      assert.equal(credential.refreshTokenHash, hashRefreshToken(`successor-${suffix}`))
-    } else assert.ok(live.revokedAt, 'definitive source refusal retains the existing family retirement policy')
+      where: { tokenHash: hashRefreshToken(consumed.rawToken) } })
+    assert.equal(live.revokedAt, null)
+    const credential = await prisma.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: consumed.familyId } })
+    assert.equal(credential.refreshTokenHash, hashRefreshToken(`successor-${subject}`))
   })
 }

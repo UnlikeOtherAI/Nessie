@@ -31,7 +31,9 @@ product-owned form title as `brandName`, rather than a copied team label.
 
 Automatic membership rules retain the original authorizer's immutable assurance
 credential ID. Reconciliation captures that same ID and resolves it again after
-pacing before each upstream page/write. Legacy rules without proof require
+pacing before each upstream page/write. Health alerts route only to the original stable author reference and retain
+rule/team IDs; current administrators find repairs through the live rule surface.
+Legacy rules without proof require
 reauthorization; a later login cannot lend them new authority.
 
 ## Read-only inventory and reviewed apply
@@ -44,7 +46,8 @@ node scripts/uoa-authority-cutover.mjs --organization-id=<local-organization-uui
 
 Repeat `--organization-id` for an explicit bounded scope, or use `--all-uoa` for
 all bound organizations and all UOA principal references. A scoped run inventories
-principals attached through retained organization tenancy references. The global
+principals attached through retained organization, team, project, channel or
+first-party product references. The global
 run also covers orphan UOA references. Reports contain stable IDs, copied-field
 presence, grant IDs, conflicts and a deterministic SHA-256 digest. They never
 print profile values, passwords or confidential assurance material. Dry runs use
@@ -72,12 +75,3 @@ conflict refusal, idempotence and preserved product grants on isolated fixtures.
 The additive nullable migration changes no existing values; the reviewed command
 owns data cleanup after reader readiness. Production mappings are never inferred
 from email or names.
-
-## Stable principal references
-
-`@nessie/runtime.ensureUoaPrincipalReference(prisma, subject)` atomically creates
-or resolves the product foreign-key anchor after a caller verifies the subject
-through UOA. It persists only the stable subject, leaves local profile and
-credential fields null, and creates no memberships or grants. Concurrent readers
-receive the same stable local ID. Calling this helper is never an authorization
-check and must not replace the upstream roster or current access proof.
