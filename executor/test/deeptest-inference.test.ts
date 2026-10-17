@@ -20,6 +20,7 @@ import { clearExecutorState, saveExecutorState } from '../src/state-store.js'
 import { normalizeCodingSessionsConfig } from '../src/coding-session/config.js'
 import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
 import { streamOllamaChat } from '../src/ollama-chat.js'
+import { createOllamaBackend } from '../src/local-inference-backend.js'
 import { WINDOWS_STATE_HELPER_SKIP } from './windows-prerequisites.js'
 
 const grant: DeepTestInferenceGrant = { executorId: '00000000-0000-4000-8000-000000000005', engines: ['ollama'] }
@@ -57,14 +58,14 @@ test('native grammar is closed and requires a separate bound hello before any in
   adapter.close()
 })
 
-test('revocation and transport closure abort an active backend before returning success', async () => {
-  for (const cause of ['revoked', 'closed']) {
+test('revocation, changed context and transport closure abort an active backend before returning success', async () => {
+  for (const cause of ['revoked', 'context_changed', 'closed']) {
     let allowed = true
     let started!: () => void
     const began = new Promise<void>((resolve) => { started = resolve })
     const adapter = createDeepTestInferenceAdapter(grant, async () => {
-      if (!allowed) throw new Error('withdrawn')
-      return grant
+      if (!allowed && cause !== 'context_changed') throw new Error('withdrawn')
+      return cause === 'context_changed' && !allowed ? { ...grant, ollamaContextLength: 32768 } : grant
     }, { ollama: { models: async () => [], chat: async (_request, signal) => {
       started()
       await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }))
@@ -73,10 +74,10 @@ test('revocation and transport closure abort an active backend before returning 
     await adapter.dispatch(frame('hello'))
     const running = adapter.dispatch(chat())
     await began
-    if (cause === 'revoked') allowed = false
+    if (cause === 'revoked' || cause === 'context_changed') allowed = false
     else adapter.close()
     const answer = await running
-    assert.equal(answer.status === 'error' && answer.error.code, cause === 'revoked' ? 'GRANT_REVOKED' : 'CANCELLED')
+    assert.equal(answer.status === 'error' && answer.error.code, cause !== 'closed' ? 'GRANT_REVOKED' : 'CANCELLED')
     adapter.close()
   }
 })
@@ -122,6 +123,43 @@ test('streamed tool proposals survive an empty terminal stop without hiding phys
     assert.deepEqual(answer.tool_calls[0]!.arguments, { key: 'test' })
     assert.deepEqual(answer.usage, { input_tokens: 3, output_tokens: 2 })
   }
+})
+
+test('owner-scoped Ollama context advertises and pins physical capacity without allowing silent overflow', async () => {
+  let chatCount = 0
+  let rejectOverflow = false
+  const backend = createDeepTestLocalBackend('ollama', createOllamaBackend('http://127.0.0.1:11434', {
+    requireUntruncatedContext: true,
+    fetchImpl: async (url, init) => {
+      const json = (value: unknown) => new Response(JSON.stringify(value))
+      if (url.endsWith('/api/version')) return json({ version: '0.40.0' })
+      if (url.endsWith('/api/tags')) return json({ models: [{ name: 'qwen3.8:27b', digest: 'a'.repeat(64), size: 100 }] })
+      if (url.endsWith('/api/show')) return json({ capabilities: ['completion', 'tools'], details: { family: 'qwen35' },
+        model_info: { 'general.architecture': 'qwen35', 'qwen35.context_length': 262144 } })
+      assert.ok(url.endsWith('/api/chat'))
+      chatCount += 1
+      const body = JSON.parse(String(init?.body)) as { options: { num_ctx: number }; truncate: boolean; shift: boolean }
+      assert.equal(body.options.num_ctx, 32768)
+      assert.equal(body.truncate, false)
+      assert.equal(body.shift, false)
+      if (rejectOverflow) return new Response('{"error":"input exceeds available context"}', { status: 400 })
+      return json({ done: true, done_reason: 'stop', message: { content: 'Complete' } })
+    },
+  }), { ollamaContextLength: 32768 })
+  assert.equal((await backend.models())[0]?.context_length, 32768)
+  assert.equal((await backend.chat(chat(), new AbortController().signal)).content, 'Complete')
+  await assert.rejects(backend.chat(chat({ context_length: 32769 }), new AbortController().signal),
+    /UNSUPPORTED_CAPABILITY/u)
+  assert.equal(chatCount, 1, 'a caller cannot raise the owner grant allocation')
+  rejectOverflow = true
+  await assert.rejects(backend.chat(chat(), new AbortController().signal), /ollama_unreachable/u)
+  assert.equal(chatCount, 2, 'physical overflow never produces a successful partial result')
+  const smallerModel = createDeepTestLocalBackend('ollama', {
+    observe: async () => [{ name: 'small', manifestDigest: 'a'.repeat(64), capabilities: ['completion'],
+      numCtxCap: 8192, remoteHost: null, remoteModel: null, sizeBytes: null }],
+    stream: async function* () { throw new Error('must not run') },
+  }, { ollamaContextLength: 32768 })
+  assert.equal((await smallerModel.models())[0]?.context_length, 8192)
 })
 
 test('separate Ollama tool chunks retain both proposals with unique response-scoped IDs', async () => {
@@ -186,6 +224,13 @@ test('owner grants are independent, configuration-pinned and removed when a pair
     assert.doesNotMatch(await readFile(path, 'utf8'), /private|machinePublic|apiBaseUrl|workspace/u)
     await assert.rejects(publishDeepTestInferenceGrant(directory, ['ollama'], false))
     await assert.rejects(publishDeepTestInferenceGrant(directory, ['openai'], true))
+    await publishDeepTestInferenceGrant(directory, ['ollama'], true, { ollamaContextLength: 32768 })
+    assert.deepEqual(await loadDeepTestInferenceGrant(path), { ...grant, ollamaContextLength: 32768 })
+    for (const value of [0, -1, 1.5, 1_000_001, '32768', null]) {
+      assert.throws(() => parseDeepTestInferenceGrant({ ...grant, ollamaContextLength: value }))
+    }
+    assert.throws(() => parseDeepTestInferenceGrant({ ...grant, engines: ['codex'],
+      codingConfigDigest: 'a'.repeat(64), ollamaContextLength: 32768 }))
     const endpoint = { baseUrl: 'http://127.0.0.1:8080/v1', localServiceConfirmed: true as const,
       models: [{ id: 'local', revision: 'one', contextLength: 8192, maxOutputTokens: 2048, tools: true, thinking: false }] }
     await saveLocalOpenAiConfig(directory, endpoint)
@@ -228,6 +273,18 @@ test('coding engines expose only typed application proposals and fixed ephemeral
   assert.throws(() => parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama']))
   assert.equal(parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama', '--confirm-inference']).kind,
     'publish-deeptest-inference-grant')
+  assert.deepEqual(parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama',
+    '--ollama-context-length', '32768', '--confirm-inference']), {
+    kind: 'publish-deeptest-inference-grant', stateDir: '/state', engines: ['ollama'], ollamaContextLength: 32768,
+  })
+  for (const value of ['0', '-1', '1.5', '1e4', '1000001', 'NaN']) {
+    assert.throws(() => parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama',
+      '--ollama-context-length', value, '--confirm-inference']))
+  }
+  assert.throws(() => parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'claude',
+    '--ollama-context-length', '32768', '--confirm-inference']))
+  assert.throws(() => parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama',
+    '--ollama-context-length', '32768', '--ollama-context-length', '65536', '--confirm-inference']))
 })
 
 test('Claude isolates all writable content state without duplicating its native credential authority', () => {
