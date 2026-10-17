@@ -4,8 +4,8 @@ import { PrismaClient } from '@prisma/client'
 import { type AssetStream, SourceHttpError } from '@nessie/board-sources'
 
 import { applyInboundItem } from '../src/board-source-apply.js'
-import { applyInboundAssets, fetchPendingAssets } from '../src/board-source-apply-activity.js'
-import { activityContext, applyContext, cleanup, item, runDatabaseTest, seed, standInFileService, connection, CLIP, SHOT } from './board-source-apply-activity-fixture.js'
+import { applyInboundAssets, applyInboundComments, fetchPendingAssets } from '../src/board-source-apply-activity.js'
+import { activityContext, applyContext, cleanup, comment, item, runDatabaseTest, seed, standInFileService, connection, CLIP, SHOT } from './board-source-apply-activity-fixture.js'
 runDatabaseTest('a pending image is stored and its URL rewritten in the description and a comment', async () => {
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
