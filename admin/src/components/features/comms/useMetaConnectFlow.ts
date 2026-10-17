@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { ApiClientError } from '@nessie/client-core'
 import { useStartCommsMetaConnect } from '../../../facades/comms/meta'
 import { isReactNativeWebView } from '../../../lib/native-shell'
@@ -26,7 +27,7 @@ const NOT_CONFIGURED_CODES = new Set(['META_NOT_CONFIGURED', 'PUBLIC_ORIGIN_NOT_
  */
 export const useMetaConnectFlow = () => {
   const start = useStartCommsMetaConnect()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [leaving, setLeaving] = useState(false)
   const [error, setError] = useState<MetaConnectStartError | null>(null)
   const busy = start.isPending || leaving

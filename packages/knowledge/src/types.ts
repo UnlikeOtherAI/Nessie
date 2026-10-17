@@ -517,6 +517,9 @@ export type KnowledgeProvider = {
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
+  listPageSummaries: (
+    input: import('./native-page-summaries.js').ListPageSummariesInput,
+  ) => Promise<KnowledgePageTreeNode[]>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (

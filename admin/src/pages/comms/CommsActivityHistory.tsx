@@ -1,4 +1,5 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   CommsActivityHistorySchema, type CommsActivityHistory, type CommsActivityThread,
@@ -10,14 +11,14 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { customerCommsKeys } from '../../facades/comms/keys'
 import { usePagedList } from '../../facades/pagination/usePagedList'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 /** One account's retained, reviewable agent updates; internal prompts are never history rows. */
 export const CommsActivityHistoryPage = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation('comms')
   const navigation = usePhoneNavigation()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const rows = usePagedList<CommsActivityThread, CommsActivityHistory>({
     preferenceKey: 'clients-activity-history', scope: id, schema: CommsActivityHistorySchema,
     path: `/api/comms/endpoints/${encodeURIComponent(id)}/activity/threads`,

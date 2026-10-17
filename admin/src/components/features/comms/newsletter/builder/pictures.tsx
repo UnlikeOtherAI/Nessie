@@ -3,7 +3,7 @@ import type { NewsletterPicturesFolder } from '@nessie/schemas'
 
 import { useUploadFileNode, versionDownloadPath } from '../../../../../facades/knowledge/file-hooks'
 import { useKnowledgePages } from '../../../../../facades/knowledge/hooks'
-import { useAuthedObjectUrlFromPath } from '../../../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../../../providers/AuthSessionProvider'
 
 /**

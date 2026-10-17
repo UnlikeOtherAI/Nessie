@@ -131,7 +131,7 @@ const routeBytes = async (context) => {
       await route.fulfill({
         body: JSON.stringify({ data: {
           createdAt: new Date().toISOString(), filename: 'notes.txt', id, kind: 'file', mime: 'text/plain',
-          organizationId: '10000000-0000-4000-8000-000000000001', sizeBytes: '12',
+          organizationId: '10000000-0000-4000-8000-000000000001', sizeBytes: '12', hasThumbnail: false,
         } }),
         contentType: 'application/json',
         status: 201,

@@ -9,8 +9,14 @@ import type { ThreadMessageRecord } from '../src/lib/api-client'
 const agentId = '50000000-0000-4000-8000-000000000001'
 const principal = '50000000-0000-4000-8000-000000000002'
 const createdAt = '2026-09-27T11:55:32.406Z'
-const message: ThreadMessageRecord = { id: 'message', threadId: 'thread', role: 'user', content: 'try again', createdAt }
-const reaction = { id: 'reaction', messageId: message.id, agentId, onBehalfOfUserId: principal, emoji: '👀', createdAt }
+const message: ThreadMessageRecord = {
+  id: '50000000-0000-4000-8000-000000000003', threadId: 'thread', role: 'user', content: 'try again', createdAt,
+}
+const reactionId = (index: number): string =>
+  `50000000-0000-4000-8000-${String(index + 10).padStart(12, '0')}`
+const reaction = {
+  id: reactionId(0), messageId: message.id, agentId, onBehalfOfUserId: principal, emoji: '👀', createdAt,
+}
 const event = (operation: 'upsert' | 'remove', row = reaction) => ({
   agentId, messageId: row.messageId, emoji: row.emoji, mutation: { operation, reaction: row },
 })
@@ -22,7 +28,7 @@ const page = (rows: ThreadMessageRecord[]): ThreadMessagePages => ({
 
 test('reactions patch all message surfaces, preserving principals, unrelated rows and cursors', async () => {
   const client = new QueryClient()
-  const other = { ...reaction, id: 'other', onBehalfOfUserId: agentId }
+  const other = { ...reaction, id: reactionId(1), onBehalfOfUserId: agentId }
   const rows = [{ ...message, reactions: [other] }, { ...message, id: 'elsewhere' }]
   const keys = [threadKeys.messages('thread'), threadKeys.repliesOf('thread', 'root')]
   for (const key of keys) client.setQueryData(key, page(rows))
@@ -107,7 +113,7 @@ test('a replayed burst of reactions lets the first read land and restarts nothin
     // The stream applies its replayed backlog in order, one after another.
     let applied = Promise.resolve()
     for (let index = 0; index < 50; index += 1) {
-      const row = { ...reaction, id: `reaction-${index}` }
+      const row = { ...reaction, id: reactionId(index + 2) }
       applied = applied.then(() => applyThreadReaction(client, 'thread', event(index % 2 ? 'remove' : 'upsert', row)))
     }
     await afterRestart()
@@ -119,7 +125,7 @@ test('a replayed burst of reactions lets the first read land and restarts nothin
     assert.equal(reads, 1, 'a page that holds the message needs no second read')
     assert.deepEqual(
       client.getQueryData<ThreadMessagePages>(key)!.pages[0]!.data[0]!.reactions!.map((entry) => entry.id),
-      [reaction.id, ...Array.from({ length: 25 }, (_, index) => `reaction-${index * 2}`)],
+      [reaction.id, ...Array.from({ length: 25 }, (_, index) => reactionId(index * 2 + 2))],
     )
   } finally {
     unsubscribe()
@@ -140,7 +146,7 @@ test('reactions on messages outside the cached page restart its read once per bu
     await afterRestart()
     assert.equal(reads, 1)
     for (let index = 0; index < 20; index += 1) {
-      await applyThreadReaction(client, 'thread', event('upsert', { ...reaction, messageId: `older-${index}` }))
+      await applyThreadReaction(client, 'thread', event('upsert', { ...reaction, messageId: reactionId(index + 100) }))
     }
     await afterRestart()
     assert.equal(reads, 2)

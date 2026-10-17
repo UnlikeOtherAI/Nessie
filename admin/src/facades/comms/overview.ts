@@ -11,6 +11,7 @@ import {
   CommsConversationCountsSchema,
   CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
+  CommsOverviewStagesSchema,
   CommsOverviewQueueSchema,
   CommsOverviewTeamSchema,
   CommsOverviewTrendSchema,
@@ -27,6 +28,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
 import { useCrmIdentity } from '../comms-crm/records'
+import { retainCommsReadAfterError } from './refresh'
 
 export type {
   CommsConversationCounts,
@@ -148,6 +150,28 @@ export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
       `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
     )),
   })
+}
+
+/** Stage links and labels do not wait for customer-record counts. */
+export const fetchCommsStages = async (api: ReturnType<typeof useApiClient>, teamId: string) => {
+  const result = CommsOverviewStagesSchema.parse(await api.get(
+    `/api/comms/overview/stages?${withTeam({}, teamId)}`,
+  ))
+  // A provider outage is a failed read, so TanStack keeps its last valid data.
+  // Removed configuration is a successful result and replaces the old choices.
+  if (result.state === 'unavailable') throw new Error('CRM_STAGE_METADATA_UNAVAILABLE')
+  return result
+}
+
+export const useCommsStages = (teamId: string, enabled = true) => {
+  const api = useApiClient()
+  const identity = useCrmIdentity()
+  const query = useQuery({
+    queryKey: customerCommsKeys.stages(teamId, identity), enabled,
+    queryFn: () => fetchCommsStages(api, teamId),
+  })
+  // Every consumer hides old choices after a refusal, including dropdowns.
+  return query.isError && !retainCommsReadAfterError(query) ? { ...query, data: undefined } : query
 }
 
 /** Whether any Dashboard card is reading right now — Refresh's busy state. */

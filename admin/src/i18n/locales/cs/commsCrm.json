@@ -148,7 +148,8 @@
     "noMatch": "Žádné kontakty neodpovídají. Hledá se ve jménech z kanálů, adresách a číslech.",
     "noMatchCrm": "Ve vašem CRM nikdo neodpovídá. Hledá se podle jmen, e-mailů a telefonních čísel.",
     "loadFailed": "Kontakty se nepodařilo načíst.",
-    "retry": "Zkusit znovu"
+    "retry": "Zkusit znovu",
+    "refreshFailed": "Kontakty se nepodařilo obnovit. Zobrazuje se naposledy načtený seznam."
   },
   "suggestions": {
     "title": "Návrhy sloučení",

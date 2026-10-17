@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { CommsContactSuggestion } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import {
   useAnswerSuggestion,
@@ -32,7 +33,7 @@ export const MergeSuggestionsCard = ({ onPage, onReview, page, review, teamId }:
   teamId: string
 }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const suggestions = useContactSuggestions({ teamId, status: 'open', page: page - 1, limit: CARD_ROWS })
   const manages = useManagesEndpoint()
   const answer = useAnswerSuggestion()

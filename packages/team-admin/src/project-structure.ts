@@ -7,7 +7,7 @@ import {
   parseTeamId,
   type ProjectRecord,
   type TeamRecord,
-  type TeamDirectoryRecord,
+  type TeamDirectorySourceRecord,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
@@ -270,7 +270,7 @@ export const listTeamsForOrganization = async (
     selectedTeamId: string
     viewerUserId?: string
   },
-): Promise<(Omit<TeamDirectoryRecord, 'memberCount' | 'viewerIsMember'> & {
+): Promise<(Omit<TeamDirectorySourceRecord, 'memberCount' | 'viewerIsMember'> & {
   memberCount: number | null
   viewerIsMember?: boolean | null
 })[]> => {
@@ -303,7 +303,7 @@ export const listTeamsForOrganization = async (
       : []
     if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return []
     return [{
-    callProvider: team.callProvider as TeamDirectoryRecord['callProvider'],
+    callProvider: team.callProvider as TeamDirectorySourceRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
     // Bound names are hydrated from the live UOA directory and may be null
     // while that authority is unavailable. The external id itself is never

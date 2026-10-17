@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { AgentConversationRecord } from '@nessie/schemas'
+import type { AgentConversationSummary } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../../../lib/channel-route'
+import { menuReturnState } from '../../../../navigation/menu-return'
 import type {
   SidebarBranchAdapter,
   SidebarMenuItem,
@@ -19,7 +20,7 @@ import {
   loadMoreStep,
   SIDEBAR_TREE_PAGE_SIZE,
 } from './sidebar-tree-window'
-import { useAgentConversationRows } from './useAgentConversationRows'
+import { useSidebarConversationRows } from './useAgentConversationRows'
 
 export type SidebarConversationsParams = {
   agentId: string
@@ -27,6 +28,7 @@ export type SidebarConversationsParams = {
   channelId: string
   /** The DM is the room on screen, so a conversation in it may be the one open. */
   selected: boolean
+  openFromMenu: (to: string, state: Record<string, unknown>) => void
 }
 
 /**
@@ -50,10 +52,9 @@ export type SidebarConversationsParams = {
  */
 export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversationsParams> = ({
   children,
-  params: { agentId, agentName, channelId, selected },
+  params: { agentId, agentName, channelId, selected, openFromMenu },
 }) => {
   const { t } = useTranslation('agentConversations')
-  const navigate = useNavigate()
   const { pathname } = useLocation()
   const start = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
@@ -64,15 +65,14 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   const [revealed, setRevealed] = useState<number | null>(null)
   const home = `/channels/${encodeURIComponent(channelId)}`
   const activeThreadId = selected ? parseThreadIdFromPath(pathname) ?? null : null
-  const list = useAgentConversationRows({
+  const list = useSidebarConversationRows({
     activeThreadId,
     agentId,
     // Until pressed the window follows what the list holds, so a fresh answer
     // (a conversation started since the cached one) counts as soon as it lands.
     limit: (loaded) => revealed ?? initialTreeReveal(loaded, openedAt),
     pageSize: SIDEBAR_TREE_PAGE_SIZE,
-    roomId: channelId,
-    search: '',
+    channelId,
   })
   // Only a settled, empty answer counts: while it is unknown, or if it failed,
   // the row starts a conversation as it always has.
@@ -83,12 +83,14 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     if (start.isPending) return
     setError(null)
     if (nothingYet) {
-      if (pathname !== home) void navigate(home)
+      if (pathname !== home) openFromMenu(home, menuReturnState())
       return
     }
     try {
       const result = await start.mutateAsync({ agentId, channelId })
-      void navigate(conversationPath(result.conversation), { state: focusComposerState() })
+      openFromMenu(conversationPath(result.conversation), {
+        ...menuReturnState(), ...focusComposerState(),
+      })
     } catch (cause) {
       setError(formErrorMessage(cause, t('sidebar.startFailed')))
     }
@@ -107,7 +109,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     if (step.fetchNextPage) void list.query.fetchNextPage()
   }
 
-  const row = (conversation: AgentConversationRecord): SidebarMenuRow => {
+  const row = (conversation: AgentConversationSummary): SidebarMenuRow => {
     const title = conversationDisplayTitle(conversation)
     const to = conversationPath(conversation)
     return {
@@ -118,7 +120,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       // No run dot: in this menu a green dot is the agent's own "its local
       // model is online", and a conversation must not wear it.
       leading: <span />,
-      onSelect: () => void navigate(to),
+      onSelect: () => openFromMenu(to, menuReturnState()),
       prewarm: to,
       selection: conversation.id === activeThreadId ? 'current' : undefined,
       testId: 'agent-session-sidebar-row',
@@ -128,12 +130,12 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   }
 
   // Counted over the rows listed so far: more may sit behind Load more.
-  const folded = (rows: AgentConversationRecord[]) => ({
+  const folded = (rows: AgentConversationSummary[]) => ({
     label: list.hasMore ? t('list.loadedSoFar', { value: rows.length }) : String(rows.length),
     text: `${rows.length}${list.hasMore ? '+' : ''}`,
   })
 
-  const items: SidebarMenuItem[] = [
+  const fixedItems: SidebarMenuItem[] = [
     {
       ariaLabel: t('sidebar.newWith', { name: agentName }),
       disabled: start.isPending,
@@ -145,6 +147,16 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       tone: 'quiet',
     },
     ...(error ? [{ id: 'start-failed', kind: 'note' as const, text: error, tone: 'error' as const }] : []),
+  ]
+
+  if (list.query.isPending) return children({ items: fixedItems, label: t('list.loading'), status: 'loading' })
+  if (list.query.isError && list.query.data.length === 0) return children({
+    items: fixedItems, message: t('list.loadFailed'), onRetry: () => void list.query.refetch(),
+    retryLabel: t('list.tryAgain'), status: 'error',
+  })
+
+  const items: SidebarMenuItem[] = [
+    ...fixedItems,
     ...(list.query.isError ? [{
       action: { label: t('list.tryAgain'), onPress: () => void list.query.refetch() },
       id: 'load-failed',

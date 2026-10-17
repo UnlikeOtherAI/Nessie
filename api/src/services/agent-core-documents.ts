@@ -80,24 +80,20 @@ export const provisionVisibleAgentCoreDocuments = async (
     false,
     actorContext.actionContext.uoaIdentity,
   )
-  const visibleAgents = await prisma.agent.findMany({
+  const incomplete = await prisma.agent.findMany({
     where: {
       id: { in: entitledAgents.map((agent) => agent.id) },
       organizationId: actorContext.tenant.organizationId,
       systemManaged: false,
+      OR: [
+        { coreDocumentMigration: { is: null } },
+        { coreDocumentMigration: { is: { documentCount: { not: 2 } } } },
+      ],
     },
     select: { id: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    take: input.limit,
   })
-  const markers = await prisma.agentCoreDocumentMigration.findMany({
-    where: { agentId: { in: visibleAgents.map((agent) => agent.id) } },
-    select: { agentId: true, documentCount: true },
-  })
-  const complete = new Set(
-    markers.filter((marker) => marker.documentCount === 2).map((marker) => marker.agentId),
-  )
-  const incomplete = visibleAgents
-    .filter((agent) => !complete.has(agent.id))
-    .slice(0, input.limit)
   const failures: Array<{ agentId: string | undefined; error: unknown }> = []
   for (let index = 0; index < incomplete.length; index += AGENT_PROVISION_BATCH) {
     const batch = incomplete.slice(index, index + AGENT_PROVISION_BATCH)

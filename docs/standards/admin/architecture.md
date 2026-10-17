@@ -239,3 +239,54 @@ Before delivery, check that every reused view still has one implementation,
 every capability has a reachable doorway, and each reported test establishes
 what the claim says it establishes. Do not treat a green import gate as proof
 that the UI has one semantic owner.
+
+## Architecture audit implementation
+
+The team directory uses `TeamDirectoryRecordSchema`, including deployment call
+availability and explicit external management. Creation reads the new team’s
+actual member count, including organisation-wide membership, for the same
+directory response. `api/src/routes/team-directory.ts` owns these HTTP routes;
+`teams.ts` composes it with the other team operations. Attachment fetch, progress
+upload and JSON reads use the shared `AttachmentRecordSchema`; multipart
+transport keeps its specialized progress/abort lifecycle.
+
+Read snapshots use version 2 and explicit shared product projections. Human
+profiles, UOA organisation/team hierarchy, memberships and permissions stay
+live; unknown fields are stripped recursively. Fresh session admission precedes
+restoration. A SHA256 digest binds the saved product reads to that live
+admission without persisting its identity or entitlement material. It is a
+display fence, never permission authority. Canonical refusals synchronously
+retire affected projections; withheld session admission retires all selected
+content. Drafts, preferences and server-owned grants keep their existing owners.
+Startup deletes all version-1 snapshot keys across account/team slots.
+`sessionEntitlementKey` remains in memory and independently retires reads when
+live `/me` entitlements change. See [saved menu reads](../../testing/menu-saved-reads.md)
+for the allowlist, denial propagation and local cold-reload journey.
+
+`PhoneNavigationContext` owns the consumer contract; shell composition owns the
+provider and native bridge. `useOpenRoute` dispatches person actions through
+the controller (or the unauthenticated router adapter), preserves caller state
+and replacement semantics, retains the caller's route-relative router binding,
+and waits through an active transition.
+Queued actions cannot outlive their location/team, and the latest choice wins.
+Contextual menu selections use that same dispatcher for their menu-root and
+detail history writes, preserving one browser Back doorway.
+Automatic redirects retain `useRedirect` and its existing contract. The only
+raw-router owners are navigation modules and the named shell controller adapter;
+declarative links remain supported. Domain-aware DM/team-switch orchestration
+lives in provider hooks, with domain reads still in their facades.
+
+Ops health, access-policy commands, billing documents and system tool feedback
+have facade-owned queries/commands, keys, response contracts and invalidation.
+Policy directory responses expose public `import`/`export` actions rather than
+Prisma enum implementation names.
+Data-aware ProjectAvatar and TeamAvatar live in shared UI and render the
+existing IdentityTile; authenticated file and avatar React lifecycles live in
+hooks. Pure team-avatar request policy remains in `lib/team-avatar.ts`,
+without a React or network dependency. The reused local-inference sections have one feature owner. Connection
+tabs and scope entitlements belong to their facade domains.
+
+Knowledge's explicit state-owner matrix is in
+[Knowledge selection](knowledge-selection.md). The route inventory follows
+actual router composition against its explicit module manifest and rejects
+unsupported declarations rather than omitting them.

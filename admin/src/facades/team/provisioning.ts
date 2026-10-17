@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { useTeamSwitchNavigation } from './navigation'
+import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { teamProvisioningKeys } from './keys'
 import { createApiClient } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -116,7 +116,7 @@ const useProvisionAndSwitch = (path: string) => {
       const regionUnset = region !== undefined && !await postBillingRegion(
         createApiClient(readCurrentToken()), region).then(() => true, () => false)
       // The new team may have an address of its own, and on a tenant host the
-      // current one is certainly wrong (facades/team/navigation.ts).
+      // current one is certainly wrong (providers/useTeamSwitchNavigation.ts).
       await landInTeam(created.externalTeamId, regionUnset ? BILLING_REGION_UNSET_PATH : undefined)
       return created
     },

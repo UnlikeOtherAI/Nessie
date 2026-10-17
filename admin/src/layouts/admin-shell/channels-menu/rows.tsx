@@ -8,7 +8,7 @@ import {
 import { agentDisplayName } from '../../../components/features/agents/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import { UserStatusEmoji } from '../../../components/primitives/UserStatusEmoji'
 import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import { isProtectedRoom } from '../../../components/shared/RoomVisibilityGlyph'
@@ -127,7 +127,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       unread: options.unread,
       ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
         children: sidebarBranch(SidebarConversationsBranch, {
-          agentId, agentName: name, channelId, selected,
+          agentId, agentName: name, channelId, selected, openFromMenu: input.openFromMenu,
         }),
         childrenDomId: `sidebar-agent-sessions-${agentId}`,
         expansion: {

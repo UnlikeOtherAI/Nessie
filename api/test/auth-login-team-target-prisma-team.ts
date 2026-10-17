@@ -28,6 +28,7 @@ export const makeTeamModel = (input: {
       const found = teams.find((team) =>
         (where?.externalTeamId === undefined || team.externalTeamId === where.externalTeamId)
         && (where?.name === undefined || team.name === where.name)
+        && (where?.externalOrgId === undefined || team.externalOrgId === where.externalOrgId)
         && (where?.id === undefined || team.id === where.id)
         && (where?.projectId === undefined || team.projectId === where.projectId)
         && (where?.project?.organizationId === undefined

@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsContactListRow, CommsContactSummary } from '@nessie/schemas'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
 import { contactPath } from '../../components/features/comms/contacts/contact-presentation'
@@ -18,7 +19,7 @@ import { SuggestionsView } from '../../components/features/comms/contacts/Sugges
 import { LinkSuggestionNote, UnlinkedContactsSection } from '../../components/features/comms/contacts/UnlinkedContacts'
 import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
-import { EmptyState } from '../../components/shared/EmptyState'
+import { QueryState } from '../../components/shared/QueryState'
 import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
@@ -35,7 +36,8 @@ import {
 import { crmFieldsPath, useCrmRecordSchema } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
+import { useCommsStages } from '../../facades/comms/overview'
+import { retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsContactsPath, commsContactsView } from '../../layouts/admin-shell/comms-menu'
 import { useTitleRename } from '../../hooks/useTitleRename'
@@ -60,6 +62,7 @@ const contactOf = (row: CommsContactListRow): CommsContactSummary | null => row.
  */
 export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
+  const { t: tComms } = useTranslation('comms')
   const { t: tNewsletter } = useTranslation('commsNewsletter')
   const [params, setParams] = useSearchParams()
   const {
@@ -112,7 +115,7 @@ export const CommsContactsPage = () => {
     ), [setParams])
   const resetImport = useCallback(() => writeImportId(null), [writeImportId])
   const closeAdding = useCallback(() => setAdding(false), [])
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // A finished import's list: its page replaces whatever was on screen, the import's id with it.
   const openListPage = (id: string) => {
     setAdding(false)
@@ -146,7 +149,7 @@ export const CommsContactsPage = () => {
   const sort = params.get('sort') === 'name' ? 'name' : 'lastSeen'
   // People without a CRM are the contacts themselves, sorted here as the unlinked are; a CRM keeps its own order.
   const sortable = view === 'unlinked' || (view === 'people' && !hasCrm && !stage)
-  const lifecycle = useCommsOverviewLifecycle(teamId || activeTeamId, view === 'people')
+  const lifecycle = useCommsStages(teamId || activeTeamId, view === 'people')
   const stages = lifecycle.data?.state === 'ready' ? lifecycle.data : null
   // A stage belongs to one team's CRM: the named team, else the one the read answered for.
   const stageTeam = teamId || stages?.teamId || ''
@@ -156,6 +159,7 @@ export const CommsContactsPage = () => {
       teamId: listId ? '' : stage ? stageTeam : teamId, view: view === 'unlinked' ? 'unlinked' : 'people' },
     view !== 'suggestions' && !noAuthority && !listGone && (!stage || Boolean(stageTeam)),
   )
+  const refreshFailed = retainCommsReadAfterError(list.query)
   // Who still needs a decision comes first, on People itself, where the team in view keeps a CRM —
   // answering the same search, and absent from a stage, which nobody outside the CRM is in.
   const viewTeamHasCrm = Boolean(authorities.data?.authorities.some((row) => row.teamId === (teamId || activeTeamId)))
@@ -349,6 +353,9 @@ export const CommsContactsPage = () => {
           <SuggestionsView teamId={teamId} toolbar={toolbar} />
         ) : (
           <>
+          {refreshFailed ? <QueryState className="shrink-0 px-[var(--page-gutter)] py-3"
+            errorLabel={t('contacts.refreshFailed')} loadingLabel={tComms('queue.loading')}
+            query={list.query}>{() => null}</QueryState> : null}
           <PageBody className="gap-4">
             {previewContacts.length > 0 ? (
               <UnlinkedContactsSection
@@ -366,22 +373,10 @@ export const CommsContactsPage = () => {
             ) : null}
             {toolbar}
             <div className="grid gap-0">
-            {list.query.isError && !noAuthority && !listGone ? (
-              <EmptyState
-                action={
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    onClick={() => void list.query.refetch()}
-                    type="button"
-                  >
-                    {t('contacts.retry')}
-                  </button>
-                }
-              >
-                {t('contacts.loadFailed')}
-              </EmptyState>
-            ) : (
-              <ContactsTable
+            <QueryState errorLabel={t('contacts.loadFailed')} loadingLabel={tComms('queue.loading')}
+              query={{ ...list.query, isLoading: false,
+                isError: list.query.isError && !refreshFailed && !noAuthority && !listGone }}>
+              {() => <ContactsTable
                 actions={rowActions}
                 empty={<PeopleEmpty canAddChannel={canAddChannel} canConfigureCrm={canConfigureCrm}
                   onAdd={() => setAdding(true)} peopleHref={commsContactsPath({ view: 'people' })} reason={emptyReason} />}
@@ -394,8 +389,8 @@ export const CommsContactsPage = () => {
                   : undefined}
                 rows={noAuthority || listGone ? [] : list.items}
                 teams={teams}
-              />
-            )}
+              />}
+            </QueryState>
             </div>
           </PageBody>
           <PageFooter>

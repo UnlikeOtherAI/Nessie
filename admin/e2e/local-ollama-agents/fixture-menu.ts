@@ -12,6 +12,7 @@ export const useFixtureMenuInput = (): ChannelsMenuInput => {
   return {
     attentionCountByProjectId: new Map(), collapsedProjectIds: new Set(),
     currentChannelId: 'local-chat', getPresence: () => null,
+    openFromMenu: () => undefined,
     onNavigateAgent: () => undefined, onNavigateChannel: () => undefined,
     onNavigateDm: () => undefined, onNavigateNewConversation: () => undefined,
     onNavigateProject: () => undefined, onNavigateThreads: () => undefined,

@@ -1,7 +1,7 @@
 import {
-  TeamApiRecordSchema,
   type TeamCallProviderAvailability,
-  type TeamDirectoryRecord,
+  TeamDirectoryRecordSchema,
+  type TeamDirectorySourceRecord,
   type TeamRecord,
 } from '@nessie/schemas'
 
@@ -9,10 +9,10 @@ import { parseApiResponse } from '../lib/api.js'
 
 /** The `/api/teams` directory adds only deployment-owned availability. */
 export const mapTeamDirectoryApiRecords = (
-  teams: Array<TeamDirectoryRecord & { memberCount: number | null }>,
+  teams: TeamDirectorySourceRecord[],
   callProviderAvailability: TeamCallProviderAvailability,
 ) => parseApiResponse(
-  TeamApiRecordSchema.array(),
+  TeamDirectoryRecordSchema.array(),
   teams.map((team) => {
     const { organizationWide, ...record } = team
     return {
@@ -27,8 +27,9 @@ export const mapTeamDirectoryApiRecords = (
 export const mapCreatedTeamApiRecord = (
   team: TeamRecord,
   callProviderAvailability: TeamCallProviderAvailability,
-) => parseApiResponse(TeamApiRecordSchema, {
+) => parseApiResponse(TeamDirectoryRecordSchema, {
   ...team,
+  memberCount: 0,
   externallyManaged: false,
   callProviderAvailability,
 })

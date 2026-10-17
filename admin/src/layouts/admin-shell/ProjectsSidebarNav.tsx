@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useProjectDocumentsMenu } from '../../components/features/knowledge/finder/project-documents-menu'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
@@ -42,13 +43,16 @@ export const ProjectsSidebarNav = ({
 }: ProjectsSidebarNavProps) => {
   const { t } = useTranslation('shell')
   const { t: projectsT } = useTranslation('projects')
-  const navigate = useNavigate()
+  const { t: tProjects } = useTranslation('projects')
+  const { t: tCommon } = useTranslation('common')
+  const navigate = useOpenRoute()
   const { search } = useLocation()
   const { token } = useAuthSession()
   const boardSettingsMatch = /^\/projects\/[^/]+\/boards\/([^/]+)\/settings$/.exec(pathname)
   const boardWorkMatch = /^\/projects\/[^/]+\/board$/.test(pathname)
   const phoneLayout = usePhoneLayout()
-  const { data: projects = [] } = useProjects()
+  const projectsQuery = useProjects()
+  const { data: projects = [] } = projectsQuery
   const { data: attention } = useAttentionSummary()
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -108,6 +112,10 @@ export const ProjectsSidebarNav = ({
       (phoneLayout ? `/projects/${projectId}/board` : `/projects/${projectId}`),
     projectNameUnavailable: projectsT('projectSettings.projectNameUnavailable'),
     projects,
+    projectsState: projects.length > 0 || projectsQuery.isSuccess ? { status: 'ready' }
+      : projectsQuery.isError ? { status: 'error', message: tProjects('directory.error'),
+        onRetry: () => { void projectsQuery.refetch() }, retryLabel: tCommon('retry') }
+        : { status: 'loading', label: tProjects('directory.loading') },
     showBoardSelection: Boolean(boardSettingsMatch || boardWorkMatch),
     starredProjectIds,
     t,

@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { useConfigureEmailTrigger, useEmailTriggerSetupOptions } from '../../../facades/triggers/email-trigger-setup'
 import { DEFAULT_EMAIL_REPLY_DURATION, useAllowEmailReplies } from '../../../facades/triggers/email-reply-consent'
-import { useNavigate } from 'react-router-dom'
+
 import { agentKeys } from '../../../facades/agents/keys'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -37,7 +38,7 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequi
   const { t: replyText } = useTranslation('emailTriggerReplies')
   const save = useConfigureEmailTrigger()
   const allow = useAllowEmailReplies()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const cache = useQueryClient()
   const options = useEmailTriggerSetupOptions(form.agentId, enabled)
   const account = form.email ? emailAccountChoice(form.email, options.data) : undefined

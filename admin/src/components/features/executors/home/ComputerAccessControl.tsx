@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useRef } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import type { ExecutorSharingView } from '@nessie/schemas'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { useExecutorSharing, useExecutorSharingChangeState, useUpdateExecutorSharing } from '../../../../facades/executors/sharing'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { computerPeoplePath } from '../../../../navigation/computers'
@@ -45,7 +46,7 @@ const audienceOf = (computer: ComputerSummary, sharing: ExecutorSharingView) => 
 export const ComputerAccessControl = ({ computer, teamId, teamName }: ComputerAccessControlProps) => {
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
   const sharing = useExecutorSharing(computer.id, teamId)
