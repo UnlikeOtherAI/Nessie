@@ -191,6 +191,9 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
   await t.test('an expired prepared roster returns retryable refresh without retiring its family', async () => {
     const upstreamPredecessor = `uoa-expiry-${randomUUID()}`
     const issued = await issueUoaFamily(prisma, uoaPrincipal, upstreamPredecessor)
+    const issuedRow = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashRefreshToken(issued.rawToken) },
+    })
     const identity = {
       organizationId: uoaPrincipal.externalOrgId,
       subject: uoaPrincipal.subject,
@@ -227,7 +230,8 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     const callbacks = createUoaRefreshCallbacks(prisma, { onSystemAgentsBootstrapError: () => undefined })
     let rotationError: unknown
     try {
-      await consumeRefreshToken(prisma, {
+      try {
+        await consumeRefreshToken(prisma, {
         authSecret: AUTH_SECRET,
         encryption: AUTH_SECRET,
         rawToken: issued.rawToken,
@@ -247,11 +251,6 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
       })
     } catch (error) {
       rotationError = error
-    } finally {
-      for (const [key, value] of Object.entries(previousEnv)) {
-        if (value === undefined) delete process.env[key]
-        else process.env[key] = value
-      }
     }
     assert.ok(rotationError instanceof UoaSessionRefreshError)
     assert.equal(rotationError.definitive, false)
@@ -261,8 +260,8 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     })
     assert.equal(previous.revokedAt, null)
     assert.equal(previous.replacedById, null)
-    assert.equal(await prisma.refreshToken.count({ where: { familyId: issued.familyId, revokedAt: null } }), 1)
-    const credential = await prisma.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: issued.familyId } })
+    assert.equal(await prisma.refreshToken.count({ where: { familyId: issuedRow.familyId, revokedAt: null } }), 1)
+    const credential = await prisma.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: issuedRow.familyId } })
     assert.equal(credential.refreshTokenHash, hashRefreshToken(upstreamPredecessor))
 
     const app = Fastify({ logger: false })
@@ -285,6 +284,60 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     } finally {
       await app.close()
     }
+
+    const upstreamRecovery = `uoa-recovered-${randomUUID()}`
+    const recovery = await consumeRefreshToken(prisma, {
+      authSecret: AUTH_SECRET,
+      encryption: AUTH_SECRET,
+      rawToken: issued.rawToken,
+      ttlSeconds: 3_600,
+      refreshUoaSession: async (input) => ({
+        accessToken: 'recovered-access-token',
+        identity: input.expectedIdentity,
+        refreshToken: upstreamRecovery,
+        refreshTokenExpiresAt: new Date(Date.now() + DAY_MS),
+        team: {
+          activeOrgId: uoaPrincipal.externalOrgId,
+          activeTeamId: uoaPrincipal.externalTeamId,
+          orgId: uoaPrincipal.externalOrgId,
+          orgRole: 'member',
+          teamIds: [uoaPrincipal.externalTeamId],
+          teamRoles: { [uoaPrincipal.externalTeamId]: 'member' },
+        },
+      }),
+      prepareUoaSessionBinding: async (input) => prepareUoaLocalSessionBindingRoster(prisma, {
+        identity: input.nextIdentity,
+        previousIdentity: input.previousIdentity,
+        userId: input.userId,
+      }, rosterDeps),
+      advanceUoaSessionBinding: callbacks.advanceUoaSessionBinding,
+    })
+    assert.equal(recovery.ok, true, 'the same raw token can retry with a fresh roster')
+    if (!recovery.ok) return
+    const replay = await consumeRefreshToken(prisma, {
+      authSecret: AUTH_SECRET,
+      encryption: AUTH_SECRET,
+      rawToken: issued.rawToken,
+      ttlSeconds: 3_600,
+      refreshUoaSession: async () => {
+        throw new Error('the deterministic retry should replay the committed successor')
+      },
+      advanceUoaSessionBinding: callbacks.advanceUoaSessionBinding,
+    })
+    assert.equal(replay.ok, true)
+    if (!replay.ok) return
+    assert.equal(replay.refreshToken, recovery.refreshToken)
+    assert.equal(await prisma.refreshToken.count({ where: { familyId: issuedRow.familyId, revokedAt: null } }), 1)
+    const finalCredential = await prisma.uoaSessionCredential.findUniqueOrThrow({
+      where: { familyId: issuedRow.familyId },
+    })
+    assert.equal(finalCredential.refreshTokenHash, hashRefreshToken(upstreamRecovery))
+  } finally {
+    for (const [key, value] of Object.entries(previousEnv)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
   })
 
   await t.test('current rotation and ancestor replay return one exact successor', async () => {
