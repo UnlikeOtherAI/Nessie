@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
-import Fastify from 'fastify'
+import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { createRealtimeDeliveryRouting, parseRealtimeDeliveryRouting,
@@ -19,30 +19,38 @@ import { createRealtimeDeliveryEntitlements } from '../../src/realtime/delivery-
 import { createChannelViewerAccess } from '../../src/services/channel-viewer-access.js'
 
 /** Isolated real PG + canonical signed UOA read; no actor/authority replacement. */
-export const createRealtimeResourceFixture = async (channelCount: number, callCount = 0) => {
+export const createRealtimeResourceFixture = async (channelCount: number, callCount = 0, owned: {
+  prisma?: PrismaClient; app?: FastifyInstance
+} = {}) => {
   assert.ok(process.env.DATABASE_URL)
   assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_07')
-  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  const prisma = owned.prisma ?? new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   const measurement = createDatabaseMeasurement(prisma)
-  const app = Fastify()
+  const app = owned.app ?? Fastify()
   const users: string[] = []
   let organizationId: string | undefined
   const restore = new Map<string, string | undefined>()
   const cleanup = async () => {
+    const failures: unknown[] = []
+    const attempt = async (work: () => Promise<unknown>) => {
+      try { await work() } catch (error) { failures.push(error) }
+    }
     try {
-      await app.close()
+      await attempt(() => app.close())
       if (organizationId) {
-        await prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } })
-        await prisma.organization.delete({ where: { id: organizationId } })
+        await attempt(() => prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } }))
+        await attempt(() => prisma.organization.delete({ where: { id: organizationId } }))
       }
-      await prisma.user.deleteMany({ where: { id: { in: users } } })
+      await attempt(() => prisma.user.deleteMany({ where: { id: { in: users } } }))
     } finally {
       for (const [key, value] of restore) {
         if (value === undefined) delete process.env[key]
         else process.env[key] = value
       }
-      await prisma.$disconnect()
+      await attempt(() => prisma.$disconnect())
     }
+    if (failures.length === 1) throw failures[0]
+    if (failures.length) throw new AggregateError(failures, 'Realtime resource fixture cleanup failed')
   }
   try {
     const identity = { organizationId: `resource-org-${randomUUID()}`, subject: `resource-${randomUUID()}`,
@@ -85,10 +93,17 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     organizationId = org.id
     // Required inherited User columns contain synthetic local-fixture values,
     // never copied UOA profile fields; the controlled provider returns no profile.
-    const people = await Promise.all(['reader', 'caller'].map((kind) => prisma.user.create({ data: {
-      displayName: `Synthetic ${kind}`, email: `${randomUUID()}@resource.invalid`,
+    users.push(randomUUID(), randomUUID())
+    // Own both ids before either INSERT. Wait for both settlements so a late
+    // successful INSERT cannot commit after its sibling's failure cleaned up.
+    const inserted = await Promise.allSettled(['reader', 'caller'].map((kind, index) => prisma.user.create({ data: {
+      id: users[index]!, displayName: `Synthetic ${kind}`, email: `${randomUUID()}@resource.invalid`,
     } })))
-    users.push(...people.map((person) => person.id))
+    const people = []
+    for (const result of inserted) {
+      if (result.status === 'rejected') throw result.reason
+      people.push(result.value)
+    }
     const [reader, caller] = people
     assert.ok(reader && caller)
     const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Resources' } })
@@ -129,7 +144,7 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     const admission = createRequestAdmission({ authSecret: secret, prisma, getAuthorizationToken, config,
       isSessionRevokedById: createAuthSessionRevocationChecker(prisma), uoaDirectoryRefreshDeps: transport,
       authorizeUoaRequest: (orgId, subject, scope) => authorizeUoaRequest(orgId, subject, { ...scope, ...transport }) })
-    let admitted: AuthorizedActionContext | undefined
+    let admitted: AuthorizedActionContext | null | undefined
     registerGlobalAuthHook(app, { config, prisma, authenticateRequest: admission,
       rateLimiter: new RateLimiter(prisma, undefined, 0) })
     // The real global hook owns admission and request-proof retirement.
@@ -197,7 +212,13 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     return { prisma, measurement, identity: connectionIdentity, scopes, channelIds, callIds,
       callerId: caller.id, executorId: executor.id,
       authority, admissionUoaCalls, entitlements, canAccessChannelEvent, loads, admit, seedNotifications, cleanup }
-  } catch (error) { await cleanup(); throw error }
+  } catch (error) {
+    try { await cleanup() } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Realtime resource fixture setup and cleanup failed',
+        { cause: error })
+    }
+    throw error
+  }
 }
 
 export type RealtimeResourceFixture = Awaited<ReturnType<typeof createRealtimeResourceFixture>>

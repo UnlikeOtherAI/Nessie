@@ -5,9 +5,36 @@ inbox/realtime/UI/type receipts remain in [the verification guide](realtime-perf
 Those runs precede the main `69301bcc43` architecture integration. F25/F40 resource
 acceptance, F24/F29 decisions and dependent F26 disposition remain open.
 
-## Normal task proposal
+The first immutable `8d114c5e3e` launch passed normal API owner lint/types
+(74/74 tasks, 16 cached), scoped five-file ESLint and all 36 normal build
+prerequisites. Its focused evaluator TSC failed because the fixture's admitted
+actor capture omitted the current API's nullable request context. No resource
+cell, fault injection or selector statement started. The failure and complete
+logs remain under `PERF-07/resource-tranche-8d114c5e3e-attempt1*` on both hosts.
+The correction retains the existing assertion requiring a real admitted user.
+New focused-source and resource execution remain pending.
 
-Root owns package/Turbo/focused-gate wiring. Proposed API task:
+Independent review also found fixture failure-lifetime gaps before a fault
+probe ran: a sibling user INSERT could succeed without tracked ownership, or
+an app-close error could skip database cleanup. The fixture now owns both
+random UUIDs before either INSERT, waits for both settlements before handling
+failure, attempts every scoped teardown despite an app-close error, and always
+restores environment/disconnects. Combined setup/cleanup failure retains the
+original setup cause. No existing row was hand-deleted to conceal a failure.
+
+`api/scripts/realtime-resource-fixture.test.ts` prepares two dedicated-DB controls
+using real Prisma/Fastify instances at this fixture-only composition seam. One
+holds an INSERT while the sibling commits and reports failure; cleanup must wait
+and leave both owned users/their org absent. The second wraps real app close to
+report failure too, then independently checks zero remaining owned rows and the
+preserved original cause. No admission or resource verdict is replaced. Keep
+this file in the dedicated evaluator task after its focused typecheck, rather
+than ordinary API discovery: the fixture deliberately refuses any database
+except DB07. These controls are not claimed run before their actual receipt.
+
+## Normal task
+
+Root owns package/Turbo/focused-gate wiring. Registered API task:
 `eval:interface-realtime-resources`, command
 `node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.realtime-resources.json && node --expose-gc --import tsx scripts/measure-realtime-resources.ts`.
 It needs normal `^build`, cache disabled, private `DATABASE_URL`, the normal
@@ -23,7 +50,8 @@ already-migrated DB07. No reset/migration. The coordinator starts one fresh chil
 per cell, sequentially, retaining nonzero exits. Children receive the private
 environment, not a URL argument. Every child verifies the exact database name
 and external evidence directory. No heap dump, inspector/private-closure access,
-credential or query parameter is written. Execution remains held.
+credential or query parameter is written. The next launch must include the
+prepared fixture-lifetime controls after focused TSC and before child execution.
 
 ## Ten isolated cells
 
@@ -48,7 +76,7 @@ or allow verdict is substituted. This is not live external-UOA interoperability.
 The existing factory accepts optional `ResolveLiveEntitlementsDeps`, unchanged
 at its two existing resolver calls. Defaults preserve production composition.
 The focused config extends the existing built-declaration configuration, includes
-only these four evaluator/support files and existing Fastify augmentation, and
+only these five evaluator/support/test files and existing Fastify augmentation, and
 uses no ambient declaration shim. Ordinary API typecheck independently covers
 the factory seam; neither typecheck is claimed passed before actual execution.
 Channel, executor and calls decisions reuse production owners. No authority
@@ -93,4 +121,5 @@ population, checks cursor reset as well as selected ids, and labels elapsed
 observations descriptive. Secondary audiences retain explicit different-work
 non-equivalence. Neither mode measures admission, delivery/UOA work or actual
 network bytes, nor declares itself qualified latency. Normal runtime prerequisites
-and reserved DB07/load admission still apply. No source in this tranche has run.
+and reserved DB07/load admission still apply. These selector cells and the ten
+resource cells have not run.

@@ -81,6 +81,13 @@ These counts held for both event types and all 1/5/20/100-frame bursts. Every
 cell had zero failed/pending board reads, one shared activity socket and no
 page/console error. Supporting HTTP reads remain in the ledger: total attempted
 requests vary from two to seven, so one board read is not one total request.
+Across the complete matrix the ledger records 156 attempts, 139 completions,
+17 failed requests and no pending request. Every failure is an aborted
+`/api/calls/incoming` read. The reused read-cache fixture immediately ends its
+empty SSE body; an attach snapshot can therefore be aborted by that attempt's
+disconnect. This source-supported fixture limitation prevents a global-call
+recovery conclusion from this matrix. All 32 board reads completed independently;
+real or held-stream recovery remains separate required work.
 The fixture's explicit fulfilled-body receipt and decoded browser body agree;
 Chromium's reported transport size remains a separate field. No compression or
 real API/network-byte saving is inferred from controlled fulfillment.
