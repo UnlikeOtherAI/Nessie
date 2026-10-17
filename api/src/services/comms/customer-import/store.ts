@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { CommsCustomerImportBatch, Prisma } from '@prisma/client'
+import type { CommsCrmAuthority, CommsCustomerImportBatch, Prisma, PrismaClient } from '@prisma/client'
 import { CommsCustomerImportSourceSchema, TeamIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import { CustomerImportError } from './errors.js'
@@ -12,6 +12,21 @@ export const requireImportHuman = (actor: AuthorizedActionContext): void => {
     throw new CustomerImportError(403, 'IMPORT_HUMAN_REQUIRED', 'Spreadsheet imports require the current signed-in person.')
   }
 }
+/**
+ * Who may add people to a team's CRM through Nessie: the signed-in person
+ * themselves, never an agent's credential, reading the team's CRM as one of
+ * its live members. An import starts here, and so does writing a newsletter
+ * signup's record; both answer its refusal the same way.
+ */
+export const requireCustomerImportAuthority = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string,
+): Promise<CommsCrmAuthority> => {
+  requireImportHuman(actor)
+  const authority = await loadVisibleCustomerAuthority(prisma, actor, teamId)
+  if (!authority) throw new CustomerImportError(404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found.')
+  return authority
+}
+
 export const importAuditActor = (actor: AuthorizedActionContext, teamId: string): AuthorizedActionContext =>
   ({ ...actor, tenant: { ...actor.tenant, teamId: TeamIdSchema.parse(teamId) } })
 

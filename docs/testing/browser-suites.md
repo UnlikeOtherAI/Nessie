@@ -67,6 +67,20 @@ They run locally on request, never in GitHub Actions; the rules are in
   in German and Czech, and asserts the posted connect completion body — the
   ticked accounts exactly — as well as the screen. The rules are in
   [`docs/standards/clients-meta-channels.md`](../standards/clients-meta-channels.md).
+- **Newsletter signup forms browser coverage:** run
+  `NESSIE_NEWSLETTER_E2E_FIXTURE=1 pnpm --filter @nessie/admin test:e2e:newsletter-signup`
+  on this worktree's own ports. It drives Clients › Newsletter › Signup
+  forms over the newsletter fixture's mocked API at 1280 and 390 px: the
+  forms tab in each state (first time, listed, failed), a form's Form,
+  Add to your site and Signups tabs, the hosted page and its three landings,
+  a record's consent in each state, every dialog, and the journeys — a first
+  form into a new list, a field added with the preview following, the look
+  changed, the embed code copied, the brief read, signups searched and one
+  sent the confirmation again, a person marked as declined, and a list's
+  own door arriving with the list chosen. Shots land under
+  `e2e/screenshots/newsletter-signup/`; `NEWSLETTER_SHOTS_DIR` moves them.
+  The design is in
+  [`docs/plans/2026-10-16-newsletter-signup-forms.md`](../plans/2026-10-16-newsletter-signup-forms.md).
 - **Workflow classifier browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
   the real workflow designer over a stubbed API — the three answer types, a

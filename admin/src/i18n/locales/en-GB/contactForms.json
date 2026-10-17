@@ -1,0 +1,257 @@
+{
+  "title": "Contact forms",
+  "newForm": "New contact form",
+  "openPage": "Open the form",
+  "loading": "Loading contact forms…",
+  "loadFailed": "The contact forms could not be loaded.",
+  "loadingOne": "Loading the form…",
+  "loadFailedOne": "The form could not be loaded.",
+  "notFound": "This contact form does not exist any more.",
+  "firstTime": {
+    "title": "Let people write to you from your website",
+    "body": "A contact form goes on your website as a snippet, or works as a link. Every message is kept here, the person is added to the CRM and to the form's own list, and your team's mailbox is told. A tick box can ask for marketing consent, which the person confirms by email."
+  },
+  "standing_one": "{{total, number}} message · {{unread, number}} unread",
+  "standing_other": "{{total, number}} messages · {{unread, number}} unread",
+  "status": {
+    "open": "Taking messages",
+    "blocked": "Not taking messages"
+  },
+  "blocked": {
+    "noList": "The form's list was deleted. Choose another list on the Form tab."
+  },
+  "tabsLabel": "Contact form",
+  "tabs": {
+    "form": "Form",
+    "embed": "Add to your site",
+    "messages": "Messages"
+  },
+  "rename": {
+    "label": "Form name",
+    "failed": "The name could not be saved."
+  },
+  "table": {
+    "label": "Contact forms",
+    "form": "Form",
+    "list": "List",
+    "messagesHeader": "Messages",
+    "messages_one": "{{count, number}} message",
+    "messages_other": "{{count, number}} messages",
+    "unread_one": "{{count, number}} unread",
+    "unread_other": "{{count, number}} unread",
+    "live": "Live on",
+    "notLive": "Not on a website yet",
+    "status": "Status",
+    "noList": "No list",
+    "open": "Open {{name}}"
+  },
+  "new": {
+    "title": "New contact form",
+    "lead": "Who writes in, and where they go. You shape the form itself on the next screen, where you can see it.",
+    "name": "Name",
+    "nameHelp": "For your team only. Visitors see the title, which you write next.",
+    "list": "People join",
+    "listHelp": "Everyone who writes in is added to this list. Campaigns to it reach only people who confirmed marketing.",
+    "ownList": "Its own new list: {{name}}",
+    "ownListUnnamed": "Its own new list, named after the form",
+    "language": "Language",
+    "languageHelp": "The language of the form's fixed words, its emails and its pages.",
+    "create": "Create form",
+    "failed": "The form could not be created. Try again."
+  },
+  "delete": {
+    "title": "Delete {{name}}?",
+    "body": "The form stops working on your website and its link stops working. Its messages are deleted. People already on its list stay there.",
+    "failed": "The form could not be deleted. Try again."
+  },
+  "setup": {
+    "loading": "Loading the form's settings…",
+    "loadFailed": "The form's settings could not be loaded.",
+    "where": {
+      "title": "Where messages go",
+      "help": "Each message is kept here, its sender joins the list, and the mailbox below is told."
+    },
+    "list": {
+      "title": "People join",
+      "help": "Only a contact form's own lists can be chosen. Campaigns to them reach only people who confirmed marketing.",
+      "none": "Choose a list",
+      "option_one": "{{name}} ({{count, number}} person)",
+      "option_other": "{{name}} ({{count, number}} people)"
+    },
+    "notify": {
+      "title": "Tell this mailbox",
+      "help": "Each message is emailed to this team mailbox, with replies going to the person who wrote. It also sends the marketing confirmation.",
+      "choose": "Nobody is emailed",
+      "none": "Connect a team mailbox to be told about each message and to send the marketing confirmation."
+    },
+    "channel": {
+      "title": "Show under Channels",
+      "help": "Lists the website the form is live on in Clients › Channels. On by default, because people who write in expect an answer."
+    },
+    "language": {
+      "title": "Language",
+      "help": "The language of the form's fixed words, its emails and its pages."
+    },
+    "words": {
+      "title": "What the form says",
+      "help": "Visitors read these. A blank setting falls back to the words shown in grey.",
+      "form": "Words",
+      "heading": "Title",
+      "description": "A line under the title",
+      "descriptionHelp": "What happens next, such as when you reply. Leave it empty for none.",
+      "button": "Button",
+      "success": "After sending",
+      "successHelp": "What the form says in place of its fields once a message is sent."
+    },
+    "fields": {
+      "title": "Fields",
+      "help": "What the form asks, in order. Each answer is kept with the message, and can also be saved to the person's CRM record.",
+      "row": "Fields"
+    },
+    "after": {
+      "title": "After sending",
+      "help": "Where a person lands after sending from a plain form post. The snippet says its words in place instead.",
+      "where": "They land on",
+      "page": "Nessie's thank-you page",
+      "redirect": "A page on your site"
+    }
+  },
+  "fields": {
+    "label": "Label",
+    "sentence": "Sentence beside the box",
+    "kind": "Kind",
+    "savedTo": "Saved to",
+    "keptOnly": "Kept with the message only",
+    "emailFixed": "The record's email",
+    "consentFixed": "Marketing consent, once confirmed",
+    "options": "Options",
+    "optionsHelp": "One option per line, in the order they are shown.",
+    "sampleOptions": "First option\nSecond option",
+    "required": "Required",
+    "requiredFor": "{{label}} is required",
+    "consentNeverRequired": "Never required: ticking it is the person's own choice.",
+    "moveUp": "Move {{label}} up",
+    "moveDown": "Move {{label}} down",
+    "remove": "Remove {{label}}",
+    "add": "Add a field…",
+    "kinds": {
+      "email": "Email",
+      "text": "Text",
+      "textarea": "Message",
+      "phone": "Phone",
+      "select": "Dropdown",
+      "radio": "Radio buttons",
+      "checkbox": "Tick box",
+      "checkboxes": "Several tick boxes",
+      "consent": "Marketing tick box"
+    }
+  },
+  "preview": {
+    "title": "Preview",
+    "frame": "Preview of the contact form",
+    "note": "This is the form itself, drawn the way the embed code and the hosted page draw it. Nothing here can be sent."
+  },
+  "embed": {
+    "copied": "Copied",
+    "blockedLink": "Open the Form tab",
+    "code": {
+      "title": "Embed code",
+      "help": "Paste this into your website where the form should appear. It brings its own script and checks.",
+      "copy": "Copy code",
+      "styled": "It brings its own styles, scoped to the form, so your site's styles stay your own.",
+      "unstyled": "It brings no styles, so your site's own styles dress it."
+    },
+    "link": {
+      "title": "Link to the form",
+      "help": "For an app, a message or a QR code: the same form on a page of its own.",
+      "label": "Link",
+      "open": "Open"
+    },
+    "assistant": {
+      "title": "Brief for a coding assistant",
+      "help": "Everything an assistant needs to add the form to a site or an app, or to post to it directly.",
+      "copy": "Copy the brief",
+      "show": "Read the brief"
+    },
+    "flow": {
+      "title": "What happens after someone writes",
+      "help": "The same for the snippet, the link and a direct post.",
+      "step1": "The message is kept under Messages, and the person is added to the CRM and the form's list.",
+      "step2": "{{mailbox}} is emailed the message, and a reply goes straight to the person.",
+      "step2None": "Nobody is emailed until you choose a mailbox on the Form tab.",
+      "step3": "If they ticked the marketing box, they get a confirmation email. Campaigns reach them only after they press its link."
+    }
+  },
+  "submissions": {
+    "label": "Messages",
+    "search": "Search messages",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "marketing": "Asked for marketing"
+    },
+    "count_one": "{{count, number}} message",
+    "count_other": "{{count, number}} messages",
+    "showing": "Showing {{shown, number}} of {{total, number}}",
+    "loading": "Loading messages…",
+    "loadFailed": "The messages could not be loaded.",
+    "nobodyYet": "Nobody has written in yet. Messages appear here as they arrive.",
+    "empty": "No message matches.",
+    "more": "Show more",
+    "loadingMore": "Loading more…",
+    "person": "From",
+    "message": "Message",
+    "marketingHeader": "Marketing",
+    "received": "Received",
+    "openNamed": "Open the message from {{name}}",
+    "yes": "Yes",
+    "removeFailed": "The message could not be deleted.",
+    "marketing": {
+      "none": "Not asked",
+      "pending": "Confirmation sent",
+      "confirmed": "Marketing confirmed",
+      "lapsed": "Never confirmed"
+    },
+    "flags": {
+      "disposable": "Throwaway address",
+      "fast": "Sent unusually fast",
+      "repeated": "Sent many times"
+    },
+    "from": {
+      "site": "Sent from {{origin}}",
+      "embed": "Sent from the snippet",
+      "page": "Sent from the hosted page",
+      "api": "Sent by a site posting directly"
+    },
+    "dialog": {
+      "lead": "Received {{when}}",
+      "reply": "Reply by email",
+      "openRecord": "Open record",
+      "remove": "Delete message",
+      "removeAsk": "Delete this message for everyone?"
+    }
+  },
+  "public": {
+    "loading": "Loading the form…",
+    "missingTitle": "This link is not valid",
+    "missing": "The form it points to does not exist any more.",
+    "unreachable": "The form could not be loaded. Check your connection and try again."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "more": "More",
+    "retry": "Try again"
+  },
+  "errors": {
+    "notSaved": "This could not be saved. Try again.",
+    "CONTACT_FORM_FIELD_INVALID": "One of the fields is not valid. Check its label, kind and options.",
+    "CONTACT_FORM_LIMIT": "A team can have up to 50 contact forms. Delete one to make another.",
+    "CONTACT_FORM_LIST_NOT_CONSENTED": "Only a contact form's own lists can be chosen, because writing in is not agreeing to marketing.",
+    "CONTACT_FORM_NOT_ACCEPTING": "This form is not taking messages right now.",
+    "CONTACT_FORM_NOT_FOUND": "This contact form does not exist any more.",
+    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "This message does not exist any more.",
+    "CONTACT_FORM_TOO_MANY": "Too many messages from this address for now."
+  }
+}

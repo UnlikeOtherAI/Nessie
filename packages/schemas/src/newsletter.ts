@@ -60,9 +60,13 @@ export const NEWSLETTER_LIMITS = {
 export const NewsletterSkippedSchema = z.object({
   /** Their mail bounced for good before. */
   bounced: z.number().int().nonnegative(),
+  /** The CRM says they declined marketing (`NewsletterConsentSchema`); absent in progress stored before the field. */
+  declined: z.number().int().nonnegative().default(0),
   /** A second record with an address already on this send. */
   duplicate: z.number().int().nonnegative(),
   noEmail: z.number().int().nonnegative(),
+  /** On a consent-required list (a contact form's), marketing is not confirmed yet; absent before the field. */
+  notConfirmed: z.number().int().nonnegative().default(0),
   /** The CRM would not show the record to the person sending. */
   unreadable: z.number().int().nonnegative(),
   unsubscribed: z.number().int().nonnegative(),
@@ -70,7 +74,43 @@ export const NewsletterSkippedSchema = z.object({
 export type NewsletterSkipped = z.infer<typeof NewsletterSkippedSchema>
 
 export const emptyNewsletterSkipped = (): NewsletterSkipped =>
-  ({ bounced: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 })
+  ({ bounced: 0, declined: 0, duplicate: 0, noEmail: 0, notConfirmed: 0, unreadable: 0, unsubscribed: 0 })
+
+/**
+ * Whether a person may be sent marketing, as the CRM holds it
+ * (docs/plans/2026-10-16-newsletter-signup-forms.md → "Revision 2").
+ * `not_confirmed`: never confirmed — the default for imported people and for a
+ * signup whose link is not pressed yet. `confirmed`: they pressed the link in
+ * the confirmation email, or a colleague recorded consent they hold, with a
+ * reason. `declined`: they unsubscribed from every newsletter or asked not to
+ * be written to; the CRM's do-not-contact authority holds it too.
+ */
+export const NEWSLETTER_CONSENT_STATES = ['not_confirmed', 'confirmed', 'declined'] as const
+export const NewsletterConsentStateSchema = z.enum(NEWSLETTER_CONSENT_STATES)
+export type NewsletterConsentState = z.infer<typeof NewsletterConsentStateSchema>
+
+/** What moved the consent last: the person's own act on a form or a page, an import, or a colleague. */
+export const NEWSLETTER_CONSENT_SOURCES = [
+  'signup_form', 'contact_form', 'unsubscribe', 'resubscribe', 'import', 'manual',
+] as const
+export const NewsletterConsentSourceSchema = z.enum(NEWSLETTER_CONSENT_SOURCES)
+export type NewsletterConsentSource = z.infer<typeof NewsletterConsentSourceSchema>
+
+export const NewsletterConsentSchema = z.object({
+  /** When it was last set; null when the CRM holds the default and nobody ever set it. */
+  at: z.string().datetime().nullable(),
+  source: NewsletterConsentSourceSchema.nullable(),
+  state: NewsletterConsentStateSchema,
+}).strict()
+export type NewsletterConsent = z.infer<typeof NewsletterConsentSchema>
+
+/** A colleague setting consent as themselves; `confirmed` needs where the consent came from. */
+export const NewsletterConsentUpdateSchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+  state: NewsletterConsentStateSchema,
+}).strict().refine((update) => update.state !== 'confirmed' || Boolean(update.reason?.trim()),
+  'Say where the consent came from.')
+export type NewsletterConsentUpdate = z.infer<typeof NewsletterConsentUpdateSchema>
 
 /** The unique outcomes of a send; rates are of `delivered`. */
 export const NewsletterCampaignCountsSchema = z.object({
@@ -366,7 +406,29 @@ export const NewsletterFollowUpSchema = z.object({
 }).strict()
 export type NewsletterFollowUp = z.infer<typeof NewsletterFollowUpSchema>
 
+/** A managed challenge a team may put on its forms under its own keys; the secret is held sealed, never read back. */
+export const NewsletterChallengeProviderSchema = z.enum(['turnstile', 'hcaptcha'])
+export type NewsletterChallengeProvider = z.infer<typeof NewsletterChallengeProviderSchema>
+
+export const NewsletterChallengeSettingsSchema = z.object({
+  provider: NewsletterChallengeProviderSchema,
+  /** Whether a secret is held; the secret itself is never answered. */
+  secretSet: z.boolean(),
+  siteKey: z.string().min(1).max(200),
+}).strict()
+export type NewsletterChallengeSettings = z.infer<typeof NewsletterChallengeSettingsSchema>
+
+export const NewsletterChallengeSettingsUpdateSchema = z.object({
+  provider: NewsletterChallengeProviderSchema,
+  /** Written when given; absent keeps the secret already held. */
+  secret: z.string().min(1).max(500).optional(),
+  siteKey: z.string().trim().min(1).max(200),
+}).strict()
+export type NewsletterChallengeSettingsUpdate = z.infer<typeof NewsletterChallengeSettingsUpdateSchema>
+
 export const NewsletterSettingsSchema = z.object({
+  /** Null until the team enters a provider's keys. */
+  challenge: NewsletterChallengeSettingsSchema.nullable(),
   followUp: NewsletterFollowUpSchema,
   /** Null until the team chooses one, or when the chosen folder is gone. */
   picturesFolder: NewsletterPicturesFolderSchema.nullable(),
@@ -376,6 +438,8 @@ export const NewsletterSettingsSchema = z.object({
 export type NewsletterSettings = z.infer<typeof NewsletterSettingsSchema>
 
 export const NewsletterSettingsUpdateSchema = z.object({
+  /** Null removes the provider; a form that asked for a challenge then stops asking. */
+  challenge: NewsletterChallengeSettingsUpdateSchema.nullable(),
   defaultAgentId: z.string().uuid().nullable(),
   picturesFolder: z.object({ pageId: z.string().uuid(), spaceId: z.string().uuid() }).strict().nullable(),
   postalAddress: z.string().trim().max(NEWSLETTER_LIMITS.postalAddressCharacters),
@@ -386,6 +450,8 @@ export const NewsletterListAgentUpdateSchema = z.object({ agentId: z.string().uu
 
 /** What the newsletters know about one CRM record: where it stands, and what it last did. */
 export const NewsletterRecordStandingSchema = z.object({
+  /** Whether they may be sent marketing, as the CRM holds it; null when the CRM could not say. */
+  consent: NewsletterConsentSchema.nullable(),
   recent: z.array(z.object({
     campaignId: z.string().uuid(),
     name: z.string(),
@@ -425,7 +491,17 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_AGENT_NOT_ALLOWED',
   'NEWSLETTER_AUDIENCE_NOT_READY',
   'NEWSLETTER_CAMPAIGN_NOT_FOUND',
+  /** The managed challenge's token was missing, wrong, spent or for another site. */
+  'NEWSLETTER_CHALLENGE_FAILED',
+  /** A form asked for a managed challenge while the team has entered no provider. */
+  'NEWSLETTER_CHALLENGE_NOT_CONFIGURED',
   'NEWSLETTER_CONTENT_CONFLICT',
+  /** Signup forms (newsletter-signup.ts): a field names a property the CRM has not got, or cannot ask for. */
+  'NEWSLETTER_FORM_FIELD_INVALID',
+  'NEWSLETTER_FORM_LIMIT',
+  /** The form has no list or no mailbox, or is gone: the public routes' one refusal. */
+  'NEWSLETTER_FORM_NOT_ACCEPTING',
+  'NEWSLETTER_FORM_NOT_FOUND',
   'NEWSLETTER_LIST_NOT_FOUND',
   'NEWSLETTER_NOBODY_TO_SEND_TO',
   'NEWSLETTER_NOT_DRAFT',
@@ -437,6 +513,13 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_PICTURE_UNAVAILABLE',
   'NEWSLETTER_SCHEDULE_IN_PAST',
   'NEWSLETTER_SENDER_UNAVAILABLE',
+  /** The confirmation link names nobody, or a signup that expired. */
+  'NEWSLETTER_SIGNUP_LINK_INVALID',
+  'NEWSLETTER_SIGNUP_NOT_FOUND',
+  /** Only a pending signup's confirmation email is sent again. */
+  'NEWSLETTER_SIGNUP_NOT_PENDING',
+  /** Too many submits from one place, or for one address, for now. */
+  'NEWSLETTER_SIGNUP_TOO_MANY',
   'NEWSLETTER_TEMPLATE_LIMIT',
   'NEWSLETTER_TEMPLATE_NOT_FOUND',
   'NEWSLETTER_TEST_NO_ADDRESS',

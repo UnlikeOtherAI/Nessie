@@ -1658,6 +1658,10 @@ model Organization {
   newsletterTemplates NewsletterTemplate[]
   newsletterSettings NewsletterSettings[]
   newsletterAssets NewsletterAsset[]
+  newsletterSignupForms NewsletterSignupForm[]
+  newsletterSignups NewsletterSignup[]
+  contactForms ContactForm[]
+  contactFormSubmissions ContactFormSubmission[]
   commsImportSourceSessions CommsImportSourceSession[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
@@ -2928,6 +2932,10 @@ model Team {
   newsletterTemplates NewsletterTemplate[]
   newsletterSettings NewsletterSettings?
   newsletterAssets NewsletterAsset[]
+  newsletterSignupForms NewsletterSignupForm[]
+  newsletterSignups NewsletterSignup[]
+  contactForms ContactForm[]
+  contactFormSubmissions ContactFormSubmission[]
   commsContactIdentities CommsContactIdentity[]
   commsTranslationPolicy CommsTranslationPolicy?
   commsMetaPageConnections CommsMetaPageConnection[]
@@ -11738,6 +11746,8 @@ model MailboxConnection {
   sendActions     MailboxSendAction[]
   commsEndpoint   CommsEndpoint?
   newsletterCampaigns NewsletterCampaign[]
+  newsletterSignupForms NewsletterSignupForm[]
+  contactForms ContactForm[]
 
   @@index([organizationId, status])
   @@index([organizationId, ownerUserId])
@@ -13766,6 +13776,8 @@ model CommsContactList {
   organizationId  String   @map("organization_id") @db.Uuid
   teamId          String   @map("team_id") @db.Uuid
   name            String
+  /// A campaign to the list reaches only members whose marketing consent is confirmed: a contact form's list.
+  consentRequired Boolean  @default(false) @map("consent_required")
   createdByUserId String?  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
@@ -13777,6 +13789,8 @@ model CommsContactList {
   newsletterCampaigns    NewsletterCampaign[]
   newsletterSuppressions NewsletterSuppression[]
   newsletterAgent        NewsletterListAgent?
+  newsletterSignupForms  NewsletterSignupForm[]
+  contactForms           ContactForm[]
 
   @@index([organizationId, teamId, createdAt])
   @@map("comms_contact_lists")
@@ -14324,6 +14338,11 @@ model NewsletterSettings {
   picturesSpaceId      String?  @map("pictures_space_id") @db.Uuid
   picturesFolderPageId String?  @map("pictures_folder_page_id") @db.Uuid
   postalAddress        String   @default("") @map("postal_address")
+  /// The team's own managed challenge for its forms: turnstile | hcaptcha; the CHECK constraint is the vocabulary.
+  challengeProvider    String?  @map("challenge_provider")
+  challengeSiteKey     String?  @map("challenge_site_key")
+  /// The provider's secret, by reference into the sealed secret store; never read back to anybody.
+  challengeSecretRef   String?  @map("challenge_secret_ref")
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
 
@@ -14367,4 +14386,219 @@ model NewsletterAsset {
 
   @@unique([teamId, sourceKey])
   @@map("newsletter_assets")
+}
+
+/// A signup form a team puts on its website or shares as a link: whoever
+/// fills it joins one contact list, after confirming their address
+/// (docs/standards/newsletter.md → "Signup forms").
+model NewsletterSignupForm {
+  id                 String   @id @default(uuid()) @db.Uuid
+  organizationId     String   @map("organization_id") @db.Uuid
+  teamId             String   @map("team_id") @db.Uuid
+  /// The team's own name for it; people see the title.
+  name               String
+  /// The list people join; gone with the list, and the form then takes no signups.
+  listId             String?  @map("list_id") @db.Uuid
+  /// The team mailbox the confirmation email is sent through; its address is the From.
+  senderConnectionId String?  @map("sender_connection_id") @db.Uuid
+  /// The language of the form's fixed words, its confirmation email and its pages (`UiLanguage`).
+  language           String   @default("en-GB")
+  title              String   @default("")
+  description        String   @default("")
+  buttonLabel        String   @default("") @map("button_label")
+  /// classic | horizontal | unstyled; the CHECK constraint is the vocabulary.
+  style              String   @default("classic")
+  /// The fields in order (`NewsletterSignupFieldSchema[]`), checked against the CRM when written.
+  fields             Json
+  /// What the form says after a submit; empty means the fixed words.
+  successMessage     String   @default("") @map("success_message")
+  /// Where the confirmation link lands; null for Nessie's own page.
+  redirectUrl        String?  @map("redirect_url")
+  /// Whether the team's managed challenge stands before the button.
+  challenge          Boolean  @default(false)
+  /// Whether the installed form is listed under Clients › Channels; off by default.
+  channel            Boolean  @default(false)
+  /// Where the snippet has run on a real page: first and last seen, and up to twenty origins newest first.
+  installedFirstSeenAt DateTime? @map("installed_first_seen_at")
+  installedLastSeenAt  DateTime? @map("installed_last_seen_at")
+  installedOrigins     String[]  @default([]) @map("installed_origins")
+  createdByUserId    String?  @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  list         CommsContactList?  @relation(fields: [listId], references: [id], onDelete: SetNull)
+  sender       MailboxConnection? @relation(fields: [senderConnectionId], references: [id], onDelete: SetNull)
+  signups      NewsletterSignup[]
+
+  @@index([organizationId, teamId, createdAt])
+  @@map("newsletter_signup_forms")
+}
+
+/// One person who filled a form. Staged here, as an import row is, until
+/// they confirm and a person of the team writes the CRM record; from then on
+/// the record is the person and `values` is cleared. One row per address per
+/// form: a second submit re-sends the confirmation or answers "already".
+model NewsletterSignup {
+  id                 String    @id @default(uuid()) @db.Uuid
+  formId             String    @map("form_id") @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  teamId             String    @map("team_id") @db.Uuid
+  /// Lowercased.
+  email              String
+  /// What they typed, by field tag, until the record is written.
+  values             Json?
+  /// pending | confirmed | added | blocked | expired; the CHECK constraint is the vocabulary.
+  state              String    @default("pending")
+  /// embed | hosted: the pasted snippet, or Nessie's own page.
+  source             String    @default("embed")
+  /// The origin of the page the snippet was on, when the browser said.
+  pageOrigin         String?   @map("page_origin")
+  /// Set while a worker holds the row to send the confirmation email.
+  claimedAt          DateTime? @map("claimed_at")
+  confirmationSentAt DateTime? @map("confirmation_sent_at")
+  /// How many confirmation emails have gone: a resend is one more.
+  confirmationCount  Int       @default(0) @map("confirmation_count")
+  confirmedAt        DateTime? @map("confirmed_at")
+  addedAt            DateTime? @map("added_at")
+  /// Who wrote the record: the person whose CRM write it was.
+  addedByUserId      String?   @map("added_by_user_id") @db.Uuid
+  authorityId        String?   @map("authority_id") @db.Uuid
+  providerRecordId   String?   @map("provider_record_id")
+  /// approvalRequired | denied | duplicate | invalid | noList | unavailable, while `blocked`.
+  blockedCode        String?   @map("blocked_code")
+  /// What the intake noticed (disposable | fast | repeated), for the person reading the list; never a refusal.
+  flags              String[]  @default([])
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  form         NewsletterSignupForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                 @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, email])
+  @@index([organizationId, teamId, state, createdAt])
+  @@index([formId, state, createdAt])
+  @@index([teamId, email])
+  @@index([state, createdAt])
+  @@map("newsletter_signups")
+}
+
+/// A proof-of-work challenge a public form's submit spent, by the challenge's
+/// own signature: one spent is refused the next time, until it would have
+/// expired anyway and the sweep forgets it. No form is named: every public
+/// form spends challenges from the one table.
+model PublicFormChallenge {
+  signature String   @id
+  expiresAt DateTime @map("expires_at")
+  usedAt    DateTime @default(now()) @map("used_at")
+
+  @@index([expiresAt])
+  @@map("public_form_challenges")
+}
+
+/// A contact form a team puts on its website or shares as a link, so people
+/// can write to it: each submission is kept under the form, writes or matches
+/// the person's CRM record, joins the form's consent-required list and tells
+/// a team mailbox (docs/standards/contact-forms.md).
+model ContactForm {
+  id                   String    @id @default(uuid()) @db.Uuid
+  organizationId       String    @map("organization_id") @db.Uuid
+  teamId               String    @map("team_id") @db.Uuid
+  /// The team's own name for it; people see the title.
+  name                 String
+  /// The consent-required list people join; gone with the list, and the form then takes no submissions.
+  listId               String?   @map("list_id") @db.Uuid
+  /// The team mailbox told of each submission, which also sends the marketing confirmation email.
+  notifyConnectionId   String?   @map("notify_connection_id") @db.Uuid
+  /// The language of the form's fixed words, its emails and its pages (`UiLanguage`).
+  language             String    @default("en-GB")
+  title                String    @default("")
+  description          String    @default("")
+  buttonLabel          String    @default("") @map("button_label")
+  /// classic | horizontal | unstyled; the CHECK constraint is the vocabulary.
+  style                String    @default("classic")
+  /// The fields in order (`ContactFormFieldSchema[]`), checked against the CRM when written.
+  fields               Json
+  /// What the form says after a submit; empty means the fixed words.
+  successMessage       String    @default("") @map("success_message")
+  /// Where a plain submit lands; null for Nessie's own page.
+  redirectUrl          String?   @map("redirect_url")
+  /// Whether the team's managed challenge stands before the button.
+  challenge            Boolean   @default(false)
+  /// Whether the installed form is listed under Clients › Channels; on by default.
+  channel              Boolean   @default(true)
+  /// Where the snippet has run on a real page: first and last seen, and up to twenty origins in the order first seen.
+  installedFirstSeenAt DateTime? @map("installed_first_seen_at")
+  installedLastSeenAt  DateTime? @map("installed_last_seen_at")
+  installedOrigins     String[]  @default([]) @map("installed_origins")
+  createdByUserId      String?   @map("created_by_user_id") @db.Uuid
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  list         CommsContactList?       @relation(fields: [listId], references: [id], onDelete: SetNull)
+  notify       MailboxConnection?      @relation(fields: [notifyConnectionId], references: [id], onDelete: SetNull)
+  submissions  ContactFormSubmission[]
+
+  @@index([organizationId, teamId, createdAt])
+  @@map("contact_forms")
+}
+
+/// One message a person sent through a contact form, with every answer, kept
+/// for `submissionKeptDays`. The worker writes or matches the CRM record,
+/// adds it to the form's list and tells the team; a ticked marketing box
+/// waits for its confirmation link.
+model ContactFormSubmission {
+  id                   String    @id @default(uuid()) @db.Uuid
+  formId               String    @map("form_id") @db.Uuid
+  organizationId       String    @map("organization_id") @db.Uuid
+  teamId               String    @map("team_id") @db.Uuid
+  /// Lowercased.
+  email                String
+  /// Every field's answer by tag: text, `yes` for a tick box, the ticked values for `checkboxes`.
+  values               Json
+  /// none | pending | confirmed | lapsed; the CHECK constraint is the vocabulary.
+  marketing            String    @default("none")
+  /// embed | page | api: the snippet on a site, Nessie's hosted page, or a site posting itself.
+  source               String    @default("embed")
+  /// The host of the page the form was on, when the browser said.
+  pageOrigin           String?   @map("page_origin")
+  /// What the intake noticed (disposable | fast | repeated); never a refusal.
+  flags                String[]  @default([])
+  /// When somebody in the team first opened it, and who.
+  readAt               DateTime? @map("read_at")
+  readByUserId         String?   @map("read_by_user_id") @db.Uuid
+  /// The CRM record it wrote or matched.
+  authorityId          String?   @map("authority_id") @db.Uuid
+  providerRecordId     String?   @map("provider_record_id")
+  /// When the CRM step ended: written, matched, refused, given up on, or no CRM to write to.
+  recordSettledAt      DateTime? @map("record_settled_at")
+  /// approvalRequired | denied | duplicate | invalid | unavailable, when the CRM did not take it.
+  recordBlockedCode    String?   @map("record_blocked_code")
+  /// Set while a worker holds the row to email the team.
+  notifyClaimedAt      DateTime? @map("notify_claimed_at")
+  notifiedAt           DateTime? @map("notified_at")
+  /// Why the team was not emailed: noMailbox, refused or unsent.
+  notifySkipped        String?   @map("notify_skipped")
+  /// Set while a worker holds the row to send the marketing confirmation email.
+  marketingClaimedAt   DateTime? @map("marketing_claimed_at")
+  marketingSentAt      DateTime? @map("marketing_sent_at")
+  marketingConfirmedAt DateTime? @map("marketing_confirmed_at")
+  /// Why the marketing confirmation email was not sent: noMailbox, refused or unsent.
+  marketingSkipped     String?   @map("marketing_skipped")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  form         ContactForm  @relation(fields: [formId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([formId, createdAt])
+  @@index([teamId, email])
+  @@index([marketing, createdAt])
+  @@index([createdAt])
+  @@map("contact_form_submissions")
 }

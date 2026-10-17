@@ -230,11 +230,12 @@ test('Inbox destinations carry their own marks; each network picture names its p
   }
 })
 
-test('Newsletter is a section of its own after Inbox: Campaigns, Performance and Settings', () => {
+test('Newsletter is a section of its own after Inbox: Campaigns, Performance, Signup forms and Settings', () => {
   const held = rows(build(), 'newsletter')
   assert.deepEqual(held.map((row) => [row.label, row.to, row.leading]), [
     ['Campaigns', '/comms/newsletter', { icon: 'newsletter' }],
     ['Performance', '/comms/newsletter?tab=performance', { icon: 'trendingUp' }],
+    ['Signup forms', '/comms/newsletter?tab=forms', { icon: 'checklist' }],
     ['Settings', '/comms/newsletter?tab=settings', { icon: 'settings' }],
   ])
   assert.ok(held.every((row) => row.count === undefined), 'nothing counts: drafts and scheduled are a strip on the page')
@@ -339,7 +340,7 @@ const LIFECYCLE = {
 test('People replaces All and Records: one uncounted row that owns the stages, collapsed', () => {
   const model = build({ contactCounts: { all: 12, unlinked: 0, suggestions: 3 }, hasCrm: true, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:people', 'contacts:suggestions'])
+  assert.deepEqual(held.map((item) => item.id), ['contacts:people', 'contacts:forms', 'contacts:suggestions'])
   const fold = held[0]
   assert.ok(fold?.kind === 'row' && fold.children && 'status' in fold.children && fold.children.status === 'ready')
   assert.equal(fold.label, 'People')
@@ -424,7 +425,7 @@ test('Not in your CRM yet stands under People while there is someone to link, wh
     items(build({ lists, ...overrides }), 'contacts').map((item) => item.id)
   const waiting = { all: 12, unlinked: 3, suggestions: 1 }
   assert.deepEqual(ids({ contactCounts: waiting, hasCrm: true }),
-    ['contacts:people', 'contacts:unlinked', 'lists', 'list:l1', 'contacts:suggestions'])
+    ['contacts:people', 'contacts:unlinked', 'contacts:forms', 'lists', 'list:l1', 'contacts:suggestions'])
   assert.ok(!ids({ contactCounts: { ...waiting, unlinked: 0 }, hasCrm: true }).includes('contacts:unlinked'),
     'nobody to link draws no row')
   assert.ok(!ids({ contactCounts: waiting }).includes('contacts:unlinked'), 'without a CRM nobody is "not in it yet"')
@@ -437,8 +438,8 @@ test('Not in your CRM yet stands under People while there is someone to link, wh
 
 test('without one team’s stages People has no children and nothing is counted', () => {
   const held = items(build({ lifecycle: null }), 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:people'])
-  assert.deepEqual(rowsOf(held).map((row) => row.count), [undefined])
+  assert.deepEqual(held.map((item) => item.id), ['contacts:people', 'contacts:forms'])
+  assert.deepEqual(rowsOf(held).map((row) => row.count), [undefined, undefined])
 })
 
 test('the visible Contacts list alone is selected; its section header never navigates', () => {

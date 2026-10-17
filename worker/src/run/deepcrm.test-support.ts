@@ -231,6 +231,7 @@ export const recordingIdentity = (options: { refuse?: Error } = {}) => {
   const identity: DeepCrmMcpIdentityService = {
     appCredentialHeaders: () => ({ Authorization: 'Bearer dck_test_key_000000000000000000000000' }),
     humanToolCallHeaders: async () => { throw new Error('a person\'s own headers are never used here') },
+    subjectToolCallHeaders: () => { throw new Error('a subject’s own act is never an agent’s call') },
     agentToolCallHeaders: async (call) => {
       calls.push({ kind: 'tool', call: call as unknown as Record<string, unknown> })
       if (options.refuse) throw options.refuse

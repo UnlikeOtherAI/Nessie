@@ -43,8 +43,8 @@ export type MockState = {
 
 /** The switches a picture is taken under; each names one state a screen can be in. */
 export const SCENARIOS = [
-  'conflict', 'crm-down', 'empty', 'empty-list', 'failing', 'list-moved', 'loading', 'no-address', 'no-senders',
-  'paused-limit', 'paused-mailbox', 'picture-gone', 'reading', 'sending',
+  'challenge-set', 'conflict', 'crm-down', 'empty', 'empty-list', 'failing', 'list-moved', 'loading', 'no-address', 'no-senders',
+  'consent-declined', 'consent-none', 'paused-limit', 'paused-mailbox', 'picture-gone', 'reading', 'sending',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -71,8 +71,16 @@ export const createState = (scenario: ReadonlySet<Scenario>): MockState => {
     recipients: new Map(),
     senders: scenario.has('no-senders') ? [] : SENDERS,
     serial: 0,
-    settings: { ...structuredClone(SETTINGS), ...(scenario.has('no-address') ? { postalAddress: '' } : {}) },
+    settings: {
+      ...structuredClone(SETTINGS),
+      ...(scenario.has('no-address') ? { postalAddress: '' } : {}),
+      ...(scenario.has('challenge-set')
+        ? { challenge: { provider: 'turnstile' as const, secretSet: true, siteKey: '1x00000000000000000000AA' } } : {}),
+    },
     standing: {
+      consent: scenario.has('consent-none') ? null
+        : scenario.has('consent-declined') ? { at: '2026-06-06T08:12:00.000Z', source: 'unsubscribe', state: 'declined' }
+          : { at: '2026-10-01T07:30:00.000Z', source: 'signup_form', state: 'confirmed' },
       recent: [
         { campaignId: CAMPAIGN.october, name: 'October hours', outcome: 'clicked', sentAt: '2026-10-01T07:30:00.000Z' },
         { campaignId: CAMPAIGN.september, name: 'September news', outcome: 'opened', sentAt: '2026-09-14T07:30:00.000Z' },

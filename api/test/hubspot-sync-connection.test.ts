@@ -26,6 +26,7 @@ dbTest('a personal connection probes the derived bearer and resolves its encrypt
     const deps = { ...f.deps, deepCrm: { ...f.deps.deepCrm, identity: {
       appCredentialHeaders: () => ({}), humanToolCallHeaders: noDelegation,
       agentToolCallHeaders: noDelegation, listCallHeaders: noDelegation,
+      subjectToolCallHeaders: () => { throw new Error('Provider construction must not sign a tool call.') },
     } }, resolvePersonalKey: async (input: string) => {
       assert.equal(input, key)
       return access

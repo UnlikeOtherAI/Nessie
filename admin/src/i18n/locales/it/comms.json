@@ -21,7 +21,9 @@
     "mergeSuggestions": "Suggerimenti di unione",
     "lifecycle": "Ciclo di vita",
     "businessesAll": "Tutte",
-    "lists": "Elenchi"
+    "lists": "Elenchi",
+    "signupForms": "Moduli di iscrizione",
+    "contactForms": "Moduli di contatto"
   },
   "accounts": {
     "title": "Canali",
@@ -170,7 +172,12 @@
     "choosePerson": "Scegli una persona",
     "webNoSite": "Nessun sito ancora",
     "webWaiting": "In attesa del codice sul tuo sito",
-    "webLive": "Attivo"
+    "webLive": "Attivo",
+    "websites": {
+      "title": "Siti web",
+      "seen": "Modulo di iscrizione · visto {{when}}",
+      "seenContact": "Modulo di contatto · visto {{when}}"
+    }
   },
   "sync": {
     "action": "Sincronizza",

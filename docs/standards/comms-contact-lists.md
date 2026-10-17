@@ -34,6 +34,10 @@ to them.
   is left out rather than trusted. An import adds through
   `addImportedContactListMember`, for the row it has just written or just
   found to exist.
+- **A contact form's list requires consent.** `consentRequired` is true for a
+  list a [contact form](contact-forms.md) makes, and a campaign to it reaches
+  only members who confirmed marketing. Every list read carries the flag;
+  lists a team makes or imports are false and send as before.
 - **Deleting a list deletes its membership and nobody in it.** The database
   cascades the member rows; the CRM is not called. A team's CRM choice cannot
   be removed while a list still has members under it

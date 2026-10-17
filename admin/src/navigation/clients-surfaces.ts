@@ -30,11 +30,52 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Newsletter: campaigns, performance and settings over one tab param; a
-    // list's "Send a newsletter" arrives with `new=1&list=<id>`, consumed once.
+    // One contact form: what it asks, how it goes on a site, the messages it
+    // brought. The tab and the messages' filter live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `contact-form:${match[1]}`,
+    intent: { state: ['tab', 'show', 'q'] },
+    keyScope: () => 'contact-form',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Contact forms', pathname: '/comms/contact-forms' }),
+    pattern: /^\/comms\/contact-forms\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Contact forms: every form the team put on a site, under Contacts.
     fillsViewport: true,
     depth: 1,
-    intent: { consume: ['new', 'list'], state: ['tab', 'status', 'q', 'range'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/contact-forms$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // One signup form: what it asks, how it goes on a site, who came in
+    // through it. The tab and the signups' filter live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `newsletter-form:${match[1]}`,
+    intent: { state: ['tab', 'show', 'q'] },
+    keyScope: () => 'newsletter-form',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Newsletter', pathname: '/comms/newsletter?tab=forms' }),
+    pattern: /^\/comms\/newsletter\/forms\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Newsletter: campaigns, performance, signup forms and settings over one
+    // tab param; a list's "Send a newsletter" arrives with `new=1&list=<id>`
+    // and its "Signup form" with `newForm=1&list=<id>`, each consumed once.
+    fillsViewport: true,
+    depth: 1,
+    intent: { consume: ['new', 'newForm', 'list'], state: ['tab', 'status', 'q', 'range'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/newsletter$/,
     root: commsRoot,

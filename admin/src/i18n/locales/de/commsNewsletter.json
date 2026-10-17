@@ -56,7 +56,8 @@
     "noMatch": "Keine Kampagne passt.",
     "titles": {
       "performance": "Newsletter-Leistung",
-      "settings": "Newsletter-Einstellungen"
+      "settings": "Newsletter-Einstellungen",
+      "forms": "Anmeldeformulare"
     },
     "loading": "Kampagnen werden geladen…",
     "loadFailed": "Die Kampagnen konnten nicht geladen werden."
@@ -456,7 +457,28 @@
     },
     "loading": "Einstellungen werden geladen…",
     "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
-    "saved": "Gespeichert."
+    "saved": "Gespeichert.",
+    "challenge": {
+      "title": "Spamschutz",
+      "help": "Jedes Formular hat einen eingebauten Schutz: ein verstecktes Fallenfeld (Honeypot), eine Rechenprüfung (Proof of Work), eine Mindestausfüllzeit, Ratenbegrenzungen und die Bestätigung per E-Mail. Wenn Sie bei einigen Formularen zusätzlich eine Sicherheitsabfrage möchten, geben Sie hier die Schlüssel Ihres eigenen Anbieters ein; jedes Formular entscheidet selbst, ob es sie verlangt.",
+      "row": "Anbieter für Sicherheitsabfragen",
+      "provider": "Anbieter der Sicherheitsabfrage",
+      "providerHelp": "Ihr eigenes Konto beim Anbieter; Nessie teilt nicht ein Konto für alle Websites.",
+      "none": "Keiner",
+      "providers": {
+        "turnstile": "Cloudflare Turnstile",
+        "hcaptcha": "hCaptcha"
+      },
+      "siteKey": "Websiteschlüssel",
+      "siteKeyHelp": {
+        "turnstile": "Aus dem Widget in Ihrem Cloudflare-Dashboard. Tragen Sie jede Website, auf der das Formular eingesetzt wird, bei den Hostnamen dieses Widgets ein.",
+        "hcaptcha": "Aus Ihrem hCaptcha-Dashboard. Ein Websiteschlüssel funktioniert auf jeder Website, sofern Sie ihn dort nicht einschränken."
+      },
+      "secret": "Geheimer Schlüssel",
+      "secretHelp": "Wird versiegelt gespeichert und nie wieder angezeigt.",
+      "secretHeld": "Ein geheimer Schlüssel ist hinterlegt. Geben Sie nur einen neuen ein, wenn Sie ihn ersetzen möchten.",
+      "save": "Schutz speichern"
+    }
   },
   "help": {
     "what": {
@@ -861,7 +883,17 @@
     "NEWSLETTER_PICTURE_UNAVAILABLE": "Ein Bild in der E-Mail ist nicht mehr im Bilderordner, daher kann die E-Mail nicht gesendet werden. Öffnen Sie sie im Editor; dort sehen Sie, welches Bild es ist.",
     "CRM_UNAVAILABLE": "Das CRM konnte gerade nicht gelesen werden, deshalb ist noch nicht bekannt, wer die E-Mail bekommt.",
     "CRM_UPSTREAM_ERROR": "Das CRM konnte gerade nicht gelesen werden, deshalb ist noch nicht bekannt, wer die E-Mail bekommt.",
-    "CRM_UNAUTHORIZED": "Das CRM erlaubt Ihnen nicht, die Personen auf dieser Liste zu lesen. Prüfen Sie Ihren Zugriff auf das CRM."
+    "CRM_UNAUTHORIZED": "Das CRM erlaubt Ihnen nicht, die Personen auf dieser Liste zu lesen. Prüfen Sie Ihren Zugriff auf das CRM.",
+    "NEWSLETTER_FORM_FIELD_INVALID": "Ein Feld verweist auf etwas, das das CRM nicht annehmen kann. Prüfen Sie bei den Feldern die Auswahl unter „Gespeichert in“.",
+    "NEWSLETTER_FORM_LIMIT": "Das Team hat bereits die höchstmögliche Zahl an Anmeldeformularen. Löschen Sie zuerst eines.",
+    "NEWSLETTER_FORM_NOT_FOUND": "Dieses Formular gibt es nicht mehr.",
+    "NEWSLETTER_FORM_NOT_ACCEPTING": "Dieses Formular nimmt gerade keine Anmeldungen an.",
+    "NEWSLETTER_SIGNUP_LINK_INVALID": "Dieser Link ist nicht gültig.",
+    "NEWSLETTER_SIGNUP_NOT_FOUND": "Diese Anmeldung gibt es nicht mehr.",
+    "NEWSLETTER_SIGNUP_NOT_PENDING": "Die Bestätigung kann nur erneut an jemanden gesendet werden, der noch nicht bestätigt hat.",
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Zu viele Versuche für den Moment. Versuchen Sie es in ein paar Minuten erneut.",
+    "NEWSLETTER_CHALLENGE_FAILED": "Die Sicherheitsabfrage wurde nicht bestanden. Versuchen Sie es erneut.",
+    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "Es ist kein Anbieter für Sicherheitsabfragen eingerichtet. Tragen Sie zuerst einen unter Newsletter-Einstellungen ein."
   },
   "audience": {
     "starting": "Es wird ermittelt, wer die E-Mail bekommt…",
@@ -892,7 +924,10 @@
     "unreadable_other": "{{count, number}}, die Sie im CRM nicht sehen dürfen",
     "duplicate": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
     "duplicate_one": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
-    "duplicate_other": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat"
+    "duplicate_other": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
+    "declined": "{{count, number}}, die Marketing abgelehnt haben",
+    "declined_one": "{{count, number}}, die Marketing abgelehnt hat",
+    "declined_other": "{{count, number}}, die Marketing abgelehnt haben"
   },
   "record": {
     "title": "Newsletter",
@@ -914,10 +949,58 @@
       "bouncedBody": "Newsletter versuchen es erneut mit dieser Adresse. Ist die E-Mail wieder unzustellbar, wird sie erneut ausgelassen."
     },
     "undoFailed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
-    "recent": "Die letzten Newsletter, die diese Person erhalten hat"
+    "recent": "Die letzten Newsletter, die diese Person erhalten hat",
+    "consent": {
+      "unknown": "Das CRM konnte nicht sagen, ob diese Person Marketing erhalten darf.",
+      "failed": "Das konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "states": {
+        "not_confirmed": "Nicht bestätigt",
+        "confirmed": "Bestätigt",
+        "declined": "Abgelehnt"
+      },
+      "lines": {
+        "not_confirmed": "Hat nie bestätigt, Marketing von Ihnen zu wollen; Newsletter erreichen die Person trotzdem. Zuletzt gesetzt am {{when}} {{via}}.",
+        "not_confirmedUndated": "Hat nie bestätigt, Marketing von Ihnen zu wollen; Newsletter erreichen die Person trotzdem.",
+        "confirmed": "Bestätigt am {{when}} {{via}}.",
+        "confirmedUndated": "Bestätigt.",
+        "declined": "Abgelehnt am {{when}} {{via}}; Newsletter lassen die Person aus.",
+        "declinedUndated": "Abgelehnt; Newsletter lassen die Person aus."
+      },
+      "via": {
+        "signup_form": "über ein Anmeldeformular",
+        "contact_form": "über ein Kontaktformular",
+        "unsubscribe": "durch Abmeldung",
+        "resubscribe": "durch erneute Anmeldung",
+        "import": "beim Import",
+        "manual": "durch ein Teammitglied"
+      },
+      "actions": {
+        "confirm": "Einwilligung erfassen…",
+        "decline": "Als abgelehnt markieren",
+        "reset": "Als nicht bestätigt markieren"
+      },
+      "confirmDialog": {
+        "title": "Einwilligung erfassen",
+        "lead": "Nur wenn Ihnen die Einwilligung dieser Person in Marketing vorliegt: ein unterschriebenes Formular, eine schriftliche Anfrage, ein angekreuztes Kästchen.",
+        "reason": "Woher die Einwilligung stammt",
+        "reasonHelp": "Bleibt im Datensatz gespeichert, für alle, die später nachfragen.",
+        "confirm": "Einwilligung erfassen"
+      },
+      "declineDialog": {
+        "title": "Als abgelehnt markieren?",
+        "body": "Newsletter lassen diese Person ab jetzt aus, und auch die Nicht-kontaktieren-Liste des CRM führt sie.",
+        "confirm": "Als abgelehnt markieren"
+      },
+      "resetDialog": {
+        "title": "Als nicht bestätigt markieren?",
+        "body": "Die Person ist nicht mehr als abgelehnt markiert, Newsletter erreichen sie also wieder. Es wird nichts an sie gesendet, um nachzufragen.",
+        "confirm": "Als nicht bestätigt markieren"
+      }
+    }
   },
   "door": {
-    "sendToList": "Newsletter an diese Liste senden"
+    "sendToList": "Newsletter an diese Liste senden",
+    "signupForm": "Anmeldeformular für diese Liste"
   },
   "layouts": {
     "names": {
@@ -945,5 +1028,333 @@
   "rename": {
     "label": "Kampagne umbenennen",
     "failed": "Der Name konnte nicht geändert werden."
+  },
+  "forms": {
+    "newForm": "Neues Anmeldeformular",
+    "openPage": "Formular öffnen",
+    "loading": "Anmeldeformulare werden geladen…",
+    "loadFailed": "Die Anmeldeformulare konnten nicht geladen werden.",
+    "loadingOne": "Formular wird geladen…",
+    "loadFailedOne": "Das Formular konnte nicht geladen werden.",
+    "notFound": "Dieses Formular gibt es nicht mehr.",
+    "firstTime": {
+      "title": "Lassen Sie Menschen sich selbst anmelden",
+      "body": "Setzen Sie ein Formular auf Ihre Website oder teilen Sie einen Link. Wer es ausfüllt, bekommt eine Bestätigungs-E-Mail und kommt in die von Ihnen gewählte Liste, sobald er auf den Link darin klickt."
+    },
+    "standing": "{{added, number}} Personen hinzugekommen · {{pending, number}} noch zu bestätigen",
+    "tabsLabel": "Bereiche des Formulars",
+    "tabs": {
+      "form": "Formular",
+      "embed": "Auf Ihrer Website einbinden",
+      "signups": "Anmeldungen"
+    },
+    "status": {
+      "open": "Nimmt Anmeldungen an",
+      "blocked": "Nimmt keine Anmeldungen an"
+    },
+    "blocked": {
+      "noList": "Das Formular nennt keine Liste, also kann sich niemand darüber anmelden. Wählen Sie im Tab Formular eine Liste.",
+      "noSender": "Kein Postfach kann die Bestätigungs-E-Mail senden. Wählen Sie im Tab Formular eines."
+    },
+    "rename": {
+      "label": "Formular umbenennen",
+      "failed": "Das Formular konnte nicht umbenannt werden."
+    },
+    "table": {
+      "label": "Anmeldeformulare",
+      "form": "Formular",
+      "list": "Liste",
+      "noList": "Keine Liste",
+      "signups": "Anmeldungen",
+      "status": "Status",
+      "created": "Erstellt",
+      "inList": "{{count, number}} in der Liste",
+      "inList_one": "{{count, number}} in der Liste",
+      "inList_other": "{{count, number}} in der Liste",
+      "toAdd": "{{count, number}} bestätigt, werden hinzugefügt",
+      "toAdd_one": "{{count, number}} bestätigt, wird hinzugefügt",
+      "toAdd_other": "{{count, number}} bestätigt, werden hinzugefügt",
+      "pending": "{{count, number}} noch zu bestätigen",
+      "pending_one": "{{count, number}} noch zu bestätigen",
+      "pending_other": "{{count, number}} noch zu bestätigen",
+      "blocked": "{{count, number}} konnten nicht hinzugefügt werden",
+      "blocked_one": "{{count, number}} konnte nicht hinzugefügt werden",
+      "blocked_other": "{{count, number}} konnten nicht hinzugefügt werden"
+    },
+    "new": {
+      "title": "Neues Anmeldeformular",
+      "lead": "Wer wohin kommt. Das Formular selbst gestalten Sie auf der nächsten Seite, wo Sie es sehen.",
+      "name": "Name",
+      "nameHelp": "Nur für Ihr Team. Besucher sehen den Titel, den Sie als Nächstes schreiben.",
+      "list": "Personen kommen in",
+      "listHelp": "Eine bestätigte Anmeldung wird dieser Liste hinzugefügt. Eine eigene Liste hält die Kontakte des Formulars beisammen.",
+      "language": "Sprache",
+      "languageHelp": "Die Sprache der festen Texte des Formulars, seiner Bestätigungs-E-Mail und seiner Seiten.",
+      "create": "Formular erstellen",
+      "failed": "Das Formular konnte nicht erstellt werden. Versuchen Sie es erneut.",
+      "ownList": "Eine eigene neue Liste: {{name}}",
+      "ownListUnnamed": "Eine eigene neue Liste, benannt nach dem Formular"
+    },
+    "delete": {
+      "title": "{{name}} löschen?",
+      "body": "Das Formular funktioniert auf Ihrer Website nicht mehr, und sein Link wird ungültig. Personen, die bereits in der Liste sind, bleiben darin.",
+      "failed": "Das Formular konnte nicht gelöscht werden. Versuchen Sie es erneut."
+    },
+    "remove": {
+      "title": "{{email}} entfernen?",
+      "body": "Die Anmeldung wird entfernt. Füllt die Person das Formular erneut aus, bekommt sie eine neue Bestätigungs-E-Mail.",
+      "bodyAdded": "Die Anmeldung wird aus dieser Übersicht der Anmeldungen entfernt. In der Kontaktliste bleibt die Person.",
+      "confirm": "Entfernen",
+      "failed": "Die Anmeldung konnte nicht entfernt werden. Versuchen Sie es erneut."
+    },
+    "setup": {
+      "loading": "Listen, Postfächer und Felder werden geladen…",
+      "loadFailed": "Die Listen, Postfächer und Felder konnten nicht geladen werden.",
+      "where": {
+        "title": "Wer wohin kommt",
+        "help": "Aus einer bestätigten Anmeldung wird ein Kontakt in der Liste. Die Bestätigungs-E-Mail kommt aus einem der Postfächer Ihres Teams."
+      },
+      "list": {
+        "title": "Personen kommen in",
+        "help": "Listen werden unter Kontakte angelegt.",
+        "none": "Liste wählen"
+      },
+      "sender": {
+        "title": "Bestätigungs-E-Mail von",
+        "help": "Die Adresse, von der die Bestätigungs-E-Mail gesendet wird und an die Antworten darauf gehen.",
+        "choose": "Adresse wählen",
+        "none": "Es ist noch kein Postfach verbunden. Verbinden Sie hier eines.",
+        "connect": "Postfach verbinden."
+      },
+      "language": {
+        "title": "Sprache",
+        "help": "Die Sprache der festen Texte des Formulars, seiner Bestätigungs-E-Mail und seiner Seiten."
+      },
+      "words": {
+        "title": "Was das Formular sagt",
+        "help": "Das lesen Ihre Besucher. Ein leeres Feld greift auf den grau angezeigten Text zurück.",
+        "form": "Texte",
+        "heading": "Titel",
+        "description": "Eine Zeile unter dem Titel",
+        "descriptionHelp": "Was sie bekommen und wie oft. Lassen Sie es leer, wenn Sie keine möchten.",
+        "button": "Schaltfläche",
+        "success": "Nach der Anmeldung",
+        "successHelp": "Wird anstelle der Felder angezeigt, sobald das Formular gesendet ist. Die Bestätigungs-E-Mail geht trotzdem hinaus."
+      },
+      "fields": {
+        "title": "Felder",
+        "help": "Was das Formular abfragt. Jede Antwort wird in ein Feld des Kontakts geschrieben, wenn die Person hinzugefügt wird. Die E-Mail-Adresse wird immer abgefragt und ist immer Pflicht.",
+        "row": "Die Felder, in Reihenfolge"
+      },
+      "look": {
+        "title": "Aussehen",
+        "help": "Wie das Formular auf Ihrer Website dargestellt wird. Die gehostete Seite verwendet immer das klassische Aussehen.",
+        "style": "Stil",
+        "styles": {
+          "classic": {
+            "label": "Klassisch",
+            "help": "Eine Karte mit eigenen Styles: eine Spalte, ein Titel, die Felder und die Schaltfläche."
+          },
+          "horizontal": {
+            "label": "Horizontal",
+            "help": "Die Felder und die Schaltfläche in einer Zeile, für eine Fußzeile oder ein Banner."
+          },
+          "unstyled": {
+            "label": "Ohne Styles",
+            "help": "Gar keine Styles; das CSS Ihrer Website gestaltet es."
+          }
+        }
+      },
+      "after": {
+        "title": "Nach der Bestätigung",
+        "help": "Wohin der Bestätigungslink in der E-Mail führt.",
+        "where": "Der Link führt zu",
+        "page": "Nessies Bestätigungsseite",
+        "redirect": "Eine Seite auf Ihrer Website",
+        "url": "Webadresse",
+        "urlHelp": "Beginnt mit https://. Die Person wird dorthin geleitet, sobald sie bestätigt."
+      },
+      "protection": {
+        "title": "Schutz",
+        "help": "Jedes Formular hat bereits ein Fallenfeld (Honeypot), eine Rechenprüfung (Proof of Work), an der Bots unbemerkt scheitern, eine Mindestausfüllzeit und Ratenbegrenzungen, und niemand kommt in die Liste, bevor er bestätigt. Eine Sicherheitsabfrage eines Anbieters kommt zusätzlich dazu, mit Ihren eigenen Schlüsseln.",
+        "challenge": "Sicherheitsabfrage",
+        "challengeHelp": {
+          "turnstile": "Zeigt Cloudflare Turnstile über der Schaltfläche an, mit dem in den Einstellungen eingetragenen Websiteschlüssel. Tragen Sie die Adresse der Website im Turnstile-Widget Ihres Cloudflare-Kontos ein.",
+          "hcaptcha": "Zeigt hCaptcha über der Schaltfläche an, mit dem in den Einstellungen eingetragenen Websiteschlüssel."
+        },
+        "noProvider": "Es ist kein Anbieter eingerichtet. Tragen Sie unter Newsletter-Einstellungen Schlüssel für Turnstile oder hCaptcha ein, um eine Sicherheitsabfrage anzubieten."
+      },
+      "channel": {
+        "title": "Unter Kanäle anzeigen",
+        "help": "Führt die Website, auf der das Formular läuft, unter Klienten › Kanäle auf. Standardmäßig aus, weil Personen, die sich anmelden, nicht darum gebeten haben, kontaktiert zu werden."
+      }
+    },
+    "fields": {
+      "label": "Bezeichnung",
+      "property": "Gespeichert in",
+      "emailFixed": "immer abgefragt",
+      "required": "Pflichtfeld",
+      "requiredFor": "{{label}} ist Pflicht",
+      "moveUp": "{{label}} nach oben verschieben",
+      "moveDown": "{{label}} nach unten verschieben",
+      "remove": "{{label}} entfernen",
+      "add": "Feld hinzufügen…"
+    },
+    "preview": {
+      "title": "Vorschau",
+      "frame": "Das Formular, wie Besucher es sehen",
+      "note": "Das ist das Formular selbst, so dargestellt, wie der Einbettungscode und die gehostete Seite es darstellen. Hier lässt sich nichts absenden."
+    },
+    "embed": {
+      "copied": "Kopiert",
+      "copyCode": "Code kopieren",
+      "blocked": "Das Formular nimmt noch keine Anmeldungen an: {{reason}}",
+      "blockedLink": "Beheben Sie das im Tab Formular.",
+      "code": {
+        "title": "Einbettungscode",
+        "help": "Fügen Sie ihn dort in Ihre Website ein, wo das Formular erscheinen soll. Er prüft die Felder, sendet, ohne die Seite zu verlassen, und zeigt die Antwort an Ort und Stelle.",
+        "styled": "Die Styles sind dabei. Wählen Sie unter Aussehen „Ohne Styles“, um die Ihrer Website zu verwenden.",
+        "unstyled": "Es sind keine Styles dabei; das CSS Ihrer Website gestaltet das Formular. Gestalten Sie es über #nessie_embed_signup."
+      },
+      "link": {
+        "title": "Link zum Formular",
+        "help": "Für eine App, eine Nachricht, einen Social-Media-Beitrag oder einen QR-Code: eine Seite, die alles kann, was das eingebettete Formular kann.",
+        "label": "Adresse",
+        "open": "Öffnen"
+      },
+      "assistant": {
+        "title": "Für einen Coding-Assistenten",
+        "help": "Eine Anleitung, mit der ein Coding-Assistent dieses Formular in jede Website oder App einbauen kann: das Snippet, der Link, der Endpunkt, die Felder und ihre Antworten sowie die Regeln.",
+        "copy": "Anleitung kopieren",
+        "show": "Anleitung lesen"
+      },
+      "flow": {
+        "title": "Was passiert, wenn sich jemand anmeldet",
+        "help": "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt; daran führt kein Weg vorbei.",
+        "step1": "Die Person füllt das Formular aus und sieht einen Hinweis, in ihrem Posteingang nachzusehen.",
+        "step2": "Sie bekommt eine E-Mail von {{sender}} mit einer Schaltfläche zum Bestätigen. Bis sie darauf klickt, wird nichts anderes gesendet.",
+        "step3": "Sobald sie bestätigt, wird sie als Kontakt, der bestätigt hat, in {{list}} aufgenommen, und die Newsletter kommen an.",
+        "noSender": "Ihrem gewählten Postfach",
+        "theList": "die Liste"
+      }
+    },
+    "signups": {
+      "label": "Anmeldungen",
+      "person": "Person",
+      "standing": "Stand",
+      "signedUp": "Angemeldet",
+      "from": "Über",
+      "search": "Anmeldungen durchsuchen",
+      "filterLabel": "Anzeigen",
+      "filters": {
+        "all": "Alle",
+        "pending": "Zu bestätigen",
+        "confirmed": "Hinzuzufügen",
+        "added": "In der Liste",
+        "blocked": "Nicht hinzufügbar"
+      },
+      "states": {
+        "pending": "Wird bestätigt",
+        "confirmed": "Bestätigt",
+        "added": "In der Liste",
+        "blocked": "Nicht hinzufügbar",
+        "expired": "Nicht bestätigt"
+      },
+      "detail": {
+        "pending": "Bestätigungs-E-Mail gesendet {{when}}",
+        "pendingUnsent": "Bestätigungs-E-Mail ist unterwegs",
+        "confirmed": "Bestätigt {{when}}; wird der Liste hinzugefügt",
+        "added": "Hinzugefügt {{when}}",
+        "expired": "Hat den Link nicht innerhalb von 30 Tagen angeklickt"
+      },
+      "blocked": {
+        "approvalRequired": "Das CRM verlangt eine Genehmigung, bevor dieser Kontakt angelegt werden kann.",
+        "denied": "Das CRM hat abgelehnt, diesen Kontakt anzulegen.",
+        "invalid": "Das CRM hat die Eingaben nicht angenommen.",
+        "noList": "Das Formular hatte keine Liste, als die Person bestätigt hat.",
+        "duplicate": "Zwei Kontakte haben bereits diese Adresse; führen Sie sie zuerst zusammen.",
+        "unavailable": "Das CRM hat einen Tag lang nicht geantwortet. Entfernen Sie die Anmeldung und bitten Sie die Person, sich erneut anzumelden, oder fügen Sie sie von Hand hinzu."
+      },
+      "source": {
+        "embed": "Ihre Website",
+        "embedAt": "Ihre Website ({{origin}})",
+        "hosted": "Der geteilte Link"
+      },
+      "count": "{{count, number}} Anmeldungen",
+      "count_one": "{{count, number}} Anmeldung",
+      "count_other": "{{count, number}} Anmeldungen",
+      "showing": "{{shown, number}} von {{total, number}} angezeigt · suchen Sie, um alle zu finden",
+      "loading": "Anmeldungen werden geladen…",
+      "loadFailed": "Die Anmeldungen konnten nicht geladen werden.",
+      "empty": "Niemand passt.",
+      "nobodyYet": "Es hat sich noch niemand angemeldet. Setzen Sie das Formular auf Ihre Website oder teilen Sie seinen Link unter „Auf Ihrer Website einbinden“.",
+      "resend": "Bestätigung erneut senden",
+      "resent": "Die Bestätigungs-E-Mail an {{email}} ist wieder unterwegs.",
+      "resendFailed": "Die Bestätigungs-E-Mail konnte nicht erneut gesendet werden.",
+      "openRecord": "Kontakt öffnen",
+      "openRecordNamed": "{{name}} öffnen",
+      "flags": {
+        "disposable": "Wegwerfadresse",
+        "fast": "Sehr schnell ausgefüllt",
+        "repeated": "Schon früher gesehen"
+      }
+    },
+    "public": {
+      "missing": "Dieses Formular gibt es nicht mehr. Bitten Sie den Absender um einen neuen Link."
+    },
+    "help": {
+      "what": {
+        "title": "Was das ist",
+        "body": "Mit einem Anmeldeformular tragen sich Menschen selbst in eine Ihrer Kontaktlisten ein: über ein Snippet, das Sie in Ihre Website einfügen, oder über einen Link, den Sie überall teilen können. Nessie stellt das Formular dar, prüft es, sendet die Bestätigungs-E-Mail und verwahrt die Anmeldungen hier."
+      },
+      "flow": {
+        "title": "Immer mit Bestätigung",
+        "body": "Wer sich anmeldet, bekommt eine E-Mail und kommt erst in die Liste, nachdem er auf den Link darin geklickt hat. Das belegt, dass die Adresse ihm gehört, und genau das verlangt das Gesetz, bevor Sie ihm schreiben. Es gibt keinen Schalter, um das zu überspringen."
+      },
+      "who": {
+        "title": "Wer was entscheidet",
+        "body": "Jeder im Team kann ein Formular anlegen und ändern. Eine bestätigte Anmeldung wird sofort zu einem Kontakt im CRM, markiert als bestätigt; eine Abmeldung markiert den Kontakt als abgelehnt. Postfächer werden unter Admin › E-Mail-Adressen verbunden."
+      },
+      "terms": {
+        "form": {
+          "term": "Formular",
+          "meaning": "was Besucher ausfüllen; ein Formular trägt Personen in eine Liste ein."
+        },
+        "embed": {
+          "term": "Einbettungscode",
+          "meaning": "das Snippet, das Sie in eine Website einfügen, um das Formular dort anzuzeigen."
+        },
+        "hostedLink": {
+          "term": "Link zum Formular",
+          "meaning": "eine von Nessie gehostete Seite mit demselben Formular, für Apps, Nachrichten und QR-Codes."
+        },
+        "confirmation": {
+          "term": "Bestätigungs-E-Mail",
+          "meaning": "die eine E-Mail, die eine Anmeldung bekommt, mit dem Link, der sie zählen lässt."
+        },
+        "pending": {
+          "term": "Wird bestätigt",
+          "meaning": "die E-Mail ist raus; der Link wurde noch nicht angeklickt. Der Kontakt existiert im CRM als nicht bestätigt. Nach 30 Tagen verfällt die Anmeldung."
+        },
+        "confirmed": {
+          "term": "Bestätigt",
+          "meaning": "der Link wurde angeklickt; die Person wird der Liste hinzugefügt und im CRM als bestätigt markiert."
+        },
+        "added": {
+          "term": "In der Liste",
+          "meaning": "ein Kontakt im CRM und Mitglied der Liste; die Newsletter erreichen ihn."
+        },
+        "blocked": {
+          "term": "Nicht hinzufügbar",
+          "meaning": "das CRM hat den Kontakt nicht angelegt; die Zeile sagt, warum."
+        }
+      }
+    },
+    "installation": {
+      "live": "Live auf {{site}}, zuletzt gesehen {{when}}",
+      "liveMore_one": "Live auf {{site}} und {{count}} weiteren Website, zuletzt gesehen {{when}}",
+      "liveMore_other": "Live auf {{site}} und {{count}} weiteren Websites, zuletzt gesehen {{when}}",
+      "none": "Noch auf keiner Website"
+    }
   }
 }

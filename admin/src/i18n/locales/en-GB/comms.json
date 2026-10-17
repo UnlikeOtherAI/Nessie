@@ -21,7 +21,9 @@
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
     "businessesAll": "All",
-    "lists": "Lists"
+    "lists": "Lists",
+    "signupForms": "Signup forms",
+    "contactForms": "Contact forms"
   },
   "accounts": {
     "title": "Channels",
@@ -170,7 +172,12 @@
     "choosePerson": "Choose a person",
     "webNoSite": "No website yet",
     "webWaiting": "Waiting for the code on your website",
-    "webLive": "Live"
+    "webLive": "Live",
+    "websites": {
+      "title": "Websites",
+      "seen": "Signup form · seen {{when}}",
+      "seenContact": "Contact form · seen {{when}}"
+    }
   },
   "sync": {
     "action": "Sync",

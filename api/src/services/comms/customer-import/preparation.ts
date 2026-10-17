@@ -2,14 +2,13 @@ import { createHash, randomUUID } from 'node:crypto'
 import type { CommsCrmAuthority } from '@prisma/client'
 import { COMMS_CUSTOMER_IMPORT_LIMITS, type AuthorizedActionContext, type CommsCustomerImportCreate,
   type CommsCustomerImportMapping, type CommsCustomerImportSelection } from '@nessie/schemas'
-import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import { emitAuditEvent } from '../../audit.js'
 import { CustomerImportError } from './errors.js'
 import { importNow, type CustomerImportDeps } from './deps.js'
 import { stageImportSource } from './source-staging.js'
 import { openImportStaging, sealImportStaging, selectedImportRows, type CustomerImportStaging } from './staging.js'
 import { assertImportEditable, importAuditActor, loadCustomerImport, renewCustomerImportLease,
-  requireImportHuman, saveCustomerImport, withCustomerImportLease } from './store.js'
+  requireCustomerImportAuthority, saveCustomerImport, withCustomerImportLease } from './store.js'
 import { readCustomerImport } from './view.js'
 import { checkImportMapping, convertImportRows, importMappingHash } from './conversion.js'
 import { suggestCustomerImportMapping } from './model.js'
@@ -24,9 +23,7 @@ const importProviderFor = async (
 export const createCustomerImport = async (
   deps: CustomerImportDeps, actor: AuthorizedActionContext, input: CommsCustomerImportCreate,
 ) => {
-  requireImportHuman(actor)
-  const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, input.teamId)
-  if (!authority) throw new CustomerImportError(404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found.')
+  const authority = await requireCustomerImportAuthority(deps.prisma, actor, input.teamId)
   const source = await stageImportSource(deps, actor, input)
   const id = randomUUID(), now = importNow(deps)
   const stage: CustomerImportStaging = { workbook: source.workbook, selection: null, properties: [], mappings: [],
