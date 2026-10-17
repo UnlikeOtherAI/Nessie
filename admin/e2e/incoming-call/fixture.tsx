@@ -9,7 +9,6 @@ import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
 import { IncomingCallProvider } from '../../src/providers/IncomingCallProvider'
 import { useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { initializeLocalization } from '../../src/i18n/i18n'
-import { makeMe } from '../live-entitlements/data'
 import '../../src/styles.css'
 
 const channelId = '55555555-5555-4555-8555-555555555555'
