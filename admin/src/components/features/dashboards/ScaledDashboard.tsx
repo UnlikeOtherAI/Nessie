@@ -31,7 +31,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { DashboardWidgetKind } from '@nessie/schemas'
 
 import type { DashboardDetailRecord } from '../../../facades/dashboards/hooks'
-import { DashboardCanvas } from './DashboardCanvas'
+import { LazyDashboardCanvas as DashboardCanvas } from './LazyDashboardCanvas'
 
 /**
  * The width the inner canvas is laid out at before scaling, and therefore
