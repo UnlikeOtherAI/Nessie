@@ -189,6 +189,7 @@ export const deleteContactFormSubmission = async (
   formId: string,
   submissionId: string,
 ): Promise<void> => {
-  const deleted = await prisma.contactFormSubmission.deleteMany({ where: submissionWhere(scope, formId, submissionId) })
+  const form = await loadContactForm(prisma, scope, formId)
+  const deleted = await prisma.contactFormSubmission.deleteMany({ where: submissionWhere(scope, form.id, submissionId) })
   if (deleted.count === 0) throw submissionNotFound()
 }
