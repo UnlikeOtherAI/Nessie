@@ -21,6 +21,8 @@ import {
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
 import { authorizeUoaRequest } from './services/uoa-request-authorization.js'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
@@ -312,6 +314,8 @@ export const buildApp = async (
 
   const deps: RouteDeps = {
     ...serverContext,
+    personDisplays: createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver }),
+    uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: { assuranceResolver: uoaAssuranceResolver } }),
     lifecycle,
     realtimeHub,
     sharedModelClient,
