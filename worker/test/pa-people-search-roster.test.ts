@@ -86,6 +86,7 @@ const makePrisma = (
         assert.equal(where.organizationId, ORGANIZATION_ID)
         calls.principalReads.push(where.uoaSub.in)
         return (options.linkedUsers ?? []).filter((user) => where.uoaSub.in.includes(user.uoaSub))
+          .map(({ id, uoaSub }) => ({ userId: id, uoaSub }))
       },
     },
     team: {
