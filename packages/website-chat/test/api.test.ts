@@ -33,7 +33,7 @@ describe('the API transport', () => {
   it('fetches the config from the key base with no cookies', async () => {
     const { fetch, calls } = fakeFetch([json({ key: 'wc_k' })])
     const transport = createApiTransport({ apiOrigin: 'https://api.nessie.works/', key: 'wc_k', fetch,
-      browserPrimaryLanguage: () => null })
+      browserPrimaryLanguage: () => 'en-GB' })
     const config = await transport.config()
     assert.deepEqual(config, { key: 'wc_k' })
     assert.equal(calls[0]?.url,
