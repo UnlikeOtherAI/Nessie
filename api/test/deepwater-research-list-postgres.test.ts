@@ -38,7 +38,11 @@ const seedRuns = async (fixture: BriefApiFixture, visibility: boolean[]): Promis
 }
 
 const colleagueContext = (fixture: BriefApiFixture) => ({
-  actionContext: { requestId: 'list', teamId: fixture.ids.team },
+  actionContext: {
+    requestId: 'list',
+    teamId: fixture.ids.team,
+    uoaIdentity: { ...fixture.identity, subject: `uoa|${fixture.ids.colleague}` },
+  },
   actor: { actorId: fixture.ids.colleague, actorType: 'user', roles: ['member'] },
   tenant: { organizationId: fixture.ids.organization, projectId: fixture.ids.project, teamId: fixture.ids.team },
 }) as unknown as AuthorizedActionContext
@@ -48,7 +52,11 @@ withBriefApi('a page the read bound cut short carries on after the last row read
   const rows = await seedRuns(fixture, [true, true, false, false, false, false, false, true])
   const newestFirst = [...rows].reverse()
   const visible = newestFirst.filter((row) => row.visible).map((row) => row.id)
-  const viewer = await resolveDeepWaterResearchViewer(fixture.prisma, colleagueContext(fixture))
+  const viewer = await resolveDeepWaterResearchViewer(
+    fixture.prisma,
+    colleagueContext(fixture),
+    fixture.uoaEntitlementDeps,
+  )
   const bounds = { batch: 2, maxBatches: 2 }
   const page = (cursor: ReturnType<typeof decodeKeysetCursor>) =>
     listVisibleDeepWaterRuns(fixture.prisma, viewer, { teamId: fixture.ids.team, limit: 2, cursor }, bounds)

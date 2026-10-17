@@ -8,6 +8,7 @@ import {
   readDeepWaterBriefRun,
   settleDeepWaterPersonAction,
   type PinnedFetch,
+  type ResolveLiveEntitlementsDeps,
   type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
 import { LedgerScopeResultSchema, deepWaterBriefActionJobKey, type AuthorizedActionContext } from '@nessie/schemas'
@@ -39,6 +40,7 @@ export type BriefApiFixture = {
   app: FastifyInstance
   ids: Record<'organization' | 'project' | 'team' | 'channel' | 'thread' | 'connector' | Person, string>
   identity: { subject: string; organizationId: string; teamId: string; tokenVersion: number }
+  uoaEntitlementDeps: ResolveLiveEntitlementsDeps
   published: Array<{ event: string; data: unknown }>
   /** Every request acts as this person from now on. */
   actAs: (person: Person) => void
@@ -139,6 +141,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     teamId: externalTeamId,
     tokenVersion: 3,
   }
+  const uoaEntitlementDeps = uoaEntitlementDepsFor(externalOrgId, externalTeamId)
   await Promise.all(Object.values(users).map((user) => prisma.productAccountLink.create({
     data: {
       organizationId: organization.id,
@@ -190,7 +193,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     requireUserActor: () => true,
     loadPersonalAssistantState: async () => null,
     ledgerIdentity: { requestHeaders: async () => ({}) },
-    uoaEntitlementDeps: uoaEntitlementDepsFor(externalOrgId, externalTeamId),
+    uoaEntitlementDeps,
   } as unknown as RouteDeps)
   await app.ready()
 
@@ -203,6 +206,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
       requester: users.requester.id, colleague: users.colleague.id, owner: users.owner.id,
     },
     identity,
+    uoaEntitlementDeps,
     published,
     actAs: (person) => { actor = person },
     signIn: (person, next) => { identities[person] = next },

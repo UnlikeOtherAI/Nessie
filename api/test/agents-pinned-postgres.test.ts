@@ -55,6 +55,7 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.agent.deleteMany({ where: { organizationId: orgId } })
   await prisma.team.deleteMany({ where: { id: { in: [designId, salesId] } } })
   await prisma.project.deleteMany({ where: { id: projectId } })
+  await prisma.organizationPrincipal.deleteMany({ where: { organizationId: orgId } })
   await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
   await prisma.organization.deleteMany({ where: { id: orgId } })
@@ -68,6 +69,11 @@ const seed = async (prisma: PrismaClient) => {
       { id: memberId, displayName: 'Mia Member' },
       { id: otherId, displayName: 'Oscar Other' },
     ].map((user, index) => ({ ...user, email: `pinned-${suite}-${index}@test.local` })),
+  })
+  // Agent ownership references stable organization attribution; local role
+  // and active membership remain the separate access authority.
+  await prisma.organizationPrincipal.createMany({
+    data: userIds.map((userId) => ({ organizationId: orgId, userId })),
   })
   await prisma.organizationMember.createMany({
     data: [

@@ -37,22 +37,20 @@ const seed = async (prisma: PrismaClient) => {
   // Ana owns the agent and asked in the room; Ben is in the room and may not change the agent.
   const ana = randomUUID()
   const ben = randomUUID()
-  await prisma.organization.create({ data: { id: organizationId, name: `forget-thought-${organizationId}` } })
-  for (const [userId, name] of [[ana, 'Ana'], [ben, 'Ben']] as const) {
-    await prisma.user.create({ data: { displayName: name, email: `${userId}@test.local`, id: userId } })
-    await prisma.organizationMember.create({ data: { organizationId, role: 'member', userId } })
-    await prisma.productAccountLink.create({
-      data: { organizationId, productSlug: 'nessie', status: 'linked', uoaSub: subjectOf(userId), uoaTokenVersion: 3, userId },
-    })
+  await prisma.organization.create({ data: { id: organizationId, name: null, externalOrgId: EXT_ORG } })
+  for (const userId of [ana, ben]) {
+    const uoaSub = subjectOf(userId)
+    await prisma.user.create({ data: { id: userId, uoaSub } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId, uoaSub } })
   }
   const makeTeam = async (name: string) => {
     const externalTeamId = `uoa-team-${randomUUID()}`
-    const anchor = await prisma.project.create({ data: { name: `${name} anchor`, organizationId } })
+    const anchor = await prisma.project.create({ data: { name: null, organizationId } })
     const team = await prisma.team.create({
-      data: { externalOrgId: EXT_ORG, externalTeamId, name, projectId: anchor.id },
+      data: { externalOrgId: EXT_ORG, externalTeamId, name: null, projectId: anchor.id },
     })
+    await prisma.project.update({ where: { id: anchor.id }, data: { teamId: team.id } })
     const project = await prisma.project.create({ data: { name: `${name} work`, organizationId, teamId: team.id } })
-    await prisma.teamMember.createMany({ data: [ana, ben].map((userId) => ({ teamId: team.id, userId })) })
     await prisma.projectMember.createMany({ data: [ana, ben].map((userId) => ({ projectId: project.id, userId })) })
     const room = await prisma.channel.create({
       data: {
@@ -70,6 +68,18 @@ const seed = async (prisma: PrismaClient) => {
   }
   const a = await makeTeam('Team A')
   const b = await makeTeam('Team B')
+  await prisma.productAccountLink.createMany({
+    data: [ana, ben].map((userId) => ({
+      organizationId,
+      productSlug: 'nessie',
+      status: 'linked' as const,
+      uoaSub: subjectOf(userId),
+      uoaTokenVersion: 3,
+      activeOrgId: EXT_ORG,
+      activeTeamId: a.externalTeamId,
+      userId,
+    })),
+  })
   const agent = await prisma.agent.create({
     data: { memoryEnabled: true, name: 'Docs', organizationId, ownerUserId: ana, teamId: a.team.id, visibility: 'team' },
   })
@@ -112,7 +122,11 @@ const delegation = {
     ({ 'X-UOA-Delegation': `uoa.${input.delegationScope}` }),
 } as never
 
-const clientOf = (fetch: RememberFetch) => createRememberClient({ connection: testRememberConnection, delegation, fetch })
+const clientOf = (fetch: RememberFetch) => createRememberClient({
+  connection: testRememberConnection,
+  delegation,
+  fetch,
+})
 
 /**
  * A procedure the agent learned in a room, filed as consolidation files it

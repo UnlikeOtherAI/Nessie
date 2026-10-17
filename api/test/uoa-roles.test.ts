@@ -140,15 +140,16 @@ test('team materialization refuses before it reads or writes anything', async ()
   )
 })
 
-test('an absent claim still projects nothing, exactly as before', async () => {
-  // The refusal above happens in `resolveUoaRoleClaims`, which the team
-  // materialization calls before any write in its transaction — so an
-  // unresolvable claim never reaches `projectUoaRoles` at all. What still has
-  // to hold is the generic-OIDC / local-mode path: absent claims write nothing.
+test('a bound organization with absent claims reads mode but writes no local roles', async () => {
+  // The organization lookup distinguishes UOA-owned membership from local
+  // membership. Missing claims do not create or update local role projections.
   const forbidden = (): never => {
     throw new Error('projectUoaRoles must not write for an absent claim')
   }
   const client = {
+    organization: {
+      findUnique: async () => ({ externalOrgId: 'uoa-org-1' }),
+    },
     organizationMember: { findUnique: forbidden, updateMany: forbidden },
     projectMember: { updateMany: forbidden },
     teamMember: { updateMany: forbidden },

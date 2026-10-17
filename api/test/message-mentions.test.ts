@@ -22,8 +22,39 @@ const makePrisma = () => {
     { id: 'agent-scout', name: 'Scout', ownerUserId: null, visibility: 'team' },
     { id: 'agent-secret', name: 'Secret', ownerUserId: 'user-2', visibility: 'private' },
   ]
+  const localChannel = {
+    id: MESSAGE_CHANNEL_ID,
+    ...ordinaryChannelPolicy,
+    teamId: 'team-1',
+    type: 'standard',
+    visibility: 'public',
+    project: { teamId: 'team-1' },
+  }
   const prisma = {
-    teamMember: MESSAGE_TEAM_MEMBER,
+    team: {
+      findFirst: async ({ where }: { where: { id: string; project: { organizationId: string } } }) => {
+        assert.deepEqual(where, { id: 'team-1', project: { organizationId: 'org-1' } })
+        return {
+          externalOrgId: null,
+          externalTeamId: null,
+          project: { organization: { externalOrgId: null } },
+        }
+      },
+    },
+    teamMember: {
+      ...MESSAGE_TEAM_MEMBER,
+      findMany: async () => [{
+        role: 'member',
+        user: {
+          id: 'user-1',
+          displayName: 'User One',
+          email: 'user-one@example.test',
+          avatarUrl: null,
+          avatarAttachmentId: null,
+          organizationMembers: [{ role: 'member' }],
+        },
+      }],
+    },
     channel: { findUnique: async ({ where }: { where: { id: string } }) => {
       assert.equal(where.id, MESSAGE_CHANNEL_ID)
       return { systemChannelType: null }
@@ -31,8 +62,7 @@ const makePrisma = () => {
     thread: {
       findUnique: async () => ({
         channel: {
-          id: MESSAGE_CHANNEL_ID,
-          ...ordinaryChannelPolicy,
+          ...localChannel,
           agentBindings: [
             {
               agent: {
@@ -155,8 +185,7 @@ test('a structured mention selects one bound agent when an unbound agent has the
   }
   fake.thread.findUnique = async () => ({
     channel: {
-      id: MESSAGE_CHANNEL_ID,
-      ...ordinaryChannelPolicy,
+      ...localChannel,
       agentBindings: [{
         agent: {
           agentKind: 'shared',
@@ -224,8 +253,7 @@ test('a PA mention is validated by its binding ids and stored as structured meta
   }
   fake.thread.findUnique = async () => ({
     channel: {
-      id: MESSAGE_CHANNEL_ID,
-      ...ordinaryChannelPolicy,
+      ...localChannel,
       agentBindings: [{
         agent: {
           agentKind: 'personal_assistant',

@@ -103,6 +103,14 @@ test('targeted grant and stale generic PUT serialize without losing either chang
     organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },
+    team: {
+      findFirst: async () => ({
+        externalOrgId: null,
+        externalTeamId: null,
+        id: '00000000-0000-4000-8000-000000000005',
+        project: { organization: { externalOrgId: null } },
+      }),
+    },
     toolRegistryEntry: {
       findFirst: async () => registryEntry,
       findMany: async ({ where }: {
@@ -132,6 +140,14 @@ test('targeted grant and stale generic PUT serialize without losing either chang
     },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'active-member' }) },
+    team: {
+      findFirst: async () => ({
+        externalOrgId: null,
+        externalTeamId: null,
+        id: '00000000-0000-4000-8000-000000000005',
+        project: { organization: { externalOrgId: null } },
+      }),
+    },
   } as unknown as PrismaClient
 
   const targetedGrant = setAgentToolPolicyForRegistryEntry(prisma, {
