@@ -207,6 +207,18 @@ export const CANCEL_CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+const taskScheduleParameters = SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['schedule'] as {
+  properties: Record<string, unknown>
+}
+const messageScheduleParameters = {
+  ...taskScheduleParameters,
+  description: 'Delivery timing. A recurring local time requires the recipient IANA timezone.',
+  properties: { ...taskScheduleParameters.properties,
+    timezone: { type: 'string',
+      description: 'Required for recurring messages: recipient IANA timezone, e.g. Europe/Prague. Ask if unknown.' },
+  },
+}
+
 export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'schedule_message', category: 'scheduling', summary: 'Schedule an exact message from this agent.',
   label: 'Schedule Message', safe: false,
@@ -217,10 +229,11 @@ export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'their local times differ. Never use the server timezone or assume UTC for a local time. '
     + 'If the recipient timezone is unknown, ask. For a one-off use an ISO timestamp with offset/Z. '
     + 'Use list_scheduled_tasks and cancel_scheduled_task to inspect or cancel saved messages. '
+    + 'Detected secrets are redacted before saving; the result reports that change. '
     + 'Use schedule_task when you need to do work or generate fresh content later.',
   parameters: { type: 'object', properties: {
     content: { type: 'string', description: 'Exact message text to deliver later.' },
-    schedule: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['schedule'],
+    schedule: messageScheduleParameters,
     target: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['target'],
     name: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['name'],
   }, required: ['content', 'schedule'] },
