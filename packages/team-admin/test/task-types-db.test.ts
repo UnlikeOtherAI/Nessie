@@ -78,7 +78,9 @@ runDatabaseTest('a type name is unique on its board; a rename clears the built-i
 
   const seeded = await listBoardTaskTypes(prisma, s.board.id)
   assert.deepEqual(
-    seeded.map((type) => [type.name, type.systemNameKey, type.role, type.color, type.icon, type.position, type.taskCount]),
+    seeded.map((type) => [
+      type.name, type.systemNameKey, type.role, type.color, type.icon, type.position, type.taskCount,
+    ]),
     [
       ['Bug', 'bug', 'standard', '#ef4444', 'bug', 0, 0],
       ['Feature', 'feature', 'standard', '#22c55e', 'feature', 1, 0],
@@ -185,7 +187,9 @@ runDatabaseTest('every board creator seeds the three types, and a board made fro
   })
   assert.ok(!('error' in copy))
   assert.deepEqual(
-    (await listBoardTaskTypes(prisma, copy.id)).map((type) => [type.name, type.systemNameKey, type.role, type.icon, type.position]),
+    (await listBoardTaskTypes(prisma, copy.id)).map((type) => [
+      type.name, type.systemNameKey, type.role, type.icon, type.position,
+    ]),
     [['Defect', null, 'standard', 'bug', 0], ['Epic', 'epic', 'epic', 'epic', 1], ['Spike', null, 'standard', 'research', 2]],
   )
 
@@ -272,7 +276,7 @@ runDatabaseTest('a ticket\'s type is its home board\'s, and a change says who ma
   const feature = await typeNamed(prisma, s.board.id, 'Feature')
   const devBug = await typeNamed(prisma, s.devBoard.id, 'Bug')
   const create = (extra: Record<string, unknown>) => createProjectTask(prisma, {
-    actorContext: { actor: { actorId: s.memberId, actorType: 'user' } } as never,
+    actorContext: s.memberContext,
     organizationId: s.organizationId,
     createdByUserId: s.memberId,
     title: 'Typed ticket',
@@ -306,7 +310,8 @@ runDatabaseTest('a ticket\'s type is its home board\'s, and a change says who ma
   await update(feature.id)
   await update(null)
   const history = await eventsOf(prisma, s.nativeTaskId, 'type_changed')
-  assert.deepEqual(history.map((event) => [event.from, event.to]), [[null, bug.id], [bug.id, feature.id], [feature.id, null]],
+  assert.deepEqual(
+    history.map((event) => [event.from, event.to]), [[null, bug.id], [bug.id, feature.id], [feature.id, null]],
     'setting the same type again writes nothing')
   for (const event of history) {
     assert.ok(TypeChangedTaskEventPayloadSchema.safeParse(event).success, JSON.stringify(event))

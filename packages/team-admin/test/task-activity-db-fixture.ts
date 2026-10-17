@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { BoardRef, TaskActor } from '../src/index.js'
 
 /**
@@ -36,6 +37,7 @@ export type TaskActivitySeed = {
   member: TaskActor
   secondMember: TaskActor
   outsider: TaskActor
+  memberContext: AuthorizedActionContext
   cleanup: () => Promise<void>
 }
 
@@ -76,6 +78,9 @@ export const seedTaskActivity = async (
   const devBoard = await makeBoard(project.id, 'Dev', false, 1)
   const otherProjectBoard = await makeBoard(otherProject.id, 'Board', true, 0)
   const team = await prisma.team.create({ data: { name: `activity-team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({
+    data: [member!, secondMember!].map((user) => ({ teamId: team.id, userId: user.id, role: 'member' })),
+  })
   // Both projects are in this team: every actor below reads inside it.
   await prisma.project.updateMany({ where: { id: { in: [project.id, otherProject.id] } }, data: { teamId: team.id } })
   const agent = await prisma.agent.create({
@@ -150,6 +155,11 @@ export const seedTaskActivity = async (
     member: actor(member!.id),
     secondMember: actor(secondMember!.id),
     outsider: actor(outsider!.id),
+    memberContext: {
+      actor: { actorType: 'user', actorId: member!.id },
+      tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
+      actionContext: { effectiveUserId: member!.id, requestId: `task-activity-${suffix}` },
+    },
     cleanup: async () => {
       await prisma.attachment.deleteMany({ where: { organizationId: organization.id } })
       await prisma.organization.deleteMany({ where: { id: organization.id } })
