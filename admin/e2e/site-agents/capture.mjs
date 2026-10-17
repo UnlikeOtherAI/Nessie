@@ -24,7 +24,9 @@ try {
       try { await page.locator('h1').waitFor({ timeout: 10_000 }) }
       catch (error) {
         const body = (await page.content()).slice(0, 1500)
-        throw new Error(`${state} did not render (${response?.status()}): ${errors.join('; ')}; ${body}`, { cause: error })
+        const overlay = await page.locator('vite-error-overlay').evaluateAll((nodes) =>
+          nodes.map((node) => node.shadowRoot?.textContent).join('; '))
+        throw new Error(`${state} did not render (${response?.status()}): ${errors.join('; ')}; ${overlay}; ${body}`, { cause: error })
       }
       await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true })
       if (errors.length) throw new Error(errors.join('\n'))
