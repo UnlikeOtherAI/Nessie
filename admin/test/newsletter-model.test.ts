@@ -103,11 +103,12 @@ test('a campaign is above or below the team average only by a clear margin', () 
 })
 
 test('the people left out are listed by reason, their own choice first, and only the reasons that happened', () => {
-  const skipped = { bounced: 6, duplicate: 0, noEmail: 3, unreadable: 1, unsubscribed: 17 }
-  assert.equal(skippedTotal(skipped), 27)
+  // Unsubscribing and declining marketing are the person's own choices, so they lead.
+  const skipped = { bounced: 6, declined: 2, duplicate: 0, noEmail: 3, unreadable: 1, unsubscribed: 17 }
+  assert.equal(skippedTotal(skipped), 29)
   assert.deepEqual(skippedReasons(skipped), [
-    { count: 17, reason: 'unsubscribed' }, { count: 6, reason: 'bounced' }, { count: 3, reason: 'noEmail' },
-    { count: 1, reason: 'unreadable' },
+    { count: 17, reason: 'unsubscribed' }, { count: 2, reason: 'declined' }, { count: 6, reason: 'bounced' },
+    { count: 3, reason: 'noEmail' }, { count: 1, reason: 'unreadable' },
   ])
 })
 

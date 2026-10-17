@@ -276,6 +276,21 @@ export const NessieConfigSchema = z.object({
       // person can aim at the speech provider, which is billed per second.
       voiceTranscriptionIp: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
       voiceTranscriptionAccount: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
+      // A newsletter signup form is public by design (docs/standards/newsletter.md
+      // → "Keeping the forms clean"). One place may submit twenty a minute with
+      // a solved challenge and five without one (a plain form post), one form
+      // takes six hundred an hour, and one address is sent one confirmation
+      // email in five minutes and five in a day, so nobody can be mail-bombed
+      // through a team's mailbox.
+      newsletterSubscribeIp: RateLimitRuleSchema.default({ max: 20, windowMs: 60_000 }),
+      newsletterSubscribePlainIp: RateLimitRuleSchema.default({ max: 5, windowMs: 60_000 }),
+      newsletterSubscribeForm: RateLimitRuleSchema.default({ max: 600, windowMs: 60 * 60_000 }),
+      newsletterSignupAddress: RateLimitRuleSchema.default({ max: 1, windowMs: 5 * 60_000 }),
+      newsletterSignupAddressDay: RateLimitRuleSchema.default({ max: 5, windowMs: 24 * 60 * 60_000 }),
+      // Every page with a form asks for one challenge as it loads, and the
+      // answer notes where the form is live, so a place gets a page view a
+      // second: generous for people, a ceiling for a script.
+      newsletterChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
       // SSO authorize-URL minting used to borrow `mcpOauthIp`'s thresholds
       // because it had no rule of its own; it is a different surface and now
       // carries one (2026-09-05 review, FO3-7). Same starting numbers.

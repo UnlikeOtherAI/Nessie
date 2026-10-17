@@ -230,11 +230,12 @@ test('Inbox destinations carry their own marks; each network picture names its p
   }
 })
 
-test('Newsletter is a section of its own after Inbox: Campaigns, Performance and Settings', () => {
+test('Newsletter is a section of its own after Inbox: Campaigns, Performance, Signup forms and Settings', () => {
   const held = rows(build(), 'newsletter')
   assert.deepEqual(held.map((row) => [row.label, row.to, row.leading]), [
     ['Campaigns', '/comms/newsletter', { icon: 'newsletter' }],
     ['Performance', '/comms/newsletter?tab=performance', { icon: 'trendingUp' }],
+    ['Signup forms', '/comms/newsletter?tab=forms', { icon: 'checklist' }],
     ['Settings', '/comms/newsletter?tab=settings', { icon: 'settings' }],
   ])
   assert.ok(held.every((row) => row.count === undefined), 'nothing counts: drafts and scheduled are a strip on the page')

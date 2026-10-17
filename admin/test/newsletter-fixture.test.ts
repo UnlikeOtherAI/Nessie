@@ -69,14 +69,17 @@ test('an audience is read a slice a request, and only one read to the end admits
   assert.deepEqual([first.state, first.looked, first.total], ['resolving', 700, 1840])
   assert.equal(readAudience(state, draft, false, false)?.state, 'resolving')
   const last = NewsletterAudienceSchema.parse(readAudience(state, draft, false, false))
-  assert.deepEqual([last.state, last.looked, last.recipients], ['ready', 1840, 1812])
-  assert.equal(settledAudience(state, draft)?.recipients, 1812)
+  assert.deepEqual([last.state, last.looked, last.recipients], ['ready', 1840, 1810])
+  assert.equal(settledAudience(state, draft)?.recipients, 1810)
   assert.equal(readAudience(state, draft, true, false)?.looked, 700, 'starting over reads from the top')
 
   const empty = createState(new Set(['empty-list']))
   const nobody = empty.campaigns.find((campaign) => campaign.id === CAMPAIGN.readyDraft)!
   assert.equal(nobody.listId, LIST.tradeFair)
   assert.deepEqual(readAudience(empty, nobody, true, false),
-    { looked: 0, recipients: 0, skipped: { bounced: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 },
-      state: 'ready', total: 0 })
+    {
+      looked: 0, recipients: 0,
+      skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 },
+      state: 'ready', total: 0,
+    })
 })

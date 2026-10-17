@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 
 import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import { useNewsletterCampaigns } from '../../../../facades/comms-newsletter/hooks'
+import { useSignupForms } from '../../../../facades/comms-newsletter/signup-hooks'
 import { useConsumedIntents } from '../../../../navigation/intent'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
@@ -20,13 +21,19 @@ import { NewCampaignDialog } from './NewCampaignDialog'
 import { NewsletterHelpRail } from './NewsletterHelpRail'
 import { NewsletterSettingsTab } from './NewsletterSettingsTab'
 import { PerformanceTab } from './PerformanceTab'
+import { NewSignupFormDialog } from './signup/NewSignupFormDialog'
+import { DeleteSignupFormDialog } from './signup/SignupFormDialogs'
+import { SignupFormsTab } from './signup/SignupFormsTab'
 import { CAMPAIGN_FILTERS, matchesFilter, matchesSearch, sortCampaigns, type CampaignFilter } from './newsletter-model'
 
-const TABS = ['campaigns', 'performance', 'settings'] as const
+const TABS = ['campaigns', 'performance', 'forms', 'settings'] as const
 type Tab = (typeof TABS)[number]
 
-/** A list's "Send a newsletter to this list" arrives as `?new=1&list=<id>`, once. */
-const NEW_CAMPAIGN_INTENT = ['new', 'list'] as const
+/**
+ * A list's "Send a newsletter to this list" arrives as `?new=1&list=<id>` and
+ * its "Signup form" as `?newForm=1&list=<id>`, each once.
+ */
+const NEW_INTENT = ['new', 'newForm', 'list'] as const
 
 /**
  * Clients › Newsletter: the campaigns, how they did, and the few settings
@@ -37,18 +44,20 @@ const NEW_CAMPAIGN_INTENT = ['new', 'list'] as const
  * are in, so until then the page shows rows arriving, never "nothing yet".
  * The help rail is open by default and folds to one button.
  */
-export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign }: {
+export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenForm }: {
   /** Open or closed to start; absent, open on a wide screen and closed where it would be a drawer. */
   initialHelpOpen?: boolean
   /** A fixed clock, so the pictures of this page do not change by the minute. */
   now: number
   onOpenCampaign: (id: string) => void
+  onOpenForm: (id: string) => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const campaignsQuery = useNewsletterCampaigns()
   const listsQuery = useContactLists()
   const help = useHelpRail('newsletter', initialHelpOpen)
   const [tab] = useTabParam<Tab>('tab', TABS, 'campaigns', { clears: ['status', 'q', 'range'] })
+  const formsQuery = useSignupForms(tab === 'forms')
   const [filter, setFilter] = useTabParam<CampaignFilter>('status', CAMPAIGN_FILTERS, 'all')
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
@@ -59,10 +68,13 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign }: {
     return next
   }, { replace: true })
   const [creating, setCreating] = useState<{ listId: string | null } | null>(null)
-  const arrival = useConsumedIntents(NEW_CAMPAIGN_INTENT)
+  const [creatingForm, setCreatingForm] = useState<{ listId: string | null } | null>(null)
+  const [deletingForm, setDeletingForm] = useState<string | null>(null)
+  const arrival = useConsumedIntents(NEW_INTENT)
   useEffect(() => {
     // Keyed on the arrival, not its value: each link opens the dialog once, and closing it stays closed.
     if (arrival.serial > 0 && arrival.values.new === '1') setCreating({ listId: arrival.values.list })
+    if (arrival.serial > 0 && arrival.values.newForm === '1') setCreatingForm({ listId: arrival.values.list })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the values belong to the arrival `serial` counts.
   }, [arrival.serial])
   const [duplicating, setDuplicating] = useState<string | null>(null)
@@ -79,6 +91,12 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign }: {
     { icon: 'plus', id: 'new-campaign', label: t('home.newCampaign'), onSelect: () => setCreating({ listId: null }),
       primary: true, priority: 100 },
   ]
+  const formsLoaded = formsQuery.data !== undefined
+  const formActions: PageHeaderAction[] = !formsLoaded || formsQuery.data.length === 0 ? [] : [
+    { icon: 'plus', id: 'new-form', label: t('forms.newForm'), onSelect: () => setCreatingForm({ listId: null }),
+      primary: true, priority: 100 },
+  ]
+  const formToDelete = deletingForm ? formsQuery.data?.find((form) => form.id === deletingForm) ?? null : null
   const toDuplicate = duplicating ? campaigns.find((campaign) => campaign.id === duplicating) ?? null : null
   const toDelete = deleting ? campaigns.find((campaign) => campaign.id === deleting) ?? null : null
   const helpButton = help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />
@@ -87,17 +105,23 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign }: {
     <HelpRailLayout
       onClose={() => help.setOpen(false)}
       open={help.open}
-      rail={<NewsletterHelpRail onClose={() => help.setOpen(false)} />}
+      rail={<NewsletterHelpRail onClose={() => help.setOpen(false)} topic={tab === 'forms' ? 'forms' : 'campaigns'} />}
       wide={help.wide}
     >
-      <ScreenHeader actions={tab === 'campaigns' ? actions : []}
+      <ScreenHeader actions={tab === 'campaigns' ? actions : tab === 'forms' ? formActions : []}
         title={tab === 'campaigns' ? t('home.title') : t(`home.titles.${tab}`)} />
       <PageBody className="gap-5">
         {/* The sidebar is the way between the three pages; the help button keeps its place at the row's end. */}
-        {help.open || (tab === 'campaigns' && loaded && !firstTime) ? null : (
+        {help.open || (tab === 'campaigns' && loaded && !firstTime) || tab === 'forms' ? null : (
           <div className="flex justify-end">{helpButton}</div>
         )}
-        {tab === 'settings' ? <NewsletterSettingsTab /> : tab === 'campaigns' && !loaded && !campaignsQuery.isError ? (
+        {tab === 'forms' ? (
+          <>
+            {helpButton ? <div className="flex justify-end">{helpButton}</div> : null}
+            <SignupFormsTab forms={formsQuery} lists={lists} onCreate={() => setCreatingForm({ listId: null })}
+              onDelete={setDeletingForm} onOpen={onOpenForm} />
+          </>
+        ) : tab === 'settings' ? <NewsletterSettingsTab /> : tab === 'campaigns' && !loaded && !campaignsQuery.isError ? (
           // Rows arriving, in the table's own frame: the page does not yet know whether there is anything to list.
           <CampaignsTable campaigns={[]} lists={lists} loading onDelete={setDeleting} onDuplicate={setDuplicating}
             onOpen={onOpenCampaign} />
@@ -158,6 +182,16 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign }: {
         onDuplicated={(id) => { setDuplicating(null); onOpenCampaign(id) }}
       />
       <DeleteCampaignDialog campaign={toDelete} onClose={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
+      {creatingForm ? (
+        <NewSignupFormDialog
+          initialListId={creatingForm.listId}
+          lists={lists}
+          onClose={() => setCreatingForm(null)}
+          onCreated={(id) => { setCreatingForm(null); onOpenForm(id) }}
+        />
+      ) : null}
+      <DeleteSignupFormDialog form={formToDelete} onClose={() => setDeletingForm(null)}
+        onDeleted={() => setDeletingForm(null)} />
     </HelpRailLayout>
   )
 }

@@ -34,7 +34,7 @@ import { createLocalInferenceRelayHub } from './services/local-inference-wake.js
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
 import {
-  createCorsOriginChecker,
+  createApiCorsOptions,
   createFastifyTrustProxyConfig,
   createServerContext,
   ServerConfigurationError,
@@ -215,18 +215,11 @@ export const buildApp = async (
     app.log.warn('No CORS allowlist configured; browser cross-origin requests will be denied')
   }
 
-  await app.register(cors, {
-    credentials: true,
-    // @fastify/cors v11 defaults `methods` to the CORS-safelist (GET,HEAD,POST),
-    // which silently 405s every cross-origin PATCH/PUT/DELETE preflight. Pin the
-    // full verb set the API actually serves.
-    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    origin: createCorsOriginChecker({
-      allowedOrigins: allowedCorsOrigins,
-      mode: config.mode,
-      teamHostBaseDomain,
-    }),
-  })
+  await app.register(cors, createApiCorsOptions({
+    allowedOrigins: allowedCorsOrigins,
+    mode: config.mode,
+    teamHostBaseDomain,
+  }))
   await app.register(cookie)
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } })
   // File uploads / attachments slice. The ceiling is the configured max upload

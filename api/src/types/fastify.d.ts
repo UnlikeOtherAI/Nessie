@@ -1,8 +1,15 @@
+import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
+    /**
+     * This route's own CORS, read by the API's one `@fastify/cors`
+     * registration over its allow-list. Only the public newsletter signup
+     * routes set it, to answer the sites a form's snippet is pasted into.
+     */
+    cors?: FastifyCorsOptions
     public?: boolean
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
     sessionAuthority?: 'organization' | 'selected-team'

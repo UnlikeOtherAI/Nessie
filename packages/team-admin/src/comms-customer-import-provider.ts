@@ -1,3 +1,4 @@
+import type { CommsCrmAuthority } from '@prisma/client'
 import type { CommsCustomerImportProperty, CommsCustomerKey, CommsCustomerField } from '@nessie/schemas'
 
 export type CustomerImportProperties = { properties: CommsCustomerImportProperty[]; schemaHash: string }
@@ -12,6 +13,15 @@ export const importNameKeys = (provider: 'deepcrm' | 'hubspot', properties: Comm
   return provider === 'hubspot' && properties.some((property) => property.key === 'lastname')
     ? [...names, 'lastname'] : names
 }
+/**
+ * The same name properties, from the team's CRM choice alone, where no
+ * property reading is at hand: DeepCRM's display-name attribute, and HubSpot's
+ * first name with the family name after it.
+ */
+export const importAuthorityNameKeys = (
+  authority: Pick<CommsCrmAuthority, 'displayNameAttribute' | 'provider'>,
+): string[] => authority.provider === 'hubspot' ? ['firstname', 'lastname']
+  : authority.displayNameAttribute ? [authority.displayNameAttribute] : []
 export type CustomerImportPropertyOutcome =
   | { state: 'done' }
   | { state: 'input_required' | 'approval_required' | 'denied' | 'blocked'; code: string }

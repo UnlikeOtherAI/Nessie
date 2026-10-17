@@ -145,6 +145,12 @@ Applied by the handler:
 | `stepUpAccount` | same, per actor | `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_` | 5 / 10 min |
 | `subscriptionDeviceIp` | personal model-subscription device-code start/poll/confirm/cancel | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_` | 240 / 10 min |
 | `subscriptionDeviceAccount` | same, per actor | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_` | 120 / 10 min |
+| `newsletterSubscribeIp` | a signup form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_` | 20 / min |
+| `newsletterSubscribePlainIp` | a signup form submit without one (a plain form post) | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_` | 5 / min |
+| `newsletterSubscribeForm` | same, per form | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_` | 600 / hour |
+| `newsletterSignupAddress` | a signup's confirmation email, per address | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_` | 1 / 5 min |
+| `newsletterSignupAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_` | 5 / day |
+| `newsletterChallengeIp` | `GET /api/newsletter/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_` | 60 / min |
 
 Applied by the global hook:
 
