@@ -106,89 +106,89 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
     })
   })
   try {
-  const read = (agentId: string) =>
-    app.inject({ method: 'GET', url: `/api/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
+    const read = (agentId: string) =>
+      app.inject({ method: 'GET', url: `/api/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
 
-  const shared = await read(s.sharedAgentId)
-  assert.equal(shared.statusCode, 200, shared.body)
-  const body = shared.json().data as DeepCrmAgentToolsResponse
-  assert.equal(body.agentKind, 'shared')
-  assert.equal(body.viewerCanGrant, false)
-  assert.deepEqual(body.teams.map((team) => team.teamId), [s.teamId], 'a team the viewer is not in is absent')
-  const [team] = body.teams
-  assert.equal(team?.teamName, null, 'missing current labels retain the selected stable team and tools')
-  label = 'Sales from current UOA'
-  assert.equal((await read(s.sharedAgentId)).json().data.teams[0].teamName, label)
-  assert.equal((await s.prisma.team.findUniqueOrThrow({ where: { id: s.teamId } })).name, null)
-  assert.ok(labelReads >= 2, 'each read consults the current UOA transport')
-  assert.deepEqual(team?.counts, { tools: 5, enabled: 2, explicit: 3 })
-  assert.deepEqual(team?.groups.map((group) => group.id), ['schema', 'records', 'search-quality', 'other'])
-  assert.deepEqual(team?.groups.find((group) => group.id === 'records')?.tools.map((tool) => tool.name),
-    ['crm_record_get', 'crm_record_delete'], 'tools keep DeepCRM\'s order inside a group')
-  const tools = toolsOf(body)
-  assert.deepEqual(
-    [...tools.values()].map(({ name, access, enabled, stale }) => ({ name, access, enabled, stale })),
-    [
-      { name: 'crm_schema_get', access: 'standard', enabled: true, stale: false },
-      { name: 'crm_record_get', access: 'standard', enabled: false, stale: false },
-      { name: 'crm_record_delete', access: 'explicit', enabled: true, stale: false },
-      { name: 'crm_merge_records', access: 'explicit', enabled: false, stale: true },
-      { name: 'crm_note_add', access: 'explicit', enabled: false, stale: false },
-    ],
-  )
-  assert.equal(tools.get('crm_record_delete')?.exposedName, 'mcp_crm_record_delete')
-  const wire = shared.body
-  for (const leak of [DEEPCRM_TEST_URL, '8.8.8.8', 'transport', 'credential', 'serverId', 'inputSchema', 'http']) {
-    assert.equal(wire.includes(leak), false, `the read carries no ${leak}`)
-  }
+    const shared = await read(s.sharedAgentId)
+    assert.equal(shared.statusCode, 200, shared.body)
+    const body = shared.json().data as DeepCrmAgentToolsResponse
+    assert.equal(body.agentKind, 'shared')
+    assert.equal(body.viewerCanGrant, false)
+    assert.deepEqual(body.teams.map((team) => team.teamId), [s.teamId], 'a team the viewer is not in is absent')
+    const [team] = body.teams
+    assert.equal(team?.teamName, null, 'missing current labels retain the selected stable team and tools')
+    label = 'Sales from current UOA'
+    assert.equal((await read(s.sharedAgentId)).json().data.teams[0].teamName, label)
+    assert.equal((await s.prisma.team.findUniqueOrThrow({ where: { id: s.teamId } })).name, null)
+    assert.ok(labelReads >= 2, 'each read consults the current UOA transport')
+    assert.deepEqual(team?.counts, { tools: 5, enabled: 2, explicit: 3 })
+    assert.deepEqual(team?.groups.map((group) => group.id), ['schema', 'records', 'search-quality', 'other'])
+    assert.deepEqual(team?.groups.find((group) => group.id === 'records')?.tools.map((tool) => tool.name),
+      ['crm_record_get', 'crm_record_delete'], 'tools keep DeepCRM\'s order inside a group')
+    const tools = toolsOf(body)
+    assert.deepEqual(
+      [...tools.values()].map(({ name, access, enabled, stale }) => ({ name, access, enabled, stale })),
+      [
+        { name: 'crm_schema_get', access: 'standard', enabled: true, stale: false },
+        { name: 'crm_record_get', access: 'standard', enabled: false, stale: false },
+        { name: 'crm_record_delete', access: 'explicit', enabled: true, stale: false },
+        { name: 'crm_merge_records', access: 'explicit', enabled: false, stale: true },
+        { name: 'crm_note_add', access: 'explicit', enabled: false, stale: false },
+      ],
+    )
+    assert.equal(tools.get('crm_record_delete')?.exposedName, 'mcp_crm_record_delete')
+    const wire = shared.body
+    for (const leak of [DEEPCRM_TEST_URL, '8.8.8.8', 'transport', 'credential', 'serverId', 'inputSchema', 'http']) {
+      assert.equal(wire.includes(leak), false, `the read carries no ${leak}`)
+    }
 
-  // The projection's own auto-grant to the PA is pinned to a fingerprint the
-  // row never has (an absent output schema is fingerprinted as a missing key,
-  // the persisted row as null), so the PA is granted here the way an owner
-  // would, and the read is asked what the worker would decide.
-  for (const name of ['crm_record_delete', 'crm_merge_records', 'crm_note_add']) {
-    await setAgentToolPolicyForRegistryEntry(s.prisma, {
-      agentId: s.personalAssistantId, enabled: true, organizationId: s.organizationId, toolRegistryEntryId: idOf(name),
+    // The projection's own auto-grant to the PA is pinned to a fingerprint the
+    // row never has (an absent output schema is fingerprinted as a missing key,
+    // the persisted row as null), so the PA is granted here the way an owner
+    // would, and the read is asked what the worker would decide.
+    for (const name of ['crm_record_delete', 'crm_merge_records', 'crm_note_add']) {
+      await setAgentToolPolicyForRegistryEntry(s.prisma, {
+        agentId: s.personalAssistantId, enabled: true, organizationId: s.organizationId, toolRegistryEntryId: idOf(name),
+      })
+    }
+    const assistant = await read(s.personalAssistantId)
+    assert.equal(assistant.statusCode, 200, assistant.body)
+    const assistantBody = assistant.json().data as DeepCrmAgentToolsResponse
+    assert.equal(assistantBody.agentKind, 'personal_assistant')
+    assert.equal(assistantBody.viewerCanEdit, false)
+    assert.deepEqual(
+      [...toolsOf(assistantBody).values()].filter((tool) => !tool.enabled).map((tool) => tool.name),
+      [],
+      'the Personal Assistant holds every DeepCRM tool of its teams',
+    )
+
+    assert.equal((await read(hidden.id)).statusCode, 404, 'an agent the viewer cannot see is not found')
+
+    as({
+      ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }),
+      actionContext: {
+        ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext,
+        requestId: 'owner-both-teams',
+        uoaTeamRoles: { [s.externalTeamId]: 'owner', [s.otherExternalTeamId]: 'member' },
+      },
     })
-  }
-  const assistant = await read(s.personalAssistantId)
-  assert.equal(assistant.statusCode, 200, assistant.body)
-  const assistantBody = assistant.json().data as DeepCrmAgentToolsResponse
-  assert.equal(assistantBody.agentKind, 'personal_assistant')
-  assert.equal(assistantBody.viewerCanEdit, false)
-  assert.deepEqual(
-    [...toolsOf(assistantBody).values()].filter((tool) => !tool.enabled).map((tool) => tool.name),
-    [],
-    'the Personal Assistant holds every DeepCRM tool of its teams',
-  )
-
-  assert.equal((await read(hidden.id)).statusCode, 404, 'an agent the viewer cannot see is not found')
-
-  as({
-    ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }),
-    actionContext: {
-      ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }).actionContext,
-      requestId: 'owner-both-teams',
-      uoaTeamRoles: { [s.externalTeamId]: 'owner', [s.otherExternalTeamId]: 'member' },
-    },
-  })
-  const owner = (await read(s.sharedAgentId)).json().data as DeepCrmAgentToolsResponse
-  assert.equal(owner.viewerCanGrant, true)
-  assert.equal(owner.teams.length, 1, 'one section, the selected team’s, though the viewer is in two')
-  for (const url of [
-    `/api/integrations/products/deep-crm/agent-tools?agentId=${s.sharedAgentId}`,
-    '/api/integrations/products/deep-crm/tool-groups',
-  ]) {
-    upstreamStatus = 403
-    assert.equal((await app.inject(url)).statusCode, 403, 'current UOA denial remains a refusal')
-    upstreamStatus = 503
-    assert.equal((await app.inject(url)).statusCode, 503, 'current UOA outage remains retryable')
-    unexpected = true
-    const failure = await app.inject(url)
-    assert.equal(failure.statusCode, 500, 'unknown failures are not identity denials')
-    assert.ok(!failure.body.includes('private-fixture-detail'))
-    unexpected = false
-  }
+    const owner = (await read(s.sharedAgentId)).json().data as DeepCrmAgentToolsResponse
+    assert.equal(owner.viewerCanGrant, true)
+    assert.equal(owner.teams.length, 1, 'one section, the selected team’s, though the viewer is in two')
+    for (const url of [
+      `/api/integrations/products/deep-crm/agent-tools?agentId=${s.sharedAgentId}`,
+      '/api/integrations/products/deep-crm/tool-groups',
+    ]) {
+      upstreamStatus = 403
+      assert.equal((await app.inject(url)).statusCode, 403, 'current UOA denial remains a refusal')
+      upstreamStatus = 503
+      assert.equal((await app.inject(url)).statusCode, 503, 'current UOA outage remains retryable')
+      unexpected = true
+      const failure = await app.inject(url)
+      assert.equal(failure.statusCode, 500, 'unknown failures are not identity denials')
+      assert.ok(!failure.body.includes('private-fixture-detail'))
+      unexpected = false
+    }
   } finally { await app.close() }
 }))
 
