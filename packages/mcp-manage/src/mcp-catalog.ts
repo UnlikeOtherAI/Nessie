@@ -139,7 +139,7 @@ export const isAdminUser = async (
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   })
-  if (!membership || membership.deactivatedAt) return false
+  if (!membership?.role || membership.deactivatedAt) return false
   return ORGANIZATION_ADMIN_ROLES.has(membership.role)
 }
 
