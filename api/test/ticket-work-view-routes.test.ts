@@ -11,6 +11,7 @@ import type {
 import Fastify from 'fastify'
 
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 // What the project sees of a ticket's work, through the real routes against
 // Postgres (docs/standards/ticket-work.md → "What the project sees"): the
@@ -26,6 +27,11 @@ const seed = async (prisma: PrismaClient) => {
   const [editor, member, outsider] = await Promise.all(['Ondrej', 'Jana', 'Visitor'].map((name) =>
     prisma.user.create({ data: { displayName: name, email: `work-view-${name}-${suffix}@example.test` } })))
   const organization = await prisma.organization.create({ data: { name: `work-view-${suffix}` } })
+  await seedLocalOrganizationPrincipals(
+    prisma,
+    organization.id,
+    [editor!.id, member!.id, outsider!.id],
+  )
   await prisma.organizationMember.createMany({
     data: [editor!, member!, outsider!].map((user) => ({ organizationId: organization.id, userId: user.id, role: 'member' })),
   })
