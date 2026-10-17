@@ -59,12 +59,12 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
   }, [draft, query, setParams])
 
   const submissions = useContactSubmissions(form.id, show, query)
-  const [opened, setOpened] = useState<string | null>(null)
+  // The message open holds itself: opening one marks it read, and under Unread the list then leaves it out.
+  const [open, setOpen] = useState<ContactFormSubmission | null>(null)
   const rows = submissions.data?.pages.flatMap((page) => page.submissions) ?? []
   const meta = submissions.data?.pages[0]?.meta
   const loaded = submissions.data !== undefined
   const yes = t('submissions.yes')
-  const open = rows.find((row) => row.id === opened) ?? null
 
   const table = (list: ContactFormSubmission[], loading = false) => (
     <DataTable
@@ -84,7 +84,7 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
           header: t('submissions.message'),
           hideWhenNarrow: true,
           key: 'message',
-          render: (row) => <span className="line-clamp-2 text-[color:var(--tx2)]">{preview(form, row, yes)}</span>,
+          render: (row) => <span className="line-clamp-2 max-w-[26rem] text-[color:var(--tx2)]">{preview(form, row, yes)}</span>,
         },
         {
           header: t('submissions.marketingHeader'),
@@ -98,13 +98,15 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
           header: t('submissions.received'),
           hideWhenNarrow: true,
           key: 'createdAt',
-          render: (row) => <span className="text-[color:var(--tx2)]">{formatMoment(row.createdAt, i18n.language)}</span>,
+          render: (row) => (
+            <span className="whitespace-nowrap text-[color:var(--tx2)]">{formatMoment(row.createdAt, i18n.language)}</span>
+          ),
         },
       ]}
       expandable={false}
       label={t('submissions.label')}
       loading={loading}
-      onRowClick={(row) => setOpened(row.id)}
+      onRowClick={setOpen}
       rowActionLabel={(row) => t('submissions.openNamed', { name: row.name || row.email })}
       rowKey={(row) => row.id}
       rows={list}
@@ -149,7 +151,7 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
           )}
         </QueryState>
       )}
-      <SubmissionDialog form={form} onClose={() => setOpened(null)} onOpenRecord={onOpenRecord} submission={open} />
+      <SubmissionDialog form={form} onClose={() => setOpen(null)} onOpenRecord={onOpenRecord} submission={open} />
     </>
   )
 }
