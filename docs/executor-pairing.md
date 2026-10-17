@@ -303,3 +303,11 @@ Windows and Linux, at desktop and phone widths. Screenshots go to
 state of the Computers home and the dialog over the fixture in
 `e2e/computers-home/`. These browser fixtures prove the client flow; server
 tests independently cover cryptographic and transaction gates.
+
+The API claim adapter carries the admitted local `selectedTeamId` separately
+from the requested machine team reference. It prepares a fresh canonical opaque
+executor authorization read for that actor and operation before entering the
+package writer. Generic options and machine-name reads carry display options
+only; they are not mutation receipts. The package consumes the receipt after
+its pairing and machine-key locks; that writer's acceptance remains separately
+tracked in the API architecture review.

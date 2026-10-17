@@ -15,6 +15,8 @@ import {
 import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 import { pairingCode, pairingCodeVerifier, pairingStartPayload } from '../src/executor-code-proof.js'
 
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
 const signature = (key: KeyObject, domain: string, payload: unknown) =>
   sign(null, Buffer.from(canonicalExecutorPayload(domain, payload)), key).toString('base64url')
 const machine = (now = new Date(), replacesExecutorId?: string, previousKey?: KeyObject) => {
@@ -50,18 +52,19 @@ test('pairing codes are exactly eight decimal digits and keyed; leading zeroes s
   assert.equal(leadingZero, true)
 })
 
-const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('a code binds one machine, and the one claim on it activates that machine with no consent there', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const selectedTeamId = randomUUID()
   const pairingIds: string[] = []
   const secret = randomUUID()
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const authority: PairingClaimAuthority = {
-    userId, projectIds: [], options: {
-      organization: { id: organizationId, name: 'Test organisation' }, teams: [], scopes: ['private'],
+    organizationId, selectedTeamId, userId, authorizationRead: null, projectIds: [], options: {
+      organization: { id: organizationId, name: 'Test organisation' },
+      teams: [{ id: selectedTeamId, name: 'Selected team', projectIds: [] }], scopes: ['private'],
     },
   }
   const names: PairingNames = async () => ({ organization: authority.options.organization, team: null })
@@ -70,6 +73,9 @@ dbTest('a code binds one machine, and the one claim on it activates that machine
     await prisma.organization.create({ data: { id: organizationId, name: 'Pairing security test' } })
     await prisma.user.create({ data: { id: userId, displayName: 'Pairing tester', email: `${userId}@example.test` } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Pairing team anchor' } })
+    await prisma.team.create({ data: { id: selectedTeamId, projectId: anchor.id, name: 'Selected team' } })
+    await prisma.teamMember.create({ data: { teamId: selectedTeamId, userId, role: 'member' } })
     const first = machine()
     pairingIds.push(first.input.requestId)
     await assert.rejects(startExecutorCodePairing(prisma, secret, {
@@ -85,7 +91,7 @@ dbTest('a code binds one machine, and the one claim on it activates that machine
     assert.equal(preview.fingerprint, started.fingerprint)
     const claimInput = ExecutorPairingClaimRequestSchema.parse({
       code: started.code, fingerprint: started.fingerprint, label: 'My workstation',
-      scope: { kind: 'private', organizationId }, teamId: null,
+      scope: { kind: 'private', organizationId }, teamId: selectedTeamId,
     })
     await assert.rejects(claimExecutorCodePairing(prisma, secret, {
       ...claimInput, fingerprint: `sha256:${'f'.repeat(64)}`,
@@ -250,12 +256,14 @@ dbTest('a machine that says no after the claim revokes the executor the claim cr
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const selectedTeamId = randomUUID()
   const secret = randomUUID()
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
   const authority: PairingClaimAuthority = {
-    userId, projectIds: [], options: {
-      organization: { id: organizationId, name: 'Refusing organisation' }, teams: [], scopes: ['private'],
+    organizationId, selectedTeamId, userId, authorizationRead: null, projectIds: [], options: {
+      organization: { id: organizationId, name: 'Refusing organisation' },
+      teams: [{ id: selectedTeamId, name: 'Selected team', projectIds: [] }], scopes: ['private'],
     },
   }
   const names: PairingNames = async () => ({ organization: authority.options.organization, team: null })
@@ -264,11 +272,14 @@ dbTest('a machine that says no after the claim revokes the executor the claim cr
     await prisma.organization.create({ data: { id: organizationId, name: 'Pairing refusal test' } })
     await prisma.user.create({ data: { id: userId, displayName: 'Refusal tester', email: `${userId}@example.test` } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Refusal team anchor' } })
+    await prisma.team.create({ data: { id: selectedTeamId, projectId: anchor.id, name: 'Selected team' } })
+    await prisma.teamMember.create({ data: { teamId: selectedTeamId, userId, role: 'member' } })
     for (const [index, computer] of computers.entries()) {
       const started = await startExecutorCodePairing(prisma, secret, computer.input, audit)
       const { executorId } = await claimExecutorCodePairing(prisma, secret, ExecutorPairingClaimRequestSchema.parse({
         code: started.code, fingerprint: started.fingerprint, label: `Laptop ${index}`,
-        scope: { kind: 'private', organizationId }, teamId: null,
+        scope: { kind: 'private', organizationId }, teamId: selectedTeamId,
       }), authority, audit)
       const pollPayload = { pairingId: started.pairingId, timestamp: new Date().toISOString() }
       const poll = { ...pollPayload, signature: signature(computer.key, 'nessie.executor.pairing.poll.v1', pollPayload) }

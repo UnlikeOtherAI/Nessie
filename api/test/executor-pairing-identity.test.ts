@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from '@nessie/executor-manage'
-import { executorPairingAuthority, executorPairingNames } from '../src/services/executor-pairing-identity.js'
+import { executorPairingAuthority, executorPairingNames, pairingAuthorityForActor } from '../src/services/executor-pairing-identity.js'
 import { withPairingAuthorityFixture } from './executor-pairing-authority-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -71,4 +71,23 @@ dbTest('machine pairing names retain local or external team references and refus
       await assert.rejects(executorPairingNames(f.prisma, executor, f.authority), denied)
       f.state.allowed = [f.externalB]
     }
+  }))
+
+
+dbTest('claim authority retains the admitted local team and prepares a fresh opaque read for each operation', async () =>
+  withPairingAuthorityFixture(async f => {
+    const first = await pairingAuthorityForActor(f.prisma, f.actor, f.authority)
+    assert.equal(first.organizationId, f.organizationId)
+    assert.equal(first.selectedTeamId, f.teamB.id)
+    assert.equal(first.userId, f.userId)
+    assert.deepEqual(first.uoaIdentity, f.identity)
+    assert.equal(first.options.teams[0]?.id, f.externalB)
+    assert.notEqual(first.selectedTeamId, first.options.teams[0]?.id)
+    assert.ok(first.authorizationRead)
+    const second = await pairingAuthorityForActor(f.prisma, f.actor, f.authority)
+    assert.ok(second.authorizationRead)
+    assert.notEqual(second.authorizationRead, first.authorizationRead)
+    f.state.allowed = [f.externalA]
+    await assert.rejects(pairingAuthorityForActor(f.prisma, f.actor, f.authority), denied)
+    assert.equal(await f.prisma.executor.count({ where: { organizationId: f.organizationId } }), 0)
   }))
