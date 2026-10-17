@@ -1,8 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  ExecutorCapabilityDescriptorSchema,
   ImplementedExecutorOperationKeySchema,
-  executorWholeSuiteOperationKeys,
   type AuthorizedActionContext,
   type ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
@@ -23,6 +21,17 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import {
+  executorGrantedOperationKeys,
+  resolveExecutorWholeSuiteOperationKeys,
+} from './executor-agent-grant-reads.js'
+
+export {
+  executorGrantedOperationKeys,
+  executorOperationKeysHeldElsewhere,
+  latestActiveCapabilityRevision,
+  resolveExecutorWholeSuiteOperationKeys,
+} from './executor-agent-grant-reads.js'
 
 export type ExecutorMutationClient = PrismaClient | Prisma.TransactionClient
 
@@ -384,118 +393,6 @@ export const setExecutorAgentOperationGrant = async (
   await lockExecutorMutation(tx, input.executorId)
   return setExecutorAgentOperationGrantInTransaction(tx, actorContext, input, authorizationRead)
   })
-}
-
-/**
- * The executor's live policy, defined exactly as enforcement defines it: the
- * LATEST revision, and only when that revision is `active`.
- *
- * Not "the highest-numbered active revision". Reviewing a revision never
- * demotes the one before it, so superseded `active` rows persist — and a query
- * that merely filters on `reviewStatus` happily returns one of them when the
- * latest revision is pending review or disabled. `executor-binding.ts` and
- * `executor-commands.ts` both require `revision.id === latest.id AND
- * reviewStatus === 'active'`, so anything looser grants against a policy the
- * daemon will not honour and, worse, reports a superseded policy as live to
- * the person authorising it.
- *
- * One definition, used by every new reader. A second answer to "which policy
- * is in force" is how the two drift apart.
- */
-export const latestActiveCapabilityRevision = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-): Promise<{ descriptor: unknown; revision: number } | null> => {
-  const latest = await tx.executorCapabilityRevision.findFirst({
-    where: { executorId },
-    orderBy: { revision: 'desc' },
-    select: { descriptor: true, reviewStatus: true, revision: true },
-  })
-  if (!latest || latest.reviewStatus !== 'active') return null
-  return { descriptor: latest.descriptor, revision: latest.revision }
-}
-
-/**
- * The operation keys the executor's live capability revision offers an agent:
- * what a person reviewed, kept to the implemented catalog and minus
- * `workspace.promote`.
- *
- * Read inside the applying transaction rather than captured when the change
- * was prepared. The stored change names no key at all, so a revision reviewed
- * in between decides the set — and the executor's `authorizationRevision`
- * fence already refuses a change prepared before that review.
- */
-export const resolveExecutorWholeSuiteOperationKeys = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-): Promise<ImplementedExecutorOperationKey[]> => {
-  const active = await latestActiveCapabilityRevision(tx, executorId)
-  if (!active) return []
-  const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(active.descriptor)
-  if (!descriptor.success) return []
-  return executorWholeSuiteOperationKeys(descriptor.data.operationKeys)
-}
-
-/**
- * Every operation key this agent already holds a grant row for on this
- * executor, whatever its state.
- *
- * This is the revoke set, and it is deliberately NOT the live policy's set.
- * Rows outlive the revision that created them, so a revoke driven by the
- * current policy would leave a narrowed-away key sitting at `allowed`, ready
- * to take effect again the day a later revision re-adds it.
- */
-export const executorGrantedOperationKeys = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-  agentId: string,
-): Promise<ImplementedExecutorOperationKey[]> => {
-  const rows = await tx.executorAgentOperationGrant.findMany({
-    where: { executorId, agentId },
-    select: { operationKey: true },
-  })
-  return rows
-    .map((row) => ImplementedExecutorOperationKeySchema.safeParse(row.operationKey))
-    .flatMap((parsed) => (parsed.success ? [parsed.data] : []))
-}
-
-/**
- * The operation keys this agent still holds on some OTHER executor.
- *
- * The logical executor tool policy is organisation-wide by design — one
- * `executor.<operation>` registry entry per organisation, never a per-machine
- * projection (`executor-logical-tools.ts`), because the machine is chosen
- * later by the availability authority. The per-machine half of the decision is
- * the grant row.
- *
- * That means revoking on one executor must not switch the shared policy entry
- * off: the agent's grants on every other machine are still live, and the
- * binding gate reads the policy entry with no executor dimension, so it would
- * refuse them all. A revoke is consent withdrawn for ONE machine.
- *
- * `excludeExecutorId` is load-bearing: the confirm route writes the policy half
- * before the grant rows are cleared, so the executor being revoked is still
- * holding `allowed` rows at the moment this is asked.
- */
-export const executorOperationKeysHeldElsewhere = async (
-  prisma: ExecutorMutationClient,
-  input: { agentId: string; excludeExecutorId: string; organizationId: string },
-): Promise<Set<ImplementedExecutorOperationKey>> => {
-  const rows = await prisma.executorAgentOperationGrant.findMany({
-    where: {
-      agentId: input.agentId,
-      executorId: { not: input.excludeExecutorId },
-      state: 'allowed',
-      executor: { organizationId: input.organizationId },
-    },
-    select: { operationKey: true },
-  })
-  const held = new Set<ImplementedExecutorOperationKey>()
-  for (const row of rows) {
-    const parsed = ImplementedExecutorOperationKeySchema.safeParse(row.operationKey)
-    if (parsed.success) held.add(parsed.data)
-  }
-  return held
 }
 
 export type AgentExecutorGrantMutation = {
