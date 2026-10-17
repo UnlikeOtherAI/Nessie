@@ -867,20 +867,15 @@ no equivalent provider grant and refuses this option without creating a team.
 
 ## What Nessie must not store
 
-UOA owns identity and the organisation/team hierarchy, so Nessie keeps no second
-copy of it: no local authority over an organisation's or team's name and
-no second authority over who is in which team. That is the target, not a
-description of today — `OrganizationMember`, `TeamMember` and UOA-derived
-`ProjectMember` rows still exist and their consumers have not all moved to live
-authority. Bound profile fields and copied organisation/team/anchor-project
-names are now cleared; those name columns are nullable, and their local values
-must not become a fallback for UOA-owned labels. The bounded directory cache
-may supply a recently verified label; a cold or unavailable directory must be
-surfaced as unavailable. Database guards prevent bound organization, team, and
-team-anchor labels returning while preserving product project names. The binding keys (`Organization.externalOrgId`,
-`Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what makes
-asking UOA possible. The remaining consumer cutover and membership cleanup are
-in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md)
+UOA owns human identity/profile and organization/team hierarchy. Nessie stores
+stable UOA references and product extensions; bound `OrganizationMember`,
+`TeamMember` and UOA-derived `ProjectMember` rows remain migration data until
+their readers use live authority. Bound profiles and copied hierarchy labels
+stay cleared; database guards prevent their return while preserving product
+project names. A bounded cache may supply a recently verified label; otherwise
+surface unavailable. The stable keys (`Organization.externalOrgId`,
+`Team.externalTeamId`, `User.uoaSub`) enable live reads. Consumer cutover and
+membership cleanup are tracked in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md)
 uses live exact-team proof.
 
 The first identity-read migration slice is deliberately narrower than that
