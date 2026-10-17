@@ -10,7 +10,7 @@ import { readSharedRootPageId } from './knowledge-shares.js';
 import { listSharedRootSubtree } from '../services/knowledge-shared-subtree.js';
 
 export const registerKnowledgePageReadRoutes = (
-  app: FastifyInstance, deps: KnowledgeRouteDeps,
+  app: FastifyInstance, deps: Pick<KnowledgeRouteDeps, 'prisma' | 'requireActorContext' | 'sharedModelClient'>,
   access: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
   const { prisma, requireActorContext } = deps
@@ -62,7 +62,10 @@ export const registerKnowledgePageReadRoutes = (
     const readablePages = summaries ? pages : await filterReadablePages(viewer, pages, true)
     return createApiResponse(readablePages.map((page) => summaries
       ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
-      : attachPageEnvelope(page, decision)))
+      : attachPageEnvelope(page, decision)),
+      // The provider contract returns the complete tree, not a cursor page.
+      // State completion explicitly for strict whole-inventory consumers.
+      { hasMore: false, nextCursor: null, prevCursor: null })
   }
   app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
   app.get('/api/knowledge-base/spaces/:spaceId/page-summaries',

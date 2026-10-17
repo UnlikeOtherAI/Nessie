@@ -5,7 +5,7 @@ import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKno
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
-import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
+import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgePageRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
 
@@ -16,7 +16,7 @@ import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
 
 export const registerKnowledgeBaseRoutes = (
   app: FastifyInstance,
-  deps: KnowledgeRouteDeps,
+  deps: KnowledgePageRouteDeps,
   /**
    * The one spreadsheet service this process owns, for the kind-aware restore
    * branch below. Passed in rather than built here so this module and the
@@ -39,7 +39,7 @@ export const registerKnowledgeBaseRoutes = (
   // module does, and building the service eagerly here would give this module
   // a second model cache beside the one the spreadsheet routes own.
   let ownSpreadsheetContext: SpreadsheetRouteContext | null = null
-  const spreadsheets = (routeDeps: KnowledgeRouteDeps): SpreadsheetRouteContext => {
+  const spreadsheets = (routeDeps: KnowledgePageRouteDeps): SpreadsheetRouteContext => {
     if (spreadsheetContext) return spreadsheetContext
     ownSpreadsheetContext ??= createSpreadsheetRouteContext(routeDeps)
     return ownSpreadsheetContext

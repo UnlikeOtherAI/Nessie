@@ -45,7 +45,7 @@
     "review": "Review and edit the reply for this team's Knowledge space. Remove customer details before saving. Only published replies appear in the composer."
   },
   "importTitle": "Import source export",
-  "importHelp": "Choose a JSON export with sourceId, title, body and topic per reply. Optional HTTPS sourceUrl, author, sourceVersion and importedAt are preserved. Existing source IDs create new draft versions. Nothing is published automatically.",
+  "importHelp": "Choose a JSON export with sourceId, title, body and topic per reply. Optional HTTPS sourceUrl, author, sourceVersion and importedAt are preserved. Matching drafts are updated; local edits, renamed replies and changes to published replies require review in Docs. Nothing is published automatically.",
   "importDone": "Import complete: {{created}} created, {{updated}} updated, {{unchanged}} unchanged.",
   "importFailed": "The export could not be imported. Check its format and permissions, then retry; existing source IDs are reconciled.",
   "createReplyLead": "A short answer your team reuses. Type / in a reply to insert it; agents can use it too.",

@@ -45,7 +45,7 @@
     "review": "Vérifiez et modifiez la réponse pour l’espace Connaissances de cette équipe. Retirez les données client avant d’enregistrer. Seules les réponses publiées apparaissent dans l’éditeur."
   },
   "importTitle": "Importer une exportation source",
-  "importHelp": "Choisissez une exportation JSON avec sourceId, title, body et topic par réponse. Les champs facultatifs HTTPS sourceUrl, author, sourceVersion et importedAt sont conservés. Les ID existants créent de nouvelles versions brouillon. Rien n’est publié automatiquement.",
+  "importHelp": "Choisissez un export JSON avec sourceId, title, body et topic pour chaque réponse. Les champs facultatifs sourceUrl en HTTPS, author, sourceVersion et importedAt sont conservés. Les brouillons correspondants sont mis à jour ; les modifications locales, les réponses renommées et les changements de réponses publiées doivent être vérifiés dans Docs. Rien n’est publié automatiquement.",
   "importDone": "Importation terminée : {{created}} créées, {{updated}} mises à jour, {{unchanged}} inchangées.",
   "importFailed": "Impossible d’importer l’exportation. Vérifiez le format et les droits, puis réessayez ; les ID existants seront rapprochés.",
   "createReplyLead": "Une réponse courte que votre équipe réutilise. Tapez / dans une réponse pour l’insérer ; les agents peuvent aussi s’en servir.",

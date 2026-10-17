@@ -45,7 +45,7 @@
     "review": "Controlla e modifica la risposta per lo spazio Conoscenze di questo team. Rimuovi i dati del cliente prima di salvare. Solo le risposte pubblicate appaiono nell’editor."
   },
   "importTitle": "Importa esportazione sorgente",
-  "importHelp": "Scegli un’esportazione JSON con sourceId, title, body e topic per ogni risposta. I campi facoltativi HTTPS sourceUrl, author, sourceVersion e importedAt vengono conservati. Gli ID esistenti creano nuove versioni bozza. Nulla viene pubblicato automaticamente.",
+  "importHelp": "Scegli un’esportazione JSON con sourceId, title, body e topic per ogni risposta. I campi facoltativi sourceUrl con HTTPS, author, sourceVersion e importedAt vengono conservati. Le bozze corrispondenti vengono aggiornate; le modifiche locali, le risposte rinominate e le modifiche alle risposte pubblicate richiedono una revisione in Docs. Nulla viene pubblicato automaticamente.",
   "importDone": "Importazione completata: {{created}} create, {{updated}} aggiornate, {{unchanged}} invariate.",
   "importFailed": "Impossibile importare l’esportazione. Controlla formato e permessi, poi riprova; gli ID esistenti vengono riconciliati.",
   "createReplyLead": "Una risposta breve che il tuo team riutilizza. Digita / in una risposta per inserirla; anche gli agenti possono usarla.",
