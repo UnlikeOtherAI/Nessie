@@ -68,7 +68,13 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
     const externalOrgId = team.project.organization.externalOrgId
     const hasUoaBinding = Boolean(externalOrgId || team.externalOrgId || team.externalTeamId)
     if (!hasUoaBinding) return team.name
-    if (!identity || !externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId) return null
+    if (
+      !identity
+      || !externalOrgId
+      || identity.organizationId !== externalOrgId
+      || team.externalOrgId !== externalOrgId
+      || !team.externalTeamId
+    ) return null
     return (options.readTeamName ?? readUoaTeamName)(
       { externalOrgId, externalTeamId: team.externalTeamId },
       identity,

@@ -73,6 +73,15 @@ runDatabaseTest('budget names use live UOA hierarchy labels and preserve product
       null,
       'Product-owned rollout',
     ])
+    const mismatched = await withBudgetScopeNames(prisma, organization.id, scopes, {
+      uoaIdentity: { ...identity, organizationId: `other-org-${suffix}` },
+    })
+    assert.deepEqual(mismatched.map((scope) => scope.scopeName), [
+      null,
+      null,
+      null,
+      'Product-owned rollout',
+    ])
   } finally {
     await prisma.organization.delete({ where: { id: organization.id } })
   }
