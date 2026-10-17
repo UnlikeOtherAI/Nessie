@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
