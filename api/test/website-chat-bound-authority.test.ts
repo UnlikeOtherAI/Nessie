@@ -112,7 +112,7 @@ dbTest('public config reads only the configured exact team label and bound human
     const token = mintVisitorToken()
     const visitorId = `visitor-${randomUUID()}`
     await f.prisma.commsWebsiteChatVisitor.create({ data: {
-      endpointId: f.endpoint.id, visitorId, tokenHash: token.hash,
+      endpointId: f.endpoint.id, visitorId, tokenHash: token.hash, firstPageUrl: 'https://www.widget.test/help',
     } })
     const conversation = await f.prisma.commsConversation.create({ data: { organizationId: f.organizationId,
       topic: 'Visitor question', state: 'needs_reply' } })
