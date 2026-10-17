@@ -154,14 +154,15 @@ const lockAndReadOriginTeam = async (tx: Prisma.TransactionClient, job: {
   id: string; organizationId: string; originThreadId: string
 }): Promise<string | null> => {
   const threadLock = await tx.$queryRaw<Array<{ id: string }>>`
-    SELECT "id" FROM "threads" WHERE "id" = ${job.originThreadId} FOR SHARE
+    SELECT "id" FROM "threads" WHERE "id" = ${job.originThreadId}::uuid FOR SHARE
   `
   if (threadLock.length === 0) return null
   const thread = await tx.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
     select: { channelId: true } })
   const channelLock = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT "id" FROM "channels"
-    WHERE "id" = ${thread.channelId} AND "organization_id" = ${job.organizationId}
+    WHERE "id" = ${thread.channelId}::uuid
+      AND "organization_id" = ${job.organizationId}::uuid
     FOR SHARE
   `
   if (channelLock.length === 0) return null
@@ -172,7 +173,8 @@ const lockAndReadOriginTeam = async (tx: Prisma.TransactionClient, job: {
   if (channel.projectId) {
     const projectLock = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT "id" FROM "projects"
-      WHERE "id" = ${channel.projectId} AND "organization_id" = ${job.organizationId}
+      WHERE "id" = ${channel.projectId}::uuid
+        AND "organization_id" = ${job.organizationId}::uuid
       FOR SHARE
     `
     if (projectLock.length === 0) return null
