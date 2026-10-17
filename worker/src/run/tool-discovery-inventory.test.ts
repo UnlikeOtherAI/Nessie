@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
+import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
 import { getGlobalAgentBlueprint, listGlobalAgentBlueprints } from '@nessie/team-admin'
 import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-adapter.js'
 import { resolveAgentTools, type AgentKind } from './tool-policy.js'
@@ -42,6 +42,9 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
   assert.deepEqual(admittedButUndiscoverableIds, expectedCompatibilityIds,
     'only legacy browser dispatchers may be retained for internal callers outside model discovery')
   const catalog = createRunToolCatalog({ builtins, executorDescriptors: [], mcpToolset: { entries: [] } as never })
+  const intrinsicIds = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].filter((id) => allowedIds.has(id))
+  assert.deepEqual(catalog.snapshot().activeIds.filter((id) => id !== CAPABILITY_USE_TOOL_ID),
+    intrinsicIds.sort())
   const seen = new Set<string>()
   let cursor: number | null = 0
   const capabilities: string[] = []
@@ -69,9 +72,9 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
     const id = operation.descriptor.toolName
     const answer = catalog.execute({ action: 'load', operationIds: [id] })
     assert.equal(answer.success, true, `${id}: ${answer.output}`)
-    // The capability-worker door is always active beside the gateway; it is not a load.
-    assert.deepEqual(catalog.snapshot().activeIds
-      .filter((active) => active === id || active !== CAPABILITY_USE_TOOL_ID), [id])
+    // The capability-worker door and intrinsic scheduling tools remain active beside every loaded operation.
+    assert.deepEqual(catalog.snapshot().activeIds.filter((active) => active !== CAPABILITY_USE_TOOL_ID),
+      [...new Set([...intrinsicIds, id])].sort())
     assert.deepEqual(catalog.snapshot().descriptors.find((item) => item.toolName === id), operation.descriptor)
     assert.equal(catalog.execute({ action: 'release', operationIds: [id] }).success, true)
   }
