@@ -392,6 +392,12 @@ const run = async () => {
         await search(picker).fill('Casey')
         await picker.getByRole('option', { name: /Casey Morgan.*Person/ }).waitFor()
         await capture(legacyPage.page, '40-legacy-deepcrm-person-mobile')
+        await picker.getByRole('option', { name: /Casey Morgan.*Person/ }).click()
+        await picker.waitFor({ state: 'hidden' })
+        assert.equal(legacy.writes.length, 1)
+        assert.deepEqual(legacy.writes[0].body.target, {
+          kind: 'person', provider: 'deepcrm', objectId: 'obj-person', recordId: 'record-1',
+        }, 'A legacy DeepCRM object key must resolve to its catalog ID before linking')
       } finally { await legacyPage.context.close() }
 
       const several = createFixture()
