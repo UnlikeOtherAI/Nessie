@@ -11,8 +11,10 @@ import {
 import { isGroupDm } from './channel-records.js'
 import {
   isProjectAccessibleToUser,
-  projectOwningTeamId,
   type ProjectAccessReader,
+} from './project-access.js'
+import {
+  projectOwningTeamId,
   type ProjectViewer,
 } from './project-structure.js'
 
