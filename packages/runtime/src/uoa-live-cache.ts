@@ -39,6 +39,21 @@ export type LiveOrganizationCacheOptions<V> = {
 export type LiveOrganizationCache<V> = {
   read(key: string, externalOrgId: string, load: () => Promise<V>): Promise<V>
   invalidateOrganization(externalOrgId: string): void
+  invalidateAll(): void
+}
+
+type CacheInvalidator = Pick<LiveOrganizationCache<unknown>, 'invalidateOrganization' | 'invalidateAll'>
+const cacheRegistry = new Set<WeakRef<CacheInvalidator>>()
+const cacheFinalizer = new FinalizationRegistry<WeakRef<CacheInvalidator>>(entry => cacheRegistry.delete(entry))
+
+/** Revocation drops display reuse only. Every subsequent read must ask UOA. */
+export const invalidateUoaLiveCaches = (externalOrgId?: string): void => {
+  for (const entry of cacheRegistry) {
+    const cache = entry.deref()
+    if (!cache) { cacheRegistry.delete(entry); continue }
+    if (externalOrgId) cache.invalidateOrganization(externalOrgId)
+    else cache.invalidateAll()
+  }
 }
 
 type CacheEntry<V> = {
@@ -57,13 +72,14 @@ type InFlightEntry<V> = {
 /** The asker's scope: organisation, subject, active team and credential epoch, plus any narrowing. */
 export const liveCacheKey = (
   externalOrgId: string,
-  identity: Pick<UoaSessionIdentity, 'subject' | 'teamId' | 'tokenVersion'>,
+  identity: Pick<UoaSessionIdentity, 'subject' | 'teamId' | 'tokenVersion' | 'assuranceCredentialId'>,
   ...narrowing: string[]
 ): string => [
   externalOrgId,
   identity.subject,
   identity.teamId,
   identity.tokenVersion,
+  identity.assuranceCredentialId,
   ...narrowing,
 ].join('\u0000')
 
@@ -102,7 +118,7 @@ export const createLiveOrganizationCache = <V>(
     }
   }
 
-  return {
+  const instance: LiveOrganizationCache<V> = {
     async read(key, externalOrgId, load) {
       const cached = cache.get(key)
       if (cached && cached.expiresAt > now()) {
@@ -137,6 +153,12 @@ export const createLiveOrganizationCache = <V>(
       return options.copy(await entry.promise)
     },
 
+    invalidateAll() {
+      cache.clear()
+      cachedWeight = 0
+      for (const entry of inFlight.values()) entry.invalidated = true
+      inFlight.clear()
+    },
     invalidateOrganization(externalOrgId) {
       for (const [key, entry] of cache) {
         if (entry.externalOrgId === externalOrgId) deleteCached(key)
@@ -148,4 +170,8 @@ export const createLiveOrganizationCache = <V>(
       }
     },
   }
+  const reference = new WeakRef<CacheInvalidator>(instance)
+  cacheRegistry.add(reference)
+  cacheFinalizer.register(instance, reference)
+  return instance
 }

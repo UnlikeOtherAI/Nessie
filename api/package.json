@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/organization-sso.test.ts test/uoa-billing-auth.test.ts test/uoa-session-refresh.test.ts test/uoa-session-refresh-errors.test.ts test/at-rest-secret-rotation.test.ts",
     "test:auth-provider-authority": "node --test --test-concurrency=1 --import tsx test/team-context.test.ts test/team-context-principal.test.ts test/team-context-roles.test.ts test/team-context-postgres-race.test.ts",
     "test:selected-team-admission": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/uoa-membership-authentication-postgres.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-request-authorization.test.ts test/uoa-directory-refresh.test.ts test/agent-conversations-postgres.test.ts",
