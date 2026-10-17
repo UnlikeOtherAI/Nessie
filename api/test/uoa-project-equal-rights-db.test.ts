@@ -87,7 +87,7 @@ const seed = async (uoaRoster?: UoaRosterDeps) => {
     await prisma.$disconnect()
   }
   return { anchorProjectId, app, cleanup, externalOrgId, memberId, organizationId, ownerId,
-    prisma, targetId, teamId }
+    externalTeamId, prisma, targetId, teamId }
 }
 
 const call = (app: Awaited<ReturnType<typeof seed>>['app'], userId: string,
@@ -117,6 +117,7 @@ dbTest('bound project member profiles use the current team roster and preserve k
   process.env.UOA_JWKS_URL = 'https://nessie.example.test/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'https://app.example.test/auth/uoa/callback'
   let authority: 'available' | 'refused' | 'unavailable' = 'available'
+  const requestedPaths: string[] = []
   const uoaRoster: UoaRosterDeps = {
     uoaConfigured: true,
     resolveHost: async () => ['8.8.8.8'],
@@ -124,7 +125,7 @@ dbTest('bound project member profiles use the current team roster and preserve k
       if (authority === 'unavailable') throw new Error('UOA is offline')
       if (authority === 'refused') return Response.json({ code: 'ACCESS_DENIED' }, { status: 403 })
       const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
-      assert.match(url.pathname, /\/teams\/uoa-team-[^/]+\/members$/)
+      requestedPaths.push(url.pathname)
       return Response.json({ data: [{
         subject: `subject-${memberId}`,
         status: 'ACTIVE',
@@ -146,6 +147,9 @@ dbTest('bound project member profiles use the current team roster and preserve k
 
     const response = await call(app, memberId, 'GET', `/api/projects/${project.id}/members`)
     assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(requestedPaths, [
+      `/org/organisations/${context.externalOrgId}/teams/${context.externalTeamId}/members`,
+    ])
     assert.deepEqual(response.json().data, [{
       userId: memberId,
       displayName: 'Current UOA name',

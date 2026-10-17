@@ -193,7 +193,7 @@ dbTest('a named version carries the xlsx, the engine bytes and the text projecti
 
     // The head now points at the version, and nothing is pending.
     const head = await seed.prisma.spreadsheetHead.findUniqueOrThrow({ where: { pageId: page.id } })
-    assert.equal(head.snapshotVersionId, snapshot.versionId)
+    assert.equal(head.snapshotVersionId, saved.versionId)
     assert.equal(Number(head.snapshotSeq), 1)
     assert.equal(head.batchesSinceSnapshot, 0)
 

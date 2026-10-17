@@ -27,6 +27,7 @@ const orgAdminUserId = `00000000-0000-4000-8000-${suite}00000012`
 const strangerUserId = `00000000-0000-4000-8000-${suite}00000013`
 
 const userIds = [teamMemberUserId, projectMemberUserId, orgAdminUserId, strangerUserId]
+const localEntitlementDeps = { uoaConfigured: false } as const
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -88,6 +89,7 @@ const create = (prisma: PrismaClient, userId: string, label: string) =>
     label,
     organizationId: orgId,
     selectedTeamId: teamId,
+    entitlementDeps: localEntitlementDeps,
     projectId,
     teamId,
     userId,
@@ -136,6 +138,7 @@ dbTest('a shared channel lands in the selected team’s channel root', async () 
         label: 'shared-by-stranger',
         organizationId: orgId,
         selectedTeamId: teamId,
+        entitlementDeps: localEntitlementDeps,
         scope: 'standalone',
         userId: strangerUserId,
         visibility: 'public',
@@ -146,6 +149,7 @@ dbTest('a shared channel lands in the selected team’s channel root', async () 
       label: 'shared-by-team-member',
       organizationId: orgId,
       selectedTeamId: teamId,
+      entitlementDeps: localEntitlementDeps,
       scope: 'standalone',
       userId: teamMemberUserId,
       visibility: 'public',
@@ -160,6 +164,7 @@ dbTest('a shared channel lands in the selected team’s channel root', async () 
       label: 'shared-nowhere',
       organizationId: orgId,
       selectedTeamId: '00000000-0000-0000-0000-000000000000',
+      entitlementDeps: localEntitlementDeps,
       scope: 'standalone',
       userId: teamMemberUserId,
       visibility: 'public',
