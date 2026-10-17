@@ -12,6 +12,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
 import { CustomerProviderError } from '../services/comms/customer-provider.js'
 import {
   connectSync,
@@ -57,13 +58,19 @@ const sendSyncFailure = (reply: FastifyReply, error: unknown) => {
   }
   if (error instanceof CustomerProviderError)
     return sendApiError(reply, 502, `CRM_${error.code}`, 'CRM access could not be confirmed.')
-  return sendApiError(reply, 502, 'PROVIDER_INVALID_RESPONSE', 'CRM returned an unusable response.')
+  if (sendUoaAuthorityError(reply, error)) return reply
+  throw error
 }
+
+export type HubSpotSyncRouteDeps = Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'requireActorContext' | 'sharedModelClient'>
+  & Parameters<typeof requireMailMutationRequest>[2]
+  & Parameters<typeof deepCrmConnectionFor>[0]
 
 /** User-only setup and execution. The worker and paired-agent tools cannot enter here. */
 export const registerHubSpotSyncRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: HubSpotSyncRouteDeps,
   overrides: Partial<SyncDependencies> = {},
 ): void => {
   const service: SyncDependencies = {
