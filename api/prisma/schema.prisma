@@ -1332,28 +1332,15 @@ model User {
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  email                                 String                                 @unique
-  // Stable UnlikeOtherAI subject (`sub`) — THE principal key for UOA SSO
-  // resolution. Nullable: local/password accounts and generic OIDC principals
-  // never carry one, and a UOA row whose backfill was ambiguous stays NULL
-  // until the next login adopts it (or fails closed on a conflict). Email
-  // remains unique but is no longer an identity join key on the UOA path.
+  email                                 String?                                @unique
+  // Stable UOA principal reference. UOA-owned profile fields are inapplicable
+  // when this is set; the reviewed cutover clears historical mirrors after all
+  // readers use the live directory. Local and generic-provider profiles remain local.
   uoaSub                                String?                                @unique @map("uoa_sub")
-  // NON-AUTHORITATIVE MIRROR of the identity provider's profile. UOA owns the
-  // profile of every SSO principal; these columns exist only so a name and a
-  // picture can be rendered without a round trip per row, and they are re-synced
-  // from the provider's verified claims at login, team switch, and session
-  // refresh (`api/src/services/uoa-profile-mirror.ts`). Nothing manufactures a
-  // value: a row the provider has not named carries its email address until it
-  // does. Dropping the columns for UOA deployments is Phase 3's later step (see
-  // docs/plans/2026-08-14-uoa-sso-gap-analysis.md).
-  displayName                           String                                 @map("display_name")
+  displayName                           String?                                @map("display_name")
   passwordHash                          String?                                @map("password_hash")
-  // Provider-supplied avatar (e.g. the Google OIDC `picture` claim) — part of the
-  // same mirror. `avatarAttachmentId` is a locally uploaded picture, reachable
-  // only in deployments with no UOA (a UOA session's `PATCH /api/auth/me/avatar`
-  // is refused and its picture lives in UOA). Client precedence: UOA relay >
-  // local attachment > this > initials.
+  // Local/generic-provider profile fields only. UOA principals resolve display
+  // data through the live identity boundary, including uploaded-avatar custody.
   avatarUrl                             String?                                @map("avatar_url")
   avatarAttachmentId                    String?                                @map("avatar_attachment_id") @db.Uuid
   pronouns                              String?
@@ -1728,11 +1715,9 @@ model Organization {
   commsMetaConnectSessions CommsMetaConnectSession[]
   commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
-  // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
-  // the team directory carries it, placeholder
-  // `Organisation ${externalOrgId.slice(0, 8)}` at first provisioning.
-  name                                  String
+  // Local organization label only; null for UOA-owned organization references
+  // after the reviewed no-mirror cutover. Never an upstream display fallback.
+  name                                  String?
   // Stable UnlikeOtherAI organisation id this Organization mirrors 1:1.
   // Null = a local-mode organization (bootstrap / no-SSO installs, and the
   // generic-OIDC shared organization).
@@ -2092,7 +2077,8 @@ model OrganizationMember {
   id                          String                       @id @default(uuid()) @db.Uuid
   organizationId              String                       @map("organization_id") @db.Uuid
   userId                      String                       @map("user_id") @db.Uuid
-  role                        MemberRole                   @default(member)
+  // Null on UOA references: this row retains product tenancy FKs, never membership authority.
+  role                        MemberRole?                  @default(member)
   // When set, the membership is deactivated: the user is denied access to this
   // organisation (enforced in authenticateRequest) but the row + audit history
   // are kept so an owner can reactivate. Reversible — no hard delete.
@@ -2998,7 +2984,7 @@ model Team {
   commsTranslationPolicy CommsTranslationPolicy?
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
+  name                     String?
   projectId                String                    @map("project_id") @db.Uuid
   systemManaged            Boolean                   @default(false) @map("system_managed")
   callProvider             String                    @default("google_meet") @map("call_provider")
@@ -3077,7 +3063,8 @@ model TeamMember {
   id        String     @id @default(uuid()) @db.Uuid
   teamId    String     @map("team_id") @db.Uuid
   userId    String     @map("user_id") @db.Uuid
-  role      MemberRole @default(member)
+  // Null on UOA references; exact membership comes from UOA.
+  role      MemberRole? @default(member)
   createdAt DateTime   @default(now()) @map("created_at")
   team      Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
