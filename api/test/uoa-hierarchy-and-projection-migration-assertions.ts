@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 import pg from 'pg'
 import { verifyProjectionWriteGuards } from './uoa-projection-write-guard-assertions.js'
 import {
-  insertLegacyBoundSystemHome,
+  type LegacySystemHome,
   insertMalformedTeamFixtures,
   verifyBoundSystemTeamWrites,
 } from './uoa-system-team-migration-assertions.js'
@@ -55,6 +55,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   successClient: pg.Client
   successSchema: string
   suffix: string
+  systemHome: LegacySystemHome
   bound: PrincipalFixture
   local: PrincipalFixture
   settingOwnerId: string
@@ -66,6 +67,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
     successClient,
     successSchema,
     suffix,
+    systemHome,
     bound,
     local,
     settingOwnerId,
@@ -78,10 +80,6 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   // full baseline schema. The UOA anchor project is created by the historical
   // team materializer; a second project in that same team is a genuine product
   // project and must retain its own name.
-  const systemHome = await insertLegacyBoundSystemHome(successClient, {
-    organizationId: bound.organizationId,
-    suffix,
-  })
   const boundProjectId = systemHome.anchorProjectId
   const boundTeamId = systemHome.ownerTeamId
   const productProjectId = randomUUID()

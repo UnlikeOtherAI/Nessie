@@ -138,7 +138,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     subject: null,
     suffix: `local-${suffix}`,
   })
-  await insertLegacyBoundSystemHome(successClient, {
+  const systemHome = await insertLegacyBoundSystemHome(successClient, {
     organizationId: bound.organizationId,
     suffix,
   })
@@ -302,6 +302,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     successClient,
     successSchema,
     suffix,
+    systemHome,
     bound,
     local,
     settingOwnerId,
