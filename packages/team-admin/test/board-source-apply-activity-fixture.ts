@@ -91,7 +91,7 @@ export const seed = async (prisma: PrismaClient): Promise<Seed> => {
       position: 0,
     },
   })
-  export const connection = await prisma.boardSourceConnection.create({
+  const connection = await prisma.boardSourceConnection.create({
     data: {
       organizationId: organization.id,
       ownerUserId: user.id,
