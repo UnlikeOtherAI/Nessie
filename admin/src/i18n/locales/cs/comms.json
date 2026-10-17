@@ -22,7 +22,8 @@
     "crmRecords": "Záznamy",
     "businessesAll": "Všechny",
     "lists": "Seznamy",
-    "signupForms": "Přihlašovací formuláře"
+    "signupForms": "Přihlašovací formuláře",
+    "contactForms": "Contact forms"
   },
   "accounts": {
     "title": "Kanály",
@@ -167,7 +168,8 @@
     "choosePerson": "Vyberte osobu",
     "websites": {
       "title": "Weby",
-      "seen": "Přihlašovací formulář · naposledy {{when}}"
+      "seen": "Přihlašovací formulář · naposledy {{when}}",
+      "seenContact": "Contact form · seen {{when}}"
     }
   },
   "sync": {

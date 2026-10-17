@@ -22,7 +22,8 @@
     "crmRecords": "Schede",
     "businessesAll": "Tutte",
     "lists": "Elenchi",
-    "signupForms": "Moduli di iscrizione"
+    "signupForms": "Moduli di iscrizione",
+    "contactForms": "Contact forms"
   },
   "accounts": {
     "title": "Canali",
@@ -167,7 +168,8 @@
     "choosePerson": "Scegli una persona",
     "websites": {
       "title": "Siti web",
-      "seen": "Modulo di iscrizione · visto {{when}}"
+      "seen": "Modulo di iscrizione · visto {{when}}",
+      "seenContact": "Contact form · seen {{when}}"
     }
   },
   "sync": {
