@@ -148,8 +148,8 @@ that an initial primary-list registration covers all 34 traced adapters.
 
 ## Thread-local gap versus the rich inbox
 
-The currently demonstrated defect is a global-only user-SSE gap. Its actual
-three-read RED is retained; the distinct rich page RED is still queued. Do not
+The demonstrated defect is a global-only user-SSE gap. Its actual three-read and
+distinct rich-page REDs are retained beside their corrected rendered GREENs. Do not
 generalize either into an extra full inbox read on every thread-stream gap.
 
 Current source separates the paths:
@@ -186,4 +186,8 @@ reads, no extra inbox/summary GET and a subsequent global frame proving that
 stream remains live. Delivered disclosure and delete events each clear the
 covered rich page through the existing reset, add no covered GET, and start
 one held owning read on reveal; only a fresh empty response completes it.
-This test is unexecuted source, separate from the unchanged queued rich-gap RED.
+The separate fresh local UI gate passed at `41743ee5f8` with zero failures,
+skips or cancellations and nine normal prerequisite cache hits. The unchanged
+rich-gap test separately produced its actual RED at `d68381af1c` and GREEN at
+`41743ee5f8`. These controlled rendered results do not substitute for physical
+browser frames, real API/SQL authority or qualified performance evidence.

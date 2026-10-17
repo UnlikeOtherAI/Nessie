@@ -103,16 +103,16 @@ controls. No new cache, provider, polling cadence or product UI is introduced.
 The fixture intercepts HTTP responses around the real hooks and SSE parser.
 Its `returned` receipts mean the controlled fetch returned a Response, not a
 real network completion or SQL measurement. The root-owned
-`test:ui:global-gap-performance` gate supplied the RED above. The bounded repair,
-identical GREEN, existing unit/rendered gates and actual desktop/phone headless
-held/refusal frames remain pending. The prepared correction now reuses the
+`test:ui:global-gap-performance` gate supplied the RED above. The bounded repair
+and identical GREEN are recorded below; actual desktop/phone headless
+held/refusal frames remain pending. The correction reuses the
 existing thread-gap mark-only owner before the single global invalidation.
 Concrete history, root and replies receive the same existing exact-query
 withhold receipt; undefined resource placeholders and body-free summaries do
 not. Thread-local gaps reuse that classifier while retaining their original
 thinking/document refresh and scoped invalidation. No new read, cache, provider,
-permission state or timer is added. Its unit/source lint is clean; no runtime
-GREEN or rich-activity protection is claimed from this preparation.
+permission state or timer is added. The separate rich-activity RED and corrected
+projection are recorded below rather than inferred from the three-read result.
 UI stays out of CI, and elapsed time during other host activity is descriptive.
 
 The distinct `admin/test/global-gap-thread-activity-ui.test.tsx` control produced
@@ -140,8 +140,26 @@ wrapper projects only that exact receipt, so another dormant page cannot keep a
 fresh current page blank. The global mark-only owner includes cached activity
 filter/cursor variants but excludes the compact summary. Thread-local gaps keep
 their scoped owners; no extra inbox GET is added. Common pagination/cancellation
-and footer metadata remain unchanged. Source lint passes; identical GREEN,
-lifecycle controls, owner types and actual browser frames remain pending.
+and footer metadata remain unchanged.
+
+At `41743ee5f8`, the unchanged three-read and activity-gap tests each passed
+their separate fresh local UI gate, with zero skips/cancellations and all nine
+normal prerequisite builds cached. Held body flags were false; the original
+query-specific 403/404, successful current-page/dormant-page and fresh-empty
+controls all passed. The separate lifecycle control also passed: a local thread
+gap refreshed history/thinking/documents once and added zero inbox/summary GETs;
+the healthy global stream continued dispatching. Delivered disclosure/delete
+events each cleared covered inline bodies through the existing reset, added no
+covered inbox GET and started one held owning read on reveal. No broader
+thread-gap activity refetch was needed.
+
+Raw receipts/logs are `test-ui-global-gap-performance-41743ee5f8-green-attempt1`,
+`test-ui-global-gap-activity-performance-41743ee5f8-green-attempt1` and
+`test-ui-activity-event-coverage-performance-41743ee5f8-green-attempt1`, each
+`.json`/`.log`, on both hosts. These are real rendered hooks/SSE parsing with
+controlled HTTP, not real API/UOA/SQL proof or physical browser scroll/screenshot
+acceptance. Owner types, the wider existing gates and actual browser frames
+remain pending for this new correction.
 
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
@@ -257,8 +275,12 @@ UOA HTTP proofs passed, including selected-team 403 retirement. The full
 35-by-240 reference remains unchanged; per-phase totals have different request
 denominators and are not a per-request performance conclusion. The independent
 [Threads verification guide](thread-activity-performance.md#current-main-execution-and-timeout-diagnosis)
-records the exact phases and the paired SQL/plan evaluator. This failure is
-still open, not superseded by the realtime gate.
+records the exact phases and the paired SQL/plan evaluator. Its later admitted
+three-case ownership repair passed the actual normal gate at `938df74f4a`:
+API 24/24 and runtime 21/21, zero failures/cancellations/skips, 38/38 tasks with
+36 cached. All three full-scale independent cases completed with cleanup within
+their unchanged 180-second deadlines. This does not erase the combined failure
+or convert the descriptive SQL diagnosis into accepted latency evidence.
 
 At the same immutable revision, the final selected-team gate passed 67/67 with
 zero failures/cancellations/skips and 35 normal prerequisite cache hits.
