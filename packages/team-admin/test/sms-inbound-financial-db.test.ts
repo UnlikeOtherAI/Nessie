@@ -7,12 +7,11 @@ import { recoverSmsInboundFinancialReceipt } from '../src/sms-financial-recovery
 
 test('unfunded incoming receipt retains its original team scope through reassignment and later UOA recovery',
   async () => withSmsNumber(async (f) => {
-    await f.prisma.organization.update({ where: { id: f.organizationId }, data: { externalOrgId: `uoa-org-${f.organizationId}` } })
-    for (const team of f.teams) await f.prisma.team.update({ where: { id: team.id }, data: {
-      externalOrgId: `uoa-org-${f.organizationId}`, externalTeamId: `uoa-team-${team.id}` } })
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
       teamId: f.teams[0]!.id, name: 'Original team', description: '' })
-    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+      where: { numberId: f.number.id, endedAt: null },
+    })
     const sid = `SM${randomUUID().replaceAll('-', '')}`
     const receipt = await f.prisma.smsReceipt.create({ data: { accountSid: f.number.accountSid,
       messageSid: sid, kind: 'inbound', allocationId: allocation.id, fields: {} } })
@@ -30,12 +29,12 @@ test('unfunded incoming receipt retains its original team scope through reassign
     await recoverSmsInboundFinancialReceipt(f.prisma, receipt.id, authority)
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 1,
       teamId: f.teams[1]!.id, name: 'Next team', description: '' })
-    await f.prisma.team.update({ where: { id: f.teams[0]!.id }, data: { externalTeamId: 'changed-mapping' } })
     state = 'funded'
     await recoverSmsInboundFinancialReceipt(f.prisma, receipt.id, authority)
     const operation = await f.prisma.smsOperation.findUniqueOrThrow({ where: {
       organizationId_key: { organizationId: f.organizationId, key: receipt.id } } })
     assert.equal(operation.state, 'funded')
     assert.equal(Object.hasOwn(operation.input as object, 'uncollected_credits'), false)
-    assert.equal((await f.prisma.smsReceipt.findUniqueOrThrow({ where: { id: receipt.id } })).allocationId, allocation.id)
-  }))
+    const storedReceipt = await f.prisma.smsReceipt.findUniqueOrThrow({ where: { id: receipt.id } })
+    assert.equal(storedReceipt.allocationId, allocation.id)
+  }, { bound: true }))

@@ -94,7 +94,7 @@ const update = (
 
 const create = ({ prisma, s }: Ctx, extra: Partial<Parameters<typeof createProjectTask>[1]>) =>
   createProjectTask(prisma, {
-    actorContext: { actor: { actorId: s.memberId, actorType: 'user' } } as never,
+    actorContext: s.memberContext,
     organizationId: s.organizationId,
     createdByUserId: s.memberId,
     projectId: s.projectId,
