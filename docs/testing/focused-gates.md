@@ -14,6 +14,12 @@ browser suites these entries name are catalogued in
 
 ## API architecture
 
+The public landing's cookie-backed team list, including the live selected-team
+admission before a cached UOA directory can be shown, uses
+`test:landing-teams` on `@nessie/api` through Turbo. The route test injects the
+canonical live-team reader at its boundary; anonymous and local-cookie cases
+remain independent of UOA.
+
 Accounts, mailbox automation, executor grant routes and operational health use
 `test:dependency-contracts` on `@nessie/api` through Turbo with an exclusive
 migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported.
@@ -60,7 +66,10 @@ Channel creation and agent placement, project-directory profile projection,
 subject-scoped UOA organization/team labels, and user task-field validation use `test:live-team-people` on team-admin and
 `test:api-transport-contracts` on API through Turbo with a migrated
 `DATABASE_URL`. The package gate covers exact-team local and UOA roster use;
-the API gate covers selected-team channel creation and refusal.
+the API gate covers selected-team channel creation and refusal. The API
+`test:selected-team-admission` gate also verifies that a UOA team first
+materialized during a switch provisions the person's system-agent homes without
+copying their profile into the local user row.
 
 Platform super-admin CLI target parsing and profile-free output use
 `test:super-admin-contract` on `@nessie/cli` through Turbo; run the CLI typecheck

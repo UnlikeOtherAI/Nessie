@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { LandingTeam } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import {
@@ -22,6 +23,8 @@ export type LandingTeamsDeps = {
     externalTeamId: string,
   ) => Promise<{ teamSlug: string; orgSlug: string } | null>
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+  /** Injected only by tests; production uses the canonical live-team reader. */
+  readTeamPeople?: typeof listLiveTeamPeopleWithNames
   now?: Date
 }
 
@@ -149,7 +152,12 @@ export const readLandingTeams = async (
   for (const rawToken of rawTokens) {
     const record = await readLiveRefreshSession(prisma, rawToken, now)
     if (!record) continue
-    const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps)
+    const scope = await loadSignedInScope(
+      prisma,
+      record,
+      deps.uoaDirectoryRefreshDeps,
+      deps.readTeamPeople ?? listLiveTeamPeopleWithNames,
+    )
     if (!scope) continue
     const found = scope.kind === 'uoa' ? uoaCandidates(scope) : localCandidates(scope)
     for (const candidate of found) {

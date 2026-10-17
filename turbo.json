@@ -8,6 +8,9 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/api#test:landing-teams": {
+      "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
+    },
     "test:jwt-admission-fixtures": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]

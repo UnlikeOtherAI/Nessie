@@ -31,12 +31,13 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const uoaSub = `uoa-sub-${suffix}`
+  const email = `switcher-${suffix}@example.test`
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `ws-${suffix}`
   const user = await prisma.user.create({
     data: {
-      displayName: 'Switcher',
-      email: `switcher-${suffix}@example.test`,
+      displayName: null,
+      email: null,
       uoaSub,
     },
   })
@@ -46,7 +47,7 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     await materializeUoaTeam(prisma, {
       identity: {
         displayName: 'Switcher',
-        email: user.email,
+        email,
         externalSubject: uoaSub,
         team: {
           activeOrgId: externalOrgId,
@@ -65,6 +66,19 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
       select: { id: true },
     })
     assert.deepEqual(bootstrapErrors, [])
+    assert.deepEqual(
+      await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: { displayName: true, email: true },
+      }),
+      { displayName: null, email: null },
+      'materializing a team does not copy the provider profile into User',
+    )
+    assert.equal(
+      await prisma.organizationMember.count({ where: { organizationId: organization.id, userId: user.id } }),
+      0,
+      'team materialization does not create a copied organization membership',
+    )
 
     // The organisation the switch landed in already holds the Personal
     // Assistant and every registered global agent — the same list the Agents
@@ -109,7 +123,7 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     await materializeUoaTeam(prisma, {
       identity: {
         displayName: 'Switcher',
-        email: user.email,
+        email,
         externalSubject: uoaSub,
         team: {
           activeOrgId: externalOrgId,
