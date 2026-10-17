@@ -55,6 +55,7 @@ register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url
 
 const { default: Fastify } = await import('fastify')
 const { registerAuthCoreRoutes } = await import('../src/routes/auth-core.js')
+const { createActorContextFromClaims } = await import('../src/services/auth.js')
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -94,6 +95,7 @@ const claimsFor = (providerType: 'local-bootstrap' | 'uoa') => ({
 const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
   const updates: Array<Record<string, unknown>> = []
   const claims = claimsFor(providerType)
+  const actorContext = createActorContextFromClaims(claims)
   const prisma = {
     organizationMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
@@ -112,13 +114,12 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
     app,
     {
       authenticateRequest: async () => ({
-        actorContext: {
-          actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
-          tenant: { organizationId, projectId, teamId },
-          actionContext: { requestId: 'req-avatar-gate' },
-        },
+        actorContext,
+        authority: 'selected-team',
         claims,
-        me: { user: { preferences: {} } },
+        me: null,
+        selectedTeamAdmitted: true,
+        user: userRow,
       }),
       config: { auth: { autoRedirectToSso: false, providers: [] }, automaticMembership: { enabled: false }, mode: 'hosted' },
       getAuthorizationToken: () => 'token',

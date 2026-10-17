@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
 import { registerAuthRoutes } from '../src/routes/auth.js'
+import { createActorContextFromClaims } from '../src/services/auth.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -49,16 +50,27 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
     prisma,
     config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
     authenticateRequest: async () => ({
-      me: { user: { preferences: state.stored } },
+      actorContext: createActorContextFromClaims(claims),
+      authority: 'selected-team',
       claims,
+      me: null,
+      selectedTeamAdmitted: true,
+      user: {
+        id: userId,
+        email: 'owner@example.com',
+        displayName: 'Owner',
+        preferences: state.stored,
+        superAdmin: false,
+      },
     }),
   } as unknown as Parameters<typeof registerAuthRoutes>[1])
 
   return { app, state }
 }
 
-test('PATCH /api/auth/me/preferences merges the push slice without dropping appearance keys', async () => {
+test('PATCH /api/auth/me/preferences merges the push slice without dropping appearance keys', async (t) => {
   const { app, state } = makeApp({ theme: 'nebula', fontScale: 'medium' })
+  t.after(async () => { await app.close() })
 
   const response = await app.inject({
     method: 'PATCH',
@@ -77,11 +89,11 @@ test('PATCH /api/auth/me/preferences merges the push slice without dropping appe
     pushQuietHours: { start: '22:00', end: '07:00', timezone: 'Europe/London' },
   })
   assert.deepEqual(response.json().data.user.preferences, state.stored)
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences keeps the Clients attention switch off across an unrelated save', async () => {
+test('PATCH /api/auth/me/preferences keeps the Clients attention switch off across an unrelated save', async (t) => {
   const { app, state } = makeApp({ theme: 'nebula' })
+  t.after(async () => { await app.close() })
 
   const off = await app.inject({
     method: 'PATCH',
@@ -101,15 +113,15 @@ test('PATCH /api/auth/me/preferences keeps the Clients attention switch off acro
   })
   assert.equal(unrelated.statusCode, 200)
   assert.deepEqual(state.stored, { theme: 'forest', pushClientsAttention: false })
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences clears a key when sent as null', async () => {
+test('PATCH /api/auth/me/preferences clears a key when sent as null', async (t) => {
   const { app, state } = makeApp({
     theme: 'forest',
     pushEnabled: true,
     pushQuietHours: { start: '22:00', end: '07:00', timezone: 'Europe/London' },
   })
+  t.after(async () => { await app.close() })
 
   const response = await app.inject({
     method: 'PATCH',
@@ -119,11 +131,11 @@ test('PATCH /api/auth/me/preferences clears a key when sent as null', async () =
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(state.stored, { theme: 'forest', pushEnabled: true })
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving push', async () => {
+test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving push', async (t) => {
   const { app, state } = makeApp({ pushEnabled: false, theme: 'ocean' })
+  t.after(async () => { await app.close() })
 
   const response = await app.inject({
     method: 'PATCH',
@@ -133,11 +145,11 @@ test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving p
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(state.stored, { pushEnabled: false, theme: 'ocean', fontScale: 'large' })
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences stores focus mode without replacing other preferences', async () => {
+test('PATCH /api/auth/me/preferences stores focus mode without replacing other preferences', async (t) => {
   const { app, state } = makeApp({ pushEnabled: true, theme: 'graphite' })
+  t.after(async () => { await app.close() })
 
   const response = await app.inject({
     method: 'PATCH',
@@ -151,11 +163,11 @@ test('PATCH /api/auth/me/preferences stores focus mode without replacing other p
     pushEnabled: true,
     theme: 'graphite',
   })
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences stores the navigation style beside the other preferences', async () => {
+test('PATCH /api/auth/me/preferences stores the navigation style beside the other preferences', async (t) => {
   const { app, state } = makeApp({ theme: 'nessie', fontScale: 'large' })
+  t.after(async () => { await app.close() })
 
   const response = await app.inject({
     method: 'PATCH',
@@ -166,11 +178,11 @@ test('PATCH /api/auth/me/preferences stores the navigation style beside the othe
   assert.equal(response.statusCode, 200)
   assert.deepEqual(state.stored, { theme: 'nessie', fontScale: 'large', navigationStyle: 'tree' })
   assert.equal(response.json().data.user.preferences.navigationStyle, 'tree')
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences stores the agent setup mode beside the other preferences', async () => {
+test('PATCH /api/auth/me/preferences stores the agent setup mode beside the other preferences', async (t) => {
   const { app, state } = makeApp({ theme: 'forest', navigationStyle: 'tree', pushEnabled: false })
+  t.after(async () => { await app.close() })
 
   const advanced = await app.inject({
     method: 'PATCH',
@@ -197,11 +209,11 @@ test('PATCH /api/auth/me/preferences stores the agent setup mode beside the othe
   })
   assert.equal(unknown.statusCode, 400)
   assert.equal((state.stored as { agentSetupMode?: string }).agentSetupMode, 'simple')
-  await app.close()
 })
 
-test('PATCH /api/auth/me/preferences refuses a navigation style it does not know', async () => {
+test('PATCH /api/auth/me/preferences refuses a navigation style it does not know', async (t) => {
   const { app, state } = makeApp({ navigationStyle: 'tree' })
+  t.after(async () => { await app.close() })
 
   const response = await app.inject({
     method: 'PATCH',
@@ -211,5 +223,4 @@ test('PATCH /api/auth/me/preferences refuses a navigation style it does not know
 
   assert.equal(response.statusCode, 400)
   assert.deepEqual(state.stored, { navigationStyle: 'tree' })
-  await app.close()
 })
