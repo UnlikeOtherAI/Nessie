@@ -12,7 +12,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
 import { useAutosave } from '../../hooks/useAutosave'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useConsumedIntent } from '../../navigation/intent'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {

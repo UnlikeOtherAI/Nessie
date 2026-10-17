@@ -881,3 +881,9 @@ Apps and the [Agent Store](agent-store.md) share
 `admin/src/components/shared/catalogue/` for shelves, grids and their search
 and category controls. Their card class constants preserve the Apps markup
 without adding wrapper elements. Domain actions remain in their own cards.
+
+Compact `.admin-button` controls keep their 32px fine-pointer density and use
+44px minimum targets under `(pointer: coarse)`. The coarse-pointer selector
+matches the compact modifier's specificity so it also covers shared billing
+and download actions; the local billing-cycle browser journey checks these
+targets at phone width.

@@ -1,6 +1,6 @@
 import type { CustomerImportProvider } from './comms-customer-import-provider.js'
 import type {
-  CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleSummary,
+  CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleStages, CommsLifecycleSummary,
 } from '@nessie/schemas'
 
 /**
@@ -67,6 +67,8 @@ export type CustomerProvider = {
   logActivity?(input: CustomerActivityInput): Promise<void>
   /** Attach an untimed note to one record. A CRM without notes leaves it out. */
   addNote?(input: CustomerNoteInput): Promise<void>
+  /** Live visible stage definitions, without reading or counting customer records. */
+  lifecycleStages(): Promise<CommsLifecycleStages>
   /**
    * Customers per lifecycle stage, in the CRM's own stage order and including
    * empty stages. A CRM that cannot count by stage throws `UNAVAILABLE`

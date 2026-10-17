@@ -146,7 +146,8 @@
     "noMatch": "Aucun contact ne correspond. La recherche porte sur les noms des canaux, les adresses et les numéros.",
     "noMatchCrm": "Personne dans votre CRM ne correspond. La recherche porte sur les noms, les e-mails et les numéros de téléphone.",
     "loadFailed": "Impossible de charger les contacts.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "refreshFailed": "Impossible d’actualiser les contacts. La dernière liste chargée est affichée."
   },
   "suggestions": {
     "title": "Suggestions de fusion",

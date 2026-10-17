@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { AlertRow } from '../components/shared/AlertRow'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -21,7 +22,7 @@ import { usePagedList } from '../facades/pagination/usePagedList'
 
 export const AlertsPage = () => {
   const { t } = useTranslation('inbox')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [unreadOnly, setUnreadOnly] = useState(false)
   const summary = useAttentionSummary()
   // Not a raw key: `alertKeys.all` is the factory; 'page' only distinguishes

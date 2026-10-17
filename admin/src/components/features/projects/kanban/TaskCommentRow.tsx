@@ -66,7 +66,9 @@ export const ProviderTile = ({ provider, size = 28 }: { provider: BoardSourcePro
  * A ticket file as the chat renderer's record, so a comment's files reuse the
  * chat's previews and download chips instead of a second renderer.
  */
-export const asAttachmentRecord = (attachment: TaskAttachmentRecord): AttachmentRecord => ({
+export const asAttachmentRecord = (
+  attachment: TaskAttachmentRecord, organizationId: AttachmentRecord['organizationId'],
+): AttachmentRecord => ({
   createdAt: attachment.createdAt,
   filename: attachment.filename,
   hasThumbnail: attachment.hasThumbnail,
@@ -74,7 +76,7 @@ export const asAttachmentRecord = (attachment: TaskAttachmentRecord): Attachment
   id: attachment.id,
   kind: attachment.kind,
   mime: attachment.mime,
-  organizationId: '',
+  organizationId,
   sizeBytes: attachment.sizeBytes,
   uploaderId: attachment.uploaderUserId ?? undefined,
   width: attachment.width ?? undefined,
@@ -99,7 +101,7 @@ const iconButtonClass = [
  */
 export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: TaskCommentRowProps) => {
   const { t, i18n } = useTranslation('projects')
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
   const menu = useContextMenu()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -138,7 +140,8 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
     )
   }
 
-  const files = comment.attachments.filter((attachment) => !attachment.inline).map(asAttachmentRecord)
+  const files = me ? comment.attachments.filter((attachment) => !attachment.inline)
+    .map((attachment) => asAttachmentRecord(attachment, me.context.organizationId)) : []
   const menuItems = [
     ...(comment.viewerCanEdit
       ? [{

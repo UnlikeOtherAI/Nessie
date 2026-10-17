@@ -3,6 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   AgentConversationRecordSchema,
+  AgentConversationSummarySchema,
   AgentIdSchema,
   ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
@@ -16,6 +17,7 @@ import {
 } from '@nessie/schemas'
 import {
   listAgentConversationsForUser,
+  listAgentConversationSummariesForUser,
   loadConversationForUser,
   publishConversationUpdated,
   renameThreadForUser,
@@ -33,6 +35,7 @@ import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { mapMessageRecord } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import type { RouteDeps } from './types.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 
 /**
  * Conversations with an agent.
@@ -61,7 +64,10 @@ export const registerAgentConversationRoutes = (
     messageMemoryCaptureConfig,
   } = deps
 
-  app.get('/api/agents/:agentId/conversations', async (request, reply) => {
+  for (const summary of [false, true]) {
+  app.get(summary ? '/api/agents/:agentId/conversation-summaries' : '/api/agents/:agentId/conversations', {
+    config: { reuseUoaRead: true },
+  }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -75,7 +81,9 @@ export const registerAgentConversationRoutes = (
     const query = parseInput(ListAgentConversationsQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
 
-    const page = await listAgentConversationsForUser(prisma, {
+    const read = summary ? listAgentConversationSummariesForUser : listAgentConversationsForUser
+    const page = await read(prisma, {
+      uoaReadScope: requestUoaReadOf(actorContext),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       agentId,
       channelId: query.channelId,
@@ -94,10 +102,12 @@ export const registerAgentConversationRoutes = (
     }
 
     return createApiResponse(
-      AgentConversationRecordSchema.array().parse(page.data),
+      summary ? AgentConversationSummarySchema.array().parse(page.data)
+        : AgentConversationRecordSchema.array().parse(page.data),
       page.meta,
     )
   })
+  }
 
   app.post('/api/agents/:agentId/conversations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

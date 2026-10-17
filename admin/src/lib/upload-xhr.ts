@@ -1,5 +1,7 @@
+import { z } from 'zod'
+import type { ApiResponseDataSchema } from '@nessie/client-core'
 import { ApiClientError } from '@nessie/client-core'
-import { ApiErrorSchema, type ApiResponse } from '@nessie/schemas'
+import { ApiErrorSchema, createApiResponseSchema } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 
 export type UploadProgress = { loaded: number; total: number; pct: number }
@@ -43,7 +45,8 @@ export type UploadStart<T> = {
   xhr: XMLHttpRequest
 }
 
-export type UploadRequest = {
+export type UploadRequest<T = unknown> = {
+  schema?: ApiResponseDataSchema<T>
   fields?: Record<string, string>
   file: File
   // Called once when the transfer is aborted, before the result rejects.
@@ -61,12 +64,13 @@ export type UploadRequest = {
 // below is the same call for the hosts that only ever wait for the answer.
 export const startFileUpload = <T>({
   fields,
+  schema,
   file,
   onAbort,
   onProgress,
   path,
   token,
-}: UploadRequest): UploadStart<T> => {
+}: UploadRequest<T>): UploadStart<T> => {
   const form = new FormData()
   for (const [key, value] of Object.entries(fields ?? {})) {
     form.append(key, value)
@@ -91,8 +95,10 @@ export const startFileUpload = <T>({
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
-          const payload = JSON.parse(xhr.responseText) as ApiResponse<T>
-          resolve(payload.data)
+          const payload = createApiResponseSchema(z.unknown()).parse(JSON.parse(xhr.responseText))
+          const parsed = schema?.safeParse(payload.data)
+          if (parsed && !parsed.success) throw new Error('Malformed upload response')
+          resolve(parsed?.success ? parsed.data : payload.data as T)
         } catch {
           reject(new Error('Malformed upload response'))
         }
@@ -119,7 +125,8 @@ export const uploadFileWithProgress = <T>(
   token: string | null,
   onProgress?: (progress: UploadProgress) => void,
   fields?: Record<string, string>,
-): Promise<T> => startFileUpload<T>({ fields, file, onProgress, path, token }).result
+  schema?: ApiResponseDataSchema<T>,
+): Promise<T> => startFileUpload<T>({ fields, file, onProgress, path, token, schema }).result
 
 export const formatBytes = (bytes: number): string => {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'

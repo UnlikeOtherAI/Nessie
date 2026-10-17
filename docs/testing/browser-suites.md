@@ -560,6 +560,15 @@ They run locally on request, never in GitHub Actions; the rules are in
   at ports of its own with `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`. The invariants it
   defends are in
   [`docs/standards/spreadsheets.md`](../standards/spreadsheets.md).
+- **Team switcher avatar coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:team-avatar-switcher`. A pure fixture
+  suite over the sidebar-menus organisation with a UnlikeOtherAI sign-in, so it
+  needs the admin server only. UOA's public team URL keeps answering the
+  generated picture a browser cached before an upload; the suite pins that the
+  selected team's trigger and menu row draw the relay's uploaded picture in its
+  place, that a generated relay answer leaves the public picture alone, and that
+  another team's row keeps its public URL. Pictures land in
+  `e2e/screenshots/team-avatar-switcher`.
 - **Organisation address coverage:** run
   `pnpm --filter @nessie/admin test:e2e:tenant-org-address`. A pure fixture
   suite — the real admin on `acme.localhost` over answered HTTP, the

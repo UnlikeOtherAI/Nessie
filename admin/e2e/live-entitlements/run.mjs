@@ -63,16 +63,17 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/live-entitlements/index.html`, { waitUntil: 'domcontentloaded' })
       const visibleProject = page.getByText(project.name, { exact: true })
       const generation = page.getByRole('status', { name: 'Content generation', exact: true })
-      await visibleProject.waitFor()
+
       await page.getByLabel('StrictMode effect passes', { exact: true }).getByText('2', { exact: true }).waitFor()
       await page.getByLabel('Project query', { exact: true }).getByText('refreshing', { exact: true }).waitFor()
-      assert.equal(await visibleProject.isVisible(), true, 'restored content survives actual StrictMode effect replay')
-      assert.equal(projectResponses, 0, 'StrictMode restored the project before any held HTTP read could respond')
+      assert.equal(await visibleProject.count(), 0, 'cold reload cannot restore an old entitled entity snapshot')
+      assert.equal(projectResponses, 0, 'no held HTTP read has answered')
       assert.equal(await page.getByRole('status', { name: 'Session state' }).innerText(), 'authenticated')
       const originalGeneration = await generation.innerText()
       await page.screenshot({ path: resolve(output, `${width}-strict-restoration.png`), fullPage: true })
       releaseProjects()
       await page.getByLabel('Project query', { exact: true }).getByText('settled', { exact: true }).waitFor()
+      await visibleProject.waitFor()
       const originalReads = projectReads
       const refresh = page.getByRole('button', { name: 'Refresh permissions', exact: true })
       await refresh.click()
@@ -97,7 +98,7 @@ try {
       await page.screenshot({ path: resolve(output, `${width}-revoked-permissions.png`), fullPage: true })
       results.push({ width, originalGeneration, revokedGeneration: await generation.innerText(),
         projectReads, persisted, errors })
-      console.log(`PASS ${width}: StrictMode restoration, unchanged permissions and live revocation`)
+      console.log(`PASS ${width}: cold-read admission, unchanged permissions and live revocation`)
     } catch (error) {
       await page?.screenshot({ path: resolve(output, `${width}-failure.png`), fullPage: true }).catch(() => {})
       await writeFile(resolve(output, `${width}-failure.json`), JSON.stringify({

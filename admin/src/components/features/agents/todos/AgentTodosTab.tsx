@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { TFunction } from 'i18next'
 import type { AgentTodoListItem, AgentTodoTemplateStepInput } from '@nessie/schemas'
 import { hasPersonalAgentTodoScope } from '@nessie/schemas'
@@ -31,7 +32,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
   privateHome?: boolean
 }) => {
   const { t } = useTranslation('agents')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent) || privateHome

@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ComponentProps, ReactNode } from 'react'
 import { ChatToolDock } from '../tool-rail/ChatToolDock'
-import { useNavigate } from 'react-router-dom'
+
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
   AgentRecord,
@@ -139,7 +140,7 @@ export const ChannelOverlays = ({
   onOpenAgentActivity,
   onSendAsFile,
 }: ChannelOverlaysProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const closeDashboard = () => {
     if (activeChannel) {
       // Only a conversation is named in the destination: closing a dashboard

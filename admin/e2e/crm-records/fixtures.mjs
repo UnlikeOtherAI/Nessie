@@ -121,6 +121,7 @@ export const createCrmFixture = (provider) => {
   return {
     ...base,
     calls,
+    unhandled: base.shell.unhandled,
     records,
     fields,
     setRefuse: (value) => {

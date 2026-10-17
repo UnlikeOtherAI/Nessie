@@ -93,8 +93,8 @@ export const PaginationMetaSchema = z.object({
 })
 export type PaginationMeta = z.infer<typeof PaginationMetaSchema>
 
-export const createApiResponseSchema = <TOutput>(
-  dataSchema: z.ZodType<TOutput>,
+export const createApiResponseSchema = <TSchema extends z.ZodTypeAny>(
+  dataSchema: TSchema,
 ) =>
   z.object({
     data: dataSchema,

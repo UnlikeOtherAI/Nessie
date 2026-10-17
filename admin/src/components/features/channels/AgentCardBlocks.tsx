@@ -4,7 +4,7 @@ import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { MessageMarkdown } from './MessageMarkdown'

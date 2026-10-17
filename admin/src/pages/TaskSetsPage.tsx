@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type { TaskSetRecord } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
@@ -17,7 +18,7 @@ import {
 /** Batch jobs — the second tab of Automations. */
 export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('taskSets')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const rows = usePagedList<TaskSetRecord>({
     preferenceKey: 'task-sets', path: '/api/task-sets', queryKey: taskSetKeys.list })
   return (

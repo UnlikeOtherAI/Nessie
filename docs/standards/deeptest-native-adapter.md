@@ -283,8 +283,8 @@ CLIs lacking the required isolation flags are unavailable. The grant pins those
 configurations. Changing one requires publishing again. Forgetting the pairing
 removes the inference grant; withdrawing source or execution alone does not.
 
-The fixed owner-only filename contains exactly `executorId`, `engines`, and,
-when needed, `openaiConfigDigest` and `codingConfigDigest`. Digests are SHA-256
+The fixed owner-only filename contains `executorId`, `engines`, optional
+`ollamaContextLength`, and, when needed, `openaiConfigDigest` and `codingConfigDigest`. Digests are SHA-256
 pins of the normalized protected configuration. It contains no credentials,
 repository folders, endpoint URL or native arguments. Publication and revocation
 share the paired-state mutation lock. Every request rechecks the file and
@@ -316,7 +316,15 @@ and `inputSchema`. Optional fields are `context_length`, `max_output_tokens`,
 `thinking`, and `reasoning_effort` (`low`, `medium`, `high`). An omitted context
 preserves the owner's Ollama context configuration by omitting `num_ctx`; the
 advertised architectural capacity is metadata, not a physical allocation.
-An explicit context remains bounded by that capacity. OpenAI-compatible
+An owner can publish `--engines ollama --ollama-context-length 32768
+--confirm-inference` to configure a DeepTest-only physical allocation. This
+optional positive integer is at most 1,000,000 and is accepted only with the
+Ollama engine. Its catalog advertises the smaller of that allocation and the
+model's architectural capacity; omitted request context then pins this
+allocation through `num_ctx`. Requests cannot raise it. Publication without
+the option restores the daemon's default behavior. This does not alter the
+global Ollama service or its model files. An explicit request context remains
+bounded by the advertised capacity. OpenAI-compatible
 inference uses the owner's configured context; an unknown local limit fails closed.
 DeepTest requires Ollama 0.40.0 or later and sends `truncate: false` and
 `shift: false`, so a physical context overflow is a failed request rather than

@@ -208,7 +208,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
 
         {team ? <TeamCallProvider team={team} /> : null}
 
-        {team?.organizationWide ? (
+        {team?.organizationWide && !externallyManaged ? (
           <SettingsGroup title={t('members.local.people')}>
             <SettingsRow title={t('members.local.people')}>
               <div className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">

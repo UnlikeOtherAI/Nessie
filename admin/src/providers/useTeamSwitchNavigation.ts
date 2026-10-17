@@ -1,15 +1,16 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 
-import { fetchTeamHostUrl, useTenantHost } from './tenant-host'
-import { createApiClient } from '../../lib/api-client'
-import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+
+import { fetchTeamHostUrl, useTenantHost } from '../facades/team/tenant-host'
+import { createApiClient } from '../lib/api-client'
+import { prepareTenantDocumentNavigation } from '../lib/tenant-session-handoff'
 import {
   isNativeShell,
   resolveTeamSwitchDestination,
   TEAM_LANDING_PATH,
-} from '../../lib/tenant-navigation'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+} from '../lib/tenant-navigation'
+import { useAuthSession } from './AuthSessionProvider'
 
 /**
  * Land in the team the session has just been switched onto.
@@ -41,7 +42,7 @@ export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: strin
   // this render was given: after a switch to another signed-in account, the
   // previous account's bearer cannot look up the new account's team.
   const { readCurrentToken } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // Which hostname this is. A tenant host serves the app, but only for its own
   // team, so a switch to any other team has to leave it.
   const { data: tenantHost } = useTenantHost()

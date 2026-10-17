@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { readIntentValues, useConsumedIntents } from '../../../navigation/intent'
-import { PROVIDER_LABEL, tabForProvider, type ConnectionTab } from './connection-tabs'
+import { PROVIDER_LABEL, tabForProvider, type ConnectionTab } from '../../../facades/connections/connection-tabs'
 import i18n from '../../../i18n/i18n'
 
 /**

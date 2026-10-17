@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import type { AgentTodoRecord, AgentTodoStepStatus, AgentTodoTemplateRecord, AgentTodoTemplateStepInput } from '@nessie/schemas'
 import { hasPersonalAgentTodoScope } from '@nessie/schemas'
 
@@ -32,7 +33,7 @@ import { TodoItemEditor } from '../components/features/agents/todos/TodoItemEdit
 import { formatTodoTimestamp, todoStatusTone } from '../components/features/agents/todos/todo-presentation'
 import { holdsTriggers } from '../components/features/triggers/trigger-holders'
 import type { AgentRecord } from '../lib/api-client'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useRedirect } from '../navigation/redirect'
 
 type DetailPageProps = {
@@ -46,7 +47,7 @@ type EditorMode = 'template-edit' | 'create-from-template' | 'make-template'
 const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const { t } = useTranslation('agents')
   const { me } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const { pushToast } = useToasts()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -268,7 +269,7 @@ const proposalFor = (requests: ApprovalRequest[] | undefined, templateId: string
 
 export const AgentTodoDetailPage = () => {
   const { t } = useTranslation('agents')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const redirect = useRedirect()

@@ -6,6 +6,9 @@ Reviewed on 16 October 2026 against source commit
 coordination; it did not change the source reviewed here. Source line references
 in this review and its supporting maps refer to the first commit.
 
+Implementation status: A01–A10 are resolved; the [delivery evidence](#implementation-and-delivery-evidence)
+below records the changed owners, verification and remaining test-fixture limitation.
+
 ## Assessment and scope
 
 Keep the existing architecture. React composition, domain facades, shared
@@ -300,71 +303,71 @@ of matching function names is not evidence that they can be merged unchanged.
 
 ## Prioritized refactoring checklist
 
-All implementation items remain unchecked. Each tranche must preserve its
-existing surface and entry points; UI work includes local headless visual
+The implementation below closes A01–A10. Each item preserves its existing
+surface and entry points; the delivery evidence records local headless visual
 verification. Package tests use Turbo with `DATABASE_URL` exported, following
 the [testing standard](../standards/testing.md) and
 [focused gates](../testing/focused-gates.md).
 
-- [ ] **A01 — Align the team-directory response.** Acceptance: one response
+- [x] **A01 — Align the team-directory response.** Acceptance: one response
   schema represents the server decoration; client types derive from it; every
   permitted product-owned projection preserves required data. Remove durable
   UOA team rows under A02, rather than repairing that forbidden copy.
   Verification: API/schema response fixture, allowed-projection and legacy
   cleanup cases, and team-settings reload using the live parsed response for
   an externally managed team. Coordinate API A02/A01.
-- [ ] **A02 — Remove persisted UOA identity/hierarchy copies.** Acceptance:
+- [x] **A02 — Remove persisted UOA identity/hierarchy copies.** Acceptance:
   profile fields, roles and UOA hierarchy are absent from both persisted data
   and scope metadata; old snapshots are selectively migrated or purged; live
   API reads remain the owner and genuine product state is preserved.
   Verification: inspect serialized snapshots, test upgrade cleanup and
   revoked/team-switched/offline reads, then exercise directory/settings
   journeys. Coordinate API A01; do not add an outage fallback store.
-- [ ] **A03 — Complete the shared wire-contract migration.** Acceptance:
+- [x] **A03 — Complete the shared wire-contract migration.** Acceptance:
   attachment types and other selected response types derive from their domain
   schema; multipart and JSON paths validate them; malformed data never enters
   the cache as successful typed data. Verification: shared-client malformed
   envelope/data cases, domain contract fixtures and affected attachment
   journeys. Reuse API A02's schema move.
-- [ ] **A04 — Move page-owned operations into facades.** Acceptance: the named
+- [x] **A04 — Move page-owned operations into facades.** Acceptance: the named
   Ops/Policy/billing/tool-feedback pages compose domain hooks; contract types,
   keys and mutation effects have one owner; no page-to-page reuse is needed.
   Verification: focused facade refusal/invalidation tests, layer/key gates and
   local journeys for the moved surfaces, with visible output preserved.
-- [ ] **A05 — Finish the navigation action boundary.** Acceptance: shared
+- [x] **A05 — Finish the navigation action boundary.** Acceptance: shared
   context/consumer contracts no longer depend on shell composition, the
   provider/bridge value cycle is removed, actions cover real caller semantics,
   callers are migrated, and the route
   action gate rejects new bypasses with only named adapters allowed.
   Verification: Back/replace/origin/redirect unit cases and local phone, split,
   cold-link and retained-layer navigation journeys.
-- [ ] **A06 — Make route inventory coverage fail closed.** Acceptance: an
+- [x] **A06 — Make route inventory coverage fail closed.** Acceptance: an
   omitted composed module and unsupported path declaration fail; declared
   modules remain explicit. Verification: negative/positive scanner fixtures,
   navigation-surface gate and route registry tests.
-- [ ] **A07 — Make browser skip results unambiguous.** Acceptance: a requested
+- [x] **A07 — Make browser skip results unambiguous.** Acceptance: a requested
   navigation run cannot be reported as passed solely because it skipped with
   exit zero. Verification: no-database/unreachable-database runner cases and an
   executed selected navigation case, with the reporting contract documented.
-- [ ] **A08 — Characterize Knowledge selection ownership.** Acceptance: a
+- [x] **A08 — Characterize Knowledge selection ownership.** Acceptance: a
   state-owner matrix distinguishes addressable selection, retained workspace
   state and transient editor state; any redundant synchronization removed is
   covered by tests. Verification: cold link, reload, Back/Forward, project and
   agent mount cases; retain deliberate local state.
-- [ ] **A09 — Restore the primitive/data boundary.** Acceptance: project
+- [x] **A09 — Restore the primitive/data boundary.** Acceptance: project
   and team-avatar presentation render without a network dependency; the data-aware
   wrapper and extracted hooks have explicit owners; layer rules need no new
   broad exemption. Verification: primitive isolation and authenticated avatar
   lifecycle cases, layer gate, and local avatar/header journeys with visual
   output preserved.
-- [ ] **A10 — Give reused sections and contracts a domain owner.** Acceptance:
+- [x] **A10 — Give reused sections and contracts a domain owner.** Acceptance:
   Connections, the integration surface and computer detail share the same
   feature components without importing another page's private modules; shared
   connection-tab and scope-entitlement contracts leave their page directories.
   Verification: import-boundary checks and the affected local connection and
   computer-detail journeys; private single-consumer page subviews stay local.
 
-## Documentation delivered and validation
+## Original audit delivery and validation
 
 This change adds the continuing admin standard and its AGENTS signpost,
 preserves `docs/architecture.md`, and links the existing frontend guidance to
@@ -384,3 +387,73 @@ components changed.
 The API implementation owns the shared schema and durable-authority
 migrations. This dated audit does not claim those separate implementations
 have already landed.
+
+## Implementation and delivery evidence
+
+A01–A10 are implemented by the [admin architecture standard](../standards/admin/architecture.md#architecture-audit-implementation)
+and [Knowledge selection ownership](../standards/admin/knowledge-selection.md).
+The dated findings and source maps above describe the audited revision; moved
+source paths in those maps are historical evidence, not current import guidance.
+
+- **Contracts and authority (A01–A03):** the shared team-directory schema owns
+  required management and call-availability decorations. Shared attachment
+  contracts validate JSON, multipart fetch and progress-upload responses.
+  Version-1 read snapshots are purged across account/team slots. Version 2
+  persists explicit product-only projections behind fresh session admission
+  and an opaque admission digest; human profiles, membership hierarchy and
+  permission fields stay live. Canonical refusals retire saved families.
+  Drafts, preferences and server-owned grants keep their owners. Live
+  entitlement changes independently retire in-memory reads.
+- **Facades and ownership (A04, A09, A10):** Ops, policy, billing and tool-feedback
+  operations have domain owners. Data-aware avatars and lifecycle hooks leave
+  primitives; reused local-inference sections leave page-private directories.
+  Existing surface doorways remain in place. The billing browser journey also
+  exposed and verified the shared compact-button coarse-pointer target fix.
+- **Navigation and selection (A05–A08):** the consumer context removes the
+  provider/bridge cycle; one action dispatcher fences transitions while
+  retaining caller-relative routing. The AST inventory checks actual composed
+  routes and fails closed. Missing browser prerequisites return BLOCKED/2.
+  Knowledge route selection has one owner with retained editor state explicit.
+
+Verification runs through the [focused gates](../testing/focused-gates.md#admin-architecture-boundaries):
+
+- **Maxis, Windows:** root lint; full admin unit suite (2,696 passed); 94 focused
+  architecture checks; eight focused UI checks; admin/schema typechecks and
+  schema tests; authenticated avatar lifecycle (token rotation, safe MIME,
+  team change, late responses, generated/refused bytes and URL cleanup);
+  API build with its dependency closure and six policy contract
+  tests. Frontend-only tasks received an explicit unused database URL; these
+  runs do not claim PostgreSQL integration coverage.
+- **Minis, local headless Chromium:** desktop/phone live-entitlement revocation
+  and cold reload, team directory/settings and Ops malformed-response/refusal,
+  policy refusal/retry/invalidation at three widths, billing cycles/invoices
+  at four viewport/palette combinations, routed tool feedback, avatar rendering
+  and shared local-inference/Computer controls. Composer uploads survive reload
+  and safe send retry; Gmail and mailbox attachments cover upload, removal,
+  reload and send at both widths. A real PostgreSQL HTTP regression also checks
+  regular and organisation-wide team creation counts against their member rows.
+  Screenshots are inspected and
+  retained outside the worktree under `~/.nessie/testing/admin-1377/` (the
+  live-entitlements journey retains its separate timestamped evidence folder).
+- **Scope limitation:** the unfiltered navigation-forms fixture also exercises
+  unchanged Security Programs pagination and failed there. The affected policy
+  surface was rerun with `--surface=policy` and passed all three widths. This
+  delivery does not claim the unrelated full forms fixture passed.
+
+The real API navigation journey uses a separately migrated task database in the
+existing local PostgreSQL service; no shared live data is mutated. Ten selected
+cases pass (380 checks): phone push/Back/tab/cold start, tablet and desktop
+split push, phone Knowledge, desktop Knowledge cross-navigation, and iOS/Android
+bridge swipe fixtures in Chromium. The cold-tab fixture now waits for the
+selected section's committed render and measures motion through that paint;
+its focused rerun passes. Knowledge assertions verify document URLs and their
+Back destination. Missing/unreachable database runs independently return
+BLOCKED/2, so neither can masquerade as an executed pass. Native installers
+are outside this change's verification scope.
+
+Integration verification also covers the newer conversation-menu and avatar
+changes: the tree-menu return journey passes at phone, tablet and desktop
+widths, including the latest-conversation preference. Uploaded/generated avatar
+switcher cases pass with the pure request policy in `lib` and its React lifecycle
+in `hooks`. These additional browser runs execute headlessly on Maxis; the
+SQL fixture uses the isolated task database through a loopback SSH forward.

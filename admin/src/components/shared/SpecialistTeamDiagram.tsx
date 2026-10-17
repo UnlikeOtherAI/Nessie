@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { AgentSpecialistGraph } from '@nessie/schemas'
 import { useSpecialistTeam } from '../../facades/specialist-teams/hooks'
 import { specialistTeamDiagram } from '../../lib/specialist-team-diagram'
@@ -11,7 +12,7 @@ export const SpecialistTeamDiagram = ({ graph, compact = false, interactive = tr
   graph: AgentSpecialistGraph; compact?: boolean; interactive?: boolean
 }) => {
   const { t } = useTranslation('specialistTeams')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const projected = useMemo(() => specialistTeamDiagram(graph, {
     temporary: t('temporary'), disabled: t('disabled'),
   }), [graph, t])

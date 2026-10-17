@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
@@ -35,7 +36,7 @@ export const WorkflowRunCard = ({
 }) => {
   const { t } = useTranslation('channels')
   const card = readWorkflowRunCard(metadata)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const retryRun = useRetryWorkflowRun()
   const { pushToast } = useToasts()
 

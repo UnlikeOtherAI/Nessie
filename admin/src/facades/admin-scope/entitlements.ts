@@ -1,4 +1,4 @@
-import type { OrganizationAdministrationStatus } from '../../facades/organization/hooks'
+import type { OrganizationAdministrationStatus } from '../organization/hooks'
 import i18n from '../../i18n/i18n'
 import {
   ORGANISATION_SCOPE,

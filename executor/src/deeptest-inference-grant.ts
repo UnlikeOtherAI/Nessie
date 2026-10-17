@@ -16,6 +16,7 @@ export type DeepTestInferenceEngine = typeof DEEPTEST_INFERENCE_ENGINES[number]
 export type DeepTestInferenceGrant = {
   executorId: string
   engines: DeepTestInferenceEngine[]
+  ollamaContextLength?: number
   openaiConfigDigest?: string
   codingConfigDigest?: string
 }
@@ -28,7 +29,7 @@ const invalid = (): never => { throw new Error('The DeepTest inference grant is 
 export const parseDeepTestInferenceGrant = (input: unknown): DeepTestInferenceGrant => {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid()
   const value = input as Record<string, unknown>
-  const keys = ['executorId', 'engines', 'openaiConfigDigest', 'codingConfigDigest']
+  const keys = ['executorId', 'engines', 'ollamaContextLength', 'openaiConfigDigest', 'codingConfigDigest']
   if (Object.keys(value).some((key) => !keys.includes(key))
     || typeof value.executorId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(value.executorId)
     || !Array.isArray(value.engines) || value.engines.length < 1 || value.engines.length > 4
@@ -37,6 +38,10 @@ export const parseDeepTestInferenceGrant = (input: unknown): DeepTestInferenceGr
       DEEPTEST_INFERENCE_ENGINES.includes(engine as DeepTestInferenceEngine))) {
     return invalid()
   }
+  if (value.ollamaContextLength !== undefined
+    && (!value.engines.includes('ollama') || !Number.isSafeInteger(value.ollamaContextLength)
+      || (value.ollamaContextLength as number) <= 0
+      || (value.ollamaContextLength as number) > 1_000_000)) return invalid()
   for (const key of ['openaiConfigDigest', 'codingConfigDigest']) {
     if (value[key] !== undefined && (typeof value[key] !== 'string' || !/^[a-f0-9]{64}$/u.test(value[key]))) return invalid()
   }
@@ -76,6 +81,7 @@ export const currentInferenceConfig = async (stateDir: string, grant: DeepTestIn
 
 export const publishDeepTestInferenceGrant = async (
   stateDir: string, engines: DeepTestInferenceEngine[], confirmed: boolean,
+  options: { ollamaContextLength?: number } = {},
 ): Promise<string> => {
   if (confirmed !== true || !isAbsolute(stateDir)) return invalid()
   await assertOwnerOnlyStatePath(stateDir, 'directory')
@@ -86,6 +92,7 @@ export const publishDeepTestInferenceGrant = async (
     const coding = engines.includes('codex') || engines.includes('claude')
       ? await loadCodingSessionsConfig(codingSessionsConfigPath(stateDir)) : null
     const grant = parseDeepTestInferenceGrant({ executorId: state.executorId, engines,
+      ...(options.ollamaContextLength === undefined ? {} : { ollamaContextLength: options.ollamaContextLength }),
       ...(openai ? { openaiConfigDigest: inferenceConfigDigest(openai) } : {}),
       ...(coding ? { codingConfigDigest: inferenceConfigDigest(coding.config) } : {}),
     })

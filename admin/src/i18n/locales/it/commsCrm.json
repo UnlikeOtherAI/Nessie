@@ -146,7 +146,8 @@
     "noMatch": "Nessun contatto corrisponde. La ricerca include i nomi dei canali, gli indirizzi e i numeri.",
     "noMatchCrm": "Nessuno nel tuo CRM corrisponde. La ricerca include nomi, email e numeri di telefono.",
     "loadFailed": "Impossibile caricare i contatti.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "refreshFailed": "Impossibile aggiornare i contatti. Viene mostrato l’ultimo elenco caricato."
   },
   "suggestions": {
     "title": "Suggerimenti di unione",

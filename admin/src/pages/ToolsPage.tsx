@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
 import { PageFooter } from '../components/shared/PageBody'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
 import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
@@ -66,7 +67,7 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  */
 export const ToolsPage = () => {
   const { SectionLinks } = useAdminContentFrame()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('workflowTools')
   // Still the page's own flag: the registry read below stays disabled for a
   // non-owner, exactly as it is behind `OrganizationAdminGate`'s refusal.

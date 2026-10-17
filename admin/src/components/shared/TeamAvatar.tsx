@@ -1,6 +1,6 @@
-import { useTeamAvatarUrl, type TeamAvatarSource } from '../../lib/team-avatar'
-export { TEAM_AVATAR_PATH, teamAvatarPath } from '../../lib/team-avatar'
-import { IdentityTile } from './IdentityTile'
+import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
+import type { TeamAvatarSource } from '../../lib/team-avatar'
+import { IdentityTile } from '../primitives/IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'
 
 type TeamAvatarProps = TeamAvatarSource & {
@@ -17,10 +17,11 @@ type TeamAvatarProps = TeamAvatarSource & {
   // entries that have not been materialised as local Nessie teams yet.
   imageUrl?: string
   // The team directory and native chrome both draw this public URL. Shell
-  // identity surfaces set this so selecting a team cannot replace that image
-  // with a second resolver's result. A positive revision still takes the
-  // relay: that is the just-uploaded current-team image and bypasses UOA's
-  // five-minute public cache.
+  // identity surfaces set this so a generated picture keeps one style rather
+  // than a second resolver's. The current team (no teamId) still asks the
+  // relay and keeps an uploaded/provider answer, because UOA caches the public
+  // generated picture for a day; a positive revision refetches that relay
+  // after an upload or removal.
   directoryImageFirst?: boolean
   // A specific local team id makes the component use the membership-scoped
   // relay. `null` skips that relay so an unmaterialised SSO team can use
