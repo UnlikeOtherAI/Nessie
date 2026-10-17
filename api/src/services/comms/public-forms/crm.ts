@@ -1,12 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CommsCustomerImportProperty } from '@nessie/schemas'
-import type { NewsletterScope } from '@nessie/team-admin'
+import { publicFormAuthorityNameKeys, type NewsletterScope } from '@nessie/team-admin'
 
 import type { ContactServiceDeps } from '../contacts/deps.js'
 import { contactCrmProvider, contactViewer } from '../contacts/record-reader.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { CustomerImportError } from '../customer-import/errors.js'
-import { importAuthorityNameKeys } from '../customer-import/provider.js'
 import { requireCustomerImportAuthority } from '../customer-import/store.js'
 
 /**
@@ -37,5 +36,5 @@ export const publicFormNameKeys = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, scope: NewsletterScope,
 ): Promise<string[]> => {
   const authority = (await listVisibleCustomerAuthorities(prisma, actor)).find((row) => row.teamId === scope.teamId)
-  return authority ? importAuthorityNameKeys(authority) : []
+  return authority ? publicFormAuthorityNameKeys(authority) : []
 }

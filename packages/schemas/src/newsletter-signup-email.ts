@@ -15,7 +15,9 @@ import { NEWSLETTER_SIGNUP_WORDS, fillNewsletterSignupWords } from './newsletter
  * mail app has without loading anything. It carries one link, the
  * confirmation's, and nothing that counts or tracks: no open pixel, no
  * counted links, no unsubscribe, because nobody is on a list yet
- * (docs/standards/newsletter-signup-forms.md).
+ * (docs/standards/newsletter-signup-forms.md). A contact form's marketing
+ * confirmation is the same email in its own words
+ * (`renderPublicFormConfirmationEmail`).
  */
 
 export type NewsletterSignupConfirmationInput = {
@@ -39,6 +41,16 @@ export type NewsletterSignupConfirmationEmail = {
   text: string
 }
 
+/** A confirmation email's words, already filled in for the person and the team. */
+export type PublicFormConfirmationWords = {
+  because: string
+  button: string
+  lead: string
+  notYou: string
+  preview: string
+  subject: string
+}
+
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"'
 const STYLE = NEWSLETTER_DEFAULT_STYLE
 const STACK = newsletterFontFallback(STYLE.fontFamily)
@@ -46,18 +58,20 @@ const STACK = newsletterFontFallback(STYLE.fontFamily)
 const addressLines = (postalAddress: string): string[] =>
   postalAddress.trim() ? postalAddress.trim().split(/\r?\n/).map((line) => line.trim()).filter(Boolean) : []
 
-export const renderNewsletterSignupConfirmationEmail = (
-  input: NewsletterSignupConfirmationInput,
-): NewsletterSignupConfirmationEmail => {
-  const words = NEWSLETTER_SIGNUP_WORDS[input.language].email
-  const fill = (text: string) =>
-    fillNewsletterSignupWords(text, { email: input.email, team: input.teamName, title: input.formTitle })
-  const subject = fill(words.subject)
-  const previewText = fill(words.preview)
-  const lead = fill(words.lead)
-  const button = fill(words.button)
-  const notYou = fill(words.notYou)
-  const because = fill(words.because)
+/**
+ * A public form's confirmation email: the team's name, the lead, one button,
+ * the "not you" line, then the "because" line with the team's postal address
+ * under it, with a plain-text twin.
+ */
+export const renderPublicFormConfirmationEmail = (input: {
+  confirmUrl: string
+  language: UiLanguage
+  postalAddress: string
+  teamName: string
+  words: PublicFormConfirmationWords
+}): NewsletterSignupConfirmationEmail => {
+  const { because, button, lead, notYou, subject } = input.words
+  const previewText = input.words.preview
   const address = addressLines(input.postalAddress)
   const footerColor = newsletterFooterColor(STYLE)
   const buttonText = newsletterButtonTextColor(STYLE.accentColor)
@@ -114,4 +128,26 @@ export const renderNewsletterSignupConfirmationEmail = (
   ].filter((part) => part.length > 0).join('\n\n')
 
   return { html, previewText, subject, text }
+}
+
+export const renderNewsletterSignupConfirmationEmail = (
+  input: NewsletterSignupConfirmationInput,
+): NewsletterSignupConfirmationEmail => {
+  const words = NEWSLETTER_SIGNUP_WORDS[input.language].email
+  const fill = (text: string) =>
+    fillNewsletterSignupWords(text, { email: input.email, team: input.teamName, title: input.formTitle })
+  return renderPublicFormConfirmationEmail({
+    confirmUrl: input.confirmUrl,
+    language: input.language,
+    postalAddress: input.postalAddress,
+    teamName: input.teamName,
+    words: {
+      because: fill(words.because),
+      button: fill(words.button),
+      lead: fill(words.lead),
+      notYou: fill(words.notYou),
+      preview: fill(words.preview),
+      subject: fill(words.subject),
+    },
+  })
 }

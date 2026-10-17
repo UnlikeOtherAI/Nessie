@@ -8,6 +8,12 @@ import {
 import { addContactListMembers } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import {
+  SUBMISSION_FOR_RECORD,
+  settleSubmissionRecord,
+  submissionRecordValues,
+  type SubmissionForRecord,
+} from '../contact/submission-record.js'
 import { consentIdempotencyKey, type ConsentAnswer, type ConsentWrite } from './consent-crm.js'
 import { writeDeepCrmConsent, type DeepCrmSubjectCallFor } from './consent-deepcrm.js'
 import { writeHubSpotConsent } from './consent-hubspot.js'
@@ -27,7 +33,10 @@ import { signupRecordValues } from './signup-record-values.js'
  * late job never takes a row back: a signup's write once it is confirmed, or
  * a confirmation's once it is added, does nothing. A CRM that does not answer
  * is asked again, a minute later and doubling, for a day; then the signup is
- * `blocked` as `unavailable`.
+ * `blocked` as `unavailable`. A contact form's confirmed marketing tick box
+ * names its submission: its record is made from the submission when nobody
+ * has the address yet, and joins the form's list
+ * (docs/standards/contact-forms.md).
  */
 
 export type ConsentWriteDeps = {
@@ -41,7 +50,7 @@ export type ConsentWriteDeps = {
 
 const ValuesSchema = z.record(z.string(), z.string())
 
-type Authority = Prisma.CommsCrmAuthorityGetPayload<{
+export type ConsentAuthority = Prisma.CommsCrmAuthorityGetPayload<{
   select: {
     connectionRef: true; displayNameAttribute: true; emailAttribute: true; externalOrgId: true
     externalTeamId: true; id: true; objectType: true; provider: true
@@ -58,7 +67,8 @@ type Signup = {
   values: Record<string, string>
 }
 
-const readAuthority = (prisma: PrismaClient, teamId: string): Promise<Authority | null> =>
+/** The team's CRM authority, which decides where consent and a form's record are written; null when it has none. */
+export const readConsentAuthority = (prisma: PrismaClient, teamId: string): Promise<ConsentAuthority | null> =>
   prisma.commsCrmAuthority.findFirst({
     where: { teamId },
     select: {
@@ -88,9 +98,10 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
   }
 }
 
-const writeConsent = async (
-  deps: ConsentWriteDeps,
-  authority: Authority,
+/** One write to the team's CRM, whichever it is: DeepCRM's subject-attested call, or HubSpot's token. */
+export const writeCrmConsent = async (
+  deps: Pick<ConsentWriteDeps, 'deepCrmCall' | 'hubSpotFetch' | 'resolveSecret'>,
+  authority: ConsentAuthority,
   write: ConsentWrite,
 ): Promise<ConsentAnswer> => {
   if (authority.provider === 'deepcrm') return writeDeepCrmConsent(deps.deepCrmCall, authority, write)
@@ -112,6 +123,18 @@ const blockSignup = async (
     where: { id: signup.id, state: signup.state },
     data: { blockedCode: code, state: 'blocked', ...ref },
   })
+}
+
+/** The submission a confirmed marketing tick box names, while it is this team's and still confirmed. */
+const readSubmission = async (
+  prisma: PrismaClient,
+  job: NewsletterConsentWriteJob,
+): Promise<SubmissionForRecord | null> => {
+  if (!job.submissionId || job.state !== 'confirmed') return null
+  const row = await prisma.contactFormSubmission.findUnique({
+    where: { id: job.submissionId }, select: { ...SUBMISSION_FOR_RECORD, marketing: true },
+  })
+  return row && row.teamId === job.teamId && row.email === job.email && row.marketing === 'confirmed' ? row : null
 }
 
 /** Confirmed and written: on the form's list, and the row names the record and keeps none of what was typed. */
@@ -140,16 +163,18 @@ export const writeNewsletterConsent = async (
   run: { attempt: number },
 ): Promise<void> => {
   const { prisma } = deps
-  const authority = await readAuthority(prisma, job.teamId)
+  const authority = await readConsentAuthority(prisma, job.teamId)
   if (!authority) return
   // An unsubscribe or a subscribe again writes consent alone; so would a decline that named a signup.
   const signup = job.signupId && job.state !== 'declined' ? await readSignup(prisma, job) : null
   if (job.signupId && job.state !== 'declined' && !signup) return
+  const submission = await readSubmission(prisma, job)
+  if (job.submissionId && !submission) return
 
   const create = signup
     ? signupRecordValues(authority, signup.fields, { email: signup.email, values: signup.values })
-    : null
-  const answer = await writeConsent(deps, authority, {
+    : submission ? submissionRecordValues(authority, submission) : null
+  const answer = await writeCrmConsent(deps, authority, {
     at: job.at,
     create,
     email: job.email,
@@ -170,6 +195,9 @@ export const writeNewsletterConsent = async (
     return
   }
   if (!signup) {
+    if (submission && answer.kind === 'written' && answer.recordId) {
+      await settleSubmissionRecord(prisma, submission, authority.id, answer.recordId)
+    }
     if (answer.kind === 'refused') {
       console.warn(`[worker.newsletter] the CRM of team ${job.teamId} refused a ${job.source} consent write`
         + ` (${answer.refusal})`)

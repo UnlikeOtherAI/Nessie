@@ -34,6 +34,16 @@ export const publicFormAfterCursor = (after: { createdAt: Date; id: string } | n
     ? Prisma.sql`AND (s.created_at, s.id) < ((${after.createdAt.toISOString()}::timestamptz AT TIME ZONE 'UTC'), ${after.id}::uuid)`
     : Prisma.empty
 
+/**
+ * The CRM properties a person's name is kept in, from the team's CRM choice
+ * alone, where no property reading is at hand: DeepCRM's display-name
+ * attribute, and HubSpot's first name with the family name after it.
+ */
+export const publicFormAuthorityNameKeys = (
+  authority: { displayNameAttribute: string | null; provider: string },
+): string[] => authority.provider === 'hubspot' ? ['firstname', 'lastname']
+  : authority.displayNameAttribute ? [authority.displayNameAttribute] : []
+
 /** The fields whose values are written to the CRM's name properties (`nameKeys`), in the form's order. */
 export const publicFormNameTags = (
   fields: ReadonlyArray<{ kind: string; propertyKey: string | null; tag: string }>,
