@@ -55,6 +55,12 @@ Worker notification team admission and browser private-write preflight use
 exported. It covers missing-team refusal before viewer reads, admitted UOA
 identity propagation and the private-browser write gate.
 
+Channel creation and agent placement, project-directory profile projection,
+and user task-field validation use `test:live-team-people` on team-admin and
+`test:api-transport-contracts` on API through Turbo with a migrated
+`DATABASE_URL`. The package gate covers exact-team local and UOA roster use;
+the API gate covers selected-team channel creation and refusal.
+
 Platform super-admin CLI target parsing and profile-free output use
 `test:super-admin-contract` on `@nessie/cli` through Turbo; run the CLI typecheck
 and build to verify nullable user-profile consumers. UOA operators select by

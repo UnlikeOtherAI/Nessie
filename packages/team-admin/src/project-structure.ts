@@ -99,6 +99,8 @@ export type ProjectViewer = {
   organizationId: string
   teamId: string
   userId: string
+  /** Current request identity for exact-team display and local-member checks. */
+  uoaIdentity?: UoaSessionIdentity
 }
 
 /** A live project of the viewer's organisation, in the viewer's selected team. */

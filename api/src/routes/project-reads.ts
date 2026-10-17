@@ -22,50 +22,22 @@ import {
 
 import { ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
 import type { RouteDeps } from './types.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 
 const toProjectRecord = mapProjectRecord
 
-const liveBoundPeople = async (
+const currentTeamPeople = async (
   prisma: RouteDeps['prisma'],
   actorContext: AuthorizedActionContext,
 ) => {
-  const organization = await prisma.organization.findUnique({
-    where: { id: actorContext.tenant.organizationId }, select: { externalOrgId: true },
-  })
-  if (!organization?.externalOrgId) return null
-  const identity = actorContext.actionContext.uoaIdentity
-  if (!identity) throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
   return listLiveTeamPeopleWithNames(prisma, {
     organizationId: actorContext.tenant.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
-    uoaIdentity: identity,
+    ...(actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
   })
-}
-
-const refreshDirectoryPeople = async (
-  prisma: RouteDeps['prisma'],
-  actorContext: AuthorizedActionContext,
-  entries: ProjectDirectoryEntry[],
-): Promise<ProjectDirectoryEntry[]> => {
-  const people = await liveBoundPeople(prisma, actorContext)
-  if (people === null) return entries
-  const byId = new Map(people.map((person) => [person.userId, person]))
-  return entries.map((entry) => ({
-    ...entry,
-    members: entry.members.flatMap((member) => {
-      const person = byId.get(member.userId)
-      return person ? [{
-        avatarAttachmentId: null,
-        avatarUrl: person.avatarImageUrl,
-        displayName: person.displayName,
-        userId: member.userId,
-      }] : []
-    }),
-  }))
 }
 
 /**
@@ -100,6 +72,8 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
     })
 
     return createApiResponse(ProjectRecordSchema.array().parse(projects))
@@ -115,20 +89,20 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const query = parseInput(PaginationParamsSchema, request.query, reply)
     if (!query) return reply
-    const page = await listProjectDirectoryPage(prisma, {
-      isOrganizationAdmin: isAdminActor(actorContext),
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    }, query)
-    let entries: ProjectDirectoryEntry[]
+    let page: Awaited<ReturnType<typeof listProjectDirectoryPage>>
     try {
-      entries = await refreshDirectoryPeople(prisma, actorContext, page.data)
+      page = await listProjectDirectoryPage(prisma, {
+        isOrganizationAdmin: isAdminActor(actorContext),
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }, query)
     } catch (error) {
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
       throw error
     }
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries), page.meta)
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
   })
 
   // Explicit lookup is wider than browsing by exactly one fact: a protected
@@ -140,28 +114,28 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const query = parseInput(projectSearchQuery, request.query ?? {}, reply)
     if (!query) return reply
 
-    const entries = await listProjectDirectory(
-      prisma,
-      {
-        isOrganizationAdmin: isAdminActor(actorContext),
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        userId: actorContext.actor.actorId,
-      },
-      {
-        includeProtectedMatches: true,
-        limit: query.limit ?? 20,
-        query: query.query,
-      },
-    )
-    let refreshed: ProjectDirectoryEntry[]
+    let entries: ProjectDirectoryEntry[]
     try {
-      refreshed = await refreshDirectoryPeople(prisma, actorContext, entries)
+      entries = await listProjectDirectory(
+        prisma,
+        {
+          isOrganizationAdmin: isAdminActor(actorContext),
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          userId: actorContext.actor.actorId,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
+        },
+        {
+          includeProtectedMatches: true,
+          limit: query.limit ?? 20,
+          query: query.query,
+        },
+      )
     } catch (error) {
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
       throw error
     }
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(refreshed))
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
   })
 
   /**
@@ -186,6 +160,8 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
     }
     const access = await resolveProjectAccess(prisma, viewer, projectId)
     if (access === 'none') {
@@ -206,7 +182,6 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
           select: {
             role: true,
             userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -219,34 +194,22 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     // Deactivated people are dropped: a `ProjectMember` row outlives the
     // person's access, and a name on a list is a disclosure of its own.
-    let livePeople: Awaited<ReturnType<typeof liveBoundPeople>>
+    let livePeople: Awaited<ReturnType<typeof currentTeamPeople>>
     try {
-      livePeople = await liveBoundPeople(prisma, actorContext)
+      livePeople = await currentTeamPeople(prisma, actorContext)
     } catch (error) {
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
       throw error
     }
-    const activeIds = livePeople === null
-      ? new Set((await prisma.organizationMember.findMany({
-          where: { organizationId: actorContext.tenant.organizationId, deactivatedAt: null },
-          select: { userId: true },
-        })).map((member) => member.userId))
-      : new Set(livePeople.map((person) => person.userId))
-    const liveById = new Map(livePeople?.map((person) => [person.userId, person]) ?? [])
+    const liveById = new Map(livePeople.map((person) => [person.userId, person]))
     const members = project.members.flatMap((member) => {
-      if (!activeIds.has(member.userId)) return []
       const live = liveById.get(member.userId)
-      return [livePeople === null ? {
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
-        userId: parseUserId(member.userId),
-      } : {
+      return live ? [{
         avatarAttachmentId: null,
-        avatarUrl: live?.avatarImageUrl ?? null,
-        displayName: live?.displayName ?? null,
+        avatarUrl: live.avatarImageUrl,
+        displayName: live.displayName,
         userId: parseUserId(member.userId),
-      }]
+      }] : []
     })
     const base = {
       description: project.description,

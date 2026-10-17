@@ -112,10 +112,14 @@ const createStandalonePrisma = (slugTaken = false) => {
     },
     team: {
       findUnique: async () => ({ externalTeamId: null }),
+      findFirst: async ({ where }: { where: { id: string } }) => where.id === IDS.selectedTeam
+        ? { id: IDS.selectedTeam, externalOrgId: null, externalTeamId: null,
+            project: { organization: { externalOrgId: null } } }
+        : null,
     },
     teamMember: {
       findFirst: async () => null,
-      findUnique: async () => null,
+      findUnique: async () => ({ userId: IDS.user }),
     },
     thread: {
       findFirst: async () => ({ id: IDS.thread }),
@@ -140,6 +144,7 @@ test('standalone channels use the selected team’s channel root', async () => {
     selectedTeamId: IDS.selectedTeam,
     scope: 'standalone',
     userId: IDS.user,
+    entitlementDeps: { uoaConfigured: false },
     visibility: 'public',
   })
 
@@ -171,6 +176,7 @@ test('a duplicate standalone slug names its own scope', async () => {
       selectedTeamId: IDS.selectedTeam,
       scope: 'standalone',
       userId: IDS.user,
+      entitlementDeps: { uoaConfigured: false },
       visibility: 'public',
     }),
     (error: unknown) => error instanceof ChannelSlugConflictError
