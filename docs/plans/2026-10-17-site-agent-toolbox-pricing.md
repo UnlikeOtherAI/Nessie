@@ -1,6 +1,7 @@
 # Site Agent Toolbox: regional monthly pricing per site agent plus inference
 
-Status: implementation plan, 17 October 2026. No tariff has been configured,
+Status: implementation plan, 17 October 2026. The inactive Stripe test catalog
+below has been configured. No UOA tariff or live catalog item has been configured,
 subscription created, payment taken, or production entitlement enabled by this
 document. The regional unit prices and one-installation/one-agent lifecycle are
 fixed by the product brief, as are one 14-day trial per team/site and first-paid
@@ -54,6 +55,26 @@ Nessie must not assume one Stripe subscription per installation. A scalar team
 quantity is insufficient without an authoritative allocation to installations.
 Shared Stripe invoice failure requires UOA to define per-resource access; Nessie
 never infers cancellation of all agents from one failed initial purchase.
+
+### Stripe catalog staging
+
+The existing Unlike Other Agency Stripe account (`acct_1Sn2VfGY1l8e0vu2`)
+contains this inactive **test-mode** product and three inactive licensed monthly
+prices. Inactive catalog rows cannot be bought until UOA deliberately activates
+and binds them to an installation-scoped offer.
+
+| Item | Stripe test ID | Amount |
+| --- | --- | --- |
+| Product | `prod_VSQad7IjEqwHHN` | One site agent installation; inference separate |
+| EUR monthly price | `price_1URVjcGY1l8e0vu2By8wNRJg` | €29.99 |
+| GBP monthly price | `price_1URVjdGY1l8e0vu20sb1k862` | £29.99 |
+| USD monthly price | `price_1URVjeGY1l8e0vu2oVHamiMk` | US$34.99 |
+
+All were created and read back with the Stripe CLI on 17 October 2026. The
+connected live restricted key refused Products Write, so no live product or
+price was created. The live catalog must be created through the UOA-owned
+billing workflow or a key scoped for that task, then re-read before activation.
+Tax behavior remains unspecified pending UOA's approved tax display decision.
 
 Operational limits cover concurrent runs, request bursts, storage, upload size
 and tool timeouts. Reuse existing safeguards, measure new resource consumption,

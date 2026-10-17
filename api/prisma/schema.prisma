@@ -1640,6 +1640,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  siteAgentInstallations SiteAgentInstallation[]
   toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
@@ -2919,6 +2920,7 @@ model ProjectMember {
 }
 
 model Team {
+  siteAgentInstallations SiteAgentInstallation[]
   kelpieJobs KelpieJob[]
   hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
@@ -3949,6 +3951,7 @@ model Favorite {
 }
 
 model Agent {
+  siteAgentInstallation SiteAgentInstallation?
   skillPolicy AgentSkillPolicy?
   skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
@@ -4142,6 +4145,31 @@ model Agent {
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
   websiteChatSupportFor CommsWebsiteChatWidget[]
+}
+
+/// One draft product installation owns exactly one agent. It is deliberately
+/// separate from ordinary Agent lists and tools; activation requires an
+/// installation-bound UOA entitlement and authenticated browser grant.
+model SiteAgentInstallation {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  agentId         String   @unique @map("agent_id") @db.Uuid
+  publicId        String   @unique @default(uuid()) @map("public_id") @db.Uuid
+  name            String
+  frontendOrigin  String   @map("frontend_origin")
+  instructions    String   @default("") @db.Text
+  state           String   @default("draft")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, teamId, state])
+  @@map("site_agent_installations")
 }
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.

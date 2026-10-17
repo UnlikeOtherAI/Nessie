@@ -1,0 +1,184 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useParams } from 'react-router-dom'
+
+import { Icon } from '../../components/primitives/icons'
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { DataTable } from '../../components/shared/DataTable'
+import { EmptyState } from '../../components/shared/EmptyState'
+import { FormActions, FormError, FormSuccess } from '../../components/shared/FormActions'
+import { Input, Textarea } from '../../components/shared/FormControls'
+import { FormField } from '../../components/shared/FormField'
+import { PageBody, Section } from '../../components/shared/PageBody'
+import { QueryState } from '../../components/shared/QueryState'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
+import {
+  useCreateSiteAgentInstallation, useDeleteSiteAgentInstallation, useSiteAgentInstallation,
+  useSiteAgentInstallations, useUpdateSiteAgentInstallation,
+  type SiteAgentInput, type SiteAgentInstallation,
+} from '../../facades/site-agents/hooks'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+
+const home = '/admin/site-agents'
+const detailPath = (id: string) => `${home}/${encodeURIComponent(id)}`
+const errorText = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback
+
+const useAccess = () => {
+  const isAdmin = useIsOrganizationAdmin()
+  const teamId = useAuthSession().me?.context.teamId
+  return { allowed: isAdmin && Boolean(teamId), isAdmin, teamId }
+}
+
+const AccessMessage = ({ isAdmin }: { isAdmin: boolean }) => {
+  const { t } = useTranslation('siteAgents')
+  return <EmptyState title={t(isAdmin ? 'chooseTeamTitle' : 'adminOnlyTitle')}>
+    {t(isAdmin ? 'chooseTeam' : 'adminOnly')}
+  </EmptyState>
+}
+
+export const SiteAgentsPage = () => {
+  const { t } = useTranslation('siteAgents')
+  const navigate = useOpenRoute()
+  const access = useAccess()
+  const query = useSiteAgentInstallations(access.allowed)
+  const rows = query.data ?? []
+
+  return <div className="flex h-full min-h-0 flex-col">
+    <ScreenHeader leading={<Icon name="apps" />} title={t('title')}
+      actions={access.allowed ? [{ id: 'new-site-agent', label: t('add'), primary: true, priority: 1,
+        onSelect: () => void navigate(`${home}/new`) }] : []} />
+    <PageBody>
+      {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> : <>
+        <p className="text-sm text-[color:var(--tx2)]">{t('intro')}</p>
+        <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('loadError')}>
+          {() => rows.length === 0 ? <EmptyState title={t('emptyTitle')}>
+            <p>{t('empty')}</p>
+            <button className="admin-button admin-button-primary mt-4" type="button"
+              onClick={() => void navigate(`${home}/new`)}>{t('add')}</button>
+          </EmptyState> : <DataTable
+            columns={[
+              { key: 'name', header: t('name'), render: (row: SiteAgentInstallation) => row.name },
+              { key: 'site', header: t('site'), render: (row: SiteAgentInstallation) => row.frontendOrigin },
+              { key: 'state', header: t('status'), render: () => t('draftStatus') },
+            ]}
+            expandable={false} label={t('title')} onRowClick={(row) => void navigate(detailPath(row.id))}
+            rowActionLabel={(row) => t('open', { name: row.name })} rowKey={(row) => row.id}
+            rows={rows} stackBelowSm
+          />}
+        </QueryState>
+      </>}
+    </PageBody>
+  </div>
+}
+
+const Fields = ({ input, setInput }: {
+  input: SiteAgentInput
+  setInput: (input: SiteAgentInput) => void
+}) => {
+  const { t } = useTranslation('siteAgents')
+  return <>
+    <FormField label={t('name')} required><Input maxLength={80} required value={input.name}
+      onChange={(event) => setInput({ ...input, name: event.target.value })} /></FormField>
+    <FormField label={t('site')} help={t('siteHelp')} required>
+      <Input maxLength={255} placeholder="https://example.com" required type="url"
+        value={input.frontendOrigin}
+        onChange={(event) => setInput({ ...input, frontendOrigin: event.target.value })} />
+    </FormField>
+    <FormField label={t('instructions')} help={t('instructionsHelp')}>
+      <Textarea maxLength={20_000} rows={8} value={input.instructions}
+        onChange={(event) => setInput({ ...input, instructions: event.target.value })} />
+    </FormField>
+  </>
+}
+
+export const NewSiteAgentPage = () => {
+  const { t } = useTranslation('siteAgents')
+  const navigate = useOpenRoute()
+  const access = useAccess()
+  const mutation = useCreateSiteAgentInstallation()
+  const [id] = useState(() => crypto.randomUUID())
+  const [input, setInput] = useState<SiteAgentInput>({ name: '', frontendOrigin: '', instructions: '' })
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    try {
+      const row = await mutation.mutateAsync({ id, ...input })
+      await navigate(detailPath(row.id), { replace: true })
+    } catch { /* The form shows the rejected request. The same id survives retry. */ }
+  }
+  return <div className="flex h-full min-h-0 flex-col">
+    <ScreenHeader leading={<Icon name="apps" />} title={t('newTitle')} />
+    <PageBody>
+      {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> : <>
+        <p className="text-sm text-[color:var(--tx2)]">{t('createIntro')}</p>
+        <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
+          <Fields input={input} setInput={setInput} />
+          <FormError>{mutation.error ? errorText(mutation.error, t('saveError')) : null}</FormError>
+          <FormActions><button className="admin-button admin-button-secondary" type="button"
+            onClick={() => void navigate(home)}>{t('cancel')}</button>
+            <button className="admin-button admin-button-primary" disabled={mutation.isPending}
+              type="submit">{mutation.isPending ? t('saving') : t('saveSetup')}</button></FormActions>
+        </form>
+      </>}
+    </PageBody>
+  </div>
+}
+
+const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
+  const { t } = useTranslation('siteAgents')
+  const navigate = useOpenRoute()
+  const [input, setInput] = useState<SiteAgentInput>({
+    name: row.name, frontendOrigin: row.frontendOrigin, instructions: row.instructions,
+  })
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const update = useUpdateSiteAgentInstallation()
+  const remove = useDeleteSiteAgentInstallation()
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setSaved(false)
+    try { await update.mutateAsync({ id: row.id, input }); setSaved(true) }
+    catch { /* Rejection stays beside the form. */ }
+  }
+  const deleteNow = async () => {
+    try { await remove.mutateAsync(row.id); await navigate(home, { replace: true }) }
+    catch { setConfirmDelete(false) }
+  }
+  return <>
+    <p className="text-sm text-[color:var(--tx2)]">{t('draftExplanation')}</p>
+    <Section title={t('setupTitle')}>
+      <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
+        <Fields input={input} setInput={(next) => { setInput(next); setSaved(false) }} />
+        <FormError>{update.error ? errorText(update.error, t('saveError')) : null}</FormError>
+        <FormError>{remove.error ? errorText(remove.error, t('deleteError')) : null}</FormError>
+        <FormSuccess>{saved ? t('saved') : null}</FormSuccess>
+        <FormActions destructive={<button className="admin-button admin-button-danger" type="button"
+          onClick={() => setConfirmDelete(true)}>{t('delete')}</button>}>
+          <button className="admin-button admin-button-primary" disabled={update.isPending}
+            type="submit">{update.isPending ? t('saving') : t('save')}</button>
+        </FormActions>
+      </form>
+    </Section>
+    <ConfirmDialog title={t('deleteTitle', { name: row.name })} body={t('deleteBody')}
+      cancelLabel={t('cancel')} confirmLabel={t('delete')} destructive open={confirmDelete}
+      pending={remove.isPending} onCancel={() => setConfirmDelete(false)}
+      onConfirm={() => void deleteNow()} />
+  </>
+}
+
+export const SiteAgentDetailPage = () => {
+  const { t } = useTranslation('siteAgents')
+  const access = useAccess()
+  const { installationId } = useParams()
+  const query = useSiteAgentInstallation(installationId, access.allowed)
+  return <div className="flex h-full min-h-0 flex-col">
+    <ScreenHeader leading={<Icon name="apps" />} title={query.data?.name ?? t('detailTitle')} />
+    <PageBody>
+      {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> :
+        <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('loadError')}>
+          {() => query.data ? <SiteAgentEditor key={query.data.id} row={query.data} /> : null}
+        </QueryState>}
+    </PageBody>
+  </div>
+}

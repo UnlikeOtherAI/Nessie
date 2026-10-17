@@ -120,6 +120,7 @@ export const isAgentAccessibleToActor = async (
         organizationId: actorContext.tenant.organizationId,
         systemManaged: false,
         deletedAt: null,
+        siteAgentInstallation: { is: null },
       },
     })) > 0
   }
