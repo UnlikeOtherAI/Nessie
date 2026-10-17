@@ -530,3 +530,6 @@ races. Run it through Turbo with `--filter=@nessie/api --concurrency=1` and
 `DATABASE_URL` exported; its existing worker prerequisite remains part of the
 result. Genuine local fixtures seed stable organization principals before
 product browser references and retain their local membership rows.
+The worker login-card and secure-entry database fixtures follow that same
+ordering: stable principal for owned-agent attribution, then genuine local
+organization/team membership for authority. A principal alone grants no access.
