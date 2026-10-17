@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, PreparedUoaReadExpired } from '@nessie/runtime'
+import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, PreparedUoaReadExpired,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { COMMS_AGENT_WAKE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
@@ -74,6 +75,7 @@ export const assertCommsQuestionAuthority = async (
 export const prepareCommsQuestionAnswer = async (
   prisma: PrismaClient,
   input: { cardId: string; channelId: string; actor: AuthorizedActionContext },
+  entitlementDeps: ResolveLiveEntitlementsDeps = {},
   resolveAnswerer: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
 ) => {
   if (input.actor.actor.actorType !== 'user' || input.actor.actionContext.agentCredentialId
@@ -84,9 +86,9 @@ export const prepareCommsQuestionAnswer = async (
     select: { endpointId: true, agentId: true } })
   if (!pending) throw new CommsQuestionError('This customer question is no longer available.')
   const [preparedUoaRead, mailboxAuthority] = await Promise.all([
-    prepareUoaEntitlementRead(prisma, principal),
+    prepareUoaEntitlementRead(prisma, principal, entitlementDeps),
     prepareCommsMailboxAgentAuthority(prisma, { endpointId: pending.endpointId,
-      agentId: pending.agentId, sending: true }),
+      agentId: pending.agentId, sending: true }, entitlementDeps),
   ])
   return async (tx: Prisma.TransactionClient, answer: string): Promise<void> => {
     const question = await tx.commsQuestion.findUnique({ where: { cardId: input.cardId } })
@@ -97,7 +99,7 @@ export const prepareCommsQuestionAnswer = async (
       channelId: input.channelId, revision: question.questionRevision }, mailboxAuthority)
     if (role.endpoint.organizationId !== principal.organizationId
       || role.endpoint.teamId !== input.actor.tenant.teamId) throw new CommsQuestionError('This question is in another team.')
-    const decision = await resolveAnswerer(tx, principal, { preparedUoaRead })
+    const decision = await resolveAnswerer(tx, principal, { ...entitlementDeps, preparedUoaRead })
     if (decision.status === 'unavailable') {
       throw new CommsQuestionError('Your team authority is temporarily unavailable. Try again.', 503)
     }

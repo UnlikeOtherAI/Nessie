@@ -5,9 +5,10 @@ import {
   CLIENTS_REPLY_PURPOSE,
   CommsConversationStateSchema,
 } from '@nessie/schemas'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   COMMS_HANDOVER_REASON_MAX,
-  authorizeCommsMailboxAgent,
+  resolveCommsMailboxAgentAuthority,
   sendCommsMailboxReply,
   CommsMailboxReplyError,
   CommsMetaReplyError,
@@ -140,9 +141,16 @@ export const roleStillAuthorized = async (
   channel: AgentClientChannel,
 ): Promise<boolean> => {
   const role = await findAgentChannelRole(context.prisma, { endpointId: channel.endpointId, agentId: context.agentId })
-  if (channel.provider === 'email') return role !== null && authorizeCommsMailboxAgent(context.prisma, {
-    endpointId: channel.endpointId, agentId: context.agentId, sending: true,
-  })
+  if (channel.provider === 'email') {
+    if (!role) return false
+    const authority = await resolveCommsMailboxAgentAuthority(context.prisma, {
+      endpointId: channel.endpointId, agentId: context.agentId, sending: true,
+    }, context.uoaEntitlementDeps)
+    if (authority === 'unavailable') {
+      throw new QueueRetryAfterError('Clients send authority unavailable', 60_000)
+    }
+    return authority === 'allowed'
+  }
   const authorize = channel.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
   return role !== null && authorize(context.prisma, {
     endpointId: channel.endpointId,
