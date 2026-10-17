@@ -9,14 +9,12 @@ import {
   type TaskEventOrigin,
 } from '@nessie/schemas'
 import {
-  applyInboundItem,
   createProjectTask,
   moveProjectTaskToColumn,
 } from '@nessie/team-admin'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { runTicketCreateTool, runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 export const SESSION: TaskEventOrigin = { kind: 'session' }
 

@@ -3,10 +3,6 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import {
-  TRIGGER_TICKET_DISPATCH_TOPIC,
-  TriggerTicketDispatchJobPayloadSchema,
-} from '@nessie/schemas'
-import {
   applyInboundItem,
   assignProjectTask,
   createProjectTask,
@@ -17,7 +13,6 @@ import {
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
-import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runTicketCreateTool, runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
 import { runDatabaseTest } from './support.js'
 

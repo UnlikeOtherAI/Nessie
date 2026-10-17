@@ -25,7 +25,6 @@ import {
 } from './ticket-comments.js'
 import {
   formatBoardTypeLines,
-  parentReadableFor,
   ticketEpicLines,
   ticketTypeLine,
   withBoardTypes,
