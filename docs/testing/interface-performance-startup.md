@@ -120,6 +120,14 @@ additional boundary.
 
 Further schema-barrel/Zod changes need a package-wide side-effect and public
 export review; lazy UI imports alone do not remove those shared validators.
+The current-source [initialization audit](../evidence/2026-10-16-interface-performance/startup-schema-side-effects-audit.md)
+reviews all 290 shipped schema modules and their three external runtime import
+specifiers. It found no required import-time setup and proposes the smaller
+single-file `sideEffects: false` metadata experiment before considering any
+barrel migration. The exact metadata experiment is admitted for the normal
+three-state comparison; adoption remains conditional on measured bytes and
+unchanged rendered/schema behavior. The historical costs below are not
+evidence of its eventual saving.
 Namespace splitting would replace seven complete catalogs with loading and
 error boundaries across 51 namespaces per language. Retain complete selected
 and fallback catalogs for this tranche rather than add that contract expansion.
