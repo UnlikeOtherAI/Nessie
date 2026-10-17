@@ -17,7 +17,7 @@ const escapeRegExp = (value: string): string =>
 // Matches a @name token, allowing the name itself to contain spaces (members
 // and agents can have multi-word display names). Same boundary rule the agent
 // orchestrator uses, so resolution is identical on both sides.
-const mentionMatches = (content: string, name: string): boolean => {
+const mentionMatches = (content: string, name: string | null): boolean => {
   if (!name) return false
   const re = new RegExp(`@${escapeRegExp(name)}(?:\\s|$|[^\\w])`, 'i')
   return re.test(content)
@@ -25,7 +25,7 @@ const mentionMatches = (content: string, name: string): boolean => {
 
 export const resolveMessageMentions = (
   content: string,
-  input: { members: Array<{ userId: string; displayName: string }> },
+  input: { members: MentionCandidate[] },
 ): MessageMentions => {
   const userIds: string[] = []
   let broadcast: MessageMentions['broadcast'] = null
@@ -67,7 +67,7 @@ export type MentionAudienceChannel = {
   visibility?: string | null
 }
 
-export type MentionCandidate = { userId: string; displayName: string }
+export type MentionCandidate = { userId: string; displayName: string | null }
 
 export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =>
   channel.visibility === 'public' && channel.type !== 'dm' && !channel.systemChannelType
