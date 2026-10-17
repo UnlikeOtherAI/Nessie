@@ -93,7 +93,7 @@ const seed = async () => {
 }
 
 export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<typeof seed>> & {
-  admin: FastifyInstance; publicApp: FastifyInstance
+  admin: FastifyInstance; publicApp: FastifyInstance; errorStacks: string[]
 }) => Promise<void>) => withUoaRosterEnvironment(async () => {
   const f = await seed()
   const storagePath = join(tmpdir(), `website-bound-${randomUUID()}`)
@@ -104,6 +104,8 @@ export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<ty
     adminId: f.userId, memberId: f.crmUserId, fileService }, f.userId),
     uoaEntitlementDeps: f.transport, requireActorContext: () => f.state.actor }
   const admin = Fastify()
+  const errorStacks: string[] = []
+  admin.addHook('onError', async (_request, _reply, error) => { errorStacks.push(error.stack ?? error.message) })
   registerApiErrorHandler(admin)
   registerCustomerCommsWebsiteChatRoutes(admin, deps)
   const publicApp = Fastify()
@@ -112,7 +114,7 @@ export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<ty
     rateLimiter: new RateLimiter(f.prisma), realtimeHub: {
       publishWs: async (_scopes, event) => ({ type: 'event', ...event, ts: new Date().toISOString() }),
     }, uoaEntitlementDeps: f.transport })
-  try { await run({ ...f, admin, publicApp }) } finally {
+  try { await run({ ...f, admin, publicApp, errorStacks }) } finally {
     await admin.close()
     await publicApp.close()
     await f.prisma.commsConversation.deleteMany({ where: { organizationId: f.organizationId } })

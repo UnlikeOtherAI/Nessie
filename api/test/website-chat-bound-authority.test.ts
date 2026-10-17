@@ -23,7 +23,7 @@ dbTest('bound widget admin reads current nullable labels and patches without dur
     f.state.teamName = 'Current Support'
     f.state.personName = 'Current Person'
     const patched = await f.admin.inject(send('PATCH', url, { revision: 0, appearance: { title: 'Welcome' } }))
-    assert.equal(patched.statusCode, 200, patched.body)
+    assert.equal(patched.statusCode, 200, `${patched.body}\n${f.errorStacks.join("\n")}`)
     assert.equal(patched.json().data.revision, 1)
     assert.equal(patched.json().data.teamName, f.state.teamName)
     assert.deepEqual(patched.json().data.crmIdentity, { userId: f.crmUserId, name: f.state.personName })
@@ -85,7 +85,7 @@ dbTest('trusted widget corruption remains a safe server error and never becomes 
     const url = `/api/comms/website-chat/${f.endpoint.id}`
     for (const response of [await f.admin.inject(url),
       await f.admin.inject(send('PATCH', url, { revision: 0, label: 'Must not save' }))]) {
-      assert.equal(response.statusCode, 500, response.body)
+      assert.equal(response.statusCode, 500, `${response.body}\n${f.errorStacks.join("\n")}`)
       assert.equal(response.json().error.code, 'INTERNAL_ERROR')
       assert.equal(response.body.includes('PRIVATE_WIDGET_STATE'), false)
     }
@@ -170,7 +170,7 @@ dbTest('bound create, rekey, remove and Support adapters carry current exact-tea
     const created = await f.admin.inject(send('POST', '/api/comms/website-chat', { label: 'Second website' }))
     assert.equal(created.statusCode, 200, created.body)
     const support = await f.admin.inject(send('POST', `${base}/support`))
-    assert.equal(support.statusCode, 200, support.body)
+    assert.equal(support.statusCode, 200, `${support.body}\n${f.errorStacks.join("\n")}`)
     const agent = await f.prisma.agent.findUniqueOrThrow({ where: { id: support.json().data.agentId } })
     assert.equal(agent.teamId, f.team.id)
     assert.equal(agent.ownerUserId, f.userId)
