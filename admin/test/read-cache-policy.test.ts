@@ -129,11 +129,9 @@ test('board card metadata cannot hydrate a full task or copy body/profile/permis
   assert(!JSON.stringify(projected).includes('viewerCanEdit'))
   const [card] = (projected as { tasks: unknown[] }).tasks
   assert.equal(BoardTaskRecordSchema.safeParse(card).success, false, 'full DTO contract remains strict')
-  const fullList = projectCachedRead(taskKeys.forBoard(id(1), id(9)), {
+  assert.equal(projectCachedRead(taskKeys.forBoard(id(1), id(9)), {
     tasks: [full], truncated: false, epics: [],
-  })
-  assert(fullList && typeof fullList === 'object' && 'tasks' in fullList)
-  assert(!JSON.stringify(fullList).includes(forbidden), 'canonical task lists cannot save human profile or body fields')
+  }), undefined, 'the canonical full board response never enters disk persistence')
   const epic = { id: id(14), title: forbidden,
     type: { id: id(15), name: 'Epic', systemNameKey: 'epic', role: 'epic', color: '#8b5cf6', icon: 'epic' },
     status: 'in_progress', archivedAt: null, columnId: id(13), progress: { total: 3, done: 1 } }

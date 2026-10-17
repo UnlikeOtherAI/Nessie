@@ -79,8 +79,8 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   else if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) schema = SavedBoardDefinitionSchema.array()
   else if (typeof key[1] === 'string' && typeof key[3] === 'string'
     && same(key, taskKeys.boardCards(key[1], key[3]))) schema = SavedBoardCardsSchema
-  else if (typeof key[1] === 'string' && typeof key[3] === 'string'
-    && same(key, taskKeys.forBoard(key[1], key[3]))) schema = SavedBoardCardsSchema
+  // Full board reads carry live authority/profile fields. The separately keyed
+  // `boardCards` projection is the only board data that can survive a reload.
   const result = schema?.safeParse(data)
   return result?.success ? result.data : undefined
 }
