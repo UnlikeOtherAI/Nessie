@@ -10,7 +10,7 @@ import {
   COMMS_RESPONDER_MODES,
   CommsEndpointAgentError,
   createAgentRecord,
-  prepareAgentOwnerMutationRead,
+  prepareAgentOwnerAdmission,
   PreparedLiveTeamPeopleError,
   setCommsEndpointAgentAccess,
   SUPPORT_AGENT_NAME,
@@ -64,7 +64,7 @@ const resolveSupportAgent = (
   actor: AuthorizedActionContext,
   endpointId: string,
   authority: WebsiteChatAuthority,
-  preparedOwnerRoster: Awaited<ReturnType<typeof prepareAgentOwnerMutationRead>>['preparedRoster'],
+  preparedOwnerRoster: Awaited<ReturnType<typeof prepareAgentOwnerAdmission>>,
 ) => deps.prisma.$transaction(async (tx) => {
   const organizationId = actor.tenant.organizationId
   const owner = await tx.commsEndpoint.findUnique({ where: { id: endpointId }, select: { teamId: true } })
@@ -160,13 +160,12 @@ export const enableWebsiteChatSupport = async (
 ): Promise<WebsiteChatSupportEnabled> => {
   const teamId = actor.tenant.teamId
   if (!teamId) throw websiteChatNotFound()
-  const ownerRead = await prepareAgentOwnerMutationRead(deps.prisma, {
+  const preparedOwnerRoster = await prepareAgentOwnerAdmission(deps.prisma, {
     organizationId: actor.tenant.organizationId, teamId,
     actor: { userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity },
-    ownerUserIds: [actor.actor.actorId], authorizeOwnerUserId: actor.actor.actorId,
   }, deps.rosterDeps)
   const authority = await prepareWebsiteChatAuthority(deps.prisma, actor, deps.authorityDeps)
-  const { agent, created } = await resolveSupportAgent(deps, actor, endpointId, authority, ownerRead.preparedRoster)
+  const { agent, created } = await resolveSupportAgent(deps, actor, endpointId, authority, preparedOwnerRoster)
     .catch(ownerAuthorityFailure)
   if (created) {
     // The template's instructions cross onto the agent's canonical AGENTS.md
