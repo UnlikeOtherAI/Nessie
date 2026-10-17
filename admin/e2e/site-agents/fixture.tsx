@@ -49,8 +49,10 @@ const client = {
   },
   patch: async (path: string, input: Partial<SiteAgentInstallation>) => {
     writes.push(`PATCH ${path}`)
-    Object.assign(rows[0], input)
-    return rows[0]
+    const row = rows[0]
+    if (!row) throw new Error(`No fixture row for ${path}`)
+    Object.assign(row, input)
+    return row
   },
   delete: async (path: string) => {
     writes.push(`DELETE ${path}`)
