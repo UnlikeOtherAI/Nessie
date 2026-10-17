@@ -12,7 +12,7 @@ import {
 } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { listThreadMessages } from '../message-read-model.js'
+import { listThreadMessages } from '../message-thread-feed.js'
 import { voiceSessionBillingContext, VoiceSessionError } from './voice-session.js'
 
 /**

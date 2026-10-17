@@ -8,7 +8,7 @@ import {
   type VoiceSeedTurn,
 } from '@nessie/schemas'
 
-import { listThreadMessages } from '../message-read-model.js'
+import { listThreadMessages } from '../message-thread-feed.js'
 import { createVoiceToolCatalog } from './voice-tools.js'
 
 /**

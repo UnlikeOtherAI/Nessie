@@ -17,10 +17,8 @@ import {
 } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { softDeleteMessage, updateMessage } from '../services/message-edit.js'
-import {
-  listThreadMessages,
-  mapMessageRecordWithAttachments,
-} from '../services/message-read-model.js'
+import { mapMessageRecordWithAttachments } from '../services/message-read-model.js'
+import { listThreadMessages } from '../services/message-thread-feed.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import { toggleUserReaction } from '../services/message-reactions.js'
 import { registerThreadDocumentStreamRoutes } from './thread-document-streams.js'
