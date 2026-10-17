@@ -34,7 +34,7 @@ export const deliverScheduledMessage = async (
 ): Promise<void> => {
   const { trigger, message, organizationId } = input
   const created = await tx.message.create({
-    data: { agentId: trigger.agentId, content: message.content, role: 'assistant',
+    data: { id: input.deliveryId, agentId: trigger.agentId, content: message.content, role: 'assistant',
       threadId: trigger.targetThreadId, metadata: { scheduledTriggerId: trigger.id } },
     select: { id: true },
   })

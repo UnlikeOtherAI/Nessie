@@ -29,7 +29,12 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   }))
   assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 0)
   assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: receipt.id } })).status, 'pending')
-  await prisma.$transaction(tx => deliverScheduledMessage(tx, input))
+  const racing = await Promise.allSettled([
+    prisma.$transaction(tx => deliverScheduledMessage(tx, input)),
+    prisma.$transaction(tx => deliverScheduledMessage(tx, input)),
+  ])
+  assert.equal(racing.filter(result => result.status === 'fulfilled').length, 1)
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
   const message = await prisma.message.findFirstOrThrow({ where: { threadId: thread.id }, include: { basisScopes: true } })
   assert.equal(message.content, input.message.content)
   assert.equal(message.role, 'assistant')
