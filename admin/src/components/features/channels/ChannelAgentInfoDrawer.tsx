@@ -346,7 +346,7 @@ export const ChannelAgentInfoDrawer = ({
               onClick={() => onOpenActivity(agent.id)}
               type="button"
             >
-              {t('agentInfo.openActivity')}
+              {agent.systemManaged ? agentsT('drawer.openPage') : t('agentInfo.openActivity')}
             </button>
           </header>
 

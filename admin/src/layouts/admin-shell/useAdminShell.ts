@@ -2,6 +2,7 @@ import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAgentRealtime, useAgents } from '../../facades/agents/hooks';
+import { useAlertEvents } from '../../facades/alerts/hooks';
 import { useChannels } from '../../facades/channels/hooks';
 import { useNavigateToDm } from '../../facades/channels/dm-navigation';
 import { useFavorites, useSetFavorite } from '../../facades/favorites/hooks';
@@ -25,6 +26,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { matchesAdminRoute, matchesSettingsRoute } from '../../navigation/nav-items';
 import { projectSettingsPath } from '../../navigation/project-sections';
 import { useAgentDmEntry } from './useAgentDmEntry';
+import { useAgentSelection } from './useAgentSelection';
 import { useSidebarDms } from './useSidebarDms';
 import { useSidebarTree } from './useSidebarTree';
 import { useStarredItems } from './useStarredItems';
@@ -44,6 +46,7 @@ export const useAdminShell = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, me, sessionState, token } = useAuthSession();
+  useAlertEvents();
   useExecutorRealtime(token, me?.context.organizationId);
   const { data: channels = [] } = useChannels();
   const projectsQuery = useProjects();
@@ -51,8 +54,8 @@ export const useAdminShell = () => {
   const { data: teams = [] } = useTeams();
   const { data: agents = [] } = useAgents();
   // The read-only system tier, shared (same query key) with the identity
-  // directory. A global agent's home DM resolves through it; nothing else
-  // in the shell widens on it.
+  // directory. A global agent's home DM and explicit configuration doorway
+  // resolve through it; ordinary quick looks retain the visible subset.
   const { data: allScopeAgents = [] } = useAgents({ scope: 'all' });
   const systemAgents = useMemo(
     () => allScopeAgents.filter((agent) => agent.systemManaged === true),
@@ -106,7 +109,8 @@ export const useAdminShell = () => {
       ? channels.find((c) => c.id === currentChannelId && c.type === 'dm')
     : undefined;
   const personalAssistantBootstrap = usePersonalAssistantBootstrap();
-  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+  const { selectedAgent, selectedAgentId, selectAgent, closeAgentDrawer } =
+    useAgentSelection(agents, allScopeAgents, currentChannelId);
   const [createChannelTarget, setCreateChannelTarget] = useState<CreateChannelTarget | null>(null);
   const [revealedChannel, setRevealedChannel] = useState<RevealedChannel | null>(null);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
@@ -288,11 +292,6 @@ export const useAdminShell = () => {
     [agents, personalAssistantState?.agent],
   );
 
-  const selectedAgent = useMemo(
-    () => agents.find((agent) => agent.id === selectedAgentId) ?? null,
-    [agents, selectedAgentId],
-  );
-
   const agentById = useMemo(() => {
     const byId = new Map<string, AgentRecord>();
     agents.forEach((agent) => byId.set(agent.id, agent));
@@ -301,14 +300,6 @@ export const useAdminShell = () => {
     }
     return byId;
   }, [agents, personalAssistantAgent]);
-
-  const selectAgent = useCallback((agentId: string) => {
-    setSelectedAgentId(agentId);
-  }, []);
-
-  const closeAgentDrawer = useCallback(() => {
-    setSelectedAgentId(null);
-  }, []);
 
   const navigateToDm = useNavigateToDm();
 
@@ -406,29 +397,14 @@ export const useAdminShell = () => {
       void openPersonalAssistant();
       return;
     }
-    setSelectedAgentId(agentId);
-  }, [agentById, openPersonalAssistant]);
-
-  useEffect(() => {
-    setSelectedAgentId(null);
-  }, [currentChannelId]);
+    selectAgent(agentId);
+  }, [agentById, openPersonalAssistant, selectAgent]);
 
   // Close the mobile nav drawer whenever the route changes (navigating from
   // inside the drawer should dismiss it).
   useEffect(() => {
     setMobileDrawerOpen(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (scopedAgents.length === 0 || !currentChannelId) {
-      setSelectedAgentId(null);
-      return;
-    }
-
-    if (selectedAgentId && !scopedAgents.some((agent) => agent.id === selectedAgentId)) {
-      setSelectedAgentId(null);
-    }
-  }, [currentChannelId, scopedAgents, selectedAgentId]);
 
   return {
     activeDmChannelId: activeDmChannel?.id,

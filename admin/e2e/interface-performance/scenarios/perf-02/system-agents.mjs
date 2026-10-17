@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { clickTab } from '../../../navigation/lib/page.mjs'
+import { clickTab, waitForTabBar } from '../../../navigation/lib/page.mjs'
 import { channels } from './shell-fixture.mjs'
 import { builtIn, assistant, fullConfiguration, operationalFields, configurationFields,
   installSystemAgentFixture } from './system-agent-fixture.mjs'
@@ -69,7 +69,10 @@ export const scenarios = ['member', 'admin'].flatMap((role) => [
       fixture.publishStatus()
       await noOperationalPresentation(page)
       await fixture.onStage?.({ page, name: 'drawer' })
-      await drawer.getByRole('button', { name: 'Open activity', exact: true }).click()
+      await drawer.getByRole('button', { name: 'Open agent page', exact: true }).click()
+      await waitForTabBar(page, 'Agent sections')
+      assert.equal(new URL(page.url()).pathname, `/admin/agents/${builtIn.id}`)
+      await clickTab(page, 'Agent sections', 'About')
       await page.getByTestId('agent-tab-about').waitFor()
       await noOperationalPresentation(page)
       await fixture.onStage?.({ page, name: 'about' })
