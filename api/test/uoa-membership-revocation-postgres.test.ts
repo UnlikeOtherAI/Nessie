@@ -35,7 +35,7 @@ type Seed = {
   canonicalProjectIds: string[]
   legacyProjectId: string
   unboundOrgId: string
-  unboundProjectId: string
+  localProjectId: string
   unboundTeamId: string
   userId: string
   localUserId: string
@@ -123,7 +123,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     canonicalProjectIds: canonicalProjects.map((project) => project.id),
     legacyProjectId: legacyProject.id,
     unboundOrgId: unboundOrg.id,
-    unboundProjectId: unboundProject.id,
+    localProjectId: localProject.id,
     unboundTeamId: unboundTeam.id,
     userId: user.id,
     localUserId: localUser.id,
@@ -195,7 +195,7 @@ dbTest('a bound team UOA no longer asserts is reported without creating membersh
     })
     assert.deepEqual(
       new Set(projects.map((project) => project.projectId)),
-      new Set([seeded.unboundProjectId]),
+      new Set([seeded.localProjectId]),
     )
     assert.deepEqual(result.leftOrganizationIds, [])
     assert.equal(await prisma.organizationMember.count({

@@ -16,6 +16,8 @@ import {
  * (docs/plans/2026-10-16-website-chat/api.md → Admin routes).
  */
 
+import type { WebsiteChatIdentity } from './identity.js'
+
 type Reader = PrismaClient | Prisma.TransactionClient
 
 /** The one script every embed loads, under the API's `/api` family the edge always routes. */
@@ -48,19 +50,18 @@ export const lockWebsiteChatEndpoint = (tx: Prisma.TransactionClient, endpointId
  */
 export const readWebsiteChatWidget = async (
   client: Reader,
-  input: { endpointId: string; scriptUrl: string; now: Date },
+  input: { endpointId: string; scriptUrl: string; now: Date; identity: WebsiteChatIdentity },
 ): Promise<WebsiteChatWidget | null> => {
   const endpoint = await client.commsEndpoint.findUnique({
     where: { id: input.endpointId },
     select: {
       label: true, provider: true, teamId: true, organizationId: true,
-      team: { select: { name: true } },
       websiteChat: true,
     },
   })
   const widget = endpoint?.websiteChat
   if (!endpoint || endpoint.provider !== 'web' || !widget) return null
-  const [spaces, supportAgent, crmUser] = await Promise.all([
+  const [spaces, supportAgent] = await Promise.all([
     widget.answerSpaceIds.length === 0 ? [] : client.knowledgeSpace.findMany({
       where: {
         id: { in: widget.answerSpaceIds },
@@ -74,18 +75,15 @@ export const readWebsiteChatWidget = async (
       where: { id: widget.supportAgentId, organizationId: endpoint.organizationId, deletedAt: null },
       select: { id: true, name: true },
     }) : null,
-    widget.crmIdentityUserId ? client.user.findUnique({
-      where: { id: widget.crmIdentityUserId }, select: { id: true, displayName: true },
-    }) : null,
   ])
   const spaceNames = new Map(spaces.map((space) => [space.id, space.name]))
   const today = websiteChatUtcDay(input.now)
   return WebsiteChatWidgetSchema.parse({
     endpointId: input.endpointId,
     label: endpoint.label,
-    teamName: endpoint.team.name,
+    teamName: input.identity.teamName,
     supportAgent: supportAgent ? { agentId: supportAgent.id, name: supportAgent.name } : null,
-    crmIdentity: crmUser ? { userId: crmUser.id, name: crmUser.displayName } : null,
+    crmIdentity: input.identity.crmIdentity,
     key: widget.key,
     scriptUrl: input.scriptUrl,
     ...parseWebsiteChatSections(widget),

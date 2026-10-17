@@ -186,3 +186,10 @@ The help rail starts closed on this page (a deliberate exception to the
 rail's wide-screen default): the preview is this page's explanation, and at
 1280 px the rail and the preview cannot both have the width. The person's
 choice is remembered per page as everywhere.
+
+Current team and CRM-person labels are nullable. The existing intake row uses
+`agents:ownership.unnamedMember` when a CRM reference has no current name;
+its stable reference and controls remain. The shared widget preview uses its
+configured title when the current team label is unavailable. The headless
+WebsiteChat journey includes this state on desktop and 390px without adding
+another page, setting or navigation path.

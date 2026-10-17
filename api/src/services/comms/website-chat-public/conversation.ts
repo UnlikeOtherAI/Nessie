@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { CommsDeliveryState, CommsMessageKind, PrismaClient } from '@prisma/client'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
 import type { WebsiteChatMessage } from '@nessie/schemas'
 
 import type { ConversationSnapshot } from './responder.js'
@@ -128,18 +129,26 @@ const firstName = (name: string | null | undefined): string | null => {
 
 /**
  * Messages as the widget shows them. A person signs with their first name; an
- * agent with its name, the same one the panel's header shows for it.
+ * agent with its name, the same one the panel's header shows for it. Bound
+ * human names stay null: an anonymous visitor's conversation grant does not
+ * authorize a private UOA roster read. Their stable message/author records remain.
  */
 export const toWebsiteChatMessages = async (
   prisma: PrismaClient,
   rows: readonly VisitorMessageRow[],
+  organizationId: string,
 ): Promise<WebsiteChatMessage[]> => {
   const replies = rows.filter((row) => row.kind === 'outbound')
   const userIds = [...new Set(replies.flatMap((row) => (row.authorUserId ? [row.authorUserId] : [])))]
   const agentIds = [...new Set(replies.flatMap((row) => (row.authorAgentId ? [row.authorAgentId] : [])))]
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const localNames = organization?.externalOrgId === null && !isUoaDeploymentConfigured()
   const [users, agents] = await Promise.all([
-    userIds.length === 0 ? [] : prisma.user.findMany({
-      where: { id: { in: userIds } }, select: { id: true, displayName: true },
+    !localNames || userIds.length === 0 ? [] : prisma.user.findMany({
+      where: { id: { in: userIds }, uoaSub: null, organizationPrincipals: { some: {
+        organizationId, organization: { externalOrgId: null },
+      } } }, select: { id: true, displayName: true },
     }),
     agentIds.length === 0 ? [] : prisma.agent.findMany({
       where: { id: { in: agentIds } }, select: { id: true, name: true },
@@ -159,6 +168,7 @@ export const toWebsiteChatMessages = async (
 export const readVisitorMessages = async (
   prisma: PrismaClient,
   conversationId: string,
+  organizationId: string,
 ): Promise<WebsiteChatMessage[]> => {
   const rows = await prisma.commsMessage.findMany({
     where: { conversationId, ...VISITOR_MESSAGE_WHERE },
@@ -166,5 +176,5 @@ export const readVisitorMessages = async (
     take: WEBSITE_CHAT_RESUME_MESSAGES,
     select: VISITOR_MESSAGE_SELECT,
   })
-  return toWebsiteChatMessages(prisma, [...rows].reverse())
+  return toWebsiteChatMessages(prisma, [...rows].reverse(), organizationId)
 }

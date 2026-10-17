@@ -17,6 +17,7 @@ import type { WebsiteChatEditor } from './useWebsiteChatEditor'
  */
 export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor }) => {
   const { t } = useTranslation('websiteChat')
+  const { t: ta } = useTranslation('agents')
   const intake = editor.draft.intake
   const set = (partial: Partial<WebsiteChatIntake>) => editor.change('intake', partial)
   const asks = WebsiteChatAskSchema.options.map((value) => ({ label: t(`intake.asks.${value}`), value }))
@@ -38,7 +39,7 @@ export const WebsiteChatIntakeSection = ({ editor }: { editor: WebsiteChatEditor
         <SettingsRow title={t('intake.name')}>{askStrip('name', intake.name)}</SettingsRow>
         <SettingsRow
           description={intake.email === 'off' ? undefined : editor.draft.crmIdentity
-            ? t('intake.emailHelpAs', { name: editor.draft.crmIdentity.name })
+            ? t('intake.emailHelpAs', { name: editor.draft.crmIdentity.name ?? ta('ownership.unnamedMember') })
             : t('intake.emailHelpNoIdentity')}
           title={t('intake.email')}
         >

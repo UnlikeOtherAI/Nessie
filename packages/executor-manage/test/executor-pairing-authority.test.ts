@@ -49,6 +49,18 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
     configUrl: 'https://nessie.example.test/config', kid: 'pairing-test', privateKeyPem,
     sourceDomain: 'nessie.example.test',
   }
+  const settingEnvironment = {
+    UOA_DOMAIN: settings.sourceDomain,
+    UOA_CONFIG_URL: settings.configUrl,
+    UOA_CONFIG_JWT_KID: settings.kid,
+    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKeyPem).toString('base64'),
+    UOA_CLIENT_SECRET: settings.clientSecret,
+    UOA_BASE_URL: settings.authBaseUrl,
+  } as const
+  const previousEnvironment = Object.fromEntries(
+    Object.keys(settingEnvironment).map((key) => [key, process.env[key]]),
+  )
+  Object.assign(process.env, settingEnvironment)
   const liveDeps: ResolveLiveEntitlementsDeps = {
     settings,
     fetchImpl: async () => new Response(JSON.stringify({ org: {
@@ -253,10 +265,17 @@ dbTest('a bound claim uses the selected team beyond the identity context team', 
       }
     }
   } finally {
-    await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })
-    await prisma.organization.deleteMany({ where: { id: organizationId } })
-    await prisma.user.deleteMany({ where: { id: userId } })
-    await prisma.$disconnect()
+    try {
+      await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })
+      await prisma.organization.deleteMany({ where: { id: organizationId } })
+      await prisma.user.deleteMany({ where: { id: userId } })
+    } finally {
+      for (const key of Object.keys(settingEnvironment)) {
+        const previous = previousEnvironment[key]
+        if (previous === undefined) delete process.env[key]
+        else process.env[key] = previous
+      }
+      await prisma.$disconnect()
+    }
   }
 })
-

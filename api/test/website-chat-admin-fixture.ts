@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -51,6 +52,7 @@ export const withWebsiteChatFixture = async (run: (fixture: WebsiteChatFixture) 
       { organizationId: organization.id, userId: adminId, role: 'admin' },
       { organizationId: organization.id, userId: memberId, role: 'member' },
     ] })
+    await seedLocalOrganizationPrincipals(prisma, organization.id, [adminId, memberId])
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Support' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
     await prisma.teamMember.createMany({ data: [
@@ -85,7 +87,7 @@ export const withWebsiteChatFixture = async (run: (fixture: WebsiteChatFixture) 
 
 /** Route deps signed in as `userId`, standing in the fixture's team with the given organisation roles. */
 export const websiteChatDeps = (fixture: WebsiteChatFixture, userId: string, roles: string[] = ['admin']): RouteDeps =>
-  ({ ...metaRouteDeps(fixture, userId, roles), fileService: fixture.fileService }) as RouteDeps
+  ({ ...metaRouteDeps(fixture, userId, roles), fileService: fixture.fileService })
 
 /** The website chat's admin routes beside the Clients endpoint list and reply routes. */
 export const websiteChatApp = (fixture: WebsiteChatFixture, userId: string, roles?: string[]): FastifyInstance => {

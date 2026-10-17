@@ -54,6 +54,7 @@ import {
 import { isWidgetChosenId, visitorFactsFor } from '../services/comms/website-chat-public/start-input.js'
 import {
   loadPublicWidget,
+  readPublicWidgetTeamName,
   stampRefusedOrigin,
   stampSeen,
   type PublicWidget,
@@ -112,7 +113,7 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number): FastifyReply =
 const notFound = (reply: FastifyReply): FastifyReply => sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
 
 /** What the public family uses: the store, the shared limiter, the realtime publisher and this server's drain state. */
-export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'> & {
+export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle' | 'uoaEntitlementDeps'> & {
   rateLimiter: Pick<RouteDeps['rateLimiter'], 'check'>
   realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
   /** This replica's open events waits; a test passes its own. */
@@ -176,11 +177,12 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       conversationId: string,
       visitorToken: string,
       agent: AutoAgent | null,
+      organizationId: string,
     ): Promise<WebsiteChatConversation | null> => {
       const eventId = await latestEventId(prisma, conversationId)
       const [facts, messages] = await Promise.all([
         readConversationFacts(prisma, conversationId),
-        readVisitorMessages(prisma, conversationId),
+        readVisitorMessages(prisma, conversationId, organizationId),
       ])
       if (!facts) return null
       const snapshot = snapshotOf(facts, agent)
@@ -204,6 +206,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
     scope.get(`${BASE}/config`, READ, async (request) => {
       const { widget, origin } = admission(request)
       const now = new Date()
+      const teamName = await readPublicWidgetTeamName(prisma, widget, deps.uoaEntitlementDeps)
       const agent = await findAutoAgent(prisma, widget)
       const availability = await readAvailability(prisma, { ...widget, agent, now })
       await stampSeen(prisma, { widget, origin, now })
@@ -212,7 +215,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         appearance: widget.appearance,
         intake: widget.intake,
         // A name and nothing else: no avatar address, no id, nothing private to the team.
-        responder: { teamName: widget.teamName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
+        responder: { teamName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
         availability,
       })
     })
@@ -238,7 +241,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       })
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
-      const answer = await conversationAnswer(result.conversationId, token.token, await findAutoAgent(prisma, widget))
+      const answer = await conversationAnswer(result.conversationId, token.token, await findAutoAgent(prisma, widget), widget.organizationId)
       return answer ? reply.code(201).send(answer) : notFound(reply)
     })
 
@@ -247,7 +250,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const found = await visitorConversation(request, reply, widget)
       if (!found) return reply
       const token = readBearerToken(request.headers.authorization) ?? ''
-      const answer = await conversationAnswer(found.conversationId, token, await findAutoAgent(prisma, widget))
+      const answer = await conversationAnswer(found.conversationId, token, await findAutoAgent(prisma, widget), widget.organizationId)
       return answer ?? notFound(reply)
     })
 
@@ -273,7 +276,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const row = await prisma.commsMessage.findUniqueOrThrow({
         where: { id: result.messageId }, select: VISITOR_MESSAGE_SELECT,
       })
-      const [message] = await toWebsiteChatMessages(prisma, [row])
+      const [message] = await toWebsiteChatMessages(prisma, [row], widget.organizationId)
       return reply.code(result.outcome === 'stored' ? 201 : 200).send(WebsiteChatMessageSchema.parse(message))
     })
 
@@ -296,6 +299,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       reply.raw.once('close', onClose)
       try {
         const answer = await pollWebsiteChatEvents({
+          organizationId: widget.organizationId,
           prisma,
           conversationId: found.conversationId,
           agent: await findAutoAgent(prisma, widget),

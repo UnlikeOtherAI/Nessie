@@ -57,7 +57,8 @@ const config: WebsiteChatPublicConfig = {
     welcome: 'Hi! Ask us anything about bikes, repairs or your order. A person or our assistant answers right here.',
   },
   intake,
-  responder: { teamName: 'Acme Bikes', agent: { name: 'Support', avatarUrl: null } },
+  responder: params.get('labels') === 'unavailable' ? { teamName: null, agent: null }
+    : { teamName: 'Acme Bikes', agent: { name: 'Support', avatarUrl: null } },
 }
 
 document.documentElement.dataset.theme = theme

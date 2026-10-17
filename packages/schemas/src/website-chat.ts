@@ -161,7 +161,7 @@ export const WebsiteChatWidgetSchema = z.object({
   /** The channel's name, renamed from the page's title. */
   label: z.string().min(1),
   /** The endpoint's team, for the panel's header in the preview. */
-  teamName: z.string(),
+  teamName: z.string().nullable(),
   /**
    * The team's Support agent — a team agent made from Nessie's built-in
    * template — once one exists; null until the first "Let Support answer
@@ -170,10 +170,10 @@ export const WebsiteChatWidgetSchema = z.object({
   supportAgent: z.object({ agentId: z.string().uuid(), name: z.string() }).strict().nullable(),
   /**
    * The person a visitor's email is written to the team's CRM as — the
-   * widget's creator, since every DeepCRM call acts for one person; null when
-   * they left, which stops the capture until a manager takes it over.
+   * widget's creator, since every DeepCRM call acts for one person. A retained
+   * reference has a nullable current name; capture separately checks standing.
    */
-  crmIdentity: z.object({ userId: z.string().uuid(), name: z.string() }).strict().nullable(),
+  crmIdentity: z.object({ userId: z.string().uuid(), name: z.string().nullable() }).strict().nullable(),
   /**
    * The public key the snippet carries: `wc_` + 24 url-safe characters. Not a
    * secret; rotating it retires old embeds.
@@ -240,7 +240,7 @@ export const WebsiteChatPublicConfigSchema = z.object({
   appearance: WebsiteChatAppearanceSchema,
   intake: WebsiteChatIntakeSchema,
   responder: z.object({
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     /** The agent that replies automatically, for the header; null while people answer. */
     agent: z.object({ name: z.string(), avatarUrl: z.string().url().nullable() }).strict().nullable(),
   }).strict(),

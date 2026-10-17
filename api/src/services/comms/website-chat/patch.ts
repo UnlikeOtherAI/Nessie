@@ -21,6 +21,8 @@ import { lockWebsiteChatEndpoint, parseWebsiteChatSections, readWebsiteChatWidge
  * limits — advances the send fence of the channel's conversations.
  */
 
+import { assertWebsiteChatIdentity, type WebsiteChatIdentity } from './identity.js'
+
 type Sections = ReturnType<typeof parseWebsiteChatSections>
 
 /** The keys whose values changed, as `section.key`; values are never named. */
@@ -36,6 +38,7 @@ export const patchWebsiteChat = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
+    identity: WebsiteChatIdentity
     endpointId: string
     actorUserId: string
     patch: WebsiteChatWidgetPatch
@@ -45,9 +48,10 @@ export const patchWebsiteChat = async (
     now: Date
   },
 ): Promise<WebsiteChatWidget> => {
-  const read = { endpointId: input.endpointId, scriptUrl: input.scriptUrl, now: input.now }
+  const read = { endpointId: input.endpointId, scriptUrl: input.scriptUrl, now: input.now, identity: input.identity }
   const outcome = await prisma.$transaction(async (tx) => {
     await lockWebsiteChatEndpoint(tx, input.endpointId)
+    await assertWebsiteChatIdentity(tx, input.identity)
     const endpoint = await tx.commsEndpoint.findUnique({
       where: { id: input.endpointId },
       select: { provider: true, status: true, label: true, websiteChat: true },
