@@ -1,6 +1,6 @@
 import { AgentCardSpecSchema, CLIENTS_REPLY_PURPOSE, ClientsAskInputSchema, OrganizationIdSchema } from '@nessie/schemas'
-import { assertCommsQuestionAuthority, decodeClientsReplyToken, ensureDefaultThread,
-  lockCommsConversation, prepareCommsMailboxAgentAuthority } from '@nessie/team-admin'
+import { assertCommsQuestionCurrentState, CommsQuestionError, decodeClientsReplyToken, ensureDefaultThread,
+  lockCommsConversation, prepareCommsMailboxAgentAuthorityRead } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { postAgentCard } from './agent-card-post.js'
 import { agentClientChannels, agentConversation, runConversationId, stampClientsRead } from './clients-conversations.js'
@@ -17,11 +17,15 @@ export const runClientsAskTool = async (
   const target = await agentConversation(context, await agentClientChannels(context), token.c)
   if (target.channel.provider !== 'email') throw new Error('Project questions currently require a Clients email account.')
   stampClientsRead(context, [target.channel])
-  const mailboxAuthority = await prepareCommsMailboxAgentAuthority(context.prisma, {
+  const mailboxAuthority = await prepareCommsMailboxAgentAuthorityRead(context.prisma, {
     endpointId: target.channel.endpointId, agentId: context.agentId, sending: true,
   }, context.uoaEntitlementDeps)
-  const role = await assertCommsQuestionAuthority(context.prisma, { endpointId: target.channel.endpointId,
-    agentId: context.agentId }, mailboxAuthority)
+  const role = await context.prisma.$transaction(async tx => {
+    const decision = await mailboxAuthority.authorize(tx)
+    if (decision === 'unavailable') throw new CommsQuestionError('Mailbox authority is temporarily unavailable. Try again.', 503)
+    return assertCommsQuestionCurrentState(tx, { endpointId: target.channel.endpointId,
+      agentId: context.agentId }, decision)
+  })
   const existing = await context.prisma.commsQuestion.findFirst({ where: {
     conversationId: token.c, inboundMessageId: token.m, agentId: context.agentId,
     questionRevision: role.questionRevision, conversationRevision: target.conversation.revision,
@@ -54,17 +58,24 @@ export const runClientsAskTool = async (
         required: true, maxLength: 4000 },
     ], actions: [{ key: 'share_answer', label: 'Share answer', style: 'primary', submits: true }] })
   const postingContext = { ...context, channel: destination, run: { ...context.run, threadId } }
-  const postMailboxAuthority = await prepareCommsMailboxAgentAuthority(context.prisma, {
+  const postMailboxAuthority = await prepareCommsMailboxAgentAuthorityRead(context.prisma, {
     endpointId: target.channel.endpointId, agentId: context.agentId, sending: true,
   }, context.uoaEntitlementDeps)
   const posted = await postAgentCard(postingContext, runContext, {
     card, expiresAt: null, respondentUserIds: [],
     destination: { channel: destination, threadId },
+    beforeCardCreated: async tx => {
+      const decision = await postMailboxAuthority.consume(tx)
+      if (decision === 'unavailable') throw new CommsQuestionError('Mailbox authority is temporarily unavailable. Try again.', 503)
+      if (decision !== 'allowed') throw new CommsQuestionError('The customer responder is no longer authorized.')
+    },
     afterCardCreated: async (tx, cardId) => {
       const locked = await lockCommsConversation(tx, token.c)
       if (locked?.endpointId !== role.endpointId) throw new Error('The customer conversation changed.')
-      await assertCommsQuestionAuthority(tx, { endpointId: role.endpointId, agentId: context.agentId,
-        channelId: channel.id, revision: role.questionRevision }, postMailboxAuthority)
+      const currentMailbox = await postMailboxAuthority.recheck(tx)
+      if (currentMailbox === 'unavailable') throw new CommsQuestionError('Mailbox authority is temporarily unavailable. Try again.', 503)
+      await assertCommsQuestionCurrentState(tx, { endpointId: role.endpointId, agentId: context.agentId,
+        channelId: channel.id, revision: role.questionRevision }, currentMailbox)
       const current = await tx.commsConversation.findFirst({ where: { id: token.c,
         revision: token.r, sendFenceRevision: token.f, assignedUserId: null, automationPausedAt: null },
       select: { id: true } })

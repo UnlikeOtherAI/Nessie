@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CommsMetaConnectSession as SessionRow, PrismaClient } from '@prisma/client'
 import { MetaGraphError } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { isUoaDeploymentConfigured, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   CommsMetaConnectCompleteInputSchema,
   CommsMetaConnectCompleteResponseSchema,
@@ -19,11 +19,14 @@ import {
   CommsMetaConnectionError,
   completeCommsMetaConnect,
   openCommsMetaDiscovery,
+  readUoaTeamName,
+  UoaRosterIdentityError,
   sealCommsMetaDiscovery,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { sendUoaAuthorityError } from '../../lib/uoa-authority-errors.js'
 import { PublicOriginConfigError, resolvePublicOrigin } from '../../lib/public-origin.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
@@ -56,8 +59,24 @@ const sessionView = async (
     : []
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   const teams = teamIds.length === 0 ? [] : await prisma.team.findMany({
-    where: { id: { in: teamIds } }, select: { id: true, name: true }, orderBy: { name: 'asc' },
+    where: { id: { in: teamIds } }, select: {
+      id: true, name: true, externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } },
+    },
   })
+  const labels = await Promise.all(teams.map(async (team) => {
+    const externalOrgId = team.project.organization.externalOrgId
+    const isUnbound = !externalOrgId && !team.externalOrgId && !team.externalTeamId
+    if (isUnbound && !isUoaDeploymentConfigured()) return { id: team.id, name: team.name }
+    const identity = actor.actionContext.uoaIdentity
+    if (!externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId
+      || identity?.organizationId !== externalOrgId) {
+      throw new UoaRosterIdentityError('A current UOA identity for this team is required to read its name.')
+    }
+    const name = await readUoaTeamName({ externalOrgId, externalTeamId: team.externalTeamId }, identity)
+    return { id: team.id, name }
+  }))
+  labels.sort((left, right) => (left.name ?? '').localeCompare(right.name ?? '') || left.id.localeCompare(right.id))
   const failureCode = CommsMetaConnectFailureCodeSchema.safeParse(session.failureCode)
   return CommsMetaConnectSessionSchema.parse({
     id: session.id,
@@ -74,7 +93,7 @@ const sessionView = async (
         username: page.instagram.username,
       } : null,
     })),
-    teams,
+    teams: labels,
   })
 }
 
@@ -195,7 +214,12 @@ export const registerCommsMetaConnectRoutes = (
     // An id must not confirm that somebody else's session exists.
     const session = await ownSession(actor, params.id)
     if (!session) return sendApiError(reply, 404, 'NOT_FOUND', 'Connect session not found')
-    return createApiResponse(await sessionView(prisma, actor, session, encryptionKeyRing))
+    try {
+      return createApiResponse(await sessionView(prisma, actor, session, encryptionKeyRing))
+    } catch (error) {
+      if (sendUoaAuthorityError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.post('/api/comms/meta/connect/:id/complete', async (request, reply) => {

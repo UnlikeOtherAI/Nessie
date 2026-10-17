@@ -338,6 +338,9 @@ export const respondToAgentCard = async (
   if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
+      // A shared customer answer consumes its fresh authority before the
+      // unrelated card, secret, and message writes in this transaction.
+      if (shareQuestion) await shareQuestion(tx, String(prepared.values.answer));
       const claimed = await claimOpenAgentCard(tx, prepared.card, {
         ...(Object.keys(prepared.ownAnswers).length > 0
           ? { resolutionOwnAnswers: toInputJson(prepared.ownAnswers) }
@@ -397,9 +400,7 @@ export const respondToAgentCard = async (
       });
       // A parked run carries on with the answer; otherwise the answer wakes
       // the card's agent through the one structural orchestrator path.
-      if (shareQuestion) {
-        await shareQuestion(tx, String(prepared.values.answer));
-      } else if (!(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
+      if (!shareQuestion && !(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
         await enqueueOrchestrateDecide(
           tx,
           buildCardOrchestrationPayload({

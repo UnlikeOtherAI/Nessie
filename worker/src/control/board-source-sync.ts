@@ -1,5 +1,3 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
-
 import type { PrismaClient } from '@prisma/client'
 import {
   AdapterNotRegisteredError,
@@ -7,26 +5,15 @@ import {
   type ConnectionContext,
   type NormalisedComment,
   type NormalisedItem,
-  SourceAuthError,
-  SourceContainerGoneError,
-  SourceCursorExpiredError,
-  SourceRateLimitedError,
   type SyncCheckpoint,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import {
-  BOARD_SOURCE_BACKOFF_CEILING_MS,
-  BOARD_SOURCE_CLAIM_TIMEOUT_MS,
-  parseLinearBoardConfig,
-} from '@nessie/schemas'
-import { AT_REST_SECRET_PURPOSE, type FileService, sealSecret,
-  UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import { BOARD_SOURCE_CLAIM_TIMEOUT_MS, parseLinearBoardConfig } from '@nessie/schemas'
 import {
   type ActivitySourceContext,
   applyInboundAssets,
   applyInboundComments,
   createInboundItemApplier,
-  LinearSourceContentionError,
   autoMatchCommentAuthors,
   autoMatchItemAssignees,
   fetchPendingAssets,
@@ -45,7 +32,10 @@ import {
   readLinearSourceAuthority,
 } from '@nessie/team-admin'
 
-import { claimHealthTransition, clearHealth } from './board-source-health.js'
+import { clearHealth } from './board-source-health.js'
+import { handleSyncFailure, failSource } from './board-source-sync-failure.js'
+import { ensureBoardSourceWebhook } from './board-source-webhooks.js'
+import type { BoardSourceSyncDeps } from './board-source-sync-types.js'
 
 import { notifyBoardWatchers } from './board-watch-notify.js'
 
@@ -60,29 +50,8 @@ import { notifyBoardWatchers } from './board-watch-notify.js'
  * a board that quietly stops updating still looks like a board.
  */
 
-export type BoardSourceSyncDeps = {
-  prisma: PrismaClient
-  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
-  /** Public callback base, for registering vendor webhooks. Null disables them. */
-  publicApiUrl: string | null
-  enqueueHealthAlert: (input: { sourceId: string; revision: number }) => Promise<void>
-  publishBoardUpdated: (input: { organizationId: string; projectId: string }) => Promise<void>
-  /**
-   * The file chokepoint provider files are stored through. Absent, files are
-   * recorded `pending` and wait for a worker that has one.
-   */
-  fileService?: Pick<FileService, 'store'>
-  /**
-   * `task.activity` for one ticket whose comments or files a job changed —
-   * content-free, once per ticket per job. Absent, the board's own
-   * `board.updated` is the only refresh.
-   */
-  publishTaskActivity?: (input: {
-    organizationId: string
-    projectId: string
-    taskId: string
-  }) => Promise<void>
-}
+export type { BoardSourceSyncDeps } from './board-source-sync-types.js'
+export { buildWebhookCallback, webhookCallbackUrl } from './board-source-webhooks.js'
 
 /**
  * Everything on a page that is not the item's mapped fields: the people who
@@ -164,10 +133,6 @@ export const refreshSourceLabels = async (
   if (!description.labels || description.labels.length === 0) return false
   return describeSourceLabels(deps.prisma, source, description.labels)
 }
-
-/** Capped exponential backoff: 1m, 2m, 4m … up to the six-hour ceiling. */
-const backoffMs = (consecutiveFailures: number): number =>
-  Math.min(60_000 * 2 ** Math.min(consecutiveFailures, 9), BOARD_SOURCE_BACKOFF_CEILING_MS)
 
 const parseCheckpoint = (value: unknown): SyncCheckpoint => {
   if (value && typeof value === 'object' && 'phase' in value) {
@@ -336,7 +301,7 @@ export const executeBoardSourceSync = async (
 
     await finishActivity(deps, applyContext, adapter, context, touched)
 
-    if (deps.publicApiUrl) await ensureWebhook(deps, adapter, context, source, container)
+    if (deps.publicApiUrl) await ensureBoardSourceWebhook(deps, adapter, context, source, container)
 
     if (unmappedState) {
       await failSource(
@@ -381,203 +346,6 @@ export const executeBoardSourceSync = async (
 const pollingIntervalMs = (adapter: { incrementalPollingIntervalMs?: number }): number =>
   adapter.incrementalPollingIntervalMs ?? 15 * 60 * 1000
 
-const ensureWebhook = async (
-  deps: BoardSourceSyncDeps,
-  adapter: ReturnType<typeof resolveBoardSourceAdapter>,
-  context: Parameters<typeof adapter.ensureWebhook>[0],
-  source: { id: string; webhookExternalId: string | null },
-  container: Record<string, unknown>,
-): Promise<void> => {
-  if (source.webhookExternalId) return
-  const token = randomUUID()
-  try {
-    const registration = await adapter.ensureWebhook(
-      context,
-      container,
-      buildWebhookCallback(deps, adapter.provider, token),
-    )
-    // Null is the provider declining, not a failure — an ordinary member's
-    // Linear key may not create webhooks, and a repository the person can read
-    // but not administer has no hook to hang. The declared poll covers both,
-    // and the board says which it is running on.
-    if (!registration) return
-    await deps.prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        webhookExternalId: registration.externalId,
-        webhookExpiresAt: registration.expiresAt ? new Date(registration.expiresAt) : null,
-        // Only the hash is stored: the token itself lives in the callback URL
-        // the provider holds, and a leaked database row must not be enough to
-        // forge a delivery.
-        webhookTokenHash: createHash('sha256').update(token).digest('hex'),
-        webhookSecretCiphertext: registration.signingSecret
-          ? sealSecret(
-            deps.encryptionSecret,
-            registration.signingSecret,
-            AT_REST_SECRET_PURPOSE.boardSourceWebhook,
-          )
-          : null,
-      },
-    })
-  } catch {
-    // A board still syncs by polling without a webhook, so this is a
-    // misconfiguration to fix rather than an outage.
-    await claimHealthTransition(deps.prisma, source.id, {
-      state: 'misconfigured',
-      reason: 'WEBHOOK_REGISTRATION_FAILED',
-    })
-  }
-}
-
-/**
- * The callback one registration is made against: where the provider calls, the
- * token that identifies the source in that URL, and a signing secret offered to
- * providers that let the caller choose one. A provider that mints its own
- * ignores the offer and returns what it minted.
- *
- * A fresh token *and* a fresh secret every registration, so a re-registration
- * rotates away from a leaked callback rather than re-blessing it.
- */
-export const buildWebhookCallback = (
-  deps: Pick<BoardSourceSyncDeps, 'publicApiUrl'>,
-  provider: string,
-  token: string,
-): { url: string; token: string; secret: string } => ({
-  url: webhookCallbackUrl(deps.publicApiUrl ?? '', provider, token),
-  token,
-  secret: randomBytes(32).toString('hex'),
-})
-
-/**
- * The one place a callback URL is spelled. Trello signs `body + callbackURL`,
- * so verification rebuilds this from the delivery's own token — a second
- * spelling would verify against a URL the provider is not calling.
- */
-export const webhookCallbackUrl = (
-  publicApiUrl: string,
-  provider: string,
-  token: string,
-): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
-
-const handleSyncFailure = async (
-  deps: BoardSourceSyncDeps,
-  source: { id: string; consecutiveFailures: number },
-  cause: unknown,
-): Promise<void> => {
-  const { prisma } = deps
-
-  // Contention does not diagnose a broken provider. Keep its health/failure budget and cursor intact.
-  if (cause instanceof LinearSourceContentionError) {
-    await prisma.boardSource.update({ where: { id: source.id }, data: {
-      claimedAt: null, nextRunAt: new Date(Date.now() + 5_000),
-    } })
-    return
-  }
-
-  // A transient budget refusal is not a health state: the board's freshness
-  // simply ages while the backoff runs.
-  if (cause instanceof SourceRateLimitedError) {
-    const failures = source.consecutiveFailures + 1
-    await prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        consecutiveFailures: failures,
-        lastErrorCode: 'SOURCE_RATE_LIMITED',
-        claimedAt: null,
-        nextRunAt: new Date(Date.now() + (cause.retryAfterMs ?? backoffMs(failures))),
-      },
-    })
-    return
-  }
-
-  // A stale cursor is recoverable by construction: drop it and re-read the
-  // window on the next run.
-  if (cause instanceof SourceCursorExpiredError) {
-    await prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        checkpoint: { phase: 'initial' },
-        claimedAt: null,
-        nextRunAt: new Date(),
-      },
-    })
-    return
-  }
-
-  if (cause instanceof SourceAuthError) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'needs_reauthorization', reason: 'CREDENTIAL_REJECTED' },
-      { resetClaim: true },
-    )
-    return
-  }
-
-  if (cause instanceof SourceContainerGoneError) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'misconfigured', reason: 'CONTAINER_GONE' },
-      { resetClaim: true },
-    )
-    return
-  }
-
-  const failures = source.consecutiveFailures + 1
-  const authorizationCode = cause instanceof UoaEntitlementAuthorizationError
-    && cause.kind === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE'
-    : cause instanceof Error && cause.message === 'LINEAR_OWNER_ACCESS_REVOKED'
-      ? cause.message : null
-  const exhausted = backoffMs(failures) >= BOARD_SOURCE_BACKOFF_CEILING_MS
-  await prisma.boardSource.update({
-    where: { id: source.id },
-    data: {
-      consecutiveFailures: failures,
-      lastErrorCode: authorizationCode ?? 'SOURCE_HTTP_ERROR',
-      claimedAt: null,
-      nextRunAt: new Date(Date.now() + backoffMs(failures)),
-    },
-  })
-  // Only once the backoff is spent does a failing source become a thing a
-  // person is told about; before that it is a hiccup that fixed itself.
-  if (exhausted || authorizationCode === 'LINEAR_OWNER_ACCESS_REVOKED') {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'error', reason: authorizationCode ?? 'SYNC_FAILED',
-        errorCode: authorizationCode ?? 'SOURCE_HTTP_ERROR' },
-      { resetClaim: false, keepSchedule: true },
-    )
-  }
-}
-
-const failSource = async (
-  deps: BoardSourceSyncDeps,
-  sourceId: string,
-  transition: Parameters<typeof claimHealthTransition>[2],
-  options: { resetClaim: boolean; keepSchedule?: boolean },
-): Promise<void> => {
-  if (options.resetClaim && !options.keepSchedule) {
-    await deps.prisma.boardSource.update({
-      where: { id: sourceId },
-      data: { claimedAt: null, nextRunAt: null },
-    })
-  } else if (options.resetClaim) {
-    await deps.prisma.boardSource.update({
-      where: { id: sourceId },
-      data: { claimedAt: null },
-    })
-  }
-  const revision = await claimHealthTransition(deps.prisma, sourceId, transition)
-  if (revision !== null) await deps.enqueueHealthAlert({ sourceId, revision })
-}
-
-/**
- * Claim the sources that are due. The conditional UPDATE on `claimedAt` is what
- * stops two workers running one source at once; a claim older than the timeout
- * belonged to a worker that died mid-page.
- */
 export const sweepDueBoardSources = async (
   prisma: PrismaClient,
   input: { limit: number; now?: Date },

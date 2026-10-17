@@ -117,15 +117,19 @@ export const syncEnrolledCommsEndpoint = async (
         if (prepared?.status === 'unavailable') {
           throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
         }
-        return async (tx) => {
-          const current = await findChannelResponder(tx, endpoint.id)
-          if (!current) return null
-          if (!preparedResponder || current.agentId !== preparedResponder.agentId
-            || current.grantorUserId !== preparedResponder.grantorUserId) {
-            throw new QueueRetryAfterError('Clients responder changed during mailbox preparation', 1_000)
-          }
-          return prepared?.authorize(tx) ?? null
+        return prepared ? {
+          consume: async (tx) => prepared.authority.consume(tx),
+          recheck: async (tx) => {
+            const current = await findChannelResponder(tx, endpoint.id)
+            if (!current) return 'denied' as const
+            if (!preparedResponder || current.agentId !== preparedResponder.agentId
+              || current.grantorUserId !== preparedResponder.grantorUserId) {
+              throw new QueueRetryAfterError('Clients responder changed during mailbox preparation', 1_000)
+            }
+            return prepared.authority.recheck(tx)
+          },
         }
+          : null
       },
       onEligibleInbound: async (tx, arrival, authority) => {
         if (authority === 'unavailable') {
