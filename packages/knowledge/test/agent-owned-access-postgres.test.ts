@@ -58,6 +58,9 @@ const seed = async (prisma: PrismaClient): Promise<{ pageId: string; spaceId: st
       userId,
     })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: [stewardUserId, readerUserId, hiddenUserId].map((userId) => ({ organizationId, userId })),
+  })
   await prisma.project.create({ data: { id: projectId, name: `project-${suite}`, organizationId } })
   await prisma.team.create({ data: { id: teamId, name: `team-${suite}`, projectId } })
   await prisma.channel.create({
