@@ -81,6 +81,9 @@
     "test:ui:interface-shell-performance": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
     },
+    "test:ui:blob-read-sharing": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "test:thread-inbox-performance": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ"]

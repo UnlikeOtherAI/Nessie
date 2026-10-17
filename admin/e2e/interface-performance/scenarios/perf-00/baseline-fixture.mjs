@@ -20,7 +20,7 @@ export const installIdleActivitySocket = (context, onSocket) => context.routeWeb
 
 export const installBaselineFixture = async (context, { threadRows = 1, cards = 50, pages = 100,
   role = 'admin', team = 'primary', uoa = false, products = 0, news = 0 } = {}) => {
-  const shell = createReadCacheFixtures({ navigationStyle: 'tree' })
+  const shell = createReadCacheFixtures({ navigationStyle: 'tree', externallyManaged: uoa })
   const teamId = team === 'primary' ? ids.team : uid(2)
   const roots = Array.from({ length: threadRows }, (_, index) => ({
     id: uid(100 + index), threadId: channels[0].defaultThreadId,
@@ -104,7 +104,9 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     if (team === 'independent' && ['/api/channels', '/api/projects', '/api/favorites', '/api/users',
       '/api/agents', '/api/agents/all', '/api/agents/directory'].includes(path)) return json([])
     if (team === 'independent' && path === '/api/teams') return json([{ id: teamId,
-      name: 'Independent team', projectIds: [], memberCount: 1, createdAt: at }])
+      name: 'Independent team', projectId: ids.project, projectIds: [], memberCount: 1,
+      callProvider: 'jitsi', externallyManaged: uoa,
+      callProviderAvailability: { jitsi: true, google_meet: false, microsoft_teams: false }, createdAt: at }])
     if (path === '/api/threads/activity') return json({ hasMore: false, unreadTotal: roots.length,
       items: roots.map((root, index) => ({ rootMessageId: root.id, threadId: root.threadId,
         threadTitle: null, threadAgentId: null, channelId: channels[0].id, channelLabel: 'General',

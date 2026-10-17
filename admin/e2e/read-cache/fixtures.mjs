@@ -64,7 +64,9 @@ const conversations = Array.from({ length: CONVERSATION_COUNT }, (_, index) => (
 }))
 
 /** `navigationStyle`: where the reader wants an agent's conversations, as their account says. */
-export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree', onUnhandled } = {}) => {
+export const createReadCacheFixtures = ({
+  navigationStyle: initialStyle = 'tree', externallyManaged = false, onUnhandled,
+} = {}) => {
   let navigationStyle = initialStyle
   let release
   let barrier = null
@@ -110,7 +112,8 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     }])
     if (path === '/api/teams') return json([{
       id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1,
-      callProvider: 'jitsi', createdAt: timestamp,
+      callProvider: 'jitsi', externallyManaged,
+      callProviderAvailability: { jitsi: true, google_meet: false, microsoft_teams: false }, createdAt: timestamp,
     }])
     if (path === '/api/channels') return json([...channels, ...dmChannels])
     if (path === '/api/agents' || path === '/api/agents/directory') return json([agent])
