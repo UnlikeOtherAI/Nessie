@@ -478,6 +478,9 @@ ordinary `@nessie/browser-cloud` test task through Turbo with the retained
 private `DATABASE_URL` and `TURBO_FORCE=true`. `CHROMIUM_PATH` enables the local
 request-fence CDP test. Report optional live Browserbase skips separately from
 database coverage.
+The private-home check also compares a supplied selected team to the home's
+owning project team. The ordinary gate proves cross-team refusal even when the
+same person belongs to both teams, plus exact-team control claim and hand-back.
 
 The local headless `@nessie/admin test:e2e:task-dialog` journey covers physical
 comment-menu choices, editing, drafts, attachments and navigation on desktop

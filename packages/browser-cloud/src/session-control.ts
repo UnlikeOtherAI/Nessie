@@ -80,6 +80,7 @@ export const userMayClaimCloudBrowserSessionControl = async (
     organizationId: session.organizationId,
     threadId: session.threadId,
     userId: input.userId,
+    ...(input.teamId !== undefined ? { teamId: input.teamId } : store ? { teamId: store.teamId } : {}),
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),
     ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),

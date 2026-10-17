@@ -193,6 +193,15 @@ runDatabaseTest('another person, or the same person in another team, never reach
       threadId: s.assistantHome.threadId,
       userId: s.owner,
     }), false)
+    await prisma.teamMember.create({ data: { teamId: s.otherTeamId, userId: s.owner } })
+    assert.equal(await personalSessionAllowed(prisma, {
+      agentId: s.assistant, organizationId: s.organizationId, teamId: s.otherTeamId,
+      threadId: s.assistantHome.threadId, userId: s.owner,
+    }), false, 'membership in both teams cannot move a personal session across the selected boundary')
+    assert.equal(await personalSessionAllowed(prisma, {
+      agentId: s.assistant, organizationId: s.organizationId, teamId: s.teamId,
+      threadId: s.assistantHome.threadId, userId: s.owner,
+    }), true, 'the same home remains available in its exact owning team')
     // A conversation in no team has neither a team nor a personal session.
     assert.deepEqual(await chooseBrowserSession(prisma, {
       organizationId: s.organizationId,
