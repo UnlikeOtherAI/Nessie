@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { type Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { SessionClientType, UoaSessionIdentity } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
