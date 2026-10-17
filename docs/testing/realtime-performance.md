@@ -49,6 +49,45 @@ runs remain scheduled acceptance work.
 
 ## Current-main focused checkpoint
 
+### Immutable followup at `938df74f4a`
+
+Maxis completed the normal five-owner realtime gate on the exact source before
+the later main `69301bcc43` architecture integration: API 68/68, runtime 35/35,
+admin 53/53, team-admin 1/1 and client-core 17/17, with zero failures,
+cancellations or skips. All 42 tasks passed; 37 prerequisite builds hit cache.
+This includes actual PostgreSQL mixed selected-team live/replay/pending controls,
+original-scope and legacy-call authorization, cursor/LISTEN recovery, retirement
+and the held concurrent entitlement questions. Executor resource authority still
+runs for every event; the selected-team gate retains its five-second bound.
+
+Separate fresh local UI processes passed retained reads, shared handlers, layer
+activity and pending call actions (one case each), pagination (17 + 1 + 3 cases)
+and real loopback HTTP cancellation (four cases). Every case ran with zero
+failures, cancellations or skips and normal nine-build prerequisites. Pagination
+retained its fixture `act` warnings in the raw log; the assertions passed.
+API/runtime/admin/client-core owner lint/typecheck then passed 80/80 tasks,
+76 cached, including actual admin/API TypeScript and ESLint execution. The
+required readonly pager key introduced no missing-mock or type errors.
+
+The ordered eight-command receipt, per-command raw logs and sanitized normal
+Turbo graphs are `realtime-owner-938df74f4a-attempt1*` outside the worktree on
+both hosts. `realtime-owner-938df74f4a-hash-manifest.json` records all 25 files'
+byte counts and SHA-256 hashes. Five-GiB heaps and concurrency one remained in
+force, DB-backed legs used private DB07, and all processes exited before release.
+Elapsed times are descriptive under coordinated host activity. This result does
+not establish later main-source compatibility, browser/sound/scroll behavior,
+provider cost, qualified latency or the F24/F26/F29 adoption decisions.
+
+The correction preserves ownership: the existing thread receipt decides when
+content may be presented; the extracted subscription reads that exact Query
+through the existing QueryCache; the activity facade owns its body projection.
+Generic pagination exposes its already computed read key without a domain
+import, second key algorithm or policy. Navigation, drafts, authority, selected
+team and UOA decisions keep their existing owners. No copied body/cache,
+permission state, new provider or protocol was introduced.
+
+### Earlier focused checkpoint
+
 At `ee50799172`, following the `c4992962a6` integration, Maxis ran the normal
 focused Turbo path with private DB07 environment, a generated current Prisma
 client, 5 GiB heaps and concurrency one. Admin's realtime unit leg passed 52/52
@@ -158,8 +197,8 @@ Raw receipts/logs are `test-ui-global-gap-performance-41743ee5f8-green-attempt1`
 `test-ui-activity-event-coverage-performance-41743ee5f8-green-attempt1`, each
 `.json`/`.log`, on both hosts. These are real rendered hooks/SSE parsing with
 controlled HTTP, not real API/UOA/SQL proof or physical browser scroll/screenshot
-acceptance. Owner types, the wider existing gates and actual browser frames
-remain pending for this new correction.
+acceptance. Owner types and the wider existing gates passed at `938df74f4a` as
+recorded above; actual browser frames remain pending for this correction.
 
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
