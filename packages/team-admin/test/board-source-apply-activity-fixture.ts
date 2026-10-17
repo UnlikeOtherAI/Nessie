@@ -181,4 +181,3 @@ export const connection = (seeded: Seed) => ({
   externalTenantId: 'tenant',
   credential: { accessToken: 'token', scopes: [] },
 })
-
