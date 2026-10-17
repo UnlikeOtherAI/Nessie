@@ -288,3 +288,19 @@ At `84e333ae18dec45b82aafe31cf701f490d4e4781`, the API family passed 55/55
 with 0 skips/cancellations. Its normal Turbo run remains red for ten
 transport-owned worker fixture failures; no bound copies, relaxed guard or
 database skip was used to obtain the API pass. A01 and release remain held.
+
+### Non-mail worker/runtime acceptance
+
+The fourth-worker fixture tranche keeps attribution separate from authority:
+browser login/secure-entry local owners receive stable principals before their
+agents; Kelpie fixtures are bound from birth with null profile/hierarchy
+fields and zero copied memberships; private-ticket local grants remain actual
+local grants. Tool, disclosure, workflow, executor and push contexts carry the
+real actor and selected team into current authority checks. The
+[classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#non-mail-worker-and-runtime-classification)
+records each reader/writer boundary and its exact verification limit.
+
+Normal finance-browser passed worker 32/32 plus API 55/55 with zero skips or
+cancellations at `110222ca477f188ac49db5cfdb8988dc9498f289`, Turbo 37/37.
+This closes the previous ten local owner-principal FK failures. It does not
+close ordinary runtime/worker suites, excluded mail/other DB legs or A01.

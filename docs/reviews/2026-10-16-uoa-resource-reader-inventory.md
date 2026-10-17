@@ -126,6 +126,30 @@ All `api/test/*browser*.test.ts` files run in the existing
 Turbo graph. `--continue=always` preserves a red prerequisite result while
 allowing the API family to report its own result; it is not a bypass.
 
+## Non-mail worker and runtime classification
+
+This fourth-worker tranche owns non-mail worker unit/context fixtures, runtime
+ordinary failures, and the browser login-card/secret-entry DB fixtures. Mail,
+Clients/Gmail question/send/recovery, PA owner provisioning production and
+other worker DB legs remain assigned elsewhere. CI `7c` recorded 77 worker
+unit failures among 2548 tests, with zero skips; CI `4fe` recorded the prior
+13 runtime failures. These are diagnostic baselines, not current pass counts.
+
+| Reader/writer family | Authority and persisted data | Fixture and acceptance boundary |
+| --- | --- | --- |
+| Browser login cards and secure entry | Browser ownership points to a stable organisation principal; selected-team access and the real private home remain separate checks. | Genuine local fixtures now seed `OrganizationPrincipal` before the owned agent and explicit local membership. Normal finance-browser passed worker 32 + API 55, zero skips, at `110222ca477f188ac49db5cfdb8988dc9498f289`. |
+| Kelpie job creation, receipt, image and resume | Job rows retain stable owner subject, agent, team, run and device references. The low-level job writer consumes an already admitted scope; the worker separately reads current UOA authority. | The shared fixture is bound from birth with distinct local/external IDs, null profile/hierarchy labels, zero copied organisation/team memberships and a canonical private home under its real team's root. Worker image/resume uses the canonical UOA parser/I/O seam; it does not convert a populated local tenant. Runtime/worker ordinary gate results are recorded below when terminal. |
+| Private ticket work | Current owner/team standing, private-home custody and durable task/trigger/run lineage all constrain access. A principal reference alone grants nothing. | The real local fixture seeds a separate attribution principal and retains real local team/project membership. Existing grant removal, deactivation, trigger disablement, mismatched task and configured-UOA refusal assertions remain. |
+| Billing origin | A captured immutable run origin carries stable external subject/org/team references; child/replay checks compare the admitted root. | Bound anchor labels are null. The fixture preserves wrong-owner, sibling-team, replay and direct SQL immutability assertions. No billing production rule changed. |
+| DeepCRM and tool disclosure | Only an admitted person's exact-team current roster supplies names; a refused run has no profile fallback. Disclosure still requires the original human author and the model's exact proposed-share judgement. | Local catalogue fakes implement the current team roster query. Refusal cases assert absence of stale names/subjects; disclosure contexts carry the actual actor and selected team. These catalogue units are not a new bound-provider acceptance claim. |
+| Agent tools, workflows and dashboards | Tool contexts carry the real actor and selected team into the shared live authority boundary. Only explicit unbound fixtures use local membership/role reads. | Local fixture models include current organisation provenance and active membership. Demotion, deactivation, private destination and policy refusal assertions remain. Production provisioning and agent-placement ownership remains with transport. |
+| Executor cancellation | Canonical request authority is prepared before command creation; durable stop/pause flags and command receipts determine cancellation. | The local dispatch fixture supplies its actual human authorization and team membership. It never fabricates a receipt or treats stable attribution as entitlement. |
+| Push recipients and sender display | Current team entitlement narrows structurally addressed recipients; names come from the current roster while preferences and endpoint claims remain product data. | Shared local fixture observes exact team/user queries, separates team membership from channel membership, and returns current roster labels. Retry cases use that same fixture; their retry counts and outcome assertions remain intact. |
+
+No runtime or non-mail worker production behavior has been changed by this
+fixture tranche. A source fix or a successful build does not close an ordinary
+suite. Excluded mail failures remain visible in the full unit run.
+
 ## Browser branch verification
 
 Runs below used actual Maxis, the owned verifier and the retained private
