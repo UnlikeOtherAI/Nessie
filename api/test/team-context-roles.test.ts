@@ -170,6 +170,11 @@ test('a generic local login does not inherit roles from an earlier UOA login', a
     identityFor('a@x.com', { ...team('ws-eng', 'admin'), orgRole: 'admin' }, 'uoa-sub-1'),
   )
   assert.ok(first)
+  assert.notEqual(first!.organizationId, orgId)
+  assert.equal(
+    state.orgs.find((organization) => organization.id === first!.organizationId)?.externalOrgId,
+    'uoa-org-1',
+  )
   // A generic (non-UOA) login scopes to the legacy shared org. It creates
   // local membership with member standing; the earlier UOA admin claim is
   // never copied into that unbound organization.
@@ -177,9 +182,20 @@ test('a generic local login does not inherit roles from an earlier UOA login', a
 
   assert.ok(again)
   assert.equal(again!.organizationId, orgId)
-  assert.equal(state.orgMembers.length, 1)
-  assert.equal(state.orgMembers[0]?.organizationId, orgId)
-  assert.equal(state.orgMembers[0]?.role, 'member')
-  assert.equal(state.teamMembers.length, 1)
-  assert.equal(state.teamMembers[0]?.role, 'member')
+  assert.equal(
+    state.orgMembers.filter((member) => member.organizationId === first!.organizationId).length,
+    0,
+  )
+  assert.equal(
+    state.teamMembers.filter((member) =>
+      state.teams.find((teamRow) => teamRow.id === member.teamId)?.externalOrgId === 'uoa-org-1'
+    ).length,
+    0,
+  )
+  const localOrgMembers = state.orgMembers.filter((member) => member.organizationId === orgId)
+  assert.equal(localOrgMembers.length, 1)
+  assert.equal(localOrgMembers[0]?.role, 'member')
+  const localTeamMembers = state.teamMembers.filter((member) => member.teamId === state.teams[0]?.id)
+  assert.equal(localTeamMembers.length, 1)
+  assert.equal(localTeamMembers[0]?.role, 'member')
 })
