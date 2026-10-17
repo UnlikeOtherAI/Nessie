@@ -61,6 +61,8 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/comms/contact-forms/ContactFormScreen.tsx':
+    'Its one mutation is the rename, which useTitleRename autosaves; the refusal is read onto the SaveStatus line beside the title.',
   'components/features/comms/newsletter/signup/SignupFormScreen.tsx':
     'Its one mutation is the rename, which useTitleRename autosaves; the refusal is read onto the SaveStatus line beside the title.',
   'pages/admin/ModelChoicesPage.tsx':

@@ -63,7 +63,8 @@ test('the routes outside the stack are the unauthenticated ones, not-found, and 
     // The unsubscribe page is a recipient's, reached from an email's footer, so it is unauthenticated too. So
     // is a signup form's hosted page and its outcomes: a visitor reaches them from a link or a QR code.
     [
-      '*', '/bootstrap', '/documents/:spaceId/:pageId', '/login', '/login/completing',
+      '*', '/bootstrap', '/contact/:formId', '/contact/:formId/:outcome', '/documents/:spaceId/:pageId', '/login',
+      '/login/completing',
       '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
     ],
   )

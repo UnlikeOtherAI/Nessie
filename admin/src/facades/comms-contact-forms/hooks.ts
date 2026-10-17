@@ -13,6 +13,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { contactFormKeys } from './keys'
 
 /**
  * Clients › Contacts › Contact forms (docs/plans/2026-10-16-contact-forms.md).
@@ -20,13 +21,6 @@ import { useMutation } from '../../providers/useContentMutation'
  * CRM properties a field may write to are the signup forms' own read
  * (`useSignupProperties`), because both write the same records.
  */
-export const contactFormKeys = {
-  all: ['comms-contact-forms'] as const,
-  form: (id: string) => ['comms-contact-forms', id] as const,
-  forms: () => ['comms-contact-forms', 'list'] as const,
-  submissions: (formId: string, filter: ContactFormSubmissionFilter, query: string) =>
-    ['comms-contact-forms', formId, 'submissions', filter, query] as const,
-}
 
 /** Messages arrive while the page is open; a half-minute is soon enough to see them. */
 const LIST_POLL_MS = 30_000
