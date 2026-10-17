@@ -749,7 +749,8 @@ The four scheduling tools (`schedule_message`, `schedule_task`,
 including delegated workers. Saving a message requires a trusted human
 authorizer carried by the run. Customer/website and ticket-work confinement
 remain structural boundaries. Ordinary per-agent denies, registry switches and
-temporary catalog selections cannot remove them. Run-specific structural
+temporary catalog selections cannot remove them. Their schemas remain active
+in the tool catalog at startup, resume and release. Run-specific structural
 withholding and destination/owner/team checks still apply.
 
 Message text preserves whitespace and Unicode; detected credentials are redacted

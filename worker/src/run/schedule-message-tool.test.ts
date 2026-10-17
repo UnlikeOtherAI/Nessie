@@ -76,7 +76,8 @@ test('untrusted customer runs and person-less runs cannot arm saved messages', a
 
 test('scheduling schemas are active initially and survive catalog restore/release', () => {
   const ids = ['schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task']
-  const catalog = new ToolCatalog(builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS.filter(tool => ids.includes(tool.id))))
+  const definitions = BUILTIN_TOOL_DEFINITIONS.filter(tool => ids.includes(tool.id))
+  const catalog = new ToolCatalog(builtinCatalogOperations(definitions))
   for (const id of ids) assert.equal(catalog.isActive(id), true)
   catalog.restore([])
   catalog.execute({ action: 'release', operationIds: ids })
