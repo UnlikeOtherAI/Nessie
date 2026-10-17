@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { updateAgentAvatar, updateAgentRecord } from '@nessie/team-admin'
 
 import {
   createSiteAgentInstallation,
@@ -50,6 +51,13 @@ dbTest('draft installations own distinct team agents through retry, edits and de
     assert.equal((await listSiteAgentInstallations(prisma, firstActor)).length, 2)
     assert.deepEqual(await listSiteAgentInstallations(prisma, secondActor), [])
     assert.equal(await findSiteAgentInstallation(prisma, secondActor, first.id), null)
+    assert.equal(await updateAgentRecord(prisma, first.agentId, {
+      organizationId, teamId: firstTeam.id, userId,
+    }, { organizationId, name: 'Generic replacement' }), null,
+    'a known site-agent ID cannot enter the ordinary agent editor')
+    assert.equal(await updateAgentAvatar(prisma, first.agentId, {
+      organizationId, teamId: firstTeam.id, userId,
+    }, null), null, 'a known site-agent ID cannot enter the ordinary avatar editor')
     await assert.rejects(
       createSiteAgentInstallation(prisma, secondActor, firstInput),
       { code: 'SITE_AGENT_INSTALLATION_CONFLICT' },
