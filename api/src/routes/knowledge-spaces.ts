@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { type KnowledgeSpaceRecord } from '@nessie/knowledge';
 import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
@@ -70,8 +71,10 @@ export const registerKnowledgeSpaceRoutes = (
     // sibling project's id in the body and plant a writable space there. Human
     // actors may only create in a project they belong to; agents may only create
     // in a project reached via one of their channel bindings; services keep bypass.
+    const selectedTeamId = selectedTeamIdOf(actorContext.tenant)
     const project = await prisma.project.findFirst({
-      where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
+      where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null,
+        ...projectInTeamWhere(selectedTeamId) },
       select: { id: true },
     })
     if (!project || !canViewerReachProject(viewer, projectId)) {
@@ -89,6 +92,10 @@ export const registerKnowledgeSpaceRoutes = (
         ...body,
         organizationId: actorContext.tenant.organizationId,
         projectId,
+        // The selected team's project is the authority for this scope. A client
+        // may omit or forge body.teamId; a team-visible space must never be
+        // stored with a missing or unrelated team audience.
+        teamId: selectedTeamId,
         createdBy: actorContext.actor.actorId,
       })
     } catch (error) {

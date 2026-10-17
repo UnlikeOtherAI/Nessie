@@ -670,6 +670,11 @@ Facts not restated there:
   `worker/test/db/memory-gating.test.ts`,
   `packages/memory/test/scope-for-visibility.test.ts` and
   `worker/src/run/execute/memory.test.ts`.
+  A newly created team-visible knowledge space records the selected team ID
+  from its project, never from the request body. The 2026-10-17 team-space
+  migration fills missing team IDs on existing project-owned spaces. Without
+  that ID, a legitimate website answer read acquires `unknown_source` and its
+  retained context is refused before the agent can reply.
 - **Fixing future runs does not repair already-stamped replies.** After a
   disclosure incident, verify the deployed revision, the affected messages'
   persisted basis, and a fresh run separately. The September 2026 Morning Joke
