@@ -150,5 +150,8 @@ export const executorPairingNames = async (
   if (executor.pairingTeamId && !team) refuse()
   if (!authority.options.scopes.includes(executor.scopeKind)
     || (executor.scopeKind === 'project' && !authority.projectIds.includes(executor.projectId ?? ''))) refuse()
-  return { organization: authority.options.organization, team: team && executor.pairingTeamId ? { id: executor.pairingTeamId, name: team.name } : null }
+  return {
+    organization: authority.options.organization,
+    team: team && executor.pairingTeamId ? { id: executor.pairingTeamId, name: team.name } : null,
+  }
 }

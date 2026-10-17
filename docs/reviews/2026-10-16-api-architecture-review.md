@@ -392,7 +392,7 @@ remaining API/worker owner, responder and read-model acceptance and combined CI.
 | ID | Benefit and implemented boundary | Verified evidence | Open acceptance |
 | --- | --- | --- | --- |
 | A01 | Bound human identity, profiles, roles and hierarchy are UOA-owned; persisted product references and grants remain separate. Local identity has an explicit unbound path, and the admin persists sensitive read snapshots only with positive `local-bootstrap` provenance. | Bound executor: 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. SQL `97b1342e…`: owner and independent pristine 2/2, 0 skips; root also applied all 625 migrations normally. Voice recovery: 34/34, 0 skips and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Open. Root passed owner PUT 1/1 and normal Turbo 73/73 at `ff2ee6cd0e7ba6adcdb6492ecce0318b21f885bc`, with 0 skips. Remaining package owner/responder/read-model callers and current combined CI are still separate acceptance gates. The real API/worker agent-conversations journey passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. No production migration has run. |
-| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; DeepCRM now uses nullable current labels in both shared reads; its provider gate passes 166/166 at `bf331ab3c3`; current admin physical-click verification remains separate from final CI. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
+| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; DeepCRM now uses nullable current labels in both shared reads; its provider gate passes 166/166 at `bf331ab3c3`; admin physical-click verification passed at `a4a59480dc` on desktop/390px; final CI remains separate. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
 | A03 | HTTP adapters own request/response translation; application operations and protocol framing have separate contracts. | Root independently passed API transport 74/74 with 0 skips and normal API/team-admin build/typecheck 72/72 at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. | Keep HTTP and protocol gates separate; final combined CI is pending. |
 | A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | Root accepted 58/58 with zero skips at `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c`, normal Turbo 73/73. It proves held-lock receipt consumption and changed-epoch refusal, superseding the historical root93 53/56 failure. | Focused request-contract acceptance is closed. Root accepted the newsletter/contact caller family at 476 (166/166, zero skips). Meta and final combined API acceptance remain separate criteria. |
 | A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Transport’s PA owner fixture compiler probe passed with zero diagnostics at d966; remaining converted caller review/acceptance stays open. Combined ordinary worker acceptance is now 2549/2549 at `8b08b6b28897374f9d1f56c3fd54994aa3b85422`, zero skips and normal Turbo 34/34. This does not audit every remaining caller. |
@@ -650,6 +650,25 @@ cancellations and skips; these are focused results, not final API/CI acceptance.
 | `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 6m6.718s. | `browser-closure-bf331-typecheck.log`; `0A9A5A8D1FE94E012B822E184D4B983E235D736336DC4F343E5AB22293D411F1` |
 
 The new DeepCRM browser assertion at that revision expected obsolete two-team
-switch copy and failed; its raw log and screenshot are retained. Current-source
-selected-team physical-click verification and the private-resource gate remain
-separate acceptance items. No production authority or privacy rule was relaxed.
+switch copy and failed; its raw log and screenshot are retained. That harness failure is superseded by the full desktop/390px identity-label
+journey at `a4a59480dc5710ac5098eb4e805a16802b1b3986`. It physically opens the
+DeepCRM picker, asserts the exact selected team and absent sibling, and verifies
+nullable people, HubSpot and Finder flows. Raw `browser-closure-a4a594-identity-labels.log`
+has SHA256 `F200560FA945BE03EEB12C5E81D85000B7988BEF8AF70FC4D577ABC0CC4632B4`.
+The 12 screenshots are in `browser-closure-a4a594-identity-labels/` under the
+durable artifact root on both hosts; the new DeepCRM desktop/390px captures
+were visually inspected without overlap or horizontal overflow.
+
+The first private-resource run at a4 passed 129/131, zero skips; the two failures
+were withdrawn pairing membership admitted as an empty authority, and missing
+local team membership in the workspace-promotion fixture. The correction adds
+current selected-team admission, nullable label retention and typed real-bound
+HTTP fixtures. Current focused verification remains separate from source landing.
+
+**Open package handoff:** `claimExecutorCodePairing` in
+`packages/executor-manage/src/executor-code-pairing.ts` validates a plain
+`PairingClaimAuthority` before waiting on pairing/key locks, then creates the
+executor without a credential-epoch recheck. Its lock-wait race requires the
+package owner's canonical receipt integration and held-lock proof. The API
+HTTP read/denial tests do not close this A01 writer criterion. A01 and release
+remain held.

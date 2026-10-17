@@ -379,6 +379,10 @@ agent-tools and tool-groups. Their shared names are nullable. The previous f8
 The admin uses its existing unavailable-name translation while retaining stable
 team sections and controls. The current provider gate passes 166/166 at `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`,
 with zero skips and normal Turbo 36/36; schemas pass 663/663 and API/admin/client-core
-typecheck passes 40/40. Current selected-team browser and private-resource
-verification remain separate. Exact commands, logs and hashes are in the
+typecheck passes 40/40. The current selected-team browser journey passes desktop/390px at
+`a4a59480dc5710ac5098eb4e805a16802b1b3986`. Private-resource verification remains
+separate. Pairing claim admission in `packages/executor-manage/src/executor-code-pairing.ts`
+still needs canonical receipt consumption after its locks and an epoch-revocation
+race proof; the API adapter's current membership checks do not close that writer
+criterion. Exact commands, logs and hashes are in the
 [acceptance register](../reviews/2026-10-16-api-architecture-review.md#current-provider-and-nullable-schema-verification).

@@ -482,9 +482,10 @@ HTTP fixture exercises the canonical signed label transport and distinct
 403/503/unknown-500 outcomes. At `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`, actual
 Maxis passed the provider gate 166/166 with zero skips and normal Turbo 36/36;
 schemas passed 663/663 and API/admin/client-core typecheck passed 40/40.
-This supersedes the two f8 DeepCRM failures. Current selected-team browser
-verification remains separate; its first new two-team copy assertion failed and
-is retained as harness evidence. Exact commands/log hashes are in the
+This supersedes the two f8 DeepCRM failures. Current selected-team browser verification passes at
+`a4a59480dc5710ac5098eb4e805a16802b1b3986`, desktop and 390px, superseding the
+retained first two-team copy assertion failure. The 12 captures include physical
+DeepCRM picker controls and were saved outside the worktrees. Exact commands/log hashes are in the
 [acceptance register](2026-10-16-api-architecture-review.md#current-provider-and-nullable-schema-verification).
 
 ### Executor, local inference and private resource classification
@@ -501,3 +502,12 @@ normal Turbo build prerequisites, exported migrated database, UTC and synthetic
 encryption ring. No migration, bound membership copy or production privacy
 exception is part of these fixture corrections. A01, remaining A05 callers,
 current combined API/CI and release remain held.
+
+The pairing read now requires the exact selected current team and keeps missing
+labels nullable. Local and external stored team references resolve through the
+same current authority without rewriting their identity. Its real bound HTTP
+fixture has zero copied memberships or profiles. Package-level claim admission
+still passes a plain authority before waiting on locks; canonical receipt
+consumption and a held-lock epoch-revocation test remain an A01 writer handoff
+for `packages/executor-manage/src/executor-code-pairing.ts`. Current API read
+proof is not proof of that write race.
