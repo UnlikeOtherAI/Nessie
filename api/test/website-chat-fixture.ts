@@ -43,7 +43,6 @@ type BoundIdentityView = {
   organizationId: string
   externalOrgId: string
   teams: ReadonlyMap<string, string>
-  activeExternalTeamIds?: () => readonly string[]
 }
 
 /** Emulates canonical bound references in memory; the fixture database stays genuinely local. */
@@ -66,19 +65,22 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
       if (property === 'team') return overlayDelegate(target.team, {
         findFirst: async (args: Prisma.TeamFindFirstArgs) => {
           const row = await target.team.findFirst(args)
-          const externalTeamId = args.where.id ? view.teams.get(args.where.id) : undefined
+          const id = args.where.id
+          const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
           return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
         },
         findUnique: async (args: Prisma.TeamFindUniqueArgs) => {
           const row = await target.team.findUnique(args)
-          const externalTeamId = view.teams.get(args.where.id)
+          const id = args.where.id
+          const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
           return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
         },
         findMany: async (args: Prisma.TeamFindManyArgs) => {
           const where = args.where
-          if (where.externalOrgId !== view.externalOrgId
-            || where.project?.organizationId !== view.organizationId) return []
-          const externalTeamIds = view.activeExternalTeamIds?.() ?? [...view.teams.values()]
+          const externalOrgId = where?.externalOrgId
+          const project = where?.project
+          if (externalOrgId !== view.externalOrgId || !project || !('organizationId' in project)
+            || project.organizationId !== view.organizationId) return []
           const requestedExternalTeamIds = where.OR?.flatMap((condition) => {
             const filter = condition.externalTeamId
             return typeof filter === 'object' && filter !== null && 'in' in filter
@@ -96,9 +98,8 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
           })
           return rows.filter((row) => {
             const externalTeamId = view.teams.get(row.id)
-            return externalTeamId !== undefined && externalTeamIds.includes(externalTeamId)
-              && requestedExternalTeamIds.includes(externalTeamId)
-              || organizationWideFilter && row.organizationWide && !row.systemManaged
+            return (externalTeamId !== undefined && requestedExternalTeamIds.includes(externalTeamId))
+              || (organizationWideFilter && row.organizationWide && !row.systemManaged)
           }).map((row) => ({ id: row.id }))
         },
       })
@@ -141,7 +142,6 @@ export const websiteChatWorld = async (
       activeTeamExternalId: string
       tokenVersion: number
       authorityDeps: ResolveLiveEntitlementsDeps
-      activeExternalTeamIds?: () => readonly string[]
     }
   } = {},
 ) => {
@@ -180,9 +180,6 @@ export const websiteChatWorld = async (
       organizationId: organization.id,
       externalOrgId: options.uoaBound.externalOrgId,
       teams: new Map([[team.id, `uoa-team-target-${suffix}`], [activeTeam.id, activeTeamExternalId]]),
-      ...(options.uoaBound.activeExternalTeamIds
-        ? { activeExternalTeamIds: options.uoaBound.activeExternalTeamIds }
-        : {}),
     })
     for (const productSlug of ['nessie', 'deep-water']) {
       await prisma.productAccountLink.create({ data: {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import {
+  WEBSITE_CHAT_DEFAULT_WELCOME,
   WebsiteChatAppearanceSchema,
   WebsiteChatDomainSchema,
   WebsiteChatIntakeSchema,
@@ -70,6 +71,7 @@ describe('website chat contract', () => {
       key: 'wc_x', appearance: {}, intake: {},
       responder: { teamName: 'Nessie', agent: null }, availability: 'live',
     })
+    assert.equal(config.appearance.welcome, WEBSITE_CHAT_DEFAULT_WELCOME)
     assert.equal('limits' in config, false)
     assert.equal(WebsiteChatPublicConfigSchema.safeParse({
       key: 'wc_x', appearance: {}, intake: {}, responder: { teamName: 'Nessie', agent: null },
@@ -87,5 +89,10 @@ describe('website chat contract', () => {
       key: 'wc_x', appearance: { welcome: 'x'.repeat(12_001) }, intake: {},
       responder: { teamName: 'Nessie', agent: null }, availability: 'live',
     }).success, false)
+    const trimmed = WebsiteChatPublicConfigSchema.parse({
+      key: 'wc_x', appearance: { welcome: '  translated greeting  ' }, intake: {},
+      responder: { teamName: 'Nessie', agent: null }, availability: 'live',
+    })
+    assert.equal(trimmed.appearance.welcome, 'translated greeting')
   })
 })
