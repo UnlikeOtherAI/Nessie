@@ -8,15 +8,14 @@ identity boundary and remaining migration status are in the
 
 ## Live exact-team roster
 
-`GET /api/team/members` reads the selected local team's UOA roster through
-`@nessie/team-admin`'s canonical `listLiveTeamPeopleWithNames` reader. The
-organization and team bindings must both match the admitted UOA identity; the
-request carries a short-lived subject assertion, and the response is scoped to
-that exact team. UOA-owned display name, email, avatar, and roles are ephemeral
-and may be null. Nessie may join an existing stable `OrganizationPrincipal`
-subject reference to a local product user ID, but it does not join by email or
-name, create a principal just to display a roster row, or persist the profile
-fields.
+`GET /api/team/members` resolves the exact bound team and relays its roster
+through `@nessie/team-admin`'s `listTeamMembers` with the admitted subject
+assertion (`withUoaRosterSubjectAssertion`). The worker's `people_search` uses
+the same team-resolution and roster-reader seam; it does not import API
+services. UOA-owned display name, email, avatar, and roles are live response
+data and may be absent. Nessie matches a person only through an existing stable
+subject reference; it does not join by email or name, create a principal just
+to display a roster row, or persist the profile fields.
 
 The actor's admitted selected team is a data boundary. An owner or admin in one
 team does not receive another team's people by ambient organization context.
