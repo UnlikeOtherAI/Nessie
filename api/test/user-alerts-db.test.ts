@@ -242,6 +242,7 @@ runDatabaseTest('automatic-membership health alerts retain their rule doorway un
   })
   assert.equal((await listUserAlerts(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.mentionedId,
   })).data.length, 0)
 })
