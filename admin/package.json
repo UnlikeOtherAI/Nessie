@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:ui:startup-performance": "node scripts/run-tests.mjs ui test/channel-feed-memoization.test.tsx test/localization-loading-lifetime.test.tsx test/presence-lookup-stability.test.tsx",
+    "test:ui:startup-performance": "node scripts/run-tests.mjs ui test/channel-feed-memoization.test.tsx test/localization-loading-lifetime.test.tsx test/presence-lookup-stability.test.tsx test/markdown-editor-roundtrip.test.ts",
     "test:ui:paged-read-cancellation-performance": "node scripts/run-tests.mjs ui test/paged-list-cancellation-ui.test.tsx",
     "test:realtime-performance": "node scripts/run-tests.mjs unit test/shared-event-stream.test.ts test/event-stream-rotation.test.ts test/incoming-call-recovery.test.ts test/incoming-call-reader.test.ts test/caller-call-dialog.test.ts test/layer-read-activity.test.ts test/pull-to-refresh.test.ts test/pull-to-refresh-gesture.test.ts test/realtime-gap-bootstrap.test.ts test/thread-gap-recovery.test.ts test/task-realtime.test.ts",
     "test:ui:realtime-layer-performance": "node scripts/run-tests.mjs ui test/layer-read-activity-ui.test.tsx",
@@ -17,7 +17,7 @@
     "test:interface-shell-performance": "node scripts/run-tests.mjs unit test/product-surface-directory.test.ts test/agent-activity-socket.test.ts test/agent-edit-authority.test.ts test/query-key-invariants.test.ts test/query-keys.test.ts test/sidebar-rail-product-surfaces.test.ts test/system-agent-projection.test.ts",
     "test:ui:interface-shell-performance": "node scripts/run-tests.mjs ui test/system-agent-identity-ui.test.tsx",
     "test:thread-inbox-performance": "node scripts/run-tests.mjs unit test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",
-    "test:interface-performance": "node scripts/run-tests.mjs unit test/interface-performance-harness.test.ts test/channel-feed-derivation.test.ts test/localization-loading.test.ts test/language-preselection.test.ts test/localization-catalogs.test.ts test/startup-boundaries.test.ts test/create-menu-ticket.test.ts test/markdown-editor-roundtrip.test.ts test/native-chrome-theme-bridge.test.ts test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts test/blob-cache.test.ts",
+    "test:interface-performance": "node scripts/run-tests.mjs unit test/interface-performance-harness.test.ts test/channel-feed-derivation.test.ts test/localization-loading.test.ts test/language-preselection.test.ts test/localization-catalogs.test.ts test/startup-boundaries.test.ts test/create-menu-ticket.test.ts test/native-chrome-theme-bridge.test.ts test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts test/blob-cache.test.ts",
     "test:ui:blob-read-sharing": "node scripts/run-tests.mjs ui test/blob-read-sharing-ui.test.tsx",
     "test:e2e:interface-performance": "node e2e/interface-performance/run.mjs",
     "test:selected-team-admission": "node scripts/run-tests.mjs unit test/selected-team-recovery.test.ts test/teams.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/session-startup.test.ts",

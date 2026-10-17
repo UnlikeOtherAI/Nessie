@@ -129,6 +129,14 @@ requires no new loading provider.
 
 ## Reproduction
 
+The focused `test:interface-performance` task contains render-free tests only.
+Run `test:ui:startup-performance` through Turbo locally for feed, localization,
+presence and the real TipTap Markdown round trips. Also run the editor file
+alone with `node scripts/run-tests.mjs ui test/markdown-editor-roundtrip.test.ts`
+from `admin/` after the normal dependency build. Its static JSDOM import makes
+it a UI test; earlier successful unit runs did not execute it. These local
+rendering checks never enter CI.
+
 Use the assigned API/admin ports 5974/5975. A dev-only manual fixture is:
 
 ```powershell

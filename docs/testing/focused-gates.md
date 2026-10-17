@@ -27,7 +27,10 @@ native locale publication and thread cache/read invalidation. API/runtime legs
 include bounded inbox reads versus an exhaustive disclosure oracle, real signed
 request admission, body-free summaries and SQL/JavaScript predicate equivalence.
 Run `test:ui:startup-performance --filter=@nessie/admin` through Turbo locally
-for the memoized feed, locale-loading lifetime and presence-lookup regressions.
+for the memoized feed, locale-loading lifetime, presence lookup and real editor
+Markdown round trips. The editor file imports JSDOM and is intentionally absent
+from the unit task; naming it there would silently exclude it. Run that file
+alone with the same UI runner as well as in this combined local task.
 It uses the existing UI runner and normal `^build` prerequisites in a fresh
 process, outside the non-UI gate and CI. A DB leg with skips is not accepted coverage.
 The admin unit gate also covers pending blob-read sharing. Run
@@ -70,7 +73,7 @@ The API leg includes original thread identity relay, ordinary selected-team
 delivery and the existing immediate executor-resource-revocation control. Its
 team freshness window must not cache an executor resource decision that was
 previously checked on every status event.
-`test:realtime-gate-concurrency --filter=@nessie/api` isolates the four controlled
+`test:realtime-gate-concurrency --filter=@nessie/api` isolates the six controlled
 held-authority unit cases with normal `^build`, exported `DATABASE_URL` and
 `TZ=UTC`, without the runtime database-suite prerequisite. It proves same-key
 concurrent WS questions, different keys/failure retry, issuance expiry and
