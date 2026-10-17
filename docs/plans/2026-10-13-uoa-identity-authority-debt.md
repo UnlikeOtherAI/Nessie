@@ -1,10 +1,11 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`deed76ec69c9e1270c632828df7a08d270736cca`, including the reviewed provider/UI
-handoff, Authority's module splits and Domains' current labels, alerts and
-selected-team admission. Exact verification revisions remain attached to each
-proof below.
+`5e056b7ed91377f96b38a626e75e580a6b194329`, including current main, the reviewed
+provider/private-resource changes, the pairing receipt package contract and
+WebsiteChat's first identity-consumer checkpoint. Subsequent WebsiteChat lifecycle,
+Support and browser fixes are verified at their own browser-branch revisions.
+Exact revisions remain attached to each proof; source integration alone is not acceptance.
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted
@@ -323,7 +324,7 @@ session. Owner 113 passed 114/114, zero skips, with normal prerequisites 36/36;
 root independently passed b107 114/114 with zero skips and normal Turbo 73/73. Root independently
 accepted identity readers 107/107 at eb2 and refresh 67/67 at 0e, both with zero
 skips. Exact source and raw-log references are in the
-[architecture register](../reviews/2026-10-16-api-architecture-review.md#current-integration-evidence-and-remaining-review).
+[architecture register](../reviews/2026-10-16-api-architecture-review.md#accepted-integration-evidence-and-remaining-review).
 
 The two reviewed browser/agent fixtures now pass their focused compiler with
 actual package options and ambient declarations, without broad dependency casts.
@@ -389,8 +390,34 @@ roots have zero compiler diagnostics with actual ambient declarations. The
 local-only tool-picker rendering suite passes 17/17 without its earlier
 document-lifetime exception. Historical red logs remain preserved and classified
 in the register; neither their assertions nor timing thresholds were relaxed.
-Pairing claim admission in `packages/executor-manage/src/executor-code-pairing.ts`
-still needs canonical receipt consumption after its locks and an epoch-revocation
-race proof; the API adapter's current membership checks do not close that writer
-criterion. Exact commands, logs and hashes are in the
+The API pairing adapter prepares a fresh canonical executor receipt from the
+admitted actor and local selected team. Authority owns the matching package
+claim contract and consumption after both locks, including epoch-revocation,
+missing-receipt and selected/requested-team binding proofs. Intermediate package
+source is not acceptance of that writer criterion. Exact commands, logs and hashes are in the
 [acceptance register](../reviews/2026-10-16-api-architecture-review.md#executor-and-private-resource-acceptance).
+
+WebsiteChat is a new current-main identity consumer. Authenticated widget reads
+project live team/CRM labels without storing them; a missing CRM label retains
+its stable principal ID. PATCH prepares UOA I/O before the endpoint transaction
+and checks the receipt, exact scope, current epoch and product grant under the
+lock before revision CAS. Anonymous config uses only the configured team's
+hierarchy read, with active-key/origin rechecks after I/O. Public human replies
+keep null names without opening a private roster or hiding historical messages.
+The shared public hierarchy parser's nullable-label contract remains an
+Authority handoff. The API publication adapter must also forward the injected
+UOA transport to its canonical audience preparation. Schema/admin/widget units
+pass 671/671, 2738/2738 and 35/35 respectively at f455, with zero skips or
+cancellations; current HTTP and rendered-flow proof is tracked separately in the
+architecture register. Support recovery retains its product agent and provisions
+missing canonical instructions before enabling replies. Public responder status
+checks current exact-team standing for the recorded grantor, rather than copied
+organization membership.
+Current history is 628 migrations after WebsiteChat's three additions; SQL97
+and the production cutover stop-proof policy are unchanged.
+
+Root's 54f compiler/schema/Remember/platform-skills proofs predate these
+WebsiteChat consumers. The goal gate was 127/128, and the full API 5b diagnostic
+was 3,538/3,717 with 170 failures, 9 skips and 0 cancellations. Their exact
+counts and durable hashes are in the current architecture register. A01,
+remaining A05 caller review, combined API/worker DB/CI and release stay open.

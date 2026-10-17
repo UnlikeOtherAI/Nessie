@@ -11,8 +11,9 @@ import type { ConversationSnapshot } from './responder.js'
  * (docs/plans/2026-10-16-website-chat/api.md → "Public routes"). The browser
  * holds a bearer token, stored here only as its sha256; it names one visitor,
  * and a visitor reads the conversations on their own stream. What leaves is
- * their own messages and the replies actually sent to them, with the author's
- * first name: never a note, a draft, an unsent or failed reply, an email
+ * their own messages and the replies actually sent to them. Local authors may
+ * disclose their first name; bound human names remain null without a public
+ * profile grant. Never a note, a draft, an unsent or failed reply, an email
  * address or an id other than the message's own.
  */
 

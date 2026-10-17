@@ -203,11 +203,20 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
     scope.options(`${BASE}/*`, ROUTE, async (_request, reply) =>
       reply.code(204).headers(WEBSITE_CHAT_PREFLIGHT_HEADERS).send())
 
-    scope.get(`${BASE}/config`, READ, async (request) => {
-      const { widget, origin } = admission(request)
+    scope.get(`${BASE}/config`, READ, async (request, reply) => {
+      const admittedWidget = admission(request)
+      const { origin } = admittedWidget
       const now = new Date()
-      const teamName = await readPublicWidgetTeamName(prisma, widget, deps.uoaEntitlementDeps)
-      const agent = await findAutoAgent(prisma, widget)
+      const teamName = await readPublicWidgetTeamName(prisma, admittedWidget.widget, deps.uoaEntitlementDeps)
+      // Provider I/O can outlive a key rotation, removal or Allowed websites edit.
+      const widget = await loadPublicWidget(prisma, admittedWidget.widget.key)
+      if (!widget || widget.endpointId !== admittedWidget.widget.endpointId
+        || widget.teamId !== admittedWidget.widget.teamId
+        || widget.organizationId !== admittedWidget.widget.organizationId) return notFound(reply)
+      if (!websiteChatHostAllowed(new URL(origin).hostname, widget.limits.allowedDomains)) {
+        return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
+      }
+      const agent = await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps)
       const availability = await readAvailability(prisma, { ...widget, agent, now })
       await stampSeen(prisma, { widget, origin, now })
       return WebsiteChatPublicConfigSchema.parse({
@@ -241,7 +250,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       })
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
-      const answer = await conversationAnswer(result.conversationId, token.token, await findAutoAgent(prisma, widget), widget.organizationId)
+      const answer = await conversationAnswer(result.conversationId, token.token,
+        await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps), widget.organizationId)
       return answer ? reply.code(201).send(answer) : notFound(reply)
     })
 
@@ -250,7 +260,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const found = await visitorConversation(request, reply, widget)
       if (!found) return reply
       const token = readBearerToken(request.headers.authorization) ?? ''
-      const answer = await conversationAnswer(found.conversationId, token, await findAutoAgent(prisma, widget), widget.organizationId)
+      const answer = await conversationAnswer(found.conversationId, token,
+        await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps), widget.organizationId)
       return answer ?? notFound(reply)
     })
 
@@ -302,7 +313,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
           organizationId: widget.organizationId,
           prisma,
           conversationId: found.conversationId,
-          agent: await findAutoAgent(prisma, widget),
+          agent: await findAutoAgent(prisma, widget, deps.uoaEntitlementDeps),
           after,
           waitMs,
           signal: gone.signal,

@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { KnowledgeProvider } from '@nessie/knowledge'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import {
+  attributionFromActorContext, UoaEntitlementAuthorizationError, type FileService, type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 import type { AuthorizedActionContext, WebsiteChatSupportEnabled } from '@nessie/schemas'
 import {
   AGENT_MANAGEMENT_ERROR_CODES,
@@ -8,18 +10,24 @@ import {
   COMMS_RESPONDER_MODES,
   CommsEndpointAgentError,
   createAgentRecord,
+  prepareAgentOwnerAdmission,
+  PreparedLiveTeamPeopleError,
   setCommsEndpointAgentAccess,
   SUPPORT_AGENT_NAME,
   SUPPORT_AGENT_ROLE,
   SUPPORT_AGENT_TILE_COLOR,
   SUPPORT_PROMPT,
   supportAgentToolPolicy,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 
 import { migrateLegacyAgentCoreDocuments } from '../../agent-core-documents.js'
 import { emitAuditEvent } from '../../audit.js'
 import { WebsiteChatError, websiteChatNotFound, websiteChatRemoved } from './errors.js'
 import { lockWebsiteChatEndpoint } from './widget-record.js'
+import {
+  prepareWebsiteChatAuthority, assertWebsiteChatEndpointAuthority, type WebsiteChatAuthority,
+} from './authority.js'
 
 /*
  * "Let Support answer automatically" (docs/plans/2026-10-16-website-chat/support-agent.md).
@@ -34,6 +42,18 @@ export type WebsiteChatSupportDeps = {
   prisma: PrismaClient
   knowledge: KnowledgeProvider
   fileService: FileService
+  authorityDeps?: ResolveLiveEntitlementsDeps
+  rosterDeps?: UoaRosterDeps
+}
+
+const ownerAuthorityFailure = (error: unknown): never => {
+  if (error instanceof PreparedLiveTeamPeopleError) {
+    throw new UoaEntitlementAuthorizationError(error.code === 'expired' ? 'unavailable' : 'denied')
+  }
+  if (error instanceof AgentManagementError && error.code === AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER) {
+    throw new UoaEntitlementAuthorizationError('denied')
+  }
+  throw error
 }
 
 /**
@@ -45,12 +65,15 @@ const resolveSupportAgent = (
   deps: WebsiteChatSupportDeps,
   actor: AuthorizedActionContext,
   endpointId: string,
+  authority: WebsiteChatAuthority,
+  preparedOwnerRoster: Awaited<ReturnType<typeof prepareAgentOwnerAdmission>>,
 ) => deps.prisma.$transaction(async (tx) => {
   const organizationId = actor.tenant.organizationId
   const owner = await tx.commsEndpoint.findUnique({ where: { id: endpointId }, select: { teamId: true } })
   if (!owner) throw websiteChatNotFound()
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`website-chat-support:${owner.teamId}`}))`
   await lockWebsiteChatEndpoint(tx, endpointId)
+  await assertWebsiteChatEndpointAuthority(tx, authority, endpointId)
   const endpoint = await tx.commsEndpoint.findUnique({
     where: { id: endpointId },
     select: {
@@ -108,7 +131,9 @@ const resolveSupportAgent = (
         ownerUserId: actor.actor.actorId,
         visibility: 'team',
         agentKind: 'shared',
-      })
+        ownerActor: { userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity },
+        preparedOwnerRoster,
+      }, deps.rosterDeps)
     } catch (error) {
       if (error instanceof AgentManagementError && error.code === AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT) {
         throw new WebsiteChatError(409, 'AGENT_NAME_CONFLICT',
@@ -135,16 +160,24 @@ export const enableWebsiteChatSupport = async (
   actor: AuthorizedActionContext,
   endpointId: string,
 ): Promise<WebsiteChatSupportEnabled> => {
-  const { agent, created } = await resolveSupportAgent(deps, actor, endpointId)
+  const teamId = actor.tenant.teamId
+  if (!teamId) throw websiteChatNotFound()
+  const preparedOwnerRoster = await prepareAgentOwnerAdmission(deps.prisma, {
+    organizationId: actor.tenant.organizationId, teamId,
+    actor: { userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity },
+  }, deps.rosterDeps)
+  const authority = await prepareWebsiteChatAuthority(deps.prisma, actor, deps.authorityDeps)
+  const { agent, created } = await resolveSupportAgent(deps, actor, endpointId, authority, preparedOwnerRoster)
+    .catch(ownerAuthorityFailure)
+  // Provisioning can fail after the agent commits. The existing idempotent
+  // provisioner must also run on a retry before this agent may answer.
+  await migrateLegacyAgentCoreDocuments(deps.prisma, deps.knowledge, deps.fileService, {
+    agentId: agent.id,
+    attribution: attributionFromActorContext(actor),
+    organizationId: actor.tenant.organizationId,
+    userId: actor.actor.actorId,
+  })
   if (created) {
-    // The template's instructions cross onto the agent's canonical AGENTS.md
-    // exactly as an agent made from the form does.
-    await migrateLegacyAgentCoreDocuments(deps.prisma, deps.knowledge, deps.fileService, {
-      agentId: agent.id,
-      attribution: attributionFromActorContext(actor),
-      organizationId: actor.tenant.organizationId,
-      userId: actor.actor.actorId,
-    })
     await emitAuditEvent(deps.prisma, {
       actorContext: actor,
       action: 'agent.created',
@@ -158,12 +191,17 @@ export const enableWebsiteChatSupport = async (
     where: { endpointId_agentId: { endpointId, agentId: agent.id } }, select: { mode: true },
   })
   if (access?.mode !== 'auto') {
+    const roleAuthority = await prepareWebsiteChatAuthority(deps.prisma, actor, deps.authorityDeps)
     await setCommsEndpointAgentAccess(deps.prisma, {
       organizationId: actor.tenant.organizationId,
       endpointId,
       agentId: agent.id,
       mode: 'auto',
       actorUserId: actor.actor.actorId,
+      authorize: async (tx) => {
+        await assertWebsiteChatEndpointAuthority(tx, roleAuthority, endpointId)
+        return true
+      },
     })
   }
   return { agentId: agent.id, name: agent.name, mode: 'auto' }

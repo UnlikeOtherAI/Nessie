@@ -5,7 +5,8 @@ import type {
   WebsiteChatHandling,
   WebsiteChatLimits,
 } from '@nessie/schemas'
-import { commsAgentRoleAuthorized, COMMS_WEB_CLOSED_STATES } from '@nessie/team-admin'
+import { COMMS_WEB_CLOSED_STATES } from '@nessie/team-admin'
+import { hasLiveTeamEntitlement, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 
 /*
  * Who answers a website chat, as the visitor's panel says it: the channel's
@@ -27,18 +28,26 @@ export type AutoAgent = { agentId: string; name: string }
  */
 export const findAutoAgent = async (
   prisma: PrismaClient,
-  widget: { endpointId: string; organizationId: string; limits: WebsiteChatLimits },
+  widget: { endpointId: string; organizationId: string; teamId: string; limits: WebsiteChatLimits },
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<AutoAgent | null> => {
   if (widget.limits.autoRepliesPaused) return null
   const row = await prisma.commsEndpointAgentAccess.findFirst({
-    where: { endpointId: widget.endpointId, mode: 'auto', agent: { deletedAt: null } },
+    where: { endpointId: widget.endpointId, mode: 'auto',
+      agent: { deletedAt: null, organizationId: widget.organizationId, teamId: widget.teamId } },
     select: { agentId: true, grantedByUserId: true, agent: { select: { name: true } } },
   })
   if (!row) return null
-  const authorized = await commsAgentRoleAuthorized(prisma, {
-    endpointId: widget.endpointId, grantedByUserId: row.grantedByUserId, organizationId: widget.organizationId,
-  })
-  return authorized ? { agentId: row.agentId, name: row.agent.name } : null
+  const currentGrant = () => prisma.commsEndpointGrant.findUnique({ where: {
+    endpointId_userId: { endpointId: widget.endpointId, userId: row.grantedByUserId },
+  }, select: { role: true } })
+  if ((await currentGrant())?.role !== 'manager') return null
+  // The recorded grantor authorizes this background role; visitors never read a private roster.
+  const standing = await hasLiveTeamEntitlement(prisma, {
+    organizationId: widget.organizationId, teamId: widget.teamId, userId: row.grantedByUserId,
+  }, deps)
+  if (!standing || (await currentGrant())?.role !== 'manager') return null
+  return { agentId: row.agentId, name: row.agent.name }
 }
 
 /**

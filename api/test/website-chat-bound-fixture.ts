@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { rm } from 'node:fs/promises'
-import Fastify from 'fastify'
+import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, WebsiteChatAppearanceSchema,
@@ -27,9 +27,9 @@ const seed = async () => {
   const externalTeamId = `widget-team-${randomUUID()}`
   const externalOtherTeamId = `widget-other-${randomUUID()}`
   await prisma.organization.create({ data: { id: organizationId, externalOrgId, name: null } })
-  for (const [id, uoaSub] of [[userId, subject], [crmUserId, crmSubject]]) {
+  for (const [id, uoaSub] of [[userId, subject], [crmUserId, crmSubject]] as const) {
     await prisma.user.create({ data: { id, uoaSub } })
-    await prisma.organizationPrincipal.create({ data: { organizationId, userId: id!, uoaSub } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId: id, uoaSub } })
   }
   await prisma.productAccountLink.create({ data: { organizationId, userId, productSlug: 'nessie',
     uoaSub: subject, status: 'linked', uoaTokenVersion: 1, activeOrgId: externalOrgId,
@@ -57,55 +57,68 @@ const seed = async () => {
       uoaTeamRoles: { [externalTeamId]: 'owner' }, uoaIdentity: { subject, organizationId: externalOrgId,
         teamId: externalOtherTeamId, tokenVersion: 1 } } })
   const state = { actor, teamName: null as string | null, personName: null as string | null,
-    hasCrmPerson: true, allowed: true, status: 200, unexpected: false, paths: [] as string[] }
+    hasCrmPerson: true, allowed: true, status: 200, paths: [] as string[],
+    onTeamRead: undefined as (() => Promise<void>) | undefined }
   const transport: ResolveLiveEntitlementsDeps = { resolveHost: async () => ['8.8.8.8'],
     fetchImpl: async (url, init) => {
       const path = new URL(String(url)).pathname
       state.paths.push(path)
-      if (state.unexpected) throw new Error('PRIVATE_WIDGET_PROVIDER_DETAIL')
       if (state.status !== 200) return new Response('', { status: state.status })
       const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
-      if (assertion) assert.equal(JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()).sub, subject)
+      if (assertion) {
+        assert.equal(JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()).sub, subject)
+      }
       if (path === '/org/me') {
         assert.ok(assertion)
         return Response.json({ org: { org_id: externalOrgId, org_role: 'owner',
           teams: state.allowed ? [externalTeamId] : [], team_roles: { [externalTeamId]: 'owner' } } })
       }
       const teamPath = `/org/organisations/${externalOrgId}/teams/${externalTeamId}`
-      if (path === teamPath) return Response.json({ id: externalTeamId, orgId: externalOrgId, name: state.teamName,
-        members: [{ displayName: 'MUST NOT DISCLOSE' }] })
+      if (path === teamPath) {
+        await state.onTeamRead?.()
+        return Response.json({ id: externalTeamId, orgId: externalOrgId, name: state.teamName,
+          members: [{ displayName: 'MUST NOT DISCLOSE' }] })
+      }
       assert.equal(path, `${teamPath}/members`)
       assert.ok(assertion, 'only the admitted admin may read the private roster')
-      return Response.json({ data: state.hasCrmPerson ? [{ subject: crmSubject, displayName: state.personName,
-        email: null, avatarImageUrl: null, orgRole: 'member', teamRole: 'member', status: 'ACTIVE' }] : [],
+      return Response.json({ data: [
+        { subject, displayName: null, email: null, avatarImageUrl: null,
+          orgRole: 'owner', teamRole: 'owner', status: 'ACTIVE' },
+        ...(state.hasCrmPerson ? [{ subject: crmSubject, displayName: state.personName,
+          email: null, avatarImageUrl: null, orgRole: 'member', teamRole: 'member', status: 'ACTIVE' }] : []),
+      ],
         meta: { hasMore: false, nextCursor: null } })
     } }
   return { prisma, organizationId, userId, crmUserId, team, otherTeam, key, endpoint, actor, state, transport }
 }
 
 export const withWebsiteChatBoundFixture = async (run: (f: Awaited<ReturnType<typeof seed>> & {
-  admin: ReturnType<typeof Fastify>; publicApp: ReturnType<typeof Fastify>
+  admin: FastifyInstance; publicApp: FastifyInstance; errorStacks: string[]
 }) => Promise<void>) => withUoaRosterEnvironment(async () => {
   const f = await seed()
   const storagePath = join(tmpdir(), `website-bound-${randomUUID()}`)
-  const fileService = createFileService({ prisma: f.prisma, maxUploadBytes: 1024,
+  const fileService = createFileService({ prisma: f.prisma, maxUploadBytes: 1024 * 1024,
     storage: getStorage({ provider: 'filesystem', localPath: storagePath }) })
   const deps = { ...websiteChatDeps({ ...f, teamId: f.team.id, projectId: f.team.projectId,
     otherTeamId: f.otherTeam.id, otherProjectId: f.otherTeam.projectId,
     adminId: f.userId, memberId: f.crmUserId, fileService }, f.userId),
     uoaEntitlementDeps: f.transport, requireActorContext: () => f.state.actor }
   const admin = Fastify()
+  const errorStacks: string[] = []
+  admin.addHook('onError', async (_request, _reply, error) => { errorStacks.push(error.stack ?? error.message) })
   registerApiErrorHandler(admin)
   registerCustomerCommsWebsiteChatRoutes(admin, deps)
   const publicApp = Fastify()
   registerApiErrorHandler(publicApp)
   registerWebsiteChatPublicRoutes(publicApp, { prisma: f.prisma, lifecycle: createLifecycleState(),
-    rateLimiter: new RateLimiter(f.prisma), realtimeHub: { publishWs: async (_scopes, event) => ({ type: 'event', ...event, ts: new Date().toISOString() }) }, uoaEntitlementDeps: f.transport })
-  try { await run({ ...f, admin, publicApp }) } finally {
+    rateLimiter: new RateLimiter(f.prisma), realtimeHub: {
+      publishWs: async (_scopes, event) => ({ type: 'event', ...event, ts: new Date().toISOString() }),
+    }, uoaEntitlementDeps: f.transport })
+  try { await run({ ...f, admin, publicApp, errorStacks }) } finally {
     await admin.close()
     await publicApp.close()
     await f.prisma.commsConversation.deleteMany({ where: { organizationId: f.organizationId } })
-    await f.prisma.commsEndpoint.delete({ where: { id: f.endpoint.id } })
+    await f.prisma.commsEndpoint.deleteMany({ where: { organizationId: f.organizationId } })
     await f.prisma.organization.delete({ where: { id: f.organizationId } })
     await f.prisma.user.deleteMany({ where: { id: { in: [f.userId, f.crmUserId] } } })
     await f.prisma.$disconnect()

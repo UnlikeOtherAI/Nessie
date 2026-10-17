@@ -546,3 +546,32 @@ wire contract; the widget uses its configured title as neutral context when no
 responder label is available. Human replies without a name do not inherit the
 agent's name. Agent names and visitor-supplied intake values retain their
 separate product contracts.
+
+The config route rechecks the active widget key, exact owning team and Allowed
+websites after the hierarchy request, before returning config or recording an
+installation. A removed/rekeyed widget cannot publish a stale live response.
+A patch's prepared identity must name the same actor, organization and endpoint
+as the mutation; a projection from another operation is not mutation authority.
+
+WebsiteChat create, key rotation, removal and Support actions carry the same
+admitted actor and canonical exact-team receipt. Creation checks it at
+transaction entry; existing endpoints check it after their lock and current
+manager grant. Support prepares the current owner roster before taking the
+team/endpoint locks and passes it to the existing agent writer. Its separate
+channel-role write prepares a fresh receipt after document publication and
+consumes it through the existing endpoint writer's authorization callback.
+No UOA request is performed under either writer's locks.
+
+Support retries use the existing idempotent core-document provisioner before enabling
+automatic replies, including when an earlier request committed the agent but failed
+to store its instructions. The retry retains that agent and endpoint reference.
+
+The prepared receipt is consumed at the read boundary or after the mutation locks.
+Preparation does not run redundant receipt checks that spend its one-second
+freshness window before transaction entry; consumption resolves the current
+binding once for the exact-team and administrator decisions. The TTL is unchanged.
+
+Public automatic-responder state checks the recorded grantor through current
+exact-team authority, then rechecks its manager grant. It never relies on bound
+`OrganizationMember` rows or reads a visitor a private roster. A revoked role
+loses its responder label while the configured widget can still accept messages.

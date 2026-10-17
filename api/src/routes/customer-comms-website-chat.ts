@@ -28,7 +28,8 @@ import {
 import { patchWebsiteChat } from '../services/comms/website-chat/patch.js'
 import { enableWebsiteChatSupport } from '../services/comms/website-chat/support.js'
 import { readWebsiteChatWidget, websiteChatScriptUrl } from '../services/comms/website-chat/widget-record.js'
-import { prepareWebsiteChatIdentity } from '../services/comms/website-chat/identity.js'
+import { prepareWebsiteChatIdentity, assertWebsiteChatIdentity } from '../services/comms/website-chat/identity.js'
+import { prepareWebsiteChatAuthority } from '../services/comms/website-chat/authority.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
@@ -97,7 +98,8 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     if (!teamId || !(await visibleCommsTeamIds(prisma, actor)).includes(teamId)) {
       return sendApiError(reply, 403, 'FORBIDDEN', 'Join this team before adding a website chat to it')
     }
-    const created = await createWebsiteChat(prisma, { ...actorIds(actor), teamId, chat: input })
+    const created = await createWebsiteChat(prisma, { chat: input,
+      authority: await prepareWebsiteChatAuthority(prisma, actor, deps.uoaEntitlementDeps) })
     return createApiResponse(WebsiteChatCreateResponseSchema.parse(created))
   })
 
@@ -107,11 +109,12 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     const endpoint = await managed(actor, request, reply)
     if (!endpoint) return reply
     try {
+      const identity = await prepareWebsiteChatIdentity(prisma, actor, endpoint.id, {
+        entitlements: deps.uoaEntitlementDeps, roster: deps.uoaEntitlementDeps,
+      })
+      await assertWebsiteChatIdentity(prisma, identity)
       const widget = await readWebsiteChatWidget(prisma, {
-        endpointId: endpoint.id, scriptUrl: scriptUrl(request), now: new Date(),
-        identity: await prepareWebsiteChatIdentity(prisma, actor, endpoint.id, {
-          entitlements: deps.uoaEntitlementDeps, roster: deps.uoaEntitlementDeps,
-        }),
+        endpointId: endpoint.id, scriptUrl: scriptUrl(request), now: new Date(), identity,
       })
       return widget ? createApiResponse(widget) : refuse(reply, websiteChatNotFound())
     } catch (error) {
@@ -157,7 +160,8 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     if (!endpoint) return reply
     try {
       const url = scriptUrl(request)
-      const rotated = await rotateWebsiteChatKey(prisma, { ...actorIds(actor), endpointId: endpoint.id })
+      const rotated = await rotateWebsiteChatKey(prisma, { endpointId: endpoint.id,
+        authority: await prepareWebsiteChatAuthority(prisma, actor, deps.uoaEntitlementDeps) })
       return createApiResponse(WebsiteChatKeyRotationSchema.parse({ ...rotated, scriptUrl: url }))
     } catch (error) {
       return refuse(reply, error)
@@ -171,7 +175,8 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     if (!endpoint) return reply
     if (!parseInput(RemoveInputSchema, request.body, reply)) return reply
     try {
-      return createApiResponse(await removeWebsiteChat(prisma, { ...actorIds(actor), endpointId: endpoint.id }))
+      return createApiResponse(await removeWebsiteChat(prisma, { endpointId: endpoint.id,
+        authority: await prepareWebsiteChatAuthority(prisma, actor, deps.uoaEntitlementDeps) }))
     } catch (error) {
       return refuse(reply, error)
     }
@@ -195,7 +200,8 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     if (!endpoint) return reply
     try {
       const enabled = await enableWebsiteChatSupport(
-        { prisma, knowledge: knowledge.provider, fileService: deps.fileService }, actor, endpoint.id,
+        { prisma, knowledge: await knowledge.createPublicationProvider(actor), fileService: deps.fileService,
+          authorityDeps: deps.uoaEntitlementDeps, rosterDeps: deps.uoaEntitlementDeps }, actor, endpoint.id,
       )
       return createApiResponse(WebsiteChatSupportEnabledSchema.parse(enabled))
     } catch (error) {
