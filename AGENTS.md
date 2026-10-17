@@ -648,6 +648,9 @@ when one changes, the same turn updates it, not this section.
   campaign and a person sends it.
   Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
   before writing code here.
+- **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
+  Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
+  before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
   the one grant write fans out to the table that already decides, through its
