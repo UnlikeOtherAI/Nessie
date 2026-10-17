@@ -10,7 +10,6 @@ import { useFocusMode } from '../../providers/FocusModeProvider'
 import { notifyMutationError } from '../../providers/ToastProvider'
 import {
   navigateToAlert,
-  useAlertEvents,
   useAlerts,
   useAttentionSummary,
   useMarkAlertsRead,
@@ -53,7 +52,6 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const summary = useAttentionSummary()
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
-  useAlertEvents()
 
   const alerts = rows.data ?? []
   // The badge counts unread alerts, which is the attention summary's fact —
