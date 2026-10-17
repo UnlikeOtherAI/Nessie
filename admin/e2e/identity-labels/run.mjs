@@ -80,6 +80,17 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.deepEqual(errors, [])
     await page.screenshot({ path: join(shots, `identity-labels-${width}.png`), fullPage: true })
+    await page.getByRole('button', { name: 'Who can see this', exact: true }).click()
+    const readout = page.getByRole('dialog', { name: 'Who can see this', exact: true })
+    await readout.getByText('Unnamed member', { exact: true }).waitFor()
+    await readout.getByText('Current teammate', { exact: true }).waitFor()
+    assert.equal(await readout.getByRole('listitem').count(), 2,
+      'the Knowledge readout keeps both product grants when a current profile is absent')
+    assert.equal(await readout.evaluate((node) => node.scrollWidth > node.clientWidth), false)
+    await page.screenshot({ path: join(shots, `identity-access-readout-${width}.png`) })
+    await readout.getByRole('button', { name: 'Done', exact: true }).click()
+    await readout.waitFor({ state: 'hidden' })
+    assert.deepEqual(errors, [])
     await context.close()
   }
   console.log(`Identity label consumers passed: desktop + 390px; ${shots}`)
