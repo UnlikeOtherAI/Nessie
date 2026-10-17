@@ -380,8 +380,8 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
     })
     const askedAt = new Date(Date.now() - 5 * 60 * 1000)
     await prisma.agentTicketWork.update({ where: { id: s.workingRecord.id }, data: { awaitingAnswerAt: askedAt } })
-    // A project reader without board edit permission can read the ticket but
-    // cannot cancel the board's reminder.
+    // A task owner outside the project can read their ticket but cannot edit
+    // the board that owns its reminder.
     const reader = await prisma.user.create({
       data: { displayName: 'Reader', email: `work-view-reader-${randomUUID()}@example.test` },
     })
@@ -390,7 +390,7 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
       data: { organizationId: s.organization.id, userId: reader.id, role: 'member' },
     })
     await prisma.teamMember.create({ data: { teamId: s.teamId, userId: reader.id } })
-    await prisma.projectMember.create({ data: { projectId: s.project.id, userId: reader.id } })
+    await prisma.task.update({ where: { id: s.working.id }, data: { ownerUserId: reader.id } })
     const cancel = (reminderId: string) =>
       app.inject({ method: 'DELETE', url: `/api/tasks/${s.working.id}/work/reminders/${reminderId}` })
     try {
