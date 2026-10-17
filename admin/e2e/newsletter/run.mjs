@@ -133,7 +133,8 @@ const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)
 try {
   await mkdir(output, { recursive: true })
   for (const width of widths) {
-    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
+    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB',
+      timezoneId: 'Europe/London', viewport: { height: 900, width } })
     const tab = await context.newPage()
     const errors = []
     tab.on('pageerror', (error) => { errors.push(String(error)); console.error(`page error at ${width}px: ${String(error)}`) })
