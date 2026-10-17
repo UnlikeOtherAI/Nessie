@@ -154,7 +154,7 @@ dbTest('an owner-only room implies its owner\'s team, never another team of thei
   } })
   const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
   // The owner is in both teams and launched the set in the first.
-  await f.prisma.teamMember.create({ data: { teamId: actor.tenant.teamId!, userId: f.user.id } })
+  assert.equal(actor.tenant.teamId, f.channel.teamId, 'the fixture already seeded the owner in its launch team')
   const from = (scopeType: 'channel' | 'team', scopeId: string) => ({
 
     basisScopes: [{ scopeId, scopeType }],

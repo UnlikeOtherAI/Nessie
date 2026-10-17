@@ -157,7 +157,9 @@ const withSeed = async (
 
 const secretsFor = async (prisma: PrismaClient, seed: Seed) => {
   const secrets = createInMemorySubscriptionSecretStore()
-  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({ where: { subscriptionId: seed.subscriptionId } })
+  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({
+    where: { subscriptionId: seed.subscriptionId },
+  })
   await secrets.write({ name: pointer.vaultSecretName, bundle: { accessToken: 'test-only-key' } })
   return secrets
 }
