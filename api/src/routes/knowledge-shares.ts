@@ -1,21 +1,13 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
 import {
-  canReadSpace,
   listPageShares,
-  mapPage,
-  pageInclude,
   removePageShare,
   setPageShareAccess,
-  sharedSubtreePageIds,
   upsertPageShare,
-  viewerHoldsPageShare,
-  type KnowledgePageRecord,
   type KnowledgePageShareRow,
-  type KnowledgeProvider,
   type SpaceViewer,
 } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
@@ -27,6 +19,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
+import type { PrismaClient } from '@prisma/client'
 import {
   canManageKnowledgeSpaceAccess,
   createKnowledgeAccess,
@@ -74,69 +67,6 @@ const shareRecord = (share: KnowledgePageShareRow) =>
     createdAt: share.createdAt,
     updatedAt: share.updatedAt,
   })
-
-/**
- * `GET /spaces/:spaceId/pages?sharedRootPageId=` — a shared folder's children
- * for the person it was shared with, although the space itself is private to
- * the sharer.
- *
- * Returns null when the ordinary space arm should answer: either the viewer can
- * read the space anyway, or the share does not hold and the 403 stands.
- */
-export const listSharedRootSubtree = async (
-  prisma: PrismaClient,
-  provider: KnowledgeProvider,
-  input: {
-    actorContext: AuthorizedActionContext
-    viewer: SpaceViewer
-    spaceId: string
-    rootPageId: string
-    summaries?: boolean
-  },
-): Promise<{ pages: KnowledgePageRecord[]; truncated: boolean } | null> => {
-  const { organizationId } = input.actorContext.tenant
-  const space = await provider.getSpace(organizationId, input.spaceId)
-  if (!space) return null
-  if (canReadSpace(space, input.viewer)) return null
-  const root = await provider.getPage(organizationId, input.rootPageId)
-  if (!root || root.spaceId !== input.spaceId) return null
-  const holds = await viewerHoldsPageShare(prisma, {
-    organizationId,
-    actorType: input.actorContext.actor.actorType,
-    page: root,
-    viewer: input.viewer,
-    minimum: 'view',
-  })
-  if (!holds) return null
-  const { pageIds, truncated } = await sharedSubtreePageIds(prisma, {
-    organizationId,
-    rootPageId: input.rootPageId,
-  })
-  if (input.summaries) {
-    return { pages: await provider.listPageSummaries({
-      organizationId,
-      pageIds,
-      disclosureViewer: input.viewer.disclosureViewer ?? undefined,
-      publishedProjection: false,
-    }), truncated }
-  }
-  const rows = await prisma.knowledgePage.findMany({
-    where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
-    orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
-    include: pageInclude,
-  })
-  return { pages: rows.map(mapPage), truncated }
-}
-
-/** The `?sharedRootPageId=` query value, or null when absent or not a uuid. */
-export const readSharedRootPageId = (query: unknown): string | null => {
-  const value = (query as { sharedRootPageId?: unknown } | null)?.sharedRootPageId
-  if (typeof value !== 'string') return null
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
-    ? value
-    : null
-}
-
 
 /**
  * The recipient's bell row for a document somebody just handed them.

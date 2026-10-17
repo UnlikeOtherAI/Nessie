@@ -6,7 +6,7 @@ import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../con
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
 import { getQueryEmbedding } from '../services/search-query-embedding.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
-import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
+import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shared-subtree.js';
 
 export const registerKnowledgePageReadRoutes = (
   app: FastifyInstance, deps: KnowledgeRouteDeps,
