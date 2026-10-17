@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
+import { writeFile } from 'node:fs/promises'
 import { KnowledgeItemInfoSchema } from '@nessie/schemas'
 import { folderId, installDocumentFixtures, projectId, spaceId } from '../document-reader/fixtures.mjs'
 
@@ -34,6 +35,9 @@ export const runFinderMenuProofs = async ({ browser, adminUrl, shots }) => {
       const current = page.locator('[data-phone-navigation-layer="current"]')
       const row = current.locator(`[data-finder-row="${folderId}"]`).first()
       await row.waitFor()
+      console.log(`Finder ${width}px row targets:`, await current.locator(`[data-finder-row="${folderId}"]`)
+        .evaluateAll(nodes => nodes.map(node => ({ tag: node.tagName, role: node.getAttribute('role'),
+          text: node.textContent, classes: node.className }))))
       const openMenu = async () => {
         await row.click({ button: 'right' })
         await page.getByRole('menu').waitFor()
@@ -60,6 +64,12 @@ export const runFinderMenuProofs = async ({ browser, adminUrl, shots }) => {
         'opening and cancelling a Finder dialog never mutates its document')
       assert.deepEqual(errors, [])
       console.log(`Finder physical menu/Get Info/delete cancellation passed at ${width}px`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `finder-failure-${width}.png`), fullPage: true })
+      await writeFile(join(shots, `finder-failure-${width}.html`), await page.content())
+      console.error(`Finder ${width}px failure:`, { errors, url: page.url(),
+        focused: await page.evaluate(() => document.activeElement?.outerHTML) })
+      throw error
     } finally {
       await context.close()
     }
