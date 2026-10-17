@@ -34,8 +34,9 @@ export const SubscriberAlertSettings = () => {
                 </SavedSelect>
               </SettingsRow>
               {saved.channel === 'off' ? null : (
-                <SettingsRow description={saved.channel === 'email'
-                  ? t('settings.subscriberAlerts.deliveryWindow', { timezone: saved.timezone }) : undefined}
+                <SettingsRow description={t(saved.channel === 'email'
+                  ? 'settings.subscriberAlerts.deliveryWindow' : 'settings.subscriberAlerts.notificationWindow',
+                { timezone: saved.timezone })}
                   title={t('settings.subscriberAlerts.frequency')}>
                   <SavedSelect disabled={update.isPending} label={t('settings.subscriberAlerts.frequency')}
                     onSave={(cadence) => update.mutateAsync({ ...saved,
