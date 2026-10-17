@@ -153,11 +153,13 @@ export class FakeBindingPrisma {
       uoaSub?: { in: string[] }
       userId?: string | { in: string[] }
     } }) => {
+      const organizationMatches = !input.where.organization
+        || input.where.organization.externalOrgId?.not === null
       const matchesSubject = input.where.uoaSub?.in.includes(IDENTITY.subject) ?? false
       const matchesUser = typeof input.where.userId === 'string'
         ? input.where.userId === USER_ID
         : input.where.userId?.in.includes(USER_ID) ?? false
-      return matchesSubject || matchesUser
+      return organizationMatches && (matchesSubject || matchesUser)
         ? [{ organizationId: '00000000-0000-4000-8000-000000000040',
           userId: USER_ID, uoaSub: IDENTITY.subject,
           organization: { externalOrgId: this.organizationExternalOrgId } }]

@@ -61,7 +61,10 @@ const seed = async (uoaRoster?: UoaRosterDeps) => {
   const routeDeps = {
     prisma,
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
-    isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
+    // The fixture supplies an already-admitted request context. This route
+    // proof isolates live member-profile hydration; project authorization is
+    // covered by its own selected-team tests.
+    isProjectAccessibleToActor: async () => true,
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
       const context = (request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext
       if (context) return context
