@@ -8,6 +8,14 @@ import type { WebsiteChatConversationRef, WebsiteChatTransport } from '../index.
  * watching another conversation, lets the in-flight call finish unheard.
  */
 
+/**
+ * The API's answer when this browser's conversation is no longer its own: the
+ * token was replaced (another tab started a conversation) or the conversation
+ * is gone. Retrying cannot help; the widget forgets it and offers a new one.
+ */
+export const isConversationGone = (detail: unknown): boolean =>
+  detail instanceof Error && (detail.message === 'VISITOR_TOKEN_INVALID' || detail.message === 'NOT_FOUND')
+
 export const OPEN_WAIT_MS = 25_000
 export const CLOSED_WAIT_MS = 20_000
 export const CLOSED_PAUSE_MS = 60_000
@@ -26,6 +34,8 @@ export const createPoller = (input: {
   isOpen(): boolean
   onEvents(events: WebsiteChatEvent[]): void
   onError(detail: unknown): void
+  /** The conversation is no longer this browser's; polling has stopped. */
+  onGone(): void
 }): Poller => {
   let generation = 0
   let current: WebsiteChatConversationRef | null = null
@@ -57,6 +67,12 @@ export const createPoller = (input: {
         if (result.events.length > 0) input.onEvents(result.events)
       } catch (detail) {
         if (mine !== generation) return
+        if (isConversationGone(detail)) {
+          current = null
+          generation += 1
+          input.onGone()
+          return
+        }
         input.onError(detail)
         await sleep(RETRY_MS)
       }
