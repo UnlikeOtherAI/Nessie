@@ -153,7 +153,8 @@ export const scenarios = [
       await dialog(page).waitFor()
       const editor = await openDescription(page, 'Existing description')
       const replacement = `Description edited from ${doorway}`
-      await editor.fill(replacement)
+      await editor.press('ControlOrMeta+A')
+      await page.keyboard.insertText(replacement)
       assert.equal(await editor.innerText(), replacement)
       const saved = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/tasks/${fixture.task.id}`
         && response.request().method() === 'PATCH' && response.request().postDataJSON()?.detail === replacement)

@@ -59,6 +59,13 @@ editing loads the existing MarkdownEditor on intent. Drafts, uploads, URL tabs,
 Back and stale-build recovery retain their existing owners. No shell UI or
 component-local reload mechanism is added. The first error reporter remains
 in the eager entry graph.
+Existing descriptions are replaced with actual Select all and keyboard input
+after the exact initial Markdown and autofocus are ready, matching root's
+independent r4 journey. The first D phone-board attempt retained `fill()` and
+reproduced its synthetic append (`Existing descriptionDescription edited…`);
+its strict failure remains in `startup-functional-ed2d33e55f`. Replacement,
+PATCH 200, read text and close/reopen remain exact assertions; no product
+editor lifecycle change follows from that input-method failure.
 
 `useFeedItems` derives by immutable message-array identity, locale and local day.
 The local midnight timer and focus/visibility reconciliation update Today and
