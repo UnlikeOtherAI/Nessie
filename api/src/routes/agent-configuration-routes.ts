@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
 import { parseAgentId } from '@nessie/schemas'
 import { writeCanonicalAgentCore } from '@nessie/knowledge'
-import { attributionFromActorContext } from '@nessie/runtime'
+import { attributionFromActorContext, resolveLiveEntitlements } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { updateAgentRecord } from '../services/agents.js'
@@ -81,10 +81,16 @@ export const registerAgentConfigurationRoutes = (
     // own check, taken under the policy lock against the row it writes, remains
     // the authoritative one.
     try {
+      const editEntitlements = await resolveLiveEntitlements(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId: actorContext.actor.actorId,
+      }, ownerRosterDeps)
       await assertAgentFieldAuthority(
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -93,6 +99,7 @@ export const registerAgentConfigurationRoutes = (
           ...(body.ownerUserId === undefined ? {} : { ownerUserId: body.ownerUserId }),
           ...(body.todosEnabled === undefined ? {} : { todosEnabled: body.todosEnabled }),
         },
+        editEntitlements,
       )
     } catch (error) {
       if (sendAgentOwnerAuthorityError(reply, error)) return reply
