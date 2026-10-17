@@ -170,6 +170,12 @@ that earlier backend run does not verify it. Its schema, mapper, real-database
 HTTP/placement, PA cold/bootstrap/voice, realtime and rendered identity cases
 must execute through their normal focused owners before acceptance.
 
+The current normal run at `3e5ed17425` reached the new privacy PostgreSQL
+fixture and rejected its two standard-channel inserts because they omitted
+required slugs. Those rows now carry valid, scoped slugs; no projection or
+authority assertion is relaxed. Preserve `PERF-08/focused-shell-current-3e5.log`
+as a failed run and require the normal API rerun before claiming this control.
+
 Full headless shell flows, personal screenshot inspection, the exclusive News
 scale probe, paired latency samples and conditional channel-race/polling
 dispositions remain open. No measured shell performance gain is claimed here.
@@ -232,6 +238,14 @@ each ordinary operational field. Realtime and local rendered identity cases
 cover reintroduction and invented display state. These new cases are prepared,
 not runtime passes. This correction does not claim an audit of every unrelated
 system-agent endpoint, event publisher or working-state consumer.
+
+The bell action control changes the recipient fixture before routing its real
+SSE frame. While closed, the badge must reach two unread alerts through an
+actual summary response with no row GET. Keyboard reopening waits for a fresh
+row response and the new colleague's alert, then Mark all read waits for the
+summary acknowledgement and zero badge. This supplements the sixty-second
+foreground no-row-read observation; emitting an unchanged fixture alone is not
+an incoming-alert proof.
 
 The twelve existing cold/idle/News/channel scenarios are supplemented by four
 owning-configuration scenarios (member/admin, built-in/PA), each at desktop and
