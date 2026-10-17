@@ -9,6 +9,7 @@ import {
   createModelClient,
   type LedgerAttribution,
   type LedgerIdentitySettings,
+  type ResolveLiveEntitlementsDeps,
   type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
 import { WebsiteChatAppearanceSchema } from '@nessie/schemas'
@@ -399,18 +400,15 @@ dbTest('a result published between the first lookup and claim acquisition avoids
       const widget = await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
         where: { endpointId: world.endpointId },
       })
-      const policyRow = await world.prisma.commsTranslationPolicy.findUniqueOrThrow({
-        where: { teamId: world.teamId },
-      })
       const source = WebsiteChatAppearanceSchema.parse(widget.appearance).welcome
       await world.prisma.websiteChatWelcomeTranslation.create({ data: {
         endpointId: world.endpointId,
         welcomeRevision: widget.welcomeRevision,
         sourceHash: createHash('sha256').update(source).digest('hex'),
         targetLanguage: 'fr',
-        provider: policyRow.provider,
-        model: policyRow.model,
-        policyRevision: policyRow.revision,
+        provider: 'openai',
+        model: 'gpt-6-luna',
+        policyRevision: 1,
         translatedText: 'Bonjour.',
       } })
     }

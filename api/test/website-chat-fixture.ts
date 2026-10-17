@@ -47,11 +47,14 @@ type BoundIdentityView = {
 
 /** Emulates canonical bound references in memory; the fixture database stays genuinely local. */
 export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityView): PrismaClient => {
-  const wrap = <T extends PrismaClient | Prisma.TransactionClient>(client: T): T => new Proxy(client, {
+  function wrap(client: PrismaClient): PrismaClient
+  function wrap(client: Prisma.TransactionClient): Prisma.TransactionClient
+  function wrap(client: PrismaClient | Prisma.TransactionClient): PrismaClient | Prisma.TransactionClient {
+    return new Proxy(client, {
     get(target, property) {
       if (property === '$transaction') return (
         operation: (tx: Prisma.TransactionClient) => Promise<unknown>,
-        options?: Prisma.TransactionOptions,
+        options?: { maxWait?: number; timeout?: number; isolationLevel?: Prisma.TransactionIsolationLevel },
       ) => {
         if (!('$transaction' in target)) throw new Error('A transaction cannot start from a transaction client.')
         return target.$transaction((tx) => operation(wrap(tx)), options)
@@ -156,7 +159,8 @@ export const websiteChatWorld = async (
       email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
       displayName: name,
     },
-  })
+    })
+  }
   const [manager, responder] = await Promise.all([
     user('Marta Nováková'), user('Rui Costa'),
   ])
