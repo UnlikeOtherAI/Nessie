@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import {
   WebsiteChatConversationSchema,
   WebsiteChatEventSchema,
@@ -7,6 +9,9 @@ import {
   WebsiteChatVisitorMessageInputSchema,
   type WebsiteChatConversation,
 } from '@nessie/schemas'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { createModelClient } from '@nessie/runtime'
+import type { ModelConfig } from '@nessie/config'
 import {
   intakeCommsWebMessage,
   teamScope,
@@ -39,6 +44,10 @@ import {
 import {
   countAddressMessage, countConversationStart, countVisitorMessage,
 } from '../services/comms/website-chat-public/limits.js'
+import {
+  canonicalWebsiteChatLocale,
+  translateWebsiteChatWelcome,
+} from '../services/comms/website-chat-public/welcome-translation.js'
 import {
   parseWebsiteOrigin,
   WEBSITE_CHAT_PREFLIGHT_HEADERS,
@@ -88,6 +97,7 @@ const EventsQuerySchema = z.object({
   wait: z.coerce.number().int().min(0).max(WEBSITE_CHAT_MAX_WAIT_MS).optional(),
 }).strict()
 const EventsAnswerSchema = z.object({ events: z.array(WebsiteChatEventSchema), cursor: z.string() }).strict()
+const ConfigQuerySchema = z.object({ language: z.string().max(64).optional() }).strict()
 
 type Admission = { widget: PublicWidget; origin: string }
 
@@ -112,12 +122,20 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number): FastifyReply =
 const notFound = (reply: FastifyReply): FastifyReply => sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
 
 /** What the public family uses: the store, the shared limiter, the realtime publisher and this server's drain state. */
-export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'> & {
-  rateLimiter: Pick<RouteDeps['rateLimiter'], 'check'>
-  realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
-  /** This replica's open events waits; a test passes its own. */
-  heldPolls?: HeldPolls
-}
+export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'>
+  & {
+    modelConfig?: ModelConfig
+    ledgerIdentity?: RouteDeps['ledgerIdentity']
+    rateLimiter: Pick<RouteDeps['rateLimiter'], 'check'>
+    realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
+    /** This replica's open events waits; a test passes its own. */
+    heldPolls?: HeldPolls
+    /** Narrow test seams; production uses the configured egress-pinned runtime client. */
+    welcomeTranslation?: {
+      createClient?: typeof createModelClient
+      authorityDeps?: ResolveLiveEntitlementsDeps
+    }
+  }
 
 export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: WebsiteChatPublicDeps): void => {
   const { prisma, rateLimiter, realtimeHub, lifecycle } = deps
@@ -201,15 +219,41 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
     scope.options(`${BASE}/*`, ROUTE, async (_request, reply) =>
       reply.code(204).headers(WEBSITE_CHAT_PREFLIGHT_HEADERS).send())
 
-    scope.get(`${BASE}/config`, READ, async (request) => {
-      const { widget, origin } = admission(request)
+    scope.get(`${BASE}/config`, READ, async (request, reply) => {
+      const { widget: admittedWidget, origin } = admission(request)
+      const query = ConfigQuerySchema.safeParse(request.query)
+      const locale = query.success ? canonicalWebsiteChatLocale(query.data.language) : null
+      let translated: Awaited<ReturnType<typeof translateWebsiteChatWelcome>> = null
+      if (locale) {
+        translated = await translateWebsiteChatWelcome(prisma, {
+          ip: request.ip,
+          key: admittedWidget.key,
+          locale,
+          origin,
+          endpointId: admittedWidget.endpointId,
+          ...(deps.modelConfig ? { modelConfig: deps.modelConfig } : {}),
+          ledgerIdentity: deps.ledgerIdentity ?? null,
+          logger: request.log,
+          rateLimiter,
+          ...deps.welcomeTranslation,
+        })
+      }
+      const widget = await loadPublicWidget(prisma, admittedWidget.key)
+      if (!widget || widget.endpointId !== admittedWidget.endpointId) return notFound(reply)
+      if (!websiteChatHostAllowed(new URL(origin).hostname, widget.limits.allowedDomains)) {
+        return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
+      }
       const now = new Date()
       const agent = await findAutoAgent(prisma, widget)
       const availability = await readAvailability(prisma, { ...widget, agent, now })
       await stampSeen(prisma, { widget, origin, now })
+      const appearance = translated && translated.welcomeRevision === widget.welcomeRevision
+        && translated.sourceHash === createHash('sha256').update(widget.appearance.welcome).digest('hex')
+        ? { ...widget.appearance, welcome: translated.welcome }
+        : widget.appearance
       return WebsiteChatPublicConfigSchema.parse({
         key: widget.key,
-        appearance: widget.appearance,
+        appearance,
         intake: widget.intake,
         // A name and nothing else: no avatar address, no id, nothing private to the team.
         responder: { teamName: widget.teamName, agent: agent ? { name: agent.name, avatarUrl: null } : null },

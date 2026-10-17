@@ -247,7 +247,7 @@ export const registerApiRoutes = (
   registerCommsNewsletterRoutes(app, deps)
   registerNewsletterPublicRoutes(app, deps)
   registerNewsletterEmbedRoute(app)
-  registerWebsiteChatPublicRoutes(app, deps)
+  registerWebsiteChatPublicRoutes(app, { ...deps, modelConfig: deps.config.model })
   // The website chat's script: a missing build fails the start here, never a 404 on a website.
   registerWebsiteChatScriptRoute(app)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its

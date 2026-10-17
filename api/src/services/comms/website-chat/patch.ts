@@ -67,6 +67,7 @@ export const patchWebsiteChat = async (
     }
     const label = input.patch.label ?? endpoint.label
     const answerSpaceIds = input.answerSpaceIds ? [...input.answerSpaceIds] : row.answerSpaceIds
+    const welcomeChanged = current.appearance.welcome !== next.appearance.welcome
     const sectionChanges = (['appearance', 'intake', 'limits'] as const)
       .flatMap((section) => changedKeys(section, current[section], next[section]))
     const changed = [
@@ -84,8 +85,16 @@ export const patchWebsiteChat = async (
         limits: next.limits,
         answerSpaceIds,
         revision: row.revision + 1,
+        ...(welcomeChanged ? {
+          welcomeRevision: { increment: 1 },
+          welcomePublisherUserId: input.actorUserId,
+        } : {}),
       },
     })
+    if (welcomeChanged) {
+      await tx.websiteChatWelcomeTranslation.deleteMany({ where: { endpointId: input.endpointId } })
+      await tx.websiteChatWelcomeTranslationClaim.deleteMany({ where: { endpointId: input.endpointId } })
+    }
     await tx.commsEndpoint.update({
       where: { id: input.endpointId },
       data: { label, address: next.limits.allowedDomains[0] ?? '' },

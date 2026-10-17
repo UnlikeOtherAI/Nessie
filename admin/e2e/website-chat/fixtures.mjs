@@ -202,6 +202,23 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
         return json(route, { removed: true })
       }
     }
+    if (pathname === '/api/comms/newsletter/forms' && method === 'GET') {
+      return json(route, { forms: [] })
+    }
+    if (pathname === '/api/comms/contact-forms' && method === 'GET') {
+      return json(route, { forms: [] })
+    }
+    if (pathname === '/api/comms/translation/settings' && method === 'GET') {
+      return json(route, {
+        teamId: '88888888-8888-4888-8888-888888888888',
+        enabled: false,
+        provider: null,
+        model: null,
+        revision: 1,
+        canManage: true,
+        availableModels: [],
+      })
+    }
     return base.respond(route, request)
   }
 

@@ -4,6 +4,7 @@
 // the checkout, beside the primary repository, in
 // Nessie-artifacts/website-chat/widget/ (WEBSITE_CHAT_SHOTS_DIR overrides).
 import { execFileSync, spawn } from 'node:child_process'
+import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -12,7 +13,8 @@ import { chromium } from 'playwright-core'
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.WEBSITE_CHAT_SHOTS_PORT ?? 5477)
-const BASE_URL = `http://127.0.0.1:${PORT}/e2e/demo.html`
+const BASE_ORIGIN = `http://127.0.0.1:${PORT}`
+const BASE_URL = `${BASE_ORIGIN}/e2e/demo.html`
 
 const STATES = ['closed', 'form', 'chat', 'handover', 'resolved', 'offline']
 const THEMES = ['light', 'dark']
@@ -27,6 +29,17 @@ const VARIANTS = [
   { name: 'variant-emoji-rounded-large-de', query: 'state=chat&emoji=%F0%9F%91%8B&shape=rounded&size=large&lang=de' },
   { name: 'variant-headset-small-fr', query: 'state=closed&mark=headset&size=small&lang=fr' },
 ]
+const WELCOME_LANGUAGE_CONFIG = {
+  key: 'wc_welcome_language',
+  appearance: {
+    position: 'bottom-right', offset: 24, shape: 'circle', size: 'medium',
+    icon: { kind: 'mark', name: 'chat' }, accent: '#0266fa', theme: 'auto',
+    label: 'Chat with us', title: 'Chat with Acme', welcome: '', poweredBy: false, language: 'auto',
+  },
+  intake: { name: 'off', email: 'off', consent: { required: false, text: '', url: null } },
+  responder: { teamName: 'Acme Bikes', agent: null },
+  availability: 'live',
+}
 
 const outputDir = () => {
   if (process.env.WEBSITE_CHAT_SHOTS_DIR) return resolve(process.env.WEBSITE_CHAT_SHOTS_DIR)
@@ -117,10 +130,70 @@ const shoot = async (browser, { name, query, theme, viewportName, dir }) => {
   await page.waitForSelector('[data-nessie-chat]', { state: 'attached', timeout: 30_000 })
   // The open transition is 160 ms; the rest is layout settling.
   await page.waitForTimeout(500)
+  if (name === 'chat') {
+    const greeting = page.locator('nessie-chat').locator('.timeline > .run.team .msg').first()
+    const visitor = page.locator('nessie-chat').locator('.timeline > .run.visitor .msg').first()
+    const [greetingBox, visitorBox] = await Promise.all([
+      greeting.boundingBox(),
+      visitor.boundingBox(),
+    ])
+    assert.ok(greetingBox && visitorBox, 'chat fixture should render its greeting and first visitor message')
+    const gap = visitorBox.y - (greetingBox.y + greetingBox.height)
+    assert.ok(gap >= 11.5, `chat runs need a 12 px vertical gap at ${viewport.width}px; got ${gap}px`)
+    console.log(`  chat bubbles at ${viewport.width}px: ${gap.toFixed(1)}px gap`)
+  }
   const file = resolve(dir, `${name}-${theme}-${viewportName}.png`)
   await page.screenshot({ path: file })
   await context.close()
   if (errors.length > 0) throw new Error(`${name} (${theme}, ${viewportName}) raised: ${errors.join('; ')}`)
+  return file
+}
+
+const shootTranslatedWelcome = async (browser, { viewportName, dir }) => {
+  const viewport = VIEWPORTS[viewportName]
+  const context = await browser.newContext({
+    colorScheme: 'light',
+    deviceScaleFactor: 2,
+    locale: 'fr-CA',
+    viewport: { width: viewport.width, height: viewport.height },
+  })
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'languages', {
+      configurable: true,
+      get: () => ['fr-CA', 'en'],
+    })
+  })
+  let requestedLanguage = null
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  await context.route('**/api/widget/v1/wc_welcome_language/config*', async (route) => {
+    const url = new URL(route.request().url())
+    requestedLanguage = url.searchParams.get('language')
+    const welcome = requestedLanguage === 'fr-CA' ? 'Bienvenue dans notre équipe.' : 'English fallback.'
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...WELCOME_LANGUAGE_CONFIG,
+        appearance: { ...WELCOME_LANGUAGE_CONFIG.appearance, welcome },
+      }),
+    })
+  })
+  await page.goto(`${BASE_ORIGIN}/e2e/welcome-language.html`, { waitUntil: 'load' })
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.widgetReady === 'true'
+      || document.documentElement.dataset.widgetError !== undefined)
+  assert.equal(await page.evaluate(() => JSON.stringify(navigator.languages)), JSON.stringify(['fr-CA', 'en']))
+  assert.equal(requestedLanguage, 'fr-CA', 'the real API transport requests the browser primary locale')
+  assert.equal(await page.locator('nessie-chat').locator('.timeline > .run.team .msg').first().textContent(),
+    'Bienvenue dans notre équipe.')
+  assert.equal(await page.locator('nessie-chat').getAttribute('data-nessie-chat'), 'wc_welcome_language')
+  assert.deepEqual(errors, [])
+  const file = resolve(dir, `welcome-language-${viewportName}.png`)
+  await page.screenshot({ path: file })
+  console.log(`  translated welcome at ${viewport.width}px requested ${requestedLanguage}`)
+  await context.close()
   return file
 }
 
@@ -140,6 +213,9 @@ const main = async () => {
     }
     for (const variant of VARIANTS) {
       written.push(await shoot(browser, { name: variant.name, query: variant.query, theme: 'light', viewportName: 'desktop', dir }))
+    }
+    for (const viewportName of Object.keys(VIEWPORTS)) {
+      written.push(await shootTranslatedWelcome(browser, { viewportName, dir }))
     }
   } finally {
     await browser.close()

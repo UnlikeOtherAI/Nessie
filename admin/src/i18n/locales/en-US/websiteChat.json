@@ -74,7 +74,8 @@
     "panelTitle": "Panel heading",
     "panelTitleHelp": "The heading at the top of the chat panel.",
     "welcome": "Welcome message",
-    "welcomeHelp": "The first thing a visitor reads.",
+    "welcomeHelp": "Visitors see this message in their browser’s primary language when team AI translation is enabled.",
+    "translationSettings": "Team AI translation",
     "more": "More options",
     "theme": "Appearance",
     "themes": {
@@ -84,7 +85,7 @@
     },
     "language": "Language",
     "languageAuto": "Follow the visitor's browser",
-    "languageHelp": "The widget's own words, such as buttons and hints. Your title and welcome message are never translated.",
+    "languageHelp": "Buttons and hints follow this setting. The welcome message follows the visitor’s primary browser language when team AI translation is enabled.",
     "offset": "Distance from the corner",
     "offsetUnit": "px",
     "poweredBy": "Show \"Powered by Nessie\"",

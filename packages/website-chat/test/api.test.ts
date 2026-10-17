@@ -32,7 +32,8 @@ const CONVERSATION = { conversationId: 'c1', visitorToken: 'tok-1' }
 describe('the API transport', () => {
   it('fetches the config from the key base with no cookies', async () => {
     const { fetch, calls } = fakeFetch([json({ key: 'wc_k' })])
-    const transport = createApiTransport({ apiOrigin: 'https://api.nessie.works/', key: 'wc_k', fetch })
+    const transport = createApiTransport({ apiOrigin: 'https://api.nessie.works/', key: 'wc_k', fetch,
+      browserPrimaryLanguage: () => null })
     const config = await transport.config()
     assert.deepEqual(config, { key: 'wc_k' })
     assert.equal(calls[0]?.url, 'https://api.nessie.works/api/widget/v1/wc_k/config')
@@ -41,6 +42,15 @@ describe('the API transport', () => {
     assert.equal(calls[0]?.init?.mode, 'cors')
     assert.equal(headersOf(calls[0]).Accept, 'application/json')
     assert.equal(headersOf(calls[0]).Authorization, undefined)
+  })
+
+  it('sends only the browser primary locale, including a regional tag', async () => {
+    const { fetch, calls } = fakeFetch([json({ key: 'wc_k' })])
+    const transport = createApiTransport({ apiOrigin: 'https://api.nessie.works', key: 'wc_k', fetch,
+      browserPrimaryLanguage: () => 'zh-Hant-TW-u-nu-hanidec' })
+    await transport.config()
+    assert.equal(calls[0]?.url,
+      'https://api.nessie.works/api/widget/v1/wc_k/config?language=zh-Hant-TW-u-nu-hanidec')
   })
 
   it('starts a conversation with a JSON body', async () => {
