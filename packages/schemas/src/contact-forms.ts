@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { UiLanguageSchema } from './identity.js'
-import { NewsletterSenderSchema } from './newsletter.js'
+import { NewsletterRecordRefSchema, NewsletterSenderSchema } from './newsletter.js'
 import {
   NewsletterSignupFlagSchema,
   NewsletterSignupFormStyleSchema,
@@ -234,8 +234,8 @@ export const ContactFormSubmissionSchema = z.object({
   pageOrigin: z.string().nullable(),
   /** When somebody in the team first opened it; null while unread. */
   readAt: z.string().datetime().nullable(),
-  /** The CRM record it wrote or matched; null while the write is pending or when the CRM refused it. */
-  record: z.object({ authorityId: z.string().uuid(), recordId: z.string() }).strict().nullable(),
+  /** The CRM record it wrote or matched, as a signup names one; null while the write is pending or refused. */
+  record: NewsletterRecordRefSchema.nullable(),
   source: ContactFormSourceSchema,
   /** Every field's answer by tag, the email included. */
   values: z.record(NewsletterSignupTagSchema, ContactFormValueSchema),
