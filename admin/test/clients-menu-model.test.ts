@@ -299,7 +299,8 @@ const LIFECYCLE = {
 test('Records owns its stage rows directly and defaults collapsed', () => {
   const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'contacts:suggestions'])
+  assert.deepEqual(held.map((item) => item.id),
+    ['contacts:all', 'contacts:records', 'contacts:forms', 'contacts:suggestions'])
   const fold = held[1]
   assert.ok(fold?.kind === 'row' && fold.children && 'status' in fold.children && fold.children.status === 'ready')
   assert.ok(fold.expansion?.mode === 'toggle')
@@ -375,11 +376,11 @@ test('without one team’s stages there is no Lifecycle heading or counts', () =
   const held = items(build({ lifecycle: null }), 'contacts')
   assert.deepEqual(
     held.map((item) => item.id),
-    ['contacts:all', 'contacts:records'],
+    ['contacts:all', 'contacts:records', 'contacts:forms'],
   )
   assert.deepEqual(
     rowsOf(held).map((row) => row.count),
-    [undefined, undefined],
+    [undefined, undefined, undefined],
   )
 })
 

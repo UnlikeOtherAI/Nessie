@@ -5,10 +5,10 @@ import {
   newsletterSignupPageWords,
   newsletterSignupScriptUrls,
   renderNewsletterSignupMarkup,
-  type NewsletterSignupEmbedConfig,
   type NewsletterSignupFormPublic,
 } from '@nessie/schemas'
 
+import { HostedFormMount, PublicFormLanding } from '../../public-forms/HostedFormMount'
 import { signupOrigins } from '../signup/signup-model'
 import { SignupFormMissing, readPublicSignupForm } from './subscribe-api'
 
@@ -17,38 +17,19 @@ export type SubscribeOutcome = 'confirmed' | 'invalid' | 'sent'
 
 type View = { form: NewsletterSignupFormPublic; kind: 'form' } | { kind: 'loading' | 'missing' | 'unreachable' }
 
-declare global {
-  /** The queue the embed script reads: configs pushed before it loads, and its own `push` once it has. */
-  interface Window { nessieSignup?: NewsletterSignupEmbedConfig[] }
-}
-
 /**
- * The form as a website would hold it: the renderer's own markup, in the
- * form's language, with the embed script loaded the way any site loads it.
- * So the hosted page and the pasted snippet are one thing, and a visitor on
- * either gets the same words, the same checks and the same confirmation
- * email. A form that is not taking signups says so instead of its fields.
+ * The form as a website would hold it, so the hosted page and the pasted
+ * snippet are one thing. A form that is not taking signups says so instead
+ * of its fields.
  */
 const HostedForm = ({ form }: { form: NewsletterSignupFormPublic }) => {
   const origins = signupOrigins()
   // Nessie's own page has no site styles to inherit, so an unstyled form is drawn classic here.
   const shown = useMemo(() => ({ ...form, style: form.style === 'unstyled' ? 'classic' as const : form.style }), [form])
   const markup = useMemo(() => renderNewsletterSignupMarkup(shown, origins), [origins, shown])
-  useEffect(() => {
-    const queue: NewsletterSignupEmbedConfig[] = window.nessieSignup ?? []
-    window.nessieSignup = queue
-    queue.push(newsletterSignupEmbedConfig(shown))
-    for (const src of newsletterSignupScriptUrls(shown, origins)) {
-      if (document.querySelector(`script[src="${src}"]`)) continue
-      const script = document.createElement('script')
-      script.src = src
-      script.async = true
-      script.defer = true
-      document.body.append(script)
-    }
-  }, [origins, shown])
-  // The markup is the renderer's own, with every value escaped: the one place raw HTML is set on this page.
-  return <div dangerouslySetInnerHTML={{ __html: markup }} />
+  const config = useMemo(() => newsletterSignupEmbedConfig(shown), [shown])
+  const scripts = useMemo(() => newsletterSignupScriptUrls(shown, origins), [origins, shown])
+  return <HostedFormMount config={config} markup={markup} scripts={scripts} />
 }
 
 export const SubscribePage = ({ email, formId, outcome }: {
@@ -74,12 +55,7 @@ export const SubscribePage = ({ email, formId, outcome }: {
   }, [form])
   const words = form ? newsletterSignupPageWords(form) : null
 
-  const landing = (title: string, lead: string) => (
-    <div className="grid gap-3">
-      <h1 className="text-lg font-semibold">{title}</h1>
-      <p className="text-sm text-[color:var(--tx2)]">{lead}</p>
-    </div>
-  )
+  const landing = (title: string, lead: string) => <PublicFormLanding lead={lead} title={title} />
 
   return (
     <main className="min-h-dvh bg-[color:var(--bg)] px-4 py-10 text-[color:var(--tx)]">

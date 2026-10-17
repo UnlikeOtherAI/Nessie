@@ -11,6 +11,8 @@ import {
 import { campaignRoutes } from './mock-campaign-routes'
 import { AGENTS, DOCUMENTS, NOW_ISO, PICTURES, PICTURE_ART } from './mock-data'
 import { Refusal, created, deleted, json, parse, problem, route, type MockRoute } from './mock-http'
+import { contactRoutes } from './mock-contact-routes'
+import { CONTACT_LISTS, createContactState } from './mock-contact-state'
 import { signupRoutes } from './mock-signup-routes'
 import { createSignupState } from './mock-signup-state'
 import { RECORD_ID, createState, nextId, type MockState, type Scenario } from './mock-state'
@@ -155,9 +157,12 @@ const never = new Promise<Response>(() => undefined)
 export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
   const state = createState(scenario)
   const signups = createSignupState(scenario)
+  const contacts = createContactState(scenario)
+  // A contact form's own lists stand beside the team's others; only they are consent-required.
+  state.lists = [...state.lists, ...CONTACT_LISTS]
   const routes = [
     ...campaignRoutes(state, scenario), ...settingsRoutes(state), ...publicRoutes(state), ...documentsRoutes(),
-    ...signupRoutes(signups, state),
+    ...signupRoutes(signups, state), ...contactRoutes(contacts, state),
   ]
   const network = window.fetch.bind(window)
   window.fetch = async (input, init) => {
@@ -165,6 +170,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     if (!url.pathname.startsWith('/api/')) return network(input, init)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     const ours = url.pathname.startsWith(ROOT) || url.pathname.startsWith('/api/newsletter/')
+      || url.pathname.startsWith('/api/comms/contact-forms') || url.pathname.startsWith('/api/contact/')
     // A screen that is still waiting: every read of the section hangs, so its loading state can be pictured.
     if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/comms/'))) return never
     if (scenario.has('failing') && ours && method === 'GET') {
