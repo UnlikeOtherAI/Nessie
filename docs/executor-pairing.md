@@ -21,7 +21,9 @@ local installs. Options, preview and claim require current access to the exact
 selected team. Missing selection or withdrawn membership refuses pairing before
 a code is looked up or claimed; organisation administration does not supply a
 team membership. A current missing team label remains null without dropping its
-stable ID. UOA outages remain retryable, and unexpected failures stay server errors.
+stable ID. Machine status resolves either retained local or external team references
+through that same current authority without rewriting the stored reference. UOA
+outages remain retryable, and unexpected failures stay server errors.
 
 ## Find your machines
 

@@ -137,10 +137,18 @@ export const executorPairingNames = async (
   const authority = await executorPairingAuthority(prisma, {
     organizationId: executor.organizationId, userId: executor.pairingOwnerUserId, identity,
   }, deps)
-  const team = executor.pairingTeamId
-    ? authority.options.teams.find((entry) => entry.id === executor.pairingTeamId) : null
+  let team = executor.pairingTeamId
+    ? authority.options.teams.find((entry) => entry.id === executor.pairingTeamId) : undefined
+  if (!team && executor.pairingTeamId && z.string().uuid().safeParse(executor.pairingTeamId).success) {
+    // Retained connections may store the local anchor ID; resolve only its stable binding.
+    const anchor = await prisma.team.findFirst({
+      where: { id: executor.pairingTeamId, systemManaged: false, project: { organizationId: executor.organizationId } },
+      select: { externalTeamId: true },
+    })
+    team = authority.options.teams.find((entry) => entry.id === anchor?.externalTeamId)
+  }
   if (executor.pairingTeamId && !team) refuse()
   if (!authority.options.scopes.includes(executor.scopeKind)
     || (executor.scopeKind === 'project' && !authority.projectIds.includes(executor.projectId ?? ''))) refuse()
-  return { organization: authority.options.organization, team: team ? { id: team.id, name: team.name } : null }
+  return { organization: authority.options.organization, team: team && executor.pairingTeamId ? { id: executor.pairingTeamId, name: team.name } : null }
 }

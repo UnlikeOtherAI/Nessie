@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from '@nessie/executor-manage'
-import { executorPairingAuthority } from '../src/services/executor-pairing-identity.js'
+import { executorPairingAuthority, executorPairingNames } from '../src/services/executor-pairing-identity.js'
 import { withPairingAuthorityFixture } from './executor-pairing-authority-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -54,4 +54,21 @@ dbTest('pairing team options omit projects the person cannot administer', async 
     }, f.authority)
     assert.deepEqual(result.options.teams, [{ id: f.externalB, name: 'Live team', projectIds: [] }])
     assert.deepEqual(result.options.scopes, ['private'])
+  }))
+
+dbTest('machine pairing names retain local or external team references and refuse a withdrawn current team', async () =>
+  withPairingAuthorityFixture(async f => {
+    f.state.label = 'Current machine team'
+    for (const pairingTeamId of [f.teamB.id, f.externalB]) {
+      const executor = await f.prisma.executor.create({ data: {
+        organizationId: f.organizationId, pairingOwnerUserId: f.userId, pairingTeamId,
+        label: 'Fixture computer', scopeKind: 'private', status: 'offline',
+      } })
+      const names = await executorPairingNames(f.prisma, executor, f.authority)
+      assert.deepEqual(names.team, { id: pairingTeamId, name: 'Current machine team' })
+      assert.equal(names.organization.name, 'Current org')
+      f.state.allowed = [f.externalA]
+      await assert.rejects(executorPairingNames(f.prisma, executor, f.authority), denied)
+      f.state.allowed = [f.externalB]
+    }
   }))
