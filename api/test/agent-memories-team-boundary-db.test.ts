@@ -7,10 +7,12 @@ import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
 import { createRememberClient } from '@nessie/memory'
 import type { AuthorizedActionContext, RememberCohort } from '@nessie/schemas'
+import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { createAgentRecord } from '@nessie/team-admin'
 
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { resolveMemoryReadableScopeKeys } from '../src/services/memory-gate.js'
+import { createMemoryEntitlementFixture, memoryRouteAuthority } from './agent-memory-uoa-fixture.js'
 import { createRememberStub, rememberKeyResolver, revisionOf, testRememberConnection } from './remember-stub.js'
 
 /**
@@ -29,20 +31,17 @@ const EXT_ORG = `uoa-org-${randomUUID()}`
 const seed = async (prisma: PrismaClient) => {
   const organizationId = randomUUID()
   const personId = randomUUID()
-  await prisma.organization.create({ data: { id: organizationId, name: `memories-boundary-${organizationId}` } })
-  await prisma.user.create({ data: { displayName: 'In both teams', email: `${personId}@test.local`, id: personId } })
-  await prisma.organizationMember.create({ data: { organizationId, role: 'member', userId: personId } })
-  await prisma.productAccountLink.create({
-    data: { organizationId, productSlug: 'nessie', status: 'linked', uoaSub: SUBJECT, uoaTokenVersion: 3, userId: personId },
-  })
+  await prisma.organization.create({ data: { id: organizationId, name: null, externalOrgId: EXT_ORG } })
+  await prisma.user.create({ data: { id: personId, uoaSub: SUBJECT } })
+  await prisma.organizationPrincipal.create({ data: { organizationId, userId: personId, uoaSub: SUBJECT } })
   const makeTeam = async (name: string) => {
     const externalTeamId = `uoa-team-${randomUUID()}`
-    const anchor = await prisma.project.create({ data: { name: `${name} anchor`, organizationId } })
+    const anchor = await prisma.project.create({ data: { name: null, organizationId } })
     const team = await prisma.team.create({
-      data: { externalOrgId: EXT_ORG, externalTeamId, name, projectId: anchor.id },
+      data: { externalOrgId: EXT_ORG, externalTeamId, name: null, projectId: anchor.id },
     })
+    await prisma.project.update({ where: { id: anchor.id }, data: { teamId: team.id } })
     const project = await prisma.project.create({ data: { name: `${name} work`, organizationId, teamId: team.id } })
-    await prisma.teamMember.create({ data: { teamId: team.id, userId: personId } })
     await prisma.projectMember.create({ data: { projectId: project.id, userId: personId } })
     const channel = (label: string, visibility: 'private' | 'public') => prisma.channel.create({
       data: { label, organizationId, projectId: project.id, slug: `${label}-${team.id}`, teamId: team.id, visibility },
@@ -55,10 +54,15 @@ const seed = async (prisma: PrismaClient) => {
   }
   const a = await makeTeam('Team A')
   const b = await makeTeam('Team B')
+  await prisma.productAccountLink.create({ data: {
+    activeOrgId: EXT_ORG, activeTeamId: a.externalTeamId, organizationId,
+    productSlug: 'nessie', status: 'linked', uoaSub: SUBJECT, uoaTokenVersion: 3, userId: personId,
+  } })
+  const uoa = createMemoryEntitlementFixture(EXT_ORG, [a.externalTeamId, b.externalTeamId])
   const agent = await createAgentRecord(prisma, {
     name: 'Docs agent', organizationId, projectId: a.project.id, role: 'assistant', teamId: a.team.id,
   })
-  return { a, agent, b, organizationId, personId }
+  return { a, agent, b, organizationId, personId, uoa }
 }
 
 type Fixture = Awaited<ReturnType<typeof seed>>
@@ -78,13 +82,25 @@ const actorIn = (fixture: Fixture, team: Fixture['a']): AuthorizedActionContext 
   tenant: { organizationId: fixture.organizationId, teamId: team.team.id },
 } as AuthorizedActionContext)
 
+const entitlementsIn = async (fixture: Fixture, team: Fixture['a']) => {
+  const decision = await resolveLiveEntitlementDecision(fixture.prisma, {
+    organizationId: fixture.organizationId,
+    uoaIdentity: { organizationId: EXT_ORG, subject: SUBJECT, teamId: team.externalTeamId, tokenVersion: 3 },
+    userId: fixture.personId,
+  }, fixture.uoa.deps)
+  assert.equal(decision.status, 'allowed')
+  if (decision.status !== 'allowed') throw new Error('bound memory fixture must resolve live UOA entitlements')
+  return decision.entitlements
+}
+
 dbTest('Team B\'s readable places hold nothing of Team A, and Team A\'s hold only what the person may open', async () => {
   const prisma = new PrismaClient()
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const fixture = await seed(prisma)
   try {
-    const keysIn = (team: Fixture['a']) => resolveMemoryReadableScopeKeys(prisma, pool, {
-      agentId: fixture.agent.id, organizationId: fixture.organizationId, teamId: team.team.id, userId: fixture.personId,
+    const keysIn = async (team: Fixture['a']) => resolveMemoryReadableScopeKeys(prisma, pool, {
+      agentId: fixture.agent.id, entitlements: await entitlementsIn(fixture, team),
+      organizationId: fixture.organizationId, teamId: team.team.id, userId: fixture.personId,
     })
     const inA = await keysIn(fixture.a)
     const inB = await keysIn(fixture.b)
@@ -111,6 +127,7 @@ dbTest('a memory of Team A is absent from the Memories view in Team B, and prese
   // A memory service that returns everything it holds, whatever team asks.
   const stub = createRememberStub({ app: () => app, leak: true })
   const state = { actor: actorIn(fixture, fixture.b) }
+  const authority = memoryRouteAuthority(prisma, pool, fixture.uoa)
   try {
     const shared = (externalTeamId: string): RememberCohort =>
       ({ agentId: fixture.agent.id, organizationId: EXT_ORG, scope: 'shared', subject: null, teamId: externalTeamId })
@@ -131,9 +148,11 @@ dbTest('a memory of Team A is absent from the Memories view in Team B, and prese
         connection: testRememberConnection,
         pool,
         prisma,
+        ...authority.memories,
       },
       rememberKeys: rememberKeyResolver,
       requireActorContext: () => state.actor,
+      sourceAuthority: authority.sourceAuthority,
     } as Parameters<typeof registerAgentMemoryRoutes>[1])
     const list = async () => {
       const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agent.id}/memories?scope=shared` })

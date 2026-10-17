@@ -14,6 +14,22 @@ browser suites these entries name are catalogued in
 
 ## API architecture
 
+The public landing's cookie-backed team list, including the live selected-team
+admission before a cached UOA directory can be shown, uses
+`test:landing-teams` on `@nessie/api` through Turbo. The route test injects the
+canonical live-team reader at its boundary; anonymous and local-cookie cases
+remain independent of UOA.
+
+System-team bootstrap, standalone channel placement, and the historical
+channel-root migration use `test:system-teams` on `@nessie/api` through Turbo.
+The migration SQL runs unchanged in a unique temporary PostgreSQL schema so
+its deployment-wide lock and backfill cannot touch another suite's rows.
+
+The deployment encryption preflight, credential installers and internal-service
+secret recovery tests require POSIX shell behavior; run `test:deployment-posix-contracts`
+on Linux through Turbo. A Windows `spawnSync` failure is a platform mismatch, not
+a product result.
+
 Accounts, mailbox automation, executor grant routes and operational health use
 `test:dependency-contracts` on `@nessie/api` through Turbo with an exclusive
 migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported.
@@ -60,7 +76,10 @@ Channel creation and agent placement, project-directory profile projection,
 subject-scoped UOA organization/team labels, and user task-field validation use `test:live-team-people` on team-admin and
 `test:api-transport-contracts` on API through Turbo with a migrated
 `DATABASE_URL`. The package gate covers exact-team local and UOA roster use;
-the API gate covers selected-team channel creation and refusal.
+the API gate covers selected-team channel creation and refusal. The API
+`test:selected-team-admission` gate also verifies that a UOA team first
+materialized during a switch provisions the person's system-agent homes without
+copying their profile into the local user row.
 
 Platform super-admin CLI target parsing and profile-free output use
 `test:super-admin-contract` on `@nessie/cli` through Turbo; run the CLI typecheck
@@ -413,7 +432,7 @@ project names, and cascaded organization cleanup that preserves the final anchor
 The live resource-share lifecycle and access regressions use `test:resource-shares`
 through Turbo on `@nessie/team-admin` with the same isolated migrated database.
 
-- Exact human [published-body sharing](../standards/document-body-sharing.md), same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](../standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
+- Exact human [published-body sharing](../standards/document-body-sharing.md), same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](../standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`; its API selection includes base-route and access-policy contracts, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
 
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](platform-skills-ui.md).
 

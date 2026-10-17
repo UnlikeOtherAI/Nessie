@@ -21,6 +21,8 @@ export type LandingTeamsRouteDeps = {
   /** Test seam; production resolves through UOA exactly as `/api/hosts/address` does. */
   resolveTeamAddress?: LandingTeamsDeps['resolveTeamAddress']
   uoaDirectoryRefreshDeps?: LandingTeamsDeps['uoaDirectoryRefreshDeps']
+  /** Test seam for live-team admission; production uses the shared reader. */
+  readTeamPeople?: LandingTeamsDeps['readTeamPeople']
 }
 
 const resolveTeamAddressOrNull: LandingTeamsDeps['resolveTeamAddress'] = async (teamId) => {
@@ -75,6 +77,7 @@ export const registerAuthLandingTeamsRoute = (
           ...(deps.uoaDirectoryRefreshDeps
             ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps }
             : {}),
+          ...(deps.readTeamPeople ? { readTeamPeople: deps.readTeamPeople } : {}),
         })
       : []
     return createApiResponse(LandingTeamsResponseSchema.parse({ teams }))

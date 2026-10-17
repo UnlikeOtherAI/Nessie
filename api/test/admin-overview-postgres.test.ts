@@ -13,6 +13,7 @@ import {
 
 import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
 import { listAccounts } from '../src/services/accounts/account-reads.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * Admin › Overview on an install with no sign-in provider, against a real
@@ -93,6 +94,7 @@ const seed = async (prisma: PrismaClient) => {
       { organizationId: orgId, role: 'member', userId: memberId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, orgId, userIds)
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.createMany({
     data: [
@@ -218,7 +220,9 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
 dbTest('each account count is what Company connections lists as needing attention at that scope', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject, prisma) => {
     const { body } = await inject()
-    const viewer = { isManager: true, isOrganizationAdmin: true, organizationId: orgId, teamId: designId, userId: ownerId }
+    const viewer = {
+      isManager: true, isOrganizationAdmin: true, organizationId: orgId, teamId: designId, userId: ownerId,
+    }
     const scopes = [
       { key: designId, scope: { kind: 'team', teamId: designId } },
       { key: 'organisation', scope: { kind: 'organisation' } },

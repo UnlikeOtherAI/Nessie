@@ -147,9 +147,16 @@ test('a team’s cloud browser account needing attention is counted with that te
   ])
   // Only the company's accounts are read — a person's own are theirs to fix,
   // never an administrator's item — and only the selected team's.
-  assert.deepEqual(wheres.mailboxes, { organizationId, teamId })
+  assert.deepEqual(wheres.mailboxes, {
+    AND: [
+      { teamId },
+      { organizationId },
+      { OR: [{ teamId: null }, { teamId }] },
+    ],
+  })
   assert.deepEqual(wheres.browsers, {
-    organizationId, OR: [{ scope: 'team', teamId }, { scope: 'organization' }],
+    OR: [{ scope: 'team', teamId }, { scope: 'organization' }],
+    organizationId,
   })
 })
 

@@ -27,10 +27,10 @@ runDatabaseTest('one principal, two UOA organisations, two isolated local tenant
   const email = `multi-org-${suffix}@example.com`
   const uoaSub = `uoa-sub-multi-${suffix}`
   t.after(async () => {
-    await prisma.user.deleteMany({ where: { email } })
     await prisma.organization.deleteMany({
       where: { externalOrgId: { in: [extOrgA, extOrgB] } },
     })
+    await prisma.user.deleteMany({ where: { uoaSub } })
     await prisma.$disconnect()
   })
   const login = (input: {
@@ -91,16 +91,11 @@ runDatabaseTest('one principal, two UOA organisations, two isolated local tenant
   const demoted = await login({ extOrgId: extOrgA, extTeamId: teamA, orgRole: 'member' })
   assert.ok(demoted)
   assert.equal(demoted.orgRole, 'member')
-  const memberRow = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_userId: {
-        organizationId: a.organizationId,
-        userId: a.userId,
-      },
-    },
-    select: { role: true },
-  })
-  assert.equal(memberRow?.role, 'member')
+  assert.equal(
+    await prisma.organizationMember.count({ where: { organizationId: a.organizationId } }),
+    0,
+    'UOA role changes do not materialize local membership copies',
+  )
 
   // Session binding: a proof for org A resolves org A's team…
   const tokenVersion = 5

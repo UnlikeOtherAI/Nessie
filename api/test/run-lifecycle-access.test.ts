@@ -11,6 +11,7 @@ import {
 
 import { continueRun } from '../src/services/run-continuation.js'
 import { requestRunCancellation, restartRun } from '../src/services/runs.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * Cancel, restart and continue take the same entitlement the run *list* takes.
@@ -69,6 +70,7 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.createMany({
     data: userIds.map((userId) => ({ organizationId: orgId, role: 'member', userId })),
   })
+  await seedLocalOrganizationPrincipals(prisma, orgId, userIds)
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
   await prisma.channel.createMany({

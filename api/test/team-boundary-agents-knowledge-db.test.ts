@@ -29,6 +29,7 @@ import {
 import { createAgentRecord, listAgentsForUser, readAgentRecordForActor } from '@nessie/team-admin'
 
 import { checkThoughtAudienceAccess } from '../src/services/thought-audience-access.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * The team is the data boundary (docs/standards/team-model.md): one
@@ -58,6 +59,7 @@ const seed = async (prisma: PrismaClient) => {
       { organizationId, userId: adminId, role: 'admin' },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [personId, adminId])
   const makeTeam = async (name: string) => {
     const anchor = await prisma.project.create({ data: { name: `${name} anchor`, organizationId } })
     const team = await prisma.team.create({ data: { name, projectId: anchor.id } })

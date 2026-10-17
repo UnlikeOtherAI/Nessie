@@ -9,15 +9,31 @@ import {
 } from '../src/services/local-organization-membership.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const withOrganization = async (run: (prisma: PrismaClient, ids: {
-  organizationId: string; owner: string; admin: string; member: string; secondOwner: string
-}) => Promise<void>) => {
+type OrganizationIds = {
+  organizationId: string
+  owner: string
+  admin: string
+  member: string
+  secondOwner: string
+}
+
+const withOrganization = async (
+  run: (prisma: PrismaClient, ids: OrganizationIds) => Promise<void>,
+) => {
   const prisma = new PrismaClient()
-  const ids = { organizationId: randomUUID(), owner: randomUUID(), admin: randomUUID(), member: randomUUID(), secondOwner: randomUUID() }
+  const ids = {
+    organizationId: randomUUID(),
+    owner: randomUUID(),
+    admin: randomUUID(),
+    member: randomUUID(),
+    secondOwner: randomUUID(),
+  }
   const userIds = [ids.owner, ids.admin, ids.member, ids.secondOwner]
   try {
     await prisma.organization.create({ data: { id: ids.organizationId, name: 'Ownership regression' } })
-    await prisma.user.createMany({ data: userIds.map((id) => ({ id, email: `${id}@ownership.test`, displayName: id })) })
+    await prisma.user.createMany({
+      data: userIds.map((id) => ({ id, email: `${id}@ownership.test`, displayName: id })),
+    })
     await prisma.organizationMember.createMany({ data: [
       { userId: ids.owner, role: 'owner' as const }, { userId: ids.admin, role: 'admin' as const },
       { userId: ids.member, role: 'member' as const }, { userId: ids.secondOwner, role: 'owner' as const },
@@ -59,16 +75,26 @@ dbTest('both management roles protect every owner and reserve owner assignment f
 
 dbTest('handover atomically promotes its recipient and demotes only the outgoing owner to Admin', async () => {
   await withOrganization(async (prisma, ids) => {
-    const input = { actorUserId: ids.owner, organizationId: ids.organizationId, userId: ids.member, requestId: 'handover' }
-    await assert.rejects(transferLocalOrganizationOwnership(prisma, { ...input, actorUserId: ids.admin }), /OWNER_REQUIRED/)
-    await assert.rejects(transferLocalOrganizationOwnership(prisma, { ...input, userId: ids.owner }), /CANNOT_TRANSFER_TO_SELF/)
-    await assert.rejects(transferLocalOrganizationOwnership(prisma, { ...input, userId: randomUUID() }), /MEMBER_NOT_FOUND/)
+    const input = {
+      actorUserId: ids.owner, organizationId: ids.organizationId, userId: ids.member, requestId: 'handover',
+    }
+    await assert.rejects(
+      transferLocalOrganizationOwnership(prisma, { ...input, actorUserId: ids.admin }), /OWNER_REQUIRED/,
+    )
+    await assert.rejects(
+      transferLocalOrganizationOwnership(prisma, { ...input, userId: ids.owner }), /CANNOT_TRANSFER_TO_SELF/,
+    )
+    await assert.rejects(
+      transferLocalOrganizationOwnership(prisma, { ...input, userId: randomUUID() }), /MEMBER_NOT_FOUND/,
+    )
     await prisma.organizationMember.update({
-      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.member } }, data: { deactivatedAt: new Date() },
+      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.member } },
+      data: { deactivatedAt: new Date() },
     })
     await assert.rejects(transferLocalOrganizationOwnership(prisma, input), /MEMBER_INACTIVE/)
     await prisma.organizationMember.update({
-      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.member } }, data: { deactivatedAt: null },
+      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.member } },
+      data: { deactivatedAt: null },
     })
     await transferLocalOrganizationOwnership(prisma, input)
     const members = await prisma.organizationMember.findMany({ where: { organizationId: ids.organizationId } })
@@ -76,15 +102,18 @@ dbTest('handover atomically promotes its recipient and demotes only the outgoing
     assert.equal(members.find((m) => m.userId === ids.member)?.role, 'owner')
     assert.equal(members.find((m) => m.userId === ids.secondOwner)?.role, 'owner')
     await assert.rejects(transferLocalOrganizationOwnership(prisma, { ...input, userId: ids.admin }), /OWNER_REQUIRED/)
-    assert.equal(await prisma.auditLog.count({ where: { organizationId: ids.organizationId, action: 'organization.ownership_transferred' } }), 1)
+    assert.equal(await prisma.auditLog.count({ where: {
+      organizationId: ids.organizationId, action: 'organization.ownership_transferred',
+    } }), 1)
   })
 })
 
 dbTest('concurrent handovers cannot both use the outgoing owner’s old standing', async () => {
   await withOrganization(async (prisma, ids) => {
-    const results = await Promise.allSettled([ids.member, ids.admin].map((userId) => transferLocalOrganizationOwnership(prisma, {
-      actorUserId: ids.owner, organizationId: ids.organizationId, userId, requestId: 'concurrent-handover',
-    })))
+    const results = await Promise.allSettled([ids.member, ids.admin].map((userId) =>
+      transferLocalOrganizationOwnership(prisma, {
+        actorUserId: ids.owner, organizationId: ids.organizationId, userId, requestId: 'concurrent-handover',
+      })))
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
     const members = await prisma.organizationMember.findMany({ where: { organizationId: ids.organizationId } })
     assert.equal(members.filter((m) => m.role === 'owner' && !m.deactivatedAt).length, 2)
@@ -95,23 +124,46 @@ dbTest('concurrent handovers cannot both use the outgoing owner’s old standing
 dbTest('deactivation racing handover cannot leave an inactive new owner', async () => {
   await withOrganization(async (prisma, ids) => {
     const results = await Promise.allSettled([
-      transferLocalOrganizationOwnership(prisma, { actorUserId: ids.owner, organizationId: ids.organizationId, userId: ids.member, requestId: 'handover-race' }),
-      setOrganizationMemberDeactivated(prisma, { actorUserId: ids.admin, organizationId: ids.organizationId, userId: ids.member, deactivated: true, requestId: 'deactivate-race' }),
+      transferLocalOrganizationOwnership(prisma, {
+        actorUserId: ids.owner, organizationId: ids.organizationId, userId: ids.member,
+        requestId: 'handover-race',
+      }),
+      setOrganizationMemberDeactivated(prisma, {
+        actorUserId: ids.admin, organizationId: ids.organizationId, userId: ids.member,
+        deactivated: true, requestId: 'deactivate-race',
+      }),
     ])
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1)
-    const target = await prisma.organizationMember.findUniqueOrThrow({ where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.member } } })
+    const target = await prisma.organizationMember.findUniqueOrThrow({
+      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.member } },
+    })
     assert.ok(target.role !== 'owner' || target.deactivatedAt === null)
   })
 })
 
 dbTest('stale or deactivated actors and bound organisations cannot use local membership writes', async () => {
   await withOrganization(async (prisma, ids) => {
-    const input = { actorUserId: ids.owner, organizationId: ids.organizationId, userId: ids.member, requestId: 'fresh-handover' }
-    await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.owner } }, data: { deactivatedAt: new Date() } })
+    const input = {
+      actorUserId: ids.owner, organizationId: ids.organizationId, userId: ids.member, requestId: 'fresh-handover',
+    }
+    await prisma.organizationMember.update({
+      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.owner } },
+      data: { deactivatedAt: new Date() },
+    })
     await assert.rejects(transferLocalOrganizationOwnership(prisma, input), /ADMIN_REQUIRED/)
-    await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.owner } }, data: { deactivatedAt: null, role: 'member' } })
+    await prisma.organizationMember.update({
+      where: { organizationId_userId: { organizationId: ids.organizationId, userId: ids.owner } },
+      data: { deactivatedAt: null, role: 'member' },
+    })
     await assert.rejects(updateOrganizationMemberRole(prisma, { ...input, role: 'admin' }), /ADMIN_REQUIRED/)
-    await prisma.organization.update({ where: { id: ids.organizationId }, data: { externalOrgId: randomUUID() } })
-    await assert.rejects(transferLocalOrganizationOwnership(prisma, input), /SSO_MEMBERSHIP_MANAGED/)
+    const bound = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
+    try {
+      assert.equal(await prisma.organizationMember.count({ where: { organizationId: bound.id } }), 0)
+      await assert.rejects(transferLocalOrganizationOwnership(prisma, {
+        ...input, organizationId: bound.id,
+      }), /SSO_MEMBERSHIP_MANAGED/)
+    } finally {
+      await prisma.organization.delete({ where: { id: bound.id } })
+    }
   })
 })
