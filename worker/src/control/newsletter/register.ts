@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   NEWSLETTER_CONSENT_WRITE_TOPIC,
@@ -17,6 +18,8 @@ import { NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
 import { sendNewsletterBatch } from './send-batch.js'
 import { sendNewsletterSignupConfirmation } from './signup-confirmation.js'
 import { sweepNewsletterCampaigns } from './sweep.js'
+import { dispatchSubscriberAlerts, materializeSubscriberAlerts, materializeSubscriberDigests,
+  settleStaleSubscriberClaims } from './subscriber-alerts.js'
 
 /**
  * A campaign's batches. The topic holds one job at a time in each worker: a
@@ -106,13 +109,22 @@ export const registerNewsletterConsentWriteSubscription = (
  */
 export const startNewsletterSweep = (deps: {
   abortSignal: AbortSignal
+  encryptionSecret: EncryptionKeyRingInput
   prisma: PrismaClient
 }): { stop: () => void } => {
+  let running = false
   const timer = setInterval(() => {
-    if (deps.abortSignal.aborted) return
-    void sweepNewsletterCampaigns({ prisma: deps.prisma }).catch((error: unknown) => {
+    if (deps.abortSignal.aborted || running) return
+    running = true
+    void (async () => {
+      await sweepNewsletterCampaigns({ prisma: deps.prisma })
+      await materializeSubscriberAlerts(deps.prisma)
+      await materializeSubscriberDigests(deps.prisma)
+      await settleStaleSubscriberClaims(deps.prisma)
+      await dispatchSubscriberAlerts({ prisma: deps.prisma, encryptionSecret: deps.encryptionSecret })
+    })().catch((error: unknown) => {
       console.error('[worker.newsletter] sweep failed', error)
-    })
+    }).finally(() => { running = false })
   }, NEWSLETTER_SWEEP_INTERVAL_MS)
   timer.unref()
   return { stop: () => clearInterval(timer) }
