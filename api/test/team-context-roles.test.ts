@@ -161,7 +161,7 @@ test('the last-owner floor survives only for a null-externalOrgId (legacy shared
   assert.equal(state.orgMembers.find((m) => m.userId === userId)?.role, 'owner')
 })
 
-test('a login with no UOA claims leaves an existing role untouched', async () => {
+test('a generic local login does not inherit roles from an earlier UOA login', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId, withDefaultTeam: true })
 
@@ -170,12 +170,16 @@ test('a login with no UOA claims leaves an existing role untouched', async () =>
     identityFor('a@x.com', { ...team('ws-eng', 'admin'), orgRole: 'admin' }, 'uoa-sub-1'),
   )
   assert.ok(first)
-  // A generic (non-UOA) OIDC login: no team claim at all. It scopes to
-  // the legacy shared org and projects nothing — the UOA org's rows stay put.
+  // A generic (non-UOA) login scopes to the legacy shared org. It creates
+  // local membership with member standing; the earlier UOA admin claim is
+  // never copied into that unbound organization.
   const again = await resolveUoaTeamContext(client, identityFor('a@x.com', undefined))
 
   assert.ok(again)
   assert.equal(again!.organizationId, orgId)
-  assert.equal(state.orgMembers.length, 0)
-  assert.equal(state.teamMembers.length, 0)
+  assert.equal(state.orgMembers.length, 1)
+  assert.equal(state.orgMembers[0]?.organizationId, orgId)
+  assert.equal(state.orgMembers[0]?.role, 'member')
+  assert.equal(state.teamMembers.length, 1)
+  assert.equal(state.teamMembers[0]?.role, 'member')
 })

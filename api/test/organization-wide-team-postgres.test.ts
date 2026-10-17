@@ -355,7 +355,6 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
     name: null,
     organizationId: organization.id,
   }))
-  await prisma.projectMember.create({ data: { projectId: own.projectId, role: 'member', userId: person.id } })
   const ownTeam = await prisma.team.findUniqueOrThrow({ where: { id: own.teamId } })
   const wideExternalTeamId = `uoa-team-${randomUUID()}`
   const wide = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
@@ -403,8 +402,16 @@ dbTest('organization-wide metadata does not replace UOA membership in the exact 
       where: { teamId: fixture.wide.teamId, userId: fixture.person.id },
     }), 0, 'the refused switch does not create a local membership projection')
 
-    await prisma.teamMember.create({ data: { teamId: fixture.other.teamId, userId: fixture.person.id } })
-    await prisma.projectMember.create({ data: { projectId: fixture.other.projectId, userId: fixture.person.id } })
+    await assert.rejects(
+      prisma.teamMember.create({ data: { teamId: fixture.other.teamId, userId: fixture.person.id } }),
+      /UOA team membership is owned by UOA/i,
+      'bound team membership cannot be copied into TeamMember',
+    )
+    await assert.rejects(
+      prisma.projectMember.create({ data: { projectId: fixture.other.projectId, userId: fixture.person.id } }),
+      /UOA team anchor project membership is owned by UOA/i,
+      'bound anchor grants cannot be copied into ProjectMember',
+    )
     await assert.rejects(
       switchTo(prisma, {
         from: fixture.own,

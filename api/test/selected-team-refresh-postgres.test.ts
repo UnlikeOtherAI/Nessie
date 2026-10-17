@@ -41,11 +41,18 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
     assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), true, 'actual member/creator remains admitted')
     assert.equal(await admitsUoaSelectedTeam(prisma, { ...scope, externalOrganizationId: 'another-org' }, actualMember), false)
     assert.equal(await admitsUoaSelectedTeam(prisma, { ...scope, organizationId: randomUUID() }, actualMember), false)
-    await prisma.team.update({ where: { id: b.teamId }, data: { systemManaged: true } })
-    assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), false)
-    await prisma.team.update({ where: { id: b.teamId }, data: { systemManaged: false, externalTeamId: null } })
-    assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), false)
-    await prisma.team.update({ where: { id: b.teamId }, data: { externalTeamId: `b-${suffix}` } })
+    await assert.rejects(
+      prisma.team.update({ where: { id: b.teamId }, data: { systemManaged: true } }),
+      /UOA team identity and anchor are immutable/i,
+      'a materialized UOA team cannot become a hidden system team',
+    )
+    await assert.rejects(
+      prisma.team.update({ where: { id: b.teamId }, data: { externalTeamId: null } }),
+      /UOA team identity and anchor are immutable/i,
+      'a materialized UOA team cannot lose its stable reference',
+    )
+    assert.equal(await admitsUoaSelectedTeam(prisma, scope, actualMember), true,
+      'rejected local edits leave the exact provider binding intact')
     await prisma.integratedProduct.upsert({ where: { slug: 'nessie' }, update: {}, create: {
       slug: 'nessie', name: 'Nessie', summary: 'Product', category: 'project_management',
       authMode: 'uoa_sso', defaultInstallState: 'native',
