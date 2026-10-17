@@ -67,12 +67,12 @@ try {
     const people = page.getByTestId('people')
     await people.getByText('Unnamed member', { exact: true }).waitFor()
     await people.getByText('Current teammate', { exact: true }).waitFor()
-    assert.equal(await people.getByRole('button', { name: 'Remove' }).count(), 2,
+    assert.equal(await people.getByRole('button', { name: 'Remove from project', exact: true }).count(), 2,
       'a missing current profile does not remove the product membership or its control')
     const history = page.getByTestId('contact-history')
     await history.getByText(/Earlier contact was merged into this contact by dddddddd/).waitFor()
     await history.getByText('dddddddd', { exact: true }).waitFor()
-    await history.getByRole('button', { name: 'Undo merge', exact: true }).waitFor()
+    await history.getByRole('button', { name: 'Unmerge', exact: true }).waitFor()
     const inbox = page.getByRole('region', { name: 'Inbox', exact: true })
     await inbox.getByText('dddddddd', { exact: true }).waitFor({ state: 'attached' })
     assert.equal(await inbox.getByText('Unassigned', { exact: true }).count(), 0,
