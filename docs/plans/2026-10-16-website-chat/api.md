@@ -34,13 +34,20 @@ where this chapter is silent, that standard is the rule.
   order is commit order: `after=<id>` never skips a row. A visitor's own
   message and every sent reply write one.
 - `CommsWebsiteChatVisitor` — one per `(widget, visitorId)`:
-  `visitorId`, `tokenHash`, `name`, `email`, `consentAcceptedAt`,
-  `consentUrl`, `firstPageUrl`, `userAgent`, `createdAt`. A visitor's
-  stream is `CommsStream` with `externalStreamId = visitorId`,
-  `customerAddress = email ?? 'web:' + visitorId`, `customerDisplayName =
-  name`; its identity is a `CommsContactIdentity` with provider `web`,
-  `senderKey = visitorId`, and when an email was given a second `email`
-  identity on the same contact, so the Inbox groups them.
+  `visitorId`, `tokenHash` (sha256 hex of the bearer; unique, so a token
+  finds its one visitor by index — migration
+  `20261016140200_comms_website_chat_visitor_token`), `name`, `email`,
+  `consentAcceptedAt`, `consentUrl`, `firstPageUrl`, `crmCapturedAt`,
+  `createdAt`. A visitor's stream is `CommsStream` with `externalStreamId =
+  visitorId`, `customerAddress = email ?? 'web:' + visitorId`,
+  `customerDisplayName = name`; every conversation the visitor starts is
+  linked to that one stream. Its identity is a `CommsContactIdentity` with
+  provider `web`, `providerScope` = the endpoint id (not the key, so a key
+  rotation keeps its visitors) and `senderKey = visitorId`. An email typed
+  into the form is not an `email` identity: an identity is a fact a
+  transport supplied, and a typed address is a claim. The email is on the
+  visitor and the stream, and the CRM capture links the contact to the CRM
+  person it finds by that address (Intake, step 4).
 - A web conversation's `CommsConversation` carries nothing new; the page
   URL is on the visitor and shown in Customer details.
 
@@ -64,45 +71,198 @@ boundaries cannot send under them.
 
 ## Public routes (no session; the origin check on every one)
 
-Base `/api/widget/v1/:key`. The route config is `public: true` as the
-newsletter unsubscribe routes are. Every request must carry an `Origin`
-(browsers always do on cross-origin `fetch`); its hostname is compared by
-label with `limits.allowedDomains` (`*.a.b` matches `x.a.b`, never `a.b`
-and never `xa.b`). A mismatch is `403 ORIGIN_NOT_ALLOWED`, stamps
-`refusedOrigin/At` once per hour, and sets no CORS headers. A match sets
-`Access-Control-Allow-Origin` to exactly that origin and `Vary: Origin`.
-CORS for these routes is decided here, not by the admin-origin policy.
+Built in `api/src/routes/website-chat-public.ts` over
+`api/src/services/comms/website-chat-public/`. Base `/api/widget/v1/:key`.
+Every route's config is `{ public: true, cors: false }`: public as the
+newsletter routes are, and `cors: false` is `@fastify/cors`'s own per-route
+override, which leaves the route alone (it then sets nothing but `Vary:
+Origin`). The admin-origin policy cannot know a widget's websites, so CORS
+for this family is answered here and nowhere else.
+
+**Admission, before the body is read** (a scoped `onRequest` hook, after the
+API-wide per-IP limit):
+
+1. The widget by its key. An unknown key, a removed channel (`status =
+   disconnected`) and a malformed key answer `404 NOT_FOUND`.
+2. The page by its `Origin`: `http` or `https`, exactly `scheme://host[:port]`
+   (`null`, a path, user info or another scheme name no page). Its hostname
+   is compared with `limits.allowedDomains` **by label** (`origin.ts`):
+   `example.com` admits exactly `example.com`; `*.example.com` admits a name
+   with one or more labels in front of `example.com` (`www.example.com`,
+   `eu.shop.example.com`), never `example.com` and never `xexample.com`;
+   `localhost` admits only `localhost`. The port is not compared: an entry
+   names a website, not a server. `evil-example.com` and
+   `example.com.evil.net` are refused because no label sequence matches, not
+   because of a special case.
+3. A refused page gets `403 ORIGIN_NOT_ALLOWED` with no CORS headers, so its
+   script cannot read the answer. Its origin is stamped as `refusedOrigin` /
+   `refusedAt` by one conditional update that matches only when the last
+   stamp is over an hour old, so a page that keeps reloading cannot keep the
+   row hot. A request with no usable `Origin` is refused and stamps nothing.
+4. An admitted page's answer carries `Access-Control-Allow-Origin: <its exact
+   origin>`, `Vary: Origin` and `Access-Control-Expose-Headers: Retry-After`,
+   never `Access-Control-Allow-Credentials` (the widget sends no cookie).
+   Every answer, admitted or not, is `Cache-Control: no-store`.
+
+The API-wide `onSend` headers (`nosniff`, `X-Frame-Options`,
+`Referrer-Policy`, `Cross-Origin-Resource-Policy: cross-origin`, HSTS) do not
+affect a page's CORS `fetch`; there is no COEP or COOP to get in the way.
+
+Answers are the bare shapes the transport reads (no `{ data }` envelope);
+errors are the API's `{ error: { code, message, field? } }`.
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /config` | — | `WebsiteChatPublicConfigSchema`; stamps `lastSeenAt/Origin` at most once a minute, and on the first allowed load sets the endpoint's `activatedAt` (the moment the website chat becomes a Clients channel: the Inbox menu and the setup guide read it); `availability` is `leave_message` when the channel has no responder agent in `auto` and no person with a responder grant has been online in the last 10 minutes |
-| `POST /conversations` | `WebsiteChatStartInputSchema` | `WebsiteChatConversationSchema` with a fresh `visitorToken` (random 32 bytes, stored hashed, bound to `visitorId` and the conversation) and `cursor`, the events position after the messages it carries; the first message is stored and intake runs |
-| `GET /conversations/:id` | bearer token | the conversation (last 200 messages) and its `cursor`, or `404` when the token does not match; `403 ORIGIN_NOT_ALLOWED` keeps the browser's memory of the conversation |
-| `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` | `WebsiteChatMessageSchema`; `clientId` is unique per conversation and a repeat answers the stored message |
-| `GET /conversations/:id/events?after=<cursor>&wait=<ms≤25000>` | bearer token | `{ events, cursor }`; holds up to `wait` for the first event; typing events come from the reader's existing typing route (`services/comms/typing.ts`) and the agent's run start |
+| `OPTIONS /*` | — | `204` with `Access-Control-Allow-Methods: GET, POST`, `Access-Control-Allow-Headers: Authorization, Content-Type`, `Access-Control-Max-Age: 600`, for an admitted page; a refused one gets the `403` above |
+| `GET /config` | — | `WebsiteChatPublicConfigSchema`: appearance and intake; `responder.teamName`; `responder.agent` = the channel's agent in `auto` (not deleted, its grantor still a manager of the channel) while `limits.autoRepliesPaused` is false, as `{ name, avatarUrl: null }` — no avatar address, id or person leaves the team; `availability` is `live` when that agent exists or when anybody with a grant on the channel has a presence heartbeat in this organisation from the last 10 minutes (`UserPresence.lastSeenAt`), else `leave_message`. Stamps `lastSeenAt/Origin` at most once a minute. The first allowed load ever, in one transaction claimed by `firstSeenAt IS NULL`, sets `firstSeenAt`, the endpoint's `senderActivatedAt` (the wire's `activatedAt`: the moment the website chat becomes a Clients channel for the Inbox menu and the setup guide) and one `website_chat_installed` activity with `{ origin }`. Nobody pressed anything, so that activity names no actor: the platform observed the code load, which is what null actor columns mean |
+| `POST /conversations` | `WebsiteChatStartInputSchema` (strict) | `201` `WebsiteChatConversationSchema` with a fresh `visitorToken` and `cursor` |
+| `GET /conversations/:id` | bearer | `WebsiteChatConversationSchema`: the conversation's newest 200 messages the visitor may read, its `state`, `handling` and `cursor`; `visitorToken` echoes the bearer |
+| `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` (strict) | `201` `WebsiteChatMessageSchema`; a repeated `clientId` answers `200` with the stored message |
+| `GET /conversations/:id/events?after=<cursor>&wait=<ms>` | bearer | `{ events, cursor }` |
 | `GET /api/widget/v1/chat.js` (no key; under `/api` because only that prefix is certain to reach the API through the host's edge) | — | the built loader, `Cache-Control: public, max-age=3600`, `ETag` of the build |
 
-Fixed limits (`WEBSITE_CHAT_FIXED_LIMITS`), answered with `429` and a
-`Retry-After`: 10 messages a minute per conversation, 20 new
-conversations an hour per client address (the proxy's `X-Forwarded-For`,
-as the rate limiter already reads it), 3 open conversations per
-visitor. A message over 2000 characters is `400`. Nothing here ever logs
-a message body.
+**Starting.** The body is held to the widget's intake
+(`start-input.ts`, the same rules as the widget's `validateIntake`): a field
+asked `required` is present (`400 INTAKE_FIELD_REQUIRED`, `field`), a name
+asked `off` is absent (`400 INTAKE_FIELD_NOT_ASKED`), and required consent
+carries `consentAcceptedAt`. An email is required only where the page
+requires one and accepted whenever a visitor offers it: the widget also asks
+for one while nobody can answer, and who can answer may change between the
+page loading and the first message, so a visitor is never refused for the
+form they were shown. The email is trimmed and lower-cased. The ids the widget chooses
+(`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
+and `pageUrl` must be a page on the admitted origin — it is shown to the
+team, so a `javascript:` address or another website's page never reaches it
+(`400 VALIDATION_ERROR`, `field`). `language` is accepted and not stored.
+
+**The visitor token.** 32 random bytes, base64url (43 characters), minted
+for each conversation start and stored only as its sha256 hex; the browser
+sends it as `Authorization: Bearer`. It names one visitor (the unique index
+finds it); a visitor reads and writes the conversations on their own stream.
+A new start replaces the visitor's token, so the previous one answers `401`
+from then on. A missing token, an unknown one and another widget's answer
+`401 VISITOR_TOKEN_INVALID` (the transport forgets the conversation); a
+conversation that is not on the visitor's stream, or a malformed id, answers
+`404 NOT_FOUND`.
+
+**What a visitor reads.** Their own messages (`inbound`, author `visitor`,
+no name) and replies whose `deliveryState` is `sent` (author `agent` when
+`authorAgentId` is set, else `person`). A person signs with the first word of
+their display name, and with nothing when that reads as an address; an agent
+signs with its name, the one the panel's header shows. Notes, drafts,
+`pending`, `failed` and uncertain replies, ids other than the message's own,
+and every email address stay in the Inbox.
+
+**The cursor** is `<eventId>.<handling>.<state>` (`conversation.ts`): the
+newest `comms_website_chat_events` id the answer accounts for, and the
+handling and state it reported. The widget treats it as opaque; carrying the
+snapshot is what lets the poll stay stateless across replicas. `handling` is
+`person` while somebody holds the conversation (`assignedUserId`), `agent`
+while an `auto` agent holds the channel (as for config) and the
+conversation's automation is not paused, else `waiting`; `state` is
+`resolved` for `resolved` and `closed_inactivity`, else `open`. A
+conversation's answer reads the newest event id before its messages, so a
+reply committed in between is in the messages and comes again as an event,
+which the widget dedupes by id, rather than being skipped.
+
+**Events.** `wait` is 0–25 000 ms (default 0; more, or anything unknown in
+the query, is `400`); a malformed `after` is `400 CURSOR_INVALID`, and no
+`after` polls from the beginning. The request re-reads the store every
+1.5 s — there is no in-memory pub/sub to wait on, since the reply may be
+sent on another replica — and answers as soon as there is anything: a
+`message` event for each event row after the cursor whose message the
+visitor may read (their own too, so a second tab hears them; up to 100 an
+answer), a `handling` event when the handling differs from the cursor's, a
+`state` event when the state does. It answers `{ events: [], cursor }` when
+the wait runs out, and at once when the visitor's request closes or this
+server begins to drain (`lifecycle.draining`), so `SIGTERM` is never held
+by a poll. Typing is not sent in this version.
+
+**Fixed limits** (`WEBSITE_CHAT_FIXED_LIMITS`, `limits.ts`). Not settings, so
+not in the API's configurable rate-limit table; counted in the same shared
+`rate_limit_buckets` store every replica uses, keyed by structural facts
+only:
+
+- 10 visitor messages a minute per conversation (bucket
+  `website_chat.visitor_message.conversation`, key the conversation id);
+- 20 new conversations an hour per client address per widget (bucket
+  `website_chat.conversation_start.ip`, key the endpoint and `request.ip` —
+  the proxy's `X-Forwarded-For` as far as `NESSIE_API_TRUSTED_PROXY_HOPS`
+  trusts it — an IPv6 address counted by its /64);
+- both answer `429 RATE_LIMITED` with `Retry-After`; like every limit on the
+  shared store they fail open when the store is down;
+- 3 open conversations per visitor: counted by intake under the stream's
+  lock, `409 TOO_MANY_OPEN_CONVERSATIONS`;
+- 2000 characters a message: the schema's bound, `400 VALIDATION_ERROR`; a
+  body over 16 KB is refused by the route's `bodyLimit` before it is parsed
+  (`413`).
+
+Every public route also counts against the API-wide `publicRouteIp` limit;
+its `429` comes from the global hook before admission, so it carries no CORS
+headers and the widget sees a failed request and retries. Nothing here logs
+a message body, a name or an email.
+
+Other codes: `409 CONVERSATION_RESOLVED` (the widget offers a new
+conversation), `409 CLIENT_ID_REUSED` (a client id the visitor already used
+in another conversation).
+
+`GET /api/widget/v1/chat.js` sits in the same family without a key. Every
+keyed route has a segment after `:key` (the preflight's `/:key/*` too), so
+none of them can match it, and the admission hook is registered in the keyed
+routes' own scope, so the loader never meets it.
 
 ## Intake
 
-Inside one transaction under the endpoint's lock, as a Meta message
-([clients-meta-channels.md](../../standards/clients-meta-channels.md) → Receiving):
+`intakeCommsWebMessage` (`packages/team-admin/src/comms-web-intake.ts`), one
+transaction modelled on a Meta customer's
+([clients-meta-channels.md](../../standards/clients-meta-channels.md) →
+Receiving), taking the endpoint's advisory lock, then the contact identity's,
+then the stream's, then the conversation row — the order every Clients
+writer takes. A refusal is thrown inside the transaction, so it writes
+nothing: not a visitor's new token, not a sighting.
 
-1. Find or create the visitor row, the stream, the contact identity
-   (`web`), the email identity when an email is given, the conversation.
-2. Store the message (`direction = inbound`, `provider message id =
-   clientId`), reopen the conversation to Needs reply, advance revision
-   and fence, run `onEligibleInbound` — which queues the agent wake
-   exactly as it does for every channel.
-3. When an email was given and the widget has a CRM identity, the same
-   transaction queues `WEBSITE_CHAT_CRM_CAPTURE_TOPIC` with
-   `{ visitorRowId, conversationId }`. The CRM capture is below.
+1. **Start**: the endpoint is re-read under its lock (`active`, `web`, with a
+   widget, else the route's `404`); the visitor row is upserted by
+   `(endpoint, visitorId)` with the new token hash and whatever the form gave
+   — a known name, email or consent is never blanked by a later start
+   without it; consent is recorded as the server's own time and the terms
+   URL the widget linked to then, and only where the widget asks for it.
+   **Message**: the visitor row and the conversation's link to the
+   visitor's stream are re-read (`NOT_FOUND`), and a `clientId` already
+   stored on the stream answers that message (`replayed`, nothing written) or
+   `CLIENT_ID_REUSED` when it is in another conversation.
+2. The `web` identity (`resolveContactIdentity`: a new visitor is a new
+   contact; a given name relabels it), then the stream — created with
+   `customerAddress = email ?? 'web:' + visitorId` and the name, or brought up
+   to the visitor's current email and name — and its lock.
+3. **Start**: at most 3 conversations on the stream not `resolved` or
+   `closed_inactivity` (`TOO_MANY_OPEN_CONVERSATIONS`); then a new
+   conversation, topic "Website chat", linked to the stream. **Message**: the
+   conversation's row lock, and `CONVERSATION_RESOLVED` when it is `resolved`
+   or `closed_inactivity` — a visitor's later message starts a new one.
+4. The inbound message (`providerMessageId` = `clientId`, or a fresh uuid
+   for the first message, which carries no client id; `authorLabel` = the
+   visitor's name; `occurredAt` = now); `queueCommsCrmSuggestionReview`; the
+   conversation to Needs reply (unless `needs_routing`), its revision and
+   send fence advanced, `latestMessageAt` and `oldestNeedsReplyAt`
+   recomputed; the `comms_website_chat_events` row under the conversation's
+   row lock; and `COMMS_AGENT_WAKE_TOPIC` with `{ conversationId }`
+   (idempotency `comms-agent-wake:<conversationId>:<revision>`). The API has
+   no `onEligibleInbound` — that hook runs in the worker — so the wake is
+   queued exactly as Resume auto replies queues it, and the worker decides
+   whether an agent answers.
+5. **Start with an email**, when the widget has a `crmIdentityUserId` and
+   the visitor no `crmCapturedAt`: `WEBSITE_CHAT_CRM_CAPTURE_TOPIC` with `{
+   visitorRowId, conversationId }`, idempotency
+   `website-chat-crm-capture:<visitorRowId>` (once per visitor), twelve
+   attempts. The worker job is below.
+6. After commit the route publishes the content-free `comms.updated` (`{
+   endpointId, conversationId }`) to the endpoint's team, so the Inbox
+   refreshes; a replayed message publishes nothing.
+
+Every intake for one widget serialises on its endpoint's lock, as every Meta
+delivery for one Page does; a burst on one very busy widget queues there
+(each intake is a few dozen milliseconds) rather than racing.
 
 ### The CRM capture (built)
 
@@ -252,14 +412,24 @@ answer `404` for its key. Conversations stay readable in the Inbox.
 `POST /api/comms/website-chat/:endpointId/support` makes or reuses the
 team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
 
-## Tests to write
+## Tests
 
-- `api/test/website-chat-public.test.ts`: origin matching by label (the
-  `evil-nessie.works` case, `*.` cases), the fixed limits, the token
-  binding, a repeated `clientId`, `leave_message` from presence.
-- `api/test/website-chat-intake.test.ts` (Postgres): visitor, stream,
-  identities, conversation, the wake and the CRM capture queued in the
-  transaction.
+- `api/test/website-chat-origin.test.ts` (no database): label matching
+  (`evil-nessie.works`, `nessie.works.evil.com`, wildcards, `localhost`),
+  `Origin` parsing, the cursor, the intake rules, the widget's ids and page.
+- `api/test/website-chat-public-db.test.ts` (Postgres, through the
+  API-wide `@fastify/cors` as `buildApp` registers it): CORS only for an
+  admitted page and the admin origin left alone, the preflight, the
+  refused-origin stamp, config with nothing private and `leave_message` from
+  presence, the first load activating the channel once, what a first message
+  writes and queues, the form rules and the 16 KB bound, token binding.
+- `api/test/website-chat-messages-db.test.ts`: a repeated client id, a
+  retired token, finished conversations, the three-open bound, both rate
+  limits with `Retry-After`.
+- `api/test/website-chat-events-db.test.ts`: sent replies only (never a
+  note or an unsent row), handling and state changes, waiting for a reply,
+  an empty answer when the wait runs out, a drain ending the wait, the
+  cursor and wait rules.
 - `worker/test/db/website-chat-crm-capture.test.ts` (`test:website-chat-crm`,
   built): the capture with a fake DeepCRM that records every call — the
   person created with `source: inbound` or an existing one reused, the
@@ -267,6 +437,6 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   calls nothing; no CRM, a CRM identity who left, UOA refusing them and a
   policy refusal, none retried; an outage retried; no log line with the
   visitor's email or name.
-- `worker/test/db/website-chat-wake.test.ts`: the boundary (see
-  [support-agent.md](support-agent.md)).
-- Upgrade path: the `web` enum value and the two tables.
+- Still to write: `worker/test/db/website-chat-wake.test.ts` (the boundary,
+  see [support-agent.md](support-agent.md)) and the upgrade path (the `web`
+  enum value and the tables).

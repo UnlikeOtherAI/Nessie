@@ -19,9 +19,11 @@ export type SenderFacts =
   | { provider: 'whatsapp'; waId: string; profileName: string | null }
   | { provider: 'instagram'; igsid: string; username: string | null; profileName: string | null }
   | { provider: 'facebook'; psid: string; profileName: string | null }
+  /** A website chat visitor: the id their browser keeps, and the name they gave, if any. */
+  | { provider: 'web'; visitorId: string; name: string | null }
 
 type IdentityKey = {
-  provider: 'email' | 'sms' | 'whatsapp' | 'instagram' | 'facebook'
+  provider: 'email' | 'sms' | 'whatsapp' | 'instagram' | 'facebook' | 'web'
   providerScope: string
   senderKey: string
   senderLabel: string | null
@@ -46,7 +48,7 @@ export const emailSenderLabel = (from: string): string | null => {
 }
 
 const identityKeyFor = (
-  endpoint: { externalAccountId: string },
+  endpoint: { id: string; externalAccountId: string },
   facts: SenderFacts,
 ): IdentityKey | null => {
   if (facts.provider === 'email') {
@@ -71,6 +73,16 @@ const identityKeyFor = (
     return {
       provider: 'whatsapp', providerScope: '', senderKey: `+${digits}`,
       senderLabel: trimmedOrNull(facts.profileName), handle: null,
+    }
+  }
+  if (facts.provider === 'web') {
+    // Scoped to the widget's endpoint, not its key: rotating the key retires
+    // old embeds, never the visitors who already wrote.
+    const visitorId = facts.visitorId.trim()
+    if (!visitorId) return null
+    return {
+      provider: 'web', providerScope: endpoint.id, senderKey: visitorId,
+      senderLabel: trimmedOrNull(facts.name), handle: null,
     }
   }
   if (facts.provider === 'facebook') {
