@@ -4,7 +4,11 @@ Source checkpoint: `b0f43dd696`, preserving the accepted F22/F23 owners from
 `dd8aba0dea`. This is an ownership inventory and execution plan, not a measured
 deferral or a protocol admission. F24, dependent F26 and F29 remain open until
 the measurements and orchestrator's disposition below exist. The original
-PERF-03 API 24/runtime 21 rerun remains an independent required gate.
+PERF-03 API 24/runtime 21 rerun passed at immutable `938df74f4a`, with zero skips;
+that predates the later main architecture integration. The
+[prepared resource evaluator](realtime-resource-evaluation.md) defines its exact
+normal task proposal, ten isolated cells and eleven selector cells; execution
+and current-main acceptance remain pending.
 
 ## Board snapshot ownership and maintenance cost
 
