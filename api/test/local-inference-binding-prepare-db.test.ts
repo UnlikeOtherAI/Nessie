@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyInstance, type LightMyRequestResponse } from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError } from '@nessie/team-admin'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
@@ -40,8 +41,12 @@ const seed = async (prisma: PrismaClient) => {
     { organizationId, role: 'admin', userId: adminId },
     { organizationId, role: 'member', userId: otherId },
   ] })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [ownerId, adminId, otherId])
   const project = await prisma.project.create({ data: { name: 'Local anchor', organizationId } })
   const team = await prisma.team.create({ data: { name: 'Local team', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [ownerId, adminId, otherId].map(userId => ({
+    teamId: team.id, userId, role: 'member' as const,
+  })) })
   const agentOf = (ownerUserId: string, name: string) => prisma.agent.create({ data: {
     name, organizationId, ownerUserId, projectId: project.id, role: 'assistant', teamId: team.id,
   } })
@@ -134,7 +139,9 @@ dbTest('the owner prepares a model on their own computer and Save pins it, with 
     assert.equal(pending.status, 'pending')
     assert.equal(await prisma.localInferenceChallenge.count({ where: { organizationId: f.organizationId } }), 0)
 
-    const saved = await updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, userId: f.ownerId }, {
+    const saved = await updateAgentRecord(prisma, f.agent.id, {
+      organizationId: f.organizationId, teamId: f.team.id, userId: f.ownerId,
+    }, {
       localInferenceBindingId: bindingId, organizationId: f.organizationId,
     })
     assert.deepEqual([saved?.provider, saved?.model, saved?.localInferenceBindingId], ['local/ollama', MODEL, bindingId])
@@ -173,7 +180,9 @@ dbTest('nobody but the computer\'s owner can bind it, an organisation admin incl
     assert.equal(prepared.statusCode, 200, prepared.body)
     const { bindingId } = prepared.json().data as { bindingId: string }
     await assert.rejects(
-      () => updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, userId: f.adminId }, {
+      () => updateAgentRecord(prisma, f.agent.id, {
+        organizationId: f.organizationId, teamId: f.team.id, userId: f.adminId,
+      }, {
         localInferenceBindingId: bindingId, organizationId: f.organizationId,
       }),
       (error: unknown) => error instanceof AgentManagementError

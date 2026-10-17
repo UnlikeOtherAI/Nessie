@@ -55,7 +55,7 @@ const tool = (
   stale,
 })
 
-const team = (teamId: string, teamName: string, offset = 0) => ({
+const team = (teamId: string, teamName: string | null, offset = 0) => ({
   counts: { enabled: 3, explicit: 3, tools: 6 },
   groups: [
     // Out of order on the wire: the picker orders by DeepCRM's `order`.
@@ -104,6 +104,20 @@ test('one section per team: "DeepCRM" alone, "DeepCRM · <team>" beside another'
   const two = deepCrmToolSections(response(true, [team(TEAM_A, 'Sales'), team(TEAM_B, 'Support', 10)]))
   assert.deepEqual(two.groups.map((group) => group.name), ['DeepCRM · Sales', 'DeepCRM · Support'])
   assert.equal(two.options.length, 12)
+})
+
+test('a nullable team label keeps the section and exact grant identities', () => {
+  const result = deepCrmToolSections(response(false, [team(TEAM_A, null), team(TEAM_B, 'Support', 10)]))
+  assert.deepEqual(result.groups.map(group => [group.id, group.name]), [
+    [`deep-crm-${TEAM_A}`, 'DeepCRM · Team name unavailable'],
+    [`deep-crm-${TEAM_B}`, 'DeepCRM · Support'],
+  ])
+  const translated = deepCrmToolSections(response(false, [team(TEAM_A, null), team(TEAM_B, 'Support', 10)]),
+    'Název týmu není dostupný')
+  assert.equal(translated.groups[0]?.name, 'DeepCRM · Název týmu není dostupný')
+  assert.equal(result.options.length, 12)
+  assert.equal(result.options.filter(option => option.deepCrm?.teamId === TEAM_A).length, 6)
+  assert.ok(result.options.filter(option => option.deepCrm?.access === 'explicit').every(option => option.locked))
 })
 
 test("DeepCRM's groups come in DeepCRM's order, tools in the order DeepCRM lists them", () => {
@@ -191,22 +205,7 @@ test("a member's group switch moves the standard rows only", () => {
 
 // ─── Rendered ───────────────────────────────────────────────────────────────
 
-const dom = new JSDOM('<!doctype html><html><body></body></html>', {
-  pretendToBeVisual: true,
-  url: 'http://localhost:5455/admin/agents/a?tab=access',
-})
-dom.window.HTMLElement.prototype.scrollIntoView = () => undefined
 const { createRoot } = await import('react-dom/client')
-
-const domGlobals = {
-  document: dom.window.document,
-  Element: dom.window.Element,
-  HTMLElement: dom.window.HTMLElement,
-  IS_REACT_ACT_ENVIRONMENT: true,
-  MouseEvent: dom.window.MouseEvent,
-  navigator: dom.window.navigator,
-  window: dom.window,
-}
 
 type Mounted = {
   container: HTMLElement
@@ -217,6 +216,21 @@ type Mounted = {
 }
 
 const mount = async (viewerCanGrant: boolean, hash = ''): Promise<Mounted> => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    pretendToBeVisual: true,
+    url: 'http://localhost:5455/admin/agents/a?tab=access',
+  })
+  dom.window.HTMLElement.prototype.scrollIntoView = () => undefined
+  const domGlobals = {
+    document: dom.window.document,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    MouseEvent: dom.window.MouseEvent,
+    navigator: dom.window.navigator,
+    window: dom.window,
+  }
+
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
     previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -266,7 +280,8 @@ const mount = async (viewerCanGrant: boolean, hash = ''): Promise<Mounted> => {
   const cleanup = async () => {
     await React.act(async () => root.unmount())
     container.remove()
-    dom.window.location.hash = ''
+    // Retire this document's queued events before restoring the host globals.
+    dom.window.close()
     for (const [key, descriptor] of previousGlobals) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)
       else Reflect.deleteProperty(globalThis, key)

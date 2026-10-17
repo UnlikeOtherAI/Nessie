@@ -6,7 +6,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
@@ -49,7 +49,9 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
           },
         },
         {
-          ownerMembership: { deactivatedAt: null },
+          organization: { is: { members: { some: {
+            deactivatedAt: null, organizationId, userId: viewerId, organization: { externalOrgId: null },
+          } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
@@ -60,7 +62,9 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
         { visibility: 'team' },
         {
           visibility: 'private',
-          ownerMembership: { deactivatedAt: null },
+          organization: { is: { members: { some: {
+            deactivatedAt: null, organizationId, userId: viewerId, organization: { externalOrgId: null },
+          } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
@@ -69,11 +73,11 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   ],
 })
 
-const actorContext: AuthorizedActionContext = {
+const actorContext = AuthorizedActionContextSchema.parse({
   actionContext: { requestId: 'request-agent-docs' },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
   tenant: { organizationId, projectId, teamId },
-}
+})
 
 const space = {
   channelId: null,
@@ -356,6 +360,8 @@ test('GET agent docs applies the private-agent audience fence before returning a
       owner.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
       sharedChannelReader.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
     ])
+    assert.equal(ownerResponse.statusCode, 200, ownerResponse.body)
+    assert.equal(readerResponse.statusCode, 200, readerResponse.body)
     assert.deepEqual(ownerResponse.json().data, readableHome)
     assert.deepEqual(readerResponse.json().data, { space: { canRead: false } })
   } finally {
