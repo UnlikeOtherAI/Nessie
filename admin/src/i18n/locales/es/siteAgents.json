@@ -4,7 +4,7 @@
   "intro": "Cada sitio tiene su propio agente y configuración. Solo los administradores pueden gestionarlos.",
   "loading": "Cargando agentes de sitio…",
   "loadError": "No se pudieron cargar los agentes de sitio.",
-  "emptyTitle": "Aún no hay sitios conectados",
+  "emptyTitle": "Aún no hay sitios configurados",
   "empty": "Empieza con el nombre del sitio y su dirección segura. Guardar la configuración no inicia la prueba ni un cobro.",
   "name": "Nombre del producto",
   "site": "Dirección del sitio",

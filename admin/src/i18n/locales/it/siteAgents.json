@@ -4,7 +4,7 @@
   "intro": "Ogni sito ha un agente e una configurazione propri. Solo gli amministratori possono gestirli.",
   "loading": "Caricamento agenti per siti…",
   "loadError": "Impossibile caricare gli agenti per siti.",
-  "emptyTitle": "Nessun sito collegato",
+  "emptyTitle": "Nessun sito configurato",
   "empty": "Inizia dal nome del sito e dal suo indirizzo sicuro. Salvare la configurazione non avvia la prova né un addebito.",
   "name": "Nome del prodotto",
   "site": "Indirizzo del sito",

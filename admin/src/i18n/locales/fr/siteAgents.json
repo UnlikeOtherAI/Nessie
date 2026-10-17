@@ -4,7 +4,7 @@
   "intro": "Chaque site possède son propre agent et sa configuration. Seuls les administrateurs peuvent les gérer.",
   "loading": "Chargement des agents de site…",
   "loadError": "Impossible de charger les agents de site.",
-  "emptyTitle": "Aucun site connecté",
+  "emptyTitle": "Aucun site configuré",
   "empty": "Commencez par nommer le site et saisir son adresse sécurisée. Enregistrer la configuration ne lance ni essai ni facturation.",
   "name": "Nom du produit",
   "site": "Adresse du site",

@@ -58,30 +58,40 @@ export const createSiteAgentInstallation = async (
   const frontendOrigin = siteAgentOrigin(input.frontendOrigin)
   const name = input.name.trim()
   const instructions = input.instructions?.trim() ?? ''
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.siteAgentInstallation.findUnique({ where: { id: input.id } })
-    if (existing) {
-      if (existing.organizationId === tenant.organizationId && existing.teamId === tenant.teamId
-        && existing.name === name && existing.frontendOrigin === frontendOrigin
-        && existing.instructions === instructions && existing.deletedAt === null) return existing
-      throw new SiteAgentInstallationError('SITE_AGENT_INSTALLATION_CONFLICT',
-        'This installation ID is already in use', 409)
-    }
-    const team = await tx.team.findFirst({
-      where: { id: tenant.teamId, project: { organizationId: tenant.organizationId } },
-      select: { id: true },
+  const matchesRetry = (existing: SiteAgentInstallation | null) =>
+    existing?.organizationId === tenant.organizationId && existing.teamId === tenant.teamId
+    && existing.name === name && existing.frontendOrigin === frontendOrigin
+    && existing.instructions === instructions && existing.deletedAt === null
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existing = await tx.siteAgentInstallation.findUnique({ where: { id: input.id } })
+      if (existing) {
+        if (matchesRetry(existing)) return existing
+        throw new SiteAgentInstallationError('SITE_AGENT_INSTALLATION_CONFLICT',
+          'This installation ID is already in use', 409)
+      }
+      const team = await tx.team.findFirst({
+        where: { id: tenant.teamId, project: { organizationId: tenant.organizationId } },
+        select: { id: true },
+      })
+      if (!team) throw new SiteAgentInstallationError('SITE_AGENT_TEAM_REQUIRED', 'Select a team first', 403)
+      const agentId = randomUUID()
+      await createAgentRecord(tx, {
+        id: agentId, name: `Site agent ${input.id.slice(0, 8)}: ${name}`,
+        role: 'Site agent', organizationId: tenant.organizationId, teamId: tenant.teamId,
+        visibility: 'team', systemPrompt: instructions,
+      })
+      return tx.siteAgentInstallation.create({
+        data: { id: input.id, agentId, name, frontendOrigin, instructions, ...tenant },
+      })
     })
-    if (!team) throw new SiteAgentInstallationError('SITE_AGENT_TEAM_REQUIRED', 'Select a team first', 403)
-    const agentId = randomUUID()
-    await createAgentRecord(tx, {
-      id: agentId, name: `Site agent ${input.id.slice(0, 8)}: ${name}`,
-      role: 'Site agent', organizationId: tenant.organizationId, teamId: tenant.teamId,
-      visibility: 'team', systemPrompt: instructions,
-    })
-    return tx.siteAgentInstallation.create({
-      data: { id: input.id, agentId, name, frontendOrigin, instructions, ...tenant },
-    })
-  })
+  } catch (error) {
+    // Concurrent retries can race before either transaction sees the row.
+    // Read after rollback and return only this team's exact same request.
+    const existing = await prisma.siteAgentInstallation.findUnique({ where: { id: input.id } })
+    if (existing && matchesRetry(existing)) return existing
+    throw error
+  }
 }
 
 /** Draft-only changes: an activated installation will need a UOA gate first. */
@@ -121,6 +131,10 @@ export const deleteSiteAgentInstallation = async (
   const tenant = scope(actor)
   const row = await findSiteAgentInstallation(prisma, actor, id)
   if (!row) throw new SiteAgentInstallationError('SITE_AGENT_NOT_FOUND', 'Site agent not found', 404)
+  if (row.state !== 'draft' && row.state !== 'deleting') {
+    throw new SiteAgentInstallationError('SITE_AGENT_NOT_DELETABLE',
+      'This installation requires billing cancellation before removal', 409)
+  }
   if (row.state === 'draft') {
     await prisma.siteAgentInstallation.updateMany({
       where: { id, ...tenant, state: 'draft', deletedAt: null }, data: { state: 'deleting' },

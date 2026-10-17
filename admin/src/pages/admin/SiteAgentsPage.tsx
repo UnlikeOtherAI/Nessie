@@ -42,7 +42,7 @@ export const SiteAgentsPage = () => {
   const { t } = useTranslation('siteAgents')
   const navigate = useOpenRoute()
   const access = useAccess()
-  const query = useSiteAgentInstallations(access.allowed)
+  const query = useSiteAgentInstallations(access.teamId, access.allowed)
   const rows = query.data ?? []
 
   return <div className="flex h-full min-h-0 flex-col">
@@ -171,7 +171,7 @@ export const SiteAgentDetailPage = () => {
   const { t } = useTranslation('siteAgents')
   const access = useAccess()
   const { installationId } = useParams()
-  const query = useSiteAgentInstallation(installationId, access.allowed)
+  const query = useSiteAgentInstallation(access.teamId, installationId, access.allowed)
   return <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader leading={<Icon name="apps" />} title={query.data?.name ?? t('detailTitle')} />
     <PageBody>

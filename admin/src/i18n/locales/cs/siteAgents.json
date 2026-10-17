@@ -4,7 +4,7 @@
   "intro": "Každý web má vlastního agenta a nastavení. Spravovat je mohou jen administrátoři.",
   "loading": "Načítání agentů webů…",
   "loadError": "Agenty webů se nepodařilo načíst.",
-  "emptyTitle": "Zatím není připojen žádný web",
+  "emptyTitle": "Zatím není nastaven žádný web",
   "empty": "Začněte názvem webu a jeho zabezpečenou adresou. Uložení nastavení nespustí zkušební období ani platbu.",
   "name": "Název produktu",
   "site": "Adresa webu",
