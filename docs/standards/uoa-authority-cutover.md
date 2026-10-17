@@ -16,6 +16,7 @@ it is product structure and never a copy of a UOA team name.
 
 ## Live reads
 
+<<<<<<< HEAD
 `readCurrentUoaTeamDirectory` reads the canonical `/org/me` hierarchy through
 Nessie's existing shared UOA request boundary. It never substitutes local
 membership rows, persisted profile fields or an earlier successful directory
@@ -72,3 +73,18 @@ conflict refusal, idempotence and preserved product grants on isolated fixtures.
 The additive nullable migration changes no existing values; the reviewed command
 owns data cleanup after reader readiness. Production mappings are never inferred
 from email or names.
+=======
+The subsequent scoped cutover must preserve every principal/container ID and
+product-specific grant, clear only UOA-owned fields after its strict preconditions,
+and be idempotent. Its inventory and execution records must contain stable IDs,
+counts and reason codes, never profile or credential values. No production
+cutover is authorized by deploying this additive migration.
+
+
+`@nessie/runtime.ensureUoaPrincipalReference(prisma, subject)` atomically creates
+or resolves the product foreign-key anchor after a caller verifies the subject
+through UOA. It persists only the stable subject, leaves local profile and
+credential fields null, and creates no memberships or grants. Concurrent readers
+receive the same stable local ID. Calling this helper is never an authorization
+check and must not replace the upstream roster or current access proof.
+>>>>>>> 4af1660763 (feat(identity): resolve stable UOA product references without profiles)
