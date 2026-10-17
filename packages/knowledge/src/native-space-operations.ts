@@ -202,10 +202,11 @@ export const updateSpace = async (
   const space = await prisma.$transaction(async (tx) => {
     const existing = await tx.knowledgeSpace.findFirst({
       where: { id: spaceId, organizationId, deletedAt: null },
-      select: { id: true, project: { select: { teamId: true, teams: { select: { id: true }, take: 1 } } } },
+      select: { id: true, project: { select: { teamId: true, teams: { select: { id: true }, take: 2 } } } },
     })
     if (!existing) return null
-    const teamId = existing.project.teamId ?? existing.project.teams[0]?.id
+    const teamId = existing.project.teamId
+      ?? (existing.project.teams.length === 1 ? existing.project.teams[0]?.id : undefined)
     if (input.visibility === 'team' && !teamId) {
       throw new KnowledgeConflictError('A team-visible space must belong to a team')
     }
