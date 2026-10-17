@@ -18,7 +18,7 @@ export const kelpieFixture = async (t: TestContext) => {
     await prisma.$disconnect()
   })
   await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id, uoaSub: owner.subject } })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: null, kind: 'channelRoot' } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: null, channelRoot: true } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: null, externalOrgId, externalTeamId } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const homeTeam = await prisma.team.create({ data: { projectId: project.id,

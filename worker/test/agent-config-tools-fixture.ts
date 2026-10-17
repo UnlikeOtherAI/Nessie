@@ -119,20 +119,10 @@ const seed = async (prisma: PrismaClient) => {
 }
 
 const cleanup = async (prisma: PrismaClient) => {
-  await prisma.agentBinding.deleteMany({
-    where: { channelId: { in: [channelId, designerChannelId] } },
-  })
-  await prisma.thread.deleteMany({ where: { id: threadId } })
-  // Updating an agent writes its canonical core documents into a knowledge
-  // space the agent owns; that home references the agent, so it goes first.
-  await prisma.knowledgeSpace.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agent.deleteMany({ where: { organizationId: orgId } })
-  await prisma.channel.deleteMany({ where: { id: { in: [channelId, designerChannelId] } } })
-  await prisma.team.deleteMany({ where: { id: { in: [teamId, otherTeamId] } } })
-  await prisma.project.deleteMany({ where: { id: { in: [projectId, otherProjectId] } } })
-  await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+  // Delete this fixture's tenant as a unit: projects and teams reference each
+  // other, and neither owning link may be detached just to satisfy teardown.
   await prisma.organization.deleteMany({ where: { id: orgId } })
+  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
 }
 
 export const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
@@ -142,8 +132,7 @@ export const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
     await seed(prisma)
     await run(prisma)
   } finally {
-    await cleanup(prisma)
-    await prisma.$disconnect()
+    try { await cleanup(prisma) } finally { await prisma.$disconnect() }
   }
 }
 
