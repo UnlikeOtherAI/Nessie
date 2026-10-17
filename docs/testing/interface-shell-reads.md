@@ -311,7 +311,9 @@ recipient filter and key-family invalidation. It changes no polling interval.
 System selection uses the already entitled compact directory to reach the
 existing `/admin/agents/:id` page. Its canonical full read still decides access.
 Ordinary selection retains its quick look, close action and channel/list
-retirement. The selection hook also rejects a callback from a retired content
+retirement, resolving the visible ordinary rows before consulting the all-scope
+system directory. A delayed or failed system-directory read therefore cannot
+block an ordinary quick look. The selection hook also rejects a callback from a retired content
 generation. No full configuration is added to a cold list. The channel drawer
 uses the existing translated “Open agent page” action for a system agent;
 ordinary “Open activity” remains unchanged. The browser follows the real initial

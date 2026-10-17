@@ -30,25 +30,30 @@ test('system selection opens existing configuration; ordinary quick looks retire
     name: 'Built-in colleague', role: 'Research', visibility: 'team', todosEnabled: false,
     createdAt: at, channelIds: [], systemManaged: true })
   const state: { current?: ReturnType<typeof useAgentSelection>; path?: string } = {}
-  const Harness = ({ ordinaryVisible, systemVisible, channel }: {
-    ordinaryVisible: boolean; systemVisible: boolean; channel: string;
+  const Harness = ({ ordinaryVisible, systemVisible, channel, directoryReady }: {
+    ordinaryVisible: boolean; systemVisible: boolean; channel: string; directoryReady: boolean;
   }) => {
     state.current = useAgentSelection(ordinaryVisible ? [ordinary] : [],
-      [...(ordinaryVisible ? [ordinary] : []), ...(systemVisible ? [system] : [])], channel)
+      directoryReady ? [...(ordinaryVisible ? [ordinary] : []), ...(systemVisible ? [system] : [])] : [], channel)
     state.path = useLocation().pathname
     return null
   }
   const root = createRoot(dom.window.document.getElementById('root')!)
   const render = (ordinaryVisible = true, systemVisible = true, channel = 'channel-one',
-    path = '/channels/channel-one') =>
+    path = '/channels/channel-one', directoryReady = true) =>
     act(async () => root.render(h(MemoryRouter, { key: path, initialEntries: [path] },
-      h(Harness, { ordinaryVisible, systemVisible, channel }))))
+      h(Harness, { ordinaryVisible, systemVisible, channel, directoryReady }))))
   try {
     activateTeamContent(context)
-    await render()
+    await render(true, true, 'channel-one', '/channels/channel-one', false)
     await act(async () => state.current!.selectAgent(ordinary.id))
     assert.equal(state.current!.selectedAgent, ordinary)
-    assert.equal(state.path, '/channels/channel-one', 'ordinary selection keeps the existing quick look')
+    assert.equal(state.path, '/channels/channel-one', 'ordinary selection does not wait for the all-scope directory')
+    await act(async () => state.current!.selectAgent(system.id))
+    assert.equal(state.path, '/channels/channel-one', 'an absent system row cannot open configuration')
+    assert.equal(state.current!.selectedAgent, ordinary)
+    await render()
+    assert.equal(state.current!.selectedAgent, ordinary, 'later all-scope data preserves the ordinary quick look')
     await render(true, true, 'channel-two')
     assert.equal(state.current!.selectedAgent, null)
     await act(async () => state.current!.selectAgent(ordinary.id))

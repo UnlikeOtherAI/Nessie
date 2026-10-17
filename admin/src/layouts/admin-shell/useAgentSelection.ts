@@ -19,15 +19,15 @@ export const useAgentSelection = (
   )
   const selectAgent = useCallback((agentId: string) => {
     if (content.key === null || !isCurrentTeamContent(content)) return
-    const agent = allScopeAgents.find((row) => row.id === agentId)
-    if (!agent) return
-    if (agent.systemManaged) {
-      setSelectedAgentId(null)
-      void navigate(`/admin/agents/${agent.id}`)
+    if (agents.some((agent) => agent.id === agentId && !agent.systemManaged)) {
+      setSelectedAgentId(agentId)
       return
     }
-    setSelectedAgentId(agentId)
-  }, [allScopeAgents, content, navigate])
+    const system = allScopeAgents.find((agent) => agent.id === agentId && agent.systemManaged)
+    if (!system) return
+    setSelectedAgentId(null)
+    void navigate(`/admin/agents/${system.id}`)
+  }, [agents, allScopeAgents, content, navigate])
   const closeAgentDrawer = useCallback(() => setSelectedAgentId(null), [])
 
   useEffect(() => setSelectedAgentId(null), [currentChannelId, content.generation])
