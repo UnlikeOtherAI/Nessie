@@ -106,8 +106,9 @@ const readPresented = async (
  *
  * Nothing is looked up by anything but the presented tokens, so the list is
  * exactly what the browser could already switch to on its own. Local accounts
- * use their local profile; each UOA account uses its own current exact-team
- * directory read, with null presentation fields when that read is unavailable.
+ * use their local profile; each UOA account must first pass its own exact-team
+ * roster check, whose current row supplies its profile. If that check is
+ * unavailable the account is omitted without clearing its live cookie.
  * Nothing is persisted and no refresh cookie is rotated.
  */
 export const readSignedInAccounts = async (
