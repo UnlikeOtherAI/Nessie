@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { newsletterSignupEmbed } from './newsletter-snippet'
 
 export type EmbedScript = { src: string | null; text: string }
 
 /**
- * A pasted snippet, taken apart the one way a React page can run it: the
- * markup, and the scripts in document order. `innerHTML` never runs a script,
- * so each is re-created as a real element after the markup is in place — the
- * external one by its `src`, the inline one by its text. This is what any
- * site built on React does with a Mailchimp-style snippet; the snippet itself
- * is pasted unchanged.
+ * Split Nessie's generated snippet into markup and script descriptors.
+ * `innerHTML` cannot run scripts; the external script is loaded as an element,
+ * while its inline companion is parsed as JSON configuration. The snippet
+ * stays pasted unchanged and the site's CSP need not permit inline JavaScript.
  */
 export const splitEmbed = (code: string): { html: string; scripts: EmbedScript[] } => {
   const scripts: EmbedScript[] = []
@@ -22,24 +20,34 @@ export const splitEmbed = (code: string): { html: string; scripts: EmbedScript[]
   return { html, scripts }
 }
 
-/** The pasted snippet on the page: its markup drawn, its scripts run once, in order. */
+/** Nessie's generated inline tag is a JSON config push; read its data without executing inline JavaScript. */
+const queueEmbedConfig = (text: string): void => {
+  const prefix = '(window.nessieSignup=window.nessieSignup||[]).push('
+  const suffix = ');'
+  const source = text.trim()
+  if (!source.startsWith(prefix) || !source.endsWith(suffix)) {
+    throw new Error('The Nessie form snippet has an unknown inline script.')
+  }
+  const config: unknown = JSON.parse(source.slice(prefix.length, -suffix.length))
+  const global = window as Window & { nessieSignup?: unknown[] }
+  global.nessieSignup ??= []
+  global.nessieSignup.push(config)
+}
+
+/** The pasted snippet on the page: its markup drawn, and its config queued without an inline script. */
 export const EmbeddedSnippet = ({ code, label }: { code: string; label: string }) => {
   const { html, scripts } = useMemo(() => splitEmbed(code), [code])
-  // Strict mode mounts twice; the scripts must run once, or the form is wired twice.
-  const ran = useRef(false)
   useEffect(() => {
-    if (ran.current) return undefined
-    ran.current = true
-    const elements = scripts.map((script) => {
-      const element = document.createElement('script')
-      if (script.src) {
-        element.src = script.src
-        element.async = true
-      } else {
-        element.text = script.text
+    const elements = scripts.flatMap((script) => {
+      if (!script.src) {
+        queueEmbedConfig(script.text)
+        return []
       }
+      const element = document.createElement('script')
+      element.src = script.src
+      element.async = true
       document.body.append(element)
-      return element
+      return [element]
     })
     return () => { for (const element of elements) element.remove() }
   }, [scripts])
