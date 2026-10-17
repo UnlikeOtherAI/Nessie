@@ -82,7 +82,7 @@ dbTest('the report counts totals, the first day, each link and why people left',
     { neverSignedUp: 0, notInterested: 0, notRelevant: 0, other: 0, tooMany: 1, unspecified: 1 })
   // Who was on the list and not sent it, as the audience found them.
   assert.deepEqual(report.skipped,
-    { bounced: 0, declined: 0, duplicate: 0, noEmail: 1, unreadable: 0, unsubscribed: 0 })
+    { bounced: 0, declined: 0, duplicate: 0, noEmail: 1, notConfirmed: 0, unreadable: 0, unsubscribed: 0 })
   // Delivered and never opened, still subscribed: r3 alone. Joined since: r10 alone (r9 was there before).
   assert.deepEqual(report.resendAudience, { newPeople: 1, unopened: 1 })
 

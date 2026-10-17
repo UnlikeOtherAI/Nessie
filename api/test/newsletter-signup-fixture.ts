@@ -10,6 +10,8 @@ import Fastify from 'fastify'
 import { rateLimitKeyHash } from '@nessie/db'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import {
+  CONTACT_FORM_MARKETING_CONFIRMATION_TOPIC,
+  CONTACT_FORM_SUBMITTED_TOPIC,
   NEWSLETTER_CONSENT_WRITE_TOPIC,
   NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
   NewsletterSignupFormSchema,
@@ -67,7 +69,9 @@ export const CRM_PROPERTIES: CommsCustomerImportProperty[] = [
 ]
 
 export type SignupRules = Partial<Record<'newsletterChallengeIp' | 'newsletterSignupAddress' | 'newsletterSignupAddressDay'
-  | 'newsletterSubscribeForm' | 'newsletterSubscribeIp' | 'newsletterSubscribePlainIp', RateLimitRule>>
+  | 'newsletterSubscribeForm' | 'newsletterSubscribeIp' | 'newsletterSubscribePlainIp'
+  | 'contactChallengeIp' | 'contactMarketingAddress' | 'contactMarketingAddressDay' | 'contactSubmitForm'
+  | 'contactSubmitIp' | 'contactSubmitPlainIp', RateLimitRule>>
 
 /** What the stub Turnstile and hCaptcha answer, and what they were asked. */
 export type Siteverify = { answer: Record<string, unknown> | 'down'; asked: Array<{ body: URLSearchParams; url: string }> }
@@ -133,6 +137,12 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
           newsletterSubscribeForm: minute,
           newsletterSubscribeIp: minute,
           newsletterSubscribePlainIp: minute,
+          contactChallengeIp: minute,
+          contactMarketingAddress: { max: 1, windowMs: 5 * 60_000 },
+          contactMarketingAddressDay: { max: 5, windowMs: 86_400_000 },
+          contactSubmitForm: minute,
+          contactSubmitIp: minute,
+          contactSubmitPlainIp: minute,
           ...input.rules,
         },
       },
@@ -162,7 +172,8 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
       await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'signupId' IN (${Prisma.join(ids)})`)
     }
     await prisma.$executeRaw(Prisma.sql`
-      DELETE FROM queue_jobs WHERE topic = ${NEWSLETTER_CONSENT_WRITE_TOPIC}
+      DELETE FROM queue_jobs WHERE topic IN (${NEWSLETTER_CONSENT_WRITE_TOPIC}, ${CONTACT_FORM_SUBMITTED_TOPIC},
+             ${CONTACT_FORM_MARKETING_CONFIRMATION_TOPIC})
          AND payload->>'teamId' IN (${seed.teamA}, ${seed.teamB})
     `)
     await seed.cleanup()
@@ -264,9 +275,11 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
     consentWrites,
     siteverify,
     crm,
+    deps,
     get,
     place,
     prisma,
+    provider,
     seed,
     send,
     world,

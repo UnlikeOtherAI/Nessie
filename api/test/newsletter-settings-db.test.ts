@@ -235,7 +235,7 @@ dbTest('a record’s standing is its last campaigns and why newsletters skip its
   assert.deepEqual((await standing('r1')).skipped.map((row) => row.kind), ['unsubscribed'])
   assert.deepEqual((await f.audience(next.id, true)).at(-1), {
     looked: 1, recipients: 1,
-    skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 },
+    skipped: { bounced: 0, declined: 0, duplicate: 0, noEmail: 0, notConfirmed: 0, unreadable: 0, unsubscribed: 0 },
     state: 'ready', total: 1,
   })
   const audit = await f.prisma.auditLog.findMany({ where: { action: 'comms.newsletter.suppression_removed', resourceId: bounce.id } })
