@@ -26,7 +26,10 @@ const Update = z.object({
 export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  const admin = (request: Parameters<typeof requireActorContext>[0], reply: Parameters<typeof requireActorContext>[1]) => {
+  const admin = (
+    request: Parameters<typeof requireActorContext>[0],
+    reply: Parameters<typeof requireActorContext>[1],
+  ) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return null
     if (!isAdminActor(actor)) {
