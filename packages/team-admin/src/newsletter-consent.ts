@@ -32,6 +32,7 @@ export const enqueueNewsletterConsentWrite = (
   const parsed = NewsletterConsentWriteJobSchema.parse({ ...job, email: job.email.trim().toLowerCase() })
   return enqueueQueueJob(db, {
     idempotencyKey: newsletterConsentWriteKey(parsed),
+    maxAttempts: 20,
     payload: parsed,
     topic: NEWSLETTER_CONSENT_WRITE_TOPIC,
   })

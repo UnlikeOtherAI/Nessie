@@ -39,6 +39,7 @@ export const enqueueNewsletterSignupConfirmation = (
   job: NewsletterSignupConfirmationJob,
 ): Promise<boolean> => enqueueQueueJob(db, {
   idempotencyKey: `newsletter-signup-confirm:${job.signupId}:${job.count}`,
+  maxAttempts: 20,
   payload: NewsletterSignupConfirmationJobSchema.parse(job),
   topic: NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
 })

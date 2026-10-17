@@ -261,6 +261,7 @@ services:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
+      NESSIE_ADMIN_PUBLIC_URL: https://app.nessie.works
       # Local-model reply frames reach the worker over one socket per API
       # replica, never through Postgres. `nessie-api` is the alias every
       # replica carries on the db network (never the bare `api`, see above).

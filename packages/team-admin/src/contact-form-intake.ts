@@ -119,6 +119,7 @@ export const recordContactFormSubmission = async (
     const job = { submissionId: row.id, teamId: form.teamId }
     await enqueueQueueJob(tx, {
       idempotencyKey: `contact-form-submitted:${row.id}`,
+      maxAttempts: 20,
       payload: ContactFormSubmittedJobSchema.parse(job),
       topic: CONTACT_FORM_SUBMITTED_TOPIC,
     })
