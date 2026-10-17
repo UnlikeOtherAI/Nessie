@@ -305,7 +305,8 @@ notification that follows, below.
 ## Public addresses
 
 A sent email names four kinds of address that work without a session
-(`NEWSLETTER_PUBLIC_PATHS`). Each carries a token that is the row's id and an
+(`NEWSLETTER_PUBLIC_PATHS`), and a signup form five more
+(`NEWSLETTER_SIGNUP_PUBLIC_PATHS`, [below](#signup-forms)). Each carries a token that is the row's id and an
 HMAC over it (`newsletter-tokens.ts`, keyed by the auth secret); tokens do not
 expire, because an unsubscribe link that stops working makes people press
 "spam".
@@ -316,6 +317,12 @@ expire, because an unsubscribe link that stops working makes people press
 | `GET /api/newsletter/c/:token/:index` | Counts a click, redirects to that place in the campaign's link table and nowhere else |
 | `GET` / `POST /api/newsletter/unsubscribe/:token` | What the page shows; unsubscribes (JSON `{ scope, reason }`, or a mail app's one-click form); `…/resubscribe` undoes it |
 | `GET /api/newsletter/assets/:token` | A picture's bytes, with an image type pinned |
+| `GET /api/newsletter/forms/:id/public` | A signup form as the world sees it: no CRM, `cache-control: no-store`, any site |
+| `GET /api/newsletter/forms/:id/challenge` | The proof-of-work challenge the script solves before it posts; any site, `no-store` |
+| `POST /api/newsletter/subscribe/post-json?f=` | A script's submit, JSON or form body; any site, with its preflight |
+| `GET /api/newsletter/subscribe/post-json?f=&c=` | The same submit as JSONP |
+| `POST /api/newsletter/subscribe/post?f=` | A plain form's submit, answered `303` to the hosted pages |
+| `GET /api/newsletter/subscribe/confirm/:token` | Confirms a signup, redirects to the team's page or the hosted one; `HEAD` confirms nothing |
 
 A token that does not verify is `404`, never a hint. The public page
 (`/newsletter/unsubscribe/:token`, outside the signed-in shell) is told only
@@ -354,7 +361,8 @@ for somebody on the team.
 
 Asking twice changes nothing but a reason given late, and widening from the
 list to everything moves the person from one of the campaign's counts to the
-other. A campaign whose list has since been deleted has no "this list" left,
+other. Leaving everything declines marketing in the CRM, and *Subscribe again*
+confirms it ([consent](newsletter-signup-forms.md#consent)); leaving one list changes neither. A campaign whose list has since been deleted has no "this list" left,
 so leaving it stops every newsletter. *Subscribe again* is the person's own
 undo: it lifts their stops for that list and for everything, and the
 campaign no longer counts them as lost; a stop they asked for on another
@@ -556,6 +564,12 @@ beside it (`BuilderLayout.tsx`).
   transport both hooks share (`useDesignerChat`,
   `useNewsletterDesignerChat`). Neither has a copy of its own.
 
+## Signup forms
+
+Signup forms, their confirmation email, the embed script, marketing consent
+and the layers that keep the forms clean follow
+[newsletter signup forms](newsletter-signup-forms.md).
+
 ## Who may do what
 
 The selected team is the boundary ([team model](team-model.md)): every read
@@ -678,6 +692,23 @@ element is there is in
   function, and once over real SMTP framing to a local socket; they drive the
   sweeps, which look at every campaign in the database, so they need a
   database of their own.
+- Signup forms and consent: `api/test/newsletter-signup-*-db.test.ts` and
+  `newsletter-consent-db.test.ts` (forms, the public routes, the layers that
+  keep forms clean, where a form is live, the signups page, consent) and the
+  team-admin `newsletter-signup-fields.test.ts`, in the same gate.
+- Signup forms' confirmation email and embed script: `packages/schemas`
+  `newsletter-signup-email.test.ts` (every language, escaping),
+  `worker/test/db/newsletter-signup-confirmation.test.ts` (sent once, a lost
+  acknowledgement, a resend's count, every retry and refusal, two workers, the
+  sweep), `newsletter-consent-write.test.ts` (DeepCRM through to `added`, an
+  unsubscribe, every refusal, the retry, HubSpot, a team without a CRM), and
+  the API's `newsletter-embed-*.test.ts` — the served (minified) script in
+  `jsdom` on a page with the snippet, solving real `altcha-lib` challenges that
+  `verifySolution` then accepts, Workers included, and the route's headers —
+  which also run alone, with no database, as
+  `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
+  `api/test/support/altcha-solution.ts` solves a challenge as the script does,
+  for route tests that post like it.
 - The agent tools: `packages/runtime` `builtin-newsletter-tools.test.ts` (the
   nine, their category, the designer's form, and no tool that sends) and
   `worker/test/db/newsletter-tools.test.ts` (a draft prepared as a person,

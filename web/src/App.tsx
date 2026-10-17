@@ -4,6 +4,7 @@ import { FinalCta, Footer, StatsBand, Stories } from './home/closing'
 import { Control } from './home/control'
 import { CookieBar, Header } from './home/header'
 import { Hero } from './home/hero'
+import { NewsletterSignup } from './home/newsletter-signup'
 import { PeopleBack } from './home/people-back'
 import { Pricing } from './home/pricing'
 import { Departments } from './home/sales'
@@ -35,6 +36,7 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
         <Wave bottom={light} top="var(--n-deep)" />
         <PeopleBack />
         <UnderTheHood />
+        <NewsletterSignup />
         <FinalCta />
       </main>
       <Wave bottom={light} top="var(--n-ink)" />

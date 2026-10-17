@@ -340,6 +340,11 @@ export const CommsContactsPage = () => {
                 href: `/comms/newsletter?new=1&list=${encodeURIComponent(openList.id)}`, id: 'newsletter-to-list',
                 kind: 'link' as const, label: tNewsletter('door.sendToList'), priority: 60,
               },
+              // A form is how a list fills itself: the door opens New signup form with this list chosen.
+              {
+                href: `/comms/newsletter?tab=forms&newForm=1&list=${encodeURIComponent(openList.id)}`,
+                id: 'signup-form-for-list', kind: 'link' as const, label: tNewsletter('door.signupForm'), priority: 55,
+              },
 
               { id: 'delete-list', label: t('lists.delete.action'), onSelect: () => setDeleting(true), priority: 10 },
             ] : []),

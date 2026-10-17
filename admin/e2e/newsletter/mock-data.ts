@@ -52,7 +52,7 @@ export const LISTS: CommsContactList[] = [
 /** Who each list leaves out when its audience is worked out today; the rest get the email. */
 export const LIST_SKIPPED: Record<string, NewsletterSkipped> = {
   [LIST.alumni]: { ...emptyNewsletterSkipped(), noEmail: 1, unsubscribed: 3 },
-  [LIST.newsletter]: { bounced: 6, duplicate: 1, noEmail: 3, unreadable: 1, unsubscribed: 17 },
+  [LIST.newsletter]: { bounced: 6, declined: 2, duplicate: 1, noEmail: 3, unreadable: 1, unsubscribed: 17 },
   [LIST.tradeFair]: emptyNewsletterSkipped(),
 }
 
@@ -69,6 +69,7 @@ export const SENDERS: NewsletterSender[] = [
 ]
 
 export const SETTINGS: NewsletterSettings = {
+  challenge: null,
   followUp: { byList: { [LIST.alumni]: AGENT.mia }, defaultAgentId: AGENT.scout },
   picturesFolder: {
     name: 'Newsletter pictures', pageId: DOCUMENTS.folder, path: 'Marketing', spaceId: DOCUMENTS.space,

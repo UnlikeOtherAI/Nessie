@@ -450,6 +450,8 @@ export const OUTSIDE_STACK_PATHS = [
   '/bootstrap',
   '/documents/:spaceId/:pageId',
   '/newsletter/unsubscribe/:token',
+  '/newsletter/subscribe/:formId',
+  '/newsletter/subscribe/:formId/:outcome',
   '/login',
   '/login/completing',
   '*',

@@ -21,7 +21,8 @@
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
     "businessesAll": "Všechny",
-    "lists": "Seznamy"
+    "lists": "Seznamy",
+    "signupForms": "Přihlašovací formuláře"
   },
   "accounts": {
     "title": "Kanály",
@@ -170,7 +171,11 @@
     "choosePerson": "Vyberte osobu",
     "webNoSite": "Zatím žádný web",
     "webWaiting": "Čeká na kód na vašem webu",
-    "webLive": "Živě"
+    "webLive": "Živě",
+    "websites": {
+      "title": "Weby",
+      "seen": "Přihlašovací formulář · naposledy {{when}}"
+    }
   },
   "sync": {
     "action": "Synchronizovat",

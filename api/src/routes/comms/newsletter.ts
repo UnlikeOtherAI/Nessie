@@ -27,6 +27,7 @@ import {
 } from './newsletter-context.js'
 import { registerCommsNewsletterSendingRoutes } from './newsletter-sending.js'
 import { registerCommsNewsletterSettingsRoutes } from './newsletter-settings.js'
+import { registerCommsNewsletterSignupRoutes } from './newsletter-signup.js'
 
 /**
  * Clients › Newsletter (docs/standards/newsletter.md). Every route answers
@@ -128,4 +129,5 @@ export const registerCommsNewsletterRoutes = (
 
   registerCommsNewsletterSendingRoutes(app, deps, context)
   registerCommsNewsletterSettingsRoutes(app, deps, context)
+  registerCommsNewsletterSignupRoutes(app, deps, context)
 }

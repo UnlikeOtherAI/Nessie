@@ -1,9 +1,11 @@
 import type { McpToolResult } from '@nessie/mcp-client'
-import type {
-  CommsCustomerKey as CustomerRecordKey,
-  CommsCustomerProviderPage as CustomerPage,
-  CommsCustomerSummary as CustomerSummary,
-  CommsLifecycleSummary as LifecycleSummary,
+import {
+  NEWSLETTER_CONSENT_DEEPCRM_ATTRIBUTES as CONSENT,
+  newsletterConsentFrom,
+  type CommsCustomerKey as CustomerRecordKey,
+  type CommsCustomerProviderPage as CustomerPage,
+  type CommsCustomerSummary as CustomerSummary,
+  type CommsLifecycleSummary as LifecycleSummary,
 } from '@nessie/schemas'
 
 import {
@@ -11,6 +13,7 @@ import {
   FIND_BY_IDENTITY_LIMIT,
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
+  type CustomerRecord,
 } from './comms-customer-provider.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './comms-crm-normalise.js'
 
@@ -225,7 +228,7 @@ export const createDeepCrmCustomerProvider = (input: {
         nextCursor: typeof payload.next_cursor === 'string' ? payload.next_cursor : null,
       }
     },
-    async get(recordId): Promise<CustomerSummary | null> {
+    async get(recordId): Promise<CustomerRecord | null> {
       const result = await input.call('crm_record_get', { id: recordId })
       // A record merged into one the caller cannot see answers MERGED with no
       // survivor to show: to this caller it is restricted. A visible survivor
@@ -233,7 +236,14 @@ export const createDeepCrmCustomerProvider = (input: {
       if (toolErrorCode(result) === 'MERGED') return null
       try {
         const payload = toolPayload(result)
-        return recordSummary(payload.record, key, fetchedAt(), attributes)
+        // Consent is three attributes of the record, which is what `crm_consent_get` reads too.
+        const data = object(object(payload.record)?.data)
+        return {
+          ...recordSummary(payload.record, key, fetchedAt(), attributes),
+          marketingConsent: newsletterConsentFrom({
+            at: data?.[CONSENT.at], source: data?.[CONSENT.source], state: data?.[CONSENT.state],
+          }),
+        }
       } catch (error) {
         if (error instanceof CustomerProviderError && error.code === 'UNAUTHORIZED') return null
         throw error
@@ -301,6 +311,17 @@ export const createDeepCrmCustomerProvider = (input: {
           ...(string(conflict?.attribute) ? { attribute: string(conflict?.attribute) } : {}),
         })),
       }
+    },
+    async setConsent({ at, email, reason, state }) {
+      // DeepCRM writes the attributes and, for `declined`, its own suppression in one transaction.
+      const result = await input.call('crm_consent_set', {
+        at, email, object_type: input.objectType, source: 'manual', state, ...(reason ? { reason } : {}),
+      })
+      const code = toolErrorCode(result)
+      if (code === 'POLICY_DENIED' || code === 'APPROVAL_REQUIRED') {
+        throw new CustomerProviderError('UNAUTHORIZED', 'DeepCRM does not let you change this person’s consent.')
+      }
+      toolPayload(result)
     },
     async lifecycleSummary(): Promise<LifecycleSummary> {
       const options = (await readStages()).stages

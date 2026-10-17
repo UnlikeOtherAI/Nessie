@@ -46,6 +46,7 @@ import {
   CompanyConnectionsPage,
   ComputersPage,
   ConnectedMailPage,
+  NewsletterSubscribePage,
   NewsletterUnsubscribePage,
   ConnectionsPage,
   HubSpotSyncPage,
@@ -197,6 +198,16 @@ export const router = createBrowserRouter([
     // signed-in person, so it stands outside the shell like a document window.
     path: '/newsletter/unsubscribe/:token',
     element: lazyElement(NewsletterUnsubscribePage, 'detail'),
+  },
+  {
+    // The hosted signup form a team shares as a link, and the pages its
+    // confirmation flow lands on: a visitor, not a signed-in person.
+    path: '/newsletter/subscribe/:formId',
+    element: lazyElement(NewsletterSubscribePage, 'detail'),
+  },
+  {
+    path: '/newsletter/subscribe/:formId/:outcome',
+    element: lazyElement(NewsletterSubscribePage, 'detail'),
   },
   {
     element: <AdminShellLayout />,

@@ -9,6 +9,7 @@ import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
+import { useWebsiteChannels } from '../components/features/comms/newsletter/signup/WebsiteChannels'
 import { isWebsiteChatProvider } from '../components/features/comms/provider-names'
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
@@ -26,11 +27,12 @@ export const CommsAccountsPage = () => {
   const layout = useNavigationLayout()
   const isAdmin = useIsOrganizationAdmin()
   const endpoints = useCommsEndpoints()
+  const websites = useWebsiteChannels()
   const [adding, setAdding] = useState(false)
   const showList = !id || layout === 'split'
   // With no channel there is nothing to select: the list column alone says
   // what a channel is and offers the one way to get one.
-  const none = endpoints.isSuccess && endpoints.data.endpoints.length === 0
+  const none = endpoints.isSuccess && endpoints.data.endpoints.length === 0 && websites.length === 0
   // A website chat is designed beside a live preview, which needs the whole
   // width; its page stands alone with Back to Channels.
   const selected = id ? endpoints.data?.endpoints.find((endpoint) => endpoint.id === id) : undefined
