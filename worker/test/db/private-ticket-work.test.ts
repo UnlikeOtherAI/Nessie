@@ -151,6 +151,8 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.ok(!labels.outputPreview.includes(otherBoard.id))
   assert.ok(!labels.outputPreview.includes('tickets='))
   await assert.rejects(runTicketLabelsReadTool(context, { boardId: otherBoard.id }))
+  // This member can read the public team project but does not own the private agent.
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
   context.consumedSources?.add({ scopeType: 'agent', scopeId: s.agentId })
   await assert.rejects(runTicketCommentAddTool(context, { ticketId: task.id, body: 'Private process text' }))
   assert.equal(await prisma.taskComment.count({ where: { taskId: task.id } }), 0)
