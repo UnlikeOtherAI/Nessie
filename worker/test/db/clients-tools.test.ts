@@ -209,6 +209,10 @@ databaseTest('bound Clients handler labels use the live exact-team roster and fa
       await fixture.prisma.teamMember.count({ where: { teamId: fixture.teamId } }),
       await fixture.prisma.projectMember.count({ where: { project: { teamId: fixture.teamId } } }),
     ], [0, 0, 0], 'a bound fixture starts without copied membership projections')
+    const copiedProfile = await fixture.prisma.user.findUniqueOrThrow({
+      where: { id: fixture.memberId }, select: { email: true, displayName: true, avatarUrl: true },
+    })
+    assert.deepEqual(copiedProfile, { email: null, displayName: null, avatarUrl: null })
     const conversationId = await openConversation(fixture)
     await fixture.prisma.commsConversation.update({
       where: { id: conversationId }, data: { assignedUserId: fixture.memberId },
@@ -230,6 +234,7 @@ databaseTest('bound Clients handler labels use the live exact-team roster and fa
     assert.ok(rosterUrls.every((url) => url.includes(
       `/org/organisations/${encodeURIComponent(bound.externalOrgId)}/teams/${encodeURIComponent(bound.externalTeamId)}/members`,
     )), 'every lookup targets the bound channel team, not local/session team metadata')
+    const requestsAfterLiveRoster = rosterUrls.length
 
     await fixture.prisma.productAccountLink.update({
       where: { organizationId_userId_productSlug: {
@@ -241,7 +246,8 @@ databaseTest('bound Clients handler labels use the live exact-team roster and fa
     storedContext.uoaRosterDeps = rosterContext.uoaRosterDeps
     const revoked = await read(fixture, conversationId, storedContext)
     assert.match(revoked.output, /Handled by: a person, a person — do not reply\./)
-    assert.equal(rosterUrls.length, 2, 'the revoked stored link is denied before another provider read')
+    assert.equal(rosterUrls.length, requestsAfterLiveRoster,
+      'the revoked stored link is denied before another provider read')
 
     const outageContext = fixture.toolContext({ conversationId })
     outageContext.uoaRosterDeps = {
