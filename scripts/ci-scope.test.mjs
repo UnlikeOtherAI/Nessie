@@ -1,7 +1,8 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 
-import { isImageInput, isWindowsNative, scopesForFiles, verifiedBase } from './ci-scope.mjs';
+import { isImageInput, isWindowsNative, nativeLockfileChanged,
+  scopesForFiles, verifiedBase } from './ci-scope.mjs';
 
 test('Windows-native scope includes every shipped Windows source tree', () => {
   for (const file of [
@@ -114,6 +115,24 @@ test('native build recipes and dependencies keep their component gates', () => {
   const docs = scopesForFiles(['desktop/README.md', 'executor/README.md']);
   assert.equal(docs.desktop, false);
   assert.equal(docs.windows_native, false);
+});
+
+test('a server-only lockfile version addition does not build native installers', () => {
+  const before = `lockfileVersion: '9.0'\n\nimporters:\n\n  desktop:\n    dependencies:\n      tauri: 2.0.0\n\n  packages/runtime:\n    dependencies:\n      cron-parser: 5.5.0\n\npackages:\n\n  cron-parser@5.5.0:\n    resolution: old\n\nsnapshots:\n\n  cron-parser@5.5.0:\n    dependencies:\n      luxon: 3.7.2\n`;
+  const after = before.replace('cron-parser: 5.5.0', 'cron-parser: 5.10.2')
+    .replace('  cron-parser@5.5.0:\n    resolution: old',
+      '  cron-parser@5.10.2:\n    resolution: new\n\n  cron-parser@5.5.0:\n    resolution: old')
+    .replace('  cron-parser@5.5.0:\n    dependencies:',
+      '  cron-parser@5.10.2:\n    dependencies:\n      luxon: 3.7.2\n\n  cron-parser@5.5.0:\n    dependencies:');
+  assert.equal(nativeLockfileChanged(before, after), false);
+  const scope = scopesForFiles(['pnpm-lock.yaml', 'worker/package.json'], false, false);
+  assert.equal(scope.desktop, false);
+  assert.equal(scope.windows_native, false);
+  assert.equal(scope.image_app, true);
+  assert.equal(nativeLockfileChanged(before, after.replace('tauri: 2.0.0', 'tauri: 2.1.0')), true);
+  assert.equal(nativeLockfileChanged(before, after.replace('resolution: old', 'resolution: changed')), true);
+  assert.equal(nativeLockfileChanged(before, after.replace('lockfileVersion: \'9.0\'', 'lockfileVersion: \'10.0\'')), true);
+  assert.equal(nativeLockfileChanged(before, after.replace('  cron-parser@5.5.0:\n    resolution: old\n', '')), true);
 });
 
 test('component build inputs select their own image instead of every component', () => {
