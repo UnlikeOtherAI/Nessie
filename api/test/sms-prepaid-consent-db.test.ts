@@ -4,6 +4,7 @@ import test from 'node:test'
 import { withSmsNumber } from '../../packages/team-admin/test/sms-domain-support.js'
 import { allocateSmsNumber } from '@nessie/team-admin'
 import { setSmsPrepaidConsent } from '../src/services/comms/sms-prepaid-consent.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membership_revoked'] as const) {
   test(`prepaid consent ${scenario} preserves the selected allocation and authority fence`, async () => withSmsNumber(async (f) => {
@@ -11,13 +12,16 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
       email: `${randomUUID()}@example.test`, displayName: 'Local fixture owner' } })
     const team = f.teams[0]!
     await f.prisma.organizationMember.create({ data: { organizationId: f.organizationId, userId: user.id, role: 'owner' } })
+    await seedLocalOrganizationPrincipals(f.prisma, f.organizationId, [user.id])
     await f.prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
     const agent = await f.prisma.agent.create({ data: { organizationId: f.organizationId, teamId: team.id,
       ownerUserId: user.id, name: 'Fixture assistant', visibility: 'team', agentKind: 'shared' } })
     try {
       await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
         teamId: team.id, name: 'Support', description: '' })
-      const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+      const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+        where: { numberId: f.number.id, endedAt: null },
+      })
       const delegate = await f.prisma.commsEndpointAgentAccess.create({ data: { organizationId: f.organizationId,
         endpointId: allocation.endpointId, agentId: agent.id, grantedByUserId: user.id } })
       const number = await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })
