@@ -33,21 +33,32 @@ test('SSO status uses exact live UOA scope and returns product decisions only', 
   }
 })
 
-test('management continuation pins UOA origin, path, one-use fragment and expiry', async () => {
-  const token = 'a'.repeat(43)
-  const valid = { ok: true, management_url: `https://auth.example/auth/organisation-access#continuation=${token}`,
-    expires_at: new Date(Date.now() + 60_000).toISOString() }
+test('management reauthentication pins exact UOA origin, client, organisation and bounded OAuth hints', async () => {
+  const url = new URL('/auth', settings.authBaseUrl)
+  url.search = new URLSearchParams({ config_url: settings.configUrl, flow: 'organisation_management',
+    management_org_id: 'org-a', code_challenge: 'a'.repeat(43), code_challenge_method: 'S256',
+    state: 'b'.repeat(43) }).toString()
+  const valid = { ok: true, management_url: url.toString(), expires_at: null }
   const result = await createOrganizationSsoManagementContinuation('org-a', identity, depsFor(valid))
   assert.equal(result.managementUrl, valid.management_url)
-  for (const management_url of [
-    `https://evil.example/auth/organisation-access#continuation=${token}`,
-    `https://auth.example/auth/other#continuation=${token}`,
-    `https://auth.example/auth/organisation-access?redirect=https://evil.example#continuation=${token}`,
-    `https://auth.example/auth/organisation-access#continuation=${token}&other=1`,
-  ]) await assert.rejects(createOrganizationSsoManagementContinuation('org-a', identity,
-    depsFor({ ...valid, management_url })), UoaOrgRequestUnavailableError)
-  await assert.rejects(createOrganizationSsoManagementContinuation('org-a', identity,
-    depsFor({ ...valid, expires_at: new Date(0).toISOString() })), UoaOrgRequestUnavailableError)
+  assert.equal(result.expiresAt, null)
+  const mutations = [
+    (u: URL) => { u.hostname = 'evil.example' },
+    (u: URL) => { u.pathname = '/auth/organisation-access' },
+    (u: URL) => { u.hash = 'continuation=' + 'a'.repeat(43) },
+    (u: URL) => { u.searchParams.set('config_url', 'https://evil.example/config') },
+    (u: URL) => { u.searchParams.set('management_org_id', 'other-org') },
+    (u: URL) => { u.searchParams.set('redirect_uri', 'https://evil.example') },
+    (u: URL) => { u.searchParams.append('state', 'b'.repeat(43)) },
+    (u: URL) => { u.searchParams.set('code_challenge_method', 'plain') },
+    (u: URL) => { u.searchParams.set('state', 'short') },
+  ]
+  for (const mutate of mutations) {
+    const changed = new URL(url)
+    mutate(changed)
+    await assert.rejects(createOrganizationSsoManagementContinuation('org-a', identity,
+      depsFor({ ...valid, management_url: changed.toString() })), UoaOrgRequestUnavailableError)
+  }
 })
 
 test('an upstream outage never returns a saved status or a management URL', async () => {
