@@ -419,7 +419,7 @@ export const NewsletterSignupConfirmationJobSchema = z.object({
 export type NewsletterSignupConfirmationJob = z.infer<typeof NewsletterSignupConfirmationJobSchema>
 
 /** One member's selected-team alerts for newly confirmed and added subscribers. */
-export const NewsletterSubscriberAlertPreferenceSchema = z.object({
+export const NewsletterSubscriberAlertPreferenceUpdateSchema = z.object({
   agentId: z.string().uuid().nullable(),
   channel: z.enum(['off', 'notification', 'email']),
   cadence: z.enum(['immediate', 'daily', 'weekly']),
@@ -427,8 +427,11 @@ export const NewsletterSubscriberAlertPreferenceSchema = z.object({
     try { new Intl.DateTimeFormat('en', { timeZone: value }); return true } catch { return false }
   }, 'Use an IANA time zone'),
 }).strict()
+export type NewsletterSubscriberAlertPreferenceUpdate = z.infer<typeof NewsletterSubscriberAlertPreferenceUpdateSchema>
+export const NewsletterSubscriberAlertPreferenceSchema = NewsletterSubscriberAlertPreferenceUpdateSchema.extend({
+  agentUnavailable: z.boolean(),
+}).strict()
 export type NewsletterSubscriberAlertPreference = z.infer<typeof NewsletterSubscriberAlertPreferenceSchema>
-export const NewsletterSubscriberAlertPreferenceUpdateSchema = NewsletterSubscriberAlertPreferenceSchema
 
 export const NewsletterSubscriberAlertAgentsResponseSchema = z.object({
   agents: z.array(z.object({
