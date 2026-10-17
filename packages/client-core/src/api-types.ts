@@ -22,6 +22,7 @@ export type {
   MessageAuthor,
   MessageReactionRecord,
   PersonalAssistantPresenceParticipant,
+  ProjectMemberRecord,
   ProjectRecord,
   TeamDirectoryRecord as TeamRecord,
   UnreadDirectMessagePreview,
@@ -46,13 +47,6 @@ export type AuthProviderDescriptor = {
 export type BootstrapModeResponse = {
   bootstrapMode: true
   bootstrapUrl: '/bootstrap'
-}
-
-export type ProjectMemberRecord = {
-  displayName: string | null
-  email: string | null
-  role: string
-  userId: string
 }
 
 export type UserRecord = {
