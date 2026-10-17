@@ -133,9 +133,8 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
     })
 
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), signedUp, { attempt: 1 })
-    const createData = {
-      company: 'Acme Coffee', emails: signup.email, name: { full: 'Jana Nováková' }, topic: 'beans',
-    }
+    // DeepCRM fills its scalar or multi email attribute from the attested address.
+    const createData = { company: 'Acme Coffee', name: { full: 'Jana Nováková' }, topic: 'beans' }
     assert.deepEqual(crm.calls, [{
       args: {
         at: '2026-10-16T10:00:00.000Z',
