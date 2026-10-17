@@ -86,6 +86,12 @@ canonical gap/presentation owners. Do not add another cache, provider, polling
 loop or navigation state. A success for one query cannot release another's
 fence; a refusal cannot revive a body. Retain legitimate global projections
 and the conservative mixed-adoption pull-refresh behavior.
+Also test the changed owning Threads activity page: its rich projection now
+embeds root/recent-reply bodies instead of obtaining them through the individual
+detail hooks. A pass for history/root/replies does not prove these cards. Hold
+or refuse the activity page after a missed disclosure and covered reveal; if
+confirmed, reuse the same query-owned receipt through a cohesive subscription
+refactor rather than adding another body cache or permission state.
 Run the existing normal unit and separate local rendered gates and the affected
 headless desktop/phone flows. Report exact source/evaluator pins and root-ready
 screenshots. No source inspection or thread-gap pass substitutes for this run.
@@ -94,7 +100,8 @@ screenshots. No source inspection or thread-gap pass substitutes for this run.
 Eval: a global-only gap triggers the required entitled reconciliation. Covered
 history does not display a withheld body on reveal while proof is pending or
 refused. Independent query receipts, surviving drafts/scroll and unrelated
-thread state remain correct. Root inspects both rendered widths.
+thread state remain correct. The owning rich activity cards receive their own
+held/refused control. Root inspects both surfaces at both rendered widths.
 
 ## Final evaluation coverage
 
