@@ -78,6 +78,23 @@ keeps those release gates explicit. Local focused tests and an actual connected
 UOA deployment must verify receiver, pull recovery and use-time admission before
 the product advertises readiness.
 
+## Agent credentials
+
+Issuance and every MCP agent call use one captured-proof admission owner. For a
+UOA-bound organisation, the stable person reference and exact selected team
+must match the immutable custody record; current UOA authority supplies roles.
+A local membership projection cannot authorize a bound agent. Missing, corrupt,
+expired or revoked proof refuses access, including tools that only read data.
+An upstream outage returns a retryable failure rather than local access.
+
+The ninety-day token lifetime is a maximum. A UOA-derived credential expires no
+later than its original assurance, and both the pairing prompt and token
+response report the actual date. A separate long-lived delegation needs an
+explicit UOA authorization design; a local refresh cannot extend the proof.
+Device-grant redemption and credential creation commit together. A transient
+UOA failure rolls back redemption, so the same approved request can recover
+without deleting or recreating it.
+
 ## Organisation settings and start intents
 
 Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`

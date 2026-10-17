@@ -3,7 +3,7 @@ import type { UoaRequestAuthorization } from './uoa-request-authorization.js'
 
 /** A live organisation role never grants a sibling team's product data. */
 export const admitsUoaSelectedTeam = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'team'>,
   input: { organizationId: string; externalOrganizationId: string; teamId?: string | null },
   authorization: UoaRequestAuthorization,
 ): Promise<boolean> => {
