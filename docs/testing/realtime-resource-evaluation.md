@@ -28,9 +28,11 @@ holds an INSERT while the sibling commits and reports failure; cleanup must wait
 and leave both owned users/their org absent. The second wraps real app close to
 report failure too, then independently checks zero remaining owned rows and the
 preserved original cause. No admission or resource verdict is replaced. Keep
-this file in the dedicated evaluator task after its focused typecheck, rather
+this file in the dedicated evaluator coordinator after its focused typecheck, rather
 than ordinary API discovery: the fixture deliberately refuses any database
-except DB07. These controls are not claimed run before their actual receipt.
+except DB07. It starts one fresh Node test process before any of the ten measured
+children and retains its separate exit receipt. The existing registered task
+command is unchanged. These controls are not claimed run before their actual receipt.
 
 ## Normal task
 
@@ -50,8 +52,8 @@ already-migrated DB07. No reset/migration. The coordinator starts one fresh chil
 per cell, sequentially, retaining nonzero exits. Children receive the private
 environment, not a URL argument. Every child verifies the exact database name
 and external evidence directory. No heap dump, inspector/private-closure access,
-credential or query parameter is written. The next launch must include the
-prepared fixture-lifetime controls after focused TSC and before child execution.
+credential or query parameter is written. The coordinator first runs the
+fixture-lifetime controls after focused TSC and before measured child execution.
 
 ## Ten isolated cells
 
