@@ -136,7 +136,7 @@ const loadBinding = async (
       teamId: team.id,
       userId: input.userId,
       uoaIdentity: input.identity,
-    })
+    }, rosterDeps)
   const person = livePeople.find((entry) => entry.userId === input.userId)
   if (!person) {
     throw new UoaLocalSessionBindingError(
