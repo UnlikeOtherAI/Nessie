@@ -101,23 +101,6 @@ dbTest('a bound claim consumes current team authority after acquiring its pairin
     const prepare = async () => prepareExecutorAuthorizationReadForSubject(prisma, {
       organizationId, userId, uoaIdentity: identity,
     }, false, liveDeps)
-    await assert.rejects(prepareExecutorAuthorizationReadForSubject(prisma, {
-      organizationId, userId, uoaIdentity: identity,
-    }, false, { ...liveDeps, fetchImpl: async () => new Response('unavailable', { status: 503 }) as never }),
-    (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
-    assert.equal(await prisma.executor.count({ where: { organizationId } }), 0,
-      'a directory outage is refused before claim mutation')
-    const authorityFor = async (): Promise<PairingClaimAuthority> => {
-      const authorizationRead = await prepare()
-      assert.ok(authorizationRead)
-      return {
-        organizationId, selectedTeamId, userId, uoaIdentity: identity, authorizationRead,
-        projectIds: [], options: {
-          organization: { id: organizationId, name: 'Current organisation' },
-          teams: [{ id: externalTeamId, name: 'Current team', projectIds: [] }], scopes: ['private'],
-        },
-      }
-    }
     const start = async () => {
       const candidate = machine()
       pairingIds.push(candidate.input.requestId)
@@ -129,6 +112,29 @@ dbTest('a bound claim consumes current team authority after acquiring its pairin
         scope: { kind: 'private', organizationId }, teamId,
       })
 
+    const unavailablePairing = await start()
+    const eventCountBeforeUnavailable = events.length
+    await assert.rejects(prepareExecutorAuthorizationReadForSubject(prisma, {
+      organizationId, userId, uoaIdentity: identity,
+    }, false, { ...liveDeps, fetchImpl: async () => new Response('unavailable', { status: 503 }) as never }),
+    (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
+    assert.equal(await prisma.executor.count({ where: { organizationId } }), 0,
+      'a directory outage is refused before claim mutation')
+    assert.equal(events.length, eventCountBeforeUnavailable)
+    assert.equal((await prisma.executorPairingCode.findUniqueOrThrow({
+      where: { id: unavailablePairing.started.pairingId },
+    })).claimedAt, null)
+    const authorityFor = async (): Promise<PairingClaimAuthority> => {
+      const authorizationRead = await prepare()
+      assert.ok(authorizationRead)
+      return {
+        organizationId, selectedTeamId, userId, uoaIdentity: identity, authorizationRead,
+        projectIds: [], options: {
+          organization: { id: organizationId, name: 'Current organisation' },
+          teams: [{ id: externalTeamId, name: 'Current team', projectIds: [] }], scopes: ['private'],
+        },
+      }
+    }
     const current = await start()
     const confirmed = await claimExecutorCodePairing(
       prisma, secret, claimInput(current.started), await authorityFor(), audit,
