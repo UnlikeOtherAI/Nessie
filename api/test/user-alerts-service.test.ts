@@ -198,4 +198,3 @@ test('markUserAlertsRead all:true marks every unread alert of the caller only', 
   // The foreign-org row stays unread.
   assert.equal(rows.find((row) => row['id'] === ALERT_FOREIGN)?.['readAt'], null)
 })
-

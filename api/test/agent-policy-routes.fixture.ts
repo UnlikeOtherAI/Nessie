@@ -215,7 +215,22 @@ export const makeApp = (
             }
           : null,
     },
-    teamMember: { findMany: async () => [] },
+    teamMember: {
+      findMany: async ({ where }: { where: { teamId: string } }) =>
+        where.teamId === teamId
+          ? [userId, otherUserId].map((id) => ({
+              role: 'member',
+              user: {
+                avatarAttachmentId: null,
+                avatarUrl: null,
+                displayName: id === userId ? 'Current member' : 'Another member',
+                email: `${id}@example.test`,
+                id,
+                organizationMembers: [{ role }],
+              },
+            }))
+          : [],
+    },
     // Agent creation now stamps the acting user as the agent's steward, which
     // first checks they are an active member of the agent's organization.
     organizationMember: {
