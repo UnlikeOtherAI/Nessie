@@ -42,8 +42,8 @@ const refusal = async (promise: Promise<unknown>): Promise<string> => {
 }
 
 dbTest('agent_read returns configuration and stamps the agent scope', async () => {
-  await withDb(async (prisma) => {
-    const context = buildContext(prisma, otherMemberUserId)
+  await withDb(async (prisma, realtimeTransport) => {
+    const context = buildContext(prisma, realtimeTransport, otherMemberUserId)
     const result = await runAgentReadTool(context, { agentId: personOwnedAgentId })
     assert.match(result.outputPreview, /Original instructions\./)
     assert.match(result.outputPreview, /owner: Designer tools 0 \(active\)/)
@@ -55,8 +55,8 @@ dbTest('agent_read returns configuration and stamps the agent scope', async () =
 })
 
 dbTest('agent_read on a blueprint agent answers config-only', async () => {
-  await withDb(async (prisma) => {
-    const result = await runAgentReadTool(buildContext(prisma, otherMemberUserId), {
+  await withDb(async (prisma, realtimeTransport) => {
+    const result = await runAgentReadTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
       agentId: designerAgentId,
     })
     assert.match(result.outputPreview, /Blueprint instructions\./)
@@ -67,7 +67,7 @@ dbTest('agent_read on a blueprint agent answers config-only', async () => {
 })
 
 dbTest('agent_read cannot reach an agent the person could not list', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     const hidden = await prisma.agent.create({
       data: {
         name: `Private ${suite}`,
@@ -79,7 +79,7 @@ dbTest('agent_read cannot reach an agent the person could not list', async () =>
     })
     assert.match(
       await refusal(
-        runAgentReadTool(buildContext(prisma, otherMemberUserId), { agentId: hidden.id }),
+        runAgentReadTool(buildContext(prisma, realtimeTransport, otherMemberUserId), { agentId: hidden.id }),
       ),
       /not found/i,
     )
@@ -87,8 +87,8 @@ dbTest('agent_read cannot reach an agent the person could not list', async () =>
 })
 
 dbTest('agent_update rewrites only the fields it was given', async () => {
-  await withDb(async (prisma) => {
-    const result = await runAgentUpdateTool(buildContext(prisma, stewardUserId), {
+  await withDb(async (prisma, realtimeTransport) => {
+    const result = await runAgentUpdateTool(buildContext(prisma, realtimeTransport, stewardUserId), {
       agentId: personOwnedAgentId,
       systemPrompt: 'Rewritten instructions.',
     })
@@ -107,11 +107,11 @@ dbTest('agent_update rewrites only the fields it was given', async () => {
 })
 
 dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     // Not this person's agent, and they are not an organisation owner.
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
+        runAgentUpdateTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
           agentId: personOwnedAgentId,
           name: 'Hijacked',
         }),
@@ -121,13 +121,13 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
 
     // A team-owned agent IS editable by an entitled member — the deliberate
     // widening — but claiming it is not.
-    await runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
+    await runAgentUpdateTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
       agentId: teamOwnedAgentId,
       role: 'analyst',
     })
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
+        runAgentUpdateTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
           agentId: teamOwnedAgentId,
           ownerUserId: otherMemberUserId,
         }),
@@ -138,7 +138,7 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
     // `todosEnabled` keeps its narrower organisation-owner gate.
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, otherMemberUserId), {
+        runAgentUpdateTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
           agentId: teamOwnedAgentId,
           todosEnabled: true,
         }),
@@ -149,7 +149,7 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
     // Explicit-grant keys are server-owned for every editor, owners included.
     assert.match(
       await refusal(
-        runAgentUpdateTool(buildContext(prisma, orgOwnerUserId), {
+        runAgentUpdateTool(buildContext(prisma, realtimeTransport, orgOwnerUserId), {
           agentId: teamOwnedAgentId,
           toolPolicy: { deep_water_run_update: true },
         }),
@@ -159,7 +159,7 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
 
     // A blueprint-managed agent is refused in words, not as a crash.
     const systemRefusal = await refusal(
-      runAgentUpdateTool(buildContext(prisma, orgOwnerUserId), {
+      runAgentUpdateTool(buildContext(prisma, realtimeTransport, orgOwnerUserId), {
         agentId: designerAgentId,
         name: 'Rebranded',
       }),
@@ -170,8 +170,8 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
 })
 
 dbTest('agent_update from another team refuses an organisation owner without changing the agent', async () => {
-  await withDb(async (prisma) => {
-    assert.equal(await refusal(runAgentUpdateTool(buildContext(prisma, orgOwnerUserId, otherTeamId), {
+  await withDb(async (prisma, realtimeTransport) => {
+    assert.equal(await refusal(runAgentUpdateTool(buildContext(prisma, realtimeTransport, orgOwnerUserId, otherTeamId), {
       agentId: teamOwnedAgentId,
       role: 'Cross-team edit',
     })), 'Agent not found, or you cannot reach it.')
@@ -181,24 +181,24 @@ dbTest('agent_update from another team refuses an organisation owner without cha
 })
 
 dbTest('agent_avatar_update follows the same edit authority', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     assert.match(
       await refusal(
-        runAgentAvatarUpdateTool(buildContext(prisma, otherMemberUserId), {
+        runAgentAvatarUpdateTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
           agentId: personOwnedAgentId,
           avatarAttachmentId: null,
         }),
       ),
       /owned by another person/,
     )
-    const cleared = await runAgentAvatarUpdateTool(buildContext(prisma, stewardUserId), {
+    const cleared = await runAgentAvatarUpdateTool(buildContext(prisma, realtimeTransport, stewardUserId), {
       agentId: personOwnedAgentId,
       avatarAttachmentId: null,
     })
     assert.match(cleared.outputPreview, /Cleared the portrait/)
     assert.match(
       await refusal(
-        runAgentAvatarUpdateTool(buildContext(prisma, orgOwnerUserId), {
+        runAgentAvatarUpdateTool(buildContext(prisma, realtimeTransport, orgOwnerUserId), {
           agentId: designerAgentId,
           avatarAttachmentId: null,
         }),
@@ -215,12 +215,12 @@ dbTest('agent_avatar_update follows the same edit authority', async () => {
  * they stand in and no other — and answers as it does for an unknown id.
  */
 dbTest('agent_avatar_update from another team finds no agent, for an organisation owner too', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     const before = await prisma.agent.findUniqueOrThrow({
       where: { id: personOwnedAgentId },
       select: { avatarBackgroundColor: true },
     })
-    const inOtherTeam = buildContext(prisma, orgOwnerUserId, otherTeamId)
+    const inOtherTeam = buildContext(prisma, realtimeTransport, orgOwnerUserId, otherTeamId)
     for (const agentId of [personOwnedAgentId, teamOwnedAgentId]) {
       assert.match(
         await refusal(runAgentAvatarUpdateTool(inOtherTeam, {
@@ -246,7 +246,7 @@ dbTest('agent_avatar_update from another team finds no agent, for an organisatio
     assert.equal(after.avatarBackgroundColor, before.avatarBackgroundColor, 'the portrait is untouched')
 
     // Standing in the agent's own team, the same owner sets it as before.
-    const set = await runAgentAvatarUpdateTool(buildContext(prisma, orgOwnerUserId), {
+    const set = await runAgentAvatarUpdateTool(buildContext(prisma, realtimeTransport, orgOwnerUserId), {
       agentId: personOwnedAgentId,
       avatarAttachmentId: null,
       avatarBackgroundColor: '#F8D7DA',
@@ -261,22 +261,22 @@ dbTest('agent_avatar_update from another team finds no agent, for an organisatio
 })
 
 dbTest('agent_tool_catalog distinguishes direct toggles from protected and unavailable tools', async () => {
-  await withDb(async (prisma) => {
-    const result = await runAgentToolCatalogTool(buildContext(prisma, otherMemberUserId), {})
+  await withDb(async (prisma, realtimeTransport) => {
+    const result = await runAgentToolCatalogTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {})
     assert.match(result.outputPreview, /key=web_search/)
     assert.match(result.outputPreview, /dedicated protected-access control/)
     assert.match(result.outputPreview, /reserved for Nessie’s built-in specialists/)
     assert.match(result.outputPreview, /delegated assistant operation/)
     assert.match(result.outputPreview, /Special access and unavailable tools/)
     const held = await runAgentToolCatalogTool({
-      ...buildContext(prisma, otherMemberUserId),
+      ...buildContext(prisma, realtimeTransport, otherMemberUserId),
       resolvedBuiltinToolIds: new Set(['executor_agent_grant_prepare']),
     }, { query: 'executor_agent_grant_prepare' })
     assert.match(held.outputPreview, /you can call this operation here/)
     assert.doesNotMatch(held.outputPreview, /only a person’s own Personal Assistant/)
     // A narrowing query filters an already-authorized list.
     const narrowed = await runAgentToolCatalogTool(
-      buildContext(prisma, otherMemberUserId),
+      buildContext(prisma, realtimeTransport, otherMemberUserId),
       { query: 'web_search' },
     )
     assert.match(narrowed.outputPreview, /key=web_search/)
@@ -285,7 +285,7 @@ dbTest('agent_tool_catalog distinguishes direct toggles from protected and unava
 })
 
 dbTest('a deactivated member gets nothing, read tools included', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     await prisma.organizationMember.update({
       data: { deactivatedAt: new Date() },
       where: {
@@ -294,7 +294,7 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
     })
     assert.equal(
       await refusal(
-        runAgentReadTool(buildContext(prisma, otherMemberUserId), {
+        runAgentReadTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {
           agentId: teamOwnedAgentId,
         }),
       ),
@@ -302,7 +302,7 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
     )
     assert.equal(
       await refusal(
-        runAgentToolCatalogTool(buildContext(prisma, otherMemberUserId), {}),
+        runAgentToolCatalogTool(buildContext(prisma, realtimeTransport, otherMemberUserId), {}),
       ),
       'Your current organisation or team access does not allow this action.',
     )
@@ -310,13 +310,13 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
 })
 
 dbTest('agent_avatar_generate asks the edit question before it spends anything', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     // Drawing a portrait is a billed Ledger call, so the authority check has to
     // come first — the same order `POST /api/agents/:id/avatar/generate` uses.
     // Each of these refusals happens with a model client present, so what stops
     // them is authority and not a missing dependency.
     const withModel = (userId: string) => {
-      const context = buildContext(prisma, userId)
+      const context = buildContext(prisma, realtimeTransport, userId)
       return Object.assign(context, {
         modelClient: {
           chat: async () => {
@@ -361,11 +361,11 @@ dbTest('agent_avatar_generate asks the edit question before it spends anything',
 })
 
 dbTest('agent_avatar_generate says a deployment cannot draw rather than failing quietly', async () => {
-  await withDb(async (prisma) => {
+  await withDb(async (prisma, realtimeTransport) => {
     // The steward may edit this agent, so the only thing left to refuse on is
     // the missing image capability — and the person hears why.
     const message = await refusal(
-      runAgentAvatarGenerateTool(buildContext(prisma, stewardUserId), {
+      runAgentAvatarGenerateTool(buildContext(prisma, realtimeTransport, stewardUserId), {
         agentId: personOwnedAgentId,
       }),
     )

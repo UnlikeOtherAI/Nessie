@@ -1,4 +1,7 @@
 import { PrismaClient } from '@prisma/client'
+import { Pool } from 'pg'
+import { PgRealtimeTransport } from '@nessie/runtime'
+import { OrganizationIdSchema, ProjectIdSchema, TeamIdSchema } from '@nessie/schemas'
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
@@ -125,44 +128,55 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
 }
 
-export const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
+export const withDb = async (
+  run: (prisma: PrismaClient, realtimeTransport: PgRealtimeTransport) => Promise<void>,
+) => {
+  const connectionString = process.env.DATABASE_URL
+  if (!connectionString) throw new Error('The agent configuration fixture requires DATABASE_URL')
+  const pool = new Pool({ connectionString })
+  const realtimeTransport = new PgRealtimeTransport(pool, connectionString)
   const prisma = new PrismaClient()
   try {
     await cleanup(prisma)
     await seed(prisma)
-    await run(prisma)
+    await run(prisma, realtimeTransport)
   } finally {
-    try { await cleanup(prisma) } finally { await prisma.$disconnect() }
+    try { await cleanup(prisma) } finally {
+      await realtimeTransport.close()
+      await pool.end()
+      await prisma.$disconnect()
+    }
   }
 }
 
 export const buildContext = (
   prisma: PrismaClient,
+  realtimeTransport: PgRealtimeTransport,
   userId: string,
   // The team the run acts in; its room is loaded without one, so this is it.
   selectedTeamId = teamId,
 ): BuiltinToolRuntimeContext =>
   ({
     actorContext: {
-      actionContext: { requestId: `request-${suite}`, teamId: selectedTeamId },
+      actionContext: { requestId: `request-${suite}`, teamId: TeamIdSchema.parse(selectedTeamId) },
       actor: { actorId: userId, actorType: 'user', roles: ['member'] },
       tenant: {
-        organizationId: orgId,
-        projectId: selectedTeamId === teamId ? projectId : otherProjectId,
-        teamId: selectedTeamId,
+        organizationId: OrganizationIdSchema.parse(orgId),
+        projectId: ProjectIdSchema.parse(selectedTeamId === teamId ? projectId : otherProjectId),
+        teamId: TeamIdSchema.parse(selectedTeamId),
       },
     },
     agentId: designerAgentId,
     agentKind: 'shared',
     channel: {
       id: designerChannelId,
-      organizationId: orgId,
+      organizationId: OrganizationIdSchema.parse(orgId),
       systemChannelType: 'system_agent',
     },
     consumedSources: createConsumedSourceSink(),
     ledgerIdentity: null,
     prisma,
-    realtimeTransport: {},
+    realtimeTransport,
     run: { id: `run-${suite}`, interactive: true, messageId: `message-${suite}`, threadId },
     toolCallId: `call-${suite}`,
-  }) as unknown as BuiltinToolRuntimeContext
+  })

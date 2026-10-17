@@ -553,3 +553,14 @@ synthetic encryption ring exported. It retains normal dependency builds and the
 local-inference-host bridge prerequisite, runs the ordinary unit discovery, and
 does not run the separate worker DB leg. Database tests colocated in that unit
 discovery still execute; a missing database is not accepted as coverage.
+
+### Typed browser and agent tool fixtures
+
+`api/test/browser-bound-authority.test.ts` admits branded tenant IDs and resolves
+a dedicated fixture encryption ring through the startup resolver.
+`worker/test/agent-config-tools-fixture.ts` constructs the complete tool context
+and owns a real realtime transport and pool for the duration of each case.
+The browser finance gate and worker unit gate execute these fixtures. Their
+source package tsconfigs exclude `test/`; a focused compiler probe must include
+the fixture roots and the package’s actual ambient declarations separately.
+Runtime execution alone is not proof that these fixtures satisfy their types.
