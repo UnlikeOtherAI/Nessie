@@ -231,6 +231,12 @@ unavailable authority, and the existing local idempotent retry; export
 
 The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts. Team/project scopes intersect the live organization-admin roster with the owning team's active roster; private trigger owners are checked against that exact team. It proves roster-outage retry behavior, omission of bound hierarchy labels from budget jobs and automatic-membership alert metadata, and product/local label preservation. The API migration proof is `test:uoa-operational-alert-references` with `NESSIE_TEST_EMPTY_DATABASE_URL` set to a dedicated scratch database; it verifies structural scrubbing and redaction of legacy worker writes.
 
+The PA `people_search` tool reads an exact active UOA team roster, or uses
+local profiles only on a no-IdP install with fully unbound organization/team
+rows and current local team membership. Its focused worker gate is
+`test:people-search` through Turbo; it covers binding failures, local scoping,
+and role omission when UOA does not return a role.
+
 User-alert list, summary, read, and badge predicates use the current actor and
 selected-team audience, including project budget and task-set scopes. Verify
 the database predicate with
