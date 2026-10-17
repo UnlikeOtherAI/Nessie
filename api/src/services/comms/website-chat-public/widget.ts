@@ -1,4 +1,5 @@
 import { readUoaOrganizationTeam, UoaRosterIdentityError, type UoaRosterDeps } from '@nessie/team-admin'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   WebsiteChatAppearanceSchema,
@@ -131,7 +132,7 @@ export const readPublicWidgetTeamName = async (
   } })
   if (!team) throw new UoaRosterIdentityError('The website chat team is unavailable.')
   const externalOrgId = team.project.organization.externalOrgId
-  if (!externalOrgId && !team.externalOrgId && !team.externalTeamId) return team.name
+  if (!externalOrgId && !team.externalOrgId && !team.externalTeamId && !isUoaDeploymentConfigured()) return team.name
   if (!externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId) {
     throw new UoaRosterIdentityError('The website chat team binding is unavailable.')
   }

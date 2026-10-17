@@ -7,6 +7,7 @@ import {
   type WebsiteChatWidgetPatch,
 } from '@nessie/schemas'
 import { advanceCommsEndpointFences } from '@nessie/team-admin'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 
 import { WebsiteChatError, websiteChatNotFound, websiteChatRemoved } from './errors.js'
 import { lockWebsiteChatEndpoint, parseWebsiteChatSections, readWebsiteChatWidget } from './widget-record.js'
@@ -48,6 +49,9 @@ export const patchWebsiteChat = async (
     now: Date
   },
 ): Promise<WebsiteChatWidget> => {
+  if (input.identity.endpointId !== input.endpointId
+    || input.identity.actor.tenant.organizationId !== input.organizationId
+    || input.identity.actor.actor.actorId !== input.actorUserId) throw new UoaEntitlementAuthorizationError('denied')
   const read = { endpointId: input.endpointId, scriptUrl: input.scriptUrl, now: input.now, identity: input.identity }
   const outcome = await prisma.$transaction(async (tx) => {
     await lockWebsiteChatEndpoint(tx, input.endpointId)

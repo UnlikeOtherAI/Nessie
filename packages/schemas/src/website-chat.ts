@@ -255,7 +255,7 @@ export type WebsiteChatAuthor = z.infer<typeof WebsiteChatAuthorSchema>
 export const WebsiteChatMessageSchema = z.object({
   id: z.string().uuid(),
   author: WebsiteChatAuthorSchema,
-  /** A person's or agent's first name; null for the visitor. */
+    /** A disclosed local first name or product agent name; null when a human name is unavailable. */
   authorName: z.string().nullable(),
   text: z.string(),
   at: z.string().datetime(),

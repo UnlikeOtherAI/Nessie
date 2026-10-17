@@ -57,6 +57,10 @@ dbTest('widget admin refuses revoked, wrong-team and old-epoch readers; outages 
     f.state.actor = f.actor
     const identity = await prepareWebsiteChatIdentity(f.prisma, f.actor, f.endpoint.id,
       { entitlements: f.transport, roster: f.transport })
+    await assert.rejects(patchWebsiteChat(f.prisma, { organizationId: f.organizationId, actorUserId: f.crmUserId,
+      endpointId: f.endpoint.id, identity, patch: { revision: 0, label: 'Wrong actor' },
+      scriptUrl: 'https://api.example.test/api/widget/v1/chat.js', now: new Date(),
+    }), (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
     await f.prisma.productAccountLink.update({ where: { organizationId_userId_productSlug: {
       organizationId: f.organizationId, userId: f.userId, productSlug: 'nessie',
     } }, data: { uoaTokenVersion: 2 } })
@@ -69,6 +73,23 @@ dbTest('widget admin refuses revoked, wrong-team and old-epoch readers; outages 
     assert.equal((await f.admin.inject(url)).statusCode, 403)
     const stored = await f.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: f.endpoint.id } })
     assert.equal(stored.revision, 0)
+    assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: f.endpoint.id } })).label, 'Website')
+  }))
+
+dbTest('trusted widget corruption remains a safe server error and never becomes a successful patch', async () =>
+  withWebsiteChatBoundFixture(async f => {
+    await f.prisma.commsWebsiteChatWidget.update({ where: { endpointId: f.endpoint.id },
+      data: { appearance: { title: 42, privateDetail: 'PRIVATE_WIDGET_STATE' } } })
+    const url = `/api/comms/website-chat/${f.endpoint.id}`
+    for (const response of [await f.admin.inject(url),
+      await f.admin.inject(send('PATCH', url, { revision: 0, label: 'Must not save' }))]) {
+      assert.equal(response.statusCode, 500, response.body)
+      assert.equal(response.json().error.code, 'INTERNAL_ERROR')
+      assert.equal(response.body.includes('PRIVATE_WIDGET_STATE'), false)
+    }
+    assert.equal((await f.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+      where: { endpointId: f.endpoint.id },
+    })).revision, 0)
     assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: f.endpoint.id } })).label, 'Website')
   }))
 
