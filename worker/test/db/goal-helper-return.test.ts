@@ -6,6 +6,16 @@ import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispat
 import { catalogTurn, startOneOnOneHarness } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
+runDatabaseTest('the one-on-one harness closes after room seeding fails', async (t) => {
+  const h = await startOneOnOneHarness()
+  try {
+    await assert.rejects(h.seedRoom(t, Number.POSITIVE_INFINITY), /Invalid array length/u)
+  } finally {
+    t.after(h.close)
+  }
+  t.after(() => assert.equal(h.isClosed(), true))
+})
+
 runDatabaseTest('a real Goal turn with two helpers returns once without manufacturing a parent checkpoint', async t => {
   const h = await startOneOnOneHarness()
   const room = await h.seedRoom(t)
@@ -52,7 +62,9 @@ runDatabaseTest('a real Goal turn with two helpers returns once without manufact
       } }] },
       { text: 'Verified the supplied label.' },
     ])
-    await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
+    await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), {
+      attempt: 1, maxAttempts: 3,
+    })
     assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: helper.targetRunId } })).status, 'completed')
   }
   await Promise.all([sweepAgentDelegations(h.prisma), sweepAgentDelegations(h.prisma),

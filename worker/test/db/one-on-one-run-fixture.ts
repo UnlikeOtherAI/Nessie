@@ -105,8 +105,7 @@ type Cleanable = { after: (fn: () => Promise<void>) => void }
 const seedRoom = async (prisma: PrismaClient, t: Cleanable, memberCount: number): Promise<OneOnOneRoom> => {
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `one-on-one-${suffix}` } })
-  const people = await Promise.all(Array.from({ length: memberCount }, (_, index) =>
-    prisma.user.create({ data: { displayName: `Person ${index}`, email: `one-on-one-${index}-${suffix}@example.test` } })))
+  const personIds: string[] = []
   t.after(async () => {
     // A completion follow-up and a drained follow-up carry the run's job under
     // `source` or at the top level.
@@ -117,8 +116,13 @@ const seedRoom = async (prisma: PrismaClient, t: Cleanable, memberCount: number)
          OR payload->'source'->'actorContext'->'tenant'->>'organizationId' = ${organization.id}`)
     await prisma.tokenLedgerEvent.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.deleteMany({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: people.map((person) => person.id) } } })
+    await prisma.user.deleteMany({ where: { id: { in: personIds } } })
   })
+  const people = Array.from({ length: memberCount }, (_, index) => ({
+    id: randomUUID(), displayName: `Person ${index}`, email: `one-on-one-${index}-${suffix}@example.test`,
+  }))
+  personIds.push(...people.map((person) => person.id))
+  await prisma.user.createMany({ data: people })
   await prisma.organizationMember.createMany({
     data: people.map((person) => ({ organizationId: organization.id, role: 'member', userId: person.id })),
   })
@@ -232,10 +236,21 @@ export const startOneOnOneHarness = async () => {
   const { RunDrainedError } = await import('../../src/run/loop-resume.js')
   const prisma = pipeline.prisma
   let closePromise: Promise<void> | null = null
+  let closed = false
   const close = (): Promise<void> => closePromise ??= (async () => {
-    await pipeline.stop()
-    await new Promise<void>((resolve) => proxy.server.close(() => resolve()))
-    await mock.close()
+    let failed = false
+    let failure: unknown
+    for (const cleanup of [
+      () => pipeline.stop(),
+      () => new Promise<void>((resolve) => proxy.server.close(() => resolve())),
+      () => mock.close(),
+    ]) {
+      try { await cleanup() } catch (error) {
+        if (!failed) { failed = true; failure = error }
+      }
+    }
+    closed = true
+    if (failed) throw failure
   })()
 
   const message = (room: OneOnOneRoom, input: { content: string; rootMessageId?: string; userId: string }) =>
@@ -274,11 +289,7 @@ export const startOneOnOneHarness = async () => {
     },
 
     /** A fresh room for one test, removed with it: one person by default, then whoever else is in it. */
-    seedRoom: async (t: Cleanable, memberCount = 1) => {
-      // Register process cleanup before the first fixture write can fail.
-      t.after(close)
-      return seedRoom(prisma, t, memberCount)
-    },
+    seedRoom: (t: Cleanable, memberCount = 1) => seedRoom(prisma, t, memberCount),
 
     /**
      * A person's message and the run the orchestrator claims for it, answered
@@ -383,6 +394,7 @@ export const startOneOnOneHarness = async () => {
     },
 
     close,
+    isClosed: () => closed,
   }
 }
 
