@@ -34,8 +34,10 @@ alone with the same UI runner as well as in this combined local task.
 It uses the existing UI runner and normal `^build` prerequisites in a fresh
 process, outside the non-UI gate and CI. A DB leg with skips is not accepted coverage.
 The admin unit gate also covers pending blob-read sharing. Run
-`pnpm --filter @nessie/admin test:ui:blob-read-sharing` locally for simultaneous
-mounted readers, surviving observers, MIME pinning and retired-response fences.
+`pnpm exec turbo run test:ui:blob-read-sharing --filter=@nessie/admin` locally
+with exported `DATABASE_URL` and `TZ` for simultaneous mounted readers,
+surviving observers, MIME pinning and retired-response fences. The focused task
+keeps normal `^build` and disables result caching.
 Repeat the affected avatar-bearing desktop/phone flows headlessly and inspect
 their screenshots; the UI suite never runs in CI.
 
