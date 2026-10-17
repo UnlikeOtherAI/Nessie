@@ -125,7 +125,8 @@ boundary, using the shared schema, rather than coercing them with casts.
 
 Project membership reads parse the shared `ProjectMemberRecordSchema`.
 Nullable current human labels do not remove historical rows, product grants
-or assignments. Member rows use their existing translated unnamed fallback;
+or assignments. Member rows and Knowledge access readouts use their existing
+translated unnamed fallback;
 Clients history and assignment labels use the stable short ID when no live
 label is available. An assigned person with a withheld label is still assigned.
 
@@ -259,9 +260,11 @@ transport keeps its specialized progress/abort lifecycle.
 Read snapshots use version 2 and explicit shared product projections. Human
 profiles, UOA organisation/team hierarchy, memberships and permissions stay
 live; unknown fields are stripped recursively. Fresh session admission precedes
-restoration. A SHA256 digest binds the saved product reads to that live
-admission without persisting its identity or entitlement material. It is a
-display fence, never permission authority. Canonical refusals synchronously
+restoration. A SHA256 digest of stable origin/user/organization/project/team
+IDs addresses the storage scope; it does not encode live admission. Positive
+local-bootstrap provenance gates persistence, while the in-memory
+`sessionEntitlementKey` separately fences live entitlement changes. The scope
+is a display fence, never permission authority. Canonical refusals synchronously
 retire affected projections; withheld session admission retires all selected
 content. Drafts, preferences and server-owned grants keep their existing owners.
 Startup deletes all version-1 snapshot keys across account/team slots.

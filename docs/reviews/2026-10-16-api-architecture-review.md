@@ -14,7 +14,7 @@ linked from the shared [architecture guardrails](../architecture.md) and
 acceptance register. A checked item records verified evidence; source landing
 alone does not close a criterion.
 
-## Assessment
+## Original assessment (2026-10-16)
 
 Keep the modular Fastify application and functional service composition. The
 API already has explicit route registration, a common request actor, shared
@@ -31,7 +31,7 @@ about even when current runtime behaviour works. The most consequential existing
 gap remains the durable local copy of UOA-owned profile and membership data.
 That requires an API-backed migration, not a naming cleanup.
 
-## Coverage and current map
+## Original audit coverage and map
 
 The inventory covers every tracked `.ts` file under `api/src`: **989 files**,
 including **558 services**, **340 route files** and **34 contract files**. It
@@ -96,6 +96,10 @@ unrelated gate as completion of another row.
 
 ## Findings and acceptance criteria
 
+The finding descriptions retain the dated audit's source references. The
+checkboxes and current implementation table track subsequent acceptance; a
+removed file in a finding is historical evidence, not an instruction to restore it.
+
 ### A01 UOA-owned data remains a second durable store
 
 `api/src/services/uoa-profile-mirror.ts:3-20,30-60` explicitly writes verified
@@ -121,7 +125,7 @@ profile fallbacks or another durable hierarchy.
   revocation-aware in-memory caches, with explicit outage behaviour.
 - [ ] Remove the local membership-presence/deactivation prerequisite for bound
   tenants while preserving the exact live UOA gate and existing privacy rules.
-- [ ] Deliver a resumable data/schema migration that removes duplicated values
+- [x] Deliver a resumable data/schema migration that removes duplicated values
   and projections, preserves stable references, and retains the genuinely
   unbound local-install path. Remove UOA-derived `ProjectMember` projections
   while preserving Nessie-owned project memberships and grants.
@@ -144,13 +148,13 @@ types and use them from producer and consumers. API-only input schemas remain
 API-owned. Follow the shared approval-record pattern already present rather
 than generating a new central DTO barrel.
 
-- [ ] One runtime schema owns each public message/attachment record; existing
+- [x] One runtime schema owns each public message/attachment record; existing
   API, client-core and admin consumers import its inferred shape.
-- [ ] Thumbnail optionality and email linkage agree with real producer output;
+- [x] Thumbnail optionality and email linkage agree with real producer output;
   internal/private fields remain outside the public record.
-- [ ] Remove the duplicate definitions and validate representative serialization
+- [x] Remove the duplicate definitions and validate representative serialization
   and consumer typing with focused schema/API/client checks through Turbo.
-- [ ] Coordinate any admin implementation work with the separate admin review;
+- [x] Coordinate any admin implementation work with the separate admin review;
   run a browser journey only if an actual UI flow changes.
 
 ### A03 Transport concerns leak into services
@@ -176,7 +180,7 @@ to move from domain decisions to retain.
   callable through transport-free typed inputs/results.
 - [x] Keep local-password credential admission independent of HTTP and put
   cookie/response delivery in its route, retaining bound-UOA refusal rules.
-- [ ] Preserve exact status, envelope, stream framing and close behaviour in
+- [x] Preserve exact status, envelope, stream framing and close behaviour in
   Fastify/protocol tests, alongside focused domain decision tests.
 
 ### A04 Request validation and failure contracts still vary
@@ -268,10 +272,10 @@ See [domain evidence](2026-10-16-api-architecture-domains.md) for every edge and
 caller. Values are called after initialization; no current uninitialized-binding
 failure was established.
 
-- [ ] Give read-only assignment projections and suggestion-evidence parsing
+- [x] Give read-only assignment projections and suggestion-evidence parsing
   cohesive leaf owners; preserve mutation ownership and current semantics.
-- [ ] The four modules no longer form a value cycle.
-- [ ] Verify summary/detail/list, identity assignment, evidence re-keying and
+- [x] The four modules no longer form a value cycle.
+- [x] Verify summary/detail/list, identity assignment, evidence re-keying and
   suggestion/merge behaviour through the existing contact gates plus import checks.
 
 ### A07 Voice session admission depends back on prompt composition
@@ -281,9 +285,9 @@ calls session behaviour, and `voice-session.ts:7,193` imports limits from the
 context builder. This is a verified value cycle, not a demonstrated loader
 failure. Session/configuration ownership should not depend on prompt assembly.
 
-- [ ] Move limit resolution into a voice configuration leaf, independent of
+- [x] Move limit resolution into a voice configuration leaf, independent of
   prompt/context assembly and execution lifecycle.
-- [ ] Tool declarations/catalogue have a clear owner; the context builder does
+- [x] Tool declarations/catalogue have a clear owner; the context builder does
   not serve as their alternate export path.
 - [ ] Remove the cycle and verify voice-authority, catalogue and session
   behaviour through their focused gates, preserving existing wire contracts.
@@ -304,13 +308,13 @@ explicitly uses source assertions because a real build starts resources.
 Retain the clean-import/standalone split while making resource acquisition and
 failed construction exercisable through focused factories.
 
-- [ ] Every successful acquisition immediately gains an owner/cleanup path;
+- [x] Every successful acquisition immediately gains an owner/cleanup path;
   failures before return release acquired app-owned resources exactly once.
-- [ ] Inject the resource factories needed to fail construction without real
+- [x] Inject the resource factories needed to fail construction without real
   listeners/providers, without adding a general dependency injection framework.
-- [ ] Tests cover failure after each resource boundary, successful close,
+- [x] Tests cover failure after each resource boundary, successful close,
   independent apps, readiness/drain behaviour and embedded-worker ownership.
-- [ ] Run the existing composition-root, readiness, maintenance and lifecycle
+- [x] Run the existing composition-root, readiness, maintenance and lifecycle
   checks through the appropriate Turbo selection; keep reconciliation semantics.
 
 ### A09 A pure service shim obscures package ownership
@@ -364,9 +368,10 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 
 ## Current implementation and acceptance status
 
-Status reconciled on 2026-10-17 against this branch's merged source through
-`1da2f3170d8c2568e5d22892eba3c5be5cc5db0a` and root integration
-`4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. The original assessment above is
+Status reconciled on 2026-10-17 against root integration
+`4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e` and the browser worker's
+merged domains contracts at `e34d6836b1dc6bd843dc8a0401112f897aea3a8f`.
+The original assessment above is
 the dated baseline. The user authorized the integrated A01–A11 run; the table
 below keeps each benefit and acceptance boundary visible. A source change or
 an unrelated passing gate does not close another criterion.
@@ -376,36 +381,44 @@ The final membership migration is accepted at SQL blob
 upgrade passed 2/2 with 0 skips, and root independently passed the same
 pristine gate plus a normal deploy of all 625 migrations, also with 0 skips.
 The migration has not run in production. A01 and release remain held for
-remaining API, worker, call, reader and browser acceptance.
+remaining API/worker owner, responder and read-model acceptance and combined CI.
 
 | ID | Benefit and implemented boundary | Verified evidence | Open acceptance |
 | --- | --- | --- | --- |
-| A01 | Bound human identity, profiles, roles and hierarchy are UOA-owned; persisted product references and grants remain separate. Local identity has an explicit unbound path, and the admin persists sensitive read snapshots only with positive `local-bootstrap` provenance. | Bound executor: 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. SQL `97b1342e…`: owner and independent pristine 2/2, 0 skips; root also applied all 625 migrations normally. Voice recovery: 34/34, 0 skips and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Open. AgentStore/outcome `createAgentRecord` callers and HTTP owner proof, channel/project readers, worker mail/MCP gates, current all-source CI, and `test:e2e:agent-conversations` remain pending. No production migration has run. |
-| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | Shared schema unit suite: 663 passed, 0 failed/skipped, and normal Turbo typecheck 40/40 at `c4353083242513352abb982b6b756b2cb5ad08d8`. Admin unit: 2737/2737, 0 skips at `7f5dfb7bc9981480186fbed9a68240b887ddee07`. Read-cache browser flow passed desktop/phone at the same SHA. Incoming-call headless flow passed at root `6129189d4ce5606846b5bc317366e4118913adbb`. | `test:e2e:task-dialog` is red on the unmodified merged source at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`: its strict Comment actions → Edit step times out before the attachment flow. Log: `C:\Users\ondre\.codex\artifacts\nessie-api-architecture-20261017\browser-closure-4fe-task-dialog-e2e-retry.log`. Attachment screenshots from root SHA `a848b3963f284c591395234b1fc1ab8deaf9e7c6` do not prove this merged-source journey. |
-| A03 | HTTP adapters own request/response translation; application operations and protocol framing have separate contracts. | Root API transport behavior passed 74/74 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`; independent API typecheck passed at `1d60`. | Keep HTTP and protocol gates separate; final combined CI is pending. |
-| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | The root request-failure gate at `6129189d4ce5606846b5bc317366e4118913adbb` passed 47/52 with 5 failures in the shared `clients-email-fixture.ts:80` receive-job setup. | Open. Transport owns that fixture closure; rerun the full focused gate after its current fixture changes. |
-| A05 | Route dependencies name only the domain capabilities each route uses, and task-set/model access stays selected-team scoped. | Earlier route/ticket checks passed 56 + 11 with 0 skips and normal typecheck 73/73 at `a093`; current model/task-set boundary proof passed 4/4. | Open. Current model, CLI, task-set and API caller build/TSC/DB proof is pending on the domains tranche. |
+| A01 | Bound human identity, profiles, roles and hierarchy are UOA-owned; persisted product references and grants remain separate. Local identity has an explicit unbound path, and the admin persists sensitive read snapshots only with positive `local-bootstrap` provenance. | Bound executor: 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. SQL `97b1342e…`: owner and independent pristine 2/2, 0 skips; root also applied all 625 migrations normally. Voice recovery: 34/34, 0 skips and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Open. AgentStore/outcome `createAgentRecord` callers and HTTP owner proof, channel/project readers, responder/MCP gates, final read-model/owner proof and current all-source CI remain pending. The real API/worker agent-conversations journey passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. No production migration has run. |
+| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused A02 criteria are verified on the browser branch; root review/integration and combined CI remain required. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
+| A03 | HTTP adapters own request/response translation; application operations and protocol framing have separate contracts. | Root independently passed API transport 74/74 with 0 skips and normal API/team-admin build/typecheck 72/72 at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. | Keep HTTP and protocol gates separate; final combined CI is pending. |
+| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | The root request-failure gate at `6129189d4ce5606846b5bc317366e4118913adbb` passed 47/52 with 5 failures in the shared `clients-email-fixture.ts:80` receive-job setup. | Open. Rerun the full focused API gate after the integrated fixture closure; the later worker mail/client 207-test pass does not prove this API gate. |
+| A05 | Route dependencies name only the domain capabilities each route uses, and task-set/model access stays selected-team scoped. | Earlier route/ticket checks passed 56 + 11 with 0 skips and normal typecheck 73/73 at `a093`; current model/task-set boundary proof passed 4/4. | Normal combined admin/client-core/API/browser-cloud typecheck passed 40/40 at `726202d8f81542e00eec55db6fa7148021736b61`. Current model, CLI, task-set and other database caller proof still belongs to the domains tranche. |
 | A06 | CRM/contact reads, assignment and suggestion evidence have leaf owners with one-way dependencies. | Root API clients identity gate passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`; this closes the contact/CRM acceptance criterion. | Keep the focused regression gate in place. |
-| A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Keep voice-retained-row regression coverage; no further A07 acceptance is currently listed. |
-| A08 | Partial app construction and worker shutdown release resources along explicit ownership paths. | Earlier full lifecycle proof passed runtime 4 + worker 20 + API 33 = 57 tests with 0 skips. | Open. The changed worker's final lifecycle 20-test gate remains pending. |
+| A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Voice-authority and retained-row recovery are accepted. Catalogue/session behavior needs its own recorded gate: the 34-test voice-authority command does not include `voice-tool-catalog.test.ts` or `voice-call-record.test.ts`. |
+| A08 | Partial app construction and worker shutdown release resources along explicit ownership paths. | Root API 33 + runtime 4 at `e063`, plus transport worker 20 at `135195`, passed 57 unique tests with 0 skips. | Keep lifecycle regressions; this proof does not replace remaining identity-reader gates. |
 | A09 | Agent-todo imports point to the package owner instead of a re-export shim. | Focused todo/route-size gate passed 11/11 with 0 skips at root `1d60`. | Keep the focused gate in place. |
-| A10 | Compiler-backed rules prevent API ownership reversals and value cycles. | Architecture check reported 0 service-to-route/root ownership edges, 0 value cycles, and 7/7 regressions at `30a0`; current-source CI is still pending. | Keep the boundary and regression gates in CI. |
+| A10 | Compiler-backed rules prevent API ownership reversals and value cycles. | Root independently reported 0 service-to-route/root ownership edges, 0 value cycles and 7/7 regressions at `4feae7e4`; final combined CI remains pending. | Keep the boundary and regression gates in CI. |
 | A11 | One validated owner supplies the mail undo-window duration to every send doorway. | Mail gate passed 40/40 and Gmail gate 17/17 with 0 skips. Later worker mail/client fixture gate passed 207/207 with 0 skips and uncached normal Turbo 34/34 at root `bfc3d06bb4baed3fdc735235bb66ddcef674cdef`. | Keep mail configuration and send-path gates; the broad final CI run is not green yet. |
 
-Other exact-scope browser results remain separately attributable: six journeys
-passed at their previously reported SHAs. The changed read-cache flow passed at
-`7f5dfb7`; the changed task-dialog flow is red as recorded above. The agent-
-conversations journey has not been rerun because the owned Maxis noninteractive
-session has no approved scratch `DATABASE_URL` and the repository has no
-`.env`; the earlier owner-FK fixture failure remains preserved. Do not treat a
-manual screenshot or one journey as proof of another.
+Other browser results retain their own source revisions. Read-cache passed
+on desktop/phone at `7f5dfb7bc9981480186fbed9a68240b887ddee07`.
+Agent-conversations passed against the real API/worker at
+`39a906f2b31fa6ff94bb3e94cd4feda40e2be032`; its earlier owner-FK failure is
+superseded by that proof. The approved retained Maxis database uses the owned
+55461 tunnel and trust-authenticated `nessie` role; a process must export its
+`DATABASE_URL` each time. No credential blocker remains. Root also inspected
+scrolled desktop/390px task-attachment captures at `39a906f2`; those focused
+captures alone did not close the full task-dialog failure. The subsequent full
+journey passed at `726202d8f8`, including a held-refresh regression and physical
+Comment actions / Edit on both widths.
 
 CI `6129189` was not green: the worker database leg reported 333/447 passed,
 113 failed and 1 skipped; browser-cloud and schema package tests plus admin
 unit assertions also needed fixture closure. Later source/test fixes at
-`4feae7e4` and this branch improve some of those fixtures, but there is no
+`4feae7e4` and the browser branch now have focused schema/admin/browser-cloud
+passes (browser-cloud: 130 passed, 0 failed, 7 optional live-provider skips;
+0 database skips), but there is no
 current integrated CI result to replace the red run. Keep release held until
-the remaining gates run on their final combined source.
+the remaining gates run on their final combined source. Exact browser-branch
+commands, artifacts and API caller handoffs are in the
+[classified consumer inventory](2026-10-16-uoa-resource-reader-inventory.md#browser-branch-verification).
 
 ## Naming and inheritance decisions
 
@@ -421,9 +434,9 @@ inheritance problem to fix. Continue composing functions and structural types.
 No checklist item calls for base classes, mass function renames, a whole-tree
 folder migration or a new generic repository/event system.
 
-## Verification and limits
+## Original audit verification and limits
 
-This documentation change is verified with source walkthroughs, current
+The original 2026-10-16 documentation audit used source walkthroughs, then-current
 file/symbol checks, a whole-source structural inventory, manual classification
 of candidate import cycles, Markdown/link checks and translation lint. Source
 inventory includes type-only edges and lexical matches, which were not treated
@@ -435,9 +448,7 @@ locales), `git diff --cached --check`, and a relative-link check of the seven
 changed documents (180 local targets). The link/inventory scripts were audit
 scratch tools; they are not installed architecture gates.
 
-No API build, package tests, database migration, server or Playwright run is
-required for prose-only changes under the repository's verification-scope rule;
-none is claimed. Listed tests/gates are future acceptance checks for refactors,
-not results of this audit. This is not a full security audit or proof that
-uninspected code has no defects. Keep the report open until its scoped
-implementation items have their own evidence and verification.
+That original audit ran no API build, package test, database migration or
+browser journey. Subsequent implementation proof is recorded in the current
+acceptance table above. Neither the audit nor those scoped gates establish
+that uninspected paths have no defects; A01 and release remain held.
