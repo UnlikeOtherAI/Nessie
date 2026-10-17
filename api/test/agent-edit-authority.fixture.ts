@@ -36,6 +36,9 @@ export const seed = async (prisma: PrismaClient) => {
       id,
     })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: userIds.map((userId) => ({ organizationId: orgId, userId })),
+  })
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: orgId, role: 'member', userId: stewardUserId },

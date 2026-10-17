@@ -72,6 +72,10 @@ export const createAccountsHarness = async (prisma: PrismaClient,
   const roleOf: Record<Person, string> = { admin: 'admin', member: 'member', other: 'member', owner: 'owner' }
 
   const organization = await prisma.organization.create({ data: { name: `accounts-${suffix}` } })
+  await prisma.organizationPrincipal.createMany({ data: people.map((person) => ({
+    organizationId: organization.id,
+    userId: users[person],
+  })) })
   await prisma.organizationMember.createMany({
     data: people.map((person) => ({
       organizationId: organization.id,

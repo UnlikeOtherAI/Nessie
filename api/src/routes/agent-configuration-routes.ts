@@ -112,6 +112,8 @@ export const registerAgentConfigurationRoutes = (
           localInferenceBindingId: body.localInferenceBindingId ?? existingAgent.localInferenceBindingId,
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL
             ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }

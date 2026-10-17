@@ -107,6 +107,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       email: `model-subscription-${randomUUID()}@test.local`,
     },
   })
+  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id } })
   await prisma.organizationMember.create({
     data: { organizationId: org.id, role: 'owner', userId: user.id },
   })

@@ -51,6 +51,9 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
         { id: memberUserId, email: `${memberUserId}@test.local`, displayName: 'Member' },
       ],
     })
+    await prisma.organizationPrincipal.createMany({
+      data: [ownerUserId, memberUserId].map((userId) => ({ organizationId, userId })),
+    })
     await prisma.organizationMember.createMany({
       data: [
         { organizationId, role: 'owner', userId: ownerUserId },

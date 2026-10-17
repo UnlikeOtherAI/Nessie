@@ -109,8 +109,12 @@ the deployed tree:
 
 ```sh
 docker compose -f infrastructure/compose/docker-compose.prod.yml run --rm nessie-api \
-  pnpm --filter @nessie/cli exec tsx src/index.ts grant-super-admin owner@example.com
+  pnpm --filter @nessie/cli exec tsx src/index.ts grant-super-admin --uoa-subject <uoaSubject>
 ```
+
+Use `--uoa-subject` or `--user-id` for UOA accounts, whose profile email is not
+stored in the product database. Email selection remains available for local-only
+installs.
 
 To audit or remove the tier later:
 
@@ -118,7 +122,7 @@ To audit or remove the tier later:
 docker compose -f infrastructure/compose/docker-compose.prod.yml run --rm nessie-api \
   pnpm --filter @nessie/cli exec tsx src/index.ts list-super-admins
 docker compose -f infrastructure/compose/docker-compose.prod.yml run --rm nessie-api \
-  pnpm --filter @nessie/cli exec tsx src/index.ts revoke-super-admin owner@example.com
+  pnpm --filter @nessie/cli exec tsx src/index.ts revoke-super-admin --uoa-subject <uoaSubject>
 ```
 
 ### Branding the sign-in screen

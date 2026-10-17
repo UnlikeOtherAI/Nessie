@@ -88,9 +88,8 @@ export const subscriptionSecretName = (subscriptionId: string): string =>
 /**
  * Load a subscription and prove it may be spent right now.
  *
- * The composite FK proves the owner's membership row EXISTS; it never proves
- * the membership is live, so liveness is re-derived here on every read — the
- * same discipline `buildVisibleAgentWhere` applies to agent ownership.
+ * The composite FK proves stable principal attribution only; current authority
+ * is re-derived here on every read through the live entitlement resolver.
  */
 export const loadSpendableSubscription = async (
   deps: SubscriptionCoordinatorDeps,

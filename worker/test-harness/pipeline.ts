@@ -69,6 +69,7 @@ export const seedScope = async (
   const user = await prisma.user.create({
     data: { displayName: `Mock LLM ${suffix}`, email: `mock-llm-${suffix}@example.com` },
   })
+  await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
   await Promise.all([
     prisma.organizationMember.create({
       data: { organizationId: organization.id, role: 'owner', userId: user.id },

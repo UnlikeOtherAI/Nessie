@@ -29,6 +29,8 @@ export const runAccountConnectionsListTool = async (
       organizationId: member.organizationId,
       userId: member.userId,
       activeOnly: false,
+      ...(member.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: member.actorContext.actionContext.uoaIdentity } : {}),
     }),
   ])
   const browserLines = browsers.status === 'rejected'
@@ -49,7 +51,9 @@ export const runAccountConnectionsListTool = async (
           const catalog = row.status === 'active' ? await readSubscriptionModels({
             prisma: context.prisma, secretStore: context.subscriptionSecrets ?? null,
           }, { subscriptionId: row.id, organizationId: member.organizationId,
-            expectedOwnerUserId: member.userId }) : null
+            expectedOwnerUserId: member.userId,
+            ...(member.actorContext.actionContext.uoaIdentity
+              ? { uoaIdentity: member.actorContext.actionContext.uoaIdentity } : {}) }) : null
           return `- ${displayName}: status=${row.status}; health=${row.healthReason}; `
             + `modelSubscriptionId=${row.id}; provider=subscription/${row.provider}; `
             + `models=${catalog ? catalog.models.map((model) => `${model.model} (${model.availability ?? 'unverified'}${

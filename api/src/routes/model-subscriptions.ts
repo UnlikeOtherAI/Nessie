@@ -150,12 +150,16 @@ export const registerModelSubscriptionRoutes = (
       activeOnly: false,
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
     })
     return createApiResponse(await Promise.all(rows.map(async (row) => ({
       ...serializeSubscription(row),
       ...(row.status === 'active' && !subscriptionProviderDisplayName(row.provider) ? await readSubscriptionModels(coordinator(), {
         organizationId: actorContext.tenant.organizationId, subscriptionId: row.id,
         expectedOwnerUserId: actorContext.actor.actorId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
       }) : { models: [], source: 'unavailable', checkedAt: null,
         error: subscriptionProviderDisplayName(row.provider) ? SERVER_CODEX_RETIRED_REASON : 'Reconnect this account to check its models.' }),
     }))))
@@ -173,6 +177,8 @@ export const registerModelSubscriptionRoutes = (
       return createApiResponse(await resolveSubscriptionModels(coordinator(), {
         organizationId: actorContext.tenant.organizationId, subscriptionId: params.id,
         expectedOwnerUserId: actorContext.actor.actorId, forceRefresh: true,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
       }))
     } catch (error) {
       if (sendSubscriptionError(reply, error)) return reply
@@ -211,6 +217,8 @@ export const registerModelSubscriptionRoutes = (
         createApiResponse({ ...serializeSubscription(subscription), ...await readSubscriptionModels(coordinator(), {
           organizationId: actorContext.tenant.organizationId, subscriptionId: subscription.id,
           expectedOwnerUserId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
         }) }),
       )
     } catch (error) {

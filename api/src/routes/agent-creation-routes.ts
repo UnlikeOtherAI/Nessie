@@ -85,6 +85,8 @@ export const registerAgentCreationRoutes = (
         const selection = await assertAgentModelSelection(prisma, {
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL
             ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
@@ -179,9 +181,10 @@ export const registerAgentCreationRoutes = (
     // seed the first Markdown versions; no later Designer save is allowed to
     // revive a second writable prompt column.
     await coreKnowledge.buildViewer(actorContext)
+    const publicationProvider = await coreKnowledge.createPublicationProvider(actorContext)
     await migrateLegacyAgentCoreDocuments(
       prisma,
-      coreKnowledge.provider,
+      publicationProvider,
       deps.fileService,
       {
         agentId: agent.id,

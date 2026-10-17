@@ -8,6 +8,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema, AgentModelOptionSchema } from '@nessie/schemas'
 import { registerAgentModelCatalogRoutes } from '../src/routes/agent-model-catalog.js'
+import { registerAgentModelFundingRoutes } from '../src/routes/agent-model-funding.js'
 import { CreateAgentBodySchema } from '../src/contracts/agents.js'
 import { AgentModelTeamQuerySchema } from '../src/routes/agent-model-team.js'
 import { createExecutorAgentRecord } from '../src/services/executor-agent-create.js'
@@ -95,6 +96,32 @@ dbTest('private draft HTTP catalogue never touches paid identity or subscription
     const models = AgentModelOptionSchema.array().parse(response.json().data)
     assert.equal(models.some(model => model.source === 'personal_plan'), true)
     assert.equal(models.some(model => model.source === 'ledger'), false)
+  } finally { await app.close() }
+})
+
+dbTest('local built-in model funding stays inside the selected team', async t => {
+  const f = await personalAdmissionFixture(t, 'agent-designer')
+  const anchor = await f.prisma.project.create({ data: { organizationId: f.seed.organizationId,
+    name: 'Other team anchor' } })
+  const otherTeam = await f.prisma.team.create({ data: { projectId: anchor.id, name: 'Other team' } })
+  await f.prisma.project.update({ where: { id: anchor.id }, data: { teamId: otherTeam.id } })
+  const app = Fastify()
+  const actor = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: f.owner.id },
+    tenant: { organizationId: f.seed.organizationId, teamId: f.teamId },
+    actionContext: { requestId: randomUUID() },
+  })
+  registerAgentModelFundingRoutes(app, {
+    prisma: f.prisma, config: f.config, subscriptionSecrets: null, ledgerIdentity: null,
+    requireActorContext: () => actor, isAgentAccessibleToActor: async () => true,
+  })
+  try {
+    const response = await app.inject({ method: 'GET',
+      url: `/api/agents/${f.seed.agentId}/model-funding?teamId=${otherTeam.id}` })
+    assert.equal(response.statusCode, 404, response.body)
+    assert.equal(await f.prisma.team.findFirst({ where: { id: otherTeam.id,
+      project: { organizationId: f.seed.organizationId } }, select: { id: true } }) !== null, true,
+    'the refused target is a real team in the same local organization')
   } finally { await app.close() }
 })
 

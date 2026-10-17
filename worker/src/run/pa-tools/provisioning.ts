@@ -190,6 +190,11 @@ export const runAgentCreateTool = async (
     const selection = await assertAgentModelSelection(context.prisma, {
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
+      ...(member.actorContext.actor.actorType === 'user'
+        && member.actorContext.actor.actorId === member.userId
+        && member.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: member.actorContext.actionContext.uoaIdentity }
+        : member.actorContext.actor.actorType === 'agent' ? { allowStoredIdentity: true } : {}),
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
