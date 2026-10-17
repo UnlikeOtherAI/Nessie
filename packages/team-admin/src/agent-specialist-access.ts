@@ -26,6 +26,10 @@ export const resolveSpecialistViewer = async (
   if (entitlements.kind === 'denied') {
     throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization access could not be verified.')
   }
+  const teamId = context.tenant.teamId ?? null
+  if (entitlements.kind === 'uoa' && (!teamId || !entitlements.teamIds.includes(teamId))) {
+    throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'You no longer belong to this team.')
+  }
   const membership = entitlements.kind === 'local' ? await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId: actor.organizationId, userId: actor.userId } },
     select: { deactivatedAt: true, role: true },
@@ -35,7 +39,6 @@ export const resolveSpecialistViewer = async (
   }
   const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role
   // Inside the selected team only, for an admin too (docs/standards/team-model.md).
-  const teamId = context.tenant.teamId ?? null
   const scope = { ...actor, teamId, uoaMembershipVerified: entitlements.kind === 'uoa' }
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.organizationId, deletedAt: null, systemManaged: false, parentAgentId: null,

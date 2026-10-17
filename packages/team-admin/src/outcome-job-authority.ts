@@ -28,6 +28,10 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
   if (entitlements.kind === 'denied') {
     throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your organization access is unavailable.')
   }
+  const teamId = selectedTeamIdOf(context.tenant)
+  if (entitlements.kind === 'uoa' && (!teamId || !entitlements.teamIds.includes(teamId))) {
+    throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'You no longer belong to this team.')
+  }
   let role = entitlements.kind === 'uoa' ? entitlements.organizationRole : null
   if (entitlements.kind === 'local') {
     const member = await prisma.organizationMember.findUnique({
@@ -40,7 +44,7 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
     role = member.role
   }
   return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
-    isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId: selectedTeamIdOf(context.tenant) }
+    isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId }
 }
 
 export const requireOutcomeJob = async (
