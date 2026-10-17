@@ -273,7 +273,9 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await visible(page, 'Saved delivery ticket').waitFor()
       assert(fixture.pending.some((path) => path.endsWith('/tasks')))
-      assert.equal(await page.locator('[data-skeleton="board"]').count(), 0)
+      const boardSkeletons = await page.locator('[data-skeleton="board"]').evaluateAll((nodes) =>
+        nodes.filter((node) => !node.closest('[data-kanban-epic]')).length)
+      assert.equal(boardSkeletons, 0, 'saved ticket cards render while unresolved epic titles stay live-only')
       assert.equal(await visible(page, privateBody).count(), 0)
       assert.equal(await visible(page, profileName).count(), 0)
       assert.equal(await page.getByRole('button', { name: /Reorder Saved delivery ticket/u }).count(), 0)
