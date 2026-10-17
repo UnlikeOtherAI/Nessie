@@ -600,3 +600,10 @@ UOA transport/parser supplies current roles before each requested admission.
 Product document grants belong to a real project inside the selected team; team
 anchors have no copied membership. Adoption seeds a second stable principal, and
 sign-in tests retain their owner, team, revocation and provider-disclosure checks.
+
+The identity-label journey also opens the real Finder list/folder menu at
+1280px and 390px, then checks Get Info and delete cancellation. `DocumentsFinder`
+passes the existing `useFinderMenus` handlers to each list row and its background;
+`useFinderFolderSelection` owns the shared row/selection state across layouts.
+The menu, dialog, Back and focus owners remain the standard ContextMenu/Popover/
+Sheet and navigation framework. No second overlay implementation is introduced.
