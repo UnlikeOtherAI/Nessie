@@ -14,7 +14,7 @@ import {
 } from './provisioning.js'
 import { loadActiveAgentCoreDocuments, type ActiveCoreDocument } from './agent-core-documents.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
-import type { KnowledgeProvider } from './types.js'
+import type { KnowledgeProvider } from './provider-contract.js'
 import type { VersionIntent } from './version-collapse.js'
 import type {
   KnowledgeAuthorType,

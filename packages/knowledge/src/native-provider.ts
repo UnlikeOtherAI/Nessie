@@ -34,13 +34,13 @@ import { KnowledgePageRevisionConflictError } from './types.js'
 import { announcePagePublished, beginPagePublication, preparePagePublication } from './version-events.js'
 import type {
   KnowledgePageTreeNode,
-  KnowledgeProvider,
   CreatePageInput,
   KnowledgePageRecord,
   ListPagesInput,
   MovePageInput,
   PublishPageInput,
 } from './types.js'
+import type { KnowledgeProvider } from './provider-contract.js'
 
 export type {
   KnowledgePagePublishedEvent,

@@ -4,7 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { loadChannelUnreadCount, loadUnreadCountsByThread, loadUnreadReplyCounts } from '@nessie/team-admin'
 import { markThreadRead } from '../src/services/message-read-state.js'
-import { listThreadMessages } from '../src/services/message-read-model.js'
+import { listThreadMessages } from '../src/services/message-thread-feed.js'
 import { seed } from './disclosure-read-fixtures.js'
 import { loadPushBadgeCount } from '../../worker/src/control/push-badge.js'
 

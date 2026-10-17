@@ -17,6 +17,7 @@ import {
 import type { RouteDeps } from './types.js'
 import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 
 type ConsumedSession = Extract<ConsumeRefreshTokenResult, { ok: true }>
 type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma'>
@@ -33,6 +34,8 @@ export const completeConsumedAuthSession = async (
     presentedRawToken: string
     userAgent?: string | null
     authorizeUoaRequest?: typeof authorizeUoaRequest
+    /** Narrow transport seam for the canonical live roster used by refresh tests. */
+    uoaRosterDeps?: UoaRosterDeps
   },
 ): Promise<unknown> => {
   const {
@@ -52,7 +55,7 @@ export const completeConsumedAuthSession = async (
       uoaContext = await resolveUoaLocalSessionContext(prisma, {
         identity: consumed.uoaIdentity,
         userId: consumed.userId,
-      })
+      }, undefined, input.uoaRosterDeps)
     } catch (error) {
       if (!(error instanceof UoaLocalSessionBindingError)) throw error
       await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
