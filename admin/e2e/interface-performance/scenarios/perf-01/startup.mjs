@@ -47,6 +47,11 @@ export const startupMetrics = async ({ page, fixture, result }) => {
   if (fixture.expectedInitialTitle) {
     result.firstLanguageCommit = fixture.firstLanguageCommit ?? await firstLanguageCommit(page, fixture)
   }
+  if (fixture.offlineChoices) {
+    assert.deepEqual(fixture.offlineScriptRequests, [], 'Cached offline language choices request no script')
+    result.offlineLanguageChoices = { choices: fixture.offlineChoices, scriptRequests: fixture.offlineScriptRequests,
+      method: 'Actual offline browser context after all seven catalogs load; no offline-first document claim.' }
+  }
   if (!fixture.scripts) return
   await Promise.all(fixture.scriptReads)
   const requested = new Set(result.requestRecords.filter((row) => row.category === 'script'
@@ -139,18 +144,20 @@ export const scenarios = [
       await page.getByText('General saved message', { exact: true }).waitFor()
       await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
     }),
-  ...languages.map((language) => scenario(`locale-${language.toLowerCase()}`, `Cold sign-in with selected ${language} catalog`,
-    async (input) => observeScripts(input.page, await selectedLanguageFixture(input, language)),
+  ...languages.flatMap((language) => [false, true].map((native) => scenario(
+    `${native ? 'native-first' : 'locale'}-${language.toLowerCase()}`,
+    `Cold sign-in with selected ${language} catalog${native ? ' and first native publication' : ''}`,
+    async (input) => observeScripts(input.page, await selectedLanguageFixture(input, language, native)),
     async ({ page, baseURL }) => {
       await go(page, baseURL, '/login')
       await picker(page).waitFor()
       await page.waitForFunction((language) => document.documentElement.lang === language, language)
       assert.equal(await picker(page).inputValue(), language)
       assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)|messageFeed\.today/)
-    }, startupMetrics, signedOutConsoleErrors)),
+    }, startupMetrics, signedOutConsoleErrors))),
   scenario('native-language', 'The existing native bridge receives the selected sign-in language',
     (input) => selectedLanguageFixture(input, 'cs', true),
-    async ({ page, baseURL, fixture }) => {
+    async ({ page, context, baseURL, fixture }) => {
       await go(page, baseURL, '/login')
       await picker(page).waitFor()
       await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
@@ -164,6 +171,29 @@ export const scenarios = [
         await page.waitForFunction((language) => document.documentElement.lang === language, language)
         assert.equal(await picker(page).inputValue(), language)
         assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
+      }
+      const restored = fixture.authRestorationResponse ?? await page.waitForResponse(signedOutResponse)
+      await restored.finished()
+      fixture.offlineChoices = []
+      fixture.offlineScriptRequests = []
+      page.on('request', request => {
+        if (request.resourceType() === 'script') fixture.offlineScriptRequests.push(new URL(request.url()).pathname)
+      })
+      await context.setOffline(true)
+      assert.equal(await page.evaluate(() => navigator.onLine), false)
+      // This case owns its fresh context. Keep it offline until disposal so a
+      // reconnect cannot add unrelated auth work to the measured interaction.
+      for (const language of languages) {
+        const before = await page.evaluate(() => window.__performanceLocaleMessages.length)
+        await picker(page).selectOption(language)
+        await page.waitForFunction(({ language, before }) => window.__performanceLocaleMessages.slice(before).some(
+          message => message.type === 'nessie:locale' && message.language === language), { language, before })
+        await page.waitForFunction(language => document.documentElement.lang === language
+          && document.cookie.split(';').some(cookie => cookie.trim() === `nessie.pending_locale=${language}`), language)
+        assert.equal(await picker(page).inputValue(), language)
+        assert.equal(await page.evaluate(() => localStorage.getItem('nessie.language')), language)
+        assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
+        fixture.offlineChoices.push({ language, pendingPreference: language, nativePublished: true })
       }
     }, undefined, signedOutConsoleErrors),
   ...['delayed', 'rejected', 'late-choice'].map((mode) => scenario(`geojs-${mode}`,

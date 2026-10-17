@@ -38,6 +38,14 @@ behavior, and reads expected copy from the named product's Git catalog.
 It does not introduce a pending UI, save a country result or alter selection.
 Its DOM observation is not a paint timestamp. A preserved-artifact run is
 pre-final correctness/country-wait evidence, not final startup latency.
+The seven web cold-locale cells retain their original readiness assertions;
+seven separate native-first cells additionally require the initial publication
+to match the product-pinned title/picker language. After loading all seven
+catalogs, the existing native picker journey sets its isolated browser context
+offline and selects all seven again. Each must update the DOM, native bridge,
+stored hint and explicit pending preference without a script request. The
+context stays offline until disposal; reconnect work is not filtered out of a
+measurement. This proves cached offline selection, not offline-first startup.
 
 Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
 Dialog/Skeleton while the single shared TaskDialog import resolves. Description
