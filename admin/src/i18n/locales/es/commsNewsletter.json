@@ -435,7 +435,7 @@
       "email": "Correo electrónico",
       "frequency": "Frecuencia",
       "deliveryWindow": "Los correos se envían de forma escalonada entre la 1 y las 4 de la madrugada en {{timezone}}.",
-      "notificationWindow": "Las notificaciones aparecen a las 7 de la mañana en {{timezone}}.",
+      "notificationWindow": "Las notificaciones están listas desde las 7 de la mañana en {{timezone}} y esperan si estás sin conexión.",
       "immediate": "Con cada nuevo suscriptor",
       "immediateEmail": "Un correo por cada nuevo suscriptor, de madrugada",
       "daily": "Resumen diario",

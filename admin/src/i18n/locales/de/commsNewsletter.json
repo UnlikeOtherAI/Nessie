@@ -435,7 +435,7 @@
       "email": "E-Mail",
       "frequency": "Wie oft",
       "deliveryWindow": "E-Mails werden zwischen 1 und 4 Uhr morgens in {{timezone}} verteilt versendet.",
-      "notificationWindow": "Benachrichtigungen erscheinen um 7 Uhr morgens in {{timezone}}.",
+      "notificationWindow": "Benachrichtigungen sind ab 7 Uhr morgens in {{timezone}} bereit und warten, wenn Sie offline sind.",
       "immediate": "Bei jedem neuen Abonnenten",
       "immediateEmail": "Eine E-Mail je neuem Abonnenten, nachts",
       "daily": "Tägliche Zusammenfassung",

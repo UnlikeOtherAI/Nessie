@@ -435,7 +435,7 @@
       "email": "E-mail",
       "frequency": "Fréquence",
       "deliveryWindow": "Les e-mails sont répartis entre 1 h et 4 h du matin dans le fuseau {{timezone}}.",
-      "notificationWindow": "Les notifications apparaissent à 7 h du matin dans le fuseau {{timezone}}.",
+      "notificationWindow": "Les notifications sont prêtes dès 7 h du matin dans le fuseau {{timezone}} et attendent si vous êtes hors ligne.",
       "immediate": "À chaque nouvel abonné",
       "immediateEmail": "Un e-mail par nouvel abonné, pendant la nuit",
       "daily": "Résumé quotidien",
