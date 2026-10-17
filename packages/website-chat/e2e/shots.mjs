@@ -43,8 +43,8 @@ const waitForUrl = async (url, timeoutMs) => {
   while (Date.now() < deadline) {
     try {
       const response = await fetch(url)
-      await response.arrayBuffer()
-      if (response.status < 500) return
+      const html = await response.text()
+      if (response.ok && html.includes('@vite/client')) return
       lastError = `HTTP ${response.status}`
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error)
@@ -121,6 +121,13 @@ const shoot = async (browser, { name, query, theme, viewportName, dir }) => {
     const host = page.locator('[data-nessie-chat]')
     if (!await host.getByText('Chat with Acme', { exact: true }).count()) throw new Error('Neutral configured title missing')
     if (await host.getByText('Acme Bikes', { exact: true }).count()) throw new Error('Retained team label appeared')
+    await host.getByRole('textbox', { name: 'Write a message…', exact: true }).fill('A question for the team')
+    await host.getByRole('checkbox').check()
+    await host.getByRole('button', { name: 'Start chatting', exact: true }).click()
+    const reply = host.locator('.run').filter({ hasText: 'Your reply remains available.' })
+    await reply.waitFor()
+    if (await reply.locator('.who').innerText() !== 'Chat with Acme') throw new Error('Unnamed human reply lost neutral label')
+    if (await host.getByText('Support', { exact: true }).count()) throw new Error('Unnamed person became an agent')
   }
   const file = resolve(dir, `${name}-${theme}-${viewportName}.png`)
   await page.screenshot({ path: file })

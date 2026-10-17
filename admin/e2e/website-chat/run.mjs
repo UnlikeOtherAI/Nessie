@@ -192,7 +192,7 @@ const walkStates = async (h) => {
   assert(await page.getByTestId('website-chat-intake').isVisible(), 'the same intake controls remain available')
   await h.shot('page', 'unavailable-labels')
   if (h.viewport === 'phone') {
-    await page.getByRole('button', { name: 'Preview' }).click()
+    await headerAction(page, 'Preview')
     await page.getByTestId('website-chat-preview').waitFor()
     await h.shot('page', 'unavailable-preview', { fullPage: false })
     await page.keyboard.press('Escape')

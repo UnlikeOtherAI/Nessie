@@ -66,7 +66,10 @@ document.documentElement.dataset.theme = theme
 const handle = mountWebsiteChat({
   placement: 'viewport',
   config,
-  transport: createDemoTransport(),
+  transport: createDemoTransport(params.get('labels') === 'unavailable' ? {
+    script: [{ author: 'visitor', text: 'A question for the team' },
+      { author: 'person', text: 'Your reply remains available.' }],
+  } : {}),
   pageUrl: location.href,
   storage: false,
   onEvent: (event) => console.log('[nessie-chat]', event),
