@@ -452,12 +452,12 @@ gates run on their final combined source. Exact browser-branch
 commands, artifacts and API caller handoffs are in the
 [classified consumer inventory](2026-10-16-uoa-resource-reader-inventory.md#browser-branch-verification).
 
-The remaining owner session fixture family (six tests), responder/read-model
-families and combined CI retain their assigned acceptance work. A07's separate
-catalogue/session family is accepted by the root API 18-test proof above. The current
-Markdown structure gate also reports an inherited 1009-line
-`docs/standards/connected-mailboxes.md` against its 1000-line limit; the browser
-tranche has not changed that standard.
+Responder/read-model families and combined CI retain their assigned acceptance
+work. Root independently passed refresh 67/67 with zero skips and normal Turbo
+73/73 at `0e407d8b3e224fdb605a5b22f1cf9fccb2f91c1e`, and browser 87/87 with zero skips and normal Turbo 74/74 at `c2a86084124b530b683d022d5301d43adfb6989f`. A07's separate
+catalogue/session family is accepted by the root API 18-test proof above. Root’s mail and authentication documentation splits supersede the earlier
+1009-line Markdown failure. Root reported the current Markdown gate passing
+959 documents; that structural pass does not establish runtime acceptance.
 
 ## Naming and inheritance decisions
 
@@ -491,3 +491,30 @@ That original audit ran no API build, package test, database migration or
 browser journey. Subsequent implementation proof is recorded in the current
 acceptance table above. Neither the audit nor those scoped gates establish
 that uninspected paths have no defects; A01 and release remain held.
+
+## Current integration evidence and remaining review
+
+Root integration `b1073d4e9025c0a0595f067e7e5589650fb7df4d` contains the
+signed-in-account route correction: each cookie uses its own validated roster
+for its current profile, with nullable local columns and no profile reads or
+clearing on transient outage. Owner proof at `113a1cfde7549b876774e63a3ecffe9c22df2703` passed 114/114 with zero
+skips and normal prerequisites 36/36 (`authority-signed-accounts-113.log`,
+SHA256 `FE42B5B8648C0AB9645CDABE26ACC96BA5914265F7694D5392D1ABF01978D4B6`).
+Root’s independent b107 run was still pending when this status was reconciled.
+
+Root independently passed identity readers 107/107 with zero skips at `eb2a7589d0e66435b31fd83213cd491d2de5141d`,
+with normal API/worker build/typecheck 73/73, 70 cached, in 5m8.495s
+(`root-identity-eb2.log`, SHA256
+`548EF2DBCD0799F9FA73C3B96736C0181B36B05F4BF0852AA020FC379AF8C3D2`).
+This supersedes the missing KnowledgePageRecord compilation error in the
+older 72/75 run. That older run’s 42 API principal/ticket tests passed; its
+separate worker ticket-display FK failure still needs combined acceptance
+of transport’s correction.
+
+The domains full API run at `d9` remains diagnostic: 3,701 tests, 3,396 passed,
+296 failed and 9 skipped. Transport’s transaction-entry receipt, lock-tag,
+question/ticket/owner and mail-reader corrections remain separately owned and
+require their accepted combined proofs. The two email-account failures in the
+historical worker 2547/2549 run have a transport correction staged separately;
+this document does not replace that red whole-run result with source evidence.
+A01, the remaining A05 caller review and final release gates stay open.

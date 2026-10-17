@@ -9,8 +9,8 @@ path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
 Status reconciled on 2026-10-17 against root integration
-`22aac44406e933367952ed5b008407390293b685`, merged into the browser branch at
-`9901d8ee15772410462c699b423c43eed35c7f87`. The bound-executor proof passed
+`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
+`42475517c565c6a19d744318587537df3d92fc5e`. The bound-executor proof passed
 185/185 with 0 skips at
 `a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration `20261016150000` is
 accepted at SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`: authority and
@@ -33,7 +33,7 @@ reader families' outstanding behavioral proof.
 | Model subscriptions | Subscription reads and spend/credential admission check current owner standing through runtime; API callers supply request identity and server-owned workers use the explicit stored-identity mode. | Subscription ownership, credential pointers and agent grants are product data, not UOA membership copies. |
 | Knowledge | Spreadsheet operation rows persist actor type and stable author reference, not a profile name; `SpreadsheetAppliedBatch` names are nullable live projections, and default comments do not persist human names. Bound space user grants use a frozen exact-team validator prepared before the transaction and consumed/rechecked inside it. | Page/space/project/channel grants and agent names remain product-owned. `space-viewer.ts` obtains `uoaMembershipVerified` only from canonical live entitlements, with a separate local branch. |
 | Agent visibility | `buildOwnedAgentWhere` no longer depends on the removed membership relation. Bound callers supply verified-live provenance; local visibility requires an active same-org member in an unbound organization. API list/page/detail and create/update/avatar/bind responses hydrate owner state and name from the current selected-team roster after writes complete. | `api/src/services/private-agent-conversations.ts` derives verification from `resolveLiveEntitlementDecision` and separately verifies the selected team. Private-agent ownership and product access remain intact. |
-| API identity projections | `/me`, message list/activity, knowledge anchor labels, user-directory reads, DM recipients, agent owners and selected-team project membership use live UOA data or stable principal references; local profile/membership branches stay separate. Human roster reads pass the admitted actor and identity; background operations must opt into stored identity explicitly. | The prior inventory named calls, voice, board-source, browser-cloud, funding, agent-card, alert, Comms and membership readers. Agent create/update/avatar/clone now prepare exact-team owner authority, recheck it inside writes, and hydrate owner state from current profiles; the bound API and worker acceptance gates remain pending. The API reader/writer audit and post-migration gates remain open; API domain work still owns channel-create, channel-agent authority, project-directory and project-task-update acceptance. |
+| API identity projections | `/me`, message list/activity, knowledge anchor labels, user-directory reads, DM recipients, agent owners and selected-team project membership use live UOA data or stable principal references; local profile/membership branches stay separate. Human roster reads pass the admitted actor and identity; background operations must opt into stored identity explicitly. | The prior inventory named calls, voice, board-source, browser-cloud, funding, agent-card, alert, Comms and membership readers. Agent create/update/avatar/clone now prepare exact-team owner authority, recheck it inside writes, and hydrate owner state from current profiles; root’s owner API and PA-owner worker checks have passed, while remaining package callers and combined acceptance stay open. The API reader/writer audit and post-migration gates remain open; API domain work still owns channel-create, channel-agent authority, project-directory and project-task-update acceptance. |
 | Spreadsheet actors | Write actors and version authors retain stable IDs with nullable live display. HTTP actor composition and MCP version readers resolve names through the current selected team's roster; neither reads durable human profile fields. | Worker composition binds the required `resolveHumanAuthorNames` capability for `sheet_versions`; null is expected when an author no longer belongs to the selected team. |
 | User alerts | API list, summary and read predicates receive a canonical current authority and server-derived selected-team project/task-set IDs. Bound organization/project budget notices retain their distinct owner audience; project and task-set alerts are narrowed to current owned team scope. | Worker delivery/badge adapters must pass the exported `teamProductScopes` capability for their current background audience. |
 
@@ -271,10 +271,43 @@ change, forced click or weaker assertion was needed.
 | API identity readers and writers | Live UOA readers and selected-team identity handoffs are integrated. API clients identity passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`, closing contact/CRM acceptance. | Root owner PUT passed 1/1 with 0 skips and normal Turbo 73/73 at `ff2ee6cd`. Root later passed API Clients 38 + team-admin 24 = 62 with zero skips at `e03ffe07b03202698c6b7c378873ade3bb66d85c`, normal Turbo 74/74 (70 cached). Remaining package callers, responder/read-model gates and combined CI remain open. Current overview members retain `userId: null`, UOA subject and live nullable label; assignment requires a separate stable principal and product grant. |
 | Worker transport | Integrated transport `0fc614980e` prepares live scope before transactions, checks subject/status/epoch rather than ambient org/team metadata, and uses true-bound-from-birth fixtures with distinct IDs and no copied memberships. | Recipient/PA/trigger/DeepWater behavior passed 110/110, worker build/typecheck 66/66 and lint passed. Later mail/client gate passed 207/207 with 0 skips and uncached normal Turbo 34/34 at root `bfc3d06bb4baed3fdc735235bb66ddcef674cdef`. Prepared-scope unit 10/10 and lifecycle 57 unique tests (API 33 + runtime 4 at `e063`, worker 20 at `135195`) passed; responder/MCP and combined CI closure remain separate. |
 | Browser journeys | Real API/worker `test:e2e:agent-conversations` passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. Changed-source `test:e2e:read-cache` passed desktop/phone at `7f5dfb7bc9981480186fbed9a68240b887ddee07`. Other historical journeys retain their reported revisions; they have not been rerun to reproduce unchanged evidence. | The full task-dialog journey and nullable-label journey passed at `726202d8f81542e00eec55db6fa7148021736b61`, including the session-retirement regression. The prior physical-click failure and its event/query trace remain preserved. Focused attachment screenshots at `39a906f2` and `a848b396` are historical visual evidence, not substitutes for the full journey. |
-| Current compile and CI checks | Root independently passed normal API/team-admin build/typecheck 72/72 and API transport 74/74 with 0 skips at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. Browser-branch schemas passed 663/663 and normal Turbo typecheck 40/40 at `726202d8f81542e00eec55db6fa7148021736b61`; admin unit passed 2737/2737 at `494982973f34b2c351a93145c6fe75ca8140e6ba`. All unit tests had 0 skips. | The current diagnostic baseline is `ci-4fe-api1.log`, `ci-4fe-api2.log`, `ci-4fe-api3.log` and `ci-4fe-other-packages.log`: API shards reported 473 failures and 11 cancellations across all owners. Later focused fixes and passes do not establish a green combined CI run. |
+| Current compile and CI checks | Root independently passed normal API/team-admin build/typecheck 72/72 and API transport 74/74 with 0 skips at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. Browser-branch schemas passed 663/663 and normal Turbo typecheck 40/40 at `726202d8f81542e00eec55db6fa7148021736b61`; admin unit passed 2737/2737 at `494982973f34b2c351a93145c6fe75ca8140e6ba`. All unit tests had 0 skips. | The historical CI diagnostic baseline is `ci-4fe-api1.log`, `ci-4fe-api2.log`, `ci-4fe-api3.log` and `ci-4fe-other-packages.log`: API shards reported 473 failures and 11 cancellations across all owners. Later focused fixes and passes do not establish a green combined CI run. |
 
 Authority separately reported auth-refresh 67/67 with zero skips and normal
 Turbo 36/36 at `ee122f09c755e8a6d04f9bc6597d1e99e3f2fd98`: recovery
 uses the same presented cookie, a fresh roster and a deterministic upstream
-successor. At this root-22 reconciliation that proof still awaited root review;
-it does not replace the separate owner-session or final combined gates.
+successor. Root subsequently accepted refresh 67/67, zero skips, with normal
+Turbo 73/73 at `0e407d8b3e224fdb605a5b22f1cf9fccb2f91c1e`. The separate
+signed-in-account route uses the same cookie’s validated roster; owner 113
+passed 114/114 with zero skips and normal prerequisites 36/36. Root’s b107
+independent run was pending at reconciliation. Final combined gates remain open.
+
+### Typed fixtures and responsibility boundaries
+
+The browser HTTP fixture uses canonical branded tenant IDs, a resolved dedicated
+encryption ring and a typed user-actor predicate. The agent-config fixture
+constructs a complete runtime context, owns its realtime transport/pool and
+uses a fully typed refusal model. Stable local attribution and current local
+membership remain separate. The exact-team `agent_update` regression stays in
+the ordinary worker suite. Focused compiler evidence must include API ambient
+declarations and the two test roots: normal source tsconfigs exclude them.
+
+Replay reads and retention are owned by `realtime-replay.ts`; transport still
+owns connection recovery and publication. Retention retains its server-clock
+cadence, cluster lock and per-instance probe throttle. Denial audit construction
+has one worker module, called by the same authorization gate. Browser storage
+fixtures and scenario files retain all 32 Postgres cases across account/session,
+control, reset, tabs and lifecycle. Budget dispatch retains all 12 cases; Channels
+menu scenarios retain all 39. The task-dialog entry point retains its 175
+assertions and physical-click ordering. These are preservation checks, not
+execution proof for the split source.
+
+Root’s independent identity-reader run at
+`eb2a7589d0e66435b31fd83213cd491d2de5141d` passed 107/107 with zero skips,
+normal API/worker build/typecheck 73/73, 70 cached, 5m8.495s; raw log
+`root-identity-eb2.log` has SHA256
+`548EF2DBCD0799F9FA73C3B96736C0181B36B05F4BF0852AA020FC379AF8C3D2`.
+The newer domains diagnostic API run at d9 reported 3,396/3,701 passed,
+296 failed and 9 skipped. Transport owns the remaining mail/question/receipt,
+newsletter sender/footer and contact-linker label corrections. Their staged
+source is not a combined pass. A01, remaining A05 callers and release stay held.

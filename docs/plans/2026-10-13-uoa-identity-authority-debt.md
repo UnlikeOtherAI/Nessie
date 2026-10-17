@@ -1,8 +1,8 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`22aac44406e933367952ed5b008407390293b685`, merged into the browser branch at
-`9901d8ee15772410462c699b423c43eed35c7f87`. Root 22 includes domains
+`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
+`42475517c565c6a19d744318587537df3d92fc5e`. Root 22 includes domains
 `637`, `916ccdb186` and `e03`; the earlier root `ff2ee6cd` did not
 contain `916ccdb186` (that domains branch had merged ff2).
 Identity and attribution source is integrated; A01 and release remain held for
@@ -314,3 +314,20 @@ lookup, so the whole gate remains red (Turbo 33/34). Normal worker/runtime
 build and typecheck passed 66/66 at the same source. Exact commands and logs
 are in the classified inventory. Other worker DB legs and combined CI remain
 separate; these results do not close A01 or release acceptance.
+
+### Current acceptance boundary
+
+Root b107 includes the signed-in-account correction: current labels come from
+the same cookie’s validated roster; transient outages do not clear the stored
+session. Owner 113 passed 114/114, zero skips, with normal prerequisites 36/36;
+root’s independent b107 proof was pending at reconciliation. Root independently
+accepted identity readers 107/107 at eb2 and refresh 67/67 at 0e, both with zero
+skips. Exact source and raw-log references are in the
+[architecture register](../reviews/2026-10-16-api-architecture-review.md#current-integration-evidence-and-remaining-review).
+
+Typed browser/agent fixtures and bounded runtime/menu/test modules are source
+review work; their execution and compiler evidence must be recorded separately.
+The final1500 migration purges legacy bound projections and prevents recreation.
+Historical pre-migration fixture rows are migration input, never a compatibility
+store retained by the product. Remaining A01/A05 caller and combined CI gates
+continue to hold release.
