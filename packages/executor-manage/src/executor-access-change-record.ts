@@ -9,7 +9,7 @@ export type StoredAccessChange = {
   requiresFreshVerification: boolean
 }
 
-export export const requiresFreshExecutorVerification = (change: ExecutorAccessChange): boolean =>
+export const requiresFreshExecutorVerification = (change: ExecutorAccessChange): boolean =>
   (change.kind === 'private_assignment' && (change.action === 'set'
     ? change.assignment.principalKind === 'user' : change.principal.principalKind === 'user'))
   // The machine's reviewed capabilities are verified once. Its administrator
