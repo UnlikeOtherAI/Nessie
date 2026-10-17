@@ -7,6 +7,11 @@ product doorway is proposed. This document records source checkpoints and
 controlled admin and real database results separately from pending browser/cost evidence.
 No board delta protocol is admitted.
 
+The [resource and adoption review](realtime-adoption-gate.md) records the
+concrete board writers/projections, replay resource limitations, distinct
+thread/global event ownership and the remaining F24/F26/F29 decision protocol.
+Source inventory and a refused old artifact do not constitute measured deferrals.
+
 F38's general paged-read cancellation is a separate bounded investigation from
 the essential current-call `get(signal)` lifetime. At the adopted current-main
 source, `getPage` does not expose/forward the optional signal that `get` already
