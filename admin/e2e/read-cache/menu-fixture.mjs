@@ -55,7 +55,7 @@ export const menuSavedReadFixture = () => {
     const path = url.pathname
     calls.push(path)
     if (user && path === '/api/auth/me') return route.fulfill({ json: { data: {
-      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
       context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
       session: { issuedAt: at, sessionId: uuid(990) },
       user: { id: user, displayName: 'Another reader', email: 'another@example.test',
