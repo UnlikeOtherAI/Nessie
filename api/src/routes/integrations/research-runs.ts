@@ -52,7 +52,7 @@ export const registerResearchRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext, deps.uoaEntitlementDeps)
     const limit = resolvePageLimit(query.limit)
     const page = await listVisibleDeepWaterRuns(prisma, viewer, { teamId, limit, cursor })
     return createApiResponse(DeepWaterResearchRunListSchema.parse({
@@ -72,7 +72,7 @@ export const registerResearchRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     const params = ResearchRunParamsSchema.safeParse(request.params)
     if (!params.success) return sendBriefRefusal(reply, notFound())
 
-    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext, deps.uoaEntitlementDeps)
     const run = await loadVisibleDeepWaterRun(prisma, viewer, params.data.runId)
     if (!run) return sendBriefRefusal(reply, notFound())
     const [view] = await toDeepWaterResearchRunViews(prisma, viewer, [run])
@@ -86,7 +86,7 @@ export const registerResearchRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     const params = ResearchRunParamsSchema.safeParse(request.params)
     if (!params.success) return sendBriefRefusal(reply, notFound())
 
-    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext, deps.uoaEntitlementDeps)
     const run = await loadVisibleDeepWaterRun(prisma, viewer, params.data.runId)
     // A launcher run (from before research briefs) has no brief to show.
     if (!run || run.scopeState === null) return sendBriefRefusal(reply, notFound())

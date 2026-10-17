@@ -5,12 +5,14 @@ import {
   disclosureDestinationOf,
   isDeepWaterRunVisible,
   readDeepWaterBriefRun,
+  resolveLiveEntitlements,
   resolveDisclosureViewer,
   toDeepWaterBriefView,
   toDeepWaterResearchRunView,
   type DeepWaterBriefRun,
   type DeepWaterOriginDestination,
   type DisclosureViewer,
+  type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 import {
   isAdminActor,
@@ -47,17 +49,24 @@ export type DeepWaterResearchViewer = {
 export const resolveDeepWaterResearchViewer = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
+  uoaEntitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<DeepWaterResearchViewer> => {
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
+  const teamId = selectedTeamIdOf(actorContext.tenant) ?? actorContext.actionContext.teamId ?? null
+  const liveEntitlements = await resolveLiveEntitlements(prisma, {
+    organizationId,
+    userId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, uoaEntitlementDeps)
   return {
     organizationId,
     userId,
-    teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
+    teamId,
     canChangeTeam: isAdminActor(actorContext),
     disclosure: await resolveDisclosureViewer(prisma, organizationId, userId, {
-      teamId: actorContext.tenant.teamId ?? null,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      teamId,
+      liveEntitlements,
     }),
   }
 }
