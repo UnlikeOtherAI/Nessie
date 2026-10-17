@@ -144,6 +144,12 @@ const walkFirstTime = async (h) => {
     'the authored welcome is saved without replacing it with a translation')
   const preview = page.getByTestId('website-chat-preview')
   if (await preview.isVisible()) {
+    const firstScreen = preview.getByRole('radio', { name: 'First screen' })
+    await firstScreen.click()
+    await page.waitForFunction(() => {
+      const preview = document.querySelector('[data-testid="website-chat-preview"]')
+      return preview?.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.includes('First screen')
+    })
     await preview.getByText(welcome, { exact: true }).waitFor()
   } else {
     await headerAction(page, 'Preview')
