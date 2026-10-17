@@ -659,11 +659,46 @@ The 12 screenshots are in `browser-closure-a4a594-identity-labels/` under the
 durable artifact root on both hosts; the new DeepCRM desktop/390px captures
 were visually inspected without overlap or horizontal overflow.
 
-The first private-resource run at a4 passed 129/131, zero skips; the two failures
-were withdrawn pairing membership admitted as an empty authority, and missing
-local team membership in the workspace-promotion fixture. The correction adds
-current selected-team admission, nullable label retention and typed real-bound
-HTTP fixtures. Current focused verification remains separate from source landing.
+### Executor and private-resource acceptance
+
+Actual Maxis source `86809d826c08478a2a337d0a7c9d80e842fe794a` passed the
+registered private-resource gate with the retained migrated database, UTC and
+synthetic encryption ring exported. Normal prerequisites remained enabled;
+the compiler heap was bounded to 5 GiB and Turbo concurrency to one.
+
+| Command | Result | Durable raw log and SHA256 |
+| --- | --- | --- |
+| `pnpm exec turbo run build typecheck --filter=@nessie/api --concurrency=1` | 72/72 tasks, 70 cached, 58.09s. | `browser-closure-86809-api-build-types.log`; `CEF634DA55C566DB1E4571FB708908D89B27A0CB02D209629D90A69A11E357D0` |
+| `pnpm exec turbo run test:private-resource-authority --filter=@nessie/api --concurrency=1` | 133/133 tests; zero failures, cancellations or skips, including zero DB skips. Normal Turbo 36/36, 35 cached, 8m33.335s. | `browser-closure-86809-private-resource.log`; `943D2DB0A5AA182E469D516A8EE3D24E50E71C2484B6D1D37505155084496443` |
+| `node --max-old-space-size=5120 <artifact-root>/check-current-fixtures.cjs` | Sixteen changed API fixture/test roots, zero diagnostics with actual API compiler options and ambient declarations. This is separate from the source-only API tsconfig. | `browser-closure-86809-fixture-types.log`; `F2ED439EC71A1CF3B295EEA79A9BCFD2DF6BD93F8A4089A5DA81141E1BD37B6A` |
+| `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs ui test/deep-crm-tool-picker.test.tsx` | Local-only rendering checks: 17/17, zero failures, cancellations or skips; no post-test document exception. | `browser-closure-86809-tool-picker.log`; `194BE37A0D7D7554D7E6EA142D16ED5BAF15103FB921C6A7DFB1E41B732A5D84` |
+
+The API gate covers executor lifecycle and leases, private computer custody,
+local-inference preparation/control/replay, private-agent homes and policy,
+nested private references, and agent-document audience checks. The new bound
+pairing HTTP fixture uses distinct local/external IDs, null persisted labels,
+zero copied memberships and the canonical signed UOA transport. It proves
+exact selected-team admission, owner-role non-bypass, nullable current labels,
+403 refusal, 503 outage/malformed-body handling and stale-epoch refusal.
+Retained local or external machine team references resolve their current name
+without rewriting the stored reference. Genuine local fixtures seed principal
+attribution separately from organization/team authorization.
+
+Historical red logs remain preserved. The a4 run passed 129/131: withdrawn
+pairing membership admitted an empty authority, and a workspace-promotion
+fixture omitted local team membership. Both corrections passed at 598, whose
+131/132 result instead failed the unchanged strict 100 ms notification test
+at 128 ms. That assertion also passed in the current full 133/133 run; no
+threshold or production timing change was made. The a4 tool-picker run had
+17 passing checks followed by a document-lifetime exception; each test now
+retires its own JSDOM window before restoring globals, and the current run
+has no such exception.
+
+Scoped ESLint passed. Markdown structure (959 files), seven-language translation,
+admin-layer and test-discovery checks passed. The full owned diff against main
+`69301bcc43` contains 324 changed code files, none above 500 physical lines;
+raw static/cap logs share the `browser-closure-86809-` prefix. The unchanged
+full task-dialog proof remains attached to `9254ed3b491d05b0c6d924b05c92584b16c750be`.
 
 **Open package handoff:** `claimExecutorCodePairing` in
 `packages/executor-manage/src/executor-code-pairing.ts` validates a plain

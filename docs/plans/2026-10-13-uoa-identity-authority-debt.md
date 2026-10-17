@@ -121,7 +121,7 @@ the remaining API, worker, call or browser reader/writer gates.
 | --- | --- | --- | --- |
 | Current profile and `/api/users` | API auth and user-directory routes; `@nessie/team-admin` live roster | `uoa-identity-users-route.test.ts`, `test:identity-readers-delivery` | A live UOA subject without an existing principal has no product user id and is omitted. |
 | Team and project membership/admission | Request admission and project reads/writes; `@nessie/team-admin` exact-team authority | `uoa-session-context.test.ts`, `switch-actor-context-postgres.test.ts`, `project-equal-rights-routes.test.ts`; accepted SQL proof below | Migration full-history proof and deploy passed; final API/worker reader and writer acceptance still gates release. |
-| Private-agent owner visibility | `private-agent-conversations.ts` proves current exact-team entitlement before omitting the legacy owner-membership relation; local installs use the local membership branch | `private-agent-conversation-db.test.ts` in `test:identity-readers-delivery` | Existing DB proof covers local mode; a provider-backed bound-owner home-open regression remains part of final acceptance. |
+| Private-agent owner visibility | `private-agent-conversations.ts` proves current exact-team entitlement before omitting the legacy owner-membership relation; local installs use the local membership branch | Local and bound home tests pass within `test:private-resource-authority`, 133/133 at `86809d826c08478a2a337d0a7c9d80e842fe794a`, zero skips | The bound provider fixture proves owner-home access with zero copied memberships and refuses other principals and organization standing. Child-list/read-model and final combined CI acceptance remain separate. |
 | Private-agent child visibility and paused count | `agent-read-model.ts` proves current exact-team entitlement before showing owned children; `private-agent-lifecycle.ts` counts the product-owned paused-trigger reason rather than owner membership rows | `agent-read-tenancy.test.ts`, `private-agent-lifecycle.test.ts` | Provider-backed bound child visibility remains pending; UOA revocation-to-trigger pause delivery is not implemented by this reader cutover. |
 | Sign-in, refresh, recovery and local membership writers | `ensureTeamMemberships` writes OrganizationMember/ProjectMember/TeamMember only for unbound orgs; bound principals retain only stable OrganizationPrincipal plus product-owned channel joins. Local user creation, local team-member management and role/deactivation routes refuse bound tenants. `projectUoaRoles` returns bound claims without projection; revocation reconciliation retains standing-policy revocation effects. | `team-context-existing-user.test.ts`, `auth-login-team-recovery-fence.test.ts`, `uoa-roles.test.ts`, `uoa-membership-revocation-postgres.test.ts` | Run exact bound login/refresh/recovery writer gates against the final integration; final DB projection contraction and constraints remain with its later owner. |
 | Ticket, alert and source person names | `organizationPersonNames` joins live names through `OrganizationPrincipal` | `ticket-person-names.test.ts` | A missing current UOA identity or unavailable provider fails closed; API acceptance is pending. |
@@ -380,9 +380,17 @@ The admin uses its existing unavailable-name translation while retaining stable
 team sections and controls. The current provider gate passes 166/166 at `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`,
 with zero skips and normal Turbo 36/36; schemas pass 663/663 and API/admin/client-core
 typecheck passes 40/40. The current selected-team browser journey passes desktop/390px at
-`a4a59480dc5710ac5098eb4e805a16802b1b3986`. Private-resource verification remains
-separate. Pairing claim admission in `packages/executor-manage/src/executor-code-pairing.ts`
+`a4a59480dc5710ac5098eb4e805a16802b1b3986`. The separate private-resource gate
+passes 133/133 at `86809d826c08478a2a337d0a7c9d80e842fe794a`, zero failures,
+cancellations or skips, with normal Turbo 36/36. It covers the actual bound
+private-home and pairing readers as well as local owner/privacy and lifecycle
+fixtures. Normal API build/typecheck passes 72/72; sixteen changed API fixture
+roots have zero compiler diagnostics with actual ambient declarations. The
+local-only tool-picker rendering suite passes 17/17 without its earlier
+document-lifetime exception. Historical red logs remain preserved and classified
+in the register; neither their assertions nor timing thresholds were relaxed.
+Pairing claim admission in `packages/executor-manage/src/executor-code-pairing.ts`
 still needs canonical receipt consumption after its locks and an epoch-revocation
 race proof; the API adapter's current membership checks do not close that writer
 criterion. Exact commands, logs and hashes are in the
-[acceptance register](../reviews/2026-10-16-api-architecture-review.md#current-provider-and-nullable-schema-verification).
+[acceptance register](../reviews/2026-10-16-api-architecture-review.md#executor-and-private-resource-acceptance).

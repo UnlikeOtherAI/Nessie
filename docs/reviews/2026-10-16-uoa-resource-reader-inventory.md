@@ -492,15 +492,22 @@ DeepCRM picker controls and were saved outside the worktrees. Exact commands/log
 
 | Family | Authority and fixture boundary | Acceptance |
 | --- | --- | --- |
-| Executor lifecycle and conversation launch | A stable local principal attributes the executor owner; explicit local team membership separately admits the selected team. Revoke/remove and conversation-lease tests retain real routes and transaction assertions. | Current focused gate pending. |
-| Local inference prepare and shared resource | Local custodians and owned agents reference principals; local team membership remains separate. Owner-only model binding, cross-tenant attachment refusal, pause and revision checks remain. | Current focused gate pending. |
-| Private agent conversations and nested references | Genuine local principals and memberships seed private owners; organization administrators gain no private audience. Product channels, grants and session references retain their own access checks. | Current focused gate pending. |
-| Agent documents | The fixture's expected local owner predicate follows explicit unbound organization membership; it does not treat the stable owner principal as entitlement. The shared audience predicate still gates the home read. | Current focused gate pending. |
+| Executor lifecycle and conversation launch | A stable local principal attributes the executor owner; explicit local team membership separately admits the selected team. Revoke/remove and conversation-lease tests retain real routes and transaction assertions. | Passed within the 133/133 gate at `86809d826c`; separate package claim-lock handoff remains below. |
+| Local inference prepare and shared resource | Local custodians and owned agents reference principals; local team membership remains separate. Owner-only model binding, cross-tenant attachment refusal, pause and revision checks remain. | Passed within the same gate, including the unchanged strict notification timing assertion. |
+| Private agent conversations and nested references | Genuine local principals and memberships seed private owners; organization administrators gain no private audience. Product channels, grants and session references retain their own access checks. | Local routes/policy and the real bound current-roster home test passed within the same gate, with zero copied bound memberships. This does not prove a different child-list/read-model path. |
+| Agent documents | The fixture's expected local owner predicate follows explicit unbound organization membership; it does not treat the stable owner principal as entitlement. The shared audience predicate still gates the home read. | Audience route tests passed within the same gate; this is not a claim of separate bound document-provider coverage. |
 
 `@nessie/api test:private-resource-authority` runs these existing families with
 normal Turbo build prerequisites, exported migrated database, UTC and synthetic
-encryption ring. No migration, bound membership copy or production privacy
-exception is part of these fixture corrections. A01, remaining A05 callers,
+encryption ring. On actual Maxis at `86809d826c08478a2a337d0a7c9d80e842fe794a`,
+all 133 tests passed with zero failures, cancellations or skips; normal Turbo
+passed 36/36, 35 cached, in 8m33.335s. API build/typecheck passed 72/72, and the
+sixteen changed API fixture/test roots had zero focused compiler diagnostics
+with the real API options and ambient declarations. Raw commands, historical
+red classifications and hashes are in the
+[acceptance register](2026-10-16-api-architecture-review.md#executor-and-private-resource-acceptance).
+No migration, bound membership copy or production privacy exception is part of
+these fixture corrections. A01, remaining A05 callers,
 current combined API/CI and release remain held.
 
 The pairing read now requires the exact selected current team and keeps missing
