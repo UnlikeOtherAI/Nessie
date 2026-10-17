@@ -11,23 +11,24 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 runDatabaseTest('verified invite sync creates, moves, updates, and deletes durable alerts', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
+  const uoaSubject = `uoa-invite-alert-${suffix}`
   const [organizationA, organizationB] = await Promise.all([
-    prisma.organization.create({ data: { name: `invite alerts A ${suffix}` } }),
-    prisma.organization.create({ data: { name: `invite alerts B ${suffix}` } }),
+    prisma.organization.create({ data: { externalOrgId: `uoa-current-a-${suffix}`, name: null } }),
+    prisma.organization.create({ data: { externalOrgId: `uoa-current-b-${suffix}`, name: null } }),
   ])
   const user = await prisma.user.create({
-    data: {
-      displayName: 'Invitee',
-      email: `invite-alert-${suffix}@example.com`,
-      uoaSub: `uoa-invite-alert-${suffix}`,
-    },
+    data: { uoaSub: uoaSubject },
   })
-  await prisma.organizationMember.createMany({
+  await prisma.organizationPrincipal.createMany({
     data: [organizationA, organizationB].map((organization) => ({
       organizationId: organization.id,
       userId: user.id,
+      uoaSub: uoaSubject,
     })),
   })
+  assert.equal(await prisma.organizationMember.count({ where: { userId: user.id } }), 0)
+  assert.equal(user.displayName, null)
+  assert.equal(user.email, null)
   t.after(async () => {
     await prisma.organization.deleteMany({
       where: { id: { in: [organizationA.id, organizationB.id] } },
