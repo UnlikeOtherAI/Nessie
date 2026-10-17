@@ -177,7 +177,6 @@ export const claimExecutorCodePairing = async (
       || (externalOrgId
         ? !authority.uoaIdentity || authority.authorizationRead === null
           || authority.uoaIdentity.organizationId !== externalOrgId
-          || authority.uoaIdentity.teamId !== selectedTeam.externalTeamId
         : authority.uoaIdentity !== undefined || authority.authorizationRead !== null)) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
         'The selected team or its current authority has changed.')

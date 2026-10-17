@@ -30,7 +30,7 @@ const machine = () => {
     ...payload, signature: signature(keys.privateKey, 'nessie.executor.pairing.start.v1', payload),
   }) }
 }
-dbTest('a bound claim consumes current team authority after acquiring both mutation locks', async () => {
+dbTest('a bound claim uses the selected team beyond the identity context team', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -38,8 +38,8 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
   const externalOrgId = `pairing-org-${randomUUID()}`
   const externalTeamId = `pairing-team-${randomUUID()}`
   const otherExternalTeamId = `pairing-team-${randomUUID()}`
+  const ambientTeamId = randomUUID()
   const selectedTeamId = randomUUID()
-  const otherTeamId = randomUUID()
   const secret = randomUUID()
   const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
   const privateKeyPem = key.export({ format: 'pem', type: 'pkcs1' }).toString()
@@ -86,26 +86,26 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
     const anchor = await prisma.project.create({ data: { organizationId, name: null } })
     const otherAnchor = await prisma.project.create({ data: { organizationId, name: null } })
     await prisma.team.create({ data: {
-      id: selectedTeamId, projectId: anchor.id, name: null,
+      id: ambientTeamId, projectId: anchor.id, name: null,
       externalOrgId, externalTeamId,
     } })
     await prisma.team.create({ data: {
-      id: otherTeamId, projectId: otherAnchor.id, name: null,
+      id: selectedTeamId, projectId: otherAnchor.id, name: null,
       externalOrgId, externalTeamId: otherExternalTeamId,
     } })
-    await prisma.project.update({ where: { id: anchor.id }, data: { teamId: selectedTeamId } })
-    await prisma.project.update({ where: { id: otherAnchor.id }, data: { teamId: otherTeamId } })
+    await prisma.project.update({ where: { id: anchor.id }, data: { teamId: ambientTeamId } })
+    await prisma.project.update({ where: { id: otherAnchor.id }, data: { teamId: selectedTeamId } })
 
-    const prepare = async () => prepareExecutorAuthorizationReadForSubject(prisma, {
+    const prepare = async (deps = liveDeps) => prepareExecutorAuthorizationReadForSubject(prisma, {
       organizationId, userId, uoaIdentity: identity,
-    }, false, liveDeps)
+    }, false, deps)
   const start = async () => {
       const candidate = machine()
       const started = await startExecutorCodePairing(prisma, secret, candidate.input, audit)
       pairingIds.push(started.pairingId)
       return { candidate, started }
     }
-    const claimInput = (started: Awaited<ReturnType<typeof start>>['started'], teamId = externalTeamId) =>
+    const claimInput = (started: Awaited<ReturnType<typeof start>>['started'], teamId = otherExternalTeamId) =>
       ExecutorPairingClaimRequestSchema.parse({
         code: started.code, fingerprint: started.fingerprint, label: 'Bound machine',
         scope: { kind: 'private', organizationId }, teamId,
@@ -123,8 +123,8 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
     assert.equal((await prisma.executorPairingCode.findUniqueOrThrow({
       where: { id: unavailablePairing.started.pairingId },
     })).claimedAt, null)
-    const authorityFor = async (): Promise<PairingClaimAuthority> => {
-      const authorizationRead = await prepare()
+    const authorityFor = async (deps = liveDeps): Promise<PairingClaimAuthority> => {
+      const authorizationRead = await prepare(deps)
       assert.ok(authorizationRead)
       return {
         organizationId, selectedTeamId, userId, uoaIdentity: identity, authorizationRead,
@@ -159,10 +159,28 @@ dbTest('a bound claim consumes current team authority after acquiring both mutat
     const mismatched = await start()
     const beforeMismatch = await prisma.executor.count({ where: { organizationId } })
     await assert.rejects(claimExecutorCodePairing(
-      prisma, secret, claimInput(mismatched.started, otherExternalTeamId), await authorityFor(), audit,
+      prisma, secret, claimInput(mismatched.started, externalTeamId), await authorityFor(), audit,
     ), (error: unknown) => error instanceof Error && 'code' in error
       && error.code === 'SCOPE_ENTITLEMENT_DENIED')
     assert.equal(await prisma.executor.count({ where: { organizationId } }), beforeMismatch)
+
+    const revoked = await start()
+    const revokedDeps: ResolveLiveEntitlementsDeps = {
+      ...liveDeps,
+      fetchImpl: async () => new Response(JSON.stringify({ org: {
+        org_id: externalOrgId, org_role: 'member', teams: [externalTeamId],
+        team_roles: { [externalTeamId]: 'member' },
+      } }), { status: 200 }),
+    }
+    const beforeRevoked = await prisma.executor.count({ where: { organizationId } })
+    await assert.rejects(claimExecutorCodePairing(
+      prisma, secret, claimInput(revoked.started), await authorityFor(revokedDeps), audit,
+    ), (error: unknown) => error instanceof Error && 'code' in error
+      && error.code === 'SCOPE_ENTITLEMENT_DENIED')
+    assert.equal(await prisma.executor.count({ where: { organizationId } }), beforeRevoked)
+    assert.equal((await prisma.executorPairingCode.findUniqueOrThrow({
+      where: { id: revoked.started.pairingId },
+    })).claimedAt, null)
 
     const expired = await start()
     const expiredAuthority = await authorityFor()
