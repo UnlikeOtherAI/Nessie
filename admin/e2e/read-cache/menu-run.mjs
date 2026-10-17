@@ -259,7 +259,13 @@ try {
         await page.getByRole('dialog').waitFor({ state: 'detached' })
       }
       const cardsSnapshot = await saved(page)
-      for (const value of [profileName, privateBody, 'viewerCanEdit', 'fieldValues', 'ownerName', 'assigneeName']) {
+      const profileEntries = await page.evaluate((label) => Object.keys(localStorage)
+        .filter((key) => key.endsWith(':nessie.read-cache.v2'))
+        .flatMap((key) => JSON.parse(localStorage.getItem(key) ?? '{}').entries ?? [])
+        .filter((entry) => JSON.stringify(entry.data).includes(label))
+        .map((entry) => entry.key), profileName)
+      assert.deepEqual(profileEntries, [], 'human profile labels are absent from every saved read')
+      for (const value of [privateBody, 'viewerCanEdit', 'fieldValues', 'ownerName', 'assigneeName']) {
         assert(!cardsSnapshot.includes(value), `${value} is absent from the entire snapshot`)
       }
       fixture.hold()
