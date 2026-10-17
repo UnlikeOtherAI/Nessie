@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 
 import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/schemas'
+import type { TeamMemberRecord } from '@nessie/schemas'
+import type { NotificationRecipientDeps } from '@nessie/team-admin'
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
@@ -55,6 +57,22 @@ const toolsChangedAlerts = (s: DeepCrmSeed) => s.prisma.userAlert.findMany({
   select: { userId: true, eventKey: true },
 })
 
+const liveOwnerRoster = (s: DeepCrmSeed): NotificationRecipientDeps => {
+  const people: TeamMemberRecord[] = [
+    { uoaSub: `uoa-${s.owner.id}`, status: 'ACTIVE', orgRole: 'owner', teamRole: 'owner' },
+    { uoaSub: `uoa-${s.admin.id}`, status: 'ACTIVE', orgRole: 'admin', teamRole: 'admin' },
+    { uoaSub: `uoa-${s.member.id}`, status: 'ACTIVE', orgRole: 'member', teamRole: 'member' },
+  ]
+  return {
+    uoaConfigured: true,
+    readOrganization: async () => ({ items: people, meta: { hasMore: false } }),
+    readTeam: async (team) => {
+      assert.deepEqual(team, { externalOrgId: s.externalOrgId, externalTeamId: s.externalTeamId })
+      return { items: people, meta: { hasMore: false } }
+    },
+  }
+}
+
 withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings nobody', async (s) => {
   const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
   const { app, deps, published } = routeApp(s, owner)
@@ -77,7 +95,7 @@ withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings 
   assert.deepEqual(productFrames(published), [expectedFrame(s), expectedFrame(s)], 'turning it off redraws too')
 })
 
-withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and admins once, named by team', async (s) => {
+withDeepCrmSeed('a new build with a tool waiting for a grant rings current team owners and admins once', async (s) => {
   await s.prisma.commsCrmAuthority.create({
     data: {
       organizationId: s.organizationId, teamId: s.teamId, externalOrgId: s.externalOrgId,
@@ -95,7 +113,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
     const [descriptors, etag] = answer === 'build-2' ? [build2, 'build-2'] as const : [FIXTURE_TOOLS, 'build-1'] as const
     return input.knownEtag === etag ? { unchanged: true, toolListEtag: etag } : freshList([...descriptors], etag)
   })
-  registerIntegrationProductRoutes(app, deps, probe)
+  registerIntegrationProductRoutes(app, deps, probe, liveOwnerRoster(s))
   const sync = (payload: Record<string, unknown> = {}) =>
     app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
 
@@ -123,10 +141,10 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
   assert.equal((await toolsChangedAlerts(s)).length, 2)
   assert.ok(productFrames(published).every((frame) => JSON.stringify(frame) === JSON.stringify(expectedFrame(s))))
 
-  await s.prisma.team.update({ where: { id: s.teamId }, data: { name: 'Sales EMEA' } })
   const bell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.owner.id })
   const alert = bell.data.find((row) => row.kind === 'deep_crm_tools_changed')
-  assert.equal(alert?.deepCrmTeamName, 'Sales EMEA', 'the bell names the team by the name it has now')
+  assert.equal(alert?.deepCrmTeamName, null,
+    'identity-neutral service reads never substitute a copied bound team label')
   assert.doesNotThrow(() => UserAlertRecordSchema.parse(alert))
   const adminBell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.admin.id })
   assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), true,

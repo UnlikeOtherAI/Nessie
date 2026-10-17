@@ -159,6 +159,9 @@ distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
 exported `DATABASE_URL`; it also proves exact-team refusal and that bound
 identity and hierarchy labels are not copied into local profile rows.
+DeepCRM sync owner alerts use `test:deepcrm-announcement` through Turbo with an
+exported `DATABASE_URL`; the gate supplies an explicit live UOA organization
+and selected-team roster and keeps the bound team label absent from local rows.
 Knowledge page-share recipients are checked against the exact selected-team
 roster in that gate via `knowledge-shares.test.ts`; a same-organization person
 outside the selected team is refused.

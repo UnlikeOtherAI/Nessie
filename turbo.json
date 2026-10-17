@@ -127,6 +127,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/api#test:deepcrm-announcement": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL"]
+    },
     "@nessie/api#test:mcp-spreadsheet-tools": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ"]

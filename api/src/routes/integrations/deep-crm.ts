@@ -6,6 +6,7 @@ import {
   IntegratedProductResponseSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
+import type { NotificationRecipientDeps } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { syncDeepCrmTeam } from '../../services/deepcrm-activation.js'
@@ -74,6 +75,7 @@ export const registerDeepCrmRoutes = (
   deps: RouteDeps,
   // DeepCRM cannot be reached from a test; the route's probe is its seam.
   probe: DeepCrmProbeFn = probeDeepCrmTeam,
+  notificationRecipientDeps: NotificationRecipientDeps = {},
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
@@ -100,6 +102,7 @@ export const registerDeepCrmRoutes = (
         requestId: request.id,
         probe,
         realtime: deps.realtimeHub,
+        notificationRecipientDeps,
       })
     } catch (error) {
       if (error instanceof DeepCrmSyncFailure) return sendSyncFailure(reply, error)
