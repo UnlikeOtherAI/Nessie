@@ -1,8 +1,9 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e` and the browser worker's
-merged domains contract source `e34d6836b1dc6bd843dc8a0401112f897aea3a8f`.
+`7c743717cbb56dd457d4884f24296792cf0ce720`, merged into the browser
+branch at `486540d212b8467c799edd13c6675b0882079b35`. Root `ff2ee6cd`
+contains the domains source through `916ccdb186`.
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted
@@ -185,8 +186,8 @@ not establish behavior added after that SHA.
 | Board-source credentials and people projection | Credential lifecycle remains organization-owned; source assignment/projection and watcher recipients are scoped to the source's current exact team through the canonical domain-backend roster. | A durable provider identity mapping is an association, not permission. The source projection keeps team-B people out without deleting a mapping valid for team B. Root board behavior passed 137/137 with 0 skips at `d088` (69 board + 37 live roster + 31 worker). The original whole Turbo run had type diagnostics; the later corrected worker/dependency build passed 33/33 at `cf8`. |
 | Conversation/realtime consumer audit | `clients-conversations.ts` already uses the current live team roster. `message-cards` has only the caller above. Call realtime/profile publishing is owned by the separate call identity tranche. | No second local display-name map was found in these audited paths. Call/realtime verification belongs to that owner. |
 
-Remaining acceptance belongs to the assigned owners: AgentStore/outcome
-package callers and HTTP owner proof; channel creation and agent authority;
+Remaining acceptance belongs to the assigned owners: remaining package
+owner/responder callers; channel creation and agent authority;
 project directory and task administration; comms endpoint,
 mail arrival, outcome and standing-policy readers not listed above; and any
 remaining lexical `OrganizationMember`/`TeamMember` references not classified
@@ -275,5 +276,14 @@ task-dialog and nullable-label journeys passed desktop/390px, schemas passed
 typecheck passed 40/40. At `494982973f34b2c351a93145c6fe75ca8140e6ba`,
 ordinary admin tests passed 2737/2737 with 0 skips and browser-cloud passed
 130/137 with 7 opt-in live Browserbase skips, 0 failures and 0 database skips.
-Those local package tests do not close the admitted-identity handoffs still
-missing in the API browser session/control callers; see the inventory.
+The API browser/session adapters now carry the admitted actor and exact selected
+team through the canonical predicates. Canvas input and signed cookie imports
+prepare live authority before their locks and consume it inside the transaction;
+the daemon uses the import offer's recorded authorizer, never ambient active-team
+metadata. This introduces no profile store or bound membership projection.
+The API family's exact-source proof and its separate worker fixture prerequisite
+are recorded in the [consumer inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#browser-branch-verification).
+At `84e333ae18dec45b82aafe31cf701f490d4e4781`, the API family passed 55/55
+with 0 skips/cancellations. Its normal Turbo run remains red for ten
+transport-owned worker fixture failures; no bound copies, relaxed guard or
+database skip was used to obtain the API pass. A01 and release remain held.
