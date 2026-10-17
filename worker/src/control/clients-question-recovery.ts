@@ -35,6 +35,9 @@ export const recoverClientsQuestionAnswer = async (
   return prisma.$transaction(async tx => {
     await lockCommsConversation(tx, question.conversationId)
     await tx.$queryRaw`SELECT id FROM comms_questions WHERE id = ${question.id}::uuid FOR UPDATE`
+    // Consume fresh authority at the start of the locked section; the checks
+    // below may perform several database reads before any recovery write.
+    const authorized = await authority(tx)
     const [current, original] = await Promise.all([
       tx.commsQuestion.findFirst({ where: { id: question.id, answerRecoveryRunId: recoveryId,
         answerKickoffMessageId: kickoff, answerNoteId: question.answerNoteId } }),
@@ -46,7 +49,7 @@ export const recoverClientsQuestionAnswer = async (
       conversationId: question.conversationId, repliedAt: null, noReplyNeededAt: null }, select: { id: true } })
     const receipt = await tx.commsConversation.findFirst({ where: { id: question.conversationId,
       revision: question.conversationRevision + 1 }, select: { id: true } })
-    if (!current || !original || !owed || !receipt || !await authority(tx)) return null
+    if (!authorized || !current || !original || !owed || !receipt) return null
     if (await isThreadRunSlotBusy(tx, { agentId: question.agentId, threadId })) return null
     const role = await tx.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
       endpointId_agentId: { endpointId: question.endpointId, agentId: question.agentId } },

@@ -41,21 +41,8 @@ export const prepareCommsQuestionReplyAuthority = async (
     prepareUoaEntitlementRead(prisma, principal, deps),
   ])
   return async tx => {
-    const [current, boundRun] = await Promise.all([
-      tx.commsQuestion.findFirst({ where: { id: question.id, answerKickoffMessageId: run.triggerMessageId,
-        answerNoteId: question.answerNoteId, answeredAt: { not: null },
-        conversationRevision: token.r - 1, sendFenceRevision: token.f - 1 } }),
-      tx.run.findFirst({ where: { agentId: input.agentId,
-        triggerMessageId: run.triggerMessageId, continuationOfRunId: null },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
-    ])
-    if (!current || (current.answerRecoveryRunId ?? boundRun?.id) !== input.runId) return false
-    if (current.answerRecoveryRunId) {
-      const recovery = await tx.run.findFirst({ where: { id: current.answerRecoveryRunId,
-        agentId: input.agentId, triggerMessageId: run.triggerMessageId,
-        restartOfRunId: boundRun?.id, continuationOfRunId: null }, select: { id: true } })
-      if (!recovery) return false
-    }
+    // Consume the fresh answerer and mailbox reads immediately after taking
+    // the conversation/question locks, before the remaining recovery checks.
     let decision: Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
     try {
       decision = await resolveLiveEntitlementDecision(tx, principal,
@@ -72,6 +59,22 @@ export const prepareCommsQuestionReplyAuthority = async (
     if (decision.status !== 'allowed') return false
     const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
       agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
+
+    const [current, boundRun] = await Promise.all([
+      tx.commsQuestion.findFirst({ where: { id: question.id, answerKickoffMessageId: run.triggerMessageId,
+        answerNoteId: question.answerNoteId, answeredAt: { not: null },
+        conversationRevision: token.r - 1, sendFenceRevision: token.f - 1 } }),
+      tx.run.findFirst({ where: { agentId: input.agentId,
+        triggerMessageId: run.triggerMessageId, continuationOfRunId: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
+    ])
+    if (!current || (current.answerRecoveryRunId ?? boundRun?.id) !== input.runId) return false
+    if (current.answerRecoveryRunId) {
+      const recovery = await tx.run.findFirst({ where: { id: current.answerRecoveryRunId,
+        agentId: input.agentId, triggerMessageId: run.triggerMessageId,
+        restartOfRunId: boundRun?.id, continuationOfRunId: null }, select: { id: true } })
+      if (!recovery) return false
+    }
     if (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(role.endpoint.teamId)) return false
     if (decision.entitlements.kind === 'local') {
       const [member, teamMember] = await Promise.all([
