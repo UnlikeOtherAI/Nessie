@@ -7,16 +7,39 @@ import { createFileService, getStorage } from '@nessie/runtime'
 import { privateAgentHomeKey } from '@nessie/schemas'
 import { createLocalPrincipals } from './local-principal-fixture.js'
 
-export const seedTicketPublication = async () => {
+export const seedTicketPublication = async (options: { bound?: boolean } = {}) => {
+  const externalOrgId = options.bound ? `uoa-org-${randomUUID()}` : null
+  const externalTeamId = options.bound ? `uoa-team-${randomUUID()}` : null
+  const ownerSubject = options.bound ? `uoa-sub-${randomUUID()}` : null
   const prisma = new PrismaClient()
-  const user = await prisma.user.create({ data: { displayName: 'Owner', email: `${randomUUID()}@example.test` } })
-  const org = await prisma.organization.create({ data: { name: 'Private publication fixture' } })
-  await createLocalPrincipals(prisma, org.id, [user.id])
-  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id } })
-  const homeProject = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
-  const team = await prisma.team.create({ data: { name: 'Team', projectId: homeProject.id } })
+  const user = await prisma.user.create({ data: options.bound
+    ? { uoaSub: ownerSubject }
+    : { displayName: 'Owner', email: `${randomUUID()}@example.test` } })
+  const org = await prisma.organization.create({ data: {
+    externalOrgId,
+    name: options.bound ? null : 'Private publication fixture',
+  } })
+  if (options.bound) {
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId: org.id, userId: user.id, uoaSub: ownerSubject,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      activeOrgId: externalOrgId!, activeTeamId: externalTeamId!, organizationId: org.id,
+      productSlug: 'nessie', status: 'linked', uoaSub: ownerSubject!, uoaTokenVersion: 7,
+      userId: user.id,
+    } })
+  } else {
+    await createLocalPrincipals(prisma, org.id, [user.id])
+    await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id } })
+  }
+  const homeProject = await prisma.project.create({ data: {
+    organizationId: org.id, name: options.bound ? null : 'Home',
+  } })
+  const team = await prisma.team.create({ data: {
+    externalOrgId, externalTeamId, name: options.bound ? null : 'Team', projectId: homeProject.id,
+  } })
   await prisma.project.update({ where: { id: homeProject.id }, data: { teamId: team.id } })
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  if (!options.bound) await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const project = await prisma.project.create({ data: { organizationId: org.id, teamId: team.id, name: 'Dev' } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
   const board = await prisma.board.create({ data: { organizationId: org.id, projectId: project.id, name: 'All', position: 0 } })
@@ -63,5 +86,6 @@ export const seedTicketPublication = async () => {
     await rm(storageDir, { recursive: true, force: true })
   }
   return { prisma, user, org, team, project, board, agent, channel, thread, trigger, task, work,
+    bound: options.bound ?? false,
     run, connection, source, files, storageDir, input, cleanup }
 }

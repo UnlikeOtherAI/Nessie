@@ -18,9 +18,8 @@ import type { RouteDeps } from '../src/routes/types.js'
  * is the brief API alone, with each request acting as whichever person the
  * suite names.
  *
- * No UOA deployment is configured in this process, so disclosure reads the
- * local organisation membership; the UOA link and the team's external ids are
- * what the brief API itself checks.
+ * This is a bound fixture: human identity is stable-principal attribution,
+ * while the injected actor context supplies the already-admitted live roles.
  */
 
 export const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -39,8 +38,10 @@ export type BriefApiFixture = {
   actAs: (person: Person) => void
   /** Give a person a live UOA session identity (the requester has one from the start). */
   signIn: (person: Person, identity: BriefApiFixture['identity']) => void
-  request: (method: 'GET' | 'POST', url: string, body?: unknown) =>
-    Promise<{ statusCode: number; body: { data?: Record<string, unknown>; error?: { code: string; details?: unknown } } }>
+  request: (method: 'GET' | 'POST', url: string, body?: unknown) => Promise<{
+    statusCode: number
+    body: { data?: Record<string, unknown>; error?: { code: string; details?: unknown } }
+  }>
   briefJobs: (runId: string) => Promise<Array<{ payload: Record<string, unknown> }>>
 }
 
@@ -49,25 +50,35 @@ export const RUNS = '/api/integrations/products/deep-water/research-runs'
 const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promise<void> }> => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `dw-brief-api-${suffix}` } })
-  const users = {
-    requester: await prisma.user.create({ data: { displayName: 'Requester', email: `req-${suffix}@example.test` } }),
-    colleague: await prisma.user.create({ data: { displayName: 'Colleague', email: `col-${suffix}@example.test` } }),
-    owner: await prisma.user.create({ data: { displayName: 'Owner', email: `own-${suffix}@example.test` } }),
-  }
-  for (const [person, user] of Object.entries(users)) {
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, userId: user.id, role: person === 'owner' ? 'owner' : 'member' },
+  const externalOrgId = `uoa-org-${suffix}`
+  const externalTeamId = `uoa-team-${suffix}`
+  const organization = await prisma.organization.create({ data: { name: null, externalOrgId } })
+  const createUser = async () => {
+    const id = randomUUID()
+    const subject = `uoa|${id}`
+    const user = await prisma.user.create({ data: { id, uoaSub: subject } })
+    await prisma.organizationPrincipal.create({
+      data: { organizationId: organization.id, userId: user.id, uoaSub: subject },
     })
+    return user
   }
-  const project = await prisma.project.create({ data: { name: 'Research', organizationId: organization.id } })
+  const users = {
+    requester: await createUser(),
+    colleague: await createUser(),
+    owner: await createUser(),
+  }
+  const anchor = await prisma.project.create({ data: { name: null, organizationId: organization.id } })
   const team = await prisma.team.create({
     data: {
-      name: 'Research',
-      projectId: project.id,
-      externalOrgId: `uoa-org-${suffix}`,
-      externalTeamId: `uoa-team-${suffix}`,
+      name: null,
+      projectId: anchor.id,
+      externalOrgId,
+      externalTeamId,
     },
+  })
+  await prisma.project.update({ data: { teamId: team.id }, where: { id: anchor.id } })
+  const project = await prisma.project.create({
+    data: { name: 'Research', organizationId: organization.id, teamId: team.id },
   })
   const channel = await prisma.channel.create({
     data: {
@@ -97,8 +108,8 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
   })
   const identity = {
     subject: `uoa|${users.requester.id}`,
-    organizationId: team.externalOrgId ?? '',
-    teamId: team.externalTeamId ?? '',
+    organizationId: externalOrgId,
+    teamId: externalTeamId,
     tokenVersion: 3,
   }
   await prisma.productAccountLink.create({
@@ -113,7 +124,11 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
   })
 
   let actor: Person = 'requester'
-  const identities: Partial<Record<Person, BriefApiFixture['identity']>> = { requester: identity }
+  const identities: Partial<Record<Person, BriefApiFixture['identity']>> = {
+    requester: identity,
+    colleague: { ...identity, subject: `uoa|${users.colleague.id}` },
+    owner: { ...identity, subject: `uoa|${users.owner.id}` },
+  }
   const contextFor = (person: Person): AuthorizedActionContext => ({
     actionContext: {
       requestId: `request-${randomUUID()}`,

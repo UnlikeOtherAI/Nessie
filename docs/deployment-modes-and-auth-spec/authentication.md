@@ -190,10 +190,9 @@ Notes on the shape of each refusal:
 
 Bootstrap itself needs no mode gate and does not have one: `resolveBootstrapState`
 already returns `null` (disarming bootstrap mode entirely) whenever any
-non-`local-bootstrap` auth provider is enabled, and first SSO login provisions
-the owner instead — a first UOA login materializes its per-UOA-org
-Organization with the first materializer as owner, and a first team-less
-SSO login seeds the shared bootstrap org (`initializeSharedOrganization`).
+non-`local-bootstrap` auth provider is enabled. SSO login establishes the
+provider-bound organization and team context; it does not turn a local
+bootstrap owner or local membership row into UOA authority.
 Every SSO-configured
 deployment — including production, which is `selfHosted` with UOA — therefore
 never reaches the bootstrap password at all.
@@ -208,39 +207,17 @@ passwords to `local` mode; an install that wants a durable password login is a
 `local` install. Resolved as ambiguity 1 of
 [the UOA SSO gap analysis](plans/2026-08-14-uoa-sso-gap-analysis.md).
 
-#### Membership and roles are gated to `local` mode
+#### Membership and roles follow the configured authority
 
-Same reasoning, one level up: outside `local` mode the identity provider owns
-org/team membership and roles, and the local rows are a **projection** of the
-verified session claims (next section). A local write would therefore be
-reverted at the next login or token rotation, so the server refuses it rather
-than pretending it took. When `config.mode !== 'local'`, each of these answers
-`403 LOCAL_MEMBERSHIP_MANAGEMENT_DISABLED` ("Membership and roles are managed
-in your identity provider."):
-
-| Route | What it mutated locally |
-|---|---|
-| `PATCH /api/users/:userId` | organization role |
-| `POST /api/users/:userId/deactivate` | membership kill-switch |
-| `POST /api/users/:userId/reactivate` | membership kill-switch |
-| `POST /api/teams/:teamId/members` | team roster + role |
-| `POST /api/projects/:projectId/members` | project roster + role |
-| `DELETE /api/projects/:projectId/members/:userId` | project roster |
-
-The gate sits after the owner check and before any body parse or database read
-(`api/src/routes/membership-mode-gate.ts`), matching the password gates above.
-Consequences worth stating:
-
-- The **last-active-owner invariant** (`LAST_OWNER`, enforced atomically under
-  a `FOR UPDATE` lock on the org's owner rows) is now a `local`-mode rule for
-  these routes. The service functions are untouched, and the same owner lock is
-  reused as a floor by the UOA role projection (see below).
-- **`ChannelMember` is deliberately not covered.** A channel is a Nessie
-  product concept, not a UOA roster, and stays mutable in every mode. So do
-  knowledge-space and dashboard grants.
-- Reads are untouched: `GET /api/users` and the team/project listings still
-  work, because a non-local deployment still has to *show* its roster (phase 5
-  re-points that read at the UOA roster API).
+A genuine unbound local installation uses Nessie's local membership and role
+management. A UOA-bound organization reads current membership and roles from
+UOA, and management operations relay the admitted actor's subject assertion to
+the exact target organization/team. Local organization/team membership rows
+are transitional projections, not bound authorization or an alternate write
+path. The [identity authority standard](../standards/team-model-identity-authority.md)
+tracks the remaining readers and their data migration. Nessie-owned channel,
+project, knowledge-space and dashboard grants remain product data and are
+evaluated within the selected team's live authority.
 
 ### 4.3b Session token contract (JWT)
 
@@ -324,9 +301,13 @@ Claims:
   credential, but identical finalizers converge, so SSO latency cannot pin the
   database pool. A replay of the
   local predecessor returns the already-committed local successor without a
-  second UOA call. Transient UOA/network failures preserve the family and return
-  `503`; a changed subject, a regressed epoch, or a malformed family proof
-  returns `401` and erases it. Legacy UOA families without encrypted proof
+  second UOA call. A prepared in-memory team-roster receipt that expires before
+  the locked binding update is retryable: the API returns `503`, leaves the
+  refresh family and upstream credential unchanged, and the same cookie can
+  retry with a fresh roster. Transient UOA/network failures likewise preserve
+  the family and return `503`; a changed subject, a regressed epoch, or a
+  malformed family proof returns `401` and erases it. Legacy UOA families
+  without encrypted proof
   reauthenticate; [response recovery](../testing/uoa-session-refresh-recovery.md) covers cold starts.
 - **Team drift on renewal is adopted, not refused** (estate-wide rule;
   water, DeepSignal and DeepTest behave the same way). When the successor
@@ -345,12 +326,13 @@ Claims:
     revokes the family and returns `401`.
 
   Adoption is not a relaxation of local tenancy: it re-derives the local
-  binding the same way an explicit switch does. The successor's team is
-  materialized through `materializeUoaTeam` (the exact
-  `Team.externalTeamId`/`externalOrgId` and `Organization.externalOrgId`
-  mapping, plus the login's first-party account-link sync), and the binding
-  advance then resolves the local organization/project/team or **fails closed**
-  with `UoaLocalSessionBindingError`. A same-team renewal — every ordinary
+  binding the same way an explicit switch does. `materializeUoaTeam` resolves
+  the verified external organization/team to the stable local binding and the
+  team's Nessie-owned anchor project. The stable principal reference and
+  first-party account link are checked or advanced as required; no UOA profile,
+  role, or membership copy is written. The binding advance then resolves the
+  local organization/project/team or **fails closed** with
+  `UoaLocalSessionBindingError`. A same-team renewal — every ordinary
   rotation — skips materialization entirely and is unchanged. An **explicit**
   team switch keeps exact-target equality (requirement 2d below): that
   request named a team, so anything else is still a refusal.
@@ -365,8 +347,9 @@ Claims:
   endpoint with
   `grant_type=urn:unlikeotherai:params:oauth:grant-type:team-switch`, the
   opaque refresh token, and the exact target. The authoritative switched
-  identity then idempotently materializes the target local team, including
-  its claimed team role. The intent/source is rechecked immediately before
+  identity then idempotently resolves the target local organization/team
+  binding and anchor project. UOA roles remain live authority; no local team
+  member or role projection is written. The intent/source is rechecked immediately before
   every credential-bearing call. Finalization uses the same
   deterministic local rotation funnel as ordinary refresh and atomically
   rescope-updates the family proof, first-party link epoch/last-seen team,
@@ -391,32 +374,30 @@ Claims:
   the intent for exact replay, while a permanent local binding collision
   revokes the now-unrecoverable source family rather than retaining a consumed
   upstream credential.
-  Every UOA renewal refreshes the display directory from `/org/me`; it never
-  authorizes a team switch. A failed refresh retains the prior verified copy
-  while the independently authorized token rotation continues.
-  **The directory is UOA-owned data, so it lives only in a bounded in-memory
-  cache** (`api/src/services/uoa-directory-cache.ts`: per user, 30-minute TTL,
-  LRU-bounded at 10,000 users), written at login and at every rotation
-  — including a team switch — and read by `GET /api/auth/me`. It is never
-  persisted; migration
+  UOA directory data is used only for presentation; it never authorizes a team
+  switch or replaces the signed session identity. A bounded in-memory cache
+  (`api/src/services/uoa-directory-cache.ts`, 30-minute entry lifetime and
+  10,000-user LRU limit) may retain a previously verified directory between
+  reads. It is process-local, never persisted, and never an authorization
+  input. A cold or expired cache cannot reconstruct UOA-owned labels from local
+  rows. Migration
   `20260815120000_drop_uoa_team_directory_mirror` removed the former
   `ProductAccountLink.metadata.teamDirectory` mirror.
-  The cache is per process. A cold replica has no team labels until UOA can be
-  read; after a failed refresh, only a previously verified in-memory directory
-  is shown. Local `TeamMember` rows and names never reconstruct UOA's directory.
+  The cache is per process. A cold replica has no cached team labels until UOA
+  can be read; a previously verified cached label is presentation data only.
+  Local membership rows and names never reconstruct UOA's directory.
   UOA session and billing requests use IP-pinned `safeFetch` and allow zero
   redirects, so refresh credentials, domain hashes, app keys, and signed actor
   assertions are never forwarded to a redirect target.
 - **team binding:** refreshed UOA access sessions resolve the exact local
-  team mapped to the signed external org/team and require live user, project,
-  team, organization, and Nessie product-link membership. They never fall back
-  to the user's first membership. The one account link per user/product proves
-  stable subject/status/credential epoch only; its active org/team columns are
-  last-seen metadata and cannot invalidate a simultaneous family in another
-  team. The product link may mirror a newer epoch after a valid refresh, but it
-  never supplies session identity. Billing, delegated calls, activation, team
-  enablement, and webhook routing all derive team authority from the signed
-  family plus the exact Team mapping.
+  organization and team mapped from the verified external IDs and require the
+  current UOA session identity and live exact-team standing. They never fall
+  back to a user's first local membership. The first-party account link binds
+  the encrypted relying-party credential to the stable subject and credential
+  epoch; its active org/team columns are last-seen metadata, not team authority.
+  Billing, delegated calls, activation, team enablement, and webhook routing
+  derive access from the signed session family plus the current exact-team
+  authority check and Nessie-owned grants.
 - **revocation:** `DELETE /api/auth/session` (logout) is public. With an
   authentic signed Bearer it revokes exactly that session's `{sub, sid}`; an
   expired access TTL does not prevent this exact revocation, and the ambient
@@ -551,7 +532,7 @@ upstream exchange or local write. The invariant, in order:
    id), then conditionally claims THAT org's link row (`organizationId +
    userId + productSlug + linked + same subject + non-null epoch <=
    returned`) with `updateMany`, advancing its epoch and refreshing the
-   last-seen directory/active tuple. When no link row exists in the target
+   last-seen active tuple. When no link row exists in the target
    org (first entry — possibly into the Organization this very recovery just
    materialized), the claim CREATES it linked at the returned epoch, exactly
    as a first login's link sync would: there is no older state to fence
@@ -560,10 +541,10 @@ upstream exchange or local write. The invariant, in order:
    The claimed row lock is held to commit; a concurrent epoch advance landing
    between the pre-billing read and the claim makes the claim match zero
    rows and aborts the whole transaction — organization materialization
-   included. Only after the claim does the
-   transaction read-or-create the target project/team/channel and upsert the
-   principal's memberships (first org member → org owner when UOA sent no
-   `org_role`, plus default-policy seeding, exactly as login). A refusal
+   included. Only after the claim does the transaction resolve the target
+   organization/team binding and create any required Nessie-owned defaults.
+   The stable `OrganizationPrincipal` reference identifies the person locally;
+   UOA retains profile, roles, hierarchy labels, and membership authority. A refusal
    therefore persists NO organization, target,
    membership, session, context, or cookie write — billing alone may already
    have run, which is safe because it is idempotent per exact subject tuple.
@@ -572,197 +553,49 @@ Recovery resolves the principal exclusively by the bearer's user id: it never
 looks up, creates, or remaps a user by email, and the generic multi-product
 link sync is skipped (the in-transaction claim is the only link mutation).
 
-#### UOA organisations → Nessie Organizations, teams → Teams
+#### UOA organizations, teams and people
 
-For the `uoa` provider, Nessie's config JWT enables UOA's team chooser
-(`login_flow.team_selection: "auto"`), so the user picks a **team**
-before returning; UOA then carries the selection in the access-token
-`active { orgId, teamId }` claim plus the authentication epoch in `tv`. The same
-config JWT sets `org_features.allow_user_create_org` **and**
-`allow_user_create_team`, so the chooser offers self-service team creation
-both to a user with no organisation yet (`_org`, their first one) and to an
-ACTIVE owner/admin of an organisation they already run (`_team`, a further
-team via UOA's `POST /auth/create-team`). Without the `_team` flag the
-chooser shows no create option to anyone who already belongs to a team.
+A UOA-backed session is bound to the verified UOA subject, organization, team
+and token version. Nessie maps the stable external organization/team identifiers
+to local tenant and team-owned product records. These references enable live
+UOA reads; they are not a second directory. Bound organization, team and anchor
+project names are nullable and must not be filled with UOA-owned labels. A
+genuine unbound local installation retains its local identity and names.
 
-**Model (revised 2026-08-15): each UOA organisation maps 1:1 to its own local
-`Organization`**, keyed by `Organization.externalOrgId` (the stable UOA org id;
-unique, null for local-mode orgs), and the selected UOA team maps to a
-Nessie **Team** (project + team + `#general`, auto-provisioned on first entry)
-INSIDE that Organization. The original 2026-07-10 decision flattened every
-team into the one shared bootstrap Organization — chosen when UOA was
-one-org-per-user; UOA's ReBAC model made organisations first-class and
-multi-per-user, so per-org tenancy (budgets, policies, member directory,
-settings) now follows the UOA organisation. On exchange,
-`POST /api/auth/session` resolves-or-creates the Organization under a
-per-external-org advisory lock (`api/src/services/external-organization.ts`) —
-never the old "oldest organization" lookup — then materializes the team
-target inside it. `Organization.name` is a non-authoritative mirror of UOA's
-`orgName` (profile-mirror doctrine): synced best-effort wherever the verified
-team directory arrives (login link sync + the refresh coordinator), with
-the placeholder `Organisation ${externalOrgId.slice(0, 8)}` at first
-provisioning. First entry into a brand-new org: the verified `org_role` claim
-decides the local role; with no claim, the **first materializer of the org owns
-it** (the exact mirror of the first-materializer team rule, evaluated as "no
-organization member exists yet" under the org lock) and the org's default
-policy rules are seeded in the same transaction. Logins with **no team
-claim** (generic OIDC, the legacy no-team UOA login) keep the shared-org
-behaviour byte-for-byte, including the bootstrap seed, which creates a
-null-`externalOrgId` org.
+Nessie resolves an existing local principal only through the stable UOA subject
+reference. It does not match bound people by email or display name, create a
+principal just to render a roster row, or use copied local profile or membership
+fields as bound authority. Durable-data migrations clear UOA-derived
+organization/team membership and team-anchor project membership projections;
+database guards prevent those rows and copied profile fields from being
+recreated for bound identities. Nessie-owned project grants remain product
+data. See the [identity authority standard](../standards/team-model-identity-authority.md)
+for migration and reader status.
 
-Users switch between teams they belong to via
-the authenticated `POST /api/auth/uoa/team` rescope route; the browser does
-not leave Nessie or repeat hosted login. A **cross-org** switch is legitimate
-and lands in the target org's Organization — materializing it, and syncing its
-first-party account links, when the user has never entered it before
-(`materializeUoaTeamSwitch` runs the same login path plus
-`syncUoaProductAccountLinks` scoped to the target org, which the rescope
-binding advance requires, and the same system-agent bootstrap a login runs —
-the Personal Assistant and every global agent, ensured for that person in the
-target org, best-effort through `attemptSystemAgentsBootstrap` because the
-upstream credential is already consumed). `POST /api/auth/switch-context` remains
-the local/non-UOA context route and still refuses to mint a UOA token for a
-different external tuple. The signed session/family proof, rather than
-`ProductAccountLink`, is authoritative for billing actors and delegated calls;
-the refreshed binding additionally requires the resolved team's Organization to
-carry the session's external org id, so a team can never be reached through a
-foreign org (`uoa-session-context.ts` `loadBinding`).
-Before provisioning a local team, mutating product links, or issuing a
-Nessie session, login confirms exact direct `nessie` access through UOA using
-the signed `{sub, org, team, tv}` subject. Product-link upserts are one atomic,
-slug-ordered transaction: an existing subject cannot be replaced and an older
-epoch cannot overwrite a newer one — per (organization, user, product), so a
-login or switch into an org creates/updates exactly that org's links.
-First-time organization and team creation are likewise
-serialized by advisory locks over the exact external organization and
-organization/team pair, so simultaneous first logins converge on one
-Organization, project, and team.
+Protected requests use the admitted organization and selected team. Current UOA
+membership and roles decide bound human access; a grant or role in one team does
+not grant access to another. Bound display name, email and avatar data is read
+live for presentation, may be absent, and is never restored from a local copy.
+An unavailable directory remains an availability result, not an empty roster or
+a local fallback. Roster routes and invitation behavior are specified in the
+[UOA roster and invitation contract](uoa-rosters.md).
 
-**UOA principals are matched by the stable UOA subject, never by email.**
-`User.uoaSub` (unique, nullable) is the principal key: login and team
-materialization resolve `where: { uoaSub }` first
-(`api/src/services/team-principal.ts`). On a subject miss, a **one-time
-adoption** claims an email-matching row only while that row is unbound
-(`uoaSub IS NULL` — a pre-subject account, a bootstrap-seeded owner, or a row
-the backfill migration deliberately left NULL as ambiguous), setting the
-subject inside the same transaction. An email row already bound to a
-*different* subject fails the login closed with `409 UOA_IDENTITY_CONFLICT`
-(`UoaSubjectConflictError`) — the account is never taken over and no duplicate
-is created (email stays unique; a later phase de-duplicates profile data).
-Principal resolution and every membership write are serialized by advisory
-locks keyed on the subject and — second, always in that order — the normalized
-email; the email lock remains because the adoption path and non-UOA logins
-resolve rows through the unique email column, so concurrent device callbacks
-for one principal, or two subjects racing one address, meet on a common lock
-instead of the read-then-create window. The team-switch materialization
-guard compares the session's verified subject against `User.uoaSub` (a NULL
-subject fails closed to reauthentication). Existing rows were backfilled from
-`linked` `nessie` product-account links
-(`20260815090000_user_uoa_subject_keying`); a subject mapping to two users was
-left NULL on both rather than guessed.
-**Org and team roles are a projection of the verified UOA claims, re-applied on
-every session.** UOA's access token carries `org.org_role` and
-`org.team_roles[externalTeamId]`; both map through one function
-(`api/src/services/uoa-roles.ts` `mapUoaMemberRole`: `owner → owner`,
-`admin`/legacy `lead` → `admin`, `member → member`, **anything else → no role
-at all**) onto the local `organization_members`, `project_members`, and
-`team_members` rows. Three paths
-carry those claims and all three re-project them, so a UOA promotion or
-demotion propagates instead of freezing at first join:
+Login, refresh and explicit team switching preserve the verified subject and
+monotonic token-version checks while resolving the exact local organization and
+team bindings. An encrypted, scoped and rotating UOA credential may be retained
+when required by the relying-party flow; it is not a local password or profile
+store. The signed session identity, not a last-seen product link, is authority
+for protected work. A local identity/membership path applies only when the
+organization and team are unbound and UOA is not configured.
 
-| Path | Claims come from | Effect |
-|---|---|---|
-| Login (`POST /api/auth/session`, `uoa` branch) | the exchanged access token | `resolveUoaTeamContext` → `ensureTeamPrincipal` → `projectUoaRoles` |
-| Team switch (`POST /api/auth/uoa/team`) | the **target** token UOA returned | `materializeUoaTeamSwitch` runs the same login path against the target claims, then the system-agent bootstrap for the person in the target org |
-| Refresh / rotation (`POST /api/auth/refresh`) | the refreshed access token, threaded through the rotation as `team` | `advanceUoaLocalSessionBinding` re-projects inside the family transaction, so the reissued token carries the new role |
+Non-UOA OIDC providers retain their separately configured identity behavior.
+They do not change the UOA rule that one external organization maps to one
+local tenant and one external team maps to one local team.
 
-Rules that make this safe to run on every session:
-
-- **Only a present claim projects.** An absent `org_role` or a team with
-  no `team_roles` entry leaves the local row exactly as it was. That is what
-  keeps generic (non-UOA) OIDC providers, `local` mode, and the legacy
-  no-team login byte-identical, and it is the sole surviving case of the
-  **first-materializer team-`owner`** rule: whoever first materializes a
-  team owns its team *only* when UOA sent no role for that team — a
-  verified claim always wins, including `member`.
-- **A role Nessie does not model is refused, never coerced.** `org_roles` is
-  per-domain configurable in UOA, so a domain can mint `auditor` — or `viewer`,
-  the obvious first custom role — into these claims at any time. Mapping an
-  unrecognised string to `member` handed it *write* capability, and Nessie has
-  no local role that grants nothing (route gates read `owner` or bare
-  membership, so `viewer` writes exactly as `member` does). `resolveUoaRoleClaims`
-  therefore throws `UoaUnrecognizedRoleError` **before the materializer's first
-  query**, and each auth boundary answers it as a refusal: login →
-  `403 UOA_ROLE_UNRECOGNIZED`; refresh → definitive, family revoked,
-  `401 REFRESH_REAUTH_REQUIRED`; team switch →
-  `UoaTeamSwitchError('TEAM_NOT_AVAILABLE')` with the intent cleared.
-  A person whose standing Nessie cannot express gets no session rather than the
-  wrong one. This is wave 0 of `UnlikeOtherAuthenticator`
-  `Docs/plans/2026-08-16-configurable-roles-and-capabilities.md`; wave 3
-  replaces the refusal with a resolved capability set, at which point `viewer`
-  becomes a real read-only grant. Behaviour-neutral until a domain configures
-  its first custom role — which is exactly why it lands first.
-- **A per-UOA-org Organization takes the `org_role` claim as a COMPLETE
-  statement — there is no last-owner floor** (revised 2026-08-15). With
-  Organizations mapped 1:1 to UOA organisations, UOA owns that org's membership
-  outright, so a UOA demotion of the org's only local owner applies. The floor
-  survives solely for a null-`externalOrgId` organization (the legacy shared
-  org before the data partition), where a per-UOA-org claim was never a
-  complete statement about who administers the instance; that residual check
-  still runs under the same `FOR UPDATE` owner-row lock the local mutators take
-  (`api/src/services/organization-owner-lock.ts`). The local-mode mutation
-  routes keep their own independent last-owner guard either way. Team roles are
-  never floored.
-- Memberships are still **created** create-only (an upsert never resurrects a
-  deactivated org membership); role changes come from the projection alone.
-
-Non-UOA OIDC providers keep email keying unchanged, and they plus
-single-team users carry no `active` claim and
-land in their existing/default team, unchanged. See
-[docs/plans/2026-07-10-slack-workspace-login-nessie.md](plans/2026-07-10-slack-workspace-login-nessie.md).
-
-**The profile columns are a non-authoritative mirror, re-synced from verified
-claims.** UOA owns the profile of every principal that signs in through it;
-`User.displayName` and `User.avatarUrl` exist only so a name and a picture can
-be rendered without a round trip per row. Three consequences:
-
-- **Nothing manufactures a profile.** `resolveIdentityDisplayName` returns the
-  name the provider actually asserted or nothing at all — a candidate that
-  merely echoes the email address is not an assertion — and a brand-new row is
-  named by its email address until the provider supplies a name. The old
-  `/api/auth/me` synthesizer, which derived "Ada Lovelace" from
-  `ada.lovelace@example.com` and persisted it on **every** call, is deleted;
-  `buildMeResponse` now writes nothing at all.
-- **Every exchange that carries verified claims re-syncs the mirror**
-  (`api/src/services/uoa-profile-mirror.ts` `syncProfileMirrorFromClaims`):
-  SSO login and team-switch materialization through
-  `ensureTeamPrincipal`, and ordinary session refresh through the UOA
-  refresh coordinator (best-effort there — a display-data write must never
-  break session renewal). Only fields the provider asserted are written, and
-  only when they differ, so a provider that sends no picture claim leaves the
-  mirror alone rather than blanking it. The narrow "stored name equals the
-  email" repair in `auth-login.ts` is replaced by this general sync.
-- **The picture follows the same authority.** Client precedence is UOA relay →
-  local upload → provider `picture` → initials, and Gravatar is gone from the
-  chain and from the API contract entirely (it was derived from the email —
-  UOA's data — and leaked a hash of every member's address to a third party for
-  a fallback initials already cover). A UOA session's
-  `PATCH /api/auth/me/avatar` is refused with `403 PROFILE_MANAGED_BY_SSO`; it
-  changes the photo at the source through
-  `PUT`/`DELETE /api/auth/me/avatar/uoa`, which relays multipart bytes to UOA
-  `/domain/users/:uoaSub/avatar` using the acting user's own `User.uoaSub` —
-  never a subject from the request, because the domain-hash bearer is full
-  system trust and applies no per-person check upstream. The local-attachment
-  path is unchanged for deployments with no UOA.
-
-Dropping the columns outright (and serving the profile from a bounded in-memory
-UOA-backed read) is the remaining step of Phase 3 in
-[docs/plans/2026-08-14-uoa-sso-gap-analysis.md](plans/2026-08-14-uoa-sso-gap-analysis.md).
-
-UOA billing may return `401` when the actor epoch has advanced. The API
-preserves that status, and the shared browser client performs exactly one
-single-flight cookie renewal and one request retry. A second `401` or a rejected
-refresh is terminal; transient refresh failures do not clear the local session.
+UOA billing may return 401 when the actor epoch has advanced. The API preserves
+that status, and the shared browser client performs exactly one single-flight
+cookie renewal and one request retry. A second 401 or a rejected refresh is
+terminal; transient refresh failures do not clear the local session.
 
 ### 4.3c Fastify auth middleware
 
@@ -933,67 +766,10 @@ Required Phase 1 contract shape:
 - one canonical actor context passed to agent/runtime calls
 - `GET /api/auth/me` returns `ApiResponse<MeResponse>` from [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 
-### 4.6 Rosters and invitations are UOA API features in UOA deployments
+### 4.6 Rosters and invitations
 
-In a deployment whose provider is UnlikeOtherAI, UOA is the authority for human
-identity, organisation/team membership, team rosters, and invitations. Nessie
-persists none of it and offers no local substitute:
-
-- **The roster is a live read.** `GET /api/team/members` joins UOA's team
-  detail (`GET /org/organisations/:orgId/teams/:teamId`, which carries the team
-  roles) with the organisation membership list
-  (`GET /org/organisations/:orgId/members?status=all`, which carries names,
-  emails, and lifecycle status). Every field is display-only; nothing is
-  written to a local table.
-- **People are matched by UOA subject.** Every route takes the subject in the
-  path (`/api/team/members/:uoaSub/...`). Never a local user id, never an
-  email lookup against local rows — an IdP-asserted email is the documented
-  account-takeover shape.
-- **The UOA team comes from the actor's own session team.** `Team.externalOrgId`
-  + `Team.externalTeamId` are the only mapping; a team without both, or a
-  deployment with no UOA credentials, answers `404 TEAM_NOT_LINKED`.
-- **Invitation acceptance is hosted by UOA.** Nessie creates, lists, resends,
-  revokes, approves, and denies invitations; it never mints, stores, or renders
-  an invitation token and has no accept page. `deny` covers the
-  member-initiated invites still awaiting approval; **revoke**
-  (`POST /api/team/invitations/:inviteId/revoke` →
-  `DELETE /org/organisations/:orgId/teams/:teamId/invitations/:inviteId`)
-  withdraws one that was already sent — idempotent, so revoking twice is still a
-  success, while an invitation that has already been accepted answers
-  `409 INVITATION_ALREADY_ACCEPTED` (that person is a member now; removal is a
-  different operation) and an unknown or foreign invite id a generic `404`.
-- **Local-mode deployments are unchanged.** Without a UOA session the Members
-  page keeps the local list and `POST /api/users`; §4.3a's password bootstrap
-  still applies to installs with no IdP.
-
-**Backend mode, and why the local gate is load-bearing.** Nessie holds a bound
-UOA refresh credential and deliberately never a spendable end-user access
-token, so these `/org/*` calls run in UOA's *backend mode*: the domain-hash
-bearer alone, with `X-UOA-Access-Token` **omitted entirely** — a present but
-blank header is a malformed credential and answers `401 MISSING_ACCESS_TOKEN`.
-Backend mode is opt-in per domain through `org_features.backend_org_management:
-true` in the signed config JWT (`api/src/services/uoa-auth.ts`), which is a
-second secret in the path: stealing the domain-hash bearer does not turn the
-flag on. Backend mode has **no acting user**, so UOA applies no owner/admin
-check of its own and records the mutation as `actor_user_id: null` with
-`uoa_actor: { via: "domain_backend" }`. Nessie's own owner/admin gate in
-`api/src/routes/team-members.ts` is therefore the only authorization on
-every mutation, exactly as with the team avatar relay (§ `docs/done/2026-07-25-uoa-team-avatar.md`).
-The roster read itself is open to any member of the team.
-
-Egress follows the standard rule: `safeFetch` with `maxRedirects: 0` and a
-10-second timeout (`@nessie/team-admin` `uoa-org-roster.ts`, re-exported
-by `api/src/services/uoa-org-roster.ts`). Upstream 4xx becomes
-`TEAM_MEMBERS_REJECTED`; a transport failure, 5xx, or unparseable body
-becomes `502 UOA_DIRECTORY_UNAVAILABLE` — never a silently empty roster.
-
-**Agents read the same roster.** The personal assistant's `people_search`
-(`worker/src/run/pa-tools/people.ts`) calls the same
-`resolveUoaRosterTeam` + `listTeamMembers` seam — the roster module
-lives in `@nessie/team-admin` precisely because the worker cannot import
-`api/src/services/*`. On a UOA-linked team the tool filters the live roster
-(bounded 60-second in-memory cache per org/team) and keys results on the UOA
-subject, joining `User.uoaSub` only to surface the local `userId` other tools
-take; a failed UOA read is reported in words and never silently answered from
-local rows. The local user search remains only for teams that are not
-UOA-linked (local mode).
+UOA's live roster, selected-team scope, invitation operations, local-install
+boundary, and failure behavior are specified in the
+[UOA roster and invitation contract](uoa-rosters.md). In short, a UOA-bound
+request uses the admitted subject and exact team; local identity and membership
+are available only in a genuinely unbound install.

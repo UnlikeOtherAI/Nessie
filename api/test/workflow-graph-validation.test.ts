@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createAgentRecord } from '@nessie/team-admin'
 import { graphWithSteps, issues } from './support/workflow-graph-fixture.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 // Binding and transform validation, including selected-team agent reach.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -118,6 +119,7 @@ runDatabaseTest('a workflow cannot reference another member’s private agent', 
       { organizationId, role: 'member', userId: authorId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [privateOwnerId, authorId])
   const project = await prisma.project.create({ data: { name: 'Workflow privacy', organizationId } })
   const team = await prisma.team.create({ data: { name: 'Workflow privacy', projectId: project.id } })
   const agent = await createAgentRecord(prisma, {
@@ -163,6 +165,7 @@ runDatabaseTest('a workflow owner can reference an unbound team agent', async (t
       { organizationId, role: 'owner', userId: workflowOwnerId },
     ],
   })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [agentOwnerId, workflowOwnerId])
   const project = await prisma.project.create({ data: { name: 'Workflow team', organizationId } })
   const team = await prisma.team.create({ data: { name: 'Workflow team', projectId: project.id } })
   const agent = await createAgentRecord(prisma, {

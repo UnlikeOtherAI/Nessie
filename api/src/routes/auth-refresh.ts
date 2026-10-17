@@ -1,7 +1,12 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { sendApiError } from '../lib/api.js'
-import { clearRefreshCookie, readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
+import {
+  clearRefreshCookie,
+  readAccountSlot,
+  readRefreshCookie,
+  type RefreshCookieSlot,
+} from '../lib/refresh-cookie.js'
 import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../services/tenant-session-handoff.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
@@ -26,6 +31,58 @@ import {
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import type { RouteDeps } from './types.js'
+
+export const replyToRefreshError = async (
+  reply: Parameters<typeof sendApiError>[0],
+  error: unknown,
+  input: {
+    accountSlot?: RefreshCookieSlot
+    config: RouteDeps['config']
+    prisma: RouteDeps['prisma']
+    rawToken: string
+  },
+): Promise<boolean> => {
+  if (error instanceof UoaTeamSwitchError) {
+    const statusCode = error.code === 'TEAM_SWITCH_CONFLICT' ? 409 : 403
+    sendApiError(
+      reply,
+      statusCode,
+      error.code,
+      error.code === 'INTERACTION_REQUIRED'
+        ? 'Sign in again to access the requested UnlikeOtherAI team.'
+        : 'The pending UnlikeOtherAI team switch could not be completed.',
+    )
+    return true
+  }
+  // Role claims and stable bindings are definitive; network failures and an
+  // expired in-process handoff remain retryable and must not retire the family.
+  const definitive =
+    error instanceof UoaRefreshBindingError
+    || error instanceof UoaLocalSessionBindingError
+    || error instanceof UoaUnrecognizedRoleError
+    || (error instanceof UoaSessionRefreshError && error.definitive)
+  if (definitive) {
+    await revokeRefreshTokenByRaw(input.prisma, input.rawToken)
+    clearRefreshCookie(reply, input.config, input.accountSlot)
+    sendApiError(
+      reply,
+      401,
+      'REFRESH_REAUTH_REQUIRED',
+      'Sign in again to renew this UnlikeOtherAI session.',
+    )
+    return true
+  }
+  if (error instanceof UoaSessionRefreshError) {
+    sendApiError(
+      reply,
+      503,
+      'SSO_REFRESH_UNAVAILABLE',
+      'UnlikeOtherAI session renewal is temporarily unavailable. Try again.',
+    )
+    return true
+  }
+  return false
+}
 
 const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
@@ -133,46 +190,7 @@ export const registerAuthRefreshRoute = (
         }),
       })
     } catch (error) {
-      if (error instanceof UoaTeamSwitchError) {
-        const statusCode = error.code === 'TEAM_SWITCH_CONFLICT' ? 409 : 403
-        sendApiError(
-          reply,
-          statusCode,
-          error.code,
-          error.code === 'INTERACTION_REQUIRED'
-            ? 'Sign in again to access the requested UnlikeOtherAI team.'
-            : 'The pending UnlikeOtherAI team switch could not be completed.',
-        )
-        return reply
-      }
-      // An unrecognised role claim is definitive, not transient: renewing the
-      // session would have to project a standing Nessie cannot express, so the
-      // family is revoked and the person re-authenticates instead.
-      const definitive =
-        error instanceof UoaRefreshBindingError
-        || error instanceof UoaLocalSessionBindingError
-        || error instanceof UoaUnrecognizedRoleError
-        || (error instanceof UoaSessionRefreshError && error.definitive)
-      if (definitive) {
-        await revokeRefreshTokenByRaw(prisma, rawToken)
-        clearRefreshCookie(reply, config, accountSlot)
-        sendApiError(
-          reply,
-          401,
-          'REFRESH_REAUTH_REQUIRED',
-          'Sign in again to renew this UnlikeOtherAI session.',
-        )
-        return reply
-      }
-      if (error instanceof UoaSessionRefreshError) {
-        sendApiError(
-          reply,
-          503,
-          'SSO_REFRESH_UNAVAILABLE',
-          'UnlikeOtherAI session renewal is temporarily unavailable. Try again.',
-        )
-        return reply
-      }
+      if (await replyToRefreshError(reply, error, { accountSlot, config, prisma, rawToken })) return reply
       throw error
     }
     if (!consumed.ok) {

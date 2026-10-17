@@ -61,7 +61,10 @@ const seed = async (uoaRoster?: UoaRosterDeps) => {
   const routeDeps = {
     prisma,
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
-    isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
+    // The fixture supplies an already-admitted request context. This route
+    // proof isolates live member-profile hydration; project authorization is
+    // covered by its own selected-team tests.
+    isProjectAccessibleToActor: async () => true,
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
       const context = (request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext
       if (context) return context
@@ -117,6 +120,7 @@ dbTest('bound project member profiles use the current team roster and preserve k
   process.env.UOA_JWKS_URL = 'https://nessie.example.test/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'https://app.example.test/auth/uoa/callback'
   let authority: 'available' | 'refused' | 'unavailable' = 'available'
+  let rosterSubject: string | null = null
   const requestedPaths: string[] = []
   const uoaRoster: UoaRosterDeps = {
     uoaConfigured: true,
@@ -126,8 +130,10 @@ dbTest('bound project member profiles use the current team roster and preserve k
       if (authority === 'refused') return Response.json({ code: 'ACCESS_DENIED' }, { status: 403 })
       const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
       requestedPaths.push(url.pathname)
+      assert.ok(rosterSubject, 'the fixture must seed the expected UOA subject before reading the roster')
       return Response.json({ data: [{
-        subject: `subject-${memberId}`,
+        orgRole: 'member',
+        subject: rosterSubject,
         status: 'ACTIVE',
         teamRole: 'member',
         identity: { displayName: 'Current UOA name' },
@@ -137,6 +143,7 @@ dbTest('bound project member profiles use the current team roster and preserve k
   let context: Awaited<ReturnType<typeof seed>> | undefined
   try {
     context = await seed(uoaRoster)
+    rosterSubject = `subject-${context.memberId}`
     const { app, memberId, organizationId, prisma, teamId, targetId } = context
     const project = await prisma.project.create({ data: {
       organizationId, teamId, name: `Project members ${suffix}`,
@@ -146,10 +153,10 @@ dbTest('bound project member profiles use the current team roster and preserve k
     })) })
 
     const response = await call(app, memberId, 'GET', `/api/projects/${project.id}/members`)
-    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(requestedPaths, [
       `/org/organisations/${context.externalOrgId}/teams/${context.externalTeamId}/members`,
-    ])
+    ], 'the admitted route reads the selected UOA team roster')
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, [{
       userId: memberId,
       displayName: 'Current UOA name',

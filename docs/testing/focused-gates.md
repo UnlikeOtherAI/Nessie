@@ -149,6 +149,10 @@ can manage a genuine Nessie project in a bound team while the UOA anchor remains
 read-only without local organization, team or project membership projections.
 The same gate covers bound project-member names from the current selected-team
 roster, refusal/outage mapping, and the unbound local profile path.
+The same gate includes the public signed-in-account route: it verifies that
+each bound cookie uses its own live subject/team profile and that a transient
+roster failure neither revives scrubbed local profile fields nor clears the
+cookie slot.
 Announcement recipient persistence and first-visit materialization across
 distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
@@ -284,7 +288,10 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
-see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+the dedicated roster-expiry test in that gate proves a delayed prepared-roster
+receipt returns retryable `503`, preserves the current refresh family and
+upstream credential, and permits a subsequent same-cookie rotation. See
+[authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
 Invitation attention keeps stable references in alerts and hydrates current UOA
 labels at read time. Run `test:uoa-invitation-attention` on API through Turbo
@@ -430,6 +437,7 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
 - The populated bound owner-transfer route proof is `test:agent-owner-authority` through Turbo on API with `DATABASE_URL` exported. It covers actor/target separation, current exact-team profile hydration, refusal for an off-roster owner, UOA outage handling, and the absence of local profile or membership copies; shared create/update admission is covered by the team-admin gates above.
+- Stable local attribution anchors and organization-scoped UOA subject resolution are proved by `test:stable-principal-attribution` through Turbo on API with `DATABASE_URL` exported. The local fixture helper creates only `OrganizationPrincipal` attribution rows; local membership stays a separate authorization fact.
 
 - Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
 

@@ -4,7 +4,9 @@ import {
   consumePreparedLiveTeamPeople,
   listLiveTeamPeopleWithNames,
   prepareLiveTeamPeopleWithNames,
+  PreparedLiveTeamPeopleError,
   type PreparedLiveTeamPeopleRead,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import { rememberUoaTeamDirectory } from './uoa-directory-cache.js'
 import type { ExternalAuthTeam } from './identity-display.js'
@@ -90,6 +92,7 @@ const loadBinding = async (
   },
   preparedRoster?: PreparedLiveTeamPeopleRead,
   readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<UoaLocalSessionContext & { linkId: string }> => {
   const team = await prisma.team.findFirst({
     where: {
@@ -115,7 +118,7 @@ const loadBinding = async (
     )
   }
   const livePeople = preparedRoster
-    ? await consumePreparedLiveTeamPeople(prisma, preparedRoster, {
+    ? await consumePreparedRoster(prisma, preparedRoster, {
       organizationId: defaultProject.organizationId,
       teamId: team.id,
       userId: input.userId,
@@ -127,7 +130,7 @@ const loadBinding = async (
           to: input.identity,
         },
       } : {}),
-    })
+    }, rosterDeps)
     : await readTeamPeople(prisma, {
       organizationId: defaultProject.organizationId,
       teamId: team.id,
@@ -176,6 +179,24 @@ const loadBinding = async (
   }
 }
 
+const consumePreparedRoster = async (
+  prisma: UoaSessionContextPrisma,
+  receipt: PreparedLiveTeamPeopleRead,
+  input: Parameters<typeof consumePreparedLiveTeamPeople>[2],
+  deps: UoaRosterDeps,
+) => {
+  try {
+    return await consumePreparedLiveTeamPeople(prisma, receipt, input, deps)
+  } catch (error) {
+    if (!(error instanceof PreparedLiveTeamPeopleError)
+      || (error.code !== 'target_missing' && error.code !== 'binding_changed'
+        && error.code !== 'identity_changed')) throw error
+    throw new UoaLocalSessionBindingError(
+      'The UnlikeOtherAI session roster no longer matches this account and team.',
+    )
+  }
+}
+
 export const prepareUoaLocalSessionBindingRoster = async (
   prisma: PrismaClient,
   input: {
@@ -183,6 +204,7 @@ export const prepareUoaLocalSessionBindingRoster = async (
     previousIdentity: UoaSessionIdentity
     userId: string
   },
+  deps: UoaRosterDeps = {},
 ): Promise<PreparedLiveTeamPeopleRead> => {
   const team = await prisma.team.findFirst({
     where: {
@@ -198,17 +220,26 @@ export const prepareUoaLocalSessionBindingRoster = async (
     )
   }
   const fromOrganizationId = await requireOrganizationId(prisma, input.previousIdentity.organizationId)
-  return prepareLiveTeamPeopleWithNames(prisma, {
-    organizationId: team.project.organizationId,
-    teamId: team.id,
-    userId: input.userId,
-    uoaIdentity: input.identity,
-    identityTransition: {
-      from: input.previousIdentity,
-      fromOrganizationId,
-      to: input.identity,
-    },
-  })
+  try {
+    return await prepareLiveTeamPeopleWithNames(prisma, {
+      organizationId: team.project.organizationId,
+      teamId: team.id,
+      userId: input.userId,
+      uoaIdentity: input.identity,
+      identityTransition: {
+        from: input.previousIdentity,
+        fromOrganizationId,
+        to: input.identity,
+      },
+    }, deps)
+  } catch (error) {
+    if (!(error instanceof PreparedLiveTeamPeopleError)
+      || (error.code !== 'target_missing' && error.code !== 'binding_changed'
+        && error.code !== 'identity_changed')) throw error
+    throw new UoaLocalSessionBindingError(
+      'The refreshed UnlikeOtherAI session does not match this account and team.',
+    )
+  }
 }
 
 const requireMatchingRefreshIdentity = (
@@ -272,6 +303,7 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
     teamDirectory?: UoaTeamDirectory
     preparedBindingRoster: PreparedLiveTeamPeopleRead
   },
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<UoaLocalSessionContext> => {
   requireMatchingRefreshIdentity(input.previousIdentity, input.nextIdentity)
   const previousVersion = requireTokenVersion(input.previousIdentity)
@@ -288,6 +320,8 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
       userId: input.userId,
     },
     input.preparedBindingRoster,
+    undefined,
+    rosterDeps,
   )
   // The refreshed access token carries the verified roles for its next request;
   // membership admission reads UOA directly and stores no role projection.
@@ -423,17 +457,19 @@ export const syncUoaDirectoryAfterSessionCommit = async (
 export const advanceUoaLocalSessionBinding = async (
   prisma: PrismaClient,
   input: Omit<Parameters<typeof advanceUoaLocalSessionBindingInTransaction>[1], 'preparedBindingRoster'>,
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<UoaLocalSessionContext> => {
   requireMatchingRefreshIdentity(input.previousIdentity, input.nextIdentity)
   const preparedBindingRoster = await prepareUoaLocalSessionBindingRoster(prisma, {
     identity: input.nextIdentity,
     previousIdentity: input.previousIdentity,
     userId: input.userId,
-  })
+  }, rosterDeps)
   const context = await prisma.$transaction(
     (transaction) => advanceUoaLocalSessionBindingInTransaction(
       transaction,
       { ...input, preparedBindingRoster },
+      rosterDeps,
     ),
     AUTH_LOCK_TRANSACTION_OPTIONS,
   )

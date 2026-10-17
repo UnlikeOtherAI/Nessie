@@ -252,7 +252,7 @@ test('prepared team roster expires after its one-second transaction handoff wind
     Date.now = () => issuedAt + 1_001
     await assert.rejects(consumePreparedLiveTeamPeople(db, receipt, {
       organizationId: 'org', teamId: 'team', userId: 'actor',
-    }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'invalid')
+    }), error => error instanceof PreparedLiveTeamPeopleError && error.code === 'expired')
   } finally {
     Date.now = originalNow
   }

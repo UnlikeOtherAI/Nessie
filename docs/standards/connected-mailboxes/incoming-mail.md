@@ -207,7 +207,144 @@ accept explicit choices. See
 [connected mailboxes](../connected-mailboxes.md#conversational-incoming-actions).
 
 Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
-[connected mailboxes](../connected-mailboxes.md#customer-questions-in-a-project-channel)
+the [customer questions chapter](#customer-questions-in-a-project-channel)
 and the focused `test:clients-questions` gate; human Share answer binds only its exact fresh customer reply,
 while ordinary Clients email keeps human Send.
 The existing API `test:mail-product` gate also covers the manager-only Clients role HTTP contract.
+
+## Customer questions in a project channel
+
+The fresh unattended reply revalidates its human answerer through the canonical
+stored UOA issuer reference and a fresh UOA read, just as it checks the manager
+and monitor. The original interactive Share actor's session is not present on
+that customer run; no local membership or profile mirror substitutes for UOA.
+
+**Clients → Channels → the email account → Agents → Ask colleagues in** owns
+the question target. Off is the default. A current account manager can select
+one standard project channel in the selected team which they can read and the
+named responder already belongs to. The adjacent link opens that same channel;
+the existing Email Trigger's Clients source doorway leads to this account setup.
+The live PA or Agent Designer uses the same `email_account_clients_access`
+writer: read its named agent's `questionChannels`, then set `questionChannelId`
+to an eligible ID (or null to disable). Omission preserves the target; legacy
+`allowed` remains helper-only and cannot be combined with a target. Roles,
+incoming readers and the existing primary responder are never changed silently.
+
+Ensure the responder has `clients_ask` enabled. This ordinary shared builtin is enabled by default unless its agent policy denies it. Readback reports the current per-agent default/enable/disable verdict; an explicit denial links to the agent’s existing Access → Tools control. It is available only inside the
+existing Clients tool family. An exact `clients.reply` customer wake can use its
+current `clients_read` receipt to ask the configured channel. No generic channel
+or card tool is granted. The server-authored card names the receiving mailbox,
+customer, question and original message, with one answer field and **Share
+answer**. This explicit human action releases only the submitted words for that
+customer. Ordinary replies, incidental channel chatter and model-authored cards
+never release content. Static card labels follow the viewer's language; customer
+and colleague words stay unchanged.
+
+Answer release is deliberately human-only: the existing viewer-scoped AgentCard
+response route requires a signed-in human, permitted browser origin and fresh
+team authority; paired credentials and delegated agent contexts are refused even
+when their actor is a user. No general card-response, disclosure or approval MCP verb is
+introduced. Assistants can configure the manager-owned target and ask the bounded
+question; they cannot manufacture a colleague's intentional release.
+
+The durable binding includes the endpoint, stream, exact recipient and inbound
+message, current conversation/send fence and role configuration revision.
+Grantor, monitor and answerer UOA reads are prepared before locks and revalidated
+with the same receipts under the canonical Clients locks. Current team access,
+manager grant, role, channel availability and agent binding must still stand.
+The email role/target UI writer uses the current signed-in manager's prepared
+authority under the same endpoint lock, as its assistant mirror does.
+Unavailability is retryable and grants nothing. Newer customer input or another
+receipt-changing decision invalidates the old question; old cards remain as
+history and a current customer wake may ask a fresh question.
+
+Sharing explicitly authorizes the agent to use the submitted answer in its reply
+to the named customer without another Send; the card states that before the action.
+It atomically claims the card, writes an internal Clients note and queues
+the existing `comms.agent.wake` with the exact question ID. The question is
+durably bound to the server-created answer kickoff message. Only its first fresh
+`clients.reply` run, matched through its stored trigger, can use that authority;
+ordinary or resumed runs, a copied pointer, a generic receipt and Share-style
+model cards cannot borrow it. Its fresh customer-purpose run reads the note
+with a new `clients_read` receipt and answers through `clients_reply`. It does
+not resume the original document/tool checkpoint or import project history.
+Original protected provenance stays on that run and the question card's
+destination-relative basis; only the intentionally submitted answer is released.
+Any arbitrary private/project source read by the answering run still requires
+disclosure approval. A matching open question blocks premature replies; its post
+and answer advance the normal send fence. Thread serialization retains a quick
+answer behind the original turn, and the existing durable send claims, role,
+customer-purpose boundary, reply limits and SMTP receipts remain authoritative.
+The model's rerendered kickoff names this validated narrow answer scope. Ordinary
+Draft wakes retain human Send guidance. Sharing confirms **answer shared / agent
+resuming**, never email delivery. The permission covers only this original
+customer message while its role/target and receipt fences remain current; a
+new customer request or takeover invalidates it. Replay uses the same durable
+send key and cannot emit a second email.
+
+The readable staff card reports delivery separately from Share answer: resuming,
+access stopped, needs review, not sent, or sent after an exact SMTP settlement.
+No provider error or private run content is sent to the customer. Staff can ask
+an account manager to check access or the existing customer activity; sharing
+an answer never implies SMTP success.
+
+A pre-inference question-answer run failed by the missing unattended UOA issuer
+reference is recoverable after the repair ships. Existing Clients maintenance
+revalidates fresh manager, monitor and answerer UOA proofs before locks and
+consumes those same proofs under the conversation/question/slot locks. It retains
+the failed run, event and note and atomically binds one new empty-context run in
+`CommsQuestion.answerRecoveryRunId`. Only the original kickoff and this exact
+server-owned recovery may use the intentional answer; a copied kickoff, generic
+restart or continuation cannot borrow it. The original receipt, newest owed
+inbound, role/target revision, current channel access, send fence and caps remain
+mandatory. Any inference, tool, checkpoint or transport effect excludes this
+recovery; genuine revocation stays closed. Temporary UOA outages at kickoff use
+the existing queue retry rather than a terminal permission denial. A denied
+candidate is revisited without overwriting it; failed recovery is never blindly
+replayed. The exact server-bound empty recovery freshly admits its released
+answer; ordinary restarts still require parent context. Maintenance replaces
+only its known pre-manifest setup failure, under existing locks and no-prior-work
+checks, retaining both failures and the answer. Other failures remain closed;
+ordinary email still requires human Send.
+
+This adds no trigger engine: Clients-owned Inbox intake remains the customer
+wake. A generic selected Inbox reader still suppresses that Clients wake. See
+[focused verification](../testing/clients-questions.md).
+### Clients draft review in the conversation
+
+Frozen review preserves the selected-email coverage and authorized attachments together. A failed full reread hides the retained reply context as well as the email body and attachments.
+
+The Inbox conversation's **Review** action opens the canonical frozen email
+form in the shared dialog, using its one heading. Reading that proposal does not require membership
+of the agent's activity room and never enrolls the reader there. The projection
+resolves only the current waiting run's approval, checks that its frozen
+Clients receipt belongs to this conversation, and applies the existing named
+approver, selected-team, conversation and mailbox authority checks. Send and
+Cancel still resolve the original approval; a missing or changed proposal
+shows an unavailable state instead of opening an unrelated draft.
+
+Frozen approvals and editable Clients email replies share `MailDraftForm`.
+The dialog owns its heading. A failed full reread hides retained fields and
+attachments; Send is disabled during loading or after failure, while Cancel
+remains available without another model call.
+
+Clients frozen proposals accept the same bounded `attachmentIds` selection as
+the send tool. The full argument hash covers that selection. Preview reads
+check each stored file through the normal selected-team attachment ACL, verify
+its immutable bytes through the shared bounded mail file reader, and return
+only authorized name/type/size and ordinary authenticated download paths. A
+removed, unreadable, cross-team or missing file makes the proposal unavailable.
+The shared attachment cards and viewer show those files inside the review form;
+there is no separate upload or access grant. Attachment-free older preview
+responses retain their original shape.
+
+The local headless `test:e2e:connected-mail` journey includes sent-card recipient
+visibility, adding recipients through Edit, and Inbox review with authorized
+attachments, refused Send, explicit retry and Cancel at desktop and phone widths.
+For a focused repeat, pass `--review-only` to the same command; it runs those
+shared cases and saves separate `connected-mail-review` screenshots without
+replacing the completed provider, attachment-send and navigation evidence.
+The frozen preview regression combines selected-email coverage with authorized
+attachments. A failed full reread hides retained source subjects and counts as
+well as recipients, body and attachments; Send stays disabled while Cancel
+remains available.

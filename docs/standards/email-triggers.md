@@ -96,7 +96,7 @@ Their source descriptor presents Draft, including legacy `auto` rows, and links
 to `/comms/accounts/:endpointId`. It is not an `AgentTrigger` record or a second
 subscription. Ordinary email replies require human Send. Only an intentional
 Share answer can authorize the exact bound fresh customer-question reply
-without another Send; see [customer questions](connected-mailboxes.md#customer-questions-in-a-project-channel).
+without another Send; see [customer questions](connected-mailboxes/incoming-mail.md#customer-questions-in-a-project-channel).
 A configured role whose Inbox arrivals belong to a generic reader
 or whose endpoint is read-only is presented as inactive for arrivals. Setup
 refuses that generic-reader conflict before changing a Clients role; it never

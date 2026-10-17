@@ -7,10 +7,14 @@ import type {
   BoardTicketWorkRecord,
   TaskTicketWorkRecord,
   TicketWorkThreadGate,
+  AuthorizedActionContext,
 } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
+import { ticketWorkRouteDeps } from './support/ticket-work-route-deps.js'
 
 // What the project sees of a ticket's work, through the real routes against
 // Postgres (docs/standards/ticket-work.md → "What the project sees"): the
@@ -26,6 +30,11 @@ const seed = async (prisma: PrismaClient) => {
   const [editor, member, outsider] = await Promise.all(['Ondrej', 'Jana', 'Visitor'].map((name) =>
     prisma.user.create({ data: { displayName: name, email: `work-view-${name}-${suffix}@example.test` } })))
   const organization = await prisma.organization.create({ data: { name: `work-view-${suffix}` } })
+  await seedLocalOrganizationPrincipals(
+    prisma,
+    organization.id,
+    [editor!.id, member!.id, outsider!.id],
+  )
   await prisma.organizationMember.createMany({
     data: [editor!, member!, outsider!].map((user) => ({ organizationId: organization.id, userId: user.id, role: 'member' })),
   })
@@ -34,6 +43,9 @@ const seed = async (prisma: PrismaClient) => {
     data: [editor!, member!].map((user) => ({ projectId: project.id, userId: user.id })),
   })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({
+    data: [editor!, member!].map((user) => ({ teamId: team.id, userId: user.id })),
+  })
   const channel = (label: string, visibility: 'public' | 'protected') => prisma.channel.create({
     data: {
       label, slug: `${label}-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id, visibility,
@@ -123,20 +135,13 @@ const withRoutes = async (
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   let viewer = { id: s.editor.id, roles: ['member'] }
-  const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
-  registerTicketWorkRoutes(app, {
-    isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
-    listAccessibleProjectIds: async () => accessible(),
-    taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
-    prisma,
-    requireActorContext: () => ({
+  const actorContext = (): AuthorizedActionContext => ({
       actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organization.id, teamId: s.teamId },
-    }),
-    requireUserActor: () => true,
-  } as never)
+      actionContext: { requestId: randomUUID(), teamId: parseTeamId(s.teamId) },
+      tenant: { organizationId: parseOrganizationId(s.organization.id), teamId: parseTeamId(s.teamId) },
+    })
+  registerTicketWorkRoutes(app, ticketWorkRouteDeps(prisma, actorContext))
   await app.ready()
   try {
     await run({ app, as: (id, roles = ['member']) => { viewer = { id, roles } }, s, prisma })
@@ -375,15 +380,17 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
     })
     const askedAt = new Date(Date.now() - 5 * 60 * 1000)
     await prisma.agentTicketWork.update({ where: { id: s.workingRecord.id }, data: { awaitingAnswerAt: askedAt } })
-    // A member of the organisation outside the project: reads the ticket
-    // here (the harness lets every viewer but the outsider read it), cannot
-    // edit its board.
+    // A task owner outside the project can read their ticket but cannot edit
+    // the board that owns its reminder.
     const reader = await prisma.user.create({
       data: { displayName: 'Reader', email: `work-view-reader-${randomUUID()}@example.test` },
     })
+    await seedLocalOrganizationPrincipals(prisma, s.organization.id, [reader.id])
     await prisma.organizationMember.create({
       data: { organizationId: s.organization.id, userId: reader.id, role: 'member' },
     })
+    await prisma.teamMember.create({ data: { teamId: s.teamId, userId: reader.id } })
+    await prisma.task.update({ where: { id: s.working.id }, data: { ownerUserId: reader.id } })
     const cancel = (reminderId: string) =>
       app.inject({ method: 'DELETE', url: `/api/tasks/${s.working.id}/work/reminders/${reminderId}` })
     try {
