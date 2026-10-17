@@ -120,7 +120,11 @@ export const makePrisma = (fake: Fake = {}): PrismaClient =>
       findFirst: async () => fake.liveOwner === false ? null : { id: OWNER },
       findUnique: async () => fake.liveOwner === false ? null : { role: 'owner', deactivatedAt: null },
     },
-    teamMember: { count: async () => 1 },
+    teamMember: {
+      count: async () => 1,
+      findUnique: async ({ where }: { where: { teamId_userId: { userId: string } } }) =>
+        fake.liveOwner === false ? null : { userId: where.teamId_userId.userId },
+    },
     agent: {
       findFirst: async () => ({ id: AGENT, organizationId: ORG, ownerUserId: OWNER,
         systemManaged: false, agentKind: 'shared', visibility: 'team', parentAgentId: null }),
