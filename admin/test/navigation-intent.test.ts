@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
-import { SURFACES } from '../src/navigation/surfaces'
+import { OUTSIDE_STACK_INTENTS, SURFACES } from '../src/navigation/surfaces'
 import { parseHashAnchor, parseHashParam, stripIntentParams } from '../src/navigation/intent'
 
 // Intent params are declared, not improvised (docs/navigation/overview.md §8): every
@@ -34,13 +34,18 @@ for (const surface of SURFACES) {
   for (const name of surface.intent?.consume ?? []) consumedNames.add(name)
   for (const name of surface.intent?.hash ?? []) hashNames.add(name)
 }
+for (const intent of Object.values(OUTSIDE_STACK_INTENTS)) {
+  for (const name of intent.consume ?? []) consumedNames.add(name)
+  for (const name of intent.hash ?? []) hashNames.add(name)
+}
 
 test('the registry declares the intents the app links with', () => {
   assert.deepEqual(
     [...consumedNames].sort(),
     [
       'acceptCall', 'add', 'billing_region', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall',
-      'messageId', 'pageId', 'provider', 'scopeProjectId', 'spaceId', 'uoa_billing',
+      'launch', 'list', 'messageId', 'new', 'newForm', 'pageId', 'provider', 'scopeProjectId',
+      'spaceId', 'sso_intent', 'uoa_billing',
     ],
   )
   assert.deepEqual([...hashNames].sort(), ['confirmationToken'])

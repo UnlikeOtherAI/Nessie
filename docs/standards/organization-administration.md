@@ -46,6 +46,11 @@ or displayed role names. The following boundaries apply equally to both roles:
 - UOA remains the authority for bound organisation and team membership. Nessie
   does not add a local mutation path; upstream capabilities, ownership handover
   and external services' explicit owner approval requirements remain upstream.
+- Admin → Security → Single sign-on reads live UOA state for both owners and
+  admins. Its management doorway uses UOA's separate `canManage` capability;
+  only the canonical upstream owner currently manages connections. It does
+  not grant platform administration or add a Nessie billing gate. See
+  [the owning surface and verification](../testing/enterprise-sso-ui.md).
 - Unbound local roster management admits owners and admins, including changing
   another non-owner member's role. No ordinary Add member or Role action can assign
   Owner, and every Owner is protected even when another Owner exists. Self-role

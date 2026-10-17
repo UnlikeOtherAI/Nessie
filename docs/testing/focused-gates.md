@@ -44,6 +44,12 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+Enterprise SSO status, UOA management handoff and bounded organisation intent
+plumbing use `test:enterprise-sso` through Turbo on admin/client-core with
+`DATABASE_URL` exported. The local-only headless
+`@nessie/admin test:e2e:enterprise-sso` journey covers owner/admin boundaries,
+outages and 390px/1280px entry flows; see [the UI contract](enterprise-sso-ui.md).
+
 Provider authority and principal resolution use `test:auth-provider-authority`
 through Turbo on `@nessie/api` with an exported migrated `DATABASE_URL`, plus
 `test` on `@nessie/config`. The gate covers UOA subject isolation, unbound

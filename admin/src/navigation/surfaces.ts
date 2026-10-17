@@ -459,6 +459,11 @@ export const OUTSIDE_STACK_PATHS = [
   '*',
 ]
 
+/** Entry screens have no stack but use the same declared one-shot intent owner. */
+export const OUTSIDE_STACK_INTENTS: Readonly<Record<string, SurfaceIntent>> = {
+  '/login': { consume: ['launch', 'sso_intent'] },
+}
+
 export type SurfaceMatch = {
   match: RegExpMatchArray
   surface: Surface
