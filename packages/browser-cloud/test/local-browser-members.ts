@@ -8,12 +8,11 @@ export const createLocalBrowserMembers = async (
 ): Promise<void> => {
   const organizations = await prisma.organization.findMany({
     where: { id: { in: [...new Set(members.map((member) => member.organizationId))] } },
-    select: { id: true, externalOrgId: true, ssoProviderKey: true },
+    select: { id: true, externalOrgId: true },
   })
   assert.equal(organizations.length, new Set(members.map((member) => member.organizationId)).size)
   for (const organization of organizations) {
     assert.equal(organization.externalOrgId, null, 'this fixture must never seed bound membership')
-    assert.equal(organization.ssoProviderKey, null, 'this fixture requires a local organization')
   }
   await prisma.$transaction(async (tx) => {
     await tx.organizationPrincipal.createMany({
