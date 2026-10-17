@@ -94,6 +94,12 @@ tasks. Run `test:ui:retained-domain-performance` in its own local UI process for
 real facade coverage, completion/target-read races, mixed pull refresh and a
 covered-history gap revealed while the authoritative response is held. Retain
 its failing pre-repair body-visibility oracle; source presence is not a pass.
+Run `test:ui:global-gap-performance --filter=@nessie/admin` in a separate local
+UI process with the same normal prerequisites. It drives only the canonical
+global SSE gap while history, root and replies are covered, then holds/refuses
+their independent reveal proofs. Its draft/scroll and global/sibling controls
+do not rely on a thread stream. Preserve the unchanged-source result before
+repairing a confirmed defect; this test never runs in CI.
 `test:ui:paged-read-cancellation-performance --filter=@nessie/admin` is a separate
 local-only fresh UI process with normal `^build`. Its actual loopback HTTP
 controls cover last-reader unmount/filter replacement, a surviving same-key
