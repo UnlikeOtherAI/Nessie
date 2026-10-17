@@ -23,6 +23,45 @@ export const readScheduledMessage = (config: unknown): ScheduledMessage | null =
   return ScheduledMessageSchema.parse(config['scheduledMessage'])
 }
 
+/**
+ * Commit an already-authorized agent message and its delivery outboxes.
+ * The caller supplies its durable receipt UUID as messageId and commits its
+ * receipt in this transaction. A retry or racing delivery cannot duplicate it.
+ */
+export const persistScheduledAgentMessage = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    messageId: string
+    agentId: string
+    channelId: string
+    threadId: string
+    organizationId: string
+    message: ScheduledMessage
+    metadata?: Prisma.InputJsonObject
+  },
+): Promise<void> => {
+  const { message, organizationId, agentId, channelId, threadId } = input
+  const created = await tx.message.create({
+    data: { id: input.messageId, agentId, content: message.content, role: 'assistant', threadId,
+      ...(message.onBehalfOfUserId ? { onBehalfOfUserId: message.onBehalfOfUserId } : {}),
+      ...(input.metadata ? { metadata: input.metadata } : {}) },
+    select: { id: true },
+  })
+  await insertMessageBasis(tx, { messageId: created.id, organizationId, basis: message.basis })
+  await insertMessageDisclosureSources(tx, { messageId: created.id, organizationId, sources: message.privateSources })
+  await enqueueQueueJob(tx, { topic: SCHEDULED_MESSAGE_PUBLISH_TOPIC,
+    idempotencyKey: `scheduled-message:${created.id}`, payload: { messageId: created.id } })
+  const members = await tx.channelMember.findMany({ where: { channelId }, select: { userId: true } })
+  if (members.length > 0) {
+    await enqueueQueueJob(tx, { topic: 'push.dispatch', idempotencyKey: `push:${created.id}`,
+      payload: { messageId: created.id, organizationId, channelId, threadId,
+        recipientUserIds: members.map(member => member.userId),
+        contentSnippet: message.basis.length ? '' : notificationPreview(message.content, 140),
+        ...(message.basis.length ? { contentVisibility: 'generic' } : {}), mentionUserIds: [] },
+    })
+  }
+}
+
 /** The occurrence receipt, exact message and publishing outbox commit together. */
 export const deliverScheduledMessage = async (
   tx: Prisma.TransactionClient,
@@ -33,34 +72,16 @@ export const deliverScheduledMessage = async (
     message: ScheduledMessage
   },
 ): Promise<void> => {
-  const { trigger, message, organizationId } = input
-  const created = await tx.message.create({
-    data: { id: input.deliveryId,
-      ...(message.onBehalfOfUserId ? { onBehalfOfUserId: message.onBehalfOfUserId } : {}), agentId: trigger.agentId, content: message.content, role: 'assistant',
-      threadId: trigger.targetThreadId, metadata: { scheduledTriggerId: trigger.id } },
-    select: { id: true },
-  })
-  await insertMessageBasis(tx, { messageId: created.id, organizationId, basis: message.basis })
-  await insertMessageDisclosureSources(tx, { messageId: created.id, organizationId, sources: message.privateSources })
-  await enqueueQueueJob(tx, { topic: SCHEDULED_MESSAGE_PUBLISH_TOPIC,
-    idempotencyKey: `scheduled-message:${created.id}`, payload: { messageId: created.id } })
-  const members = await tx.channelMember.findMany({
-    where: { channelId: trigger.targetChannelId }, select: { userId: true },
-  })
-  if (members.length > 0) {
-    await enqueueQueueJob(tx, { topic: 'push.dispatch', idempotencyKey: `push:${created.id}`,
-      payload: { messageId: created.id, organizationId, channelId: trigger.targetChannelId,
-        threadId: trigger.targetThreadId, recipientUserIds: members.map(member => member.userId),
-        contentSnippet: message.basis.length ? '' : notificationPreview(message.content, 140),
-        ...(message.basis.length ? { contentVisibility: 'generic' } : {}), mentionUserIds: [] },
-    })
-  }
+  const { trigger } = input
+  await persistScheduledAgentMessage(tx, { messageId: input.deliveryId, agentId: trigger.agentId,
+    channelId: trigger.targetChannelId, threadId: trigger.targetThreadId, organizationId: input.organizationId,
+    message: input.message, metadata: { scheduledTriggerId: trigger.id } })
   await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId },
-    data: { status: 'delivered', deliveredAt: new Date(), result: { messageId: created.id } } })
+    data: { status: 'delivered', deliveredAt: new Date(), result: { messageId: input.deliveryId } } })
   await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: new Date() } })
 }
 
-/** Retryable, idempotent realtime publishing outbox; private channels carry no preview. */
+/** Retryable, idempotent realtime publishing outbox; restricted messages carry no preview. */
 export const publishScheduledMessage = async (
   prisma: PrismaClient, publisher: MessageEnvelopePublisher, messageId: string,
 ): Promise<void> => {
