@@ -1,11 +1,7 @@
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
-
 import {
   detectSecrets,
-  parseOrganizationId,
   parseThreadId,
-  parseUserId,
   ThreadMessageRecordSchema,
 } from '@nessie/schemas'
 import { notificationPreview } from '@nessie/runtime'
@@ -16,9 +12,6 @@ import {
 } from '@nessie/team-admin'
 import {
   ListThreadMessagesQuerySchema,
-  MarkThreadReadBodySchema,
-  RunThinkingLogSchema,
-  ThreadThinkingSchema,
   ToggleMessageReactionBodySchema,
   UpdateThreadMessageBodySchema,
 } from '../contracts/messaging.js'
@@ -28,10 +21,8 @@ import {
   listThreadMessages,
   mapMessageRecordWithAttachments,
 } from '../services/message-read-model.js'
-import { findThreadForUser, markThreadRead } from '../services/message-read-state.js'
+import { findThreadForUser } from '../services/message-read-state.js'
 import { toggleUserReaction } from '../services/message-reactions.js'
-import { loadRunThinkingLog, loadThreadThinking } from '../services/run-thinking.js'
-import { canUserReadRunBasis } from '../services/run-disclosure.js'
 import { registerThreadDocumentStreamRoutes } from './thread-document-streams.js'
 import { registerThreadReminderRoutes } from './thread-reminders.js'
 import { registerCreateThreadMessageRoute } from './thread-message-create.js'
@@ -40,6 +31,7 @@ import { registerThreadReplyRoutes } from './thread-replies.js'
 import { registerThreadActivityRoutes } from './thread-activity.js'
 import { registerThreadStreamRoute } from './thread-stream.js'
 import { registerUnreadDirectMessageRoutes } from './unread-direct-messages.js'
+import { registerThreadStateRoutes } from './thread-state-routes.js'
 import type { RouteDeps } from './types.js'
 
 export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -53,6 +45,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   registerThreadActivityRoutes(app, deps)
   registerThreadReminderRoutes(app, deps)
   registerUnreadDirectMessageRoutes(app, deps)
+  registerThreadStateRoutes(app, deps)
 
   app.get('/api/threads/:threadId/messages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -103,160 +96,8 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   registerCreateThreadMessageRoute(app, deps)
   registerAnnouncementConfirmationRoutes(app, deps)
   registerThreadReplyRoutes(app, deps)
-  // Live document composition (bootstrap + address-bar retarget). Split out for
-  // the same reason as the two above: this module is at its size budget.
+  // Live document composition (bootstrap + address-bar retarget).
   registerThreadDocumentStreamRoutes(app, deps)
-
-  // ─── Agent thought process ────────────────────────────────────────────────
-  // Both routes gate on thread visibility exactly like the SSE stream route
-  // below, then require the run to belong to that thread — a run from another
-  // thread is indistinguishable from a missing one.
-  app.get('/api/threads/:threadId/thinking', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { threadId } = request.params as { threadId: string }
-    const thread = await findThreadForUser(
-      prisma,
-      threadId,
-      actorContext.actor.actorId,
-      actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
-      actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-    )
-    if (!thread) {
-      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-      return reply
-    }
-
-    return createApiResponse(
-      ThreadThinkingSchema.parse(
-        await loadThreadThinking(prisma, thread.id, {
-          organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
-          userId: actorContext.actor.actorId,
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }),
-      ),
-    )
-  })
-
-  app.get('/api/threads/:threadId/runs/:runId/thinking', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { threadId, runId } = request.params as { threadId: string; runId: string }
-    const thread = await findThreadForUser(
-      prisma,
-      threadId,
-      actorContext.actor.actorId,
-      actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
-      actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-    )
-    if (!thread) {
-      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-      return reply
-    }
-
-    const log = await loadRunThinkingLog(prisma, {
-      runId,
-      threadId: thread.id,
-      // A tool line's screenshots are listed only for a viewer the attachment
-      // routes would serve them to.
-      viewer: {
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        uoaIdentity: actorContext.actionContext.uoaIdentity,
-        userId: actorContext.actor.actorId,
-      },
-    })
-    if (!log) {
-      sendApiError(reply, 404, 'RUN_NOT_FOUND', 'Run not found')
-      return reply
-    }
-
-    // The thought log inherits the reply's provenance: a viewer withheld the
-    // restricted answer must not read the reasoning that produced it. Answering
-    // 404 (rather than 403) keeps this consistent with the route's existing
-    // "do not confirm what you cannot see" behaviour above.
-    const readable = await canUserReadRunBasis(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      runId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-      userId: actorContext.actor.actorId,
-    })
-    if (!readable) {
-      sendApiError(reply, 404, 'RUN_NOT_FOUND', 'Run not found')
-      return reply
-    }
-
-    return createApiResponse(RunThinkingLogSchema.parse(log))
-  })
-
-  app.post('/api/threads/:threadId/read', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { threadId } = request.params as { threadId: string }
-    const thread = await findThreadForUser(
-      prisma,
-      threadId,
-      actorContext.actor.actorId,
-      actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
-      actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-    )
-    if (!thread) {
-      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-      return reply
-    }
-
-    const body = parseInput(MarkThreadReadBodySchema, request.body ?? {}, reply)
-    if (!body) {
-      return reply
-    }
-
-    const marked = await markThreadRead(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-      rootMessageId: body.rootMessageId,
-      lastReadMessageId: body.lastReadMessageId,
-      threadId: thread.id,
-      userId: actorContext.actor.actorId,
-    })
-    if (!marked) {
-      sendApiError(reply, 404, 'REPLY_ROOT_NOT_FOUND', 'Reply conversation not found')
-      return reply
-    }
-
-    // Read state is per person. Deliver a durable, recipient-private event so
-    // their other sessions refresh immediately without exposing a read receipt
-    // to every channel participant.
-    await realtimeHub.publishWs([
-      { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-      {
-        kind: 'user',
-        organizationId: parseOrganizationId(actorContext.tenant.organizationId),
-        userId: parseUserId(actorContext.actor.actorId),
-      },
-    ], {
-      data: { rootMessageId: body.rootMessageId, threadId: thread.id },
-      event: 'thread.read',
-    })
-
-    return reply.code(200).send(createApiResponse({ ok: true }))
-  })
 
   app.post('/api/threads/:threadId/messages/:messageId/reactions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
