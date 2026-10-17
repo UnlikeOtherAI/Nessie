@@ -6,7 +6,9 @@ import {
   UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps, type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
-import { ExecutorError, EXECUTOR_ERROR_CODES, type PairingClaimAuthority } from '@nessie/executor-manage'
+import {
+  ExecutorError, EXECUTOR_ERROR_CODES, prepareExecutorAuthorizationReadForSubject, type PairingClaimAuthority,
+} from '@nessie/executor-manage'
 import type { AuthorizedActionContext, ExecutorPairingOptions, UoaSessionIdentity } from '@nessie/schemas'
 import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
 
@@ -23,7 +25,7 @@ export type ExecutorPairingAuthorityDeps = UoaOrgRequestDeps & { settings?: UoaD
 export const executorPairingAuthority = async (
   prisma: PrismaClient, input: { organizationId: string; userId: string; identity?: UoaSessionIdentity },
   deps: ExecutorPairingAuthorityDeps = {},
-): Promise<PairingClaimAuthority> => {
+): Promise<Pick<PairingClaimAuthority, 'userId' | 'projectIds' | 'options'>> => {
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId } })
   if (!organization) refuse()
   let organizationName: string | null
@@ -117,7 +119,13 @@ export const pairingAuthorityForActor = async (
   const selected = authority.options.teams.filter((entry) =>
     team && (entry.id === team.id || entry.id === team.externalTeamId))
   if (selected.length !== 1) refuse()
-  return { ...authority, options: { ...authority.options, scopes: ['private' as const], teams: selected } }
+  const subject = {
+    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  }
+  const authorizationRead = await prepareExecutorAuthorizationReadForSubject(prisma, subject, false, deps)
+  return { ...authority, ...subject, selectedTeamId: actor.tenant.teamId, authorizationRead,
+    options: { ...authority.options, scopes: ['private' as const], teams: selected } }
 }
 
 /** An authenticated machine may resolve names through its pairing owner's live

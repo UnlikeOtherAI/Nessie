@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { loadConfig } from '@nessie/config'
 import type { InvocationRecord } from '@nessie/runtime'
 
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -92,7 +93,7 @@ test('review labels and format diagnostics reach the first durable metering writ
     return new Response(JSON.stringify(body), { status: response.status, headers: response.headers })
   }
   t.after(() => { globalThis.fetch = originalFetch })
-  // Production captures configuration on import; bind it to this test server first.
+  // Bind each inference instance to this test's provider configuration.
   const { createRunInference } = await import('./run-inference.js')
   type Row = { inferenceInvocationId: string; totalTokens: number | null; metadata: Record<string, unknown> }
   const ledger = new Map<string, Row>()
@@ -125,7 +126,7 @@ test('review labels and format diagnostics reach the first durable metering writ
       return { count: data.length }
     } },
   } as unknown as ExecutionDependencies['prisma']
-  const inference = createRunInference({ ...deps, prisma }, payload, {
+  const inference = createRunInference({ ...deps, prisma, modelConfig: loadConfig().model }, payload, {
     ...context, agent: { ...context.agent, model: 'mock-model', provider: 'openai' },
   }, { budgetModelOverride: null, subscription: null,
     thinkingRecorder: {} as ThinkingRecorder, utilityModel: null })
@@ -138,7 +139,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(first.metadata.completionReviewFormat, undefined)
   assert.equal(first.totalTokens, 30)
   assert.equal(first.metadata.stageId, 'direct', 'provider metadata survives the added tags')
-  const workerInference = createRunInference({ ...deps, prisma }, payload, {
+  const workerInference = createRunInference({ ...deps, prisma, modelConfig: loadConfig().model }, payload, {
     ...context, agent: { ...context.agent, model: 'parent-selected', provider: 'openai', effort: 'high' },
   }, { budgetModelOverride: null, subscription: null, thinkingRecorder: {} as ThinkingRecorder,
     utilityModel: { model: 'cheaper-utility', provider: 'openai' } })
@@ -214,7 +215,7 @@ test('review labels and format diagnostics reach the first durable metering writ
 
 test('a local-device pin cannot fall through to the Ledger provider resolver', async () => {
   const { createRunInference } = await import('./run-inference.js')
-  const inference = createRunInference(deps, payload, context, {
+  const inference = createRunInference({ ...deps, modelConfig: loadConfig().model }, payload, context, {
     budgetModelOverride: null,
     local: {
       binding: {
@@ -243,7 +244,7 @@ test('a local timeout keeps its classification and unknown liability after secre
   const secret = `sk-${'x'.repeat(48)}`
   const timeout = new DOMException(`Local request timed out ${secret}`, 'TimeoutError')
   let dispatches = 0
-  const timedOutDeps = Object.create(deps) as ExecutionDependencies
+  const timedOutDeps = Object.create({ ...deps, modelConfig: loadConfig().model }) as ExecutionDependencies
   Object.defineProperty(timedOutDeps, 'atRestEncryptionKeyRing', { get: () => {
     dispatches += 1
     throw timeout
@@ -275,7 +276,7 @@ test('a revoked retained source fences task workers before local credential disp
     checks += 1
     throw new Error('retained-source-revoked')
   } } as RunContext
-  const inference = createRunInference(deps, payload, fenced, {
+  const inference = createRunInference({ ...deps, modelConfig: loadConfig().model }, payload, fenced, {
     budgetModelOverride: null,
     local: { binding: { bindingId: 'local-binding', hostEpoch: 1, hostId: 'host',
       manifestDigest: 'a'.repeat(64), modelName: 'only-local', numCtx: 8192, revision: 1 }, runFence: 'fence' },
