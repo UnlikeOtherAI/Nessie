@@ -65,16 +65,16 @@ const seed = async (label: string): Promise<BoundSeed> => {
 
 const teardown = async (seeded: BoundSeed) => {
   const { organizationId, prisma } = seeded
-  await prisma.agent.deleteMany({ where: { organizationId } })
-  await prisma.channel.deleteMany({ where: { organizationId } })
-  await prisma.team.deleteMany({ where: { project: { organizationId } } })
-  await prisma.project.deleteMany({ where: { organizationId } })
-  await prisma.productAccountLink.deleteMany({ where: { organizationId } })
-  await prisma.organizationPrincipal.deleteMany({ where: { organizationId } })
-  await prisma.user.deleteMany({ where: { id: { in: [seeded.ownerUserId,
-    seeded.otherMemberUserId, seeded.orgOwnerUserId] } } })
-  await prisma.organization.delete({ where: { id: organizationId } })
-  await prisma.$disconnect()
+  try {
+    await prisma.agent.deleteMany({ where: { organizationId } })
+    // The organization owns its project/team hierarchy. Deleting the parent
+    // lets the database remove its bound anchor without detaching that anchor.
+    await prisma.organization.delete({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [seeded.ownerUserId,
+      seeded.otherMemberUserId, seeded.orgOwnerUserId] } } })
+  } finally {
+    await prisma.$disconnect()
+  }
 }
 
 const entitlementDeps = (context: BoundSeed): ResolveLiveEntitlementsDeps => {

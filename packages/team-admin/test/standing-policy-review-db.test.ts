@@ -73,7 +73,11 @@ const policyState = (prisma: PrismaClient, policyId: string) => prisma.executorS
   where: { id: policyId }, select: { status: true, suspendedReason: true },
 })
 
-const author = (world: World) => ({ organizationId: world.organizationId, userId: world.authorId })
+const author = (world: World) => ({
+  organizationId: world.organizationId,
+  teamId: world.teamId,
+  userId: world.authorId,
+})
 
 /** A local organisation's live check, whatever UOA deployment settings another suite in this process set. */
 const withoutUoaDeployment = async (run: () => Promise<void>): Promise<void> => {
@@ -174,7 +178,9 @@ dbTest('a re-driven job is checked again, and when a check fails its earlier bin
     await prisma.projectMember.deleteMany({ where: { projectId: world.projectId, userId: world.authorId } })
     const retried = await bindWake(prisma, wake, work.id)
     assert.deepEqual(retried.kind === 'refused' ? retried.reason : retried.kind, 'author_unavailable')
-    const bindings = await prisma.executorBinding.findMany({ where: { runId: wake.runId }, select: { standingPolicyId: true } })
+    const bindings = await prisma.executorBinding.findMany({
+      where: { runId: wake.runId }, select: { standingPolicyId: true },
+    })
     assert.equal(bindings.length, 2)
     assert.ok(bindings.every((binding) => binding.standingPolicyId === null), 'fenced: no policy left on them')
   })
@@ -186,11 +192,13 @@ dbTest('an unexpected error while binding is a refusal the run and the Triggers 
     const taskId = await world.task('Fix login redirect')
     const work = await world.work({ executorId: world.minis, policyId, status: 'active', taskId })
     const wake = await wakeRun(prisma, world, work)
-    const outcome = await bindStandingPolicyExecutor(prisma, { job: wake.job, runId: wake.runId }, { workId: work.id }, {
-      canEditBoard: (check) => canMemberEditProjectBoards(prisma, check),
-      entitlements: { settings: null, uoaConfigured: false },
-      ticketInFlow: async () => { throw new Error('connection reset') },
-    })
+    const outcome = await bindStandingPolicyExecutor(
+      prisma, { job: wake.job, runId: wake.runId }, { workId: work.id }, {
+        canEditBoard: (check) => canMemberEditProjectBoards(prisma, check),
+        entitlements: { settings: null, uoaConfigured: false },
+        ticketInFlow: async () => { throw new Error('connection reset') },
+      },
+    )
     assert.deepEqual(outcome.kind === 'refused' ? outcome.reason : outcome.kind, 'bind_failed')
     const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { dedupeKey: `binding:${wake.runId}` } })
     assert.equal((delivery.payload as { reason: string }).reason, 'bind_failed')
@@ -230,7 +238,9 @@ dbTest('the heartbeat charges each ticket for its own sessions, and stops one pa
       actorUserId: world.authorId, agentId: world.agentId, contextId: ticketWorkCodingSessionContext(policyId, taskId),
     })
     const otherKey = executorCodingSessionOwnerKey(world.minis, {
-      actorUserId: world.authorId, agentId: world.agentId, contextId: ticketWorkCodingSessionContext(policyId, randomUUID()),
+      actorUserId: world.authorId,
+      agentId: world.agentId,
+      contextId: ticketWorkCodingSessionContext(policyId, randomUUID()),
     })
     const report = (totalCostUsd: number) => bridgeReport([
       { ownerKey, sessionId, totalCostUsd },
@@ -356,7 +366,9 @@ dbTest('Claude Code that may run any command unasked needs the tick, and an exec
 
 dbTest('the flow check reads the ticket where it renders', async () => {
   await withWorld(async (world, prisma) => {
-    const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: world.triggerId }, select: { config: true } })
+    const trigger = await prisma.agentTrigger.findUniqueOrThrow({
+      where: { id: world.triggerId }, select: { config: true },
+    })
     const taskId = await world.task('Fix login redirect')
     assert.equal(await ticketInWorkFlow(prisma, { boardId: world.board, config: trigger.config, taskId }), true)
     assert.equal(await ticketInWorkFlow(prisma, { boardId: randomUUID(), config: trigger.config, taskId }), false)
