@@ -77,8 +77,12 @@ export const readUoaTeamName = async (
   if (record.name !== undefined && record.name !== null && typeof record.name !== 'string') {
     throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid team profile.')
   }
-  const name = typeof record.name === 'string' ? record.name.trim() : ''
-  return name.length > 0 ? name : null
+  if (record.name === undefined || record.name === null) return null
+  const name = record.name.trim()
+  if (name.length === 0) {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid team profile.')
+  }
+  return name
 }
 
 /**

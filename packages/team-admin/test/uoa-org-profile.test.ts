@@ -60,6 +60,7 @@ test('UOA team labels allow only absent/null names, not malformed profile values
     assert.equal(await read({ id: 'team_target' }), null)
     assert.equal(await read({ id: 'team_target', name: null }), null)
     await assert.rejects(read({ id: 'team_target', name: 42 }), UoaRosterUnavailableError)
+    await assert.rejects(read({ id: 'team_target', name: '   ' }), UoaRosterUnavailableError)
     await assert.rejects(read({ id: 'another-team', name: 'Wrong' }), UoaRosterUnavailableError)
   } finally {
     restoreEnv()
