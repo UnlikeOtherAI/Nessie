@@ -10,6 +10,7 @@ export const seedProcessingMailbox = async (prisma: PrismaClient, external = fal
   const org = await prisma.organization.create({ data: { name: `processing-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Local manager' } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id, uoaSub: null } })
   const project = await prisma.project.create({ data: { name: 'Mail team', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 'Mail team', projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })

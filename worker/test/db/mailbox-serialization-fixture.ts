@@ -29,6 +29,9 @@ export const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
   const secondRequester = await prisma.user.create({ data: { displayName: 'Second requester', email: `mbx-${randomUUID()}@example.test` } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'owner', userId: requester.id } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'member', userId: secondRequester.id } })
+  await prisma.organizationPrincipal.createMany({ data: [requester, secondRequester].map(user => ({
+    organizationId: org.id, userId: user.id, uoaSub: null,
+  })) })
   const project = await prisma.project.create({
     data: { name: 'p', organizationId: org.id },
   })
