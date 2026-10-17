@@ -1,9 +1,10 @@
 /*
- * Nessie signup forms (docs/standards/newsletter-signup-forms.md). ES5, no dependencies;
- * the API's build serves it minified, under 8 KB (api/scripts/copy-static.mjs). Configs queue
- * on window.nessieSignup in any order. Each form fetches a proof-of-work challenge (ALTCHA v2)
- * on load, which tells Nessie where it is installed; its first focus solves it while the
- * person types, and the solution is posted as `altcha`.
+ * Nessie signup and contact forms (docs/standards/newsletter-signup-forms.md,
+ * docs/standards/contact-forms.md). ES5, no dependencies; the API's build serves it minified,
+ * under 8 KB (api/scripts/copy-static.mjs). Configs queue on window.nessieSignup in any order;
+ * one with `kind: 'contact'` is a contact form, any other a signup form. Each form fetches a
+ * proof-of-work challenge (ALTCHA v2) on load, which tells Nessie where it is installed; its
+ * first focus solves it while the person types, and the solution is posted as `altcha`.
  */
 (function (window, document) {
   'use strict'
@@ -23,10 +24,16 @@
     configs[config.id] = config
     var forms = document.querySelectorAll('form[data-nessie-form="' + config.id + '"]')
     for (var i = 0; i < forms.length && window.fetch; i++) {
-      if (!forms[i].nessieLoaded) forms[i].nessieLoaded = fetchChallenge(forms[i], config.id)
+      if (!forms[i].nessieLoaded) forms[i].nessieLoaded = fetchChallenge(forms[i], config)
     }
   }
+  var contact = function (config) { return config.kind === 'contact' }
   var inputOf = function (form, tag) { return form.querySelector('[name="' + tag + '"]') }
+  // What an error marks: a contact form's option list is its fieldset; any other field is its input.
+  var targetOf = function (form, config, tag) {
+    var group = contact(config) && form.querySelector('fieldset#nessie-' + tag)
+    return group || inputOf(form, tag)
+  }
   var say = function (form, id, text) {
     var box = form.querySelector('#' + id)
     if (!box) return
@@ -50,7 +57,24 @@
     var note = document.createElement('div')
     note.className = INLINE
     note.textContent = text || ''
-    input.parentNode.insertBefore(note, input.nextSibling)
+    // A tick box sits inside its label; its note goes under the label, in the field group.
+    var after = input.type === 'checkbox' && input.parentNode.tagName === 'LABEL' ? input.parentNode : input
+    after.parentNode.insertBefore(note, after.nextSibling)
+  }
+
+  // A contact form's field at fault, as its kind asks: ticked, chosen, filled, an address, not too long.
+  var fault = function (form, config, field, input) {
+    var words = config.words || {}
+    var limits = config.limits || {}
+    var kind = field.kind
+    if (kind === 'radio' || kind === 'checkboxes') {
+      return field.required && !form.querySelector('[name="' + field.tag + '"]:checked') ? words.required : null
+    }
+    if (kind === 'checkbox' || kind === 'consent') return field.required && !input.checked ? words.required : null
+    var value = String(input.value || '').trim()
+    return field.required && !value ? words.required
+      : kind === 'email' && value && !EMAIL.test(value) ? words.email
+        : value.length > (kind === 'textarea' ? limits.message : limits.value) ? words.tooLong : null
   }
 
   // Marks every field at fault; answers the first, or null.
@@ -59,10 +83,11 @@
     var fields = config.fields || []
     var first = null
     for (var i = 0; i < fields.length; i++) {
-      var input = inputOf(form, fields[i].tag)
+      var input = targetOf(form, config, fields[i].tag)
       var value = input ? String(input.value || '').trim() : ''
-      var problem = !input ? null : fields[i].required && !value ? words.required
-        : fields[i].kind === 'email' && value && !EMAIL.test(value) ? words.email : null
+      var problem = !input ? null : contact(config) ? fault(form, config, fields[i], inputOf(form, fields[i].tag))
+        : fields[i].required && !value ? words.required
+          : fields[i].kind === 'email' && value && !EMAIL.test(value) ? words.email : null
       if (problem === null) continue
       mark(input, problem)
       first = first || input
@@ -158,9 +183,10 @@
   }
 
   // A form's challenge, or null: one without the fields to solve, expired, or not fetched.
-  var fetchChallenge = function (form, id) {
+  var fetchChallenge = function (form, config) {
     var origin = new window.URL(form.getAttribute('action') || '', window.location.href).origin
-    return window.fetch(origin + '/api/newsletter/forms/' + encodeURIComponent(id) + '/challenge', {
+    var path = contact(config) ? '/api/contact/forms/' : '/api/newsletter/forms/'
+    return window.fetch(origin + path + encodeURIComponent(config.id) + '/challenge', {
       credentials: 'omit', headers: { 'Accept': 'application/json' },
     }).then(read).catch(function () { return null })
   }
@@ -171,13 +197,13 @@
   }
   // The solution of one challenge at a time, from the first focus: the one fetched on load while it
   // is good, else a fresh one. Null where none could be had or solved; the post then goes without.
-  var prepare = function (form, id) {
+  var prepare = function (form, config) {
     if (form.nessieWork) return form.nessieWork
     var started = Date.now()
     var loaded = form.nessieLoaded
     form.nessieLoaded = null
     form.nessieWork = Promise.resolve(loaded).then(function (challenge) {
-      return usable(challenge) ? challenge : fetchChallenge(form, id)
+      return usable(challenge) ? challenge : fetchChallenge(form, config)
     }).then(function (challenge) {
       var p = usable(challenge) && challenge.parameters
       return p && work(p).then(function (solution) {
@@ -213,10 +239,10 @@
       return say(form, DONE, reply.msg || config.successMessage || '')
     }
     // A challenge is good for one post: whatever went wrong, the next attempt has a fresh one.
-    prepare(form, config.id)
+    prepare(form, config)
     if (!reply || reply.result !== 'error') return say(form, FAULT, failed)
     say(form, FAULT, reply.msg || failed)
-    var input = reply.field ? inputOf(form, reply.field) : null
+    var input = reply.field ? targetOf(form, config, reply.field) : null
     if (!input) return
     mark(input, reply.msg)
     input.focus()
@@ -237,7 +263,7 @@
     event.preventDefault()
     hold(form, true)
     var late = new Promise(function (resolve) { window.setTimeout(resolve, 30000, null) })
-    Promise.race([prepare(form, config.id), late]).then(function (payload) {
+    Promise.race([prepare(form, config), late]).then(function (payload) {
       form.nessieWork = null
       carry(form, payload)
       return window.fetch(String(form.getAttribute('action') || '').replace('/post?', '/post-json?'), {
@@ -257,7 +283,7 @@
   var focus = function (event) {
     var form = event.target && event.target.form
     var id = form && form.getAttribute('data-nessie-form')
-    if (id && configs[id] && window.fetch) prepare(form, id)
+    if (id && configs[id] && window.fetch) prepare(form, configs[id])
   }
 
   var list = queue && typeof queue.length === 'number' ? queue : []

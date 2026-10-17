@@ -1,16 +1,24 @@
-import type { NewsletterErrorCode } from '@nessie/schemas'
+import type { ContactFormErrorCode, NewsletterErrorCode } from '@nessie/schemas'
 
 /**
  * A refusal a newsletter function names (docs/standards/newsletter.md → "Who
- * may do what"). The functions throw it and their callers — a route, an agent
+ * may do what"), or by a contact form's (docs/standards/contact-forms.md). The
+ * functions throw it and their callers — a route, an agent
  * tool — answer its code, so no rule is restated between them. `NOT_FOUND` and
  * `VALIDATION_ERROR` are the API's own words, for a row with no newsletter
  * code of its own and for input the contract's limits refuse.
  */
-export type NewsletterRefusalCode = NewsletterErrorCode | 'NOT_FOUND' | 'VALIDATION_ERROR'
+export type NewsletterRefusalCode = ContactFormErrorCode | NewsletterErrorCode | 'NOT_FOUND' | 'VALIDATION_ERROR'
 
 /** Never 401: the admin's client reads that as an expired session and repeats the request. */
 const STATUS: Record<NewsletterRefusalCode, number> = {
+  CONTACT_FORM_FIELD_INVALID: 400,
+  CONTACT_FORM_LIMIT: 409,
+  CONTACT_FORM_LIST_NOT_CONSENTED: 409,
+  CONTACT_FORM_NOT_ACCEPTING: 409,
+  CONTACT_FORM_NOT_FOUND: 404,
+  CONTACT_FORM_SUBMISSION_NOT_FOUND: 404,
+  CONTACT_FORM_TOO_MANY: 429,
   NEWSLETTER_AGENT_NOT_ALLOWED: 409,
   NEWSLETTER_AUDIENCE_NOT_READY: 409,
   NEWSLETTER_CAMPAIGN_NOT_FOUND: 404,

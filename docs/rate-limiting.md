@@ -151,6 +151,12 @@ Applied by the handler:
 | `newsletterSignupAddress` | a signup's confirmation email, per address | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_` | 1 / 5 min |
 | `newsletterSignupAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_` | 5 / day |
 | `newsletterChallengeIp` | `GET /api/newsletter/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_` | 60 / min |
+| `contactSubmitIp` | a contact form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_` | 20 / min |
+| `contactSubmitPlainIp` | a contact form submit without one (a plain form post) | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_` | 5 / min |
+| `contactSubmitForm` | same, per form | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_` | 600 / hour |
+| `contactMarketingAddress` | a contact form's marketing confirmation email, per address | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_` | 1 / 5 min |
+| `contactMarketingAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_` | 5 / day |
+| `contactChallengeIp` | `GET /api/contact/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_` | 60 / min |
 
 Applied by the global hook:
 

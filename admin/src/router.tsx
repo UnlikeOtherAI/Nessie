@@ -47,6 +47,7 @@ import {
   ComputersPage,
   ConnectedMailPage,
   NewsletterSubscribePage,
+  ContactFormPublicPage,
   NewsletterUnsubscribePage,
   ConnectionsPage,
   HubSpotSyncPage,
@@ -208,6 +209,14 @@ export const router = createBrowserRouter([
   {
     path: '/newsletter/subscribe/:formId/:outcome',
     element: lazyElement(NewsletterSubscribePage, 'detail'),
+  },
+  {
+    path: '/contact/:formId',
+    element: lazyElement(ContactFormPublicPage, 'detail'),
+  },
+  {
+    path: '/contact/:formId/:outcome',
+    element: lazyElement(ContactFormPublicPage, 'detail'),
   },
   {
     element: <AdminShellLayout />,

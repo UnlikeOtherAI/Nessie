@@ -51,6 +51,7 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
     return 'inbox'
   if (under(pathname, '/comms/businesses') || pathname === '/comms/fields/businesses') return 'businesses'
   if (pathname === '/comms/fields/contacts') return 'contacts'
+  if (under(pathname, '/comms/contact-forms')) return 'contacts'
   if (under(pathname, '/comms/customers')) return 'contacts'
   return null
 }

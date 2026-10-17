@@ -452,6 +452,8 @@ export const OUTSIDE_STACK_PATHS = [
   '/newsletter/unsubscribe/:token',
   '/newsletter/subscribe/:formId',
   '/newsletter/subscribe/:formId/:outcome',
+  '/contact/:formId',
+  '/contact/:formId/:outcome',
   '/login',
   '/login/completing',
   '*',

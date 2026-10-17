@@ -3,4 +3,5 @@ export const redactRequestLogUrl = (url: string): string =>
   url.replace(/(\/api\/board-sources\/webhooks\/[^/?#]+\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/(\/api\/devices\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/(\/api\/newsletter\/(?:c|assets|unsubscribe)\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/(\/api\/(?:newsletter\/subscribe|contact)\/confirm\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/([?&])(?:token|code|state)=[^&#]*/gi, (match, separator: string) => separator + match.slice(separator.length).split('=')[0] + '=[REDACTED]')

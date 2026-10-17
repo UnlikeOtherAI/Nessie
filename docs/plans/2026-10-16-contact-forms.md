@@ -24,6 +24,16 @@ consent path it reuses.
 
 ## Decisions
 
+- **Writing in is not agreeing to marketing, so a contact form's list
+  requires consent.** `CommsContactList.consentRequired` is true for a list a
+  contact form creates. A campaign to such a list reaches only members whose
+  marketing consent is `confirmed`; the rest are skipped and counted as
+  `notConfirmed`. A contact form may name only a consent-required list: its
+  own, or another contact form's. Lists a team makes or imports keep sending
+  as before.
+- **The contract** is `packages/schemas/src/contact-forms.ts` and the fixed
+  words are `packages/schemas/src/contact-form-words.ts` (English in every
+  language until the translation pass).
 - **Signup forms narrow to who someone is.** A signup form asks for an email
   address and, optionally, first and last name. Telephone and choice fields
   move to contact forms. Existing signup forms keep any other field they

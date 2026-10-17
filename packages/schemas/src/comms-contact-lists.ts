@@ -18,6 +18,12 @@ export const CommsContactListSchema = z.object({
   name: z.string(),
   /** Members under the team's current CRM. */
   count: z.number().int().nonnegative(),
+  /**
+   * Whether a campaign to this list reaches only members whose marketing
+   * consent is confirmed. A contact form's list is: people who write in have
+   * not agreed to marketing. Lists a team makes or imports are not.
+   */
+  consentRequired: z.boolean().default(false),
   createdAt: z.string().datetime(),
 }).strict()
 export type CommsContactList = z.infer<typeof CommsContactListSchema>

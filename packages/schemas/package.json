@@ -26,6 +26,7 @@
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts",
     "test:email-attachments": "node --test --import tsx src/__tests__/connected-mail.test.ts",
     "test:mail-product": "node --test --import tsx src/__tests__/mail-automation-settings.test.ts",
+    "test:contact-forms": "node --test --import tsx src/__tests__/contact-form-render.test.ts src/__tests__/contact-form-email.test.ts",
     "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts"
   },
   "dependencies": {

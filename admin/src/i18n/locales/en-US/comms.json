@@ -22,7 +22,8 @@
     "lifecycle": "Lifecycle",
     "businessesAll": "All",
     "lists": "Lists",
-    "signupForms": "Signup forms"
+    "signupForms": "Signup forms",
+    "contactForms": "Contact forms"
   },
   "accounts": {
     "title": "Channels",
@@ -174,7 +175,8 @@
     "webLive": "Live",
     "websites": {
       "title": "Websites",
-      "seen": "Signup form · seen {{when}}"
+      "seen": "Signup form · seen {{when}}",
+      "seenContact": "Contact form · seen {{when}}"
     }
   },
   "sync": {

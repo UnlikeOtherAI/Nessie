@@ -27,6 +27,7 @@ import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
 import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
+import { registerContactFormSubscriptions } from './control/contact/register.js'
 import { tellNewsletterFollowUp } from './control/newsletter/follow-up.js'
 import {
   registerNewsletterConsentWriteSubscription,
@@ -71,12 +72,12 @@ export const registerWorkerClientsSubscriptions = (
   registerNewsletterSignupConfirmationSubscription(deps)
   // A person's marketing consent, on their own act: DeepCRM through a subject-attested
   // call for the team, which a deployment without DeepCRM's app key cannot sign.
-  registerNewsletterConsentWriteSubscription({
-    ...deps,
-    deepCrmSubjectCall: (team) => deps.deepCrm.identity
-      ? createDeepCrmSubjectToolCall({ connection: deps.deepCrm, team })
-      : null,
-  })
+  const deepCrmSubjectCall = (team: { externalOrgId: string; externalTeamId: string }) => deps.deepCrm.identity
+    ? createDeepCrmSubjectToolCall({ connection: deps.deepCrm, team })
+    : null
+  registerNewsletterConsentWriteSubscription({ ...deps, deepCrmSubjectCall })
+  // Clients › Contacts › Contact forms: each submission's record, list and note to the team, and its marketing email.
+  registerContactFormSubscriptions({ ...deps, deepCrmSubjectCall })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {
