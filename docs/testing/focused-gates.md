@@ -214,6 +214,9 @@ directory returns a null label. The team-admin project-structure database test
 checks directory labels hydrate bound teams and cold misses remain null through
 `DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
 --filter=@nessie/team-admin`.
+The shared signed organization/team label readers validate UOA response IDs,
+optional team labels and subject assertions through
+`pnpm exec turbo run test:uoa-profile-labels --filter=@nessie/team-admin`.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and

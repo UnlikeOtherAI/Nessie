@@ -1,3 +1,5 @@
+import type { UoaSessionIdentity } from '@nessie/schemas'
+
 import {
   orgPath,
   requireSettings,
@@ -7,9 +9,10 @@ import {
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from './uoa-org-request.js'
+import { withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
+import { withUoaRosterSubjectAssertion } from './uoa-org-roster.js'
 
-/** Read the hierarchy label from UOA for a backend-owned organization display. */
-export const readUoaOrganizationName = async (
+const readOrganizationName = async (
   externalOrgId: string,
   deps: UoaRosterDeps = {},
 ): Promise<string> => {
@@ -30,17 +33,51 @@ export const readUoaOrganizationName = async (
   return name
 }
 
+/** Read the hierarchy label from UOA for a backend-owned organization display. */
+export const readUoaOrganizationName = readOrganizationName
+
+/** Read an organization label under the signed-in subject's live org authority. */
+export const readUoaOrganizationNameForSubject = async (
+  externalOrgId: string,
+  identity: UoaSessionIdentity,
+  deps: UoaRosterDeps = {},
+): Promise<string> => readOrganizationName(
+  externalOrgId,
+  withUoaOrgRosterSubjectAssertion(externalOrgId, identity, deps),
+)
+
+/** Read a team's current hierarchy label as the signed-in UOA subject. */
+export const readUoaTeamName = async (
+  team: UoaRosterTeam,
+  identity: UoaSessionIdentity,
+  deps: UoaRosterDeps = {},
+): Promise<string | null> => {
+  const payload = await rosterRequest(
+    requireSettings(),
+    teamPath(team),
+    { method: 'GET' },
+    withUoaRosterSubjectAssertion(team, identity, deps),
+  )
+  const record = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown>
+    : null
+  if (record?.id !== team.externalTeamId) {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid team profile.')
+  }
+  if (record.name !== undefined && record.name !== null && typeof record.name !== 'string') {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid team profile.')
+  }
+  if (record.name === undefined || record.name === null) return null
+  const name = record.name.trim()
+  if (name.length === 0) {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid team profile.')
+  }
+  return name
+}
+
 /**
- * The organisation's own profile on UnlikeOtherAI's `/org/*` API.
- *
- * UOA owns the organisation object exactly as it owns the people in it, so a
- * rename is a write to UOA — not to the local mirror. Nessie used to write
- * `Organization.name` and stop there, which produced the defect this exists to
- * close: the new name showed inside Nessie, UOA's team chooser (and every
- * other UOA-integrated product) kept the old one, and the next login's
- * directory sync (`syncExternalOrganizationNames`) silently reverted the local
- * row. `Organization.name` stays a non-authoritative mirror; nothing but UOA
- * decides its value.
+ * Rename the organisation through UOA. Its name is not copied into Nessie's
+ * durable organization profile; readers resolve the current label from UOA.
  *
  * Authorization is UOA's: `PUT /org/organisations/:orgId` requires the
  * `organisation.manage` capability at ORG scope (owner/admin under the default
@@ -59,10 +96,8 @@ export const renameUoaOrganization = async (
     { method: 'PUT', body: { name } },
     deps,
   )
-  // UOA echoes the stored organisation record. Its `name` is the authority —
-  // UOA normalizes what it accepted — so the mirror is written from the
-  // response, falling back to the requested name only when the body carries
-  // none.
+  // UOA's normalized response is the immediate result; it is not persisted
+  // into Nessie's organization profile.
   const record = payload && typeof payload === 'object' && !Array.isArray(payload)
     ? (payload as Record<string, unknown>)
     : null
@@ -71,17 +106,8 @@ export const renameUoaOrganization = async (
 }
 
 /**
- * The team's own name on UnlikeOtherAI's `/org/*` API.
- *
- * A team **is** a UOA team (`docs/standards/team-model.md`), so its
- * name is UOA's exactly as the organisation's is: `Team.name` is a
- * non-authoritative mirror that `syncExternalTeamNames` heals from UOA's
- * verified directory on every login and rotation. Nessie used to refuse the
- * rename outright — `409 TEAM_NAME_OWNED_BY_IDP`, "rename it there and it will
- * follow here" — which left a person with no way to rename their own team
- * from the product they were standing in. Relaying is the fix a local write
- * could never be: UOA stays the authority, and every other UOA-integrated
- * surface sees the new name at the same instant Nessie does.
+ * Rename the team through UOA. Its name is not copied into Nessie's durable
+ * team profile; readers resolve the current label from UOA.
  *
  * Authorization is UOA's: `PUT /org/organisations/:orgId/teams/:teamId`
  * requires the `teams.manage` capability, re-resolved from live membership
