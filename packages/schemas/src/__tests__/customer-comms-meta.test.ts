@@ -104,6 +104,9 @@ test('a connect session lists each Page with its two accounts', () => {
   })
   assert.equal(parsed.pages[0]!.instagram?.username, 'harbourbooks')
   assert.equal(parsed.pages[1]!.instagram, null)
+  assert.equal(CommsMetaConnectSessionSchema.safeParse({
+    ...parsed, teams: [{ id: uuid(6), name: null }],
+  }).success, true)
 })
 
 test('a connect session refuses an unknown status or failure code', () => {

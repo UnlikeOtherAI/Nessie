@@ -26,11 +26,16 @@ export const CommsContactIdentitySchema = z.object({
 export const CommsContactRecordLinkSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('ready'), id: z.string().uuid(), key: CommsCustomerKeySchema,
     record: CommsCustomerSummarySchema, source: z.enum(['manual', 'suggestion', 'merge', 'migrated']),
-    linkedAt: z.string().datetime(), linkedBy: z.object({ userId: z.string().uuid(), label: z.string() }).nullable() }),
+    linkedAt: z.string().datetime(), linkedBy: z.object({ userId: z.string().uuid(), label: z.string().nullable() }).nullable() }),
   z.object({ status: z.literal('restricted'), id: z.string().uuid(), key: CommsCustomerKeySchema }),
   z.object({ status: z.literal('unavailable'), id: z.string().uuid(), key: CommsCustomerKeySchema,
     reason: z.enum(['UNAVAILABLE', 'UPSTREAM_ERROR', 'INVALID_RESPONSE']) }),
 ])
+
+`linkedBy.label` is hydrated from the linked contact's exact team on each
+response: the live UOA roster for a bound team and its local member profile
+only in a no-IdP install. An unavailable or refused UOA read propagates through
+the route; a stored profile never fills in for a bound person.
 
 // CommsCustomerSummarySchema (comms-customers.ts:12-20) gains
 //   emails: z.array(z.string()).default([]), phones: z.array(z.string()).default([])  // normalised

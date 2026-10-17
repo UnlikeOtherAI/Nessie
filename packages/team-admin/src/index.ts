@@ -464,7 +464,8 @@ export * from './private-mailbox-transfer.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
 export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority, resolveCommsMailboxAgentAuthority,
-  prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
+  prepareCommsMailboxAgentAuthority, prepareCommsMailboxAgentAuthorityRead,
+  type PreparedCommsMailboxAgentAuthorityRead } from './comms-mailbox-agent-authority.js'
 export { prepareCommsAgentEndpointAuthority,
   type CommsAgentEndpointAuthorityInput } from './comms-agent-endpoint-authority.js'
 export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'

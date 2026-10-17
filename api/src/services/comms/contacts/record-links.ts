@@ -11,7 +11,7 @@ import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
 import { contactMerged, ContactActionError, contactNotFound, suggestionNotFound } from './errors.js'
 import type { ContactServiceDeps } from './deps.js'
 import { contactCrmProvider, contactViewer } from './record-reader.js'
-import { contactRecordLinkView } from './read.js'
+import { contactRecordLinkView, loadContactLinkerNames } from './read.js'
 import { pruneEvidenceForRevokedLink } from './suggestion-rekey.js'
 import { evaluateSuggestionsForRecord } from './suggestions.js'
 
@@ -142,12 +142,10 @@ export const linkContactRecord = async (
     return created
   })
   await evaluateSuggestionsForRecord(deps.prisma, { authority, record, contact })
-  const user = await deps.prisma.user.findUnique({
-    where: { id: actor.actor.actorId }, select: { displayName: true },
-  })
+  const names = await loadContactLinkerNames(deps, actor, contact.teamId)
   return contactRecordLinkView(
     { link, authority, read: { status: 'ready', record } },
-    new Map([[actor.actor.actorId, user?.displayName ?? '']]),
+    names,
   )
 }
 

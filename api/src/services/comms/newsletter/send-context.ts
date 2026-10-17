@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 
 import type { NewsletterAsset, PrismaClient } from '@prisma/client'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import { attributionFromActorContext, isUoaDeploymentConfigured, type FileService } from '@nessie/runtime'
 import {
   NEWSLETTER_PUBLIC_PATHS,
   newsletterLinks,
@@ -20,6 +20,8 @@ import {
   keepNewsletterAsset,
   newsletterCampaignContent,
   NewsletterError,
+  UoaRosterIdentityError,
+  readUoaTeamName,
   type NewsletterCampaignRow,
   type NewsletterScope,
 } from '@nessie/team-admin'
@@ -43,6 +45,37 @@ export type NewsletterSendContextDeps = {
   fetchTeamLogo: (actor: AuthorizedActionContext) => Promise<NewsletterTeamLogo | null>
   fileService: FileService
   prisma: PrismaClient
+  readTeamName?: typeof readUoaTeamName
+}
+
+export type NewsletterTeamLabelSource = {
+  name: string | null
+  externalOrgId: string | null
+  externalTeamId: string | null
+  project: { organization: { externalOrgId: string | null } }
+}
+
+export const resolveNewsletterTeamLabel = async (
+  team: NewsletterTeamLabelSource | null,
+  actor: AuthorizedActionContext,
+  readTeamName: typeof readUoaTeamName = readUoaTeamName,
+): Promise<string> => {
+  if (!team) return ''
+  const externalOrgId = team.project.organization.externalOrgId
+  const teamHasBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  if (!externalOrgId && !teamHasBinding) {
+    if (isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use a local team name for a bound hierarchy label.')
+    }
+    return team.name ?? ''
+  }
+  const identity = actor.actionContext.uoaIdentity
+  if (!externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId
+    || identity?.organizationId !== externalOrgId || identity.teamId !== team.externalTeamId) {
+    throw new UoaRosterIdentityError('A current UOA identity for this team is required to read its name.')
+  }
+  const binding = { externalOrgId, externalTeamId: team.externalTeamId }
+  return await readTeamName(binding, identity) ?? ''
 }
 
 const EXTENSIONS: Record<string, string> = {
@@ -115,18 +148,24 @@ export const buildNewsletterSendContext = async (
     : null
 
   const [team, settings] = await Promise.all([
-    prisma.team.findUnique({ where: { id: scope.teamId }, select: { name: true } }),
+    prisma.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } }, select: {
+      name: true,
+      externalOrgId: true,
+      externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } },
+    } }),
     prisma.newsletterSettings.findFirst({
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
       select: { postalAddress: true },
     }),
   ])
+  const teamName = await resolveNewsletterTeamLabel(team, actor, deps.readTeamName)
   return {
     language: input.language,
     links: newsletterLinks(content),
     logoUrl: logoAsset ? addressOf(logoAsset) : null,
     pictures,
     postalAddress: settings?.postalAddress ?? '',
-    teamName: team?.name ?? '',
+    teamName,
   }
 }

@@ -33,8 +33,13 @@ export const recoverClientsQuestionAnswer = async (
       r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 } }, authorityDeps)
   if (!authority) return null
   return prisma.$transaction(async tx => {
+    // Consume prepared external receipts before any conversation/question lock can wait.
+    const prepared = await authority.consume(tx)
+    if (!prepared) return null
     await lockCommsConversation(tx, question.conversationId)
     await tx.$queryRaw`SELECT id FROM comms_questions WHERE id = ${question.id}::uuid FOR UPDATE`
+    // Recheck current local role, question, responder and binding rows under the locks.
+    const authorized = await authority.recheck(tx)
     const [current, original] = await Promise.all([
       tx.commsQuestion.findFirst({ where: { id: question.id, answerRecoveryRunId: recoveryId,
         answerKickoffMessageId: kickoff, answerNoteId: question.answerNoteId } }),
@@ -46,7 +51,7 @@ export const recoverClientsQuestionAnswer = async (
       conversationId: question.conversationId, repliedAt: null, noReplyNeededAt: null }, select: { id: true } })
     const receipt = await tx.commsConversation.findFirst({ where: { id: question.conversationId,
       revision: question.conversationRevision + 1 }, select: { id: true } })
-    if (!current || !original || !owed || !receipt || !await authority(tx)) return null
+    if (!authorized || !current || !original || !owed || !receipt) return null
     if (await isThreadRunSlotBusy(tx, { agentId: question.agentId, threadId })) return null
     const role = await tx.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
       endpointId_agentId: { endpointId: question.endpointId, agentId: question.agentId } },

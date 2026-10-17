@@ -23,6 +23,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { sendUoaAuthorityError } from '../../lib/uoa-authority-errors.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import type { resolveCrmRecordProvider } from '../../services/comms/crm-records/resolution.js'
@@ -102,6 +103,7 @@ export const registerCommsContactRoutes = (
       return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
     },
     sendKnownError: (reply, error) => {
+      if (sendUoaAuthorityError(reply, error)) return true
       if (sendContactActionError(reply, error) || sendCustomerProviderError(reply, error)) return true
       if (error instanceof CrmRecordError) {
         sendApiError(reply, error.status, error.code, error.code)

@@ -46,7 +46,11 @@ const connection = (
 })
 
 const buildPrisma = (overrides: Record<string, unknown> = {}) => ({
+  organization: {
+    findUnique: async () => ({ externalOrgId: null }),
+  },
   organizationMember: {
+    findFirst: async () => ({ id: 'local-organization-membership' }),
     findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
   },
   commsConnection: {

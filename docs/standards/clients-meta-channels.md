@@ -56,6 +56,9 @@ agent a manager added answers them too.
   Pages sealed with `commsMetaDiscovery` and cleared on completion. Another
   person's session answers exactly as a missing one does. Facebook's error text
   is never stored, logged or shown.
+- A connect session lists only the person's currently visible teams. Bound
+  team names come from UOA under the person's subject assertion; if UOA has no
+  current name, the response keeps it null rather than reviving a local copy.
 - Both ciphertext columns are part of the at-rest key rotation.
 
 ## One owner per account

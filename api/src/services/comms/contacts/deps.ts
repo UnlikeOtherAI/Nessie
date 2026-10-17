@@ -1,5 +1,6 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
+import type { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import type { DeepCrmConnection, resolveCustomerProvider } from '../customer-provider-resolution.js'
 import type { resolveCrmRecordProvider } from '../crm-records/resolution.js'
@@ -12,6 +13,8 @@ import { createContactRecordReader, type ContactCrmDeps, type ContactRecordReade
  */
 export type ContactServiceDeps = ContactCrmDeps & {
   records: ContactRecordReader
+  /** Current exact-team people, with local mode retained only for no-IdP installs. */
+  readTeamPeople?: typeof listLiveTeamPeopleWithNames
   /** The API's own embedding model, for a viewer's re-claim of a sender name; null when it has none. */
   embeddingModel: string | null
   resolveRecordProvider?: typeof resolveCrmRecordProvider
@@ -33,6 +36,7 @@ export const createContactServiceDeps = (input: {
   resolveProvider?: typeof resolveCustomerProvider
   resolveRecordProvider?: typeof resolveCrmRecordProvider
   now?: () => number
+  readTeamPeople?: typeof listLiveTeamPeopleWithNames
 }): ContactServiceDeps => {
   const now = input.now ?? Date.now
   const crm: ContactCrmDeps = {
@@ -46,6 +50,7 @@ export const createContactServiceDeps = (input: {
     ...crm,
     ...(input.resolveRecordProvider ? { resolveRecordProvider: input.resolveRecordProvider } : {}),
     records: createContactRecordReader({ ...crm, now }),
+    ...(input.readTeamPeople ? { readTeamPeople: input.readTeamPeople } : {}),
     embeddingModel: input.embeddingModel,
     shouldEvaluate: (contactId, viewerId) => {
       const key = `${contactId}:${viewerId}`
