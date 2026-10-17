@@ -10,6 +10,8 @@ test('recent channel labels truncate inside a viewport-bounded menu', () => {
   const menu = readSource('../src/layouts/admin-shell/topbar-navigation.tsx')
   const styles = readSource('../src/styles.css')
 
-  assert.match(menu, /className="min-w-0 flex-1 truncate">\{channel\.label\}<\/span>/)
+  assert.match(menu, /className="min-w-0 flex-1 truncate">\{channelDisplayTitle\(channel, \{/)
+  assert.match(menu, /directMessage: channelsT\('child\.info\.directMessage'\)/)
+  assert.match(menu, /groupConversation: channelsT\('child\.info\.groupConversation'\)/)
   assert.match(styles, /\.admin-topbar-menu\s*\{[^}]*width:\s*min\(320px, calc\(100vw - 24px\)\);/s)
 })

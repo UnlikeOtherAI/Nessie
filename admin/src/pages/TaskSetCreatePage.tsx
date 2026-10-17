@@ -1,4 +1,5 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { TaskSetCreate } from '@nessie/schemas'
 import { useCreateTaskSet } from '../facades/task-sets/hooks'
@@ -9,7 +10,7 @@ import { taskSetPath, taskSetSourceFormat } from '../navigation/task-sets'
 
 export const TaskSetCreatePage = () => {
   const { t } = useTranslation('taskSets')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [params] = useSearchParams()
   const create = useCreateTaskSet()
   const pageId = params.get('sourcePageId')

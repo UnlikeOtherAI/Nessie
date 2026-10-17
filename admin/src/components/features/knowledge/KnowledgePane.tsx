@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../../shared/PageBody'
-import { useNavigate } from 'react-router-dom'
+
 import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +41,7 @@ export const KnowledgePane = ({
   actions, below, bottomActionLabel, bottomActions, children, footer, leading, onBack,
   screen = false, title, titleAside,
 }: KnowledgePaneProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeContent')
   // A pane publishes when it owns a route or *is* an open stage. The same component also
   // renders in a route layer — the space's root listing beneath an open

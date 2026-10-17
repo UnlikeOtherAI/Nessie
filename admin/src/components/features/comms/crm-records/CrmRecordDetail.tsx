@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
@@ -31,7 +32,7 @@ export const CrmRecordDetail = ({ below, kind }: {
   kind: CrmRecordKind
 }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const identity = useCrmIdentity()
   const { provider, teamId, objectId, recordId } = useParams()
   const [params, setParams] = useSearchParams()

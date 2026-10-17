@@ -6,6 +6,7 @@ import { ApiResponseContractError, sendApiError } from './api.js'
 import { sendUoaAuthorityError } from './uoa-authority-errors.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
+import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 
 /**
  * Fastify's own errors (unsupported content-type, request/body too large, a
@@ -35,6 +36,11 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if (error instanceof UoaSessionAdmissionError) {
+      sendApiError(reply, error.reason === 'unavailable' ? 503 : 401,
+        error.reason === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED', error.message)
+      return
+    }
     if (error instanceof InvitationAlertDisplayError) {
       sendApiError(reply, error.statusCode,
         error.statusCode === 403 ? 'UOA_DIRECTORY_ACCESS_REVOKED' : 'UOA_DIRECTORY_UNAVAILABLE', error.message)

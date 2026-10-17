@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { toChannelNameInput, toChannelSlug } from '@nessie/schemas'
 import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '../../facades/channels/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
@@ -24,7 +25,7 @@ export const CreateChannelDialog = (
 ) => {
   const { t } = useTranslation('channels')
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const createChannel = useCreateChannel()
   const projectTeamIsMissing = projectId !== undefined && scope !== 'standalone' && !teamId
 

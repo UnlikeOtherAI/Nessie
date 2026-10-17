@@ -266,8 +266,15 @@ export const runAgentCreateTool = async (
     modelSubscriptionId,
     name: args.name,
     organizationId: member.organizationId,
+    ownerActor: {
+      authorizationMode: 'request',
+      userId: member.userId,
+      ...(member.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: member.actorContext.actionContext.uoaIdentity }
+        : {}),
+    },
     // Mirrors `POST /api/agents`: the person who asked for the agent stewards
-    // it. `member` is the live OrganizationMember resolved at call time, not
+    // it. `member` is the current acting member resolved at call time, not
     // the run's enqueue-time snapshot.
     ownerUserId: member.userId,
     projectId: context.actorContext.tenant.projectId,

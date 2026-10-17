@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import type {
   ConnectedMailConversation, ConnectedMailMessage, ConnectedMailSource, ConnectedMailThreadSummary,
   MailReplyMode,
@@ -32,7 +33,7 @@ import { mailFolderSearch, mailPath, mailReplyPath, type MailAddress, useConnect
 import { useMarkConnectedMailRead } from '../facades/mail/read-state'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
@@ -96,7 +97,7 @@ export const ConnectedMailPage = () => {
     accountId: string; source: string; threadId: string
   }>()
   const source = sourceOf(rawSource)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const openMailSettings = useOpenMailSettings()
   const routeLocation = useLocation()
@@ -435,7 +436,7 @@ const MailAccountsUnreachable = ({ onRetry }: { onRetry: () => void }) => {
 /** An account this viewer is not entitled to reads the same as one that never
  *  existed, so the surface says neither which it was. */
 const MailAccountMissing = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('mailConnections')
   return (
     <section className="px-[var(--page-gutter)] py-6">

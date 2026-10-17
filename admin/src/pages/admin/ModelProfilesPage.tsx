@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 
 import {
   ModelProfilesScreen,
@@ -65,7 +66,7 @@ const toDraft = (edit: ProfileEdit): ProfileDraft => ({
  */
 export const ModelProfilesPage = () => {
   const { t } = useTranslation('aiModels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const profiles = useCuratedProfiles(isOrganizationAdmin)
   const models = useEnabledModelOptions(isOrganizationAdmin)

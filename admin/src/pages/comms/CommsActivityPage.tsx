@@ -7,7 +7,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useCommsAccountActivity } from '../../facades/comms/agents'
 import { useRedirect } from '../../navigation/redirect'
 import { CommsActivityHistoryPage } from './CommsActivityHistory'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 /** The account and Inbox open the same retained agent work inside Clients. */
 export const CommsActivityPage = () => {

@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import type { AgentInstallPlan, AgentListingSummary } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { useAgentInstallPlan, useInstallAgentListing } from '../../../facades/agent-store/hooks'
 import { useAgentModelOptions } from '../../../facades/agents/hooks'
 import { useEffectiveModelTiers } from '../../../facades/inference-models/model-tiers'
@@ -53,7 +54,7 @@ type InstallFormProps = {
  */
 const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, tiers }: InstallFormProps) => {
   const { t } = useTranslation('agentStore')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const install = useInstallAgentListing(slug)
   const [state, setState] = useState<InstallFormState>(() => initialInstallState(plan, options))

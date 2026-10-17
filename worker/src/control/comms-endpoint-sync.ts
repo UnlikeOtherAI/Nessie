@@ -122,7 +122,7 @@ export const syncEnrolledCommsEndpoint = async (
         const responder = await findChannelResponder(deps.prisma, endpoint.id)
         const authority = responder ? await commsMailboxAgentAuthority(deps.prisma, {
           endpointId: endpoint.id, agentId: responder.agentId, sending: true,
-        }) : 'denied'
+        }, deps.resolveEntitlements) : 'denied'
         authorizedResponder = authority === 'allowed' ? responder : null
         // Keep the receipt job retryable if the delegation authority could not be read.
         return authority === 'unavailable' ? 'unavailable' : 'allowed'

@@ -21,6 +21,9 @@ for (const role of ['owner', 'member'] as const) {
       await p.organizationMember.createMany({ data: [
         { organizationId, userId, role }, { organizationId, userId: otherUserId, role: 'member' },
       ] })
+      await p.organizationPrincipal.createMany({ data: [userId, otherUserId].map((id) => ({
+        organizationId, userId: id, uoaSub: null,
+      })) })
       const catalog = async (label: string) => p.mcpCatalogEntry.create({ data: {
         organizationId, createdBy: userId, name: `${label}-${organizationId}`, label,
         description: 'Fixture app', protocol: 'http', authMethod: 'none',

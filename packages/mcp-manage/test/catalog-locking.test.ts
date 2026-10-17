@@ -91,6 +91,7 @@ const makePrisma = (options: {
   const sameRow = (row: LockRow, where: { catalogEntryId: string; organizationId: string }) =>
     row.catalogEntryId === where.catalogEntryId && row.organizationId === where.organizationId
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     mcpCatalogEntry: {
       findFirst: async () => options.entry ?? lockedEntry,
       findMany: async (args: { where: unknown }) => {
@@ -132,6 +133,10 @@ const makePrisma = (options: {
         const role = roles[where.organizationId_userId.userId]
         return role ? { role, deactivatedAt: null, id: 'm1' } : null
       },
+    },
+    organizationPrincipal: {
+      findUnique: async ({ where }: { where: { organizationId_userId: { userId: string } } }) =>
+        roles[where.organizationId_userId.userId] ? { id: 'principal-1' } : null,
     },
     user: {
       findUnique: async ({ where }: { where: { id: string } }) =>

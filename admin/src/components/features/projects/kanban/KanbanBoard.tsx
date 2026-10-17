@@ -11,10 +11,9 @@ import {
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import type { BoardTicketWorkRecord } from '../../../../facades/ticket-work/hooks'
 import { ColumnStartsWorkBadge } from '../../ticket-work/ColumnStartsWork'
-import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import type { BoardView } from './board-view'
 import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
 import { KanbanColumn } from './KanbanColumn'
@@ -65,15 +64,15 @@ type KanbanBoardProps = {
   columns: BoardColumnView[]
   // Already placed by the server: `columnId` is the column this board shows
   // the task in, and null means the Archived strip.
-  tasks: BoardTaskRecord[]
+  tasks: BoardCardDisplayRecord[]
   showProject: boolean
   projectNameById: Record<string, string>
   // Persist a drag: move the task to `columnId` at `position` (index in that
   // column). Reordering within a column uses the same call (same columnId).
   onMoveTask: KanbanMove
-  orderedTasks?: BoardTaskRecord[]
+  orderedTasks?: BoardCardDisplayRecord[]
   // The project host owns task detail navigation and its one shared dialog.
-  onOpenTask: (task: BoardTaskRecord) => void
+  onOpenTask: (task: { id: string }) => void
   /**
    * Draw cancelled and failed work as a last column. Off by default, and set
    * from the header's Configure menu — it used to be a drawer under the board
@@ -167,7 +166,7 @@ export const KanbanBoard = ({
   }, [ticketWork])
 
   const taskById = useMemo(() => {
-    const map = new Map<string, BoardTaskRecord>()
+    const map = new Map<string, BoardCardDisplayRecord>()
     for (const task of tasks) map.set(task.id, task)
     return map
   }, [tasks])
@@ -249,16 +248,12 @@ export const KanbanBoard = ({
   const detachedDrop = drag.activeId && taskById.get(drag.activeId)?.parentTaskId && drag.intent?.kind === 'edge'
     ? kanbanDropSlot(items, drag.activeId, drag.intent) : null
 
-  const cardProps = (task: BoardTaskRecord) => ({
+  const cardProps = (task: BoardCardDisplayRecord) => ({
     readOnly: readOnly || drag.busy,
     groupReady: drag.intent?.kind === 'group' && drag.intent.id === task.id,
     dropEdge: drag.intent?.kind === 'edge' && drag.intent.id === task.id
       ? drag.intent.after ? 'after' as const : 'before' as const : null,
-    onOpen: (openedTask: TaskRecord) => onOpenTask({
-      ...openedTask,
-      columnId: task.columnId,
-      position: task.position,
-    }),
+    onOpen: () => onOpenTask({ id: task.id }),
     onPulseEnd: () => drag.setPulseId((current) => (current === task.id ? null : current)),
     projectName: task.projectId ? projectNameById[task.projectId] ?? null : null,
     pulse: drag.pulseId === task.id,

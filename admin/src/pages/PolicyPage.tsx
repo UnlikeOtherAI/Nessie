@@ -1,5 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../providers/useContentMutation'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'
@@ -14,30 +13,9 @@ import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { DataTable } from '../components/shared/DataTable'
 import { OrganizationAdminGate } from '../components/shared/OrganizationAdminGate'
-import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { EMPTY_FORM_ERRORS, toFormErrors } from '../facades/forms/form-errors'
-import { policyKeys } from '../lib/query-keys'
-import { useApiClient } from '../providers/ApiClientProvider'
-import { useAuthSession } from '../providers/AuthSessionProvider'
-import { usePagedList } from '../facades/pagination/usePagedList'
 
-type PolicyRule = {
-  id: string
-  scope: string
-  scopeId: string
-  resourceType: string
-  action: string
-  effect: string
-  priority: number
-  conditions: Record<string, unknown> | null
-  bindings: Array<{ id: string; actorType: string; actorId: string }>
-  /**
-   * A rule every organisation starts with: `restored` comes back with the next
-   * update if deleted; `protected` cannot be deleted (the API refuses).
-   */
-  defaultRule: 'protected' | 'restored' | null
-  createdAt: string
-}
+import { usePolicyRules, useCreatePolicyRule, useDeletePolicyRule, type PolicyRule } from '../facades/policy/hooks'
 
 const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'admin']
 const ACTIONS = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
@@ -56,13 +34,7 @@ const bindingPhrase = (rule: PolicyRule, rolePhrase: Record<string, string>, nob
 
 export const PolicyPage = () => {
   const { t } = useTranslation('operations')
-  const { me } = useAuthSession()
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  // Still the page's own flag: the rules query below must stay disabled for a
-  // non-owner, exactly as before OrganizationAdminGate wrapped the render.
   const isOrganizationAdmin = useIsOrganizationAdmin()
-
   const [createOpen, setCreateOpen] = useState(false)
   const [newResourceType, setNewResourceType] = useState('agent')
   const [newAction, setNewAction] = useState('view')
@@ -70,42 +42,9 @@ export const PolicyPage = () => {
   const [newRole, setNewRole] = useState<(typeof ROLES)[number]>('*')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
-  // Not a raw key: `policyKeys.rules` is the factory; 'page' only distinguishes
-  // this hook's own cache entry. See AuditLogPage's identical note.
-  const cacheKey = [...policyKeys.rules, 'page']
-
-  const rows = usePagedList<PolicyRule>({ preferenceKey: 'policy-rules',
-    enabled: isOrganizationAdmin,
-    path: '/api/policy/rules',
-    queryKey: cacheKey,
-  })
-
-  const createRule = useMutation({
-    mutationFn: (input: {
-      resourceType: string
-      action: string
-      effect: string
-      bindings: Array<{ actorType: string; actorId: string }>
-    }) =>
-      apiClient.post('/api/policy/rules', {
-        scope: 'organization',
-        scopeId: me?.context.organizationId,
-        ...input,
-        priority: 100,
-      }),
-    onSuccess: () => {
-      setCreateOpen(false)
-      void queryClient.invalidateQueries({ queryKey: policyKeys.rules })
-    },
-  })
-
-  const deleteRule = useMutation({
-    mutationFn: (ruleId: string) => apiClient.delete(`/api/policy/rules/${ruleId}`),
-    onSuccess: () => {
-      setPendingDeleteId(null)
-      void queryClient.invalidateQueries({ queryKey: policyKeys.rules })
-    },
-  })
+  const rows = usePolicyRules()
+  const createRule = useCreatePolicyRule()
+  const deleteRule = useDeletePolicyRule()
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault()
@@ -114,7 +53,7 @@ export const PolicyPage = () => {
       action: newAction,
       effect: newEffect,
       bindings: [{ actorType: 'role', actorId: newRole }],
-    })
+    }, { onSuccess: () => setCreateOpen(false) })
   }
 
   const createErrors = createRule.isError ? toFormErrors(createRule.error) : EMPTY_FORM_ERRORS
@@ -274,7 +213,7 @@ export const PolicyPage = () => {
           destructive
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={() => {
-            if (pendingDeleteId) deleteRule.mutate(pendingDeleteId)
+            if (pendingDeleteId) deleteRule.mutate(pendingDeleteId, { onSuccess: () => setPendingDeleteId(null) })
           }}
           open={pendingDeleteId !== null}
           pending={deleteRule.isPending}

@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate, useOutlet } from 'react-router-dom';
+import { Navigate, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -53,7 +54,7 @@ import { UserMenuTrigger } from './admin-shell/UserMenuTrigger';
 import { useAdminShell } from './admin-shell/useAdminShell';
 import { buildShellNavigation } from './admin-shell/AdminShellNavigation';
 import { buildShellBar } from './admin-shell/shell-bar';
-import { usePhoneNavigation } from './admin-shell/PhoneNavigationProvider';
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext';
 import { useScreenBar } from '../navigation/useScreenBar';
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
@@ -135,7 +136,7 @@ const AuthenticatedAdminShellLayout = () => {
   const { t: inboxT } = useTranslation('inbox');
   const { t: accountT } = useTranslation('accountMenu');
   const { me } = useAuthSession();
-  const navigate = useNavigate();
+  const navigate = useOpenRoute();
   const recents = useRecentChannels();
   // Overlays are portalled to the document (components/overlays/OverlayPortal.tsx),
   // so `.focus-mode > .admin-shell` — which is what repaints the work surface

@@ -20,7 +20,6 @@ import { hashPassword } from '../auth/password.js'
 import {
   AuthProviderAuthorizeQuerySchema,
   AuthProviderDescriptorSchema,
-  BootstrapModeResponseSchema,
   BootstrapRequestSchema,
   SsoConfigQuerySchema,
 } from '../contracts/auth.js'
@@ -38,7 +37,6 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
-import { visitorCountry } from '../services/visitor-country.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import {
   buildConfigJwt,
@@ -48,6 +46,7 @@ import {
 } from '../services/uoa-auth.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
+import { registerAuthMeRoute } from './auth-me.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -159,43 +158,11 @@ export const registerAuthCoreRoutes = (
     },
   )
 
-  app.get('/api/auth/me', { config: { public: true } }, async (request, reply) => {
-    const token = getAuthorizationToken(request)
-    if (!token) {
-      const state = await resolveBootstrapState()
-      if (state) {
-        return createApiResponse(BootstrapModeResponseSchema.parse({
-          bootstrapMode: true,
-          bootstrapUrl: '/bootstrap',
-        }))
-      }
-      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
-      return reply
-    }
-    const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
-    const me = await buildMeResponse(
-      prisma,
-      authenticatedState.user,
-      authenticatedState.claims,
-      config,
-    )
-    // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
-    // afresh on every call and never stored.
-    const detectedCountry = await visitorCountry(request.ip)
-    return createApiResponse(MeResponseSchema.parse({
-      ...me,
-      user: {
-        ...me.user,
-        roleIds: authenticatedState.actorContext.actor.roles,
-      },
-      detectedCountry,
-    }))
-  })
+  registerAuthMeRoute(app, deps)
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
+    if (!authenticatedState || authenticatedState.authority !== 'selected-team') return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
     const existing = (authenticatedState.user.preferences ?? {}) as Record<string, unknown>
@@ -228,7 +195,7 @@ export const registerAuthCoreRoutes = (
 
   app.patch('/api/auth/me/avatar', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
+    if (!authenticatedState || authenticatedState.authority !== 'selected-team') return reply
     // UnlikeOtherAI owns the profile of everyone who signs in through it, so a
     // UOA session cannot keep a local picture that would override the one UOA
     // holds. Those sessions change it at the source through the relay

@@ -11,7 +11,8 @@ import type { createSessionQueryBoundary } from './auth-session-query-reset'
 /** Apply an ordinary startup/resume snapshot only while its credential remains current. */
 export const restoreSessionSnapshot = async ({
   admission, ambientRefreshGate, authApi, expected, importedSessionTokenRef, meRef,
-  refreshAccessToken, sessionQueryBoundary, setBootstrapState, setMe, setSessionState, tokenRef,
+  refreshAccessToken, sessionQueryBoundary, setBootstrapState, setMe, setSessionState,
+  tokenRef, withholdSelectedContext,
 }: {
   admission: AdmissionRecovery
   ambientRefreshGate: AmbientRefreshGateHost
@@ -25,6 +26,7 @@ export const restoreSessionSnapshot = async ({
   setMe: Dispatch<SetStateAction<MeResponse | null>>
   setSessionState: Dispatch<SetStateAction<AuthSessionState>>
   tokenRef: { current: string | null }
+  withholdSelectedContext: (expectedToken: string | null) => Promise<void>
 }): Promise<void> => {
   if (ambientRefreshGate.isBlocked()) return
   const isCurrent = (): boolean => isSessionCredentialCurrent({
@@ -41,6 +43,8 @@ export const restoreSessionSnapshot = async ({
   }
   if (!isCurrent()) return
   if (snapshot.kind === 'unauthenticated') {
+    await withholdSelectedContext(expected.token)
+    if (!isCurrent()) return
     await refreshAccessToken(expected)
     return
   }

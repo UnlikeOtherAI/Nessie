@@ -164,8 +164,12 @@ export const createDeepCrmCustomerProvider = (input: {
     const at = fetchedAt()
     return records.map((record) => recordSummary(record, key, at, attributes))
   }
+  const readStages = async () => ({ stages: lifecycleOptions(toolPayload(await input.call('crm_schema_get', {
+    object_type: input.objectType,
+  }))).map((option) => ({ key: option.id, label: option.label })) })
   return {
     import: createDeepCrmImportProvider(input),
+    lifecycleStages: readStages,
     async prepare(): Promise<void> {
       await prepareDeepCrmCustomerScope({
         objectType: input.objectType,
@@ -274,22 +278,20 @@ export const createDeepCrmCustomerProvider = (input: {
       }
     },
     async lifecycleSummary(): Promise<LifecycleSummary> {
-      const options = lifecycleOptions(toolPayload(await input.call('crm_schema_get', {
-        object_type: input.objectType,
-      })))
+      const options = (await readStages()).stages
       const stages: LifecycleSummary['stages'] = []
       // crm_records_count applies the caller's own record visibility, so each
       // count is what this person may see, never the team's raw total.
       for (const option of options) {
         const payload = toolPayload(await input.call('crm_records_count', {
           object_type: input.objectType,
-          filter: { attribute: LIFECYCLE_ATTRIBUTE, op: 'eq', value: option.id },
+          filter: { attribute: LIFECYCLE_ATTRIBUTE, op: 'eq', value: option.key },
         }))
         const counted = payload.count
         if (typeof counted !== 'number' || !Number.isSafeInteger(counted) || counted < 0) {
           throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid stage count.')
         }
-        stages.push({ key: option.id, label: option.label, count: counted })
+        stages.push({ key: option.key, label: option.label, count: counted })
       }
       return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
     },

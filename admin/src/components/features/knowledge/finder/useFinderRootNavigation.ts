@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import type { Dispatch } from 'react'
-import type { NavigateFunction } from 'react-router-dom'
+import type { NavigateOptions, To } from 'react-router-dom'
 import type { KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgeSelectedRoot, KnowledgeVirtualKind } from '../useKnowledgeNavigation'
 import type { FinderRootRow } from './FinderRootColumn'
@@ -34,7 +34,7 @@ const withFinderQuery = (path: string, search: string): string => {
 export const useFinderRootNavigation = (input: {
   dispatch: Dispatch<FinderSelectionEvent>
   knowledge: FinderRootKnowledge
-  navigate: NavigateFunction
+  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>
   orgScope: boolean
   search: string
 }) => {

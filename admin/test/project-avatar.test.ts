@@ -4,7 +4,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const projectAvatarSource = readFileSync(
-  fileURLToPath(new URL('../src/components/primitives/ProjectAvatar.tsx', import.meta.url)),
+  fileURLToPath(new URL('../src/components/shared/ProjectAvatar.tsx', import.meta.url)),
   'utf8',
 )
 

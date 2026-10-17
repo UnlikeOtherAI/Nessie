@@ -122,7 +122,6 @@ export const CreateTeamDialog = ({
   }
 
   const inOrganization = organizationName?.trim()
-
   return (
     <Dialog
       dismissDisabled={pending}

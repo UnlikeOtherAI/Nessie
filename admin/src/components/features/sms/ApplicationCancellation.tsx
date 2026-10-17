@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -67,7 +68,7 @@ export const CancelledApplication = ({ application, business }: {
   application: SmsApplication; business: SmsBusiness
 }) => {
   const { t } = useTranslation('sms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const action = useSmsAction()
   return <Section title={t('applicationCancelled')}>
     <p>{t('cancelledExplanation')}</p>

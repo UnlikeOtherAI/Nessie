@@ -23,7 +23,7 @@ export type {
   MessageReactionRecord,
   PersonalAssistantPresenceParticipant,
   ProjectRecord,
-  TeamApiRecord as TeamRecord,
+  TeamDirectoryRecord as TeamRecord,
   UnreadDirectMessagePreview,
   UnreadDirectMessageRecord,
   UnreadDirectMessagesResponse,

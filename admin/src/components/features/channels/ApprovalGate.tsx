@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useNavigate } from 'react-router-dom'
+
 import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
 import {
@@ -113,7 +114,7 @@ export const ApprovalGate = ({
   const grant = useGrantFromApproval()
   const [duration, setDuration] = useTranscriptRowState<ApprovalDuration>('approval:duration', '30d')
   const [showDetails, setShowDetails] = useTranscriptRowState('approval:details', false)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const resolveActor = useActorNames({ people: false })
 
   if (!gate) return messageContent

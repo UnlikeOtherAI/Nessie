@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useSmsConfigured } from '../../facades/sms/hooks'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { NumberWizard } from '../../components/features/sms/NumberWizard'
 import { SmsNumbersPage } from './SmsNumbersPage'
 
@@ -10,7 +11,7 @@ import { SmsNumbersPage } from './SmsNumbersPage'
  * provider shows the list's explanation instead, and no wizard opens over it.
  */
 export const SmsAddNumberPage = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()

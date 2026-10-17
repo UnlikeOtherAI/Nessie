@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import type { EpicSummary } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { KanbanBoard } from '../../components/features/projects/kanban/KanbanBoard'
@@ -19,9 +18,6 @@ import { Skeleton } from '../../components/primitives/Skeleton'
 import { Notice } from '../../components/primitives/Notice'
 import { useBoardTicketWork } from '../../facades/ticket-work/hooks'
 import { useBoardChrome } from './useBoardChrome'
-
-/** A board read with no epics yet: one array, so the list's memo holds. */
-const NO_EPICS: EpicSummary[] = []
 
 type ProjectBoardTabProps = {
   board: BoardRecord | null
@@ -60,7 +56,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
 
   const columns: BoardColumnView[] = board?.columns ?? []
   // The board read's epics: a child's card names one, and the List view draws them.
-  const epics = tasksQuery.data?.epics ?? NO_EPICS
+  const epics = chrome.epics
   // While a filter narrows the board, the List view opens every group.
   const filterKey = assignee !== ALL_ASSIGNEES || typeFilter !== ALL_TYPES ? `${assignee}|${typeFilter}` : null
 
@@ -69,8 +65,13 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   }
 
   if (!board) return null
-  if (tasksQuery.isLoading || (isScrum && (iterationsQuery.isLoading || iterationsQuery.isPlaceholderData))) {
+  if (chrome.displayLoading || (isScrum && (iterationsQuery.isLoading || iterationsQuery.isPlaceholderData))) {
     return <Skeleton variant="board" />
+  }
+  if (chrome.displayUnavailable) {
+    return <QueryState errorLabel={t('board.tasksError')} loadingLabel={t('board.loadingTasks')} query={tasksQuery}>
+      {() => null}
+    </QueryState>
   }
   if (isScrum && iterationsQuery.isError && !iterationsQuery.data) {
     return <QueryState errorLabel={t('board.sprintsError')} loadingLabel={t('board.loadingSprints')} query={iterationsQuery}>
@@ -99,7 +100,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
     // so the board reads as tracks running off the screen rather than panels
     // floating above a dead band. Top and sides keep their gutter.
     <div className="flex h-full min-h-0 flex-col gap-3 px-4 pt-4">
-      {tasksQuery.isError && tasksQuery.data ? (
+      {tasksQuery.isError && (tasksQuery.data || chrome.isRestored) ? (
         <Notice role="alert" tone="warning">
           {t('board.refreshWarning')}{' '}
           <button className="underline" onClick={() => void tasksQuery.refetch()} type="button">{t('board.retry')}</button>
@@ -121,7 +122,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
       ) : null}
       <BoardEpicsProvider epics={epics}>
       <div className="min-h-0 flex-1">
-        {tasksQuery.isError && !tasksQuery.data ? (
+        {tasksQuery.isError && !tasksQuery.data && !chrome.isRestored ? (
           <QueryState errorLabel={t('board.tasksError')} loadingLabel={t('board.loadingTasks')} query={tasksQuery}>
             {() => null}
           </QueryState>
@@ -167,7 +168,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
             epics={epics}
             filterKey={filterKey}
             key={board.id}
-            onAddToEpic={onAddToEpic}
+            onAddToEpic={chrome.isRestored ? undefined : onAddToEpic}
             onOpenTask={onOpenTask}
             showArchived={showArchived}
             tasks={visibleTasks}
@@ -175,6 +176,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
           />
         ) : (
           <KanbanBoard
+            readOnly={chrome.isRestored}
             boardId={board.id}
             managedSourceId={board.managedSourceId}
             filterKey={filterKey}

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { ProjectDirectoryEntrySchema, ProjectRecordSchema, type ProjectDirectoryEntry } from '@nessie/schemas'
+import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
 import type {
   ProjectMemberRecord,
   ProjectRecord,
@@ -38,7 +38,7 @@ export const useProjects = (enabled = true) => {
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.
  */
-export const useProjectDirectory = () => usePagedList<ProjectDirectoryEntry>({ preferenceKey: 'projects',
+export const useProjectDirectory = () => usePagedList<ProjectDirectoryDisplayEntry>({ preferenceKey: 'projects',
   queryKey: projectKeys.directory, path: '/api/projects/directory', schema: ProjectDirectoryEntrySchema.array(),
 })
 
@@ -62,7 +62,7 @@ export const useTeams = () => {
 
   return useQuery<TeamRecord[]>({
     queryKey: teamKeys.all,
-    queryFn: () => apiClient.get('/api/teams'),
+    queryFn: () => apiClient.get('/api/teams', TeamDirectoryRecordSchema.array()),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
@@ -113,7 +113,7 @@ export const useCreateTeam = () => {
 
   return useMutation({
     mutationFn: (input: { name: string; projectId: string }) =>
-      apiClient.post<TeamRecord>('/api/teams', input),
+      apiClient.post('/api/teams', input, undefined, TeamDirectoryRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },

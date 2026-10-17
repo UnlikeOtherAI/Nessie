@@ -4,6 +4,8 @@ import { enterOrganizationWideTeam, resolveProjectAccess, resolveTeamProject } f
 import type { SessionTokenClaims } from '../auth/session.js'
 import { rememberEnteredOrganizationWideTeam } from './auth-session-registry.js'
 import type { createSessionIssuers } from './session-issuers.js'
+import { assertUoaSessionAdmission } from './uoa-session-admission.js'
+import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 /**
  * Switching the organisation / project / team a session acts in.
@@ -63,6 +65,7 @@ export const switchActorContext = async (
     projectId: string
     teamId: string
     userId: string
+    authorizeUoaRequest?: typeof authorizeUoaRequest
   },
 ): Promise<ActorContextSwitchResult> => {
   const { currentClaims, organizationId, projectId, teamId, userId } = input
@@ -96,6 +99,11 @@ export const switchActorContext = async (
         'Sign in with UnlikeOtherAI to switch to this team.',
       )
     }
+    // Matching stored identifiers do not prove current membership. Re-read
+    // UOA's active team before minting the target session.
+    await assertUoaSessionAdmission(prisma, {
+      organizationId, teamId, providerType: 'uoa', uoaIdentity: currentClaims.uoaIdentity,
+    }, input.authorizeUoaRequest)
   } else {
     if (currentClaims.providerType === 'uoa') {
       throw new ActorContextSwitchError(

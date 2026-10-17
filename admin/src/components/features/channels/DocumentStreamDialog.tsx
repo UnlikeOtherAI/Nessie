@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRetargetDocumentStream } from '../../../facades/threads/document-stream'
 import {
@@ -85,7 +86,7 @@ export const DocumentStreamDialog = ({
   })
   const retarget = useRetargetDocumentStream(threadId)
   const cancelRun = useCancelRun()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [confirmStop, setConfirmStop] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 

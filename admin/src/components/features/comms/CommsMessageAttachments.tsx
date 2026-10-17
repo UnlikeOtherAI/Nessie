@@ -6,7 +6,8 @@ import type { CommsEndpointProvider, CommsMessage, CommsMessageAttachment } from
 
 import { Pill } from '../../primitives/Pill'
 import { canViewAttachment, type ViewableAttachment } from '../../shared/AttachmentViewer'
-import { downloadAuthedPath, useAuthedObjectUrlFromPath, useAuthedObjectUrlStateFromPath } from '../../../lib/uploads'
+import { downloadAuthedPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath, useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCommsAttachmentActions } from './comms-attachment-actions'

@@ -1,5 +1,5 @@
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { IdentityTile } from '../../primitives/IdentityTile'
 import { appIconInitials } from './app-card-presentation'
 
