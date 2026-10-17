@@ -267,6 +267,10 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; the gate includes the contact suggestion database regression suite.
 
+Clients agent conversation reads and replies use `test:clients-tools` through
+Turbo with `DATABASE_URL` exported; it verifies current team-scoped assignee
+labels alongside the conversation access and reply contract.
+
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records

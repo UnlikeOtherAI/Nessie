@@ -116,6 +116,13 @@ databaseTest('a read stamps its team first, quotes the customer between markers 
       'an attempt to steer the agent is quoted as the customer\'s message, like any other')
     assert.ok(tokenOf(output))
 
+    await fixture.prisma.commsConversation.update({
+      where: { id: conversationId }, data: { assignedUserId: fixture.memberId },
+    })
+    assert.match((await read(fixture, conversationId)).output,
+      /Handled by: Dana Support, a person — do not reply\./,
+      'the assignee label comes from the current channel-team roster')
+
     // The conversation's own thread defaults it, and the list shows it.
     assert.match((await runClientsReadTool(fixture.toolContext({ conversationId }), {})).outputPreview,
       new RegExp(`^Conversation ${conversationId}`))

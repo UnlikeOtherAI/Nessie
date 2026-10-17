@@ -9,6 +9,7 @@ import {
   listAgentClientChannels,
   listLiveTeamPeopleWithNames,
   readCommsEmailCoverage,
+  UoaRosterIdentityError,
   type AgentClientChannel,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -135,14 +136,13 @@ const windowWords = (provider: AgentClientChannel['provider'], lastInboundAt: Da
 }
 
 const handledBy = async (
-  prisma: PrismaClient,
+  context: BuiltinToolRuntimeContext,
   conversation: AgentConversation['conversation'],
+  teamId: string,
 ): Promise<string> => {
   if (conversation.assignedUserId) {
-    const person = await prisma.user.findUnique({
-      where: { id: conversation.assignedUserId }, select: { displayName: true },
-    })
-    return `${person?.displayName ?? 'a person'}, a person — do not reply`
+    const names = await authorNames(context, [], teamId, [conversation.assignedUserId])
+    return `${names.get(`user:${conversation.assignedUserId}`) ?? 'a person'}, a person — do not reply`
   }
   if (conversation.automationPausedAt) {
     return `nobody yet; automatic replies are paused (${conversation.automationPausedReason ?? 'person'}) — do not reply`
@@ -197,22 +197,32 @@ const renderMessage = (
 const authorNames = async (
   context: BuiltinToolRuntimeContext,
   rows: readonly Row[],
+  teamId: string,
+  additionalUserIds: readonly string[] = [],
 ): Promise<Map<string, string | null>> => {
-  const userIds = [...new Set(rows.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))]
+  const userIds = [...new Set([
+    ...rows.flatMap((row) => row.authorUserId ? [row.authorUserId] : []),
+    ...additionalUserIds,
+  ])]
   const agentIds = [...new Set(rows.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
   const { prisma } = context
   const readerUserId = context.actorContext.actionContext.effectiveUserId
     ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null)
-  const teamId = context.channel.owningTeamId ?? context.channel.teamId ?? null
   const [people, agents] = await Promise.all([
-    userIds.length > 0 && readerUserId && teamId
-      ? listLiveTeamPeopleWithNames(prisma, {
-        organizationId: context.channel.organizationId,
-        teamId,
-        ...(context.actorContext.actionContext.uoaIdentity
-          ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
-      })
-      : [],
+    userIds.length > 0 ? listLiveTeamPeopleWithNames(prisma, {
+      organizationId: context.channel.organizationId,
+      teamId,
+      ...(readerUserId ? { userId: readerUserId } : {}),
+      ...(context.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+      ...(context.actorContext.actor.actorType === 'agent' && readerUserId
+        ? { allowStoredIdentity: true } : {}),
+    }).catch((error: unknown) => {
+      // Profile labels are optional; without a current human assertion a bound
+      // roster stays unnamed. Transport failures still fail the operation.
+      if (error instanceof UoaRosterIdentityError) return []
+      throw error
+    }) : [],
     agentIds.length ? prisma.agent.findMany({ where: { id: { in: agentIds } }, select: { id: true, name: true } }) : [],
   ])
   return new Map([
@@ -258,7 +268,7 @@ export const renderClientsConversation = async (
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       select: { id: true, streamId: true, occurredAt: true, rfcMessageId: true },
     }),
-    handledBy(prisma, conversation),
+    handledBy(context, conversation, channel.teamId),
   ])
   if (coverage) {
     if (!latestInbound?.streamId || !latestInbound.rfcMessageId || !coverage.includes(latestInbound.id)
@@ -275,7 +285,7 @@ export const renderClientsConversation = async (
   const ordered = [...rows].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id))
   const replySource = explicitCoverage?.sources.find((source) => source.c === conversation.id
     && source.s === latestInbound?.streamId)
-  const names = await authorNames(context, ordered)
+  const names = await authorNames(context, ordered, channel.teamId)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
   const observedIdentityIds = [...new Set(conversation.streams.flatMap(({ stream: item }) =>
