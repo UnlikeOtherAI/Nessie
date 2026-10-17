@@ -144,4 +144,3 @@ export const isChannelMember = async (prisma: PrismaClient, id: string, userId: 
   (await prisma.channelMember.count({ where: { channelId: id, userId } })) > 0
 
 export const manageInput = (id: string, userId: string) => ({ channelId: id, organizationId: orgId, teamId, userId })
-

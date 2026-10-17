@@ -159,6 +159,14 @@ distinct local UUIDs and UOA subjects use
 `test:announcement-audience-materialization` on API through Turbo with an
 exported `DATABASE_URL`; it also proves exact-team refusal and that bound
 identity and hierarchy labels are not copied into local profile rows.
+DeepCRM sync owner alerts use `test:deepcrm-announcement` through Turbo with an
+exported `DATABASE_URL`; the gate supplies an explicit live UOA organization
+and selected-team roster and keeps the bound team label absent from local rows.
+User-alert route, service and database behavior use `test:user-alerts` through
+Turbo with an exported `DATABASE_URL` and the normal encryption test key ring.
+The gate covers recipient-scoped listing, unread summaries, keyset paging,
+read mutations and current selected-team visibility. Live selected-team label
+hydration and mapped UOA failures are covered by `test:deepcrm-announcement`.
 Knowledge page-share recipients are checked against the exact selected-team
 roster in that gate via `knowledge-shares.test.ts`; a same-organization person
 outside the selected team is refused.
@@ -403,6 +411,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 Run Stop/Pause cancel dispatched executor commands through signed control checks;
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
+The executor cancellation gate also checks the selected-team binding rechecks
+on command delivery, including stopped and pending session refusals.
 
 ## Agents, conversations and boards
 
@@ -590,3 +600,38 @@ recovery, with tenant-scoped storage fixtures. Ordinary `test` and
 Budget alert tests keep their existing focused selector and use a dedicated
 dispatch fixture. Runtime’s ordinary test covers replay retention; worker’s
 `test:tool-authorization` covers denial audit dispatch.
+
+The local `test:e2e:identity-labels` journey also opens the real Finder row menu
+at desktop and 390px, reads Get Info, and cancels its delete confirmation. The
+existing document HTTP fixture supplies the read model; production navigation,
+menu focus and shared dialog composition execute unchanged. This verifies the
+Finder dialog extraction alongside nullable identity labels; it remains outside CI.
+
+### Customer provider authority fixtures
+
+`pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1`
+executes the customer-import, HubSpot sync and DeepCRM PostgreSQL adapter families
+through normal dependency builds. Export a migrated `DATABASE_URL`, `TZ=UTC` and
+the synthetic test encryption ring; the database task is never cached. The broader
+`test:customer-imports` and `test:hubspot-sync` gates retain their existing coverage.
+
+Bound import/sync fixtures start with null identity and hierarchy labels, distinct
+local IDs and UOA references, stable principals and product links. The canonical
+UOA transport/parser supplies current roles before each requested admission.
+Product document grants belong to a real project inside the selected team; team
+anchors have no copied membership. Adoption seeds a second stable principal, and
+sign-in tests retain their owner, team, revocation and provider-disclosure checks.
+
+The identity-label journey also opens the real Finder list/folder menu at
+1280px and 390px, then checks Get Info and delete cancellation. `DocumentsFinder`
+passes the existing `useFinderMenus` handlers to each list row and its background;
+`useFinderFolderSelection` owns the shared row/selection state across layouts.
+The menu, dialog, Back and focus owners remain the standard ContextMenu/Popover/
+Sheet and navigation framework. No second overlay implementation is introduced.
+
+
+The same local identity-label journey verifies the HubSpot settings team selector
+at 1280px and 390px with a null current label. The canonical settings schema and
+existing localized fallback preserve the selected team without a local hierarchy
+copy. `hubspot-sync-authority.test.ts` exercises the corresponding real HTTP route
+and current UOA transport, including denial, outage and unknown-error handling.

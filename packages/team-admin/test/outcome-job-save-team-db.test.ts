@@ -7,6 +7,7 @@ import { createAgentRecord } from '../src/agent-create.js'
 import { DELIVERY_MANAGER_BLUEPRINT } from '../src/global-agent-blueprints.js'
 import { ensureGlobalAgentBootstrap } from '../src/global-agent-bootstrap.js'
 import { createOutcomeJob } from '../src/outcome-jobs.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 import { saveOutcomeJobTeam } from '../src/outcome-job-save-team.js'
 
 const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
@@ -20,6 +21,7 @@ databaseTest('saving a Manager job retains an ordinary private team without star
   const user = await prisma.user.create({ data: {
     email: `saved-outcome-${randomUUID()}@example.test`, displayName: 'Outcome owner',
   } })
+  await createLocalPrincipals(prisma, organization.id, [user.id])
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: {
     organizationId: organization.id, name: 'Saved outcome project',

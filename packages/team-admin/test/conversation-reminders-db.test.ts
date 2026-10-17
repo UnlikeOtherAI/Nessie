@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 import {
   cancelPendingConversationReminder,
@@ -25,6 +26,7 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   const org = await prisma.organization.create({ data: { name: `reminders-${randomUUID()}` } })
   const [author, peer, outsider] = await Promise.all(['Author', 'Peer', 'Outsider'].map((name) =>
     prisma.user.create({ data: { displayName: name, email: `reminders-${randomUUID()}@test.local` } })))
+  await createLocalPrincipals(prisma, org.id, [author.id, peer.id, outsider.id])
   await prisma.organizationMember.createMany({ data: [author, peer].map(({ id: userId }) => ({
     organizationId: org.id, userId, role: 'member',
   })) })
@@ -85,14 +87,19 @@ dbTest('conversation reminders stay in their team, author and originating run', 
     runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: author.id,
   } })
   const scope = { organizationId: org.id, teamId: team.id, threadId: thread.id, userId: author.id }
-  assert.deepEqual((await listPendingConversationReminders(prisma, scope))?.reminders.map((row) => row.id), [current.id])
+  assert.deepEqual(
+    (await listPendingConversationReminders(prisma, scope))?.reminders.map((row) => row.id),
+    [current.id],
+  )
   assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, userId: peer.id }),
     { reminders: [], nextCursor: null })
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, teamId: otherTeam.id }), null)
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, userId: outsider.id }), null)
   assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: unknown.id }), 'not_found')
   assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: privateReminder.id }), 'not_found')
-  assert.equal(await listPendingConversationReminders(prisma, { ...scope, threadId: privateThread.id, userId: peer.id }), null)
+  assert.equal(await listPendingConversationReminders(prisma, {
+    ...scope, threadId: privateThread.id, userId: peer.id,
+  }), null)
   assert.deepEqual((await listPendingConversationReminders(prisma,
     { ...scope, threadId: privateThread.id }))?.reminders.map((row) => row.id), [privateReminder.id])
 

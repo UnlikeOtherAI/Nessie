@@ -84,7 +84,13 @@ const sharedMailbox = (id: string, status: 'active' | 'needs_reauthorization', t
   lastVerifiedAt: null,
   ownerUserId: null,
   status,
-  team: { id: team, name: team === teamId ? 'Design' : 'Sales' },
+  team: {
+    externalOrgId: null,
+    externalTeamId: null,
+    id: team,
+    name: team === teamId ? 'Design' : 'Sales',
+    project: { organization: { externalOrgId: null } },
+  },
 })
 
 /** A cloud browser account as the accounts read model selects it. */

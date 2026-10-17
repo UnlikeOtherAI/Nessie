@@ -89,6 +89,7 @@ const resolveNames = async (
     viewerUserId: string
   },
   readTeamPeople: typeof listLiveTeamPeopleWithNames,
+  readTeamName: typeof readUoaTeamName,
 ): Promise<Map<string, Named>> => {
   const names = new Map<string, Named>()
   if (input.ids.length === 0) return names
@@ -118,8 +119,7 @@ const resolveNames = async (
       && team.externalOrgId === externalOrgId
       && team.externalTeamId
       && identity?.organizationId === externalOrgId
-      && identity.teamId === team.externalTeamId
-      ? await readUoaTeamName({ externalOrgId, externalTeamId: team.externalTeamId }, identity)
+      ? await readTeamName({ externalOrgId, externalTeamId: team.externalTeamId }, identity)
       : null
     names.set(team.id, { name })
     return names
@@ -166,6 +166,7 @@ export const getLocalUsage = async (
   },
   deps: {
     readTeamPeople?: typeof listLiveTeamPeopleWithNames
+    readTeamName?: typeof readUoaTeamName
     uoaConfigured?: boolean
   } = {},
 ): Promise<LocalUsageResponse> => {
@@ -206,7 +207,7 @@ export const getLocalUsage = async (
     uoaConfigured: deps.uoaConfigured ?? isUoaConfigured(),
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     viewerUserId: input.viewerUserId,
-  }, deps.readTeamPeople ?? listLiveTeamPeopleWithNames)
+  }, deps.readTeamPeople ?? listLiveTeamPeopleWithNames, deps.readTeamName ?? readUoaTeamName)
 
   const rows: LocalUsageRow[] = []
   let privateAgents = { count: 0, totals: ZERO }

@@ -4,7 +4,8 @@ export { agentBoundProjectWhere } from '@nessie/db'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
-import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
+import { listAccessibleProjectIds } from './project-access.js'
+import type { ProjectViewer } from './project-structure.js'
 
 /**
  * Who is acting on a ticket's labels, comments or files.

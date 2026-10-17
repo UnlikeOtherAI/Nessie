@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
-import { CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema, CommsImportSourceStartSchema, CommsImportSourcesSchema,
+import { CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema, CommsImportSourceStartSchema,
+  CommsImportSourcesSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerCommsImportSourceRoutes } from '../src/routes/comms/import-sources.js'
@@ -13,6 +13,7 @@ import type { ImportSourceFetch } from '../src/services/comms/import-sources/htt
 import { createRemoteSourceFor } from '../src/services/comms/import-sources/remote-sources.js'
 import { IMPORT_SOURCE_SESSION_TTL_MS, sweepExpiredImportSourceSessions } from '../src/services/comms/import-sources/sessions.js'
 import { actorFor, ORIGIN, seedContacts } from './comms-contacts-fixture.js'
+import { seedCustomerProviderSignin } from './comms-customer-import-authority-fixture.js'
 import { errorCode } from './comms-customer-import-db-fixture.js'
 
 /**
@@ -26,10 +27,11 @@ const KEY = 'isolated-test-encryption-key'
 const API = 'https://api.example.test'
 const TOKEN = 'mc-access-token-kept-out-of-every-row'
 
-const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: false }) => {
+const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: false }, bound = false) => {
   const prisma = new PrismaClient()
-  const seed = await seedContacts(prisma)
-  t.after(async () => { await seed.cleanup(); await prisma.$disconnect() })
+  const boundSeed = bound ? await seedCustomerProviderSignin(prisma) : null
+  const seed = boundSeed ?? await seedContacts(prisma)
+  t.after(async () => { try { await seed.cleanup() } finally { await prisma.$disconnect() } })
   const calls: string[] = []
   const service = { tokenStatus: 200 }
   const fetchImpl = (async (url: URL) => {
@@ -42,7 +44,8 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
             : { lists: [{ id: 'a1b2c3', name: 'Newsletter', stats: { member_count: 3 } }] }
     return new Response(JSON.stringify(json), { status: at.endsWith('/oauth2/token') ? service.tokenStatus : 200 })
   }) as unknown as ImportSourceFetch
-  let current: AuthorizedActionContext = actorFor(seed.organizationId, seed.manager.id)
+  let current: AuthorizedActionContext = boundSeed
+    ? await boundSeed.standing.readActor(boundSeed.manager.id) : actorFor(seed.organizationId, seed.manager.id)
   const app = Fastify()
   const deps = {
     prisma, encryptionKeyRing: KEY,
@@ -70,7 +73,9 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
   const remoteSourceFor = createRemoteSourceFor({ prisma, encryptionKeyRing: KEY as never,
     secretResolver: createMcpSecretResolver(prisma, KEY), fetchImpl })
   // The sweep is instance-wide; a test on a shared database sweeps its own organisation only.
-  const own = <T extends { where?: object }>(input: T): T => ({ ...input, where: { ...input.where, organizationId: seed.organizationId } })
+  const own = <T extends { where?: object }>(input: T): T => ({
+    ...input, where: { ...input.where, organizationId: seed.organizationId },
+  })
   const sessions = prisma.commsImportSourceSession
   const scoped = { mcpOAuthSecret: prisma.mcpOAuthSecret, commsImportSourceSession: {
     findMany: (input: Parameters<typeof sessions.findMany>[0]) => sessions.findMany(own(input!)),
@@ -78,7 +83,7 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
     deleteMany: (input: Parameters<typeof sessions.deleteMany>[0]) => sessions.deleteMany(own(input!)),
   } } as unknown as PrismaClient
   const sweep = (now?: Date) => sweepExpiredImportSourceSessions(scoped, now)
-  return { prisma, seed, app, calls, service, get, connect, session, callback, remoteSourceFor, sweep,
+  return { prisma, seed, boundSeed, app, calls, service, get, connect, session, callback, remoteSourceFor, sweep,
     actor: () => current, as: (next: AuthorizedActionContext) => { current = next } }
 }
 
@@ -86,7 +91,8 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   const f = await setup(t)
   const sources = CommsImportSourcesSchema.parse((await f.get('/api/comms/import-sources')).json().data)
   // A source the server has no app for, or no model for, is not offered.
-  assert.deepEqual([sources.mailchimp.available, sources.linkedin.available, sources.text.available], [true, false, false])
+  assert.deepEqual([sources.mailchimp.available, sources.linkedin.available, sources.text.available],
+    [true, false, false])
   assert.deepEqual(sources.hubspot, { state: 'not_connected', account: null })
   const unconfigured = await f.app.inject({ method: 'POST', url: '/api/comms/import-sources/linkedin/connect', headers: { origin: ORIGIN } })
   assert.equal(unconfigured.json().error.code, 'IMPORT_SOURCE_NOT_CONFIGURED')
@@ -148,7 +154,9 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   await source.close()
   assert.equal((await f.session(start.sessionId)).status, 'closed')
   assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: row.credentialRef! } }), 0)
-  assert.equal((await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: start.sessionId } })).credentialRef, null)
+  assert.equal((await f.prisma.commsImportSourceSession.findUniqueOrThrow({
+    where: { id: start.sessionId },
+  })).credentialRef, null)
   assert.equal((await f.get(audiences)).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'mailchimp', sessionId: start.sessionId, target: 'a1b2c3' }),
     errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
@@ -161,7 +169,9 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   // The service's own description of the error is its text: only the kind of outcome is kept.
   await f.callback('linkedin', { state: declined.state, error: 'user_cancelled_authorize', error_description: 'The user said <b>no</b>' })
   assert.deepEqual(await f.session(declined.sessionId), { id: declined.sessionId, provider: 'linkedin', status: 'failed', failure: 'denied', account: null })
-  assert.doesNotMatch(JSON.stringify(await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: declined.sessionId } })), /said/)
+  assert.doesNotMatch(JSON.stringify(await f.prisma.commsImportSourceSession.findUniqueOrThrow({
+    where: { id: declined.sessionId },
+  })), /said/)
 
   const broken = await f.connect('linkedin')
   await f.callback('linkedin', { state: broken.state, error: 'unauthorized_scope_error' })
@@ -187,7 +197,9 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   // Half an hour on, a sign-in nobody finished cannot be finished, and one that was authorizes nothing.
   const late = await f.connect()
   const past = new Date(Date.now() - 1000)
-  await f.prisma.commsImportSourceSession.updateMany({ where: { id: { in: [late.sessionId, linkedin.sessionId] } }, data: { expiresAt: past } })
+  await f.prisma.commsImportSourceSession.updateMany({
+    where: { id: { in: [late.sessionId, linkedin.sessionId] } }, data: { expiresAt: past },
+  })
   const before = f.calls.length
   await f.callback('mailchimp', { state: late.state, code: 'too-late' })
   assert.equal(f.calls.length, before)
@@ -210,20 +222,14 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
 })
 
 dbTest('HubSpot is the team’s own connection, read with the standing that running a sync takes', async (t) => {
-  const f = await setup(t)
+  const f = await setup(t, { mailchimp: true, linkedin: false }, true)
+  assert.ok(f.boundSeed)
+  const { standing, manager, responder } = f.boundSeed
   const state = async () => CommsImportSourcesSchema.parse((await f.get('/api/comms/import-sources')).json().data).hubspot
   const lists = () => f.get('/api/comms/import-sources/hubspot/lists')
-  const external = { externalOrgId: `org-${randomUUID()}`, externalTeamId: `team-${randomUUID()}` }
-  await f.prisma.team.update({ where: { id: f.seed.teamA }, data: external })
-  const admin = (): AuthorizedActionContext => {
-    const actor = actorFor(f.seed.organizationId, f.seed.manager.id)
-    return { ...actor, actor: { ...actor.actor, roles: ['admin'] } }
-  }
-  const teamOwner = (): AuthorizedActionContext => {
-    const actor = actorFor(f.seed.organizationId, f.seed.responder.id)
-    return { ...actor, actionContext: { ...actor.actionContext, uoaTeamRoles: { [external.externalTeamId]: 'owner' } } }
-  }
-  f.as(admin())
+  const admin = () => standing.readActor(manager.id)
+  const teamOwner = () => standing.readActor(responder.id)
+  f.as(await admin())
   // No CRM to import into, and no HubSpot connection: nothing to read.
   assert.deepEqual(await state(), { state: 'not_connected', account: null })
   assert.equal((await lists()).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
@@ -240,9 +246,10 @@ dbTest('HubSpot is the team’s own connection, read with the standing that runn
   assert.equal((await source.open()).headers[0], 'First name')
 
   // The team's own UOA owner has the same standing; an ordinary member is told so, and reads nothing.
-  f.as(teamOwner())
+  f.as(await teamOwner())
   assert.equal((await state()).state, 'ready'); assert.equal((await lists()).statusCode, 200)
-  f.as(actorFor(f.seed.organizationId, f.seed.responder.id))
+  responder.authority.teamRoles[standing.team.externalTeamId!] = 'member'
+  f.as(await standing.readActor(responder.id))
   assert.deepEqual(await state(), { state: 'forbidden', account: null })
   const before = f.calls.length
   assert.equal((await lists()).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
@@ -251,7 +258,7 @@ dbTest('HubSpot is the team’s own connection, read with the standing that runn
   assert.equal(f.calls.length, before)
 
   // A disconnected portal reads nothing; a team whose CRM is HubSpot has nothing to bring over.
-  f.as(admin())
+  f.as(await admin())
   await f.prisma.hubspotSyncConnection.update({ where: { id: connection.id }, data: { connected: false } })
   assert.equal((await state()).state, 'not_connected')
   assert.equal((await lists()).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')

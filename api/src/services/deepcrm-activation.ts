@@ -11,7 +11,7 @@ import {
   type DeepCrmSyncIdentity,
 } from '@nessie/mcp-manage'
 import { DEEP_CRM_PRODUCT_SLUG, type AuditAction, type AuthorizedActionContext } from '@nessie/schemas'
-import { pruneAgentToolPolicyKeys } from '@nessie/team-admin'
+import { pruneAgentToolPolicyKeys, type NotificationRecipientDeps } from '@nessie/team-admin'
 
 import {
   drainTerminalizedRun,
@@ -196,6 +196,8 @@ export const syncDeepCrmTeam = async (
     probe?: DeepCrmProbeFn
     /** Where the content-free refetch goes after commit; absent in a test. */
     realtime?: DeepCrmRealtime | null
+    /** Current UOA roster seam for post-commit machine-generated alerts. */
+    notificationRecipientDeps?: NotificationRecipientDeps
     now?: Date
   },
 ): Promise<DeepCrmSyncOutcome> => {
@@ -269,7 +271,11 @@ export const syncDeepCrmTeam = async (
   // A first projection — the team chose DeepCRM before agents could use it —
   // adds every tool, and the person who pressed Sync as me is reading the
   // result; only a change to a list the team already had rings the owners.
-  const announced = await announceDeepCrmToolsSynced({ prisma, realtime: input.realtime ?? null }, {
+  const announced = await announceDeepCrmToolsSynced({
+    prisma,
+    realtime: input.realtime ?? null,
+    notificationRecipientDeps: input.notificationRecipientDeps,
+  }, {
     ...scope,
     toolListEtag: fresh.toolListEtag,
     toolsNeedingGrant: stored.projected ? deepCrmToolsNeedingGrant(projection, fresh.descriptors) : [],

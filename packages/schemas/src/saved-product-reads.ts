@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { AgentRecordSchema, ChannelRecordSchema, ProjectDirectoryEntrySchema, ProjectRecordSchema } from './team-records.js'
+import { AgentRecordSchema } from './agent-records.js'
+import { ChannelRecordSchema, ProjectDirectoryEntrySchema, ProjectRecordSchema } from './team-records.js'
 import { BoardRecordSchema } from './boards.js'
 
 /** Navigation metadata only. Full records, profiles and permissions stay live. */

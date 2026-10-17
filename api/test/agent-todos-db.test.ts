@@ -41,6 +41,7 @@ type Seed = {
 /** The seeded person, who is an active organization owner. */
 const editorFor = (value: Seed) => ({
   organizationId: value.organizationId,
+  teamId: value.teamId,
   userId: value.userId,
 })
 
@@ -81,6 +82,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { id: projectId, name: 'Agent to-dos storage', organizationId },
   })
   const teamId = (await prisma.team.create({ data: { name: 'Agent to-dos team', projectId } })).id
+  await prisma.teamMember.create({ data: { teamId, userId } })
   await prisma.attachment.create({
     data: {
       filename: 'agent-todos-avatar.png',
@@ -156,9 +158,9 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
   await withDatabase(async (prisma, value) => {
     const storagePath = await mkdtemp(join(tmpdir(), 'nessie-agent-todos-'))
     const actorContext: AuthorizedActionContext = {
-      actionContext: { requestId: `agent-todos-create-${value.agentId}` },
+      actionContext: { requestId: `agent-todos-create-${value.agentId}`, teamId: value.teamId },
       actor: { actorId: value.userId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId: value.organizationId, projectId: value.projectId },
+      tenant: { organizationId: value.organizationId, projectId: value.projectId, teamId: value.teamId },
     }
     const app = Fastify({ logger: false })
     registerAgentRoutes(app, {

@@ -7,6 +7,7 @@ import { loadOutcomeJobGraph } from '../src/outcome-job-graph.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { saveOutcomeJobTeam } from '../src/outcome-job-save-team.js'
 import { createOutcomeJob } from '../src/outcome-jobs.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 
@@ -35,6 +36,7 @@ const seed = async (prisma: PrismaClient) => {
   const bob = await prisma.user.create({ data: {
     email: `outcome-bob-${suffix}@example.test`, displayName: 'Bob',
   } })
+  await createLocalPrincipals(prisma, organization.id, [alice.id, bob.id])
   await prisma.organizationMember.createMany({ data: [alice, bob].map(({ id: userId }) => ({
     organizationId: organization.id, userId, role: 'member' as const,
   })) })

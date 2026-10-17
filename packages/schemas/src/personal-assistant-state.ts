@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { ChannelIdSchema, ThreadIdSchema } from './ids.js'
 import { PersonalAssistantConfigSummarySchema } from './jobs.js'
 import { TimestampSchema } from './schema-primitives.js'
-import { AgentRecordSchema, ChannelRecordSchema } from './team-records.js'
+import { AgentRecordSchema } from './agent-records.js'
+import { ChannelRecordSchema } from './team-records.js'
 
 /**
  * A container thread as the API names it: which room it is in and its title.

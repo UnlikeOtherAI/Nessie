@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AgentTriggerRecordSchema } from './team-records.js'
+import { AgentTriggerRecordSchema } from './agent-records.js'
 import { MailAutomationActionSchema, MailAutomationDefaultActionSchema } from './mail-automation-settings.js'
 
 /** A registered account reference; never an address or a credential supplied by a model. */

@@ -36,7 +36,9 @@ const labelsOf = async (prisma: PrismaClient, taskId: string) =>
 const labelRowsOf = async (prisma: PrismaClient, taskId: string) =>
   (await prisma.taskLabelLink.findMany({
     where: { taskId },
-    select: { label: { select: { id: true, boardId: true, name: true, color: true, sourceId: true, externalId: true } } },
+    select: { label: { select: {
+      id: true, boardId: true, name: true, color: true, sourceId: true, externalId: true,
+    } } },
   }))
     .map((link) => link.label)
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -140,7 +142,9 @@ runDatabaseTest('setTaskLabels writes Nessie-only labels locally and asks the pr
 
   // A read-only source: a Nessie-only change goes through without asking.
   const readOnly = standInWriteBack(prisma, 'read_only')
-  const local = await setTaskLabels(prisma, s.member, { taskId: s.mirroredTaskId, labelIds: [labels.local.id] }, readOnly)
+  const local = await setTaskLabels(
+    prisma, s.member, { taskId: s.mirroredTaskId, labelIds: [labels.local.id] }, readOnly,
+  )
   assert.deepEqual(local, { added: [labels.local.id], removed: [] })
   assert.equal(readOnly.calls.length, 0, 'an unchanged source-owned subset is never written back')
 
@@ -168,7 +172,9 @@ runDatabaseTest('setTaskLabels writes Nessie-only labels locally and asks the pr
   }, readWrite)
   assert.ok(!('error' in written))
   assert.deepEqual(readWrite.calls, [{ labelIds: ['lin-a', 'lin-b'] }])
-  assert.deepEqual(await labelsOf(prisma, s.mirroredTaskId), [labels.local.id, labels.ownedA.id, labels.ownedB.id].sort())
+  assert.deepEqual(
+    await labelsOf(prisma, s.mirroredTaskId), [labels.local.id, labels.ownedA.id, labels.ownedB.id].sort(),
+  )
 
   // Removing the Nessie-only label leaves the provider alone.
   await setTaskLabels(prisma, s.member, {
@@ -235,7 +241,7 @@ runDatabaseTest('a ticket takes only its own board\'s labels; boardId null is th
 
   // A create validates against the board it lands on.
   const base = {
-    actorContext: {} as never,
+    actorContext: s.memberContext,
     organizationId: s.organizationId,
     createdByUserId: s.memberId,
     title: 'New',

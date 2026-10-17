@@ -121,7 +121,7 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
 
   /** Load a run the viewer may see and the acting person's identity for the run's own team. */
   const openRun = async (actorContext: UserActorContext, runId: string) => {
-    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+    const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext, deps.uoaEntitlementDeps)
     const run = await loadVisibleDeepWaterRun(prisma, viewer, runId)
     if (!run) throw notFound()
     return { viewer, run }
@@ -139,7 +139,7 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
     return refusing(reply, async () => {
       const organizationId = actorContext.tenant.organizationId
       const userId = actorContext.actor.actorId
-      const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+      const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext, deps.uoaEntitlementDeps)
       const replayed = await findDeepWaterBriefRunByOrigin(prisma, {
         organizationId,
         requestedByUserId: userId,

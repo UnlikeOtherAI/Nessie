@@ -16,6 +16,8 @@ import {
   type SyncRecord,
 } from '../src/services/hubspot-sync/protocol.js'
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
+import { withUoaRosterEnvironment } from './support/uoa-session-context-fixture.js'
+import { seedCustomerProviderAuthority } from './comms-customer-import-authority-fixture.js'
 
 export const ring = { activeVersion: 'test', keys: { test: 'isolated-hubspot-sync-test-root' } }
 export const field = (key: string, type = 'text', extra: Partial<SchemaField> = {}): SchemaField => ({
@@ -155,78 +157,54 @@ export const providerFixture = (side: HubSpotSyncSide) => {
 }
 export const withSyncFixture = async (
   body: (fixture: Awaited<ReturnType<typeof seedSync>>) => Promise<void>,
-) => {
+) => withUoaRosterEnvironment(async () => {
   const fixture = await seedSync()
   try {
     await body(fixture)
   } finally {
-    await fixture.prisma.organization.delete({ where: { id: fixture.organization.id } })
-    await fixture.prisma.$disconnect()
+    try { await fixture.authority.cleanup() } finally { await fixture.prisma.$disconnect() }
   }
-}
+})
 const seedSync = async () => {
   const prisma = new PrismaClient()
-  const organization = await prisma.organization.create({
-    data: { name: 'HubSpot sync fixture', externalOrgId: randomUUID() },
-  })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
-  const team = await prisma.team.create({
-    data: {
-      projectId: project.id,
-      name: 'Sales',
-      externalOrgId: organization.externalOrgId,
-      externalTeamId: randomUUID(),
-    },
-  })
-  const otherTeam = await prisma.team.create({
-    data: {
-      projectId: project.id,
-      name: 'Other',
-      externalOrgId: organization.externalOrgId,
-      externalTeamId: randomUUID(),
-    },
-  })
-  const actor: AuthorizedActionContext = {
-    actor: { actorId: randomUUID(), actorType: 'user', roles: ['admin'] },
-    tenant: { organizationId: organization.id, teamId: team.id },
-    actionContext: {
-      requestId: randomUUID(),
-      uoaTeamRoles: { [team.externalTeamId!]: 'owner', [otherTeam.externalTeamId!]: 'member' },
-      uoaIdentity: {
-        subject: 'fixture-subject',
-        organizationId: organization.externalOrgId!,
-        teamId: team.externalTeamId!,
-        tokenVersion: 1,
+  const authority = await seedCustomerProviderAuthority(prisma)
+  try {
+    const { organization, team, otherTeam } = authority
+    const person = await authority.createPerson('admin', 'owner')
+    const actor: AuthorizedActionContext = await authority.readActor(person.id)
+    const hubspot = providerFixture('hubspot'),
+      deepcrm = providerFixture('deepcrm')
+    const deps: SyncDependencies = {
+      prisma,
+      encryptionKeyRing: ring,
+      readTeamName: authority.readTeamName,
+      deepCrm: { mcpUrl: 'https://deepcrm.example.test/mcp', identity: null },
+      providers: async (_scope, check) => {
+        hubspot.fence(check)
+        deepcrm.fence(check)
+        return { hubspot: hubspot.provider, deepcrm: deepcrm.provider }
       },
-    },
+      probeConnection: async () => '12345',
+    }
+    const config: HubSpotSyncConfig = defaultSyncConfig()
+    config.groups.companies = {
+      direction: 'from_hubspot',
+      fields: [{ hubspot: ['name'], deepcrm: 'name', codec: 'text', options: [] }],
+    }
+    const connection = await prisma.hubspotSyncConnection.create({
+      data: {
+        organizationId: organization.id,
+        teamId: team.id,
+        portalId: '12345',
+        connectionRef: 'fixture-ref',
+        config,
+      },
+    })
+    const scope = await resolveSyncScope(prisma, actor, team.id)
+    return { prisma, actor, team, otherTeam, organization, connection, scope, deps,
+      hubspot, deepcrm, config, authority, person }
+  } catch (error) {
+    try { await authority.cleanup() } finally { await prisma.$disconnect() }
+    throw error
   }
-  const hubspot = providerFixture('hubspot'),
-    deepcrm = providerFixture('deepcrm')
-  const deps: SyncDependencies = {
-    prisma,
-    encryptionKeyRing: ring,
-    deepCrm: { mcpUrl: 'https://deepcrm.example.test/mcp' },
-    providers: async (_scope, check) => {
-      hubspot.fence(check)
-      deepcrm.fence(check)
-      return { hubspot: hubspot.provider, deepcrm: deepcrm.provider }
-    },
-    probeConnection: async () => '12345',
-  }
-  const config: HubSpotSyncConfig = defaultSyncConfig()
-  config.groups.companies = {
-    direction: 'from_hubspot',
-    fields: [{ hubspot: ['name'], deepcrm: 'name', codec: 'text', options: [] }],
-  }
-  const connection = await prisma.hubspotSyncConnection.create({
-    data: {
-      organizationId: organization.id,
-      teamId: team.id,
-      portalId: '12345',
-      connectionRef: 'fixture-ref',
-      config,
-    },
-  })
-  const scope = await resolveSyncScope(prisma, actor, team.id)
-  return { prisma, actor, team, otherTeam, organization, connection, scope, deps, hubspot, deepcrm, config }
 }

@@ -1,8 +1,8 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
-`42475517c565c6a19d744318587537df3d92fc5e`. Root 22 includes domains
+`71d684555d683475bdcd6e5f5966b7956f9dd043`, merged into the browser branch at
+`8b08b6b28897374f9d1f56c3fd54994aa3b85422`. Root 22 includes domains
 `637`, `916ccdb186` and `e03`; the earlier root `ff2ee6cd` did not
 contain `916ccdb186` (that domains branch had merged ff2).
 Identity and attribution source is integrated; A01 and release remain held for
@@ -308,9 +308,9 @@ runtime suite separately passed 819/819 with zero skips/cancellations at
 `6fdc328ea03d93322cad0b81610511fffc27ee73`, forced normal Turbo 3/3 on Maxis;
 raw log: `browser-closure-6fd-runtime.log`. The ordinary worker run at
 `4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549, zero skips or
-cancellations; every owned non-mail case passed. The two remaining failures
-are transport-owned email-account fixtures missing the current organisation
-lookup, so the whole gate remains red (Turbo 33/34). Normal worker/runtime
+cancellations; every owned non-mail case passed. The two failures were
+transport-owned email-account fixtures missing the current organisation
+lookup, so that historical whole gate was red (Turbo 33/34). Normal worker/runtime
 build and typecheck passed 66/66 at the same source. Exact commands and logs
 are in the classified inventory. Other worker DB legs and combined CI remain
 separate; these results do not close A01 or release acceptance.
@@ -320,7 +320,7 @@ separate; these results do not close A01 or release acceptance.
 Root b107 includes the signed-in-account correction: current labels come from
 the same cookie’s validated roster; transient outages do not clear the stored
 session. Owner 113 passed 114/114, zero skips, with normal prerequisites 36/36;
-root’s independent b107 proof was pending at reconciliation. Root independently
+root independently passed b107 114/114 with zero skips and normal Turbo 73/73. Root independently
 accepted identity readers 107/107 at eb2 and refresh 67/67 at 0e, both with zero
 skips. Exact source and raw-log references are in the
 [architecture register](../reviews/2026-10-16-api-architecture-review.md#current-integration-evidence-and-remaining-review).
@@ -330,18 +330,45 @@ actual package options and ambient declarations, without broad dependency casts.
 At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, normal source typecheck
 passed 40/40 and worker build 33/33; finance-browser passed worker 32 + API 55,
 runtime 819/819, admin units 2737/2737 and tool authorization 42/42, all with
-zero skips. Worker ordinary units remain 2547/2549 with zero skips: both
-failures are the separately owned email-account fixtures, so the whole gate
-is red. Exact commands and raw logs are in the
+zero skips. That historical worker run was 2547/2549, with two
+email-account fixture failures. Combined root 71 source
+`8b08b6b28897374f9d1f56c3fd54994aa3b85422` subsequently passed all
+2549 ordinary worker tests with zero failures/skips/cancellations and normal
+Turbo 34/34 (7 cached, 15m33.467s). The retained raw log is
+`browser-closure-8b08-worker-unit.log` on both hosts. Exact commands and raw logs are in the
 [typed-fixture inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#typed-fixture-and-split-verification).
 
-All 280 changed owned code files in the architecture diff meet the 500-line
-cap. Current Finder/task-dialog headless proof remains pending: the assigned
-5466/5467 services were down and this tranche disallowed new servers. Zero
-current browser cases ran; historical desktop/390px captures retain their own
-source revisions. The local Finder/ContextMenu tests passed 30/30 and do not
-replace browser execution.
+The full task-dialog desktop/390px journey passed at
+`9254ed3b491d05b0c6d924b05c92584b16c750be`; scrolled attachments and
+physical Edit-menu screenshots were inspected. At `f8b158d0a17c44d854cd19b50a38002193c5a7cc`,
+the identity-label/Finder/HubSpot journey also passed both widths. Physical Get
+Info/delete cancellation uses the existing menu/dialog framework. Stable product
+rows and team selection survive absent current labels. All ten current captures
+were inspected, with no clipping or overflow. Normal typecheck passed 40/40,
+Finder units 21/21 with zero skips, and ten provider fixtures compiled with zero
+diagnostics. All 300 changed owned code files meet the 500-line cap.
+
+Bound customer-import/HubSpot fixtures now use stable principals and product
+grants with canonical current UOA transport. HubSpot settings read the current
+team label, propagate its nullable shared contract and distinguish 403/503 from
+unknown 500 errors. The provider gate at `f8b158d0a17c44d854cd19b50a38002193c5a7cc`
+passed 164/166 with zero skips (normal Turbo 35/36); its two DeepCRM read/notification failures remain explicitly open in the
+[classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
+These focused proofs do not close all A01/A05 callers or combined CI.
 The final1500 migration purges legacy bound projections and prevents recreation.
 Historical pre-migration fixture rows are migration input, never a compatibility
 store retained by the product. Remaining A01/A05 caller and combined CI gates
 continue to hold release.
+
+
+Root 71 also includes request-contract source 2e1, independently verified at
+58/58 with zero skips and normal Turbo 73/73. This supersedes the old root93
+53/56 failure. Root accepted current label readers 2/2, voice 41/41 and
+knowledge 238/238 at their separately recorded revisions. Selected-team
+admission remains red at c7f (107/113, usage 5/5, whole Turbo 36/37); the
+shared-channel case in authority's 80/81 transport run also awaits the combined
+Domains correction. Actual newsletter/contact/Meta callers, the PA owner
+typed fixture and combined CI remain pending. The
+[architecture register](../reviews/2026-10-16-api-architecture-review.md#root-71-accepted-gates-and-remaining-api-boundaries)
+records exact source/log/hash boundaries. These results do not change the
+accepted SQL97 cutover order or authorize a production migration.

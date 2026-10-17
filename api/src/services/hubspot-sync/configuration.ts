@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
-import type { EncryptionKeyRing } from '@nessie/runtime'
+import { UoaEntitlementAuthorizationError, type EncryptionKeyRing } from '@nessie/runtime'
+import { readUoaTeamName } from '@nessie/team-admin'
 import {
   HUBSPOT_SYNC_GROUPS,
   HubSpotSyncConfigSchema,
@@ -42,6 +43,7 @@ export type SyncDependencies = {
   ) => Promise<{ hubspot: SyncProvider; deepcrm: SyncProvider }>
   probeConnection?: (token: string) => Promise<string>
   resolvePersonalKey?: HubSpotPersonalKeyResolver
+  readTeamName?: typeof readUoaTeamName
 }
 /**
  * The bearer a connected team's HubSpot is read with: its stored token, or,
@@ -119,9 +121,19 @@ export const syncSettings = async (deps: SyncDependencies, actor: AuthorizedActi
           orderBy: { createdAt: 'desc' },
         })
       : null
+    let name = team.name
+    if (team.externalOrgId || team.externalTeamId) {
+      const identity = actor.actionContext.uoaIdentity
+      if (!team.externalOrgId || !team.externalTeamId || !identity
+        || actor.tenant.teamId !== team.id || identity.organizationId !== team.externalOrgId
+        || identity.teamId !== team.externalTeamId) throw new UoaEntitlementAuthorizationError('denied')
+      name = await (deps.readTeamName ?? readUoaTeamName)(
+        { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId }, identity,
+      )
+    }
     result.push({
       id: team.id,
-      name: team.name,
+      name,
       canConfigure: canConfigureTeamCrm(actor, team.externalTeamId),
       deepCrmAvailable: Boolean(deps.deepCrm.identity),
       linkedToUoa: Boolean(team.externalOrgId && team.externalTeamId),

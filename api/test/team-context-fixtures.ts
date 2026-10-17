@@ -373,4 +373,3 @@ export const team = (activeTeamId: string, role = 'member'): ExternalAuthTeam =>
   teamIds: [activeTeamId],
   teamRoles: { [activeTeamId]: role },
 })
-

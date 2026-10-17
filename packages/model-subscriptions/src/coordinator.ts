@@ -1,8 +1,6 @@
 import { assertServerSubscriptionProvider } from './retirement.js'
-import { Prisma } from '@prisma/client'
 import type {
   ModelSubscription,
-  ModelSubscriptionHealthReason,
   PrismaClient,
 } from '@prisma/client'
 import { requireSubscriptionAdapter } from './adapters.js'
@@ -15,9 +13,21 @@ import {
   SUBSCRIPTION_ERROR_CODES,
   type SubscriptionAccountIdentity,
   type SubscriptionCredentialBundle,
-  type SubscriptionFailureKind,
   type SubscriptionProviderAdapter,
 } from './types.js'
+import { sweepSubscriptionVaultTombstones } from './subscription-vault-tombstones.js'
+import { nowOf } from './subscription-time.js'
+
+export { listUserSubscriptions } from './subscription-list.js'
+
+export {
+  recordSubscriptionFailure,
+  recordSubscriptionSuccess,
+} from './subscription-health.js'
+export {
+  sweepSubscriptionVaultTombstones,
+  subscriptionTombstoneCount,
+} from './subscription-vault-tombstones.js'
 
 /**
  * The one place a subscription credential is read, rotated, or retired.
@@ -74,8 +84,6 @@ const requireStore = (deps: SubscriptionCoordinatorDeps): SubscriptionSecretStor
   }
   return deps.secretStore
 }
-
-const nowOf = (deps: SubscriptionCoordinatorDeps): Date => deps.now?.() ?? new Date()
 
 /**
  * The vault secret name for a link. Derived from the subscription id, so it is
@@ -293,87 +301,6 @@ export const resolveSubscriptionCredential = async (
   }
 }
 
-const HEALTH_BY_FAILURE: Record<SubscriptionFailureKind, ModelSubscriptionHealthReason | null> = {
-  auth: 'needs_reauthorization',
-  entitlement: 'provider_rejected',
-  policy: null,
-  quota: 'quota_exhausted',
-  rejected: 'provider_rejected',
-  transient: null,
-  unknown: null,
-}
-
-/**
- * Record a provider failure against the credential generation that actually
- * failed.
- *
- * The epoch guard is the point: without it a 401 answered slowly by a token
- * that has since been replaced would mark a freshly relinked subscription as
- * broken. Only `auth` reaches `needs_reauthorization`; a quota window or a
- * content refusal is not a dead grant and must not show a relink button.
- */
-export const recordSubscriptionFailure = async (
-  deps: SubscriptionCoordinatorDeps,
-  input: {
-    subscriptionId: string
-    epoch: number
-    kind: SubscriptionFailureKind
-    detail?: string
-  },
-): Promise<{ transitioned: boolean }> => {
-  const reason = HEALTH_BY_FAILURE[input.kind]
-  if (!reason) return { transitioned: false }
-  const status = reason === 'needs_reauthorization'
-    ? 'needs_reauthorization'
-    : reason === 'provider_rejected'
-      ? 'error'
-      : 'active'
-  const updated = await deps.prisma.modelSubscription.updateMany({
-    data: {
-      healthDetail: input.detail ?? null,
-      healthReason: reason,
-      healthRevision: { increment: 1 },
-      status,
-    },
-    where: {
-      credentialEpoch: input.epoch,
-      id: input.subscriptionId,
-      provider: { not: 'openai_codex' },
-      NOT: { healthReason: reason },
-    },
-  })
-  return { transitioned: updated.count === 1 }
-}
-
-/** Clear health after a run succeeds on this generation. */
-export const recordSubscriptionSuccess = async (
-  deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; epoch: number },
-): Promise<void> => {
-  const now = nowOf(deps)
-  // Always bump lastUsedAt so a person can see whether a healthy subscription
-  // is actually being spent, not just whether it was ever marked broken.
-  await deps.prisma.modelSubscription.updateMany({
-    data: { lastUsedAt: now },
-    where: {
-      credentialEpoch: input.epoch,
-      id: input.subscriptionId,
-      provider: { not: 'openai_codex' },
-    },
-  })
-  // Clear any previous health problem only when there is one to clear, so a
-  // success does not churn healthRevision.
-  await deps.prisma.modelSubscription.updateMany({
-    data: { healthDetail: null, healthReason: 'ok' },
-    where: {
-      credentialEpoch: input.epoch,
-      id: input.subscriptionId,
-      provider: { not: 'openai_codex' },
-      NOT: { healthReason: 'ok' },
-    },
-  })
-}
-
 /**
  * Link a credential, or re-link an existing one.
  *
@@ -513,87 +440,4 @@ export const disconnectSubscription = async (
     }),
   ])
   await sweepSubscriptionVaultTombstones(deps, { limit: 10 })
-}
-
-/**
- * Delete vault secrets whose pointers are gone. Idempotent by construction: an
- * already-absent secret counts as deleted, so a retry after a partial failure
- * converges instead of erroring forever.
- */
-export const sweepSubscriptionVaultTombstones = async (
-  deps: SubscriptionCoordinatorDeps,
-  options: { limit?: number } = {},
-): Promise<{ deleted: number }> => {
-  if (!deps.secretStore) return { deleted: 0 }
-  const pending = await deps.prisma.modelSubscriptionVaultTombstone.findMany({
-    orderBy: { createdAt: 'asc' },
-    take: options.limit ?? 50,
-    where: { deletedAt: null },
-  })
-  let deleted = 0
-  for (const tombstone of pending) {
-    try {
-      await deps.secretStore.remove(tombstone.vaultSecretName)
-      await deps.prisma.modelSubscriptionVaultTombstone.update({
-        data: { deletedAt: nowOf(deps) },
-        where: { id: tombstone.id },
-      })
-      deleted += 1
-    } catch (error) {
-      await deps.prisma.modelSubscriptionVaultTombstone
-        .update({
-          data: {
-            attempts: { increment: 1 },
-            lastError: tombstone.lastError?.startsWith('server_codex_retirement:')
-              ? 'server_codex_retirement: deletion failed; retry reconciliation.'
-              : error instanceof Error ? error.message.slice(0, 500) : 'unknown',
-          },
-          where: { id: tombstone.id },
-        })
-        .catch(() => undefined)
-    }
-  }
-  return { deleted }
-}
-
-/**
- * Every subscription a person may currently select, newest account first.
- * Deactivated members get nothing — the same liveness re-derivation the spend
- * path performs.
- */
-export const listUserSubscriptions = async (
-  deps: SubscriptionCoordinatorDeps,
-  input: { organizationId: string; userId: string; activeOnly?: boolean; uoaIdentity?: UoaSessionIdentity;
-    allowStoredIdentity?: boolean },
-): Promise<ModelSubscription[]> => {
-  const decision = await resolveLiveEntitlementDecision(deps.prisma, {
-    organizationId: input.organizationId, userId: input.userId,
-    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-    ...(input.allowStoredIdentity ? { allowStoredIdentity: true } : {}),
-  }, deps.entitlementDeps)
-  if (decision.status === 'unavailable') {
-    throw new ModelSubscriptionError(
-      SUBSCRIPTION_ERROR_CODES.AUTHORITY_UNAVAILABLE,
-      'UnlikeOtherAI could not confirm this subscription owner. Try again shortly.',
-    )
-  }
-  if (decision.status === 'denied') return []
-  return deps.prisma.modelSubscription.findMany({
-    orderBy: [{ provider: 'asc' }, { createdAt: 'asc' }],
-    where: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      ...(input.activeOnly === false ? {} : { status: 'active' }),
-    },
-  })
-}
-
-/** Raw SQL escape hatch used by the tombstone sweep tests. */
-export const subscriptionTombstoneCount = async (
-  deps: SubscriptionCoordinatorDeps,
-): Promise<number> => {
-  const rows = await deps.prisma.$queryRaw<Array<{ count: bigint }>>(
-    Prisma.sql`SELECT COUNT(*)::bigint AS count FROM model_subscription_vault_tombstones WHERE deleted_at IS NULL`,
-  )
-  return Number(rows[0]?.count ?? 0)
 }

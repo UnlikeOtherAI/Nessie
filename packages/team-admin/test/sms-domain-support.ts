@@ -2,9 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { SmsActor, SmsDomainDeps } from '../src/sms-domain.js'
 
-export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>) => {
+export const withSmsNumber = async (
+  run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
+  options: { bound?: boolean } = {},
+) => {
   const prisma = new PrismaClient()
-  const fixture = await createFixture(prisma)
+  const fixture = await createFixture(prisma, options)
   try { await run(fixture) } finally {
     const operations = await prisma.smsOperation.findMany({ where: { organizationId: fixture.organizationId },
       select: { id: true } })
@@ -27,11 +30,28 @@ export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof cre
     await prisma.$disconnect()
   }
 }
-const createFixture = async (prisma: PrismaClient) => {
-  const organization = await prisma.organization.create({ data: { name: `SMS ${randomUUID()}` } })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'SMS support' } })
-  const teams = await Promise.all(['One', 'Two'].map((name) => prisma.team.create(
-    { data: { projectId: project.id, name } })))
+const createFixture = async (prisma: PrismaClient, options: { bound?: boolean }) => {
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: {
+    name: options.bound ? null : `SMS ${suffix}`,
+    ...(options.bound ? { externalOrgId: `uoa-org-${suffix}` } : {}),
+  } })
+  const teams = options.bound
+    ? await Promise.all(['One', 'Two'].map(async () => {
+      const teamId = randomUUID()
+      const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: null } })
+      return prisma.team.create({ data: {
+        id: teamId,
+        externalOrgId: organization.externalOrgId!,
+        externalTeamId: `uoa-team-${teamId}`,
+        name: null,
+        projectId: anchor.id,
+      } })
+    }))
+    : await (async () => {
+      const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'SMS support' } })
+      return Promise.all(['One', 'Two'].map((name) => prisma.team.create({ data: { projectId: project.id, name } })))
+    })()
   const business = await prisma.smsBusiness.create({ data: { organizationId: organization.id, details: {} } })
   const application = await prisma.smsApplication.create({ data: { businessId: business.id, country: 'GB',
     requirements: {}, fields: {}, issues: [], status: 'approved' } })
@@ -53,5 +73,6 @@ const createFixture = async (prisma: PrismaClient) => {
     attachNumberBilling: async () => {}, endNumberBilling: async () => {},
     publicStatusUrl: 'https://api.example.test/sms/status',
       publicRegulatoryUrl: 'https://api.example.test/sms/regulatory' }
-  return { prisma, organizationId: organization.id, businessId: business.id, number, teams, actor, deps }
+  return { prisma, organizationId: organization.id, externalOrgId: organization.externalOrgId,
+    businessId: business.id, number, teams, actor, deps }
 }

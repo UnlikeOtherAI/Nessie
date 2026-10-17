@@ -149,7 +149,7 @@ export const DeepCrmAgentToolsResponseSchema = z.object({
   viewerCanEdit: z.boolean(),
   teams: z.array(z.object({
     teamId: z.string().uuid(),
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     instanceId: z.string().uuid(),
     lastSyncedAt: z.string().datetime().nullable(),
     counts: z.object({
@@ -193,7 +193,7 @@ export type DeepCrmAgentToolsResponse = z.infer<typeof DeepCrmAgentToolsResponse
 export const DeepCrmToolGroupsResponseSchema = z.object({
   team: z.object({
     teamId: z.string().uuid(),
-    teamName: z.string(),
+    teamName: z.string().nullable(),
     lastSyncedAt: z.string().datetime().nullable(),
     counts: z.object({
       tools: z.number().int().nonnegative(),

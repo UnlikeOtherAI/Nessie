@@ -6,17 +6,16 @@ import {
   type UserAlertTeamProductScope,
 } from '@nessie/db'
 import {
-  AgentStoreAlertReasonSchema,
   buildPage,
   decodeKeysetCursor,
   resolvePageLimit,
   type PaginationDirection,
   type PaginationMeta,
   type UoaSessionIdentity,
-  ClientsAttentionSummarySchema,
-  SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
-import { z } from 'zod'
+import type { readUoaTeamName } from '@nessie/team-admin'
+import { alertInclude, projectAlertRecords } from './alert-record-projection.js'
+import type { UserAlertRecord } from '../contracts/alerts.js'
 
 type AlertVisibilityInput = {
   organizationId: string
@@ -26,205 +25,9 @@ type AlertVisibilityInput = {
   currentAuthority?: UserAlertCurrentAuthority
   teamProductScopes?: readonly UserAlertTeamProductScope[]
 }
-
-import {
-  BillingAttentionKindSchema,
-  TeamInvitationAlertMetadataSchema,
-  type UserAlertRecord,
-} from '../contracts/alerts.js'
-import { withBudgetScopeNames } from './budget-scope-names.js'
-
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
 // store. Every query is pinned to BOTH the caller's organization and the
 // caller's user id — alerts are private to their recipient.
-
-const alertInclude = {
-  message: { select: { id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } } } },
-  channel: { select: { label: true } },
-  actorUser: { select: { displayName: true, uoaSub: true } },
-  actorAgent: { select: { name: true } },
-  automaticMembershipRule: { select: { team: { select: { name: true } } } },
-  trigger: { select: { name: true } },
-  budgetAlert: {
-    select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
-  },
-  commsEndpoint: { select: { provider: true, label: true } },
-  // The customer's name is the conversation's first linked stream's — the
-  // rule its Inbox summary uses. One query per page, like every relation here.
-  commsConversation: {
-    select: {
-      streams: {
-        orderBy: { streamId: 'asc' },
-        take: 1,
-        select: { stream: { select: { customerDisplayName: true } } },
-      },
-    },
-  },
-  productTeamEnablement: { select: { team: { select: { name: true } } } },
-  agentListingVersion: { select: { id: true, number: true, listing: { select: { name: true, slug: true } } } },
-} satisfies Prisma.UserAlertInclude
-
-type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
-
-const invitationReferences = TeamInvitationAlertMetadataSchema.omit({
-  teamName: true, orgName: true, invitedBy: true,
-}).strip()
-
-const alertMetadata = (
-  alert: AlertWithRelations,
-): UserAlertRecord['metadata'] => {
-  if (alert.kind !== 'team_invitation') return null
-  const parsed = TeamInvitationAlertMetadataSchema.safeParse(alert.metadata)
-  if (parsed.success) return parsed.data
-  const references = invitationReferences.safeParse(alert.metadata)
-  return references.success
-    ? { ...references.data, teamName: null, orgName: null, invitedBy: null }
-    : null
-}
-
-const billingAttentionKind = (alert: AlertWithRelations): UserAlertRecord['billingAttention'] => {
-  if (alert.kind !== 'billing_attention' || !alert.metadata || typeof alert.metadata !== 'object') return null
-  const parsed = BillingAttentionKindSchema.safeParse((alert.metadata as { kind?: unknown }).kind)
-  return parsed.success ? parsed.data : null
-}
-
-type BudgetScopeNames = Map<string, string | null>
-
-const budgetScopeKey = (scope: { scopeType: string; scopeId: string }): string =>
-  `${scope.scopeType}:${scope.scopeId}`
-
-// What a budget_alert row says, read from the marker it points at. The marker's
-// kind is a plain column; anything but the two kinds the writer uses reads as
-// no summary rather than a guess.
-const budgetAlertSummary = (
-  alert: AlertWithRelations,
-  names: BudgetScopeNames,
-): UserAlertRecord['budgetAlert'] => {
-  const marker = alert.budgetAlert
-  if (alert.kind !== 'budget_alert' || !marker) return null
-  if (marker.kind !== 'threshold' && marker.kind !== 'blocked') return null
-  return {
-    kind: marker.kind,
-    percentUsed: marker.percentUsed,
-    period: marker.period,
-    scopeName: names.get(budgetScopeKey(marker)) ?? null,
-    scopeType: marker.scopeType,
-  }
-}
-
-const ClientsAttentionMetadataSchema = z.object({
-  reason: ClientsAttentionSummarySchema.shape.reason,
-})
-
-// What a clients_attention row says, read when the bell is, so a renamed
-// channel or customer reads by its current name. The reason is the row's own;
-// metadata that does not name one reads as no summary rather than a guess,
-// and the bell shows its generic line.
-const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['clientsAttention'] => {
-  const parsed = ClientsAttentionMetadataSchema.safeParse(alert.metadata)
-  const endpoint = alert.commsEndpoint
-  if (!parsed.success || !endpoint) return null
-  const { reason } = parsed.data
-  if (reason === 'channel_needs_reconnecting') {
-    return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
-  }
-  return {
-    reason,
-    provider: endpoint.provider,
-    channelLabel: endpoint.label,
-    customerLabel: alert.commsConversation?.streams[0]?.stream.customerDisplayName ?? null,
-    agentName: alert.actorAgent?.name ?? null,
-  }
-}
-
-const AgentStoreAlertMetadataSchema = z.object({ reason: AgentStoreAlertReasonSchema })
-
-// What an agent_store row says: why it was written, read from its own
-// metadata, and which listing by its current name and address, read from the
-// version it points at. A reviewer is never named.
-const agentStoreSummary = (alert: AlertWithRelations): UserAlertRecord['agentStore'] => {
-  const parsed = AgentStoreAlertMetadataSchema.safeParse(alert.metadata)
-  const version = alert.agentListingVersion
-  if (!parsed.success || !version) return null
-  return {
-    listingName: version.listing.name,
-    reason: parsed.data.reason,
-    slug: version.listing.slug,
-    versionId: version.id,
-    versionNumber: version.number,
-  }
-}
-
-/** The names of the budgets a page of alerts reports, read once per page. */
-const budgetScopeNamesFor = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  alerts: readonly AlertWithRelations[],
-  uoaIdentity?: UoaSessionIdentity,
-): Promise<BudgetScopeNames> => {
-  const scopes = alerts.flatMap((alert) => (alert.budgetAlert ? [alert.budgetAlert] : []))
-  if (scopes.length === 0) return new Map()
-  const named = await withBudgetScopeNames(prisma, organizationId, scopes, { uoaIdentity })
-  return new Map(named.map((scope) => [budgetScopeKey(scope), scope.scopeName]))
-}
-
-const mapAlertRecord = (
-  alert: AlertWithRelations,
-  budgetScopeNames: BudgetScopeNames,
-  personNames?: ReadonlyMap<string, string>,
-): UserAlertRecord => ({
-  id: alert.id,
-  kind: alert.kind,
-  messageId: alert.messageId,
-  rootMessageId: alert.message ? alert.message.rootMessageId ?? alert.message.id : null,
-  threadId: alert.threadId,
-  channelId: alert.channelId,
-  channelLabel: alert.channel?.label ?? null,
-  projectId: alert.projectId ?? null,
-  taskId: alert.taskId ?? null,
-  taskSetId: alert.taskSetId ?? null,
-  knowledgePageId: alert.knowledgePageId ?? null,
-  triggerId: alert.triggerId ?? null,
-  // Named only where the line names it; the other trigger kind stays generic.
-  ...(alert.kind === 'trigger_machine_access' ? { triggerName: alert.trigger?.name ?? null } : {}),
-  automaticMembershipRuleId: alert.automaticMembershipRuleId ?? null,
-  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.name ?? null,
-  boardSourceId: alert.boardSourceId ?? null,
-  workflowRunId: alert.workflowRunId ?? null,
-  callId: alert.callId ?? null,
-  localInferenceHostId: alert.localInferenceHostId ?? null,
-  localInferenceBindingId: alert.localInferenceBindingId ?? null,
-  ...(alert.kind === 'budget_alert' ? { budgetAlert: budgetAlertSummary(alert, budgetScopeNames) } : {}),
-  ...(alert.kind === 'clients_attention'
-    ? {
-        commsEndpointId: alert.commsEndpointId,
-        commsConversationId: alert.commsConversationId,
-        clientsAttention: clientsAttentionSummary(alert),
-      }
-    : {}),
-  // The team a DeepCRM alert is about, by the name it has now.
-  ...(alert.kind === 'deep_crm_tools_changed' || alert.kind === 'deep_crm_sync_health'
-    ? { deepCrmTeamName: alert.productTeamEnablement?.team.name ?? null }
-    : {}),
-  ...(alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request'
-    ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
-    : {}),
-  ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
-  // Which application, country and decision, as written when the decision was recorded.
-  ...(alert.kind === 'sms_application_decision'
-    ? { smsApplicationDecision: SmsApplicationDecisionSummarySchema.safeParse(alert.metadata).data ?? null }
-    : {}),
-  metadata: alertMetadata(alert),
-  actorUserId: alert.actorUserId,
-  actorAgentId: alert.actorAgentId ?? alert.message?.agentId ?? null,
-  actorDisplayName: (personNames
-    ? personNames.get(alert.actorUserId ?? '')
-    : alert.actorUser?.uoaSub ? null : alert.actorUser?.displayName)
-    ?? alert.actorAgent?.name ?? alert.message?.agent?.name ?? null,
-  readAt: alert.readAt ? alert.readAt.toISOString() : null,
-  createdAt: alert.createdAt.toISOString(),
-  isAnnouncement: alert.isAnnouncement,
-})
 
 const unreadCount = (
   prisma: PrismaClient,
@@ -259,6 +62,8 @@ export const listUserAlerts = async (
     currentAuthority?: UserAlertCurrentAuthority
     teamProductScopes?: readonly UserAlertTeamProductScope[]
     uoaIdentity?: UoaSessionIdentity
+    readTeamName?: typeof readUoaTeamName
+    uoaConfigured?: boolean
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
@@ -308,10 +113,17 @@ export const listUserAlerts = async (
     total,
   })
 
-  const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data, input.uoaIdentity)
-  const names = await input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
   return {
-    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),
+    data: await projectAlertRecords(prisma, page.data, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+      currentAuthority: input.currentAuthority,
+      uoaIdentity: input.uoaIdentity,
+      personNames: input.personNames,
+      readTeamName: input.readTeamName,
+      uoaConfigured: input.uoaConfigured,
+    }),
     meta: page.meta,
   }
 }
