@@ -16,7 +16,7 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
-// call-to-action ("Sign in with SSO") rather than the product name.
+// call-to-action ("Login / Register") rather than the product name.
 const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
   uoa: 'profileProvider.unlikeOtherAuthenticator',
   oidc: 'profileProvider.openIdConnect',
