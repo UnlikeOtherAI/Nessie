@@ -296,7 +296,7 @@ const settle = (prisma: PrismaClient, id: string, state: 'pending' | 'sent' | 's
 
 const retryAt = (delivery: Delivery, now = new Date()): Date => delivery.channel === 'notification'
   ? subscriberAlertWindowOpen(now, delivery.preference.timezone, 'notification')
-    ? new Date(now.getTime() + 60_000)
+    ? new Date(now.getTime() + 15_000)
     : nextSubscriberAlertSlot(now, delivery.preference.timezone, 'notification', delivery.id)
   : nextSubscriberAlertSlot(now, delivery.preference.timezone, 'email',
     delivery.id, delivery.cadence as Cadence)
@@ -338,17 +338,17 @@ export const dispatchSubscriberAlerts = async (
     }
     let standing: Awaited<ReturnType<typeof memberStanding>>
     try { standing = await memberStanding(prisma, preference) } catch {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
     if (standing === 'gone') { await settle(prisma, delivery.id, 'skipped'); continue }
     if (standing === 'unknown') {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
     let source: Awaited<ReturnType<typeof latestSource>>
     try { source = await latestSource(prisma, delivery) } catch {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
     }
     if (!source) { await settle(prisma, delivery.id, 'skipped'); continue }
