@@ -1,11 +1,11 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`282b9f7a18dd6bbf7ed1be3a50bb32ffde78ca64`, which includes current main, the reviewed
-provider/private-resource handoff and the new WebsiteChat surface. The
-WebsiteChat identity-reader and pairing-adapter changes are under focused
-verification on the browser branch; earlier checks do not establish those
-new contracts. Exact verification revisions remain attached to each proof.
+`5e056b7ed91377f96b38a626e75e580a6b194329`, including current main, the reviewed
+provider/private-resource changes, the pairing receipt package contract and
+WebsiteChat's first identity-consumer checkpoint. Subsequent WebsiteChat lifecycle,
+Support and browser fixes are verified at their own browser-branch revisions.
+Exact revisions remain attached to each proof; source integration alone is not acceptance.
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted
@@ -405,7 +405,14 @@ lock before revision CAS. Anonymous config uses only the configured team's
 hierarchy read, with active-key/origin rechecks after I/O. Public human replies
 keep null names without opening a private roster or hiding historical messages.
 The shared public hierarchy parser's nullable-label contract remains an
-Authority handoff; current HTTP/schema/admin/widget verification is pending.
+Authority handoff. The API publication adapter must also forward the injected
+UOA transport to its canonical audience preparation. Schema/admin/widget units
+pass 671/671, 2738/2738 and 35/35 respectively at f455, with zero skips or
+cancellations; current HTTP and rendered-flow proof is tracked separately in the
+architecture register. Support recovery retains its product agent and provisions
+missing canonical instructions before enabling replies. Public responder status
+checks current exact-team standing for the recorded grantor, rather than copied
+organization membership.
 Current history is 628 migrations after WebsiteChat's three additions; SQL97
 and the production cutover stop-proof policy are unchanged.
 

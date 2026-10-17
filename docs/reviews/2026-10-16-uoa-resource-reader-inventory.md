@@ -9,7 +9,7 @@ path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
 Status reconciled on 2026-10-17 against root integration
-`282b9f7a18dd6bbf7ed1be3a50bb32ffde78ca64`. Current main adds WebsiteChat consumers,
+`5e056b7ed91377f96b38a626e75e580a6b194329`. Current main adds WebsiteChat consumers,
 classified below alongside the reviewed provider/private-resource changes.
 Acceptance uses exact test revisions rather than the integration timestamp. The bound-executor proof passed
 185/185 with 0 skips at
@@ -102,8 +102,8 @@ model-subscriptions. PostgreSQL suites require an exported dedicated
 | Comms contact history and notices | Merge attribution keeps the stable actor ID. A nullable current label uses the existing neutral short-ID presentation in both history and the translated notice. | A missing current profile never deletes a merge record or its Unmerge control. |
 | Comms overview queue | Assignment is determined by the assignee record, not by availability of its current label. The existing avatar and label use a neutral short ID for an assigned person without a label. | Only a null assignee means Unassigned. The phone keeps the accessible label with the existing compact layout. |
 | Browser-cloud private homes | Personal browser state belongs to a canonical one-person home in its owning team. A supplied selected team must match that team even when the person belongs to both. | Ordinary package DB tests use stable principals plus genuine unbound local memberships. That local fixture proof does not replace bound request/provider or worker-call-site acceptance. |
-| WebsiteChat admin widget | The admitted actor and exact selected team prepare current team/CRM labels outside locks. Stable CRM IDs survive a missing label. PATCH consumes canonical prepared authority after the endpoint lock, rechecks epoch/admin/manager standing, and retains revision CAS. | New bound-from-birth HTTP fixtures and ordinary/admin browser gates are under current-source verification; no bound profile or membership copy is introduced. |
-| WebsiteChat public config and replies | An active configured widget grants only its exact team's hierarchy label through `readUoaOrganizationTeam`; origin/key/activity are rechecked after provider I/O. Anonymous conversations never open a private roster. Bound human replies retain their message and author references with null public names; agent names and visitor input stay separate. | The shared hierarchy reader's null-label parsing remains an Authority handoff. Nullable DTOs and existing neutral UI labels require current desktop/390px and schema evidence; earlier provider proofs do not cover this surface. |
+| WebsiteChat admin widget and lifecycle | The admitted actor and exact selected team prepare current team/CRM labels outside locks. Stable CRM IDs survive a missing label. PATCH consumes canonical authority after the endpoint lock, rechecks epoch/admin/manager standing and retains revision CAS. Create/rekey/remove carry the same authority. Support passes a prepared owner roster to the existing writer and retries incomplete canonical documents before enabling replies. | Bound-from-birth HTTP fixtures include real lock-wait revocation, strict refusal/outage/500 mapping and no identity copies. Final gate scope and remaining shared handoffs are recorded in the WebsiteChat acceptance section. |
+| WebsiteChat public config and replies | An active configured widget grants only its exact team's hierarchy label through `readUoaOrganizationTeam`; origin/key/activity are rechecked after provider I/O. Anonymous conversations never open a private roster. Bound human replies retain their message and author references with null public names; agent names and visitor input stay separate. Automatic responder status uses its recorded grantor's current exact-team standing and product manager grant, without opening a private roster. | The shared hierarchy reader's null-label parsing remains an Authority handoff. Nullable DTOs and existing neutral UI labels require current desktop/390px and schema evidence; earlier provider proofs do not cover this surface. |
 
 The admin nullable-label journey is a local headless gate, outside ordinary
 unit tests and CI. It renders the real project-member, contact-history/notice
@@ -263,7 +263,7 @@ The initial `494` typecheck failure was the nullable Knowledge label, fixed in
 preserved alongside their successful replacements. No production overlay
 change, forced click or weaker assertion was needed.
 
-## Current acceptance evidence
+## Earlier accepted checkpoints and their scope
 
 | Gate | Result | Still open |
 | --- | --- | --- |
@@ -515,8 +515,9 @@ current combined API/CI and release remain held.
 The pairing read now requires the exact selected current team and keeps missing
 labels nullable. Local and external stored team references resolve through the
 same current authority without rewriting their identity. Its real bound HTTP
-fixture has zero copied memberships or profiles. Package-level claim admission
-still passes a plain authority before waiting on locks; canonical receipt
-consumption and a held-lock epoch-revocation test remain an A01 writer handoff
-for `packages/executor-manage/src/executor-code-pairing.ts`. Current API read
-proof is not proof of that write race.
+fixture has zero copied memberships or profiles. Root 5e contains the package's
+required canonical receipt and exact selected/requested-team contract. API mutation
+authority carries the admitted actor and prepares its opaque receipt immediately
+before returning; options and machine-name reads retain their narrower read type.
+Package consumption after both locks and its writer-race acceptance remain the
+Authority owner's proof. The API read proof alone does not close that criterion.

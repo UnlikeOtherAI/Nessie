@@ -373,11 +373,11 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 ## Current implementation and acceptance status
 
 Status reconciled on 2026-10-17 against root integration
-`282b9f7a18dd6bbf7ed1be3a50bb32ffde78ca64`, which includes current main, the reviewed
-provider/private-resource handoff and the new WebsiteChat surface. The
-WebsiteChat identity-reader and pairing-adapter changes are under focused
-verification on the browser branch; earlier checks do not establish those
-new contracts. Exact verification revisions remain attached to each proof.
+`5e056b7ed91377f96b38a626e75e580a6b194329`, including current main, the reviewed
+provider/private-resource changes, the pairing receipt package contract and
+WebsiteChat's first identity-consumer checkpoint. Subsequent WebsiteChat lifecycle,
+Support and browser fixes are verified at their own browser-branch revisions.
+Exact revisions remain attached to each proof; source integration alone is not acceptance.
 The original assessment above is
 the dated baseline. The user authorized the integrated A01–A11 run; the table
 below keeps each benefit and acceptance boundary visible. A source change or
@@ -417,7 +417,8 @@ Remember 10/10, and API build/platform-skills 39/39 with normal Turbo 37/37,
 all with zero skips/cancellations. It predates WebsiteChat identity consumers.
 Its goal gate remained red at 127/128: forced seed cleanup passed, while the
 original helper used a module-captured obsolete model-provider endpoint.
-Transport owns the per-instance model configuration correction. Raw evidence:
+Root 5e includes Transport's per-instance model configuration correction;
+its source does not turn that historical goal gate green. Raw evidence:
 `root-combined-54f.log`, SHA256
 `82EB4496DB237401BC89581F53ED2D0E6AA7ABF9929B3CBD8080A7924BA0CE0E`.
 The full API 5b diagnostic is `api-domains-5b78-full-api.log` (654,932 bytes),
@@ -723,11 +724,11 @@ admin-layer and test-discovery checks passed. The full owned diff against main
 raw static/cap logs share the `browser-closure-86809-` prefix. The unchanged
 full task-dialog proof remains attached to `9254ed3b491d05b0c6d924b05c92584b16c750be`.
 
-**Open package handoff:** the API pairing adapter now prepares the canonical
+**Pairing write acceptance:** the API pairing adapter now prepares the canonical
 executor read immediately before returning mutation authority, with the
 admitted local selected team kept separate from the requested machine team.
 Generic option and machine-name reads retain only their read contract.
-Authority owns package-side consumption after both pairing/key locks, missing
-receipt refusal and exact selected/requested-team binding. Its intermediate
-package checkpoints are not final acceptance. The API HTTP read/denial tests
-do not close that A01 writer criterion. A01 and release remain held.
+Root 5e includes the package-side required receipt and selected/requested-team
+contract. Authority owns its final held-lock, missing-receipt and exact-binding
+proofs. API HTTP read/denial tests do not close that writer criterion. A01 and
+release remain held.
