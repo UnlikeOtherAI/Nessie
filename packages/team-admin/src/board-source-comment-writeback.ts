@@ -1,9 +1,14 @@
 import {
+  SourceRejectedError,
   type BoardSourceAdapter,
   type NormalisedComment,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import type { WriteBackDeps } from './board-source-writeback.js'
+import {
+  type BoardSourceWriteBackError,
+  providerName,
+  type WriteBackDeps,
+} from './board-source-writeback.js'
 import { isBoardSourceCredentialError, loadBoardSourceConnectionContext } from './board-source-credential.js'
 
 /** A comment write-back can also find the adapter cannot edit comments at all. */

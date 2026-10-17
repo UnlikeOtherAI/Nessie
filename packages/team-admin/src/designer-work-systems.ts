@@ -9,7 +9,8 @@ import { BoardSourceProviderSchema, type UoaSessionIdentity } from '@nessie/sche
 import { boardTaskPoolWhere } from './board-placement.js'
 import { listBoardSources } from './board-source-structure.js'
 import { readExistingBoards } from './board-structure.js'
-import { listProjectsForUser, type ProjectViewer } from './project-structure.js'
+import { listProjectsForUser } from './project-access.js'
+import type { ProjectViewer } from './project-structure.js'
 
 const PROJECT_LIMIT = 10
 const BOARD_LIMIT = 6

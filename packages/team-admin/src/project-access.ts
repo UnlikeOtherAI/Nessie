@@ -3,6 +3,7 @@ import { projectInTeamWhere } from '@nessie/db'
 import type { ProjectRecord } from '@nessie/schemas'
 
 import type { ProjectViewer } from './project-structure.js'
+import { mapProjectRecord, projectCountsInclude } from './project-structure.js'
 
 const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInput => ({
   organizationId: viewer.organizationId,

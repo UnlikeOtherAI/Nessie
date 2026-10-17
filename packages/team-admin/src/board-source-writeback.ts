@@ -246,7 +246,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   github: 'GitHub',
 }
 
-const providerName = (provider: string): string => PROVIDER_NAMES[provider] ?? provider
+export const providerName = (provider: string): string => PROVIDER_NAMES[provider] ?? provider
 
 /**
  * The external user id a Nessie assignee writes back as. `null` clears the

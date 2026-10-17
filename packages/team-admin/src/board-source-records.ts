@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import { boardSourcePollingIntervalMs } from '@nessie/board-sources'
 import type { BoardSourceProvider, BoardSourceRecord } from '@nessie/schemas'
 import { parseProjectId, parseLinearBoardConfig, parseUserId } from '@nessie/schemas'
+import { parseStateMapping } from './board-source-apply.js'
 
 export const sourceInclude = {
   connection: {
