@@ -2,6 +2,7 @@ import { recoverClientsQuestionAnswer } from '../../worker/src/control/clients-q
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { decodeClientsReplyToken, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
 import type { UoaRosterDeps } from '@nessie/team-admin'
@@ -63,6 +64,20 @@ const fixtureEntitlementDeps: ResolveLiveEntitlementsDeps = {
 }
 const resolveFixtureEntitlements: NonNullable<MailFixtureOptions['resolveEntitlements']> = (prisma, input) =>
   resolveLiveEntitlementDecision(prisma, input, fixtureEntitlementDeps)
+
+type HeldEndpointLock = { pid: number; classid: string; objid: string; objsubid: number }
+
+const endpointLockWaiterExists = async (prisma: PrismaClient, held: HeldEndpointLock): Promise<boolean> => {
+  const rows = await prisma.$queryRaw<{ waiting: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM pg_locks
+      WHERE locktype = 'advisory' AND granted = false
+        AND classid = ${held.classid}::oid AND objid = ${held.objid}::oid
+        AND objsubid = ${held.objsubid}
+        AND ${held.pid} = ANY(pg_blocking_pids(pid))
+    ) AS waiting`
+  return rows[0]?.waiting === true
+}
 
 for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed', 'unavailable'] as const) {
   databaseTest(`bound customer answer revalidates the unattended issuer: ${failure}`, async () => {
@@ -152,8 +167,17 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
     let acquiredLock!: () => void
     const release = new Promise<void>(resolve => { releaseLock = resolve })
     const acquired = new Promise<void>(resolve => { acquiredLock = resolve })
+    let heldEndpointLock: HeldEndpointLock | undefined
     const holder = f.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.endpointId}))`
+      const locks = await tx.$queryRaw<HeldEndpointLock[]>`
+        SELECT pid, classid::text AS classid, objid::text AS objid, objsubid
+        FROM pg_locks
+        WHERE pid = pg_backend_pid() AND locktype = 'advisory' AND granted = true
+          AND classid = ((hashtext(${f.endpointId})::bigint >> 32) & 4294967295)::oid
+          AND objid = (hashtext(${f.endpointId})::bigint & 4294967295)::oid AND objsubid = 1`
+      heldEndpointLock = locks[0]
+      assert.ok(heldEndpointLock, 'the holder owns the endpoint advisory lock')
       acquiredLock()
       await release
     }, { timeout: 10_000 })
@@ -167,13 +191,7 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
         return response
       })
       for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
-        const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
-          SELECT EXISTS (
-            SELECT 1 FROM pg_locks
-            WHERE locktype = 'advisory' AND granted = false
-              AND classid = 0 AND objid = hashtext(${f.endpointId})::oid AND objsubid = 1
-          ) AS waiting`
-        blocked = rows[0]?.waiting === true
+        blocked = await endpointLockWaiterExists(f.prisma, heldEndpointLock!)
         if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
       }
       assert.equal(blocked, true,
@@ -197,8 +215,17 @@ databaseTest('bound customer answer refuses an answerer epoch change while waiti
     let acquiredLock!: () => void
     const release = new Promise<void>(resolve => { releaseLock = resolve })
     const acquired = new Promise<void>(resolve => { acquiredLock = resolve })
+    let heldEndpointLock: HeldEndpointLock | undefined
     const holder = f.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.endpointId}))`
+      const locks = await tx.$queryRaw<HeldEndpointLock[]>`
+        SELECT pid, classid::text AS classid, objid::text AS objid, objsubid
+        FROM pg_locks
+        WHERE pid = pg_backend_pid() AND locktype = 'advisory' AND granted = true
+          AND classid = ((hashtext(${f.endpointId})::bigint >> 32) & 4294967295)::oid
+          AND objid = (hashtext(${f.endpointId})::bigint & 4294967295)::oid AND objsubid = 1`
+      heldEndpointLock = locks[0]
+      assert.ok(heldEndpointLock, 'the holder owns the endpoint advisory lock')
       await tx.productAccountLink.update({ where: { organizationId_userId_productSlug: {
         organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie',
       } }, data: { uoaTokenVersion: { increment: 1 } } })
@@ -211,13 +238,7 @@ databaseTest('bound customer answer refuses an answerer epoch change while waiti
       await acquired
       sharing = f.share(cardId)
       for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
-        const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
-          SELECT EXISTS (
-            SELECT 1 FROM pg_locks
-            WHERE locktype = 'advisory' AND granted = false
-              AND classid = 0 AND objid = hashtext(${f.endpointId})::oid AND objsubid = 1
-          ) AS waiting`
-        blocked = rows[0]?.waiting === true
+        blocked = await endpointLockWaiterExists(f.prisma, heldEndpointLock!)
         if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
       }
       assert.equal(blocked, true, 'the answer request reached the held endpoint lock')
