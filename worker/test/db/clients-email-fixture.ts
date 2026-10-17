@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import type { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { ConnectedMailMessage, CommsEndpointSyncJobPayload } from '@nessie/schemas'
 import { syncCommsMailboxEndpoint } from '@nessie/team-admin'
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
@@ -24,6 +25,7 @@ export type MailFixture = ClientsFixture & {
 }
 export type MailFixtureOptions = WorkerMetaFixtureOptions & {
   resolveEntitlements?: typeof resolveLiveEntitlementDecision
+  resolveEntitlementDeps?: ResolveLiveEntitlementsDeps
 }
 export const withEmail = (
   run: (fixture: MailFixture) => Promise<void>, options: MailFixtureOptions = {},
@@ -76,6 +78,7 @@ export const withEmail = (
       await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: META_WORKER_ENCRYPTION,
         realtimeTransport: { publishWs: async () => undefined },
         ...(options.resolveEntitlements ? { resolveEntitlements: options.resolveEntitlements } : {}),
+        ...(options.resolveEntitlementDeps ? { resolveEntitlementDeps: options.resolveEntitlementDeps } : {}),
         syncMailbox: async (database, input, deps) => {
           result = await syncCommsMailboxEndpoint(database, input, { ...deps, ...provider })
           return result

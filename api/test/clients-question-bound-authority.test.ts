@@ -15,8 +15,7 @@ const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = { authBaseUrl: 'https://uoa.example.test', clientSecret: 'synthetic-question-test',
   configUrl: 'https://nessie.example.test/config', sourceDomain: 'nessie.example.test', kid: 'fixture',
   privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() }
-const resolveFixtureEntitlements: NonNullable<MailFixtureOptions['resolveEntitlements']> = (prisma, input) =>
-  resolveLiveEntitlementDecision(prisma, input, {
+const fixtureEntitlementDeps: ResolveLiveEntitlementsDeps = {
   settings,
   resolveHost: async () => ['8.8.8.8'] as never,
   fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
@@ -26,7 +25,9 @@ const resolveFixtureEntitlements: NonNullable<MailFixtureOptions['resolveEntitle
     return new Response(JSON.stringify({ org: { org_id: claims.active.orgId,
       org_role: 'owner', teams: [claims.active.teamId] } }), { status: 200 })
   }) as never,
-  })
+}
+const resolveFixtureEntitlements: NonNullable<MailFixtureOptions['resolveEntitlements']> = (prisma, input) =>
+  resolveLiveEntitlementDecision(prisma, input, fixtureEntitlementDeps)
 
 for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed', 'unavailable'] as const) {
   databaseTest(`bound customer answer revalidates the unattended issuer: ${failure}`, async () => {
@@ -100,6 +101,7 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
         'recovery needs a new fresh bound proof; a stale epoch proof never acts, but fresh reauthorization may recover')
       assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id,
         kind: 'outbound' } }), 0, 'revoked/unavailable authority never queues SMTP')
-    }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements })
+    }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+      resolveEntitlementDeps: fixtureEntitlementDeps })
   })
 }

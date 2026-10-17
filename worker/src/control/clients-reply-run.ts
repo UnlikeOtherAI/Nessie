@@ -7,6 +7,7 @@ import {
   withActionContext,
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   bindCommsRoomAgent,
   commsAgentRoleAuthorized,
@@ -95,7 +96,11 @@ const hasPendingKickoff = async (
 export const queueClientsReplyRun = async (
   tx: Prisma.TransactionClient,
   arrival: CommsAgentArrival,
-  options: { now?: Date; questionAnswerId?: string } = {},
+  options: {
+    now?: Date
+    questionAnswerId?: string
+    authorizeAgent?: (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable'>
+  } = {},
 ): Promise<ClientsReplyRunOutcome> => {
   const now = options.now ?? new Date()
   const questionAnswer = options.questionAnswerId ? await tx.commsQuestion.findFirst({ where: {
@@ -161,9 +166,15 @@ export const queueClientsReplyRun = async (
   const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,
     endpointId: endpoint.id, agentId: responder.agentId, now }
   const authorizeGrant = endpoint.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
-  const authorized = await authorizeGrant(tx, {
-    endpointId: endpoint.id, grantedByUserId: responder.grantorUserId, organizationId: endpoint.organizationId,
-  })
+  const authority = endpoint.provider === 'email' && options.authorizeAgent
+    ? await options.authorizeAgent(tx)
+    : await authorizeGrant(tx, {
+      endpointId: endpoint.id, grantedByUserId: responder.grantorUserId, organizationId: endpoint.organizationId,
+    }) ? 'allowed' : 'denied'
+  if (authority === 'unavailable') {
+    throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
+  }
+  const authorized = authority === 'allowed'
   if (!authorized) {
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'authority' })
     return skipped('authority_lost')
