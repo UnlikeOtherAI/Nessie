@@ -11,6 +11,7 @@ import {
   assertAgentFieldAuthority,
   assertAgentModelSelection,
   ledgerAgentModelCatalogRequestHeaders,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import {
   sendAgentOwnerAuthorityError,
@@ -26,6 +27,7 @@ import type { createKnowledgeAccess } from './knowledge-base-access.js'
 
 export const registerAgentConfigurationRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, realtimeHub, requireActorContext, isAgentAccessibleToActor } = deps
 
@@ -214,6 +216,7 @@ export const registerAgentConfigurationRoutes = (
           organizationId: actorContext.tenant.organizationId,
         },
         deps.config,
+        ownerRosterDeps,
       )
     } catch (error) {
       if (sendAgentOwnerAuthorityError(reply, error)) return reply

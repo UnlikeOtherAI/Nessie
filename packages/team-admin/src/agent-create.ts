@@ -214,6 +214,7 @@ export const validateAgentCreateInput = async (
     actor?: AgentOwnerActor
     preparedRoster?: PreparedLiveTeamPeopleRead | null
     transactionAdmission?: AgentOwnerTransactionAdmission | null
+    ownerRosterDeps?: UoaRosterDeps
   },
 ): Promise<void> => {
   if (!input.organizationId) {
@@ -238,7 +239,7 @@ export const validateAgentCreateInput = async (
       ...(authority.actor?.userId ? { userId: authority.actor.userId } : {}),
       ...(authority.actor?.uoaIdentity ? { uoaIdentity: authority.actor.uoaIdentity } : {}),
       ...(authority.actor?.authorizationMode === 'stored-background' ? { allowStoredIdentity: true } : {}),
-    })
+    }, authority.ownerRosterDeps)
     if (profiles.get(input.ownerUserId)?.ownerState !== 'active') {
       throw new AgentManagementError(
         AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
