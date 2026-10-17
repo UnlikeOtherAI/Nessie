@@ -101,7 +101,8 @@ opens scaling from the corner (0.96 → 1) and fading over 160 ms;
   replies within a few minutes" when people do; "Leave a message and we'll
   get back to you" when `availability` is `leave_message`.
 - **Body** scrolls. It begins with the `welcome` text as the responder's
-  first message. The visitor's messages sit right, on `accent`, white
+  first message. Consecutive message runs have a 12 px vertical gap. The
+  visitor's messages sit right, on `accent`, white
   text; the team's sit left on `#f1f3f7` (dark: `#232646`) with a 12 px
   name above the first of a run and a 24 px picture beside it. Times are
   11 px under a run, in the visitor's locale. A typing indicator is three
