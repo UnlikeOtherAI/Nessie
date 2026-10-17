@@ -334,7 +334,8 @@ export const wakeClientsConversation = async (
       where: { id: locked.endpointId }, select: { provider: true },
     })
     const currentEmail = currentEndpoint?.provider === 'email'
-    if (currentEmail && (!email || endpointId !== locked.endpointId || !preparedAuthority)) {
+    const currentResponder = currentEmail ? await findChannelResponder(tx, locked.endpointId) : null
+    if (currentEmail && currentResponder && (!email || endpointId !== locked.endpointId || !preparedAuthority)) {
       throw new QueueRetryAfterError('Clients reply authority needs a fresh preparation', 1_000)
     }
     const [conversation, owed] = await Promise.all([
@@ -351,7 +352,6 @@ export const wakeClientsConversation = async (
       }),
     ])
     if (!owed?.streamId) return null
-    const currentResponder = currentEmail ? await findChannelResponder(tx, locked.endpointId) : null
     const authority = currentResponder && responder
       && endpointId === locked.endpointId
       && currentResponder.agentId === responder.agentId

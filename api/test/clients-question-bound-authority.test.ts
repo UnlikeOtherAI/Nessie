@@ -160,6 +160,27 @@ databaseTest('bound email wake retries an unavailable authority read without pau
     resolveEntitlementDeps: fixtureEntitlementDeps })
 })
 
+databaseTest('bound email wake settles cleanly when its responder was removed before lock acquisition', async () => {
+  await withQuestion(async f => {
+    const { cardId } = await f.ask()
+    assert.equal((await f.share(cardId)).statusCode, 200)
+    await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    await f.prisma.commsEndpointAgentAccess.delete({
+      where: { endpointId_agentId: { endpointId: f.endpointId, agentId: f.agentId } },
+    })
+
+    assert.deepEqual(await wakeClientsConversation(f.prisma, { conversationId: f.conversation.id },
+      fixtureEntitlementDeps), { kind: 'skipped', reason: 'no_responder' })
+    const current = await f.prisma.commsConversation.findUniqueOrThrow({ where: { id: f.conversation.id },
+      select: { automationPausedAt: true, automationPausedReason: true } })
+    assert.equal(current.automationPausedAt, null)
+    assert.equal(current.automationPausedReason, null)
+    assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
+      'a removed responder needs no authorization read and receives no run')
+  }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+    resolveEntitlementDeps: fixtureEntitlementDeps })
+})
+
 databaseTest('bound email intake continues for its live monitor when a responder grant is revoked', async () => {
   await withQuestion(async f => {
     const { cardId } = await f.ask()
