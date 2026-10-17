@@ -74,7 +74,8 @@
     "panelTitle": "Título del panel",
     "panelTitleHelp": "El título en la parte superior del panel de chat.",
     "welcome": "Mensaje de bienvenida",
-    "welcomeHelp": "Lo primero que lee un visitante.",
+    "welcomeHelp": "Si está activa la traducción con IA del equipo, los visitantes verán este mensaje en el idioma principal de su navegador.",
+    "translationSettings": "Traducción con IA del equipo",
     "more": "Más opciones",
     "theme": "Apariencia",
     "themes": {
@@ -84,7 +85,7 @@
     },
     "language": "Idioma",
     "languageAuto": "Según el navegador del visitante",
-    "languageHelp": "Las palabras propias del widget, como botones y avisos. Tu título y tu mensaje de bienvenida nunca se traducen.",
+    "languageHelp": "Los botones y avisos siguen este ajuste. Si está activa la traducción con IA del equipo, el mensaje de bienvenida aparece en el idioma principal del navegador del visitante.",
     "offset": "Distancia desde la esquina",
     "offsetUnit": "px",
     "poweredBy": "Mostrar «Powered by Nessie»",

@@ -151,9 +151,12 @@ tied to their fields with `aria-describedby`.
 The widget's own words live in `src/words.ts`, one table per language
 (`en-GB` source, `en-US`, `cs`, `de`, `fr`, `it`, `es`), chosen by
 `appearance.language`, or by `navigator.languages` when `auto`, falling
-back to `en-GB`. The team's own words — label, title, welcome, consent —
-come from the config and are never translated. A test asserts every key
-exists in every language.
+back to `en-GB`. The team's own words — label, title and consent — come from
+the config and are never translated. The authored welcome stays unchanged in
+admin; when the selected team's translation policy is enabled, the server
+returns its cached translation for the visitor's primary browser locale.
+Buttons and hints still follow the widget's own UI-language setting. A test
+asserts every key exists in every language.
 
 ## Memory in the browser
 

@@ -28,6 +28,8 @@ export type PublicWidget = {
   teamId: string
   teamName: string
   key: string
+  welcomeRevision: number
+  welcomePublisherUserId: string | null
   appearance: WebsiteChatAppearance
   intake: WebsiteChatIntake
   limits: WebsiteChatLimits
@@ -42,17 +44,21 @@ export const loadPublicWidget = async (prisma: PrismaClient, key: string): Promi
     select: {
       endpointId: true, organizationId: true, teamId: true, key: true,
       appearance: true, intake: true, limits: true, firstSeenAt: true,
-      endpoint: { select: { provider: true, status: true } },
+      welcomeRevision: true, welcomePublisherUserId: true,
+      endpoint: { select: { provider: true, status: true, organizationId: true, teamId: true } },
       team: { select: { name: true } },
     },
   })
-  if (!row || row.endpoint.provider !== 'web' || row.endpoint.status !== 'active') return null
+  if (!row || row.endpoint.provider !== 'web' || row.endpoint.status !== 'active'
+    || row.endpoint.organizationId !== row.organizationId || row.endpoint.teamId !== row.teamId) return null
   return {
     endpointId: row.endpointId,
     organizationId: row.organizationId,
     teamId: row.teamId,
     teamName: row.team.name,
     key: row.key,
+    welcomeRevision: row.welcomeRevision,
+    welcomePublisherUserId: row.welcomePublisherUserId,
     appearance: WebsiteChatAppearanceSchema.parse(row.appearance),
     intake: WebsiteChatIntakeSchema.parse(row.intake),
     limits: WebsiteChatLimitsSchema.parse(row.limits),

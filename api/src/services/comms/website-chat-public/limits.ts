@@ -17,11 +17,19 @@ export const WEBSITE_CHAT_LIMIT_BUCKETS = {
   visitorMessages: 'website_chat.visitor_message.conversation',
   addressMessages: 'website_chat.visitor_message.ip',
   conversationStarts: 'website_chat.conversation_start.ip',
+  welcomeTranslationAddress: 'website_chat.welcome_translation.ip',
+  welcomeTranslationWidget: 'website_chat.welcome_translation.widget',
 } as const
 
 const VISITOR_MESSAGES = { max: WEBSITE_CHAT_FIXED_LIMITS.visitorMessagesPerMinute, windowMs: 60_000 }
 const ADDRESS_MESSAGES = { max: WEBSITE_CHAT_FIXED_LIMITS.messagesPerAddressPerMinute, windowMs: 60_000 }
 const CONVERSATION_STARTS = { max: WEBSITE_CHAT_FIXED_LIMITS.conversationsPerAddressPerHour, windowMs: 3_600_000 }
+const WELCOME_TRANSLATION_ADDRESS = {
+  max: WEBSITE_CHAT_FIXED_LIMITS.welcomeTranslationsPerAddressPerHour, windowMs: 3_600_000,
+}
+const WELCOME_TRANSLATION_WIDGET = {
+  max: WEBSITE_CHAT_FIXED_LIMITS.welcomeTranslationsPerWidgetPerHour, windowMs: 3_600_000,
+}
 
 type Limiter = Pick<RateLimiter, 'check'>
 
@@ -52,3 +60,21 @@ export const countConversationStart = (
   CONVERSATION_STARTS,
   `widget:${input.endpointId}:ip:${canonicalizeIpIdentity(input.ip)}`,
 )
+
+/** Cold welcome translations are bounded by both the widget and request address. */
+export const countWelcomeTranslation = async (
+  limiter: Limiter,
+  input: { endpointId: string; ip: string },
+): Promise<RateLimitDecision> => {
+  const address = await limiter.check(
+    WEBSITE_CHAT_LIMIT_BUCKETS.welcomeTranslationAddress,
+    WELCOME_TRANSLATION_ADDRESS,
+    `widget:${input.endpointId}:ip:${canonicalizeIpIdentity(input.ip)}`,
+  )
+  if (address.limited) return address
+  return limiter.check(
+    WEBSITE_CHAT_LIMIT_BUCKETS.welcomeTranslationWidget,
+    WELCOME_TRANSLATION_WIDGET,
+    `widget:${input.endpointId}`,
+  )
+}
