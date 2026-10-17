@@ -27,10 +27,10 @@ import {
   CONNECTION_TABS,
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
-} from './connections/connection-tabs'
-import { LocalOllamaSection } from './connections/LocalOllamaSection'
+} from '../../facades/connections/connection-tabs'
+import { LocalOllamaSection } from '../../components/features/local-inference/LocalOllamaSection'
 import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
-import { PersonalChatgptSection } from './connections/PersonalChatgptSection'
+import { PersonalChatgptSection } from '../../components/features/local-inference/PersonalChatgptSection'
 import { ProjectToolConnections } from './connections/ProjectToolConnections'
 import { useConnectionLanding } from './connections/useConnectionLanding'
 

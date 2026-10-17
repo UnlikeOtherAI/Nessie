@@ -19,14 +19,13 @@ import {
   type NewsletterSignupField,
   type NewsletterSignupForm,
 } from '@nessie/schemas'
-import { issueNewsletterSignupToken } from '@nessie/team-admin'
+import { CustomerProviderError, issueNewsletterSignupToken, type CustomerProvider } from '@nessie/team-admin'
 
 import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
 import { registerCommsNewsletterRoutes } from '../src/routes/comms/newsletter.js'
 import { commsAdminBaseUrl } from '../src/routes/comms/oauth-config.js'
 import { registerNewsletterPublicRoutes } from '../src/routes/newsletter-public.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { CustomerProviderError, type CustomerProvider } from '../src/services/comms/customer-provider.js'
 import { issuePublicFormChallenge } from '../src/services/comms/newsletter/form-challenge.js'
 import { createRateLimiter, type RateLimitRule } from '../src/services/rate-limit.js'
 import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'

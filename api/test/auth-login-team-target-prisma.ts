@@ -215,6 +215,15 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
     $executeRaw: async () => 1,
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    userAlert: {
+      deleteMany: async ({ where }: { where: Row }) => {
+        record('userAlert.deleteMany')
+        if (!where.userId || where.kind !== 'team_invitation') {
+          throw new Error('Invite reconciliation must remain scoped to its recipient and kind')
+        }
+        return { count: 0 }
+      },
+    },
     organization: {
       findFirst: async () => (record('organization.findFirst'), orgs[0] ?? null),
       findUnique: async ({ where }: { where: Row }) => {
@@ -403,6 +412,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         const found = teams.find((team) =>
           (where?.externalTeamId === undefined
             || team.externalTeamId === where.externalTeamId)
+          && (where?.externalOrgId === undefined || team.externalOrgId === where.externalOrgId)
           && (where?.name === undefined || team.name === where.name)
           && (where?.id === undefined || team.id === where.id)
           && (where?.projectId === undefined || team.projectId === where.projectId)

@@ -1,0 +1,251 @@
+{
+  "page": {
+    "loading": "Caricamento della chat del sito…",
+    "error": "Impossibile caricare la chat del sito.",
+    "preview": "Anteprima",
+    "status": {
+      "notLive": "Ancora su nessun sito",
+      "live": "Attiva su {{domain}}",
+      "paused": "Risposte automatiche in pausa · riattivale nel passo 4",
+      "removed": "Rimossa",
+      "refused": "Attivo su {{domain}} · un sito è stato rifiutato (passo 4)",
+      "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)"
+    },
+    "removedBody": "Questa chat del sito è stata rimossa. Le sue conversazioni restano nella posta in arrivo.",
+    "openInbox": "Apri la posta in arrivo",
+    "rename": "Rinomina il canale",
+    "conflict": "Aggiornato da qualcun altro proprio ora"
+  },
+  "add": {
+    "nameLabel": "Nome",
+    "namePlaceholder": "Sito web",
+    "domainLabel": "Per quale sito web è?",
+    "domainPlaceholder": "tuaazienda.it",
+    "domainHelp": "Facoltativo. Potrai aggiungere altri siti più avanti.",
+    "domainInvalid": "Inserisci un nome host come tuaazienda.it.",
+    "create": "Crea",
+    "createError": "Impossibile creare la chat del sito. Riprova.",
+    "nameHelp": "Lo vede solo il tuo team.",
+    "back": "Scegli un altro canale"
+  },
+  "preview": {
+    "title": "Anteprima",
+    "states": {
+      "closed": "Bolla",
+      "form": "Prima schermata",
+      "chat": "Conversazione"
+    },
+    "address": "tuo-sito.it",
+    "caption": "Ecco come lo vede un visitatore. Le modifiche arrivano sul tuo sito al prossimo caricamento di una pagina."
+  },
+  "look": {
+    "title": "A modo tuo",
+    "colour": "Colore",
+    "colourHelp": "La bolla, il pulsante di invio e i messaggi del visitatore.",
+    "mark": "Icona",
+    "marks": {
+      "chat": "Fumetto",
+      "help": "Punto interrogativo",
+      "message": "Busta",
+      "sparkle": "Scintilla",
+      "headset": "Cuffie con microfono",
+      "wave": "Mano che saluta"
+    },
+    "emoji": "Emoji",
+    "emojiRemove": "Usa un’icona invece",
+    "corner": "Angolo",
+    "corners": {
+      "bottom-right": "In basso a destra",
+      "bottom-left": "In basso a sinistra"
+    },
+    "shape": "Forma",
+    "shapes": {
+      "circle": "Cerchio",
+      "rounded": "Arrotondata",
+      "pill": "Con testo"
+    },
+    "label": "Testo del pulsante",
+    "size": "Dimensione",
+    "sizes": {
+      "small": "Piccola",
+      "medium": "Media",
+      "large": "Grande"
+    },
+    "panelTitle": "Titolo del pannello",
+    "panelTitleHelp": "Il titolo in cima al pannello della chat.",
+    "welcome": "Messaggio di benvenuto",
+    "welcomeHelp": "La prima cosa che legge un visitatore.",
+    "more": "Altre opzioni",
+    "theme": "Aspetto",
+    "themes": {
+      "auto": "Come il dispositivo del visitatore",
+      "light": "Chiaro",
+      "dark": "Scuro"
+    },
+    "language": "Lingua",
+    "languageAuto": "Come il browser del visitatore",
+    "languageHelp": "Le parole proprie del widget, come pulsanti e suggerimenti. Il tuo titolo e il messaggio di benvenuto non vengono mai tradotti.",
+    "offset": "Distanza dall’angolo",
+    "offsetUnit": "px",
+    "poweredBy": "Mostra «Powered by Nessie»",
+    "required": "Non può essere vuoto.",
+    "offsetRule": "Tra 8 e 64 px.",
+    "languages": {
+      "en-GB": "Inglese (Regno Unito)",
+      "en-US": "Inglese (Stati Uniti)",
+      "cs": "Ceco",
+      "de": "Tedesco",
+      "fr": "Francese",
+      "it": "Italiano",
+      "es": "Spagnolo"
+    },
+    "emojiHint": "o un'emoji"
+  },
+  "intake": {
+    "title": "Prima che scrivano",
+    "lead": "Cosa viene chiesto a un visitatore prima che parta il suo primo messaggio.",
+    "name": "Nome",
+    "email": "Email",
+    "asks": {
+      "off": "Non chiedere",
+      "optional": "Facoltativo",
+      "required": "Obbligatorio"
+    },
+    "consent": "Chiedi ai visitatori di accettare le tue condizioni",
+    "consentHelp": "Spuntano una casella prima che parta il loro primo messaggio.",
+    "consentText": "La frase",
+    "consentUrl": "Link alle condizioni",
+    "consentUrlHelp": "Facoltativo. Mostrato come «Leggili».",
+    "consentUrlInvalid": "Inserisci un indirizzo completo che inizi con https://.",
+    "emailHelpAs": "Un visitatore che lascia l'email viene aggiunto alle Schede a nome di {{name}}, con la conversazione nella sua cronologia.",
+    "emailHelpNoIdentity": "La sua email arriva con la conversazione nella posta in arrivo."
+  },
+  "answers": {
+    "title": "Chi risponde",
+    "lead": "I messaggi arrivano nella Posta di Clienti. Chiunque abbia accesso può rispondere da lì.",
+    "support": {
+      "name": "Support",
+      "providedBy": "Fornito da Nessie",
+      "body": "L’agente di assistenza integrato di Nessie. Risponde dalle cartelle qui sotto e passa la conversazione al tuo team quando non è sicuro.",
+      "add": "Lascia che Assistenza risponda automaticamente",
+      "adding": "Aggiunta in corso…",
+      "error": "Impossibile aggiungere Assistenza. Riprova.",
+      "nameConflict": "Il tuo team ha già un agente chiamato Support. Aggiungilo qui sotto oppure rinominalo prima.",
+      "responderExists": "Un altro agente risponde già su questo canale. Rimuovilo prima qui sotto."
+    },
+    "folders": "Risponde da queste cartelle",
+    "foldersHelp": "L'agente risponde solo da queste cartelle e passa la chat al tuo team quando la risposta non c'è. Nient'altro di ciò che può fare altrove raggiunge un visitatore.",
+    "foldersEmpty": "Nessuna cartella ancora, quindi l'agente passa ogni chat al tuo team.",
+    "addFolder": "Aggiungi cartella",
+    "chooseFolder": "Scegli una cartella",
+    "removeFolder": "Rimuovi {{name}}",
+    "foldersError": "Impossibile caricare le cartelle.",
+    "noFolderCandidates": "Il tuo team non ha ancora cartelle che tutti possono leggere.",
+    "foldersWho": "Qui si possono scegliere solo le cartelle che tutto il team può leggere."
+  },
+  "limits": {
+    "title": "Al sicuro",
+    "domains": "Siti autorizzati",
+    "domainsHelp": "La bolla si carica solo su questi siti. Scrivi *.tuaazienda.it per includere shop.tuaazienda.it, blog.tuaazienda.it e così via.",
+    "domainsEmpty": "Ancora nessun sito, quindi la bolla non si carica da nessuna parte.",
+    "domainPlaceholder": "example.com",
+    "addDomain": "Aggiungi",
+    "removeDomain": "Rimuovi {{domain}}",
+    "domainInvalid": "Inserisci un nome host come example.com o *.example.com.",
+    "domainDuplicate": "Questo sito è già nell’elenco.",
+    "refused": "Una pagina su {{origin}} ha provato a caricare la chat {{when}} ed è stata rifiutata. Aggiungila qui se è tua.",
+    "addRefused": "Aggiungi {{domain}}",
+    "autoRepliesPerDay": "Risposte automatiche al giorno",
+    "autoRepliesUsed": "{{used}} su {{limit}} usate oggi",
+    "autoRepliesHelp": "Quando le risposte del giorno sono esaurite, l’agente si ferma e il tuo team continua a rispondere. I gestori vengono avvisati una volta.",
+    "pause": "Metti in pausa le risposte automatiche",
+    "pauseHelp": "Le persone continuano a rispondere.",
+    "fixed": "Limiti integrati",
+    "fixedList": {
+      "messages": "{{count}} messaggi al minuto per conversazione",
+      "addressMessages": "{{count}} messaggi al minuto dalla stessa connessione internet",
+      "length": "{{count}} caratteri per messaggio",
+      "conversations": "{{count}} nuove conversazioni all'ora dalla stessa connessione internet",
+      "open": "{{count}} conversazioni aperte per visitatore",
+      "perConversation": "{{hour}} risposte automatiche all’ora e {{day}} al giorno per conversazione"
+    },
+    "autoRepliesRule": "Tra 1 e 10.000."
+  },
+  "install": {
+    "title": "Mettilo sul tuo sito",
+    "snippetLabel": "Il tuo codice",
+    "snippetHelp": "Copia questo codice e mandalo a chi gestisce il tuo sito. Va prima di </body> in ogni pagina che deve mostrare la bolla.",
+    "copyCode": "Copia il codice",
+    "ai": "Modifichi il sito con un assistente IA?",
+    "copyPrompt": "Copia le istruzioni per un assistente IA",
+    "promptCopied": "Istruzioni copiate",
+    "prompt": "Aggiungi la chat del sito web di Nessie a questo sito.\n\n1. Incolla questo frammento prima del tag di chiusura </body> di ogni pagina che deve mostrare la bolla della chat. Se il sito ha un layout o un template condiviso, mettilo lì una sola volta.\n\n{{snippet}}\n\n2. Non modificare il valore di data-key né l’indirizzo dello script.\n3. Se il sito invia un header Content-Security-Policy, consenti {{origin}} in script-src e connect-src.\n4. La chat si carica solo su questi siti: {{domains}}. Se il sito gira su un altro nome host, dimmelo così lo aggiungo in Nessie.\n5. Quando hai finito, apri il sito e controlla che una bolla della chat compaia nell’angolo «{{corner}}». Riferisci quali file hai modificato.",
+    "promptNoDomains": "ancora nessuno",
+    "seen": {
+      "never": "Ancora su nessun sito. Appena una pagina la carica, qui si vede dove.",
+      "live": "Attiva su {{domain}} · vista l’ultima volta {{when}}"
+    },
+    "csp": "La bolla non compare? Una nota per il tuo sviluppatore web",
+    "cspHelp": "Consenti {{origin}} in script-src e connect-src della Content-Security-Policy del sito.",
+    "advanced": "Avanzate",
+    "key": "Chiave",
+    "keyHelp": "Il frammento la contiene. Non è un segreto: chiunque può vederla nella tua pagina.",
+    "rotate": "Ottieni una nuova chiave",
+    "rotateTitle": "Ottenere una nuova chiave?",
+    "rotateBody": "Le pagine con il vecchio frammento smettono di mostrare la chat finché non le aggiorni.",
+    "rotateConfirm": "Ottieni una nuova chiave",
+    "rotateError": "Impossibile creare una nuova chiave. Riprova."
+  },
+  "remove": {
+    "action": "Rimuovi la chat del sito",
+    "title": "Rimuovere {{label}}?",
+    "body": "La bolla sparisce dal tuo sito. Le conversazioni già nella posta in arrivo restano.",
+    "confirm": "Rimuovi",
+    "error": "Impossibile rimuovere la chat del sito. Riprova."
+  },
+  "help": {
+    "what": {
+      "title": "Che cos’è",
+      "body": "Una bolla di chat sul tuo sito web. Un visitatore la apre, scrive, e la conversazione arriva nella Posta di Clienti come un’email o un messaggio di Facebook. Qui disegni la bolla e copi una riga di codice nel tuo sito."
+    },
+    "who": {
+      "title": "Chi decide cosa",
+      "body": "Un amministratore aggiunge il canale. I suoi gestori disegnano la bolla, scelgono chi risponde e dove può caricarsi. Gli operatori rispondono dalla posta in arrivo. Un visitatore vede soltanto la bolla, il pannello e la propria conversazione."
+    },
+    "terms": {
+      "title": "Cosa significano le parole",
+      "bubble": {
+        "term": "Bolla",
+        "meaning": "il pulsante nell’angolo del tuo sito che apre la chat."
+      },
+      "panel": {
+        "term": "Pannello",
+        "meaning": "la finestra della chat che si apre sopra la bolla."
+      },
+      "key": {
+        "term": "Chiave",
+        "meaning": "il codice nel frammento che dice a Nessie quale widget mostrare. Non è un segreto."
+      },
+      "domains": {
+        "term": "Siti autorizzati",
+        "meaning": "gli unici siti su cui la bolla si carica, anche se il frammento viene copiato altrove."
+      },
+      "responder": {
+        "term": "Operatore",
+        "meaning": "una persona o un agente che risponde su questo canale."
+      },
+      "folders": {
+        "term": "Cartelle",
+        "meaning": "le cartelle di documenti da cui un agente può rispondere ai visitatori. Nulla al di fuori raggiunge un visitatore."
+      },
+      "handover": {
+        "term": "Passaggio",
+        "meaning": "l’agente si ferma e una persona continua la conversazione nella posta in arrivo."
+      },
+      "autoReplies": {
+        "term": "Risposte automatiche",
+        "meaning": "le risposte che un agente invia da solo, conteggiate nel limite giornaliero."
+      }
+    }
+  }
+}

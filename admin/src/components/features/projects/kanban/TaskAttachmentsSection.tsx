@@ -31,7 +31,8 @@ import {
 } from '../../../../facades/task-attachments/hooks'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { formatBytes, isUploadAborted } from '../../../../lib/upload-xhr'
-import { attachmentThumbnailPath, downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../../lib/uploads'
+import { attachmentThumbnailPath, downloadAuthedPath } from '../../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { RemoveAttachmentDialog } from './RemoveAttachmentDialog'
 import { ProviderTile, asAttachmentRecord, exactTime, relativeTime } from './TaskCommentRow'
@@ -93,7 +94,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
 }) => {
   const { t, i18n } = useTranslation('projects')
   const { t: tCommon } = useTranslation('common')
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
   const attachmentsQuery = useTaskAttachments(taskId)
   const startUpload = useStartTaskUpload()
@@ -157,7 +158,8 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
   }
 
   const open = (attachment: TaskAttachmentRecord) => {
-    const record = asAttachmentRecord(attachment)
+    if (!me) return
+    const record = asAttachmentRecord(attachment, me.context.organizationId)
     if (canViewAttachment(record)) openAttachment(record)
     else void downloadAuthedPath(attachment.downloadPath, attachment.filename, token).catch(() => undefined)
   }

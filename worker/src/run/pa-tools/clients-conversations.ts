@@ -13,6 +13,7 @@ import {
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { websiteChatAnswerSpaceIds } from './knowledge-website-chat-scope.js'
 import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
@@ -34,7 +35,9 @@ export const CLIENTS_CUSTOMER_TEXT_NOTICE = 'Text between the markers was writte
 
 const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
-const PROVIDER_NAMES = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email' } as const
+const PROVIDER_NAMES = {
+  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat',
+} as const
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {
   needs_reply: 'needs a reply',
@@ -225,9 +228,13 @@ export const renderClientsConversation = async (
   if (input.coveredMessageIds && !input.messageId) throw new Error('Choose the email reply target too.')
   const coverage = input.messageId ? input.coveredMessageIds ?? [input.messageId] : undefined
   let explicitCoverage: ClientsEmailReplyCoverage | undefined
+  // An anonymous visitor can talk the agent into repeating anything it reads, so their wake reads no internal note.
+  const shown = websiteChatAnswerSpaceIds(context) === null
+    ? { conversationId: conversation.id }
+    : { conversationId: conversation.id, kind: { not: 'note' as const } }
   const [rows, total, latestInbound, handler] = await Promise.all([
     prisma.commsMessage.findMany({
-      where: { conversationId: conversation.id },
+      where: shown,
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       take: input.limit,
       select: {
@@ -236,7 +243,7 @@ export const renderClientsConversation = async (
         deliveryState: true, deliveredAt: true, readAt: true, attachmentSummary: true, providerDeletedAt: true,
       },
     }),
-    prisma.commsMessage.count({ where: { conversationId: conversation.id } }),
+    prisma.commsMessage.count({ where: shown }),
     prisma.commsMessage.findFirst({
       where: { conversationId: conversation.id, kind: 'inbound',
         ...(input.messageId ? { id: input.messageId, providerDeletedAt: null }

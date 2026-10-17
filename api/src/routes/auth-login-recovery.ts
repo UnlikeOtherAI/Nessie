@@ -46,7 +46,7 @@ export const verifyRecoveryBearer = async (
   if (!bearer) {
     return null
   }
-  const verification = verifySessionToken(bearer, authSecret)
+  const verification = (await verifySessionToken(bearer, authSecret))
   if (!verification.ok) {
     return null
   }

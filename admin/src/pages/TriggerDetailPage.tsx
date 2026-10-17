@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { TriggerDeliveryTable } from '../components/features/triggers/TriggerDeliveryTable'
@@ -5,7 +6,7 @@ import { useTriggerDeliveries } from '../facades/triggers/hooks'
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
@@ -39,7 +40,7 @@ import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigge
  */
 export const TriggerDetailPage = () => {
   const { t } = useTranslation('triggers')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { triggerId } = useParams<{ triggerId?: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const history = useTriggerDeliveries(triggerId)

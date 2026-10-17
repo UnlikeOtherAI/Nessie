@@ -19,7 +19,7 @@ import {
   useScreenTitle,
   type ScreenMessage,
 } from '../../navigation/screen'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { nativeTabRoot } from '../../navigation/native-tab-roots'
 import { isNativeTabSection, nativeScreenForShell, type NativeTabSection } from '../../navigation/native-screen-compat'

@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState } from 'react'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie/schemas'
 
@@ -42,7 +43,7 @@ export const openListCadence = (conversations: readonly { activeRun: unknown }[]
   conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
 
 /** Where a conversation lives — one spelling of the route, for every caller. */
-export const conversationPath = (conversation: AgentConversationRecord): string =>
+export const conversationPath = (conversation: Pick<AgentConversationRecord, 'id' | 'channel'>): string =>
   `/channels/${encodeURIComponent(conversation.channel.id)}`
   + `/threads/${encodeURIComponent(conversation.id)}`
 
@@ -128,7 +129,7 @@ export const AgentConversationList = ({
   search = '',
 }: AgentConversationListProps) => {
   const { t, i18n } = useTranslation('agentConversations')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const {
     conversations,

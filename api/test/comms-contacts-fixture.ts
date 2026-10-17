@@ -15,7 +15,7 @@ import {
   type CustomerProvider,
   type CustomerRecordMergeOutcome,
   type CustomerRecordUnmergeOutcome,
-} from '../src/services/comms/customer-provider.js'
+} from '@nessie/team-admin'
 import type { resolveCrmRecordProvider } from '../src/services/comms/crm-records/resolution.js'
 
 /**
@@ -51,13 +51,21 @@ export const stubCrm = (): StubCrm => {
   }
   const visible = () => [...crm.records.values()].filter((row) => !crm.hidden.has(row.key.recordId))
   const provider: CustomerProvider = {
-    list: async () => ({ records: visible(), nextCursor: null }),
+    // A search matches the record's name, as a CRM's own search would find it.
+    list: async (input) => {
+      crm.calls.push({ method: 'list', args: input })
+      const query = input.query?.toLocaleLowerCase()
+      return {
+        records: visible().filter((row) => !query || row.displayName.toLocaleLowerCase().includes(query)),
+        nextCursor: null,
+      }
+    },
     get: async (recordId) => {
       crm.calls.push({ method: 'get', args: recordId })
       return crm.hidden.has(recordId) ? null : crm.records.get(recordId) ?? null
     },
     create: async () => { throw new Error('not used') },
-    lifecycleSummary: async () => ({ stages: [], total: 0 }),
+    lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => ({ stages: [], total: 0 }),
     findByIdentity: async (input) => {
       crm.calls.push({ method: 'findByIdentity', args: input })
       return visible().filter((record) => (input.email && record.emails.includes(input.email))

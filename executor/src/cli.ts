@@ -17,6 +17,9 @@ import { runPairingCodeCli } from './pairing-code-cli.js'
 import { runLocalSettingsCli } from './local-settings-cli.js'
 import { serveDeepTestSourceAdapter } from './deeptest-source-adapter.js'
 import { serveDeepTestExecutionAdapter } from './deeptest-execution-adapter.js'
+import { serveDeepTestInferenceAdapter } from './deeptest-inference-adapter.js'
+import { loadDeepTestInferenceGrant, publishDeepTestInferenceGrant, revokeDeepTestInferenceGrant,
+  type DeepTestInferenceEngine } from './deeptest-inference-grant.js'
 import { serveBrowserCookieImportNativeHost } from './browser-cookie-import-native-host.js'
 import { connectExecutorLocalInference } from './local-inference-runtime.js'
 import { runLocalInferenceCli } from './local-inference-cli.js'
@@ -162,6 +165,22 @@ export const run = async (args: string[]): Promise<void> => {
       process.stdout,
       () => loadExecutorDeepTestSourceGrant(command.sourceGrantFile),
     )
+    return
+  }
+  if (command.kind === 'publish-deeptest-inference-grant') {
+    process.stdout.write(`${await publishDeepTestInferenceGrant(command.stateDir, command.engines as DeepTestInferenceEngine[], true,
+      { ollamaContextLength: command.ollamaContextLength })}\n`)
+    return
+  }
+  if (command.kind === 'revoke-deeptest-inference-grant') {
+    await revokeDeepTestInferenceGrant(command.stateDir)
+    return
+  }
+  if (command.kind === 'deeptest-inference') {
+    await assertPackagedExecutorRuntime()
+    const grant = await loadDeepTestInferenceGrant(command.inferenceGrantFile)
+    await serveDeepTestInferenceAdapter(dirname(command.inferenceGrantFile), grant, process.stdin, process.stdout,
+      () => loadDeepTestInferenceGrant(command.inferenceGrantFile))
     return
   }
   if (command.kind === 'deeptest-execution') {

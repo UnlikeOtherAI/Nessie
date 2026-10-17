@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { smsCountryName } from '../../../facades/sms/display'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
@@ -14,7 +15,7 @@ import { SmsAvailability } from './SmsAvailability'
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
   const directory = useSmsDirectory(teamId)
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   return <SmsQuery query={directory}>{() => <>
     <p className="text-sm text-[color:var(--tx2)]">{t('teamAssignmentExplanation')}</p>
     <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rows={directory.data?.numbers ?? []}

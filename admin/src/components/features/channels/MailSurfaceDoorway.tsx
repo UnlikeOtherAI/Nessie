@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   MailSurfaceDoorwayMetadataSchema,
@@ -5,7 +6,7 @@ import {
   type ConnectedMailThreadSummary,
   type MailSurfaceDoorwayMetadata,
 } from '@nessie/schemas'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -172,7 +173,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   // rebuilt the storage key on every parent re-render.
   const { t } = useTranslation('channels')
   const doorway = useMemo(() => readMailSurfaceDoorway(metadata), [metadata])
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const openMailSettings = useOpenMailSettings()
   const layout = useNavigationLayout()
   const accounts = useConnectedMailAccounts(Boolean(doorway))
@@ -327,7 +328,13 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
           title={title}
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="mail-surface-doorway-content">
-            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} ownAddress={account?.address} onReply={(message, mode) => { close(); navigate(mailReplyPath({ accountId: doorway.accountId, source: doorway.source, folder: doorway.folder }, message, mode)) }} /> : null}
+            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView
+              scopeKey={JSON.stringify([doorway.source, doorway.accountId, doorway.folder, conversation.data.id])}
+              conversation={conversation.data} ownAddress={account?.address} onReply={(message, mode) => {
+                close()
+                navigate(mailReplyPath({ accountId: doorway.accountId, source: doorway.source,
+                  folder: doorway.folder }, message, mode))
+              }} /> : null}
             {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} folder={doorway.folder} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}${doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button

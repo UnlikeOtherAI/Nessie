@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
@@ -27,12 +28,12 @@ export const CollapsibleMessageText = ({ folded: older, children }: CollapsibleM
   const reducedMotion = useReducedMotion()
   const contentRef = useRef<HTMLDivElement>(null)
   const [contentHeight, setContentHeight] = useState<number | null>(null)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState('expanded', false)
   const [toggled, setToggled] = useState(false)
   const [foldedOnMount] = useState(older)
   // Once drawn whole it never folds under the reader; set while rendering, so
   // the render that sees it unfolded already holds it.
-  const [shownWhole, setShownWhole] = useState(!older)
+  const [shownWhole, setShownWhole] = useTranscriptRowState('shownWhole', !older)
   if (!older && !shownWhole) setShownWhole(true)
   const folded = older && !shownWhole
 

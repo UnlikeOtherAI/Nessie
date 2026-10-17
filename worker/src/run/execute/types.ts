@@ -234,6 +234,15 @@ export type RunContext = {
    */
   commsConversationId?: string | null
   /**
+   * The document folders a website visitor's wake may read
+   * (`website-chat-answer-spaces.ts`). Non-null exactly when a customer's
+   * message woke this run on a `web` channel, which also confines its toolset
+   * to the Clients reply tools and the three knowledge reads
+   * (`clients-reply-setup.ts`). Empty means it reads no folder at all. Loaded
+   * once with the context.
+   */
+  websiteChatAnswerSpaceIds?: readonly string[] | null
+  /**
    * Scoped sources this run has consumed, accumulated as they arrive (memories
    * at setup, knowledge-base pages from tool handlers, transcript turns as the
    * window is admitted). Everything the run materialises is stamped from this.

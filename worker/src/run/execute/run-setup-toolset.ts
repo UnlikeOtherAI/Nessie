@@ -93,6 +93,8 @@ export const admitRunToolset = async (
   // A customer's wake holds only the Clients tools and knowledge reads, and no
   // agent is offered the Clients tools without a channel (`clients-reply-setup.ts`).
   const clientsReply = isClientsReplyRun(payload.actorContext)
+  // A website visitor's wake holds six of them, and reads only its channel's folders.
+  const websiteChat = clientsReply && context.websiteChatAnswerSpaceIds != null
   // An internal event's wake holds what its entry allows, and only an untrusted
   // one is confined (`internal-event-run-setup.ts`).
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
@@ -184,6 +186,7 @@ export const admitRunToolset = async (
         privateTicketWork: context.ticketWorkScope?.privateAuthority === true,
         clientsChannels,
         clientsReply,
+        websiteChat,
         internalEvent,
         socialReach,
         newsletterAccess: newsletterRunAccess(payload.actorContext),
@@ -202,8 +205,9 @@ export const admitRunToolset = async (
     projectId: agentRecord?.projectId ?? null,
     systemManaged: agentRecord?.systemManaged ?? false,
   }
+  // A website visitor's wake reads its channel's folders, named in its kickoff; its own home is not one.
   const documentsHome = hasDocumentsPromptTools(resolvedToolIds)
-    && !documentsAgent.systemManaged
+    && !documentsAgent.systemManaged && !websiteChat
     ? await resolveAgentDocumentsHome(deps.prisma, {
       agentId: documentsAgent.id,
       agentName: documentsAgent.name,

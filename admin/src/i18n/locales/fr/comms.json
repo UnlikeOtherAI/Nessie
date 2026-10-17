@@ -14,12 +14,12 @@
     "crmSettings": "Fiches clients",
     "dashboard": "Tableau de bord",
     "contacts": "Contacts",
+    "people": "Personnes",
+    "unlinked": "Pas encore dans votre CRM",
     "teams": "Équipes",
     "accounts": "Comptes",
-    "contactsAll": "Tous",
     "mergeSuggestions": "Suggestions de fusion",
     "lifecycle": "Cycle de vie",
-    "crmRecords": "Fiches",
     "businessesAll": "Toutes",
     "lists": "Listes",
     "signupForms": "Formulaires d’inscription"
@@ -105,7 +105,11 @@
       "mailboxConnect": "Ajouter une adresse e-mail",
       "sms": "SMS",
       "smsDescription": "SMS vers un numéro mobile depuis lequel votre équipe envoie.",
-      "smsAction": "Numéros de téléphone"
+      "smsAction": "Numéros de téléphone",
+      "web": "Chat de site web",
+      "webDescription": "Une bulle de chat sur votre propre site web. Les visiteurs vous écrivent ici ; vous répondez depuis la boîte de réception ou laissez faire un agent.",
+      "webAction": "Ajouter un chat de site web",
+      "webAdminOnly": "Les canaux sont ajoutés par un administrateur."
     },
     "channelState": {
       "connected": "Connecté",
@@ -165,6 +169,9 @@
     "monitorHelp": "Nessie lit la boîte partagée avec l’accès de cette personne. Choisissez quelqu’un qui reste dans l’équipe.",
     "accessHelp": "Les répondants lisent et répondent. Les responsables changent en plus qui a accès et comment le canal est configuré.",
     "choosePerson": "Choisir une personne",
+    "webNoSite": "Pas encore de site",
+    "webWaiting": "En attente du code sur votre site",
+    "webLive": "En ligne",
     "websites": {
       "title": "Sites web",
       "seen": "Formulaire d’inscription · vu {{when}}"
@@ -224,7 +231,8 @@
     "unread": "{{count}} messages non lus",
     "stageTitle": "Étape du cycle de vie : {{stage}}",
     "stageError": "L’étape n’a pas pu être lue dans vos fiches clients. Retirez le filtre d’étape ou réessayez dans une minute.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Impossible d’actualiser les conversations. La dernière liste chargée est affichée."
   },
   "crmSuggestions": {
     "found": "Trouvé dans ce message",
@@ -272,6 +280,7 @@
     "added": "{{name}} · ajouté",
     "notConfirmed": "{{name}} · ajout non confirmé",
     "openRecords": "Ouvrir les fiches",
+    "findPerson": "Chercher dans Personnes",
     "nameLabel": "Nom",
     "targetLoading": "Chargement des fiches…",
     "targetFailed": "Impossible de charger les fiches.",
@@ -376,12 +385,12 @@
     "openCount_one": "{{count}} conversation ouverte",
     "openCount_other": "{{count}} conversations ouvertes",
     "openCount": "{{count}} conversations ouvertes",
-    "contactCount_one": "{{count}} contact",
-    "contactCount_other": "{{count}} contacts",
-    "contactCount": "{{count}} contacts",
     "suggestionCount_one": "{{count}} suggestion de fusion ouverte",
     "suggestionCount_other": "{{count}} suggestions de fusion ouvertes",
     "suggestionCount": "{{count}} suggestions de fusion ouvertes",
+    "unlinkedCount_one": "{{count}} contact pas encore dans votre CRM",
+    "unlinkedCount_other": "{{count}} contacts pas encore dans votre CRM",
+    "unlinkedCount": "{{count}} contacts pas encore dans votre CRM",
     "stageCount_one": "{{count}} client à cette étape",
     "stageCount_other": "{{count}} clients à cette étape",
     "stageCount": "{{count}} clients à cette étape",
@@ -392,8 +401,8 @@
     "reorderInstructions": "Appuyez sur Espace pour sélectionner une boîte mail, déplacez-la avec les flèches, puis appuyez sur Espace pour la déposer. Échap annule le déplacement.",
     "reorderPosition": "{{label}}, position {{position}} sur {{total}}.",
     "reorderCancelled": "Déplacement de {{label}} annulé.",
-    "expandRecords": "Développer les enregistrements",
-    "collapseRecords": "Réduire les enregistrements",
+    "expandPeople": "Afficher les étapes du cycle de vie",
+    "collapsePeople": "Masquer les étapes du cycle de vie",
     "addContacts": "Ajouter des contacts",
     "newList": "Nouvelle liste",
     "contactsMenu": "Ajouter aux Contacts",
@@ -437,7 +446,9 @@
       "unavailable": "Les étapes du cycle de vie ne sont pas disponibles depuis {{provider}} pour le moment",
       "retry": "Réessayer",
       "loading": "Chargement des étapes du cycle de vie…",
-      "error": "Impossible de charger les étapes du cycle de vie."
+      "error": "Impossible de charger les étapes du cycle de vie.",
+      "refreshFailed": "Impossible d’actualiser les étapes.",
+      "denied": "Vous n’avez pas accès à ces étapes."
     },
     "inbox": {
       "title": "Boîte de réception",
@@ -499,9 +510,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Client Facebook",
-      "instagram": "Client Instagram"
+      "instagram": "Client Instagram",
+      "web": "Visiteur du site web"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Chat de site web"
   },
   "sort": {
     "label": "Trier les conversations",
@@ -720,7 +733,9 @@
         "add": "Ajouter un canal",
         "askAdmin": "Les canaux sont ajoutés par un administrateur. Demandez au vôtre d’en connecter un.",
         "mailboxFirst": "Pour l’e-mail, connectez d’abord une boîte partagée dans",
-        "companyConnections": "Connexions de l’entreprise"
+        "companyConnections": "Connexions de l’entreprise",
+        "webWaiting": "{{label}} attend son code sur votre site.",
+        "webFinish": "Terminer la configuration"
       },
       "answer": {
         "title": "Décider qui répond",
@@ -774,12 +789,12 @@
           "meaning": "les conversations que personne n’a encore prises."
         },
         "contact": {
-          "term": "Contact",
-          "meaning": "une personne qui a écrit à un canal, ou quelqu’un que vous avez ajouté."
+          "term": "Personnes",
+          "meaning": "tout le monde dans votre CRM, avec les e-mails et numéros depuis lesquels ils écrivent."
         },
         "records": {
-          "term": "Fiches",
-          "meaning": "les contacts tenus dans votre CRM, qu’ils aient écrit ou non."
+          "term": "Pas encore dans votre CRM",
+          "meaning": "quelqu’un qui a écrit à un canal mais n’a pas encore de personne dans votre CRM."
         },
         "business": {
           "term": "Entreprise",
@@ -791,7 +806,7 @@
         },
         "lifecycle": {
           "term": "Cycle de vie",
-          "meaning": "l’étape où se trouve un contact, du prospect au client, telle que votre CRM la nomme."
+          "meaning": "l’étape où se trouve une personne, du prospect au client, telle que votre CRM la nomme."
         },
         "mergeSuggestions": {
           "term": "Suggestions de fusion",

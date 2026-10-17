@@ -95,22 +95,22 @@
     "noCompany": "Nessuna azienda nel record",
     "lifecycle": "Fase del ciclo di vita",
     "owner": "Responsabile",
-    "provider": "CRM",
-    "recordOnly": "Solo scheda: nessun contatto di Clienti è ancora collegato a questa scheda."
+    "provider": "CRM"
   },
   "context": {
     "title": "Cliente",
     "loading": "Caricamento del cliente…",
     "unavailable": "Il contesto del cliente non è disponibile.",
     "unknownSender": "Mittente sconosciuto",
-    "open": "Apri contatto",
+    "open": "Apri persona",
     "alsoOn": "Anche su {{channels}}"
   },
   "contacts": {
-    "title": "Contatti",
-    "tableLabel": "Contatti",
-    "search": "Cerca contatti",
+    "title": "Persone",
+    "tableLabel": "Persone",
+    "search": "Cerca persone",
     "searchPlaceholder": "Nomi, indirizzi e numeri",
+    "searchPlaceholderCrm": "Nomi, email e numeri di telefono",
     "team": "Team",
     "allTeams": "Tutti i team",
     "sort": {
@@ -127,17 +127,10 @@
       "lifecycle": "Fase del ciclo di vita",
       "email": "Email",
       "phone": "Telefono",
-      "crm": "CRM",
       "open": "Aperte"
     },
-    "crm": {
-      "linked": "Collegato",
-      "notLinked": "Non collegato",
-      "suggested": "Suggerito",
-      "recordOnly": "Solo scheda"
-    },
     "unavailable": "Non disponibile",
-    "noChannels": "Nessun canale",
+    "noChannels": "Non ancora contattato",
     "openConversations_one": "{{count}} conversazione aperta",
     "openConversations_other": "{{count}} conversazioni aperte",
     "openConversations": "{{count}} conversazioni aperte",
@@ -147,11 +140,14 @@
       "endpoint": "Raggiunto tramite {{name}}",
       "unknownAccount": "un account che non vedi"
     },
-    "empty": "Ancora nessun contatto. Un contatto è chiunque scriva a un canale collegato, o qualcuno che aggiungi.",
+    "empty": "Ancora nessuno. Aggiungi persone a mano o importa un elenco.",
+    "emptyNoCrm": "Ancora nessun contatto. Un contatto è chiunque scriva a un canale collegato. Le schede clienti ne conservano i dati.",
     "connectChannel": "Collega un canale",
     "noMatch": "Nessun contatto corrisponde. La ricerca include i nomi dei canali, gli indirizzi e i numeri.",
+    "noMatchCrm": "Nessuno nel tuo CRM corrisponde. La ricerca include nomi, email e numeri di telefono.",
     "loadFailed": "Impossibile caricare i contatti.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "refreshFailed": "Impossibile aggiornare i contatti. Viene mostrato l’ultimo elenco caricato."
   },
   "suggestions": {
     "title": "Suggerimenti di unione",
@@ -287,19 +283,9 @@
     "moveConfirm": "Sposta",
     "moveFailed": "Impossibile spostare questa email o questo numero.",
     "record": "Scheda CRM",
-    "link": "Collega scheda CRM",
-    "change": "Cambia scheda",
-    "unlink": "Scollega",
-    "openHubSpot": "Apri in HubSpot",
-    "notLinked": "Non collegato a una scheda CRM",
     "restricted": "Una scheda collegata non è disponibile per te",
     "unavailable": "{{provider}} non è disponibile al momento",
     "retry": "Riprova",
-    "lifecycle": "Fase del ciclo di vita",
-    "owner": "Responsabile",
-    "unlinkTitle": "Scollegare questa scheda?",
-    "unlinkBody": "{{name}} resta nel CRM; questo contatto smette di rimandarvi.",
-    "unlinkFailed": "Impossibile scollegare questa scheda.",
     "mergeInto": "Unisci a…",
     "sections": {
       "label": "Sezioni del contatto",
@@ -340,13 +326,6 @@
       "location": "Un luogo di un’azienda: un negozio, un ufficio, una sede."
     }
   },
-  "records": {
-    "title": "Schede",
-    "empty": "Ancora nessuna scheda. Aggiungi un contatto o importa un elenco.",
-    "loadFailed": "Non è stato possibile caricare le schede.",
-    "unavailable": "Schede non disponibili per: {{teams}}.",
-    "chooseTeamToContinue": "Scegli un team per vedere altre pagine delle sue schede."
-  },
   "businesses": {
     "title": "Aziende",
     "add": "Aggiungi azienda",
@@ -363,7 +342,6 @@
     "contactTitle": "Campi personalizzati dei contatti",
     "add": "Aggiungi campo",
     "edit": "Modifica",
-    "editRecord": "Modifica record",
     "label": "Nome",
     "key": "Chiave del campo",
     "keyHelp": "Ricavata dal nome: minuscole, cifre e trattini bassi. Non cambia più una volta creato il campo.",
@@ -484,43 +462,24 @@
   },
   "import": {
     "documentSearch": "Trova un foglio di calcolo salvato",
-    "document": "Versione salvata del documento",
-    "chooseDocument": "Scegli una versione salvata",
-    "saved": "{{filename}} · salvato il {{time}}",
-    "nativeSaved": "Cartella di lavoro salvata: {{time}}. Le modifiche non salvate o più recenti sono escluse.",
-    "savedHint": "Scegli una versione salvata precisa che sei autorizzato a leggere.",
+    "document": "Foglio di calcolo",
+    "chooseDocument": "Scegli un foglio di calcolo",
+    "saved": "Com’era salvato il {{time}}. Le modifiche successive non sono incluse.",
     "loadingSources": "Caricamento dei fogli di calcolo salvati…",
     "noSources": "Nessun foglio di calcolo salvato corrisponde.",
     "sheet": "Foglio",
     "headerRow": "Riga di intestazione",
-    "headerHelp": "Le righe precedenti a questa intestazione e l’intestazione stessa sono escluse dall’importazione.",
-    "changeSource": "Cambia origine",
-    "preview": "Anteprima e suggerimenti di corrispondenza",
-    "previewing": "Preparazione del campione e dei suggerimenti…",
-    "unnamedColumn": "Colonna {{number}} (senza intestazione)",
-    "mapColumn": "Associa colonna {{number}}: {{header}}",
-    "ignore": "Ignora",
+    "headerHelp": "La riga che dà il nome alle colonne. Le righe sopra vengono tralasciate.",
+    "unnamedColumn": "Colonna {{number}}",
     "required": "Obbligatorio",
-    "readOnly": "Sola lettura",
-    "unsupportedType": "Tipo non supportato",
-    "newProperty": "Nuova proprietà di testo…",
-    "propertyLabel": "Etichetta della nuova proprietà (colonna {{number}})",
     "sourceRow": "Riga di origine",
-    "destination": "Destinazione",
-    "suggested": "L’IA ha suggerito queste corrispondenze. Controlla ogni colonna prima di importare.",
-    "modelFailed": "L’IA non ha potuto suggerire corrispondenze valide. Associa le colonne manualmente o riprova.",
-    "manualMapping": "Associa ogni colonna a una proprietà CRM o scegli Ignora.",
-    "requiredProperties": "Corrispondenze obbligatorie: {{properties}}",
-    "retrySuggestion": "Riprova i suggerimenti dell’IA",
-    "sample": "Campione e corrispondenze del foglio di calcolo",
-    "newPropertyTiming": "Le nuove proprietà di testo vengono create solo quando confermi Importa. Anteprima e validazione non creano nulla.",
-    "changeSheet": "Cambia foglio o intestazione",
-    "saving": "Salvataggio delle corrispondenze…",
-    "review": "Controlla importazione",
+    "changeSheet": "Cambia foglio o riga di intestazione",
     "mappingErrors": {
-      "invalid": "Scegli proprietà supportate modificabili e un’etichetta per ogni nuova proprietà.",
-      "duplicate": "Una proprietà di destinazione può essere associata una sola volta.",
-      "required": "Associa il nome e ogni proprietà obbligatoria senza valore predefinito."
+      "name": "Scegli la colonna con il nome.",
+      "needed": "Scegli la colonna con {{field}}.",
+      "twice": "{{field}} è scelto per due colonne.",
+      "unnamed": "Dai un nome al nuovo dato.",
+      "invalid": "Scegli per ogni colonna un campo che si possa compilare."
     },
     "totalRows": "Righe di origine: {{count}}",
     "outcomes": {
@@ -534,7 +493,7 @@
     },
     "outcome": "Esito",
     "record": "Record CRM",
-    "openRecord": "Apri record",
+    "openRecord": "Apri persona",
     "retryRow": "Invia di nuovo questa riga",
     "validationRows": "Risultati della validazione delle righe",
     "resultsRows": "Esiti delle righe importate",
@@ -614,7 +573,19 @@
     "recordProperties": "Proprietà CRM",
     "loadingFields": "Caricamento delle proprietà attuali…",
     "fieldsFailed": "Impossibile leggere le proprietà CRM. Controlla i permessi o riprova.",
-    "noFields": "Nessuna proprietà leggibile ha valori."
+    "noFields": "Nessuna proprietà leggibile ha valori.",
+    "columnsIntro": "Indica cosa contiene ogni colonna.",
+    "columnsFailed": "Nessie non ha potuto leggere queste colonne. Indica cosa contiene ciascuna, oppure <again>riprova</again>.",
+    "columnsTable": "Cosa contiene ogni colonna",
+    "column": "Colonna",
+    "example": "Esempio",
+    "holds": "Questa colonna contiene",
+    "holdsLabel": "Cosa contiene {{column}}",
+    "needed": "necessario",
+    "leaveOut": "Tralascia",
+    "newDetail": "Un nuovo dato…",
+    "newDetailName": "Nome del dato",
+    "newDetailLabel": "Nome del nuovo dato da {{column}}"
   },
   "profiles": {
     "members": {
@@ -966,8 +937,8 @@
       "forbidden": "Solo il proprietario o un amministratore del team può importare da HubSpot.",
       "which": "Quali contatti",
       "all": "Tutti i contatti",
-      "sameCrm": "I tuoi contatti HubSpot sono già in Nessie, in Schede. Non c’è nulla da importare.",
-      "openRecords": "Apri Schede"
+      "sameCrm": "I tuoi contatti HubSpot sono già in Nessie, in Persone. Non c’è nulla da importare.",
+      "openPeople": "Apri Persone"
     },
     "paste": {
       "label": "Testo che contiene persone",
@@ -993,18 +964,16 @@
       "textList": "Togli la spunta a chi non vuoi. Non viene scritto a nessuno. Chi è già un contatto non viene aggiunto due volte, ed entra comunque nell’elenco.",
       "loading": "Caricamento delle persone…",
       "loadingMore": "Caricamento delle persone: {{loaded}} di {{total}}…",
-      "blank_one": "{{shown}} riga vuota è stata tralasciata.",
-      "blank_other": "{{shown}} righe vuote sono state tralasciate.",
-      "blank": "{{shown}} righe vuote sono state tralasciate.",
-      "problems_one": "{{shown}} non può essere aggiunta. Il motivo è sotto il nome.",
-      "problems_other": "{{shown}} non possono essere aggiunte. Il motivo è sotto ogni nome.",
-      "problems": "{{shown}} non possono essere aggiunte. Il motivo è sotto ogni nome.",
-      "showOnlyThem": "Mostra solo quelle",
+      "blank_one": "{{shown}} riga vuota tralasciata",
+      "blank_other": "{{shown}} righe vuote tralasciate",
+      "blank": "{{shown}} righe vuote tralasciate",
+      "problems_one": "{{shown}} non può essere aggiunta",
+      "problems_other": "{{shown}} non possono essere aggiunte",
+      "problems": "{{shown}} non possono essere aggiunte",
       "showEveryone": "Mostra tutte",
-      "columns": "Colonne usate:",
-      "columnFrom": "{{field}} da “{{header}}”",
-      "columnsUnused": "Non usate: {{headers}}.",
-      "columnsChange": "Cambia colonne",
+      "columns": "Colonne: {{fields}}",
+      "columnsUnused": "Non usate: {{headers}}",
+      "columnsChange": "Cambia",
       "search": "Cerca tra queste persone",
       "ticked": "{{ticked}} di {{total}} selezionate",
       "tickAll": "Seleziona tutte",
@@ -1018,7 +987,9 @@
       "add_other": "Aggiungi {{shown}} contatti",
       "add": "Aggiungi {{shown}} contatti",
       "addNone": "Aggiungi contatti",
-      "addToList": "Aggiungi {{shown}} a {{list}}"
+      "addToList": "Aggiungi {{shown}} a {{list}}",
+      "showThem": "Mostrale",
+      "columnsChangeLabel": "Cambia colonne"
     },
     "adding": {
       "title_one": "Aggiunta di {{shown}} contatto…",
@@ -1095,7 +1066,30 @@
     },
     "empty": "Ancora nessuno in questo elenco.",
     "gone": "Questo elenco non esiste più.",
-    "openAll": "Apri tutti i contatti",
+    "openAll": "Apri Persone",
     "addTo": "Aggiungi persone a {{list}}"
+  },
+  "unlinked": {
+    "title": "Non ancora nel tuo CRM",
+    "description": "Ti hanno scritto, ma non hanno ancora una persona nel tuo CRM. Collega ciascuno alla persona giusta o creane una.",
+    "inCrm": "Nel tuo CRM",
+    "link": "Collega",
+    "create": "Crea persona",
+    "createLead": "Una nuova persona nel tuo CRM per {{name}}. Le sue email e i suoi numeri vengono collegati a lei.",
+    "showAll": "Mostra tutti ({{count}})",
+    "maybe": "Potrebbe essere <strong>{{name}}</strong> in {{provider}}",
+    "search": "Cerca contatti",
+    "empty": "Tutti quelli che ti hanno scritto sono nel tuo CRM.",
+    "linkFailed": "Aggiunta al tuo CRM, ma non è stato possibile collegare {{contact}}. Sceglila qui per finire."
+  },
+  "person": {
+    "notReached": "Non ha ancora scritto",
+    "lastActive": "ultima attività {{time}}",
+    "duplicate": "Anche {{name}} è collegato a questa persona e potrebbe essere lo stesso contatto.",
+    "noIdentities": "Nessuna email o numero è ancora collegato a questa persona.",
+    "unlinkedDoorway": "Persone non ancora nel tuo CRM",
+    "notInCrm": "Non ancora nel tuo CRM.",
+    "linkToPerson": "Collega a una persona",
+    "createPerson": "Crea una persona"
   }
 }

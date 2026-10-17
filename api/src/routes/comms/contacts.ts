@@ -130,6 +130,10 @@ export const registerCommsContactRoutes = (
     if (query.listId && (query.stage || query.endpointId || query.q?.trim())) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'A contact list is read without another filter')
     }
+    // A stage and a list are CRM records; a contact not in the CRM has neither.
+    if (query.view === 'unlinked' && (query.stage || query.listId)) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Contacts not in the CRM have no stage or list')
+    }
     const scope = await scopeFor(actor, reply, query.teamId)
     if (!scope) return reply
     if (query.endpointId && !scope.endpoints.some((endpoint) => endpoint.id === query.endpointId)) {
@@ -138,7 +142,10 @@ export const registerCommsContactRoutes = (
     try {
       return createApiResponse(CommsContactListResponseSchema.parse(
         // parseInput types the schema's input side; the defaults have applied.
-        await listContacts(contacts, actor, scope, { ...query, view: 'all', sort: query.sort ?? 'lastSeen' }),
+        // `all` is the People list's older name, kept for saved links.
+        await listContacts(contacts, actor, scope, {
+          ...query, view: query.view === 'unlinked' ? 'unlinked' : 'people', sort: query.sort ?? 'lastSeen',
+        }),
       ))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply

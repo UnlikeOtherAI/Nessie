@@ -1,9 +1,10 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 
 import { EMAIL_ADDRESSES_PATH } from '../../components/features/email-addresses/email-address-paths'
 import { EmailAddressWizard } from '../../components/features/email-addresses/EmailAddressWizard'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { EmailAddressesPage } from './EmailAddressesPage'
 
@@ -13,7 +14,7 @@ import { EmailAddressesPage } from './EmailAddressesPage'
  * explanation instead, and no flow opens over it.
  */
 export const AddEmailAddressPage = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const canManage = useIsOrganizationAdmin()
   const teamId = useAuthSession().me?.context.teamId

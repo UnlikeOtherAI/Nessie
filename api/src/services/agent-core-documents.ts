@@ -11,7 +11,7 @@ import {
   isAdminActor,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { listAgentsForUser } from '@nessie/team-admin'
+import { buildAgentEntitlementWhere } from '@nessie/team-admin'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 
@@ -71,31 +71,27 @@ export const provisionVisibleAgentCoreDocuments = async (
   },
 ): Promise<Array<{ agentId: string | undefined; error: unknown }>> => {
   const { actorContext } = input
-  const entitledAgents = await listAgentsForUser(
-    prisma,
-    actorContext.actor.actorId,
-    actorContext.tenant.organizationId,
-    selectedTeamIdOf(actorContext.tenant),
-    isAdminActor(actorContext),
-  )
-  const visibleAgents = await prisma.agent.findMany({
+  // The same entitlement predicate as the agent directory, without hydrating
+  // profiles, message activity, runs or tool calls just to discover that every
+  // migration is already complete. Filtering before the bounded take also
+  // keeps complete and inaccessible agents from consuming the repair budget.
+  const incomplete = await prisma.agent.findMany({
     where: {
-      id: { in: entitledAgents.map((agent) => agent.id) },
-      organizationId: actorContext.tenant.organizationId,
       systemManaged: false,
+      AND: [buildAgentEntitlementWhere({
+        userId: actorContext.actor.actorId,
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        includeUnbound: isAdminActor(actorContext),
+      }), { OR: [
+        { coreDocumentMigration: { is: null } },
+        { coreDocumentMigration: { is: { documentCount: { not: 2 } } } },
+      ] }],
     },
     select: { id: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    take: input.limit,
   })
-  const markers = await prisma.agentCoreDocumentMigration.findMany({
-    where: { agentId: { in: visibleAgents.map((agent) => agent.id) } },
-    select: { agentId: true, documentCount: true },
-  })
-  const complete = new Set(
-    markers.filter((marker) => marker.documentCount === 2).map((marker) => marker.agentId),
-  )
-  const incomplete = visibleAgents
-    .filter((agent) => !complete.has(agent.id))
-    .slice(0, input.limit)
   const failures: Array<{ agentId: string | undefined; error: unknown }> = []
   for (let index = 0; index < incomplete.length; index += AGENT_PROVISION_BATCH) {
     const batch = incomplete.slice(index, index + AGENT_PROVISION_BATCH)

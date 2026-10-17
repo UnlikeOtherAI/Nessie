@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { channelState } from '../../components/features/comms/channel-state'
-import { isMetaProvider } from '../../components/features/comms/provider-names'
+import { isMetaProvider, isWebsiteChatProvider } from '../../components/features/comms/provider-names'
 import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
 import { WebsiteChannelRows, useWebsiteChannels } from '../../components/features/comms/newsletter/signup/WebsiteChannels'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -12,6 +12,14 @@ import { EndpointHealthLabel } from './ChannelIncomingSection'
 
 const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
+  if (isWebsiteChatProvider(endpoint.provider) && endpoint.status !== 'disconnected') {
+    // A website chat is a working channel once Nessie has seen its code load on an allowed site.
+    return (
+      <div className={`mt-1 text-xs ${endpoint.activatedAt ? 'text-[color:var(--tx3)]' : 'text-[color:var(--warning-text)]'}`}>
+        {endpoint.activatedAt ? t('accounts.webLive') : t('accounts.webWaiting')}
+      </div>
+    )
+  }
   if (!isMetaProvider(endpoint.provider)) {
     return <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</div>
   }
@@ -70,7 +78,9 @@ export const ChannelList = ({ onAdd, selectedId, wide = false }: {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{endpoint.label}</div>
-                <div className="truncate text-xs text-[color:var(--tx3)]">{endpoint.address}</div>
+                <div className="truncate text-xs text-[color:var(--tx3)]">
+                  {endpoint.address || (isWebsiteChatProvider(endpoint.provider) ? t('accounts.webNoSite') : '')}
+                </div>
                 <ChannelStateLine endpoint={endpoint} />
                 <EndpointHealthLabel endpoint={endpoint} />
               </div>

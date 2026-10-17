@@ -54,6 +54,7 @@ export type ParsedCommand =
   | { kind: 'describe'; stateDir: string }
   | { kind: 'deeptest-source'; sourceGrantFile: string }
   | { executionGrantFile: string; kind: 'deeptest-execution' }
+  | { inferenceGrantFile: string; kind: 'deeptest-inference' }
   | { kind: 'heartbeat'; stateDir: string }
   | {
     callerOrigin: string
@@ -66,13 +67,16 @@ export type ParsedCommand =
   | { kind: 'publish-deeptest-source-grant'; stateDir: string }
   | { kind: 'publish-deeptest-execution-grant'; stateDir: string }
   | { kind: 'revoke-deeptest-execution-grant'; stateDir: string }
+  | { kind: 'publish-deeptest-inference-grant'; stateDir: string; engines: string[]; ollamaContextLength?: number }
+  | { kind: 'revoke-deeptest-inference-grant'; stateDir: string }
   | { assumeYes: boolean; executorId: string; kind: 'enable'; stateDir?: string }
   | { executorId: string; kind: 'disable' }
   | { executorId?: string; kind: 'status'; stateRoot?: string }
 
 const usage = (): never => {
   throw new Error(
-    'Usage: nessie-executor login --api <nessie|deeptest|https://your-nessie.example> [--workspace <folder>]\n'
+    'Usage: nessie-executor login --api <nessie|deeptest|https://your-nessie.example> [--workspace <folder>] '
+    + '[--operations file.list,file.read]\n'
     + '       nessie-executor teams [--json] [--state-root <path>]\n'
     + '       nessie-executor unpair (--executor <uuid>|--state-dir <owner-only-path>) [--json]\n'
     + '       nessie-executor daemon --executor <uuid>\n'
@@ -117,6 +121,9 @@ const usage = (): never => {
     + '       nessie-executor publish-deeptest-source-grant --state-dir <owner-only-path>\n'
     + '       nessie-executor publish-deeptest-execution-grant --state-dir <owner-only-path> --confirm-active-testing\n'
     + '       nessie-executor revoke-deeptest-execution-grant --state-dir <owner-only-path>\n'
+    + '       nessie-executor deeptest-inference --inference-grant-file <absolute-owner-only-file>\n'
+    + '       nessie-executor publish-deeptest-inference-grant --state-dir <owner-only-path> --engines <ollama,openai,codex,claude> [--ollama-context-length <tokens>] --confirm-inference\n'
+    + '       nessie-executor revoke-deeptest-inference-grant --state-dir <owner-only-path>\n'
     + '       nessie-executor native-browser-cookie-import --state-root <owner-only-path> '
     + '--extension-origin <chrome-extension://release-id/> --caller-origin <chrome-extension://release-id/>\n'
     + '       nessie-executor enable <executorId> [--state-dir <owner-only-path>] [--yes]\n'
@@ -248,6 +255,24 @@ export const parseCommand = (args: string[]): ParsedCommand => {
   }
   if (command === 'deeptest-execution') {
     return { executionGrantFile: option(args, '--execution-grant-file'), kind: command }
+  }
+  if (command === 'deeptest-inference') {
+    if (args.length !== 3) return usage()
+    return { inferenceGrantFile: option(args, '--inference-grant-file'), kind: command }
+  }
+  if (command === 'publish-deeptest-inference-grant') {
+    const configured = args.includes('--ollama-context-length')
+    if (!args.includes('--confirm-inference') || args.length !== (configured ? 8 : 6)) return usage()
+    const engines = option(args, '--engines').split(',')
+    const context = configured ? option(args, '--ollama-context-length') : undefined
+    if (context !== undefined && (!engines.includes('ollama') || !/^[1-9]\d{0,6}$/u.test(context)
+      || Number(context) > 1_000_000)) return usage()
+    return { kind: command, stateDir: option(args, '--state-dir'), engines,
+      ...(context === undefined ? {} : { ollamaContextLength: Number(context) }) }
+  }
+  if (command === 'revoke-deeptest-inference-grant') {
+    if (args.length !== 3) return usage()
+    return { kind: command, stateDir: option(args, '--state-dir') }
   }
   if (command === 'publish-deeptest-source-grant') {
     return { kind: command, stateDir: option(args, '--state-dir') }
