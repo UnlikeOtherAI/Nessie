@@ -65,6 +65,8 @@ export const NewsletterSkippedSchema = z.object({
   /** A second record with an address already on this send. */
   duplicate: z.number().int().nonnegative(),
   noEmail: z.number().int().nonnegative(),
+  /** On a consent-required list (a contact form's), marketing is not confirmed yet; absent before the field. */
+  notConfirmed: z.number().int().nonnegative().default(0),
   /** The CRM would not show the record to the person sending. */
   unreadable: z.number().int().nonnegative(),
   unsubscribed: z.number().int().nonnegative(),
@@ -72,7 +74,7 @@ export const NewsletterSkippedSchema = z.object({
 export type NewsletterSkipped = z.infer<typeof NewsletterSkippedSchema>
 
 export const emptyNewsletterSkipped = (): NewsletterSkipped =>
-  ({ bounced: 0, declined: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 })
+  ({ bounced: 0, declined: 0, duplicate: 0, noEmail: 0, notConfirmed: 0, unreadable: 0, unsubscribed: 0 })
 
 /**
  * Whether a person may be sent marketing, as the CRM holds it
