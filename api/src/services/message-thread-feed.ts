@@ -17,6 +17,13 @@ import {
   mapThreadMessageRecord,
   soleReaderChannelSelect,
 } from './message-read-model.js'
+/**
+ * The `system` rows a thread feed does show: a ticket work thread's compact
+ * event rows (`metadata.ticketWorkEvent`), which say why its agent woke or why
+ * the platform stopped it (docs/standards/ticket-work.md → "What the project
+ * sees"). Matched by the row's own closed `kind`, so a kickoff — which carries
+ * none — stays hidden.
+ */
 const TICKET_WORK_EVENT_ROWS: Prisma.MessageWhereInput = {
   role: 'system',
   OR: TicketWorkThreadEventSchema.options.map((option) => ({

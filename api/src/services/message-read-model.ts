@@ -24,11 +24,11 @@ import {
 /**
  * How a stored message row is shaped and hydrated for a reader.
  *
- * This is the bottom of the messaging stack: the Prisma `include` every writer
- * and reader shares, the row → wire mapper, and the thread feed. It owns no
- * mutation and no read cursor, so `message-create.ts` can depend on it without
- * the two files importing each other — the cycle that used to exist while the
- * shared shape lived in a module that also wrote.
+ * This is the bottom of the messaging stack: the shared Prisma `include` and
+ * the row → wire mapper. It owns no mutation or feed pagination, so
+ * `message-create.ts` can depend on it without the two files importing each
+ * other — the cycle that used to exist while the shared shape lived in a
+ * module that also wrote.
  *
  * The `include` itself now lives in `@nessie/team-admin`, because the worker
  * authors messages too (the DeepSignal digest); it is re-exported here so this
@@ -314,11 +314,3 @@ export const mapMessageRecordWithAttachments = async (
     }))[0]!
     : record
 }
-
-/**
- * The `system` rows a thread feed does show: a ticket work thread's compact
- * event rows (`metadata.ticketWorkEvent`), which say why its agent woke or why
- * the platform stopped it (docs/standards/ticket-work.md → "What the project
- * sees"). Matched by the row's own closed `kind`, so a kickoff — which carries
- * none — stays hidden.
- */
