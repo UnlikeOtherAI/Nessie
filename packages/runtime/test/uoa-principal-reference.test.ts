@@ -10,10 +10,9 @@ databaseTest('verified UOA subjects keep one stable reference with no copied pro
   const prisma = new PrismaClient()
   const subject = `uoa-reference-${randomUUID()}`
   try {
-    const [first, second] = await Promise.all([
-      ensureUoaPrincipalReference(prisma, subject), ensureUoaPrincipalReference(prisma, subject),
-    ])
-    assert.equal(first.id, second.id)
+    const references = await Promise.all(Array.from({ length: 12 }, () => ensureUoaPrincipalReference(prisma, subject)))
+    const first = references[0]!
+    assert.ok(references.every(reference => reference.id === first.id))
     const row = await prisma.user.findUniqueOrThrow({ where: { id: first.id } })
     assert.equal(row.uoaSub, subject)
     for (const value of [row.email, row.displayName, row.avatarUrl, row.avatarAttachmentId,
