@@ -1,257 +1,262 @@
 {
-  "title": "Contact forms",
-  "newForm": "New contact form",
-  "openPage": "Open the form",
-  "loading": "Loading contact forms…",
-  "loadFailed": "The contact forms could not be loaded.",
-  "loadingOne": "Loading the form…",
-  "loadFailedOne": "The form could not be loaded.",
-  "notFound": "This contact form does not exist any more.",
+  "title": "Kontaktní formuláře",
+  "newForm": "Nový kontaktní formulář",
+  "openPage": "Otevřít formulář",
+  "loading": "Načítání kontaktních formulářů…",
+  "loadFailed": "Kontaktní formuláře se nepodařilo načíst.",
+  "loadingOne": "Načítání formuláře…",
+  "loadFailedOne": "Formulář se nepodařilo načíst.",
+  "notFound": "Tento kontaktní formulář už neexistuje.",
   "firstTime": {
-    "title": "Let people write to you from your website",
-    "body": "A contact form goes on your website as a snippet, or works as a link. Every message is kept here, the person is added to the CRM and to the form's own list, and your team's mailbox is told. A tick box can ask for marketing consent, which the person confirms by email."
+    "title": "Ať vám lidé píšou přímo z vašeho webu",
+    "body": "Kontaktní formulář vložíte na web jako úryvek kódu, nebo funguje jako odkaz. Každá zpráva se uloží tady, člověk se přidá do CRM a do vlastního seznamu formuláře a schránka vašeho týmu dostane upozornění. Zaškrtávací políčko se může zeptat na souhlas s marketingem, který člověk potvrdí e-mailem."
   },
-  "standing_one": "{{total, number}} message · {{unread, number}} unread",
-  "standing_other": "{{total, number}} messages · {{unread, number}} unread",
+  "standing_one": "{{total, number}} zpráva · nepřečtené: {{unread, number}}",
+  "standing_few": "{{total, number}} zprávy · nepřečtené: {{unread, number}}",
+  "standing_other": "{{total, number}} zpráv · nepřečtené: {{unread, number}}",
   "status": {
-    "open": "Taking messages",
-    "blocked": "Not taking messages"
+    "open": "Přijímá zprávy",
+    "blocked": "Nepřijímá zprávy"
   },
   "blocked": {
-    "noList": "The form's list was deleted. Choose another list on the Form tab."
+    "noList": "Seznam formuláře byl smazán. Zvolte jiný seznam na kartě Formulář."
   },
-  "tabsLabel": "Contact form",
+  "tabsLabel": "Kontaktní formulář",
   "tabs": {
-    "form": "Form",
-    "embed": "Add to your site",
-    "messages": "Messages"
+    "form": "Formulář",
+    "embed": "Přidat na web",
+    "messages": "Zprávy"
   },
   "rename": {
-    "label": "Form name",
-    "failed": "The name could not be saved."
+    "label": "Název formuláře",
+    "failed": "Název se nepodařilo uložit."
   },
   "table": {
-    "label": "Contact forms",
-    "form": "Form",
-    "list": "List",
-    "messagesHeader": "Messages",
-    "messages_one": "{{count, number}} message",
-    "messages_other": "{{count, number}} messages",
-    "unread_one": "{{count, number}} unread",
-    "unread_other": "{{count, number}} unread",
-    "live": "Live on",
-    "notLive": "Not on a website yet",
-    "status": "Status",
-    "noList": "No list",
-    "open": "Open {{name}}"
+    "label": "Kontaktní formuláře",
+    "form": "Formulář",
+    "list": "Seznam",
+    "messagesHeader": "Zprávy",
+    "messages_one": "{{count, number}} zpráva",
+    "messages_few": "{{count, number}} zprávy",
+    "messages_other": "{{count, number}} zpráv",
+    "unread_one": "{{count, number}} nepřečtená",
+    "unread_few": "{{count, number}} nepřečtené",
+    "unread_other": "{{count, number}} nepřečtených",
+    "live": "Běží na",
+    "notLive": "Zatím není na žádném webu",
+    "status": "Stav",
+    "noList": "Bez seznamu",
+    "open": "Otevřít {{name}}"
   },
   "new": {
-    "title": "New contact form",
-    "lead": "Who writes in, and where they go. You shape the form itself on the next screen, where you can see it.",
-    "name": "Name",
-    "nameHelp": "For your team only. Visitors see the title, which you write next.",
-    "list": "People join",
-    "listHelp": "Everyone who writes in is added to this list. Campaigns to it reach only people who confirmed marketing.",
-    "ownList": "Its own new list: {{name}}",
-    "ownListUnnamed": "Its own new list, named after the form",
-    "language": "Language",
-    "languageHelp": "The language of the form's fixed words, its emails and its pages.",
-    "create": "Create form",
-    "failed": "The form could not be created. Try again."
+    "title": "Nový kontaktní formulář",
+    "lead": "Kdo píše a kam se přidá. Samotný formulář upravíte na další obrazovce, kde ho uvidíte.",
+    "name": "Název",
+    "nameHelp": "Jen pro váš tým. Návštěvníci uvidí titulek, který napíšete v dalším kroku.",
+    "list": "Lidé se přidají do",
+    "listHelp": "Každý, kdo napíše, se přidá do tohoto seznamu. Kampaně na tento seznam dostanou jen lidé, kteří potvrdili souhlas s marketingem.",
+    "ownList": "Vlastní nový seznam: {{name}}",
+    "ownListUnnamed": "Vlastní nový seznam pojmenovaný podle formuláře",
+    "language": "Jazyk",
+    "languageHelp": "Jazyk pevných textů formuláře, jeho e-mailů a jeho stránek.",
+    "create": "Vytvořit formulář",
+    "failed": "Formulář se nepodařilo vytvořit. Zkuste to znovu."
   },
   "delete": {
-    "title": "Delete {{name}}?",
-    "body": "The form stops working on your website and its link stops working. Its messages are deleted. People already on its list stay there.",
-    "failed": "The form could not be deleted. Try again."
+    "title": "Smazat {{name}}?",
+    "body": "Formulář na vašem webu přestane fungovat a jeho odkaz přestane platit. Jeho zprávy se smažou. Lidé, kteří už jsou v jeho seznamu, v něm zůstanou.",
+    "failed": "Formulář se nepodařilo smazat. Zkuste to znovu."
   },
   "setup": {
-    "loading": "Loading the form's settings…",
-    "loadFailed": "The form's settings could not be loaded.",
+    "loading": "Načítání nastavení formuláře…",
+    "loadFailed": "Nastavení formuláře se nepodařilo načíst.",
     "where": {
-      "title": "Where messages go",
-      "help": "Each message is kept here, its sender joins the list, and the mailbox below is told."
+      "title": "Kam zprávy jdou",
+      "help": "Každá zpráva se uloží tady, její odesílatel se přidá do seznamu a schránka níže dostane upozornění."
     },
     "list": {
-      "title": "People join",
-      "help": "Only a contact form's own lists can be chosen. Campaigns to them reach only people who confirmed marketing.",
-      "none": "Choose a list",
-      "option_one": "{{name}} ({{count, number}} person)",
-      "option_other": "{{name}} ({{count, number}} people)"
+      "title": "Lidé se přidají do",
+      "help": "Vybrat lze jen vlastní seznamy kontaktních formulářů. Kampaně na ně dostanou jen lidé, kteří potvrdili souhlas s marketingem.",
+      "none": "Zvolte seznam",
+      "option_one": "{{name}} ({{count, number}} člověk)",
+      "option_few": "{{name}} ({{count, number}} lidé)",
+      "option_other": "{{name}} ({{count, number}} lidí)"
     },
     "notify": {
-      "title": "Tell this mailbox",
-      "help": "Each message is emailed to this team mailbox, with replies going to the person who wrote. It also sends the marketing confirmation.",
-      "choose": "Nobody is emailed",
-      "none": "Connect a team mailbox to be told about each message and to send the marketing confirmation."
+      "title": "Upozornit tuto schránku",
+      "help": "Každá zpráva se pošle e-mailem do této týmové schránky a odpovědi půjdou člověku, který ji napsal. Ze schránky odchází i potvrzení souhlasu s marketingem.",
+      "choose": "Nikdo nedostane e-mail",
+      "none": "Připojte týmovou schránku, aby dostávala upozornění na každou zprávu a mohla posílat potvrzení souhlasu s marketingem."
     },
     "channel": {
-      "title": "Show under Channels",
-      "help": "Lists the website the form is live on in Clients › Channels. On by default, because people who write in expect an answer."
+      "title": "Zobrazit v Kanálech",
+      "help": "Web, na kterém formulář běží, se zobrazí v Klienti › Kanály. Ve výchozím stavu zapnuto, protože lidé, kteří napíšou, čekají odpověď."
     },
     "language": {
-      "title": "Language",
-      "help": "The language of the form's fixed words, its emails and its pages."
+      "title": "Jazyk",
+      "help": "Jazyk pevných textů formuláře, jeho e-mailů a jeho stránek."
     },
     "words": {
-      "title": "What the form says",
-      "help": "Visitors read these. A blank setting falls back to the words shown in grey.",
-      "form": "Words",
-      "heading": "Title",
-      "description": "A line under the title",
-      "descriptionHelp": "What happens next, such as when you reply. Leave it empty for none.",
-      "button": "Button",
-      "success": "After sending",
-      "successHelp": "What the form says in place of its fields once a message is sent."
+      "title": "Co formulář říká",
+      "help": "Tyto texty čtou návštěvníci. Když necháte pole prázdné, použije se text zobrazený šedě.",
+      "form": "Texty",
+      "heading": "Titulek",
+      "description": "Řádek pod titulkem",
+      "descriptionHelp": "Co bude následovat, třeba kdy odpovíte. Pokud ho nechcete, nechte ho prázdný.",
+      "button": "Tlačítko",
+      "success": "Po odeslání",
+      "successHelp": "Co formulář zobrazí místo svých polí, jakmile je zpráva odeslána."
     },
     "fields": {
-      "title": "Fields",
-      "help": "What the form asks, in order. Each answer is kept with the message, and can also be saved to the person's CRM record.",
-      "row": "Fields"
+      "title": "Pole",
+      "help": "Na co se formulář ptá, v pořadí. Každá odpověď se uloží ke zprávě a může se také zapsat do záznamu člověka v CRM.",
+      "row": "Pole"
     },
     "after": {
-      "title": "After sending",
-      "help": "Where a person lands after sending from a plain form post. The snippet says its words in place instead.",
-      "where": "They land on",
-      "page": "Nessie's thank-you page",
-      "redirect": "A page on your site"
+      "title": "Po odeslání",
+      "help": "Kam se člověk dostane, když odešle prostý HTML formulář. Úryvek kódu místo toho zobrazí svůj text přímo na místě.",
+      "where": "Člověk se dostane na",
+      "page": "Děkovnou stránku Nessie",
+      "redirect": "Stránku na vašem webu"
     }
   },
   "fields": {
-    "label": "Label",
-    "sentence": "Sentence beside the box",
-    "kind": "Kind",
-    "savedTo": "Saved to",
-    "keptOnly": "Kept with the message only",
-    "emailFixed": "The record's email",
-    "consentFixed": "Marketing consent, once confirmed",
-    "options": "Options",
-    "optionsHelp": "One option per line, in the order they are shown.",
-    "sampleOptions": "First option\nSecond option",
-    "required": "Required",
-    "requiredFor": "{{label}} is required",
-    "consentNeverRequired": "Never required: ticking it is the person's own choice.",
-    "moveUp": "Move {{label}} up",
-    "moveDown": "Move {{label}} down",
-    "remove": "Remove {{label}}",
-    "add": "Add a field…",
+    "label": "Popisek",
+    "sentence": "Věta vedle políčka",
+    "kind": "Typ",
+    "savedTo": "Ukládá se do",
+    "keptOnly": "Jen ke zprávě",
+    "emailFixed": "E-mail záznamu",
+    "consentFixed": "Souhlas s marketingem, jakmile je potvrzen",
+    "options": "Možnosti",
+    "optionsHelp": "Jedna možnost na řádek, v pořadí, v jakém se zobrazí.",
+    "sampleOptions": "První možnost\nDruhá možnost",
+    "required": "Povinné",
+    "requiredFor": "Pole {{label}} je povinné",
+    "consentNeverRequired": "Nikdy není povinné: zaškrtnout ho je volba samotného člověka.",
+    "moveUp": "Posunout {{label}} nahoru",
+    "moveDown": "Posunout {{label}} dolů",
+    "remove": "Odebrat {{label}}",
+    "add": "Přidat pole…",
     "kinds": {
-      "email": "Email",
+      "email": "E-mail",
       "text": "Text",
-      "textarea": "Message",
-      "phone": "Phone",
-      "select": "Dropdown",
-      "radio": "Radio buttons",
-      "checkbox": "Tick box",
-      "checkboxes": "Several tick boxes",
-      "consent": "Marketing tick box"
+      "textarea": "Zpráva",
+      "phone": "Telefon",
+      "select": "Rozbalovací seznam",
+      "radio": "Přepínače",
+      "checkbox": "Zaškrtávací políčko",
+      "checkboxes": "Několik zaškrtávacích políček",
+      "consent": "Políčko pro marketing"
     }
   },
   "preview": {
-    "title": "Preview",
-    "frame": "Preview of the contact form",
-    "note": "This is the form itself, drawn the way the embed code and the hosted page draw it. Nothing here can be sent."
+    "title": "Náhled",
+    "frame": "Náhled kontaktního formuláře",
+    "note": "Tohle je samotný formulář, vykreslený stejně jako kód pro vložení a hostovaná stránka. Odtud nejde nic odeslat."
   },
   "embed": {
-    "copied": "Copied",
-    "blockedLink": "Open the Form tab",
+    "copied": "Zkopírováno",
+    "blockedLink": "Otevřít kartu Formulář",
     "code": {
-      "title": "Embed code",
-      "help": "Paste this into your website where the form should appear. It brings its own script and checks.",
-      "copy": "Copy code",
-      "styled": "It brings its own styles, scoped to the form, so your site's styles stay your own.",
-      "unstyled": "It brings no styles, so your site's own styles dress it."
+      "title": "Kód pro vložení",
+      "help": "Vložte ho na svůj web tam, kde se má formulář objevit. Přináší si vlastní skript i kontroly.",
+      "copy": "Kopírovat kód",
+      "styled": "Přináší si vlastní styly omezené na formulář, takže styly vašeho webu zůstanou nedotčené.",
+      "unstyled": "Nepřináší žádné styly, takže vzhled mu dají styly vašeho webu."
     },
     "link": {
-      "title": "Link to the form",
-      "help": "For an app, a message or a QR code: the same form on a page of its own.",
-      "label": "Link",
-      "open": "Open"
+      "title": "Odkaz na formulář",
+      "help": "Do aplikace, zprávy nebo QR kódu: stejný formulář na samostatné stránce.",
+      "label": "Odkaz",
+      "open": "Otevřít"
     },
     "assistant": {
-      "title": "Brief for a coding assistant",
-      "help": "Everything an assistant needs to add the form to a site or an app, or to post to it directly.",
-      "copy": "Copy the brief",
-      "show": "Read the brief"
+      "title": "Zadání pro asistenta programování",
+      "help": "Vše, co asistent potřebuje, aby přidal formulář na web nebo do aplikace, případně do něj odesílal data přímo.",
+      "copy": "Kopírovat zadání",
+      "show": "Přečíst zadání"
     },
     "flow": {
-      "title": "What happens after someone writes",
-      "help": "The same for the snippet, the link and a direct post.",
-      "step1": "The message is kept under Messages, and the person is added to the CRM and the form's list.",
-      "step2": "{{mailbox}} is emailed the message, and a reply goes straight to the person.",
-      "step2None": "Nobody is emailed until you choose a mailbox on the Form tab.",
-      "step3": "If they ticked the marketing box, they get a confirmation email. Campaigns reach them only after they press its link."
+      "title": "Co se stane, když někdo napíše",
+      "help": "Platí stejně pro úryvek kódu, odkaz i přímé odeslání.",
+      "step1": "Zpráva se uloží ve Zprávách a člověk se přidá do CRM a do seznamu formuláře.",
+      "step2": "Schránka {{mailbox}} dostane zprávu e-mailem a odpověď půjde rovnou pisateli.",
+      "step2None": "Nikdo nedostane e-mail, dokud na kartě Formulář nezvolíte schránku.",
+      "step3": "Pokud zaškrtl políčko pro marketing, dostane potvrzovací e-mail. Kampaně mu začnou chodit, až když v něm klikne na odkaz."
     }
   },
   "submissions": {
-    "label": "Messages",
-    "search": "Search messages",
-    "filterLabel": "Show",
+    "label": "Zprávy",
+    "search": "Hledat ve zprávách",
+    "filterLabel": "Zobrazit",
     "filters": {
-      "all": "All",
-      "unread": "Unread",
-      "marketing": "Asked for marketing"
+      "all": "Vše",
+      "unread": "Nepřečtené",
+      "marketing": "Chtějí marketing"
     },
-    "count_one": "{{count, number}} message",
-    "count_other": "{{count, number}} messages",
-    "showing": "Showing {{shown, number}} of {{total, number}}",
-    "loading": "Loading messages…",
-    "loadFailed": "The messages could not be loaded.",
-    "nobodyYet": "Nobody has written in yet. Messages appear here as they arrive.",
-    "empty": "No message matches.",
-    "more": "Show more",
-    "loadingMore": "Loading more…",
-    "person": "From",
-    "message": "Message",
+    "count_one": "{{count, number}} zpráva",
+    "count_few": "{{count, number}} zprávy",
+    "count_other": "{{count, number}} zpráv",
+    "showing": "Zobrazeno {{shown, number}} z {{total, number}}",
+    "loading": "Načítání zpráv…",
+    "loadFailed": "Zprávy se nepodařilo načíst.",
+    "nobodyYet": "Zatím nikdo nenapsal. Zprávy se tu objeví, jakmile přijdou.",
+    "empty": "Žádná zpráva neodpovídá.",
+    "more": "Zobrazit další",
+    "loadingMore": "Načítání dalších…",
+    "person": "Od",
+    "message": "Zpráva",
     "marketingHeader": "Marketing",
-    "received": "Received",
-    "openNamed": "Open the message from {{name}}",
-    "yes": "Yes",
-    "removeFailed": "The message could not be deleted.",
+    "received": "Přijato",
+    "openNamed": "Otevřít zprávu od {{name}}",
+    "yes": "Ano",
+    "removeFailed": "Zprávu se nepodařilo smazat.",
     "marketing": {
-      "none": "Not asked",
-      "pending": "Confirmation sent",
-      "confirmed": "Marketing confirmed",
-      "lapsed": "Never confirmed"
+      "none": "Nežádáno",
+      "pending": "Potvrzení odesláno",
+      "confirmed": "Marketing potvrzen",
+      "lapsed": "Nikdy nepotvrzeno"
     },
     "flags": {
-      "disposable": "Throwaway address",
-      "fast": "Sent unusually fast",
-      "repeated": "Sent many times"
+      "disposable": "Jednorázová adresa",
+      "fast": "Odesláno nezvykle rychle",
+      "repeated": "Odesláno mnohokrát"
     },
     "from": {
-      "site": "Sent from {{origin}}",
-      "embed": "Sent from the snippet",
-      "page": "Sent from the hosted page",
-      "api": "Sent by a site posting directly"
+      "site": "Odesláno z {{origin}}",
+      "embed": "Odesláno z úryvku kódu",
+      "page": "Odesláno z hostované stránky",
+      "api": "Odesláno webem přímo"
     },
     "dialog": {
-      "lead": "Received {{when}}",
-      "reply": "Reply by email",
-      "openRecord": "Open record",
-      "remove": "Delete message",
-      "removeAsk": "Delete this message for everyone?"
+      "lead": "Přijato {{when}}",
+      "reply": "Odpovědět e-mailem",
+      "openRecord": "Otevřít záznam",
+      "remove": "Smazat zprávu",
+      "removeAsk": "Smazat tuto zprávu pro všechny?"
     }
   },
   "public": {
-    "loading": "Loading the form…",
-    "missingTitle": "This link is not valid",
-    "missing": "The form it points to does not exist any more.",
-    "unreachable": "The form could not be loaded. Check your connection and try again."
+    "loading": "Načítání formuláře…",
+    "missingTitle": "Tento odkaz není platný",
+    "missing": "Formulář, na který vede, už neexistuje.",
+    "unreachable": "Formulář se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
   },
   "actions": {
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "more": "More",
-    "retry": "Try again"
+    "cancel": "Zrušit",
+    "delete": "Smazat",
+    "more": "Další",
+    "retry": "Zkusit znovu"
   },
   "errors": {
-    "notSaved": "This could not be saved. Try again.",
-    "CONTACT_FORM_FIELD_INVALID": "One of the fields is not valid. Check its label, kind and options.",
-    "CONTACT_FORM_LIMIT": "A team can have up to 50 contact forms. Delete one to make another.",
-    "CONTACT_FORM_LIST_NOT_CONSENTED": "Only a contact form's own lists can be chosen, because writing in is not agreeing to marketing.",
-    "CONTACT_FORM_NOT_ACCEPTING": "This form is not taking messages right now.",
-    "CONTACT_FORM_NOT_FOUND": "This contact form does not exist any more.",
-    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "This message does not exist any more.",
-    "CONTACT_FORM_TOO_MANY": "Too many messages from this address for now."
+    "notSaved": "Nepodařilo se to uložit. Zkuste to znovu.",
+    "CONTACT_FORM_FIELD_INVALID": "Jedno z polí není platné. Zkontrolujte jeho popisek, typ a možnosti.",
+    "CONTACT_FORM_LIMIT": "Tým může mít nejvýš 50 kontaktních formulářů. Pokud chcete vytvořit další, jeden smažte.",
+    "CONTACT_FORM_LIST_NOT_CONSENTED": "Vybrat lze jen vlastní seznamy kontaktních formulářů, protože napsat zprávu neznamená souhlasit s marketingem.",
+    "CONTACT_FORM_NOT_ACCEPTING": "Tento formulář teď zprávy nepřijímá.",
+    "CONTACT_FORM_NOT_FOUND": "Tento kontaktní formulář už neexistuje.",
+    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "Tato zpráva už neexistuje.",
+    "CONTACT_FORM_TOO_MANY": "Z této adresy teď přišlo příliš mnoho zpráv."
   }
 }

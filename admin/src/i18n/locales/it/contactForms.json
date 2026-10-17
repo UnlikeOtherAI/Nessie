@@ -1,257 +1,257 @@
 {
-  "title": "Contact forms",
-  "newForm": "New contact form",
-  "openPage": "Open the form",
-  "loading": "Loading contact forms…",
-  "loadFailed": "The contact forms could not be loaded.",
-  "loadingOne": "Loading the form…",
-  "loadFailedOne": "The form could not be loaded.",
-  "notFound": "This contact form does not exist any more.",
+  "title": "Moduli di contatto",
+  "newForm": "Nuovo modulo di contatto",
+  "openPage": "Apri il modulo",
+  "loading": "Caricamento dei moduli di contatto…",
+  "loadFailed": "Non è stato possibile caricare i moduli di contatto.",
+  "loadingOne": "Caricamento del modulo…",
+  "loadFailedOne": "Non è stato possibile caricare il modulo.",
+  "notFound": "Questo modulo di contatto non esiste più.",
   "firstTime": {
-    "title": "Let people write to you from your website",
-    "body": "A contact form goes on your website as a snippet, or works as a link. Every message is kept here, the person is added to the CRM and to the form's own list, and your team's mailbox is told. A tick box can ask for marketing consent, which the person confirms by email."
+    "title": "Lascia che le persone ti scrivano dal tuo sito web",
+    "body": "Un modulo di contatto va sul tuo sito web come snippet, oppure funziona come link. Ogni messaggio viene conservato qui, la persona viene aggiunta al CRM e all’elenco del modulo, e la casella di posta del tuo team riceve un avviso. Una casella di spunta può chiedere il consenso al marketing, che la persona conferma via email."
   },
-  "standing_one": "{{total, number}} message · {{unread, number}} unread",
-  "standing_other": "{{total, number}} messages · {{unread, number}} unread",
+  "standing_one": "{{total, number}} messaggio · {{unread, number}} da leggere",
+  "standing_other": "{{total, number}} messaggi · {{unread, number}} da leggere",
   "status": {
-    "open": "Taking messages",
-    "blocked": "Not taking messages"
+    "open": "Accetta messaggi",
+    "blocked": "Non accetta messaggi"
   },
   "blocked": {
-    "noList": "The form's list was deleted. Choose another list on the Form tab."
+    "noList": "L’elenco del modulo è stato eliminato. Scegli un altro elenco nella scheda Modulo."
   },
-  "tabsLabel": "Contact form",
+  "tabsLabel": "Modulo di contatto",
   "tabs": {
-    "form": "Form",
-    "embed": "Add to your site",
-    "messages": "Messages"
+    "form": "Modulo",
+    "embed": "Aggiungi al tuo sito",
+    "messages": "Messaggi"
   },
   "rename": {
-    "label": "Form name",
-    "failed": "The name could not be saved."
+    "label": "Nome del modulo",
+    "failed": "Non è stato possibile salvare il nome."
   },
   "table": {
-    "label": "Contact forms",
-    "form": "Form",
-    "list": "List",
-    "messagesHeader": "Messages",
-    "messages_one": "{{count, number}} message",
-    "messages_other": "{{count, number}} messages",
-    "unread_one": "{{count, number}} unread",
-    "unread_other": "{{count, number}} unread",
-    "live": "Live on",
-    "notLive": "Not on a website yet",
-    "status": "Status",
-    "noList": "No list",
-    "open": "Open {{name}}"
+    "label": "Moduli di contatto",
+    "form": "Modulo",
+    "list": "Elenco",
+    "messagesHeader": "Messaggi",
+    "messages_one": "{{count, number}} messaggio",
+    "messages_other": "{{count, number}} messaggi",
+    "unread_one": "{{count, number}} non letto",
+    "unread_other": "{{count, number}} non letti",
+    "live": "Attivo su",
+    "notLive": "Non è ancora su nessun sito web",
+    "status": "Stato",
+    "noList": "Nessun elenco",
+    "open": "Apri {{name}}"
   },
   "new": {
-    "title": "New contact form",
-    "lead": "Who writes in, and where they go. You shape the form itself on the next screen, where you can see it.",
-    "name": "Name",
-    "nameHelp": "For your team only. Visitors see the title, which you write next.",
-    "list": "People join",
-    "listHelp": "Everyone who writes in is added to this list. Campaigns to it reach only people who confirmed marketing.",
-    "ownList": "Its own new list: {{name}}",
-    "ownListUnnamed": "Its own new list, named after the form",
-    "language": "Language",
-    "languageHelp": "The language of the form's fixed words, its emails and its pages.",
-    "create": "Create form",
-    "failed": "The form could not be created. Try again."
+    "title": "Nuovo modulo di contatto",
+    "lead": "Chi scrive e dove finisce. Il modulo vero e proprio lo prepari nella schermata successiva, dove puoi vederlo.",
+    "name": "Nome",
+    "nameHelp": "Solo per il tuo team. I visitatori vedono il titolo, che scrivi dopo.",
+    "list": "Le persone entrano in",
+    "listHelp": "Chiunque scriva viene aggiunto a questo elenco. Le campagne inviate a questo elenco raggiungono solo chi ha confermato il marketing.",
+    "ownList": "Un nuovo elenco dedicato: {{name}}",
+    "ownListUnnamed": "Un nuovo elenco dedicato, con il nome del modulo",
+    "language": "Lingua",
+    "languageHelp": "La lingua dei testi fissi del modulo, delle sue email e delle sue pagine.",
+    "create": "Crea il modulo",
+    "failed": "Non è stato possibile creare il modulo. Riprova."
   },
   "delete": {
-    "title": "Delete {{name}}?",
-    "body": "The form stops working on your website and its link stops working. Its messages are deleted. People already on its list stay there.",
-    "failed": "The form could not be deleted. Try again."
+    "title": "Eliminare {{name}}?",
+    "body": "Il modulo smette di funzionare sul tuo sito web e il suo link non porta più da nessuna parte. I suoi messaggi vengono eliminati. Le persone già nel suo elenco ci restano.",
+    "failed": "Non è stato possibile eliminare il modulo. Riprova."
   },
   "setup": {
-    "loading": "Loading the form's settings…",
-    "loadFailed": "The form's settings could not be loaded.",
+    "loading": "Caricamento delle impostazioni del modulo…",
+    "loadFailed": "Non è stato possibile caricare le impostazioni del modulo.",
     "where": {
-      "title": "Where messages go",
-      "help": "Each message is kept here, its sender joins the list, and the mailbox below is told."
+      "title": "Dove vanno i messaggi",
+      "help": "Ogni messaggio viene conservato qui, il mittente entra nell’elenco e la casella di posta qui sotto riceve un avviso."
     },
     "list": {
-      "title": "People join",
-      "help": "Only a contact form's own lists can be chosen. Campaigns to them reach only people who confirmed marketing.",
-      "none": "Choose a list",
-      "option_one": "{{name}} ({{count, number}} person)",
-      "option_other": "{{name}} ({{count, number}} people)"
+      "title": "Le persone entrano in",
+      "help": "Si possono scegliere solo gli elenchi propri di un modulo di contatto. Le campagne inviate a questi elenchi raggiungono solo chi ha confermato il marketing.",
+      "none": "Scegli un elenco",
+      "option_one": "{{name}} ({{count, number}} persona)",
+      "option_other": "{{name}} ({{count, number}} persone)"
     },
     "notify": {
-      "title": "Tell this mailbox",
-      "help": "Each message is emailed to this team mailbox, with replies going to the person who wrote. It also sends the marketing confirmation.",
-      "choose": "Nobody is emailed",
-      "none": "Connect a team mailbox to be told about each message and to send the marketing confirmation."
+      "title": "Avvisa questa casella",
+      "help": "Ogni messaggio viene inviato via email a questa casella di posta del team, e le risposte vanno alla persona che ha scritto. Da qui parte anche la conferma del marketing.",
+      "choose": "Nessuno riceve email",
+      "none": "Collega una casella di posta del team per ricevere un avviso a ogni messaggio e inviare la conferma del marketing."
     },
     "channel": {
-      "title": "Show under Channels",
-      "help": "Lists the website the form is live on in Clients › Channels. On by default, because people who write in expect an answer."
+      "title": "Mostra in Canali",
+      "help": "Elenca il sito web su cui il modulo è attivo in Clienti › Canali. Attivato di default, perché chi scrive si aspetta una risposta."
     },
     "language": {
-      "title": "Language",
-      "help": "The language of the form's fixed words, its emails and its pages."
+      "title": "Lingua",
+      "help": "La lingua dei testi fissi del modulo, delle sue email e delle sue pagine."
     },
     "words": {
-      "title": "What the form says",
-      "help": "Visitors read these. A blank setting falls back to the words shown in grey.",
-      "form": "Words",
-      "heading": "Title",
-      "description": "A line under the title",
-      "descriptionHelp": "What happens next, such as when you reply. Leave it empty for none.",
-      "button": "Button",
-      "success": "After sending",
-      "successHelp": "What the form says in place of its fields once a message is sent."
+      "title": "Cosa dice il modulo",
+      "help": "Questi testi li leggono i visitatori. Un’impostazione vuota usa il testo mostrato in grigio.",
+      "form": "Testi",
+      "heading": "Titolo",
+      "description": "Una riga sotto il titolo",
+      "descriptionHelp": "Cosa succede dopo, per esempio quando rispondi. Lasciala vuota se non ne vuoi.",
+      "button": "Pulsante",
+      "success": "Dopo l’invio",
+      "successHelp": "Cosa mostra il modulo al posto dei campi una volta inviato un messaggio."
     },
     "fields": {
-      "title": "Fields",
-      "help": "What the form asks, in order. Each answer is kept with the message, and can also be saved to the person's CRM record.",
-      "row": "Fields"
+      "title": "Campi",
+      "help": "Cosa chiede il modulo, in ordine. Ogni risposta viene conservata con il messaggio e può anche essere salvata nel record CRM della persona.",
+      "row": "Campi"
     },
     "after": {
-      "title": "After sending",
-      "help": "Where a person lands after sending from a plain form post. The snippet says its words in place instead.",
-      "where": "They land on",
-      "page": "Nessie's thank-you page",
-      "redirect": "A page on your site"
+      "title": "Dopo l’invio",
+      "help": "Dove arriva una persona dopo l’invio da un semplice modulo HTML. Lo snippet invece mostra i suoi testi sul posto.",
+      "where": "La persona arriva su",
+      "page": "La pagina di ringraziamento di Nessie",
+      "redirect": "Una pagina del tuo sito"
     }
   },
   "fields": {
-    "label": "Label",
-    "sentence": "Sentence beside the box",
-    "kind": "Kind",
-    "savedTo": "Saved to",
-    "keptOnly": "Kept with the message only",
-    "emailFixed": "The record's email",
-    "consentFixed": "Marketing consent, once confirmed",
-    "options": "Options",
-    "optionsHelp": "One option per line, in the order they are shown.",
-    "sampleOptions": "First option\nSecond option",
-    "required": "Required",
-    "requiredFor": "{{label}} is required",
-    "consentNeverRequired": "Never required: ticking it is the person's own choice.",
-    "moveUp": "Move {{label}} up",
-    "moveDown": "Move {{label}} down",
-    "remove": "Remove {{label}}",
-    "add": "Add a field…",
+    "label": "Etichetta",
+    "sentence": "Frase accanto alla casella",
+    "kind": "Tipo",
+    "savedTo": "Salvato in",
+    "keptOnly": "Conservato solo con il messaggio",
+    "emailFixed": "L’email del record",
+    "consentFixed": "Il consenso al marketing, una volta confermato",
+    "options": "Opzioni",
+    "optionsHelp": "Un’opzione per riga, nell’ordine in cui vengono mostrate.",
+    "sampleOptions": "Prima opzione\nSeconda opzione",
+    "required": "Obbligatorio",
+    "requiredFor": "{{label}} è obbligatorio",
+    "consentNeverRequired": "Mai obbligatorio: spuntarla è una libera scelta della persona.",
+    "moveUp": "Sposta su {{label}}",
+    "moveDown": "Sposta giù {{label}}",
+    "remove": "Rimuovi {{label}}",
+    "add": "Aggiungi un campo…",
     "kinds": {
       "email": "Email",
-      "text": "Text",
-      "textarea": "Message",
-      "phone": "Phone",
-      "select": "Dropdown",
-      "radio": "Radio buttons",
-      "checkbox": "Tick box",
-      "checkboxes": "Several tick boxes",
-      "consent": "Marketing tick box"
+      "text": "Testo",
+      "textarea": "Messaggio",
+      "phone": "Telefono",
+      "select": "Menu a tendina",
+      "radio": "Pulsanti di opzione",
+      "checkbox": "Casella di spunta",
+      "checkboxes": "Più caselle di spunta",
+      "consent": "Casella per il marketing"
     }
   },
   "preview": {
-    "title": "Preview",
-    "frame": "Preview of the contact form",
-    "note": "This is the form itself, drawn the way the embed code and the hosted page draw it. Nothing here can be sent."
+    "title": "Anteprima",
+    "frame": "Anteprima del modulo di contatto",
+    "note": "Questo è il modulo vero e proprio, mostrato come lo mostrano il codice di incorporamento e la pagina ospitata. Da qui non si può inviare nulla."
   },
   "embed": {
-    "copied": "Copied",
-    "blockedLink": "Open the Form tab",
+    "copied": "Copiato",
+    "blockedLink": "Apri la scheda Modulo",
     "code": {
-      "title": "Embed code",
-      "help": "Paste this into your website where the form should appear. It brings its own script and checks.",
-      "copy": "Copy code",
-      "styled": "It brings its own styles, scoped to the form, so your site's styles stay your own.",
-      "unstyled": "It brings no styles, so your site's own styles dress it."
+      "title": "Codice di incorporamento",
+      "help": "Incollalo nel tuo sito web dove deve comparire il modulo. Porta con sé il suo script e i suoi controlli.",
+      "copy": "Copia il codice",
+      "styled": "Porta con sé i suoi stili, limitati al modulo, così gli stili del tuo sito restano tuoi.",
+      "unstyled": "Non porta stili, quindi lo vestono gli stili del tuo sito."
     },
     "link": {
-      "title": "Link to the form",
-      "help": "For an app, a message or a QR code: the same form on a page of its own.",
+      "title": "Link al modulo",
+      "help": "Per un’app, un messaggio o un codice QR: lo stesso modulo su una pagina tutta sua.",
       "label": "Link",
-      "open": "Open"
+      "open": "Apri"
     },
     "assistant": {
-      "title": "Brief for a coding assistant",
-      "help": "Everything an assistant needs to add the form to a site or an app, or to post to it directly.",
-      "copy": "Copy the brief",
-      "show": "Read the brief"
+      "title": "Istruzioni per un assistente di programmazione",
+      "help": "Tutto ciò che serve a un assistente per aggiungere il modulo a un sito o a un’app, o per inviargli dati direttamente.",
+      "copy": "Copia le istruzioni",
+      "show": "Leggi le istruzioni"
     },
     "flow": {
-      "title": "What happens after someone writes",
-      "help": "The same for the snippet, the link and a direct post.",
-      "step1": "The message is kept under Messages, and the person is added to the CRM and the form's list.",
-      "step2": "{{mailbox}} is emailed the message, and a reply goes straight to the person.",
-      "step2None": "Nobody is emailed until you choose a mailbox on the Form tab.",
-      "step3": "If they ticked the marketing box, they get a confirmation email. Campaigns reach them only after they press its link."
+      "title": "Cosa succede quando qualcuno scrive",
+      "help": "Vale per lo snippet, per il link e per un invio diretto.",
+      "step1": "Il messaggio viene conservato in Messaggi, e la persona viene aggiunta al CRM e all’elenco del modulo.",
+      "step2": "{{mailbox}} riceve il messaggio via email, e una risposta va direttamente alla persona.",
+      "step2None": "Nessuno riceve email finché non scegli una casella di posta nella scheda Modulo.",
+      "step3": "Se ha spuntato la casella del marketing, riceve un’email di conferma. Le campagne la raggiungono solo dopo che ha premuto il link al suo interno."
     }
   },
   "submissions": {
-    "label": "Messages",
-    "search": "Search messages",
-    "filterLabel": "Show",
+    "label": "Messaggi",
+    "search": "Cerca nei messaggi",
+    "filterLabel": "Mostra",
     "filters": {
-      "all": "All",
-      "unread": "Unread",
-      "marketing": "Asked for marketing"
+      "all": "Tutti",
+      "unread": "Non letti",
+      "marketing": "Marketing richiesto"
     },
-    "count_one": "{{count, number}} message",
-    "count_other": "{{count, number}} messages",
-    "showing": "Showing {{shown, number}} of {{total, number}}",
-    "loading": "Loading messages…",
-    "loadFailed": "The messages could not be loaded.",
-    "nobodyYet": "Nobody has written in yet. Messages appear here as they arrive.",
-    "empty": "No message matches.",
-    "more": "Show more",
-    "loadingMore": "Loading more…",
-    "person": "From",
-    "message": "Message",
+    "count_one": "{{count, number}} messaggio",
+    "count_other": "{{count, number}} messaggi",
+    "showing": "{{shown, number}} di {{total, number}} mostrati",
+    "loading": "Caricamento dei messaggi…",
+    "loadFailed": "Non è stato possibile caricare i messaggi.",
+    "nobodyYet": "Non ha ancora scritto nessuno. I messaggi compaiono qui man mano che arrivano.",
+    "empty": "Nessun messaggio corrisponde.",
+    "more": "Mostra altri",
+    "loadingMore": "Caricamento di altri…",
+    "person": "Da",
+    "message": "Messaggio",
     "marketingHeader": "Marketing",
-    "received": "Received",
-    "openNamed": "Open the message from {{name}}",
-    "yes": "Yes",
-    "removeFailed": "The message could not be deleted.",
+    "received": "Ricevuto",
+    "openNamed": "Apri il messaggio di {{name}}",
+    "yes": "Sì",
+    "removeFailed": "Non è stato possibile eliminare il messaggio.",
     "marketing": {
-      "none": "Not asked",
-      "pending": "Confirmation sent",
-      "confirmed": "Marketing confirmed",
-      "lapsed": "Never confirmed"
+      "none": "Non richiesto",
+      "pending": "Conferma inviata",
+      "confirmed": "Marketing confermato",
+      "lapsed": "Mai confermato"
     },
     "flags": {
-      "disposable": "Throwaway address",
-      "fast": "Sent unusually fast",
-      "repeated": "Sent many times"
+      "disposable": "Indirizzo usa e getta",
+      "fast": "Inviato insolitamente in fretta",
+      "repeated": "Inviato molte volte"
     },
     "from": {
-      "site": "Sent from {{origin}}",
-      "embed": "Sent from the snippet",
-      "page": "Sent from the hosted page",
-      "api": "Sent by a site posting directly"
+      "site": "Inviato da {{origin}}",
+      "embed": "Inviato dallo snippet",
+      "page": "Inviato dalla pagina ospitata",
+      "api": "Inviato direttamente da un sito"
     },
     "dialog": {
-      "lead": "Received {{when}}",
-      "reply": "Reply by email",
-      "openRecord": "Open record",
-      "remove": "Delete message",
-      "removeAsk": "Delete this message for everyone?"
+      "lead": "Ricevuto {{when}}",
+      "reply": "Rispondi via email",
+      "openRecord": "Apri record",
+      "remove": "Elimina messaggio",
+      "removeAsk": "Eliminare questo messaggio per tutti?"
     }
   },
   "public": {
-    "loading": "Loading the form…",
-    "missingTitle": "This link is not valid",
-    "missing": "The form it points to does not exist any more.",
-    "unreachable": "The form could not be loaded. Check your connection and try again."
+    "loading": "Caricamento del modulo…",
+    "missingTitle": "Questo link non è valido",
+    "missing": "Il modulo a cui rimanda non esiste più.",
+    "unreachable": "Non è stato possibile caricare il modulo. Controlla la connessione e riprova."
   },
   "actions": {
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "more": "More",
-    "retry": "Try again"
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "more": "Altro",
+    "retry": "Riprova"
   },
   "errors": {
-    "notSaved": "This could not be saved. Try again.",
-    "CONTACT_FORM_FIELD_INVALID": "One of the fields is not valid. Check its label, kind and options.",
-    "CONTACT_FORM_LIMIT": "A team can have up to 50 contact forms. Delete one to make another.",
-    "CONTACT_FORM_LIST_NOT_CONSENTED": "Only a contact form's own lists can be chosen, because writing in is not agreeing to marketing.",
-    "CONTACT_FORM_NOT_ACCEPTING": "This form is not taking messages right now.",
-    "CONTACT_FORM_NOT_FOUND": "This contact form does not exist any more.",
-    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "This message does not exist any more.",
-    "CONTACT_FORM_TOO_MANY": "Too many messages from this address for now."
+    "notSaved": "Non è stato possibile salvare. Riprova.",
+    "CONTACT_FORM_FIELD_INVALID": "Uno dei campi non è valido. Controlla etichetta, tipo e opzioni.",
+    "CONTACT_FORM_LIMIT": "Un team può avere fino a 50 moduli di contatto. Eliminane uno per crearne un altro.",
+    "CONTACT_FORM_LIST_NOT_CONSENTED": "Si possono scegliere solo gli elenchi propri di un modulo di contatto, perché scrivere non significa accettare il marketing.",
+    "CONTACT_FORM_NOT_ACCEPTING": "Questo modulo al momento non accetta messaggi.",
+    "CONTACT_FORM_NOT_FOUND": "Questo modulo di contatto non esiste più.",
+    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "Questo messaggio non esiste più.",
+    "CONTACT_FORM_TOO_MANY": "Troppi messaggi da questo indirizzo per ora."
   }
 }
