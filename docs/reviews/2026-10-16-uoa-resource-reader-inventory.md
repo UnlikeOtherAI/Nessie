@@ -385,13 +385,20 @@ visually inspected with no overlap/overflow. Log:
 15-phone-comment-attachment-renderers-scrolled,64-comment-menu-1280,
 64-comment-menu-390}.png` under the durable artifact root on both hosts.
 
-Identity-label/readout assertions completed at both widths, but the new Finder
-menu check failed at `9254` and `64f47`. The real list row had no menu handler:
-`DocumentsFinder` omitted `rowProps`/`backgroundProps` when mounting
-`FinderListHost`, an omission also present in main `69301bcc43`. Source
-`fb9ee77fcb` wires the existing owner and separates shared folder/selection
-state. Failure logs and `browser-closure-64f47-identity-labels/finder-failure-1280`
-PNG/HTML are preserved; current Finder acceptance remains pending.
+The full `pnpm --filter @nessie/admin test:e2e:identity-labels` journey
+passed at `f8b158d0a17c44d854cd19b50a38002193c5a7cc` on actual Maxis at 1280px and
+390px. It renders nullable project members, Knowledge access, contact history,
+assigned queues and HubSpot team labels, and physically opens Finder Get Info
+and cancels delete. All ten captures were inspected without clipping or overflow.
+Raw log: `browser-closure-f8b158-identity-labels.log`; captures:
+`browser-closure-f8b158-identity-labels/` under the durable artifact root on
+Maxis and its `browser-closure-astra/` directory on Minis.
+
+The prior `9254`/`64f47` missing-handler failures are superseded: the real list
+host now receives the shared menu handlers. Their raw logs and failure PNG/HTML
+remain retained. The `0b465` run passed Finder at both widths but stopped at an
+ambiguous HubSpot test locator; the current check targets the named Team control.
+No physical action or assertion was bypassed.
 
 
 ### Root 71 consumer acceptance
@@ -425,25 +432,53 @@ Other worker DB legs, remaining caller review and final combined CI remain
 separate acceptance criteria.
 
 
-### Customer import and HubSpot authority closure — candidate
+### Customer import and HubSpot authority closure
 
-The focused provider gate at `64f47eae117e55841f56cb6033e3cbd2a77ce590`
-executed 165 tests: 158 passed, 7 failed, zero skipped or cancelled; normal
-Turbo 35/36. Raw evidence is `browser-closure-64f47-customer-provider.log`.
-The customer-import fixtures now create bound scopes from birth, stable
-principals and product grants, with current admission through the canonical
-UOA transport. They do not copy bound memberships or profiles.
+| Boundary | Current implementation and verification limit |
+| --- | --- |
+| Human admission | Bound fixtures start with distinct local/external IDs, null human/hierarchy fields, stable principals and product links. Canonical UOA transport/parser supplies current roles; ambient active-team metadata does not select authority. Revocation and outage have distinct assertions. |
+| Product grants and import writes | Document access belongs to a genuine product project inside the selected team, with no grants copied onto team anchors. Existing private-source disclosure, ownership, row disposition, recovery and before-write refusal assertions remain. |
+| HubSpot settings labels | The exact admitted team's current UOA label flows through the single nullable shared settings schema. Local names are used only for genuinely unbound teams. The admin keeps stable selection with its existing seven-language fallback. No label is written locally. |
+| HTTP failures | Real HubSpot HTTP proof covers null/current labels, exact-team isolation, revoked team membership, 503 directory outage and unknown 500 errors without private error disclosure. |
+| Fixture dependencies | The cleanup fixture names only its update capability; HubSpot route fixtures use typed forwarded dependencies. A focused compiler checks ten fixture/test roots with actual API options and `src/types/fastify.d.ts`. This is not a claim that every repository fixture has been audited. |
 
-That run found a real HubSpot reader defect: settings passed the deliberately
-null local bound-team name into a required string contract. The candidate
-reads the current UOA team name for the exact admitted team, exposes a nullable
-shared field and uses the existing translated admin fallback. Its HTTP proof
-covers absent/current labels, team isolation, denied membership, authority
-outage and unknown-error 500 handling. Fixture compiler corrections and this
-production change still require fresh verification.
+On actual Maxis at `0b465e22ec`, the normal focused provider gate executed
+**166 tests: 164 passed, 2 failed, zero skipped or cancelled**; Turbo **35/36**,
+4 cached, 10m52.183s. Raw log: `browser-closure-0b465-customer-provider.log`.
+This supersedes the 7-failure `64f47` diagnostic for the import/HubSpot family;
+the earlier raw log remains retained. The final provider rerun is separate from
+the following accepted current-source gates.
 
-Two separate DeepCRM failures remain classified for the owning integration
-work: `deepcrm-agent-tools-postgres.test.ts` rejects null `teams[0].teamName`
-and its announcement case receives no current owner/admin recipients. The
-latter also contains an obsolete bound-team name mutation. These are not
-closed by changing import fixtures or by weakening the assertions.
+At `f8b158d0a17c44d854cd19b50a38002193c5a7cc` on actual Maxis:
+
+| Command | Result and raw log |
+| --- | --- |
+| `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 38 cached, 1m11.542s; `browser-closure-f8b158-typecheck.log`. |
+| `pnpm exec turbo run test:documents-menu-loading --filter=@nessie/admin --concurrency=1` | 21/21 tests, zero failures/skips/cancellations; Turbo 10/10, 8 cached, 5.992s; `browser-closure-f8b158-finder-unit.log`. |
+| `node --max-old-space-size=5120 <artifact-root>/check-provider-fixtures.cjs` | Ten explicit roots, zero diagnostics, real API ambient declarations; `browser-closure-f8b158-provider-types.log`. |
+| `pnpm --filter @nessie/admin test:e2e:identity-labels` | Desktop and 390px PASS, physical Finder actions and nullable HubSpot selection included; `browser-closure-f8b158-identity-labels.log`. |
+| Scoped ESLint | 21 changed code files, zero errors; `browser-closure-f8b158-eslint.log`. |
+
+The retained migrated database, `TZ=UTC`, synthetic encryption ring and bounded
+5 GiB heap were exported for the normal Turbo runs. The headless harness used
+only its owned canonical Vite server at 5467; readiness returned HTTP 200 with
+`@vite/client`. No API server was needed for these HTTP-mocked UI journeys.
+The full diff against main `69301bcc43` contains 300 owned changed code files,
+zero above 500 lines (`browser-closure-f8b158-cap.log`).
+
+**Remaining DeepCRM boundaries:**
+
+- `api/src/services/deepcrm-agent-tools.ts:227,313` supplies null local team
+  names to required-string fields in `packages/schemas/src/deepcrm.ts`. The
+  actual `deepcrm-agent-tools-postgres.test.ts` HTTP read fails at line 85.
+  Domains owns the API/shared reader reconciliation.
+- `packages/mcp-manage/src/deepcrm-announce.ts` invokes the current notification
+  directory without a typed fixture transport seam; the bound announcement
+  case receives no owner/admin alerts at `deepcrm-announce-postgres.test.ts:117`.
+  That test also writes a bound team name at line 129. Transport owns the shared
+  recipient implementation; the test must use current authority and must not
+  restore a copied profile or membership.
+
+The aggregate provider gate is red while these two boundaries remain. A01,
+remaining A05 caller review, current combined API/CI and release stay held.
+No production migration has run; SQL97 acceptance and cutover policy are unchanged.

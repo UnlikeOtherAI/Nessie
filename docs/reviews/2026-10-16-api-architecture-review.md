@@ -555,14 +555,22 @@ and both menu captures were visually inspected. Raw log:
 `browser-closure-9254-task-dialog.log`; screenshots are in the matching
 `browser-closure-9254-task-dialog` durable artifact directory.
 
-The identity-label/readout checks completed at both widths, but the added
-Finder menu check failed before Get Info: the list host had no menu handlers,
-also present in main `69301bcc43`. The failing `9254` and `64f47` logs and
-`64f47` page capture are retained. Source `fb9ee77fcb` connects the list to the
-existing menu owner and extracts shared folder/selection state; its rendered
-acceptance is pending. The prior no-server restriction was revoked; the old
-zero-case probe is historical. A01, remaining A05 callers and combined release
-gates stay open.
+At `f8b158d0a17c44d854cd19b50a38002193c5a7cc`, the full local identity-label journey
+passed at 1280px and 390px: project people, Knowledge access readout, merge
+history, assigned queue, physical Finder Get Info/delete cancellation and the
+HubSpot nullable-team selector. All ten captures were visually inspected;
+no clipping or overflow was found. The Finder list now passes row/background
+menu events to its existing menu owner. The earlier missing-handler failures
+at `9254`/`64f47`, also present in main `69301bcc43`, remain historical evidence.
+
+Current focused Finder units passed 21/21 with zero skips, normal Turbo 10/10.
+Combined API/admin/client-core typecheck passed 40/40, 38 cached. Ten provider
+fixtures passed a focused compiler using actual API options and ambient
+declarations with zero diagnostics. Scoped ESLint passed 21 changed code files;
+the complete owned diff now contains 300 code files, none above 500 lines.
+Exact commands, raw logs and remaining provider failures are in the
+[consumer inventory](2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
+A01, remaining A05 callers and combined release gates stay open.
 
 
 ### Root 71 accepted gates and remaining API boundaries

@@ -338,14 +338,23 @@ Turbo 34/34 (7 cached, 15m33.467s). The retained raw log is
 `browser-closure-8b08-worker-unit.log` on both hosts. Exact commands and raw logs are in the
 [typed-fixture inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#typed-fixture-and-split-verification).
 
-All 280 changed owned code files in the architecture diff meet the 500-line
-cap at that revision. The full task-dialog desktop/390px journey subsequently
-passed at `9254ed3b491d05b0c6d924b05c92584b16c750be`; scrolled attachments
-and physical Edit-menu screenshots were inspected. The corresponding raw log
-and screenshots are preserved outside both worktrees. Identity-label/readout
-checks completed at both widths, but the new Finder menu check exposed missing
-list-view handler wiring. Its correction at `fb9ee77fcb` still needs rendered
-acceptance. The previous no-server/zero-case probe is historical.
+The full task-dialog desktop/390px journey passed at
+`9254ed3b491d05b0c6d924b05c92584b16c750be`; scrolled attachments and
+physical Edit-menu screenshots were inspected. At `f8b158d0a17c44d854cd19b50a38002193c5a7cc`,
+the identity-label/Finder/HubSpot journey also passed both widths. Physical Get
+Info/delete cancellation uses the existing menu/dialog framework. Stable product
+rows and team selection survive absent current labels. All ten current captures
+were inspected, with no clipping or overflow. Normal typecheck passed 40/40,
+Finder units 21/21 with zero skips, and ten provider fixtures compiled with zero
+diagnostics. All 300 changed owned code files meet the 500-line cap.
+
+Bound customer-import/HubSpot fixtures now use stable principals and product
+grants with canonical current UOA transport. HubSpot settings read the current
+team label, propagate its nullable shared contract and distinguish 403/503 from
+unknown 500 errors. The provider gate at `0b465e22ec` passed 164/166 with zero
+skips; its two DeepCRM read/notification failures remain explicitly open in the
+[classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
+These focused proofs do not close all A01/A05 callers or combined CI.
 The final1500 migration purges legacy bound projections and prevents recreation.
 Historical pre-migration fixture rows are migration input, never a compatibility
 store retained by the product. Remaining A01/A05 caller and combined CI gates
