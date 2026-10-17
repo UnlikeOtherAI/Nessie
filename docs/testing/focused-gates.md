@@ -224,7 +224,8 @@ reads use `test:uoa-live-entitlements` through Turbo on runtime.
 The worker's PA agent-create and bind entry points forward the admitted actor
 separately from the agent owner target; `test:agent-owner-authority` through
 Turbo on worker exercises both against a bound-from-birth team and refuses a
-missing request identity or mismatched selected team.
+missing request identity or mismatched selected team; UOA outages stay typed
+and make neither agent creation nor channel binding proceed.
 
 Outcome-job setup approval prepares the requester and approver against the
 live owning team before its transaction, then consumes one receipt at the

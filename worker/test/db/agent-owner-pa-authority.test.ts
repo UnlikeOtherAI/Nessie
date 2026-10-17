@@ -9,6 +9,7 @@ import type { UoaRosterDeps } from '@nessie/team-admin'
 
 import { runAgentBindChannelTool } from '../../src/run/pa-tools/agent-placement.js'
 import { runAgentCreateTool } from '../../src/run/pa-tools/provisioning.js'
+import { RunAuthorityUnavailableError } from '../../src/run/run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -180,6 +181,13 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
       uoaEntitlementDeps: entitlements,
       uoaRosterDeps: rosterDeps,
     }
+    const unavailableContext: BuiltinToolRuntimeContext = {
+      ...toolContext,
+      uoaEntitlementDeps: {
+        ...entitlements,
+        fetchImpl: async () => Response.json({}, { status: 503 }),
+      },
+    }
 
     const missingIdentityContext = {
       ...toolContext,
@@ -192,6 +200,12 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
       runAgentCreateTool(missingIdentityContext, { name: `No identity ${suffix}` }),
       (error: unknown) => error instanceof Error
         && error.message.includes('current organisation or team access'),
+    )
+    assert.equal(await prisma.agent.count({ where: { organizationId } }), 0)
+
+    await assert.rejects(
+      runAgentCreateTool(unavailableContext, { name: `UOA outage ${suffix}` }),
+      RunAuthorityUnavailableError,
     )
     assert.equal(await prisma.agent.count({ where: { organizationId } }), 0)
 
@@ -221,6 +235,12 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
     })
     assert.equal(agent.ownerUserId, ownerId, 'owner target stays distinct from the admitted actor')
     assert.match(result.outputPreview, new RegExp(`/admin/agents/${agent.id}`))
+
+    await assert.rejects(
+      runAgentBindChannelTool(unavailableContext, { agentId: agent.id, channelId }),
+      RunAuthorityUnavailableError,
+    )
+    assert.equal(await prisma.agentBinding.count({ where: { agentId: agent.id, channelId } }), 0)
 
     await runAgentBindChannelTool(toolContext, {
       agentId: agent.id,
