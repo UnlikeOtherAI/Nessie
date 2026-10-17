@@ -30,7 +30,7 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
   const prisma = new PrismaClient()
   const boundSeed = bound ? await seedCustomerProviderSignin(prisma) : null
   const seed = boundSeed ?? await seedContacts(prisma)
-  t.after(async () => { await seed.cleanup(); await prisma.$disconnect() })
+  t.after(async () => { try { await seed.cleanup() } finally { await prisma.$disconnect() } })
   const calls: string[] = []
   const service = { tokenStatus: 200 }
   const fetchImpl = (async (url: URL) => {
