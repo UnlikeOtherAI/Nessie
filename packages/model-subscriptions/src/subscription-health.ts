@@ -1,6 +1,7 @@
 import type { ModelSubscriptionHealthReason } from '@prisma/client'
 import type { SubscriptionCoordinatorDeps } from './coordinator.js'
 import type { SubscriptionFailureKind } from './types.js'
+import { nowOf } from './subscription-time.js'
 
 const HEALTH_BY_FAILURE: Record<SubscriptionFailureKind, ModelSubscriptionHealthReason | null> = {
   auth: 'needs_reauthorization',

@@ -16,6 +16,9 @@ import {
   type SubscriptionProviderAdapter,
 } from './types.js'
 import { sweepSubscriptionVaultTombstones } from './subscription-vault-tombstones.js'
+import { nowOf } from './subscription-time.js'
+
+export { listUserSubscriptions } from './subscription-list.js'
 
 export {
   recordSubscriptionFailure,
@@ -81,8 +84,6 @@ const requireStore = (deps: SubscriptionCoordinatorDeps): SubscriptionSecretStor
   }
   return deps.secretStore
 }
-
-const nowOf = (deps: SubscriptionCoordinatorDeps): Date => deps.now?.() ?? new Date()
 
 /**
  * The vault secret name for a link. Derived from the subscription id, so it is
