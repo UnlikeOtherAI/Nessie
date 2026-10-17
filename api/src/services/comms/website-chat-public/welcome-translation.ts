@@ -20,7 +20,7 @@ import { loadPublicWidget, type PublicWidget } from './widget.js'
 import { websiteChatHostAllowed } from './origin.js'
 
 const CLAIM_TTL_MS = 120_000
-const WAIT_FOR_OWNER_MS = 5
+const CLAIM_FOLLOW_WAIT_MS = 5_000
 const WAIT_INTERVAL_MS = 100
 const translatedWelcomeLimit = 12_000
 
@@ -336,7 +336,8 @@ export const translateWebsiteChatWelcome = async (
 
   const token = randomUUID()
   if (!await acquireClaim(prisma, authorized.key, token, new Date())) {
-    for (let attempt = 0; attempt < WAIT_FOR_OWNER_MS; attempt += 1) {
+    const deadline = Date.now() + CLAIM_FOLLOW_WAIT_MS
+    while (Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, WAIT_INTERVAL_MS))
       try {
         const latest = await readCurrentWelcome(prisma, request)
