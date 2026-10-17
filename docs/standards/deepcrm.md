@@ -171,6 +171,12 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   `input_required` answer ends it the same way, since nobody is present to
   decide ([website chat](../plans/2026-10-16-website-chat/api.md) → "Whom
   the CRM capture acts as").
+- **Identity lookups respect the live DeepCRM attribute shape.** The mapped
+  email or phone field may hold one value or several. `findByIdentity` reads
+  its schema, uses `contains` for a multi-value field and `eq` for a scalar,
+  then verifies the returned address or number exactly before linking a
+  Clients contact. DeepCRM rejects a scalar `eq` operand for a multi-value
+  email field, so this lookup must not guess the field's shape.
 - **Health follows [capability health alerts](capability-health-alerts.md).**
   Every health transition bumps `healthRevision`. The sweep hands each outcome
   to its `DeepCrmSweepNotifier` after commit — `toolsSynced` with the tools that

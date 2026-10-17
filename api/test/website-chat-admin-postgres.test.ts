@@ -350,13 +350,23 @@ databaseTest('Support: one agent per team, reused by a second chat, answering au
         name: 'Support', role: 'assistant', visibility: 'team',
       } })
       const third = await createChat(app, { label: 'Shop' })
-      const taken = await app.inject(send('POST', widgetUrl(third, '/support'), {}))
-      assert.deepEqual([taken.statusCode, taken.json().error.code], [409, 'AGENT_NAME_CONFLICT'],
-        'a team agent of its own called Support is never taken over')
-      await fixture.prisma.agent.update({ where: { id: own.id }, data: { deletedAt: new Date() } })
-      const fresh = await app.inject(send('POST', widgetUrl(third, '/support'), {}))
-      assert.equal(fresh.statusCode, 200, fresh.body)
-      assert.notEqual(fresh.json().data.agentId, agentId, 'an archived Support agent is never reused')
+      const other = await fixture.prisma.agent.create({ data: {
+        organizationId: fixture.organizationId, teamId: fixture.teamId, ownerUserId: fixture.adminId,
+        name: 'Website Support', role: 'another assistant', visibility: 'team',
+      } })
+      const bothTaken = await app.inject(send('POST', widgetUrl(third, '/support'), {}))
+      assert.deepEqual([bothTaken.statusCode, bothTaken.json().error.code], [409, 'AGENT_NAME_CONFLICT'])
+      await fixture.prisma.agent.update({ where: { id: other.id }, data: { deletedAt: new Date() } })
+      const dedicated = await app.inject(send('POST', widgetUrl(third, '/support'), {}))
+      assert.equal(dedicated.statusCode, 200, dedicated.body)
+      assert.deepEqual(dedicated.json().data.name, 'Website Support')
+      assert.notEqual(dedicated.json().data.agentId, own.id,
+        'an existing Support with its own instructions is never taken over')
+      assert.notEqual(dedicated.json().data.agentId, agentId, 'an archived Support agent is never reused')
+      assert.equal((await fixture.prisma.agent.findUniqueOrThrow({ where: { id: own.id } })).role, 'assistant')
+      const fourth = await createChat(app, { label: 'Another site' })
+      const reusedDedicated = await app.inject(send('POST', widgetUrl(fourth, '/support'), {}))
+      assert.equal(reusedDedicated.json().data.agentId, dedicated.json().data.agentId)
     } finally {
       await app.close()
     }

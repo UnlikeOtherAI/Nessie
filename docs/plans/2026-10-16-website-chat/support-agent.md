@@ -1,7 +1,7 @@
 # The Support agent — a team agent made from a built-in template
 
 Status: specification, 16 October 2026; built with the server side. A team
-agent named Support, made from a template that ships in code
+agent named Support (or Website Support when Support is already taken), made from a template that ships in code
 (`packages/team-admin/src/website-chat-support-template.ts`) the first time
 a manager presses **Let Support answer automatically** on a website chat.
 
@@ -21,7 +21,7 @@ the agent's (below), so it holds whoever edits the agent later.
 
 | Field | Value |
 | --- | --- |
-| `name` | `Support` |
+| `name` | `Support`; `Website Support` when another live agent already has the first name |
 | `role` | `customer support on the team's website chat` |
 | `visibility` / `agentKind` | `team` / `shared`, in the widget's team |
 | owner | the manager who pressed the button |
@@ -37,8 +37,9 @@ the existing `setCommsEndpointAgentAccess`; record it on this widget; answer
 `WebsiteChatSupportEnabledSchema`. A second press is a no-op. The team's lock is
 taken before the endpoint's, so two of a team's widgets pressed at once still
 make one agent. A team agent of the team's own already called Support is never
-taken over: the press answers `409 AGENT_NAME_CONFLICT`, and the manager adds
-that agent under Who answers instead.
+taken over: the template creates Website Support instead. If both names belong
+to unrelated live agents, the press answers `409 AGENT_NAME_CONFLICT` and the
+manager chooses an agent under Who answers.
 
 ## The public-run boundary applies to every agent, this one included
 

@@ -17,6 +17,8 @@ import type { AgentAvatarBackgroundColor } from '@nessie/schemas'
  */
 
 export const SUPPORT_AGENT_NAME = 'Support'
+/** Keep an existing team's Support agent untouched when its instructions serve another channel. */
+export const WEBSITE_SUPPORT_AGENT_NAME = 'Website Support'
 export const SUPPORT_AGENT_ROLE = "customer support on the team's website chat"
 
 /** The stored system prompt, verbatim from the blueprint; the channel's folders are named in the run's kickoff. */
