@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyInstance, type LightMyRequestResponse } from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError } from '@nessie/team-admin'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
@@ -40,8 +41,12 @@ const seed = async (prisma: PrismaClient) => {
     { organizationId, role: 'admin', userId: adminId },
     { organizationId, role: 'member', userId: otherId },
   ] })
+  await seedLocalOrganizationPrincipals(prisma, organizationId, [ownerId, adminId, otherId])
   const project = await prisma.project.create({ data: { name: 'Local anchor', organizationId } })
   const team = await prisma.team.create({ data: { name: 'Local team', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [ownerId, adminId, otherId].map(userId => ({
+    teamId: team.id, userId, role: 'member' as const,
+  })) })
   const agentOf = (ownerUserId: string, name: string) => prisma.agent.create({ data: {
     name, organizationId, ownerUserId, projectId: project.id, role: 'assistant', teamId: team.id,
   } })

@@ -396,6 +396,12 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
   The shared macOS/Windows console, optional Windows personal-plan pairing, its local headless doorway proof and machine-only, per-team resource permissions follow [local executor controls](../executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](../standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
+  `@nessie/api test:private-resource-authority` runs the executor, local-inference,
+  private-agent conversation/lifecycle, nested private references and agent-document
+  audience families together. Its normal Turbo graph builds runtime prerequisites;
+  export the migrated `DATABASE_URL`, `TZ=UTC` and test encryption ring. Genuine
+  local fixtures create stable principals separately from local team membership.
+  The gate retains private-owner, selected-team, revocation and pause/epoch assertions.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
 
 - Windows service recovery fixtures use `cargo test --manifest-path
