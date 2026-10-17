@@ -305,7 +305,7 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves Clients author labels follow the current owning-team roster while historical message IDs remain after a person leaves.
+- Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves exact-team Clients assignees and responders come from live UOA people joined by existing principals and endpoint grants, and historical message IDs remain after a person leaves.
 
 Clients agent conversation reads and replies use `test:clients-tools` through
 Turbo with `DATABASE_URL` exported; it verifies current team-scoped assignee

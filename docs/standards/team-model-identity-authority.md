@@ -26,9 +26,14 @@ missing principals, or falls back to copied `User` profile fields. UOA-owned
 display name, email, and avatar values are ephemeral and may be null; Nessie
 adds only product-owned channel, status, and timestamp data by stable user ID.
 The local install continues to use its own local roster and profile records.
-Clients assignee, message-author, endpoint-grant, and contact-merge labels use
-the current roster of the record's owning team. Historical records keep their
-stable user IDs when a person leaves; the current label becomes null.
+Clients assignee and responder candidates intersect the exact owning team's
+live roster with existing product endpoint grants; copied `OrganizationMember`
+and `TeamMember` rows are never a bound eligibility gate. Bound candidates are
+joined by stable `OrganizationPrincipal` references, so an upstream person
+without an existing product principal is not materialized for assignment.
+Message-author, endpoint-grant, and contact-merge labels use the current roster
+of the record's owning team. Historical records keep their stable user IDs
+when a person leaves; the current label becomes null.
 
 `GET /api/people` is the distinct management surface for the organisation's
 roster and each person's team memberships. A request naming `?team=<id>` is

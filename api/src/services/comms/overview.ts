@@ -8,7 +8,7 @@ import {
   type CommsOverviewTeamMember,
 } from '@nessie/schemas'
 
-import { listActiveUoaTeamMembers } from './access.js'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import {
   COMMS_INBOX_ORDER,
   commsConversationWhere,
@@ -118,47 +118,30 @@ const loadCommsRoster = async (
   actor: AuthorizedActionContext,
   teamIds: string[],
 ): Promise<RosterPerson[]> => {
-  const organizationId = actor.tenant.organizationId
-  const activeMember = { organizationMembers: { some: { organizationId, deactivatedAt: null } } }
-  const organization = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: { externalOrgId: true },
-  })
-  if (!organization?.externalOrgId) {
-    const rows = await prisma.teamMember.findMany({
-      where: { teamId: { in: teamIds }, user: activeMember },
-      select: { userId: true, user: { select: { displayName: true } } },
-      orderBy: { userId: 'asc' },
-    })
-    const people = new Map(rows.map((row) => [row.userId, {
-      userId: row.userId, uoaSub: null, label: row.user.displayName,
-    }]))
-    return [...people.values()]
-  }
-  const teams = await prisma.team.findMany({
-    where: { id: { in: teamIds }, project: { organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
-  const bySubject = new Map<string, { label: string | null }>()
-  for (const team of teams) {
-    if (!team.externalTeamId || team.externalOrgId !== organization.externalOrgId) continue
-    const members = await listActiveUoaTeamMembers({
-      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId,
-    }, actor)
-    for (const member of members) {
-      bySubject.set(member.uoaSub, {
-        label: member.displayName ?? member.email ?? null,
-      })
+  const teams = await Promise.all([...new Set(teamIds)].map(async (teamId) =>
+    listLiveTeamPeopleWithNames(prisma, {
+      organizationId: actor.tenant.organizationId,
+      teamId,
+      userId: actor.actor.actorId,
+      ...(actor.actionContext.uoaIdentity
+        ? { uoaIdentity: actor.actionContext.uoaIdentity }
+        : {}),
+    })))
+  const people = new Map<string, RosterPerson>()
+  for (const roster of teams) {
+    for (const person of roster) {
+      if (!people.has(person.userId)) {
+        people.set(person.userId, {
+          userId: person.userId,
+          // This Clients projection is keyed by an existing stable local
+          // principal. It does not expose unmaterialized UOA subjects.
+          uoaSub: null,
+          label: person.displayName,
+        })
+      }
     }
   }
-  const users = bySubject.size ? await prisma.user.findMany({
-    where: { uoaSub: { in: [...bySubject.keys()] }, ...activeMember },
-    select: { id: true, uoaSub: true },
-  }) : []
-  const localIds = new Map(users.map((user) => [user.uoaSub, user.id]))
-  return [...bySubject.entries()].map(([uoaSub, person]) => ({
-    userId: localIds.get(uoaSub) ?? null, uoaSub, label: person.label,
-  }))
+  return [...people.values()]
 }
 
 /** Team members with the open conversations assigned to each. */
