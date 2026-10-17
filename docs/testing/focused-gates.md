@@ -271,6 +271,9 @@ message publishing outbox; no browser or native build is involved.
 
 `test:enterprise-sso` on `@nessie/runtime` checks confidential assurance custody,
 exact subject/organisation/team/epoch binding, expiry and revocation refusal,
-corrupt ciphertext refusal and signed assertion propagation. Run through Turbo
+corrupt ciphertext refusal and signed assertion propagation. It also checks raw
+revocation signatures, tenant/scope binding, concurrent PostgreSQL receipts,
+delayed-event validation, retry progress, and checkpoint-before-walk recovery.
+Run through Turbo
 with `DATABASE_URL` exported. It does not establish full enterprise activation
 readiness or the identity-authority migration.
