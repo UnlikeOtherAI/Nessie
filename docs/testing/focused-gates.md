@@ -27,8 +27,9 @@ The gate's parser and baseline regressions run with
 `node --test scripts/lint-api-architecture.test.mjs`.
 Transport-neutral Agent Designer and newsletter event loops, the HTTP/SSE
 framing adapter, local password refusal, and live UOA request-admission and
-access-check HTTP contracts plus selected-team board-source connection owner
-labels use `test:api-transport-contracts` on API through Turbo with
+access-check HTTP contracts, subject-scoped mailbox team labels, and
+selected-team board-source connection owner labels use
+`test:api-transport-contracts` on API through Turbo with
 `DATABASE_URL` exported.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,

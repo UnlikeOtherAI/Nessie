@@ -112,7 +112,7 @@ export const readMailboxAccounts = async (
   return Promise.all(rows.map(async (row) => {
     const team = row.team ? {
       id: row.team.id,
-      name: await mailboxTeamName(row.team, viewer),
+      name: await resolveMailboxTeamName(row.team, viewer),
     } : null
     return projectMailboxAccount(
       {
@@ -137,7 +137,7 @@ export const readMailboxAccounts = async (
   }))
 }
 
-const mailboxTeamName = async (
+export const resolveMailboxTeamName = async (
   team: {
     externalTeamId: string | null
     id: string

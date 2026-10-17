@@ -46,6 +46,7 @@ export type AccountsHarness = {
     commsOthers: string
     foreignTeam: string
     mailboxPersonal: string
+    mailboxOtherTeam: string
     mailboxShared: string
     organizationId: string
     plan: string
@@ -85,6 +86,10 @@ export const createAccountsHarness = async (prisma: PrismaClient,
   })
   const project = await prisma.project.create({ data: { name: `accounts-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `Support ${suffix.slice(0, 6)}`, projectId: project.id } })
+  const otherTeamProject = await prisma.project.create({
+    data: { name: `other-team-${suffix}`, organizationId: organization.id },
+  })
+  const otherTeam = await prisma.team.create({ data: { name: `Other ${suffix.slice(0, 6)}`, projectId: otherTeamProject.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: users.member } })
   // A public conversation nobody has put an agent in.
   const channel = await prisma.channel.create({
@@ -180,7 +185,7 @@ export const createAccountsHarness = async (prisma: PrismaClient,
     smtpHost: 'smtp.example.test',
     smtpPort: 587,
   }
-  const [mailboxPersonal, mailboxShared] = await Promise.all([
+  const [mailboxPersonal, mailboxShared, mailboxOtherTeam] = await Promise.all([
     prisma.mailboxConnection.create({
       data: {
         ...mailbox,
@@ -188,6 +193,17 @@ export const createAccountsHarness = async (prisma: PrismaClient,
         createdByUserId: users.member,
         label: 'My mail',
         ownerUserId: users.member,
+        username: 'member@example.test',
+      },
+    }),
+    prisma.mailboxConnection.create({
+      data: {
+        ...mailbox,
+        address: 'other-team@example.test',
+        createdByUserId: users.member,
+        label: 'Other team mail',
+        ownerUserId: users.member,
+        teamId: otherTeam.id,
         username: 'member@example.test',
       },
     }),
@@ -315,6 +331,7 @@ export const createAccountsHarness = async (prisma: PrismaClient,
       commsOthers: commsOthers.id,
       foreignTeam: foreignTeam.id,
       mailboxPersonal: mailboxPersonal.id,
+      mailboxOtherTeam: mailboxOtherTeam.id,
       mailboxShared: mailboxShared.id,
       organizationId: organization.id,
       plan: plan.id,
