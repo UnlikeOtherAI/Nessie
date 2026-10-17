@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import type { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import type { ConnectedMailMessage, CommsEndpointSyncJobPayload } from '@nessie/schemas'
 import { syncCommsMailboxEndpoint } from '@nessie/team-admin'
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
@@ -16,6 +18,7 @@ import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
 export type MailFixture = ClientsFixture & {
   endpointId: string; mailboxId: string; teamId: string; address: string
+  uoaEntitlementDeps?: ResolveLiveEntitlementsDeps
   providerCalls: { list: number; body: number }
   sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string,
     scope?: Omit<CommsEndpointSyncJobPayload, 'endpointId'>)
@@ -24,6 +27,8 @@ export type MailFixture = ClientsFixture & {
 }
 export type MailFixtureOptions = WorkerMetaFixtureOptions & {
   resolveEntitlements?: typeof resolveLiveEntitlementDecision
+  resolveEntitlementDeps?: ResolveLiveEntitlementsDeps
+  uoaRosterDeps?: UoaRosterDeps
 }
 export const withEmail = (
   run: (fixture: MailFixture) => Promise<void>, options: MailFixtureOptions = {},
@@ -46,7 +51,14 @@ export const withEmail = (
   } })
   const fixture: MailFixture = {
     ...base, endpointId: endpoint.id, mailboxId: mailbox.id, teamId, address: mailbox.address,
+    ...(options.resolveEntitlementDeps ? { uoaEntitlementDeps: options.resolveEntitlementDeps } : {}),
     providerCalls: { list: 0, body: 0 },
+    toolContext: (contextInput) => {
+      const context = base.toolContext(contextInput)
+      if (options.resolveEntitlementDeps) context.uoaEntitlementDeps = options.resolveEntitlementDeps
+      if (options.uoaRosterDeps) context.uoaRosterDeps = options.uoaRosterDeps
+      return context
+    },
     activate: async () => { await prisma.commsEndpoint.update({ where: { id: endpoint.id },
       data: { status: 'active', senderActivatedAt: new Date() } }) },
     sync: async (messages, history = false, selectedEndpointId = endpoint.id, scope) => {
@@ -76,6 +88,7 @@ export const withEmail = (
       await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: META_WORKER_ENCRYPTION,
         realtimeTransport: { publishWs: async () => undefined },
         ...(options.resolveEntitlements ? { resolveEntitlements: options.resolveEntitlements } : {}),
+        ...(options.resolveEntitlementDeps ? { resolveEntitlementDeps: options.resolveEntitlementDeps } : {}),
         syncMailbox: async (database, input, deps) => {
           result = await syncCommsMailboxEndpoint(database, input, { ...deps, ...provider })
           return result

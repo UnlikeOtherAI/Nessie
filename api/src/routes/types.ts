@@ -15,6 +15,7 @@ import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js
 import type { SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
 import type { sendDraftForUser } from '@nessie/team-admin'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -29,6 +30,8 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  * inlined in `index.ts`. Behaviour is unchanged.
  */
 export type RouteDeps = ServerContext & {
+  /** Optional transport adapters for canonical live UOA reads (default uses production network). */
+  uoaEntitlementDeps?: ResolveLiveEntitlementsDeps
   /** Gmail send adapter; the app boundary supplies the provider operation. */
   sendGmailDraft: typeof sendDraftForUser
   prisma: PrismaClient

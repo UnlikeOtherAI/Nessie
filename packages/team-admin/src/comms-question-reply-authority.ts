@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+import { PreparedUoaReadExpired, prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
@@ -56,14 +56,22 @@ export const prepareCommsQuestionReplyAuthority = async (
         restartOfRunId: boundRun?.id, continuationOfRunId: null }, select: { id: true } })
       if (!recovery) return false
     }
-    const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
-      agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
-    const decision = await resolveLiveEntitlementDecision(tx, principal,
-      { ...deps, preparedUoaRead: answererAuthority })
+    let decision: Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
+    try {
+      decision = await resolveLiveEntitlementDecision(tx, principal,
+        { ...deps, preparedUoaRead: answererAuthority })
+    } catch (error) {
+      if (error instanceof PreparedUoaReadExpired) {
+        throw new CommsQuestionError('The answerer’s team authority must be refreshed. Try again.', 503)
+      }
+      throw error
+    }
     if (decision.status === 'unavailable') {
       throw new CommsQuestionError('The answerer’s team authority is temporarily unavailable. Try again.', 503)
     }
     if (decision.status !== 'allowed') return false
+    const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
+      agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
     if (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(role.endpoint.teamId)) return false
     if (decision.entitlements.kind === 'local') {
       const [member, teamMember] = await Promise.all([
