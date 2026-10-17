@@ -546,3 +546,9 @@ wire contract; the widget uses its configured title as neutral context when no
 responder label is available. Human replies without a name do not inherit the
 agent's name. Agent names and visitor-supplied intake values retain their
 separate product contracts.
+
+The config route rechecks the active widget key, exact owning team and Allowed
+websites after the hierarchy request, before returning config or recording an
+installation. A removed/rekeyed widget cannot publish a stale live response.
+A patch's prepared identity must name the same actor, organization and endpoint
+as the mutation; a projection from another operation is not mutation authority.

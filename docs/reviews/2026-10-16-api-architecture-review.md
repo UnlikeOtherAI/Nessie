@@ -373,10 +373,11 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 ## Current implementation and acceptance status
 
 Status reconciled on 2026-10-17 against root integration
-`deed76ec69c9e1270c632828df7a08d270736cca`, including the reviewed provider/UI
-handoff, Authority's module splits and Domains' current labels, alerts and
-selected-team admission. Exact verification revisions remain attached to each
-proof below.
+`282b9f7a18dd6bbf7ed1be3a50bb32ffde78ca64`, which includes current main, the reviewed
+provider/private-resource handoff and the new WebsiteChat surface. The
+WebsiteChat identity-reader and pairing-adapter changes are under focused
+verification on the browser branch; earlier checks do not establish those
+new contracts. Exact verification revisions remain attached to each proof.
 The original assessment above is
 the dated baseline. The user authorized the integrated A01–A11 run; the table
 below keeps each benefit and acceptance boundary visible. A source change or
@@ -388,6 +389,9 @@ upgrade passed 2/2 with 0 skips, and root independently passed the same
 pristine gate plus a normal deploy of all 625 migrations, also with 0 skips.
 The migration has not run in production. A01 and release remain held for
 remaining API/worker owner, responder and read-model acceptance and combined CI.
+Current main adds three WebsiteChat migrations: the normal history is now 628.
+The 625 count above belongs to the recorded SQL97 cutover proof. The protected
+external compatibility floor and non-rolling holder stop proof remain required.
 
 | ID | Benefit and implemented boundary | Verified evidence | Open acceptance |
 | --- | --- | --- | --- |
@@ -399,9 +403,26 @@ remaining API/worker owner, responder and read-model acceptance and combined CI.
 | A06 | CRM/contact reads, assignment and suggestion evidence have leaf owners with one-way dependencies. | Root API clients identity gate passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`. The later exact `e03ffe07b03202698c6b7c378873ade3bb66d85c` run passed API 38 + team-admin 24 = 62 tests with zero skips, normal Turbo 74/74 (70 cached), including bound assignees and UOA-only overview rows. | Keep the focused regression gate in place. |
 | A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Voice-authority and retained-row recovery are accepted; root’s newer voice gate passed 41/41 with zero skips and normal Turbo 75/75 at `c330aac597b3f7c76a5dfdb2a1a9e2edb788fb91`. Root separately passed the API catalogue/call family 18/18 at `7c743717cbb56dd457d4884f24296792cf0ce720`, within normal Turbo 83/83 and 107/107 total tests with zero skips. Those 107 comprise owner API 1, PA owner worker 1, catalogue/call API 18 and worker product 87; they are not 107 voice tests. |
 | A08 | Partial app construction and worker shutdown release resources along explicit ownership paths. | Root API 33 + runtime 4 at `e063`, plus transport worker 20 at `135195`, passed 57 unique tests with 0 skips. Root later repeated API 33 and worker 20 at `93d2c92e6a824c2f92a4ce061bd94b5221921d9e`, also with 0 skips; these are repeated coverage, not 53 additional unique tests. | Keep lifecycle regressions; this proof does not replace remaining identity-reader gates. |
-| A09 | Agent-todo imports point to the package owner instead of a re-export shim. | Focused todo/route-size gate passed 11/11 with 0 skips at root `1d60`. | Keep the focused gate in place. |
+| A09 | Agent-todo imports point to the package owner instead of a re-export shim. | Root accepted the expanded todo gate at `f752`: 21/21, zero skips. The earlier 1d60 route-size/todo proof remains historical. | Keep the focused gate in place. |
 | A10 | Compiler-backed rules prevent API ownership reversals and value cycles. | Root independently reported 0 service-to-route/root ownership edges, 0 value cycles and 7/7 regressions at `4feae7e4`; final combined CI remains pending. | Keep the boundary and regression gates in CI. |
 | A11 | One validated owner supplies the mail undo-window duration to every send doorway. | Mail gate passed 40/40 and Gmail gate 17/17 with 0 skips. Later worker mail/client fixture gate passed 207/207 with 0 skips and uncached normal Turbo 34/34 at root `bfc3d06bb4baed3fdc735235bb66ddcef674cdef`. | Keep mail configuration and send-path gates; the broad final CI run is not green yet. |
+
+The current acceptance table also includes root's independent selected-team
+admission at d04 (113/113), actual newsletter/contact readers at 476 (166/166),
+alerts at af0 (23) and expanded 4ab (22), and PA fixture semantic checking at
+d966 (zero diagnostics). Sharing at 849 passed 25 package plus 6 API cases;
+its three old linear fixture-import failures remain distinct from those passes.
+Root's terminal 54f proof passed typecheck 40/40, schemas 663/663, worker
+Remember 10/10, and API build/platform-skills 39/39 with normal Turbo 37/37,
+all with zero skips/cancellations. It predates WebsiteChat identity consumers.
+Its goal gate remained red at 127/128: forced seed cleanup passed, while the
+original helper used a module-captured obsolete model-provider endpoint.
+Transport owns the per-instance model configuration correction. Raw evidence:
+`root-combined-54f.log`, SHA256
+`82EB4496DB237401BC89581F53ED2D0E6AA7ABF9929B3CBD8080A7924BA0CE0E`.
+The full API 5b diagnostic is `api-domains-5b78-full-api.log` (654,932 bytes),
+SHA256 `93462DBA22C32C629F021A867CD31D717547F2A2C4D6CF1D34D0BC8662F15434`.
+Root's fresh invitation/operational migration-scrub check remains pending.
 
 Other browser results retain their own source revisions. Read-cache passed
 on desktop/phone at `7f5dfb7bc9981480186fbed9a68240b887ddee07`.
@@ -496,7 +517,7 @@ browser journey. Subsequent implementation proof is recorded in the current
 acceptance table above. Neither the audit nor those scoped gates establish
 that uninspected paths have no defects; A01 and release remain held.
 
-## Current integration evidence and remaining review
+## Accepted integration evidence and remaining review
 
 Root integration `b1073d4e9025c0a0595f067e7e5589650fb7df4d` contains the
 signed-in-account route correction: each cookie uses its own validated roster
@@ -517,8 +538,10 @@ older 72/75 run. That older run’s 42 API principal/ticket tests passed; its
 separate worker ticket-display FK failure still needs combined acceptance
 of transport’s correction.
 
-The domains full API run at `d9` remains diagnostic: 3,701 tests, 3,396 passed,
-296 failed and 9 skipped. Transport’s transaction-entry receipt, lock-tag,
+The historical domains `d9` diagnostic is superseded by `5b`: 3,717 tests,
+3,538 passed, 170 failed, 9 skipped and 0 cancelled, with normal Turbo 35/35.
+The private-resource 133/133 and provider 166/166 proofs supersede only their
+respective families; neither makes the ordinary API gate green. Transport’s transaction-entry receipt, lock-tag,
 question/ticket/owner and mail-reader corrections remain separately owned and
 require their accepted combined proofs. The two email-account failures in the
 historical worker 2547/2549 run are superseded by the executed combined
@@ -636,7 +659,7 @@ A01, remaining caller review and release remain held. SQL97 acceptance and the
 protected compatibility floor/non-rolling holder stop proof are unchanged;
 no production migration has run.
 
-### Current provider and nullable-schema verification
+### Provider and nullable-schema verification before WebsiteChat
 
 Actual Maxis source `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023` includes root deed and the
 DeepCRM current-label HTTP fixture. The migrated retained database, UTC and
@@ -700,10 +723,11 @@ admin-layer and test-discovery checks passed. The full owned diff against main
 raw static/cap logs share the `browser-closure-86809-` prefix. The unchanged
 full task-dialog proof remains attached to `9254ed3b491d05b0c6d924b05c92584b16c750be`.
 
-**Open package handoff:** `claimExecutorCodePairing` in
-`packages/executor-manage/src/executor-code-pairing.ts` validates a plain
-`PairingClaimAuthority` before waiting on pairing/key locks, then creates the
-executor without a credential-epoch recheck. Its lock-wait race requires the
-package owner's canonical receipt integration and held-lock proof. The API
-HTTP read/denial tests do not close this A01 writer criterion. A01 and release
-remain held.
+**Open package handoff:** the API pairing adapter now prepares the canonical
+executor read immediately before returning mutation authority, with the
+admitted local selected team kept separate from the requested machine team.
+Generic option and machine-name reads retain only their read contract.
+Authority owns package-side consumption after both pairing/key locks, missing
+receipt refusal and exact selected/requested-team binding. Its intermediate
+package checkpoints are not final acceptance. The API HTTP read/denial tests
+do not close that A01 writer criterion. A01 and release remain held.
