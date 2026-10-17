@@ -325,8 +325,22 @@ accepted identity readers 107/107 at eb2 and refresh 67/67 at 0e, both with zero
 skips. Exact source and raw-log references are in the
 [architecture register](../reviews/2026-10-16-api-architecture-review.md#current-integration-evidence-and-remaining-review).
 
-Typed browser/agent fixtures and bounded runtime/menu/test modules are source
-review work; their execution and compiler evidence must be recorded separately.
+The two reviewed browser/agent fixtures now pass their focused compiler with
+actual package options and ambient declarations, without broad dependency casts.
+At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, normal source typecheck
+passed 40/40 and worker build 33/33; finance-browser passed worker 32 + API 55,
+runtime 819/819, admin units 2737/2737 and tool authorization 42/42, all with
+zero skips. Worker ordinary units remain 2547/2549 with zero skips: both
+failures are the separately owned email-account fixtures, so the whole gate
+is red. Exact commands and raw logs are in the
+[typed-fixture inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#typed-fixture-and-split-verification).
+
+All 280 changed owned code files in the architecture diff meet the 500-line
+cap. Current Finder/task-dialog headless proof remains pending: the assigned
+5466/5467 services were down and this tranche disallowed new servers. Zero
+current browser cases ran; historical desktop/390px captures retain their own
+source revisions. The local Finder/ContextMenu tests passed 30/30 and do not
+replace browser execution.
 The final1500 migration purges legacy bound projections and prevents recreation.
 Historical pre-migration fixture rows are migration input, never a compatibility
 store retained by the product. Remaining A01/A05 caller and combined CI gates

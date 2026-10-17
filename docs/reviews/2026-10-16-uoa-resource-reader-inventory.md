@@ -150,7 +150,7 @@ The Agent Designer's `agent_update` adapter now passes its admitted
 `member.teamId` into `updateAgentRecord`; omitting it made the canonical writer
 find no agent after an authorized read. The genuine-local DB regression also refuses a
 sibling-team edit by an organisation owner and checks the row is unchanged.
-Runtime production rules are unchanged. A source fix or successful build does
+The runtime replay/retention split preserves its existing production rules. A source fix or successful build does
 not close an ordinary suite. Excluded mail failures remain visible in the full
 unit run.
 
@@ -290,7 +290,7 @@ constructs a complete runtime context, owns its realtime transport/pool and
 uses a fully typed refusal model. Stable local attribution and current local
 membership remain separate. The exact-team `agent_update` regression stays in
 the ordinary worker suite. Focused compiler evidence must include API ambient
-declarations and the two test roots: normal source tsconfigs exclude them.
+declarations and the selected fixture/test roots: normal source tsconfigs exclude them.
 
 Replay reads and retention are owned by `realtime-replay.ts`; transport still
 owns connection recovery and publication. Retention retains its server-clock
@@ -311,3 +311,72 @@ The newer domains diagnostic API run at d9 reported 3,396/3,701 passed,
 296 failed and 9 skipped. Transport owns the remaining mail/question/receipt,
 newsletter sender/footer and contact-linker label corrections. Their staged
 source is not a combined pass. A01, remaining A05 callers and release stay held.
+
+
+### Typed-fixture and split verification
+
+All following execution ran on actual Maxis in the owned verifier with the
+retained SQL97 database through tunnel 55461. Each process exported
+`DATABASE_URL`, `TZ=UTC`, the dedicated synthetic encryption ring, a 5 GiB heap
+and Turbo concurrency 1. Normal dependency tasks stayed enabled. No native
+build, new server, database reset or migration-journal change was made. Raw
+logs are under the artifact roots above on both hosts.
+
+Source **F** is `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`.
+Source **D** is `daf7902da45c176fce0794dbd92e49a98a561450`; its only code
+difference from F exports/imports the existing provider-failure fixture in the
+split browser recovery test. Production source is identical.
+
+| Source | Exact command | Result and raw log |
+| --- | --- | --- |
+| `fd531749e41a971765fc9622a8f0bedba5e04ded` | `pnpm exec turbo run build typecheck --filter=@nessie/api --filter=@nessie/worker --concurrency=1` | 72/72 tasks, 18 cached, 9m2.072s; `browser-closure-fd531-build-types.log`. |
+| F | `pnpm exec turbo run build --filter=@nessie/worker --concurrency=1` | 33/33 tasks, 7 cached, 3m10.082s; `browser-closure-fd27-worker-build.log`. |
+| F | `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 4m42.099s; `browser-closure-fd27-typecheck.log`. |
+| F | `node C:/Users/ondre/.codex/artifacts/nessie-api-architecture-20261017/check-a05-fixtures.cjs` | API 0 + worker 0 targeted diagnostics; `browser-closure-fd27-fixture-types-focused.log`. |
+| F | `pnpm exec turbo run test --filter=@nessie/runtime --filter=@nessie/browser-cloud --filter=@nessie/admin --concurrency=1 --continue=always` | Runtime 819/819 and admin 2737/2737, zero failures/skips/cancellations. Browser-cloud 129 passed, 1 failed, 7 optional provider skips, zero DB skips. Whole Turbo **11/12 red**, 8 cached, 2m57.924s; `browser-closure-fd27-packages.log`. |
+| D | `pnpm exec turbo run test --filter=@nessie/browser-cloud --concurrency=1` | 130 passed, 0 failed/cancelled, 7 optional external-provider skips, **0 DB skips**; Turbo 4/4, 3 cached, 1m50.114s; `browser-closure-daf790-browser-cloud.log`. |
+| F | `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs ui test/finder-dialogs.test.ts test/context-menu.test.ts` | 30/30 local rendering/interaction tests, zero skips/cancellations; `browser-closure-fd27-finder-ui.log`. This is not headless browser proof. |
+| F | `pnpm exec turbo run test:finance-browser --filter=@nessie/api --concurrency=1 --continue=always` | Worker 32/32 + API 55/55, zero failures/skips/cancellations; Turbo 37/37, 35 cached, 3m26.956s; `browser-closure-fd27-finance-browser.log`. |
+| F | `pnpm exec turbo run test:tool-authorization --filter=@nessie/worker --concurrency=1` | 42/42, zero failures/skips/cancellations; Turbo 33/33, 32 cached, 41.824s; `browser-closure-fd27-tool-authorization.log`. |
+| F | `pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1` | 2547/2549, zero skips/cancellations; whole Turbo **33/34 red**, 33 cached, 7m45.366s. Only `email-account-tools.test.ts` account listing and Slack refusal fail before their assertions because its fake lacks the current organisation lookup; `browser-closure-fd27-worker-unit.log`. |
+
+The focused compiler loads the actual API/worker tsconfig options, resolves real
+imports and includes API `src/types/fastify.d.ts`. It checks syntactic/semantic
+diagnostics for the browser-bound fixture and agent-config fixture/test roots,
+plus configuration/global diagnostics. Normal source compilation above covers
+implementation files. The initial probe that requested diagnostics for all
+transitive implementation files exhausted its 5 GiB heap; the failed log
+`browser-closure-fd27-fixture-types.log` is retained. No heap increase, fake
+ambient declaration or fixture type suppression was used.
+
+The source-F browser-cloud failure was the split recovery test's missing
+`fakeClient` import; its strict expected provider-failure assertion caught it.
+Source D restores that fixture import/export and passes the ordinary package
+gate, including the strict provider-failure case; scoped ESLint also passes
+(`browser-closure-daf790-lint.log`). The source-F whole package result stays
+red in the record.
+
+Scoped TypeScript ESLint, explicit harness JavaScript no-undef lint,
+`pnpm lint:test-globs`, `pnpm lint:admin-layers`,
+`pnpm lint:navigation-surfaces`, `pnpm lint:translations` and
+`pnpm lint:markdown-structure` passed at F. Translation lint covered all seven
+locales; Markdown covered 959 documents. Test-glob lint found 3029 covered
+tests across 42 packages, with its existing Vitest/spreadsheet discovery limits.
+The corresponding `browser-closure-fd27-{lint,harness-lint,test-globs,admin-layers,
+navigation-surfaces,translations,markdown-structure}.log` files are retained.
+
+The full diff from main `69301bcc43` has 280 owned changed code files, with
+zero above 500 physical lines (`browser-closure-fd27-cap.log`). The audit
+includes admin, browser-cloud, runtime, API browser/session files, non-mail
+worker unit/context files and the two owned browser DB fixtures. Other owners'
+`board-source-sync.ts`, PA `tickets.ts` and `ticket-trigger-dispatch.test.ts`
+remain over the cap and were not edited here. The split preserves 83 test
+declarations across browser storage/tabs/lifecycle, budget dispatch and Channels
+menus, plus all 175 task-dialog assertions.
+
+Current desktop/390px task-dialog and Finder screenshots remain pending.
+`browser-closure-fd27-headless-prerequisite.log` records both fixed endpoints
+unavailable; the explicit no-new-server constraint prevented starting them.
+**Zero browser cases executed.** Historical `486` and `726` captures remain
+valid only for their original revisions. This leaves current rendered-flow
+acceptance open without weakening its physical-click or attachment assertions.
