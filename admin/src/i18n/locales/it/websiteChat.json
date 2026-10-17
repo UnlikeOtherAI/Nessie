@@ -124,12 +124,14 @@
     "title": "Chi risponde",
     "lead": "I messaggi arrivano nella Posta di Clienti. Chiunque abbia accesso può rispondere da lì.",
     "support": {
-      "name": "Assistenza",
+      "name": "Support",
       "providedBy": "Fornito da Nessie",
       "body": "L’agente di assistenza integrato di Nessie. Risponde dalle cartelle qui sotto e passa la conversazione al tuo team quando non è sicuro.",
       "add": "Lascia che Assistenza risponda automaticamente",
       "adding": "Aggiunta in corso…",
-      "error": "Impossibile aggiungere Assistenza. Riprova."
+      "error": "Impossibile aggiungere Assistenza. Riprova.",
+      "nameConflict": "Il tuo team ha già un agente chiamato Support. Aggiungilo qui sotto oppure rinominalo prima.",
+      "responderExists": "Un altro agente risponde già su questo canale. Rimuovilo prima qui sotto."
     },
     "folders": "Risponde da queste cartelle",
     "foldersHelp": "L'agente risponde solo da queste cartelle e passa la chat al tuo team quando la risposta non c'è. Nient'altro di ciò che può fare altrove raggiunge un visitatore.",

@@ -124,12 +124,14 @@
     "title": "Qui répond",
     "lead": "Les messages arrivent dans la boîte de réception de Clients. Toute personne qui y a accès peut y répondre.",
     "support": {
-      "name": "Assistance",
+      "name": "Support",
       "providedBy": "Fourni par Nessie",
       "body": "L’agent d’assistance intégré de Nessie. Il répond à partir des dossiers ci-dessous et passe la main à votre équipe quand il n’est pas sûr.",
       "add": "Laisser Assistance répondre automatiquement",
       "adding": "Ajout…",
-      "error": "Impossible d’ajouter Assistance. Réessayez."
+      "error": "Impossible d’ajouter Assistance. Réessayez.",
+      "nameConflict": "Votre équipe a déjà un agent nommé Support. Ajoutez-le ci-dessous ou renommez-le d'abord.",
+      "responderExists": "Un autre agent répond déjà sur ce canal. Retirez-le d'abord ci-dessous."
     },
     "folders": "Répond à partir de ces dossiers",
     "foldersHelp": "L'agent répond uniquement à partir de ces dossiers et passe la main à votre équipe quand la réponse ne s'y trouve pas. Rien de ce qu'il peut faire ailleurs n'atteint un visiteur.",
