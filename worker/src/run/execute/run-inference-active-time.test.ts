@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { loadConfig } from '@nessie/config'
 import { initialGoalBudget, type GoalBudgetState } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -71,7 +72,8 @@ test('a worker beyond sibling effort targets charges actual provider time', asyn
     model: 'mock-model', provider: 'openai', parentAgentId: null }, channel: { organizationId: 'org' },
   run: { id: 'run', createdAt: new Date(), threadId: 'thread', replyPlacement: null }, task: { id: 'task' },
   } as unknown as RunContext
-  const inference = createRunInference({ prisma } as ExecutionDependencies, payload, context, {
+  const inference = createRunInference({ prisma, modelConfig: loadConfig().model } as ExecutionDependencies,
+    payload, context, {
     budgetModelOverride: null, subscription: null, utilityModel: null, thinkingRecorder: {} as ThinkingRecorder,
   })
   const messages = [{ role: 'user' as const, content: 'Complete the assigned work.' }]

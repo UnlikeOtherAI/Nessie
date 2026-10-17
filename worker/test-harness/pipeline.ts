@@ -1,9 +1,8 @@
 // Shared full-pipeline driver for the mock-LLM harness (smoke + load).
 //
-// Entrypoints MUST set process.env (DATABASE_URL, NESSIE_MODEL_*,
-// OPENAI_API_KEY) before importing this module: worker/src/run/agent-loop.ts
-// reads loadConfig() at module load time, so the mock provider URL has to be
-// in place before the worker code is first imported.
+// Entrypoints set process.env (DATABASE_URL, NESSIE_MODEL_*, OPENAI_API_KEY)
+// before importing this module. `startMockPipeline` reads a fresh config for
+// each instance and passes its model config to that instance's run dependencies.
 import { randomUUID } from 'node:crypto'
 import { loadConfig } from '@nessie/config'
 import { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
@@ -217,6 +216,7 @@ export const startMockPipeline = async (
 
   const deps: ExecutionDependencies = {
     localInferenceFrames: createLocalInferenceFrameRelay(),
+    modelConfig: config.model,
     modelClient,
     pgListener,
     prisma,

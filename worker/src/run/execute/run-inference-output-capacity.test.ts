@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { loadConfig } from '@nessie/config'
 import { ToolCatalog, type ProviderMessage } from '@nessie/runtime'
 import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -60,7 +61,8 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
     modelPricingProfile: { findMany: async () => [] }, budgetReservation: { deleteMany: async () => ({ count: 0 }) },
     tokenLedgerEvent: { createMany: async () => ({ count: 1 }) },
   } as unknown as ExecutionDependencies['prisma']
-  const deps = { prisma, ledgerIdentity: { requestHeaders: async () => ({ 'x-fixture-principal': 'requester' }) },
+  const deps = { modelConfig: loadConfig().model, prisma,
+    ledgerIdentity: { requestHeaders: async () => ({ 'x-fixture-principal': 'requester' }) },
     realtimeTransport: { publishSse: async () => {} } } as unknown as ExecutionDependencies
   const payload = { actorContext: { actionContext: { requestId: 'fixture' },
     actor: { actorId: 'person', actorType: 'user' }, tenant: { organizationId: 'org', projectId: 'project', teamId: 'team' },

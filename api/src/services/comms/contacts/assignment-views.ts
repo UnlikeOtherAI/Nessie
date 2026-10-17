@@ -2,7 +2,7 @@ import type { CommsContactIdentityAssignment as AssignmentRow, CommsCrmAuthority
 import type { AuthorizedActionContext, CommsContactAssignment } from '@nessie/schemas'
 import type { ContactServiceDeps } from './deps.js'
 import { CrmRecordError } from '../crm-records/provider.js'
-import { CustomerProviderError } from '../customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import { contactRecordProvider } from './record-provider.js'
 
 /** Resolve the current CRM view of one assigned identity for this viewer. */

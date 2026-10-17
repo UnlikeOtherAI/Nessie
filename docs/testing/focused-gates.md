@@ -115,6 +115,10 @@ Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [run budgets](../standards/tech-and-run-budgets.md).
 
+One-on-one run cleanup followed by a fresh provider-backed Goal turn uses
+`test:goal-helper-return` on the worker through Turbo with a migrated
+`DATABASE_URL`; it proves model routing is owned by each pipeline instance.
+
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.
