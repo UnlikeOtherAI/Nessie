@@ -2,7 +2,6 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
   buildKnowledgeRoot,
-  ensureProjectDocumentsSpace,
   getKnowledgePageInfo,
   getKnowledgeSpaceInfo,
   indexingStateFor,
@@ -31,10 +30,9 @@ import { emitAuditEvent } from '../services/audit.js'
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
 import { provisionVisibleAgentCoreDocuments } from '../services/agent-core-documents.js'
 import { liveBoundProjectLabel } from '../services/uoa-project-label.js'
+import { registerKnowledgeProjectDocumentRoutes } from './knowledge-project-documents.js'
 import {
-  attachSpaceEnvelope,
   canManageKnowledgeSpaceAccess,
-  canViewerReachProject,
   createKnowledgeAccess,
   requireKnowledgePolicy,
   requireProjectId,
@@ -64,7 +62,6 @@ import {
 // a 400, never a database error surfacing as a 500.
 const PageParamsSchema = z.object({ pageId: z.string().uuid() })
 const SpaceParamsSchema = z.object({ spaceId: z.string().uuid() })
-const ProjectParamsSchema = z.object({ projectId: z.string().uuid() })
 export const registerKnowledgeFinderRoutes = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
@@ -465,55 +462,5 @@ export const registerKnowledgeFinderRoutes = (
     return reply.code(202).send(createApiResponse({ indexing: after }))
   })
 
-  app.post('/api/knowledge-base/projects/:projectId/documents', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const params = parseInput(ProjectParamsSchema, request.params, reply, 'params')
-    if (!params) return reply
-    const decision = await requireKnowledgePolicy(
-      deps,
-      actorContext,
-      reply,
-      'knowledge_space',
-      'create',
-    )
-    if (!decision) return reply
-    const viewer = await buildViewer(actorContext)
-    const project = await prisma.project.findFirst({
-      where: {
-        id: params.projectId,
-        organizationId: actorContext.tenant.organizationId,
-        deletedAt: null,
-      },
-      select: { id: true },
-    })
-    // Same 404 as `recent-pages`: a project the caller cannot reach never
-    // confirms its own existence.
-    if (!project || !canViewerReachProject(viewer, params.projectId)) {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
-    const { spaceId, created } = await ensureProjectDocumentsSpace(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      projectId: params.projectId,
-      actorId: actorContext.actor.actorId,
-    })
-    const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
-    if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
-      return reply
-    }
-    if (created) {
-      await emitAuditEvent(prisma, {
-        actorContext,
-        action: 'kb.space.created',
-        resourceType: 'knowledge_space',
-        resourceId: spaceId,
-        outcome: 'success',
-        metadata: { name: space.name, projectDocuments: true },
-        ...requestIds(request),
-      })
-    }
-    return createApiResponse(attachSpaceEnvelope(space, decision, viewer, actorContext))
-  })
+  registerKnowledgeProjectDocumentRoutes(app, deps)
 }
