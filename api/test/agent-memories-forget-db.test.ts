@@ -6,15 +6,16 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
 import { createRememberClient, type RememberFetch } from '@nessie/memory'
-import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { UoaDelegatedIdentityService } from '@nessie/runtime'
 
-import { createConsumedSourceSink } from '../../worker/src/run/execute/disclosure-basis.js'
 import { recallMemories } from '../../worker/src/run/execute/memory.js'
+import type { RecallDeps } from '../../worker/src/run/execute/learned-recall.js'
 import { createLearnedMemoryService, runMemoryPerson } from '../../worker/src/run/learned-memory.js'
 import { admitWaitingMemories } from '../../worker/src/run/memory-admission.js'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { createMemoryEntitlementFixture, memoryRouteAuthority, memoryRunActorContext,
-  fileMemoryFixtureThought, memorySessionContext, memoryUoaIdentity, sharedMemoryCohort }
+  fileMemoryFixtureThought, memoryRunContext, memorySessionContext, memoryUoaIdentity, sharedMemoryCohort }
   from './agent-memory-uoa-fixture.js'
 import { createRememberStub, rememberKeyResolver, revisionOf, testRememberConnection } from './remember-stub.js'
 
@@ -81,8 +82,6 @@ const seed = async (prisma: PrismaClient) => {
       status: 'linked' as const,
       uoaSub: subjectOf(userId),
       uoaTokenVersion: 3,
-      activeOrgId: EXT_ORG,
-      activeTeamId: a.externalTeamId,
       userId,
     })),
   })
@@ -111,15 +110,15 @@ const sessionOf = (f: Fixture, userId: string, team = f.a): AuthorizedActionCont
 })
 
 /** A run of the agent in Team A's room, acting for one person. */
-const runActorOf = (f: Fixture, userId: string) => memoryRunActorContext({
+const runActorOf = (f: Fixture, userId: string): RunExecuteJobPayload['actorContext'] => memoryRunActorContext({
   agentId: f.agentId, channelId: f.a.room.id, effectiveUserId: userId, organizationId: f.organizationId,
   projectId: f.a.project.id, requestId: randomUUID(), teamId: f.a.team.id, uoaIdentity: identityOf(userId, f.a),
 })
 
 const delegation = {
-  requestHeaders: async (_attribution: unknown, input: { delegationScope: string }) =>
+  requestHeaders: async (_attribution, input) =>
     ({ 'X-UOA-Delegation': `uoa.${input.delegationScope}` }),
-} as never
+} satisfies UoaDelegatedIdentityService
 
 const clientOf = (fetch: RememberFetch) => createRememberClient({
   connection: testRememberConnection,
@@ -137,7 +136,7 @@ type Stub = ReturnType<typeof createRememberStub>
 /** Ana's run hands what it filed to the memory service, exactly as the consolidation job does. */
 const admitAsAna = async (prisma: PrismaClient, pool: Pool, f: Fixture, stub: Stub) => {
   const runId = randomUUID()
-  const person = await runMemoryPerson(prisma, runActorOf(f, f.ana) as never, {
+  const person = await runMemoryPerson(prisma, runActorOf(f, f.ana), {
     agentId: f.agentId, channelId: f.a.room.id, runId, teamId: f.a.team.id,
   })
   assert.ok(person, 'Ana\'s session fits the run\'s team')
@@ -154,26 +153,30 @@ const recalledFor = async (
   userId: string,
   stub: Stub,
 ): Promise<string[]> => {
+  const decision = await resolveMemoryFixtureEntitlements(prisma, {
+    organizationId: f.organizationId,
+    userId,
+    uoaIdentity: identityOf(userId, f.a),
+  }, f.uoa.deps)
+  assert.equal(decision.status, 'allowed', 'the run must use its current live UOA authority')
+  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') {
+    throw new Error('Bound memory fixture did not resolve live UOA entitlements')
+  }
+  const deps: RecallDeps = {
+    learnedMemory: createLearnedMemoryService(clientOf(stub.fetch), 5_000),
+    prisma,
+    searchConfig: { modelClient: { embed: async () => matching(), embeddingModel: 'test-embedding' }, pool },
+  }
+  const context = memoryRunContext({
+    agentId: f.agentId, channelId: f.a.room.id, organizationId: f.organizationId,
+    projectId: f.a.project.id, teamId: f.a.team.id, threadId: f.threadId,
+  })
   const recall = await recallMemories(
-    {
-      learnedMemory: createLearnedMemoryService(clientOf(stub.fetch), 5_000),
-      prisma,
-      searchConfig: { modelClient: { embed: async () => matching(), embeddingModel: 'test-embedding' }, pool },
-    } as never,
-    {
-      agent: { agentKind: 'shared', id: f.agentId, systemSlug: null },
-      boundAgentIds: [f.agentId],
-      channel: {
-        dmKey: null, id: f.a.room.id, organizationId: f.organizationId, owningTeamId: f.a.team.id,
-        projectId: f.a.project.id, systemChannelType: null, teamId: f.a.team.id,
-      },
-      consumedSources: createConsumedSourceSink(),
-      run: { id: randomUUID(), threadId: f.threadId },
-      task: { id: randomUUID() },
-    } as never,
-    { actorContext: runActorOf(f, userId) } as never,
+    deps,
+    context,
+    { actorContext: runActorOf(f, userId) },
     QUESTION,
-    { kind: 'local', organizationId: f.organizationId, userId },
+    decision.entitlements,
   )
   return [
     ...recall.memories.map((memory) => memory.content),

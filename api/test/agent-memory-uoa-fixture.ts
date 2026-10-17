@@ -6,15 +6,16 @@ import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { Pool } from 'pg'
 import {
   resolveLiveEntitlementDecision,
-  type PinnedFetch,
   type ResolveLiveEntitlementsDeps,
   type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
-import type { AuthorizedActionContext, RememberCohort, UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, RememberCohort, RunExecuteJobPayload, UoaSessionIdentity } from '@nessie/schemas'
 
 import type { MemorySourceAuthorityDeps } from '../src/services/memory-source-authority.js'
 import { resolveMemoryAgentAuthority, resolveMemoryReadableScopeKeys } from '../src/services/memory-gate.js'
 import type { MemoryActor, MemoryViewer } from '../src/services/agent-memories.js'
+import { createConsumedSourceSink } from '../../worker/src/run/execute/disclosure-basis.js'
+import type { RunContext } from '../../worker/src/run/execute/types.js'
 
 const keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings: UoaDelegatedIdentitySettings = {
@@ -35,8 +36,8 @@ export const createMemoryEntitlementFixture = (
   const control: MemoryEntitlementFixture = { available: true, deps: {} }
   control.deps = {
     settings,
-    resolveHost: async () => ['8.8.8.8'] as never,
-    fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    resolveHost: async () => ['8.8.8.8'],
+    fetchImpl: async (_url, init) => {
       if (!control.available) return new Response('', { status: 503 })
       const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
       assert.ok(assertion, 'the live entitlement read must carry a signed subject assertion')
@@ -46,7 +47,7 @@ export const createMemoryEntitlementFixture = (
         teams: [...externalTeamIds],
         team_roles: Object.fromEntries(externalTeamIds.map((teamId) => [teamId, 'member'])),
       } }), { status: 200 })
-    }) as PinnedFetch,
+    },
   }
   return control
 }
@@ -67,7 +68,7 @@ export const memorySessionContext = (input: {
   actionContext: { requestId: input.requestId, teamId: input.teamId, uoaIdentity: input.uoaIdentity },
   actor: { actorId: input.userId, actorType: 'user', roles: ['member'] },
   tenant: { organizationId: input.organizationId, teamId: input.teamId },
-} as AuthorizedActionContext)
+})
 
 export const memoryRunActorContext = (input: {
   agentId: string
@@ -78,7 +79,7 @@ export const memoryRunActorContext = (input: {
   requestId: string
   teamId: string
   uoaIdentity: UoaSessionIdentity
-}) => ({
+}): RunExecuteJobPayload['actorContext'] => ({
   actionContext: {
     agentId: input.agentId, channelId: input.channelId, effectiveUserId: input.effectiveUserId,
     requestId: input.requestId, teamId: input.teamId, uoaIdentity: input.uoaIdentity,
@@ -86,6 +87,28 @@ export const memoryRunActorContext = (input: {
   actor: { actorId: input.effectiveUserId, actorType: 'user', roles: ['member'] },
   tenant: { channelId: input.channelId, organizationId: input.organizationId,
     projectId: input.projectId, teamId: input.teamId },
+})
+
+export const memoryRunContext = (input: {
+  agentId: string
+  channelId: string
+  organizationId: string
+  projectId: string
+  teamId: string
+  threadId: string
+}): RunContext => ({
+  agent: {
+    agentKind: 'shared', effort: 'medium', executionMode: 'inference', id: input.agentId,
+    name: 'Docs', model: null, parentAgentId: null, provider: null, systemPrompt: null,
+  },
+  boundAgentIds: [input.agentId],
+  channel: {
+    dmKey: null, id: input.channelId, organizationId: input.organizationId, owningTeamId: input.teamId,
+    projectId: input.projectId, systemChannelType: null, teamId: input.teamId, visibility: 'public',
+  },
+  consumedSources: createConsumedSourceSink(),
+  run: { createdAt: new Date(), id: randomUUID(), replyPlacement: null, threadId: input.threadId },
+  task: { id: randomUUID() },
 })
 
 export const memoryUoaIdentity = (input: {
