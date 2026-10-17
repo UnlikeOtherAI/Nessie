@@ -75,11 +75,7 @@ import { browserTool } from './browser-tool-dispatch.js'
 import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
 import { connectorManagementTool } from './pa-tools/connector-dispatch.js'
 import { executorManagementTool } from './pa-tools/executor-dispatch.js'
-import {
-  runCancelScheduledTaskTool,
-  runListScheduledTasksTool,
-  runScheduleTaskTool,
-} from './schedule-tools.js'
+import { runCancelScheduledTaskTool, runListScheduledTasksTool, runScheduleTaskTool } from './schedule-tools.js'
 import {
   coercePositiveInteger,
   runDocumentReadTool,
