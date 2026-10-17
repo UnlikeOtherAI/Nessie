@@ -34,12 +34,18 @@ export const commsMailboxAgentAuthority = async (
 }
 
 
+export const resolveCommsMailboxAgentAuthority = async (
+  prisma: PrismaClient,
+  input: Parameters<typeof commsMailboxAgentAuthority>[1],
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<'allowed' | 'denied' | 'unavailable'> => await commsMailboxAgentAuthority(prisma, input,
+  (client, principal) => resolveLiveEntitlementDecision(client, principal, deps))
+
 export const authorizeCommsMailboxAgent = async (
   prisma: PrismaClient,
   input: Parameters<typeof commsMailboxAgentAuthority>[1],
   deps: ResolveLiveEntitlementsDeps = {},
-): Promise<boolean> => await commsMailboxAgentAuthority(prisma, input,
-  (client, principal) => resolveLiveEntitlementDecision(client, principal, deps)) === 'allowed'
+): Promise<boolean> => await resolveCommsMailboxAgentAuthority(prisma, input, deps) === 'allowed'
 
 /** Prepare standing grantor/monitor UOA reads before a domain transaction takes Clients locks. */
 export const prepareCommsMailboxAgentAuthority = async (

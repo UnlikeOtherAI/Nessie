@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { commsAgentRoleAuthorized, findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '@nessie/team-admin'
@@ -139,6 +140,7 @@ const assess = async (
   prisma: PrismaClient,
   context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
+  entitlementDeps: ResolveLiveEntitlementsDeps = {},
 ): Promise<{ decision: ClientsSendGateDecision; target: ClientsSendTarget | null }> => {
   const token = decodeClientsReplyToken(input.args.replyToken)
   // A token this worker did not write, or a conversation off the agent's
@@ -155,7 +157,7 @@ const assess = async (
     ? await prepareCommsQuestionReplyAuthority(prisma, {
       organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
       purpose: input.purpose, conversationId: context.commsConversationId ?? undefined, receipt: token,
-    }) : null
+    }, entitlementDeps) : null
   const authorized = target.endpoint.provider === 'email'
     ? questionReply !== null && await questionReply(prisma)
     : target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
@@ -186,7 +188,8 @@ export const evaluateClientsSendGate = async (
   prisma: PrismaClient,
   context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
-): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input)).decision
+  entitlementDeps: ResolveLiveEntitlementsDeps = {},
+): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input, entitlementDeps)).decision
 
 /**
  * Who is asked, the first of these who is live: the conversation's assignee;

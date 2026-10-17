@@ -30,7 +30,9 @@ import {
   clientsKickoffConversationId,
   clientsKickoffMetadata,
   loadClientsKickoffFacts,
+  prepareClientsQuestionAnswerWakeAuthority,
   renderClientsReplyKickoff,
+  type PreparedClientsQuestionAnswerAuthority,
 } from './clients-reply-kickoff.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
@@ -152,6 +154,7 @@ export const queueClientsReplyRun = async (
   options: {
     now?: Date
     questionAnswerId?: string
+    questionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null
     authorizeAgent?: (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable'>
   } = {},
 ): Promise<ClientsReplyRunOutcome> => {
@@ -254,7 +257,11 @@ export const queueClientsReplyRun = async (
   })) {
     return { kind: 'folded' }
   }
-  const facts = await loadClientsKickoffFacts(tx, { conversationId: conversation.id, agentId: responder.agentId })
+  const facts = await loadClientsKickoffFacts(tx, { conversationId: conversation.id, agentId: responder.agentId,
+    ...(options.questionAnswerId ? {
+      questionAnswerMessageId: options.questionAnswerId,
+      preparedQuestionAnswerAuthority: options.questionAnswerAuthority,
+    } : {}) })
   const kickoff = await tx.message.create({
     data: {
       threadId,
@@ -326,6 +333,20 @@ export const wakeClientsConversation = async (
       endpointId, agentId: responder.agentId,
     }, deps)
     : null
+  let preparedQuestionAnswerAuthority: PreparedClientsQuestionAnswerAuthority | null | undefined
+  if (payload.questionAnswerId) {
+    try {
+      preparedQuestionAnswerAuthority = await prepareClientsQuestionAnswerWakeAuthority(
+        prisma, payload.questionAnswerId, deps,
+      )
+    } catch (error) {
+      if (error instanceof PreparedUoaReadExpired || error instanceof UoaEntitlementAuthorizationError
+        && error.kind === 'unavailable') {
+        throw new QueueRetryAfterError('Customer answer authority unavailable', 60_000)
+      }
+      throw error
+    }
+  }
   if (preparedAuthority?.status === 'unavailable') {
     throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
   }
@@ -367,6 +388,7 @@ export const wakeClientsConversation = async (
       messageId: owed.id,
     }, {
       questionAnswerId: payload.questionAnswerId,
+      ...(payload.questionAnswerId ? { questionAnswerAuthority: preparedQuestionAnswerAuthority ?? null } : {}),
       ...(currentEmail ? { authorizeAgent: authority } : {}),
     })
   })

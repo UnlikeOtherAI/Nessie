@@ -5,9 +5,10 @@ import {
   type CommsConversationState,
   type ClientsEmailReplyCoverage,
 } from '@nessie/schemas'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   COMMS_ATTACHMENT_LABELS,
-  authorizeCommsMailboxAgent,
+  resolveCommsMailboxAgentAuthority,
   commsReplyWindow,
   listAgentClientChannels,
   listLiveTeamPeopleWithNames,
@@ -67,9 +68,17 @@ export const agentClientChannels = async (context: BuiltinToolRuntimeContext): P
   })
   const channels: AgentClientChannel[] = []
   for (const channel of candidates) {
-    if (channel.provider !== 'email' || await authorizeCommsMailboxAgent(context.prisma, {
+    if (channel.provider !== 'email') {
+      channels.push(channel)
+      continue
+    }
+    const authority = await resolveCommsMailboxAgentAuthority(context.prisma, {
       endpointId: channel.endpointId, agentId: context.agentId,
-    }, context.uoaEntitlementDeps)) channels.push(channel)
+    }, context.uoaEntitlementDeps)
+    if (authority === 'unavailable') {
+      throw new QueueRetryAfterError('Clients channel authority unavailable', 60_000)
+    }
+    if (authority === 'allowed') channels.push(channel)
   }
   if (channels.length === 0) throw new Error(CLIENTS_NO_CHANNEL)
   return channels
