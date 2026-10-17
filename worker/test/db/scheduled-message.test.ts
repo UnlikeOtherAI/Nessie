@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { PrismaClient } from '@prisma/client'
 import { runDatabaseTest } from './support.js'
-import { deliverScheduledMessage, publishScheduledMessage } from '../../src/control/scheduled-message.js'
+import { deliverScheduledMessage, persistScheduledAgentMessage, publishScheduledMessage } from '../../src/control/scheduled-message.js'
 
 runDatabaseTest('exact scheduled delivery is atomic with its receipt and publishing outbox', async (t) => {
   const prisma = new PrismaClient()
@@ -74,4 +75,13 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: once.id } })).nextRunAt, null)
   await sweepDueScheduledTriggers(prisma, { limit: 10, now: new Date(due.getTime() + 7200_000) })
   assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 2, 'one-off cannot repeat')
+  const quietId = randomUUID()
+  await prisma.$transaction(tx => persistScheduledAgentMessage(tx, {
+    messageId: quietId, agentId: agent.id, channelId: channel.id, threadId: thread.id,
+    organizationId: organization.id, message: { content: 'Quiet update', basis: [], privateSources: [] },
+    push: 'none',
+  }))
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `push:${quietId}` } }), 0)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `scheduled-message:${quietId}` } }), 1)
+  assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: quietId } })).content, 'Quiet update')
 })
