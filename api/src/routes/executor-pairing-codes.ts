@@ -23,7 +23,8 @@ import type { RouteDeps } from './types.js'
 
 export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
-  const names = (executor: Parameters<typeof executorPairingNames>[1]) => executorPairingNames(prisma, executor)
+  const names = (executor: Parameters<typeof executorPairingNames>[1]) => executorPairingNames(prisma, executor,
+    { assuranceResolver: deps.uoaAssuranceResolver })
   // Eight digits need a shared, fail-CLOSED limiter. The general-purpose
   // limiter intentionally fails open, so this uses its atomic DB store directly.
   const guard = async (

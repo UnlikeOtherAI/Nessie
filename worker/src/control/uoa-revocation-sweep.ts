@@ -1,13 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import { loadUoaDelegatedIdentitySettings, pullUoaRevocations, recheckUoaRevocationReceipt,
-  pruneExpiredUoaAssurance } from '@nessie/runtime'
+  pruneExpiredUoaAssurance, type UoaAssuranceResolver } from '@nessie/runtime'
 
 /** Push and pull converge on the same durable receipts; use-time admission never waits for this sweep. */
 export const startUoaRevocationSweep = (deps: {
-  prisma: PrismaClient; pool: SweepLockPool; abortSignal: AbortSignal
+  prisma: PrismaClient; pool: SweepLockPool; abortSignal: AbortSignal; uoaAssuranceResolver?: UoaAssuranceResolver
 }): (() => void) => {
-  const settings = loadUoaDelegatedIdentitySettings()
+  const loadedSettings = loadUoaDelegatedIdentitySettings()
+  const settings = loadedSettings ? { ...loadedSettings, assuranceResolver: deps.uoaAssuranceResolver } : null
   let running = false
   const tick = () => {
     if (deps.abortSignal.aborted || running) return

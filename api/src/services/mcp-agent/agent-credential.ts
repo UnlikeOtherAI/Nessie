@@ -5,8 +5,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
-import { AgentCredentialAuthorityError, readAgentCredentialAuthority,
-  type AgentCredentialAuthorityDb } from './credential-authority.js'
+import { DelegatedCredentialAuthorityError, readDelegatedCredentialAuthority,
+  type DelegatedCredentialAuthorityDb } from '../uoa-delegated-credential-authority.js'
 
 /**
  * The credential an agent presents to the MCP endpoint.
@@ -52,7 +52,7 @@ export type MintedAgentCredential = {
 }
 
 export const mintAgentAccessCredential = async (
-  prisma: AgentCredentialAuthorityDb & Pick<PrismaClient, 'agentAccessCredential'>,
+  prisma: DelegatedCredentialAuthorityDb & Pick<PrismaClient, 'agentAccessCredential'>,
   input: {
     label: string
     organizationId: string
@@ -66,11 +66,11 @@ export const mintAgentAccessCredential = async (
   },
   authorize = authorizeUoaRequest,
 ): Promise<MintedAgentCredential> => {
-  const authority = await readAgentCredentialAuthority(prisma, {
+  const authority = await readDelegatedCredentialAuthority(prisma, {
     organizationId: input.organizationId, teamId: input.teamId, userId: input.userId, identity: input.uoaIdentity,
   }, authorize)
-  if (authority.status !== 'allowed') throw new AgentCredentialAuthorityError(authority.status === 'unavailable'
-    ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_CREDENTIAL_AUTHORITY_REQUIRED')
+  if (authority.status !== 'allowed') throw new DelegatedCredentialAuthorityError(authority.status === 'unavailable'
+    ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_DELEGATION_REQUIRED')
 
   const token = generateAgentCredentialToken()
   const credential = await prisma.agentAccessCredential.create({
@@ -160,7 +160,7 @@ export const verifyAgentAccessCredential = async (
     }
   }
 
-  const authority = await readAgentCredentialAuthority(prisma, {
+  const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
   }, authorize)

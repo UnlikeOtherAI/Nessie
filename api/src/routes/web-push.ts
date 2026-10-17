@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { Prisma } from '@prisma/client'
 import {
   WebPushConfigResponseSchema,
   WebPushSubscribeRequestSchema,
@@ -39,7 +40,7 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
     const registrations = await prisma.webPushSubscription.findMany({
-      where: { organizationId, userId },
+      where: { organizationId, userId, inactiveAt: null },
       select: { endpoint: true },
     })
     const { publicKey, privateKey, subject } = config.webPush
@@ -97,12 +98,16 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         auth: body.keys.auth,
         userAgent,
         lastSeenAt: new Date(),
+        uoaIdentity: actorContext.actionContext.uoaIdentity ?? Prisma.DbNull,
+        inactiveAt: null,
       },
       update: {
         p256dh: body.keys.p256dh,
         auth: body.keys.auth,
         userAgent,
         lastSeenAt: new Date(),
+        uoaIdentity: actorContext.actionContext.uoaIdentity ?? Prisma.DbNull,
+        inactiveAt: null,
       },
     })
 

@@ -255,6 +255,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         authSecret,
         ledgerIdentity,
         session,
+        rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver },
       })
       const catalog = await voiceSessionCatalog(prisma, rotated.session.id)
       return createApiResponse(
@@ -367,7 +368,8 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         name: body.name,
         args: body.args,
         providerCallId: body.providerCallId,
-        context: { actorContext, ledgerIdentity, prisma, session },
+        context: { actorContext, ledgerIdentity, prisma, session,
+          rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       })
 
       return createApiResponse(VoiceToolCallResponseSchema.parse({ result, replayed, catalog }))
