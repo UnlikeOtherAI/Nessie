@@ -1,3 +1,4 @@
+import { ChannelList } from '../../src/pages/comms/ChannelList'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -5,11 +6,16 @@ import { createRoot } from 'react-dom/client'
 import { useTranslation } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 
+import { ContactFormScreen } from '../../src/components/features/comms/contact-forms/ContactFormScreen'
+import { ContactFormsHome } from '../../src/components/features/comms/contact-forms/ContactFormsHome'
+import { CONTACT_FORMS_PATH, contactFormPath } from '../../src/components/features/comms/contact-forms/contact-form-model'
 import { NewsletterBuilder } from '../../src/components/features/comms/newsletter/builder/NewsletterBuilder'
 import { CampaignScreen } from '../../src/components/features/comms/newsletter/CampaignScreen'
 import { NewsletterHome } from '../../src/components/features/comms/newsletter/NewsletterHome'
 import { NewsletterRecordBlock } from '../../src/components/features/comms/newsletter/NewsletterRecordBlock'
 import { newsletterCampaignPath } from '../../src/components/features/comms/newsletter/newsletter-model'
+import { SignupFormScreen } from '../../src/components/features/comms/newsletter/signup/SignupFormScreen'
+import { SIGNUP_FORMS_PATH, signupFormPath } from '../../src/components/features/comms/newsletter/signup/signup-model'
 import { PageBody } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { SidebarMenu } from '../../src/components/shared/sidebar-menu'
@@ -18,6 +24,8 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { buildClientsMenuModel } from '../../src/layouts/admin-shell/clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-menu/useClientsMenuExpansion'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { ContactFormPublicPage } from '../../src/pages/ContactFormPublicPage'
+import { NewsletterSubscribePage } from '../../src/pages/NewsletterSubscribePage'
 import { NewsletterUnsubscribePage } from '../../src/pages/NewsletterUnsubscribePage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { installNewsletterApi } from './mock-api'
@@ -55,7 +63,20 @@ installNewsletterApi(scenario)
 
 const Home = () => {
   const navigate = useNavigate()
-  return <NewsletterHome initialHelpOpen={flag('help')} now={NOW} onOpenCampaign={(id) => void navigate(newsletterCampaignPath(id))} />
+  return (
+    <NewsletterHome initialHelpOpen={flag('help')} now={NOW} onOpenCampaign={(id) => void navigate(newsletterCampaignPath(id))}
+      onOpenForm={(id) => void navigate(signupFormPath(id))} />
+  )
+}
+
+/** One signup form, as the routed page wires it. */
+const SignupForm = () => {
+  const navigate = useNavigate()
+  const { formId = '' } = useParams()
+  return (
+    <SignupFormScreen formId={formId} onBack={() => void navigate(SIGNUP_FORMS_PATH)}
+      onDeleted={() => void navigate(SIGNUP_FORMS_PATH)} onOpenRecord={() => void navigate('/fixture/record')} />
+  )
 }
 
 const Campaign = () => {
@@ -125,13 +146,39 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
   )
 }
 
+const ContactForms = () => {
+  const navigate = useNavigate()
+  return <ContactFormsHome onOpen={(id) => void navigate(contactFormPath(id))} />
+}
+
+const ContactFormRoute = () => {
+  const navigate = useNavigate()
+  const { formId = '' } = useParams()
+  return (
+    <ContactFormScreen formId={formId} onBack={() => void navigate(CONTACT_FORMS_PATH)}
+      onDeleted={() => void navigate(CONTACT_FORMS_PATH)} onOpenRecord={() => undefined} />
+  )
+}
+
 const Fixture = () => (
   <Routes>
+    <Route element={<ContactFormPublicPage />} path="/contact/:formId" />
+    <Route element={<ContactFormPublicPage />} path="/contact/:formId/:outcome" />
+    <Route element={<Shell><ContactForms /></Shell>} path="/comms/contact-forms" />
+    <Route element={<Shell><ContactFormRoute /></Shell>} path="/comms/contact-forms/:formId" />
     <Route element={<NewsletterUnsubscribePage />} path="/newsletter/unsubscribe/:token" />
+    <Route element={<NewsletterSubscribePage />} path="/newsletter/subscribe/:formId" />
+    <Route element={<NewsletterSubscribePage />} path="/newsletter/subscribe/:formId/:outcome" />
+    <Route element={<Shell><SignupForm /></Shell>} path="/comms/newsletter/forms/:formId" />
     <Route element={<Shell><Home /></Shell>} path="/comms/newsletter" />
     <Route element={<Shell><Campaign /></Shell>} path="/comms/newsletter/campaigns/:campaignId" />
     <Route element={<Shell><Content /></Shell>} path="/comms/newsletter/campaigns/:campaignId/content" />
     <Route element={<Shell><RecordSection /></Shell>} path="/fixture/record" />
+    <Route element={(
+      <Shell>
+        <div className="p-6"><div className="record-list-frame flex min-h-[26rem]"><ChannelList /></div></div>
+      </Shell>
+    )} path="/fixture/channels" />
     <Route element={<p className="p-6 text-sm">Unknown fixture path.</p>} path="*" />
   </Routes>
 )

@@ -101,6 +101,15 @@ Newsletter campaigns, sending, tracking and the email builder follow
 [newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
 through Turbo with `DATABASE_URL` exported, and the local headless
 `test:e2e:newsletter` screens and journeys.
+The signup forms' embed script and its route also run alone, with no database:
+`pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
+Signup forms in the admin, their hosted pages, marketing consent on a record,
+the Spam protection settings and the website rows on Clients › Channels run as
+the local headless `test:e2e:newsletter-signup` screens and journeys at 1280
+and 390 ([browser suites](browser-suites.md)).
+Contact forms follow [contact forms](../standards/contact-forms.md#verification):
+`test:contact-forms` through Turbo on `@nessie/api` and `@nessie/worker` with
+`DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
 
 ## Documents and knowledge
 

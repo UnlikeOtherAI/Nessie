@@ -18,6 +18,7 @@ import {
   updateCampaign,
 } from '../../services/comms/newsletter/service.js'
 import type { RouteDeps } from '../types.js'
+import { registerCommsContactFormRoutes } from './contact-forms.js'
 import {
   createNewsletterRouteContext,
   NEWSLETTER_ROOT,
@@ -27,6 +28,7 @@ import {
 } from './newsletter-context.js'
 import { registerCommsNewsletterSendingRoutes } from './newsletter-sending.js'
 import { registerCommsNewsletterSettingsRoutes } from './newsletter-settings.js'
+import { registerCommsNewsletterSignupRoutes } from './newsletter-signup.js'
 
 /**
  * Clients › Newsletter (docs/standards/newsletter.md). Every route answers
@@ -128,4 +130,7 @@ export const registerCommsNewsletterRoutes = (
 
   registerCommsNewsletterSendingRoutes(app, deps, context)
   registerCommsNewsletterSettingsRoutes(app, deps, context)
+  registerCommsNewsletterSignupRoutes(app, deps, context)
+  // Contact forms take the signup forms' scope, change gate and refusals.
+  registerCommsContactFormRoutes(app, deps, context)
 }

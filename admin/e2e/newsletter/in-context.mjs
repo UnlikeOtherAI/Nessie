@@ -23,6 +23,7 @@ const SETTINGS = NewsletterSettingsSchema.parse({
   followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '',
 })
 const standing = () => NewsletterRecordStandingSchema.parse({
+  consent: { at: '2026-06-06T08:12:00.000Z', source: 'unsubscribe', state: 'declined' },
   recent: [
     { campaignId: '30000000-0000-4000-8000-000000000010', name: 'October hours', outcome: 'clicked',
       sentAt: '2026-10-01T07:30:00.000Z' },

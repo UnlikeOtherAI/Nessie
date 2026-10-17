@@ -47,6 +47,7 @@
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
     "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
+    "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
     "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts"
   },

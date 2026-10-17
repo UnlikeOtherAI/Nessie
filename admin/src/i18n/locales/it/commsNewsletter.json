@@ -56,7 +56,8 @@
     "noMatch": "Nessuna campagna corrisponde.",
     "titles": {
       "performance": "Rendimento della newsletter",
-      "settings": "Impostazioni della newsletter"
+      "settings": "Impostazioni della newsletter",
+      "forms": "Moduli di iscrizione"
     },
     "loading": "Caricamento delle campagne…",
     "loadFailed": "Non è stato possibile caricare le campagne."
@@ -456,7 +457,28 @@
     },
     "loading": "Caricamento delle impostazioni…",
     "loadFailed": "Non è stato possibile caricare le impostazioni.",
-    "saved": "Salvato."
+    "saved": "Salvato.",
+    "challenge": {
+      "title": "Protezione dallo spam",
+      "help": "Ogni modulo ha una protezione integrata: un campo trappola (honeypot), una verifica proof-of-work, un tempo minimo di compilazione, limiti di frequenza e la conferma via email. Se vuoi anche una verifica anti-bot su alcuni moduli, inserisci qui le chiavi del tuo fornitore; ogni modulo sceglie se richiederla.",
+      "row": "Fornitore della verifica anti-bot",
+      "provider": "Fornitore della verifica",
+      "providerHelp": "Il tuo account presso il fornitore; Nessie non ne condivide uno unico per tutti i siti.",
+      "none": "Nessuno",
+      "providers": {
+        "turnstile": "Cloudflare Turnstile",
+        "hcaptcha": "hCaptcha"
+      },
+      "siteKey": "Chiave del sito",
+      "siteKeyHelp": {
+        "turnstile": "Dal widget nella tua dashboard di Cloudflare. Aggiungi ai nomi host di quel widget ogni sito in cui si trova il modulo.",
+        "hcaptcha": "Dalla tua dashboard di hCaptcha. Una chiave del sito funziona su qualsiasi sito, a meno che tu non la limiti lì."
+      },
+      "secret": "Chiave segreta",
+      "secretHelp": "Conservata sigillata e mai più mostrata.",
+      "secretHeld": "È salvata una chiave segreta. Inseriscine una nuova solo per sostituirla.",
+      "save": "Salva la protezione"
+    }
   },
   "help": {
     "what": {
@@ -861,7 +883,17 @@
     "NEWSLETTER_PICTURE_UNAVAILABLE": "Un’immagine dell’email non è più nella cartella delle immagini, quindi l’email non può partire. Aprila nell’editor, che mostra quale immagine è.",
     "CRM_UNAVAILABLE": "Non è stato possibile leggere il CRM in questo momento, quindi non si sa ancora chi la riceverà.",
     "CRM_UPSTREAM_ERROR": "Non è stato possibile leggere il CRM in questo momento, quindi non si sa ancora chi la riceverà.",
-    "CRM_UNAUTHORIZED": "Il CRM non ti permette di leggere le persone di questo elenco. Controlla il tuo accesso al CRM."
+    "CRM_UNAUTHORIZED": "Il CRM non ti permette di leggere le persone di questo elenco. Controlla il tuo accesso al CRM.",
+    "NEWSLETTER_FORM_FIELD_INVALID": "Un campo indica qualcosa che il CRM non può accettare. Controlla le scelte “Salvato in” dei campi.",
+    "NEWSLETTER_FORM_LIMIT": "Il team ha già il numero massimo di moduli di iscrizione. Eliminane prima uno.",
+    "NEWSLETTER_FORM_NOT_FOUND": "Questo modulo non esiste più.",
+    "NEWSLETTER_FORM_NOT_ACCEPTING": "Questo modulo al momento non accetta iscrizioni.",
+    "NEWSLETTER_SIGNUP_LINK_INVALID": "Questo link non è valido.",
+    "NEWSLETTER_SIGNUP_NOT_FOUND": "Questa iscrizione non esiste più.",
+    "NEWSLETTER_SIGNUP_NOT_PENDING": "La conferma si può inviare di nuovo solo a chi deve ancora confermare.",
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Troppi tentativi per ora. Riprova tra qualche minuto.",
+    "NEWSLETTER_CHALLENGE_FAILED": "La verifica anti-bot non è stata superata. Riprova.",
+    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "Non è configurato nessun fornitore di verifica anti-bot. Inseriscine prima uno in Impostazioni della newsletter."
   },
   "audience": {
     "starting": "Ricerca dei destinatari…",
@@ -892,7 +924,10 @@
     "unreadable_other": "{{count, number}} che non puoi vedere nel CRM",
     "duplicate": "{{count, number}} con un indirizzo che ha anche qualcun altro nell’elenco",
     "duplicate_one": "{{count, number}} con un indirizzo che ha anche qualcun altro nell’elenco",
-    "duplicate_other": "{{count, number}} con un indirizzo che ha anche qualcun altro nell’elenco"
+    "duplicate_other": "{{count, number}} con un indirizzo che ha anche qualcun altro nell’elenco",
+    "declined": "{{count, number}} che hanno rifiutato il marketing",
+    "declined_one": "{{count, number}} che ha rifiutato il marketing",
+    "declined_other": "{{count, number}} che hanno rifiutato il marketing"
   },
   "record": {
     "title": "Newsletter",
@@ -914,10 +949,58 @@
       "bouncedBody": "Le newsletter riproveranno questo indirizzo. Se l’email viene di nuovo respinta, verrà saltato di nuovo."
     },
     "undoFailed": "Non è stato possibile farlo. Riprova.",
-    "recent": "Le ultime newsletter ricevute"
+    "recent": "Le ultime newsletter ricevute",
+    "consent": {
+      "unknown": "Il CRM non ha saputo dire se a questa persona si può inviare marketing.",
+      "failed": "Non è stato possibile modificarlo. Riprova.",
+      "states": {
+        "not_confirmed": "Non confermato",
+        "confirmed": "Confermato",
+        "declined": "Rifiutato"
+      },
+      "lines": {
+        "not_confirmed": "Non ha mai confermato di volere il tuo marketing; le newsletter le arrivano comunque. Ultima modifica il {{when}} {{via}}.",
+        "not_confirmedUndated": "Non ha mai confermato di volere il tuo marketing; le newsletter le arrivano comunque.",
+        "confirmed": "Confermato il {{when}} {{via}}.",
+        "confirmedUndated": "Confermato.",
+        "declined": "Rifiutato il {{when}} {{via}}; le newsletter la saltano.",
+        "declinedUndated": "Rifiutato; le newsletter la saltano."
+      },
+      "via": {
+        "signup_form": "tramite un modulo di iscrizione",
+        "contact_form": "tramite un modulo di contatto",
+        "unsubscribe": "con la disiscrizione",
+        "resubscribe": "con una nuova iscrizione",
+        "import": "all’importazione",
+        "manual": "da un collega"
+      },
+      "actions": {
+        "confirm": "Registra il consenso…",
+        "decline": "Segna come rifiutato",
+        "reset": "Segna come non confermato"
+      },
+      "confirmDialog": {
+        "title": "Registra il consenso",
+        "lead": "Solo se hai il consenso di questa persona a ricevere marketing: un modulo firmato, una richiesta scritta, una casella spuntata.",
+        "reason": "Da dove viene il consenso",
+        "reasonHelp": "Resta nella scheda, per chi lo chiederà in seguito.",
+        "confirm": "Registra il consenso"
+      },
+      "declineDialog": {
+        "title": "Segnare come rifiutato?",
+        "body": "Da ora le newsletter saltano questa persona, e la registra anche l’elenco “non contattare” del CRM.",
+        "confirm": "Segna come rifiutato"
+      },
+      "resetDialog": {
+        "title": "Segnare come non confermato?",
+        "body": "Non risulta più come persona che ha rifiutato, quindi le newsletter le arrivano di nuovo. Non le viene inviato nulla per chiederglielo.",
+        "confirm": "Segna come non confermato"
+      }
+    }
   },
   "door": {
-    "sendToList": "Invia una newsletter a questo elenco"
+    "sendToList": "Invia una newsletter a questo elenco",
+    "signupForm": "Modulo di iscrizione per questo elenco"
   },
   "layouts": {
     "names": {
@@ -945,5 +1028,333 @@
   "rename": {
     "label": "Rinomina campagna",
     "failed": "Non è stato possibile cambiare il nome."
+  },
+  "forms": {
+    "newForm": "Nuovo modulo di iscrizione",
+    "openPage": "Apri il modulo",
+    "loading": "Caricamento dei moduli di iscrizione…",
+    "loadFailed": "Non è stato possibile caricare i moduli di iscrizione.",
+    "loadingOne": "Caricamento del modulo…",
+    "loadFailedOne": "Non è stato possibile caricare il modulo.",
+    "notFound": "Questo modulo non esiste più.",
+    "firstTime": {
+      "title": "Lascia che le persone si iscrivano da sole",
+      "body": "Metti un modulo sul tuo sito web o condividi un link. Chi lo compila riceve un’email di conferma ed entra nell’elenco che scegli non appena preme il link al suo interno."
+    },
+    "standing": "{{added, number}} persone iscritte · {{pending, number}} ancora da confermare",
+    "tabsLabel": "Sezioni del modulo",
+    "tabs": {
+      "form": "Modulo",
+      "embed": "Aggiungi al tuo sito",
+      "signups": "Iscrizioni"
+    },
+    "status": {
+      "open": "Accetta iscrizioni",
+      "blocked": "Non accetta iscrizioni"
+    },
+    "blocked": {
+      "noList": "Il modulo non indica nessun elenco, quindi nessuno può iscriversi tramite esso. Scegli un elenco nella scheda Modulo.",
+      "noSender": "Nessuna casella di posta può inviare la sua email di conferma. Scegline una nella scheda Modulo."
+    },
+    "rename": {
+      "label": "Rinomina il modulo",
+      "failed": "Non è stato possibile rinominare il modulo."
+    },
+    "table": {
+      "label": "Moduli di iscrizione",
+      "form": "Modulo",
+      "list": "Elenco",
+      "noList": "Nessun elenco",
+      "signups": "Iscrizioni",
+      "status": "Stato",
+      "created": "Creato",
+      "inList": "{{count, number}} nell’elenco",
+      "inList_one": "{{count, number}} nell’elenco",
+      "inList_other": "{{count, number}} nell’elenco",
+      "toAdd": "{{count, number}} confermate, in aggiunta",
+      "toAdd_one": "{{count, number}} confermata, in aggiunta",
+      "toAdd_other": "{{count, number}} confermate, in aggiunta",
+      "pending": "{{count, number}} ancora da confermare",
+      "pending_one": "{{count, number}} ancora da confermare",
+      "pending_other": "{{count, number}} ancora da confermare",
+      "blocked": "{{count, number}} non aggiunte",
+      "blocked_one": "{{count, number}} non aggiunta",
+      "blocked_other": "{{count, number}} non aggiunte"
+    },
+    "new": {
+      "title": "Nuovo modulo di iscrizione",
+      "lead": "Chi entra dove. Il modulo vero e proprio lo prepari nella schermata successiva, dove puoi vederlo.",
+      "name": "Nome",
+      "nameHelp": "Solo per il tuo team. I visitatori vedono il titolo, che scrivi dopo.",
+      "list": "Le persone entrano in",
+      "listHelp": "Un’iscrizione confermata viene aggiunta a questo elenco. Un elenco dedicato tiene insieme i contatti del modulo.",
+      "language": "Lingua",
+      "languageHelp": "La lingua dei testi fissi del modulo, della sua email di conferma e delle sue pagine.",
+      "create": "Crea il modulo",
+      "failed": "Non è stato possibile creare il modulo. Riprova.",
+      "ownList": "Un nuovo elenco dedicato: {{name}}",
+      "ownListUnnamed": "Un nuovo elenco dedicato, con il nome del modulo"
+    },
+    "delete": {
+      "title": "Eliminare {{name}}?",
+      "body": "Il modulo smette di funzionare sul tuo sito e il suo link non porta più da nessuna parte. Le persone già nell’elenco ci restano.",
+      "failed": "Non è stato possibile eliminare il modulo. Riprova."
+    },
+    "remove": {
+      "title": "Rimuovere {{email}}?",
+      "body": "L’iscrizione viene rimossa. Se compila di nuovo il modulo, riceve una nuova email di conferma.",
+      "bodyAdded": "L’iscrizione viene rimossa da questo elenco di iscrizioni. La persona resta nell’elenco dei contatti.",
+      "confirm": "Rimuovi",
+      "failed": "Non è stato possibile rimuovere l’iscrizione. Riprova."
+    },
+    "setup": {
+      "loading": "Caricamento di elenchi, caselle di posta e campi…",
+      "loadFailed": "Non è stato possibile caricare elenchi, caselle di posta e campi.",
+      "where": {
+        "title": "Chi entra dove",
+        "help": "Un’iscrizione confermata diventa un contatto dell’elenco. L’email di conferma parte da una delle caselle di posta del tuo team."
+      },
+      "list": {
+        "title": "Le persone entrano in",
+        "help": "Gli elenchi si creano in Contatti.",
+        "none": "Scegli un elenco"
+      },
+      "sender": {
+        "title": "Email di conferma da",
+        "help": "L’indirizzo da cui parte l’email di conferma, e dove arrivano le risposte.",
+        "choose": "Scegli un indirizzo",
+        "none": "Non è ancora collegata nessuna casella di posta. Collegane una qui.",
+        "connect": "Collega una casella di posta."
+      },
+      "language": {
+        "title": "Lingua",
+        "help": "La lingua dei testi fissi del modulo, della sua email di conferma e delle sue pagine."
+      },
+      "words": {
+        "title": "Cosa dice il modulo",
+        "help": "Questi testi li leggono i visitatori. Un’impostazione vuota usa il testo mostrato in grigio.",
+        "form": "Testi",
+        "heading": "Titolo",
+        "description": "Una riga sotto il titolo",
+        "descriptionHelp": "Cosa riceveranno e con quale frequenza. Lascialo vuoto se non ne vuoi.",
+        "button": "Pulsante",
+        "success": "Dopo l’iscrizione",
+        "successHelp": "Mostrato al posto dei campi una volta inviato il modulo. L’email di conferma parte comunque."
+      },
+      "fields": {
+        "title": "Campi",
+        "help": "Cosa chiede il modulo. Ogni risposta viene scritta in un campo del contatto quando la persona viene aggiunta. L’email viene sempre chiesta ed è sempre obbligatoria.",
+        "row": "I campi, in ordine"
+      },
+      "look": {
+        "title": "Aspetto",
+        "help": "Come viene mostrato il modulo sul tuo sito. La pagina ospitata usa sempre l’aspetto classico.",
+        "style": "Stile",
+        "styles": {
+          "classic": {
+            "label": "Classico",
+            "help": "Una scheda con stili propri: una colonna, un titolo, i campi e il pulsante."
+          },
+          "horizontal": {
+            "label": "Orizzontale",
+            "help": "I campi e il pulsante su una riga, per un piè di pagina o un banner."
+          },
+          "unstyled": {
+            "label": "Senza stili",
+            "help": "Nessuno stile; lo veste il CSS del tuo sito."
+          }
+        }
+      },
+      "after": {
+        "title": "Dopo la conferma",
+        "help": "Dove porta il link di conferma nell’email.",
+        "where": "Il link porta a",
+        "page": "La pagina di conferma di Nessie",
+        "redirect": "Una pagina del tuo sito",
+        "url": "Indirizzo web",
+        "urlHelp": "Inizia con https://. La persona ci viene portata non appena conferma."
+      },
+      "protection": {
+        "title": "Protezione",
+        "help": "Ogni modulo ha già un campo trappola (honeypot), una verifica proof-of-work che i bot falliscono senza accorgersene, un tempo minimo di compilazione e limiti di frequenza, e nessuno entra nell’elenco prima di confermare. Una verifica anti-bot di un fornitore è in più, con le tue chiavi.",
+        "challenge": "Verifica anti-bot",
+        "challengeHelp": {
+          "turnstile": "Mostra Cloudflare Turnstile sopra il pulsante, con la chiave del sito inserita in Impostazioni. Aggiungi l’indirizzo del sito al widget Turnstile nel tuo account Cloudflare.",
+          "hcaptcha": "Mostra hCaptcha sopra il pulsante, con la chiave del sito inserita in Impostazioni."
+        },
+        "noProvider": "Non è configurato nessun fornitore. Inserisci le chiavi di Turnstile o hCaptcha in Impostazioni della newsletter per offrire una verifica anti-bot."
+      },
+      "channel": {
+        "title": "Mostra in Canali",
+        "help": "Elenca il sito web su cui il modulo è attivo in Clienti › Canali. Disattivato di default, perché chi si iscrive non ha chiesto di essere contattato."
+      }
+    },
+    "fields": {
+      "label": "Etichetta",
+      "property": "Salvato in",
+      "emailFixed": "sempre chiesto",
+      "required": "Obbligatorio",
+      "requiredFor": "{{label}} è obbligatorio",
+      "moveUp": "Sposta su {{label}}",
+      "moveDown": "Sposta giù {{label}}",
+      "remove": "Rimuovi {{label}}",
+      "add": "Aggiungi un campo…"
+    },
+    "preview": {
+      "title": "Anteprima",
+      "frame": "Il modulo come lo vede un visitatore",
+      "note": "Questo è il modulo vero e proprio, mostrato come lo mostrano il codice di incorporamento e la pagina ospitata. Da qui non si può inviare nulla."
+    },
+    "embed": {
+      "copied": "Copiato",
+      "copyCode": "Copia il codice",
+      "blocked": "Il modulo non accetta ancora iscrizioni: {{reason}}",
+      "blockedLink": "Correggilo nella scheda Modulo.",
+      "code": {
+        "title": "Codice di incorporamento",
+        "help": "Incollalo nel tuo sito web dove deve comparire il modulo. Controlla i campi, invia senza lasciare la pagina e mostra la risposta sul posto.",
+        "styled": "Gli stili sono inclusi. Scegli Senza stili in Aspetto per usare quelli del tuo sito.",
+        "unstyled": "Non sono inclusi stili; il CSS del tuo sito veste il modulo. Personalizzalo tramite #nessie_embed_signup."
+      },
+      "link": {
+        "title": "Link al modulo",
+        "help": "Per un’app, un messaggio, un post sui social o un codice QR: una pagina che fa tutto ciò che fa il modulo incorporato.",
+        "label": "Indirizzo",
+        "open": "Apri"
+      },
+      "assistant": {
+        "title": "Per un assistente di programmazione",
+        "help": "Istruzioni che un assistente di programmazione può seguire per aggiungere questo modulo a qualsiasi sito o app: lo snippet, il link, l’endpoint, i campi e le loro risposte, e le regole.",
+        "copy": "Copia le istruzioni",
+        "show": "Leggi le istruzioni"
+      },
+      "flow": {
+        "title": "Cosa succede quando qualcuno si iscrive",
+        "help": "Ogni iscrizione viene confermata via email prima di contare; non c’è modo di evitarlo.",
+        "step1": "Compila il modulo e vede un messaggio che gli dice di controllare la posta in arrivo.",
+        "step2": "Riceve un’email dal mittente {{sender}} con un pulsante per confermare. Nient’altro viene inviato prima che lo prema.",
+        "step3": "Una volta confermato, viene aggiunto {{list}} come contatto che ha confermato, e le newsletter iniziano ad arrivare.",
+        "noSender": "che hai scelto",
+        "theList": "all’elenco"
+      }
+    },
+    "signups": {
+      "label": "Iscrizioni",
+      "person": "Persona",
+      "standing": "A che punto è",
+      "signedUp": "Iscritto",
+      "from": "Da",
+      "search": "Cerca nelle iscrizioni",
+      "filterLabel": "Mostra",
+      "filters": {
+        "all": "Tutte",
+        "pending": "Da confermare",
+        "confirmed": "Da aggiungere",
+        "added": "Nell’elenco",
+        "blocked": "Non aggiunte"
+      },
+      "states": {
+        "pending": "In conferma",
+        "confirmed": "Confermata",
+        "added": "Nell’elenco",
+        "blocked": "Non aggiunta",
+        "expired": "Non confermata"
+      },
+      "detail": {
+        "pending": "Email di conferma inviata {{when}}",
+        "pendingUnsent": "Email di conferma in arrivo",
+        "confirmed": "Confermata {{when}}; in aggiunta all’elenco",
+        "added": "Aggiunta {{when}}",
+        "expired": "Non ha premuto il link entro 30 giorni"
+      },
+      "blocked": {
+        "approvalRequired": "Il CRM chiede un’approvazione prima di poter creare questo contatto.",
+        "denied": "Il CRM ha rifiutato di creare questo contatto.",
+        "invalid": "Il CRM non ha accettato quello che è stato scritto.",
+        "noList": "Il modulo non aveva un elenco al momento della conferma.",
+        "duplicate": "Due contatti hanno già questo indirizzo; prima uniscili.",
+        "unavailable": "Il CRM non ha risposto per un giorno. Rimuovi l’iscrizione e chiedi alla persona di iscriversi di nuovo, oppure aggiungila a mano."
+      },
+      "source": {
+        "embed": "Il tuo sito web",
+        "embedAt": "Il tuo sito web ({{origin}})",
+        "hosted": "Il link condiviso"
+      },
+      "count": "{{count, number}} iscrizioni",
+      "count_one": "{{count, number}} iscrizione",
+      "count_other": "{{count, number}} iscrizioni",
+      "showing": "{{shown, number}} di {{total, number}} mostrate · cerca per trovare chiunque",
+      "loading": "Caricamento delle iscrizioni…",
+      "loadFailed": "Non è stato possibile caricare le iscrizioni.",
+      "empty": "Nessuno corrisponde.",
+      "nobodyYet": "Non si è ancora iscritto nessuno. Metti il modulo sul tuo sito o condividi il suo link da Aggiungi al tuo sito.",
+      "resend": "Invia di nuovo la conferma",
+      "resent": "L’email di conferma a {{email}} è di nuovo in arrivo.",
+      "resendFailed": "Non è stato possibile inviare di nuovo l’email di conferma.",
+      "openRecord": "Apri il contatto",
+      "openRecordNamed": "Apri {{name}}",
+      "flags": {
+        "disposable": "Indirizzo usa e getta",
+        "fast": "Compilato molto in fretta",
+        "repeated": "Già visto prima di oggi"
+      }
+    },
+    "public": {
+      "missing": "Questo modulo non esiste più. Chiedi un nuovo link al mittente."
+    },
+    "help": {
+      "what": {
+        "title": "Cos’è",
+        "body": "Un modulo di iscrizione permette alle persone di aggiungersi da sole a uno dei tuoi elenchi di contatti: uno snippet che incolli nel tuo sito web, o un link che condividi ovunque. Nessie mostra il modulo, lo controlla, invia l’email di conferma e conserva qui le iscrizioni."
+      },
+      "flow": {
+        "title": "Conferma, sempre",
+        "body": "Chi si iscrive riceve un’email ed entra nell’elenco solo dopo aver premuto il link al suo interno. È questo che dimostra che l’indirizzo è suo, ed è ciò che la legge chiede prima che tu gli scriva. Non c’è un interruttore per saltarlo."
+      },
+      "who": {
+        "title": "Chi decide cosa",
+        "body": "Chiunque nel team può creare un modulo e modificarlo. Un’iscrizione confermata diventa subito un contatto nel CRM, segnato come confermato; una disiscrizione segna il contatto come rifiutato. Le caselle di posta si collegano in Admin › Indirizzi email."
+      },
+      "terms": {
+        "form": {
+          "term": "Modulo",
+          "meaning": "ciò che i visitatori compilano; un modulo inserisce le persone in un solo elenco."
+        },
+        "embed": {
+          "term": "Codice di incorporamento",
+          "meaning": "lo snippet che incolli in un sito web per mostrarvi il modulo."
+        },
+        "hostedLink": {
+          "term": "Link al modulo",
+          "meaning": "una pagina ospitata da Nessie con lo stesso modulo, per app, messaggi e codici QR."
+        },
+        "confirmation": {
+          "term": "Email di conferma",
+          "meaning": "l’unica email che riceve un’iscrizione, con il link che la fa contare."
+        },
+        "pending": {
+          "term": "In conferma",
+          "meaning": "l’email è partita; il link non è ancora stato premuto. Il contatto esiste nel CRM come non confermato. Dopo 30 giorni l’iscrizione viene scartata."
+        },
+        "confirmed": {
+          "term": "Confermata",
+          "meaning": "il link è stato premuto; la persona viene aggiunta all’elenco e segnata nel CRM come confermata."
+        },
+        "added": {
+          "term": "Nell’elenco",
+          "meaning": "un contatto nel CRM e un membro dell’elenco; le newsletter gli arrivano."
+        },
+        "blocked": {
+          "term": "Non aggiunta",
+          "meaning": "il CRM non ha creato il contatto; la riga dice perché."
+        }
+      }
+    },
+    "installation": {
+      "live": "Attivo su {{site}}, visto {{when}}",
+      "liveMore_one": "Attivo su {{site}} e su {{count}} altro sito, visto {{when}}",
+      "liveMore_other": "Attivo su {{site}} e su altri {{count}} siti, visto {{when}}",
+      "none": "Non è ancora su nessun sito web"
+    }
   }
 }

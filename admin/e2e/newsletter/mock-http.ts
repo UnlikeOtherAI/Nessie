@@ -1,4 +1,4 @@
-import type { NewsletterErrorCode } from '@nessie/schemas'
+import type { ContactFormErrorCode, NewsletterErrorCode } from '@nessie/schemas'
 
 /**
  * The few pieces every mocked route shares: a request as a route sees it, a
@@ -12,13 +12,13 @@ export type MockRoute = { handle: (request: MockRequest) => unknown; method: str
 export const route = (method: string, pattern: RegExp, handle: MockRoute['handle']): MockRoute => ({ handle, method, pattern })
 
 /** The codes the newsletter routes answer with beside their own: the CRM's, met while the audience is read. */
-type OtherCode = 'CRM_UNAVAILABLE' | 'NOT_FOUND' | 'VALIDATION_ERROR'
+type OtherCode = 'CRM_UNAVAILABLE' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_ERROR'
 
 /** A route's "no", with the code the admin maps to its own sentence, and the details the server adds to some. */
 export class Refusal extends Error {
   constructor(
     readonly status: number,
-    readonly code: NewsletterErrorCode | OtherCode,
+    readonly code: ContactFormErrorCode | NewsletterErrorCode | OtherCode,
     readonly details?: Record<string, unknown>,
   ) {
     super(code)

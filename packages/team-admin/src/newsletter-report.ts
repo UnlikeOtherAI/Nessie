@@ -5,6 +5,7 @@ import {
   NewsletterUnsubscribeReasonSchema,
   emptyNewsletterSkipped,
   type NewsletterCampaignReport,
+  type NewsletterConsent,
   type NewsletterRecipient,
   type NewsletterRecipientFilter,
   type NewsletterRecipientOutcome,
@@ -263,12 +264,14 @@ export const readNewsletterRecordStanding = async (
   db: NewsletterDb,
   scope: NewsletterScope,
   recordId: string,
+  /** The person's marketing consent as the CRM answered the reader; null when it could not say. */
+  consent: NewsletterConsent | null,
 ): Promise<NewsletterRecordStanding> => {
   const authority = await db.commsCrmAuthority.findFirst({
     where: { organizationId: scope.organizationId, teamId: scope.teamId },
     select: { id: true },
   })
-  if (!authority) return { recent: [], skipped: [] }
+  if (!authority) return { consent: null, recent: [], skipped: [] }
   const mine = { authorityId: authority.id, providerRecordId: recordId, teamId: scope.teamId }
   const sent = await db.newsletterRecipient.findMany({
     where: { ...mine, campaign: { status: { in: ['sending', 'sent'] } } },
@@ -285,6 +288,7 @@ export const readNewsletterRecordStanding = async (
     include: { list: { select: { id: true, name: true } } },
   })
   return {
+    consent,
     recent: sent.map((row) => ({
       campaignId: row.campaign.id,
       name: row.campaign.name,

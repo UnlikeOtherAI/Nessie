@@ -56,7 +56,8 @@
     "noMatch": "Ninguna campaña coincide.",
     "titles": {
       "performance": "Rendimiento del boletín",
-      "settings": "Configuración del boletín"
+      "settings": "Configuración del boletín",
+      "forms": "Formularios de suscripción"
     },
     "loading": "Cargando campañas…",
     "loadFailed": "No se pudieron cargar las campañas."
@@ -456,7 +457,28 @@
     },
     "loading": "Cargando la configuración…",
     "loadFailed": "No se pudo cargar la configuración.",
-    "saved": "Guardado."
+    "saved": "Guardado.",
+    "challenge": {
+      "title": "Protección contra el spam",
+      "help": "Cada formulario tiene protección integrada: un campo trampa (honeypot), una comprobación de prueba de trabajo, un tiempo mínimo de cumplimentación, límites de frecuencia y la confirmación por correo. Si además quieres una verificación anti-bots en algunos formularios, introduce aquí las claves de tu propio proveedor; cada formulario elige si la pide.",
+      "row": "Proveedor de verificación anti-bots",
+      "provider": "Proveedor de verificación",
+      "providerHelp": "Tu propia cuenta con el proveedor; Nessie no comparte una para todos los sitios.",
+      "none": "Ninguno",
+      "providers": {
+        "turnstile": "Cloudflare Turnstile",
+        "hcaptcha": "hCaptcha"
+      },
+      "siteKey": "Clave del sitio",
+      "siteKeyHelp": {
+        "turnstile": "Del widget de tu panel de Cloudflare. Añade a los nombres de host de ese widget cada sitio en el que esté el formulario.",
+        "hcaptcha": "De tu panel de hCaptcha. Una clave del sitio funciona en cualquier sitio, salvo que la restrinjas allí."
+      },
+      "secret": "Clave secreta",
+      "secretHelp": "Se guarda sellada y no se vuelve a mostrar.",
+      "secretHeld": "Hay una clave secreta guardada. Introduce una nueva solo para sustituirla.",
+      "save": "Guardar protección"
+    }
   },
   "help": {
     "what": {
@@ -861,7 +883,17 @@
     "NEWSLETTER_PICTURE_UNAVAILABLE": "Una imagen del correo ya no está en la carpeta de imágenes, así que el correo no puede salir. Ábrelo en el editor, que muestra cuál es.",
     "CRM_UNAVAILABLE": "No se pudo leer el CRM en este momento, así que aún no se sabe quién lo recibe.",
     "CRM_UPSTREAM_ERROR": "No se pudo leer el CRM en este momento, así que aún no se sabe quién lo recibe.",
-    "CRM_UNAUTHORIZED": "El CRM no te deja leer a las personas de esta lista. Revisa tu acceso al CRM."
+    "CRM_UNAUTHORIZED": "El CRM no te deja leer a las personas de esta lista. Revisa tu acceso al CRM.",
+    "NEWSLETTER_FORM_FIELD_INVALID": "Un campo apunta a algo que el CRM no puede aceptar. Revisa las opciones «Se guarda en» de los campos.",
+    "NEWSLETTER_FORM_LIMIT": "El equipo ya tiene el número máximo de formularios de suscripción. Elimina uno primero.",
+    "NEWSLETTER_FORM_NOT_FOUND": "Este formulario ya no existe.",
+    "NEWSLETTER_FORM_NOT_ACCEPTING": "Este formulario no está aceptando suscripciones ahora mismo.",
+    "NEWSLETTER_SIGNUP_LINK_INVALID": "Este enlace no es válido.",
+    "NEWSLETTER_SIGNUP_NOT_FOUND": "Esta suscripción ya no existe.",
+    "NEWSLETTER_SIGNUP_NOT_PENDING": "Solo se puede volver a enviar la confirmación a quien aún no ha confirmado.",
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Demasiados intentos por ahora. Vuelve a intentarlo en unos minutos.",
+    "NEWSLETTER_CHALLENGE_FAILED": "No se superó la verificación anti-bots. Inténtalo de nuevo.",
+    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "No hay ningún proveedor de verificación anti-bots configurado. Introduce uno primero en Configuración del boletín."
   },
   "audience": {
     "starting": "Calculando quién lo recibe…",
@@ -892,7 +924,10 @@
     "unreadable_other": "{{count, number}} que no puedes ver en el CRM",
     "duplicate": "{{count, number}} con una dirección que también tiene otra persona de la lista",
     "duplicate_one": "{{count, number}} con una dirección que también tiene otra persona de la lista",
-    "duplicate_other": "{{count, number}} con una dirección que también tiene otra persona de la lista"
+    "duplicate_other": "{{count, number}} con una dirección que también tiene otra persona de la lista",
+    "declined": "{{count, number}} que rechazaron el marketing",
+    "declined_one": "{{count, number}} que rechazó el marketing",
+    "declined_other": "{{count, number}} que rechazaron el marketing"
   },
   "record": {
     "title": "Boletines",
@@ -914,10 +949,58 @@
       "bouncedBody": "Los boletines volverán a probar esta dirección. Si el correo rebota otra vez, se omitirá de nuevo."
     },
     "undoFailed": "No se pudo hacer. Inténtalo de nuevo.",
-    "recent": "Los últimos boletines que recibió"
+    "recent": "Los últimos boletines que recibió",
+    "consent": {
+      "unknown": "El CRM no pudo indicar si se le puede enviar marketing a esta persona.",
+      "failed": "No se pudo cambiar. Inténtalo de nuevo.",
+      "states": {
+        "not_confirmed": "Sin confirmar",
+        "confirmed": "Confirmado",
+        "declined": "Rechazado"
+      },
+      "lines": {
+        "not_confirmed": "Nunca confirmó que quiere recibir tu marketing; aun así le llegan los boletines. Último cambio el {{when}} {{via}}.",
+        "not_confirmedUndated": "Nunca confirmó que quiere recibir tu marketing; aun así le llegan los boletines.",
+        "confirmed": "Confirmado el {{when}} {{via}}.",
+        "confirmedUndated": "Confirmado.",
+        "declined": "Rechazado el {{when}} {{via}}; los boletines lo omiten.",
+        "declinedUndated": "Rechazado; los boletines lo omiten."
+      },
+      "via": {
+        "signup_form": "mediante un formulario de suscripción",
+        "contact_form": "mediante un formulario de contacto",
+        "unsubscribe": "al darse de baja",
+        "resubscribe": "al volver a suscribirse",
+        "import": "en la importación",
+        "manual": "por un compañero"
+      },
+      "actions": {
+        "confirm": "Registrar consentimiento…",
+        "decline": "Marcar como rechazado",
+        "reset": "Marcar como sin confirmar"
+      },
+      "confirmDialog": {
+        "title": "Registrar consentimiento",
+        "lead": "Solo si tienes el consentimiento de esta persona para enviarle marketing: un formulario firmado, una solicitud por escrito, una casilla marcada.",
+        "reason": "De dónde viene el consentimiento",
+        "reasonHelp": "Queda en la ficha, para quien lo pregunte más adelante.",
+        "confirm": "Registrar consentimiento"
+      },
+      "declineDialog": {
+        "title": "¿Marcar como rechazado?",
+        "body": "Los boletines omiten a esta persona a partir de ahora, y la lista de no contactar del CRM también la incluye.",
+        "confirm": "Marcar como rechazado"
+      },
+      "resetDialog": {
+        "title": "¿Marcar como sin confirmar?",
+        "body": "Deja de figurar como que lo rechazó, así que los boletines vuelven a llegarle. No se le envía nada para preguntárselo.",
+        "confirm": "Marcar como sin confirmar"
+      }
+    }
   },
   "door": {
-    "sendToList": "Enviar un boletín a esta lista"
+    "sendToList": "Enviar un boletín a esta lista",
+    "signupForm": "Formulario de suscripción para esta lista"
   },
   "layouts": {
     "names": {
@@ -945,5 +1028,333 @@
   "rename": {
     "label": "Cambiar el nombre de la campaña",
     "failed": "No se pudo cambiar el nombre."
+  },
+  "forms": {
+    "newForm": "Nuevo formulario de suscripción",
+    "openPage": "Abrir el formulario",
+    "loading": "Cargando formularios de suscripción…",
+    "loadFailed": "No se pudieron cargar los formularios de suscripción.",
+    "loadingOne": "Cargando el formulario…",
+    "loadFailedOne": "No se pudo cargar el formulario.",
+    "notFound": "Este formulario ya no existe.",
+    "firstTime": {
+      "title": "Deja que la gente se suscriba sola",
+      "body": "Pon un formulario en tu sitio web o comparte un enlace. Quien lo rellena recibe un correo de confirmación y entra en la lista que elijas en cuanto pulsa el enlace que contiene."
+    },
+    "standing": "{{added, number}} personas suscritas · {{pending, number}} por confirmar",
+    "tabsLabel": "Secciones del formulario",
+    "tabs": {
+      "form": "Formulario",
+      "embed": "Añadir a tu sitio",
+      "signups": "Suscripciones"
+    },
+    "status": {
+      "open": "Acepta suscripciones",
+      "blocked": "No acepta suscripciones"
+    },
+    "blocked": {
+      "noList": "El formulario no indica ninguna lista, así que nadie puede suscribirse con él. Elige una lista en la pestaña Formulario.",
+      "noSender": "Ningún buzón puede enviar su correo de confirmación. Elige uno en la pestaña Formulario."
+    },
+    "rename": {
+      "label": "Cambiar el nombre del formulario",
+      "failed": "No se pudo cambiar el nombre del formulario."
+    },
+    "table": {
+      "label": "Formularios de suscripción",
+      "form": "Formulario",
+      "list": "Lista",
+      "noList": "Sin lista",
+      "signups": "Suscripciones",
+      "status": "Estado",
+      "created": "Creado",
+      "inList": "{{count, number}} en la lista",
+      "inList_one": "{{count, number}} en la lista",
+      "inList_other": "{{count, number}} en la lista",
+      "toAdd": "{{count, number}} confirmadas, añadiéndose",
+      "toAdd_one": "{{count, number}} confirmada, añadiéndose",
+      "toAdd_other": "{{count, number}} confirmadas, añadiéndose",
+      "pending": "{{count, number}} por confirmar",
+      "pending_one": "{{count, number}} por confirmar",
+      "pending_other": "{{count, number}} por confirmar",
+      "blocked": "{{count, number}} no se pudieron añadir",
+      "blocked_one": "{{count, number}} no se pudo añadir",
+      "blocked_other": "{{count, number}} no se pudieron añadir"
+    },
+    "new": {
+      "title": "Nuevo formulario de suscripción",
+      "lead": "Quién entra dónde. El formulario en sí lo preparas en la siguiente pantalla, donde puedes verlo.",
+      "name": "Nombre",
+      "nameHelp": "Solo para tu equipo. Los visitantes ven el título, que escribes después.",
+      "list": "La gente entra en",
+      "listHelp": "Una suscripción confirmada se añade a esta lista. Una lista propia mantiene juntos los contactos del formulario.",
+      "language": "Idioma",
+      "languageHelp": "El idioma de los textos fijos del formulario, de su correo de confirmación y de sus páginas.",
+      "create": "Crear formulario",
+      "failed": "No se pudo crear el formulario. Inténtalo de nuevo.",
+      "ownList": "Una lista nueva propia: {{name}}",
+      "ownListUnnamed": "Una lista nueva propia, con el nombre del formulario"
+    },
+    "delete": {
+      "title": "¿Eliminar {{name}}?",
+      "body": "El formulario deja de funcionar en tu sitio y su enlace deja de servir. Quienes ya están en la lista se quedan en ella.",
+      "failed": "No se pudo eliminar el formulario. Inténtalo de nuevo."
+    },
+    "remove": {
+      "title": "¿Quitar {{email}}?",
+      "body": "Se quita la suscripción. Si vuelve a rellenar el formulario, recibe un nuevo correo de confirmación.",
+      "bodyAdded": "Se quita la suscripción de esta relación de suscripciones. Sigue en la lista de contactos.",
+      "confirm": "Quitar",
+      "failed": "No se pudo quitar la suscripción. Inténtalo de nuevo."
+    },
+    "setup": {
+      "loading": "Cargando listas, buzones y campos…",
+      "loadFailed": "No se pudieron cargar las listas, los buzones y los campos.",
+      "where": {
+        "title": "Quién entra dónde",
+        "help": "Una suscripción confirmada se convierte en un contacto de la lista. El correo de confirmación sale de uno de los buzones de tu equipo."
+      },
+      "list": {
+        "title": "La gente entra en",
+        "help": "Las listas se crean en Contactos.",
+        "none": "Elige una lista"
+      },
+      "sender": {
+        "title": "Correo de confirmación desde",
+        "help": "La dirección desde la que se envía el correo de confirmación, y a la que llegan las respuestas.",
+        "choose": "Elige una dirección",
+        "none": "Todavía no hay ningún buzón conectado. Conecta uno aquí.",
+        "connect": "Conecta un buzón."
+      },
+      "language": {
+        "title": "Idioma",
+        "help": "El idioma de los textos fijos del formulario, de su correo de confirmación y de sus páginas."
+      },
+      "words": {
+        "title": "Lo que dice el formulario",
+        "help": "Esto lo leen los visitantes. Un ajuste vacío usa el texto que se muestra en gris.",
+        "form": "Textos",
+        "heading": "Título",
+        "description": "Una línea bajo el título",
+        "descriptionHelp": "Qué recibirán y con qué frecuencia. Déjalo vacío si no quieres ninguna.",
+        "button": "Botón",
+        "success": "Tras suscribirse",
+        "successHelp": "Se muestra en lugar de los campos una vez enviado el formulario. El correo de confirmación se envía de todos modos."
+      },
+      "fields": {
+        "title": "Campos",
+        "help": "Lo que pide el formulario. Cada respuesta se guarda en un campo del contacto cuando se añade a la persona. El correo siempre se pide y siempre es obligatorio.",
+        "row": "Los campos, en orden"
+      },
+      "look": {
+        "title": "Aspecto",
+        "help": "Cómo se muestra el formulario en tu sitio. La página alojada siempre usa el aspecto clásico.",
+        "style": "Estilo",
+        "styles": {
+          "classic": {
+            "label": "Clásico",
+            "help": "Una tarjeta con estilos propios: una columna, un título, los campos y el botón."
+          },
+          "horizontal": {
+            "label": "Horizontal",
+            "help": "Los campos y el botón en una sola fila, para un pie de página o un banner."
+          },
+          "unstyled": {
+            "label": "Sin estilos",
+            "help": "Sin ningún estilo; lo viste el CSS de tu sitio."
+          }
+        }
+      },
+      "after": {
+        "title": "Tras confirmar",
+        "help": "Adónde lleva el enlace de confirmación del correo.",
+        "where": "El enlace lleva a",
+        "page": "La página de confirmación de Nessie",
+        "redirect": "Una página de tu sitio",
+        "url": "Dirección web",
+        "urlHelp": "Empieza por https://. La persona va allí en cuanto confirma."
+      },
+      "protection": {
+        "title": "Protección",
+        "help": "Cada formulario ya tiene un campo trampa (honeypot), una comprobación de prueba de trabajo que los bots fallan sin enterarse, un tiempo mínimo de cumplimentación y límites de frecuencia, y nadie entra en la lista antes de confirmar. Una verificación anti-bots de un proveedor es un extra, con tus propias claves.",
+        "challenge": "Verificación anti-bots",
+        "challengeHelp": {
+          "turnstile": "Muestra Cloudflare Turnstile encima del botón, con la clave del sitio introducida en Configuración. Añade la dirección del sitio al widget de Turnstile de tu cuenta de Cloudflare.",
+          "hcaptcha": "Muestra hCaptcha encima del botón, con la clave del sitio introducida en Configuración."
+        },
+        "noProvider": "No hay ningún proveedor configurado. Introduce claves de Turnstile o hCaptcha en Configuración del boletín para ofrecer una verificación anti-bots."
+      },
+      "channel": {
+        "title": "Mostrar en Canales",
+        "help": "Muestra el sitio web en el que está activo el formulario en Clientes › Canales. Desactivado por defecto, porque quienes se suscriben no han pedido que se les contacte."
+      }
+    },
+    "fields": {
+      "label": "Etiqueta",
+      "property": "Se guarda en",
+      "emailFixed": "siempre se pide",
+      "required": "Obligatorio",
+      "requiredFor": "{{label}} es obligatorio",
+      "moveUp": "Subir {{label}}",
+      "moveDown": "Bajar {{label}}",
+      "remove": "Quitar {{label}}",
+      "add": "Añadir un campo…"
+    },
+    "preview": {
+      "title": "Vista previa",
+      "frame": "El formulario tal como lo ve un visitante",
+      "note": "Este es el formulario en sí, mostrado igual que lo muestran el código para insertar y la página alojada. Desde aquí no se puede enviar nada."
+    },
+    "embed": {
+      "copied": "Copiado",
+      "copyCode": "Copiar código",
+      "blocked": "El formulario aún no acepta suscripciones: {{reason}}",
+      "blockedLink": "Corrígelo en la pestaña Formulario.",
+      "code": {
+        "title": "Código para insertar",
+        "help": "Pégalo en tu sitio web donde deba aparecer el formulario. Comprueba los campos, envía sin salir de la página y muestra la respuesta en el mismo sitio.",
+        "styled": "Incluye los estilos. Elige Sin estilos en Aspecto para usar los de tu sitio.",
+        "unstyled": "No incluye estilos; el CSS de tu sitio viste el formulario. Dale estilo mediante #nessie_embed_signup."
+      },
+      "link": {
+        "title": "Enlace al formulario",
+        "help": "Para una app, un mensaje, una publicación en redes sociales o un código QR: una página que hace todo lo que hace el formulario insertado.",
+        "label": "Dirección",
+        "open": "Abrir"
+      },
+      "assistant": {
+        "title": "Para un asistente de programación",
+        "help": "Unas instrucciones que un asistente de programación puede seguir para añadir este formulario a cualquier sitio o app: el fragmento de código, el enlace, el endpoint, los campos y sus respuestas, y las reglas.",
+        "copy": "Copiar las instrucciones",
+        "show": "Leer las instrucciones"
+      },
+      "flow": {
+        "title": "Qué pasa cuando alguien se suscribe",
+        "help": "Cada suscripción se confirma por correo antes de contar; no hay forma de saltárselo.",
+        "step1": "Rellena el formulario y ve un mensaje que le pide revisar su bandeja de entrada.",
+        "step2": "Recibe un correo del remitente {{sender}} con un botón para confirmar. No se le envía nada más hasta que lo pulse.",
+        "step3": "En cuanto confirma, se añade a {{list}} como contacto que ha confirmado, y empiezan a llegarle los boletines.",
+        "noSender": "que elegiste",
+        "theList": "la lista"
+      }
+    },
+    "signups": {
+      "label": "Suscripciones",
+      "person": "Persona",
+      "standing": "En qué punto está",
+      "signedUp": "Suscrito",
+      "from": "Origen",
+      "search": "Buscar suscripciones",
+      "filterLabel": "Mostrar",
+      "filters": {
+        "all": "Todas",
+        "pending": "Por confirmar",
+        "confirmed": "Por añadir",
+        "added": "En la lista",
+        "blocked": "No se pudieron añadir"
+      },
+      "states": {
+        "pending": "Confirmando",
+        "confirmed": "Confirmada",
+        "added": "En la lista",
+        "blocked": "No se pudo añadir",
+        "expired": "No confirmó"
+      },
+      "detail": {
+        "pending": "Correo de confirmación enviado {{when}}",
+        "pendingUnsent": "Correo de confirmación en camino",
+        "confirmed": "Confirmada {{when}}; añadiéndose a la lista",
+        "added": "Añadida {{when}}",
+        "expired": "No pulsó el enlace en 30 días"
+      },
+      "blocked": {
+        "approvalRequired": "El CRM pide una aprobación antes de poder crear este contacto.",
+        "denied": "El CRM se negó a crear este contacto.",
+        "invalid": "El CRM no aceptó lo que escribió.",
+        "noList": "El formulario no tenía lista cuando confirmó.",
+        "duplicate": "Dos contactos ya tienen esta dirección; combínalos primero.",
+        "unavailable": "El CRM no respondió durante un día. Quita la suscripción y pídele que vuelva a suscribirse, o añádelo a mano."
+      },
+      "source": {
+        "embed": "Tu sitio web",
+        "embedAt": "Tu sitio web ({{origin}})",
+        "hosted": "El enlace compartido"
+      },
+      "count": "{{count, number}} suscripciones",
+      "count_one": "{{count, number}} suscripción",
+      "count_other": "{{count, number}} suscripciones",
+      "showing": "Mostrando {{shown, number}} de {{total, number}} · busca para encontrar a cualquiera",
+      "loading": "Cargando suscripciones…",
+      "loadFailed": "No se pudieron cargar las suscripciones.",
+      "empty": "No hay coincidencias.",
+      "nobodyYet": "Todavía no se ha suscrito nadie. Pon el formulario en tu sitio o comparte su enlace desde Añadir a tu sitio.",
+      "resend": "Volver a enviar la confirmación",
+      "resent": "El correo de confirmación a {{email}} vuelve a estar en camino.",
+      "resendFailed": "No se pudo volver a enviar el correo de confirmación.",
+      "openRecord": "Abrir el contacto",
+      "openRecordNamed": "Abrir {{name}}",
+      "flags": {
+        "disposable": "Dirección desechable",
+        "fast": "Rellenado muy rápido",
+        "repeated": "Visto antes de hoy"
+      }
+    },
+    "public": {
+      "missing": "Este formulario ya no existe. Pide un enlace nuevo a quien te lo envió."
+    },
+    "help": {
+      "what": {
+        "title": "Qué es esto",
+        "body": "Un formulario de suscripción permite a la gente apuntarse sola a una de tus listas de contactos: un fragmento de código que pegas en tu sitio web, o un enlace que compartes desde cualquier sitio. Nessie muestra el formulario, lo comprueba, envía el correo de confirmación y guarda aquí las suscripciones."
+      },
+      "flow": {
+        "title": "Confirmación, siempre",
+        "body": "Quien se suscribe recibe un correo y solo entra en la lista después de pulsar el enlace que contiene. Eso es lo que demuestra que la dirección es suya, y lo que la ley exige antes de que le escribas. No hay ningún interruptor para saltárselo."
+      },
+      "who": {
+        "title": "Quién decide qué",
+        "body": "Cualquiera del equipo puede crear un formulario y cambiarlo. Una suscripción confirmada se convierte enseguida en un contacto del CRM, marcado como que ha confirmado; una baja marca el contacto como que lo ha rechazado. Los buzones se conectan en Admin › Direcciones de correo."
+      },
+      "terms": {
+        "form": {
+          "term": "Formulario",
+          "meaning": "lo que rellenan los visitantes; un formulario añade a la gente a una sola lista."
+        },
+        "embed": {
+          "term": "Código para insertar",
+          "meaning": "el fragmento que pegas en un sitio web para mostrar allí el formulario."
+        },
+        "hostedLink": {
+          "term": "Enlace al formulario",
+          "meaning": "una página alojada por Nessie con el mismo formulario, para apps, mensajes y códigos QR."
+        },
+        "confirmation": {
+          "term": "Correo de confirmación",
+          "meaning": "el único correo que recibe una suscripción, con el enlace que hace que cuente."
+        },
+        "pending": {
+          "term": "Confirmando",
+          "meaning": "el correo ya salió; el enlace aún no se ha pulsado. El contacto existe en el CRM como sin confirmar. A los 30 días se descarta la suscripción."
+        },
+        "confirmed": {
+          "term": "Confirmada",
+          "meaning": "se pulsó el enlace; la persona se está añadiendo a la lista y queda marcada en el CRM como que ha confirmado."
+        },
+        "added": {
+          "term": "En la lista",
+          "meaning": "un contacto del CRM y miembro de la lista; le llegan los boletines."
+        },
+        "blocked": {
+          "term": "No se pudo añadir",
+          "meaning": "el CRM no creó el contacto; la fila indica por qué."
+        }
+      }
+    },
+    "installation": {
+      "live": "Activo en {{site}}, visto {{when}}",
+      "liveMore_one": "Activo en {{site}} y {{count}} sitio más, visto {{when}}",
+      "liveMore_other": "Activo en {{site}} y {{count}} sitios más, visto {{when}}",
+      "none": "Aún no está en ningún sitio web"
+    }
   }
 }

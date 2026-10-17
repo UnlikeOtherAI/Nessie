@@ -6,6 +6,7 @@ import {
   newsletterAudienceIsCurrent,
   newsletterAudienceProgress,
   newsletterAudienceView,
+  newsletterConsentSkip,
   newsletterRecordAddress,
   nextNewsletterAudienceStep,
   NewsletterError,
@@ -78,7 +79,9 @@ export const resolveNewsletterAudience = async (
     // Somebody else started it over as themselves; this request's reading is no longer wanted.
     if (!progress || progress.byUserId !== scope.userId) break
     const step = await nextNewsletterAudienceStep(prisma, campaign, progress, limits)
-    const outcome: NewsletterAudienceOutcome = { candidates: [], looked: 0, next: null, noEmail: 0, unreadable: 0 }
+    const outcome: NewsletterAudienceOutcome = {
+      candidates: [], declined: 0, looked: 0, next: null, noEmail: 0, notConfirmed: 0, unreadable: 0,
+    }
     if (step.kind === 'copy') {
       Object.assign(outcome, { candidates: step.candidates, looked: step.candidates.length, next: step.next })
     } else if (step.kind === 'read') {
@@ -93,7 +96,12 @@ export const resolveNewsletterAudience = async (
           throw new CustomerProviderError(read?.reason ?? 'UNAVAILABLE', 'The CRM could not be read')
         }
         const email = read.status === 'ready' ? newsletterRecordAddress(read.record.emails) : null
+        // Somebody who declined marketing is not written to, whatever list they are on; on a list
+        // that requires consent, nobody is until they confirmed it.
+        const skip = read.status === 'ready'
+          ? newsletterConsentSkip(read.record.marketingConsent ?? null, step.consentRequired) : null
         if (read.status !== 'ready') outcome.unreadable += 1
+        else if (skip) outcome[skip] += 1
         else if (!email) outcome.noEmail += 1
         else {
           outcome.candidates.push({

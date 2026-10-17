@@ -5,8 +5,11 @@ import type { Prisma, PrismaClient } from '@prisma/client'
  * left as it was, so an import replaying a row, or a person adding somebody
  * twice, changes nothing. Returns how many rows it wrote.
  *
- * This is the one writer of membership. A caller has already decided the
- * person may change this list and may read these records; nothing here checks.
+ * This is the one writer of membership, for the API's list and import routes
+ * and for the worker's signup consent write (docs/standards/comms-contact-lists.md).
+ * A caller has already decided the list may be changed and the records may
+ * join it; nothing here checks. `userId` is null when nobody of the team did
+ * it: a person signing themselves up.
  */
 export const addContactListMembers = async (
   prisma: PrismaClient | Prisma.TransactionClient,

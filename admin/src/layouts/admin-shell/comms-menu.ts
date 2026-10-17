@@ -13,8 +13,8 @@ import {
 
 export type CommsMenuSection = 'dashboard' | 'inbox' | 'newsletter' | 'contacts' | 'businesses' | 'locations'
 
-/** Newsletter's rows: the campaigns, how they did, and its settings, one page under three tabs. */
-export const COMMS_NEWSLETTER_ROWS = ['campaigns', 'performance', 'settings'] as const
+/** Newsletter's rows: the campaigns, how they did, the signup forms that fill its lists, and its settings. */
+export const COMMS_NEWSLETTER_ROWS = ['campaigns', 'performance', 'forms', 'settings'] as const
 export type CommsNewsletterRow = (typeof COMMS_NEWSLETTER_ROWS)[number]
 
 export const commsNewsletterPath = (row: CommsNewsletterRow): string =>
@@ -22,14 +22,15 @@ export const commsNewsletterPath = (row: CommsNewsletterRow): string =>
 
 /**
  * A Newsletter row is current when its page is on screen: Campaigns on the
- * home's default tab and on every campaign screen opened from it, the other
- * two on their own tab.
+ * home's default tab and on every campaign screen opened from it, Signup
+ * forms on its tab and on every form's page, the other two on their own tab.
  */
 export const isCommsNewsletterRowActive = (row: CommsNewsletterRow, pathname: string, search: string): boolean => {
   if (pathname !== '/comms/newsletter' && !pathname.startsWith('/comms/newsletter/')) return false
+  if (pathname.startsWith('/comms/newsletter/forms/')) return row === 'forms'
   if (pathname !== '/comms/newsletter') return row === 'campaigns'
   const tab = new URLSearchParams(search).get('tab')
-  return (tab === 'performance' || tab === 'settings' ? tab : 'campaigns') === row
+  return (tab === 'performance' || tab === 'settings' || tab === 'forms' ? tab : 'campaigns') === row
 }
 
 const under = (pathname: string, prefix: string): boolean =>
@@ -50,6 +51,7 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
     return 'inbox'
   if (under(pathname, '/comms/businesses') || pathname === '/comms/fields/businesses') return 'businesses'
   if (pathname === '/comms/fields/contacts') return 'contacts'
+  if (under(pathname, '/comms/contact-forms')) return 'contacts'
   if (under(pathname, '/comms/customers')) return 'contacts'
   return null
 }

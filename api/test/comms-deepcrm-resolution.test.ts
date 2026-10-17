@@ -32,6 +32,7 @@ const identity = (headers: DeepCrmMcpIdentityService['humanToolCallHeaders']): D
   // must never be reached from it.
   agentToolCallHeaders: async () => { throw new Error('a customer screen never signs as an agent') },
   listCallHeaders: async () => { throw new Error('a customer screen reads records, never listings') },
+  subjectToolCallHeaders: () => { throw new Error('a customer screen is a person, never a subject’s own act') },
 })
 
 const resolve = (input: { viewer?: CustomerViewer; identity?: DeepCrmMcpIdentityService | null }) =>

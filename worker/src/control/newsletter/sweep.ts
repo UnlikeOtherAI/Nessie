@@ -5,11 +5,14 @@ import { NEWSLETTER_SEND_TOPIC } from '@nessie/schemas'
 import { enqueueNewsletterSend, isLiveCommsTeamMember, returnScheduledNewsletterToDraft } from '@nessie/team-admin'
 
 import { NEWSLETTER_STALLED_AFTER_MS } from './pacing.js'
+import { sweepContactForms } from '../contact/sweep.js'
+import { sweepNewsletterSignups } from './signup-sweep.js'
 
 /**
  * What no job does for a campaign: start a scheduled one when its time comes,
  * and put a job back under one that lost its own
- * (docs/standards/newsletter.md → "Sending").
+ * (docs/standards/newsletter.md → "Sending"). The same pass forgets the
+ * signups nobody confirmed (`signup-sweep.ts`).
  *
  * Every worker runs this on its own timer and none of them leads. A start is a
  * conditional UPDATE that acts only on the rows it returned, and a revival a
@@ -118,4 +121,7 @@ export const reviveStalledNewsletterCampaigns = async (prisma: PrismaClient): Pr
 export const sweepNewsletterCampaigns = async (deps: SweepDeps): Promise<void> => {
   await startDueNewsletterCampaigns(deps)
   await reviveStalledNewsletterCampaigns(deps.prisma)
+  await sweepNewsletterSignups(deps.prisma)
+  // A contact form's lapsed marketing confirmations and year-old submissions, on the same tick.
+  await sweepContactForms(deps.prisma)
 }

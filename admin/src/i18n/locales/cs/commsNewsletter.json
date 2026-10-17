@@ -56,7 +56,8 @@
     "noMatch": "Žádná kampaň neodpovídá.",
     "titles": {
       "performance": "Výkon newsletteru",
-      "settings": "Nastavení newsletteru"
+      "settings": "Nastavení newsletteru",
+      "forms": "Přihlašovací formuláře"
     },
     "loading": "Načítání kampaní…",
     "loadFailed": "Kampaně se nepodařilo načíst."
@@ -488,7 +489,28 @@
     },
     "loading": "Načítání nastavení…",
     "loadFailed": "Nastavení se nepodařilo načíst.",
-    "saved": "Uloženo."
+    "saved": "Uloženo.",
+    "challenge": {
+      "title": "Ochrana proti spamu",
+      "help": "Každý formulář má vestavěnou ochranu: skryté pole proti robotům (honeypot), výpočetní test (proof-of-work), minimální dobu vyplnění, omezení počtu pokusů a potvrzení e-mailem. Pokud chcete u některých formulářů navíc test proti robotům od poskytovatele, zadejte sem klíče svého poskytovatele; každý formulář si pak zvolí, jestli ho bude vyžadovat.",
+      "row": "Poskytovatel testu proti robotům",
+      "provider": "Poskytovatel testu",
+      "providerHelp": "Váš vlastní účet u poskytovatele; Nessie nesdílí jeden účet pro všechny weby.",
+      "none": "Žádný",
+      "providers": {
+        "turnstile": "Cloudflare Turnstile",
+        "hcaptcha": "hCaptcha"
+      },
+      "siteKey": "Klíč webu",
+      "siteKeyHelp": {
+        "turnstile": "Z widgetu na vašem panelu Cloudflare. Do názvů hostitelů tohoto widgetu přidejte každý web, na kterém formulář bude.",
+        "hcaptcha": "Z vašeho panelu hCaptcha. Klíč webu funguje na jakémkoli webu, pokud ho tam neomezíte."
+      },
+      "secret": "Tajný klíč",
+      "secretHelp": "Uloží se zapečetěný a už se nikdy nezobrazí.",
+      "secretHeld": "Tajný klíč je uložený. Nový zadejte, jen pokud ho chcete nahradit.",
+      "save": "Uložit ochranu"
+    }
   },
   "help": {
     "what": {
@@ -895,7 +917,17 @@
     "NEWSLETTER_PICTURE_UNAVAILABLE": "Obrázek v e-mailu už ve složce s obrázky není, takže e-mail nemůže odejít. Otevřete ho v editoru, který ukáže, o který obrázek jde.",
     "CRM_UNAVAILABLE": "CRM teď nešlo přečíst, takže zatím není jasné, kdo e-mail dostane.",
     "CRM_UPSTREAM_ERROR": "CRM teď nešlo přečíst, takže zatím není jasné, kdo e-mail dostane.",
-    "CRM_UNAUTHORIZED": "CRM vám nedovolilo přečíst lidi v tomto seznamu. Zkontrolujte svůj přístup k CRM."
+    "CRM_UNAUTHORIZED": "CRM vám nedovolilo přečíst lidi v tomto seznamu. Zkontrolujte svůj přístup k CRM.",
+    "NEWSLETTER_FORM_FIELD_INVALID": "Některé pole se zapisuje do něčeho, co CRM nepřijme. Zkontrolujte u polí volbu „Zapisuje se do“.",
+    "NEWSLETTER_FORM_LIMIT": "Tým už má největší možný počet přihlašovacích formulářů. Nejdřív jeden smažte.",
+    "NEWSLETTER_FORM_NOT_FOUND": "Tento formulář už neexistuje.",
+    "NEWSLETTER_FORM_NOT_ACCEPTING": "Tento formulář teď nepřijímá přihlášky.",
+    "NEWSLETTER_SIGNUP_LINK_INVALID": "Tento odkaz není platný.",
+    "NEWSLETTER_SIGNUP_NOT_FOUND": "Tato přihláška už neexistuje.",
+    "NEWSLETTER_SIGNUP_NOT_PENDING": "Potvrzení lze znovu poslat jen tomu, kdo ještě nepotvrdil.",
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Příliš mnoho pokusů. Zkuste to znovu za pár minut.",
+    "NEWSLETTER_CHALLENGE_FAILED": "Test proti robotům nebyl splněn. Zkuste to znovu.",
+    "NEWSLETTER_CHALLENGE_NOT_CONFIGURED": "Není nastavený žádný poskytovatel testu proti robotům. Nejdřív ho zadejte v Nastavení newsletteru."
   },
   "audience": {
     "starting": "Zjišťuje se, kdo e-mail dostane…",
@@ -933,7 +965,11 @@
     "duplicate": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
     "duplicate_one": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
     "duplicate_few": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
-    "duplicate_other": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu"
+    "duplicate_other": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
+    "declined": "{{count, number}} odmítlo marketing",
+    "declined_one": "{{count, number}} odmítl marketing",
+    "declined_few": "{{count, number}} odmítli marketing",
+    "declined_other": "{{count, number}} odmítlo marketing"
   },
   "record": {
     "title": "Newslettery",
@@ -955,10 +991,58 @@
       "bouncedBody": "Newslettery tuto adresu zkusí znovu. Pokud se pošta zase nedoručí, bude znovu vynechána."
     },
     "undoFailed": "To se nepodařilo. Zkuste to znovu.",
-    "recent": "Poslední doručené newslettery"
+    "recent": "Poslední doručené newslettery",
+    "consent": {
+      "unknown": "CRM neumí říct, jestli jim smíte posílat marketing.",
+      "failed": "To se nepodařilo změnit. Zkuste to znovu.",
+      "states": {
+        "not_confirmed": "Nepotvrzeno",
+        "confirmed": "Potvrzeno",
+        "declined": "Odmítnuto"
+      },
+      "lines": {
+        "not_confirmed": "Nikdy nepotvrdili, že od vás chtějí marketing; newslettery jim přesto chodí. Naposledy nastaveno {{when}} {{via}}.",
+        "not_confirmedUndated": "Nikdy nepotvrdili, že od vás chtějí marketing; newslettery jim přesto chodí.",
+        "confirmed": "Potvrzeno {{when}} {{via}}.",
+        "confirmedUndated": "Potvrzeno.",
+        "declined": "Odmítnuto {{when}} {{via}}; newslettery je vynechávají.",
+        "declinedUndated": "Odmítnuto; newslettery je vynechávají."
+      },
+      "via": {
+        "signup_form": "přes přihlašovací formulář",
+        "contact_form": "přes kontaktní formulář",
+        "unsubscribe": "odhlášením",
+        "resubscribe": "opětovným přihlášením",
+        "import": "při importu",
+        "manual": "kolegou z týmu"
+      },
+      "actions": {
+        "confirm": "Zaznamenat souhlas…",
+        "decline": "Označit jako odmítnuté",
+        "reset": "Označit jako nepotvrzené"
+      },
+      "confirmDialog": {
+        "title": "Zaznamenat souhlas",
+        "lead": "Jen pokud máte souhlas tohoto člověka se zasíláním marketingu: podepsaný formulář, písemnou žádost, zaškrtnuté políčko.",
+        "reason": "Odkud souhlas pochází",
+        "reasonHelp": "Zůstane v záznamu pro každého, kdo se později zeptá.",
+        "confirm": "Zaznamenat souhlas"
+      },
+      "declineDialog": {
+        "title": "Označit jako odmítnuté?",
+        "body": "Newslettery tohoto člověka od teď vynechají a zapíše se i do seznamu „nekontaktovat“ v CRM.",
+        "confirm": "Označit jako odmítnuté"
+      },
+      "resetDialog": {
+        "title": "Označit jako nepotvrzené?",
+        "body": "Už nebudou označení jako odmítnutí, takže jim newslettery zase začnou chodit. Nic se jim kvůli tomu neposílá.",
+        "confirm": "Označit jako nepotvrzené"
+      }
+    }
   },
   "door": {
-    "sendToList": "Poslat tomuto seznamu newsletter"
+    "sendToList": "Poslat tomuto seznamu newsletter",
+    "signupForm": "Přihlašovací formulář pro tento seznam"
   },
   "layouts": {
     "names": {
@@ -986,5 +1070,339 @@
   "rename": {
     "label": "Přejmenovat kampaň",
     "failed": "Název se nepodařilo změnit."
+  },
+  "forms": {
+    "newForm": "Nový přihlašovací formulář",
+    "openPage": "Otevřít formulář",
+    "loading": "Načítání přihlašovacích formulářů…",
+    "loadFailed": "Přihlašovací formuláře se nepodařilo načíst.",
+    "loadingOne": "Načítání formuláře…",
+    "loadFailedOne": "Formulář se nepodařilo načíst.",
+    "notFound": "Tento formulář už neexistuje.",
+    "firstTime": {
+      "title": "Ať se lidé přihlašují sami",
+      "body": "Vložte formulář na svůj web nebo sdílejte odkaz. Kdo ho vyplní, dostane jeden potvrzovací e-mail, a jakmile v něm klikne na odkaz, přidá se do seznamu, který zvolíte."
+    },
+    "standing": "Přidaní: {{added, number}} · čeká na potvrzení: {{pending, number}}",
+    "tabsLabel": "Části formuláře",
+    "tabs": {
+      "form": "Formulář",
+      "embed": "Přidat na web",
+      "signups": "Přihlášky"
+    },
+    "status": {
+      "open": "Přijímá přihlášky",
+      "blocked": "Nepřijímá přihlášky"
+    },
+    "blocked": {
+      "noList": "Formulář nemá žádný seznam, takže se přes něj nikdo nemůže přihlásit. Zvolte seznam na kartě Formulář.",
+      "noSender": "Žádná schránka nemůže odeslat potvrzovací e-mail. Zvolte ji na kartě Formulář."
+    },
+    "rename": {
+      "label": "Přejmenovat formulář",
+      "failed": "Formulář se nepodařilo přejmenovat."
+    },
+    "table": {
+      "label": "Přihlašovací formuláře",
+      "form": "Formulář",
+      "list": "Seznam",
+      "noList": "Bez seznamu",
+      "signups": "Přihlášky",
+      "status": "Stav",
+      "created": "Vytvořeno",
+      "inList": "{{count, number}} v seznamu",
+      "inList_one": "{{count, number}} v seznamu",
+      "inList_few": "{{count, number}} v seznamu",
+      "inList_other": "{{count, number}} v seznamu",
+      "toAdd": "{{count, number}} potvrzených přihlášek se přidává",
+      "toAdd_one": "{{count, number}} potvrzená přihláška se přidává",
+      "toAdd_few": "{{count, number}} potvrzené přihlášky se přidávají",
+      "toAdd_other": "{{count, number}} potvrzených přihlášek se přidává",
+      "pending": "{{count, number}} čeká na potvrzení",
+      "pending_one": "{{count, number}} čeká na potvrzení",
+      "pending_few": "{{count, number}} čekají na potvrzení",
+      "pending_other": "{{count, number}} čeká na potvrzení",
+      "blocked": "{{count, number}} se nepodařilo přidat",
+      "blocked_one": "{{count, number}} se nepodařilo přidat",
+      "blocked_few": "{{count, number}} se nepodařilo přidat",
+      "blocked_other": "{{count, number}} se nepodařilo přidat"
+    },
+    "new": {
+      "title": "Nový přihlašovací formulář",
+      "lead": "Kdo se přidá kam. Samotný formulář upravíte na další obrazovce, kde ho uvidíte.",
+      "name": "Název",
+      "nameHelp": "Jen pro váš tým. Návštěvníci uvidí titulek, který napíšete v dalším kroku.",
+      "list": "Lidé se přidají do",
+      "listHelp": "Potvrzená přihláška se přidá do tohoto seznamu. Vlastní seznam drží kontakty z formuláře pohromadě.",
+      "language": "Jazyk",
+      "languageHelp": "Jazyk pevných textů formuláře, jeho potvrzovacího e-mailu a jeho stránek.",
+      "create": "Vytvořit formulář",
+      "failed": "Formulář se nepodařilo vytvořit. Zkuste to znovu.",
+      "ownList": "Vlastní nový seznam: {{name}}",
+      "ownListUnnamed": "Vlastní nový seznam pojmenovaný podle formuláře"
+    },
+    "delete": {
+      "title": "Smazat {{name}}?",
+      "body": "Formulář na vašem webu přestane fungovat a jeho odkaz přestane platit. Lidé, kteří už jsou v seznamu, v něm zůstanou.",
+      "failed": "Formulář se nepodařilo smazat. Zkuste to znovu."
+    },
+    "remove": {
+      "title": "Odebrat {{email}}?",
+      "body": "Přihláška se odebere. Pokud formulář vyplní znovu, dostanou nový potvrzovací e-mail.",
+      "bodyAdded": "Přihláška se odebere z tohoto výpisu přihlášek. V seznamu kontaktů zůstanou.",
+      "confirm": "Odebrat",
+      "failed": "Přihlášku se nepodařilo odebrat. Zkuste to znovu."
+    },
+    "setup": {
+      "loading": "Načítání seznamů, schránek a polí…",
+      "loadFailed": "Seznamy, schránky a pole se nepodařilo načíst.",
+      "where": {
+        "title": "Kdo se přidá kam",
+        "help": "Z potvrzené přihlášky se stane kontakt v seznamu. Potvrzovací e-mail odejde z jedné ze schránek vašeho týmu."
+      },
+      "list": {
+        "title": "Lidé se přidají do",
+        "help": "Seznamy se vytvářejí v Kontaktech.",
+        "none": "Zvolte seznam"
+      },
+      "sender": {
+        "title": "Potvrzovací e-mail od",
+        "help": "Adresa, ze které potvrzovací e-mail odejde a kam přijdou odpovědi na něj.",
+        "choose": "Zvolte adresu",
+        "none": "Zatím není připojená žádná schránka. Připojte ji tady.",
+        "connect": "Připojit schránku."
+      },
+      "language": {
+        "title": "Jazyk",
+        "help": "Jazyk pevných textů formuláře, jeho potvrzovacího e-mailu a jeho stránek."
+      },
+      "words": {
+        "title": "Co formulář říká",
+        "help": "Tyto texty čtou návštěvníci. Když necháte pole prázdné, použije se text zobrazený šedě.",
+        "form": "Texty",
+        "heading": "Titulek",
+        "description": "Řádek pod titulkem",
+        "descriptionHelp": "Co dostanou a jak často. Pokud ho nechcete, nechte ho prázdný.",
+        "button": "Tlačítko",
+        "success": "Po přihlášení",
+        "successHelp": "Zobrazí se místo polí, jakmile je formulář odeslán. Potvrzovací e-mail odejde v každém případě."
+      },
+      "fields": {
+        "title": "Pole",
+        "help": "Na co se formulář ptá. Každá odpověď se při přidání člověka zapíše do pole kontaktu. Na e-mail se formulář ptá vždy a je vždy povinný.",
+        "row": "Pole v pořadí"
+      },
+      "look": {
+        "title": "Vzhled",
+        "help": "Jak se formulář vykreslí na vašem webu. Hostovaná stránka vždy používá klasický vzhled.",
+        "style": "Styl",
+        "styles": {
+          "classic": {
+            "label": "Klasický",
+            "help": "Karta s vlastními styly: jeden sloupec, titulek, pole a tlačítko."
+          },
+          "horizontal": {
+            "label": "Vodorovný",
+            "help": "Pole a tlačítko na jednom řádku, do patičky nebo banneru."
+          },
+          "unstyled": {
+            "label": "Bez stylů",
+            "help": "Žádné styly; vzhled mu dá CSS vašeho webu."
+          }
+        }
+      },
+      "after": {
+        "title": "Po potvrzení",
+        "help": "Kam vede potvrzovací odkaz v e-mailu.",
+        "where": "Odkaz vede na",
+        "page": "Potvrzovací stránku Nessie",
+        "redirect": "Stránku na vašem webu",
+        "url": "Webová adresa",
+        "urlHelp": "Začíná na https://. Člověk se tam dostane ve chvíli, kdy potvrdí."
+      },
+      "protection": {
+        "title": "Ochrana",
+        "help": "Každý formulář už má skryté pole proti robotům (honeypot), výpočetní test (proof-of-work), na kterém roboti potichu neuspějí, minimální dobu vyplnění a omezení počtu pokusů, a nikdo se do seznamu nedostane, dokud nepotvrdí. Test proti robotům od poskytovatele je navíc, s vašimi vlastními klíči.",
+        "challenge": "Test proti robotům",
+        "challengeHelp": {
+          "turnstile": "Nad tlačítkem zobrazí Cloudflare Turnstile s klíčem webu zadaným v Nastavení. Adresu webu přidejte do widgetu Turnstile ve svém účtu Cloudflare.",
+          "hcaptcha": "Nad tlačítkem zobrazí hCaptcha s klíčem webu zadaným v Nastavení."
+        },
+        "noProvider": "Není nastavený žádný poskytovatel. Pokud chcete nabídnout test proti robotům, zadejte klíče Turnstile nebo hCaptcha v Nastavení newsletteru."
+      },
+      "channel": {
+        "title": "Zobrazit v Kanálech",
+        "help": "Web, na kterém formulář běží, se zobrazí v Klienti › Kanály. Ve výchozím stavu vypnuto, protože lidé, kteří se přihlásí, nežádali, abyste je kontaktovali."
+      }
+    },
+    "fields": {
+      "label": "Popisek",
+      "property": "Zapisuje se do",
+      "emailFixed": "vždy vyžadováno",
+      "required": "Povinné",
+      "requiredFor": "Pole {{label}} je povinné",
+      "moveUp": "Posunout {{label}} nahoru",
+      "moveDown": "Posunout {{label}} dolů",
+      "remove": "Odebrat {{label}}",
+      "add": "Přidat pole…"
+    },
+    "preview": {
+      "title": "Náhled",
+      "frame": "Formulář tak, jak ho vidí návštěvník",
+      "note": "Tohle je samotný formulář, vykreslený stejně jako kód pro vložení a hostovaná stránka. Odtud nejde nic odeslat."
+    },
+    "embed": {
+      "copied": "Zkopírováno",
+      "copyCode": "Kopírovat kód",
+      "blocked": "Formulář zatím nepřijímá přihlášky: {{reason}}",
+      "blockedLink": "Opravte to na kartě Formulář.",
+      "code": {
+        "title": "Kód pro vložení",
+        "help": "Vložte ho na svůj web tam, kde se má formulář objevit. Zkontroluje pole, odešle se bez opuštění stránky a odpověď zobrazí na místě.",
+        "styled": "Styly jsou jeho součástí. Pokud chcete použít vlastní styly webu, zvolte ve Vzhledu možnost Bez stylů.",
+        "unstyled": "Nemá žádné styly; vzhled formuláři dá CSS vašeho webu. Stylujte ho přes #nessie_embed_signup."
+      },
+      "link": {
+        "title": "Odkaz na formulář",
+        "help": "Do aplikace, zprávy, příspěvku na sociálních sítích nebo QR kódu: stránka, která umí všechno co vložený formulář.",
+        "label": "Adresa",
+        "open": "Otevřít"
+      },
+      "assistant": {
+        "title": "Pro asistenta programování",
+        "help": "Zadání, podle kterého asistent programování přidá tento formulář na jakýkoli web nebo do aplikace: úryvek kódu, odkaz, endpoint, pole a jejich odpovědi a pravidla.",
+        "copy": "Kopírovat zadání",
+        "show": "Přečíst zadání"
+      },
+      "flow": {
+        "title": "Co se stane, když se někdo přihlásí",
+        "help": "Každá přihláška se musí potvrdit e-mailem, než se započítá; nedá se to obejít.",
+        "step1": "Vyplní formulář a uvidí zprávu, ať se podívají do své schránky.",
+        "step2": "Dostanou jeden e-mail od {{sender}} s tlačítkem pro potvrzení. Dokud ho nestisknou, nic dalšího se jim neposílá.",
+        "step3": "Jakmile potvrdí, přidají se do {{list}} jako kontakt, který potvrdil, a začnou jim chodit newslettery.",
+        "noSender": "vámi zvolené schránky",
+        "theList": "seznamu"
+      }
+    },
+    "signups": {
+      "label": "Přihlášky",
+      "person": "Osoba",
+      "standing": "Stav",
+      "signedUp": "Přihlášeno",
+      "from": "Odkud",
+      "search": "Hledat v přihláškách",
+      "filterLabel": "Zobrazit",
+      "filters": {
+        "all": "Vše",
+        "pending": "K potvrzení",
+        "confirmed": "K přidání",
+        "added": "V seznamu",
+        "blocked": "Nešlo přidat"
+      },
+      "states": {
+        "pending": "Potvrzuje se",
+        "confirmed": "Potvrzeno",
+        "added": "V seznamu",
+        "blocked": "Nešlo přidat",
+        "expired": "Nepotvrzeno včas"
+      },
+      "detail": {
+        "pending": "Potvrzovací e-mail odeslán {{when}}",
+        "pendingUnsent": "Potvrzovací e-mail je na cestě",
+        "confirmed": "Potvrzeno {{when}}; přidává se do seznamu",
+        "added": "Přidáno {{when}}",
+        "expired": "Na odkaz do 30 dnů nekliknuli"
+      },
+      "blocked": {
+        "approvalRequired": "CRM vyžaduje schválení, než se tento kontakt může vytvořit.",
+        "denied": "CRM odmítlo tento kontakt vytvořit.",
+        "invalid": "CRM nepřijalo to, co vyplnili.",
+        "noList": "Když potvrdili, formulář neměl žádný seznam.",
+        "duplicate": "Tuto adresu už mají dva kontakty; nejdřív je slučte.",
+        "unavailable": "CRM celý den neodpovídalo. Odeberte přihlášku a požádejte je, ať se přihlásí znovu, nebo je přidejte ručně."
+      },
+      "source": {
+        "embed": "Váš web",
+        "embedAt": "Váš web ({{origin}})",
+        "hosted": "Sdílený odkaz"
+      },
+      "count": "{{count, number}} přihlášek",
+      "count_one": "{{count, number}} přihláška",
+      "count_few": "{{count, number}} přihlášky",
+      "count_other": "{{count, number}} přihlášek",
+      "showing": "Zobrazeno {{shown, number}} z {{total, number}} · ostatní najdete hledáním",
+      "loading": "Načítání přihlášek…",
+      "loadFailed": "Přihlášky se nepodařilo načíst.",
+      "empty": "Nikdo neodpovídá.",
+      "nobodyYet": "Zatím se nikdo nepřihlásil. Vložte formulář na svůj web nebo sdílejte jeho odkaz na kartě Přidat na web.",
+      "resend": "Poslat potvrzení znovu",
+      "resent": "Potvrzovací e-mail pro {{email}} je znovu na cestě.",
+      "resendFailed": "Potvrzovací e-mail se nepodařilo znovu poslat.",
+      "openRecord": "Otevřít kontakt",
+      "openRecordNamed": "Otevřít {{name}}",
+      "flags": {
+        "disposable": "Jednorázová adresa",
+        "fast": "Vyplněno velmi rychle",
+        "repeated": "Viděno už dříve"
+      }
+    },
+    "public": {
+      "missing": "Tento formulář už neexistuje. Požádejte odesílatele o nový odkaz."
+    },
+    "help": {
+      "what": {
+        "title": "Co to je",
+        "body": "Přihlašovací formulář umožňuje lidem, aby se sami přidali do jednoho z vašich seznamů kontaktů: přes úryvek kódu, který vložíte na svůj web, nebo přes odkaz, který sdílíte odkudkoli. Nessie formulář vykreslí, zkontroluje, pošle potvrzovací e-mail a přihlášky uchovává tady."
+      },
+      "flow": {
+        "title": "Vždy s potvrzením",
+        "body": "Kdo se přihlásí, dostane jeden e-mail a do seznamu se přidá, až když v něm klikne na odkaz. Tím se ověří, že adresa patří jemu, a to také vyžaduje zákon, než mu začnete psát. Vypnout se to nedá."
+      },
+      "who": {
+        "title": "Kdo o čem rozhoduje",
+        "body": "Formulář může vytvořit a upravit kdokoli z týmu. Potvrzená přihláška se v CRM hned stane kontaktem označeným jako potvrzený; odhlášení kontakt označí jako odmítnutý. Schránky se připojují v části Správa › E-mailové adresy."
+      },
+      "terms": {
+        "form": {
+          "term": "Formulář",
+          "meaning": "to, co návštěvníci vyplňují; jeden formulář přidává lidi do jednoho seznamu."
+        },
+        "embed": {
+          "term": "Kód pro vložení",
+          "meaning": "úryvek, který vložíte na web, aby se tam formulář zobrazil."
+        },
+        "hostedLink": {
+          "term": "Odkaz na formulář",
+          "meaning": "stránka se stejným formulářem, kterou hostuje Nessie, pro aplikace, zprávy a QR kódy."
+        },
+        "confirmation": {
+          "term": "Potvrzovací e-mail",
+          "meaning": "jediný e-mail, který přihláška dostane, s odkazem, díky kterému se započítá."
+        },
+        "pending": {
+          "term": "Potvrzuje se",
+          "meaning": "e-mail odešel, ale na odkaz zatím nikdo neklikl. Kontakt v CRM existuje jako nepotvrzený. Po 30 dnech se přihláška zahodí."
+        },
+        "confirmed": {
+          "term": "Potvrzeno",
+          "meaning": "na odkaz se kliklo; člověk se přidává do seznamu a v CRM se označí jako potvrzený."
+        },
+        "added": {
+          "term": "V seznamu",
+          "meaning": "kontakt v CRM a člen seznamu; newslettery mu chodí."
+        },
+        "blocked": {
+          "term": "Nešlo přidat",
+          "meaning": "CRM kontakt nevytvořilo; v řádku je uvedeno proč."
+        }
+      }
+    },
+    "installation": {
+      "live": "Běží na {{site}}, naposledy {{when}}",
+      "liveMore_one": "Běží na {{site}} a {{count}} dalším webu, naposledy {{when}}",
+      "liveMore_few": "Běží na {{site}} a {{count}} dalších webech, naposledy {{when}}",
+      "liveMore_other": "Běží na {{site}} a {{count}} dalších webech, naposledy {{when}}",
+      "none": "Zatím není na žádném webu"
+    }
   }
 }

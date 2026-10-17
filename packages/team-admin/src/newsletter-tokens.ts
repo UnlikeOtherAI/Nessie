@@ -3,8 +3,10 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 /**
  * The signed names a sent newsletter carries to people with no session: a
  * recipient's token in its open pixel, its counted links and its unsubscribe
- * link, and an asset's token in a picture's address
- * (docs/standards/newsletter.md → "Public addresses").
+ * link, an asset's token in a picture's address, and a signup's token in the
+ * link of its confirmation email, and a contact form submission's token in the
+ * link of its marketing confirmation email (docs/standards/newsletter.md →
+ * "Public addresses", "Signup forms"; docs/standards/contact-forms.md).
  *
  * A token is the row's id and a signature over it, and it does not expire: an
  * unsubscribe link that stops working makes people press "spam" instead. It
@@ -12,7 +14,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
  * link, leave or rejoin the list — so there is nothing to revoke.
  */
 
-type TokenKind = 'asset' | 'recipient'
+type TokenKind = 'asset' | 'contactMarketing' | 'recipient' | 'signup'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
@@ -63,3 +65,26 @@ export const issueNewsletterAssetToken = (assetId: string, secret: string): stri
 
 export const verifyNewsletterAssetToken = (token: string, secret: string): string | null =>
   verify('asset', token, secret)
+
+/**
+ * The confirmation link's token. Pressing it confirms the signup it names and
+ * nothing else, so it needs no expiry of its own: the signup expires instead.
+ */
+export const issueNewsletterSignupToken = (signupId: string, secret: string): string =>
+  issue('signup', signupId, secret)
+
+/** The signup the token names, or null for anything that was not issued here. */
+export const verifyNewsletterSignupToken = (token: string, secret: string): string | null =>
+  verify('signup', token, secret)
+
+/**
+ * A contact form's marketing confirmation link (docs/standards/contact-forms.md).
+ * Pressing it confirms marketing for the submission it names and nothing
+ * else; the submission's marketing lapses instead of the token expiring.
+ */
+export const issueContactFormMarketingToken = (submissionId: string, secret: string): string =>
+  issue('contactMarketing', submissionId, secret)
+
+/** The submission the token names, or null for anything that was not issued here. */
+export const verifyContactFormMarketingToken = (token: string, secret: string): string | null =>
+  verify('contactMarketing', token, secret)

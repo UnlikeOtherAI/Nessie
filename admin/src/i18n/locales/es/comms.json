@@ -21,7 +21,9 @@
     "mergeSuggestions": "Sugerencias de fusión",
     "lifecycle": "Ciclo de vida",
     "businessesAll": "Todas",
-    "lists": "Listas"
+    "lists": "Listas",
+    "signupForms": "Formularios de suscripción",
+    "contactForms": "Formularios de contacto"
   },
   "accounts": {
     "title": "Canales",
@@ -170,7 +172,12 @@
     "choosePerson": "Elige una persona",
     "webNoSite": "Aún sin sitio web",
     "webWaiting": "Esperando el código en tu web",
-    "webLive": "Activo"
+    "webLive": "Activo",
+    "websites": {
+      "title": "Sitios web",
+      "seen": "Formulario de suscripción · visto {{when}}",
+      "seenContact": "Formulario de contacto · visto {{when}}"
+    }
   },
   "sync": {
     "action": "Sincronizar",
