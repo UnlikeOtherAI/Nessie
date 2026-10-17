@@ -49,6 +49,11 @@ export const withEmail = (
   const fixture: MailFixture = {
     ...base, endpointId: endpoint.id, mailboxId: mailbox.id, teamId, address: mailbox.address,
     providerCalls: { list: 0, body: 0 },
+    toolContext: (contextInput) => {
+      const context = base.toolContext(contextInput)
+      if (options.resolveEntitlementDeps) context.uoaEntitlementDeps = options.resolveEntitlementDeps
+      return context
+    },
     activate: async () => { await prisma.commsEndpoint.update({ where: { id: endpoint.id },
       data: { status: 'active', senderActivatedAt: new Date() } }) },
     sync: async (messages, history = false, selectedEndpointId = endpoint.id, scope) => {

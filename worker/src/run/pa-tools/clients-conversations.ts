@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto'
 
-import { CommsMessageAttachmentSchema, type CommsConversationState, type ClientsEmailReplyCoverage } from '@nessie/schemas'
+import {
+  CommsMessageAttachmentSchema,
+  type CommsConversationState,
+  type ClientsEmailReplyCoverage,
+} from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
   authorizeCommsMailboxAgent,
@@ -65,7 +69,7 @@ export const agentClientChannels = async (context: BuiltinToolRuntimeContext): P
   for (const channel of candidates) {
     if (channel.provider !== 'email' || await authorizeCommsMailboxAgent(context.prisma, {
       endpointId: channel.endpointId, agentId: context.agentId,
-    })) channels.push(channel)
+    }, context.uoaEntitlementDeps)) channels.push(channel)
   }
   if (channels.length === 0) throw new Error(CLIENTS_NO_CHANNEL)
   return channels
@@ -144,7 +148,8 @@ const handledBy = async (
     return `${names.get(`user:${conversation.assignedUserId}`) ?? 'a person'}, a person — do not reply`
   }
   if (conversation.automationPausedAt) {
-    return `nobody yet; automatic replies are paused (${conversation.automationPausedReason ?? 'person'}) — do not reply`
+    return `nobody yet; automatic replies are paused (${conversation.automationPausedReason ?? 'person'})`
+      + ' — do not reply'
   }
   return 'no person; the channel\'s agent answers'
 }
