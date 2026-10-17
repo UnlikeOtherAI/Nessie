@@ -565,3 +565,8 @@ No UOA request is performed under either writer's locks.
 Support retries use the existing idempotent core-document provisioner before enabling
 automatic replies, including when an earlier request committed the agent but failed
 to store its instructions. The retry retains that agent and endpoint reference.
+
+The prepared receipt is consumed at the read boundary or after the mutation locks.
+Preparation does not run redundant receipt checks that spend its one-second
+freshness window before transaction entry; consumption resolves the current
+binding once for the exact-team and administrator decisions. The TTL is unchanged.

@@ -50,9 +50,7 @@ export const prepareWebsiteChatIdentity = async (
     ? { userId, name: people.find(person => person.userId === userId)?.displayName ?? null } : null
   // Prepare last: label/profile latency must not consume or renew the receipt's lifetime.
   const authority = await prepareWebsiteChatAuthority(prisma, actor, deps.entitlements)
-  const result = { ...authority, endpointId, teamName, crmIdentity }
-  await assertWebsiteChatIdentity(prisma, result)
-  return result
+  return { ...authority, endpointId, teamName, crmIdentity }
 }
 
 /** Recheck exact scope and local epoch after a write's endpoint lock; this performs no provider I/O. */

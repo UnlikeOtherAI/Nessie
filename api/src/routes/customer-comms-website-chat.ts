@@ -28,7 +28,7 @@ import {
 import { patchWebsiteChat } from '../services/comms/website-chat/patch.js'
 import { enableWebsiteChatSupport } from '../services/comms/website-chat/support.js'
 import { readWebsiteChatWidget, websiteChatScriptUrl } from '../services/comms/website-chat/widget-record.js'
-import { prepareWebsiteChatIdentity } from '../services/comms/website-chat/identity.js'
+import { prepareWebsiteChatIdentity, assertWebsiteChatIdentity } from '../services/comms/website-chat/identity.js'
 import { prepareWebsiteChatAuthority } from '../services/comms/website-chat/authority.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
@@ -109,11 +109,12 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     const endpoint = await managed(actor, request, reply)
     if (!endpoint) return reply
     try {
+      const identity = await prepareWebsiteChatIdentity(prisma, actor, endpoint.id, {
+        entitlements: deps.uoaEntitlementDeps, roster: deps.uoaEntitlementDeps,
+      })
+      await assertWebsiteChatIdentity(prisma, identity)
       const widget = await readWebsiteChatWidget(prisma, {
-        endpointId: endpoint.id, scriptUrl: scriptUrl(request), now: new Date(),
-        identity: await prepareWebsiteChatIdentity(prisma, actor, endpoint.id, {
-          entitlements: deps.uoaEntitlementDeps, roster: deps.uoaEntitlementDeps,
-        }),
+        endpointId: endpoint.id, scriptUrl: scriptUrl(request), now: new Date(), identity,
       })
       return widget ? createApiResponse(widget) : refuse(reply, websiteChatNotFound())
     } catch (error) {

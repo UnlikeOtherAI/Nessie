@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import {
-  hasLiveTeamEntitlement, prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+  prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
   PreparedUoaReadExpired, UoaEntitlementAuthorizationError,
   type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
@@ -25,9 +25,7 @@ export const prepareWebsiteChatAuthority = async (
     organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
     uoaIdentity: actor.actionContext.uoaIdentity,
   }, deps)
-  const authority = { actor, authorizationRead }
-  await assertWebsiteChatAuthority(prisma, authority)
-  return authority
+  return { actor, authorizationRead }
 }
 
 /** Current exact-team standing and administrator role; call again after the mutation's locks. */
@@ -44,6 +42,9 @@ export const assertWebsiteChatAuthority = async (
     organizationId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, { preparedUoaRead: authorizationRead }).catch(receiptFailure)
   if (decision.status !== 'allowed') throw new UoaEntitlementAuthorizationError(decision.status)
+  const inTeam = decision.entitlements.kind === 'uoa' ? decision.entitlements.teamIds.includes(teamId)
+    : await client.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { userId: true } })
+  if (!inTeam) throw new UoaEntitlementAuthorizationError('denied')
   const role = decision.entitlements.kind === 'uoa' ? decision.entitlements.organizationRole
     : (await client.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
       select: { role: true } }))?.role
