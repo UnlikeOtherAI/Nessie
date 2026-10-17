@@ -8,6 +8,7 @@ import {
 } from '../services/session-client.js'
 import { registerAuthDebugLoginRoutes } from './auth-debug-login.js'
 import { registerAuthAccountsRoute } from './auth-accounts.js'
+import { registerAuthEnterpriseSsoRoutes } from './auth-enterprise-sso.js'
 import { registerAuthCoreRoutes } from './auth-core.js'
 import { registerAuthLandingTeamsRoute } from './auth-landing-teams.js'
 import { registerAuthLoginRoute } from './auth-login.js'
@@ -58,6 +59,7 @@ export const registerAuthRoutes = (
   deps: RouteDeps,
 ): void => {
   const issueRefreshCookie = createRefreshCookieIssuer(deps)
+  registerAuthEnterpriseSsoRoutes(app, deps)
   registerAuthDebugLoginRoutes(app, deps, issueRefreshCookie)
   registerAuthCoreRoutes(app, deps, issueRefreshCookie)
   registerAuthLoginRoute(app, deps, issueRefreshCookie)

@@ -1,3 +1,5 @@
+import Fastify from 'fastify'
+import { registerAuthEnterpriseSsoRoutes } from '../src/routes/auth-enterprise-sso.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
@@ -51,4 +53,41 @@ test('management continuation pins UOA origin, path, one-use fragment and expiry
 test('an upstream outage never returns a saved status or a management URL', async () => {
   const deps = { ...depsFor(status), fetchImpl: (async () => new Response('', { status: 503 })) as PinnedFetch }
   await assert.rejects(readOrganizationSsoStatus('org-a', identity, deps), UoaOrgRequestUnavailableError)
+})
+
+
+test('native browser entry uses only configured HTTPS origin and fixed login route', async () => {
+  const previous = process.env.NESSIE_ADMIN_PUBLIC_URL
+  const previousOrigin = process.env.NESSIE_ADMIN_ORIGIN
+  const app = Fastify()
+  registerAuthEnterpriseSsoRoutes(app, { config: { mode: 'selfHosted' } } as never)
+  try {
+    process.env.NESSIE_ADMIN_PUBLIC_URL = 'https://admin.example.test/ignored?destination=attacker'
+    const intent = 'a'.repeat(43)
+    const result = await app.inject({ method: 'POST', url: '/api/auth/enterprise-sso/browser-entry',
+      headers: { host: 'attacker.example' }, payload: { ssoIntent: intent } })
+    assert.equal(result.statusCode, 200)
+    assert.equal(result.json().data.browserSignInUrl, `https://admin.example.test/login?sso_intent=${intent}`)
+    assert.equal(result.headers['cache-control'], 'no-store')
+    const extra = await app.inject({ method: 'POST', url: '/api/auth/enterprise-sso/browser-entry',
+      payload: { ssoIntent: intent, returnUrl: 'https://attacker.example' } })
+    assert.equal(extra.statusCode, 400)
+    for (const value of ['http://admin.example.test', 'javascript:alert(1)', '']) {
+      process.env.NESSIE_ADMIN_PUBLIC_URL = value
+      const refused = await app.inject({ method: 'POST', url: '/api/auth/enterprise-sso/browser-entry',
+        payload: { ssoIntent: intent } })
+      assert.equal(refused.statusCode, 503)
+    }
+    delete process.env.NESSIE_ADMIN_PUBLIC_URL
+    delete process.env.NESSIE_ADMIN_ORIGIN
+    const missing = await app.inject({ method: 'POST', url: '/api/auth/enterprise-sso/browser-entry',
+      payload: { ssoIntent: intent } })
+    assert.equal(missing.statusCode, 503)
+  } finally {
+    await app.close()
+    if (previous === undefined) delete process.env.NESSIE_ADMIN_PUBLIC_URL
+    else process.env.NESSIE_ADMIN_PUBLIC_URL = previous
+    if (previousOrigin === undefined) delete process.env.NESSIE_ADMIN_ORIGIN
+    else process.env.NESSIE_ADMIN_ORIGIN = previousOrigin
+  }
 })
