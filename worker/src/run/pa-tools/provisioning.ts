@@ -5,6 +5,7 @@ import {
   RunCreditLimitSchema,
   AgentVisibilitySchema,
   CreateAgentTriggerBodySchema,
+  isAdminActor,
   parseUserId,
   type ChannelRecord,
 } from '@nessie/schemas'
@@ -121,12 +122,14 @@ export const runChannelCreateTool = async (
   // An invalid name and a taken slug both throw messages written for a person
   // (the route turns them into 400/409), so they travel to the model as they are.
   const channel = await createChannelForUser(context.prisma, {
+    isOrganizationAdmin: isAdminActor(member.actorContext),
     label: args.label,
     organizationId: member.organizationId,
     projectId: args.projectId,
     selectedTeamId: member.teamId,
     teamId: args.teamId,
     userId: member.userId,
+    uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     visibility: resolveNewChannelVisibility(context, face, args.visibility),
   })
   if (!channel) {

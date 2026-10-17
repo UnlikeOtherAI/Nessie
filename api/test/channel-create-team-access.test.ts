@@ -48,7 +48,10 @@ const seed = async (prisma: PrismaClient) => {
   })
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
-  await prisma.teamMember.create({ data: { teamId, role: 'member', userId: teamMemberUserId } })
+  await prisma.teamMember.createMany({ data: [
+    { teamId, role: 'member', userId: teamMemberUserId },
+    { teamId, role: 'member', userId: orgAdminUserId },
+  ] })
   await prisma.projectMember.create({
     data: { projectId, role: 'member', userId: projectMemberUserId },
   })
@@ -101,16 +104,15 @@ dbTest('an organisation member with no standing in the team is refused', async (
   })
 })
 
-dbTest('a project member and an organisation admin may each place one', async () => {
+dbTest('project grants do not replace team membership, and a selected-team admin may place a room', async () => {
   await withDb(async (prisma) => {
-    for (const [userId, label] of [
-      [projectMemberUserId, 'by-project-member'],
-      [orgAdminUserId, 'by-org-admin'],
-    ] as const) {
-      const channel = await create(prisma, userId, label)
-      assert.equal(channel?.label, label)
-    }
-    assert.equal(await prisma.channel.count({ where: { organizationId: orgId } }), 2)
+    await assert.rejects(
+      create(prisma, projectMemberUserId, 'by-project-member'),
+      (error: unknown) => error instanceof ChannelTeamAccessError,
+    )
+    const channel = await create(prisma, orgAdminUserId, 'by-org-admin')
+    assert.equal(channel?.label, 'by-org-admin')
+    assert.equal(await prisma.channel.count({ where: { organizationId: orgId } }), 1)
   })
 })
 
@@ -129,15 +131,26 @@ dbTest('a team member outside the project cannot add a channel to it', async () 
 
 dbTest('a shared channel lands in the selected team’s channel root', async () => {
   await withDb(async (prisma) => {
+    await assert.rejects(
+      createChannelForUser(prisma, {
+        label: 'shared-by-stranger',
+        organizationId: orgId,
+        selectedTeamId: teamId,
+        scope: 'standalone',
+        userId: strangerUserId,
+        visibility: 'public',
+      }),
+      (error: unknown) => error instanceof ChannelTeamAccessError,
+    )
     const channel = await createChannelForUser(prisma, {
-      label: 'shared-by-stranger',
+      label: 'shared-by-team-member',
       organizationId: orgId,
       selectedTeamId: teamId,
       scope: 'standalone',
-      userId: strangerUserId,
+      userId: teamMemberUserId,
       visibility: 'public',
     })
-    assert.equal(channel?.label, 'shared-by-stranger')
+    assert.equal(channel?.label, 'shared-by-team-member')
     const placed = await prisma.channel.findUniqueOrThrow({
       where: { id: channel!.id }, select: { project: { select: { channelRoot: true, teamId: true } } },
     })
@@ -148,7 +161,7 @@ dbTest('a shared channel lands in the selected team’s channel root', async () 
       organizationId: orgId,
       selectedTeamId: '00000000-0000-0000-0000-000000000000',
       scope: 'standalone',
-      userId: strangerUserId,
+      userId: teamMemberUserId,
       visibility: 'public',
     }), null)
   })

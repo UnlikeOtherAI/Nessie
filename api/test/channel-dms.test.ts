@@ -99,6 +99,7 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
           id: channelId,
           label: args.create.label,
           organizationId,
+          projectId,
           project: { channelRoot: false, id: projectId, name: 'Default Project' },
           systemChannelType: null,
           team: {
@@ -263,6 +264,10 @@ test('findOrCreateDmChannel migrates a legacy one-member self DM key', async () 
     teamMember: {
       findFirst: async () => null,
       findUnique: async () => null,
+      findMany: async () => [
+        { role: 'owner', user: { id: userId, displayName: 'Owner', email: null, avatarUrl: null,
+          avatarAttachmentId: null, organizationMembers: [{ role: 'owner' }] } },
+      ],
     },
     channelMember: {
       findUnique: async () => null,

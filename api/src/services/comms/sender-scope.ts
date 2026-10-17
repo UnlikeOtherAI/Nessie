@@ -13,7 +13,7 @@ export const loadCommsSenderScope = async (
     stream.identityId === identityId && stream.endpoint.provider === 'email')) return null
   const identity = await prisma.commsContactIdentity.findFirst({ where: {
     id: identityId, organizationId: scope.organizationId, teamId: { in: scope.teamIds }, provider: 'email',
-  }, select: { id: true, senderKey: true } })
+  }, select: { id: true, senderKey: true, teamId: true } })
   if (!identity || endpointId && !scope.endpoints.some((endpoint) => endpoint.id === endpointId)) return null
   const where = { AND: [commsConversationWhere(scope, { ...(endpointId ? { endpointId } : {}) }),
     { streams: { some: { stream: { identityId } }, every: { stream: { identityId } } } }] }

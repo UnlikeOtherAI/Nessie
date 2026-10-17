@@ -277,7 +277,7 @@ test('bound organization requires a current UOA identity', async () => {
 
 for (const failure of [
   {
-    code: 'ORGANIZATION_MEMBERS_REJECTED',
+    code: 'TEAM_MEMBERS_REJECTED',
     error: new UoaRosterRejectedError('denied', 403),
     status: 403,
   },
@@ -303,8 +303,14 @@ test('a live roster with missing profile or role does not fall back to copied us
   const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
 
   assert.equal(response.statusCode, 200)
-  assert.deepEqual(response.json().data, [])
-  assert.deepEqual(fixture.calls(), { roster: 1, users: 0 })
+  const [record] = response.json().data as Array<Record<string, unknown>>
+  assert.equal(record?.id, userId)
+  assert.equal(record?.displayName, null)
+  assert.equal(record?.email, member.email)
+  assert.equal(record?.role, null)
+  // The route still joins stable IDs to Nessie-owned status/channel data; the
+  // absent UOA fields above must remain null despite copied local profiles.
+  assert.deepEqual(fixture.calls(), { roster: 1, users: 1 })
   await fixture.app.close()
 })
 

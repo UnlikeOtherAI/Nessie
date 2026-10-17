@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
 
 /**
  * "May this person add or remove an agent in this channel?"
@@ -39,7 +40,7 @@ import { isAdminRole } from '@nessie/schemas'
  * rules allow.
  */
 export const canManageChannelAgents = async (
-  prisma: Pick<PrismaClient, 'organizationMember'>,
+  prisma: Pick<PrismaClient, 'organization' | 'organizationMember'>,
   input: {
     channel: { organizationId: string; systemChannelType: string | null; type: string }
     /** Known from the request's live roles; read from the row when omitted. */
@@ -50,13 +51,19 @@ export const canManageChannelAgents = async (
   if (input.channel.systemChannelType) return false
   if (input.channel.type !== 'standard') return false
 
-  return input.isOrganizationAdmin
-    ?? isAdminRole(
-      (await prisma.organizationMember.findFirst({
-        where: { organizationId: input.channel.organizationId, userId: input.userId },
-        select: { role: true },
-      }))?.role,
-    )
+  if (input.isOrganizationAdmin !== undefined) return input.isOrganizationAdmin
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.channel.organizationId },
+    select: { externalOrgId: true },
+  })
+  // Bound roles are supplied by the request's verified UOA context. The local
+  // OrganizationMember row is only valid in a local install.
+  if (organization?.externalOrgId || isUoaDeploymentConfigured()) return false
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: input.channel.organizationId, userId: input.userId },
+    select: { role: true },
+  })
+  return isAdminRole(member?.role)
 }
 
 /**
@@ -86,7 +93,7 @@ export type ChannelAgentManagementOutcome =
   | { kind: 'system_managed' }
 
 export const loadChannelForAgentManagement = async (
-  prisma: Pick<PrismaClient, 'channel' | 'channelMember' | 'organizationMember'>,
+  prisma: Pick<PrismaClient, 'channel' | 'channelMember' | 'organization' | 'organizationMember'>,
   input: {
     channelId: string
     organizationId: string

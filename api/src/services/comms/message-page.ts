@@ -1,8 +1,9 @@
 import type { CommsMessage as CommsMessageRow, PrismaClient } from '@prisma/client'
-import { type CommsMessage, type CommsMessageAuthorKind } from '@nessie/schemas'
+import { type AuthorizedActionContext, type CommsMessage, type CommsMessageAuthorKind } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { loadCommsMessageAttachments } from './message-attachments.js'
+import { loadCommsTeamPeople } from './live-people.js'
 
 /** Who wrote a message, from its authorship columns alone. */
 const authorKind = (message: CommsMessageRow): CommsMessageAuthorKind | null => {
@@ -35,7 +36,12 @@ export const parseCommsMessageCursor = (
 /** Caller authorizes the conversation on every page, including continuations. */
 export const loadCommsMessagePage = async (
   prisma: PrismaClient,
-  conversation: { id: string; organizationId: string },
+  conversation: {
+    id: string
+    organizationId: string
+    streams: Array<{ streamId: string; stream: { endpoint: { teamId: string } } }>
+  },
+  actor: AuthorizedActionContext,
   before?: MessageCursor,
 ): Promise<{ messages: CommsMessage[]; nextCursor?: string }> => {
   const conversationId = conversation.id
@@ -53,7 +59,10 @@ export const loadCommsMessagePage = async (
   const page = rows.slice(0, 200)
   const oldest = page.at(-1)
   return {
-    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse()),
+    messages: await serializeCommsMessageRows(
+      prisma, conversation.organizationId, [...page].reverse(), actor,
+      new Map(conversation.streams.map(({ streamId, stream }) => [streamId, stream.endpoint.teamId])),
+    ),
     ...(rows.length > 200 && oldest ? {
       nextCursor: Buffer.from(JSON.stringify({
         conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
@@ -64,19 +73,22 @@ export const loadCommsMessagePage = async (
 
 /** The shared human Clients message presentation, for ticket and sender feeds. */
 export const serializeCommsMessageRows = async (
-  prisma: PrismaClient, organizationId: string, page: readonly CommsMessageRow[],
+  prisma: PrismaClient,
+  organizationId: string,
+  page: readonly CommsMessageRow[],
+  actor: AuthorizedActionContext,
+  teamByStreamId: ReadonlyMap<string, string>,
 ): Promise<CommsMessage[]> => {
-  const users = await prisma.user.findMany({
-    where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
-    select: { id: true, displayName: true },
-  })
+  const people = await loadCommsTeamPeople(prisma, actor, page.flatMap((row) => {
+    const teamId = row.streamId ? teamByStreamId.get(row.streamId) : undefined
+    return teamId ? [teamId] : []
+  }))
   const agentIds = [...new Set(page.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
   const agents = agentIds.length === 0 ? [] : await prisma.agent.findMany({
     where: { id: { in: agentIds } },
     select: { id: true, name: true },
   })
   const attachments = await loadCommsMessageAttachments(prisma, organizationId, page)
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
   return page.map((message) => ({
       id: message.id,
@@ -87,7 +99,8 @@ export const serializeCommsMessageRows = async (
       authorLabel: message.authorAgentId
         ? agentLabels.get(message.authorAgentId) ?? message.authorLabel
         : message.authorUserId
-          ? labels.get(message.authorUserId) ?? message.authorLabel : message.authorLabel,
+          ? (message.streamId ? people.get(teamByStreamId.get(message.streamId) ?? '')
+            ?.get(message.authorUserId)?.displayName : null) ?? null : message.authorLabel,
       authorUserId: message.authorUserId,
       deliveryState: message.deliveryState,
       deliveredAt: message.deliveredAt?.toISOString() ?? null,

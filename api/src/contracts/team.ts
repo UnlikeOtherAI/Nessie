@@ -23,10 +23,12 @@ export {
 // in `@nessie/schemas`.
 export {
   ChannelRecordSchema,
+  ProjectMemberRecordSchema,
   ProjectRecordSchema,
   TeamRecordSchema,
   type ChannelRecord,
   type PersonalAssistantPresenceParticipant,
+  type ProjectMemberRecord,
   type ProjectRecord,
   type TeamRecord,
 } from '@nessie/schemas'
@@ -71,14 +73,6 @@ export const UpdateChannelBodySchema = z
     },
   )
 export type UpdateChannelBody = z.infer<typeof UpdateChannelBodySchema>
-
-export const ProjectMemberRecordSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string(),
-  email: z.string(),
-  role: z.string(),
-})
-export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
 
 /** Fields shared by the project and unbound-team member-add routes. */
 export const AddMemberBodySchema = z.object({
