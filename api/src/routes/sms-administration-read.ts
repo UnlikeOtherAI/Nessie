@@ -2,11 +2,12 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import {
   readSmsDirectory, smsMobileCountries, smsMobileInventory, smsCustomerQuotes, smsRegulations,
-  smsRegulatoryRequirements, readUoaOrganizationTeam, SmsDigits, withUoaOrgRosterSubjectAssertion, SmsDomainError,
+  smsRegulatoryRequirements, SmsDigits, SmsDomainError,
   resolveSelectedTeamManagement,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
+import { readSmsTeamLabels } from '../services/sms-team-labels.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 
@@ -22,21 +23,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       ...(selectedTeamId ? { id: selectedTeamId } : {}),
       externalOrgId: org.externalOrgId, externalTeamId: { not: null },
     } : { ...(selectedTeamId ? { id: selectedTeamId } : {}), project: { organizationId: actor.tenant.organizationId } },
-    select: { id: true, name: true, externalTeamId: true } })
-    const result: { id: string; name: string | null }[] = []
-    for (const team of refs) {
-      if (!org.externalOrgId) {
-        if (team.name) result.push({ id: team.id, name: team.name })
-        continue
-      }
-      try {
-        const live = await readUoaOrganizationTeam({ externalOrgId: org.externalOrgId,
-          externalTeamId: team.externalTeamId! }, withUoaOrgRosterSubjectAssertion(
-          org.externalOrgId, actor.actionContext.uoaIdentity, {}))
-        result.push({ id: team.id, name: live.name })
-      } catch { /* A disabled/deleted/unavailable target cannot be offered for allocation. */ }
-    }
-    return result
+    select: { id: true, name: true, externalOrgId: true, externalTeamId: true } })
+    return readSmsTeamLabels(org.externalOrgId, refs, actor.actionContext.uoaIdentity)
   }
   app.get('/api/sms/status', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

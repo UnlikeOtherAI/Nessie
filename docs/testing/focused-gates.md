@@ -236,8 +236,10 @@ optional team labels and subject assertions through
 and team binding for selected-team hierarchy reads, including an explicit null
 current team name, malformed responses, upstream refusal and availability errors.
 The SMS directory's nullable team-name wire contract is covered by
-`test:sms-directory` through Turbo on schemas; a still-authorized team remains
-present when its current UOA name is unavailable.
+`test:sms-directory` through Turbo on schemas; the API's selected-team
+projection is covered by `test:sms-team-labels` through Turbo on API. A
+still-authorized team remains present when its current UOA name is unavailable,
+while mismatched or refused team bindings cannot use a stored label.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and

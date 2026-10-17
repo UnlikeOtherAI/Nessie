@@ -99,6 +99,9 @@
     "@nessie/schemas#test:sms-directory": {
       "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
     },
+    "@nessie/api#test:sms-team-labels": {
+      "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
+    },
     "test:app-recovery-delivery": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
