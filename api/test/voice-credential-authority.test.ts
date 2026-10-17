@@ -127,21 +127,25 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
       assert.equal(result.ok === false && result.code, 'VOICE_CREDENTIAL_REVOKED')
     }
     const allowed = allowedFor(identity.teamId)
-    assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId: seeded.organizationId }, allowed), false)
+    const selectedTeam = { organizationId: seeded.organizationId,
+      externalOrganizationId: identity.organizationId, teamId: seeded.teamId }
+    assert.equal(await admitsUoaSelectedTeam(prisma, { ...selectedTeam, teamId: undefined }, allowed), false)
     assert.equal(await admitsUoaSelectedTeam(prisma,
-      { organizationId: '00000000-0000-4000-8000-000000000001', teamId: seeded.teamId }, allowed), false)
+      { ...selectedTeam, organizationId: '00000000-0000-4000-8000-000000000001' }, allowed), false)
     await prisma.team.update({ where: { id: seeded.teamId }, data: { organizationWide: true } })
     assert.equal(await admitsUoaSelectedTeam(prisma,
-      { organizationId: seeded.organizationId, teamId: seeded.teamId }, allowed), true,
+      selectedTeam, allowed), true,
     'organization-wide metadata cannot replace exact UOA team membership')
     assert.equal(await admitsUoaSelectedTeam(prisma,
-      { organizationId: seeded.organizationId, teamId: seeded.teamId },
+      selectedTeam,
       { ...allowed, externalTeamIds: [] }), false,
     'an organization-wide bound team still requires live UOA team membership')
-    await prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } })
-    const system = await verifyVoiceDeviceCredential(prisma, minted.token,
+    await assert.rejects(prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } }),
+      /UOA team identity and anchor are immutable/i,
+      'a bound UOA team cannot be rewritten as a product system team')
+    const remainsBound = await verifyVoiceDeviceCredential(prisma, minted.token,
       async () => allowedFor(identity.teamId))
-    assert.equal(system.ok === false && system.code, 'VOICE_CREDENTIAL_REVOKED')
+    assert.ok(remainsBound.ok, 'a refused hierarchy rewrite leaves the live member admitted')
   }, { bound: true })
 })
 
