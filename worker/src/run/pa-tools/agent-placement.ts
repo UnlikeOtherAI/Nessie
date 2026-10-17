@@ -85,7 +85,7 @@ export const runAgentBindChannelTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentBindChannelInputSchema.parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveActingMember(context, context.uoaEntitlementDeps)
 
   // Route order, reproduced: channel membership, then the system-channel
   // refusal, then owner, then policy.
@@ -131,7 +131,9 @@ export const runAgentBindChannelTool = async (
       organizationId: member.organizationId,
       userId: member.userId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-    })
+    },
+    context.uoaRosterDeps,
+  )
   } catch (error) {
     if (
       error instanceof AgentBindingError

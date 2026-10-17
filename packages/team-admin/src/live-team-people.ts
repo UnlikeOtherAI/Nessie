@@ -16,22 +16,28 @@ export type LiveTeamPersonWithName = LiveTeamPerson & {
   orgRole: string | null
   teamRole: string | null
 }
+export type LiveTeamDirectoryPerson = Omit<LiveTeamPersonWithName, 'userId'> & {
+  /** Null when no stable product principal has been materialized for this UOA subject. */
+  userId: string | null
+  uoaSub: string | null
+}
+export type LiveTeamPeopleInput = {
+  /** Explicit opt-in for server-owned background work; a userId alone never enables this mode. */
+  allowStoredIdentity?: boolean
+  organizationId: string
+  teamId: string
+  userId?: string
+  uoaIdentity?: UoaSessionIdentity
+}
 export type LiveTeamPeoplePrisma = Pick<PrismaClient,
   'organization' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>
 
-/** Current exact-team roster and display names, never a durable profile projection. */
-export const listLiveTeamPeopleWithNames = async (
+/** Complete current exact-team directory; stable product principal linkage is optional. */
+export const listLiveTeamDirectoryWithNames = async (
   prisma: LiveTeamPeoplePrisma,
-  input: {
-    /** Explicit opt-in for server-owned background work; a userId alone never enables this mode. */
-    allowStoredIdentity?: boolean
-    organizationId: string
-    teamId: string
-    userId?: string
-    uoaIdentity?: UoaSessionIdentity
-  },
+  input: LiveTeamPeopleInput,
   deps: UoaRosterDeps = {},
-): Promise<LiveTeamPersonWithName[]> => {
+): Promise<LiveTeamDirectoryPerson[]> => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
     select: { externalOrgId: true, externalTeamId: true,
@@ -61,6 +67,7 @@ export const listLiveTeamPeopleWithNames = async (
     })
     return members.map((member) => ({
       userId: member.user.id,
+      uoaSub: null,
       displayName: member.user.displayName,
       email: member.user.email,
       avatarImageUrl: member.user.avatarUrl ?? null,
@@ -100,17 +107,15 @@ export const listLiveTeamPeopleWithNames = async (
       })
       const ids = new Map(principals.flatMap((principal) => principal.uoaSub
         ? [[principal.uoaSub, principal.userId] as const] : []))
-      return people.flatMap((person) => {
-        const userId = ids.get(person.uoaSub)
-        return userId ? [{
-          userId,
-          displayName: person.displayName ?? null,
-          email: person.email ?? null,
-          avatarImageUrl: person.avatarImageUrl ?? null,
-          orgRole: person.orgRole ?? null,
-          teamRole: person.teamRole ?? null,
-        }] : []
-      })
+      return people.map((person) => ({
+        userId: ids.get(person.uoaSub) ?? null,
+        uoaSub: person.uoaSub,
+        displayName: person.displayName ?? null,
+        email: person.email ?? null,
+        avatarImageUrl: person.avatarImageUrl ?? null,
+        orgRole: person.orgRole ?? null,
+        teamRole: person.teamRole ?? null,
+      }))
     }
     const next = page.meta.nextCursor
     if (!next || cursors.has(next)) break
@@ -119,6 +124,14 @@ export const listLiveTeamPeopleWithNames = async (
   }
   throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete team roster.')
 }
+
+/** Current exact-team people with stable local principal IDs, when available. */
+export const listLiveTeamPeopleWithNames = async (
+  prisma: LiveTeamPeoplePrisma,
+  input: LiveTeamPeopleInput,
+  deps: UoaRosterDeps = {},
+): Promise<LiveTeamPersonWithName[]> => (await listLiveTeamDirectoryWithNames(prisma, input, deps))
+  .flatMap(({ uoaSub: _uoaSub, userId, ...person }) => userId ? [{ userId, ...person }] : [])
 
 /** Current exact-team recipients, never a durable membership projection. */
 export const listLiveTeamPeople = async (

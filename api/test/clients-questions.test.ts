@@ -228,7 +228,7 @@ for (const status of ['unavailable', 'denied'] as const) databaseTest(
     await withQuestion(async f => {
       const { cardId } = await f.ask()
       const share = await prepareCommsQuestionAnswer(f.prisma,
-        { cardId, channelId: f.channel.id, actor: f.actor }, async (tx, principal, proof) => {
+        { cardId, channelId: f.channel.id, actor: f.actor }, {}, async (tx, principal, proof) => {
           assert.notEqual(tx, f.prisma, 'the answerer decision is revalidated inside the transaction')
           assert.equal(principal.userId, f.staff.id)
           assert.ok(proof && 'preparedUoaRead' in proof)

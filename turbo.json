@@ -76,6 +76,9 @@
     "@nessie/worker#test:clients-tools": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/worker#test:agent-owner-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/worker#test:people-search": {
       "dependsOn": ["^build"], "cache": false, "env": ["TZ"]
     },
@@ -99,6 +102,9 @@
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
+    },
+    "@nessie/api#test:agent-owner-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
     "test:identity-ci-correction": {
       "dependsOn": ["^build"], "cache": false,

@@ -463,7 +463,7 @@ export * from './sms-agent-prepaid.js'
 export * from './private-mailbox-transfer.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
-export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority,
+export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority, resolveCommsMailboxAgentAuthority,
   prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 export { prepareCommsAgentEndpointAuthority,
   type CommsAgentEndpointAuthorityInput } from './comms-agent-endpoint-authority.js'

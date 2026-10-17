@@ -156,6 +156,7 @@ dbTest('ordinary entitled nonmembers can read a private mailbox operations room 
   const users = await Promise.all([0, 1].map(async () => prisma.user.create({ data: {
     email: `${randomUUID()}@test.local`, displayName: 'Operations test',
   } })))
+  await createLocalPrincipals(prisma, org.id, users.map((user) => user.id))
   try {
     const project = await prisma.project.create({ data: { name: 'Operations', organizationId: org.id } })
     const team = await prisma.team.create({ data: { name: 'Operations', projectId: project.id } })

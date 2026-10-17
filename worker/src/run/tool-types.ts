@@ -94,6 +94,8 @@ export type BuiltinToolRuntimeContext = {
   kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   /** Internal UOA roster transport seam; live team identity checks still run. */
   uoaRosterDeps?: import('@nessie/team-admin').UoaRosterDeps
+  /** Internal live-entitlement transport seam; canonical authority still runs. */
+  uoaEntitlementDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal
   expiresBy?: Date
   subscriptionSecrets?: SubscriptionSecretStore | null

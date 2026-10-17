@@ -170,7 +170,7 @@ export const runAgentCreateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentCreateInputSchema.parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveActingMember(context, context.uoaEntitlementDeps)
   const agentTeamId = member.actorContext.tenant.teamId
   if (!agentTeamId) {
     throw new Error('An agent belongs to a team, and this conversation is not in one. Open a team first.')
@@ -277,9 +277,10 @@ export const runAgentCreateTool = async (
         : {}),
     },
     // Mirrors `POST /api/agents`: the person who asked for the agent stewards
-    // it. `member` is the current acting member resolved at call time, not
-    // the run's enqueue-time snapshot.
-    ownerUserId: member.userId,
+    // it. `member` is the current acting person resolved at call time, not
+    // the run's enqueue-time snapshot. A requested owner is separately
+    // validated against this exact live team by createAgentRecord.
+    ownerUserId: args.ownerUserId ?? member.userId,
     projectId: context.actorContext.tenant.projectId,
     provider: args.provider,
     role: args.role ?? 'assistant',
@@ -290,7 +291,7 @@ export const runAgentCreateTool = async (
     teamId: agentTeamId,
     toolPolicy: args.toolPolicy,
     visibility: args.visibility,
-  })
+  }, context.uoaRosterDeps)
 
   await ensureCanonicalAgentCore(
     context.prisma,

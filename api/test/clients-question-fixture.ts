@@ -98,6 +98,7 @@ const setup = async (mail: MailFixture) => {
         organizationId: mail.boundUoa.externalOrgId, teamId: mail.boundUoa.externalTeamId } } : {}) } })
   const app = Fastify({ logger: false })
   const routeDeps = { ...createRequestHelpers(prisma), prisma, config: { mode: 'local' },
+    ...(mail.uoaEntitlementDeps ? { uoaEntitlementDeps: mail.uoaEntitlementDeps } : {}),
     allowedCorsOrigins: new Set([origin]), parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true, requireUserActor: () => true, requireActorContext: () => actor,
     dashboardCredentials: {}, mcpSecretStore: {}, messageMemoryCaptureConfig: null,

@@ -3,7 +3,7 @@ import type { NessieConfig } from '@nessie/config'
 import { AgentRecordSchema } from '@nessie/schemas'
 import { activateLocalInferenceBinding, createAgentRecord, prepareAgentOwnerMutationRead,
   withAgentOwnerProjection, type AgentEditActor,
-  type CreateAgentRecordInput } from '@nessie/team-admin'
+  type CreateAgentRecordInput, type UoaRosterDeps } from '@nessie/team-admin'
 import { LocalInferenceBindingError, prepareLocalInferenceBindingInTransaction,
   type PrepareLocalInferenceBindingInput } from './local-inference-bindings.js'
 
@@ -14,6 +14,7 @@ export const createExecutorAgentRecord = async (
   actor: AgentEditActor,
   selection: Pick<PrepareLocalInferenceBindingInput, 'hostId' | 'modelName' | 'manifestDigest'>,
   config: NessieConfig,
+  ownerRosterDeps: UoaRosterDeps = {},
 ) => {
   if (input.visibility !== 'private' || !actor.teamId || input.ownerUserId !== actor.userId
     || input.organizationId !== actor.organizationId || input.teamId !== actor.teamId) {
@@ -29,10 +30,10 @@ export const createExecutorAgentRecord = async (
     actor: ownerActor,
     ownerUserIds: [actor.userId],
     authorizeOwnerUserId: actor.userId,
-  })
+  }, ownerRosterDeps)
   const created = await prisma.$transaction(async tx => {
     const created = await createAgentRecord(tx, { ...input, provider: undefined, model: undefined,
-      modelSubscriptionId: null, ownerActor, preparedOwnerRoster: ownerRead.preparedRoster })
+      modelSubscriptionId: null, ownerActor, preparedOwnerRoster: ownerRead.preparedRoster }, ownerRosterDeps)
     const agent = await tx.agent.findUniqueOrThrow({ where: { id: created.id } })
     const prepared = await prepareLocalInferenceBindingInTransaction(tx, {
       ...selection, agentId: agent.id, config, editorUserId: actor.userId,

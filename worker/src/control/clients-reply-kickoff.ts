@@ -1,4 +1,5 @@
 import { PreparedUoaReadExpired, QueueRetryAfterError, UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
 import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
@@ -40,6 +41,55 @@ export type ClientsKickoffFacts = {
   questionAnswerAuthorized?: boolean
 }
 
+export type PreparedClientsQuestionAnswerAuthority = (tx: Prisma.TransactionClient) => Promise<boolean>
+
+const prepareQuestionAnswerAuthority = async (
+  prisma: PrismaClient,
+  question: { id: string; answerKickoffMessageId: string | null; answerRecoveryRunId: string | null
+    agentId: string; conversationId: string; streamId: string; inboundMessageId: string
+    conversationRevision: number; sendFenceRevision: number; conversation: { organizationId: string } },
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<PreparedClientsQuestionAnswerAuthority | null> => {
+  if (!question.answerKickoffMessageId) return null
+  const run = await prisma.run.findFirst({ where: { triggerMessageId: question.answerKickoffMessageId,
+    agentId: question.agentId, continuationOfRunId: null },
+  orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } })
+  if (!run) return null
+  return prepareCommsQuestionReplyAuthority(prisma, {
+    organizationId: question.conversation.organizationId,
+    agentId: question.agentId,
+    runId: question.answerRecoveryRunId ?? run.id,
+    purpose: CLIENTS_REPLY_PURPOSE,
+    conversationId: question.conversationId,
+    receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
+      r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
+  }, deps)
+}
+
+/** Prepare by kickoff message for a kickoff render outside the wake transaction. */
+export const prepareClientsQuestionAnswerAuthority = async (
+  prisma: PrismaClient,
+  questionAnswerMessageId: string,
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<PreparedClientsQuestionAnswerAuthority | null> => {
+  const question = await prisma.commsQuestion.findFirst({ where: {
+    answerKickoffMessageId: questionAnswerMessageId, answeredAt: { not: null }, answerNoteId: { not: null },
+  }, include: { conversation: { select: { organizationId: true } } } })
+  return question ? prepareQuestionAnswerAuthority(prisma, question, deps) : null
+}
+
+/** Prepare the question-id wake's released answer before it takes Clients locks. */
+export const prepareClientsQuestionAnswerWakeAuthority = async (
+  prisma: PrismaClient,
+  questionId: string,
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<PreparedClientsQuestionAnswerAuthority | null> => {
+  const question = await prisma.commsQuestion.findFirst({ where: {
+    id: questionId, answeredAt: { not: null }, answerNoteId: { not: null },
+  }, include: { conversation: { select: { organizationId: true } } } })
+  return question ? prepareQuestionAnswerAuthority(prisma, question, deps) : null
+}
+
 export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => [
   `A customer wrote to ${facts.endpointLabel} on ${PROVIDER_NAMES[facts.provider] ?? facts.provider}.`,
   `Conversation: ${facts.conversationId}`,
@@ -63,7 +113,8 @@ export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string =>
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
   client: PrismaClient | Prisma.TransactionClient,
-  input: { conversationId: string; agentId: string; questionAnswerMessageId?: string },
+  input: { conversationId: string; agentId: string; questionAnswerMessageId?: string
+    preparedQuestionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null },
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
     where: { id: input.conversationId },
@@ -79,33 +130,18 @@ export const loadClientsKickoffFacts = async (
   }, select: { questionChannelId: true } })
   let questionAnswerAuthorized = false
   if (input.questionAnswerMessageId) {
-    const [question, run] = await Promise.all([
-      client.commsQuestion.findFirst({ where: {
-        answerKickoffMessageId: input.questionAnswerMessageId, conversationId: input.conversationId,
-        agentId: input.agentId, answeredAt: { not: null },
-      } }),
-      client.run.findFirst({ where: { triggerMessageId: input.questionAnswerMessageId,
-        agentId: input.agentId, continuationOfRunId: null },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
-    ])
-    if (question && run) {
-      try {
-        const authority = await prepareCommsQuestionReplyAuthority(client as PrismaClient, {
-          organizationId: endpoint.organizationId,
-          agentId: input.agentId, runId: question.answerRecoveryRunId ?? run.id, purpose: CLIENTS_REPLY_PURPOSE,
-          conversationId: question.conversationId,
-          receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
-            r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
-        })
-        questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
-      } catch (error) {
-        if (error instanceof PreparedUoaReadExpired || error instanceof UoaEntitlementAuthorizationError
-          && error.kind === 'unavailable' || error instanceof Error && 'httpStatus' in error
-          && error.httpStatus === 503) {
-          throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
-        }
-        throw error
+    try {
+      const authority = input.preparedQuestionAnswerAuthority !== undefined
+        ? input.preparedQuestionAnswerAuthority
+        : await prepareClientsQuestionAnswerAuthority(client as PrismaClient, input.questionAnswerMessageId)
+      questionAnswerAuthorized = authority !== null && await authority(client as Prisma.TransactionClient)
+    } catch (error) {
+      if (error instanceof PreparedUoaReadExpired
+        || (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
+        || (error instanceof Error && 'httpStatus' in error && error.httpStatus === 503)) {
+        throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
       }
+      throw error
     }
   }
   return {
