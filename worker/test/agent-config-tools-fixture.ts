@@ -177,4 +177,3 @@ export const buildContext = (
     run: { id: `run-${suite}`, interactive: true, messageId: `message-${suite}`, threadId },
     toolCallId: `call-${suite}`,
   }) as unknown as BuiltinToolRuntimeContext
-
