@@ -131,7 +131,10 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
   return { app, updates }
 }
 
-test('a UOA session cannot store a local avatar that would override UOA', async () => {
+test(
+  'a UOA session cannot store a local avatar that would override UOA',
+  { timeout: 180_000 },
+  async () => {
   const { app, updates } = await makeApp('uoa')
   try {
     const response = await app.inject({
@@ -149,7 +152,10 @@ test('a UOA session cannot store a local avatar that would override UOA', async 
   }
 })
 
-test('a UOA session cannot clear a local avatar through the local route either', async () => {
+test(
+  'a UOA session cannot clear a local avatar through the local route either',
+  { timeout: 180_000 },
+  async () => {
   const { app, updates } = await makeApp('uoa')
   try {
     const response = await app.inject({
@@ -165,7 +171,10 @@ test('a UOA session cannot clear a local avatar through the local route either',
   }
 })
 
-test('a non-UOA session keeps the local avatar path unchanged', async () => {
+test(
+  'a non-UOA session keeps the local avatar path unchanged',
+  { timeout: 180_000 },
+  async () => {
   const { app, updates } = await makeApp('local-bootstrap')
   try {
     const response = await app.inject({

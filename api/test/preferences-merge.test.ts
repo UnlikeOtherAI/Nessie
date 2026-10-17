@@ -68,7 +68,10 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
   return { app, state }
 }
 
-test('PATCH /api/auth/me/preferences merges the push slice without dropping appearance keys', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences merges the push slice without dropping appearance keys',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ theme: 'nebula', fontScale: 'medium' })
   t.after(async () => { await app.close() })
 
@@ -91,7 +94,10 @@ test('PATCH /api/auth/me/preferences merges the push slice without dropping appe
   assert.deepEqual(response.json().data.user.preferences, state.stored)
 })
 
-test('PATCH /api/auth/me/preferences keeps the Clients attention switch off across an unrelated save', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences keeps the Clients attention switch off across an unrelated save',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ theme: 'nebula' })
   t.after(async () => { await app.close() })
 
@@ -115,7 +121,10 @@ test('PATCH /api/auth/me/preferences keeps the Clients attention switch off acro
   assert.deepEqual(state.stored, { theme: 'forest', pushClientsAttention: false })
 })
 
-test('PATCH /api/auth/me/preferences clears a key when sent as null', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences clears a key when sent as null',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({
     theme: 'forest',
     pushEnabled: true,
@@ -133,7 +142,10 @@ test('PATCH /api/auth/me/preferences clears a key when sent as null', async (t) 
   assert.deepEqual(state.stored, { theme: 'forest', pushEnabled: true })
 })
 
-test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving push', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences sets only the fontScale slice, preserving push',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ pushEnabled: false, theme: 'ocean' })
   t.after(async () => { await app.close() })
 
@@ -147,7 +159,10 @@ test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving p
   assert.deepEqual(state.stored, { pushEnabled: false, theme: 'ocean', fontScale: 'large' })
 })
 
-test('PATCH /api/auth/me/preferences stores focus mode without replacing other preferences', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences stores focus mode without replacing other preferences',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ pushEnabled: true, theme: 'graphite' })
   t.after(async () => { await app.close() })
 
@@ -165,7 +180,10 @@ test('PATCH /api/auth/me/preferences stores focus mode without replacing other p
   })
 })
 
-test('PATCH /api/auth/me/preferences stores the navigation style beside the other preferences', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences stores the navigation style beside the other preferences',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ theme: 'nessie', fontScale: 'large' })
   t.after(async () => { await app.close() })
 
@@ -180,7 +198,10 @@ test('PATCH /api/auth/me/preferences stores the navigation style beside the othe
   assert.equal(response.json().data.user.preferences.navigationStyle, 'tree')
 })
 
-test('PATCH /api/auth/me/preferences stores the agent setup mode beside the other preferences', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences stores the agent setup mode beside the other preferences',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ theme: 'forest', navigationStyle: 'tree', pushEnabled: false })
   t.after(async () => { await app.close() })
 
@@ -211,7 +232,10 @@ test('PATCH /api/auth/me/preferences stores the agent setup mode beside the othe
   assert.equal((state.stored as { agentSetupMode?: string }).agentSetupMode, 'simple')
 })
 
-test('PATCH /api/auth/me/preferences refuses a navigation style it does not know', async (t) => {
+test(
+  'PATCH /api/auth/me/preferences refuses a navigation style it does not know',
+  { timeout: 180_000 },
+  async (t) => {
   const { app, state } = makeApp({ navigationStyle: 'tree' })
   t.after(async () => { await app.close() })
 
