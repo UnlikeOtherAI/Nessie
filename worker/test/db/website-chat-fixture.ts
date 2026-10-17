@@ -1,19 +1,26 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import { CLIENTS_REPLY_PURPOSE, type CommsAgentMode } from '@nessie/schemas'
+import {
+  CLIENTS_REPLY_PURPOSE,
+  COMMS_AGENT_WAKE_TOPIC,
+  CommsAgentWakeJobPayloadSchema,
+  type CommsAgentMode,
+} from '@nessie/schemas'
+import { intakeCommsWebMessage } from '@nessie/team-admin'
 
-import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
+import { wakeClientsConversation } from '../../src/control/clients-reply-run.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 /*
  * A website chat on the Harbour Books team, for the public-run boundary
  * (docs/plans/2026-10-16-website-chat/api.md): the `web` endpoint and its
- * widget, a team agent answering it automatically, and the rows intake would
- * write for a visitor's message — written here directly, as the channel and
- * intake are built elsewhere. The widget lists four folders: two the team
+ * widget (written directly, as the admin routes would) and a team agent
+ * answering it automatically. A visitor writes through the real intake, and
+ * the wake is the `comms.agent.wake` job intake queued. The widget lists four
+ * folders: two the team
  * answers from, one since deleted and one of another team. The agent may also
  * read an internal folder the widget does not list, so the fence is what keeps
  * it out.
@@ -37,10 +44,10 @@ export type WebsiteChatFixture = {
   agentId: string
   spaces: { help: string; pricing: string; internal: string; deleted: string; otherTeam: string }
   pages: { refunds: string; pricing: string; internal: string }
-  /** A visitor's message stored as intake stores it; answers its conversation and message. */
+  /** A visitor's first message, through intake; answers its conversation, stream and message. */
   visitorWrites: (text: string) => Promise<{ conversationId: string; streamId: string; messageId: string }>
-  wake: (conversation: { conversationId: string; streamId: string; messageId: string }) =>
-    ReturnType<typeof queueClientsReplyRun>
+  /** The wake intake queued for the conversation, run as the worker's subscription runs it. */
+  wake: (conversation: { conversationId: string }) => ReturnType<typeof wakeClientsConversation>
   setLimits: (limits: { autoRepliesPerDay?: number; autoRepliesPaused?: boolean }) => Promise<void>
   toolContext: (input: { answerSpaceIds: readonly string[] | null; conversationId?: string | null }) =>
     BuiltinToolRuntimeContext
@@ -73,6 +80,7 @@ const cleanUp = async (
   await prisma.commsEndpoint.updateMany({ where: { organizationId }, data: { roomChannelId: null } })
   await prisma.channel.deleteMany({ where: { organizationId, systemChannelType: 'client_channel' } })
   await prisma.commsConversation.deleteMany({ where: { organizationId } })
+  await prisma.commsWebsiteChatVisitor.deleteMany({ where: { endpointId } })
   await prisma.commsEndpoint.deleteMany({ where: { organizationId } })
   await prisma.knowledgeSpace.deleteMany({ where: { organizationId } })
   await prisma.agent.delete({ where: { id: agentId } })
@@ -162,24 +170,22 @@ export const withWebsiteChat = async (
         otherTeam: otherTeamSpace.id },
       pages: { refunds, pricing: pricingPage, internal: internalPage },
       visitorWrites: async (text) => {
-        const visitorId = randomUUID()
-        const occurredAt = new Date()
-        const stream = await prisma.commsStream.create({ data: {
-          endpointId: endpoint.id, externalStreamId: visitorId, customerAddress: `web:${visitorId}`,
-        } })
-        const conversation = await prisma.commsConversation.create({ data: {
-          organizationId: organization.id, topic: 'Website chat', latestMessageAt: occurredAt,
-          oldestNeedsReplyAt: occurredAt, streams: { create: { streamId: stream.id } },
-        } })
-        const message = await prisma.commsMessage.create({ data: {
-          conversationId: conversation.id, streamId: stream.id, kind: 'inbound', body: text,
-          providerMessageId: randomUUID(), occurredAt,
-        } })
-        return { conversationId: conversation.id, streamId: stream.id, messageId: message.id }
+        const stored = await intakeCommsWebMessage(prisma, {
+          kind: 'start', endpointId: endpoint.id, text,
+          tokenHash: createHash('sha256').update(randomBytes(32)).digest('hex'),
+          visitor: { visitorId: randomUUID(), pageUrl: 'https://harbourbooks.example/help' },
+        })
+        if (stored.outcome === 'refused') throw new Error(`intake refused the visitor: ${stored.code}`)
+        return { conversationId: stored.conversationId, streamId: stored.streamId, messageId: stored.messageId }
       },
-      wake: (conversation) => prisma.$transaction((tx) => queueClientsReplyRun(tx, {
-        organizationId: organization.id, endpointId: endpoint.id, ...conversation,
-      })),
+      wake: async ({ conversationId }) => {
+        const job = await prisma.queueJob.findFirstOrThrow({
+          where: { topic: COMMS_AGENT_WAKE_TOPIC, idempotencyKey: { startsWith: `comms-agent-wake:${conversationId}:` } },
+          orderBy: { enqueuedAt: 'desc' },
+          select: { payload: true },
+        })
+        return wakeClientsConversation(prisma, CommsAgentWakeJobPayloadSchema.parse(job.payload))
+      },
       setLimits: async (patch) => {
         await prisma.commsWebsiteChatWidget.update({ where: { endpointId: endpoint.id }, data: { limits: {
           allowedDomains: ['harbourbooks.example'], autoRepliesPerDay: 200, autoRepliesPaused: false, ...patch,
