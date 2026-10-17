@@ -441,6 +441,7 @@
       "agentsLoadFailed": "Impossibile caricare gli agenti disponibili.",
       "frequency": "Frequenza",
       "deliveryWindow": "Le e-mail vengono distribuite tra l'1 e le 4 del mattino nel fuso {{timezone}}.",
+      "emailUnavailable": "L'invio delle e-mail attende una casella collegata in questo team e riprenderà automaticamente quando sarà disponibile.",
       "notificationWindow": "Nei giorni feriali, i messaggi arrivano quando sei online dopo mezzanotte oppure entro le 7 del mattino nel fuso {{timezone}}. Il lunedì include da venerdì a domenica. I messaggi notturni non ti svegliano se sei offline.",
       "immediate": "Per ogni nuovo iscritto",
       "immediateEmail": "Una e-mail per ogni nuovo iscritto, di notte",

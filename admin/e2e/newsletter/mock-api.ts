@@ -50,7 +50,7 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
   route('GET', new RegExp(`^${ROOT}/subscriber-alerts/agents$`), () => ({ agents: AGENTS })),
   route('PATCH', new RegExp(`^${ROOT}/subscriber-alerts$`), ({ body }) => {
     state.subscriberAlerts = { ...parse(NewsletterSubscriberAlertPreferenceUpdateSchema, body, 'Subscriber alerts'),
-      agentUnavailable: false }
+      agentUnavailable: false, emailUnavailable: false }
     return state.subscriberAlerts
   }),
   route('GET', new RegExp(`^${ROOT}/settings$`), () => state.settings),

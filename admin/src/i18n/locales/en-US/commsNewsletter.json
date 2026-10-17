@@ -441,6 +441,7 @@
       "agentsLoadFailed": "Available agents could not be loaded.",
       "frequency": "How often",
       "deliveryWindow": "Emails are spread between 1 and 4 a.m. in {{timezone}}.",
+      "emailUnavailable": "Email delivery is waiting for a connected mailbox in this team and will resume automatically when one is available.",
       "notificationWindow": "On weekdays, messages arrive when you are online after midnight, or by 7 a.m. in {{timezone}}. Monday includes Friday through Sunday. Overnight messages do not wake you while you are offline.",
       "immediate": "Every new subscriber",
       "immediateEmail": "One email per new subscriber, overnight",
