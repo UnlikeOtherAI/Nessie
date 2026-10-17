@@ -458,7 +458,7 @@ CREATE FUNCTION reject_binding_team_with_project_memberships() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
   organization_external_id text;
-  organization_id uuid;
+  bound_organization_uuid uuid;
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.external_team_id IS NOT NULL AND (
     OLD.external_team_id IS DISTINCT FROM NEW.external_team_id
@@ -484,7 +484,7 @@ BEGIN
   END IF;
   IF NEW.external_team_id IS NULL THEN
     SELECT organization.external_org_id, organization.id
-      INTO organization_external_id, organization_id
+      INTO organization_external_id, bound_organization_uuid
     FROM projects AS project
     JOIN organizations AS organization ON organization.id = project.organization_id
     WHERE project.id = NEW.project_id
@@ -503,8 +503,8 @@ BEGIN
           AND owner_team.system_managed IS FALSE
           AND owner_team.external_team_id IS NOT NULL
           AND owner_team.external_org_id = organization_external_id
-          AND owner_anchor.organization_id = organization_id
-          AND root.organization_id = organization_id
+          AND owner_anchor.organization_id = bound_organization_uuid
+          AND root.organization_id = bound_organization_uuid
       )
     ) THEN
       RAISE EXCEPTION 'every team in a UOA-bound organization requires its stable UOA team reference'
