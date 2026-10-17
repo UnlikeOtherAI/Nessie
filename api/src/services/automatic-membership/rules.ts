@@ -25,6 +25,7 @@ export type RuleAuthorization = {
   authorizedByUoaSub: string
   authorizedTeamId: string
   authorizedTokenVersion: number
+  authorizedAssuranceCredentialId: string
 }
 
 export type RuleServicePrisma = Pick<
@@ -129,6 +130,7 @@ export const setDomainTeams = async (
         authorizedByUoaSub: input.authorization.authorizedByUoaSub,
         authorizedTeamId: input.authorization.authorizedTeamId,
         authorizedTokenVersion: input.authorization.authorizedTokenVersion,
+        authorizedAssuranceCredentialId: input.authorization.authorizedAssuranceCredentialId,
         enabled: true,
         healthReason: null,
         healthState: 'ok',
@@ -144,6 +146,7 @@ export const setDomainTeams = async (
         authorizedByUoaSub: input.authorization.authorizedByUoaSub,
         authorizedTeamId: input.authorization.authorizedTeamId,
         authorizedTokenVersion: input.authorization.authorizedTokenVersion,
+        authorizedAssuranceCredentialId: input.authorization.authorizedAssuranceCredentialId,
         createdByUserId: input.createdByUserId,
         createdScope: 'organization',
         domainId: input.domainId,
@@ -200,6 +203,7 @@ export const setTeamRule = async (
         authorizedByUoaSub: input.authorization.authorizedByUoaSub,
         authorizedTeamId: input.authorization.authorizedTeamId,
         authorizedTokenVersion: input.authorization.authorizedTokenVersion,
+        authorizedAssuranceCredentialId: input.authorization.authorizedAssuranceCredentialId,
         enabled: true,
         healthReason: null,
         healthState: 'ok',
@@ -225,6 +229,7 @@ export const setTeamRule = async (
       authorizedByUoaSub: input.authorization.authorizedByUoaSub,
       authorizedTeamId: input.authorization.authorizedTeamId,
       authorizedTokenVersion: input.authorization.authorizedTokenVersion,
+        authorizedAssuranceCredentialId: input.authorization.authorizedAssuranceCredentialId,
       createdByUserId: input.createdByUserId,
       createdScope: 'team',
       domainId: input.domainId,
@@ -259,6 +264,7 @@ export const reauthorizeRule = async (
       authorizedByUoaSub: input.authorization.authorizedByUoaSub,
       authorizedTeamId: input.authorization.authorizedTeamId,
       authorizedTokenVersion: input.authorization.authorizedTokenVersion,
+        authorizedAssuranceCredentialId: input.authorization.authorizedAssuranceCredentialId,
       healthReason: null,
       healthState: 'ok',
     },

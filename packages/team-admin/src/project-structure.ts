@@ -10,7 +10,6 @@ import {
 } from '@nessie/schemas'
 
 import { seedDefaultBoard } from './board-structure.js'
-import { organizationTeamsWhere } from './organization-teams.js'
 import {
   createTeamEnvironmentInTransaction,
   projectOrganizationIntoTeam,
@@ -243,52 +242,7 @@ export const listProjectsForUser = async (
  * full one, so a field added to the project read can never reach an outsider by
  * default. Only active organisation members are listed as members.
  */
-/**
- * The teams `GET /api/teams` returns: every non-system team in the caller's
- * organisation, optionally narrowed to one project. Teams are organisation
- * structure (UOA's, and the switcher lists them), but their projects are team
- * content: only the selected team's row carries its project ids, and every
- * other team's list is empty. A caller narrowing this to projects they can
- * read — as `project_list` does — is strictly narrower.
- */
-export const listTeamsForOrganization = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; projectIds?: string[]; selectedTeamId: string; viewerUserId?: string },
-): Promise<(TeamRecord & { memberCount: number })[]> => {
-  const teams = await prisma.team.findMany({
-    where: organizationTeamsWhere(input.organizationId),
-    include: {
-      members: { select: { userId: true } },
-      projects: { where: { deletedAt: null }, select: { id: true } },
-    },
-    orderBy: { createdAt: 'asc' },
-  })
-  return teams.flatMap((team) => {
-    const projectIds = team.id === input.selectedTeamId
-      ? [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]
-      : []
-    if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return []
-    return [{
-    callProvider: team.callProvider as TeamRecord['callProvider'],
-    createdAt: team.createdAt.toISOString(),
-    // UOA holds a bound team's name, so a rename here is relayed to UOA
-    // rather than written locally; a surface uses this to say so. The external
-    // id itself is never exposed — a surface needs the fact, not the identifier.
-    externallyManaged: team.externalTeamId !== null,
-    id: parseTeamId(team.id),
-    memberCount: team.members.length,
-    // Everyone in the organisation is in it; a surface says so instead of
-    // listing them.
-    organizationWide: team.organizationWide,
-    ...(input.viewerUserId
-      ? { viewerIsMember: team.members.some((member) => member.userId === input.viewerUserId) }
-      : {}),
-    name: team.name,
-    projectId: parseProjectId(team.projectId),
-    projectIds: projectIds.map(parseProjectId),
-    }]
-  })
-}
+export { listTeamsForOrganization } from './team-directory.js'
 
 export class ProjectValidationError extends Error {}
 

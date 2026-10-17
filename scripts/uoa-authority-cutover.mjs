@@ -1,0 +1,137 @@
+import { createHash } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+import { PrismaClient, Prisma } from '@prisma/client'
+
+// Raised only after the complete reader inventory and integrated gates pass.
+export const UOA_AUTHORITY_READER_VERSION = 0
+const ownKeys = ['teamIds', 'teamRoles', 'orgRole']
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+
+/** The report contains stable references, presence bits and reason codes, never profile values. */
+export const inventoryUoaAuthority = async (db, scope) => {
+  const ids = [...new Set(scope.organizationIds ?? [])].sort()
+  if ((!scope.all && ids.length === 0) || (scope.all && ids.length > 0)
+    || ids.length > 1000 || ids.some(id => !uuid.test(id))) throw new Error('EXPLICIT_UOA_SCOPE_REQUIRED')
+  const organizations = await db.organization.findMany({
+    where: scope.all ? { externalOrgId: { not: null } } : { id: { in: ids } },
+    select: { id: true, externalOrgId: true, name: true }, orderBy: { id: 'asc' },
+  })
+  const organizationIds = organizations.map(row => row.id)
+  const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences] = await Promise.all([
+    db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
+      select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
+        systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
+    db.organizationMember.findMany({ where: { organizationId: { in: organizationIds } },
+      select: { id: true, organizationId: true, userId: true, role: true, deactivatedAt: true,
+        user: { select: { uoaSub: true } } }, orderBy: { id: 'asc' } }),
+    db.user.findMany({ where: { uoaSub: { not: null }, ...(scope.all ? {} : {
+      organizationMembers: { some: { organizationId: { in: organizationIds } } } }) },
+      select: { id: true, uoaSub: true, email: true, displayName: true, avatarUrl: true,
+        avatarAttachmentId: true, pronouns: true, passwordHash: true }, orderBy: { id: 'asc' } }),
+    db.productAccountLink.findMany({ where: { organizationId: { in: organizationIds },
+      product: { authMode: { in: ['uoa_sso', 'oauth_mcp', 'local_mcp'] },
+        pluginManifestRef: { startsWith: 'first-party/' } } },
+      select: { id: true, uoaSub: true, userId: true, metadata: true,
+        user: { select: { uoaSub: true } } }, orderBy: { id: 'asc' } }),
+    db.projectMember.findMany({ where: { project: { organizationId: { in: organizationIds } } },
+      select: { id: true }, orderBy: { id: 'asc' } }),
+    db.channelMember.findMany({ where: { channel: { organizationId: { in: organizationIds } } },
+      select: { id: true }, orderBy: { id: 'asc' } }),
+    db.teamMember.findMany({ where: { team: { project: { organizationId: { in: organizationIds } } } },
+      select: { id: true, teamId: true, userId: true, role: true }, orderBy: { id: 'asc' } }),
+  ])
+  const conflicts = []
+  const conflict = (code, id) => conflicts.push({ code, id })
+  for (const id of ids) if (!organizations.some(row => row.id === id)) conflict('ORGANISATION_MISSING', id)
+  const orgById = new Map(organizations.map(row => [row.id, row]))
+  for (const row of organizations) if (!row.externalOrgId) conflict('ORGANISATION_UNBOUND', row.id)
+  for (const row of teams) {
+    if (!row.externalTeamId && !row.systemManaged) conflict('TEAM_UNBOUND', row.id)
+    if (row.externalTeamId && row.externalOrgId !== orgById.get(row.project.organizationId)?.externalOrgId) {
+      conflict('TEAM_ORGANISATION_CONFLICT', row.id)
+    }
+  }
+  for (const row of memberships) if (!row.user.uoaSub) conflict('PRINCIPAL_UNBOUND', row.id)
+  for (const row of users) if (row.passwordHash !== null) conflict('LOCAL_CREDENTIAL_ON_UOA_PRINCIPAL', row.id)
+  for (const row of links) if (row.uoaSub !== row.user.uoaSub) conflict('PRODUCT_SUBJECT_CONFLICT', row.id)
+  const report = {
+    version: 1, scope: { all: scope.all === true, organizationIds },
+    organizations: organizations.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, hasName: row.name !== null })),
+    teams: teams.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, externalTeamId: row.externalTeamId,
+      organizationId: row.project.organizationId, systemManaged: row.systemManaged,
+      hasName: row.name !== null, organizationWide: row.organizationWide })),
+    principals: users.map(row => ({ id: row.id, subject: row.uoaSub,
+      ownedFieldsPresent: ['email', 'displayName', 'avatarUrl', 'avatarAttachmentId', 'pronouns']
+        .filter(key => row[key] !== null), hasLocalCredential: row.passwordHash !== null })),
+    tenancyReferences: memberships.map(row => ({ id: row.id, userId: row.userId,
+      organizationId: row.organizationId, hasRole: row.role !== null, hasStatus: row.deactivatedAt !== null })),
+    teamReferences: teamReferences.map(row => ({ id: row.id, teamId: row.teamId, userId: row.userId,
+      hasRole: row.role !== null })),
+    productLinks: links.map(row => ({ id: row.id, copiedKeys: ownKeys.filter(key =>
+      row.metadata && typeof row.metadata === 'object' && key in row.metadata) })),
+    preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id) },
+    conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
+  }
+  return { ...report, digest: digest(report) }
+}
+
+/** No mappings, account adoption or product grant deletion occurs in the cutover. */
+export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, options = {}) => {
+  if ((options.readerVersion ?? UOA_AUTHORITY_READER_VERSION) !== 1) throw new Error('UOA_READERS_NOT_READY')
+  if (!/^[a-f0-9]{64}$/.test(reviewedDigest ?? '')) throw new Error('REVIEWED_INVENTORY_DIGEST_REQUIRED')
+  return prisma.$transaction(async db => {
+    const before = await inventoryUoaAuthority(db, scope)
+    if (before.digest !== reviewedDigest) throw new Error('INVENTORY_CHANGED')
+    if (before.conflicts.length > 0) throw new Error('INVENTORY_CONFLICTS')
+    const orgIds = before.scope.organizationIds
+    const userIds = before.principals.map(row => row.id)
+    const teamIds = before.teams.filter(row => row.externalTeamId !== null).map(row => row.id)
+    await db.user.updateMany({ where: { id: { in: userIds }, uoaSub: { not: null } },
+      data: { email: null, displayName: null, avatarUrl: null, avatarAttachmentId: null, pronouns: null } })
+    await db.organization.updateMany({ where: { id: { in: orgIds }, externalOrgId: { not: null } }, data: { name: null } })
+    await db.team.updateMany({ where: { id: { in: teamIds } }, data: { name: null, organizationWide: false } })
+    await db.organizationMember.updateMany({ where: { organizationId: { in: orgIds } },
+      data: { role: null, deactivatedAt: null } })
+    await db.teamMember.updateMany({ where: { team: { project: { organizationId: { in: orgIds } } } },
+      data: { role: null } })
+    if (orgIds.length) await db.$executeRaw(Prisma.sql`
+      UPDATE product_account_links SET metadata_json = metadata_json - 'teamIds' - 'teamRoles' - 'orgRole'
+      WHERE organization_id IN (${Prisma.join(orgIds.map(id => Prisma.sql`${id}::uuid`))})
+        AND product_slug IN (SELECT slug FROM integrated_products
+          WHERE plugin_manifest_ref LIKE 'first-party/%' AND auth_mode::text IN ('uoa_sso', 'oauth_mcp', 'local_mcp'))
+    `)
+    const after = await inventoryUoaAuthority(db, scope)
+    if (JSON.stringify(before.preserve) !== JSON.stringify(after.preserve)) throw new Error('PRODUCT_GRANTS_CHANGED')
+    return { beforeDigest: before.digest, afterDigest: after.digest, scope: after.scope,
+      counts: { principals: userIds.length, organizations: orgIds.length, teams: teamIds.length,
+        projectGrantsPreserved: after.preserve.projectGrants.length, channelGrantsPreserved: after.preserve.channelGrants.length } }
+  }, { isolationLevel: 'Serializable', timeout: 60_000 })
+}
+
+const main = async () => {
+  const args = process.argv.slice(2)
+  const allowed = args.every(value => value === '--all-uoa' || value === '--apply'
+    || value.startsWith('--organization-id=') || value.startsWith('--reviewed-digest='))
+  if (!allowed) throw new Error('UNKNOWN_CUTOVER_ARGUMENT')
+  const scope = { all: args.includes('--all-uoa'),
+    organizationIds: args.filter(value => value.startsWith('--organization-id=')).map(value => value.slice(18)) }
+  const prisma = new PrismaClient()
+  try {
+    if (args.includes('--apply')) {
+      const reviewed = args.find(value => value.startsWith('--reviewed-digest='))?.slice(18)
+      console.log(JSON.stringify(await applyUoaAuthorityCutover(prisma, scope, reviewed), null, 2))
+    } else {
+      const report = await prisma.$transaction(async db => {
+        await db.$executeRaw`SET TRANSACTION READ ONLY`
+        return inventoryUoaAuthority(db, scope)
+      }, { isolationLevel: 'RepeatableRead', timeout: 60_000 })
+      console.log(JSON.stringify(report, null, 2))
+      if (report.conflicts.length > 0) process.exitCode = 2
+    }
+  } finally { await prisma.$disconnect() }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => { console.error(error instanceof Error ? error.message : 'UOA_CUTOVER_FAILED'); process.exitCode = 1 })
+}

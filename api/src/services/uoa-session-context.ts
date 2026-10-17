@@ -1,14 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { projectOrganizationWideMemberships } from '@nessie/team-admin'
-import { rememberUoaTeamDirectory } from './uoa-directory-cache.js'
 import type { ExternalAuthTeam } from './identity-display.js'
-import {
-  buildUoaAssertedTeams,
-  projectUoaRoles,
-  reconcileUoaMembershipProjection,
-  resolveUoaRoleClaims,
-} from './uoa-roles.js'
+import { requireUoaRoleClaims, resolveUoaRoleClaims } from './uoa-roles.js'
+import { authorizeUoaRequest } from './uoa-request-authorization.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
+import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 import type { UoaTeamDirectory } from './uoa-team-directory.js'
 import { syncTeamInviteAlerts } from './team-invite-alerts.js'
@@ -63,6 +59,7 @@ const loadBinding = async (
   input: {
     identity: UoaSessionIdentity
     tokenVersions: number[]
+    role: string
     userId: string
   },
 ): Promise<UoaLocalSessionContext & { linkId: string }> => {
@@ -70,12 +67,9 @@ const loadBinding = async (
     where: {
       externalOrgId: input.identity.organizationId,
       externalTeamId: input.identity.teamId,
-      members: { some: { userId: input.userId } },
       project: {
-        members: { some: { userId: input.userId } },
         organization: {
           externalOrgId: input.identity.organizationId,
-          members: { some: { deactivatedAt: null, userId: input.userId } },
         },
       },
     },
@@ -86,15 +80,6 @@ const loadBinding = async (
         select: {
           id: true,
           organizationId: true,
-          organization: {
-            select: {
-              members: {
-                where: { deactivatedAt: null, userId: input.userId },
-                select: { role: true },
-                take: 1,
-              },
-            },
-          },
         },
       },
     },
@@ -103,8 +88,7 @@ const loadBinding = async (
   // project remains the strictly checked default until context switching names
   // a canonical project explicitly.
   const defaultProject = team?.project
-  const role = defaultProject?.organization.members[0]?.role
-  if (!team || !defaultProject || !role) {
+  if (!team || !defaultProject) {
     throw new UoaLocalSessionBindingError(
       'The UnlikeOtherAI team is no longer available in Nessie.',
     )
@@ -140,7 +124,7 @@ const loadBinding = async (
     linkId: link.id,
     organizationId: defaultProject.organizationId,
     projectId: defaultProject.id,
-    role,
+    role: input.role,
     teamId: team.id,
   }
 }
@@ -149,11 +133,17 @@ const loadBinding = async (
 export const resolveUoaLocalSessionContext = async (
   prisma: UoaSessionContextPrisma,
   input: { identity: UoaSessionIdentity; userId: string },
+  deps: UoaRosterDeps = {},
 ): Promise<UoaLocalSessionContext> => {
+  const live = await authorizeUoaRequest(input.identity.organizationId, input.identity, deps)
+  if (live.status !== 'allowed') throw new UoaSessionAdmissionError(
+    live.status === 'unavailable' ? 'unavailable' : 'refused')
+  if (!live.externalTeamIds?.includes(input.identity.teamId)) throw new UoaSessionAdmissionError('refused')
   const tokenVersion = requireTokenVersion(input.identity)
   const binding = await loadBinding(prisma, {
     ...input,
     tokenVersions: [tokenVersion],
+    role: live.role,
   })
   return {
     organizationId: binding.organizationId,
@@ -209,56 +199,14 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
     transaction as unknown as UoaSessionContextPrisma,
     {
       identity: input.nextIdentity,
+      role: requireUoaRoleClaims(resolveUoaRoleClaims(input.team, input.nextIdentity.teamId)).orgRole,
       tokenVersions: previousVersion === nextVersion
         ? [previousVersion]
         : [previousVersion, nextVersion],
       userId: input.userId,
     },
   )
-  // The refreshed access token carries the same verified `org_role` /
-  // `team_roles` claims the login exchange did, so a renewal re-projects them
-  // onto the local membership: a UOA demotion lands within one token rotation
-  // instead of waiting for the next interactive sign-in. Claims UOA did not
-  // send project nothing (`uoa-roles.ts`).
-  const projected = await projectUoaRoles(transaction, {
-    claims: resolveUoaRoleClaims(input.team, input.nextIdentity.teamId),
-    organizationId: binding.organizationId,
-    projectId: binding.projectId,
-    teamId: binding.teamId,
-    userId: input.userId,
-  })
-  // The other half of the same projection: roles UOA still claims are
-  // re-applied above, memberships UOA no longer claims are withdrawn here. The
-  // rotation directory is the only place a verified, *complete* statement of
-  // this person's teams arrives, so this is where the local rows stop being
-  // append-only (2026-09-05 API review, FO2-1). A rotation whose directory read
-  // failed carries no statement and reconciles nothing.
-  if (input.teamDirectory) {
-    const reconciled = await reconcileUoaMembershipProjection(transaction, {
-      asserted: buildUoaAssertedTeams({
-        activeExternalOrgId: input.nextIdentity.organizationId,
-        claimedTeamIds: input.team?.teamIds,
-        entries: input.teamDirectory.entries,
-      }),
-      userId: input.userId,
-    })
-    if (reconciled.revokedTeamIds.includes(binding.teamId)) {
-      throw new UoaLocalSessionBindingError(
-        'UnlikeOtherAI no longer places this account in the team this session is bound to.',
-      )
-    }
-  }
-  // The organisation role UOA just re-asserted is the role in every
-  // organisation-wide team of the organisation.
-  await projectOrganizationWideMemberships(transaction, {
-    organizationId: binding.organizationId,
-    userId: input.userId,
-  })
-
-  const context: UoaLocalSessionContext = {
-    ...binding,
-    role: projected.orgRole ?? binding.role,
-  }
+  const context: UoaLocalSessionContext = binding
   const exactFirstPartyLinks = await transaction.productAccountLink.findMany({
     where: {
       organizationId: context.organizationId,
@@ -334,7 +282,6 @@ export const syncUoaDirectoryAfterSessionCommit = async (
   },
 ): Promise<void> => {
   if (!input.teamDirectory) return
-  rememberUoaTeamDirectory(input.userId, input.teamDirectory)
   // An answer that did not state its invitations reconciles none of them:
   // `syncTeamInviteAlerts` deletes everything the list omits, so a structurally
   // partial `pending_invites` would empty this person's bell.
