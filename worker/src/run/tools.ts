@@ -75,11 +75,7 @@ import { browserTool } from './browser-tool-dispatch.js'
 import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
 import { connectorManagementTool } from './pa-tools/connector-dispatch.js'
 import { executorManagementTool } from './pa-tools/executor-dispatch.js'
-import {
-  runCancelScheduledTaskTool,
-  runListScheduledTasksTool,
-  runScheduleTaskTool,
-} from './schedule-tools.js'
+import { runCancelScheduledTaskTool, runListScheduledTasksTool, runScheduleTaskTool } from './schedule-tools.js'
 import {
   coercePositiveInteger,
   runDocumentReadTool,
@@ -414,15 +410,7 @@ const executeBuiltinToolUncorrected = async (
     case 'schedule_message':
       return wrapTool(inputSummary, () => runScheduleMessageTool(context, args))
     case 'schedule_task':
-      return wrapTool(inputSummary, () =>
-        runScheduleTaskTool(context, {
-          id: args.id,
-          instructions: args.instructions,
-          name: args.name,
-          schedule: args.schedule,
-          target: args.target,
-        }),
-      )
+      return wrapTool(inputSummary, () => runScheduleTaskTool(context, args))
     case 'list_scheduled_tasks':
       return wrapTool(inputSummary, () => runListScheduledTasksTool(context, { id: args.id }))
     case 'cancel_scheduled_task':
