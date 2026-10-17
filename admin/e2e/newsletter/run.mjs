@@ -160,7 +160,7 @@ try {
       await see(tab, 'New subscriber alerts')
       const delivery = tab.getByRole('combobox', { name: 'Tell me by' })
       await delivery.selectOption('notification')
-      await see(tab, 'Notifications are ready from 7 a.m. in Europe/London')
+      await see(tab, 'On weekdays, notifications are ready after midnight and by 7 a.m. in Europe/London')
       await tab.getByRole('combobox', { name: 'How often' }).selectOption('daily')
       await delivery.selectOption('email')
       await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
