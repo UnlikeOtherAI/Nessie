@@ -140,10 +140,12 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
       selectedTeam,
       { ...allowed, externalTeamIds: [] }), false,
     'an organization-wide bound team still requires live UOA team membership')
-    await prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } })
-    const system = await verifyVoiceDeviceCredential(prisma, minted.token,
+    await assert.rejects(prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } }),
+      /UOA team identity and anchor are immutable/i,
+      'a bound UOA team cannot be rewritten as a product system team')
+    const remainsBound = await verifyVoiceDeviceCredential(prisma, minted.token,
       async () => allowedFor(identity.teamId))
-    assert.equal(system.ok === false && system.code, 'VOICE_CREDENTIAL_REVOKED')
+    assert.ok(remainsBound.ok, 'a refused hierarchy rewrite leaves the live member admitted')
   }, { bound: true })
 })
 
