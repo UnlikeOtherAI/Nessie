@@ -29,6 +29,16 @@ into unique per-member delivery receipts; digest cursors and their receipts
 move together. A changed preference starts a new window so old pending
 events cannot be delivered under the new choice.
 
+At delivery, the worker resolves the member's private Personal Assistant home
+or the selected eligible agent's private DM in that team. It rechecks both
+membership and agent access at that moment, then passes the receipt's stable ID,
+a deterministic subscriber summary, recipient-only user basis and a quiet or
+normal push mode to `persistScheduledAgentMessage`. That helper commits the
+assistant Message and its durable realtime/push outbox with the receipt, so a
+replica or retry cannot create another conversation message. The member can
+open the same conversation and reply to the Personal Assistant or chosen agent.
+The summary is fixed English copy; delivering it does not start a model run.
+
 Agent messages are due after **midnight on the next weekday in that member's
 saved timezone**. Before 07:00, the member's fresh foreground activity and
 heartbeat cause the message to appear without an overnight push; if they stay
@@ -42,8 +52,8 @@ than first posting it during the day. A separate 15-second notification sweep
 targets the 07:00 local minute; campaign work and SMTP batches have independent
 guards, so they cannot hold that sweep. An outage or delayed notification sweep
 across that minute misses that day's target. If a selected agent becomes
-unavailable, its undelivered
-receipts are skipped and Settings reports that the member must choose another
+unavailable, its undelivered receipts are skipped and Settings reports that
+the member must choose another
 agent or return to their Personal Assistant. Email messages
 are spread over five-minute slots from **01:00 to before 04:00** in the same
 timezone. A delayed or retried worker checks that local window immediately
