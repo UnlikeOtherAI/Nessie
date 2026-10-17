@@ -58,7 +58,7 @@ export const visibleCommsEndpointIds = async (
   return endpoints.map((endpoint) => endpoint.id)
 }
 
-/** Resolve assignable people from the live provider roster in bound tenants. */
+/** Resolve candidates from each owning team's live or genuinely local roster. */
 export const eligibleCommsAssignees = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
