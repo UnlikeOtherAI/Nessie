@@ -63,12 +63,13 @@ type FakeMessage = {
   agent: { name: string } | null
   agentId: string | null
   basisScopes: { scopeId: string; scopeType: string }[]
-  user: { displayName: string } | null
+  user: { id?: string; displayName?: string } | null
 }
 
 type FakeState = {
   creds: CredRow[]
   members: MemberRow[]
+  teamMemberIds?: string[]
   users?: UserRow[]
   tokens: TokenRow[]
   secrets: SecretRow[]
@@ -160,7 +161,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
           basisScopes: [],
           user: (() => {
             const author = (state.users ?? []).find((entry) => entry.id === 'author-1')
-            return author ? { displayName: author.displayName ?? author.id } : null
+            return author ? { id: author.id } : null
           })(),
         }),
       }),
@@ -172,10 +173,12 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         : null,
     },
     teamMember: {
-      findMany: async () => state.members.map((member) => ({
+      findMany: async () => (state.teamMemberIds ?? state.members.map(member => member.userId))
+        .filter(userId => !state.activeOrganizationMemberIds || state.activeOrganizationMemberIds.includes(userId))
+        .map(userId => ({
         teamId: 'team-1', role: 'member', user: {
-          id: member.userId,
-          displayName: member.userId,
+          id: userId,
+          displayName: state.users?.find(user => user.id === userId)?.displayName ?? userId,
           email: null,
           avatarUrl: null,
           avatarAttachmentId: null,
@@ -184,6 +187,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       })),
       findUnique: async ({ where }: { where: { teamId_userId: { teamId: string; userId: string } } }) =>
         where.teamId_userId.teamId === 'team-1'
+        && (state.teamMemberIds ?? state.members.map(member => member.userId)).includes(where.teamId_userId.userId)
         && (state.activeOrganizationMemberIds === undefined
           || state.activeOrganizationMemberIds.includes(where.teamId_userId.userId))
           ? { userId: where.teamId_userId.userId }

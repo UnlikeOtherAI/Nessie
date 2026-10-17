@@ -101,6 +101,11 @@ test('peer delegation preserves known and unknown private-source authors for the
       assembled() { return this },
     },
     prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: {
+        findFirst: async () => ({ id: 'local-member' }),
+        findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+      },
       message: { findUnique: async () => ({ metadata: null }) },
       agent: {
         findFirst: async () => ({ id: PEER, name: 'Coordinator' }),

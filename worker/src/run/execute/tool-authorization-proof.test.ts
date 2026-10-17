@@ -131,6 +131,11 @@ test('preparing a private share does not consume a second model judgement at dis
   let utilityCalls = 0
   const prisma = {
     ...fake.prisma,
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-member' }),
+      findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+    },
     channel: {
       findFirst: async () => ({
         id: CHANNEL,

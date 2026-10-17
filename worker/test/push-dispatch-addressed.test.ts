@@ -29,6 +29,7 @@ for (const visibility of ['public', 'private'] as const) {
     const state = {
       creds: [apnsCred()],
       members: [member('u2')],
+      teamMemberIds: ['u2', 'u3'],
       users: [
         { id: 'u2', preferences: null },
         { id: 'u3', preferences: null },
@@ -43,11 +44,10 @@ for (const visibility of ['public', 'private'] as const) {
     } as FakeState
     const prisma = makeFakePrisma(state)
     const lookedUp: unknown[] = []
-    ;(prisma.organizationMember as unknown as { findMany: unknown }).findMany = async (
-      args: { where: { userId: { in: string[] } } },
-    ) => {
-      lookedUp.push(args.where.userId.in)
-      return args.where.userId.in.map((userId) => ({ userId }))
+    const findTeamMember = prisma.teamMember.findUnique.bind(prisma.teamMember)
+    prisma.teamMember.findUnique = async (...args: Parameters<typeof findTeamMember>) => {
+      lookedUp.push(args[0].where.teamId_userId?.userId)
+      return findTeamMember(...args)
     }
     const { senders, apnsCalls, apnsPayloads } = recordingSenders()
     await handlePushDispatch(
@@ -63,7 +63,7 @@ for (const visibility of ['public', 'private'] as const) {
     const byToken = new Map(apnsCalls.map((call, index) => [call.token, apnsPayloads[index]]))
     assert.equal(byToken.has('tok-u2'), false, 'a member it does not address is never rung')
     if (visibility === 'public') {
-      assert.deepEqual(lookedUp, [['u3']], 'only addressed people are ever candidates')
+      assert.deepEqual(lookedUp, ['u3'], 'only addressed people are ever candidates')
       assert.match(byToken.get('tok-u3')?.subtitle ?? '', /mentioned you/)
       assert.equal(byToken.get('tok-u3')?.title, 'DeepWater')
     } else {
