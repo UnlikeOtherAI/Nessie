@@ -105,8 +105,8 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
 
     assert.deepEqual(await eligibleCommsAssignees(prisma, actor, [teamId], roster), [
       { id: memberId, displayName: 'Current UOA name' },
-      { id: ungrantedMemberId, displayName: 'Unassigned colleague' },
       { id: formerMemberId, displayName: 'Former grant holder' },
+      { id: ungrantedMemberId, displayName: 'Unassigned colleague' },
     ])
     assert.deepEqual(await eligibleCommsResponders(prisma, actor, [teamId], [endpointId], roster), [
       { id: memberId, displayName: 'Current UOA name' },
