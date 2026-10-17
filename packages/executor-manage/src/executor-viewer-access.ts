@@ -12,7 +12,7 @@ type ProjectFacts = {
 export type ExecutorViewerAccessRow = {
   pairingOwnerUserId: string
   scopeKind: 'private' | 'project' | 'organization'
-  pairingOwner: { id: string; displayName: string }
+  pairingOwner: { id: string; displayName: string | null; uoaSub: string | null }
   /** Narrowed by the read to the reader's own direct share, if any. */
   privateAssignments: Array<{ role: 'use' | 'admin' }>
   teamAccess: { everyone: boolean } | null
@@ -29,7 +29,7 @@ export const executorViewerAccessInclude = (userId: string) => {
     },
   }
   return {
-    pairingOwner: { select: { id: true, displayName: true } },
+    pairingOwner: { select: { id: true, displayName: true, uoaSub: true } },
     privateAssignments: { where: { principalKind: 'user' as const, userId }, select: { role: true } },
     projectAccess: { select: { project } },
     project,
@@ -52,7 +52,7 @@ const namedFor = (project: ProjectFacts) => ({
 export const executorViewerAccess = (row: ExecutorViewerAccessRow, userId: string): ExecutorViewerAccess => {
   if (row.pairingOwnerUserId === userId) return { kind: 'owner' }
   if (row.privateAssignments.length > 0) {
-    return { kind: 'person', owner: { userId: row.pairingOwner.id, name: row.pairingOwner.displayName } }
+    return { kind: 'person', owner: { userId: row.pairingOwner.id, name: row.pairingOwner.uoaSub ? null : row.pairingOwner.displayName } }
   }
   if (row.teamAccess?.everyone || row.scopeKind === 'organization') return { kind: 'team' }
   const projects = row.projectAccess.map((entry) => entry.project)

@@ -39,11 +39,11 @@ export const getExecutorSharing = async (
   const executor = await requireSharingTeam(prisma, actor, executorId, teamId)
   const [people, projects, members, candidates] = await Promise.all([
     prisma.executorPrivateAssignment.findMany({ where: { executorId, principalKind: 'user' },
-      include: { user: { select: { displayName: true } } }, orderBy: { createdAt: 'asc' } }),
+      include: { user: { select: { displayName: true, uoaSub: true } } }, orderBy: { createdAt: 'asc' } }),
     prisma.executorProjectAccess.findMany({ where: { executorId }, select: { projectId: true } }),
     prisma.teamMember.findMany({ where: { teamId, user: {
       organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
-    } }, include: { user: { select: { displayName: true } } } }),
+    } }, include: { user: { select: { displayName: true, uoaSub: true } } } }),
     prisma.project.findMany({ where: { teamId, organizationId: actor.tenant.organizationId, channelRoot: false,
       OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
     }, select: { id: true, name: true } }),
@@ -51,12 +51,14 @@ export const getExecutorSharing = async (
   return {
     executorId, teamId, ownerUserId: executor.pairingOwnerUserId, everyone: executor.teamAccess?.everyone ?? false,
     people: people.flatMap((entry) => entry.userId && entry.user ? [{
-      userId: entry.userId, name: entry.user.displayName, role: entry.role,
+      userId: entry.userId, name: entry.user.uoaSub ? null : entry.user.displayName, role: entry.role,
     }] : []),
     projects: projects.map((entry) => ({
       projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? 'Private project',
     })),
-    availablePeople: members.map((entry) => ({ userId: entry.userId, name: entry.user.displayName })),
+    availablePeople: members.map((entry) => ({
+      userId: entry.userId, name: entry.user.uoaSub ? null : entry.user.displayName,
+    })),
     availableProjects: candidates.map((entry) => ({ projectId: entry.id, name: entry.name })),
   }
 }

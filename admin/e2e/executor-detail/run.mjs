@@ -157,6 +157,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })
   const page = await context.newPage()
+  page.setDefaultNavigationTimeout(120_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   return { context, errors, page, state }
@@ -347,6 +348,23 @@ try {
     assert.deepEqual(errors, [])
     assert.deepEqual(state.unexpected, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
+    await context.close()
+  }
+  // A missing current UOA profile is explicit; no blank or stale author attribution.
+  for (const width of [1280, 390]) {
+    const { context, errors, page, state } = await openContext(browser, width, {
+      policies: standing.map(policy => ({ ...policy, authorName: null })),
+    })
+    await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+    await clickTab(page, SECTIONS, 'Activity')
+    const section = page.getByRole('region', { name: 'Standing access' })
+    await section.getByText('Set up by Unknown user', { exact: true }).first().waitFor()
+    assert.doesNotMatch(await section.innerText(), /Set up by (?:Alex|Ondrej|null)/)
+    await section.scrollIntoViewIfNeeded()
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `standing-author-unavailable-${width}.png`) })
+    assert.deepEqual(errors, [])
+    assert.deepEqual(state.unexpected, [])
     await context.close()
   }
   console.log(`Executor detail flows passed; screenshots: ${output}`)

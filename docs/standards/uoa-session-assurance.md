@@ -153,3 +153,8 @@ The legacy display-directory and remaining product-reader migration is still in
 progress. Its callers must bind their per-app resolver while moving to the live
 identity boundary; server assurance readiness must remain disabled until the full
 consumer inventory and focused flows pass.
+
+Executor person names may be null while the canonical identity is unavailable.
+The sharing, pairing-owner and standing-access contracts preserve the stable
+person reference and render the existing translated Unknown user label. A
+leftover local profile on a UOA-bound person is never a display fallback.
