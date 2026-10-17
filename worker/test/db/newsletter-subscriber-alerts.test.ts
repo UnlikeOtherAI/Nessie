@@ -294,11 +294,13 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     assert.ok(local.hour >= 1 && local.hour < 4)
     assert.equal(local.minute % 5, 0)
     const recipients: string[] = []
+    const senders: string[] = []
     let at = delivery.dueAt
     const deps = { prisma: fixture.prisma, encryptionSecret: NEWSLETTER_ENCRYPTION,
       clock: () => at,
-      deliver: async (_sender: unknown, message: { to: string[] }) => {
+      deliver: async (sender: { connection: { id: string } }, message: { to: string[] }) => {
         recipients.push(message.to[0] ?? '')
+        senders.push(sender.connection.id)
       },
     }
     await dispatchSubscriberAlerts(deps, delivery.dueAt)
@@ -335,5 +337,34 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
       where: { id: second.id },
     })).state, 'sent')
+
+    const original = await fixture.prisma.mailboxConnection.findUniqueOrThrow({
+      where: { id: fixture.mailboxId },
+      include: { credential: true },
+    })
+    const fallback = await fixture.prisma.mailboxConnection.create({ data: {
+      address: 'fallback@example.test', imapHost: original.imapHost, imapPort: original.imapPort,
+      label: 'Fallback', organizationId: fixture.organizationId,
+      smtpHost: original.smtpHost, smtpPort: original.smtpPort,
+      teamId: fixture.teamId, username: 'fallback@example.test',
+      credential: { create: { keyVersion: original.credential!.keyVersion,
+        secretCiphertext: original.credential!.secretCiphertext } },
+    } })
+    await fixture.prisma.newsletterSignupForm.update({ where: { id: form.id },
+      data: { senderConnectionId: fixture.mailboxId } })
+    await fixture.prisma.mailboxConnectionCredential.update({
+      where: { connectionId: fixture.mailboxId }, data: { secretCiphertext: 'invalid-envelope' },
+    })
+    const thirdEvent = await eventFor(fixture, form.id, 'broken-source@example.test',
+      new Date('2026-10-16T10:02:00Z'))
+    await materializeSubscriberAlerts(fixture.prisma)
+    const third = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: thirdEvent.id },
+    })
+    at = third.dueAt
+    await dispatchSubscriberAlerts(deps, at)
+    assert.deepEqual(recipients, [member.email, member.email, member.email])
+    assert.deepEqual(senders, [fixture.mailboxId, fixture.mailboxId, fallback.id],
+      'an unreadable source mailbox falls back only within the same team')
   })
 })
