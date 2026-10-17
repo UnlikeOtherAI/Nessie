@@ -175,6 +175,9 @@ fixture and rejected its two standard-channel inserts because they omitted
 required slugs. Those rows now carry valid, scoped slugs; no projection or
 authority assertion is relaxed. Preserve `PERF-08/focused-shell-current-3e5.log`
 as a failed run and require the normal API rerun before claiming this control.
+The PA HTTP fixture also supplies the real request id required by audit writes
+and asserts its scoped bootstrap audit receipt. An otherwise passing response
+with a caught audit-write warning is not accepted as the final clean control.
 
 Full headless shell flows, personal screenshot inspection, the exclusive News
 scale probe, paired latency samples and conditional channel-race/polling
