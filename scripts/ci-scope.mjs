@@ -113,6 +113,14 @@ function tryGit(args) {
   }
 }
 
+function tryGitFile(args) {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  } catch {
+    return null;
+  }
+}
+
 function resolveBase() {
   const candidates = [];
   if (process.env.CI_SCOPE_BASE) candidates.push(process.env.CI_SCOPE_BASE);
@@ -140,6 +148,45 @@ export function isWindowsNative(file) {
     || matchesPrefix(file, GLOBAL_PREFIXES));
 }
 
+const nativeLockImporter = (name) => name === '.' || name === 'desktop'
+  || name === 'executor' || name.startsWith('executor/')
+  || name === 'packages/executor-console';
+
+// A lockfile update confined to non-native importers and newly added package
+// versions cannot alter a native importer's pinned graph. Existing package
+// records, removals and workspace settings remain conservative native inputs.
+export function nativeLockfileChanged(before, after) {
+  const blocks = (source) => {
+    const result = new Map();
+    let section = '';
+    let entry = '';
+    for (const line of source.split(/\r?\n/)) {
+      const top = /^([^\s#][^:]*):/.exec(line);
+      if (top) { section = top[1]; entry = ''; }
+      else if (['importers', 'packages', 'snapshots'].includes(section)) {
+        const nested = /^  (\S.*):(?:\s.*)?$/.exec(line);
+        if (nested) entry = nested[1];
+      }
+      const key = entry ? `${section}/${entry}` : section;
+      result.set(key, `${result.get(key) ?? ''}${line}\n`);
+    }
+    return result;
+  };
+  if (!before || !after) return true;
+  const oldBlocks = blocks(before);
+  const newBlocks = blocks(after);
+  for (const [key, value] of newBlocks) {
+    if (value === oldBlocks.get(key)) continue;
+    const [section, ...rest] = key.split('/');
+    const entry = rest.join('/');
+    if (section === 'importers' && !nativeLockImporter(entry)) continue;
+    if ((section === 'packages' || section === 'snapshots') && !oldBlocks.has(key)) continue;
+    return true;
+  }
+  // Removing an existing package can break an unchanged native importer.
+  return [...oldBlocks.keys()].some((key) => !newBlocks.has(key));
+}
+
 export function isImage(file) {
   return Object.keys(IMAGE_INPUTS).some((name) => isImageInput(name, file));
 }
@@ -157,7 +204,8 @@ export function isImageInput(name, file) {
     || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 
-export function scopesForFiles(files, full = false) {
+export function scopesForFiles(files, full = false, nativeLockChanged = true) {
+  const nativeFiles = nativeLockChanged ? files : files.filter((file) => file !== 'pnpm-lock.yaml');
   const workspaceFull = full || files.some(isGlobal);
   const changed = (prefixes) => workspaceFull
     || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
@@ -172,10 +220,10 @@ export function scopesForFiles(files, full = false) {
   const smoke = apiTests || workerTests;
   return {
     code,
-    desktop: full || files.some((file) => !isDocs(file)
+    desktop: full || nativeFiles.some((file) => !isDocs(file)
       && (matchesPrefix(file, DESKTOP_PREFIXES) || NATIVE_BUILD_FILES.includes(file)
         || matchesPrefix(file, GLOBAL_PREFIXES))),
-    windows_native: full || files.some(isWindowsNative),
+    windows_native: full || nativeFiles.some(isWindowsNative),
     images: full || files.some(isImage),
     image_app: full || files.some((file) => isImageInput('app', file)),
     image_admin: full || files.some((file) => isImageInput('admin', file)),
@@ -264,7 +312,11 @@ function decide() {
 function run() {
   const decision = decide();
   const files = decision.files ?? [];
-  const scopes = scopesForFiles(files, decision.full);
+  const previousLock = files.includes('pnpm-lock.yaml') && decision.base
+    ? tryGitFile(['show', `${decision.base}:pnpm-lock.yaml`]) : null;
+  const nativeLock = !files.includes('pnpm-lock.yaml')
+    || nativeLockfileChanged(previousLock, fs.readFileSync('pnpm-lock.yaml', 'utf8'));
+  const scopes = scopesForFiles(files, decision.full, nativeLock);
 
   const outputs = {
     full: decision.full || decision.workspaceFull ? '1' : '',
