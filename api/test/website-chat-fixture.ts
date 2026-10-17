@@ -51,69 +51,70 @@ export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityV
   function wrap(client: Prisma.TransactionClient): Prisma.TransactionClient
   function wrap(client: PrismaClient | Prisma.TransactionClient): PrismaClient | Prisma.TransactionClient {
     return new Proxy(client, {
-    get(target, property) {
-      if (property === '$transaction') return (
-        operation: (tx: Prisma.TransactionClient) => Promise<unknown>,
-        options?: { maxWait?: number; timeout?: number; isolationLevel?: Prisma.TransactionIsolationLevel },
-      ) => {
-        if (!('$transaction' in target)) throw new Error('A transaction cannot start from a transaction client.')
-        return target.$transaction((tx) => operation(wrap(tx)), options)
-      }
-      if (property === 'organization') return overlayDelegate(target.organization, {
-        findUnique: async (args: Prisma.OrganizationFindUniqueArgs) => {
-          const row = await target.organization.findUnique(args)
-          return args.where.id === view.organizationId && row
-            ? { ...row, externalOrgId: view.externalOrgId }
-            : row
-        },
-      })
-      if (property === 'team') return overlayDelegate(target.team, {
-        findFirst: async (args: Prisma.TeamFindFirstArgs) => {
-          if (!args.where) return target.team.findFirst(args)
-          const row = await target.team.findFirst(args)
-          const id = args.where.id
-          const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
-          return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
-        },
-        findUnique: async (args: Prisma.TeamFindUniqueArgs) => {
-          const row = await target.team.findUnique(args)
-          const id = args.where.id
-          const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
-          return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
-        },
-        findMany: async (args: Prisma.TeamFindManyArgs) => {
-          const where = args.where
-          if (!where) return []
-          const externalOrgId = where?.externalOrgId
-          const project = where?.project
-          if (externalOrgId !== view.externalOrgId || !project || !('organizationId' in project)
-            || project.organizationId !== view.organizationId) return []
-          const requestedExternalTeamIds = where.OR?.flatMap((condition) => {
-            const filter = condition.externalTeamId
-            return typeof filter === 'object' && filter !== null && 'in' in filter
-              && Array.isArray(filter.in)
-              ? filter.in.filter((id): id is string => typeof id === 'string')
-              : []
-          }) ?? []
-          const organizationWideFilter = where.OR?.some((condition) =>
-            'organizationWide' in condition && condition.organizationWide === true
-              && condition.systemManaged === false,
-          ) ?? false
-          const rows = await target.team.findMany({
-            where: { project: { organizationId: view.organizationId } },
-            select: { id: true, organizationWide: true, systemManaged: true },
-          })
-          return rows.filter((row) => {
-            const externalTeamId = view.teams.get(row.id)
-            return (externalTeamId !== undefined && requestedExternalTeamIds.includes(externalTeamId))
-              || (organizationWideFilter && row.organizationWide && !row.systemManaged)
-          }).map((row) => ({ id: row.id }))
-        },
-      })
-      const value = Reflect.get(target, property, target)
-      return typeof value === 'function' ? value.bind(target) : value
-    },
-  }) as PrismaClient
+      get(target, property) {
+        if (property === '$transaction') return (
+          operation: (tx: Prisma.TransactionClient) => Promise<unknown>,
+          options?: { maxWait?: number; timeout?: number; isolationLevel?: Prisma.TransactionIsolationLevel },
+        ) => {
+          if (!('$transaction' in target)) throw new Error('A transaction cannot start from a transaction client.')
+          return target.$transaction((tx) => operation(wrap(tx)), options)
+        }
+        if (property === 'organization') return overlayDelegate(target.organization, {
+          findUnique: async (args: Prisma.OrganizationFindUniqueArgs) => {
+            const row = await target.organization.findUnique(args)
+            return args.where.id === view.organizationId && row
+              ? { ...row, externalOrgId: view.externalOrgId }
+              : row
+          },
+        })
+        if (property === 'team') return overlayDelegate(target.team, {
+          findFirst: async (args: Prisma.TeamFindFirstArgs) => {
+            if (!args.where) return target.team.findFirst(args)
+            const row = await target.team.findFirst(args)
+            const id = args.where.id
+            const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
+            return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
+          },
+          findUnique: async (args: Prisma.TeamFindUniqueArgs) => {
+            const row = await target.team.findUnique(args)
+            const id = args.where.id
+            const externalTeamId = typeof id === 'string' ? view.teams.get(id) : undefined
+            return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
+          },
+          findMany: async (args: Prisma.TeamFindManyArgs) => {
+            const where = args.where
+            if (!where) return []
+            const externalOrgId = where?.externalOrgId
+            const project = where?.project
+            if (externalOrgId !== view.externalOrgId || !project || !('organizationId' in project)
+              || project.organizationId !== view.organizationId) return []
+            const requestedExternalTeamIds = where.OR?.flatMap((condition) => {
+              const filter = condition.externalTeamId
+              return typeof filter === 'object' && filter !== null && 'in' in filter
+                && Array.isArray(filter.in)
+                ? filter.in.filter((id): id is string => typeof id === 'string')
+                : []
+            }) ?? []
+            const organizationWideFilter = where.OR?.some((condition) =>
+              'organizationWide' in condition && condition.organizationWide === true
+                && condition.systemManaged === false,
+            ) ?? false
+            const rows = await target.team.findMany({
+              where: { project: { organizationId: view.organizationId } },
+              select: { id: true, organizationWide: true, systemManaged: true },
+            })
+            return rows.filter((row) => {
+              const externalTeamId = view.teams.get(row.id)
+              return (externalTeamId !== undefined && requestedExternalTeamIds.includes(externalTeamId))
+                || (organizationWideFilter && row.organizationWide && !row.systemManaged)
+            }).map((row) => ({ id: row.id }))
+          },
+        })
+        const value = Reflect.get(target, property, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+  }
   const overlayDelegate = <T extends object>(delegate: T, overrides: Record<string, unknown>): T =>
     new Proxy(delegate, {
       get(target, property) {
@@ -187,7 +188,10 @@ export const websiteChatWorld = async (
     authorityPrisma = withBoundIdentityView(prisma, {
       organizationId: organization.id,
       externalOrgId: options.uoaBound.externalOrgId,
-      teams: new Map([[team.id, `uoa-team-target-${suffix}`], [activeTeam.id, activeTeamExternalId]]),
+      teams: new Map([
+        [team.id, `uoa-team-target-${suffix}`],
+        [activeTeam.id, options.uoaBound.activeTeamExternalId],
+      ]),
     })
     for (const productSlug of ['nessie', 'deep-water']) {
       await prisma.productAccountLink.create({ data: {
