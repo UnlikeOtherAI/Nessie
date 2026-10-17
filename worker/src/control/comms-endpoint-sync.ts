@@ -25,7 +25,6 @@ import {
 import {
   prepareClientsReplyAuthority,
   queueClientsReplyRun,
-  type PreparedClientsReplyAuthority,
 } from './clients-reply-run.js'
 
 type SyncDeps = {
@@ -97,8 +96,6 @@ export const syncEnrolledCommsEndpoint = async (
   // of the selected wake, while a revoked folder choice stops before body reads.
   if (payload.folder && resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
     endpoint.teamId, [payload.folder], { automationExcluded: payload.automationExcluded }) === 'none') return
-  let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
-  let preparedResponderAuthority: PreparedClientsReplyAuthority | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
       endpointId: endpoint.id,
@@ -112,12 +109,23 @@ export const syncEnrolledCommsEndpoint = async (
           uidValidity: payload.uidValidity }, cursor: payload.cursor, automationExcluded: payload.automationExcluded,
       } : {}),
     }, {
-      authorizeEligibleInbound: async (tx) => {
-        const current = await findChannelResponder(tx, endpoint.id)
-        if (!current || !authorizedResponder || !preparedResponderAuthority
-          || current.agentId !== authorizedResponder.agentId
-          || current.grantorUserId !== authorizedResponder.grantorUserId) return null
-        return preparedResponderAuthority(tx)
+      prepareEligibleInbound: async () => {
+        const preparedResponder = await findChannelResponder(deps.prisma, endpoint.id)
+        const prepared = preparedResponder ? await prepareClientsReplyAuthority(deps.prisma, {
+          endpointId: endpoint.id, agentId: preparedResponder.agentId,
+        }, deps.resolveEntitlementDeps) : null
+        if (prepared?.status === 'unavailable') {
+          throw new QueueRetryAfterError('Clients reply authority unavailable', 60_000)
+        }
+        return async (tx) => {
+          const current = await findChannelResponder(tx, endpoint.id)
+          if (!current) return null
+          if (!preparedResponder || current.agentId !== preparedResponder.agentId
+            || current.grantorUserId !== preparedResponder.grantorUserId) {
+            throw new QueueRetryAfterError('Clients responder changed during mailbox preparation', 1_000)
+          }
+          return prepared?.authorize(tx) ?? null
+        }
       },
       onEligibleInbound: async (tx, arrival, authority) => {
         if (authority === 'unavailable') {
@@ -134,14 +142,7 @@ export const syncEnrolledCommsEndpoint = async (
           deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
         )
         if (monitor !== 'allowed') return monitor
-        const responder = await findChannelResponder(deps.prisma, endpoint.id)
-        const prepared = responder ? await prepareClientsReplyAuthority(deps.prisma, {
-          endpointId: endpoint.id, agentId: responder.agentId,
-        }, deps.resolveEntitlementDeps) : null
-        authorizedResponder = responder
-        preparedResponderAuthority = prepared?.authorize ?? null
-        // Keep the receipt job retryable if the delegation authority could not be read.
-        return prepared?.status === 'unavailable' ? 'unavailable' : 'allowed'
+        return 'allowed'
       },
     })
     if (result.importedThreads > 0 || result.importedMessages > 0 || result.createdIdentityIds.length > 0) {

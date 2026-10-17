@@ -54,6 +54,9 @@ export const runClientsAskTool = async (
         required: true, maxLength: 4000 },
     ], actions: [{ key: 'share_answer', label: 'Share answer', style: 'primary', submits: true }] })
   const postingContext = { ...context, channel: destination, run: { ...context.run, threadId } }
+  const postMailboxAuthority = await prepareCommsMailboxAgentAuthority(context.prisma, {
+    endpointId: target.channel.endpointId, agentId: context.agentId, sending: true,
+  }, context.uoaEntitlementDeps)
   const posted = await postAgentCard(postingContext, runContext, {
     card, expiresAt: null, respondentUserIds: [],
     destination: { channel: destination, threadId },
@@ -61,7 +64,7 @@ export const runClientsAskTool = async (
       const locked = await lockCommsConversation(tx, token.c)
       if (locked?.endpointId !== role.endpointId) throw new Error('The customer conversation changed.')
       await assertCommsQuestionAuthority(tx, { endpointId: role.endpointId, agentId: context.agentId,
-        channelId: channel.id, revision: role.questionRevision }, mailboxAuthority)
+        channelId: channel.id, revision: role.questionRevision }, postMailboxAuthority)
       const current = await tx.commsConversation.findFirst({ where: { id: token.c,
         revision: token.r, sendFenceRevision: token.f, assignedUserId: null, automationPausedAt: null },
       select: { id: true } })
