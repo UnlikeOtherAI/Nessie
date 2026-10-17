@@ -353,4 +353,3 @@ export const runTicketArchiveDoneTool = async (
     `Archived ${archived.count} completed ticket${archived.count === 1 ? '' : 's'}.`,
   )
 }
-
