@@ -389,14 +389,14 @@ export const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boo
         const found = byCreatedAsc(teamMembers.filter((m) => {
           if (m.userId !== where.userId) return false
           if (where.team?.project?.organizationId === undefined) return true
-          export const team = teams.find((t) => t.id === m.teamId)
+          const team = teams.find((t) => t.id === m.teamId)
           const project = projects.find((p) => p.id === team?.projectId)
           return project?.organizationId === where.team.project.organizationId
         }))[0]
         if (!found) {
           return null
         }
-        export const team = teams.find((t) => t.id === found.teamId)!
+        const team = teams.find((t) => t.id === found.teamId)!
         return { teamId: found.teamId, team: { projectId: team.projectId } }
       },
       updateMany: async ({
