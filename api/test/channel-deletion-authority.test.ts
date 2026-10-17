@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import { addMemberToChannel } from '../src/services/channel-members.js'
 import { deleteChannel, listChannelsForUser, setChannelArchived, updateChannel } from '../src/services/channels.js'
-import { actorFor, channelId, creatorUserId, dbTest, isChannelMember, manageInput, orgAdminUserId, outsiderUserId, publicChannelId, targetUserId, withDb } from './channel-authority-fixture.js'
+import { actorFor, channelId, creatorUserId, dbTest, isChannelMember, manageInput, orgAdminUserId, orgId, outsiderUserId, publicChannelId, targetUserId, teamId, withDb } from './channel-authority-fixture.js'
 
 // ─── Deleting is a soft delete ──────────────────────────────────────────────
 
