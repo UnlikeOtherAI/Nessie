@@ -786,3 +786,8 @@ push entitlement/preference checks. It grants no authority by itself and
 never interprets or composes content. Producer-specific batching, presence and
 quiet-hour policies remain with their producer. Personal Assistant messages
 use the existing team-scoped PA home; another selected agent uses its own DM.
+
+Runtime cron calculation requires `cron-parser >=5.10.2`. The earlier 5.5.0
+version skipped a valid 07:00 occurrence on the spring DST transition when
+computed before the clock change. The focused gate pins both spring and autumn
+07:00 recipient-local results and weekday scheduling.

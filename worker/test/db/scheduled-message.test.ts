@@ -19,7 +19,7 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-  const channel = await prisma.channel.create({ data: { label: 'scheduled',
+  const channel = await prisma.channel.create({ data: { label: 'scheduled', slug: 'scheduled',
     organizationId: organization.id, projectId: project.id, teamId: team.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const agent = await prisma.agent.create({ data: { name: 'Scheduler', organizationId: organization.id,
