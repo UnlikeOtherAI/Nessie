@@ -160,8 +160,7 @@ export const websiteChatWorld = async (
       email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
       displayName: name,
     },
-    })
-  }
+  })
   const [manager, responder] = await Promise.all([
     user('Marta Nováková'), user('Rui Costa'),
   ])
