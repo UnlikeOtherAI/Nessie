@@ -385,6 +385,12 @@ module requests, and screenshot hashes in `screens-manifest.json`. Root's
 independent preview/workspace/retry/resize/save check also passed both sizes;
 its personally viewed screenshots and interactions are in
 `parent-canvas-review/r2`. The production byte comparison remains queued.
+The first current-main C Canvas attempt stopped in fixture preparation on both
+widths: the synthetic system agent retained forbidden aggregate status and
+timestamps. Preserve `canvas-schema-C-1d167956f6/canvas-functional` as failed
+evidence. The corrected existing Dashboard Designer fixture carries only its
+configuration, creation time and placement. Re-evaluation names the unchanged
+built product and the corrected evaluator separately; no decoder is weakened.
 The historical d9-to-303 three-product-file comparison is separate from the
 current-main comparison. For attributable current Canvas bytes, commit an eager
 control that restores only the two consumer imports and removes the thin lazy

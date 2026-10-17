@@ -21,10 +21,10 @@ export const createDashboardFixture = () => {
   ]
   const channel = { ...channels[0], id: ids.channel, defaultThreadId: ids.thread, dashboardId: ids.dashboard,
     label: 'Delivery dashboard', viewerCanManage: false, viewerCanManageAgents: false, viewerCanPost: true }
-  const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring', status: 'idle',
+  const agent = AgentRecordSchema.parse({ id: ids.agent, name: 'Dashboard Designer', role: 'Dashboard authoring',
     visibility: 'team', systemManaged: true, systemSlug: 'dashboard-designer', agentKind: 'shared',
-    surfacePolicy: 'shared', lastActivityAt: timestamp, todosEnabled: false, browserEnabled: true,
-    createdAt: timestamp, updatedAt: timestamp, channelIds: [] })
+    surfacePolicy: 'shared', todosEnabled: false, browserEnabled: true,
+    createdAt: timestamp, channelIds: [] })
   const widgets = Array.from({ length: 6 }, (_, index) => {
     const spec = WidgetDefinitionSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId: ids.source,
       presentation: { title: ['Delivered tickets', 'Delivery rate', 'In progress', 'Awaiting review', 'Open tickets', 'Weekly throughput'][index] },
