@@ -6,7 +6,15 @@ import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/te
 
 import { resolveDeepWaterResearchReadiness } from '../src/services/deepwater-research-readiness.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
-import { RUNS, drafted, open, signInOwner, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
+import {
+  RUNS,
+  createOtherBoundTeam,
+  drafted,
+  open,
+  signInOwner,
+  withBriefApi,
+  type BriefApiFixture,
+} from './deepwater-research-runs-fixture.js'
 
 /**
  * Where a person's brief may come from, what they are told when it cannot be
@@ -49,8 +57,11 @@ const from = (origin: { channelId: string; threadId: string; rootMessageId?: str
   } })
 
 withBriefApi('a brief is opened only from a conversation its person can post in, in its own team', async (fixture) => {
-  const otherTeam = await fixture.prisma.team.create({ data: { name: 'Elsewhere', projectId: fixture.ids.project } })
-  const elsewhere = await open(fixture, from(await room(fixture, { teamId: otherTeam.id })))
+  const otherTeam = await createOtherBoundTeam(fixture, 'Elsewhere')
+  const elsewhere = await open(fixture, from(await room(fixture, {
+    projectId: otherTeam.projectId,
+    teamId: otherTeam.teamId,
+  })))
   assert.equal(elsewhere.response.statusCode, 409)
   assert.equal(elsewhere.response.body.error?.code, 'DEEP_WATER_TEAM_MISMATCH')
 
@@ -144,18 +155,14 @@ withBriefApi('research in assistant and global-agent homes belongs to the select
 })
 
 withBriefApi('research cannot open from another real team, even for its own assistant requester', async (fixture) => {
-  const project = await fixture.prisma.project.create({
-    data: { name: 'Other research team', organizationId: fixture.ids.organization },
-  })
-  const team = await fixture.prisma.team.create({ data: { name: 'Other research team', projectId: project.id } })
-  await fixture.prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const team = await createOtherBoundTeam(fixture, 'Other research team')
   const home = await ensurePersonalAssistantBootstrap(fixture.prisma, {
-    organizationId: fixture.ids.organization, teamId: team.id, userId: fixture.ids.requester,
+    organizationId: fixture.ids.organization, teamId: team.teamId, userId: fixture.ids.requester,
   })
   const refused = await open(fixture, from(home))
   assert.equal(refused.response.statusCode, 404)
   assert.equal(refused.response.body.error?.code, 'THREAD_NOT_FOUND', 'the other team is not disclosed')
-  const otherRoom = await room(fixture, { projectId: project.id, teamId: team.id })
+  const otherRoom = await room(fixture, { projectId: team.projectId, teamId: team.teamId })
   assert.equal((await open(fixture, from(otherRoom))).response.statusCode, 404, 'a public room is public only within its team')
   await signInOwner(fixture)
   const ownerRefused = await open(fixture, from(otherRoom))

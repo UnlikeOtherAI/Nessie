@@ -105,7 +105,8 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
   assert.equal(read.statusCode, 200, read.body)
   assert.deepEqual(read.json(), { kind: 'uoa', scoped: true })
   assert.equal(calls, 1, 'the service reuses admission, rather than starting its own UOA read')
-  assert.equal(readUoaTeamDirectory(id)?.entries[0]?.label, 'UOA team', 'cold UOA directory uses the same verified payload')
+  assert.equal(readUoaTeamDirectory(id), undefined,
+    'authorization proves access but does not populate the display-only directory cache')
   assert.ok(escaped)
   assert.throws(() => readUoaOrgMe(settings, identity, transport, escaped), UoaOrgMeRequestScopeError)
   const write = await app.inject({ method: 'POST', url: '/api/proof', headers })

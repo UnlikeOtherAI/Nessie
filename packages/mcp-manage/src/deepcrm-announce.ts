@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
-import { listNotificationOrganizationAdmins } from '@nessie/team-admin'
+import {
+  listNotificationOrganizationAdmins,
+  type NotificationRecipientDeps,
+} from '@nessie/team-admin'
 import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
 import type { DeepCrmProjectionResult } from './deepcrm-projection.js'
@@ -39,6 +42,8 @@ export type DeepCrmAnnounceDeps = {
   prisma: PrismaClient
   /** Absent where no realtime transport exists (a test, a worker without one). */
   realtime?: DeepCrmRealtime | null
+  /** The live domain roster reader used by machine-generated owner notices. */
+  notificationRecipientDeps?: NotificationRecipientDeps
 }
 
 type TeamScope = { organizationId: string; teamId: string }
@@ -97,6 +102,7 @@ const alertDeepCrmOwners = async (
   prisma: PrismaClient,
   scope: TeamScope,
   alert: { kind: 'deep_crm_tools_changed' | 'deep_crm_sync_health'; eventKey: string },
+  notificationRecipientDeps: NotificationRecipientDeps = {},
 ): Promise<number> => {
   try {
     const [enablement, owners] = await Promise.all([
@@ -109,7 +115,7 @@ const alertDeepCrmOwners = async (
       listNotificationOrganizationAdmins(prisma, {
         organizationId: scope.organizationId,
         teamId: scope.teamId,
-      }),
+      }, notificationRecipientDeps),
     ])
     if (!enablement || owners.length === 0) return 0
     const created = await prisma.userAlert.createMany({
@@ -154,7 +160,9 @@ export const announceDeepCrmToolsSynced = async (
   await publishDeepCrmProductUpdated(deps.realtime, notice)
   if (notice.toolsNeedingGrant.length === 0) return { alertKey: null, alerted: 0 }
   const alertKey = deepCrmToolsChangedAlertKey(notice.teamId, notice.toolListEtag ?? notice.now.toISOString())
-  const alerted = await alertDeepCrmOwners(deps.prisma, notice, { kind: 'deep_crm_tools_changed', eventKey: alertKey })
+  const alerted = await alertDeepCrmOwners(deps.prisma, notice, {
+    kind: 'deep_crm_tools_changed', eventKey: alertKey,
+  }, deps.notificationRecipientDeps)
   return { alertKey, alerted }
 }
 
@@ -169,6 +177,8 @@ export const announceDeepCrmNeedsReauthorization = async (
 ): Promise<{ alertKey: string; alerted: number }> => {
   await publishDeepCrmProductUpdated(deps.realtime, notice)
   const alertKey = deepCrmSyncHealthAlertKey(notice.teamId, notice.healthRevision)
-  const alerted = await alertDeepCrmOwners(deps.prisma, notice, { kind: 'deep_crm_sync_health', eventKey: alertKey })
+  const alerted = await alertDeepCrmOwners(deps.prisma, notice, {
+    kind: 'deep_crm_sync_health', eventKey: alertKey,
+  }, deps.notificationRecipientDeps)
   return { alertKey, alerted }
 }

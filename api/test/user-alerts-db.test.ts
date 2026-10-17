@@ -15,6 +15,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {
   organizationId: string
+  teamId: string
   channelId: string
   threadId: string
   authorId: string
@@ -39,6 +40,12 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
       { organizationId: org.id, userId: mentioned.id },
     ],
   })
+  await prisma.teamMember.createMany({
+    data: [
+      { teamId: team.id, userId: author.id },
+      { teamId: team.id, userId: mentioned.id },
+    ],
+  })
   const channel = await prisma.channel.create({
     data: {
       label: 'alerts-channel',
@@ -52,6 +59,7 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   return {
     organizationId: org.id,
+    teamId: team.id,
     channelId: channel.id,
     threadId: thread.id,
     authorId: author.id,
@@ -98,13 +106,16 @@ runDatabaseTest('mention alerts persist in the message-create transaction and dr
   // The list hydrates channel + actor display names for bell/dropdown rendering.
   const list = await listUserAlerts(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.mentionedId,
+    uoaConfigured: false,
   })
   assert.equal(list.data.length, 1)
   // The unread count is the attention summary's fact, not a field inside the
   // page — the list route answers the shared paged-list contract.
   const summary = await getAttentionSummary(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.mentionedId,
   })
   assert.equal(summary.unreadCount, 1)
@@ -114,11 +125,14 @@ runDatabaseTest('mention alerts persist in the message-create transaction and dr
   // The author sees no alert for their own message.
   const authorList = await listUserAlerts(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.authorId,
+    uoaConfigured: false,
   })
   assert.equal(authorList.data.length, 0)
   const authorSummary = await getAttentionSummary(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.authorId,
   })
   assert.equal(authorSummary.unreadCount, 0)
@@ -126,6 +140,7 @@ runDatabaseTest('mention alerts persist in the message-create transaction and dr
   // Marking read persists readAt and zeroes the unread count.
   const marked = await markUserAlertsRead(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.mentionedId,
     all: true,
   })
@@ -189,7 +204,9 @@ runDatabaseTest('automatic-membership health alerts retain their rule doorway un
 
   const beforeRepair = await listUserAlerts(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.mentionedId,
+    uoaConfigured: false,
   })
   assert.equal(beforeRepair.data.length, 1)
   assert.equal(beforeRepair.data[0]?.automaticMembershipRuleId, rule.id)
@@ -203,7 +220,9 @@ runDatabaseTest('automatic-membership health alerts retain their rule doorway un
   })
   assert.equal((await listUserAlerts(prisma, {
     organizationId: seed.organizationId,
+    teamId: seed.teamId,
     userId: seed.mentionedId,
+    uoaConfigured: false,
   })).data.length, 0)
 
   // A rule can fail again, but a recipient who loses the repair role no longer

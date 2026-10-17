@@ -96,10 +96,14 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
       pendingInvites: undefined,
     })
     const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
+    let rosterRequestCount = 0
     const rosterDeps: UoaRosterDeps = {
-      fetchImpl: async () => Response.json({ data: [{ subject: suffix, status: 'ACTIVE',
-        orgRole: 'member', teamRole: 'member', identity: { displayName: 'Current member' } }],
-      meta: { hasMore: false } }),
+      fetchImpl: async () => {
+        rosterRequestCount += 1
+        return Response.json({ data: [{ subject: suffix, status: 'ACTIVE',
+          orgRole: 'member', teamRole: 'member', identity: { displayName: 'Current member' } }],
+        meta: { hasMore: false } })
+      },
       resolveHost: async () => ['8.8.8.8'],
       uoaConfigured: true,
     }
@@ -115,7 +119,9 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
     ))
     const response = await app.inject({ method: 'POST', url: '/api/auth/refresh' })
     assert.equal(response.statusCode,
-      outcome === 'allowed' ? 200 : outcome === 'unavailable' ? 503 : 401, response.body)
+      outcome === 'allowed' ? 200 : outcome === 'unavailable' ? 503 : 401,
+      `${response.body}; injected live-roster requests=${rosterRequestCount}`)
+    assert.ok(rosterRequestCount > 0, 'refresh resolves the exact live team roster before issuing Me')
     const remembered = await prisma.authSession.findUniqueOrThrow({ where: { id: sid } })
     assert.equal(remembered.organizationWideTeamId, null, 'only the refused B selection is forgotten')
     const live = await prisma.refreshToken.findUniqueOrThrow({

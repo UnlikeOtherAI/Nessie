@@ -254,7 +254,7 @@ export const registerResearchRunCancelRoute = (
     if (!body) return reply
 
     return helpers.refusing(reply, async () => {
-      const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+      const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext, deps.uoaEntitlementDeps)
       const run = await readDeepWaterBriefRun(prisma, {
         organizationId: viewer.organizationId,
         runId: params.data.runId,

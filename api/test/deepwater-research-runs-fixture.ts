@@ -1,9 +1,15 @@
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { deepWaterBriefTools } from '@nessie/mcp-manage'
-import { applyDeepWaterScopeResult, readDeepWaterBriefRun, settleDeepWaterPersonAction } from '@nessie/runtime'
+import {
+  applyDeepWaterScopeResult,
+  readDeepWaterBriefRun,
+  settleDeepWaterPersonAction,
+  type PinnedFetch,
+  type UoaDelegatedIdentitySettings,
+} from '@nessie/runtime'
 import { LedgerScopeResultSchema, deepWaterBriefActionJobKey, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
@@ -46,6 +52,27 @@ export type BriefApiFixture = {
 }
 
 export const RUNS = '/api/integrations/products/deep-water/research-runs'
+
+const uoaKey = generateKeyPairSync('rsa', { modulusLength: 2048 })
+const uoaSettings: UoaDelegatedIdentitySettings = {
+  authBaseUrl: 'https://uoa.example.test',
+  clientSecret: 'deepwater-fixture-secret',
+  configUrl: 'https://nessie.example.test/config',
+  kid: 'deepwater-fixture',
+  privateKeyPem: uoaKey.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+  sourceDomain: 'nessie.example.test',
+}
+
+const uoaEntitlementDepsFor = (externalOrgId: string, externalTeamId: string) => ({
+  settings: uoaSettings,
+  resolveHost: async () => ['93.184.216.34'],
+  fetchImpl: (async () => new Response(JSON.stringify({ org: {
+    org_id: externalOrgId,
+    org_role: 'member',
+    teams: [externalTeamId],
+    team_roles: { [externalTeamId]: 'member' },
+  } }), { status: 200 })) as PinnedFetch,
+})
 
 const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promise<void> }> => {
   const prisma = new PrismaClient()
@@ -112,6 +139,18 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     teamId: externalTeamId,
     tokenVersion: 3,
   }
+  await Promise.all(Object.values(users).map((user) => prisma.productAccountLink.create({
+    data: {
+      organizationId: organization.id,
+      userId: user.id,
+      productSlug: 'nessie',
+      uoaSub: `uoa|${user.id}`,
+      uoaTokenVersion: 3,
+      activeOrgId: externalOrgId,
+      activeTeamId: externalTeamId,
+      status: 'linked',
+    },
+  })))
   await prisma.productAccountLink.create({
     data: {
       organizationId: organization.id,
@@ -151,6 +190,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
     requireUserActor: () => true,
     loadPersonalAssistantState: async () => null,
     ledgerIdentity: { requestHeaders: async () => ({}) },
+    uoaEntitlementDeps: uoaEntitlementDepsFor(externalOrgId, externalTeamId),
   } as unknown as RouteDeps)
   await app.ready()
 
@@ -266,7 +306,38 @@ export const signInOwner = async (fixture: BriefApiFixture): Promise<BriefApiFix
       uoaSub: identity.subject, uoaTokenVersion: 5, status: 'linked',
     },
   })
+  await fixture.prisma.productAccountLink.update({
+    where: {
+      organizationId_userId_productSlug: {
+        organizationId: fixture.ids.organization,
+        userId: fixture.ids.owner,
+        productSlug: 'nessie',
+      },
+    },
+    data: { uoaTokenVersion: 5 },
+  })
   fixture.signIn('owner', identity)
   fixture.actAs('owner')
   return identity
+}
+
+/** A second valid UOA team and its named product project, bound from creation. */
+export const createOtherBoundTeam = async (fixture: BriefApiFixture, label: string) => {
+  const externalTeamId = `uoa-team-${randomUUID()}`
+  const anchor = await fixture.prisma.project.create({
+    data: { name: null, organizationId: fixture.ids.organization },
+  })
+  const team = await fixture.prisma.team.create({
+    data: {
+      name: null,
+      projectId: anchor.id,
+      externalOrgId: fixture.identity.organizationId,
+      externalTeamId,
+    },
+  })
+  await fixture.prisma.project.update({ where: { id: anchor.id }, data: { teamId: team.id } })
+  const project = await fixture.prisma.project.create({
+    data: { name: label, organizationId: fixture.ids.organization, teamId: team.id },
+  })
+  return { teamId: team.id, projectId: project.id, externalTeamId }
 }
