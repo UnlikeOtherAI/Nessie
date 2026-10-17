@@ -231,6 +231,12 @@ export const startOneOnOneHarness = async () => {
   const { loadCrashCheckpoint } = await import('../../src/run/execute/crash-checkpoint.js')
   const { RunDrainedError } = await import('../../src/run/loop-resume.js')
   const prisma = pipeline.prisma
+  let closePromise: Promise<void> | null = null
+  const close = (): Promise<void> => closePromise ??= (async () => {
+    await pipeline.stop()
+    await new Promise<void>((resolve) => proxy.server.close(() => resolve()))
+    await mock.close()
+  })()
 
   const message = (room: OneOnOneRoom, input: { content: string; rootMessageId?: string; userId: string }) =>
     prisma.message.create({
@@ -268,7 +274,11 @@ export const startOneOnOneHarness = async () => {
     },
 
     /** A fresh room for one test, removed with it: one person by default, then whoever else is in it. */
-    seedRoom: (t: Cleanable, memberCount = 1) => seedRoom(prisma, t, memberCount),
+    seedRoom: async (t: Cleanable, memberCount = 1) => {
+      // Register process cleanup before the first fixture write can fail.
+      t.after(close)
+      return seedRoom(prisma, t, memberCount)
+    },
 
     /**
      * A person's message and the run the orchestrator claims for it, answered
@@ -372,11 +382,7 @@ export const startOneOnOneHarness = async () => {
       await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(job.payload))
     },
 
-    close: async () => {
-      await pipeline.stop()
-      await new Promise<void>((resolve) => proxy.server.close(() => resolve()))
-      await mock.close()
-    },
+    close,
   }
 }
 
