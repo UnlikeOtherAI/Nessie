@@ -34,7 +34,10 @@ export type CommsMailboxReplyInput = {
   author: CommsReplyAuthor
   authorize: () => Promise<boolean>
   /** Server-only human Send or exact Share-answer proof, repeated under final transport locks. */
-  authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
+  authorizeDraftSend?: ((tx?: Prisma.TransactionClient) => Promise<boolean>) & {
+    consume(tx: Prisma.TransactionClient): Promise<boolean>
+    recheck(tx: Prisma.TransactionClient): Promise<boolean>
+  }
   files?: readonly CommsReplyFile[]
 }
 

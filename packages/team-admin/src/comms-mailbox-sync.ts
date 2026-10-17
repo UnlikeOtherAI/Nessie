@@ -52,9 +52,11 @@ type MailDeps = {
   readThread?: typeof readConnectedMailConversation
   onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival,
     authority?: 'allowed' | 'denied' | 'unavailable' | null) => Promise<void>
-  /** Prepare immediately after provider reads, then consume under the endpoint lock. */
+  /** Prepare after provider reads; consume at transaction entry and recheck under the endpoint lock. */
   prepareEligibleInbound?: () => Promise<
-    (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable' | null>
+    | { consume(tx: Prisma.TransactionClient): Promise<'allowed' | 'denied' | 'unavailable' | null>
+        recheck(tx: Prisma.TransactionClient): Promise<'allowed' | 'denied' | 'unavailable' | null> }
+    | null
   >
   authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
   /**
@@ -192,6 +194,9 @@ export const syncCommsMailboxEndpoint = async (
         ? await deps.prepareEligibleInbound?.() : undefined
       let heardIdentity: { id: string; created: boolean; relabelled: boolean } | null = null
       importedMessages += await prisma.$transaction(async (tx) => {
+        // Consume short-lived UOA receipts before any endpoint lock can wait.
+        const consumedEligibleInboundAuthority = mayContainEligibleInbound
+          ? await consumeEligibleInboundAuthority?.consume(tx) : undefined
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
         await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${endpoint.id}::uuid FOR UPDATE`
         const claimCurrent = await tx.commsEndpoint.findFirst({
@@ -212,7 +217,7 @@ export const syncCommsMailboxEndpoint = async (
         })
         if (!current) throw new CommsMailboxReadAuthorizationError()
         const eligibleInboundAuthority = mayContainEligibleInbound
-          ? await consumeEligibleInboundAuthority?.(tx) : undefined
+          ? (await consumeEligibleInboundAuthority?.recheck(tx) ?? consumedEligibleInboundAuthority) : undefined
         let stream = await tx.commsStream.findUnique({
           where: { endpointId_externalStreamId: {
             endpointId: endpoint.id, externalStreamId: remote.id,

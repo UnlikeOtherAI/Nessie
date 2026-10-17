@@ -145,6 +145,42 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
   })
 }
 
+databaseTest('bound customer answer consumes UOA receipts before waiting on the endpoint lock', async () => {
+  await withRosterSettings(() => withQuestion(async f => {
+    const { cardId } = await f.ask()
+    let releaseLock!: () => void
+    let acquiredLock!: () => void
+    const release = new Promise<void>(resolve => { releaseLock = resolve })
+    const acquired = new Promise<void>(resolve => { acquiredLock = resolve })
+    const holder = f.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.endpointId}))`
+      acquiredLock()
+      await release
+    }, { timeout: 10_000 })
+    await acquired
+
+    const sharing = f.share(cardId)
+    let blocked = false
+    for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
+      const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_locks
+          WHERE locktype = 'advisory' AND granted = false
+            AND classid = 0 AND objid = hashtext(${f.endpointId})::oid AND objsubid = 1
+        ) AS waiting`
+      blocked = rows[0]?.waiting === true
+      if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    assert.equal(blocked, true, 'the request reached the held endpoint lock')
+    await new Promise(resolve => setTimeout(resolve, 1_250))
+    releaseLock()
+    await holder
+    assert.equal((await sharing).statusCode, 200,
+      'a receipt consumed before lock acquisition remains usable for the same transaction recheck')
+  }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
+    resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
+})
+
 databaseTest('bound email wake pauses after responder revocation while monitor authority remains live', async () => {
   await withRosterSettings(() => withQuestion(async f => {
     const { cardId } = await f.ask()

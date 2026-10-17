@@ -2,7 +2,8 @@ import { PreparedUoaReadExpired, QueueRetryAfterError, UoaEntitlementAuthorizati
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
-import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import { findAgentChannelRole, prepareCommsQuestionReplyAuthority,
+  type PreparedCommsQuestionReplyAuthority } from '@nessie/team-admin'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -41,7 +42,7 @@ export type ClientsKickoffFacts = {
   questionAnswerAuthorized?: boolean
 }
 
-export type PreparedClientsQuestionAnswerAuthority = (tx: Prisma.TransactionClient) => Promise<boolean>
+export type PreparedClientsQuestionAnswerAuthority = PreparedCommsQuestionReplyAuthority
 
 const prepareQuestionAnswerAuthority = async (
   prisma: PrismaClient,
@@ -114,7 +115,8 @@ export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string =>
 export const loadClientsKickoffFacts = async (
   client: PrismaClient | Prisma.TransactionClient,
   input: { conversationId: string; agentId: string; questionAnswerMessageId?: string
-    preparedQuestionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null },
+    preparedQuestionAnswerAuthority?: PreparedClientsQuestionAnswerAuthority | null
+    questionAnswerAuthorized?: boolean },
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
     where: { id: input.conversationId },
@@ -131,10 +133,14 @@ export const loadClientsKickoffFacts = async (
   let questionAnswerAuthorized = false
   if (input.questionAnswerMessageId) {
     try {
-      const authority = input.preparedQuestionAnswerAuthority !== undefined
-        ? input.preparedQuestionAnswerAuthority
-        : await prepareClientsQuestionAnswerAuthority(client as PrismaClient, input.questionAnswerMessageId)
-      questionAnswerAuthorized = authority !== null && await authority(client as Prisma.TransactionClient)
+      if (input.questionAnswerAuthorized !== undefined) {
+        questionAnswerAuthorized = input.questionAnswerAuthorized
+      } else {
+        const authority = input.preparedQuestionAnswerAuthority !== undefined
+          ? input.preparedQuestionAnswerAuthority
+          : await prepareClientsQuestionAnswerAuthority(client as PrismaClient, input.questionAnswerMessageId)
+        questionAnswerAuthorized = authority !== null && await authority.authorize(client as Prisma.TransactionClient)
+      }
     } catch (error) {
       if (error instanceof PreparedUoaReadExpired
         || (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')

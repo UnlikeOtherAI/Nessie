@@ -33,11 +33,13 @@ export const recoverClientsQuestionAnswer = async (
       r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 } }, authorityDeps)
   if (!authority) return null
   return prisma.$transaction(async tx => {
+    // Consume prepared external receipts before any conversation/question lock can wait.
+    const prepared = await authority.consume(tx)
+    if (!prepared) return null
     await lockCommsConversation(tx, question.conversationId)
     await tx.$queryRaw`SELECT id FROM comms_questions WHERE id = ${question.id}::uuid FOR UPDATE`
-    // Consume fresh authority at the start of the locked section; the checks
-    // below may perform several database reads before any recovery write.
-    const authorized = await authority(tx)
+    // Recheck current local role, question, responder and binding rows under the locks.
+    const authorized = await authority.recheck(tx)
     const [current, original] = await Promise.all([
       tx.commsQuestion.findFirst({ where: { id: question.id, answerRecoveryRunId: recoveryId,
         answerKickoffMessageId: kickoff, answerNoteId: question.answerNoteId } }),

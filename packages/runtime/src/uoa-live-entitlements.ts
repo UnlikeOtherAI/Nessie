@@ -12,7 +12,7 @@ import {
   type UoaOrgRequestDeps,
 } from './uoa-org-request.js'
 
-const NESSIE_PRODUCT_SLUG = 'nessie'
+export const NESSIE_PRODUCT_SLUG = 'nessie'
 
 export type UoaLiveEntitlementsPrisma = Pick<PrismaClient,
   'organization' | 'organizationMember' | 'productAccountLink' | 'team'>
