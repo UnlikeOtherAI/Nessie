@@ -95,7 +95,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   await successClient.query(`
     INSERT INTO teams
       (id, name, project_id, external_org_id, external_team_id, system_managed, created_at, updated_at)
-    VALUES ($1, 'Local Team Name', $2, NULL, NULL, now(), now())`,
+    VALUES ($1, 'Local Team Name', $2, NULL, NULL, FALSE, now(), now())`,
   [localTeamId, localProjectId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [productProjectId, boundTeamId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [localProjectId, localTeamId])
