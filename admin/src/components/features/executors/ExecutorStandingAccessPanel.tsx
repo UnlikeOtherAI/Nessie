@@ -151,6 +151,7 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
                 <p className="py-6 text-center text-sm text-[color:var(--tx3)]">{t('standing.empty')}</p>
               }
               expandable={false}
+              layout="fixed"
               label={t('standing.title')}
               rowKey={(row) => row.id}
               rows={policies}
