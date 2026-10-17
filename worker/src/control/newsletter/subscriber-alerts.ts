@@ -378,7 +378,8 @@ export const dispatchSubscriberAlerts = async (
             message: { content: subscriberMessage(delivery, source, team?.name ?? 'Your team'),
               basis: [{ scopeType: 'user', scopeId: preference.userId }], privateSources: [] },
             metadata: { newsletterSubscriber: { teamId: preference.teamId, count: delivery.count,
-              cadence: delivery.cadence, deliveryId: delivery.id } },
+              cadence: delivery.cadence, deliveryId: delivery.id,
+              formId: source.formId, contactFormId: source.contactFormId } },
             push: mode === 'silent' ? 'none' : 'normal',
           })
           await tx.newsletterSubscriberAlertDelivery.update({ where: { id: delivery.id },
