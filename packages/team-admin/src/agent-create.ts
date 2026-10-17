@@ -1,4 +1,5 @@
 import type { AgentContextStrategy } from '@nessie/schemas'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 
 import { randomUUID } from 'node:crypto'
 import { randomInt } from 'node:crypto'
@@ -18,6 +19,15 @@ import { importPortableAgentSkillPolicy, type PortableAgentSkillPolicy } from '@
 
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
 import { mapAgentRecord } from './agent-record.js'
+import {
+  AgentOwnerNotActiveMemberError,
+  assertAgentOwnerOnCurrentTeam,
+  prepareAgentOwnerMutationRead,
+  resolveAgentOwnerProfiles,
+  withAgentOwnerProjection,
+  type AgentOwnerActor,
+} from './agent-owner-read.js'
+import type { PreparedLiveTeamPeopleRead } from './prepared-live-team-people.js'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
 
 // `Agent.runLimits` write value. `undefined` leaves the stored limits alone
@@ -140,6 +150,10 @@ export type CreateAgentRecordInput = {
    * bootstraps), which leaves the agent unowned rather than mis-attributed.
    */
   ownerUserId?: string
+  /** Current person whose authority assigns ownerUserId; bound reads require its UOA identity. */
+  ownerActor?: AgentOwnerActor
+  /** One-use exact-team roster prepared by a caller that owns the surrounding transaction. */
+  preparedOwnerRoster?: PreparedLiveTeamPeopleRead | null
   parentAgentId?: string
   projectId?: string
   provider?: string
@@ -161,26 +175,25 @@ export type CreateAgentRecordInput = {
   visibility?: AgentVisibility
 }
 
-/**
- * The owner must be an active member of the agent's organization. The composite
- * foreign key already makes a cross-tenant owner impossible, and the retained
- * deactivated row would satisfy it — so this check exists to refuse in words,
- * and to catch deactivation, rather than to be the only line of defence.
- */
+/** The owner must belong to the agent's exact current team or genuine local org. */
 export const assertAgentOwnerIsActiveMember = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
   ownerUserId: string | undefined,
+  teamId: string,
+  actor: AgentOwnerActor | undefined,
+  preparedRoster?: PreparedLiveTeamPeopleRead | null,
 ): Promise<void> => {
   if (!ownerUserId) return
-  const membership = await prisma.organizationMember.findFirst({
-    where: { deactivatedAt: null, organizationId, userId: ownerUserId },
-    select: { id: true },
-  })
-  if (!membership) {
+  try {
+    await assertAgentOwnerOnCurrentTeam(prisma, {
+      organizationId, teamId, ownerUserId, actor, preparedRoster,
+    })
+  } catch (error) {
+    if (!(error instanceof AgentOwnerNotActiveMemberError)) throw error
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
-      'An agent can only be owned by an active member of its organization.',
+      'An agent can only be owned by an active member of its team.',
     )
   }
 }
@@ -192,6 +205,7 @@ export const validateAgentCreateInput = async (
     CreateAgentRecordInput,
     'organizationId' | 'ownerUserId' | 'parentAgentId' | 'toolPolicy' | 'visibility'
   >,
+  authority: { teamId: string; actor?: AgentOwnerActor; preparedRoster?: PreparedLiveTeamPeopleRead | null },
 ): Promise<void> => {
   if (!input.organizationId) {
     throw new AgentManagementError(
@@ -207,7 +221,25 @@ export const validateAgentCreateInput = async (
     )
   }
 
-  await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId)
+  if (input.ownerUserId && '$transaction' in prisma && !authority.preparedRoster) {
+    const profiles = await resolveAgentOwnerProfiles(prisma, {
+      organizationId: input.organizationId,
+      ownerUserIds: [input.ownerUserId],
+      teamId: authority.teamId,
+      ...(authority.actor?.userId ? { userId: authority.actor.userId } : {}),
+      ...(authority.actor?.uoaIdentity ? { uoaIdentity: authority.actor.uoaIdentity } : {}),
+      ...(authority.actor?.authorizationMode === 'stored-background' ? { allowStoredIdentity: true } : {}),
+    })
+    if (profiles.get(input.ownerUserId)?.ownerState !== 'active') {
+      throw new AgentManagementError(
+        AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
+        'An agent can only be owned by an active member of its team.',
+      )
+    }
+  } else {
+    await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId,
+      authority.teamId, authority.actor, authority.preparedRoster)
+  }
 
   if (input.parentAgentId) {
     const parent = await prisma.agent.findFirst({
@@ -232,10 +264,8 @@ export const validateAgentCreateInput = async (
 export const createAgentRecord = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: CreateAgentRecordInput,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): Promise<AgentRecord> => {
-  if (input.skillPolicy && '$transaction' in prisma) {
-    return prisma.$transaction(tx => createAgentRecord(tx, input))
-  }
   if (
     input.agentKind === PERSONAL_ASSISTANT_AGENT_KIND
     || input.systemManaged === true
@@ -254,6 +284,33 @@ export const createAgentRecord = async (
   const teamId = input.teamId
     ?? (input.organizationId ? await resolveOrganizationHomeTeamId(prisma, input.organizationId) : null)
     ?? undefined
+  if (!teamId) {
+    throw new AgentManagementError(
+      AGENT_MANAGEMENT_ERROR_CODES.ORGANIZATION_REQUIRED,
+      'Shared agents require a team.',
+    )
+  }
+
+  // A full Prisma client prepares the current exact-team roster and response
+  // projection before opening the write transaction. Transaction-owned callers
+  // must pass the opaque one-use receipt they prepared outside their transaction.
+  if ('$transaction' in prisma && (input.ownerUserId || input.skillPolicy)) {
+    const actor = input.ownerActor
+    const ownerRead = await prepareAgentOwnerMutationRead(prisma, {
+      organizationId: input.organizationId,
+      teamId,
+      ...(actor ? { actor } : {}),
+      ownerUserIds: input.ownerUserId ? [input.ownerUserId] : [],
+      ...(input.ownerUserId ? { authorizeOwnerUserId: input.ownerUserId } : {}),
+    }, ownerRosterDeps)
+    const record = await prisma.$transaction((tx) => createAgentRecord(tx, {
+      ...input,
+      teamId,
+      ...(actor ? { ownerActor: actor } : {}),
+      preparedOwnerRoster: ownerRead.preparedRoster,
+    }, ownerRosterDeps)).catch(rejectAgentNameConflict)
+    return withAgentOwnerProjection(record, input.ownerUserId, ownerRead.ownerProfiles)
+  }
 
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
     modelFundingVersion,
@@ -298,7 +355,11 @@ export const createAgentRecord = async (
   // needs the encompassing transaction because its home is part of the agent's
   // creation invariant, not a follow-up repair.
   if (visibility === 'team') {
-    await validateAgentCreateInput(prisma, input)
+    await validateAgentCreateInput(prisma, input, {
+      teamId,
+      ...(input.ownerActor ? { actor: input.ownerActor } : {}),
+      preparedRoster: input.preparedOwnerRoster,
+    })
     const agent = await prisma.agent.create({
       data: createData(),
       include: agentRecordInclude,
@@ -309,7 +370,11 @@ export const createAgentRecord = async (
   }
 
   const createPrivate = async (tx: Prisma.TransactionClient) => {
-    await validateAgentCreateInput(tx, input)
+    await validateAgentCreateInput(tx, input, {
+      teamId,
+      ...(input.ownerActor ? { actor: input.ownerActor } : {}),
+      preparedRoster: input.preparedOwnerRoster,
+    })
     const ownerUserId = input.ownerUserId
     if (!ownerUserId) {
       throw new AgentManagementError(

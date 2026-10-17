@@ -2,17 +2,22 @@ import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 
 import type { AgentRecord } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import {
   isChannelBindableAgent,
   mapAgentRecord,
 } from './agent-record.js'
+import { resolveAgentOwnerProfiles } from './agent-owner-read.js'
 import { endStandingPoliciesForAgentUnboundInTransaction } from './standing-policy-fences.js'
 
 type AgentChannelBindingInput = {
   agentId: string
+  authorizationMode?: 'request' | 'stored-background'
   channelId: string
   organizationId: string
   userId?: string
+  uoaIdentity?: UoaSessionIdentity
 }
 
 export const AGENT_BINDING_ERROR_CODES = {
@@ -32,6 +37,7 @@ export class AgentBindingError extends Error {
 export const bindAgentToChannel = async (
   prisma: PrismaClient,
   input: AgentChannelBindingInput,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): Promise<AgentRecord | null> => {
   const [agent, channel] = await Promise.all([
     prisma.agent.findFirst({
@@ -127,6 +133,17 @@ export const bindAgentToChannel = async (
   // refused here. See `isChannelBindableAgent`.
   if (!isChannelBindableAgent(agent)) return null
 
+  const ownerProfiles = agent.ownerUserId && agent.teamId
+    ? await resolveAgentOwnerProfiles(prisma, {
+      organizationId: input.organizationId,
+      ownerUserIds: [agent.ownerUserId],
+      teamId: agent.teamId,
+      ...(input.userId ? { userId: input.userId } : {}),
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+      ...(input.authorizationMode === 'stored-background' ? { allowStoredIdentity: true } : {}),
+    }, ownerRosterDeps)
+    : new Map()
+
   await prisma.agentBinding.createMany({
     data: [{
       agentId: input.agentId,
@@ -170,7 +187,13 @@ export const bindAgentToChannel = async (
     },
   })
 
-  return boundAgent ? mapAgentRecord(boundAgent) : null
+  if (!boundAgent) return null
+  const record = mapAgentRecord(boundAgent)
+  return {
+    ...record,
+    owner: record.ownerUserId ? ownerProfiles.get(record.ownerUserId)
+      ?? { userId: record.ownerUserId, ownerState: 'unknown' } : null,
+  }
 }
 
 /**

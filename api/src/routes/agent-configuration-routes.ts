@@ -6,13 +6,14 @@ import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { hydrateAgentOwnerForActor, updateAgentRecord } from '../services/agents.js'
+import { updateAgentRecord } from '../services/agents.js'
 import {
   assertAgentFieldAuthority,
   assertAgentModelSelection,
   ledgerAgentModelCatalogRequestHeaders,
 } from '@nessie/team-admin'
 import {
+  sendAgentOwnerAuthorityError,
   sendAgentEditAuthorityError,
   sendAgentManagementError,
   sendAgentModelCatalogError,
@@ -92,6 +93,7 @@ export const registerAgentConfigurationRoutes = (
         },
       )
     } catch (error) {
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
       if (sendAgentEditAuthorityError(reply, error)) return reply
       throw error
     }
@@ -214,6 +216,7 @@ export const registerAgentConfigurationRoutes = (
         deps.config,
       )
     } catch (error) {
+      if (sendAgentOwnerAuthorityError(reply, error)) return reply
       if (sendAgentEditAuthorityError(reply, error)) return reply
       if (sendProtectedPolicyError(reply, error)) return reply
       if (sendAgentManagementError(reply, error)) return reply
@@ -248,12 +251,12 @@ export const registerAgentConfigurationRoutes = (
       )
     }
 
-    return createApiResponse(AgentRecordSchema.parse(await hydrateAgentOwnerForActor(prisma, {
+    return createApiResponse(AgentRecordSchema.parse({
       ...agent,
       ...(canonicalCore ? {
         speakingStyle: canonicalCore.speakingStyle || null,
         systemPrompt: canonicalCore.systemPrompt,
       } : {}),
-    }, actorContext)))
+    }))
   })
 }
