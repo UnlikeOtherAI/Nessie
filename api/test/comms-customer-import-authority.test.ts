@@ -13,7 +13,7 @@ dbTest('bound import authority keeps no identity projections and ignores ambient
   assert.notEqual(f.team.id, f.team.externalTeamId)
   assert.equal(f.org.name, null)
   assert.equal(f.team.name, null)
-  assert.equal(await f.prisma.orgMember.count({ where: { organizationId: f.org.id } }), 0)
+  assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.org.id } }), 0)
   assert.equal(await f.prisma.teamMember.count({ where: { teamId: { in: [f.team.id, f.standing.otherTeam.id] } } }), 0)
   const user = await f.prisma.user.findUniqueOrThrow({ where: { id: f.person.id } })
   assert.deepEqual([user.email, user.displayName, user.avatarUrl], [null, null, null])
