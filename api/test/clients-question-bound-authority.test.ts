@@ -69,7 +69,9 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
           return new Response(JSON.stringify({ org: { org_id: externalOrgId, org_role: 'owner', teams } }))
         }) as never }
       if (failure === 'issuer_revoked') await f.prisma.productAccountLink.update({ where: {
-        organizationId_userId_productSlug: { organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie' },
+        organizationId_userId_productSlug: {
+          organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie',
+        },
       }, data: { status: 'revoked' } })
       const prepare = () => prepareCommsQuestionReplyAuthority(f.prisma, { organizationId: f.organizationId,
         agentId: f.agentId, runId: run.id, purpose: CLIENTS_REPLY_PURPOSE, conversationId: f.conversation.id,
@@ -85,7 +87,9 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
         assert.ok(authority)
         const preparedReads = reads
         if (failure === 'epoch_changed') await f.prisma.productAccountLink.update({ where: {
-          organizationId_userId_productSlug: { organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie' },
+          organizationId_userId_productSlug: {
+            organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie',
+          },
         }, data: { uoaTokenVersion: 5 } })
         locked = true
         assert.equal(await authority(f.prisma), failure === 'none')
@@ -107,7 +111,7 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
   })
 }
 
-databaseTest('bound email wake pauses after responder authority is revoked while monitor authority remains live', async () => {
+databaseTest('bound email wake pauses after responder revocation while monitor authority remains live', async () => {
   await withQuestion(async f => {
     const { cardId } = await f.ask()
     assert.equal((await f.share(cardId)).statusCode, 200)
@@ -122,7 +126,11 @@ databaseTest('bound email wake pauses after responder authority is revoked while
       endpointId: f.endpointId, userId: f.staff.id,
     } } })
 
-    const result = await wakeClientsConversation(f.prisma, { conversationId: f.conversation.id }, fixtureEntitlementDeps)
+    const result = await wakeClientsConversation(
+      f.prisma,
+      { conversationId: f.conversation.id },
+      fixtureEntitlementDeps,
+    )
     assert.deepEqual(result, { kind: 'skipped', reason: 'authority_lost' })
     const paused = await f.prisma.commsConversation.findUniqueOrThrow({ where: { id: f.conversation.id },
       select: { automationPausedReason: true } })

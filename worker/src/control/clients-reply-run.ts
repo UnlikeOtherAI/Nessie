@@ -64,7 +64,9 @@ export type ClientsReplyRunOutcome =
   | { kind: 'skipped'; reason: ClientsReplySkipReason }
 
 const HOUR_MS = 60 * 60 * 1000
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email',
+}
 
 const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })
 
@@ -335,7 +337,9 @@ export const wakeClientsConversation = async (
     })
     const currentEmail = currentEndpoint?.provider === 'email'
     const currentResponder = currentEmail ? await findChannelResponder(tx, locked.endpointId) : null
-    if (currentEmail && currentResponder && (!email || endpointId !== locked.endpointId || !preparedAuthority)) {
+    if (currentEmail && currentResponder && (!email || endpointId !== locked.endpointId || !preparedAuthority
+      || !responder || currentResponder.agentId !== responder.agentId
+      || currentResponder.grantorUserId !== responder.grantorUserId)) {
       throw new QueueRetryAfterError('Clients reply authority needs a fresh preparation', 1_000)
     }
     const [conversation, owed] = await Promise.all([
@@ -352,11 +356,7 @@ export const wakeClientsConversation = async (
       }),
     ])
     if (!owed?.streamId) return null
-    const authority = currentResponder && responder
-      && endpointId === locked.endpointId
-      && currentResponder.agentId === responder.agentId
-      && currentResponder.grantorUserId === responder.grantorUserId
-      && preparedAuthority
+    const authority = currentResponder && responder && preparedAuthority
       ? preparedAuthority.authorize
       : async () => 'denied' as const
     return queueClientsReplyRun(tx, {
