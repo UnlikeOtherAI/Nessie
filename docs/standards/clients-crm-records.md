@@ -16,6 +16,9 @@ Addresses and numbers are assigned individually to a CRM person or business;
 business-only assignment is supported before a person's name is known. CRM
 Affiliations express employment or other person-business roles, separately
 from channel assignment. See [identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
+For a DeepCRM team without a newer profile mapping, the link picker uses that
+team's configured customer object as its person target. A target without a
+mapping does not leave the search waiting indefinitely.
 The navigation registry composes the Clients route family from
 `admin/src/navigation/clients-surfaces.ts`, including each record's Back target.
 
