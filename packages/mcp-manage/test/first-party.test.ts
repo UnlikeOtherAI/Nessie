@@ -280,6 +280,7 @@ const installPrisma = (entry: Record<string, unknown>) => {
       findMany: async () => [],
     },
     organizationMember: { findUnique: async () => ({ id: 'member-1', role: 'member', deactivatedAt: null }) },
+    organizationPrincipal: { findUnique: async () => ({ id: 'principal-1' }) },
     mcpServerInstance: {
       create: async (args: { data: Record<string, unknown> }) => { created.push(args.data); return { id: 'new', ...args.data } },
     },

@@ -171,6 +171,12 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     organizationMember: {
       findUnique: async () => ({ role: options.role ?? 'member', deactivatedAt: null }),
     },
+    organizationPrincipal: {
+      findUnique: async ({ where }: { where: { organizationId_userId: { userId: string } } }) =>
+        where.organizationId_userId.userId === (options.actorId ?? MEMBER)
+          ? { id: 'principal-1' }
+          : null,
+    },
     teamMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
