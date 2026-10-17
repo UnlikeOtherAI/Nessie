@@ -80,6 +80,7 @@ export type FakeState = {
     project?: { channelRoot: boolean }
     systemChannelType?: string | null
     type?: 'dm' | 'standard'
+    visibility?: 'public' | 'private'
   } | null
   message?: FakeMessage | null
   announcementDeliveries?: { recipientUserId: string | null; recipientUoaSub: string | null }[]
