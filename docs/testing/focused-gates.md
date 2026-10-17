@@ -269,7 +269,9 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 Clients agent conversation reads and replies use `test:clients-tools` through
 Turbo with `DATABASE_URL` exported; it verifies current team-scoped assignee
-labels alongside the conversation access and reply contract.
+labels from the bound live UOA roster and unbound local roster alongside the
+conversation access and reply contract. A bound link revocation omits the
+profile label, while a roster outage fails the read for retry.
 
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 

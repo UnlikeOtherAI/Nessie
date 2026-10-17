@@ -129,6 +129,15 @@ export const withClients = (
           actor: { actorId: agent.id, actorType: 'agent', roles: ['system'] },
           actionContext: {
             requestId: randomUUID(),
+            ...(base.boundUoa ? {
+              effectiveUserId: base.memberId,
+              uoaIdentity: {
+                organizationId: base.boundUoa.externalOrgId,
+                subject: base.boundUoa.memberSubject,
+                teamId: base.boundUoa.externalTeamId,
+                tokenVersion: 4,
+              },
+            } : {}),
             ...(input.wake === false ? {} : { purpose: CLIENTS_REPLY_PURPOSE }),
           },
           tenant: { organizationId: base.organizationId },
@@ -136,7 +145,7 @@ export const withClients = (
         agentId: agent.id,
         agentKind: 'shared',
         atRestEncryptionKeyRing: META_WORKER_ENCRYPTION,
-        channel: { id: randomUUID(), organizationId: base.organizationId },
+        channel: { id: randomUUID(), organizationId: base.organizationId, teamId: base.teamId },
         commsMetaClient: input.client === undefined ? meta.client : input.client,
         consumedSources: createConsumedSourceSink(),
         ledgerIdentity: null,

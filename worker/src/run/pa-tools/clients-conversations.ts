@@ -216,7 +216,7 @@ const authorNames = async (
         ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
       ...(context.actorContext.actor.actorType === 'agent' && readerUserId
         ? { allowStoredIdentity: true } : {}),
-    }).catch((error: unknown) => {
+    }, context.uoaRosterDeps).catch((error: unknown) => {
       // Profile labels are optional; without a current human assertion a bound
       // roster stays unnamed. Transport failures still fail the operation.
       if (error instanceof UoaRosterIdentityError) return []
