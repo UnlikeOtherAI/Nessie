@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { loadConfig } from '@nessie/config'
 import { type InferenceResult, type InvocationRecord } from '@nessie/runtime'
 import {
   parseOrganizationId,
@@ -215,6 +216,7 @@ const deps = (
   fake: FakePrisma,
   wsEvents: PublishedWsEvent[],
 ): ExecutionDependencies => ({
+  modelConfig: loadConfig().model,
   modelClient: {} as ExecutionDependencies['modelClient'],
   prisma: fake.prisma,
   queueProvider: {} as ExecutionDependencies['queueProvider'],
