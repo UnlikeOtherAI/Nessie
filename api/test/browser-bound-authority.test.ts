@@ -4,11 +4,12 @@ import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
-import { prepareUoaEntitlementRead, PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
-import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { BROWSER_OPEN_TOOL_ID, prepareUoaEntitlementRead, PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { privateAgentHomeKey, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { prepareBrowserImportAuthority } from '../src/services/browser-import-authority.js'
-import { mayDriveBrowserSession } from '../src/routes/browser-cloud-access.js'
+import { browserScopeFor, mayDriveBrowserSession } from '../src/routes/browser-cloud-access.js'
+import { loadFreshPrivateImportTarget } from '../src/routes/browser-cookie-imports.js'
 import { registerBrowserCloudControlRoutes } from '../src/routes/browser-cloud-controls.js'
 import { registerBrowserCloudDirectRoutes } from '../src/routes/browser-cloud-direct.js'
 import { registerBrowserCloudViewerRoutes } from '../src/routes/browser-cloud-viewer.js'
@@ -112,6 +113,34 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
       assert.equal((await detail()).json().data.canControl, true)
       assert.equal(await prisma.agentBrowserLogin.count({ where: { agentBrowserId: store.id, userId } }), 1)
       assert.ok(reads > 0)
+    })
+    await t.test('a bound private agent keeps its personal session and real one-person home', async () => {
+      const agent = await prisma.agent.create({ data: { name: 'Private browser', organizationId,
+        ownerUserId: userId, teamId, projectId: project.id, visibility: 'private',
+        toolPolicy: { [BROWSER_OPEN_TOOL_ID]: true } } })
+      const home = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
+        type: 'dm', visibility: 'private',
+        dmKey: privateAgentHomeKey({ agentId: agent.id, organizationId, ownerUserId: userId }),
+        members: { create: { userId } } } })
+      const homeThread = await prisma.thread.create({ data: { channelId: home.id } })
+      await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: home.id } })
+      await prisma.cloudBrowserConnection.create({ data: { organizationId, userId, createdByUserId: userId,
+        scope: 'user', apiKeyRef: `private-browser-${randomUUID()}` } })
+      const input = { organizationId, agentId: agent.id, viewerId: userId, userId, teamId,
+        channelId: home.id, threadId: homeThread.id, uoaIdentity: identity, entitlementDeps }
+      assert.equal((await browserScopeFor(prisma, input))?.principalUserId, userId)
+      assert.equal(await browserScopeFor(prisma, { ...input, teamId: otherTeamId }), null)
+      assert.ok(await loadFreshPrivateImportTarget(prisma, input))
+      assert.equal(await loadFreshPrivateImportTarget(prisma, { ...input, teamId: otherTeamId }), null)
+      const live = await prisma.cloudBrowserSession.create({ data: { organizationId, browserId: browser.id,
+        agentId: agent.id, threadId: homeThread.id, requestedByUserId: userId,
+        sessionKind: 'personal', status: 'active', expiresAt: new Date(Date.now() + 60_000) } })
+      const response = await app.inject({ method: 'GET', url: `/api/browser-sessions/${live.id}` })
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.canControl, true)
+      await prisma.agentBinding.deleteMany({ where: { agentId: agent.id, channelId: home.id } })
+      assert.equal((await app.inject({ method: 'GET', url: `/api/browser-sessions/${live.id}` })).statusCode, 404)
+      assert.equal(await loadFreshPrivateImportTarget(prisma, input), null)
     })
     await t.test('org owner cannot cross selected teams or omit current identity', async () => {
       actor.tenant.teamId = otherTeamId

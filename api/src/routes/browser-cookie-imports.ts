@@ -194,12 +194,14 @@ export const registerBrowserCookieImportRoutes = (
       const offer = await authorizeExecutorDaemonControlCall(deps.prisma, authorization, async (tx) => {
         const row = await tx.browserCookieImport.findFirst({
           where: { id: candidate.id, executorId: body.executorId, expiresAt: { gt: new Date() }, state: 'pending' },
-          include: { agent: { select: { name: true } } },
+          include: { agent: { select: { name: true } },
+            executor: { select: { organizationId: true, pairingOwnerUserId: true, scopeKind: true } } },
           orderBy: { createdAt: 'asc' },
         })
         if (!row || row.actorId !== candidate.actorId || row.teamId !== candidate.teamId
           || row.organizationId !== candidate.organizationId || row.agentId !== candidate.agentId
-          || row.threadId !== candidate.threadId) return null
+          || row.threadId !== candidate.threadId || row.executor.organizationId !== row.organizationId
+          || row.executor.scopeKind !== 'private' || row.executor.pairingOwnerUserId !== row.actorId) return null
         const target = await loadTarget(tx, {
           agentId: row.agentId,
           organizationId: row.organizationId,
