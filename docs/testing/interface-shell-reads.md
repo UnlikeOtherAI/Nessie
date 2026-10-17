@@ -179,6 +179,14 @@ The PA HTTP fixture also supplies the real request id required by audit writes
 and asserts its scoped bootstrap audit receipt. An otherwise passing response
 with a caught audit-write warning is not accepted as the final clean control.
 
+The first exclusive News scale run at `a52f2cb425` failed its exact body oracle:
+the operator trims body input, but the evaluator repeated a string ending in a
+space. The seed now has no trailing whitespace and each actual publication
+response must equal it exactly, before paging is measured. Attention/page
+measurements are saved before later assertions, with a failure type if needed.
+The failed log remains `PERF-08/news-database-a52.log`; its owned rows were
+cleaned and the allocated archive was empty afterwards. It is not a scale pass.
+
 Full headless shell flows, personal screenshot inspection, the exclusive News
 scale probe, paired latency samples and conditional channel-race/polling
 dispositions remain open. No measured shell performance gain is claimed here.
@@ -250,6 +258,15 @@ summary acknowledgement and zero badge. This supplements the sixty-second
 foreground no-row-read observation; emitting an unchanged fixture alone is not
 an incoming-alert proof.
 
+`root-system-agent-review.js` is a separate local headless driver for the four
+owning configuration scenarios at both widths. It captures each already asserted
+table, drawer, About, Settings, Instructions and reload stage through an optional
+fixture callback, then applies the existing finalizers and records request states
+and image hashes. It requires a clean current dev source and the retained server
+launch receipt. Run with `--base-url`, `--product-revision` and an absolute durable
+`--evidence` directory. Its capture overhead excludes CPU/latency claims; root
+must inspect the originals separately. The common 32-cell runner is unchanged.
+
 The twelve existing cold/idle/News/channel scenarios are supplemented by four
 owning-configuration scenarios (member/admin, built-in/PA), each at desktop and
 phone widths. They drive the actual channel author drawer, its existing page
@@ -265,3 +282,9 @@ scenario distinguishes its compact cold shell response from the full owning
 configuration form. Its voice assertion concerns the stored voice selector;
 the PostgreSQL control proves the internal broker input retains instructions,
 style and voice. Neither control claims a live voice-provider call.
+
+Owning scenarios expose an optional fixture `onStage({ page, name })` callback
+after each asserted stage. The default common runner is unchanged. A separate
+read-only review driver can capture originals at built-in `drawer`, `about`,
+`table`, `settings`, `instructions`, `reloaded`, or PA `mine`, `settings`,
+`instructions`, `reloaded`, `voice`, without changing the fixture or product.

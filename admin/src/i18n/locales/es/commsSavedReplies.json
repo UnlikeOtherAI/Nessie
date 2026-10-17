@@ -45,7 +45,7 @@
     "review": "Revisa y edita la respuesta para el espacio de Conocimiento de este equipo. Quita los datos del cliente antes de guardar. Solo las respuestas publicadas aparecen en el editor."
   },
   "importTitle": "Importar exportación de origen",
-  "importHelp": "Elige una exportación JSON con sourceId, title, body y topic por respuesta. Se conservan los campos opcionales HTTPS sourceUrl, author, sourceVersion e importedAt. Los ID existentes crean nuevas versiones de borrador. Nada se publica automáticamente.",
+  "importHelp": "Elige una exportación JSON con sourceId, title, body y topic por respuesta. Se conservan los campos opcionales sourceUrl con HTTPS, author, sourceVersion e importedAt. Se actualizan los borradores coincidentes; las ediciones locales, las respuestas renombradas y los cambios en respuestas publicadas requieren revisión en Docs. Nada se publica automáticamente.",
   "importDone": "Importación terminada: {{created}} creadas, {{updated}} actualizadas, {{unchanged}} sin cambios.",
   "importFailed": "No se pudo importar la exportación. Revisa el formato y los permisos y vuelve a intentarlo; los ID existentes se concilian.",
   "createReplyLead": "Una respuesta corta que tu equipo reutiliza. Escribe / en una respuesta para insertarla; los agentes también pueden usarla.",

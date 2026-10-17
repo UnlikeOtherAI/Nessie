@@ -39,6 +39,16 @@ mounted readers, surviving observers, MIME pinning and retired-response fences.
 Repeat the affected avatar-bearing desktop/phone flows headlessly and inspect
 their screenshots; the UI suite never runs in CI.
 
+Saved Replies import repairs run the real native routes and public client through
+the API `test:pagination-performance` gate with the exclusive migrated database.
+Its `@nessie/client-core` test dependency supplies the normal prerequisite build;
+production route code does not depend on the browser client. The local admin
+`test:ui:pagination-performance` task runs the create/select/Back/reload/refusal
+file in a fresh UI process after the existing pagination and freshness cases.
+Run that file alone as well; it never enters the unit or CI suite. The owning
+[pagination guide](bounded-selector-pagination.md) states the preflight,
+publication and nontransactional batch boundaries.
+
 The independent inbox implementation can run `test:thread-inbox-performance`
 through Turbo on admin before the startup product is integrated. This narrower
 unit gate covers the same thread cache, card presentation and read invalidation
@@ -100,6 +110,12 @@ global SSE gap while history, root and replies are covered, then holds/refuses
 their independent reveal proofs. Its draft/scroll and global/sibling controls
 do not rely on a thread stream. Preserve the unchanged-source result before
 repairing a confirmed defect; this test never runs in CI.
+Run `test:ui:global-gap-activity-performance --filter=@nessie/admin` separately
+for the rich inbox facade. Its two cursor pages carry root/reply bodies and
+need their own exact-page receipt: successful current-page recovery must not
+release a dormant page. Preserve the actual RED before repair, then repeat the
+same held/refused/empty-success and draft/scroll controls. This is a local UI
+task with normal `^build`, exported `DATABASE_URL` and no CI invocation.
 `test:ui:paged-read-cancellation-performance --filter=@nessie/admin` is a separate
 local-only fresh UI process with normal `^build`. Its actual loopback HTTP
 controls cover last-reader unmount/filter replacement, a surviving same-key

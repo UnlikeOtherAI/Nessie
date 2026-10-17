@@ -12,7 +12,7 @@ import { SPREADSHEET_LIMITS, type AuditAction, type AuthorizedActionContext } fr
 import type { FastifyReply } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
-import { createKnowledgeAccess, type KnowledgeRouteDeps } from './knowledge-base-access.js'
+import { createKnowledgeAccess, type KnowledgePageRouteDeps, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
 /**
  * The compaction topic. Declared beside its publisher;
@@ -33,7 +33,7 @@ export type SpreadsheetRouteContext = {
 }
 
 export const createSpreadsheetRouteContext = (
-  deps: KnowledgeRouteDeps,
+  deps: KnowledgePageRouteDeps,
 ): SpreadsheetRouteContext => {
   const access = createKnowledgeAccess(deps)
   const service = createSpreadsheetService({
@@ -99,7 +99,7 @@ const runIdOf = (actorContext: AuthorizedActionContext): { runId?: string } => {
 
 /** The actor a batch is written as, and the display name presence stamps. */
 export const spreadsheetActorFor = async (
-  deps: KnowledgeRouteDeps,
+  deps: Pick<KnowledgeRouteDeps, 'prisma'>,
   actorContext: AuthorizedActionContext,
 ): Promise<SpreadsheetWriteActor> => {
   const { actorType, actorId } = actorContext.actor
