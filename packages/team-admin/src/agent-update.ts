@@ -36,6 +36,12 @@ import {
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
 import { mapAgentRecord } from './agent-record.js'
+import {
+  prepareAgentOwnerMutationRead,
+  resolveAgentOwnerProfiles,
+  withAgentOwnerProjection,
+} from './agent-owner-read.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 export { activateLocalInferenceBinding }
 
@@ -102,13 +108,35 @@ export const updateAgentRecord = async (
   actor: AgentEditActor,
   input: UpdateAgentRecordInput,
   personalInferenceConfig?: NessieConfig,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): Promise<AgentRecord | null> => {
   const entitlements = await resolveLiveEntitlements(prisma, {
     organizationId: actor.organizationId,
     uoaIdentity: actor.uoaIdentity,
     userId: actor.userId,
   })
-  return prisma.$transaction(async (tx) => {
+  const ownershipTarget = await prisma.agent.findFirst({
+    where: {
+      id: agentId,
+      organizationId: input.organizationId,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+    },
+    select: { ownerUserId: true, teamId: true },
+  })
+  if (!ownershipTarget) return null
+  const selectedTeamId = ownershipTarget.teamId ?? selectedTeamIdOf(actor)
+  if (!selectedTeamId) return null
+  const ownerActor = { userId: actor.userId, ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}) }
+  const ownerUserIds = [...new Set([ownershipTarget.ownerUserId, input.ownerUserId]
+    .filter((userId): userId is string => Boolean(userId)))]
+  const ownerRead = await prepareAgentOwnerMutationRead(prisma, {
+      organizationId: input.organizationId,
+      teamId: selectedTeamId,
+      actor: ownerActor,
+      ownerUserIds,
+      ...(input.ownerUserId ? { authorizeOwnerUserId: input.ownerUserId } : {}),
+    }, ownerRosterDeps)
+  const updated = await prisma.$transaction(async (tx) => {
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
       where: {
@@ -261,6 +289,9 @@ export const updateAgentRecord = async (
         tx,
         input.organizationId,
         input.ownerUserId ?? undefined,
+        existing.teamId ?? selectedTeamId,
+        ownerActor,
+        ownerRead.preparedRoster,
       )
     }
     // `undefined` carries the stored style forward; `null` (an emptied field)
@@ -358,6 +389,9 @@ export const updateAgentRecord = async (
 
     return mapAgentRecord(agent)
   }).catch(rejectAgentNameConflict)
+  if (!updated) return null
+  const nextOwnerUserId = input.ownerUserId === undefined ? ownershipTarget.ownerUserId : input.ownerUserId
+  return withAgentOwnerProjection(updated, nextOwnerUserId, ownerRead.ownerProfiles)
 }
 
 /**
@@ -374,6 +408,7 @@ export const updateAgentAvatar = async (
   actor: AgentEditActor & { teamId: string | null },
   avatarAttachmentId: string | null,
   avatarBackgroundColor?: AgentAvatarBackgroundColor,
+  ownerRosterDeps: UoaRosterDeps = {},
 ): Promise<AgentRecord | null> => {
   const existing = await prisma.agent.findUnique({
     where: {
@@ -393,6 +428,15 @@ export const updateAgentAvatar = async (
   if (!existing) {
     return null
   }
+  const selectedTeamId = selectedTeamIdOf(actor)
+  const ownerProfiles = existing.ownerUserId && selectedTeamId
+    ? await resolveAgentOwnerProfiles(prisma, {
+      organizationId: actor.organizationId,
+      ownerUserIds: [existing.ownerUserId],
+      teamId: selectedTeamId,
+      ...(actor.uoaIdentity ? { uoaIdentity: actor.uoaIdentity } : {}),
+    }, ownerRosterDeps)
+    : new Map()
   // Refused in the service, not merely hidden by the route: a blueprint-managed
   // agent's face is part of its blueprint.
   if (existing.systemManaged) {
@@ -443,5 +487,11 @@ export const updateAgentAvatar = async (
     throw error
   })
 
-  return agent ? mapAgentRecord(agent) : null
+  if (!agent) return null
+  const record = mapAgentRecord(agent)
+  return {
+    ...record,
+    owner: record.ownerUserId ? ownerProfiles.get(record.ownerUserId)
+      ?? { userId: record.ownerUserId, ownerState: 'unknown' } : null,
+  }
 }
