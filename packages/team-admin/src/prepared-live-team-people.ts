@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { isUoaDeploymentConfigured } from '@nessie/runtime'
+import { isUoaDeploymentConfigured, resolveStoredUoaSessionIdentity } from '@nessie/runtime'
 import {
   listLiveTeamPeopleWithNames,
   type LiveTeamPeoplePrisma,
@@ -17,6 +17,7 @@ type PreparedPeopleRecord = {
   userId: string
   identity: UoaSessionIdentity | undefined
   identityTransition: UoaIdentityTransition | undefined
+  allowStoredIdentity: boolean
   sourceOrganizationExternalOrgId: string | null
   sourceProductLink: ProductLinkSnapshot | null
   targetProductLink: ProductLinkSnapshot | null
@@ -44,6 +45,8 @@ type ProductLinkSnapshot = {
   uoaTokenVersion: number | null
 }
 export type PreparedLiveTeamPeopleInput = {
+  /** Explicit opt-in for server-owned work without an admitted request tuple. */
+  allowStoredIdentity?: boolean
   organizationId: string
   teamId: string
   userId: string
@@ -72,14 +75,24 @@ export const prepareLiveTeamPeopleWithNames = async (
   })
   if (!team) throw new PreparedLiveTeamPeopleError('target_missing')
   const isBound = Boolean(team.project.organization.externalOrgId || team.externalOrgId || team.externalTeamId)
+  let rosterIdentity = stableInput.uoaIdentity
+  if (stableInput.allowStoredIdentity) {
+    if (!isBound || rosterIdentity || stableInput.identityTransition) {
+      throw new PreparedLiveTeamPeopleError('identity_changed')
+    }
+    rosterIdentity = await resolveStoredUoaSessionIdentity(prisma, {
+      organizationId: stableInput.organizationId,
+      userId: stableInput.userId,
+    }) ?? undefined
+  }
   let productLink: ProductLinkSnapshot | null = null
   let sourceProductLink: ProductLinkSnapshot | null = null
   let sourceOrganizationExternalOrgId: string | null = null
   if (isBound) {
-    if (!stableInput.uoaIdentity || team.project.organization.externalOrgId !== stableInput.uoaIdentity.organizationId
-      || team.externalOrgId !== stableInput.uoaIdentity.organizationId || !team.externalTeamId
-      || stableInput.uoaIdentity.tokenVersion === null
-      || !validIdentityTransition(stableInput.uoaIdentity, stableInput.identityTransition)) {
+    if (!rosterIdentity || team.project.organization.externalOrgId !== rosterIdentity.organizationId
+      || team.externalOrgId !== rosterIdentity.organizationId || !team.externalTeamId
+      || rosterIdentity.tokenVersion === null
+      || !validIdentityTransition(rosterIdentity, stableInput.identityTransition)) {
       throw new PreparedLiveTeamPeopleError('identity_changed')
     }
     productLink = await readProductLink(prisma, stableInput.organizationId, stableInput.userId)
@@ -97,13 +110,16 @@ export const prepareLiveTeamPeopleWithNames = async (
       assertLinkMatches(
         productLink,
         stableInput.identityTransition.fromOrganizationId === stableInput.organizationId
-          ? stableInput.identityTransition.from : stableInput.uoaIdentity,
+          ? stableInput.identityTransition.from : rosterIdentity,
       )
     } else {
-      assertLinkMatches(productLink, stableInput.uoaIdentity)
+      assertLinkMatches(productLink, rosterIdentity)
     }
   }
-  const people = await listLiveTeamPeopleWithNames(prisma, stableInput, deps)
+  const people = await listLiveTeamPeopleWithNames(prisma, {
+    ...stableInput,
+    ...(rosterIdentity ? { uoaIdentity: rosterIdentity } : {}),
+  }, deps)
   if (productLink) {
     const afterRoster = await readProductLink(prisma, stableInput.organizationId, stableInput.userId)
     const afterSource = stableInput.identityTransition
@@ -114,7 +130,7 @@ export const prepareLiveTeamPeopleWithNames = async (
       throw new PreparedLiveTeamPeopleError('identity_changed')
     }
   }
-  if (!isBound && (stableInput.identityTransition || stableInput.uoaIdentity)) {
+  if (!isBound && (stableInput.identityTransition || stableInput.uoaIdentity || stableInput.allowStoredIdentity)) {
     throw new PreparedLiveTeamPeopleError('identity_changed')
   }
   const principals = team.externalOrgId || team.externalTeamId
@@ -125,20 +141,21 @@ export const prepareLiveTeamPeopleWithNames = async (
     : []
   const receipt = Object.freeze(Object.create(null)) as PreparedLiveTeamPeopleRead
   const principalSubjects = new Map(principals.map(({ userId, uoaSub }) => [userId, uoaSub]))
-  if (productLink && stableInput.uoaIdentity
-    && principalSubjects.get(stableInput.userId) !== stableInput.uoaIdentity.subject) {
+  if (productLink && rosterIdentity
+    && principalSubjects.get(stableInput.userId) !== rosterIdentity.subject) {
     throw new PreparedLiveTeamPeopleError('identity_changed')
   }
   preparedPeople.set(receipt, {
     organizationId: stableInput.organizationId,
     teamId: stableInput.teamId,
     userId: stableInput.userId,
-    identity: productLink && stableInput.uoaIdentity ? { ...stableInput.uoaIdentity } : undefined,
+    identity: productLink && rosterIdentity ? { ...rosterIdentity } : undefined,
     identityTransition: stableInput.identityTransition ? {
       from: { ...stableInput.identityTransition.from },
       fromOrganizationId: stableInput.identityTransition.fromOrganizationId,
       to: { ...stableInput.identityTransition.to },
     } : undefined,
+    allowStoredIdentity: Boolean(stableInput.allowStoredIdentity),
     organizationExternalOrgId: team.project.organization.externalOrgId,
     externalOrgId: team.externalOrgId,
     externalTeamId: team.externalTeamId,
@@ -165,9 +182,11 @@ export const consumePreparedLiveTeamPeople = async (
     || prepared.organizationId !== stableInput.organizationId
     || prepared.teamId !== stableInput.teamId
     || prepared.userId !== stableInput.userId
-    || (prepared.targetProductLink && (!sameIdentity(prepared.identity, stableInput.uoaIdentity)
+    || prepared.allowStoredIdentity !== Boolean(stableInput.allowStoredIdentity)
+    || (prepared.targetProductLink && (!sameIdentity(prepared.identity,
+      stableInput.uoaIdentity ?? (stableInput.allowStoredIdentity ? prepared.identity : undefined))
       || !sameIdentityTransition(prepared.identityTransition, stableInput.identityTransition)
-      || !validIdentityTransition(stableInput.uoaIdentity, stableInput.identityTransition)))) {
+      || !validIdentityTransition(stableInput.uoaIdentity ?? prepared.identity, stableInput.identityTransition)))) {
     throw new PreparedLiveTeamPeopleError('invalid')
   }
 
@@ -199,8 +218,10 @@ export const consumePreparedLiveTeamPeople = async (
         || !prepared.identityTransition || !previousIdentity
         || currentSourceOrganization?.externalOrgId !== prepared.sourceOrganizationExternalOrgId
         || !sameLinkIdentity(currentSourceLink, previousIdentity)))
-      || !sameIdentity(prepared.identity, stableInput.uoaIdentity)
-      || !validIdentityTransition(stableInput.uoaIdentity, stableInput.identityTransition)) {
+      || !sameIdentity(prepared.identity,
+        stableInput.uoaIdentity ?? (stableInput.allowStoredIdentity ? prepared.identity : undefined))
+      || !validIdentityTransition(stableInput.uoaIdentity ?? prepared.identity,
+        stableInput.identityTransition)) {
       throw new PreparedLiveTeamPeopleError('identity_changed')
     }
   } else if (prepared.externalOrgId === null && prepared.externalTeamId === null) {

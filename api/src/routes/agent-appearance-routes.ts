@@ -6,7 +6,6 @@ import {
   UpdateAgentAvatarBodySchema,
 } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { hydrateAgentOwnerForActor } from '../services/agents.js'
 import {
   assertAgentEditAuthority,
   generateAgentAvatar,
@@ -84,9 +83,7 @@ export const registerAgentAppearanceRoutes = (
       return reply
     }
 
-    return createApiResponse(AgentRecordSchema.parse(
-      await hydrateAgentOwnerForActor(prisma, agent, actorContext),
-    ))
+    return createApiResponse(AgentRecordSchema.parse(agent))
   })
 
   app.post('/api/agents/:agentId/avatar/generate', async (request, reply) => {

@@ -13,6 +13,7 @@ import { endStandingPoliciesForAgentUnboundInTransaction } from './standing-poli
 
 type AgentChannelBindingInput = {
   agentId: string
+  authorizationMode?: 'request' | 'stored-background'
   channelId: string
   organizationId: string
   userId?: string
@@ -137,7 +138,9 @@ export const bindAgentToChannel = async (
       organizationId: input.organizationId,
       ownerUserIds: [agent.ownerUserId],
       teamId: agent.teamId,
+      ...(input.userId ? { userId: input.userId } : {}),
       ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+      ...(input.authorizationMode === 'stored-background' ? { allowStoredIdentity: true } : {}),
     }, ownerRosterDeps)
     : new Map()
 

@@ -23,6 +23,7 @@ import {
   AgentOwnerNotActiveMemberError,
   assertAgentOwnerOnCurrentTeam,
   prepareAgentOwnerMutationRead,
+  resolveAgentOwnerProfiles,
   withAgentOwnerProjection,
   type AgentOwnerActor,
 } from './agent-owner-read.js'
@@ -220,8 +221,25 @@ export const validateAgentCreateInput = async (
     )
   }
 
-  await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId,
-    authority.teamId, authority.actor, authority.preparedRoster)
+  if (input.ownerUserId && '$transaction' in prisma && !authority.preparedRoster) {
+    const profiles = await resolveAgentOwnerProfiles(prisma, {
+      organizationId: input.organizationId,
+      ownerUserIds: [input.ownerUserId],
+      teamId: authority.teamId,
+      ...(authority.actor?.userId ? { userId: authority.actor.userId } : {}),
+      ...(authority.actor?.uoaIdentity ? { uoaIdentity: authority.actor.uoaIdentity } : {}),
+      ...(authority.actor?.authorizationMode === 'stored-background' ? { allowStoredIdentity: true } : {}),
+    })
+    if (profiles.get(input.ownerUserId)?.ownerState !== 'active') {
+      throw new AgentManagementError(
+        AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
+        'An agent can only be owned by an active member of its team.',
+      )
+    }
+  } else {
+    await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId,
+      authority.teamId, authority.actor, authority.preparedRoster)
+  }
 
   if (input.parentAgentId) {
     const parent = await prisma.agent.findFirst({

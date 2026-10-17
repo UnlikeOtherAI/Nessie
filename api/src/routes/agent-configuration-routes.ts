@@ -6,7 +6,7 @@ import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { hydrateAgentOwnerForActor, updateAgentRecord } from '../services/agents.js'
+import { updateAgentRecord } from '../services/agents.js'
 import {
   assertAgentFieldAuthority,
   assertAgentModelSelection,
@@ -248,12 +248,12 @@ export const registerAgentConfigurationRoutes = (
       )
     }
 
-    return createApiResponse(AgentRecordSchema.parse(await hydrateAgentOwnerForActor(prisma, {
+    return createApiResponse(AgentRecordSchema.parse({
       ...agent,
       ...(canonicalCore ? {
         speakingStyle: canonicalCore.speakingStyle || null,
         systemPrompt: canonicalCore.systemPrompt,
       } : {}),
-    }, actorContext)))
+    }))
   })
 }

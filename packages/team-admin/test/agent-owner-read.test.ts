@@ -56,12 +56,18 @@ const withoutSettings = async (run: () => Promise<void>): Promise<void> => {
 
 const prisma = (bound: boolean): AgentOwnerReadPrisma => ({
   organization: { findUnique: async () => ({ externalOrgId: bound ? 'uoa-org' : null }) },
-  organizationMember: { findMany: async () => [
-    { deactivatedAt: null, user: { id: 'local-active', displayName: 'Local Active', avatarAttachmentId: null } },
-    { deactivatedAt: new Date(), user: {
-      id: 'local-deactivated', displayName: 'Local Former', avatarAttachmentId: null,
-    } },
-  ], findFirst: async () => { throw new Error('Bound owner admission must not read local memberships.') } },
+  organizationMember: {
+    findMany: async () => [
+      { deactivatedAt: null, user: { id: 'local-active', displayName: 'Local Active', avatarAttachmentId: null } },
+      { deactivatedAt: new Date(), user: {
+        id: 'local-deactivated', displayName: 'Local Former', avatarAttachmentId: null,
+      } },
+    ],
+    findFirst: async (query: { where: { userId: string } }) => {
+      if (bound) throw new Error('Bound owner admission must not read local memberships.')
+      return query.where.userId === 'local-active' ? { id: 'local-membership' } : null
+    },
+  },
   productAccountLink: { findUnique: async () => ({
     activeOrgId: 'uoa-org', activeTeamId: 'active-team', status: 'linked', uoaSub: 'actor-subject', uoaTokenVersion: 3,
   }) },
@@ -138,5 +144,31 @@ test('bound owner admission refuses to pair the requesting identity with a diffe
       organizationId: 'local-org', teamId: 'bound-team',
       actor: { userId: 'different-actor', uoaIdentity: identity },
     }, rosterDeps))
+  })
+})
+
+test('bound server-owned owner admission opts into the current stored actor link explicitly', async () => {
+  await withSettings(async () => {
+    const db = prisma(true)
+    const actor: AgentOwnerActor = { authorizationMode: 'stored-background', userId: 'bound-actor' }
+    const receipt = await prepareAgentOwnerAdmission(db, {
+      organizationId: 'local-org', teamId: 'bound-team', actor,
+    }, rosterDeps)
+    await assertAgentOwnerOnCurrentTeam(db, {
+      organizationId: 'local-org', teamId: 'bound-team', ownerUserId: 'bound-owner', actor,
+      preparedRoster: receipt,
+    })
+  })
+})
+
+test('genuine local owner admission keeps active organization membership and rejects deactivated owners', async () => {
+  await withoutSettings(async () => {
+    const db = prisma(false)
+    await assertAgentOwnerOnCurrentTeam(db, {
+      organizationId: 'local-org', teamId: 'local-team', ownerUserId: 'local-active',
+    })
+    await assert.rejects(assertAgentOwnerOnCurrentTeam(db, {
+      organizationId: 'local-org', teamId: 'local-team', ownerUserId: 'local-deactivated',
+    }), AgentOwnerNotActiveMemberError)
   })
 })

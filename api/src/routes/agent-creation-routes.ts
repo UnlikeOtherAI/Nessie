@@ -1,6 +1,7 @@
 import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
 import { isAdminActor } from '@nessie/schemas'
+import { resolveOrganizationHomeTeamId } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
@@ -8,7 +9,7 @@ import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
-  cloneAgentRecord, createAgentRecord, hydrateAgentOwnerForActor, validateAgentCreateInput,
+  cloneAgentRecord, createAgentRecord, validateAgentCreateInput,
 } from '../services/agents.js'
 import {
   assertAgentModelSelection,
@@ -41,6 +42,13 @@ export const registerAgentCreationRoutes = (
 
     const body = parseInput(CreateAgentBodySchema, request.body, reply)
     if (!body) {
+      return reply
+    }
+
+    const ownerTeamId = actorContext.tenant.teamId
+      ?? await resolveOrganizationHomeTeamId(prisma, actorContext.tenant.organizationId)
+    if (!ownerTeamId) {
+      sendApiError(reply, 400, 'AGENT_TEAM_REQUIRED', 'Choose a team before creating an agent.')
       return reply
     }
 
@@ -78,6 +86,13 @@ export const registerAgentCreationRoutes = (
         ownerUserId: actorContext.actor.actorId,
         toolPolicy: body.toolPolicy,
         visibility: body.visibility,
+      }, {
+        teamId: ownerTeamId,
+        actor: {
+          userId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+        },
       })
       let modelSubscriptionId: string | null = null
       if (!body.executorModelSelection
@@ -147,6 +162,11 @@ export const registerAgentCreationRoutes = (
         // The person clicking "create" is this agent's steward, so a member
         // keeps sight of it before it is bound to any channel.
         ownerUserId: actorContext.actor.actorId,
+        ownerActor: {
+          userId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+        },
         projectId: actorContext.tenant.projectId,
         provider: body.provider,
         role: body.role ?? 'assistant',
@@ -207,9 +227,7 @@ export const registerAgentCreationRoutes = (
       resourceType: 'agent',
     })
 
-    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(
-      await hydrateAgentOwnerForActor(prisma, agent, actorContext),
-    )))
+    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(agent)))
   })
 }
 
@@ -263,6 +281,11 @@ export const registerAgentCloneRoutes = (
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       sourceCore ? { speakingStyle: sourceCore.speakingStyle, systemPrompt: sourceCore.systemPrompt } : undefined,
+      {
+        userId: actorContext.actor.actorId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+      },
     )
     if (!cloned) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
@@ -292,8 +315,6 @@ export const registerAgentCloneRoutes = (
       },
     )
 
-    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(
-      await hydrateAgentOwnerForActor(prisma, cloned, actorContext),
-    )))
+    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(cloned)))
   })
 }
