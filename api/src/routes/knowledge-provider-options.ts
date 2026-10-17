@@ -49,6 +49,9 @@ export const apiKnowledgeProviderOptions = (
       topic: KNOWLEDGE_EMBED_TOPIC,
     })
   },
+  onPagePublished: async () => {
+    throw new Error('Knowledge publication audience was not prepared')
+  },
   ...(publicationActor ? {
     preparePagePublication: async () =>
       prepareKnowledgePublicationTransaction(deps.prisma, publicationActor),

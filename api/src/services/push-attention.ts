@@ -8,6 +8,7 @@ import {
   consumePreparedLiveTeamPeople,
   prepareLiveTeamPeopleWithNames,
   PreparedLiveTeamPeopleError,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
@@ -32,6 +33,7 @@ export type PreparedTeamAttentionAudience = Readonly<{
 export const prepareTeamAttentionAudience = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<PreparedTeamAttentionAudience | null> => {
   if (actor.actor.actorType !== 'user') return null
   const teamId = selectedTeamIdOf(actor.tenant)
@@ -41,7 +43,7 @@ export const prepareTeamAttentionAudience = async (
   const uoaIdentity = actor.actionContext.uoaIdentity
   const receipt = await prepareLiveTeamPeopleWithNames(prisma, {
     organizationId, teamId, userId, uoaIdentity,
-  })
+  }, rosterDeps)
   let consumedFor: PreparedAudienceTransaction | null = null
   let consumedPeople: Promise<ReadonlySet<string>> | null = null
   return Object.freeze({
@@ -56,7 +58,7 @@ export const prepareTeamAttentionAudience = async (
       consumedFor = tx
       consumedPeople = consumePreparedLiveTeamPeople(tx, receipt, {
         organizationId, teamId, userId, uoaIdentity,
-      }).then((people) => new Set(people.map((person) => person.userId)))
+      }, rosterDeps).then((people) => new Set(people.map((person) => person.userId)))
       return consumedPeople
     },
   })
