@@ -104,7 +104,7 @@ test('peer delegation preserves known and unknown private-source authors for the
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: {
         findFirst: async () => ({ id: 'local-member' }),
-        findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+        findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
       },
       message: { findUnique: async () => ({ metadata: null }) },
       agent: {
@@ -123,7 +123,6 @@ test('peer delegation preserves known and unknown private-source authors for the
           return { id: ID }
         },
       },
-      organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'owner' }) },
       project: { count: async () => 1 },
     } as unknown as BuiltinToolRuntimeContext['prisma'],
   })
