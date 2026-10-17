@@ -352,7 +352,7 @@ Bound customer-import/HubSpot fixtures now use stable principals and product
 grants with canonical current UOA transport. HubSpot settings read the current
 team label, propagate its nullable shared contract and distinguish 403/503 from
 unknown 500 errors. The provider gate at `f8b158d0a17c44d854cd19b50a38002193c5a7cc`
-passed 164/166 with zero skips (normal Turbo 35/36); its two DeepCRM read/notification failures remain explicitly open in the
+passed 164/166 with zero skips (normal Turbo 35/36); its two historical DeepCRM read/notification failures are classified in the
 [classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
 These focused proofs do not close all A01/A05 callers or combined CI.
 The final1500 migration purges legacy bound projections and prevents recreation.
@@ -364,11 +364,18 @@ continue to hold release.
 Root 71 also includes request-contract source 2e1, independently verified at
 58/58 with zero skips and normal Turbo 73/73. This supersedes the old root93
 53/56 failure. Root accepted current label readers 2/2, voice 41/41 and
-knowledge 238/238 at their separately recorded revisions. Selected-team
-admission remains red at c7f (107/113, usage 5/5, whole Turbo 36/37); the
-shared-channel case in authority's 80/81 transport run also awaits the combined
-Domains correction. Actual newsletter/contact/Meta callers, the PA owner
-typed fixture and combined CI remain pending. The
-[architecture register](../reviews/2026-10-16-api-architecture-review.md#root-71-accepted-gates-and-remaining-api-boundaries)
+knowledge 238/238 at their separately recorded revisions. Root subsequently
+accepted selected-team admission 113/113 at d04, superseding c7f's six failures;
+newsletter/contact callers 166/166 at 476; and the PA owner fixture's semantic
+probe with zero diagnostics at d966. Their exact scopes and hashes are in the
+[architecture register](../reviews/2026-10-16-api-architecture-review.md#root-deed-acceptance-boundary), which
 records exact source/log/hash boundaries. These results do not change the
 accepted SQL97 cutover order or authorize a production migration.
+
+DeepCRM's af0 source, integrated in deed, now passes canonical recipient
+transport into announcement delivery and reads current team names for both
+agent-tools and tool-groups. Their shared names are nullable. The previous f8
+164/166 run remains historical evidence; it is not a current failure claim.
+The admin uses its existing unavailable-name translation while retaining stable
+team sections and controls. Current provider/schema/browser verification is
+pending separately from source landing.
