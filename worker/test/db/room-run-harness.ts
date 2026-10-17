@@ -111,6 +111,9 @@ const seedRoom = async (
   await prisma.organizationMember.createMany({
     data: users.map((user) => ({ organizationId: organization.id, role: 'member', userId: user.id })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: users.map((user) => ({ organizationId: organization.id, userId: user.id, uoaSub: null })),
+  })
   const project = await prisma.project.create({ data: { name: `Company ${suffix}`, organizationId: organization.id } })
   await prisma.projectMember.createMany({ data: users.map((user) => ({ projectId: project.id, userId: user.id })) })
   const team = await prisma.team.create({ data: { name: `Everyone ${suffix}`, projectId: project.id } })

@@ -16,6 +16,8 @@ const fixture = async (t: TestContext) => {
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@personal-race-fixture.test`,
     displayName: 'Local race fixture' } })
   await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: user.id } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: seed.organizationId, userId: user.id,
+    uoaSub: null } })
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seed.threadId }, include: { channel: true } })
   const parentKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' })
   const companionKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' })
