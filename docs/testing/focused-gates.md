@@ -87,6 +87,9 @@ Signup forms in the admin, their hosted pages, marketing consent on a record,
 the Spam protection settings and the website rows on Clients › Channels run as
 the local headless `test:e2e:newsletter-signup` screens and journeys at 1280
 and 390 ([browser suites](browser-suites.md)).
+Contact forms follow [contact forms](../standards/contact-forms.md#verification):
+`test:contact-forms` through Turbo on `@nessie/api` and `@nessie/worker` with
+`DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
 
 ## Documents and knowledge
 

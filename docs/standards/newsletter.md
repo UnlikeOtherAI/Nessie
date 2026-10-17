@@ -33,7 +33,9 @@ A list member is a CRM record by reference
   read, one with no email address, a second record with an address already on
   the send, and an address the team's newsletters skip are not recipients;
   they are counted in `audienceProgress.skipped` and shown before the send is
-  confirmed. No worker reads the CRM: DeepCRM answers a person, and a queue
+  confirmed. Whoever declined marketing is skipped on any list; on a list
+  that requires consent — a [contact form's](contact-forms.md#a-list-that-requires-consent) —
+  so is everybody whose consent is not `confirmed` (`notConfirmed`). No worker reads the CRM: DeepCRM answers a person, and a queue
   job is not one.
 - **An audience is its reader's.** `audienceProgress.byUserId` names who the
   people were read as, and a send is admitted only on the audience its own
