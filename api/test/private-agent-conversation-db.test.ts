@@ -108,6 +108,8 @@ const teardown = async (context: Seed): Promise<void> => {
   await prisma.team.deleteMany({ where: { project: { organizationId } } })
   await prisma.project.deleteMany({ where: { organizationId } })
   await prisma.organizationMember.deleteMany({ where: { organizationId } })
+  await prisma.productAccountLink.deleteMany({ where: { organizationId } })
+  await prisma.organizationPrincipal.deleteMany({ where: { organizationId } })
   await prisma.user.deleteMany({
     where: {
       id: { in: [context.ownerUserId, context.otherMemberUserId, context.orgOwnerUserId] },

@@ -6,11 +6,11 @@ import {
   NESSIE_UOA_ROLE_GRANTS,
 } from './organization-administration-authority.js'
 import { uoaRoleHoldsCapability } from './uoa-role-capabilities.js'
-import { listTeamMembers } from './uoa-org-roster-pages.js'
+import { listTeamMembers, readAllUoaRosterPages } from './uoa-org-roster-pages.js'
 import { listOrganisationMembers } from './uoa-org-members.js'
 import { readUoaOrganizationName } from './uoa-org-profile.js'
-import { UoaRosterIdentityError, UoaRosterUnavailableError, type UoaRosterDeps,
-} from './uoa-org-roster.js'
+import { UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
+import { listDomainBackendTeamPeople } from './domain-backend-team-people.js'
 
 type MemberPage = { items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor?: string | null } }
 
@@ -82,12 +82,13 @@ export const listDomainBackendOrganizationPeopleWithNames = async (
     }))
   }
 
-  const members = await readAllPages(async (cursor) => {
-    const page = await listOrganisationMembers(organization.externalOrgId!, {
+  const readOrganization = deps.readOrganization ?? (async (externalOrgId: string, cursor?: string) => {
+    const page = await listOrganisationMembers(externalOrgId, {
       limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}),
     }, deps)
     return { items: page.items, meta: page.meta }
   })
+  const members = await readAllUoaRosterPages((cursor) => readOrganization(organization.externalOrgId!, cursor))
   const selected = new Set(userIds)
   const principals = await prisma.organizationPrincipal.findMany({
     where: { organizationId: input.organizationId,
@@ -107,58 +108,16 @@ export const listDomainBackendOrganizationPeopleWithNames = async (
   })
 }
 
-/** Current stable local recipients from one exact team, for team-owned notices. */
+/** Stable local recipients from one exact team, for callers that need IDs only. */
 export const listNotificationTeamPeople = async (
   prisma: NotificationRecipientsPrisma,
   input: { organizationId: string; teamId: string },
   deps: NotificationRecipientDeps = {},
-): Promise<string[]> => {
-  const [organization, team] = await Promise.all([
-    prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
-    prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId: input.organizationId } },
-      select: { externalOrgId: true, externalTeamId: true } }),
-  ])
-  if (!organization || !team) return []
-
-  if (!organization.externalOrgId) {
-    if (team.externalOrgId !== null || team.externalTeamId !== null) {
-      throw new UoaRosterIdentityError('The selected team has an UnlikeOtherAI binding without a bound organization.')
-    }
-    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
-      throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or team membership rows.')
-    }
-    const members = await prisma.teamMember.findMany({
-      where: { teamId: input.teamId, user: { organizationMembers: {
-        some: { organizationId: input.organizationId, deactivatedAt: null },
-      } } }, select: { userId: true },
-    })
-    return members.map(({ userId }) => userId)
-  }
-  if (team.externalOrgId !== organization.externalOrgId || !team.externalTeamId) {
-    throw new UoaRosterIdentityError('The selected team has an incomplete or mismatched UnlikeOtherAI binding.')
-  }
-  const readTeam = deps.readTeam ?? (async (
-    target: { externalOrgId: string; externalTeamId: string }, cursor?: string,
-  ) => {
-    const page = await listTeamMembers(target, { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) }, deps)
-    return { items: page.items, meta: page.meta }
-  })
-  const people = await readAllPages((cursor) => readTeam({
-    externalOrgId: organization.externalOrgId!, externalTeamId: team.externalTeamId!,
-  }, cursor))
-  const activeSubjects = people.filter((person) => person.status === 'ACTIVE').map(({ uoaSub }) => uoaSub)
-  if (activeSubjects.length === 0) return []
-  const principals = await prisma.organizationPrincipal.findMany({
-    where: { organizationId: input.organizationId, uoaSub: { in: activeSubjects } },
-    select: { userId: true, uoaSub: true },
-  })
-  const localIds = new Map(principals.flatMap((principal) => principal.uoaSub
-    ? [[principal.uoaSub, principal.userId] as const] : []))
-  return [...new Set(activeSubjects.flatMap((subject) => {
-    const userId = localIds.get(subject)
-    return userId ? [userId] : []
-  }))]
-}
+): Promise<string[]> => (await listDomainBackendTeamPeople(prisma, input, {
+  ...deps,
+  readTeam: deps.readTeam,
+}))
+  .map(({ userId }) => userId)
 
 /**
  * Current owners/admins for machine-generated notification delivery. Bound
@@ -225,12 +184,12 @@ export const listNotificationOrganizationAdmins = async (
     return { items: page.items, meta: page.meta }
   })
 
-  const orgPeople = await readAllPages((cursor) => readOrganization(organization.externalOrgId!, cursor))
+  const orgPeople = await readAllUoaRosterPages((cursor) => readOrganization(organization.externalOrgId!, cursor))
   const liveAdmins = orgPeople.filter((person) => person.status === 'ACTIVE'
     && uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'org', person.orgRole,
       NESSIE_ORGANIZATION_MANAGE_CAPABILITY))
   const allowedSubjects = selectedTeam
-    ? new Set((await readAllPages((cursor) => readTeam(selectedTeam!, cursor)))
+    ? new Set((await readAllUoaRosterPages((cursor) => readTeam(selectedTeam!, cursor)))
       .filter((person) => person.status === 'ACTIVE').map(({ uoaSub }) => uoaSub))
     : null
   const subjects = liveAdmins.flatMap(({ uoaSub }) =>
@@ -246,22 +205,4 @@ export const listNotificationOrganizationAdmins = async (
     const userId = localIds.get(subject)
     return userId ? [userId] : []
   }))]
-}
-
-const readAllPages = async (
-  readPage: (cursor?: string) => Promise<MemberPage>,
-): Promise<TeamMemberRecord[]> => {
-  const members: TeamMemberRecord[] = []
-  const seen = new Set<string>()
-  let cursor: string | undefined
-  for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
-    const page = await readPage(cursor)
-    members.push(...page.items)
-    if (!page.meta.hasMore) return members
-    const next = page.meta.nextCursor
-    if (!next || seen.has(next)) break
-    seen.add(next)
-    cursor = next
-  }
-  throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete notification roster.')
 }

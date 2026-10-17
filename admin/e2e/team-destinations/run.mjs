@@ -89,33 +89,42 @@ const crm = async (browser, width) => {
   }, width)
   try {
     await h.page.goto(`${adminUrl}/comms/crm-settings?team=${fixture.ids.otherTeam}`)
-    const save = h.page.getByRole('button', { name: 'Save CRM choice' })
-    await save.waitFor()
+    const connect = h.page.getByRole('button', { name: 'Connect HubSpot', exact: true })
+    await connect.waitFor()
     assert.equal(await h.page.getByRole('combobox', { name: 'Team', exact: true }).count(), 0)
     assert.equal(await h.page.getByRole('radio', { name: 'HubSpot' }).isChecked(), true,
       'CRM rendered the first entitled team rather than the authenticated team')
-    await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
+    await h.page.getByLabel('HubSpot private app token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
     switchedAccount = true
     await reconcileAccount(h.page)
     await h.page.waitForFunction(() => document.querySelector('input[type="password"]')?.value === '')
     assert.equal(await h.page.getByRole('checkbox').isChecked(), false,
       'Another account inherited the CRM credential confirmation')
-    await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
+    await h.page.getByRole('radio', { name: 'HubSpot' }).check()
+    await h.page.locator('input[type="password"]').waitFor({ timeout: 5_000 }).catch(async (error) => {
+      const state = await h.page.evaluate(() => ({
+        body: document.body.innerText,
+        providers: [...document.querySelectorAll('input[name="crm-provider"]')]
+          .map((radio) => ({ checked: radio.checked, value: radio.value })),
+      }))
+      throw new Error(`${error.message}\nCRM state after account switch: ${JSON.stringify(state)}`)
+    })
+    await h.page.getByLabel('HubSpot private app token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
-    await save.click()
-    await h.page.getByRole('status').filter({ hasText: 'CRM choice saved.' }).waitFor()
+    await connect.click()
+    await h.page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
     assert.equal(saves.length, 1)
     assert.equal(saves[0].pathname, `/api/comms/crm-authorities/${fixture.ids.team}`)
     await shot(h.page, `crm-active-${width}`)
     canConfigure = false
     await h.page.reload()
-    await h.page.getByText('A team owner or admin must select the CRM.').waitFor()
-    assert.equal(await save.count(), 0)
+    await h.page.getByText('A team owner or admin chooses where records are kept.').waitFor()
+    assert.equal(await connect.count(), 0)
     activeAvailable = false
     await h.page.reload()
     await h.page.getByText('The current team is not available. Switch teams and try again.').waitFor()
-    assert.equal(await save.count(), 0, 'CRM fell back to another entitled team')
+    assert.equal(await connect.count(), 0, 'CRM fell back to another entitled team')
     assert.equal(await h.page.getByRole('radio').count(), 0)
     await shot(h.page, `crm-unavailable-${width}`)
   } finally { await h.close() }
@@ -125,13 +134,20 @@ const meta = async (browser, width) => {
   const fixture = createCommsFixtures({ meta: true })
   fixture.meta.setSession({ status: 'authorized', pages: sessionPages.one, teams: [...sessionTeams.two].reverse() })
   const h = await newPage(browser, (route, request) => fixture.respond(route, request), width)
-  await h.page.addInitScript(({ session, teamId }) => {
-    localStorage.setItem(`draft:comms-meta-connect:${session}`, JSON.stringify({
-      ticks: { '100200300:instagram': false }, teamId, repliesEnabled: false,
-    }))
-  }, { session: metaIds.session, teamId: metaIds.teamSales })
   try {
+    const meResponse = h.page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/me')
     await h.page.goto(`${adminUrl}/comms/accounts/connect?session=${metaIds.session}`)
+    const me = await (await meResponse).json()
+    await h.page.evaluate(({ session, me, teamId }) => {
+      const scope = JSON.stringify([
+        location.origin, me.data.user.id, me.data.context.organizationId, me.data.context.teamId,
+      ])
+      const key = `nessie.content.v1:${encodeURIComponent(scope)}:draft:comms-meta-connect:${session}`
+      localStorage.setItem(key, JSON.stringify({
+        ticks: { '100200300:instagram': false }, teamId, repliesEnabled: false,
+      }))
+    }, { session: metaIds.session, me, teamId: metaIds.teamSales })
+    await h.page.reload()
     const connect = h.page.getByRole('button', { name: /^Connect \d+ channels?$/ })
     await connect.waitFor()
     assert.equal(await h.page.getByRole('checkbox', { name: /Instagram messages/ }).isChecked(), false)

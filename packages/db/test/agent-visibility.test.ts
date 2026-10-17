@@ -13,7 +13,6 @@ import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '../sr
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
-const agentId = '00000000-0000-4000-8000-000000000003'
 const teamId = '00000000-0000-4000-8000-000000000004'
 
 test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and private visibility', () => {

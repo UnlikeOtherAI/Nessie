@@ -18,7 +18,7 @@ const SnapshotSchema = z.object({
 })
 type Entry = z.infer<typeof SnapshotSchema>['entries'][number]
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-type ReadCacheStorageInventory = Pick<Storage, 'length' | 'key' | 'removeItem'>
+type ReadCacheStorageInventory = Pick<Storage, 'length' | 'key' | 'getItem' | 'removeItem'>
 
 const isReadCacheKey = (key: string, versions: readonly string[]): boolean =>
   versions.some((version) => key === version
@@ -30,15 +30,17 @@ export const purgeLegacyReadCacheKeys = (storage: ReadCacheStorageInventory): vo
 }
 
 /** Remove snapshots that may contain bound identity data, including historical scoped copies. */
-export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
-  purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])
+export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory, keepKey?: string): void => {
+  purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY], keepKey)
 }
 
-const purgeReadCacheKeys = (storage: ReadCacheStorageInventory, versions: readonly string[]): void => {
+const purgeReadCacheKeys = (
+  storage: ReadCacheStorageInventory, versions: readonly string[], keepKey?: string,
+): void => {
   try {
     for (let index = storage.length - 1; index >= 0; index -= 1) {
       const key = storage.key(index)
-      if (key && isReadCacheKey(key, versions)) storage.removeItem(key)
+      if (key && key !== keepKey && isReadCacheKey(key, versions)) storage.removeItem(key)
     }
   } catch { /* Browser storage is optional; live reads remain authoritative. */ }
 }
@@ -49,10 +51,7 @@ export const createReadQueryCache = ({
   storage,
   project,
   purgeLegacy = () => storage().removeItem(LEGACY_READ_CACHE_KEY),
-  purgeAll = () => {
-    storage().removeItem(LEGACY_READ_CACHE_KEY)
-    storage().removeItem(READ_CACHE_KEY)
-  },
+  purgeAll,
   now = Date.now,
 }: {
   queryClient: QueryClient
@@ -61,11 +60,12 @@ export const createReadQueryCache = ({
   project: (key: QueryKey, data: unknown) => unknown | undefined
   // Legacy storage is global to this browser and may contain inactive account snapshots.
   purgeLegacy?: () => void
-  // Used for sessions that must never hydrate or retain a durable read snapshot.
-  purgeAll?: () => void
+  // Any authority or selected-team retirement erases sensitive snapshots in all old scopes.
+  purgeAll?: (preserveCurrentScope?: boolean) => void
   now?: () => number
 }) => {
   let scope: string | null = null
+  let boundSession = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let unsubscribe: (() => void) | undefined
   const remove = () => {
@@ -129,22 +129,31 @@ export const createReadQueryCache = ({
   }
 
   const activate = (nextScope: string) => {
-    if (scope === nextScope && nextScope !== '') return
+    if (scope === nextScope && (nextScope !== '' || boundSession)) return
     cancelSave()
     try { purgeLegacy() } catch { /* Storage is optional. */ }
+    if (!nextScope) {
+      try { purgeAll?.() } catch { /* Storage is optional. */ }
+    } else {
+      // On a fresh page, retain only this exact selected-team slot while old
+      // account/team snapshots are removed before any hydration is attempted.
+      try { purgeAll?.(scope === null && !boundSession) } catch { /* Storage is optional. */ }
+    }
     // A scope change is an entitlement boundary, not just a new disk label.
     // Pending reads must not refill this client with the old scope's content.
     if (scope !== null) {
       scope = null
+      try { purgeAll?.() } catch { /* Storage is optional. */ }
       void queryClient.cancelQueries()
       queryClient.clear()
     }
     if (!nextScope) {
       scope = null
-      try { purgeAll() } catch { /* Storage is optional. */ }
-      remove()
+      // A session without positive local-install provenance has no reusable disk scope.
+      boundSession = true
       return
     }
+    boundSession = false
     scope = nextScope
     try {
       const raw = storage().getItem(READ_CACHE_KEY)
@@ -167,7 +176,16 @@ export const createReadQueryCache = ({
 
   return {
     activate,
-    clear: () => { scope = null; cancelSave(); remove() },
+    clear: () => {
+      const hadAdmittedScope = scope !== null || boundSession
+      scope = null
+      cancelSave()
+      if (hadAdmittedScope) {
+        try { purgeAll?.() } catch { /* Storage is optional. */ }
+        remove()
+      }
+      boundSession = false
+    },
     flush,
     start,
     stop: () => { flush(); cancelSave(); unsubscribe?.(); unsubscribe = undefined },

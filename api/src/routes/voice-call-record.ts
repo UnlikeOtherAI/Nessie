@@ -50,13 +50,7 @@ export const registerVoiceCallRecordRoute = (
       })
       assertTranscriptPlausible(session, body.lines)
 
-      const [agent, user] = await Promise.all([
-        prisma.agent.findUnique({ where: { id: session.agentId }, select: { name: true } }),
-        prisma.user.findUnique({
-          where: { id: session.userId },
-          select: { displayName: true },
-        }),
-      ])
+      const agent = await prisma.agent.findUnique({ where: { id: session.agentId }, select: { name: true } })
 
       const record = await writeVoiceCallRecord(prisma, {
         actorContext,
@@ -74,7 +68,9 @@ export const registerVoiceCallRecordRoute = (
         onTranscriptCleanupFailure: (err) =>
           request.log.error({ err }, 'voice transcript bytes could not be freed'),
         session,
-        userDisplayName: user?.displayName ?? 'You',
+        // The call record is durable user content. Use a product-owned speaker
+        // label rather than persisting a copy of the person's current profile.
+        userDisplayName: 'You',
       })
 
       await publishCallRecord(deps, {

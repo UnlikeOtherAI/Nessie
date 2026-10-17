@@ -1,4 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
+import type { NotificationRecipientDeps } from './notification-recipients.js'
+import { listNotificationOrganizationAdmins } from './notification-recipients.js'
+import { listDomainBackendTeamPeople } from './domain-backend-team-people.js'
 
 import { BoardFilterSchema, DEFAULT_BOARD_FILTER, type BoardFilter } from '@nessie/schemas'
 
@@ -9,23 +12,6 @@ const readFilter = (value: unknown): BoardFilter => {
   const parsed = BoardFilterSchema.safeParse(value)
   return parsed.success ? parsed.data : DEFAULT_BOARD_FILTER
 }
-
-// An active organisation owner or admin reaches every project, so a watcher
-// alert to one needs no project membership.
-const isActiveOrganizationAdmin = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> =>
-  (await prisma.organizationMember.count({
-    where: {
-      organizationId,
-      userId,
-      // `ORGANIZATION_ADMIN_ROLES`, spelled as the column's enum values.
-      role: { in: ['owner', 'admin'] },
-      deactivatedAt: null,
-    },
-  })) > 0
 
 /**
  * Telling a board's watchers that a ticket moved.
@@ -130,6 +116,7 @@ export const claimBoardWatchNotification = async (
 export const resolveBoardWatchRecipients = async (
   prisma: PrismaClient,
   events: BoardWatchEvent[],
+  deps: NotificationRecipientDeps = {},
 ): Promise<BoardWatchRecipient[]> => {
   if (events.length === 0) return []
   const organizationId = events[0]!.organizationId
@@ -156,14 +143,21 @@ export const resolveBoardWatchRecipients = async (
   // The alert is about this project, so its own team is the boundary.
   const teamId = await projectOwningTeamId(prisma, projectId)
   if (!teamId) return recipients
+  const [teamPeople, teamAdmins] = await Promise.all([
+    listDomainBackendTeamPeople(prisma, { organizationId, teamId }, deps),
+    listNotificationOrganizationAdmins(prisma, { organizationId, teamId }, deps),
+  ])
+  const currentTeamUsers = new Set(teamPeople.map(({ userId }) => userId))
+  const currentTeamAdmins = new Set(teamAdmins)
 
   for (const [userId, entry] of byUser) {
+    if (!currentTeamUsers.has(userId)) continue
     // Rule 3: entitlement before any write. An organisation owner or admin
     // reads every project; anybody else needs a membership.
     const allowed = await isProjectAccessibleToUser(
       prisma,
       {
-        isOrganizationAdmin: await isActiveOrganizationAdmin(prisma, organizationId, userId),
+        isOrganizationAdmin: currentTeamAdmins.has(userId),
         organizationId,
         teamId,
         userId,

@@ -14,6 +14,7 @@ import { IncomingCallDialog, type IncomingCallPresentation } from '../components
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
   initialIncomingCallState,
+  hydrateIncomingCallCaller,
   liveIncomingCalls,
   reduceIncomingCallEvent,
   type IncomingCallState,
@@ -31,12 +32,15 @@ import { haptic, stopHaptic } from '../lib/haptics'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { openExternalUrl } from '../lib/open-external-url'
 import type { SseFrame } from '../lib/sse'
+import { runInTeamContent } from '../lib/team-content-context'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 import { useFocusMode } from './FocusModeProvider'
+import { useTeamContentContext } from './useTeamContentContext'
 
 type ReducerAction =
   | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
+  | { type: 'hydrate'; value: Parameters<typeof hydrateIncomingCallCaller>[1] }
   | { type: 'reset' }
 
 type PresentedCall = {
@@ -52,6 +56,7 @@ const initialReducer = (): IncomingCallState => initialIncomingCallState()
 
 const incomingCallReducer = (state: IncomingCallState, action: ReducerAction): IncomingCallState => {
   if (action.type === 'reset') return initialIncomingCallState()
+  if (action.type === 'hydrate') return hydrateIncomingCallCaller(state, action.value)
   return reduceIncomingCallEvent(state, action.value)
 }
 
@@ -138,6 +143,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const { me, token } = useAuthSession()
   const { focusModeEnabled } = useFocusMode()
   const location = useLocation()
+  const content = useTeamContentContext()
   const currentUserId = me?.user.id ?? null
   const [state, dispatch] = useReducer(incomingCallReducer, undefined, initialReducer)
   const [now, setNow] = useState(Date.now())
@@ -158,19 +164,34 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     setPresentedCall(null)
     setDismissedCallIds(new Set())
     setVerifiedSoundCallId(null)
-  }, [currentUserId])
+  }, [content.generation, currentUserId])
 
   const verifyLiveRing = useCallback(async (incoming: CallIncomingEvent): Promise<void> => {
-    if (!currentUserId) return
+    if (!currentUserId || content.key === null) return
     try {
-      const call = await apiClient.get<CallRecord>(`/api/channels/${incoming.channelId}/call`)
-      if (call && call.id === incoming.callId && isLiveInviteFor(call, currentUserId, Date.now())) {
-        setVerifiedSoundCallId(incoming.callId)
+      const call = await runInTeamContent(content, () =>
+        apiClient.get<CallRecord>(`/api/channels/${incoming.channelId}/call`))
+      if (call && call.id === incoming.callId && call.channelId === incoming.channelId) {
+        if (isLiveInviteFor(call, currentUserId, Date.now())) {
+          dispatch({
+            type: 'hydrate',
+            value: {
+              callId: call.id,
+              caller: {
+                avatarUrl: null,
+                displayName: call.startedByDisplayName,
+                id: parseUserId(call.startedById),
+              },
+              revision: call.revision,
+            },
+          })
+          setVerifiedSoundCallId(incoming.callId)
+        }
       }
     } catch {
       // A future event or reconnect will repair an unavailable call lookup.
     }
-  }, [apiClient, currentUserId])
+  }, [apiClient, content, currentUserId])
 
   const onFrame = useCallback((frame: SseFrame, connection: EventStreamConnection): void => {
     if (!currentUserId || !frame.id) return
@@ -187,6 +208,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       void verifyLiveRing(event.data)
     } else if (intent === 'ring') {
       setVerifiedSoundCallId(event.data.callId)
+      void verifyLiveRing(event.data)
     }
   }, [currentUserId, verifyLiveRing])
 
@@ -261,11 +283,12 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const { acceptCall: acceptCallId, incomingCall: incomingCallId } = callIntent.values
   useEffect(() => {
     const requestedCallId = acceptCallId ?? incomingCallId
-    if (!requestedCallId || !channelId || !currentUserId) return
+    if (!requestedCallId || !channelId || !currentUserId || content.key === null) return
 
     let cancelled = false
     const consumeUrlIntent = async () => {
-      const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
+      const call = await runInTeamContent(content, () =>
+        apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`))
       if (cancelled || !call || call.id !== requestedCallId) return
       const incoming = asIncomingCall(call)
       if (!incoming) return
@@ -290,7 +313,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       cancelled = true
     }
     // `callIntent.serial` re-runs this for a second link to the same call.
-  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, incomingCallId])
+  }, [acceptCallId, apiClient, callIntent.serial, channelId, content, currentUserId, incomingCallId])
 
   return (
     <>

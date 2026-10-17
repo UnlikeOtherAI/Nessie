@@ -46,7 +46,8 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'settings' || scenario === 'columns' || scenario === 'types' || scenario === 'ticket') {
+if (scenario === 'settings' || scenario === 'columns' || scenario === 'types'
+  || scenario === 'ticket' || scenario === 'viewer-back') {
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
   } catch {
@@ -236,7 +237,7 @@ attachments = [
 ]
 
 let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: AGENT, userId: PERSON,
-  at: T0, imageId: COMMENT_IMAGE_ID, scenario, mirrored, attachment })
+  at: T0, imageId: COMMENT_IMAGE_ID, pdfId: PDF_ID, linkId: LINK_ID, scenario, mirrored, attachment })
 
 // An agent's work on the ticket in the state `&work=` names (`ticket-work.ts`).
 const delegatedFixture = params.get('delegated') === '1' ? applyDelegatedFixture(task, comments, PERSON) : null

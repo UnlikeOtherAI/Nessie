@@ -150,6 +150,24 @@ so historical provider mappings retain their meaning. No identity mapping to the
 worker or its human owner is created. The worker uses the existing
 `AgentTicketWork` admission, live binding and private-agent access gates.
 
+Provider people are auto-matched only against the current roster of the exact
+team that owns the source project. Bound installs read live UOA addresses and
+join only existing stable local principals; local email rows are used only in a
+genuine no-UOA install. A provider-tenant identity link is a durable association,
+not permission to expose or assign a local person in another Nessie team: source
+loads and re-projection check each source team's current roster, without deleting
+the association when membership changes elsewhere.
+
+Board watcher lists and changes use the board project's owning team as their
+people boundary. Bound person labels come from the current live UOA team roster;
+watcher writes prepare that roster before the database transaction and consume
+it again under the write lock. Delivery intersects watchers with the same live
+team and current project access or team-scoped organization-admin authority.
+Resolve the audience before claiming a notification so a UOA outage leaves the
+delivery retryable. A board-source connection owner is checked through current
+UOA entitlement for server-owned credential use; a local membership row is not
+an active-owner fallback in a bound organization.
+
 A private worker answers to its owner, so the provider shows that person.
 Assigning one first writes the owner's linked provider account as the issue's
 assignee through the ordinary assignment write-back

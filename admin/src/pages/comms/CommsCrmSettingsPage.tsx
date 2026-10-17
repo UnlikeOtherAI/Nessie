@@ -293,7 +293,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                       </p>
                     ) : null}
                     <FormField help={t('settings.serviceTokenHelp')} label={t('settings.serviceToken')}>
-                      <input autoComplete="off" className="admin-input" disabled={!canConfigure}
+                      <Input autoComplete="off" disabled={!canConfigure}
                         onChange={(event) => setAccessToken(event.target.value)} type="password" value={accessToken} />
                     </FormField>
                     <label className="flex items-start gap-2 text-sm text-[var(--tx2)]">

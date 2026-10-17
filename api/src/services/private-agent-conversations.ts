@@ -1,7 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey, type UoaSessionIdentity } from '@nessie/schemas'
 import { buildOwnedAgentWhere } from '@nessie/db'
-import { hasLiveTeamEntitlement, resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import {
+  hasLiveTeamEntitlement,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 import {
   channelTeamInclude,
   ensurePrivateAgentHome,
@@ -69,6 +74,7 @@ export const resolvePrivateAgentConversation = async (
     userId: string
     userIds: string[]
   },
+  entitlementDeps: ResolveLiveEntitlementsDeps = {},
 ): Promise<SystemAgentConversationOutcome> => {
   const agentIds = Array.from(new Set(input.agentIds))
   if (agentIds.length === 0) {
@@ -78,7 +84,7 @@ export const resolvePrivateAgentConversation = async (
     organizationId: input.organizationId,
     userId: input.userId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-  })
+  }, entitlementDeps)
   if (entitlement.status === 'unavailable') {
     throw new UoaEntitlementAuthorizationError('unavailable')
   }
@@ -91,7 +97,7 @@ export const resolvePrivateAgentConversation = async (
       teamId: input.teamId,
       userId: input.userId,
       ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-    })
+    }, entitlementDeps)
   if (!ownerIsCurrentTeamMember) return { kind: 'none' }
 
   const agent = await prisma.agent.findFirst({
@@ -160,7 +166,8 @@ export const resolvePrivateAgentConversation = async (
 export const resolveHomeAgentConversation = async (
   prisma: PrismaClient,
   input: Parameters<typeof resolvePrivateAgentConversation>[1],
+  entitlementDeps: ResolveLiveEntitlementsDeps = {},
 ): Promise<SystemAgentConversationOutcome> => {
   const system = await resolveSystemAgentConversation(prisma, input)
-  return system.kind === 'none' ? resolvePrivateAgentConversation(prisma, input) : system
+  return system.kind === 'none' ? resolvePrivateAgentConversation(prisma, input, entitlementDeps) : system
 }

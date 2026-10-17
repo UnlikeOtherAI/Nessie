@@ -4,11 +4,8 @@ import test from 'node:test'
 import type { RealtimeNotificationPayload, WsEventMessage } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
 
-import {
-  createWsNotificationDelivery,
-  type ThreadSseConnection,
-  type UserSseConnection,
-} from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
+import { type ThreadSseConnection, type UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 /**

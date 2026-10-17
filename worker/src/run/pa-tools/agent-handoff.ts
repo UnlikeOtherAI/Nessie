@@ -24,6 +24,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { type BasisScope } from '../execute/disclosure-basis.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
+import { resolveLiveActingMember } from './access.js'
 import {
   computeDelegatedPostBasis,
   insertMessageBasis,
@@ -149,16 +150,7 @@ export const runAgentHandoffTool = async (
 
   // The acting membership is re-read live, exactly as the route-mirroring
   // PA tools do: a run's actor context is a snapshot from enqueue time.
-  const membership = await context.prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId: requesterUserId } },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
-    throw new Error(
-      'Your access to this organisation is not active, so I cannot open a specialist '
-      + 'conversation for you.',
-    )
-  }
+  const membership = await resolveLiveActingMember(context)
 
   // Idempotent, and the same function login runs — the person may never have
   // opened this DM.

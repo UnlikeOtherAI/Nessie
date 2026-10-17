@@ -15,6 +15,9 @@ export type {
   AgentOwner,
   AgentRecord,
   AttachmentRecord,
+  CallInviteRecord,
+  CallParticipantRecord,
+  CallRecord,
   ChannelRecord,
   MessageAuthor,
   MessageReactionRecord,
@@ -50,36 +53,6 @@ export type ProjectMemberRecord = {
   email: string
   role: string
   userId: string
-}
-
-export type CallParticipantRecord = {
-  displayName: string
-  joinedAt: string
-  leftAt: string | null
-  userId: string
-}
-
-export type CallRecord = {
-  channelName: string
-  channelId: string
-  endedAt: string | null
-  id: string
-  invites: Array<{
-    displayName: string
-    respondedAt: string | null
-    state: 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled'
-    userId: string
-  }>
-  meetingUri: string | null
-  participants: CallParticipantRecord[]
-  provider: 'google_meet' | 'jitsi' | 'microsoft_teams' | 'jitsi_embedded'
-  revision: number
-  ringExpiresAt: string | null
-  roomId: string | null
-  startedAt: string
-  startedByDisplayName: string
-  startedById: string
-  status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
 }
 
 export type UserRecord = {

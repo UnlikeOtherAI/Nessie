@@ -27,6 +27,7 @@ export type {
   AgentTriggerRecord,
   AuthProviderDescriptor,
   BootstrapModeResponse,
+  CallInviteRecord,
   CallParticipantRecord,
   CallRecord,
   ChannelRecord,

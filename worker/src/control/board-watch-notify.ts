@@ -3,6 +3,7 @@ import {
   claimBoardWatchNotification,
   resolveBoardWatchRecipients,
   type BoardWatchEvent,
+  type NotificationRecipientDeps,
 } from '@nessie/team-admin'
 
 /**
@@ -26,20 +27,25 @@ export type BoardWatchDelivery = 'sweep' | 'webhook'
 export const notifyBoardWatchers = async (
   prisma: PrismaClient,
   events: BoardWatchEvent[],
-  options: { delivery: BoardWatchDelivery },
+  options: { delivery: BoardWatchDelivery; recipientDeps?: NotificationRecipientDeps },
 ): Promise<{ told: number }> => {
   if (events.length === 0) return { told: 0 }
 
-  // Claim first. A sweep page and a webhook can both apply one change — the
-  // notify runs after the apply transaction commits, so nothing else keys on
-  // it — and both would otherwise tell the same people the same news.
+  // Resolve live audience before claiming. A provider outage must leave the
+  // delivery retryable; claiming first would turn that outage into a permanent
+  // silent drop when the next attempt sees the unique key.
+  const eligible = await resolveBoardWatchRecipients(prisma, events, options.recipientDeps)
   const claimed: BoardWatchEvent[] = []
   for (const event of events) {
     if (await claimBoardWatchNotification(prisma, event)) claimed.push(event)
   }
   if (claimed.length === 0) return { told: 0 }
 
-  const recipients = await resolveBoardWatchRecipients(prisma, claimed)
+  const claimedTaskIds = new Set(claimed.map(({ taskId }) => taskId))
+  const recipients = eligible.flatMap((recipient) => {
+    const taskIds = recipient.taskIds.filter((taskId) => claimedTaskIds.has(taskId))
+    return taskIds.length > 0 ? [{ ...recipient, taskIds }] : []
+  })
   if (recipients.length === 0) return { told: 0 }
 
   const organizationId = claimed[0]!.organizationId

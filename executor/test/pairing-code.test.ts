@@ -19,7 +19,7 @@ const claim: ExecutorPairingClaim = {
   claimDigest: `sha256:${'b'.repeat(64)}`,
 }
 
-const fixture = () => {
+const fixture = (pairingClaim: ExecutorPairingClaim = claim) => {
   let pending: PendingPairingCode | null = null
   let state: ExecutorLocalState | null = null
   let stage = 'waiting'
@@ -84,10 +84,10 @@ const fixture = () => {
         if (loseStart) { loseStart = false; throw new Error('response lost') }
         return starts.get(requestId)!
       }
-      if (action === 'connection') return claim
+      if (action === 'connection') return pairingClaim
       if (action === 'poll' && losePoll) { losePoll = false; throw new Error('poll response lost') }
       return { status: stage, pairingId, fingerprint, expiresAt: '2099-01-01T00:00:00.000Z',
-        ...(stage === 'waiting' ? {} : { claim }) }
+        ...(stage === 'waiting' ? {} : { claim: pairingClaim }) }
     },
   })
   return {
@@ -134,6 +134,16 @@ test('pairing preserves the key through response loss and saves the pairing on t
   assert.ok(f.requests.every((request) => !JSON.stringify(request).includes('"commandPolicy"')))
   assert.equal(f.pending(), null)
   assert.equal(Object.hasOwn(f.state()!, 'organizationName'), false)
+})
+
+test('pairing keeps unavailable UOA organization and team names explicit in the connected view', async () => {
+  const f = fixture({ ...claim, organization: { ...claim.organization, name: null }, team: null })
+  await f.client.startPairingCode(input)
+  f.claim()
+  const view = await f.client.pairingCodeStatus(input.stateDir)
+  assert.equal(view.status, 'paired')
+  assert.equal(view.organizationName, null)
+  assert.equal(view.teamName, null)
 })
 
 test('read-only pairing binds and retains the exact operations across response loss and browser claim', async () => {

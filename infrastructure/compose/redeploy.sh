@@ -205,6 +205,30 @@ if [ -n "$incompatible_migrations" ] && [ "$migration_history_exists" = t ]; the
   )"
 fi
 
+# The final UOA membership contraction is preceded by a baseline-compatible,
+# read-only data preflight. It runs before the replica drain so an ambiguous
+# identity or hierarchy stops the release without downtime. The migration
+# repeats the complete checks in its transaction after the drain; that second
+# gate is authoritative if data changes after this snapshot.
+membership_contraction_pending="f"
+if [ "$migration_history_exists" = t ]; then
+  membership_contraction_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261016150000_remove_uoa_membership_projections' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
+    | tr -d '[:space:]')"
+fi
+if [ "$membership_contraction_pending" = "t" ]; then
+  echo "==> Checking UOA membership data before any replica drain"
+  membership_preflight_output="$(
+    $COMPOSE exec -T nessie-postgres psql -X -q -t -A -v ON_ERROR_STOP=1 -U nessie -d nessie -f - \
+      < api/scripts/uoa-membership-deploy-preflight.sql
+  )"
+  if [ -n "$membership_preflight_output" ]; then
+    echo "UOA membership preflight found unresolved data; no replicas were drained and no migrations were applied:" >&2
+    printf '%s\n' "$membership_preflight_output" >&2
+    exit 1
+  fi
+fi
+
 # This release permanently retires credential authority even on a pristine
 # database. Floor first, complete stop proof second, migration third. Subsequent
 # compatible releases also stop legacy containers whenever retirement is pending.

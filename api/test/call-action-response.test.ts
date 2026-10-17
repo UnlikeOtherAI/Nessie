@@ -31,6 +31,11 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
     { organizationId: org.id, userId: decliningInvitee.id },
     { organizationId: org.id, userId: acceptingInvitee.id },
   ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: caller.id, role: 'member' },
+    { teamId: team.id, userId: decliningInvitee.id, role: 'member' },
+    { teamId: team.id, userId: acceptingInvitee.id, role: 'member' },
+  ] })
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
@@ -51,7 +56,9 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
     await app.close()
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'callId' = ${call.id}`
     await prisma.organization.delete({ where: { id: org.id } }).catch(() => undefined)
-    await prisma.user.deleteMany({ where: { id: { in: [caller.id, decliningInvitee.id, acceptingInvitee.id, outsider.id] } } })
+    await prisma.user.deleteMany({
+      where: { id: { in: [caller.id, decliningInvitee.id, acceptingInvitee.id, outsider.id] } },
+    })
     await prisma.$disconnect()
   })
 

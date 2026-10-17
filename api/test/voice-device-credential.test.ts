@@ -53,7 +53,8 @@ dbTest('a native credential retains original UOA provenance and checks live acce
     const authorize = async (_org: string, identity: unknown) => {
       assert.deepEqual(identity, uoaIdentity, 'account-link changes cannot rewrite the approving subject/team/epoch')
       return standing === 'allowed'
-      ? { status: 'allowed' as const, role: 'member', externalTeamIds: ['uoa-team-a'] }
+      ? { status: 'allowed' as const, role: 'member', teamRoles: { [uoaIdentity.teamId]: 'member' },
+        externalTeamIds: [uoaIdentity.teamId] }
       : { status: standing }
     }
     const first = await verifyVoiceDeviceCredential(prisma, token, authorize)
@@ -82,7 +83,7 @@ dbTest('a native credential retains original UOA provenance and checks live acce
     const revoked = await verifyVoiceDeviceCredential(prisma, token)
     assert.equal(revoked.ok, false)
     if (!revoked.ok) assert.equal(revoked.code, 'VOICE_CREDENTIAL_REVOKED')
-  })
+  }, { bound: true })
 })
 
 dbTest('a minted credential authenticates as its own person, in its own team', async () => {

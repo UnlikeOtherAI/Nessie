@@ -15,6 +15,7 @@ import {
 } from '@nessie/schemas'
 import {
   isBoardSourceCredentialError,
+  listLiveTeamPeopleWithNames,
   loadBoardSourceConnectionContext,
 } from '@nessie/team-admin'
 
@@ -319,6 +320,15 @@ export const registerBoardSourceConnectionRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const isOrganizationAdmin = isAdminActor(actorContext)
+    const currentTeamPeople = actorContext.actor.actorType === 'user' && actorContext.tenant.teamId
+      ? await listLiveTeamPeopleWithNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId,
+        userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      })
+      : []
+    const ownerNames = new Map(currentTeamPeople.map((person) => [person.userId, person.displayName]))
 
     // A person sees their own connections. An organisation owner additionally
     // sees that other connections exist and whose they are — never their scopes
@@ -328,7 +338,6 @@ export const registerBoardSourceConnectionRoutes = (
         organizationId: actorContext.tenant.organizationId,
         ...(isOrganizationAdmin ? {} : { ownerUserId: actorContext.actor.actorId }),
       },
-      include: { owner: { select: { displayName: true } } },
       orderBy: { createdAt: 'asc' },
     })
 
@@ -342,7 +351,7 @@ export const registerBoardSourceConnectionRoutes = (
           externalAccountId: connection.externalAccountId,
           externalTenantId: connection.externalTenantId,
           ownerUserId: parseUserId(connection.ownerUserId),
-          ownerDisplayName: connection.owner?.displayName ?? null,
+          ownerDisplayName: ownerNames.get(connection.ownerUserId) ?? null,
           isOwnedByViewer: connection.ownerUserId === actorContext.actor.actorId,
           lastVerifiedAt: connection.lastVerifiedAt?.toISOString() ?? null,
           createdAt: connection.createdAt.toISOString(),

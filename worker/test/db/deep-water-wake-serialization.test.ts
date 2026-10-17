@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
-import { wakeDeepWaterAgent } from '../../src/control/deepwater-wake.js'
+import { prepareDeepWaterWakeAuthorization, wakeDeepWaterAgent } from '../../src/control/deepwater-wake.js'
 import { researchId, seedWatchFixture, type WatchFixture } from './deep-water-watch-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -39,8 +39,12 @@ runDatabaseTest('wakes that wait behind a busy agent each drain alone, in arriva
     })
     return fixture.read(run.id)
   }
-  const wake = (run: Awaited<ReturnType<typeof brief>>, turnId: string) => prisma.$transaction((tx) =>
-    wakeDeepWaterAgent(tx, run, { agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.' }))
+  const wake = async (run: Awaited<ReturnType<typeof brief>>, turnId: string) => {
+    const authorization = await prepareDeepWaterWakeAuthorization(prisma, run)
+    return prisma.$transaction((tx) => wakeDeepWaterAgent(tx, run, {
+      agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.',
+    }, authorization))
+  }
 
   const briefA = await brief()
   const turnA = briefA.scopeState?.turn?.id ?? ''

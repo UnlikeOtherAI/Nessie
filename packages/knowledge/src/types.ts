@@ -498,7 +498,10 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
 
 export type KnowledgeProvider = {
   capabilities: KnowledgeProviderCapabilities
-  releasedPublishedPage?: <T extends KnowledgePageRecord>(page: T, viewer: import('@nessie/runtime').DisclosureViewer) => Promise<T | null>
+  releasedPublishedPage?: <T extends KnowledgePageRecord>(
+    page: T,
+    viewer: import('@nessie/runtime').DisclosureViewer,
+  ) => Promise<T | null>
   id: string
   kind: KnowledgeProviderKind
   addFileVersion: (input: AddFileVersionInput) => Promise<AddedFileVersion | null>
@@ -507,7 +510,10 @@ export type KnowledgeProvider = {
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
   migrateAgentCoreDocuments?: (input: AgentCoreMigrationInput) => Promise<AgentCoreMigrationResult>
   updateAgentCoreDocuments?: (input: AgentCoreDocumentUpdateInput) => Promise<AgentCoreDocumentUpdateResult>
-  createSpace: (input: CreateSpaceInput, validateMembers?: KnowledgeSpaceMemberValidator) => Promise<KnowledgeSpaceRecord>
+  createSpace: (
+    input: CreateSpaceInput,
+    validateMembers?: KnowledgeSpaceMemberValidator,
+  ) => Promise<KnowledgeSpaceRecord>
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>

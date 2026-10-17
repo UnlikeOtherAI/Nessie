@@ -17,7 +17,7 @@ import { channelComposerDraftKey } from '../../src/components/features/channels/
 import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import type { ChannelRecord, ThreadMessageRecord } from '../../src/lib/api-client'
-import { ChannelRecordSchema } from '@nessie/schemas'
+import { ChannelRecordSchema, parseThreadId } from '@nessie/schemas'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -165,7 +165,7 @@ const apiClient = {
       const message: ThreadMessageRecord = {
         content: String(requestBody.content), id: `accepted-${state.acceptedCount + 1}`,
         createdAt: new Date().toISOString(), role: 'user', userId: currentUser.id,
-        threadId: path.split('/')[3]!, rootMessageId: null, reactions: [], attachmentCount: 0,
+        threadId: parseThreadId(path.split('/')[3]!), rootMessageId: null, reactions: [], attachmentCount: 0,
       }
       state.acceptedMessages[key] = message
       state.acceptedCount += 1

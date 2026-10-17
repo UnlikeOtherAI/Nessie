@@ -87,14 +87,13 @@ export const makeLoginLookupHelpers = (input: {
       || (where.email !== undefined && user.email === where.email)) ?? null
 
   // sessionUserInclude (services/users.ts): memberships plus statuses, so
-  // loadSessionUserById/buildSessionForUser hydrate from the same rows.
-  // Session/user hydrations read memberships through the user include. Rows
-  // seeded explicitly win; absent any, every seeded user is a member of the
-  // fake's single org and every seeded project/team — a recovery principal is
-  // provisioned into its target by definition of the shared team.
+  // loadSessionUserById/buildSessionForUser hydrate from the same rows. Local
+  // fixtures may omit memberships to keep legacy recovery tests small; a
+  // stable UOA subject never gets synthesized membership projections.
   const membershipsFor = (rows: Row[], scopeKey: string, user: Row): Row[] => {
     const seeded = rows.filter((m) => m.userId === user.id)
     if (seeded.length > 0) return seeded
+    if (typeof user.uoaSub === 'string') return []
     const scopeRows =
       scopeKey === 'organizationId' ? orgs
       : scopeKey === 'projectId' ? projects
@@ -107,18 +106,25 @@ export const makeLoginLookupHelpers = (input: {
       userId: user.id,
     }))
   }
-  const userInclude = (user: Row): Row => ({
-    avatarUrl: null,
-    avatarAttachmentId: null,
-    preferences: null,
-    pronouns: null,
-    superAdmin: false,
-    ...user,
-    organizationMembers: membershipsFor(organizationMembers, 'organizationId', user),
-    projectMembers: membershipsFor(projectMembers, 'projectId', user),
-    teamMembers: membershipsFor(teamMembers, 'teamId', user),
-    statuses: [],
-  })
+  const userInclude = (user: Row): Row => {
+    const includedMemberships = {
+      organizationMembers: membershipsFor(organizationMembers, 'organizationId', user),
+      projectMembers: membershipsFor(projectMembers, 'projectId', user),
+      teamMembers: membershipsFor(teamMembers, 'teamId', user),
+    }
+    record(`user.include.memberships:${includedMemberships.organizationMembers.length}:`
+      + `${includedMemberships.projectMembers.length}:${includedMemberships.teamMembers.length}`)
+    return {
+      avatarUrl: null,
+      avatarAttachmentId: null,
+      preferences: null,
+      pronouns: null,
+      superAdmin: false,
+      ...user,
+      ...includedMemberships,
+      statuses: [],
+    }
+  }
 
   const membershipRows = (model: string): Row[] =>
     model === 'organizationMember' ? organizationMembers

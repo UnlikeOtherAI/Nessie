@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { resolveMessageDestination } from '../pa-tools/message-destination.js'
@@ -36,6 +36,7 @@ export const maybeAuthorizeDisclosureShare = async (input: {
   const request = await input.prisma.message.findFirst({
     where: { id: input.triggerMessageId ?? '', threadId: input.context.run.threadId },
     select: {
+      id: true,
       agentId: true,
       content: true,
       metadata: true,
@@ -61,11 +62,12 @@ export const maybeAuthorizeDisclosureShare = async (input: {
     destination = await resolveMessageDestination({
       actorContext: input.actorContext,
       channel: {
-        organizationId: input.context.channel.organizationId,
+        id: input.context.channel.id,
+        organizationId: parseOrganizationId(input.context.channel.organizationId),
         owningTeamId: input.context.channel.owningTeamId ?? null,
       },
       prisma: input.prisma,
-      run: { threadId: input.context.run.threadId },
+      run: { id: input.context.run.id, messageId: request.id, threadId: input.context.run.threadId },
     }, {
       channelId: typeof input.args['channelId'] === 'string' ? input.args['channelId'] : undefined,
       content,

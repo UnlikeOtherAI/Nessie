@@ -7,6 +7,9 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 
+import { verifyBaselineDeployPreflightRefusals } from './uoa-deploy-preflight-migration-assertions.js'
+import { verifyHierarchyAndProjectionCutover } from './uoa-hierarchy-and-projection-migration-assertions.js'
+
 import pg from 'pg'
 
 const DATABASE_URL = process.env.NESSIE_TEST_EMPTY_DATABASE_URL
@@ -19,8 +22,18 @@ const anchorPreflightSql = anchorMigrationSql.match(/DO \$\$[\s\S]*?END \$\$;/)?
 assert.ok(anchorPreflightSql, 'the anchor migration has a preflight assertion block')
 const foreignKeyMigrationSql = readFileSync(
   join(prismaDir, 'migrations', '20261016110000_organization_principal_product_foreign_keys', 'migration.sql'), 'utf8')
-const hierarchyMigrationSql = readFileSync(
-  join(prismaDir, 'migrations', '20261016120000_remove_uoa_hierarchy_name_copies', 'migration.sql'), 'utf8')
+const projectionPreflightSql = readFileSync(
+  resolve(import.meta.dirname, '../scripts/uoa-membership-projection-preflight.sql'), 'utf8')
+const deployPreflightSql = readFileSync(
+  resolve(import.meta.dirname, '../scripts/uoa-membership-deploy-preflight.sql'), 'utf8')
+const deployPreflightQuery = deployPreflightSql.match(
+  /WITH issues AS \([\s\S]*?\nSELECT issue, detail FROM issues ORDER BY issue, detail::text;/)?.[0]
+assert.ok(deployPreflightQuery, 'the pre-deploy preflight has an issue-reporting query')
+assert.doesNotMatch(deployPreflightSql, /organization_principals/,
+  'the pre-deploy query works before the attribution migration creates its anchor table')
+const projectionIssueQuery = projectionPreflightSql.match(
+  /WITH issues AS \([\s\S]*?\nSELECT issue, detail FROM issues ORDER BY issue, detail::text;/)?.[0]
+assert.ok(projectionIssueQuery, 'the read-only operator preflight has an issue-reporting query')
 
 const migrationUrl = (schema: string): string => {
   const url = new URL(DATABASE_URL!)
@@ -52,6 +65,22 @@ const createSchema = async (name: string): Promise<pg.Client> => {
   return client
 }
 
+const assertPristineMigrationDatabase = async (): Promise<void> => {
+  const client = new pg.Client({ connectionString: DATABASE_URL })
+  await client.connect()
+  try {
+    const extensions = await client.query(`
+      SELECT extension.extname, namespace.nspname AS schema
+      FROM pg_extension AS extension
+      JOIN pg_namespace AS namespace ON namespace.oid = extension.extnamespace
+      WHERE extension.extname = 'vector'`)
+    assert.deepEqual(extensions.rows, [],
+      'NESSIE_TEST_EMPTY_DATABASE_URL must be a pristine disposable database; pgvector is installed by history')
+  } finally {
+    await client.end()
+  }
+}
+
 const insertOrgAndUser = async (
   client: pg.Client,
   input: { bound: boolean; organizationName?: string | null; subject: string | null; suffix: string },
@@ -73,6 +102,7 @@ const insertOrgAndUser = async (
 }
 
 emptyDbTest('backfills bound identity anchors, preserves local principals, and fails on ambiguous bound humans', async (t) => {
+  await assertPristineMigrationDatabase()
   const suffix = randomUUID().replaceAll('-', '')
   const successSchema = `uoa_anchor_ok_${suffix}`
   const successClient = await createSchema(successSchema)
@@ -109,6 +139,20 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,
   [randomUUID(), bound.organizationId, bound.userId, randomUUID(), local.organizationId, local.userId])
+  const legacyProfileBeforePreflight = await successClient.query(
+    'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])
+  assert.deepEqual((await successClient.query(deployPreflightQuery)).rows, [],
+    'copied profile fields on a valid bound member pass; later migrations clear them deterministically')
+  assert.deepEqual(
+    (await successClient.query(
+      'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])).rows,
+    legacyProfileBeforePreflight.rows,
+    'the baseline preflight leaves copied legacy profile fields untouched before migration')
+  await verifyBaselineDeployPreflightRefusals({
+    client: successClient,
+    organizationId: bound.organizationId,
+    suffix,
+  })
   const settingOwnerId = randomUUID()
   const settingOwnerSubject = `setting-owner-${suffix}`
   await successClient.query(`
@@ -165,6 +209,52 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.deepEqual([localAnchor?.organization_id, localAnchor?.uoa_sub], [local.organizationId, null])
   const anchorIds = new Map(anchors.rows.map((row) => [row.user_id, row.id]))
 
+  const ambiguous = await insertOrgAndUser(successClient, {
+    bound: true,
+    organizationName: 'Legacy ambiguous organization',
+    subject: null,
+    suffix: `ambiguous-${suffix}`,
+  })
+  await successClient.query(`ALTER TABLE organization_members
+    DISABLE TRIGGER organization_members_create_attribution_anchor`)
+  await successClient.query(`
+    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), ambiguous.organizationId, ambiguous.userId])
+  await successClient.query(`ALTER TABLE organization_members
+    ENABLE TRIGGER organization_members_create_attribution_anchor`)
+  const beforePreflight = await successClient.query(`
+    SELECT person.email, person.display_name, organization.external_org_id
+    FROM users AS person JOIN organizations AS organization ON organization.id = $1
+    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
+  const deployIssues = await successClient.query(deployPreflightQuery)
+  assert.equal(deployIssues.rows[0]?.issue, 'bound_member_without_stable_subject',
+    'the baseline-compatible deploy preflight reports an unmapped bound human')
+  const afterPreflight = await successClient.query(`
+    SELECT person.email, person.display_name, organization.external_org_id
+    FROM users AS person JOIN organizations AS organization ON organization.id = $1
+    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
+  assert.deepEqual(afterPreflight.rows, beforePreflight.rows,
+    'a preflight refusal leaves identity data and tenant binding unchanged')
+  await assert.rejects(
+    successClient.query(anchorPreflightSql),
+    /a UOA-bound member has no stable UOA subject/i,
+    'the attribution migration preflight rejects a bound human without a stable subject',
+  )
+  const ambiguousState = await successClient.query(`
+    SELECT person.email, person.display_name, principal.id AS principal_id
+    FROM users person
+    LEFT JOIN organization_principals principal
+      ON principal.organization_id = $1 AND principal.user_id = person.id
+    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
+  assert.deepEqual(ambiguousState.rows[0], {
+    email: ambiguous.email,
+    display_name: 'Copied profile',
+    principal_id: null,
+  }, 'failed preflight preserves copied data and creates no partial attribution anchor')
+  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1`, [ambiguous.organizationId])
+  await successClient.query(`DELETE FROM organizations WHERE id = $1`, [ambiguous.organizationId])
+  await successClient.query(`DELETE FROM users WHERE id = $1`, [ambiguous.userId])
+
   const preservedMembership = await successClient.query(`
     SELECT role, deactivated_at FROM organization_members WHERE organization_id = $1`, [bound.organizationId])
   assert.ok(preservedMembership.rows.some((row) => row.role === 'owner' && row.deactivated_at),
@@ -201,187 +291,15 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     INSERT INTO organization_principals (id, organization_id, user_id, uoa_sub)
     VALUES ($1, $2, $3, $4)`, [settingAnchorId, bound.organizationId, settingOwnerId, settingOwnerSubject])
 
-  // Populate actual pre-cutover Prisma Organization/Project/Team rows in the
-  // full baseline schema. The UOA anchor project is created by the historical
-  // team materializer; a second project in that same team is a genuine product
-  // project and must retain its own name.
-  const boundProjectId = randomUUID()
-  const boundTeamId = randomUUID()
-  const productProjectId = randomUUID()
-  const localProjectId = randomUUID()
-  const localTeamId = randomUUID()
-  await successClient.query(`
-    INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, 'UOA Team Label', $2, now(), now()),
-           ($3, 'Genuine same-team product project', $2, now(), now()),
-           ($4, 'Local Project Name', $5, now(), now())`,
-  [boundProjectId, bound.organizationId, productProjectId, localProjectId, local.organizationId])
-  await successClient.query(`
-    INSERT INTO teams
-      (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, 'UOA Team Label', $2, $3, $4, now(), now()),
-           ($5, 'Local Team Name', $6, NULL, NULL, now(), now())`,
-  [boundTeamId, boundProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`, localTeamId, localProjectId])
-  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundProjectId, boundTeamId])
-  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [productProjectId, boundTeamId])
-  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [localProjectId, localTeamId])
-  await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, localTeamId])
-  await assert.rejects(
-    successClient.query(hierarchyMigrationSql),
-    /resolve ambiguous anchor ownership before retrying/i,
-    'hierarchy migration refuses a bound team whose anchor project is assigned to another team',
-  )
-  await successClient.query('ROLLBACK')
-  const rejectedUpgradeState = await successClient.query(`
-    SELECT project.name, column_info.is_nullable
-    FROM projects AS project
-    CROSS JOIN information_schema.columns AS column_info
-    WHERE project.id = $1
-      AND column_info.table_schema = $2
-      AND column_info.table_name = 'projects'
-      AND column_info.column_name = 'name'`, [boundProjectId, successSchema])
-  assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'UOA Team Label', is_nullable: 'NO' },
-    'failed preflight rolls back earlier DDL and does not clear hierarchy labels')
-  await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, boundTeamId])
-
-  const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
-  assert.equal(foreignKeyMigration.status, 0,
-    `product attribution FK migration failed:\n${foreignKeyMigration.stdout}\n${foreignKeyMigration.stderr}`)
-  const anchorsAfterFkCutover = await successClient.query(`
-    SELECT id, user_id FROM organization_principals WHERE organization_id = ANY($1::uuid[])`,
-  [[bound.organizationId, local.organizationId]])
-  assert.deepEqual(
-    anchorsAfterFkCutover.rows.map((row) => [row.user_id, row.id])
-      .sort((left, right) => String(left[0]).localeCompare(String(right[0]))),
-    [...anchorIds.entries()]
-      .sort((left, right) => String(left[0]).localeCompare(String(right[0]))),
-    'FK cutover keeps every stable attribution anchor intact',
-  )
-
-  const foreignKeys = await successClient.query(`
-    SELECT constraint_row.conname, referenced.relname AS referenced_table
-    FROM pg_constraint constraint_row
-    JOIN pg_class referenced ON referenced.oid = constraint_row.confrelid
-    WHERE constraint_row.contype = 'f'
-      AND constraint_row.conname = ANY($1::text[])
-    ORDER BY constraint_row.conname`, [[
-    'agents_organization_id_owner_user_id_fkey',
-    'model_subscriptions_organization_id_user_id_fkey',
-    'scoped_settings_owner_fkey',
-    'cloud_browser_connections_organization_id_user_id_fkey',
-    'browser_cookie_imports_actor_tenant_fkey',
-    'agent_browsers_principal_fkey',
-    'agent_browser_logins_organization_id_user_id_fkey',
-    'mailbox_connections_organization_id_owner_user_id_fkey',
-    'local_inference_hosts_custodian_fkey',
-  ]])
-  assert.equal(foreignKeys.rows.length, 9)
-  assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
-
-  const hierarchyOrganizations = await successClient.query(
-    `SELECT id, name FROM organizations WHERE id = ANY($1::uuid[]) ORDER BY id`,
-    [[bound.organizationId, local.organizationId]])
-  assert.deepEqual(hierarchyOrganizations.rows.map((row) => row.name).sort(),
-    [null, `Org local-${suffix}`].sort(),
-    'the actual upgrade clears only the UOA organization label')
-  const hierarchyTeams = await successClient.query(
-    `SELECT id, name, external_team_id FROM teams WHERE id = ANY($1::uuid[]) ORDER BY id`,
-    [[boundTeamId, localTeamId]])
-  assert.deepEqual(hierarchyTeams.rows.map((row) => row.name).sort(), [null, 'Local Team Name'].sort(),
-    'the actual upgrade clears only the UOA team label')
-  const hierarchyProjects = await successClient.query(
-    `SELECT id, name, team_id FROM projects WHERE id = ANY($1::uuid[])`,
-    [[boundProjectId, productProjectId, localProjectId]])
-  const projectNameById = new Map(hierarchyProjects.rows.map((row) => [row.id, row.name]))
-  assert.equal(projectNameById.get(boundProjectId), null,
-    'the actual upgrade clears the historically fabricated UOA team anchor')
-  assert.equal(projectNameById.get(productProjectId), 'Genuine same-team product project',
-  'the actual upgrade clears the materialized UOA anchor but preserves a separate same-team product project')
-  assert.equal(projectNameById.get(localProjectId), 'Local Project Name',
-    'the actual upgrade preserves unbound local project names')
-  await assert.rejects(
-    successClient.query(`UPDATE projects SET name = 'copied again' WHERE id = $1`, [boundProjectId]),
-    (error: { code?: string }) => error.code === '23514',
-    'the actual upgrade installs the bound anchor project name guard',
-  )
-  await successClient.query(`UPDATE projects SET name = 'Product rename' WHERE id = $1`, [productProjectId])
-  assert.equal((await successClient.query(`SELECT name FROM projects WHERE id = $1`, [productProjectId])).rows[0].name,
-    'Product rename', 'the actual upgrade keeps names writable on genuine same-team projects')
-
-  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
-    [bound.organizationId, [bound.userId, settingOwnerId]])
-  assert.equal((await successClient.query(`
-    SELECT id FROM organization_principals
-    WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
-  [bound.organizationId, [bound.userId, settingOwnerId]])).rows.length, 2,
-  'stable anchors survive removal of UOA-derived organization membership')
-  assert.equal((await successClient.query('SELECT id FROM agents WHERE id = $1', [agentId])).rows.length, 1,
-    'Agent attribution survives source membership removal')
-  assert.equal((await successClient.query('SELECT id FROM scoped_settings WHERE id = $1', [settingId])).rows.length, 1,
-    'ScopedSetting attribution survives source membership removal')
-
-  await assert.rejects(
-    successClient.query(`UPDATE users SET uoa_sub = 'replacement-subject' WHERE id = $1`, [bound.userId]),
-    /stable UOA subject cannot be changed or removed/i,
-  )
-  await assert.rejects(
-    successClient.query(`UPDATE organizations SET external_org_id = NULL WHERE id = $1`, [bound.organizationId]),
-    /identity is immutable and cannot be changed or unbound/i,
-  )
-  // A local principal can acquire a stable reference only as part of an
-  // explicit tenant-binding migration; setting the tenant's IdP in place
-  // cannot silently reinterpret its existing local anchor.
-  await successClient.query(`UPDATE users SET uoa_sub = $2 WHERE id = $1`, [local.userId, `new-sub-${suffix}`])
-  await assert.rejects(
-    successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
-      [local.organizationId, `uoa-org-new-${suffix}`]),
-    /lacks a matching stable UOA subject/i,
-  )
-  const emptyOrganizationId = randomUUID()
-  await successClient.query(`
-    INSERT INTO organizations (id, name, updated_at) VALUES ($1, NULL, now())`, [emptyOrganizationId])
-  await successClient.query(`
-    UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
-  [emptyOrganizationId, `uoa-org-empty-${suffix}`])
-  const newBoundUserId = randomUUID()
-  await successClient.query(`
-    INSERT INTO users (id, uoa_sub, updated_at) VALUES ($1, $2, now())`,
-  [newBoundUserId, `subject-empty-${suffix}`])
-  await successClient.query(`
-    INSERT INTO organization_principals (organization_id, user_id, uoa_sub)
-    VALUES ($1, $2, $3)`,
-  [emptyOrganizationId, newBoundUserId, `subject-empty-${suffix}`])
-  const newBoundAnchor = await successClient.query(`
-    SELECT uoa_sub FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
-  [emptyOrganizationId, newBoundUserId])
-  assert.equal(newBoundAnchor.rows[0].uoa_sub, `subject-empty-${suffix}`,
-    'a fresh empty tenant can bind and admit a subject-backed principal')
-
-  const ambiguous = await insertOrgAndUser(successClient, {
-    bound: true,
-    organizationName: null,
-    subject: null,
-    suffix: `ambiguous-${suffix}`,
+  await verifyHierarchyAndProjectionCutover({
+    successClient,
+    successSchema,
+    suffix,
+    bound,
+    local,
+    settingOwnerId,
+    agentId,
+    settingId,
+    anchorIds,
   })
-  await successClient.query(`ALTER TABLE organization_members DISABLE TRIGGER organization_members_create_attribution_anchor`)
-  await successClient.query(`
-    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
-    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), ambiguous.organizationId, ambiguous.userId])
-  await successClient.query(`ALTER TABLE organization_members ENABLE TRIGGER organization_members_create_attribution_anchor`)
-  await assert.rejects(
-    successClient.query(anchorPreflightSql),
-    /a UOA-bound member has no stable UOA subject/i,
-    'preflight must refuse a bound human without a stable subject',
-  )
-  const ambiguousState = await successClient.query(`
-    SELECT person.email, person.display_name, principal.id AS principal_id
-    FROM users person
-    LEFT JOIN organization_principals principal
-      ON principal.organization_id = $1 AND principal.user_id = person.id
-    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
-  assert.deepEqual(ambiguousState.rows[0], {
-    email: ambiguous.email,
-    display_name: 'Copied profile',
-    principal_id: null,
-  }, 'failed preflight preserves profile data and creates no partial anchor')
 })

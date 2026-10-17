@@ -22,6 +22,14 @@ const me = 'aaaaaaaa-0000-4000-8000-000000000099'
 const marek = 'aaaaaaaa-0000-4000-8000-000000000001'
 const jana = 'aaaaaaaa-0000-4000-8000-000000000002'
 const tom = 'aaaaaaaa-0000-4000-8000-000000000003'
+// Current team roster returned by the sharing read. Membership and display
+// identity are separate facts; the actor's profile name may be unavailable.
+const livePeople = [
+  { userId: me, name: null },
+  { userId: jana, name: 'Jana Dvořáková' },
+  { userId: tom, name: 'Tom Hale' },
+  { userId: marek, name: 'Marek Novák' },
+]
 const output = resolve(REPO_ROOT, 'e2e/screenshots/computer-access')
 const fixture = `${ADMIN_URL}/e2e/computers-home/index.html?state=some&sharing=1`
 
@@ -29,15 +37,15 @@ const fixture = `${ADMIN_URL}/e2e/computers-home/index.html?state=some&sharing=1
 // the people with Admin, as the server lists them.
 const initialGrants = () => new Map([
   ['studio-mac', { everyone: false, owner: me, people: [
-    { userId: me, name: 'Ondřej Rafaj', role: 'admin' },
+    { userId: me, name: null, role: 'admin' },
     { userId: jana, name: 'Jana Dvořáková', role: 'use' },
     { userId: tom, name: 'Tom Hale', role: 'use' },
   ], projects: [] }],
-  ['thinkpad', { everyone: true, owner: me, people: [{ userId: me, name: 'Ondřej Rafaj', role: 'admin' }],
-    projects: [{ projectId: 'dddddddd-0000-4000-8000-000000000001', name: 'Website relaunch' }] }],
+  ['thinkpad', { everyone: true, owner: me, people: [{ userId: me, name: null, role: 'admin' }],
+    projects: [{ projectId: 'dddddddd-0000-4000-8000-000000000001', name: 'Website relaunch', nameRedacted: false }] }],
   ['marek-pc', { everyone: false, owner: marek, people: [
     { userId: marek, name: 'Marek Novák', role: 'admin' },
-    { userId: me, name: 'Ondřej Rafaj', role: 'admin' },
+    { userId: me, name: null, role: 'admin' },
   ], projects: [] }],
 ])
 
@@ -56,8 +64,20 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    const sharingResponses = []
+    page.on('response', (response) => {
+      if (new URL(response.url()).pathname.endsWith('/sharing')) {
+        sharingResponses.push({ status: response.status(), url: response.url() })
+      }
+    })
+    page.on('requestfailed', (request) => {
+      if (new URL(request.url()).pathname.endsWith('/sharing')) {
+        sharingResponses.push({ failure: request.failure()?.errorText, url: request.url() })
+      }
+    })
     const grants = initialGrants()
     const writes = []
+    const sharingReads = []
     let failRead = false
     let failWrite = false
     let releaseWrite
@@ -66,6 +86,7 @@ try {
       const request = route.request()
       const url = new URL(request.url())
       const id = url.pathname.split('/')[3]
+      sharingReads.push({ id, method: request.method(), teamId: url.searchParams.get('teamId') })
       const grant = grants.get(id)
       if (!grant) {
         await route.fulfill({ status: 403, json: { error: { code: 'EXECUTOR_ACCESS_DENIED', message: 'Denied' } } })
@@ -95,7 +116,7 @@ try {
       await route.fulfill({ json: { data: {
         executorId: 'cccccccc-0000-4000-8000-000000000001', teamId: url.searchParams.get('teamId'),
         ownerUserId: grant.owner, everyone: grant.everyone, people: grant.people, projects: grant.projects,
-        availablePeople: [], availableProjects: [],
+        availablePeople: livePeople, availableProjects: [],
       } } })
     })
     const url = `${fixture}&help=${scenario.width === 390 ? '0' : '1'}` + (scenario.sidebar ? '&sidebar=wide' : '')
@@ -104,7 +125,19 @@ try {
     // The column's control, in whichever responsive copy is on screen.
     const control = (name) => page.getByRole('button', { name: new RegExp(`^Who can use ${name}: `) })
       .filter({ visible: true })
-    const summary = async (name) => (await control(name).getAttribute('aria-label')).split(': ')[1]
+    const summary = async (name) => {
+      const target = control(name)
+      if (await target.count() === 0) {
+        const seen = await page.locator('[data-testid="computer-access-button"]').evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute('aria-label')))
+        const rows = await page.locator('tr').evaluateAll((nodes) => nodes.map((node) => node.innerText))
+        await page.screenshot({ animations: 'disabled', path: resolve(output, `${scenario.name}-missing-access.png`) })
+        throw new Error(`No visible access control for ${name}; rendered controls: ${JSON.stringify(seen)}; `
+          + `rows: ${JSON.stringify(rows)}; sharing requests: ${JSON.stringify(sharingReads)}; `
+          + `sharing responses: ${JSON.stringify(sharingResponses)}; page errors: ${JSON.stringify(errors)}`)
+      }
+      return (await target.getAttribute('aria-label')).split(': ')[1]
+    }
     const allSay = (name, words) => page.waitForFunction(({ label, expected }) => {
       const controls = [...document.querySelectorAll('[data-testid="computer-access-button"]')]
         .filter((node) => node.getAttribute('aria-label')?.startsWith(`Who can use ${label}: `))

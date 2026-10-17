@@ -63,6 +63,7 @@ export type ChannelsMenuInput = {
     channels: TFunction<'channels'>
     common: TFunction<'common'>
     conversations: TFunction<'agentConversations'>
+    projects: TFunction<'projects'>
     shell: TFunction<'shell'>
   }
   teamIdByProjectId: Map<string, string>

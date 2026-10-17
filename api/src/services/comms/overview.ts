@@ -142,7 +142,7 @@ const loadCommsRoster = async (
     where: { id: { in: teamIds }, project: { organizationId } },
     select: { externalOrgId: true, externalTeamId: true },
   })
-  const bySubject = new Map<string, { label: string }>()
+  const bySubject = new Map<string, { label: string | null }>()
   for (const team of teams) {
     if (!team.externalTeamId || team.externalOrgId !== organization.externalOrgId) continue
     const members = await listActiveUoaTeamMembers({
@@ -186,6 +186,7 @@ export const loadCommsOverviewTeam = async (
         ...person,
         openAssigned: person.userId ? open.get(person.userId) ?? 0 : 0,
       }))
-      .sort((a, b) => b.openAssigned - a.openAssigned || a.label.localeCompare(b.label)),
+      .sort((a, b) => b.openAssigned - a.openAssigned
+        || (a.label ?? '').localeCompare(b.label ?? '')),
   }
 }

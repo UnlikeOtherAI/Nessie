@@ -84,7 +84,7 @@ export const ExecutorAccessChangeDialog = ({
   const users = useUsers(open && Boolean(personId))
   const copy = executorChangePresentation(terms,
     agents.data?.find((agent) => agent.id === agentId)?.name,
-    users.data?.find((user) => user.id === personId)?.displayName)
+    users.data?.find((user) => user.id === personId)?.displayName ?? undefined)
   const sso = change?.requiresFreshVerification && change.verificationMethod === 'sso_code'
   const unavailable = change?.requiresFreshVerification
     && change.verificationMethod !== 'password' && !sso

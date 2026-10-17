@@ -28,6 +28,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
   onError: (message: string) => void
 }) => {
   const { t } = useTranslation('comms')
+  const { t: commonT } = useTranslation('common')
   const { me, token } = useAuthSession()
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
@@ -65,11 +66,12 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
     for (const person of people) {
       if (person.id === myId && canTakeIt) continue
       const state = presenceOf(person.id)?.state ?? 'offline'
+      const name = person.displayName ?? commonT('unknownUser')
       items.push({
-        kind: 'radio', id: person.id, label: person.displayName, checked: person.id === holder,
+        kind: 'radio', id: person.id, label: name, checked: person.id === holder,
         leading: (
           <>
-            {avatar(person.id, person.displayName, 20)}
+            {avatar(person.id, name, 20)}
             <span className="sr-only">{t(`dashboard.members.status.${state}`)}</span>
           </>
         ),
@@ -81,7 +83,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       onSelect: () => { if (holder !== null) assign(null) },
     })
   }
-  const holderName = conversation.assignedUserLabel ?? ''
+  const holderName = conversation.assignedUserLabel ?? commonT('unknownUser')
   const face = holder
     ? avatar(holder, holderName, 20, 'var(--main)')
     : <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />

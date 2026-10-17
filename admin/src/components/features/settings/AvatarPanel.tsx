@@ -26,6 +26,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 // avatar actually uses is visible rather than guessed at.
 export const AvatarPanel = () => {
   const { t } = useTranslation('settings')
+  const { t: common } = useTranslation('common')
   const { me, token } = useAuthSession()
   const revision = useMyAvatarRevision()
   const updateAvatar = useUpdateMyAvatar()
@@ -99,7 +100,7 @@ export const AvatarPanel = () => {
           avatarAttachmentId={me.user.avatarAttachmentId}
           avatarUrl={me.user.avatarUrl}
           className="border border-[color:var(--sep)]"
-          displayName={me.user.displayName}
+          displayName={me.user.displayName ?? common('unknownUser')}
           revision={revision}
           size={56}
           token={token}

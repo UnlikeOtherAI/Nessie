@@ -15,6 +15,7 @@ import {
   type ThreadThinking,
 } from './thinking'
 import { applyThreadReaction } from './reaction-updates'
+import { parseAgentId, parseThreadId } from '@nessie/schemas'
 
 type StreamState = {
   // Documents an agent is writing into this thread. Structural state only —
@@ -231,7 +232,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
             historyKey,
             (current) => {
               const finalMessage: ThreadMessageRecord = {
-                agentId: data.agentId ?? null,
+                agentId: data.agentId ? parseAgentId(data.agentId) : null,
                 content: data.content ?? '',
                 ...(data.metadata ? { metadata: data.metadata } : {}),
                 createdAt: data.createdAt ?? new Date().toISOString(),
@@ -239,7 +240,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
                 reactions: [],
                 role: 'assistant',
                 rootMessageId: data.rootMessageId ?? null,
-                threadId,
+                threadId: parseThreadId(threadId),
               }
               return upsertNewestThreadMessage(current, finalMessage)
             },

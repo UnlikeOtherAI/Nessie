@@ -27,10 +27,15 @@ type NotificationsSettingsProps = {
 
 const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
   const { t } = useTranslation('settings')
+  const { t: channelsT } = useTranslation('channels')
   const { me } = useAuthSession()
   const { focusModeEnabled, setFocusModeEnabled, updating: focusModeUpdating } = useFocusMode()
   const channelsQuery = useChannels()
   const channels = channelsQuery.data ?? []
+  const titleLabels = {
+    directMessage: channelsT('child.info.directMessage'),
+    groupConversation: channelsT('child.info.groupConversation'),
+  }
   const browserTimeZone = useMemo(() => getBrowserTimeZone(), [])
   const updatePreferences = useUpdatePreferences()
   const setChannelMute = useSetChannelMute()
@@ -45,7 +50,7 @@ const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
   // Unmute leaves the list at once; a failed save puts the row back and says why.
   const unmute = async (channelId: string) => {
     const channel = channels.find((candidate) => candidate.id === channelId)
-    const name = channel ? conversationName(channel) : t('notifications.mutedLabel')
+    const name = channel ? conversationName(channel, titleLabels) : t('notifications.mutedLabel')
     setChannelFeedback(null)
     setChannelMuteOverrides((current) => ({ ...current, [channelId]: false }))
 

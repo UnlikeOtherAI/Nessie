@@ -14,6 +14,11 @@ import {
   parseIncomingCallEvent,
   resolveRingIntent,
 } from '../src/facades/calls/incoming-call-stream.js'
+import {
+  hydrateIncomingCallCaller,
+  initialIncomingCallState,
+  reduceIncomingCallEvent,
+} from '../src/facades/calls/incoming-call-reducer.js'
 import { backlogWatermark } from '../src/facades/notifications/useMessageNotifications.js'
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url))
@@ -190,6 +195,42 @@ test('a ring replayed onto a resumed connection is verified before it makes soun
     }),
     'verify',
   )
+})
+
+test('a live call read hydrates only the matching caller in memory and cannot revive a terminal ring', () => {
+  const callerId = '44444444-4444-4444-8444-444444444444'
+  const event = parseIncomingCallEvent(callFrame({
+    caller: { avatarUrl: null, displayName: null, id: callerId },
+  }))
+  assert.ok(event?.event === 'call.incoming')
+  const state = reduceIncomingCallEvent(initialIncomingCallState(), {
+    currentUserId: '66666666-6666-4666-8666-666666666666',
+    event,
+    eventId: '17',
+    now: ringingNow,
+  })
+  const hydrated = hydrateIncomingCallCaller(state, {
+    callId: event.data.callId,
+    caller: { avatarUrl: null, displayName: 'Live name', id: callerId },
+    revision: event.data.revision,
+  })
+  assert.equal(hydrated.calls.get(event.data.callId)?.caller.displayName, 'Live name')
+  assert.equal(state.calls.get(event.data.callId)?.caller.displayName, null)
+
+  const ended = reduceIncomingCallEvent(state, {
+    currentUserId: '66666666-6666-4666-8666-666666666666',
+    event: {
+      event: 'call.updated',
+      data: { callId: event.data.callId, channelId: event.data.channelId, status: 'ended', meetingUri: null, revision: 2 },
+    },
+    eventId: '18',
+    now: ringingNow,
+  })
+  assert.equal(hydrateIncomingCallCaller(ended, {
+    callId: event.data.callId,
+    caller: { avatarUrl: null, displayName: 'Stale name', id: callerId },
+    revision: event.data.revision,
+  }), ended)
 })
 
 test('an expired ring on a cold connection stays silent', () => {

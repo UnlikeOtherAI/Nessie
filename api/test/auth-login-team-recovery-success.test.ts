@@ -183,6 +183,11 @@ test('same subject with a newer epoch and an email colliding with another local 
   const payload = response.json().data
   assert.equal(payload.token.length > 0, true)
   assert.equal(payload.me.user.id, ALICE.id)
+  assert.equal(
+    spy.calls.includes('user.include.memberships:0:0:0'),
+    true,
+    'a bound recovery user has no synthesized organization, team, or project membership projections',
+  )
   assertNoEmailIdentityTraffic(spy)
 })
 

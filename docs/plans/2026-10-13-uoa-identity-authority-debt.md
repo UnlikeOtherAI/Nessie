@@ -23,9 +23,12 @@ rows without a stable subject, and keeps it populated through the rolling-deploy
 compatibility trigger. Bound tenant and principal subjects are immutable and
 must match; a tenant with local principals cannot be silently bound to UOA.
 UOA sign-in materializes a separate tenant by stable external organization id.
-Converting an existing local tenant requires an explicit future migration with
-verified subject mapping; matching local email addresses is not an identity
-proof.
+An existing local tenant with local organization/team memberships or unmapped
+teams cannot be rebound in place; this cutover supports binding only a tenant
+with no existing teams or membership rows. A populated local-to-UOA conversion
+needs a separate explicit mapping flow and is refused here. Empty tenants may
+bind while preserving independent Nessie project grants. Matching local email
+addresses are not identity proof.
 
 Product-owned foreign keys now target that anchor, preserving owner and actor
 attribution when UOA membership changes. The cutover covers agents, model
@@ -116,6 +119,32 @@ the resource-reader tranche; no `User` profile fallback is implied by this
 list. MCP attribution, local usage, and local-only settings are separately
 classified by their consumer contracts before the final projection cleanup.
 
+The worker/runtime reader sweep distinguishes current authority from genuine
+product joins. The named paths below were rechecked as part of the same sweep;
+the listed focused gates still need to run at the final integrated source SHA.
+
+| Worker/runtime family | Current boundary | Classification and proof |
+| --- | --- | --- |
+| PA agent handoff, channel join, and person-to-person message destination | `agent-handoff.ts` and `channels.ts` use `resolveLiveActingMember`; DM creation uses `listLiveTeamPeopleWithNames` for both people and stamps a neutral `direct_message` title marker. | Bound human authority comes from the admitted identity and exact selected team; local member rows remain inside the no-UOA helper branch. `test:uoa-live-recipient-delivery` is pending. |
+| App-connection offers | `app-setup.ts` prepares `prepareUoaEntitlementRead` before the transaction and consumes it under the app-offer lock. | Bound roles and selected-team access come from live UOA; `OrganizationMember` is read only after the canonical result is explicitly local. `test:uoa-live-recipient-delivery` is pending. |
+| Ticket/project publication audience | `ticket-context.ts::assertProjectWriteDestination` derives the project audience from current exact-team people, public visibility, and Nessie project/task grants. | Public projects include every current member of their exact team when checking private-agent disclosure; protected/private projects retain their product grants. Organization roles never widen across teams. `test:uoa-live-recipient-delivery` is pending. |
+| Scheduled trigger origin | `trigger-origin.ts::assertTriggerExecutionOriginTenant` resolves the saved UOA identity live and checks the exact saved team; local `TeamMember` is consulted only for a local entitlement result. | Provider outage becomes a retryable queue error; revoked or moved origin is refused. Focused scheduled-trigger gate remains pending. |
+| DeepWater agent wake | `deepwater-wake.ts` prepares the requester entitlement before the surrounding transaction and rechecks it from an opaque receipt before writing the wake; last-seen active-team metadata is not treated as authority. Delivery/watch callers retain the run when UOA is unavailable. | Exact team and local channel membership are both checked; a membership change after preparation blocks the wake. `test:deepwater-research` is pending. |
+| Approval pinning and Personal Assistant presence | `liveApproverOrNull` uses the current stored subject and optional exact owning team; `assertPersonalAssistantPresenceRunPlacement` checks current owner entitlement, selected-team membership and product channel placement. | No role/profile snapshot is treated as authority. `test:uoa-live-recipient-delivery` is pending. |
+| Message-card profile audience | The only `loadMessageCardNotes` production caller is `prompt-conversation.ts`, supplied by `run-setup.ts` with the selected viewer and admitted identity. | An agent-only run has no human profile audience; no other production callsite omitting the audience was found. Existing card read tests remain unchanged. |
+| Workflow failure delivery | `workflow-failure-dispatch.ts` uses the domain-backend organization roster for org-scoped installations and intersects creator/channel owners with the live exact channel room team (including project-free rooms) for channel-scoped installations. | UOA roster outage propagates to queue retry; a bound team-B owner cannot receive a team-A notice. `test:uoa-live-recipient-delivery` is pending. |
+| Board-source credentials and people projection | Credential lifecycle remains organization-owned; source assignment/projection and watcher recipients are scoped to the source's current exact team through the canonical domain-backend roster. | A durable provider identity mapping is an association, not permission. The source projection keeps team-B people out without deleting a mapping valid for team B. Board-focused team-admin and worker proofs were run at earlier scoped SHAs; final integrated rerun is pending. |
+| Conversation/realtime consumer audit | `clients-conversations.ts` already uses the current live team roster. `message-cards` has only the caller above. Call realtime/profile publishing is owned by the separate call identity tranche. | No second local display-name map was found in these audited paths. Call/realtime verification belongs to that owner. |
+
+The following worker families remain open for their assigned owners or a later
+reader tranche: agent create/update and owner projections; channel creation and
+agent authority; project directory and task administration; comms endpoint,
+mail arrival, outcome and standing-policy readers not listed above; and any
+remaining lexical `OrganizationMember`/`TeamMember` references not classified
+as a local-only branch. The reference count is not a defect count. Each final
+projection-removal review must classify the caller and verify its actual owner
+and local-mode behavior rather than infer safety from the query name.
+
 Remaining work removes bound-mode membership and role projections after all
 API, worker, job, realtime, display and UI readers move to the canonical UOA
 API boundaries. The `organization_members`, `team_members`, and UOA-derived
@@ -130,3 +159,32 @@ unbound local organization-wide teams.
 The attribution anchor must survive membership removal for product and audit
 records, but its existence never grants access. Genuine Nessie-owned project
 grants remain independent and must be preserved.
+
+The pending contraction migration is `20261016150000_remove_uoa_membership_projections`.
+It removes bound organization/team membership projections and only the
+historically materialized `Team.project_id` anchor-project grants. It retains
+all unbound local memberships and other project grants, even when those
+projects share a bound team. Before any replica drain, `redeploy.sh` runs
+the baseline-compatible, read-only [`uoa-membership-deploy-preflight.sql`](../../api/scripts/uoa-membership-deploy-preflight.sql).
+Any reported ambiguity stops the release without changing the database or
+draining services. After it passes, the compatibility drain is followed by
+one normal `prisma migrate deploy` for the complete chain. The final migration
+repeats authoritative checks inside its transaction and aborts before
+deletion if identity, team binding, or anchor ownership is ambiguous or has
+changed since preflight. The expanded-schema, repeatable-read
+[`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql)
+is an optional detailed report after migration `20261016100000`, not a manual
+gate between migration runs. The report lists rows selected for removal
+and local/product memberships that remain.
+No email, display name, role, activation state, project name, or text matching
+is used to classify membership. Database triggers prevent bound membership,
+anchor grants, or copied UOA profile fields from being recreated afterward.
+
+This migration is intentionally not release-ready while any listed API,
+worker, runtime, job, realtime, or display consumer still reads the projections.
+Its database test uses the full current Prisma migration history and populated
+bound/local organizations, teams, anchors, and a same-team product project;
+it proves local and genuine product grants survive while attribution anchors
+survive membership deletion. A valid bound executor case with distinct UOA
+organization/team ids and current live authority remains required before final
+A01 acceptance. No production migration or data cleanup has been run.

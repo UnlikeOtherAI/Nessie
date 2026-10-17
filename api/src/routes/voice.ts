@@ -10,6 +10,8 @@ import {
   VoiceToolCallRequestSchema,
   VoiceToolCallResponseSchema,
 } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { relayVoiceUsage } from '../services/voice/ledger-gemini-live.js'
@@ -175,6 +177,15 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
       })
+      const currentPeople = await listLiveTeamPeopleWithNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      })
+      const userDisplayName = currentPeople.find(
+        (person) => person.userId === actorContext.actor.actorId,
+      )?.displayName ?? null
 
       const started = await startVoiceSession(prisma, {
         actorContext,
@@ -186,17 +197,11 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         threadId: assistant.thread.id,
       })
 
-      const [seedTurns, user] = await Promise.all([
-        loadVoiceSeedTurns(prisma, {
-          organizationId: actorContext.tenant.organizationId,
-          threadId: assistant.thread.id,
-          viewerUserId: actorContext.actor.actorId,
-        }),
-        prisma.user.findUnique({
-          where: { id: actorContext.actor.actorId },
-          select: { displayName: true },
-        }),
-      ])
+      const seedTurns = await loadVoiceSeedTurns(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        threadId: assistant.thread.id,
+        viewerUserId: actorContext.actor.actorId,
+      })
 
       const catalog = await voiceSessionCatalog(prisma, started.session.id)
       return reply.code(201).send(
@@ -216,7 +221,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               agentSpeakingStyle: assistant.agent.speakingStyle ?? null,
               agentSystemPrompt: assistant.agent.systemPrompt ?? null,
               toolNames: voiceToolNames(),
-              userDisplayName: user?.displayName ?? null,
+              userDisplayName,
             }),
             seedTurns,
             functionDeclarations: catalog.functionDeclarations,

@@ -40,6 +40,10 @@ surface that actually displays the conversation.
    unread generation before creating the replacement, while assign-away/
    assign-back and unpublish/republish correctly create a fresh unread event
    rather than reviving an already-read row.
+   Task-assignment recipients come from the exact current team roster. API and
+   worker callers prepare that roster before the task write and consume its
+   one-use receipt inside the transaction; a removed member or stale team
+   binding cannot receive a new alert.
 3. The delivery worker rechecks the recipient's current entitlement and
    preference, uses the existing encrypted APNs/FCM credentials and delivery
    audit, and never sends to an inactive member or token. Attention pushes

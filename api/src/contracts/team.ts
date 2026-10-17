@@ -1,14 +1,22 @@
 import {
   AgentIdSchema,
   ChannelDecisionPolicySchema,
-  ChannelIdSchema,
   ProjectIdSchema,
   TeamIdSchema,
   UserIdSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
+import { NonEmptyStringSchema } from './shared.js'
+
+export {
+  CallParticipantRecordSchema,
+  CallInviteRecordSchema,
+  CallRecordSchema,
+  type CallParticipantRecord,
+  type CallInviteRecord,
+  type CallRecord,
+} from '@nessie/schemas'
 
 // The channel, project and team records are produced by
 // `@nessie/team-admin`, which the worker also uses, so their schemas live
@@ -99,39 +107,6 @@ export const CreateTeamBodySchema = z.object({
   { message: 'projectId is required unless organizationWide is true', path: ['projectId'] },
 )
 export type CreateTeamBody = z.infer<typeof CreateTeamBodySchema>
-
-export const CallParticipantRecordSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string().nullable(),
-  joinedAt: TimestampSchema,
-  leftAt: TimestampSchema.nullable(),
-})
-
-export const CallInviteRecordSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string().nullable(),
-  state: z.enum(['ringing', 'accepted', 'declined', 'missed', 'cancelled']),
-  respondedAt: TimestampSchema.nullable(),
-})
-
-export const CallRecordSchema = z.object({
-  id: z.string().uuid(),
-  channelId: ChannelIdSchema,
-  channelName: z.string(),
-  roomId: z.string().nullable(),
-  provider: z.enum(['google_meet', 'jitsi', 'microsoft_teams', 'jitsi_embedded']),
-  meetingUri: z.string().url().nullable(),
-  status: z.enum(['ringing', 'active', 'ended', 'missed', 'declined', 'cancelled']),
-  startedById: UserIdSchema,
-  startedByDisplayName: z.string().nullable(),
-  startedAt: TimestampSchema,
-  ringExpiresAt: TimestampSchema.nullable(),
-  endedAt: TimestampSchema.nullable(),
-  revision: z.number().int().nonnegative(),
-  participants: z.array(CallParticipantRecordSchema),
-  invites: z.array(CallInviteRecordSchema),
-})
-export type CallRecord = z.infer<typeof CallRecordSchema>
 
 export const EmptyBodySchema = z.object({})
 

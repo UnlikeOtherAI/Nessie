@@ -35,6 +35,11 @@ const buildApp = async (rows: ReturnType<typeof connectionRow>[]) => {
   const app = Fastify()
   const prisma = {
     boardSourceConnection: { findMany: async () => rows },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+      project: { organization: { externalOrgId: null } } }) },
+    teamMember: { findMany: async () => [{ role: 'owner', user: { id: userId, displayName: 'Current name',
+      email: 'person@example.test', avatarUrl: null, avatarAttachmentId: null,
+      organizationMembers: [{ role: 'owner' }] } }] },
   } as unknown as PrismaClient
 
   registerBoardSourceConnectionRoutes(app, {
@@ -42,7 +47,8 @@ const buildApp = async (rows: ReturnType<typeof connectionRow>[]) => {
     config: { auth: { secret: 'test-secret' }, api: { publicUrl: 'http://localhost:5454' } },
     requireActorContext: () => ({
       actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId },
+      tenant: { organizationId, teamId: '00000000-0000-4000-8000-000000000002' },
+      actionContext: { requestId: 'board-source-connection-test' },
     }),
     requireUserActor: () => true,
   } as unknown as RouteDeps)
@@ -58,6 +64,7 @@ test('a connection row survives the contract it is parsed against', async () => 
   const [record] = JSON.parse(response.body).data
   assert.equal(record.authMethod, 'api_key')
   assert.equal(record.isOwnedByViewer, true)
+  assert.equal(record.ownerDisplayName, 'Current name')
   await app.close()
 })
 

@@ -79,12 +79,17 @@ test('a ring bypasses foreground surface suppression and native payloads never c
   } as unknown as CallRingDispatchPrisma
 
   const summary = await handleCallRingDispatch({
-    authSecret: AUTH_SECRET, encryptionKeyRing: ENCRYPTION_KEY_RING,
+    authSecret: AUTH_SECRET,
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
     now: () => new Date('2026-09-01T09:00:00.000Z'),
     prisma,
     retryDelayMs: () => 0,
     senders: {
-      sendApns: async (_credentials: ApnsCredentials, _target: PushTarget, payload: PushPayload): Promise<PushResult> => {
+      sendApns: async (
+        _credentials: ApnsCredentials,
+        _target: PushTarget,
+        payload: PushPayload,
+      ): Promise<PushResult> => {
         nativePayloads.push(payload)
         return { deadToken: false, ok: true, status: 200 }
       },

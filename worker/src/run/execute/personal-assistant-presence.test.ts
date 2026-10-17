@@ -50,8 +50,10 @@ const presenceContext = (): RunContext => ({
 test('a PA presence refuses to run when its exact binding no longer exists', async () => {
   const context = presenceContext()
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agentBinding: { findFirst: async () => null },
     organizationMember: { findFirst: async () => ({ id: id('10') }) },
+    teamMember: { findUnique: async () => ({ userId: principalUserId }) },
   } as unknown as PrismaClient
 
   await assert.rejects(

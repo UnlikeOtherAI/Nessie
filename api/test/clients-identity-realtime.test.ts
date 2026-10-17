@@ -7,7 +7,7 @@ import type { WsEventMessage, RealtimeNotificationPayload } from '@nessie/runtim
 import type { WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery, shouldDeliverWsNotification } from
-  '../src/realtime/notification-delivery.js'
+  '../src/realtime/notification-fanout.js'
 import { createRealtimeDeliveryEntitlements, REALTIME_ENTITLEMENT_TTL_MS } from
   '../src/realtime/delivery-entitlements.js'
 
@@ -22,7 +22,7 @@ const notification: RealtimeNotificationPayload = { kind: 'ws', message, scopes:
 
 test('contact hints require the selected team and a live entitlement', async () => {
   assert.equal(await shouldDeliverWsNotification({ connectionScopes: [scope],
-    notificationScopes: [scope], canAccessAgent: async () => true,
+    message, notificationScopes: [scope], canAccessAgent: async () => true,
     canAccessChannel: async () => true, canAccessOrganization: async () => true }), false,
   'an org membership fallback must not deliver a team contact hint')
   let allowed = true

@@ -1,5 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import type { BoardWatcherRecord } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import {
+  consumePreparedLiveTeamPeople,
+  prepareLiveTeamPeopleWithNames,
+  type PreparedLiveTeamPeopleInput,
+} from './prepared-live-team-people.js'
+import { listLiveTeamPeopleWithNames } from './live-team-people.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 
 /**
  * Who to tell when a ticket on a board changes.
@@ -63,18 +71,30 @@ const toRecord = (row: {
 
 export const listBoardWatchers = async (
   prisma: PrismaClient,
-  input: { boardId: string; organizationId: string; userId: string },
+  input: { boardId: string; organizationId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<BoardWatcherRecord[]> => {
-  const rows = await prisma.boardWatcher.findMany({
+  const board = await prisma.board.findFirst({
+    where: { id: input.boardId, organizationId: input.organizationId },
+    select: { project: { select: { teamId: true } } },
+  })
+  if (!board?.project.teamId) return []
+  const [rows, people] = await Promise.all([prisma.boardWatcher.findMany({
     where: {
       boardId: input.boardId,
       organizationId: input.organizationId,
       userId: { not: null },
     },
-    include: { user: { select: { displayName: true } } },
+    select: { id: true, boardId: true, userId: true, addedByUserId: true, createdAt: true },
     orderBy: { createdAt: 'asc' },
-  })
-  return rows.map(toRecord)
+  }), listLiveTeamPeopleWithNames(prisma, {
+    organizationId: input.organizationId,
+    teamId: board.project.teamId,
+    userId: input.userId,
+    uoaIdentity: input.uoaIdentity,
+  }, rosterDeps)])
+  const displayNames = new Map(people.map(({ userId, displayName }) => [userId, displayName]))
+  return rows.map((row) => toRecord({ ...row, user: { displayName: displayNames.get(row.userId ?? '') ?? null } }))
 }
 
 /**
@@ -87,37 +107,44 @@ export const setBoardWatchers = async (
     boardId: string
     organizationId: string
     addedByUserId: string
+    uoaIdentity?: UoaSessionIdentity
     watchers: BoardWatcherInput[]
   },
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<BoardWatcherRecord[] | BoardWatcherError> => {
   const board = await prisma.board.findFirst({
     where: { id: input.boardId, organizationId: input.organizationId },
-    select: { id: true },
+    select: { id: true, project: { select: { teamId: true } } },
   })
-  if (!board) return { error: 'BOARD_NOT_FOUND' }
+  if (!board?.project.teamId) return { error: 'BOARD_NOT_FOUND' }
 
   const agent = input.watchers.find((watcher) => watcher.kind === 'agent')
   if (agent) return { error: 'AGENT_WATCHERS_RETIRED', recipientId: agent.id }
 
   const userIds = input.watchers.map((watcher) => watcher.id)
-  if (userIds.length > 0) {
-    const reachable = await prisma.organizationMember.findMany({
-      where: {
-        organizationId: input.organizationId,
-        userId: { in: userIds },
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    })
-    const found = new Set(reachable.map((row) => row.userId))
-    const missing = userIds.find((id) => !found.has(id))
-    if (missing) return { error: 'RECIPIENT_NOT_REACHABLE', recipientId: missing }
+  const rosterInput: PreparedLiveTeamPeopleInput = {
+    organizationId: input.organizationId,
+    teamId: board.project.teamId,
+    userId: input.addedByUserId,
+    uoaIdentity: input.uoaIdentity,
   }
+  const rosterRead = await prepareLiveTeamPeopleWithNames(prisma, rosterInput, rosterDeps)
+  let currentPeople: Awaited<ReturnType<typeof consumePreparedLiveTeamPeople>> = []
 
-  await prisma.$transaction(async (tx) => {
+  const updateError = await prisma.$transaction(async (tx) => {
+    const currentBoard = await tx.board.findFirst({
+      where: { id: input.boardId, organizationId: input.organizationId },
+      select: { project: { select: { teamId: true } } },
+    })
+    if (currentBoard?.project.teamId !== rosterInput.teamId) {
+      return { error: 'BOARD_NOT_FOUND' as const }
+    }
+    currentPeople = await consumePreparedLiveTeamPeople(tx, rosterRead, rosterInput)
+    const reachable = new Set(currentPeople.map(({ userId }) => userId))
+    const missing = userIds.find((id) => !reachable.has(id))
+    if (missing) return { error: 'RECIPIENT_NOT_REACHABLE' as const, recipientId: missing }
     await tx.boardWatcher.deleteMany({ where: { boardId: input.boardId } })
-    if (userIds.length === 0) return
-    await tx.boardWatcher.createMany({
+    if (userIds.length > 0) await tx.boardWatcher.createMany({
       data: userIds.map((userId) => ({
         boardId: input.boardId,
         organizationId: input.organizationId,
@@ -125,13 +152,16 @@ export const setBoardWatchers = async (
         userId,
       })),
     })
+    return null
   })
-
-  return listBoardWatchers(prisma, {
-    boardId: input.boardId,
-    organizationId: input.organizationId,
-    userId: input.addedByUserId,
+  if (updateError) return updateError
+  const displayNames = new Map(currentPeople.map(({ userId, displayName }) => [userId, displayName]))
+  const rows = await prisma.boardWatcher.findMany({
+    where: { boardId: input.boardId, organizationId: input.organizationId, userId: { not: null } },
+    select: { id: true, boardId: true, userId: true, addedByUserId: true, createdAt: true },
+    orderBy: { createdAt: 'asc' },
   })
+  return rows.map((row) => toRecord({ ...row, user: { displayName: displayNames.get(row.userId ?? '') ?? null } }))
 }
 
 /**

@@ -479,7 +479,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         accessChangeId,
         confirmationToken: body.confirmationToken,
         freshVerificationSatisfied,
-      }, (tx, confirmed, authorizationRead) => applyExecutorAccessChangeEffects(tx, authorizationRead, {
+      }, (tx, confirmed, authorizationRead) => applyExecutorAccessChangeEffects(tx, authorizationRead ?? null, {
         actorContext, change: confirmed.change, executorId: confirmed.executorId, ledgerSigningConfigured,
       }))
       await emitAuditEvent(prisma, {

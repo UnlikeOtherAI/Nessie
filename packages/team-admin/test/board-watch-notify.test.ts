@@ -48,6 +48,9 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   // The team the project is in, which a watcher alert is asked inside.
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: [owner, watcher, outsider].map((user) => ({
+    teamId: team.id, userId: user.id,
+  })) })
   await prisma.projectMember.create({
     data: { projectId: project.id, userId: watcher.id, role: 'member' },
   })

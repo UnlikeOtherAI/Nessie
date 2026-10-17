@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { CallIncomingEventSchema } from '@nessie/schemas'
 
-import { CallStartError, startCallForUser } from '../src/index.js'
+import { CallStartError, publishCallStartedRealtime, startCallForUser } from '../src/index.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -44,6 +45,10 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       { organizationId: org.id, userId: invitee.id },
     ],
   })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: user.id, role: 'member' },
+    { teamId: team.id, userId: invitee.id, role: 'member' },
+  ] })
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
@@ -98,6 +103,15 @@ runDatabaseTest('startCallForUser uses the target channel organisation and the p
     startCallForUser(prisma, { actingUserId: team.userId, channelId: team.otherChannelId }, jitsi),
     (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
   )
+  await assert.rejects(
+    startCallForUser(prisma, {
+      actingUserId: team.userId,
+      channelId: team.channelId,
+      expectedTeamId: randomUUID(),
+    }, jitsi),
+    (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
+    'a channel from another selected team is refused even when it shares the organization',
+  )
 
   const attempts = await Promise.allSettled([
     startCallForUser(prisma, { actingUserId: team.userId, channelId: team.channelId }, jitsi),
@@ -127,4 +141,33 @@ runDatabaseTest('startCallForUser keeps a Personal Assistant channel invisible t
     }, jitsi),
     (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
   )
+})
+
+runDatabaseTest('durable incoming call events carry a stable caller reference without copied profile', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  const call = await startCallForUser(prisma, {
+    actingUserId: fixture.userId,
+    channelId: fixture.channelId,
+  }, jitsi)
+  const events: Array<{ event: string; data: unknown }> = []
+  t.after(async () => {
+    await cleanup(prisma, fixture)
+    await prisma.$disconnect()
+  })
+
+  await publishCallStartedRealtime(prisma, {
+    publishWs: async (_scopes, event) => {
+      events.push(event)
+    },
+  }, call.id)
+
+  const incoming = events.find((event) => event.event === 'call.incoming')
+  assert.ok(incoming)
+  const payload = CallIncomingEventSchema.parse(incoming.data)
+  assert.deepEqual(payload.caller, {
+    id: fixture.userId,
+    displayName: null,
+    avatarUrl: null,
+  })
 })

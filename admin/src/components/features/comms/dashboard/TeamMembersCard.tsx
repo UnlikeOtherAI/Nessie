@@ -83,19 +83,20 @@ export const TeamMembersCard = ({
           loadingLabel={t('dashboard.members.loading')}
           query={team}
         >
-          {() => page.rows.length > 0 ? page.rows.map((member) => {
+          {() => page.rows.length > 0 ? page.rows.map((member, index) => {
             const presence = member.userId ? presenceOf(member.userId) : null
             const state = presence?.state ?? 'offline'
+            const label = member.label ?? i18n.t('unknownUser', { ns: 'common' })
             const openPath = member.userId ? commsInboxPath({
               view: 'all', assignee: member.userId, ...(scopedTeam ? { team: scopedTeam } : {}),
             }) : null
             return (
               <div
                 className={`${DASHBOARD_ROW_CLASS} flex items-center gap-3 px-2`}
-                key={member.uoaSub ?? member.userId ?? member.label}
+                key={member.uoaSub ?? member.userId ?? `unnamed-${index}`}
               >
                 <UserAvatar
-                  displayName={member.label}
+                  displayName={label}
                   showPresence={Boolean(member.userId)}
                   size={36}
                   token={token}
@@ -103,7 +104,7 @@ export const TeamMembersCard = ({
                   userId={member.userId ?? undefined}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{member.label}</div>
+                  <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{label}</div>
                   {member.openAssigned > 0 && openPath ? (
                     <Link className="block truncate text-[13px] text-[color:var(--tx3)] hover:underline" to={openPath}>
                       {t('dashboard.members.open', { count: member.openAssigned })}

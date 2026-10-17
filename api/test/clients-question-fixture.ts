@@ -4,6 +4,7 @@ import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
 import { withEmail, message, conversationOf, type MailFixture } from '../../worker/test/db/clients-email-fixture.js'
+import type { WorkerMetaFixtureOptions } from '../../worker/test/db/comms-meta-fixture.js'
 import { runClientsAskTool } from '../../worker/src/run/pa-tools/clients-question.js'
 import { runClientsReadTool } from '../../worker/src/run/pa-tools/clients-tools.js'
 import type { RunContext } from '../../worker/src/run/execute/types.js'
@@ -20,7 +21,9 @@ export const receipt = async (context: ReturnType<MailFixture['toolContext']>) =
   return token
 }
 
-export const withQuestion = (run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) =>
+export const withQuestion = (
+  run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>, options: WorkerMetaFixtureOptions = {},
+) =>
   withEmail(async (mail) => {
   const fixture = await setup(mail)
   try { await run(fixture) } finally {
@@ -31,17 +34,28 @@ export const withQuestion = (run: (fixture: Awaited<ReturnType<typeof setup>>) =
     await mail.prisma.queueJob.deleteMany({ where: { idempotencyKey: {
       in: questions.map(row => `clients-question-answer:${row.id}`),
     } } })
+    if (mail.boundUoa) {
+      await mail.prisma.productAccountLink.deleteMany({ where: { organizationId: mail.organizationId,
+        userId: fixture.staff.id, productSlug: 'nessie' } })
+      await mail.prisma.organizationPrincipal.deleteMany({ where: { organizationId: mail.organizationId,
+        userId: fixture.staff.id } })
+    }
     await mail.prisma.user.delete({ where: { id: fixture.staff.id } })
   }
-})
+}, options)
 
 const setup = async (mail: MailFixture) => {
   const { prisma, organizationId, teamId, agentId, endpointId, memberId } = mail
   const project = await prisma.project.create({ data: { organizationId, teamId, name: 'Book catalogue' } })
   const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
     label: 'Book questions', slug: 'book-questions', visibility: 'public', agentBindings: { create: { agentId } } } })
+  const readerAuthority: Parameters<typeof setCommsEndpointAgentAccess>[1]['readerAuthority'] =
+    mail.boundUoa ? async (_client, input) => ({ status: 'allowed', entitlements: {
+      kind: 'uoa', organizationId: input.organizationId, userId: input.userId,
+      organizationRole: 'owner', teamIds: [teamId], teamRoles: {},
+    } }) : undefined
   await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId, agentId, actorUserId: memberId,
-    mode: 'draft', questionChannelId: channel.id })
+    mode: 'draft', questionChannelId: channel.id, ...(readerAuthority ? { readerAuthority } : {}) })
   await mail.activate()
   await prisma.mailboxConnection.update({ where: { id: mail.mailboxId }, data: { mailAutomationSettings: {} } })
   const incoming = message({ body: 'Máte podepsanou Babičku? pls check ty', from: 'book-customer@example.test' })
@@ -55,18 +69,33 @@ const setup = async (mail: MailFixture) => {
     const context = mail.toolContext({ conversationId: conversation.id, runId })
     context.channel = { ...room, owningTeamId: teamId } as typeof context.channel
     context.actorContext = AuthorizedActionContextSchema.parse({ ...context.actorContext,
-      tenant: { ...context.actorContext.tenant, teamId } })
+      tenant: { ...context.actorContext.tenant, teamId },
+      actionContext: { ...context.actorContext.actionContext, ...(mail.boundUoa ? { uoaIdentity: {
+        subject: mail.boundUoa.memberSubject, tokenVersion: 4,
+        organizationId: mail.boundUoa.externalOrgId, teamId: mail.boundUoa.externalTeamId,
+      } } : {}) } })
     context.run.threadId = initialRun.threadId!
     context.runContext = { ...context.runContext, agent: { id: agentId, agentKind: 'shared' }, channel: context.channel,
       boundAgentIds: [agentId], run: context.run, consumedSources: context.consumedSources } as unknown as RunContext
     return context
   }
   const context = contextFor(initialRun.id)
-  const staff = await prisma.user.create({ data: { displayName: 'Colleague', email: `${randomUUID()}@example.test`,
-    organizationMembers: { create: { organizationId, role: 'member' } },
-    teamMembers: { create: { teamId } } } })
+  const staffSub = `question-staff-${randomUUID()}`
+  const staff = await prisma.user.create({ data: mail.boundUoa
+    ? { uoaSub: staffSub }
+    : { displayName: 'Colleague', email: `${randomUUID()}@example.test`,
+      organizationMembers: { create: { organizationId, role: 'member' } },
+      teamMembers: { create: { teamId } } } })
+  if (mail.boundUoa) {
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId: staff.id, uoaSub: staffSub } })
+    await prisma.productAccountLink.create({ data: { organizationId, userId: staff.id, productSlug: 'nessie',
+      status: 'linked', activeOrgId: mail.boundUoa.externalOrgId, activeTeamId: mail.boundUoa.externalTeamId,
+      uoaSub: staffSub, uoaTokenVersion: 4 } })
+  }
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: staff.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId, teamId, projectId: project.id }, actionContext: { requestId: randomUUID() } })
+    tenant: { organizationId, teamId, projectId: project.id }, actionContext: { requestId: randomUUID(),
+      ...(mail.boundUoa ? { uoaIdentity: { subject: staffSub, tokenVersion: 4,
+        organizationId: mail.boundUoa.externalOrgId, teamId: mail.boundUoa.externalTeamId } } : {}) } })
   const app = Fastify({ logger: false })
   const routeDeps = { ...createRequestHelpers(prisma), prisma, config: { mode: 'local' },
     allowedCorsOrigins: new Set([origin]), parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,

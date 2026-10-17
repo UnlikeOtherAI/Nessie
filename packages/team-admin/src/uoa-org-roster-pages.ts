@@ -19,9 +19,32 @@ import {
   parseUoaInvitations,
   parseUoaPaginationMeta,
   parseUoaRosterPermissions,
+  UoaRosterUnavailableError,
   type UoaRosterListQuery,
   type UoaRosterPage,
 } from './uoa-org-roster.js'
+
+/** Read a complete cursor-based roster or fail rather than trusting a partial page set. */
+export const readAllUoaRosterPages = async <T>(
+  readPage: (cursor?: string) => Promise<{
+    items: T[]
+    meta: { hasMore: boolean; nextCursor?: string | null }
+  }>,
+): Promise<T[]> => {
+  const items: T[] = []
+  const seen = new Set<string>()
+  let cursor: string | undefined
+  for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
+    const page = await readPage(cursor)
+    items.push(...page.items)
+    if (!page.meta.hasMore) return items
+    const next = page.meta.nextCursor
+    if (!next || seen.has(next)) break
+    seen.add(next)
+    cursor = next
+  }
+  throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete roster.')
+}
 
 const queryValues = (
   query: UoaRosterListQuery,

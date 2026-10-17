@@ -1,5 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { AgentCardPresenter } from '@nessie/schemas'
+import { parseThreadId, type AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, Outlet, RouterProvider, useLocation, useNavigate } from 'react-router-dom'
@@ -31,7 +31,7 @@ const baseCard: AgentCardPresenter = {
     { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false }],
   agentId: agent.id, agentName: 'Hotel Researcher', blocks: [], browserLogin: null, cardId: laundryCard,
   expiresAt: null, messageId: laundryRoot, resolution: null, service: null, status: 'open',
-  threadId: channel.defaultThreadId, title: 'Laundry requirements', waitingFor: [],
+  threadId: parseThreadId(channel.defaultThreadId), title: 'Laundry requirements', waitingFor: [],
 }
 const laundry: AgentCardPresenter = { ...baseCard, blocks: [
   { type: 'input', input: 'text', key: 'hotel', label: 'Hotel name', required: true },
@@ -39,10 +39,10 @@ const laundry: AgentCardPresenter = { ...baseCard, blocks: [
   { type: 'input', input: 'textarea', key: 'needs', label: 'Laundry needs', required: true },
 ] }
 const secret: AgentCardPresenter = { ...baseCard, cardId: secretCard, messageId: secretRoot,
-  title: 'Save a service credential', threadId: id('4'), blocks: [{ type: 'secret', key: 'api-key', label: 'Service API key',
+  title: 'Save a service credential', threadId: parseThreadId(id('4')), blocks: [{ type: 'secret', key: 'api-key', label: 'Service API key',
     delivery: 'store', destinationLabel: 'Your Secrets' }] as AgentCardPresenter['blocks'] }
 const messages = new Map([laundry, secret].map((card) => [card.messageId, {
-  id: card.messageId, threadId: card.threadId, agentId: agent.id, role: 'assistant',
+  id: card.messageId, threadId: parseThreadId(card.threadId), agentId: agent.id, role: 'assistant',
   content: '', createdAt: '2026-10-07T12:00:00Z', reactions: [], attachmentCount: 0,
   metadata: { agentCard: { cardId: card.cardId, schemaVersion: 1 } },
 } as ThreadMessageRecord]))

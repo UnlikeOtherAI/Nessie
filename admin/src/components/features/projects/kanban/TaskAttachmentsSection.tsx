@@ -34,7 +34,7 @@ import { formatBytes, isUploadAborted } from '../../../../lib/upload-xhr'
 import { attachmentThumbnailPath, downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../../lib/uploads'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { RemoveAttachmentDialog } from './RemoveAttachmentDialog'
-import { ProviderTile, asAttachmentRecord, exactTime, relativeTime } from './TaskCommentRow'
+import { ProviderTile, asAttachmentViewRecord, exactTime, relativeTime } from './TaskCommentRow'
 
 type Uploading = { abort: () => void; error?: string; filename: string; key: string; pct: number }
 
@@ -157,7 +157,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
   }
 
   const open = (attachment: TaskAttachmentRecord) => {
-    const record = asAttachmentRecord(attachment)
+    const record = asAttachmentViewRecord(attachment)
     if (canViewAttachment(record)) openAttachment(record)
     else void downloadAuthedPath(attachment.downloadPath, attachment.filename, token).catch(() => undefined)
   }

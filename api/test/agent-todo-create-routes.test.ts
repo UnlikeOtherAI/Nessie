@@ -95,6 +95,26 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     },
     knowledgeSpaceMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) => {
+        assert.equal(where.id, teamId)
+        return {
+          externalOrgId: null,
+          externalTeamId: null,
+          project: { organization: { externalOrgId: null } },
+        }
+      },
+    },
+    organizationMember: {
+      findMany: async ({ where }: { where: { organizationId: string; userId: { in: string[] } } }) => {
+        assert.deepEqual(where, { organizationId, userId: { in: [userId] } })
+        return [{ deactivatedAt: null, user: { id: userId, displayName: 'Local owner' } }]
+      },
+      findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
+        where.organizationId === organizationId && where.userId === userId
+          ? { id: '00000000-0000-4000-8000-000000000099' }
+          : null,
+    },
     project: { findFirst: async () => ({ id: projectId }), findMany: async () => [{ id: projectId }] },
     projectMember: { findMany: async () => [{ projectId }] },
     teamMember: { findMany: async () => [] },
@@ -113,12 +133,6 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     },
     knowledgePageVersion: {
       findFirst: async () => null,
-    },
-    organizationMember: {
-      findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
-        where.organizationId === organizationId && where.userId === userId
-          ? { id: '00000000-0000-4000-8000-000000000099' }
-          : null,
     },
     toolRegistryEntry: {
       findMany: async () => [],
