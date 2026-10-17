@@ -193,6 +193,8 @@ test('HubSpot scopes and projects only selected contact fields', async () => {
     displayName: 'Ada Lovelace', companyLabel: 'Analytical Engines',
     sourceVersion: '2026-09-27T00:00:00Z', fetchedAt: '2026-09-28T12:00:00.000Z',
     emails: ['ada@example.test'], phones: [],
+    // No nessie_marketing_consent property yet: the person has not confirmed marketing.
+    marketingConsent: { at: null, source: null, state: 'not_confirmed' },
   })
 })
 

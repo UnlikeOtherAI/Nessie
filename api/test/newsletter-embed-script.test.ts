@@ -173,6 +173,8 @@ const pageWith = (t: TestContext, forms: string[], options: {
     },
   }
   Object.defineProperty(window, 'crypto', { configurable: true, value: crypto })
+  // jsdom reports the host's own cores; the page is a four-core device wherever the suite runs.
+  Object.defineProperty(window.navigator, 'hardwareConcurrency', { configurable: true, value: 4 })
   Object.assign(window, { fetch: options.fetch })
   const workers = options.workers ? installWorkers(window, options.workers) : null
   const loadScript = () => window.eval(SCRIPT)
