@@ -51,7 +51,9 @@ alert. The source form's active team mailbox sends the alert; if that mailbox
 is missing or disconnected, another active mailbox in the same team is chosen
 by stable ID. With no active team mailbox, the receipt waits for the next
 email window and Settings shows an unavailable-email warning until a mailbox
-recovers. Both channels use bounded worker batches. Distinct source and window
+recovers. That warning checks for an active same-team mailbox with a stored
+credential; it does not claim the remote SMTP server is reachable. Both
+channels use bounded worker batches. Distinct source and window
 keys prevent replay duplicates, and an ambiguous SMTP outcome is recorded as
 unknown rather than sent twice. The default timezone until a member saves
 their browser's IANA zone is Europe/London.
