@@ -389,7 +389,7 @@ project names, and cascaded organization cleanup that preserves the final anchor
 The live resource-share lifecycle and access regressions use `test:resource-shares`
 through Turbo on `@nessie/team-admin` with the same isolated migrated database.
 
-- Exact human [published-body sharing](../standards/document-body-sharing.md), same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](../standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
+- Exact human [published-body sharing](../standards/document-body-sharing.md), same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](../standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`; its API selection includes base-route and access-policy contracts, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
 
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](platform-skills-ui.md).
 
