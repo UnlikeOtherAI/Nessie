@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
+import { resolveRunLiveEntitlements } from '../../src/run/run-live-authority.js'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { recallMemories, retrieveRelevantMemories, retrieveRunRecall } from '../../src/run/execute/memory.js'
@@ -30,6 +31,8 @@ const vectorFor = (text: string): number[] => {
   return vector
 }
 const sameVector = (): number[] => [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
+const authorityKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+  .export({ format: 'pem', type: 'pkcs8' }).toString()
 
 type Team = { agentId: string; projectId: string; roomId: string; teamId: string; uoaTeamId: string }
 type Seed = {
@@ -43,21 +46,32 @@ type Seed = {
 }
 
 const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
-  const ceo = await prisma.user.create({ data: { displayName: 'Petra', email: `learned-ceo-${suffix}@example.test` } })
-  const dev = await prisma.user.create({ data: { displayName: 'Dev', email: `learned-dev-${suffix}@example.test` } })
-  const organization = await prisma.organization.create({ data: { name: `learned-${suffix}` } })
-  await prisma.organizationMember.createMany({
-    data: [ceo, dev].map(({ id }) => ({ organizationId: organization.id, role: 'member', userId: id })),
-  })
   const uoaOrgId = `uoa-org-${suffix}`
+  const ceoId = randomUUID()
+  const devId = randomUUID()
+  const ceo = await prisma.user.create({ data: { id: ceoId, uoaSub: subjectOf(ceoId) } })
+  const dev = await prisma.user.create({ data: { id: devId, uoaSub: subjectOf(devId) } })
+  const organization = await prisma.organization.create({ data: { externalOrgId: uoaOrgId, name: null } })
+  await prisma.organizationPrincipal.createMany({ data: [ceo, dev].map(({ id, uoaSub }) => ({
+    organizationId: organization.id, userId: id, uoaSub,
+  })) })
+  await prisma.productAccountLink.createMany({ data: [ceo, dev].map(({ id, uoaSub }) => ({
+    activeOrgId: uoaOrgId,
+    activeTeamId: `uoa-team-a-${suffix}`,
+    organizationId: organization.id,
+    productSlug: 'nessie',
+    status: 'linked',
+    uoaSub,
+    uoaTokenVersion: 1,
+    userId: id,
+  })) })
   const team = async (key: 'a' | 'b'): Promise<Team> => {
-    const project = await prisma.project.create({ data: { name: `learned-${key}-${suffix}`, organizationId: organization.id } })
+    const project = await prisma.project.create({ data: { name: null, organizationId: organization.id } })
     const uoaTeamId = `uoa-team-${key}-${suffix}`
     const created = await prisma.team.create({
-      data: { externalOrgId: uoaOrgId, externalTeamId: uoaTeamId, name: `learned-${key}-${suffix}`, projectId: project.id },
+      data: { externalOrgId: uoaOrgId, externalTeamId: uoaTeamId, name: null, projectId: project.id },
     })
-    await prisma.teamMember.createMany({ data: [ceo, dev].map(({ id }) => ({ teamId: created.id, userId: id })) })
-    await prisma.projectMember.createMany({ data: [ceo, dev].map(({ id }) => ({ projectId: project.id, userId: id })) })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: created.id } })
     const room = await prisma.channel.create({
       data: {
         label: `developers-${key}`,
@@ -91,7 +105,7 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
     },
   })
   await prisma.agentBinding.create({ data: { agentId: a.agentId, channelId: finance.id } })
-  return { a, b, ceoId: ceo.id, devId: dev.id, financeRoomId: finance.id, organizationId: organization.id, uoaOrgId }
+  return { a, b, ceoId, devId, financeRoomId: finance.id, organizationId: organization.id, uoaOrgId }
 }
 
 const subjectOf = (userId: string): string => `uoa-subject-${userId}`
@@ -118,6 +132,29 @@ const recallDeps = (prisma: PrismaClient, pool: Pool, learnedMemory?: LearnedMem
   prisma,
   searchConfig: { modelClient: { embed: async () => sameVector(), embeddingModel: 'test-embedding' }, pool },
 }) as never
+
+const liveEntitlementsFor = (prisma: PrismaClient, s: Seed, userId: string, team: Team) =>
+  resolveRunLiveEntitlements(prisma, {
+    organizationId: s.organizationId,
+    uoaIdentity: identity(s, userId, team),
+    userId,
+  }, {
+    fetchImpl: async () => Response.json({ org: {
+      org_id: s.uoaOrgId,
+      org_role: 'member',
+      teams: [team.uoaTeamId],
+      team_roles: { [team.uoaTeamId]: 'member' },
+    } }),
+    resolveHost: async () => ['8.8.8.8'],
+    settings: {
+      authBaseUrl: 'https://uoa.example.test',
+      clientSecret: 'test-only-secret',
+      configUrl: 'https://nessie.example.test/config',
+      kid: 'learned-recall-test',
+      privateKeyPem: authorityKey,
+      sourceDomain: 'nessie.example.test',
+    },
+  })
 
 const roomContext = (s: Seed, team: Team, sink = createConsumedSourceSink()) => ({
   agent: { agentKind: 'shared', id: team.agentId, systemSlug: null },
@@ -153,7 +190,7 @@ const recallIn = async (
   roomContext(s, input.team, input.sink),
   { actorContext: actorContext(s, input.userId, input.team, input.sessionTeam) } as never,
   'how do we work',
-  { kind: 'local', organizationId: s.organizationId, userId: input.userId },
+  await liveEntitlementsFor(prisma, s, input.userId, input.sessionTeam ?? input.team),
 )
 
 /** An agent's thought in a room; a `matching` one is what any question's embedding finds. */
@@ -186,8 +223,8 @@ const withSeed = async (
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const suffix = randomUUID()
   t.after(async () => {
-    await prisma.organization.deleteMany({ where: { name: `learned-${suffix}` } })
-    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.organization.deleteMany({ where: { externalOrgId: `uoa-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { uoaSub: { contains: suffix } } })
     await pool.end()
     await prisma.$disconnect()
   })
@@ -282,7 +319,7 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
     // A search the developer asks for takes what was found in places they may open.
     const asked = await recallMemories(recallDeps(prisma, pool, remember.service), roomContext(s, s.a), {
       actorContext: actorContext(s, s.devId, s.a),
-    } as never, 'how do we work', { kind: 'local', organizationId: s.organizationId, userId: s.devId }, {
+    } as never, 'how do we work', await liveEntitlementsFor(prisma, s, s.devId, s.a), {
       requestedBy: { messageId: randomUUID(), scopeKeys: new Set(), userId: s.devId },
     })
     const askedIds = (asked.learned?.descriptors ?? []).map((descriptor) => descriptor.revisionId)
@@ -479,7 +516,7 @@ runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, e
       roomContext(s, s.a),
       { actorContext: actorContext(s, s.devId, s.a) } as never,
       'how do we work',
-      { kind: 'local', organizationId: s.organizationId, userId: s.devId },
+      await liveEntitlementsFor(prisma, s, s.devId, s.a),
     )
     assert.deepEqual(recall.memories.map((memory) => memory.id), before.map((memory) => memory.id))
     assert.ok(recall.memories.some((memory) => memory.id === thoughtId))
