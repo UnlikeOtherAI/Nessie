@@ -173,6 +173,8 @@ const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean })
       },
     },
     organizationPrincipal: {
+      count: async ({ where }: { where: { organizationId: string } }) =>
+        organizationPrincipals.filter((entry) => entry.organizationId === where.organizationId).length,
       upsert: async ({
         where,
         create,
