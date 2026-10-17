@@ -168,7 +168,8 @@ export const run = async (args: string[]): Promise<void> => {
     return
   }
   if (command.kind === 'publish-deeptest-inference-grant') {
-    process.stdout.write(`${await publishDeepTestInferenceGrant(command.stateDir, command.engines as DeepTestInferenceEngine[], true)}\n`)
+    process.stdout.write(`${await publishDeepTestInferenceGrant(command.stateDir, command.engines as DeepTestInferenceEngine[], true,
+      { ollamaContextLength: command.ollamaContextLength })}\n`)
     return
   }
   if (command.kind === 'revoke-deeptest-inference-grant') {
