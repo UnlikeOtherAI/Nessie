@@ -280,3 +280,9 @@ continuations, billing actor proof transport, existing refresh error behavior
 and at-rest secret rotation. Runtime's same gate includes display-cache
 invalidation and captured assurance lineage. These are local headless/unit
 checks, not provider sandbox certification or full migration completion.
+
+`test:authority-cutover` on `@nessie/api` runs the standalone migration-tool
+PostgreSQL regression with `DATABASE_URL` exported. It checks redacted inventory,
+reviewed-digest binding, conflict refusal, idempotence and preserved product
+grants. It requires generated Prisma and the migrated isolated database, and
+loads no API or worker application graph. See [cutover](../standards/uoa-authority-cutover.md).

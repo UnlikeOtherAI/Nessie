@@ -7,7 +7,7 @@ import { createApiResponse, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import type { RouteDeps } from './types.js'
 
-type TeamDirectoryDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireOrgAdmin'>
+type TeamDirectoryDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireOrgAdmin' | 'uoaAssuranceResolver'>
 
 const configuredCallProviders = (): Record<CallLinkProvider, boolean> => ({
   google_meet: isCallLinkProviderConfigured('google_meet'),
@@ -31,7 +31,8 @@ export const registerTeamDirectoryRoutes = (app: FastifyInstance, deps: TeamDire
       ...(query.projectId ? { projectIds: [query.projectId] } : {}),
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
-    })
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, { assuranceResolver: deps.uoaAssuranceResolver })
 
     const callProviderAvailability = configuredCallProviders()
 

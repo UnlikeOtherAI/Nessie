@@ -1,12 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import {
-  readUoaTeamDirectory,
-} from './uoa-directory-cache.js'
-import {
-  refreshStaleUoaTeamDirectory,
+  readCurrentUoaTeamDirectory,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
 
@@ -24,7 +20,7 @@ type ActorDirectoryInput = {
  * unavailable answer, never local membership or a verified empty directory.
  */
 export const readActorUoaTeams = async (
-  prisma: PrismaClient,
+  _prisma: PrismaClient,
   input: ActorDirectoryInput,
   deps: UoaDirectoryRefreshDeps = {},
 ): Promise<Array<{ organizationId: string; teamId: string }>> => {
@@ -32,23 +28,7 @@ export const readActorUoaTeams = async (
   // run a UOA team switch, which refuses every other kind of session outright.
   if (!input.identity) return []
 
-  try {
-    // The same bounded read `/api/auth/me` does, and on a cold load of a team
-    // host it is the same page load — one in-flight refresh per user collapses
-    // them, and a 60 s cooldown bounds the rest. Freshness is an improvement
-    // on the cached answer, never a precondition for it.
-    await refreshStaleUoaTeamDirectory(prisma, {
-      identity: input.identity,
-      organizationId: input.organizationId,
-      userId: input.userId,
-    }, deps)
-  } catch {
-    // A refusal to refresh must not become a refusal to answer for somebody
-    // whose cached directory already says they are in this team.
-  }
-
-  const directory = readUoaTeamDirectory(input.userId)
-  if (!directory) throw new UoaRosterUnavailableError('The current team directory could not be verified.')
+  const directory = await readCurrentUoaTeamDirectory(input.identity, deps)
   return directory.entries
 }
 

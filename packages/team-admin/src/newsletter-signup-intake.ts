@@ -87,7 +87,7 @@ export const newsletterSignupFormPublicView = (row: NewsletterSignupPublicForm):
     language: newsletterSignupFormLanguage(row),
     style: row.style === 'horizontal' || row.style === 'unstyled' ? row.style : 'classic',
     successMessage: row.successMessage,
-    teamName: row.team.name,
+    brandName: row.title,
     title: row.title,
   }
 }
