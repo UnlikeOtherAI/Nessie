@@ -20,8 +20,8 @@ const reply = (route, data, status = 200) => route.fulfill({
 const keyOf = (target) => target
   ? Object.fromEntries(['kind', 'provider', 'objectId', 'recordId'].map((key) => [key, target[key]])) : null
 
-const createFixture = () => {
-  const crm = createCrmFixture('hubspot')
+const createFixture = (provider = 'hubspot', legacyMapping = false) => {
+  const crm = createCrmFixture(provider)
   const assignments = new Map()
   const writes = []
   let revision = 1
@@ -62,6 +62,13 @@ const createFixture = () => {
         return crm.respond({ fulfill: (answer) => {
           const body = JSON.parse(answer.body)
           body.data.authorities = []
+          return route.fulfill({ ...answer, body: JSON.stringify(body) })
+        } }, request)
+      }
+      if (legacyMapping && path.endsWith('/catalog') && path.startsWith('/api/comms/crm-profiles/')) {
+        return crm.respond({ fulfill: (answer) => {
+          const body = JSON.parse(answer.body)
+          body.data.mapping = null
           return route.fulfill({ ...answer, body: JSON.stringify(body) })
         } }, request)
       }
@@ -107,7 +114,7 @@ const createFixture = () => {
       if (path === '/api/comms/customers' && request.method() === 'GET') {
         const search = url.searchParams.get('query')?.toLowerCase() ?? ''
         const person = {
-          key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'record-1' },
+          key: { provider, orgId: 'portal-123', teamId: 'portal-123', recordId: 'record-1' },
           displayName: 'Casey Morgan', companyLabel: 'Harbour Workshop', lifecycle: 'Customer',
           ownerLabel: 'Maya', sourceVersion: '2', fetchedAt: now, emails: [], phones: [],
         }
@@ -368,6 +375,24 @@ const run = async () => {
         await withoutCrm.page.setViewportSize({ width: 390, height: 844 })
         await capture(withoutCrm.page, '27-no-crm-mobile')
       } finally { await withoutCrm.context.close() }
+
+      const legacy = createFixture('deepcrm', true)
+      const legacyPage = await createCommsPage(browser, legacy, 1280, 900)
+      try {
+        await legacyPage.page.goto(`${adminUrl}/comms/customers/${legacy.ids.contact}`)
+        await identityRow(legacyPage.page, 'casey@acme.example')
+          .getByRole('button', { name: 'Link', exact: true }).click()
+        const picker = linkDialog(legacyPage.page, 'casey@acme.example')
+        await search(picker).fill('Casey')
+        await picker.getByRole('option', { name: /Casey Morgan.*Person/ }).waitFor()
+        assert.equal(await picker.getByText('Searching…').count(), 0,
+          'a missing profile map must not strand a configured DeepCRM person search')
+        await capture(legacyPage.page, '39-legacy-deepcrm-person-desktop')
+        await legacyPage.page.setViewportSize({ width: 390, height: 844 })
+        await search(picker).fill('Casey')
+        await picker.getByRole('option', { name: /Casey Morgan.*Person/ }).waitFor()
+        await capture(legacyPage.page, '40-legacy-deepcrm-person-mobile')
+      } finally { await legacyPage.context.close() }
 
       const several = createFixture()
       const choosing = await createCommsPage(browser, several, 1280, 900)

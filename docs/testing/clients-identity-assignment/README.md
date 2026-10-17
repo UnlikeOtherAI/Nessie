@@ -36,6 +36,7 @@ cover the persisted assignment service.
 | Another viewer links first while the dialog is open | [Refused, then linked](screenshots/29-live-change-while-linking-desktop.png) | — |
 | Another viewer changes a contact being viewed | [Updated contact](screenshots/30-live-change-while-viewing-desktop.png) | — |
 | Location results and link | [Location result](screenshots/31-location-results-desktop.png) · [Linked](screenshots/32-location-linked-desktop.png) | [Linked](screenshots/35-location-linked-mobile.png) |
+| DeepCRM person search with the team customer object and no newer profile map | [Person result](screenshots/39-legacy-deepcrm-person-desktop.png) | [Phone result](screenshots/40-legacy-deepcrm-person-mobile.png) |
 | Location reverse lookup | [Location record](screenshots/33-location-reverse-desktop.png) | — |
 | New location prefilled from the search | [Add location](screenshots/34-create-location-desktop.png) | — |
 | HubSpot person before any positions are recorded | [Empty affiliations](screenshots/hubspot-1280-person-empty.png) | [Phone view](screenshots/hubspot-390-person-empty.png) |
