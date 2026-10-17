@@ -107,6 +107,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       email: `model-subscription-${randomUUID()}@test.local`,
     },
   })
+  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id } })
   await prisma.organizationMember.create({
     data: { organizationId: org.id, role: 'owner', userId: user.id },
   })
@@ -137,11 +138,17 @@ const cleanup = async (prisma: PrismaClient, value: Seed) => {
   await prisma.organization.deleteMany({ where: { id: value.organizationId } })
 }
 
-const discoveryFixture = async (prisma: PrismaClient, subscriptionId: string, t: { after: (fn: () => void) => void }) => {
+const discoveryFixture = async (
+  prisma: PrismaClient,
+  subscriptionId: string,
+  t: { after: (fn: () => void) => void },
+) => {
   const store = createInMemorySubscriptionSecretStore()
   const name = `model-fixture-${randomUUID()}`
   await store.write({ name, bundle: { accessToken: 'test-only-key' } })
-  await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name, vaultReference: name } })
+  await prisma.modelSubscriptionCredential.create({
+    data: { subscriptionId, vaultSecretName: name, vaultReference: name },
+  })
   const adapter = requireSubscriptionAdapter('kimi')
   const original = adapter.discoverModels
   adapter.discoverModels = async () => [{ model: 'kimi-for-coding', displayName: 'kimi-for-coding', availability: 'listed' }]

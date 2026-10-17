@@ -10,6 +10,7 @@ export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
   const second = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `task-set-test-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Fixture' } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
   const project = await prisma.project.create({ data: { name: 'Fixture', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Fixture', projectId: project.id } })

@@ -99,6 +99,12 @@ export const loadGlobalAgentCatalogueBlock = async (
       }).catch(() => ({})),
       teamId: input.actorContext.tenant.teamId ?? null,
       userId: writeSurface === 'agent_tools' ? requesterUserId : null,
+      ...(requesterUserId && input.actorContext.actor.actorType === 'user'
+        && input.actorContext.actor.actorId === requesterUserId
+        && input.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: input.actorContext.actionContext.uoaIdentity }
+        : requesterUserId && input.actorContext.actor.actorType === 'agent'
+          ? { allowStoredIdentity: true } : {}),
     }).catch(() => null),
     requesterUserId
       ? resolveAgentAvatarStyleSafely(prisma, {

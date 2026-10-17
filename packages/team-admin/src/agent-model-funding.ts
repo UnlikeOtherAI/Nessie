@@ -69,6 +69,8 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       ...ledgerSelection, modelSubscriptionId: null,
       organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
       config: input.config, teamId: input.teamId,
+      ...(input.actor.actionContext.uoaIdentity
+        ? { uoaIdentity: input.actor.actionContext.uoaIdentity } : {}),
       ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
       // Keeping a choice the team later switched off is not a new selection.
@@ -79,6 +81,8 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     ...input.selection, modelSubscriptionId: input.selection.subscriptionId,
     organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,
+    ...(input.actor.actionContext.uoaIdentity
+      ? { uoaIdentity: input.actor.actionContext.uoaIdentity } : {}),
   })
   return prisma.$transaction(async (tx) => {
     await acquireAgentToolPolicyLock(tx, input.agentId)

@@ -20,7 +20,7 @@ export type TaskSetModelDeps = {
 export const listTaskSetProcessors = async (
   deps: TaskSetModelDeps, actor: AuthorizedActionContext,
 ): Promise<TaskSetProcessorOption[]> => {
-  const { userId } = await assertTaskSetActor(deps.prisma, actor)
+  const { userId, identityOptions } = await assertTaskSetActor(deps.prisma, actor)
   const bindings = await deps.prisma.agentLocalInferenceBinding.findMany({
     where: { organizationId: actor.tenant.organizationId, status: 'active' },
     orderBy: { createdAt: 'asc' },
@@ -55,6 +55,7 @@ export const listTaskSetProcessors = async (
       subscriptionSecrets: deps.subscriptionSecrets,
       config: deps.modelConfig, organizationId: actor.tenant.organizationId, userId,
       teamId: actor.tenant.teamId,
+      ...identityOptions,
       requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
         actorContext: actor, ledgerIdentity: deps.ledgerIdentity,
       }),
@@ -76,7 +77,7 @@ export const listTaskSetProcessors = async (
 export const resolveTaskSetProcessor = async (
   deps: TaskSetModelDeps, actor: AuthorizedActionContext, processor: TaskSetProcessor,
 ) => {
-  const { userId } = await assertTaskSetActor(deps.prisma, actor)
+  const { userId, identityOptions } = await assertTaskSetActor(deps.prisma, actor)
   if (processor.provider === 'local/ollama') {
     if (!processor.localInferenceBindingId || processor.modelSubscriptionId) {
       throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Select a local model already saved on one of your agents.')
@@ -104,6 +105,7 @@ export const resolveTaskSetProcessor = async (
     subscriptionSecrets: deps.subscriptionSecrets,
     ...processor, actingUserId: userId, ownerUserId: userId,
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+    ...identityOptions,
     config: deps.modelConfig,
     requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
       actorContext: actor, ledgerIdentity: deps.ledgerIdentity,

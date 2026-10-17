@@ -50,6 +50,9 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const organization = await prisma.organization.create({
     data: { name: `designer-model-${suffix}` },
   })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: organization.id, userId: owner.id },
+  })
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'owner', userId: owner.id },
   })
@@ -99,7 +102,9 @@ const discoveryFixture = async (prisma: PrismaClient, ids: string[], t: { after:
   for (const subscriptionId of ids) {
     const name = `designer-model-${randomUUID()}`
     await store.write({ name, bundle: { accessToken: 'test-only-key' } })
-    await prisma.modelSubscriptionCredential.create({ data: { subscriptionId, vaultSecretName: name, vaultReference: name } })
+    await prisma.modelSubscriptionCredential.create({
+      data: { subscriptionId, vaultSecretName: name, vaultReference: name },
+    })
   }
   const adapter = requireSubscriptionAdapter('kimi')
   const original = adapter.discoverModels

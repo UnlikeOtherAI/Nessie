@@ -55,6 +55,12 @@ Worker notification team admission and browser private-write preflight use
 exported. It covers missing-team refusal before viewer reads, admitted UOA
 identity propagation and the private-browser write gate.
 
+Platform super-admin CLI target parsing and profile-free output use
+`test:super-admin-contract` on `@nessie/cli` through Turbo; run the CLI typecheck
+and build to verify nullable user-profile consumers. UOA operators select by
+stable user ID or UOA subject, while local-only installations can keep using
+email.
+
 ## Runs, budgets and recovery
 
 Request validation, safe server response-schema failures, project/team member
@@ -337,6 +343,13 @@ Turbo gate are in [command cancellation](../executor-protocol/command-cancellati
 ## Agents, conversations and boards
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
+
+- Task-set model discovery binds an admitted UOA identity only to its matching
+  human actor, checks the exact selected team for bound and local members, and
+  keeps temporary authority outages waiting for recovery. Agent-run reads opt
+  into stored identity explicitly. Verify with
+  `pnpm exec turbo run test:task-set-identity --filter=@nessie/team-admin` and
+  `DATABASE_URL=… pnpm exec turbo run test:task-sets --filter=@nessie/worker`.
 
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 

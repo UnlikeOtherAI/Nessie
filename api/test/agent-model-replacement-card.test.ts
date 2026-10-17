@@ -45,6 +45,9 @@ const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => 
   const user = await prisma.user.create({
     data: { displayName: 'presser', email: `card-commit-${suffix}@example.test` },
   })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: organization.id, userId: user.id },
+  })
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'member', userId: user.id },
   })
@@ -154,7 +157,9 @@ const withSeed = async (
 
 const secretsFor = async (prisma: PrismaClient, seed: Seed) => {
   const secrets = createInMemorySubscriptionSecretStore()
-  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({ where: { subscriptionId: seed.subscriptionId } })
+  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({
+    where: { subscriptionId: seed.subscriptionId },
+  })
   await secrets.write({ name: pointer.vaultSecretName, bundle: { accessToken: 'test-only-key' } })
   return secrets
 }
@@ -206,6 +211,7 @@ runDatabaseTest('colleagues can read the notice but cannot see personal options 
   await withSeed(t, async (prisma, seed) => {
     const viewer = await prisma.user.create({ data: { email: `other-${randomUUID()}@test.local`, displayName: 'Colleague' } })
     t.after(() => prisma.user.delete({ where: { id: viewer.id } }))
+    await prisma.organizationPrincipal.create({ data: { organizationId: seed.organizationId, userId: viewer.id } })
     await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: viewer.id, role: 'admin' } })
     const card = await loadReadableCard(prisma, {
       cardId: seed.cardId, organizationId: seed.organizationId, teamId: seed.teamId, userId: viewer.id,

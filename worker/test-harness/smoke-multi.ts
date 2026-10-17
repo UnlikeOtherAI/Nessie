@@ -4,8 +4,8 @@
 // wins the claim → tool call → completion, read back on instance B.
 // Run: pnpm --filter @nessie/worker test:smoke:multi [--chaos] [--verbose]
 // Needs api/dist + worker/dist and a DEDICATED, freshly migrated Postgres at
-// DATABASE_URL: it bootstraps the owner over HTTP, which only works while no
-// user exists, so it cannot share a database the way smoke.ts can. It also needs
+// DATABASE_URL: it seeds one bound UOA tenant from birth, so it cannot share a
+// database the way smoke.ts can. It also needs
 // an S3-compatible bucket both instances share, because `filesystem` storage
 // gives each replica a private directory and `selfHosted` mode refuses it:
 //   docker compose -f infrastructure/compose/docker-compose.multi.yml up -d minio minio-setup
@@ -149,24 +149,6 @@ const main = async (): Promise<void> => {
     180_000,
   )))
 
-  // The one-time bootstrap token lives in API process memory (audit finding 1.2),
-  // so both instances mint their own and only one can be consumed — this exchange
-  // goes straight at instance 1. Phase 2.2 is what makes it round-robin safe.
-  const tokenMatch = /\/bootstrap\?token=([0-9a-f-]{36})/.exec(apis[0]!.log())
-  if (!tokenMatch) throw new Error(`api-1 printed no bootstrap URL — is ${DATABASE_URL} a fresh database?`)
-  const owner = {
-    bootstrapToken: tokenMatch[1],
-    displayName: 'Multi Instance Smoke',
-    email: `multi-smoke-${randomUUID().slice(0, 8)}@example.com`,
-    password: 'Multi-Instance-Smoke-1!',
-  }
-  const bootstrap = await fetch(`http://127.0.0.1:${API_PORTS[0]}/api/auth/bootstrap`, {
-    body: JSON.stringify(owner), headers: { 'content-type': 'application/json' }, method: 'POST',
-  })
-  const bootstrapBody = (await bootstrap.json()) as { data?: { token?: string } }
-  let token = bootstrapBody.data?.token
-  if (!token) throw new Error(`bootstrap failed (${bootstrap.status}): ${JSON.stringify(bootstrapBody)}`)
-
   const workers = mocks.map((mock, index) =>
     lifecycle.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
       ...shared,
@@ -191,36 +173,25 @@ const main = async (): Promise<void> => {
   const pool = createPgPool(DATABASE_URL, { max: 4, min: 0 })
   const runIds: string[] = []
 
-  // The only tenant this session's JWT can reach; assert it rather than assume it.
-  const orgs = await prisma.organization.findMany({ select: { id: true } })
-  if (orgs.length !== 1) throw new Error(`expected one organization on a fresh database, found ${orgs.length}`)
-  const organizationId = orgs[0]!.id
-  const ownerUser = await prisma.user.findFirstOrThrow({ select: { id: true, tokenVersion: true } })
-  const ownerId = ownerUser.id
-  const general = await prisma.channel.findFirstOrThrow({
-    select: { projectId: true, teamId: true }, where: { organizationId, slug: 'general' },
-  })
-  token = await uoaFixture.bindOwner({
-    bootstrapToken: token,
-    organizationId,
-    owner: ownerUser,
-    prisma,
-    projectId: general.projectId,
-    teamId: general.teamId,
-  })
+  // Seed the UOA tenant before any local hierarchy exists. Converting a
+  // populated bootstrap tenant would duplicate profile, membership or labels.
+  const bound = await uoaFixture.seedBoundOwner(prisma)
+  const { organizationId, projectId, teamId } = bound
+  let token = bound.token
+  const ownerId = bound.userId
   const uoaIdentity = uoaFixture.identity
   const suffix = randomUUID().slice(0, 8)
   const agent = await prisma.agent.create({
     data: {
       model: 'mock-model', name: `multi-smoke-agent-${suffix}`, organizationId, provider: 'openai',
-      ownerUserId: ownerId, projectId: general.projectId, teamId: general.teamId,
+      ownerUserId: ownerId, projectId, teamId,
       systemPrompt: 'You are a deterministic smoke-test assistant. Keep answers short.',
     },
   })
   const channel = await prisma.channel.create({
     data: {
-      label: `multi-smoke-${suffix}`, organizationId, projectId: general.projectId,
-      slug: `multi-smoke-${suffix}`, teamId: general.teamId,
+      label: `multi-smoke-${suffix}`, organizationId, projectId,
+      slug: `multi-smoke-${suffix}`, teamId,
     },
   })
 
@@ -238,7 +209,7 @@ const main = async (): Promise<void> => {
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: seed.threadId } })
     const task = await prisma.task.create({
       data: {
-        agentId: agent.id, organizationId, projectId: general.projectId, runId: run.id,
+        agentId: agent.id, organizationId, projectId, runId: run.id,
         title: `multi-smoke run ${run.id.slice(0, 8)}`,
       },
     })
@@ -251,11 +222,11 @@ const main = async (): Promise<void> => {
           actionContext: {
             agentId: agent.id, channelId: channel.id, correlationId: randomUUID(),
             effectiveUserId: ownerId, requestId: randomUUID(), taskId: task.id,
-            teamId: general.teamId, threadId: seed.threadId, uoaIdentity,
+            teamId, threadId: seed.threadId, uoaIdentity,
           },
           actor: { actorId: ownerId, actorType: 'user', roles: ['owner'] },
           tenant: {
-            channelId: channel.id, organizationId, projectId: general.projectId, teamId: general.teamId,
+            channelId: channel.id, organizationId, projectId, teamId,
           },
         },
         agentId: agent.id,

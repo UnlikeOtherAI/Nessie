@@ -22,6 +22,7 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   const org = await prisma.organization.create({ data: { name: `funding-${randomUUID()}` } })
   const users = await Promise.all([0, 1, 2].map(async (index) => {
     const user = await prisma.user.create({ data: { email: `funding-${randomUUID()}@test.local`, displayName: `Person ${index}` } })
+    await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id } })
     await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
     return user
   }))
