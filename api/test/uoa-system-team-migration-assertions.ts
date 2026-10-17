@@ -76,6 +76,7 @@ export const verifyBoundSystemTeamWrites = async (
   input: {
     ownerTeamId: string
     ownerAnchorProjectId: string
+    boundOrganizationId: string
     otherOrganizationId: string
     rootProjectId: string
     systemTeamId: string
@@ -90,6 +91,9 @@ export const verifyBoundSystemTeamWrites = async (
     project_name: 'Standalone channels',
     team_name: 'Standalone channels',
   }, 'the hierarchy migration preserves existing product system-home labels')
+  const replacementAnchorProjectId = randomUUID()
+  await client.query(`INSERT INTO projects (id, organization_id, created_at, updated_at)
+    VALUES ($1, $2, now(), now())`, [replacementAnchorProjectId, input.boundOrganizationId])
   const createdId = randomUUID()
   await client.query(`INSERT INTO teams
     (id, name, project_id, system_managed, created_at, updated_at)
@@ -108,7 +112,8 @@ export const verifyBoundSystemTeamWrites = async (
     'a bound user team cannot become a product system team',
   )
   await assert.rejects(
-    client.query('UPDATE teams SET project_id = $2 WHERE id = $1', [input.ownerTeamId, input.productProjectId]),
+    client.query('UPDATE teams SET project_id = $2 WHERE id = $1',
+      [input.ownerTeamId, replacementAnchorProjectId]),
     /UOA team identity and anchor are immutable/i,
     'a bound user team cannot change its anchor project',
   )

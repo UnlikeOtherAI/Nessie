@@ -238,6 +238,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   await verifyBoundSystemTeamWrites(successClient, {
     ownerTeamId: systemHome.ownerTeamId,
     ownerAnchorProjectId: systemHome.anchorProjectId,
+    boundOrganizationId: bound.organizationId,
     otherOrganizationId: local.organizationId,
     rootProjectId: systemHome.projectId,
     systemTeamId: systemHome.teamId,
