@@ -51,7 +51,9 @@ const sendStateError = (reply: FastifyReply, error: CallStateError): void => {
 
 const sendCallAuthorityError = (reply: FastifyReply, error: unknown): boolean => {
   if (error instanceof UoaRosterUnavailableError
+    || (error instanceof PreparedLiveTeamPeopleError && error.code === 'expired')
     || (error instanceof CallLinkError && error.code === 'AUTHORITY_UNAVAILABLE')) {
+    reply.header('retry-after', '5')
     sendApiError(reply, 503, 'CALL_AUTHORITY_UNAVAILABLE', 'Team access could not be verified. Try again shortly.')
     return true
   }

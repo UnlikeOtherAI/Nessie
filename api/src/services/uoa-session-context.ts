@@ -188,7 +188,9 @@ const consumePreparedRoster = async (
   try {
     return await consumePreparedLiveTeamPeople(prisma, receipt, input, deps)
   } catch (error) {
-    if (!(error instanceof PreparedLiveTeamPeopleError)) throw error
+    if (!(error instanceof PreparedLiveTeamPeopleError)
+      || (error.code !== 'target_missing' && error.code !== 'binding_changed'
+        && error.code !== 'identity_changed')) throw error
     throw new UoaLocalSessionBindingError(
       'The UnlikeOtherAI session roster no longer matches this account and team.',
     )
@@ -231,7 +233,9 @@ export const prepareUoaLocalSessionBindingRoster = async (
       },
     }, deps)
   } catch (error) {
-    if (!(error instanceof PreparedLiveTeamPeopleError)) throw error
+    if (!(error instanceof PreparedLiveTeamPeopleError)
+      || (error.code !== 'target_missing' && error.code !== 'binding_changed'
+        && error.code !== 'identity_changed')) throw error
     throw new UoaLocalSessionBindingError(
       'The refreshed UnlikeOtherAI session does not match this account and team.',
     )
