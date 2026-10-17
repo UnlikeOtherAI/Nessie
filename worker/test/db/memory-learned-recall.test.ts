@@ -5,7 +5,7 @@ import { recallMemories } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { createRememberStandIn } from './remember-fixture.js'
 import { runDatabaseTest } from './support.js'
-import { actorContext, insertRoomThought, insertThought, liveEntitlementsFor, personal, recallDeps, recallIn, roomContext, shared, subjectOf, withSeed } from './memory-learned-fixture.js'
+import { actorContext, insertRoomThought, insertThought, liveEntitlementsFor, personal, recallDeps, recallIn, roomContext, shared, subjectOf, withSeed, type Team } from './memory-learned-fixture.js'
 
 runDatabaseTest('a card slot loads for the asker in a shared room; their other entries only where the room may read them', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
@@ -65,6 +65,16 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
       cardSlot: null, cohort: shared(s, s.a), markdown: 'Team A uses trunk-based development.',
       role: 'procedure', scopeKeys: [`channel:${s.a.roomId}`],
     })
+    const privateSourceThought = await insertThought(pool, s, roomA, 'A shared audience with a private source.', true)
+    await pool.query(
+      `INSERT INTO thought_disclosure_sources (thought_id, organization_id, source_channel_id, source_author_user_id)
+       VALUES ($1, $2, $3, $4)`,
+      [privateSourceThought, s.organizationId, s.financeRoomId, s.ceoId],
+    )
+    const privateSource = remember.add({
+      cardSlot: null, cohort: shared(s, s.a), markdown: 'Finance only: a secret.',
+      recordId: `nessie-thought:${privateSourceThought}`, role: 'procedure', scopeKeys: [`channel:${s.a.roomId}`],
+    })
 
     const sink = createConsumedSourceSink()
     const inA = await recallIn(prisma, pool, s, { learnedMemory: remember.service, sink, team: s.a, userId: s.ceoId })
@@ -95,6 +105,7 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
     assert.ok(askedIds.includes(unplaced.revisionId), 'a requested search may return a memory without a Nessie thought')
     assert.ok(askedIds.includes(deploys.revisionId), 'the live-authorized channel thought remains searchable by its reader')
     assert.ok(!askedIds.includes(finance.revisionId), 'the developer may not open finance')
+    assert.ok(!askedIds.includes(privateSource.revisionId), 'an allowed audience cannot carry an unreadable private source')
 
     const inB = await recallIn(prisma, pool, s, { learnedMemory: remember.service, team: s.b, userId: s.devId })
     assert.ok(remember.requests.some((request) => request.endpoint === 'discover' && request.binding?.teamId === s.b.uoaTeamId))
