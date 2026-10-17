@@ -112,15 +112,19 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
   return fixture
 }
 
-const selectedLanguageFixture = async ({ context, productRevision }, language, native = false) => {
+const productTitle = (productRevision, language) => {
   assert.match(productRevision ?? '', /^[a-f0-9]{40}$/, 'First-language copy needs the actual built product revision')
   const path = `admin/src/i18n/locales/${language}/auth.json`
   const copy = JSON.parse(execFileSync('git', ['show', `${productRevision}:${path}`], {
     cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true,
   }))
   assert.equal(typeof copy.surface.title, 'string')
+  return copy.surface.title
+}
+
+const selectedLanguageFixture = async ({ context, productRevision }, language, native = false) => {
   return { ...await anonymous(context, { language, native, observeFirstCommit: true }),
-    productRevision, expectedInitialTitle: copy.surface.title }
+    productRevision, expectedInitialTitle: productTitle(productRevision, language) }
 }
 
 const scenario = (id, description, prepare, run, finalize = startupMetrics, expectedConsoleErrors = []) => ({
@@ -156,7 +160,9 @@ export const scenarios = [
       assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)|messageFeed\.today/)
     }, startupMetrics, signedOutConsoleErrors))),
   scenario('native-language', 'The existing native bridge receives the selected sign-in language',
-    (input) => selectedLanguageFixture(input, 'cs', true),
+    async (input) => ({ ...await selectedLanguageFixture(input, 'cs', true),
+      titles: Object.fromEntries(languages.map(language => [language,
+        productTitle(input.productRevision, language)])) }),
     async ({ page, context, baseURL, fixture }) => {
       await go(page, baseURL, '/login')
       await picker(page).waitFor()
@@ -169,6 +175,7 @@ export const scenarios = [
         await page.waitForFunction(({ language, before }) => window.__performanceLocaleMessages.slice(before).some(
           (message) => message.type === 'nessie:locale' && message.language === language), { language, before })
         await page.waitForFunction((language) => document.documentElement.lang === language, language)
+        await page.getByRole('heading', { level: 1, name: fixture.titles[language], exact: true }).waitFor()
         assert.equal(await picker(page).inputValue(), language)
         assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
       }
@@ -190,10 +197,12 @@ export const scenarios = [
           message => message.type === 'nessie:locale' && message.language === language), { language, before })
         await page.waitForFunction(language => document.documentElement.lang === language
           && document.cookie.split(';').some(cookie => cookie.trim() === `nessie.pending_locale=${language}`), language)
+        await page.getByRole('heading', { level: 1, name: fixture.titles[language], exact: true }).waitFor()
         assert.equal(await picker(page).inputValue(), language)
         assert.equal(await page.evaluate(() => localStorage.getItem('nessie.language')), language)
         assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
-        fixture.offlineChoices.push({ language, pendingPreference: language, nativePublished: true })
+        fixture.offlineChoices.push({ language, heading: fixture.titles[language],
+          pendingPreference: language, nativePublished: true })
       }
     }, undefined, signedOutConsoleErrors),
   ...['delayed', 'rejected', 'late-choice'].map((mode) => scenario(`geojs-${mode}`,
