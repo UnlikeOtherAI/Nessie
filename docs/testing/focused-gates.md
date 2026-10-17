@@ -232,6 +232,9 @@ checks directory labels hydrate bound teams and cold misses remain null through
 The shared signed organization/team label readers validate UOA response IDs,
 optional team labels and subject assertions through
 `pnpm exec turbo run test:uoa-profile-labels --filter=@nessie/team-admin`.
+`test:uoa-org-team-read` through Turbo on team-admin verifies exact organization
+and team binding for selected-team hierarchy reads, including an explicit null
+current team name, malformed responses, upstream refusal and availability errors.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and
