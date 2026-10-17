@@ -24,7 +24,11 @@ export const signInUrl = 'https://app.nessie.works/login?launch=sso'
 /** Where the top bar sends someone who is already signed in. */
 export const accountUrl = 'https://app.nessie.works/settings/profile'
 export const androidDownloadUrl = downloadUrl(APP_DOWNLOADS.android)
-export const contactUrl = 'mailto:hello@nessie.works'
+/** The address people write to; the Contact us page offers it beside the form. */
+export const contactEmail = 'hello@nessie.works'
+
+/** Every "get in touch" on the site opens the Contact us page, where the contact form is. */
+export const contactUrl = '/contact'
 
 /**
  * The top navigation.
