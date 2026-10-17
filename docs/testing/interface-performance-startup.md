@@ -124,9 +124,10 @@ The current-source [initialization audit](../evidence/2026-10-16-interface-perfo
 reviews all 290 shipped schema modules and their three external runtime import
 specifiers. It found no required import-time setup and proposes the smaller
 single-file `sideEffects: false` metadata experiment before considering any
-barrel migration. It remains a proposal until admitted, normally built and
-measured with unchanged rendered/schema behavior; the historical costs below
-are not evidence of its eventual saving.
+barrel migration. The exact metadata experiment is admitted for the normal
+three-state comparison; adoption remains conditional on measured bytes and
+unchanged rendered/schema behavior. The historical costs below are not
+evidence of its eventual saving.
 Namespace splitting would replace seven complete catalogs with loading and
 error boundaries across 51 namespaces per language. Retain complete selected
 and fallback catalogs for this tranche rather than add that contract expansion.

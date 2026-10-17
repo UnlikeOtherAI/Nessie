@@ -10,7 +10,7 @@ import { useDashboard, useDashboardSourceNotes } from '../../../facades/dashboar
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SidePanelShell } from '../../shared/SidePanelShell'
 import { SkeletonBlock } from '../../primitives/Skeleton'
-import { LazyDashboardCanvas as DashboardCanvas } from './LazyDashboardCanvas'
+import { DashboardCanvas } from './DashboardCanvas'
 import { useDashboardRealtime } from './DashboardRealtimeProvider'
 import { useDashboardLayoutAutosave } from './useDashboardLayoutAutosave'
 
