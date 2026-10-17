@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 
+import { privateAgentHomeKey } from '@nessie/schemas'
+
 import { dispatchSubscriberAlerts, materializeSubscriberAlerts,
   materializeSubscriberDigests } from '../../src/control/newsletter/subscriber-alerts.js'
+import { subscriberLocalMinute } from '../../src/control/newsletter/subscriber-alert-time.js'
 import { NEWSLETTER_ENCRYPTION, withNewsletter, type NewsletterFixture } from './newsletter-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -174,5 +177,117 @@ runDatabaseTest('an active member receives a quiet PA message overnight; an offl
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [
       `scheduled-message:${first.id}`, `scheduled-message:${second.id}`, `push:${second.id}`,
     ] } } })
+  })
+})
+
+runDatabaseTest('a selected team or private agent writes only in the recipient DM; revocation skips delivery', async () => {
+  await withNewsletter(async (fixture) => {
+    const { prisma } = fixture
+    const form = await formFor(fixture)
+    const team = await prisma.team.findUniqueOrThrow({ where: { id: fixture.teamId },
+      select: { projectId: true } })
+    const shared = await prisma.agent.create({ data: {
+      name: 'Newsletter specialist', organizationId: fixture.organizationId,
+      ownerUserId: fixture.memberId, projectId: team.projectId,
+      teamId: fixture.teamId, visibility: 'team',
+    } })
+    const preference = await prisma.newsletterSubscriberAlertPreference.create({ data: {
+      agentId: shared.id, channel: 'notification', cadence: 'immediate', digestThrough: new Date(0),
+      organizationId: fixture.organizationId, startedAt: new Date(0),
+      teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
+    } })
+    const firstEvent = await eventFor(fixture, form.id, 'shared@example.test',
+      new Date('2026-10-16T10:00:00Z'))
+    await materializeSubscriberAlerts(prisma)
+    const seven = new Date('2026-10-19T06:00:00Z')
+    await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
+    const sharedReceipt = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: firstEvent.id },
+    })
+    const sharedMessage = await prisma.message.findUniqueOrThrow({ where: { id: sharedReceipt.id },
+      include: { thread: { include: { channel: { include: { members: true } } } } },
+    })
+    assert.equal(sharedMessage.agentId, shared.id)
+    assert.equal(sharedMessage.thread.channel.visibility, 'private')
+    assert.deepEqual(sharedMessage.thread.channel.members.map((member) => member.userId), [fixture.memberId])
+
+    const privateAgent = await prisma.agent.create({ data: {
+      name: 'My agent', organizationId: fixture.organizationId,
+      ownerUserId: fixture.memberId, projectId: team.projectId,
+      teamId: fixture.teamId, visibility: 'private',
+    } })
+    const privateHome = await prisma.channel.create({ data: {
+      dmKey: privateAgentHomeKey({ agentId: privateAgent.id,
+        organizationId: fixture.organizationId, ownerUserId: fixture.memberId }),
+      label: 'My agent', organizationId: fixture.organizationId, projectId: team.projectId,
+      teamId: fixture.teamId, type: 'dm', visibility: 'private',
+      members: { create: { userId: fixture.memberId, role: 'owner' } },
+    } })
+    await prisma.agentBinding.create({ data: { agentId: privateAgent.id, channelId: privateHome.id } })
+    await prisma.newsletterSubscriberAlertPreference.update({ where: { id: preference.id },
+      data: { agentId: privateAgent.id } })
+    const privateEvent = await eventFor(fixture, form.id, 'private@example.test',
+      new Date('2026-10-18T10:00:00Z'))
+    await materializeSubscriberAlerts(prisma)
+    await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
+    const privateReceipt = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: privateEvent.id },
+    })
+    const privateMessage = await prisma.message.findUniqueOrThrow({ where: { id: privateReceipt.id },
+      include: { thread: true },
+    })
+    assert.equal(privateMessage.agentId, privateAgent.id)
+    assert.equal(privateMessage.thread.channelId, privateHome.id)
+
+    await prisma.agent.update({ where: { id: privateAgent.id }, data: { deletedAt: new Date() } })
+    const revokedEvent = await eventFor(fixture, form.id, 'revoked-agent@example.test',
+      new Date('2026-10-18T11:00:00Z'))
+    await materializeSubscriberAlerts(prisma)
+    await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
+    const revoked = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: revokedEvent.id },
+    })
+    assert.equal(revoked.state, 'skipped')
+    assert.equal(await prisma.message.count({ where: { id: revoked.id } }), 0)
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [
+      `scheduled-message:${sharedReceipt.id}`, `scheduled-message:${privateReceipt.id}`,
+      `push:${sharedReceipt.id}`, `push:${privateReceipt.id}`,
+    ] } } })
+  })
+})
+
+runDatabaseTest('immediate email hands off once in its member-local batch slot', async () => {
+  await withNewsletter(async (fixture) => {
+    const form = await formFor(fixture)
+    const preference = await fixture.prisma.newsletterSubscriberAlertPreference.create({ data: {
+      channel: 'email', cadence: 'immediate', digestThrough: new Date(0),
+      organizationId: fixture.organizationId, startedAt: new Date(0),
+      teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
+    } })
+    const event = await eventFor(fixture, form.id, 'batch@example.test',
+      new Date('2026-10-16T10:00:00Z'))
+    await materializeSubscriberAlerts(fixture.prisma)
+    const delivery = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
+      where: { preferenceId: preference.id, eventId: event.id },
+    })
+    const local = subscriberLocalMinute(delivery.dueAt, 'Europe/London')
+    assert.ok(local.hour >= 1 && local.hour < 4)
+    assert.equal(local.minute % 5, 0)
+    const recipients: string[] = []
+    const deps = { prisma: fixture.prisma, encryptionSecret: NEWSLETTER_ENCRYPTION,
+      clock: () => delivery.dueAt,
+      deliver: async (_sender: unknown, message: { to: string[] }) => {
+        recipients.push(message.to[0] ?? '')
+      },
+    }
+    await dispatchSubscriberAlerts(deps, delivery.dueAt)
+    await dispatchSubscriberAlerts(deps, delivery.dueAt)
+    const member = await fixture.prisma.user.findUniqueOrThrow({
+      where: { id: fixture.memberId }, select: { email: true },
+    })
+    assert.deepEqual(recipients, [member.email])
+    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
+      where: { id: delivery.id },
+    })).state, 'sent')
   })
 })

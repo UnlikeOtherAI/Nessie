@@ -263,6 +263,8 @@ export type SubscriberAlertDispatchDeps = {
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   deliver?: MailboxMessageDeliver
+  /** Test clock for the SMTP cutoff; production always reads wall time here. */
+  clock?: () => Date
 }
 
 /** One bounded pass, called by the newsletter sweep on every worker. */
@@ -286,7 +288,7 @@ export const dispatchSubscriberAlerts = async (
       await settle(prisma, delivery.id, 'skipped')
       continue
     }
-    if (!subscriberAlertWindowOpen(channel === 'email' ? new Date() : now,
+    if (!subscriberAlertWindowOpen(channel === 'email' ? (deps.clock?.() ?? new Date()) : now,
       preference.timezone, channel)) {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
       continue
@@ -372,7 +374,7 @@ export const dispatchSubscriberAlerts = async (
       continue
     }
     // Recheck the hard 04:00 local cutoff immediately before SMTP.
-    if (!subscriberAlertWindowOpen(new Date(), preference.timezone, 'email')) {
+    if (!subscriberAlertWindowOpen(deps.clock?.() ?? new Date(), preference.timezone, 'email')) {
       await settle(prisma, delivery.id, 'pending', retryAt(delivery))
       continue
     }
