@@ -241,6 +241,9 @@ databaseTest('bound agent ownership uses a live exact-team roster without member
   }
 })
 
+const ownerASubject = (fixture: Fixture): string =>
+  `agent-owner-a-${fixture.identity.subject.slice('agent-actor-'.length)}`
+
 const ownerBSubject = (fixture: Fixture): string =>
   `agent-owner-b-${fixture.identity.subject.slice('agent-actor-'.length)}`
 
