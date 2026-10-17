@@ -103,7 +103,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
       })
     : undefined
   // The memory service for learned recall and admission; null without NESSIE_REMEMBER_URL.
-  const learnedMemory = loadLearnedMemoryService(prisma)
+  const learnedMemory = loadLearnedMemoryService(prisma, { assuranceResolver: deps.uoaAssuranceResolver })
 subscribe(
   'call.ring-timeout',
   async (job) => {
@@ -337,7 +337,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipProvisionJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipProvisionJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },
@@ -348,7 +348,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipReconcileJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipReconcileJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },
@@ -359,7 +359,7 @@ subscribe(
   async (job) => {
     const payload = AutomaticMembershipRevalidateJobPayloadSchema.parse(job.payload)
     await executeAutomaticMembershipRevalidateJob(
-      { enabled: automaticMembershipEnabled, prisma },
+      { enabled: automaticMembershipEnabled, prisma, rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       payload,
     )
   },

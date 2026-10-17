@@ -17,10 +17,12 @@ export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionCon
       select: { role: true, deactivatedAt: true },
     }) : null
     return (await resolveOrganizationAdministrationAccess({ actorContext: actor, organization,
-      localRole: membership?.deactivatedAt === null ? membership.role : null })).status
+      localRole: membership?.deactivatedAt === null ? membership.role : null },
+      { assuranceResolver: deps.uoaAssuranceResolver })).status
   }
   return { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
-    billing: async () => createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor),
+    billing: async () => createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor,
+      { assuranceResolver: deps.uoaAssuranceResolver }),
       actor.tenant.organizationId),
     authorizeAdministration: readAccess,
     authorizeTargetTeam: async (teamId) => {
@@ -30,7 +32,8 @@ export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionCon
           select: { externalOrgId: true, externalTeamId: true } })
         if (!team?.externalTeamId || team.externalOrgId !== organization.externalOrgId) return false
         await readUoaOrganizationTeam({ externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId },
-          await withUoaOrgRosterSubjectAssertion(team.externalOrgId, actor.actionContext.uoaIdentity, {}))
+          await withUoaOrgRosterSubjectAssertion(team.externalOrgId, actor.actionContext.uoaIdentity,
+            { assuranceResolver: deps.uoaAssuranceResolver }))
         return true
       }
       return await deps.prisma.team.count({ where: { id: teamId,

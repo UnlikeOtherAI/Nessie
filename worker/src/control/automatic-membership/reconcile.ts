@@ -100,7 +100,7 @@ const assertionDepsFor = async (
   externalOrgId: string,
   deps: UoaRosterDeps,
 ): Promise<UoaRosterDeps> => {
-  const settings = delegatedSettings()
+  const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
     subjectAssertion: await createUoaSubjectAssertion(

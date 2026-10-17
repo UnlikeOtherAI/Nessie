@@ -7,7 +7,8 @@ import {
   type RememberFetch,
   type RememberPerson,
 } from '@nessie/memory'
-import { createUoaDelegatedIdentityService, type UoaDelegatedIdentityService } from '@nessie/runtime'
+import { createUoaDelegatedIdentityService, type UoaDelegatedIdentityService,
+  type UoaAssuranceResolver } from '@nessie/runtime'
 import type {
   AuthorizedActionContext,
   RememberCardEntry,
@@ -57,13 +58,15 @@ export const createLearnedMemoryService = (
  */
 export const loadLearnedMemoryService = (
   prisma: PrismaClient,
-  input: { delegation?: UoaDelegatedIdentityService; env?: NodeJS.ProcessEnv; fetch?: RememberFetch } = {},
+  input: { assuranceResolver?: UoaAssuranceResolver; delegation?: UoaDelegatedIdentityService;
+    env?: NodeJS.ProcessEnv; fetch?: RememberFetch } = {},
 ): LearnedMemoryService | null => {
   const connection = loadRememberConnection(input.env ?? process.env)
   if (!connection) return null
   return createLearnedMemoryService(createRememberClient({
     connection,
-    delegation: input.delegation ?? createUoaDelegatedIdentityService({ prisma, settings: connection.signing }),
+    delegation: input.delegation ?? createUoaDelegatedIdentityService({ prisma,
+      settings: { ...connection.signing, assuranceResolver: input.assuranceResolver } }),
     ...(input.fetch ? { fetch: input.fetch } : {}),
   }))
 }

@@ -140,6 +140,7 @@ export const registerTeamMembersRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { requireActorContext } = deps
 
   /**

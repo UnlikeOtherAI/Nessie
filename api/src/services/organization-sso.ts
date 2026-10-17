@@ -19,7 +19,7 @@ type SsoDeps = UoaOrgRequestDeps & { settings?: UoaDelegatedIdentitySettings | n
 const settingsFor = (deps: SsoDeps): UoaDelegatedIdentitySettings => {
   const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
   if (!settings) throw new UoaOrgRequestUnavailableError('UOA_SSO_UNAVAILABLE')
-  return settings
+  return { ...settings, assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver }
 }
 const scopeFor = (externalOrgId: string, identity: UoaSessionIdentity | undefined) => {
   if (!identity || identity.organizationId !== externalOrgId || identity.tokenVersion === null) {

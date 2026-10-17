@@ -22,6 +22,7 @@ import type { RouteDeps } from './types.js'
 export const registerAlertRoutes = (
   app: FastifyInstance, deps: RouteDeps, invitationDisplay: InvitationAlertDisplayDeps = {},
 ): void => {
+  invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
   app.get('/api/alerts', async (request, reply) => {

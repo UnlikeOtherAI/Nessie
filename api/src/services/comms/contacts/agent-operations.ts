@@ -47,7 +47,7 @@ const toolFor = (operation: CommsContactAgentRequest['action']['operation']): st
   }
 }
 
-const sponsorFor = async (deps: Pick<RouteDeps, 'prisma'>, request: CommsContactAgentRequest):
+const sponsorFor = async (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>, request: CommsContactAgentRequest):
 Promise<AuthorizedActionContext> => {
   const { actorContext, agentId, runId } = request
   const teamId = actorContext.tenant.teamId
@@ -80,7 +80,8 @@ Promise<AuthorizedActionContext> => {
     if (!uoa || uoa.organizationId !== organization.externalOrgId || uoa.tokenVersion === null) throw forbidden()
     const sponsorUser = await deps.prisma.user.findUnique({ where: { id: sponsorId }, select: { uoaSub: true } })
     if (!sponsorUser?.uoaSub || sponsorUser.uoaSub !== uoa.subject) throw forbidden()
-    const live = await authorizeUoaRequest(organization.externalOrgId, uoa)
+    const live = await authorizeUoaRequest(organization.externalOrgId, uoa,
+      { assuranceResolver: deps.uoaAssuranceResolver })
     if (live.status !== 'allowed') throw forbidden()
     roles = live.teamRoles ?? {}
     role = [live.role]

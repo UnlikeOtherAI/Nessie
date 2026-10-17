@@ -1,4 +1,4 @@
-import { configureUoaAssuranceCustody } from '@nessie/runtime'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -59,7 +59,7 @@ const prisma = getPrismaClient({
   connectionLimit: config.database.poolMax,
   log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
 })
-configureUoaAssuranceCustody(prisma, encryptionKeyRing)
+const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
 
 /**
  * The package entry, so a cross-package test reaches these through
@@ -141,15 +141,17 @@ export const startWorker = async (
   // The shared model client (orchestrator engagement, memory capture/search/
   // consolidation) bills through the same token ledger as the agentic loop when
   // a call supplies attribution.
-  const ledgerIdentity = createLedgerIdentityServiceFromEnv(prisma)
+  const ledgerIdentity = createLedgerIdentityServiceFromEnv(prisma, process.env,
+    { assuranceResolver: uoaAssuranceResolver })
   const deepSignalMcpIdentity =
-    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
+    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing,
+      assuranceResolver: uoaAssuranceResolver })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
   // Built once per process exactly as the API builds it: the delegation cache
   // lives inside it. Null without the DeepCRM app key or a UOA signer, which
   // withholds every DeepCRM tool as "not set up on this Nessie".
   const deepCrm: DeepCrmConnection = {
-    identity: createDeepCrmMcpIdentityServiceFromEnv(process.env),
+    identity: createDeepCrmMcpIdentityServiceFromEnv(process.env, { assuranceResolver: uoaAssuranceResolver }),
     mcpUrl: config.integrations.deepCrmMcpUrl,
   }
   // A signer, when this deployment has one, signs every Ledger call below.
@@ -258,6 +260,7 @@ export const startWorker = async (
     deepCrm,
     deepSignalMcpIdentity,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     fileService,
     ledgerIdentity,
     localInferenceFrames,
@@ -277,6 +280,7 @@ export const startWorker = async (
     abortSignal: abortController.signal,
     config,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     fileService,
     modelClient,
     ledgerIdentity,
@@ -291,6 +295,7 @@ export const startWorker = async (
     config,
     deepCrm,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     fileService,
     prisma,
     realtimeTransport,
@@ -320,6 +325,7 @@ export const startWorker = async (
     automaticMembershipEnabled,
     cloudBrowser,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     modelClient,
     pool,
     prisma,

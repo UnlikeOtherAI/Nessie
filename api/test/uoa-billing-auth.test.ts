@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { configureUoaAssuranceCustody, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
+import { createUoaAssuranceResolver, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { createUoaBillingClient } from '../src/services/uoa-billing-client.js'
 
 import {
@@ -117,11 +117,12 @@ test('billing request preserves captured assurance custody through the client an
   let stored = { id: assuranceCredentialId, subject: 'uoa-user', organizationId: 'uoa-org', teamId: 'uoa-team',
     tokenVersion: 7, clientDomain: 'api.nessie.example', ...sealed,
     expiresAt: new Date(Date.now() + 60_000), revokedAt: null }
-  configureUoaAssuranceCustody({ uoaAssuranceCredential: { findUnique: async () => stored } } as never, encryption)
+  const assuranceResolver = createUoaAssuranceResolver(
+    { uoaAssuranceCredential: { findUnique: async () => stored } } as never, encryption)
   const actor = { ...actorContext, actionContext: { ...actorContext.actionContext,
     uoaIdentity: { ...actorContext.actionContext.uoaIdentity, assuranceCredentialId } } }
   let calls = 0
-  const client = await createUoaBillingClient(prisma() as never, actor as never, { env,
+  const client = await createUoaBillingClient(prisma() as never, actor as never, { env, assuranceResolver,
     fetchImpl: (async (_input, init) => {
       calls++
       const assertion = new Headers(init?.headers).get('X-UOA-Actor')!

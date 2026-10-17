@@ -74,7 +74,7 @@ export const withUoaOrgRosterSubjectAssertion = async (
   deps: UoaRosterDeps = {},
 ): Promise<UoaRosterDeps> => {
   const assertionIdentity = requireOrgSessionIdentity(orgId, identity)
-  const settings = delegatedSettings()
+  const settings = delegatedSettings(deps.assuranceResolver)
   return {
     ...deps,
     subjectAssertion: await createUoaSubjectAssertion(

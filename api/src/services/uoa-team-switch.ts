@@ -5,6 +5,7 @@ import { UoaRefreshBindingError } from './refresh-token-uoa.js'
 import {
   confirmUoaDirectServiceAccess,
   UoaBillingError,
+  type UoaBillingClientDeps,
 } from './uoa-billing-client.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
 import { syncUoaProductAccountLinks } from './integrations.js'
@@ -55,6 +56,7 @@ export const confirmUoaTeamSwitchAccess = async (
     sourceIdentity: UoaSessionIdentity
     target: UoaTeamSwitchTarget
   },
+  deps: UoaBillingClientDeps = {},
 ): Promise<void> => {
   if (input.sourceIdentity.tokenVersion === null) {
     throw new UoaRefreshBindingError(
@@ -68,7 +70,7 @@ export const confirmUoaTeamSwitchAccess = async (
       tokenVersion: input.sourceIdentity.tokenVersion,
       assuranceCredentialId: input.sourceIdentity.assuranceCredentialId,
       userId: input.sourceIdentity.subject,
-    })
+    }, deps)
   } catch (error) {
     if (error instanceof UoaBillingError) return mapDirectAccessFailure(error)
     throw error

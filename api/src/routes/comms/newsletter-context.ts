@@ -136,7 +136,8 @@ export const createNewsletterRouteContext = (
         const team = await resolveUoaTeam(prisma, {
           organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
         })
-        return team ? fetchUoaTeamAvatar(team, teamAvatarRelayCredentials(actor, team, {})) : null
+        return team ? fetchUoaTeamAvatar(team, await teamAvatarRelayCredentials(actor, team,
+          { assuranceResolver: deps.uoaAssuranceResolver })) : null
       }),
       fileService: deps.fileService,
       prisma,

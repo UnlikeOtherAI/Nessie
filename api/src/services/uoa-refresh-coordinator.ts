@@ -1,5 +1,5 @@
 import { persistUoaExchangeAssurance } from './uoa-assurance.js'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
@@ -48,6 +48,7 @@ const safeSwitchCode = (
 }
 
 export type UoaRefreshCallbackOptions = {
+  assuranceResolver?: UoaAssuranceResolver
   encryption: EncryptionKeyRingInput
   /**
    * Where a failed system-agent bootstrap on a materialized team is reported
@@ -82,7 +83,7 @@ export const createUoaRefreshCallbacks = (
           organizationId: upstream.teamSwitch.organizationId, teamId: upstream.teamSwitch.teamId,
           tokenVersion: refreshed.identity.uoaTokenVersion,
           assuranceCredentialId: refreshed.identity.assuranceCredentialId,
-        }, target: upstream.teamSwitch })
+        }, target: upstream.teamSwitch }, { assuranceResolver: options.assuranceResolver })
         await materializeUoaTeamSwitch(prisma, {
           identity: refreshed.identity,
           onSystemAgentsBootstrapError: options.onSystemAgentsBootstrapError,

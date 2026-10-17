@@ -20,11 +20,13 @@ export const validateUoaAssurance = async (
   }
   const scoped = { ...identity, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain }
   try {
-    const reference = await resolveUoaAssuranceReference(scoped)
+    const reference = await resolveUoaAssuranceReference(scoped, deps.assuranceResolver ?? settings.assuranceResolver)
     if (!reference) return { status: 'denied', interactionRequired: true }
     const payload = await requestUoaOrganization(settings, '/org/assurance/validate', {
       method: 'POST', body: { assurance_ref: reference, org_id: identity.organizationId, team_id: identity.teamId },
-    }, { ...deps, subjectAssertion: await createUoaSubjectAssertion(settings, scoped, `${settings.authBaseUrl}/org`) })
+    }, { ...deps, subjectAssertion: await createUoaSubjectAssertion({ ...settings,
+      assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver }, scoped,
+        `${settings.authBaseUrl}/org`) })
     const row = payload && typeof payload === 'object' ? payload as Record<string, unknown> : undefined
     const expiresAt = new Date(typeof row?.expires_at === 'string' ? row.expires_at : '')
     const recheckBy = new Date(typeof row?.recheck_by === 'string' ? row.recheck_by : '')

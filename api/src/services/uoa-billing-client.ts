@@ -25,6 +25,7 @@ import {
   safeFetch,
   type PinnedFetch,
   type ResolveHost,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
 import {
   BillingTeamError,
@@ -69,6 +70,7 @@ export type UoaBillingSubject = {
 }
 
 export type UoaBillingClientDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   env?: NodeJS.ProcessEnv
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
@@ -246,7 +248,8 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 
 const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
 /** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
-const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH])
+const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing',
+  BILLING_ORG_REGION_PATH])
 /**
  * The credits read, a one-time top-up's checkout, and the setup and update of an automatic reload negotiate the
  * credits protocol: the read is what UOA answers in the region's currency, and each action picks from it.
@@ -288,7 +291,7 @@ const requestBilling = async (
   if (query) url.search = new URLSearchParams(query).toString()
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
   const actor = await signBillingActor(
-    settings,
+    { ...settings, assuranceResolver: deps.assuranceResolver },
     subject,
     `${settings.baseUrl}${path}`,
     nowSeconds,

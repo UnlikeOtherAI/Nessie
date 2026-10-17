@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import type { PrismaClient } from '@prisma/client'
 
 import type { LedgerAttribution } from './ledger.js'
@@ -169,10 +170,11 @@ export const createLedgerIdentityService = (input: {
 export const createLedgerIdentityServiceFromEnv = (
   prisma: LedgerIdentityPrisma,
   env: NodeJS.ProcessEnv = process.env,
+  options: { assuranceResolver?: UoaAssuranceResolver } = {},
 ): LedgerIdentityService | null => {
   const settings = loadLedgerIdentitySettings(env)
   return settings ? createLedgerIdentityService({
-    prisma, settings,
+    prisma, settings: { ...settings, assuranceResolver: options.assuranceResolver },
     registerNativeRunScopes: createNativeScopeRegistrarFromEnv(env) ?? undefined,
   }) : null
 }

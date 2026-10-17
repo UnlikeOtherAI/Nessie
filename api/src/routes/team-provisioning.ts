@@ -243,6 +243,7 @@ export const registerTeamProvisioningRoutes = (
    */
   directoryDeps: UoaDirectoryRefreshDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const {
     prisma,
     requireActorContext,
@@ -750,7 +751,8 @@ export const registerTeamProvisioningRoutes = (
         // (`materializeOrganizationWideTeam`). UOA learns nothing new: its
         // members are the organisation's, which UOA already says.
         if (created.externalOrgId !== team.externalOrgId) {
-          sendApiError(reply, 409, 'TEAM_NOT_IN_ORGANIZATION', 'UnlikeOtherAI created the team in another organisation.')
+          sendApiError(reply, 409, 'TEAM_NOT_IN_ORGANIZATION',
+            'UnlikeOtherAI created the team in another organisation.')
           return reply
         }
         await materializeOrganizationWideTeam(prisma, {

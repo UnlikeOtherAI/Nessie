@@ -79,6 +79,7 @@ export const registerAutomaticMembershipRoutes = (
   rosterDeps: UoaRosterDeps = {},
   dns: DomainVerificationDns = defaultDomainVerificationDns,
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma } = deps
 
   /** Organisation-admin preamble shared by every organisation route. */

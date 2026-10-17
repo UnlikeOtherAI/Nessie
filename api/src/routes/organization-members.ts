@@ -113,6 +113,7 @@ export const registerOrganizationMembersRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { requireActorContext } = deps
 
   const relay = async <TResult, TBody = undefined>(
@@ -224,11 +225,13 @@ export const registerOrganizationMembersRoutes = (
       }
     }))
 
-  app.get('/api/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.get('/api/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) =>
     relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
       listMemberInvitationTargets(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
 
-  app.get('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.get('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) =>
     relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
       listOrganisationMemberInvitations(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
 
@@ -260,7 +263,8 @@ export const registerOrganizationMembersRoutes = (
     )
   }
 
-  app.post('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.post('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
+    async (request, reply) =>
     relay(
       request,
       reply,

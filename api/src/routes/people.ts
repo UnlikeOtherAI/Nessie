@@ -84,6 +84,7 @@ export const registerPeopleRoutes = (
   rosterDeps: UoaRosterDeps = {},
   memberships: UoaTeamMembershipDirectory = uoaTeamMembershipDirectory,
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
   const providerRoster = async (

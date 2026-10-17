@@ -32,7 +32,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
   const requireManager = async (
     actor: Parameters<typeof getUoaBillingCapability>[1],
   ): Promise<void> => {
-    const capability = await getUoaBillingCapability(prisma, actor)
+    const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
     if (!capability.canManageBilling) {
       throw new UoaBillingError('UOA_BILLING_FORBIDDEN',
         'Invoices require a billing manager.', 403)
@@ -48,7 +48,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
       await requireManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listUoaBillingInvoices(
-        prisma, actor, query.charge_month, query.cursor, billingPresentation(query.locale)))
+        prisma, actor, query.charge_month, query.cursor, billingPresentation(query.locale, deps.uoaAssuranceResolver)))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -65,7 +65,8 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
       await requireManager(actor)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await getUoaBillingInvoice(
-        prisma, actor, query.invoice_id, query.charge_month, billingPresentation(query.locale)))
+        prisma, actor, query.invoice_id, query.charge_month, billingPresentation(query.locale,
+          deps.uoaAssuranceResolver)))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response

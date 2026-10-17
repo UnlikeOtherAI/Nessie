@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -21,10 +22,12 @@ export class CommsSmsSendFailure extends Error {
  */
 export const humanSmsPrepaid = async (
   prisma: PrismaClient, sms: CommsSmsRuntime, actor: AuthorizedActionContext, teamId: string,
+    assuranceResolver?: UoaAssuranceResolver,
 ): Promise<SmsPrepaidAuthority> => {
   const machine = createUoaSmsRuntime()
   if (!machine) throw new CommsSmsSendFailure(503, 'PREPAID_UNAVAILABLE', 'SMS payment authority unavailable')
-  const billing = createUoaSmsBilling(await createUoaBillingClient(prisma, actor), actor.tenant.organizationId)
+  const billing = createUoaSmsBilling(await createUoaBillingClient(prisma, actor, { assuranceResolver }),
+    actor.tenant.organizationId)
   return { ...machine, reserve: async (binding) => {
     if (binding.teamId !== teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
     const country = await smsDestinationCountry(sms.provider, binding.to)
@@ -42,7 +45,7 @@ export const humanSmsPrepaid = async (
  * a number that already has one on the channel answers with that conversation and sends nothing.
  */
 export const startHumanSmsConversation = async (
-  deps: { prisma: PrismaClient; sms: CommsSmsRuntime | null },
+  deps: { prisma: PrismaClient; sms: CommsSmsRuntime | null; assuranceResolver?: UoaAssuranceResolver },
   actor: AuthorizedActionContext,
   input: { endpointId: string; to: string; body: string; idempotencyKey: string },
 ) => {
@@ -61,7 +64,7 @@ export const startHumanSmsConversation = async (
     organizationId: actor.tenant.organizationId, idempotencyKey: input.idempotencyKey, body: input.body,
     author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(prisma, actor, endpoint),
-    prepaid: await humanSmsPrepaid(prisma, sms, actor, endpoint.teamId),
+    prepaid: await humanSmsPrepaid(prisma, sms, actor, endpoint.teamId, deps.assuranceResolver),
   }
   try {
     return await startCommsSmsConversation(prisma, { ...sendInput, endpointId: endpoint.id, to: input.to },

@@ -1,5 +1,5 @@
 import crypto, { randomUUID } from 'node:crypto'
-import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
+import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -25,6 +25,7 @@ type IdentityLink = {
 type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
 
 export type UoaDelegatedIdentitySettings = {
+  assuranceResolver?: UoaAssuranceResolver
   authBaseUrl: string
   clientSecret: string
   configUrl: string
@@ -233,7 +234,8 @@ export const createUoaSubjectAssertion = async (
   audience: string,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<string> => {
-  const assuranceRef = await resolveUoaAssuranceReference({ ...identity, clientDomain: settings.sourceDomain })
+  const assuranceRef = await resolveUoaAssuranceReference({ ...identity,
+    clientDomain: settings.sourceDomain }, settings.assuranceResolver)
   return signWithUoaConfigKey(settings, {
     iss: settings.sourceDomain,
     aud: audience,
@@ -336,6 +338,8 @@ export const createUoaDelegatedIdentityService = (input: {
     const cacheKey = delegationCacheKey(attribution, identity, options, audience)
     const cached = cache.get(cacheKey)
     if (cached && cached.expiresAt - DELEGATION_CACHE_SKEW_SECONDS > nowSeconds) {
+      await resolveUoaAssuranceReference({ ...identity, organizationId: identity.organizationId!,
+        teamId: identity.teamId!, clientDomain: input.settings.sourceDomain }, input.settings.assuranceResolver)
       return cached.token
     }
 
