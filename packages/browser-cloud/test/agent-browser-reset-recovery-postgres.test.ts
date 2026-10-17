@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import { ensureAgentBrowser, reconcileTombstonedAgentBrowsers, resetAgentBrowser } from '../src/agent-browser.js'
 import { reapExpiredCloudBrowserSessions, releaseSessionsForRun } from '../src/session-lifecycle.js'
 import type { CloudBrowserDeps } from '../src/session-lifecycle.js'
-import { seed, depsFor, connect, openSession, runDatabaseTest } from './agent-browser-storage-fixture.js'
+import { seed, depsFor, connect, openSession, runDatabaseTest, fakeClient } from './agent-browser-storage-fixture.js'
 
 runDatabaseTest('reset stops pointing at the context before anything deletes it', async () => {
   const prisma = new PrismaClient()

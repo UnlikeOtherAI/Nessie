@@ -148,7 +148,7 @@ export const seed = async (prisma: PrismaClient, label: string): Promise<Seed> =
   }
 }
 
-const fakeClient = (calls: string[]): BrowserbaseClient => ({
+export const fakeClient = (calls: string[]): BrowserbaseClient => ({
   createSession: async (input) => {
     const id = `bb-${randomUUID()}`
     calls.push(`session:${id}:${input.contextId ?? 'none'}:${input.persistContext ?? false}`)
