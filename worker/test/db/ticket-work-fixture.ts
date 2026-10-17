@@ -50,6 +50,9 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
   await prisma.organizationMember.createMany({
     data: [editor!, outsider!].map((user) => ({ organizationId: organization.id, userId: user.id, role: 'member' })),
   })
+  await prisma.organizationPrincipal.createMany({
+    data: [editor!, outsider!].map((user) => ({ organizationId: organization.id, userId: user.id, uoaSub: null })),
+  })
   const project = await prisma.project.create({ data: { name: `Nessie ${suffix}`, organizationId: organization.id } })
   // Only the editor is in the project, so only the editor can edit its board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
