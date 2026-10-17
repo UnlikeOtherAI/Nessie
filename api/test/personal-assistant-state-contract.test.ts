@@ -58,7 +58,7 @@ dbTest('the personal-assistant state parses its own contract, every required fie
 
     const helpers = createRequestHelpers(prisma)
     const actor: AuthorizedActionContext & { actor: AuthorizedActionContext['actor'] & { actorType: 'user' } } = {
-      actionContext: {},
+      actionContext: { requestId: randomUUID() },
       actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
       tenant: { organizationId, projectId: project.id, teamId: team.id },
     }
@@ -117,6 +117,11 @@ dbTest('the personal-assistant state parses its own contract, every required fie
         assert.equal(data.channel.id, state.channel?.id)
         assert.equal(data.thread.id, state.thread?.id)
       }
+      const audit = await prisma.auditLog.findFirst({ where: { organizationId,
+        requestId: actor.actionContext.requestId, action: 'personal_assistant.bootstrap',
+        resourceId: state.agent.id } })
+      assert.equal(audit?.actorId, userId)
+      assert.equal(audit?.outcome, 'success', 'the real bootstrap must also persist its scoped audit receipt')
     } finally { await app.close() }
     const voice = await helpers.loadPersonalAssistantState(actor)
     assert.equal(voice?.agent?.systemPrompt, 'Prefer metric units.', 'HTTP redaction cannot truncate the internal voice read')
