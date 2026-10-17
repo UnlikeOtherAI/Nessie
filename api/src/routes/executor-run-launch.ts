@@ -10,8 +10,13 @@ import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
+type ExecutorRunLaunchRouteDeps = Pick<
+  RouteDeps,
+  'buildChannelRealtimeScopes' | 'prisma' | 'realtimeHub' | 'requireActorContext' | 'requireUserActor'
+>
+
 /** Registers human-directed executor run creation and its transport effects. */
-export const registerExecutorRunLaunchRoute = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerExecutorRunLaunchRoute = (app: FastifyInstance, deps: ExecutorRunLaunchRouteDeps): void => {
   const { buildChannelRealtimeScopes, prisma, realtimeHub, requireActorContext, requireUserActor } = deps
 
   /**
@@ -86,7 +91,9 @@ export const registerExecutorRunLaunchRoute = (app: FastifyInstance, deps: Route
         resourceType: 'executor_run',
       })
       // The launcher's composer sees the new lease without waiting for a refetch.
-      if (launched.lease) await notifyExecutorLeaseChanges(deps, request.log, [launched.lease])
+      if (launched.lease) {
+        await notifyExecutorLeaseChanges({ realtimeHub }, request.log, [launched.lease])
+      }
       return reply.code(201).send(createApiResponse(ExecutorRunLaunchSchema.parse({
         bindings: launched.bindings,
         messageId: launched.message.id,
