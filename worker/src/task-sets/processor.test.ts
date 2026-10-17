@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { loadConfig } from '@nessie/config'
 import type { ExecutionDependencies } from '../run/execute/types.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
 import { routeInferenceTo } from '../run/inference-transport.fixture.js'
@@ -35,7 +36,7 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
     return fetch(input, init)
   }
   t.after(() => { globalThis.fetch = fetch })
-  // The production inference factory captures its config at module load.
+  // Task-set inference receives the current model config on each run.
   const { executeTaskSet } = await import('./execute.js')
   const { taskSetFinalizationFixture } = await import('./finalization-fixture.js')
   const fixture = async (context: Parameters<typeof taskSetFinalizationFixture>[0], count = 1) => {
@@ -49,7 +50,7 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
     } })
     // No realtime or secondary model activity is allowed in this deterministic lane.
     const unused = new Proxy({}, { get: () => { throw new Error('Unexpected secondary service') } })
-    const deps = { ...f.deps, modelClient: unused, queueProvider: unused,
+    const deps = { ...f.deps, modelConfig: loadConfig().model, modelClient: unused, queueProvider: unused,
       realtimeTransport: unused, searchConfig: unused } as typeof f.deps & ExecutionDependencies
     return { ...f, first, deps }
   }
