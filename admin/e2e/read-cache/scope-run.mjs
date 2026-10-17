@@ -66,6 +66,13 @@ const sidebarReload = async (browser) => {
     await waitForSnapshot(page, `Saved conversation ${RECENT_CONVERSATIONS}`)
     const scopedReadKey = await readCacheKey(page)
     assert.ok(scopedReadKey, 'the snapshot uses the selected-team scoped storage key')
+    const favoriteSnapshot = await page.evaluate((key) => {
+      const snapshot = JSON.parse(localStorage.getItem(key) ?? '{}')
+      return snapshot.entries?.find((entry) => JSON.stringify(entry.key) === JSON.stringify(['favorites']))?.data
+    }, scopedReadKey)
+    assert.deepEqual(favoriteSnapshot?.map(({ targetId, targetType }) => ({ targetId, targetType })), [
+      { targetId: sidebar.personId, targetType: 'user' },
+    ], 'the scoped snapshot retains the favorite that supplies the Starred row')
     await page.waitForFunction((key) => ['Jakub Rafaj', 'Chief technology officer']
       .every((text) => localStorage.getItem(key)?.includes(text)), scopedReadKey)
       .catch(async (error) => {
