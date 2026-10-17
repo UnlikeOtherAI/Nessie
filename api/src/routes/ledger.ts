@@ -22,6 +22,7 @@ import {
   SetPricingProfileBodySchema,
 } from '../contracts/ops-budget.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
 import { withBudgetScopeNames } from '../services/budget-scope-names.js'
 import { getLocalUsage } from '../services/local-usage.js'
 import {
@@ -95,17 +96,22 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
 
     await ensureModelServicePricing(pricingDeps(), actorContext)
-    const usage = await getLocalUsage(prisma, {
-      by: by.data,
-      organizationId: actorContext.tenant.organizationId,
-      period: period.data,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      ...(actorContext.actionContext.uoaIdentity
-        ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
-        : {}),
-      viewerUserId: actorContext.actor.actorId,
-    })
-    return createApiResponse(LocalUsageResponseSchema.parse(usage))
+    try {
+      const usage = await getLocalUsage(prisma, {
+        by: by.data,
+        organizationId: actorContext.tenant.organizationId,
+        period: period.data,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+          : {}),
+        viewerUserId: actorContext.actor.actorId,
+      })
+      return createApiResponse(LocalUsageResponseSchema.parse(usage))
+    } catch (error) {
+      if (sendUoaAuthorityError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.get('/api/ledger/tokens/summary', async (request, reply) => {
@@ -331,11 +337,16 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
     const organizationId = actorContext.tenant.organizationId
-    const statuses = await listBudgetStatuses(prisma, organizationId)
-    const named = await withBudgetScopeNames(prisma, organizationId, statuses, {
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-    })
-    return createApiResponse(BudgetStatusResponseSchema.array().parse(named))
+    try {
+      const statuses = await listBudgetStatuses(prisma, organizationId)
+      const named = await withBudgetScopeNames(prisma, organizationId, statuses, {
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      })
+      return createApiResponse(BudgetStatusResponseSchema.array().parse(named))
+    } catch (error) {
+      if (sendUoaAuthorityError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.put('/api/ledger/budget', async (request, reply) => {
@@ -352,11 +363,16 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const status = await setBudgetConfig(prisma, { organizationId, ...body })
-    const [named] = await withBudgetScopeNames(prisma, organizationId, [status], {
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-    })
-    return createApiResponse(BudgetStatusResponseSchema.parse(named))
+    try {
+      const status = await setBudgetConfig(prisma, { organizationId, ...body })
+      const [named] = await withBudgetScopeNames(prisma, organizationId, [status], {
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      })
+      return createApiResponse(BudgetStatusResponseSchema.parse(named))
+    } catch (error) {
+      if (sendUoaAuthorityError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.delete('/api/ledger/budget', async (request, reply) => {

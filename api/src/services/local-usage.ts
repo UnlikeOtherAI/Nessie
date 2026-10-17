@@ -7,7 +7,7 @@ import type {
   LocalUsageRow,
 } from '@nessie/schemas'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { listLiveTeamPeopleWithNames, readUoaTeamName } from '@nessie/team-admin'
+import { isUoaConfigured, listLiveTeamPeopleWithNames, readUoaTeamName } from '@nessie/team-admin'
 
 /**
  * Admin › Usage and limits: what the selected team, its agents and its people
@@ -84,6 +84,7 @@ const resolveNames = async (
     ids: string[]
     organizationId: string
     teamId: string
+    uoaConfigured: boolean
     uoaIdentity?: UoaSessionIdentity
     viewerUserId: string
   },
@@ -108,7 +109,7 @@ const resolveNames = async (
     if (!team) return names
     const externalOrgId = team.project.organization.externalOrgId
     const hasUoaBinding = Boolean(externalOrgId || team.externalOrgId || team.externalTeamId)
-    if (!hasUoaBinding) {
+    if (!hasUoaBinding && !input.uoaConfigured) {
       names.set(team.id, { name: team.name })
       return names
     }
@@ -138,7 +139,7 @@ const resolveNames = async (
     return names
   }
   const agents = await prisma.agent.findMany({
-    where: { id: { in: input.ids }, organizationId: input.organizationId },
+    where: { id: { in: input.ids }, organizationId: input.organizationId, teamId: input.teamId },
     select: { id: true, name: true, ownerUserId: true, visibility: true },
   })
   for (const agent of agents) {
@@ -163,7 +164,10 @@ export const getLocalUsage = async (
     uoaIdentity?: UoaSessionIdentity
     viewerUserId: string
   },
-  deps: { readTeamPeople?: typeof listLiveTeamPeopleWithNames } = {},
+  deps: {
+    readTeamPeople?: typeof listLiveTeamPeopleWithNames
+    uoaConfigured?: boolean
+  } = {},
 ): Promise<LocalUsageResponse> => {
   const to = input.now ?? new Date()
   const from = budgetPeriodStart(PERIOD_OF[input.period], to)
@@ -199,6 +203,7 @@ export const getLocalUsage = async (
     ids,
     organizationId: input.organizationId,
     teamId: input.teamId,
+    uoaConfigured: deps.uoaConfigured ?? isUoaConfigured(),
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     viewerUserId: input.viewerUserId,
   }, deps.readTeamPeople ?? listLiveTeamPeopleWithNames)

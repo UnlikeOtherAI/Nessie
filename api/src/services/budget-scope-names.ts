@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetScopeType } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { readUoaOrganizationNameForSubject, readUoaTeamName } from '@nessie/team-admin'
+import { isUoaConfigured, readUoaOrganizationNameForSubject, readUoaTeamName } from '@nessie/team-admin'
 
 /**
  * The name of each budget's scope — the organisation's, the team's or the
@@ -19,6 +19,7 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
   budgets: readonly T[],
   options: {
     uoaIdentity?: UoaSessionIdentity
+    uoaConfigured?: boolean
     readOrganizationName?: typeof readUoaOrganizationNameForSubject
     readTeamName?: typeof readUoaTeamName
   } = {},
@@ -38,6 +39,7 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
           name: true,
           externalOrgId: true,
           externalTeamId: true,
+          projectId: true,
           project: { select: { organization: { select: { externalOrgId: true } } } },
         },
       }),
@@ -50,6 +52,7 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
           name: true,
           teams: { select: {
             id: true,
+            projectId: true,
             externalOrgId: true,
             externalTeamId: true,
             project: { select: { organization: { select: { externalOrgId: true } } } },
@@ -58,16 +61,17 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
       }),
   ])
   const identity = options.uoaIdentity
+  const uoaConfigured = options.uoaConfigured ?? isUoaConfigured()
   const organizationExternalId = organization?.externalOrgId ?? null
   const organizationName = organizationExternalId
     ? identity?.organizationId === organizationExternalId
       ? await (options.readOrganizationName ?? readUoaOrganizationNameForSubject)(organizationExternalId, identity)
       : null
-    : organization?.name ?? null
+    : uoaConfigured ? null : organization?.name ?? null
   const liveTeamName = async (team: (typeof teams)[number]): Promise<string | null> => {
     const externalOrgId = team.project.organization.externalOrgId
     const hasUoaBinding = Boolean(externalOrgId || team.externalOrgId || team.externalTeamId)
-    if (!hasUoaBinding) return team.name
+    if (!hasUoaBinding) return uoaConfigured ? null : team.name
     if (
       !identity
       || !externalOrgId
@@ -84,16 +88,15 @@ export const withBudgetScopeNames = async <T extends { scopeType: BudgetScopeTyp
   for (const team of teams) teamNames.set(team.id, await liveTeamName(team))
   const projectNames = new Map<string, string | null>()
   for (const project of projects) {
-    const team = project.teams.find((candidate) =>
-      candidate.externalOrgId !== null || candidate.externalTeamId !== null
-      || candidate.project.organization.externalOrgId !== null,
-    )
+    const team = project.teams.find((candidate) => candidate.projectId === project.id)
     const hasUoaBinding = Boolean(
       team?.project.organization.externalOrgId || team?.externalOrgId || team?.externalTeamId,
     )
-    const name = team && hasUoaBinding
-      ? await liveTeamName({ ...team, id: project.id, name: null })
-      : project.name
+    const name = project.name !== null
+      ? project.name
+      : team && hasUoaBinding
+        ? await liveTeamName({ ...team, id: project.id, name: null })
+        : null
     projectNames.set(project.id, name)
   }
   return budgets.map((budget) => ({

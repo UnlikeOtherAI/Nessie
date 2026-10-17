@@ -179,6 +179,17 @@ runDatabaseTest('usage is named, keeps other people\'s private agents nameless, 
       byTeam.rows.map((row) => [row.kind, row.name, row.totalTokens]),
       [['named', fixture.teamName, 2050]],
     )
+    const configuredLocalByTeam = await getLocalUsage(prisma, {
+      by: 'team',
+      organizationId: fixture.organizationId,
+      period: 'year',
+      teamId: fixture.teamId,
+      viewerUserId: fixture.userIds.viewer,
+    }, { uoaConfigured: true })
+    assert.deepEqual(
+      configuredLocalByTeam.rows.map((row) => [row.kind, row.name, row.totalTokens]),
+      [['named', null, 2050]],
+    )
 
     const byPerson = await getLocalUsage(prisma, {
       by: 'person',

@@ -42,6 +42,7 @@ runDatabaseTest('budget names use live UOA hierarchy labels and preserve product
     { scopeType: 'project' as const, scopeId: productProject.id },
   ]
   const teamReads: string[] = []
+  let configuredLocalOrgId: string | null = null
 
   try {
     const live = await withBudgetScopeNames(prisma, organization.id, scopes, {
@@ -82,7 +83,28 @@ runDatabaseTest('budget names use live UOA hierarchy labels and preserve product
       null,
       'Product-owned rollout',
     ])
+
+    const configuredLocalOrg = await prisma.organization.create({ data: { name: 'Local copy' } })
+    configuredLocalOrgId = configuredLocalOrg.id
+    const localTeam = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
+      name: 'Local team copy',
+      organizationId: configuredLocalOrg.id,
+    }))
+    const localProductProject = await prisma.project.create({
+      data: { name: 'Local product project', organizationId: configuredLocalOrg.id },
+    })
+    const configuredLocal = await withBudgetScopeNames(prisma, configuredLocalOrg.id, [
+      { scopeType: 'organization' as const, scopeId: configuredLocalOrg.id },
+      { scopeType: 'team' as const, scopeId: localTeam.teamId },
+      { scopeType: 'project' as const, scopeId: localProductProject.id },
+    ], { uoaConfigured: true })
+    assert.deepEqual(configuredLocal.map((scope) => scope.scopeName), [
+      null,
+      null,
+      'Local product project',
+    ])
   } finally {
+    if (configuredLocalOrgId) await prisma.organization.deleteMany({ where: { id: configuredLocalOrgId } })
     await prisma.organization.delete({ where: { id: organization.id } })
   }
 })
