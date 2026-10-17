@@ -205,22 +205,7 @@ test("a member's group switch moves the standard rows only", () => {
 
 // ─── Rendered ───────────────────────────────────────────────────────────────
 
-const dom = new JSDOM('<!doctype html><html><body></body></html>', {
-  pretendToBeVisual: true,
-  url: 'http://localhost:5455/admin/agents/a?tab=access',
-})
-dom.window.HTMLElement.prototype.scrollIntoView = () => undefined
 const { createRoot } = await import('react-dom/client')
-
-const domGlobals = {
-  document: dom.window.document,
-  Element: dom.window.Element,
-  HTMLElement: dom.window.HTMLElement,
-  IS_REACT_ACT_ENVIRONMENT: true,
-  MouseEvent: dom.window.MouseEvent,
-  navigator: dom.window.navigator,
-  window: dom.window,
-}
 
 type Mounted = {
   container: HTMLElement
@@ -231,6 +216,21 @@ type Mounted = {
 }
 
 const mount = async (viewerCanGrant: boolean, hash = ''): Promise<Mounted> => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+    pretendToBeVisual: true,
+    url: 'http://localhost:5455/admin/agents/a?tab=access',
+  })
+  dom.window.HTMLElement.prototype.scrollIntoView = () => undefined
+  const domGlobals = {
+    document: dom.window.document,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    MouseEvent: dom.window.MouseEvent,
+    navigator: dom.window.navigator,
+    window: dom.window,
+  }
+
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
     previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -280,7 +280,8 @@ const mount = async (viewerCanGrant: boolean, hash = ''): Promise<Mounted> => {
   const cleanup = async () => {
     await React.act(async () => root.unmount())
     container.remove()
-    dom.window.location.hash = ''
+    // Retire this document's queued events before restoring the host globals.
+    dom.window.close()
     for (const [key, descriptor] of previousGlobals) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)
       else Reflect.deleteProperty(globalThis, key)

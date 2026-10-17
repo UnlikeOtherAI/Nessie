@@ -26,7 +26,8 @@ export type ExecutorPairingCodeRouteDeps = Pick<RouteDeps,
 
 export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: ExecutorPairingCodeRouteDeps): void => {
   const { prisma } = deps
-  const names = (executor: Parameters<typeof executorPairingNames>[1]) => executorPairingNames(prisma, executor, deps.uoaEntitlementDeps)
+  const names = (executor: Parameters<typeof executorPairingNames>[1]) =>
+    executorPairingNames(prisma, executor, deps.uoaEntitlementDeps)
   // Eight digits need a shared, fail-CLOSED limiter. The general-purpose
   // limiter intentionally fails open, so this uses its atomic DB store directly.
   const guard = async (

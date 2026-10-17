@@ -241,7 +241,9 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
       where: { binding: { executor: { organization: { name: organizationName } } } },
       select: { queueJobId: true },
     })
-    await prisma.executorCommand.deleteMany({ where: { binding: { executor: { organization: { name: organizationName } } } } })
+    await prisma.executorCommand.deleteMany({
+      where: { binding: { executor: { organization: { name: organizationName } } } },
+    })
     await prisma.executorBinding.deleteMany({ where: { executor: { organization: { name: organizationName } } } })
     await prisma.queueJob.deleteMany({ where: { id: { in: queueJobs.map((job) => job.queueJobId) } } })
     await prisma.executor.deleteMany({ where: { organization: { name: organizationName } } })
