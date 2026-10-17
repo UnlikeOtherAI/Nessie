@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { Pool } from 'pg'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type UoaSessionIdentity } from '@nessie/schemas'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { PgRealtimeTransport, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 
 import { runAgentBindChannelTool } from '../../src/run/pa-tools/agent-placement.js'
@@ -18,6 +19,8 @@ const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKe
 
 databaseTest('PA agent create and bind forward the admitted actor to the exact live team roster', async () => {
   const prisma = new PrismaClient()
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const realtimeTransport = new PgRealtimeTransport(pool, process.env.DATABASE_URL ?? '')
   const suffix = randomUUID()
   const organizationId = randomUUID()
   const projectId = randomUUID()
@@ -172,7 +175,7 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
       channel: { id: channelId, organizationId, owningTeamId: teamId, systemChannelType: null },
       ledgerIdentity: null,
       prisma,
-      realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
+      realtimeTransport,
       run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
       toolCallId: randomUUID(),
     } satisfies BuiltinToolRuntimeContext
@@ -268,6 +271,8 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
       await prisma.user.deleteMany({ where: { id: { in: [actorId, ownerId] } } })
     }
     await prisma.$disconnect()
+    await realtimeTransport.close()
+    await pool.end()
     for (const [key, value] of Object.entries(previousEnv)) {
       if (value === undefined) delete process.env[key]
       else process.env[key] = value
