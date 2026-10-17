@@ -496,7 +496,9 @@ before mounting stubbed product queries. Signed-out refresh returns 401;
 an unhandled refresh route would keep retrying and retire those queries during
 interaction. A held-refresh regression asserts that neither readiness nor
 comment rows appear before retirement finishes, then physically clicks the
-comment menu and persists an edit at both widths. It never substitutes a
+comment menu and persists an edit at both widths. The held request has a
+20-second arrival deadline and is always released and unrouted in `finally`,
+including when readiness assertions fail. It never substitutes a
 synthetic or forced click. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves
 screenshots outside the checkout. This browser suite remains outside CI.
 
@@ -521,3 +523,10 @@ follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
 `--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
 scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
+
+The API `test:finance-browser` gate discovers every `api/test/*browser*.test.ts`
+file, including direct/team sessions, cookie imports, sign-in cards and canvas
+races. Run it through Turbo with `--filter=@nessie/api --concurrency=1` and
+`DATABASE_URL` exported; its existing worker prerequisite remains part of the
+result. Genuine local fixtures seed stable organization principals before
+product browser references and retain their local membership rows.
