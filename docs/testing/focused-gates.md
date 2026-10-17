@@ -20,6 +20,11 @@ admission before a cached UOA directory can be shown, uses
 canonical live-team reader at its boundary; anonymous and local-cookie cases
 remain independent of UOA.
 
+The deployment encryption preflight, credential installers and internal-service
+secret recovery tests require POSIX shell behavior; run `test:deployment-posix-contracts`
+on Linux through Turbo. A Windows `spawnSync` failure is a platform mismatch, not
+a product result.
+
 Accounts, mailbox automation, executor grant routes and operational health use
 `test:dependency-contracts` on `@nessie/api` through Turbo with an exclusive
 migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported.

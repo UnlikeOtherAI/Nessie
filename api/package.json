@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:landing-teams": "node --test --test-concurrency=1 --import tsx test/landing-teams-route.test.ts",
+    "test:deployment-posix-contracts": "node --test --test-concurrency=1 --import tsx test/deployment-encryption-preflight.test.ts test/deployment-credential-installers.test.ts test/deployment-internal-service-secret.test.ts",
     "test:jwt-admission-fixtures": "node --test --test-concurrency=2 --import tsx test/auth-login-team-target.test.ts test/auth-login-team-recovery-fence.test.ts test/auth-login-team-recovery-success.test.ts test/organization-wide-team-postgres.test.ts test/switch-actor-context-postgres.test.ts test/uoa-membership-authentication-postgres.test.ts",
     "test:dependency-contracts": "node --test --test-concurrency=1 --import tsx test/accounts-routes.test.ts test/mail-automation-settings.test.ts test/health-readiness.test.ts test/ops-health-rate-limit-windows.test.ts test/executor-management-reads.test.ts",
     "test:api-transport-contracts": "node --test --test-concurrency=1 --import tsx test/sse-stream-adapter.test.ts test/designer-service.test.ts test/newsletter-designer.test.ts test/auth-login-origin.test.ts test/local-auth-mode-gate.test.ts test/uoa-request-authorization.test.ts test/access-check-authorization.test.ts test/accounts-routes.test.ts test/account-mailbox-owner-label.test.ts test/board-source-connections-routes.test.ts test/channel-create-team-access.test.ts",
