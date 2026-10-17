@@ -26,6 +26,7 @@ dbTest('a browser wait counts a sign-in only on a session the run could open', a
     await prisma.$disconnect()
   })
   for (const person of [user, colleague]) {
+    await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: person.id } })
     await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'member', userId: person.id } })
   }
   const teamWithProject = async (label: string) => {

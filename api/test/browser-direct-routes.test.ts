@@ -29,6 +29,7 @@ const seed = async (prisma: PrismaClient) => {
     const user = await prisma.user.create({
       data: { displayName: label, email: `direct-${label}-${suffix}@example.test` },
     })
+    await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, role: 'member', userId: user.id },
     })
@@ -356,6 +357,7 @@ runDatabaseTest('a group conversation shrunk to one member is not the person’s
     data: { displayName: 'third', email: `direct-third-${randomUUID()}@example.test` },
   })
   try {
+    await prisma.organizationPrincipal.create({ data: { organizationId: organization.id, userId: user.id } })
     await prisma.organizationMember.create({
       data: { organizationId: s.organizationId, role: 'member', userId: third.id },
     })

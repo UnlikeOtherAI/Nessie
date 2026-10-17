@@ -523,3 +523,10 @@ follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
 `--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
 scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
+
+The API `test:finance-browser` gate discovers every `api/test/*browser*.test.ts`
+file, including direct/team sessions, cookie imports, sign-in cards and canvas
+races. Run it through Turbo with `--filter=@nessie/api --concurrency=1` and
+`DATABASE_URL` exported; its existing worker prerequisite remains part of the
+result. Genuine local fixtures seed stable organization principals before
+product browser references and retain their local membership rows.
