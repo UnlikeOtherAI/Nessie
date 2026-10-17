@@ -78,15 +78,10 @@ const seed = async () => {
   await app.ready()
 
   const cleanup = async () => {
-    await prisma.projectMember.deleteMany({ where: { project: { organizationId } } })
-    await prisma.project.deleteMany({ where: { organizationId, id: { not: anchorProjectId } } })
-    await prisma.project.update({ where: { id: anchorProjectId }, data: { teamId: null } })
-    await prisma.team.delete({ where: { id: teamId } })
-    await prisma.project.delete({ where: { id: anchorProjectId } })
-    await prisma.productAccountLink.deleteMany({ where: { organizationId } })
-    await prisma.organizationPrincipal.deleteMany({ where: { organizationId } })
+    // The organization owns this fixture; cascade its bound hierarchy intact
+    // instead of detaching an anchor the database deliberately protects.
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: users } } })
-    await prisma.organization.delete({ where: { id: organizationId } })
     await app.close()
     await prisma.$disconnect()
   }
