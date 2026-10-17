@@ -9,6 +9,7 @@ import {
   WebsiteChatPublicConfigSchema,
   WebsiteChatStartInputSchema,
   WebsiteChatWidgetPatchSchema,
+  WebsiteChatWidgetSchema,
 } from '../website-chat.js'
 
 describe('website chat contract', () => {
@@ -53,6 +54,17 @@ describe('website chat contract', () => {
     assert.ok(WebsiteChatWidgetPatchSchema.safeParse({ revision: 3, answerSources: [{ spaceId: 'x' }] }).success === false)
     assert.ok(WebsiteChatWidgetPatchSchema.safeParse({ revision: 3, key: 'wc_new' }).success === false)
     assert.ok(WebsiteChatWidgetPatchSchema.safeParse({ appearance: {} }).success === false)
+  })
+
+  it('retains stable CRM attribution with unavailable current labels', () => {
+    const id = '11111111-1111-4111-8111-111111111111'
+    const widget = WebsiteChatWidgetSchema.parse({ endpointId: id, label: 'Website', teamName: null,
+      supportAgent: null, crmIdentity: { userId: id, name: null }, key: 'wc_fixture',
+      scriptUrl: 'https://api.example.test/api/widget/v1/chat.js', appearance: {}, intake: {}, limits: {},
+      seen: { lastSeenAt: null, lastOrigin: null, refused: null }, revision: 0 })
+    assert.deepEqual(widget.crmIdentity, { userId: id, name: null })
+    assert.equal(WebsiteChatPublicConfigSchema.parse({ key: widget.key, appearance: {}, intake: {},
+      responder: { teamName: null, agent: null }, availability: 'leave_message' }).responder.teamName, null)
   })
 
   it('bounds what a visitor may send', () => {

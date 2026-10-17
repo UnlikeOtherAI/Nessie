@@ -30,7 +30,7 @@ const renderAvatar = (ctx: RenderContext): HTMLElement => {
   const { doc, config } = ctx
   const avatarUrl = config.responder.agent?.avatarUrl ?? null
   // The header shows who answers: the agent that replies, else the team.
-  const name = config.responder.agent?.name ?? config.responder.teamName
+  const name = responderName(config)
   return h(doc, 'div', { class: 'avatar', 'aria-hidden': 'true' }, [
     avatarUrl ? h(doc, 'img', { src: avatarUrl, alt: '' }) : h(doc, 'span', {}, [initialOf(name)]),
   ])

@@ -68,6 +68,7 @@ export const SCENARIOS = {
     return { ...live, limits: { ...live.limits, autoRepliesPaused: true }, autoRepliesToday: 200 }
   },
   nofolders: () => ({ ...SCENARIOS.live(), answerSources: [] }),
+  unavailable: () => ({ ...SCENARIOS.first(), unavailableNames: true }),
   removed: () => ({ ...SCENARIOS.live(), removed: true }),
 }
 
@@ -109,9 +110,9 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
     roomChannelId: scenario.agents.length > 0 ? '77777777-7777-4777-8777-777777777779' : null, commentsAllowed: false,
   })
   const widget = () => ({
-    endpointId: webIds.endpoint, label: scenario.label, teamName: 'Support',
+    endpointId: webIds.endpoint, label: scenario.label, teamName: scenario.unavailableNames ? null : 'Support',
     supportAgent: scenario.supportMade ? { agentId: webIds.support, name: 'Support' } : null,
-    crmIdentity: { userId: '66666666-6666-4666-8666-666666666666', name: 'Alex Example' },
+    crmIdentity: { userId: '66666666-6666-4666-8666-666666666666', name: scenario.unavailableNames ? null : 'Alex Example' },
     key: KEY, scriptUrl: SCRIPT_URL,
     appearance: scenario.appearance, intake: scenario.intake, limits: scenario.limits,
     answerSources: scenario.answerSources, seen: scenario.seen, autoRepliesToday: scenario.autoRepliesToday,

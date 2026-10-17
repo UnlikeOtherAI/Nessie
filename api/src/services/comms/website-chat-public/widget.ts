@@ -1,3 +1,4 @@
+import { readUoaOrganizationTeam, UoaRosterIdentityError, type UoaRosterDeps } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   WebsiteChatAppearanceSchema,
@@ -26,7 +27,6 @@ export type PublicWidget = {
   endpointId: string
   organizationId: string
   teamId: string
-  teamName: string
   key: string
   appearance: WebsiteChatAppearance
   intake: WebsiteChatIntake
@@ -43,7 +43,6 @@ export const loadPublicWidget = async (prisma: PrismaClient, key: string): Promi
       endpointId: true, organizationId: true, teamId: true, key: true,
       appearance: true, intake: true, limits: true, firstSeenAt: true,
       endpoint: { select: { provider: true, status: true } },
-      team: { select: { name: true } },
     },
   })
   if (!row || row.endpoint.provider !== 'web' || row.endpoint.status !== 'active') return null
@@ -51,7 +50,6 @@ export const loadPublicWidget = async (prisma: PrismaClient, key: string): Promi
     endpointId: row.endpointId,
     organizationId: row.organizationId,
     teamId: row.teamId,
-    teamName: row.team.name,
     key: row.key,
     appearance: WebsiteChatAppearanceSchema.parse(row.appearance),
     intake: WebsiteChatIntakeSchema.parse(row.intake),
@@ -120,4 +118,23 @@ export const stampSeen = async (
     },
     data: { lastSeenAt: now, lastSeenOrigin: origin },
   })
+}
+
+/** An active configured widget grants only this exact team's label, never its roster. */
+export const readPublicWidgetTeamName = async (
+  prisma: PrismaClient, widget: PublicWidget, deps: UoaRosterDeps = {},
+): Promise<string | null> => {
+  const team = await prisma.team.findFirst({ where: { id: widget.teamId,
+    project: { organizationId: widget.organizationId } }, select: {
+    name: true, externalOrgId: true, externalTeamId: true,
+    project: { select: { organization: { select: { externalOrgId: true } } } },
+  } })
+  if (!team) throw new UoaRosterIdentityError('The website chat team is unavailable.')
+  const externalOrgId = team.project.organization.externalOrgId
+  if (!externalOrgId && !team.externalOrgId && !team.externalTeamId) return team.name
+  if (!externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId) {
+    throw new UoaRosterIdentityError('The website chat team binding is unavailable.')
+  }
+  const current = await readUoaOrganizationTeam({ externalOrgId, externalTeamId: team.externalTeamId }, deps)
+  return current.name
 }

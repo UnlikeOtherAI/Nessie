@@ -31,6 +31,7 @@ export type EventsAnswer = { events: WebsiteChatEvent[]; cursor: string }
 type PollInput = {
   prisma: PrismaClient
   conversationId: string
+  organizationId: string
   /** The channel's automatic responder, read once for this request. */
   agent: AutoAgent | null
   /** Null polls from the beginning and reports the handling and state as news. */
@@ -54,7 +55,8 @@ const readOnce = async (input: PollInput, afterId: bigint): Promise<{ answer: Ev
   ])
   const lastId = rows.at(-1)?.id ?? afterId
   const snapshot = facts ? snapshotOf(facts, input.agent) : { handling: 'waiting' as const, state: 'resolved' as const }
-  const messages = await toWebsiteChatMessages(input.prisma, rows.flatMap((row) => (row.message ? [row.message] : [])))
+  const messages = await toWebsiteChatMessages(input.prisma,
+    rows.flatMap((row) => (row.message ? [row.message] : [])), input.organizationId)
   const events: WebsiteChatEvent[] = messages.map((message) => ({ type: 'message', message }))
   if (input.after?.handling !== snapshot.handling) events.push({ type: 'handling', handling: snapshot.handling })
   if (input.after?.state !== snapshot.state) events.push({ type: 'state', state: snapshot.state })
