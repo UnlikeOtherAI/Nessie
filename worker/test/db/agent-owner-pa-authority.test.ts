@@ -175,7 +175,7 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
       realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
       run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
       toolCallId: randomUUID(),
-    } as unknown as BuiltinToolRuntimeContext
+    } satisfies BuiltinToolRuntimeContext
     const toolContext: BuiltinToolRuntimeContext = {
       ...baseContext,
       uoaEntitlementDeps: entitlements,
@@ -189,13 +189,13 @@ databaseTest('PA agent create and bind forward the admitted actor to the exact l
       },
     }
 
-    const missingIdentityContext = {
+    const missingIdentityContext: BuiltinToolRuntimeContext = {
       ...toolContext,
-      actorContext: {
+      actorContext: AuthorizedActionContextSchema.parse({
         ...toolContext.actorContext,
         actionContext: { ...toolContext.actorContext.actionContext, uoaIdentity: undefined },
-      },
-    } as BuiltinToolRuntimeContext
+      }),
+    }
     await assert.rejects(
       runAgentCreateTool(missingIdentityContext, { name: `No identity ${suffix}` }),
       (error: unknown) => error instanceof Error
