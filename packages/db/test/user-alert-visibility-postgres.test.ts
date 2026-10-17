@@ -216,7 +216,8 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   // A historical local projection cannot be recreated for a bound identity.
   await assert.rejects(
     prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } }),
-    /bound organization membership is owned by UOA/,
+    (error: unknown) => error instanceof Error
+      && error.message.includes('bound organization membership is owned by UOA'),
   )
   assert.equal(await prisma.organizationMember.count({ where: {
     organizationId: organization.id, userId: user.id,
@@ -253,10 +254,11 @@ runDatabaseTest('local inference health remains private to the current host cust
     { organizationId: organization.id, userId: custodian.id },
     { organizationId: organization.id, userId: other.id },
   ] })
-  await prisma.organizationPrincipal.createMany({ data: [
-    { organizationId: organization.id, userId: custodian.id },
-    { organizationId: organization.id, userId: other.id },
+  const localPrincipals = await prisma.organizationPrincipal.createMany({ data: [
+    { organizationId: organization.id, userId: custodian.id, uoaSub: null },
+    { organizationId: organization.id, userId: other.id, uoaSub: null },
   ] })
+  assert.equal(localPrincipals.count, 2, 'each local inference custodian needs a durable local attribution anchor')
   const host = await prisma.localInferenceHost.create({
     data: {
       custodianUserId: custodian.id,

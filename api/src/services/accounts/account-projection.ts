@@ -141,6 +141,8 @@ export const projectMailboxAccount = (
   const owner: AccountOwner = input.team
     ? { kind: 'team', name: input.team.name, teamId: input.team.id }
     : {
+        // A private mailbox identifies its owner by stable product id here;
+        // live profile presentation belongs to the current-person surface.
         displayName: null,
         isViewer: input.ownerUserId === viewer.userId,
         kind: 'person',

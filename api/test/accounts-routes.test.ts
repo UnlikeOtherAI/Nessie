@@ -46,12 +46,13 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
   const { accounts } = AccountListResponseSchema.parse(body.data)
   const byId = new Map(accounts.map((account) => [account.id, account]))
 
-  // Theirs, and only theirs: another member's Google account is not listed,
-  // and neither is the team's shared mailbox — that is a company connection.
+  // Theirs, and only theirs: another member's Google account and a mailbox
+  // owned in another team are not listed.
   assert.ok(byId.has(`comms:${h.ids.comms}`))
   assert.ok(!byId.has(`comms:${h.ids.commsOthers}`))
   assert.ok(byId.has(`mailbox:${h.ids.mailboxPersonal}`))
   assert.ok(!byId.has(`mailbox:${h.ids.mailboxShared}`))
+  assert.ok(!byId.has(`mailbox:${h.ids.mailboxOtherTeam}`))
 
   const google = byId.get(`comms:${h.ids.comms}`)!
   assert.equal(google.serviceName, 'Google Workspace')
@@ -101,11 +102,12 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   assert.equal(team.status, 200)
   const teamAccounts = AccountListResponseSchema.parse(team.body.data).accounts
   const shared = teamAccounts.find((account) => account.id === `mailbox:${h.ids.mailboxShared}`)!
-  assert.deepEqual(shared.owner, {
-    kind: 'team',
-    name: shared.owner.kind === 'team' ? shared.owner.name : '',
-    teamId: h.ids.team,
-  })
+  assert.equal(shared.owner.kind, 'team')
+  if (shared.owner.kind === 'team') {
+    assert.equal(shared.owner.teamId, h.ids.team)
+    assert.ok(shared.owner.name?.startsWith('Support '))
+  }
+  assert.ok(!teamAccounts.some((account) => account.id === `mailbox:${h.ids.mailboxOtherTeam}`))
   assert.equal(shared.status.word, 'needs_attention')
   assert.equal(shared.agents.count, 1)
   // The team's own cloud browser account — which the cloud browser list
