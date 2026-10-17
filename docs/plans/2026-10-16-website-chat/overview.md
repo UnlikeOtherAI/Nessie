@@ -73,10 +73,11 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 5. **Live-model boundaries are settings where a person needs them and
    constants where they do not.** Per widget: automatic replies per day
    (a budget, with today's count beside it) and a pause switch. Fixed on
-   the server and named on the page: 10 visitor messages a minute, 2000
-   characters a message, 20 new conversations an hour from one address,
-   3 open conversations per visitor, and the Clients caps every channel
-   has (8 automatic replies an hour and 30 a day per conversation).
+   the server and named on the page: 10 visitor messages a minute in a
+   conversation and 30 from one address, 2000 characters a message, 20 new
+   conversations an hour from one address, 3 open conversations per
+   visitor, and the Clients caps every channel has (8 automatic replies an
+   hour and 30 a day per conversation).
 6. **One widget code, three places.** The widget is a vanilla TypeScript
    package (`@nessie/website-chat`) with no framework dependency: the
    admin page's live preview mounts it, the Nessie landing page mounts

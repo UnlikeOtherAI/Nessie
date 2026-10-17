@@ -33,7 +33,12 @@ import {
   type AuthenticatedVisitor,
 } from '../services/comms/website-chat-public/conversation.js'
 import { pollWebsiteChatEvents, WEBSITE_CHAT_MAX_WAIT_MS } from '../services/comms/website-chat-public/events.js'
-import { countConversationStart, countVisitorMessage } from '../services/comms/website-chat-public/limits.js'
+import {
+  createHeldPolls, WEBSITE_CHAT_HELD_POLLS, type HeldPolls,
+} from '../services/comms/website-chat-public/held-polls.js'
+import {
+  countAddressMessage, countConversationStart, countVisitorMessage,
+} from '../services/comms/website-chat-public/limits.js'
 import {
   parseWebsiteOrigin,
   WEBSITE_CHAT_PREFLIGHT_HEADERS,
@@ -110,10 +115,13 @@ const notFound = (reply: FastifyReply): FastifyReply => sendApiError(reply, 404,
 export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'> & {
   rateLimiter: Pick<RouteDeps['rateLimiter'], 'check'>
   realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'>
+  /** This replica's open events waits; a test passes its own. */
+  heldPolls?: HeldPolls
 }
 
 export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: WebsiteChatPublicDeps): void => {
   const { prisma, rateLimiter, realtimeHub, lifecycle } = deps
+  const heldPolls = deps.heldPolls ?? createHeldPolls()
 
   app.register(async (scope) => {
     // What the admission hook decided, for the handler of the same request; gone with the request.
@@ -221,6 +229,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       }
       const limit = await countConversationStart(rateLimiter, { endpointId: widget.endpointId, ip: request.ip })
       if (limit.limited) return tooMany(reply, limit.retryAfterSeconds)
+      const fromAddress = await countAddressMessage(rateLimiter, { endpointId: widget.endpointId, ip: request.ip })
+      if (fromAddress.limited) return tooMany(reply, fromAddress.retryAfterSeconds)
       const token = mintVisitorToken()
       const result = await intakeCommsWebMessage(prisma, {
         kind: 'start', endpointId: widget.endpointId, visitor: checked.facts, tokenHash: token.hash,
@@ -252,6 +262,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       }
       const limit = await countVisitorMessage(rateLimiter, found.conversationId)
       if (limit.limited) return tooMany(reply, limit.retryAfterSeconds)
+      const fromAddress = await countAddressMessage(rateLimiter, { endpointId: widget.endpointId, ip: request.ip })
+      if (fromAddress.limited) return tooMany(reply, fromAddress.retryAfterSeconds)
       const result = await intakeCommsWebMessage(prisma, {
         kind: 'message', endpointId: widget.endpointId, visitorRowId: found.visitor.id,
         conversationId: found.conversationId, clientId: input.clientId, text: input.text,
@@ -275,6 +287,9 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       if (query.after !== undefined && !after) {
         return sendApiError(reply, 400, 'CURSOR_INVALID', 'The events position is not one this chat gave', 'after')
       }
+      const waitMs = query.wait ?? 0
+      const release = waitMs > 0 ? heldPolls.hold({ conversationId: found.conversationId, ip: request.ip }) : () => {}
+      if (!release) return tooMany(reply, WEBSITE_CHAT_HELD_POLLS.retryAfterSeconds)
       // The visitor closing the page ends the wait: nothing is left holding a connection for nobody.
       const gone = new AbortController()
       const onClose = (): void => gone.abort()
@@ -285,13 +300,14 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
           conversationId: found.conversationId,
           agent: await findAutoAgent(prisma, widget),
           after,
-          waitMs: query.wait ?? 0,
+          waitMs,
           signal: gone.signal,
           draining: () => isDraining(lifecycle),
         })
         return EventsAnswerSchema.parse(answer)
       } finally {
         reply.raw.off('close', onClose)
+        release()
       }
     })
   })

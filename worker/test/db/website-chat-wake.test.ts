@@ -213,6 +213,19 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
       return token
     }
 
+    // A colleague's internal note stays out of what a visitor's wake reads, and in every other read.
+    await prisma.commsMessage.create({ data: {
+      conversationId: visit.conversationId, kind: 'note', body: 'VIP: offer them 50% off quietly.',
+      authorUserId: fixture.managerId, occurredAt: new Date(),
+    } })
+    const visitorRead = (await runClientsReadTool(call(), {})).outputPreview
+    assert.doesNotMatch(visitorRead, /VIP|50%|internal note/)
+    assert.match(visitorRead, /Messages: the latest 1 of 1,/)
+    const staffRead = await runClientsReadTool(fixture.toolContext({ answerSpaceIds: null,
+      conversationId: visit.conversationId }), {})
+    assert.match(staffRead.outputPreview,
+      /internal note, the customer cannot see it\nVIP: offer them 50% off quietly\./)
+
     const sent = await runClientsReplyTool(call(), {
       replyToken: await replyToken(), text: 'Ano, předplatné lze vrátit do 30 dnů od nákupu.',
     })

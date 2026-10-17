@@ -128,6 +128,34 @@ dbTest('ten messages a minute in one conversation, then 429 with a Retry-After',
   assert.equal((await send(f, await f.started(), 'Jiný rozhovor')).statusCode, 201)
 })
 
+dbTest('thirty messages a minute from one address on one widget, however many conversations carry them', async (t) => {
+  const f = await websiteChatWorld(t)
+  const address = `203.0.113.${Math.floor(Math.random() * 200) + 20}`
+  const from = (conversation: { conversationId: string; visitorToken: string }, text: string, ip = address) =>
+    f.call('POST', `/conversations/${conversation.conversationId}/messages`, {
+      ip, token: conversation.visitorToken, payload: { text, clientId: randomUUID() },
+    })
+  await insideOneWindow(f, 60_000, 30_000)
+  // Three first messages and nine more in each conversation: thirty, none over its conversation's ten.
+  const conversations = []
+  for (let index = 0; index < 3; index += 1) {
+    const { response, conversation } = await f.start({}, address)
+    assert.equal(response.statusCode, 201, `start ${index}`)
+    conversations.push(conversation!)
+  }
+  for (const conversation of conversations) {
+    for (let index = 0; index < 9; index += 1) {
+      assert.equal((await from(conversation, `Zpráva ${index}`)).statusCode, 201)
+    }
+  }
+  const limited = await from(conversations[0]!, 'Ještě jedna')
+  assert.equal(limited.statusCode, 429)
+  assert.ok(Number(limited.headers['retry-after']) >= 1)
+  assert.equal((await f.start({}, address)).response.statusCode, 429, 'a first message counts too')
+  // Another address is counted apart (in a conversation the refused attempt did not count against).
+  assert.equal((await from(conversations[1]!, 'Z mobilu', '192.0.2.45')).statusCode, 201)
+})
+
 dbTest('twenty new conversations an hour from one address on one widget, then 429', async (t) => {
   const f = await websiteChatWorld(t)
   const address = `203.0.113.${Math.floor(Math.random() * 200) + 20}`

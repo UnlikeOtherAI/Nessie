@@ -123,21 +123,30 @@ const lockEndpoint = async (tx: Tx, endpointId: string): Promise<Endpoint> => {
 type Visitor = { id: string; visitorId: string; name: string | null; email: string | null; crmCapturedAt: Date | null }
 const VISITOR_SELECT = { id: true, visitorId: true, name: true, email: true, crmCapturedAt: true } as const
 
-/** A known value is never blanked: a later conversation without the form keeps what the first one gave. */
-const saveVisitor = (tx: Tx, endpointId: string, input: Extract<CommsWebIntakeInput, { kind: 'start' }>,
+/**
+ * A known value is never blanked: a later conversation without the form keeps what the first one gave.
+ * A start proves nothing about who sent it — the widget forgets its token when a conversation ends, so
+ * a returning visitor starts without one — so a start never replaces an email the visitor already gave:
+ * whoever learns a visitor id cannot point that visitor's contact, or the CRM capture, somewhere else.
+ * Called under the endpoint's lock, so the read and the write cannot interleave with another start.
+ */
+const saveVisitor = async (tx: Tx, endpointId: string, input: Extract<CommsWebIntakeInput, { kind: 'start' }>,
   now: Date): Promise<Visitor> => {
   const { visitor } = input
+  const where = { endpointId_visitorId: { endpointId, visitorId: visitor.visitorId } }
+  const known = await tx.commsWebsiteChatVisitor.findUnique({ where, select: { email: true } })
   const given = {
     ...(visitor.name ? { name: visitor.name } : {}),
-    ...(visitor.email ? { email: visitor.email } : {}),
+    ...(visitor.email && !known?.email ? { email: visitor.email } : {}),
     ...(visitor.consent ? { consentAcceptedAt: now, consentUrl: visitor.consent.url } : {}),
   }
-  return tx.commsWebsiteChatVisitor.upsert({
-    where: { endpointId_visitorId: { endpointId, visitorId: visitor.visitorId } },
-    create: {
-      endpointId, visitorId: visitor.visitorId, tokenHash: input.tokenHash, firstPageUrl: visitor.pageUrl, ...given,
-    },
-    update: { tokenHash: input.tokenHash, ...given },
+  if (known) {
+    return tx.commsWebsiteChatVisitor.update({ where, data: { tokenHash: input.tokenHash, ...given },
+      select: VISITOR_SELECT })
+  }
+  return tx.commsWebsiteChatVisitor.create({
+    data: { endpointId, visitorId: visitor.visitorId, tokenHash: input.tokenHash, firstPageUrl: visitor.pageUrl,
+      ...given },
     select: VISITOR_SELECT,
   })
 }
@@ -174,12 +183,13 @@ const lockConversation = async (tx: Tx, conversationId: string): Promise<void> =
 
 /**
  * The message, and everything a customer's message does on every channel:
- * Needs reply, the revision and send fence advanced, the CRM suggestion
- * review, the event the widget polls (written under the conversation's row
- * lock, so event id order is commit order) and the agent's wake, which the
- * worker decides whether to act on.
+ * Needs reply, the revision and send fence advanced, the event the widget
+ * polls (written under the conversation's row lock, so event id order is
+ * commit order) and the agent's wake, which the worker decides whether to act
+ * on. The CRM suggestion review is queued only where the team has a CRM: a
+ * model reads every message it reviews, and anyone can write to a website.
  */
-const storeMessage = async (tx: Tx, input: {
+const storeMessage = async (tx: Tx, endpoint: Endpoint, input: {
   conversationId: string; streamId: string; providerMessageId: string; text: string
   authorLabel: string | null; now: Date
 }): Promise<string> => {
@@ -191,7 +201,11 @@ const storeMessage = async (tx: Tx, input: {
     },
     select: { id: true },
   })
-  await queueCommsCrmSuggestionReview(tx, message.id)
+  const crm = await tx.commsCrmAuthority.findUnique({
+    where: { organizationId_teamId: { organizationId: endpoint.organizationId, teamId: endpoint.teamId } },
+    select: { id: true },
+  })
+  if (crm) await queueCommsCrmSuggestionReview(tx, message.id)
   const [oldest, newest, current] = await Promise.all([
     tx.commsMessage.findFirst({
       where: { conversationId, kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },
@@ -239,7 +253,7 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
     select: { id: true },
   })
   await lockConversation(tx, conversation.id)
-  const messageId = await storeMessage(tx, {
+  const messageId = await storeMessage(tx, endpoint, {
     conversationId: conversation.id, streamId, providerMessageId: randomUUID(), text: input.text,
     authorLabel: visitor.name, now,
   })
@@ -296,7 +310,7 @@ const reply = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'messag
   if ((COMMS_WEB_CLOSED_STATES as readonly string[]).includes(conversation.state)) {
     throw new Refused('CONVERSATION_RESOLVED')
   }
-  const messageId = await storeMessage(tx, {
+  const messageId = await storeMessage(tx, endpoint, {
     conversationId: input.conversationId, streamId, providerMessageId: input.clientId, text: input.text,
     authorLabel: visitor.name, now,
   })

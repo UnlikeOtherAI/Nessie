@@ -163,6 +163,7 @@
     "fixed": "Vestavěné limity",
     "fixedList": {
       "messages": "{{count}} zpráv za minutu na konverzaci",
+      "addressMessages": "{{count}} zpráv za minutu z jednoho internetového připojení",
       "length": "{{count}} znaků na zprávu",
       "conversations": "{{count}} nových konverzací za hodinu z jednoho internetového připojení",
       "open": "{{count}} otevřené konverzace na návštěvníka",

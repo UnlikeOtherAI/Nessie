@@ -163,6 +163,7 @@
     "fixed": "Limites intégrées",
     "fixedList": {
       "messages": "{{count}} messages par minute et par conversation",
+      "addressMessages": "{{count}} messages par minute depuis une même connexion internet",
       "length": "{{count}} caractères par message",
       "conversations": "{{count}} nouvelles conversations par heure depuis une même connexion internet",
       "open": "{{count}} conversations ouvertes par visiteur",

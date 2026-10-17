@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import {
   COMMS_AGENT_WAKE_TOPIC,
+  COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
   WEBSITE_CHAT_CRM_CAPTURE_TOPIC,
   WebsiteChatConversationSchema,
   WebsiteChatPublicConfigSchema,
@@ -250,6 +251,25 @@ dbTest('a first message becomes a visitor, a contact, a stream, a conversation, 
     [{ visitorRowId: visitor.id, conversationId: conversation.conversationId }])
   assert.deepEqual(f.published.map((entry) => [entry.event, entry.data]),
     [['comms.updated', { endpointId: f.endpointId, conversationId: conversation.conversationId }]])
+
+  // A model reads every message the CRM review reads, so a team without a CRM queues none.
+  const reviews = async () => f.prisma.queueJob.count({ where: { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
+    OR: (await f.prisma.commsMessage.findMany({ where: { conversation: { organizationId: f.organizationId } },
+      select: { id: true } })).map((row) => ({ payload: { path: ['messageId'], equals: row.id } })) } })
+  assert.equal(await reviews(), 0)
+  await f.prisma.commsCrmAuthority.create({ data: {
+    organizationId: f.organizationId, teamId: f.teamId, provider: 'deepcrm', connectionRef: 'deepcrm:test',
+  } })
+
+  // A start proves nothing about who sent it, so a later one with the same visitor id never points
+  // the contact, or the CRM capture, at another email.
+  const later = await f.start({ visitorId, name: 'Jana', email: 'someone@elsewhere.test' })
+  assert.equal(await reviews(), 1, 'with a CRM, the message is reviewed')
+  assert.equal(later.response.statusCode, 201)
+  const kept = await f.prisma.commsWebsiteChatVisitor.findUniqueOrThrow({ where: { id: visitor.id } })
+  assert.deepEqual([kept.name, kept.email], ['Jana', 'jana.nova@example.test'])
+  assert.equal((await f.prisma.commsStream.findUniqueOrThrow({ where: { id: stream.id } })).customerAddress,
+    'jana.nova@example.test')
 
   // Without an email there is nobody to write to the CRM, and the stream is addressed by the visitor id.
   const anonymous = await f.started({ visitorId: `browser-${randomUUID()}` })

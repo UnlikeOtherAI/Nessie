@@ -26,9 +26,9 @@ export type StartInputRefusal = {
   message: string
 }
 
-const pageOrigin = (pageUrl: string): string | null => {
+const parsePage = (pageUrl: string): URL | null => {
   try {
-    return new URL(pageUrl).origin
+    return new URL(pageUrl)
   } catch {
     return null
   }
@@ -42,7 +42,8 @@ export const visitorFactsFor = (
   if (!isWidgetChosenId(input.visitorId)) {
     return { refused: { code: 'VALIDATION_ERROR', field: 'visitorId', message: 'Not a visitor id this chat makes' } }
   }
-  if (pageOrigin(input.pageUrl) !== widget.origin) {
+  const page = parsePage(input.pageUrl)
+  if (page?.origin !== widget.origin) {
     return { refused: { code: 'VALIDATION_ERROR', field: 'pageUrl', message: 'The page is not on this website' } }
   }
   if (intake.name === 'off' && input.name !== undefined) {
@@ -66,7 +67,8 @@ export const visitorFactsFor = (
       email: input.email?.trim().toLowerCase(),
       // Recorded only where the page asked for it, with the terms it linked to then.
       consent: intake.consent.required ? { url: intake.consent.url } : undefined,
-      pageUrl: input.pageUrl,
+      // The page, never its query or fragment: a site's addresses often carry tokens or a person's details.
+      pageUrl: `${page.origin}${page.pathname}`,
     },
   }
 }

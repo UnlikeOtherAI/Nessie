@@ -29,7 +29,7 @@ export type WebsiteChatMountOptions = {
   host?: HTMLElement
   config: WebsiteChatPublicConfig
   transport: WebsiteChatTransport
-  /** The page the visitor is on, for `start`; the loader passes `location.href`. */
+  /** The page the visitor is on, for `start`; the loader passes its origin and path, never its query or fragment. */
   pageUrl: string
   /** Remembers the conversation in this browser under the key; `false` for previews. */
   storage?: Storage | false

@@ -106,7 +106,6 @@ const resolveSupportAgent = (
         organizationId,
         teamId: endpoint.teamId,
         ownerUserId: actor.actor.actorId,
-        ...(actor.tenant.projectId ? { projectId: actor.tenant.projectId } : {}),
         visibility: 'team',
         agentKind: 'shared',
       })

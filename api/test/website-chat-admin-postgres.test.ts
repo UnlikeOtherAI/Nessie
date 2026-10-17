@@ -136,6 +136,19 @@ databaseTest('a patch merges, renames, refuses a stale revision with the live wi
         { spaceId: help, name: 'Help centre', visibility: 'organization' },
         { spaceId: pricing, name: 'Pricing', visibility: 'organization' },
       ], 'the team’s folders shared with all of it, never another team’s, a project’s or a restricted one')
+      // Standing in their other team, the manager reaches neither this chat nor its folders: the
+      // Clients routes see the selected team only, so a folder is only ever picked from the chat's own team.
+      const elsewhere = websiteChatApp({ ...fixture, teamId: fixture.otherTeamId }, fixture.adminId)
+      try {
+        const fromSales = await elsewhere.inject({ method: 'GET', url: widgetUrl(endpointId, '/folder-candidates') })
+        assert.deepEqual([fromSales.statusCode, fromSales.json().error.code], [404, 'NOT_FOUND'])
+        const salesPick = await elsewhere.inject(send('PATCH', widgetUrl(endpointId), {
+          revision: 0, answerSources: [{ spaceId: foreign }],
+        }))
+        assert.deepEqual([salesPick.statusCode, salesPick.json().error.code], [404, 'NOT_FOUND'])
+      } finally {
+        await elsewhere.close()
+      }
 
       const patched = await app.inject(send('PATCH', widgetUrl(endpointId), {
         revision: 0,

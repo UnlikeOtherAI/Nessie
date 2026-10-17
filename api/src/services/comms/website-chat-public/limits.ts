@@ -15,10 +15,12 @@ import { canonicalizeIpIdentity } from '../../rate-limit-identity.js'
 
 export const WEBSITE_CHAT_LIMIT_BUCKETS = {
   visitorMessages: 'website_chat.visitor_message.conversation',
+  addressMessages: 'website_chat.visitor_message.ip',
   conversationStarts: 'website_chat.conversation_start.ip',
 } as const
 
 const VISITOR_MESSAGES = { max: WEBSITE_CHAT_FIXED_LIMITS.visitorMessagesPerMinute, windowMs: 60_000 }
+const ADDRESS_MESSAGES = { max: WEBSITE_CHAT_FIXED_LIMITS.messagesPerAddressPerMinute, windowMs: 60_000 }
 const CONVERSATION_STARTS = { max: WEBSITE_CHAT_FIXED_LIMITS.conversationsPerAddressPerHour, windowMs: 3_600_000 }
 
 type Limiter = Pick<RateLimiter, 'check'>
@@ -26,6 +28,20 @@ type Limiter = Pick<RateLimiter, 'check'>
 /** One more visitor message in a conversation: 10 a minute. */
 export const countVisitorMessage = (limiter: Limiter, conversationId: string): Promise<RateLimitDecision> =>
   limiter.check(WEBSITE_CHAT_LIMIT_BUCKETS.visitorMessages, VISITOR_MESSAGES, `conversation:${conversationId}`)
+
+/**
+ * One more visitor message — a first one included — on a widget from one client address (an IPv6 /64):
+ * 30 a minute. The per-conversation bound alone lets one address spread messages over many
+ * conversations, each of which a team member, the CRM review and the agent may read.
+ */
+export const countAddressMessage = (
+  limiter: Limiter,
+  input: { endpointId: string; ip: string },
+): Promise<RateLimitDecision> => limiter.check(
+  WEBSITE_CHAT_LIMIT_BUCKETS.addressMessages,
+  ADDRESS_MESSAGES,
+  `widget:${input.endpointId}:ip:${canonicalizeIpIdentity(input.ip)}`,
+)
 
 /** One more conversation started on a widget from one client address (an IPv6 /64): 20 an hour. */
 export const countConversationStart = (
