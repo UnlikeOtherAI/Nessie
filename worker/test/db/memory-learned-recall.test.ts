@@ -228,7 +228,35 @@ const withSeed = async (
     await pool.end()
     await prisma.$disconnect()
   })
-  await run(prisma, pool, await seed(prisma, suffix))
+  const s = await seed(prisma, suffix)
+  const organization = await prisma.organization.findUniqueOrThrow({
+    where: { id: s.organizationId }, select: { externalOrgId: true, name: true },
+  })
+  assert.deepEqual(organization, { externalOrgId: s.uoaOrgId, name: null })
+  const [teams, membershipCounts, people, links] = await Promise.all([
+    prisma.team.findMany({ where: { id: { in: [s.a.teamId, s.b.teamId] } }, select: {
+      externalOrgId: true, externalTeamId: true, name: true, project: { select: { name: true, teamId: true } },
+    }, orderBy: { externalTeamId: 'asc' } }),
+    Promise.all([
+      prisma.organizationMember.count({ where: { organizationId: s.organizationId } }),
+      prisma.teamMember.count({ where: { teamId: { in: [s.a.teamId, s.b.teamId] } } }),
+      prisma.projectMember.count({ where: { projectId: { in: [s.a.projectId, s.b.projectId] } } }),
+    ]),
+    prisma.user.findMany({ where: { id: { in: [s.ceoId, s.devId] } }, select: {
+      avatarUrl: true, displayName: true, email: true, passwordHash: true, uoaSub: true,
+    } }),
+    prisma.productAccountLink.count({ where: {
+      organizationId: s.organizationId, productSlug: 'nessie', status: 'linked',
+    } }),
+  ])
+  assert.equal(teams.length, 2)
+  assert.ok(teams.every((team) => team.externalOrgId === s.uoaOrgId
+    && team.name === null && team.project.name === null && team.project.teamId !== null))
+  assert.deepEqual(membershipCounts, [0, 0, 0], 'UOA membership is not mirrored into local membership tables')
+  assert.ok(people.every((person) => person.avatarUrl === null && person.displayName === null
+    && person.email === null && person.passwordHash === null && person.uoaSub !== null))
+  assert.equal(links, 2, 'both UOA people have a stable product link for live entitlement checks')
+  await run(prisma, pool, s)
 }
 
 const personal = (s: Seed, userId: string, team: Team) => ({
