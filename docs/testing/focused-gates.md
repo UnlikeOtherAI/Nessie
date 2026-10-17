@@ -464,6 +464,14 @@ fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
 ## Selected-team admission and recovery
 
+The local headless `@nessie/admin test:e2e:task-dialog` journey covers physical
+comment-menu choices, editing, drafts, attachments and navigation on desktop
+and 390px layouts. Its fixture waits for the real session provider to settle
+before mounting stubbed product queries. Signed-out refresh returns 401;
+an unhandled refresh route would keep retrying and retire those queries during
+interaction. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves screenshots outside
+the checkout. This browser suite remains outside CI.
+
 Run `test:selected-team-admission` through Turbo on API, admin and client-core
 with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It
 covers exact UOA team admission, real Me/HTTP refusal before resource reads,

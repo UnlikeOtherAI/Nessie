@@ -20,7 +20,7 @@ import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
@@ -168,7 +168,6 @@ const task: TaskRecord = {
   updatedAt: T0,
   viewerCanEdit: scenario !== 'viewer',
 } as unknown as TaskRecord
-
 
 const attachment = (
   id: string,
@@ -404,7 +403,6 @@ const client = {
 } as unknown as ApiClient
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-
 const Scenario = () => {
   if (scenario === 'documents') return <AgentDocumentFixture />
   if (scenario === 'settings' || scenario === 'columns' || scenario === 'types') {
@@ -459,6 +457,17 @@ const Scenario = () => {
   )
 }
 
+// Wait for the session boundary before mounting the stubbed product queries.
+const ReadyScenario = () => {
+  const { sessionState } = useAuthSession()
+  if (sessionState === 'loading') return null
+  return (
+    <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
+      <Scenario />
+    </div>
+  )
+}
+
 // The dialog's words come from the catalogues; without them every label is its
 // key, and the runner finds nothing by the name a person reads. The product's
 // default language, not the machine's: the runner reads British copy.
@@ -481,9 +490,7 @@ createRoot(document.getElementById('root')!).render(
             {/* The shell's one Back registry, which every overlay registers with. */}
             <LocalBackProvider>
               <BackProbe />
-              <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
-                <Scenario />
-              </div>
+              <ReadyScenario />
             </LocalBackProvider>
           </MemoryRouter>
         </AgentIdentityProvider>
