@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
+import { ticketWorkRouteDeps } from './support/ticket-work-route-deps.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -17,15 +19,12 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   await s.prisma.organizationMember.create({ data: { organizationId: s.org.id, userId: outsider.id } })
   let userId = s.user.id
   const app = Fastify({ logger: false })
-  registerTicketWorkRoutes(app, {
-    prisma: s.prisma,
-    requireActorContext: () => ({
+  const actorContext = (): AuthorizedActionContext => ({
       actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.org.id, teamId: s.team.id },
-    }),
-    requireUserActor: () => true,
-  } as never)
+      actionContext: { requestId: randomUUID(), teamId: parseTeamId(s.team.id) },
+      tenant: { organizationId: parseOrganizationId(s.org.id), teamId: parseTeamId(s.team.id) },
+    })
+  registerTicketWorkRoutes(app, ticketWorkRouteDeps(s.prisma, actorContext))
   const read = () => app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
   try {
     await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: {
@@ -70,15 +69,12 @@ dbTest('private ended-work metadata requires both historical and current ticket 
 dbTest('a bound ticket-work reader without admitted UOA identity cannot use local project grants', async () => {
   const s = await seedTicketPublication({ bound: true })
   const app = Fastify({ logger: false })
-  registerTicketWorkRoutes(app, {
-    prisma: s.prisma,
-    requireActorContext: () => ({
-      actor: { actorType: 'user', actorId: s.user.id, roles: ['member'] },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.org.id, teamId: s.team.id },
-    }),
-    requireUserActor: () => true,
-  } as never)
+  const actorContext: AuthorizedActionContext = {
+    actor: { actorType: 'user', actorId: s.user.id, roles: ['member'] },
+    actionContext: { requestId: randomUUID(), teamId: parseTeamId(s.team.id) },
+    tenant: { organizationId: parseOrganizationId(s.org.id), teamId: parseTeamId(s.team.id) },
+  }
+  registerTicketWorkRoutes(app, ticketWorkRouteDeps(s.prisma, () => actorContext))
   try {
     const response = await app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
     assert.equal(response.statusCode, 404)

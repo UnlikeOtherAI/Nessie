@@ -7,11 +7,14 @@ import type {
   BoardTicketWorkRecord,
   TaskTicketWorkRecord,
   TicketWorkThreadGate,
+  AuthorizedActionContext,
 } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
 import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
+import { ticketWorkRouteDeps } from './support/ticket-work-route-deps.js'
 
 // What the project sees of a ticket's work, through the real routes against
 // Postgres (docs/standards/ticket-work.md → "What the project sees"): the
@@ -132,20 +135,13 @@ const withRoutes = async (
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   let viewer = { id: s.editor.id, roles: ['member'] }
-  const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
-  registerTicketWorkRoutes(app, {
-    isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
-    listAccessibleProjectIds: async () => accessible(),
-    taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
-    prisma,
-    requireActorContext: () => ({
+  const actorContext = (): AuthorizedActionContext => ({
       actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organization.id, teamId: s.teamId },
-    }),
-    requireUserActor: () => true,
-  } as never)
+      actionContext: { requestId: randomUUID(), teamId: parseTeamId(s.teamId) },
+      tenant: { organizationId: parseOrganizationId(s.organization.id), teamId: parseTeamId(s.teamId) },
+    })
+  registerTicketWorkRoutes(app, ticketWorkRouteDeps(prisma, actorContext))
   await app.ready()
   try {
     await run({ app, as: (id, roles = ['member']) => { viewer = { id, roles } }, s, prisma })
