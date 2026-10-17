@@ -238,7 +238,7 @@ export default [
       // page-notes layer came off it with D11's clipping-ancestor placement
       // (admin/src/lib/popover-placement.ts + popover-placement-hook.ts).
       'admin/src/components/overlays/placePopover.ts',
-      'admin/src/lib/popover-placement-hook.ts',
+      'admin/src/hooks/usePopoverPlacement.ts',
       'admin/src/layouts/admin-shell/GroupDmSidebarLabel.tsx',
     ],
     rules: {
@@ -341,30 +341,14 @@ export default [
     },
   },
   {
-    // navigate()/useNavigate() admission rule (docs/navigation/overview.md §11 "Gates",
-    // plan §4.18) — OFF. The controller API this rule will hold call sites to
-    // (PhoneNavigationProvider's `push`) does not exist yet; enabled in step
-    // 13 once controller.push exists. Left declared, not deleted, so the
-    // shape (files, ignores, the two selectors) is ready to flip to 'error'
-    // in that step rather than being reinvented then.
+    // Router dispatch belongs to navigation and the named shell controller adapter.
     files: ['admin/src/**/*.ts', 'admin/src/**/*.tsx'],
-    ignores: ['admin/src/navigation/**'],
+    ignores: ['admin/src/navigation/**', 'admin/src/layouts/admin-shell/PhoneNavigationProvider.tsx'],
     rules: {
-      'no-restricted-syntax': [
-        'off',
-        {
-          selector: "CallExpression[callee.name='navigate']",
-          message:
-            'navigate() belongs to admin/src/navigation/** — use the controller '
-            + '(push/back/redirect) once it exists. See docs/navigation/overview.md §4.2.',
-        },
-        {
-          selector: "ImportSpecifier[imported.name='useNavigate']",
-          message:
-            'useNavigate() belongs to admin/src/navigation/** — use the controller '
-            + '(push/back/redirect) once it exists. See docs/navigation/overview.md §4.2.',
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [{ name: 'react-router-dom',
+        importNames: ['useNavigate'],
+        message: 'Use navigation/useOpenRoute for person actions, useRedirect for redirects, or declarative Link.',
+      }] }],
     },
   },
   {

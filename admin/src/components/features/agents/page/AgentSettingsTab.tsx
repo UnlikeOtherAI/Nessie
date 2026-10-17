@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useDeleteAgent } from '../../../../facades/agents/mutations'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -51,7 +52,7 @@ const ModelDoorways = () => {
 
 const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const deleteAgent = useDeleteAgent()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)

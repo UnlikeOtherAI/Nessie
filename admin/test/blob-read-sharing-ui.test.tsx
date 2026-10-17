@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { blobCacheKey, clearBlobCache, peekBlobUrl } from '../src/lib/blob-cache'
-import { useAuthedObjectUrlStateFromPath } from '../src/lib/uploads'
+import { useAuthedObjectUrlStateFromPath } from '../src/hooks/useAuthedFile'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 
 type PendingRead = { complete: (response: Response) => void; signal: AbortSignal | null | undefined }

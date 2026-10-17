@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import {
   useChannelWorkflowInstallations,
@@ -45,7 +46,7 @@ const InstallationAutomationRow = ({
   lastRun: WorkflowInstallationRecord['latestRun']
 }) => {
   const { t, i18n } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const startRun = useStartWorkflowRun()
   const updateInstallation = useUpdateWorkflowInstallation()

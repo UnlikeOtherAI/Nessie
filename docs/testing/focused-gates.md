@@ -362,6 +362,37 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
 
+## Admin architecture boundaries
+
+Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
+`DATABASE_URL` exported and concurrency 1. The API task requires a real migrated PostgreSQL database: it creates isolated
+fixtures and verifies regular and organisation-wide team creation responses.
+It also covers public policy action serialization, wire response rejection,
+identity-snapshot migration, in-memory entitlement retirement, route dispatch, key families and registry totality.
+Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
+policy command refusal/invalidation, cache retirement and avatar presentation.
+The unit-only ordinary admin test command remains unchanged.
+`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
+and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
+with selected phone, split, cold-link, retained-layer and Knowledge cases;
+blocked exit 2 is never a pass. The state contract is
+[Knowledge selection](../standards/admin/knowledge-selection.md).
+
+`test:e2e:admin-architecture` runs the actual team settings and Ops routes with
+controlled HTTP at desktop/phone widths: parsed externally managed teams,
+reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.
+Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
+`node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
+form journey to the moved policy operations; the unfiltered fixture also tests
+unrelated news, security and backlog flows. Billing-cycle/invoice and routed
+tool-feedback journeys cover the other moved facades. The composer-send-recovery
+journey verifies uploaded attachment persistence/retry; the connected-mail
+journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
+reload and send without unrelated mail workflows. Contextual menu history uses
+`NESSIE_TREE_RETURN_ONLY=1 node --import tsx admin/e2e/agent-conversations/run.mjs`
+with a real migrated test database. The current-team relay and generated-image
+fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
+
 ## Selected-team admission and recovery
 
 Run `test:selected-team-admission` through Turbo on API, admin and client-core

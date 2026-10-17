@@ -7,7 +7,7 @@ import {
   useSetNewsMuted,
   type NewsArticle,
 } from '../../../facades/announcements/hooks'
-import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { PageFooter } from '../../shared/PageBody'

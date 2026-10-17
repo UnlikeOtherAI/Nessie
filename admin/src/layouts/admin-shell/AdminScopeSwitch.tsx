@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { ScopeSelect } from '../../components/shared/ScopeSelect'
 import {
   ADMIN_NAV,
@@ -35,7 +36,7 @@ const ScopeSelector = ({ group, pageTabs, pathname, viewer }: {
   viewer: AdminNavViewer
 }) => {
   const { t } = useTranslation('shell')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const items = group.items.filter((item) => isAdminNavItemVisible(item, viewer))
   const selected = items.find((item) => isAdminNavItemActive(item, pathname))
   if (!selected) return pageTabs ?? null

@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { Popover } from '../../components/overlays/Popover'
 import { AlertRow } from '../../components/shared/AlertRow'
 import { QueryState } from '../../components/shared/QueryState'
@@ -45,7 +46,7 @@ type AlertsBellProps = {
 export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
   const { t } = useTranslation('inbox')
   const { focusModeEnabled } = useFocusMode()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const rows = useAlerts({ enabled: open, limit: DROPDOWN_ALERT_COUNT })

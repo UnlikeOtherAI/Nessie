@@ -1,12 +1,13 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
 import { Dialog } from '../../components/shared/Dialog'
 import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
 import { NewsContent } from '../../components/features/announcements/NewsContent'
 import { useNewsAttention } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
-import { useDataUrl } from '../../lib/native-shell-avatar'
+import { useDataUrl } from '../../hooks/useDataUrl'
 import { useMyAvatarRevision } from '../../facades/auth/hooks'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -41,7 +42,7 @@ export const UserMenuTrigger = ({
 }: UserMenuTriggerProps) => {
   const { t } = useTranslation('accountMenu')
   const { me, token } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const layout = useNavigationLayout()
   const news = useNewsAttention()
   const [newsOpen, setNewsOpen] = useState(false)

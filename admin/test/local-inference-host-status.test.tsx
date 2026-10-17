@@ -254,7 +254,7 @@ test('revocation remains a shared repair but only reaches the server after expli
 
 test('the native discovery control says it will look for Ollama, not prepare a vague computer state', () => {
   const source = readFileSync(
-    new URL('../src/pages/settings/connections/LocalOllamaSection.tsx', import.meta.url),
+    new URL('../src/components/features/local-inference/LocalOllamaSection.tsx', import.meta.url),
     'utf8',
   )
   assert.match(source, /t\('localOllama\.find'\)/)

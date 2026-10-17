@@ -10,7 +10,7 @@ const RENEW_AFTER = READ_CACHE_MAX_AGE / 2
 const LEGACY_KEY = 'nessie.read-cache.v1'
 
 /** Remove old files for every team, including the original unscoped cache. */
-export const purgeLegacyReadSnapshots = (storage: Storage): void => {
+export const purgeLegacyReadSnapshots = (storage: Pick<Storage, 'length' | 'key' | 'removeItem'>): void => {
   try {
     const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
     for (const key of keys) {

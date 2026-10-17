@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
 import { useAgentActivity, useAgentChildren, useAgentStatus } from '../../../../facades/agents/hooks'
@@ -88,7 +89,7 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
  */
 export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { data: status } = useAgentStatus(agent.id)
   const { data: activity } = useAgentActivity(agent.id)
   const { data: childAgents = [] } = useAgentChildren(agent.id)

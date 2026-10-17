@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useNewsAttention } from '../../../facades/announcements/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -12,7 +13,7 @@ export const NewsNotificationBridge = () => {
   const news = useNewsAttention().data
   const { me } = useAuthSession()
   const { pathname } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const latestSeen = useRef<string | null>(null)
   const accountId = useRef<string | null>(null)

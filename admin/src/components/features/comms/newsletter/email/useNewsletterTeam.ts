@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { useTeamAvatarRevision } from '../../../../../facades/team/hooks'
-import { useTeamAvatarUrl } from '../../../../../lib/team-avatar'
+import { useTeamAvatarUrl } from '../../../../../hooks/useTeamAvatarUrl'
 import { teamsFromMe } from '../../../../../lib/teams'
 import { useAuthSession } from '../../../../../providers/AuthSessionProvider'
 

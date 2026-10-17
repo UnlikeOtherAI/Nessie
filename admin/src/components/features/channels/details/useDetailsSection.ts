@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { getConversationRoute } from '../../../../lib/conversation-navigation'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import {
@@ -23,7 +24,7 @@ export const useDetailsSection = (
   offered: readonly DetailsSectionId[],
 ): [DetailsSectionId, (next: DetailsSectionId) => void] => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [paramSection, selectParamSection] = useTabParam('section', DETAILS_PARAM_SECTIONS, 'general')
   const threadId = getConversationRoute(location.pathname)?.threadId
   const onPeople = /\/info\/members\/?$/.test(location.pathname)

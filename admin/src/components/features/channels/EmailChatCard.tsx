@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import type { MailSurfaceDoorwayMetadata } from '@nessie/schemas'
 
 import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation } from '../../../facades/mail/hooks'
@@ -36,7 +37,7 @@ export const EmailChatCard = ({ doorway }: Props) => {
 
 const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: string; threadId: string }) => {
   const { t, i18n } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const layout = useNavigationLayout()
   const previewId = useId()
   const address = { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder }

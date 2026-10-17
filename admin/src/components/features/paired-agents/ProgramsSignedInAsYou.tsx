@@ -1,10 +1,11 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 
 import { FormError } from '../../shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -43,7 +44,7 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
   onLinkedOffered: (serial: number) => void
 }) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const credentials = useAgentAccessCredentials()
   const revoke = useRevokeAgentAccessCredential()

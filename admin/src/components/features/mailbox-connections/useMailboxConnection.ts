@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -133,7 +134,7 @@ const discoveryKey = (input: {
 export const useMailboxConnection = ({
   scope, teamId: namedTeamId, onConnected, onClose, initialProvider, startOpen = false,
 }: MailboxConnectionFormProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()

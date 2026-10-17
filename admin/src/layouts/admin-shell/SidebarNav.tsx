@@ -7,7 +7,7 @@ import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
 import { isReactNativeWebView } from '../../lib/native-shell';
-import { usePhoneNavigation } from './PhoneNavigationProvider';
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { usePresenceLookup } from '../../providers/PresenceProvider';
 import { agentOfRoom, buildChannelsMenuModel } from './channels-menu/buildChannelsMenuModel';

@@ -15,7 +15,7 @@ test('the public UOA directory URL is never given a cache-buster', () => {
   // initials. A per-tab revision would mean nothing to another browser anyway:
   // a version belongs in the URL UOA's own directory hands out, which is
   // passed through as it is, and the active team reads the relay first.
-  const source = readSource('../src/lib/team-avatar.ts')
+  const source = readSource('../src/hooks/useTeamAvatarUrl.ts')
   assert.ok(
     source.includes('? imageUrl ?? relayed : relayed ?? imageUrl ?? null'),
     'the public directory URL must be passed through unchanged',

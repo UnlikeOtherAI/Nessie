@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type { TaskSetRecord } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
@@ -18,7 +19,7 @@ import {
 export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('taskSets')
   const { t: commonT } = useTranslation('common')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const rows = usePagedList<TaskSetRecord>({
     preferenceKey: 'task-sets', labelMode: 'page', path: '/api/task-sets', queryKey: taskSetKeys.list })
   return (

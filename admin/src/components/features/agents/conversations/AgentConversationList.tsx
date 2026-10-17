@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState } from 'react'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie/schemas'
 
@@ -128,7 +129,7 @@ export const AgentConversationList = ({
   search = '',
 }: AgentConversationListProps) => {
   const { t, i18n } = useTranslation('agentConversations')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const {
     conversations,

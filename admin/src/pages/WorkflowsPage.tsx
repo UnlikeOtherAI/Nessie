@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import type { WorkflowRunRecord, WorkflowTemplateRecord } from '../lib/api-client'
 import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate,
@@ -47,7 +48,7 @@ const workflowsPath = (params: URLSearchParams): string => {
 
 export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('workflows')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin =

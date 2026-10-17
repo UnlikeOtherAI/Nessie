@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { DataTable } from '../../components/shared/DataTable'
@@ -31,7 +32,7 @@ export const CommsSavedRepliesPage = () => {
 const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('commsSavedReplies')
   const api = useApiClient()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const queryClient = useQueryClient()
   const teams = useTeams()
   const selectedTeam = teams.isSuccess

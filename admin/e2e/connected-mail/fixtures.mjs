@@ -213,7 +213,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       uploadSequence += 1
       return json({ id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(uploadSequence).padStart(12, '0')}`,
         organizationId: ids.organization, uploaderId: ids.user, filename: 'fixture-file', mime: 'application/pdf',
-        sizeBytes: '4', kind: 'file', createdAt: now })
+        sizeBytes: '4', kind: 'file', hasThumbnail: false, createdAt: now })
     }
     if (pathname.startsWith('/api/attachments/') && method === 'DELETE') return json(null)
 

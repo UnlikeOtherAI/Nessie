@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { LoaderCircle, Plus } from 'lucide-react'
 import type { MeUser, SignedInAccount } from '@nessie/schemas'
@@ -7,7 +8,7 @@ import type { MeUser, SignedInAccount } from '@nessie/schemas'
 import { UserAvatar } from '../../../components/shared/UserAvatar'
 import { useSignedInAccounts } from '../../../facades/auth/accounts'
 import { useAuthProviders } from '../../../facades/auth/hooks'
-import { useTeamSwitchNavigation } from '../../../facades/team/navigation'
+import { useTeamSwitchNavigation } from '../../../providers/useTeamSwitchNavigation'
 import { startAddAccount } from '../../../lib/external-auth'
 import { ADD_ACCOUNT_LOGIN_PATH, canAddSignedInAccount, otherSignedInAccounts } from '../../../lib/signed-in-accounts'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -43,7 +44,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
   const { data: providers = [] } = useAuthProviders()
   const { signInTheme } = useTheme()
   const { pushToast } = useToasts()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const landInTeam = useTeamSwitchNavigation()
   const accounts = useSignedInAccounts({ enabled: open })
   const [busyUserId, setBusyUserId] = useState<string | null>(null)

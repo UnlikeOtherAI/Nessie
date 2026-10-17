@@ -1,6 +1,6 @@
 import { useAgentRecord } from '../../../../facades/agents/hooks'
 import { QueryState } from '../../../shared/QueryState'
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -44,7 +44,7 @@ const ChannelAgentPanelReady = ({
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
 }) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // Who may edit is the agent's ownership state, not the organization owner
   // role. A system-managed agent has no Designer to open either, which
   // `canEditAgent` already refuses.

@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
@@ -39,7 +40,7 @@ export const ProjectView = () => {
   const { t } = useTranslation('projects')
   const { projectId } = useParams<{ projectId: string }>()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const redirect = useRedirect()
   const { data: projects = [] } = useProjects()
   const canAdminister = useCanModifyProject(projectId ?? null)

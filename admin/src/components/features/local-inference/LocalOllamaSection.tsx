@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useEnrollLocalInferenceDesktopHost, useLocalInferenceHosts } from '../../../facades/local-inference/hooks'
-import { LocalInferenceHostStatus } from '../../../components/features/local-inference/LocalInferenceHostStatus'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
+import { LocalInferenceHostStatus } from './LocalInferenceHostStatus'
+import { SectionLabel } from '../../primitives/SectionLabel'
 import { isDesktopApp } from '../../../lib/desktop'
 import {
   prepareLocalInferenceDesktopEnrollment,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import type { AgentDirectoryRecord } from '@nessie/schemas'
 import { isCurrentTeamContent } from '../../lib/team-content-context'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
@@ -10,7 +10,7 @@ export const useAgentSelection = (
   allScopeAgents: readonly AgentDirectoryRecord[],
   currentChannelId: string | undefined,
 ) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const content = useTeamContentContext()
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null)
   const selectedAgent = useMemo(

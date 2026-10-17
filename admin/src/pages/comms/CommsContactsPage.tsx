@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsContactListRow, CommsContactSummary } from '@nessie/schemas'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
 import { contactPath } from '../../components/features/comms/contacts/contact-presentation'
@@ -114,7 +115,7 @@ export const CommsContactsPage = () => {
     ), [setParams])
   const resetImport = useCallback(() => writeImportId(null), [writeImportId])
   const closeAdding = useCallback(() => setAdding(false), [])
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // A finished import's list: its page replaces whatever was on screen, the import's id with it.
   const openListPage = (id: string) => {
     setAdding(false)

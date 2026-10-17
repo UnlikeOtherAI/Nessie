@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import type { AccountRecord } from '@nessie/schemas'
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
@@ -86,7 +87,7 @@ export const AccountsList = ({
   accounts, empty, label, loading = false, pathFor = accountPagePath,
 }: AccountsListProps) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   return (
     <DataTable
