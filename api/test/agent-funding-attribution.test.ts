@@ -76,7 +76,10 @@ test('the bound model funding reader passes its admitted identity to the subscri
   const organizationId = randomUUID(), userId = randomUUID(), subscriptionId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organizationMember: {
+      findUnique: async () => ({ deactivatedAt: null }),
+      findFirst: async () => ({ role: 'member', deactivatedAt: null }),
+    },
     user: { findUnique: async () => ({ displayName: 'Supplier' }) },
     team: { findFirst: async () => ({ name: 'FullSend' }) },
     modelSubscription: { findMany: async ({ where }: { where: { userId: string } }) => {
@@ -107,7 +110,10 @@ test('a built-in with null stored model presents the real shared route beside it
   const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organizationMember: {
+      findUnique: async () => ({ deactivatedAt: null }),
+      findFirst: async () => ({ role: 'member', deactivatedAt: null }),
+    },
     user: { findUnique: async () => ({ displayName: 'Full Send' }) },
     modelSubscription: { findMany: async () => [] },
     modelSubscriptionAgentGrant: { findUnique: async ({ where }: { where: {
