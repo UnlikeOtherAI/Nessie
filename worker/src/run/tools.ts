@@ -1,3 +1,4 @@
+import { runScheduleMessageTool } from './schedule-message-tool.js'
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
 import { runSystemToolFeedback } from './system-tool-feedback.js'
@@ -410,6 +411,8 @@ const executeBuiltinToolUncorrected = async (
     }
     case 'web_fetch':
       return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? '')))
+    case 'schedule_message':
+      return wrapTool(inputSummary, () => runScheduleMessageTool(context, args))
     case 'schedule_task':
       return wrapTool(inputSummary, () =>
         runScheduleTaskTool(context, {

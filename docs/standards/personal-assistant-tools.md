@@ -734,3 +734,55 @@ the catalogue; the pointer adds no tool authority or task-management operations.
 The FullSend opening-dependencies evaluation checks this with an unchanged
 ordinary employee request. A prose plan or a promise to create tracking later
 does not prove a saved checklist; a prompt-string assertion cannot prove model behavior.
+
+## Exact scheduled messages for every agent
+
+`schedule_message` saves the exact agent-authored content for later delivery. Its
+home is the existing scheduled tasks/Triggers surface; the in-context doorway
+is asking the agent in its conversation. `list_scheduled_tasks` includes the
+saved text and next delivery, and `cancel_scheduled_task` stops it. Replace a
+saved message by cancelling and saving a new one; `schedule_task` amendments
+cannot silently change the exact delivery into an instruction prompt.
+
+The four scheduling tools (`schedule_message`, `schedule_task`,
+`list_scheduled_tasks`, `cancel_scheduled_task`) are intrinsic to every agent,
+including delegated workers. Saving a message requires a trusted human
+authorizer carried by the run. Customer/website and ticket-work confinement
+remain structural boundaries. Ordinary per-agent denies, registry switches and
+temporary catalog selections cannot remove them. Their schemas remain active
+in the tool catalog at startup, resume and release. Run-specific structural
+withholding and destination/owner/team checks still apply.
+
+Message text preserves whitespace and Unicode; detected credentials are redacted
+before saving, and the tool result explicitly reports that change.
+
+A recurring message requires the recipient's explicit IANA timezone. For
+07:00 local time use `cron: "0 7 * * *"` with that timezone; DST follows the
+recipient zone. Ask when that zone is unknown. A one-off requires an absolute
+ISO timestamp with an offset. Different recipient timezones require separate
+recipient conversations and schedules: one shared channel message appears once
+for everyone. Neither operation infers local time from the server clock.
+
+The existing leased AgentTrigger scheduler and fire-time admission dispatch
+messages without inference. No visible message exists before its occurrence
+is due. The occurrence receipt, message, disclosure basis/private conversation
+lineage and publishing outbox commit together. Delivery retries reuse the
+occurrence receipt, and realtime replay uses a deterministic publishing key.
+Push notifications use the existing live membership, disclosure and preference
+checks. Stopped workers recover overdue occurrences through the same scheduler
+and retry paths. A cancelled schedule produces no future occurrence.
+
+Focused verification: export an exclusive migrated `DATABASE_URL` and run
+`pnpm exec turbo run test:scheduled-messages --filter=@nessie/worker --concurrency=2`.
+
+
+Authorized system updates reuse `persistScheduledAgentMessage` in the worker.
+The caller resolves and rechecks the human recipient, selected team, agent and
+private destination first, then passes a stable receipt UUID as `messageId` and
+commits its receipt in the same transaction. The helper persists the assistant
+message, disclosure lineage and realtime publishing outbox; `push: 'none'`
+provides quiet in-app delivery, while the default `normal` uses the existing
+push entitlement/preference checks. It grants no authority by itself and
+never interprets or composes content. Producer-specific batching, presence and
+quiet-hour policies remain with their producer. Personal Assistant messages
+use the existing team-scoped PA home; another selected agent uses its own DM.

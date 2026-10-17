@@ -1,3 +1,4 @@
+import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
 import { registerContentIndexingSubscriptions } from './worker-subscriptions-content-indexing.js'
 import { GOAL_DISPATCH_TOPIC } from '@nessie/team-admin'
 import { dispatchGoalContinuation } from './run/outcome-jobs/goal-dispatch.js'
@@ -18,8 +19,6 @@ import {
   ExecutionEnvironmentAllocateJobPayloadSchema,
   ExecutionEnvironmentTerminateJobPayloadSchema,
   OrchestrateDecideJobPayloadSchema,
-  PushDispatchJobPayloadSchema,
-  AnnouncementReminderJobPayloadSchema,
   RUN_AUTO_CONTINUATION_TOPIC,
   RUN_CREDIT_BUDGET_PREPARE_TOPIC,
   RUN_COMPLETION_FOLLOWUP_TOPIC,
@@ -44,8 +43,6 @@ import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInst
 import { executeAutomaticMembershipProvisionJob } from './control/automatic-membership/provision.js'
 import { executeAutomaticMembershipReconcileJob } from './control/automatic-membership/reconcile.js'
 import { executeAutomaticMembershipRevalidateJob } from './control/automatic-membership/revalidate.js'
-import { handlePushDispatch } from './control/push-dispatch.js'
-import { handleAnnouncementReminders } from './control/announcement-reminders.js'
 import { handleBudgetAlertDispatch } from './control/budget-alert-dispatch.js'
 import { handleTriggerHealthAlert } from './control/trigger-health-dispatch.js'
 import { handleWorkflowRunFailureDispatch } from './control/workflow-failure-dispatch.js'
@@ -265,40 +262,7 @@ subscribe(
   },
   { signal: abortSignal },
 )
-// Every `push.dispatch` enqueue carries a deterministic idempotency key
-// (`push:<messageId>` from the API, `push:reply:<runId>` from a run's
-// interactive reply), so two enqueues collapse to one job; the handler then
-// claims a `push_send_claims` row per endpoint before it calls a provider, so
-// a job redelivered by a drain, a lock expiry or a nack skips every endpoint
-// whose claim already reads `sent`, and genuinely retries the ones whose
-// earlier attempt never reached the provider, because those claims were
-// released. The guarantee that gives, and the cases it does not cover, are
-// stated once in `control/push-send-claim.ts`; nothing here strengthens it.
-// `push_deliveries` stays what it was — the post-send outcome log, not the
-// guard.
-subscribe(
-  'push.dispatch',
-  async (job) => {
-    const payload = PushDispatchJobPayloadSchema.parse(job.payload)
-    await handlePushDispatch(
-      {
-        prisma,
-        encryptionKeyRing,
-        ...(webPushCreds ? { webPush: webPushCreds } : {}),
-      },
-      payload,
-    )
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  'announcement.remind',
-  async (job) => {
-    const payload = AnnouncementReminderJobPayloadSchema.parse(job.payload)
-    await handleAnnouncementReminders({ prisma, realtimeTransport }, payload)
-  },
-  { signal: abortSignal },
-)
+registerMessageDeliverySubscriptions(deps, webPushCreds)
 subscribe(
   BUDGET_ALERT_DISPATCH_TOPIC,
   async (job) => {
