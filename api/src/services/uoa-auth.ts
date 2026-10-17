@@ -327,6 +327,7 @@ export const buildPublicJwks = (settings: UoaSettings): { keys: Record<string, u
  * exchange and the RP keeps its own CSRF token in sessionStorage.
  */
 export const buildUoaAuthorizeUrl = (input: {
+  ssoIntent?: string
   codeChallenge: string
   // `select_account` when a person is adding another account: UOA's social
   // buttons forward it so Google shows its account chooser.
@@ -337,12 +338,16 @@ export const buildUoaAuthorizeUrl = (input: {
 }): string => {
   const settings = loadUoaSettings()
   ensureAllowedRedirectUrl(settings, input.redirectUri)
+  if (input.ssoIntent && input.redirectUri === DESKTOP_REDIRECT_URL) {
+    throw new Error('Open enterprise sign-in in your browser.')
+  }
 
   const url = new URL(`${settings.baseUrl}/auth`)
   url.searchParams.set('config_url', themedConfigUrl(settings, input.theme))
   url.searchParams.set('redirect_url', input.redirectUri)
   url.searchParams.set('code_challenge', input.codeChallenge)
   url.searchParams.set('code_challenge_method', 'S256')
+  if (input.ssoIntent) url.searchParams.set('sso_intent', input.ssoIntent)
   if (input.teamHint) {
     url.searchParams.set('team_hint', input.teamHint)
   }

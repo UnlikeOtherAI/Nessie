@@ -50,7 +50,8 @@ export const listTeamMembers = async (
   const payload = await rosterRequest(
     requireSettings(),
     `${teamPath(team)}/members`,
-    { method: 'GET', query: queryValues(query, ['status', 'limit', 'cursor', 'direction']) },
+    { method: 'GET', query: { ...queryValues(query, ['status', 'limit', 'cursor', 'direction']),
+      ...(query.subjectIds ? { subject_ids: [...new Set(query.subjectIds)].sort().join(',') } : {}) } },
     deps,
   )
   return {

@@ -51,3 +51,27 @@ capture and dispatch rechecks, revocation feed/receiver, or enterprise activatio
 The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md) keeps
 these release gates explicit. Expired ciphertext retention and family revocation
 must be wired into the shared lifecycle before activation.
+
+
+## Organisation settings and start intents
+
+Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`
+and obtains a one-purpose UOA management URL through
+`POST /api/organizations/current/sso/management-continuation`. Only UOA's live
+`manage_sso` capability enables that action. The returned URL must use the
+configured UOA origin, exact `/auth/organisation-access` path and a single bounded
+continuation fragment; it carries no person token. Nessie exposes no enablement,
+connection editor or SSO subscription gate.
+
+A UOA tile opens the server-registered Nessie login entry with a bounded opaque
+`sso_intent`. The existing local state/PKCE owner retains it and sends camelCase
+`ssoIntent` to Nessie's normal authorize endpoint; Nessie forwards `sso_intent`
+only for the configured UOA provider. Direct providers and unsupported native
+redirects refuse that flow. The intent grants no admission by itself.
+
+The shared display-cache implementation now lives in `@nessie/runtime`.
+`invalidateUoaLiveCaches` discards bounded display reuse after an authority event;
+it does not turn the cache into an authorization source. The exact-team person
+hydrator reuses the existing roster's bounded `subject_ids` filter. Missing or
+unreadable identities remain null, never inferred as globally deleted and never
+replaced by durable profile columns.

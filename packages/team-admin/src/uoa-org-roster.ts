@@ -17,6 +17,7 @@ import {
   orgPath,
   requireSettings,
   rosterRequest,
+  toRosterError,
   rosterSettings,
   teamPath,
   UoaRosterRejectedError,
@@ -98,6 +99,7 @@ export type TeamMemberActivation = 'deactivate' | 'reactivate'
 export type TeamInvitationReview = 'approve' | 'deny'
 
 export type UoaRosterListQuery = {
+  subjectIds?: readonly string[]
   cursor?: string
   direction?: 'forward' | 'backward'
   limit?: number
@@ -180,7 +182,7 @@ export const withUoaRosterSubjectAssertion = async (
         assuranceCredentialId: identity.assuranceCredentialId,
       },
       `${settings.authBaseUrl}/org`,
-    ),
+    ).catch(error => { throw toRosterError(error) }),
   }
 }
 

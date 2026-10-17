@@ -1,6 +1,6 @@
 import type { PersonTeam, TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 
-import { createLiveOrganizationCache, liveCacheKey } from './uoa-live-cache.js'
+import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
 import {
   listTeamMembers,
   UoaRosterRejectedError,

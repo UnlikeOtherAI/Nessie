@@ -153,3 +153,4 @@ export * from './catalog-content-evaluation.js'
 
 export * from './uoa-assurance-custody.js'
 export * from './uoa-assurance-validation.js'
+export * from './uoa-live-cache.js'

@@ -19,9 +19,9 @@ may remain only for genuinely unbound installs. Read/write authority for UOA
 organisation/team hierarchy and membership must likewise use the UOA API rather
 than a second durable hierarchy or membership source.
 
-This existing migration is outside the approved ChatGPT scope. No compatibility
-copy or parallel identity path is added here; its new auth gate already uses the
-proper live API boundary and fails closed when that authority is unavailable.
+The organisation enterprise sign-in implementation now owns this migration.
+The earlier personal-inference change remains scoped to its own live gate; it
+does not establish completion of the broader migration below.
 
 ## Organisation-wide team authority prerequisite (2026-10-16)
 
@@ -214,3 +214,167 @@ uses existing authority and APIs and has its own source, runtime, rendered and
 CI acceptance gates. Completing this broader migration is not a prerequisite for
 that strict read-admission correction; its existing performance evidence remains
 scoped to the revisions and behaviors actually verified.
+
+
+## Enterprise migration source inventory (2026-10-17)
+
+Source baseline: `8af394ec2d`. This is a read-only code inventory, not a
+production-data inventory or permission to infer missing bindings. No production
+profile, roster or credential content was fetched or written.
+
+### Durable ownership and conflicts
+
+| Data | UOA authority debt | Product data retained in place |
+| --- | --- | --- |
+| `User` | Bound email, display name, avatar URL/attachment, pronouns and password must be inapplicable; email uniqueness cannot decide UOA admission. | Stable local id, UOA subject, product preferences/status/presence and all author/history foreign keys. |
+| `Organization` | Bound name; ownership/roles from `OrganizationMember`. | Stable local id/external org id and genuinely product settings. |
+| Non-system bound `Team` | Name, local roster/roles, `organizationWide` audience expansion and copied org placement as authority. | Stable local id/external team id and product content/enablement bindings. System teams remain product-owned homes. |
+| `OrganizationMember`, ordinary `TeamMember` | UOA membership/role projection. | None of these rows may substitute for fresh UOA membership. |
+| `ProjectMember`, `ChannelMember` | Some sign-in/automatic rows were derived from UOA membership, but their provenance is not encoded. | Genuine project/channel access grants and product history must survive; no blanket deletion. |
+| `ProductAccountLink` | Last-seen subject/epoch/org/team cannot authorize unattended work without captured assurance. | Stable product link references and product-specific connection state. |
+
+A cutover inventory must block a UOA-bound local principal lacking a trusted
+subject; conflicting product-link subjects; a subject bound to another local
+principal; missing/cross-org external team pairs; non-system unbound teams inside
+a bound organisation; and mixed local/UOA principal use. These require explicit
+possession/binding reconciliation, never email matching, empty-row adoption,
+automatic reparenting or history merges. Existing unique external-id constraints
+do not establish upstream existence or current membership.
+
+The data migration preserves stable principal/container ids and product FKs.
+Readiness must distinguish already-proved bindings from blocked mappings before
+removing labels or projected memberships. A repeated dry-run cannot write profile
+or roster values into receipts; durable reports contain stable ids, reason codes,
+counts and migration stages only.
+
+### Writers and fallback owners
+
+- Principal/profile: `team-principal.ts`, `uoa-profile-mirror.ts`,
+  `uoa-refresh-coordinator.ts`; email adoption is removed in the assurance tranche.
+- Org/team labels: `external-organization.ts`, `team-target.ts`,
+  `integrations.ts`, `uoa-refresh-coordinator.ts`, `uoa-org-profile.ts`.
+- Membership/role projection: `team-principal.ts`, `uoa-roles.ts`,
+  `uoa-session-context.ts`, `organization-wide-teams.ts`, `users.ts` and
+  `local-organization-membership.ts`.
+- Durable directory fallback: `uoa-directory-cache.ts:deriveUoaTeamDirectoryFromTeams`
+  reads local team/org labels and projected memberships after cache loss.
+- Session shaping: `users.ts` session includes, `uoa-session-context.ts`,
+  `team-context.ts`, `team-context-recovery.ts` and product-link integration.
+- Audience/dispatch expansion: the earlier exact-team inventory above remains
+  applicable, especially announcements, `live-team-people.ts` and runtime
+  `uoa-live-entitlements.ts:localTeamIds`.
+
+### Direct profile-selector candidates
+
+The following production source files explicitly select `email`, `displayName`
+or `avatarUrl`. Each needs classification as UOA human data, local-only data or
+genuinely product-owned customer/contact data before the nullable cutover. This
+scan is not proof that indirect whole-row/include readers are absent; those are
+covered by the compiler and the membership/read-model inventory.
+
+- `api/src/db/recategorize-apps-cli.ts`
+- `api/src/mcp/tools/spreadsheet-access.ts`
+- `api/src/routes/board-sources/connections.ts`
+- `api/src/routes/browser-cloud-agent.ts`
+- `api/src/routes/customer-comms-conversations.ts`
+- `api/src/routes/customer-comms-endpoints.ts`
+- `api/src/routes/knowledge-shares.ts`
+- `api/src/routes/knowledge-spreadsheets-context.ts`
+- `api/src/routes/mcp-agent-auth.ts`
+- `api/src/routes/project-reads.ts`
+- `api/src/routes/projects.ts`
+- `api/src/routes/voice-call-record.ts`
+- `api/src/routes/voice.ts`
+- `api/src/services/accounts/account-sources.ts`
+- `api/src/services/agent-cards.ts`
+- `api/src/services/agent-funding-presentation.ts`
+- `api/src/services/alerts.ts`
+- `api/src/services/announcement-audience.ts`
+- `api/src/services/calls.ts`
+- `api/src/services/channel-directory.ts`
+- `api/src/services/channel-dms.ts`
+- `api/src/services/channels.ts`
+- `api/src/services/comms/access.ts`
+- `api/src/services/comms/contacts/detail.ts`
+- `api/src/services/comms/contacts/read.ts`
+- `api/src/services/comms/contacts/record-links.ts`
+- `api/src/services/comms/conversation-list.ts`
+- `api/src/services/comms/message-page.ts`
+- `api/src/services/comms/newsletter/test-send.ts`
+- `api/src/services/comms/overview.ts`
+- `api/src/services/comms/website-chat-public/conversation.ts`
+- `api/src/services/comms/website-chat/widget-record.ts`
+- `api/src/services/executor-coding-session-tickets.ts`
+- `api/src/services/local-usage.ts`
+- `api/src/services/message-create.ts`
+- `api/src/services/organization-person-names.ts`
+- `api/src/services/people-roster.ts`
+- `api/src/services/signed-in-accounts.ts`
+- `api/src/services/thread-activity.ts`
+- `api/src/services/uoa-profile-mirror.ts`
+- `packages/executor-manage/src/executor-session-shares.ts`
+- `packages/executor-manage/src/executor-sharing.ts`
+- `packages/executor-manage/src/executor-standing-policy-views.ts`
+- `packages/executor-manage/src/executor-viewer-access.ts`
+- `packages/knowledge/src/spreadsheet/agent-reads.ts`
+- `packages/knowledge/src/spreadsheet/agent-versions.ts`
+- `packages/knowledge/src/spreadsheet/reads.ts`
+- `packages/mcp-manage/src/apps/app-icon-resolve.ts`
+- `packages/mcp-manage/src/apps/app-presenter.ts`
+- `packages/mcp-manage/src/registry/registry-import.ts`
+- `packages/runtime/src/user-alerts.ts`
+- `packages/schemas/src/signed-in-accounts.ts`
+- `packages/team-admin/src/agent-mailbox.ts`
+- `packages/team-admin/src/agent-record.ts`
+- `packages/team-admin/src/agent-reminders.ts`
+- `packages/team-admin/src/agent-store/checks/identifiers.ts`
+- `packages/team-admin/src/agent-store/publish/agent-facts.ts`
+- `packages/team-admin/src/agent-store/review/queue.ts`
+- `packages/team-admin/src/board-source-identity.ts`
+- `packages/team-admin/src/board-source-structure.ts`
+- `packages/team-admin/src/board-watchers.ts`
+- `packages/team-admin/src/call-realtime.ts`
+- `packages/team-admin/src/call-start.ts`
+- `packages/team-admin/src/comms-web-intake.ts`
+- `packages/team-admin/src/message-include.ts`
+- `packages/team-admin/src/newsletter-audience.ts`
+- `packages/team-admin/src/newsletter-report.ts`
+- `packages/team-admin/src/newsletter-suppression.ts`
+- `packages/team-admin/src/project-directory.ts`
+- `packages/team-admin/src/project-task-assignment.ts`
+- `packages/team-admin/src/project-task-records.ts`
+- `packages/team-admin/src/standing-policy-trigger-edit.ts`
+- `packages/team-admin/src/standing-policy-trigger.ts`
+- `packages/team-admin/src/standing-policy-views.ts`
+- `worker/src/control/attention-dispatch.ts`
+- `worker/src/control/call-lifecycle.ts`
+- `worker/src/control/call-ring-dispatch.ts`
+- `worker/src/control/contact/marketing-confirmation.ts`
+- `worker/src/control/contact/submission-record.ts`
+- `worker/src/control/newsletter/consent-write.ts`
+- `worker/src/control/newsletter/follow-up.ts`
+- `worker/src/control/newsletter/signup-confirmation.ts`
+- `worker/src/control/newsletter/subscriber-alerts.ts`
+- `worker/src/control/push-dispatch.ts`
+- `worker/src/control/spreadsheet-import.ts`
+- `worker/src/control/ticket-work-events.ts`
+- `worker/src/control/ticket-work-kickoff.ts`
+- `worker/src/run/deepcrm-continuation.ts`
+- `worker/src/run/deepcrm-toolset.ts`
+- `worker/src/run/execute/email-conversation-context.ts`
+- `worker/src/run/mention-alerts.ts`
+- `worker/src/run/message-cards.ts`
+- `worker/src/run/pa-tools/agent-email-context.ts`
+- `worker/src/run/pa-tools/card-secrets.ts`
+- `worker/src/run/pa-tools/clients-conversations.ts`
+- `worker/src/run/pa-tools/conversation-search.ts`
+- `worker/src/run/pa-tools/message-destination.ts`
+- `worker/src/run/pa-tools/people.ts`
+
+
+### Remaining verification
+
+The source candidates above are not marked migrated. Production conflict counts,
+API profile/tombstone coverage, preservation of genuine project/channel grants,
+nullable schema checks and repeatable cutover execution remain gates. Customer
+SSO activation stays blocked while any of them is unresolved.

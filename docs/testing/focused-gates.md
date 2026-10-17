@@ -274,3 +274,9 @@ exact subject/organisation/team/epoch binding, expiry and revocation refusal,
 corrupt ciphertext refusal and signed assertion propagation. Run through Turbo
 with `DATABASE_URL` exported. It does not establish full enterprise activation
 readiness or the identity-authority migration.
+
+`test:enterprise-sso` on `@nessie/api` covers exact-scope status/management
+continuations, billing actor proof transport, existing refresh error behavior
+and at-rest secret rotation. Runtime's same gate includes display-cache
+invalidation and captured assurance lineage. These are local headless/unit
+checks, not provider sandbox certification or full migration completion.

@@ -21,7 +21,8 @@ export const signBillingActor = async (
   jti: string,
   nativeScope?: Readonly<Record<string, unknown>>,
 ): Promise<string> => {
-  const assuranceRef = await resolveUoaAssuranceReference({ ...subject, subject: subject.userId })
+  const assuranceRef = await resolveUoaAssuranceReference({ ...subject, subject: subject.userId,
+    clientDomain: new URL(settings.actorIssuer).hostname })
   const header = encodeJson({
     alg: 'RS256',
     kid: settings.actorKeyId,
