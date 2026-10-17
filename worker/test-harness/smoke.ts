@@ -43,8 +43,8 @@ const pollFor = async <T>(
 }
 
 const main = async (): Promise<void> => {
-  // The mock server must exist before worker code is imported: the agent loop
-  // captures loadConfig() (incl. NESSIE_MODEL_BASE_URL) at module load.
+  // Set the mock endpoint before constructing the pipeline; each pipeline
+  // captures its own model config rather than relying on module import order.
   const { createMockLlmServer, loadScenario } = await import('@nessie/mock-llm')
   const server = await createMockLlmServer({ scenario: await loadScenario(SCENARIO) })
   process.env.NESSIE_MODEL_BASE_URL = `${server.url}/v1`

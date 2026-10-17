@@ -6,6 +6,8 @@ import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispat
 import { catalogTurn, startOneOnOneHarness, type OneOnOneRoom } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
+// Force teardown of the first harness before the next test imports and uses
+// the worker. The second harness must route to its own provider endpoint.
 runDatabaseTest('the one-on-one harness closes after room seeding fails', async (t) => {
   const h = await startOneOnOneHarness()
   try {
