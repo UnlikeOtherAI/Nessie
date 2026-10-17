@@ -19,6 +19,11 @@ const eligibleAgentWhere = (organizationId: string, teamId: string, userId: stri
       visibility: { in: ['private', 'team'] } }],
 })
 
+const teamHasEmailSender = async (deps: RouteDeps, organizationId: string, teamId: string): Promise<boolean> =>
+  Boolean(await deps.prisma.mailboxConnection.findFirst({
+    where: { organizationId, teamId, status: 'active' }, select: { id: true },
+  }))
+
 /** A member changes only their own alerts in the selected Clients team. */
 export const registerNewsletterSubscriberAlertRoutes = (
   app: FastifyInstance,
@@ -41,6 +46,7 @@ export const registerNewsletterSubscriberAlertRoutes = (
     })
     return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse({
       ...value, agentUnavailable: !agentAvailable,
+      emailUnavailable: !await teamHasEmailSender(deps, scope.organizationId, scope.teamId),
     }))
   })
 
@@ -83,6 +89,7 @@ export const registerNewsletterSubscriberAlertRoutes = (
     })
     return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse({
       ...row, agentUnavailable: false,
+      emailUnavailable: !await teamHasEmailSender(deps, scope.organizationId, scope.teamId),
     }))
   })
 }
