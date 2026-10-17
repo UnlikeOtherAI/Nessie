@@ -9,7 +9,7 @@ import type { DesignerChatInput } from '../src/services/designer-prompt.js'
 export const organizationId = '00000000-0000-4000-8000-000000000001'
 export const userId = '00000000-0000-4000-8000-000000000002'
 
-const actorContext: AuthorizedActionContext = {
+export const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId },
   tenant: { organizationId },
   actionContext: { requestId: 'req-designer-test' },
