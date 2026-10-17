@@ -426,6 +426,21 @@ Turbo 37/37. The normal worker build passed 33/33. Normal API typecheck passed
 36/36 at `aade2f8d6c2bd76864b89b29d995ceced5315a1b`; scoped lint passed
 at `84e333ae18`. Exact logs remain in the classified inventory.
 
+The affected non-mail worker/runtime tranche also keeps genuine local
+membership separate from stable attribution, and bound Kelpie fixtures start
+with null profiles and zero copied memberships. It corrected the Agent
+Designer's missing selected-team argument to `updateAgentRecord`; a real DB
+regression refuses an organisation owner's sibling-team edit without changing
+the row. Runtime ordinary acceptance passed 819/819, zero skips/cancellations,
+at `6fdc328ea03d93322cad0b81610511fffc27ee73` (forced normal Turbo 3/3).
+At `4daa2f1c53e0e47e91c491bef85eec4b35fe753c`, worker/runtime build and
+typecheck passed 66/66, and worker ordinary units passed 2547/2549 with zero
+skips/cancellations. Only the two excluded email-account fixtures failed;
+whole Turbo remains red at 33/34. Their missing organisation lookup belongs
+to transport. No owned non-mail failures remain in this snapshot; broader
+reader/DB/CI criteria remain open. The classified inventory records commands,
+raw logs and the exact scope of each pass.
+
 The historical broad API diagnostic baseline is CI `4fe`: `ci-4fe-api1.log`,
 `ci-4fe-api2.log`, `ci-4fe-api3.log` and `ci-4fe-other-packages.log`.
 The API shards reported 473 failures and 11 cancellations across all owners;

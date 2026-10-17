@@ -138,7 +138,7 @@ unit failures among 2548 tests, with zero skips; CI `4fe` recorded the prior
 | Reader/writer family | Authority and persisted data | Fixture and acceptance boundary |
 | --- | --- | --- |
 | Browser login cards and secure entry | Browser ownership points to a stable organisation principal; selected-team access and the real private home remain separate checks. | Genuine local fixtures now seed `OrganizationPrincipal` before the owned agent and explicit local membership. Normal finance-browser passed worker 32 + API 55, zero skips, at `110222ca477f188ac49db5cfdb8988dc9498f289`. |
-| Kelpie job creation, receipt, image and resume | Job rows retain stable owner subject, agent, team, run and device references. The low-level job writer consumes an already admitted scope; the worker separately reads current UOA authority. | The shared fixture is bound from birth with distinct local/external IDs, null profile/hierarchy labels, zero copied organisation/team memberships and a canonical private home under its real team's root. Worker image/resume uses the canonical UOA parser/I/O seam; it does not convert a populated local tenant. Runtime/worker ordinary gate results are recorded below when terminal. |
+| Kelpie job creation, receipt, image and resume | Job rows retain stable owner subject, agent, team, run and device references. The low-level job writer consumes an already admitted scope; the worker separately reads current UOA authority. | The shared fixture is bound from birth with distinct local/external IDs, null profile/hierarchy labels, zero copied organisation/team memberships and a canonical private home under its real team's root. Worker image/resume uses the canonical UOA parser/I/O seam; it does not convert a populated local tenant. Runtime and worker image/resume coverage passed in the ordinary runs recorded below. |
 | Private ticket work | Current owner/team standing, private-home custody and durable task/trigger/run lineage all constrain access. A principal reference alone grants nothing. | The real local fixture seeds a separate attribution principal and retains real local team/project membership. Existing grant removal, deactivation, trigger disablement, mismatched task and configured-UOA refusal assertions remain. |
 | Billing origin | A captured immutable run origin carries stable external subject/org/team references; child/replay checks compare the admitted root. | Bound anchor labels are null. The fixture preserves wrong-owner, sibling-team, replay and direct SQL immutability assertions. No billing production rule changed. |
 | DeepCRM and tool disclosure | Only an admitted person's exact-team current roster supplies names; a refused run has no profile fallback. Disclosure still requires the original human author and the model's exact proposed-share judgement. | Local catalogue fakes implement the current team roster query. Refusal cases assert absence of stale names/subjects; disclosure contexts carry the actual actor and selected team. These catalogue units are not a new bound-provider acceptance claim. |
@@ -148,7 +148,7 @@ unit failures among 2548 tests, with zero skips; CI `4fe` recorded the prior
 
 The Agent Designer's `agent_update` adapter now passes its admitted
 `member.teamId` into `updateAgentRecord`; omitting it made the canonical writer
-find no agent after an authorized read. The DB regression also refuses a
+find no agent after an authorized read. The genuine-local DB regression also refuses a
 sibling-team edit by an organisation owner and checks the row is unchanged.
 Runtime production rules are unchanged. A source fix or successful build does
 not close an ordinary suite. Excluded mail failures remain visible in the full
@@ -160,7 +160,27 @@ passed 819/819 with zero failures, skips or cancellations on Maxis:
 All three Turbo tasks executed, in 32.816 seconds. The raw log is
 `browser-closure-6fd-runtime.log` on both hosts. This closes the runtime
 fixture failures, including bound Kelpie roots, private-ticket attribution and
-immutable billing origins; worker unit acceptance remains a separate gate.
+immutable billing origins. The separate ordinary worker run at
+`4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549 tests with
+zero skips or cancellations. Every owned non-mail case passed, including the
+new cross-team Agent Designer regression and exact-team push recipients.
+The two failures are both in transport-owned `worker/test/email-account-tools.test.ts`:
+account listing at line 116 and the Slack-account refusal at line 134. Their
+Prisma fake lacks `organization.findUnique`, so live authority lookup fails
+before those assertions. The whole unit gate remains red: Turbo 33/34,
+33 cached, 7m5.285s, exit 1. Command: `pnpm exec turbo run test:unit
+--filter=@nessie/worker --concurrency=1`; raw log:
+`browser-closure-4daa-worker-unit.log`.
+
+At that same `4daa` source, normal `pnpm exec turbo run build typecheck
+--filter=@nessie/worker --filter=@nessie/runtime --concurrency=1` passed
+66/66 tasks, 64 cached, 38.668s; both worker build and typecheck executed.
+Scoped ESLint passed all 36 changed TypeScript files with zero warnings.
+Logs: `browser-closure-4daa-build-typecheck.log` and
+`browser-closure-4daa-lint.log`. Seven-language translation lint passed at
+`e631e0ab85f45c7dddb83bde4e392288d159ee89`; the later change only corrects
+unit-query observations. The earlier `e5a`, `6fd` and `e631` red logs remain
+preserved. This is not a green whole worker suite or combined CI result.
 
 ## Browser branch verification
 

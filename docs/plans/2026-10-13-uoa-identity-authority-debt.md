@@ -285,9 +285,10 @@ metadata. This introduces no profile store or bound membership projection.
 The API family's exact-source proof and its separate worker fixture prerequisite
 are recorded in the [consumer inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#browser-branch-verification).
 At `84e333ae18dec45b82aafe31cf701f490d4e4781`, the API family passed 55/55
-with 0 skips/cancellations. Its normal Turbo run remains red for ten
-transport-owned worker fixture failures; no bound copies, relaxed guard or
-database skip was used to obtain the API pass. A01 and release remain held.
+with 0 skips/cancellations. That historical normal Turbo run was red for ten
+worker owner-principal fixture failures, superseded by the finance-browser
+pass below. No bound copies, relaxed guard or database skip were used. A01
+and release remain held.
 
 ### Non-mail worker/runtime acceptance
 
@@ -305,5 +306,11 @@ cancellations at `110222ca477f188ac49db5cfdb8988dc9498f289`, Turbo 37/37.
 This closes the previous ten local owner-principal FK failures. The ordinary
 runtime suite separately passed 819/819 with zero skips/cancellations at
 `6fdc328ea03d93322cad0b81610511fffc27ee73`, forced normal Turbo 3/3 on Maxis;
-raw log: `browser-closure-6fd-runtime.log`. Ordinary worker units, excluded
-mail/other DB legs and A01 retain their own acceptance gates.
+raw log: `browser-closure-6fd-runtime.log`. The ordinary worker run at
+`4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549, zero skips or
+cancellations; every owned non-mail case passed. The two remaining failures
+are transport-owned email-account fixtures missing the current organisation
+lookup, so the whole gate remains red (Turbo 33/34). Normal worker/runtime
+build and typecheck passed 66/66 at the same source. Exact commands and logs
+are in the classified inventory. Other worker DB legs and combined CI remain
+separate; these results do not close A01 or release acceptance.
