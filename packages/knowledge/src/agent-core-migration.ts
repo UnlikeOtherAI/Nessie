@@ -9,6 +9,7 @@ import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, ty
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import { isCollapsibleVersion, releaseCollapsedVersion, supersededAttachment } from './version-collapse.js'
+import { announcePagePublished, beginPagePublication, preparePagePublication } from './version-events.js'
 import type {
   AgentCoreDocumentUpdateInput,
   AgentCoreDocumentUpdateResult,
@@ -72,8 +73,10 @@ export const migrateAgentCoreDocuments = async (
     if (!projection) throw new KnowledgeConflictError('Core instructions must be Markdown files')
     return { ...draft, projection }
   }))
+  const publication = await preparePagePublication(options)
 
   return prisma.$transaction(async (tx) => {
+    await beginPagePublication(tx, publication)
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)
@@ -192,16 +195,14 @@ export const migrateAgentCoreDocuments = async (
         },
       })
       await indexVersionChunks(tx, options, page, version)
-      if (options.onPagePublished) {
-        await options.onPagePublished(tx, {
-          actorUserId: input.authorType === 'user' ? input.authorId : null,
-          organizationId: input.organizationId,
-          pageId: page.id,
-          projectId: input.projectId,
-          spaceId: input.spaceId,
-          versionId: version.id,
-        })
-      }
+      await announcePagePublished(tx, options, {
+        actorUserId: input.authorType === 'user' ? input.authorId : null,
+        organizationId: input.organizationId,
+        pageId: page.id,
+        projectId: input.projectId,
+        spaceId: input.spaceId,
+        versionId: version.id,
+      }, publication)
       pageIds.push(page.id)
     }
     const cutover = await tx.agent.updateMany({
@@ -246,8 +247,10 @@ export const updateAgentCoreDocuments = async (
     if (!projection) throw new KnowledgeConflictError('Core instructions must be Markdown files')
     return { ...draft, projection }
   }))
+  const publication = await preparePagePublication(options)
 
   return prisma.$transaction<AgentCoreDocumentUpdateResult>(async (tx) => {
+    await beginPagePublication(tx, publication)
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)
@@ -357,13 +360,11 @@ export const updateAgentCoreDocuments = async (
           },
         })
         await indexVersionChunks(tx, options, page, version)
-        if (options.onPagePublished) {
-          await options.onPagePublished(tx, {
-            actorUserId: input.authorType === 'user' ? input.authorId : null,
-            organizationId: input.organizationId, pageId: page.id,
-            projectId: input.projectId, spaceId: input.spaceId, versionId: version.id,
-          })
-        }
+        await announcePagePublished(tx, options, {
+          actorUserId: input.authorType === 'user' ? input.authorId : null,
+          organizationId: input.organizationId, pageId: page.id,
+          projectId: input.projectId, spaceId: input.spaceId, versionId: version.id,
+        }, publication)
         pageIds.push(page.id)
       }
       await tx.agentCoreDocumentMigration.update({
@@ -442,15 +443,15 @@ export const updateAgentCoreDocuments = async (
         if (released) releasedAttachmentIds.push(released)
       }
       // A replacement continues the publication already announced for this sitting.
-      if (!collapses && options.onPagePublished) {
-        await options.onPagePublished(tx, {
+      if (!collapses) {
+        await announcePagePublished(tx, options, {
           actorUserId: input.authorType === 'user' ? input.authorId : null,
           organizationId: input.organizationId,
           pageId: mapping.pageId,
           projectId: input.projectId,
           spaceId: input.spaceId,
           versionId: version.id,
-        })
+        }, publication)
       }
       pageIds.push(mapping.pageId)
     }

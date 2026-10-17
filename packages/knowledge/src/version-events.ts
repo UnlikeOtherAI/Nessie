@@ -28,6 +28,14 @@ export type KnowledgePagePublishedEvent = {
   versionId: string
 }
 
+/** Request-scoped publication effects prepared before a write transaction. */
+export type KnowledgePublicationTransaction = Readonly<{
+  /** Consume external authority immediately after the publication transaction opens. */
+  begin: (tx: Prisma.TransactionClient) => Promise<void>
+  /** Reuse the transaction-bound authority for every publication in this transaction. */
+  onPagePublished: (tx: Prisma.TransactionClient, event: KnowledgePagePublishedEvent) => Promise<void>
+}>
+
 /**
  * One new version of a page, written by the canonical writer: `createPage`
  * (version 1), `updatePage` (a content, title, summary, label or disclosure
@@ -71,6 +79,8 @@ export type NativeKnowledgeProviderOptions = {
     tx: Prisma.TransactionClient,
     event: KnowledgePagePublishedEvent,
   ) => Promise<void>
+  /** Prepared immediately before each publication-capable transaction. */
+  preparePagePublication?: () => Promise<KnowledgePublicationTransaction>
   // Invoked inside the save transaction for every version the writer creates
   // (`KnowledgeVersionCreatedEvent`). Unlike `onVersionChunksReplaced`, which
   // fires only when chunk rows were rewritten, this is the one clean "a
@@ -80,6 +90,31 @@ export type NativeKnowledgeProviderOptions = {
     tx: Prisma.TransactionClient,
     event: KnowledgeVersionCreatedEvent,
   ) => Promise<void>
+}
+
+export const preparePagePublication = async (
+  options: NativeKnowledgeProviderOptions,
+): Promise<KnowledgePublicationTransaction | null> =>
+  options.preparePagePublication ? options.preparePagePublication() : null
+
+export const beginPagePublication = async (
+  tx: Prisma.TransactionClient,
+  prepared: KnowledgePublicationTransaction | null,
+): Promise<void> => {
+  await prepared?.begin(tx)
+}
+
+export const announcePagePublished = async (
+  tx: Prisma.TransactionClient,
+  options: NativeKnowledgeProviderOptions,
+  event: KnowledgePagePublishedEvent,
+  prepared: KnowledgePublicationTransaction | null,
+): Promise<void> => {
+  if (prepared) {
+    await prepared.onPagePublished(tx, event)
+  } else if (options.onPagePublished) {
+    await options.onPagePublished(tx, event)
+  }
 }
 
 /** A migration's version is not an edit, whichever writer carried it. */

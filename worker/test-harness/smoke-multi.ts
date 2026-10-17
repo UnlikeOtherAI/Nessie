@@ -76,7 +76,11 @@ const STORAGE_SECRET_ACCESS_KEY =
 process.env.DATABASE_URL = DATABASE_URL
 process.env.NESSIE_DB_URL = DATABASE_URL
 const lifecycle = createMultiInstanceLifecycle({ portBase: PORT_BASE, repoRoot: REPO_ROOT, verbose: VERBOSE })
-const uoaFixture = createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT })
+const uoaFixture = createSmokeUoaFixture({
+  authSecret: AUTH_SECRET,
+  encryptionKeyRing: ENCRYPTION_KEY_RING,
+  repoRoot: REPO_ROOT,
+})
 
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 type Probe = () => Promise<boolean> | boolean

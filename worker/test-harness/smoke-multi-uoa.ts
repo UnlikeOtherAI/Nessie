@@ -23,7 +23,11 @@ type SeededBoundOwner = {
  * A bounded UOA `/org/me` contract fixture for the self-hosted smoke.
  * Its preload validates every product-signed assertion before answering.
  */
-export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: string }) => {
+export const createSmokeUoaFixture = (config: {
+  authSecret: string
+  encryptionKeyRing: string
+  repoRoot: string
+}) => {
   const signingKeyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const privateKeyPem = String(signingKeyPair.privateKey.export({ format: 'pem', type: 'pkcs8' }))
   const identity = {
@@ -125,6 +129,24 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
       userId: user.id,
       userAgent: 'Nessie multi-instance UOA smoke',
     } })
+    const { issueRefreshToken } = await import(pathToFileURL(
+      resolve(config.repoRoot, 'api', 'dist', 'services', 'refresh-token.js'),
+    ).href)
+    await issueRefreshToken(prisma, {
+      encryption: config.encryptionKeyRing,
+      organizationId: organization.id,
+      providerId: 'uoa',
+      providerType: 'uoa',
+      sessionId: session.sessionId,
+      ttlSeconds: 60 * 60,
+      uoaSession: {
+        configUrl: `https://${UOA_DOMAIN}/uoa/config`,
+        identity,
+        refreshToken: `smoke-${randomUUID()}`,
+        refreshTokenExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+      userId: user.id,
+    })
     return {
       organizationId: organization.id,
       projectId: project.id,

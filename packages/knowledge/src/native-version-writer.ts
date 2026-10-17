@@ -8,7 +8,13 @@ import { markdownProjectionForAttachment, indexVersionChunks } from './native-ve
 export { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
-import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
+import {
+  announcePagePublished,
+  announceVersionCreated,
+  beginPagePublication,
+  preparePagePublication,
+  type NativeKnowledgeProviderOptions,
+} from './version-events.js'
 import { fetchPage } from './native-page-read.js'
 export { fetchPage } from './native-page-read.js'
 export { createPage } from './native-page-create.js'
@@ -238,7 +244,12 @@ export const updatePage = async (
   pageId: string,
   input: UpdatePageInput,
 ) =>
-  withVersionNumberRetry(() => prisma.$transaction(async (tx) => {
+  withVersionNumberRetry(async () => {
+  const publication = input.publishOnSave && input.authorType === 'user'
+    ? await preparePagePublication(options)
+    : null
+  return prisma.$transaction(async (tx) => {
+    await beginPagePublication(tx, publication)
     const existing = await getMutablePage(tx, input.organizationId, pageId)
     if (!existing) return null
     if (existing.coreDocumentFor) {
@@ -376,12 +387,13 @@ export const updatePage = async (
     await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId })
     // Announced last, so a watcher reads the page's labels as this save leaves them.
     if (written) await announceVersionCreated(tx, options, existing, written)
-    if (publishes && settledVersionId && options.onPagePublished) {
-      await options.onPagePublished(tx, {
+    if (publishes && settledVersionId) {
+      await announcePagePublished(tx, options, {
         actorUserId: input.authorId, organizationId: input.organizationId,
         pageId, projectId: existing.projectId, spaceId: existing.spaceId,
         versionId: settledVersionId,
-      })
+      }, publication)
     }
     return fetchPage(tx, input.organizationId, pageId)
-  }))
+  })
+  })

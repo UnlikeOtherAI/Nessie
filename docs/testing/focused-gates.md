@@ -299,6 +299,13 @@ Spreadsheet actor-reference/profile projection uses `test:spreadsheet-actor-auth
 
 Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture`/`test:documents-worker-write`/`test:documents-publication-lock` through Turbo; see [Documents recovery delivery](documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](documents-recovery-consumers.md).
 
+Agent creation's two-page publication transaction also verifies that its live
+team audience is prepared after attachment reads, consumed once at transaction
+entry and reused only for both page events in that transaction; this is covered
+by `test:model-discovery` on `@nessie/api` and the `test:documents-recovery`
+agent-core migration cases on `@nessie/knowledge`, through Turbo with an
+exported `DATABASE_URL`.
+
 Knowledge publication races, owner-memory sharing proofs and automatic-email
 prompt admission use `test:source-provenance` through Turbo with an exclusive
 migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).

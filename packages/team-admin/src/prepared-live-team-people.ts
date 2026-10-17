@@ -174,6 +174,7 @@ export const consumePreparedLiveTeamPeople = async (
   prisma: PreparedPeoplePrisma,
   receipt: PreparedLiveTeamPeopleRead,
   input: PreparedLiveTeamPeopleInput,
+  deps: UoaRosterDeps = {},
 ): Promise<LiveTeamPersonWithName[]> => {
   const stableInput = snapshotInput(input)
   const prepared = preparedPeople.get(receipt)
@@ -225,7 +226,9 @@ export const consumePreparedLiveTeamPeople = async (
       throw new PreparedLiveTeamPeopleError('identity_changed')
     }
   } else if (prepared.externalOrgId === null && prepared.externalTeamId === null) {
-    if (isUoaDeploymentConfigured()) throw new PreparedLiveTeamPeopleError('identity_changed')
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new PreparedLiveTeamPeopleError('identity_changed')
+    }
     const activeLocalMembers = await prisma.teamMember.findMany({
       where: { teamId: stableInput.teamId, userId: { in: prepared.people.map(({ userId }) => userId) },
         user: { organizationMembers: { some: {
