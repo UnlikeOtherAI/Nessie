@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { createLocalBrowserMembers } from './local-browser-members.js'
 
 import { listCloudBrowserConnectionMetadata } from '../src/connection-directory.js'
 
@@ -22,10 +23,10 @@ dbTest('the browser account list holds the selected team, never a sibling team',
     await prisma.user.createMany({ data: [ownerId, memberId].map((id) => ({
       id, email: `${id}@example.test`, displayName: 'Directory test',
     })) })
-    await prisma.organizationMember.createMany({ data: [
+    await createLocalBrowserMembers(prisma, [
       { organizationId, userId: ownerId, role: 'owner' as const },
       { organizationId, userId: memberId, role: 'member' as const },
-    ] })
+    ])
     const project = await prisma.project.create({ data: { organizationId, name: 'Directory project' } })
     const teamA = await prisma.team.create({ data: { projectId: project.id, name: 'A' } })
     const teamB = await prisma.team.create({ data: { projectId: project.id, name: 'B' } })

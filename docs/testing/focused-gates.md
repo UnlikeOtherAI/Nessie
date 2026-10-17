@@ -464,6 +464,14 @@ fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
 ## Selected-team admission and recovery
 
+Cloud-browser local PostgreSQL fixtures create stable `OrganizationPrincipal`
+references before their membership and product records. Their shared seed
+rejects bound organizations; it cannot create copied UOA memberships. Run the
+ordinary `@nessie/browser-cloud` test task through Turbo with the retained
+private `DATABASE_URL` and `TURBO_FORCE=true`. `CHROMIUM_PATH` enables the local
+request-fence CDP test. Report optional live Browserbase skips separately from
+database coverage.
+
 The local headless `@nessie/admin test:e2e:task-dialog` journey covers physical
 comment-menu choices, editing, drafts, attachments and navigation on desktop
 and 390px layouts. Its fixture waits for the real session provider to settle
