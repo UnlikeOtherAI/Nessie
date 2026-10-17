@@ -337,6 +337,11 @@ through Turbo with `DATABASE_URL` exported, and the local headless
 
 Spreadsheet actor-reference/profile projection uses `test:spreadsheet-actor-authority` on `@nessie/knowledge` through Turbo. It verifies that persisted human references carry no copied display name and product-owned agent labels remain available.
 
+The API MCP spreadsheet mirror and current-team author projection use
+`test:mcp-spreadsheet-tools` through Turbo with `DATABASE_URL` exported. It
+covers credential scope, write history and version author labels against
+PostgreSQL.
+
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
 
 Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture`/`test:documents-worker-write`/`test:documents-publication-lock` through Turbo; see [Documents recovery delivery](documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](documents-recovery-consumers.md).
