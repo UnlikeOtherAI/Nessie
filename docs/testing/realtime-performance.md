@@ -70,6 +70,34 @@ copied to Minis as well as retained on Maxis. Owning-page headless screenshots,
 the parent's personal flows and serialized production measurements are still open.
 The subsequent real API/runtime checkpoint is recorded below.
 
+### Global-only gap followup
+
+The earlier retained-domain rendered pass sends its gap on the thread stream.
+It does not prove the global user-SSE path. On the integrated `2297e5bb9c`
+source, the global bootstrap invalidates all reads, while the thread bootstrap
+also marks exact message history, root and replies with the existing withheld
+presentation receipt. This is a source-backed question; no global-path leak is
+reported as confirmed before its independent execution.
+
+`admin/test/global-gap-retained-reads-ui.test.tsx` prepares that local rendered
+control. It mounts the actual global gap hook and shared `/api/events/stream`,
+with no thread stream at all. The real message hooks sit in the existing covered
+overlay layer. History, root and reply responses are held when that layer is
+revealed; diagnostics record all three body projections, draft, scroll and
+fixture HTTP attempts before the privacy assertion. A successful history cannot
+release the root/reply receipts; their subsequent 403/404 cannot revive old
+bodies. Independent fresh restricted/empty results release only their own read.
+An active sibling thread, global badge and conservative pull refresh remain
+controls. No new cache, provider, polling cadence or product UI is introduced.
+
+The fixture intercepts HTTP responses around the real hooks and SSE parser.
+Its `returned` receipts mean the controlled fetch returned a Response, not a
+real network completion or SQL measurement. Normal fresh-process local UI
+execution with `^build`, the existing unit/rendered gates, and actual desktop/
+phone headless held/refusal frames remain pending. Production gap behavior is
+unchanged until an actual RED confirms the defect. The required command is the
+root-owned `test:ui:global-gap-performance` gate once registered; UI stays out of CI.
+
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
 mechanism is added. It cancels only a genuinely abandoned query, preserving
