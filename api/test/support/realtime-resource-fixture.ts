@@ -37,9 +37,11 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     }
     try {
       await attempt(() => app.close())
-      if (organizationId) {
-        await attempt(() => prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } }))
-        await attempt(() => prisma.organization.delete({ where: { id: organizationId } }))
+      const ownedOrganizationId = organizationId
+      if (ownedOrganizationId) {
+        await attempt(() => prisma.project.updateMany({ where: { organizationId: ownedOrganizationId },
+          data: { teamId: null } }))
+        await attempt(() => prisma.organization.delete({ where: { id: ownedOrganizationId } }))
       }
       await attempt(() => prisma.user.deleteMany({ where: { id: { in: users } } }))
     } finally {
