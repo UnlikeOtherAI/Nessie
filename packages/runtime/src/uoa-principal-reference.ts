@@ -9,7 +9,9 @@ export const ensureUoaPrincipalReference = async (
 ): Promise<{ id: string; uoaSub: string | null }> => {
   if (!subject || subject !== subject.trim()) throw new Error('UOA_SUBJECT_REQUIRED')
   return prisma.user.upsert({
-    where: { uoaSub: subject }, update: {},
+    // A nonempty same-key update lets Prisma use PostgreSQL ON CONFLICT.
+    // An empty update becomes read-then-create and races concurrent references.
+    where: { uoaSub: subject }, update: { uoaSub: subject },
     create: { uoaSub: subject, email: null, displayName: null },
     select: { id: true, uoaSub: true },
   })

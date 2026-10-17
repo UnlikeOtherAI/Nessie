@@ -293,3 +293,9 @@ proof and revocation before writes, alongside grant-ledger retries. The worker's
 same gate covers stable-author health alerts and pacing. The API gate also
 covers live hierarchy, reference-only materialization, exact host disclosure,
 refresh lineage and preserved product grants. All require exported `DATABASE_URL`.
+
+The runtime enterprise gate also covers app-owned human admission, absolute
+freshness deadlines, custody checks on cached uses, opaque under-lock receipt
+scope/instance/expiry checks, and real PostgreSQL revocation during transaction
+consumption. Its principal race test concurrently materializes twelve identical
+stable subjects without duplicate references or copied profile fields.

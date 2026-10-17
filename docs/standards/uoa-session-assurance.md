@@ -93,3 +93,28 @@ The legacy display-directory and remaining product-reader migration is still in
 progress. Its callers must bind their per-app resolver while moving to the live
 identity boundary; server assurance readiness must remain disabled until the full
 consumer inventory and focused flows pass.
+
+## Human work admission
+
+`createUoaHumanAdmission` is owned by each app or worker instance. Its callable
+boundary receives exact local organization, selected team and user IDs plus the
+original captured `UoaSessionIdentity`. It verifies stable `User.uoaSub` and
+organization/team bindings and checks local encrypted custody on every use.
+A bounded decision map retains only live role/team decisions and their absolute
+upstream deadline, capped at sixty seconds from the start of the authoritative
+read. A hop never slides that deadline forward. Expired decisions require a new
+UOA assurance and membership read; outages never reuse a prior allow.
+
+`prepare(scope)` returns the decision and an opaque receipt for allowed work.
+`consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable
+references, local custody and the original deadline. Unknown, serialized,
+cross-instance, mismatched or expired receipts return `expired`, so a caller
+prepares again outside its locks. Allowed decisions include live organization
+role, team IDs and team roles. Receipts are process-local and never queued;
+queued work carries only the original stable identity and custody identifier.
+
+The entitlement reader no longer reconstructs authority from the current
+`ProductAccountLink`. A later login, profile update or team switch cannot lend
+its identity or epoch to old work. Transitional stored-identity option callers
+fail closed for a UOA organization until they carry explicit original proof.
+Their option and call sites must be removed before readiness is enabled.
