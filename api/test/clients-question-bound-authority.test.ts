@@ -158,10 +158,14 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
       await release
     }, { timeout: 10_000 })
     let sharing: Promise<{ statusCode: number }> | undefined
+    let earlyResponse: { statusCode: number; body: string } | undefined
     let blocked = false
     try {
       await acquired
-      sharing = f.share(cardId)
+      sharing = f.share(cardId).then(response => {
+        earlyResponse = response
+        return response
+      })
       for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
         const rows = await f.prisma.$queryRaw<{ waiting: boolean }[]>`
           SELECT EXISTS (
@@ -172,7 +176,8 @@ databaseTest('bound customer answer consumes UOA receipts before waiting on the 
         blocked = rows[0]?.waiting === true
         if (!blocked) await new Promise(resolve => setTimeout(resolve, 25))
       }
-      assert.equal(blocked, true, 'the request reached the held endpoint lock')
+      assert.equal(blocked, true,
+        `the request reached the held endpoint lock (early response: ${earlyResponse?.statusCode ?? 'pending'} ${earlyResponse?.body ?? ''})`)
       await new Promise(resolve => setTimeout(resolve, 1_250))
     } finally {
       releaseLock()
