@@ -1,4 +1,5 @@
 import { agentRealtimeScopes } from '@nessie/db'
+import type { KnowledgeProvider } from '@nessie/knowledge'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
 import { parseAgentId } from '@nessie/schemas'
@@ -25,8 +26,22 @@ import type { RouteDeps } from './types.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import type { createKnowledgeAccess } from './knowledge-base-access.js'
 
+export type AgentConfigurationRouteDeps = Pick<RouteDeps,
+  | 'config'
+  | 'fileService'
+  | 'isAgentAccessibleToActor'
+  | 'ledgerIdentity'
+  | 'prisma'
+  | 'requireActorContext'
+  | 'subscriptionSecrets'
+> & { realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'> }
+
+type AgentConfigurationKnowledgeAccess = Pick<ReturnType<typeof createKnowledgeAccess>, 'buildViewer'> & {
+  provider: KnowledgeProvider
+}
+
 export const registerAgentConfigurationRoutes = (
-  app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  app: FastifyInstance, deps: AgentConfigurationRouteDeps, coreKnowledge: AgentConfigurationKnowledgeAccess,
   ownerRosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, realtimeHub, requireActorContext, isAgentAccessibleToActor } = deps

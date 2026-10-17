@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { loadConfig } from '@nessie/config'
+import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
-import type { FileService } from '@nessie/runtime'
+import { createFileService, getStorage } from '@nessie/runtime'
 import { registerAgentConfigurationRoutes } from '../src/routes/agent-configuration-routes.js'
-import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
-import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -91,19 +93,26 @@ dbTest('PUT agent owner uses the actor live identity and exact-team roster at th
     tenant: { organizationId, teamId, projectId },
     actionContext: { requestId: randomUUID(), uoaIdentity: identity },
   }
-  const fileService = {
-    openStream: async () => null,
-  } as Pick<FileService, 'openStream'>
+  const config = loadConfig()
   const routeDeps = {
     prisma,
-    config: { model: {} },
-    fileService,
-    sharedModelClient: null,
-    knowledgeProvider: undefined,
+    config,
+    fileService: createFileService({
+      maxUploadBytes: config.storage.maxUploadBytes,
+      prisma,
+      storage: getStorage({ localPath: config.storage.localPath ?? join(tmpdir(), `owner-route-${suffix}`),
+        provider: 'filesystem' }),
+    }),
+    ledgerIdentity: null,
     realtimeHub: { publishWs: async () => undefined },
     requireActorContext: () => actorContext,
     isAgentAccessibleToActor: async () => true,
-  } as unknown as RouteDeps
+    subscriptionSecrets: null,
+  } satisfies Parameters<typeof registerAgentConfigurationRoutes>[1]
+  const coreKnowledge = {
+    buildViewer: async () => { throw new Error('knowledge viewer is not expected for owner updates') },
+    provider: createNativeKnowledgeProvider(prisma),
+  } satisfies Parameters<typeof registerAgentConfigurationRoutes>[2]
 
   try {
     await prisma.organization.create({ data: { id: organizationId, name: null, externalOrgId } })
@@ -140,7 +149,7 @@ dbTest('PUT agent owner uses the actor live identity and exact-team roster at th
       visibility: 'team',
     } })
 
-    registerAgentConfigurationRoutes(app, routeDeps, createKnowledgeAccess(routeDeps), rosterDeps)
+    registerAgentConfigurationRoutes(app, routeDeps, coreKnowledge, rosterDeps)
 
     const response = await app.inject({
       method: 'PUT',

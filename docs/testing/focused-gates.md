@@ -414,6 +414,7 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
   pending acceptance are recorded in [descriptor delivery](connector-descriptor-delivery.md).
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
+- Agent owner create and transfer routes use `test:agent-owner-authority` through Turbo on API with `DATABASE_URL` exported. The populated bound route proof covers actor/target separation, current exact-team profile hydration, refusal for an off-roster owner, UOA outage handling, and the absence of local profile or membership copies.
 
 - Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
 
