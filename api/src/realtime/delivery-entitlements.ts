@@ -2,7 +2,7 @@ import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { isSelectedTeam } from '@nessie/db'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type DocumentDeliveryIdentity = {
@@ -128,10 +128,11 @@ const canAccessLocalTeam = async (prisma: PrismaClient, input: {
  */
 export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
+  deps: ResolveLiveEntitlementsDeps = {},
 ): RealtimeDeliveryEntitlements => ({
   canAccessDocumentOrganization: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
-    const live = await resolveLiveEntitlements(prisma, input)
+    const live = await resolveLiveEntitlements(prisma, input, deps)
     return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
   },
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
@@ -159,7 +160,7 @@ export const createRealtimeDeliveryEntitlements = (
       // A human stream retains the identity proved at admission. A durable
       // subject link cannot manufacture that missing request/session proof.
       ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-    })
+    }, deps)
     if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
     if (live.kind !== 'local') return false
     return canAccessLocalTeam(prisma, input)

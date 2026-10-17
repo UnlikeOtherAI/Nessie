@@ -12,7 +12,7 @@ import { formatUserSseEvent } from '../src/realtime/notification-delivery.js'
 
 const { values } = parseArgs({ options: {
   evidence: { type: 'string' }, samples: { type: 'string', default: '30' },
-  rows: { type: 'string', default: '20000' },
+  rows: { type: 'string', default: '20000' }, mode: { type: 'string', default: 'paired' },
 } })
 assert.ok(values.evidence && isAbsolute(values.evidence), 'Use an absolute durable evidence directory')
 const directory = resolve(values.evidence)
@@ -20,9 +20,12 @@ assert.ok(!directory.replaceAll('\\', '/').includes('/.worktrees/'))
 assert.ok(process.env.DATABASE_URL, 'Privately export the dedicated PERF-07 database')
 const database = new URL(process.env.DATABASE_URL)
 assert.equal(database.pathname.slice(1), 'nessie_interface_perf_20261016_07')
-const samples = Number(values.samples)
+assert.ok(values.mode === 'paired' || values.mode === 'structural')
+const paired = values.mode === 'paired'
+const samples = paired ? Number(values.samples) : 1
+const warmups = paired ? 5 : 0
 const rows = Number(values.rows)
-assert.ok(Number.isInteger(samples) && samples >= 30)
+assert.ok(!paired || Number.isInteger(samples) && samples >= 30)
 assert.ok(Number.isInteger(rows) && rows >= 20_000 && rows <= 200_000)
 await mkdir(directory, { recursive: true })
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 3 })
@@ -84,7 +87,8 @@ const seed = async (mode: 'first' | 'secondary' | 'small-target'): Promise<Fixtu
         ELSE jsonb_build_array(jsonb_build_object('kind', 'channel', 'channelId', $3::text),
           jsonb_build_object('kind', 'channel', 'channelId', $2::text)) END), now()
     FROM generate_series(1, $6::integer) n
-    RETURNING id::text, channel_id, delivery_routing`, [organizationId, target, ambient, step, mode !== 'secondary', size])
+    RETURNING id::text, channel_id, delivery_routing`,
+  [organizationId, target, ambient, step, mode !== 'secondary', size])
   const records = result.rows.map((row) => ({ id: BigInt(row.id), first: row.channel_id === target,
     original: row.delivery_routing.scopes.some((scope) => scope.channelId === target) }))
   // Oracle uses the actually inserted original facts, not the candidate WHERE.
@@ -92,7 +96,8 @@ const seed = async (mode: 'first' | 'secondary' | 'small-target'): Promise<Fixtu
   records.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
   return { input: { organizationId, userId, channelIds: [target], afterEventId: 0n }, records,
     dimensions: { mode, organizationRows: size, matchingFirst: records.filter((row) => row.first).length,
-      matchingOriginal: records.filter((row) => row.original).length, scopeWidth: mode === 'secondary' ? [1, 2] : [1] } }
+      matchingOriginal: records.filter((row) => row.original).length,
+      scopeWidth: mode === 'secondary' ? [1, 2] : [1] } }
 }
 
 const seedUnrelated = async () => {
@@ -125,15 +130,21 @@ const report = {
   revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', windowsHide: true }).trim(),
   tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8', windowsHide: true }).trim(),
   referenceRevision: '95fa0a3860ed4042a13acb3bb8db8541eb920fee',
-  method: 'Actual PostgreSQL replay selection, exact frozen selector vs current single-MVCC reader; no HTTP/delivery authority',
+  method: 'Actual PostgreSQL replay selection, exact frozen selector vs current single-MVCC reader; '
+    + 'no HTTP/delivery authority',
+  mode: values.mode, timingAccepted: false,
+  timingBoundary: paired ? 'Attach a separate qualified quiet-window admission before accepting latency.'
+    : 'One read per variant plus actual plans under recorded load; elapsed values are descriptive only.',
   host: { hostname: hostname(), platform: platform(), freeMemory: freemem(), totalMemory: totalmem(),
     load: 'Attach the reserved-window host/Fedora CPU/process probe separately.' },
   databaseTransport: database.port === '52294' ? 'Scoped reverse forward to existing PostgreSQL' : 'Direct',
-  warmups: 5, samplesPerVariant: samples, rowsPerLargeFixture: rows,
+  warmups, samplesPerVariant: samples, rowsPerLargeFixture: rows,
+  preexistingRows: 0,
   fixturePopulation: null as unknown,
   cells: [] as unknown[], plans: [] as unknown[],
 }
 try {
+  report.preexistingRows = Number((await pool.query('SELECT count(*) AS rows FROM realtime_events')).rows[0].rows)
   const fixtures = [await seed('first'), await seed('secondary')]
   await seedUnrelated()
   fixtures.push(await seed('small-target'))
@@ -141,7 +152,8 @@ try {
     channelIds: [randomUUID()], afterEventId: 0n }, records: [], dimensions: { mode: 'empty-log', organizationRows: 0,
     matchingFirst: 0, matchingOriginal: 0, scopeWidth: [] } })
   report.fixturePopulation = { organizations: organizations.length,
-    ...(await pool.query('SELECT count(*)::integer AS rows FROM realtime_events WHERE organization_id = ANY($1::uuid[])',
+    ...(await pool.query(
+      'SELECT count(*)::integer AS rows FROM realtime_events WHERE organization_id = ANY($1::uuid[])',
       [organizations])).rows[0] }
   await pool.query('ANALYZE realtime_events')
   for (const fixture of fixtures) {
@@ -152,7 +164,7 @@ try {
     for (const [position, afterEventId] of Object.entries(positions)) {
       const input = { ...fixture.input, afterEventId }
       const variants = { frozen: () => frozenRead(input), candidate: () => listRealtimeEventsAfterCursor(pool, input) }
-      for (let index = 0; index < 5; index += 1) for (const read of Object.values(variants)) await read()
+      for (let index = 0; index < warmups; index += 1) for (const read of Object.values(variants)) await read()
       const runs: { variant: string; sample: number; elapsedMs: number; queries: number;
         materializedRows: number; payloadBytes: number; candidateSseBytesBeforeAuthority: number }[] = []
       for (let sample = 0; sample < samples; sample += 1) {
@@ -163,6 +175,12 @@ try {
           const elapsedMs = performance.now() - started
           assert.deepEqual(result.events.map((event) => event.id), oracle(fixture, variant, input))
           assert.equal(result.truncated, false, 'these sparse cells are below the cap')
+          if (variant === 'candidate') {
+            const valid = input.afterEventId === 0n || fixture.records.some((row) => row.id === input.afterEventId
+              && row.original)
+            assert.equal('cursorReset' in result ? result.cursorReset : undefined,
+              valid ? undefined : 'replay_cursor_unavailable')
+          }
           const calls = query.mock.calls
           assert.equal(calls.length, 1, 'one actual SQL statement, including candidate cursor validation')
           const text: unknown = calls[0]!.arguments[0]
@@ -171,7 +189,8 @@ try {
           assert.ok(Array.isArray(params))
           plans.set(`${String(fixture.dimensions.mode)}/${position}/${variant}`, { text: text as string, params })
           runs.push({ variant, sample, elapsedMs, queries: calls.length, materializedRows: result.events.length,
-            payloadBytes: result.events.reduce((sum, event) => sum + Buffer.byteLength(JSON.stringify(event.payload)), 0),
+            payloadBytes: result.events.reduce((sum, event) =>
+              sum + Buffer.byteLength(JSON.stringify(event.payload)), 0),
             candidateSseBytesBeforeAuthority: result.events.reduce((sum, event) =>
               sum + Buffer.byteLength(formatUserSseEvent(event)), 0) })
         }
