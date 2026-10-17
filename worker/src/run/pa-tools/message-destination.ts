@@ -3,13 +3,15 @@ import {
   parseChannelId,
   parseOrganizationId,
   personDmKey,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames, type UoaRosterDeps } from '@nessie/team-admin'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
   resolveRunTeamId,
-  requireActingUserId,
+  resolveLiveActingMember,
   type ChannelAgent,
 } from './access.js'
 import { formatChannelScope } from './tool-output.js'
@@ -17,11 +19,8 @@ import { channelReferenceProjectSelect } from '../channel-reference.js'
 
 type MessageDestinationContext = Pick<
   BuiltinToolRuntimeContext,
-  'actorContext' | 'prisma'
-> & {
-  channel: { organizationId: string; owningTeamId?: string | null }
-  run: { threadId: string }
-}
+  'actorContext' | 'channel' | 'prisma' | 'run'
+>
 
 /**
  * The destination channel's General thread — `agentId: null`, the same pin the
@@ -110,26 +109,24 @@ const resolveDmChannel = async (
     organizationId: string
     teamId: string
     targetUserId: string
+    uoaIdentity?: UoaSessionIdentity
   },
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<{ channelId: string; channelLabel: string; channelScope: string }> => {
   if (input.currentUserId === input.targetUserId) {
     throw new Error('targetUserId must refer to another user.')
   }
 
-  const memberCount = await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: { in: [input.currentUserId, input.targetUserId] },
-    },
-  })
-  if (memberCount < 2) {
-    throw new Error('Both users must belong to the organization.')
+  const people = await listLiveTeamPeopleWithNames(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.currentUserId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  }, rosterDeps)
+  const liveUserIds = new Set(people.map(({ userId }) => userId))
+  if (!liveUserIds.has(input.currentUserId) || !liveUserIds.has(input.targetUserId)) {
+    throw new Error('Both people must currently belong to this team.')
   }
-
-  const targetUser = await prisma.user.findUnique({
-    where: { id: input.targetUserId },
-    select: { displayName: true },
-  })
   const team = await prisma.team.findUnique({
     where: { id: input.teamId },
     select: {
@@ -151,7 +148,8 @@ const resolveDmChannel = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
-        label: targetUser?.displayName ?? 'Direct Message',
+        defaultTitleKind: 'direct_message',
+        label: 'Direct Message',
         type: 'dm',
         organizationId: input.organizationId,
         projectId: team.projectId,
@@ -223,7 +221,8 @@ export const resolveMessageDestination = async (
   threadId: string
   threadLabel: string | null
 }> => {
-  const userId = requireActingUserId(context)
+  const member = await resolveLiveActingMember(context)
+  const { userId, teamId } = member
   const organizationId = context.channel.organizationId
   const explicitDestinationCount = [
     input.threadId ? 1 : 0,
@@ -236,7 +235,6 @@ export const resolveMessageDestination = async (
   }
 
   if (input.targetUserId) {
-    const teamId = context.actorContext.tenant.teamId
     if (!teamId) {
       throw new Error('Unable to resolve a team context for DM creation.')
     }
@@ -246,6 +244,8 @@ export const resolveMessageDestination = async (
       organizationId,
       targetUserId: input.targetUserId,
       teamId,
+      ...(context.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
     })
     const threadId = await ensureThreadForChannel(context.prisma, dm.channelId)
     const thread = await context.prisma.thread.findUnique({
@@ -273,7 +273,7 @@ export const resolveMessageDestination = async (
     const channel = await context.prisma.channel.findFirst({
       where: {
         id: input.channelId,
-        ...buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
+        ...buildVisibleChannelWhere(organizationId, userId, teamId),
       },
       select: {
         id: true,

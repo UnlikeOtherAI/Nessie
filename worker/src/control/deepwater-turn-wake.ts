@@ -8,7 +8,7 @@ import {
 import type { DeepWaterAnnouncements } from './deepwater-announce.js'
 import { turnKickoff, wakeCapNotice, wakeUnreachableNotice } from './deepwater-copy.js'
 import { deepWaterTopicPreview, postDeepWaterNotice } from './deepwater-messages.js'
-import { wakeDeepWaterAgent } from './deepwater-wake.js'
+import { wakeDeepWaterAgent, type DeepWaterWakeAuthorization } from './deepwater-wake.js'
 
 /**
  * A settled planner turn an agent is waiting on wakes that agent, once
@@ -21,6 +21,7 @@ export const handleDeepWaterTurnWake = async (
   tx: Prisma.TransactionClient,
   announce: DeepWaterAnnouncements,
   run: DeepWaterBriefRun,
+  authorization: DeepWaterWakeAuthorization,
 ): Promise<void> => {
   const claimed = await claimDeepWaterTurnWake(tx, { organizationId: run.organizationId, runId: run.id })
   if (!claimed) return
@@ -37,7 +38,7 @@ export const handleDeepWaterTurnWake = async (
     kind: 'turn',
     turnId: decision.turn.id,
     content: turnKickoff({ topic, researchId: claimed.run.externalRunId, turn: decision.turn }),
-  })
+  }, authorization)
   if (wake.kind === 'claimed' || wake.kind === 'pended') {
     await recordDeepWaterAgentWake(tx, { organizationId: run.organizationId, runId: run.id })
     return

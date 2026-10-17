@@ -9,6 +9,9 @@ import test from 'node:test'
 
 import { verifyBaselineDeployPreflightRefusals } from './uoa-deploy-preflight-migration-assertions.js'
 import { verifyHierarchyAndProjectionCutover } from './uoa-hierarchy-and-projection-migration-assertions.js'
+import {
+  insertLegacyBoundSystemHome,
+} from './uoa-system-team-migration-assertions.js'
 
 import pg from 'pg'
 
@@ -22,8 +25,6 @@ const anchorPreflightSql = anchorMigrationSql.match(/DO \$\$[\s\S]*?END \$\$;/)?
 assert.ok(anchorPreflightSql, 'the anchor migration has a preflight assertion block')
 const foreignKeyMigrationSql = readFileSync(
   join(prismaDir, 'migrations', '20261016110000_organization_principal_product_foreign_keys', 'migration.sql'), 'utf8')
-const hierarchyMigrationSql = readFileSync(
-  join(prismaDir, 'migrations', '20261016120000_remove_uoa_hierarchy_name_copies', 'migration.sql'), 'utf8')
 const projectionPreflightSql = readFileSync(
   resolve(import.meta.dirname, '../scripts/uoa-membership-projection-preflight.sql'), 'utf8')
 const deployPreflightSql = readFileSync(
@@ -46,12 +47,6 @@ const migrationUrl = (schema: string): string => {
 const migrateDeploy = (schemaPath: string, schema: string) => spawnSync(
   process.execPath,
   [prismaCli, 'migrate', 'deploy', '--schema', schemaPath],
-  { env: { ...process.env, DATABASE_URL: migrationUrl(schema) }, encoding: 'utf8' },
-)
-
-const migrateResolveRolledBack = (schemaPath: string, schema: string, migration: string) => spawnSync(
-  process.execPath,
-  [prismaCli, 'migrate', 'resolve', '--rolled-back', migration, '--schema', schemaPath],
   { env: { ...process.env, DATABASE_URL: migrationUrl(schema) }, encoding: 'utf8' },
 )
 
@@ -87,13 +82,6 @@ const assertPristineMigrationDatabase = async (): Promise<void> => {
   } finally {
     await client.end()
   }
-}
-
-const connectSchema = async (schema: string): Promise<pg.Client> => {
-  const client = new pg.Client({ connectionString: DATABASE_URL })
-  await client.connect()
-  await client.query(`SET search_path TO "${schema}"`)
-  return client
 }
 
 const insertOrgAndUser = async (
@@ -150,6 +138,10 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     subject: null,
     suffix: `local-${suffix}`,
   })
+  const systemHome = await insertLegacyBoundSystemHome(successClient, {
+    organizationId: bound.organizationId,
+    suffix,
+  })
   await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,
@@ -157,7 +149,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   const legacyProfileBeforePreflight = await successClient.query(
     'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])
   assert.deepEqual((await successClient.query(deployPreflightQuery)).rows, [],
-    'copied profile fields on a valid bound member pass; later migrations clear them deterministically')
+    'copied profiles and structurally valid system homes pass the baseline preflight')
   assert.deepEqual(
     (await successClient.query(
       'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])).rows,
@@ -310,10 +302,10 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     successClient,
     successSchema,
     suffix,
+    systemHome,
     bound,
     local,
     settingOwnerId,
-    settingOwnerSubject,
     agentId,
     settingId,
     anchorIds,

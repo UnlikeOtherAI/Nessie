@@ -195,6 +195,7 @@ export const buildEmailSendApprovalHook = (
       // owner role when the agent is unowned or its steward is deactivated.
       requiredApproverUserId: await liveApproverOrNull(prisma, {
         organizationId: context.channel.organizationId,
+        teamId: context.channel.owningTeamId ?? context.channel.teamId,
         userId: context.run.principalUserId ?? context.agent.ownerUserId,
       }),
     }

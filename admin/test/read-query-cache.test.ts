@@ -381,15 +381,20 @@ test('authority changes immediately purge every prior scoped v1/v2 read snapshot
     ['nessie.content.v1:older-team:nessie.read-cache.v2', 'malformed'],
     ['nessie.content.v1:old-team:nessie.draft.v1', 'person-authored draft'],
   ])
-  const storage = { get length() { return values.size }, key: (index: number) => [...values.keys()][index] ?? null,
-    getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value) },
+  const storage = {
+    get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
     removeItem: (key: string) => { values.delete(key) } }
   const queryClient = client()
   const cache = createReadQueryCache({ queryClient, storage: () => storage,
     project: projectCachedRead, purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
   cache.activate('prior-local-scope')
   cache.activate('')
-  assert.deepEqual([...values.keys()], ['nessie.content.v1:old-team:nessie.draft.v1'])
+  assert.deepEqual(
+    [...values.keys()], ['nessie.content.v1:old-team:nessie.draft.v1'],
+  )
   cache.stop()
   queryClient.clear()
 })

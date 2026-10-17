@@ -14,22 +14,25 @@ const readCacheKey = (page, userId = ids.user) => page.evaluate(({ userId, orgId
     if (!key.startsWith(prefix) || !key.endsWith(suffix)) return false
     try {
       const scope = JSON.parse(decodeURIComponent(key.slice(prefix.length, -suffix.length)))
-      return Array.isArray(scope) && scope[1] === userId && scope[2] === orgId && scope[3] === teamId
+      return Array.isArray(scope) && scope[1] === userId
+        && scope[2] === orgId && scope[3] === teamId
     } catch { return false }
   }) ?? null
 }, { userId, orgId: ids.org, teamId: ids.team })
-const waitForSnapshot = (page, expected, userId = ids.user) => page.waitForFunction(({ userId, orgId, teamId, expected }) => {
+const waitForSnapshot = (page, expected, userId = ids.user) =>
+  page.waitForFunction(({ userId, orgId, teamId, expected }) => {
   const prefix = 'nessie.content.v1:'
   const suffix = ':nessie.read-cache.v2'
   const key = Object.keys(localStorage).find((candidate) => {
     if (!candidate.startsWith(prefix) || !candidate.endsWith(suffix)) return false
     try {
       const scope = JSON.parse(decodeURIComponent(candidate.slice(prefix.length, -suffix.length)))
-      return Array.isArray(scope) && scope[1] === userId && scope[2] === orgId && scope[3] === teamId
+      return Array.isArray(scope) && scope[1] === userId
+        && scope[2] === orgId && scope[3] === teamId
     } catch { return false }
   })
   return Boolean(key && localStorage.getItem(key)?.includes(expected))
-}, { userId, orgId: ids.org, teamId: ids.team, expected })
+  }, { userId, orgId: ids.org, teamId: ids.team, expected })
 const snapshotText = async (page, userId = ids.user) =>
   page.evaluate((key) => localStorage.getItem(key) ?? '', await readCacheKey(page, userId))
 const savedKeys = async (page) => page.evaluate((key) => {

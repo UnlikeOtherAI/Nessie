@@ -10,7 +10,12 @@ type MemberPage = { items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCur
 export type DomainBackendTeamPeoplePrisma = Pick<PrismaClient,
   'organization' | 'organizationPrincipal' | 'team' | 'teamMember'>
 
-export type DomainBackendTeamPerson = { userId: string; email: string | null }
+export type DomainBackendTeamPerson = {
+  userId: string
+  email: string | null
+  orgRole: string | null
+  teamRole: string | null
+}
 
 export type DomainBackendTeamPeopleDeps = UoaRosterDeps & {
   /** Test seam; production reads the canonical paginated UOA team roster. */
@@ -47,9 +52,14 @@ export const listDomainBackendTeamPeople = async (
     const members = await prisma.teamMember.findMany({
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
-      } } }, select: { userId: true, user: { select: { email: true } } },
+      } } }, select: { role: true, userId: true, user: { select: { email: true,
+        organizationMembers: { where: { organizationId: input.organizationId, deactivatedAt: null },
+          take: 1, select: { role: true } },
+      } } },
     })
-    return members.map(({ userId, user }) => ({ userId, email: user.email }))
+    return members.map(({ role, userId, user }) => ({
+      userId, email: user.email, orgRole: user.organizationMembers[0]?.role ?? null, teamRole: role,
+    }))
   }
   if (team.externalOrgId !== organization.externalOrgId || !team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has an incomplete or mismatched UOA binding.')
@@ -78,7 +88,8 @@ export const listDomainBackendTeamPeople = async (
     ? [[principal.uoaSub, principal.userId] as const] : []))
   return [...new Map(activePeople.flatMap((person) => {
     const userId = userBySubject.get(person.uoaSub)
-    return userId ? [[userId, { userId, email: person.email ?? null }] as const] : []
+    return userId ? [[userId, {
+      userId, email: person.email ?? null, orgRole: person.orgRole ?? null, teamRole: person.teamRole ?? null,
+    }] as const] : []
   })).values()]
 }
-

@@ -9,7 +9,9 @@ const preflight = readFileSync(resolve(
   import.meta.dirname,
   '../scripts/uoa-membership-deploy-preflight.sql',
 ), 'utf8')
-const issueQuery = preflight.match(/WITH issues AS \([\s\S]*?\nSELECT issue, detail FROM issues ORDER BY issue, detail::text;/)?.[0]
+const issueQuery = preflight.match(
+  /WITH issues AS \([\s\S]*?\nSELECT issue, detail FROM issues ORDER BY issue, detail::text;/,
+)?.[0]
 assert.ok(issueQuery, 'the pre-deploy preflight has an issue-reporting query')
 assert.doesNotMatch(preflight, /organization_principals/,
   'the pre-deploy query works before the attribution migration creates its anchor table')

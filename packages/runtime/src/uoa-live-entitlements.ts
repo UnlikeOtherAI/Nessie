@@ -263,7 +263,7 @@ const resolveLiveEntitlementsInternal = async (
       ? JSON.stringify(await prisma.productAccountLink.findUnique({ where: {
       organizationId_userId_productSlug: { organizationId: input.organizationId,
         userId: input.userId, productSlug: NESSIE_PRODUCT_SLUG },
-    }, select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true } })) : ''
+    }, select: { status: true, uoaSub: true, uoaTokenVersion: true } })) : ''
     const prepared = deps.preparedUoaRead ? preparedReads.get(deps.preparedUoaRead) : undefined
     if (('preparedUoaRead' in deps) && (!prepared
       || prepared.organizationId !== input.organizationId || prepared.userId !== input.userId

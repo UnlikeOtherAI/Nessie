@@ -25,13 +25,14 @@ import {
 } from '@nessie/team-admin'
 import { registerCallRoutes } from '../src/routes/calls.js'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
-import { createWsNotificationDelivery, type UserSseConnection } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
+import type { UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { createChannelViewerAccess } from '../src/services/channel-viewer-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-runDatabaseTest('bound call reads hydrate exact-team UOA names while durable events keep only the stable reference', async (t) => {
+runDatabaseTest('bound call reads hydrate exact-team UOA names while durable events keep only the stable reference', async () => {
   const prisma = new PrismaClient()
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const realtime = new PgRealtimeTransport(pool, process.env.DATABASE_URL as string)

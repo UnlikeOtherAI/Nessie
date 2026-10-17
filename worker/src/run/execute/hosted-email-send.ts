@@ -95,6 +95,7 @@ export const prepareHostedEmailApproval = async (prisma: PrismaClient, context: 
   hostedEmailSend: HostedEmailSendCapability | undefined) => {
   const emailApprover = hostedEmailSend ? await liveApproverOrNull(prisma, {
     organizationId: context.channel.organizationId,
+    teamId: context.channel.owningTeamId ?? context.channel.teamId,
     userId: context.run.principalUserId ?? context.agent.ownerUserId,
   }) : null
   const emailPrepared = hostedEmailSend && !hostedEmailSend.approval

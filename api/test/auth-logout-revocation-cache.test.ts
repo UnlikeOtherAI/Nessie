@@ -8,7 +8,7 @@ import Fastify from 'fastify'
 import type { RealtimeNotificationPayload } from '@nessie/runtime'
 
 import { issueSessionToken } from '../src/auth/session.js'
-import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
 import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
 import { createAuthSessionRevocationChecker } from '../src/services/auth-session-registry.js'
 
