@@ -21,7 +21,8 @@ const eligibleAgentWhere = (organizationId: string, teamId: string, userId: stri
 
 const teamHasEmailSender = async (deps: RouteDeps, organizationId: string, teamId: string): Promise<boolean> =>
   Boolean(await deps.prisma.mailboxConnection.findFirst({
-    where: { organizationId, teamId, status: 'active' }, select: { id: true },
+    where: { organizationId, teamId, status: 'active', credential: { isNot: null } },
+    select: { id: true },
   }))
 
 /** A member changes only their own alerts in the selected Clients team. */
