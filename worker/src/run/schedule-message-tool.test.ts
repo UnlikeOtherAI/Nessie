@@ -3,6 +3,9 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, computeInitialScheduleRunAt } from '@nessie/runtime'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
+import { clientsReplyRunHolds, websiteChatRunHolds } from './execute/clients-reply-setup.js'
+import { ticketWorkToolRefusal } from './execute/ticket-work-setup.js'
+import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
 import { authorizeToolCall, resolveAgentTools } from './tool-policy.js'
 
 test('exact messages are saved without creating a visible message or a run', async () => {
@@ -55,4 +58,15 @@ test('every agent holds scheduling despite a disabled registry or ordinary per-a
       }
     }
   }
+})
+
+
+test('untrusted customer runs and person-less runs cannot arm saved messages', async () => {
+  assert.equal(clientsReplyRunHolds('schedule_message'), false)
+  assert.equal(websiteChatRunHolds('schedule_message'), false)
+  assert.ok(ticketWorkToolRefusal('schedule_message', { actionContext: { purpose: TICKET_WORK_PURPOSE } }))
+  const context = makeContext(makeFakePrisma())
+  context.actorContext.actor = { ...context.actorContext.actor, actorType: 'agent' }
+  await assert.rejects(runScheduleMessageTool(context, { content: 'spam',
+    schedule: { kind: 'interval', every_minutes: 1 } }), /trusted human authorizer/)
 })

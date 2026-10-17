@@ -1,5 +1,5 @@
 import { CHAT_MESSAGE_MAX_CHARS, redactDetectedSecrets } from '@nessie/schemas'
-import { runScheduleTaskTool } from './schedule-tools.js'
+import { resolveEffectiveUserId, runScheduleTaskTool } from './schedule-tools.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 /** Exact delivery uses the same owner, destination and leased scheduler as scheduled work. */
@@ -7,6 +7,7 @@ export const runScheduleMessageTool = async (
   context: BuiltinToolRuntimeContext,
   input: { content?: unknown; schedule?: unknown; target?: unknown; name?: unknown },
 ): Promise<ToolExecutionResult> => {
+  if (!resolveEffectiveUserId(context)) throw new Error('A saved message requires a trusted human authorizer.')
   if (typeof input.content !== 'string' || !input.content.trim()) throw new Error('content is required.')
   const content = redactDetectedSecrets(input.content)
   if (content.length > CHAT_MESSAGE_MAX_CHARS) throw new Error(`Message exceeds ${CHAT_MESSAGE_MAX_CHARS} characters.`)
@@ -24,7 +25,9 @@ export const runScheduleMessageTool = async (
     && (typeof schedule['at'] !== 'string' || !/(Z|[+-]\d{2}:\d{2})$/i.test(schedule['at']))) {
     throw new Error('schedule.at must include its UTC offset or Z; resolve the recipient local time first.')
   }
-  return runScheduleTaskTool(context, {
+  const result = await runScheduleTaskTool(context, {
     instructions: content, schedule: input.schedule, target: input.target, name: input.name,
   }, { content })
+  return { ...result, outputPreview: result.outputPreview
+    + (content !== input.content ? '\nDetected secrets were redacted in the saved message.' : '') }
 }

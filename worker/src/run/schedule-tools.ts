@@ -18,7 +18,7 @@ type ParsedSchedule = {
   type: AgentTriggerType
 }
 
-const resolveEffectiveUserId = (
+export const resolveEffectiveUserId = (
   context: BuiltinToolRuntimeContext,
 ): string | null =>
   context.actorContext.actionContext.effectiveUserId

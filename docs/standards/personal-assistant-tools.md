@@ -746,9 +746,14 @@ cannot silently change the exact delivery into an instruction prompt.
 
 The four scheduling tools (`schedule_message`, `schedule_task`,
 `list_scheduled_tasks`, `cancel_scheduled_task`) are intrinsic to every agent,
-including delegated workers. Ordinary per-agent denies, registry switches and
+including delegated workers. Saving a message requires a trusted human
+authorizer carried by the run. Customer/website and ticket-work confinement
+remain structural boundaries. Ordinary per-agent denies, registry switches and
 temporary catalog selections cannot remove them. Run-specific structural
 withholding and destination/owner/team checks still apply.
+
+Message text preserves whitespace and Unicode; detected credentials are redacted
+before saving, and the tool result explicitly reports that change.
 
 A recurring message requires the recipient's explicit IANA timezone. For
 07:00 local time use `cron: "0 7 * * *"` with that timezone; DST follows the
