@@ -247,7 +247,7 @@ test('an invitation from another organisation is served, and names it', async ()
   clearUoaTeamDirectoryCache()
 })
 
-test('a cold cache degrades to the local Team → UOA team mapping', async () => {
+test('a cold directory cache does not use local team labels as UOA authority', async () => {
   clearUoaTeamDirectoryCache()
   const prisma = makePrisma([{
     externalOrgId: 'uoa-org-active',
@@ -259,19 +259,7 @@ test('a cold cache degrades to the local Team → UOA team mapping', async () =>
 
   const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyTeamPeople)
 
-  // Label comes from the local team name and the avatar from UOA's
-  // deterministic per-team image URL; the org name is simply unknown until the
-  // next rotation refreshes the real directory.
-  assert.deepEqual(me.uoaTeams, [{
-    organizationId: 'uoa-org-active',
-    teamId: 'uoa-team-active',
-    avatarTeamId: teamId,
-    avatarImageUrl:
-      'https://authentication.unlikeotherai.com/teams/uoa-team-active/avatar?size=128',
-    label: 'Engineering',
-    orgName: 'Nessie Works',
-    active: true,
-  }])
+  assert.equal(me.uoaTeams, undefined)
   assert.equal(me.uoaPendingInvites, undefined)
 })
 
