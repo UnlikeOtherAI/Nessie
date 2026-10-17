@@ -13,6 +13,7 @@ import {
   NewsletterSubscriberAlertPreferenceSchema,
   NewsletterSubscriberAlertAgentsResponseSchema,
   type NewsletterSubscriberAlertPreference,
+  type NewsletterSubscriberAlertPreferenceUpdate,
   NewsletterTemplateSchema,
   NewsletterTemplatesResponseSchema,
   NewsletterTestResultSchema,
@@ -150,7 +151,7 @@ export const useUpdateNewsletterSubscriberAlerts = () => {
   const client = useQueryClient()
   return useMutation({
     scope: { id: 'newsletter-subscriber-alert-preference' },
-    mutationFn: async (value: NewsletterSubscriberAlertPreference) => NewsletterSubscriberAlertPreferenceSchema.parse(
+    mutationFn: async (value: NewsletterSubscriberAlertPreferenceUpdate) => NewsletterSubscriberAlertPreferenceSchema.parse(
       await api.patch(`${ROOT}/subscriber-alerts`, value)),
     onError: () => undefined,
     onSuccess: (value) => client.setQueryData(commsNewsletterKeys.subscriberAlerts(), value),
