@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import type { CommsEndpoint } from '@nessie/schemas'
 
 import type { WebsiteChatEditor } from '../../components/features/comms/website-chat/useWebsiteChatEditor'
@@ -103,8 +104,12 @@ export const WebsiteChatAnswersSection = ({ editor, endpoint }: {
     setSupportError('')
     try {
       await enableSupport.mutateAsync()
-    } catch {
-      setSupportError(t('answers.support.error'))
+    } catch (cause) {
+      // The two refusals a manager can act on are said in their own words.
+      const code = cause instanceof ApiClientError ? cause.code : undefined
+      setSupportError(code === 'AGENT_NAME_CONFLICT' ? t('answers.support.nameConflict')
+        : code === 'RESPONDER_EXISTS' ? t('answers.support.responderExists')
+          : t('answers.support.error'))
     }
   }
   return (

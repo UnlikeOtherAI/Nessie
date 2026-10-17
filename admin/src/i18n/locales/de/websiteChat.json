@@ -129,7 +129,9 @@
       "body": "Der integrierte Support-Agent von Nessie. Antwortet aus den Ordnern unten und übergibt an Ihr Team, wenn er sich nicht sicher ist.",
       "add": "Support automatisch antworten lassen",
       "adding": "Wird hinzugefügt…",
-      "error": "Support konnte nicht hinzugefügt werden. Versuchen Sie es erneut."
+      "error": "Support konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+      "nameConflict": "Ihr Team hat bereits einen Agenten namens Support. Fügen Sie ihn unten hinzu oder benennen Sie ihn zuerst um.",
+      "responderExists": "Ein anderer Agent antwortet bereits auf diesem Kanal. Entfernen Sie ihn zuerst unten."
     },
     "folders": "Antwortet aus diesen Ordnern",
     "foldersHelp": "Der Agent antwortet nur aus diesen Ordnern und übergibt den Chat an Ihr Team, wenn die Antwort dort nicht steht. Nichts, was er anderswo kann, erreicht einen Besucher.",

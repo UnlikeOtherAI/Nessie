@@ -129,7 +129,9 @@
       "body": "Nessie's built-in support agent. Answers from the folders below and hands over to your team when it isn't sure.",
       "add": "Let Support answer automatically",
       "adding": "Adding…",
-      "error": "Support couldn't be added. Try again."
+      "error": "Support couldn't be added. Try again.",
+      "nameConflict": "Your team already has an agent called Support. Add it below instead, or rename it first.",
+      "responderExists": "Another agent already answers this channel. Remove it below first."
     },
     "folders": "Answers from these folders",
     "foldersHelp": "The agent answers only from these folders and hands the chat to your team when the answer isn't there. Nothing else it can do elsewhere reaches a visitor.",
