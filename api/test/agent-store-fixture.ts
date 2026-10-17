@@ -15,6 +15,7 @@ import { registerAgentStoreRoutes } from '../src/routes/agent-store.js'
 import { registerAgentStorePublishRoutes } from '../src/routes/agent-store-publish.js'
 import { registerAgentStoreReviewRoutes } from '../src/routes/agent-store-review.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { seedLocalOrganizationPrincipals } from './support/local-principals.js'
 
 /**
  * The Agent Store's routes over a real database: two organisations, the
@@ -64,6 +65,12 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
     sibling: await seat('sibling', organization.id, 'member', [teamB.id]),
     stranger: await seat('stranger', otherOrganization.id, 'owner', [otherTeam.id]),
   }
+  const principalIdsFor = (organizationId: string) => Object.values(people)
+    .filter((person) => person.organizationId === organizationId)
+    .map((person) => person.id)
+  await seedLocalOrganizationPrincipals(prisma, organization.id, principalIdsFor(organization.id))
+  await seedLocalOrganizationPrincipals(prisma, otherOrganization.id, principalIdsFor(otherOrganization.id))
+
   const steward = await prisma.agent.create({
     data: { name: 'Steward', organizationId: organization.id, ownerUserId: people.owner.id, teamId: teamA.id, visibility: 'team' },
   })
@@ -163,9 +170,11 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
     as: (person: StorePerson) => { current = person },
     close: async () => {
       await app.close()
-      await prisma.agentListingInstall.deleteMany({ where: { organizationId: { in: [organization.id, otherOrganization.id] } } })
-      await prisma.organization.deleteMany({ where: { id: { in: [otherOrganization.id, organization.id] } } })
-      await prisma.user.deleteMany({ where: { id: { in: Object.values(people).map((person) => person.id) } } })
+      const organizationIds = [organization.id, otherOrganization.id]
+      await prisma.agentListingInstall.deleteMany({ where: { organizationId: { in: organizationIds } } })
+      await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } })
+      const personIds = Object.values(people).map((person) => person.id)
+      await prisma.user.deleteMany({ where: { id: { in: personIds } } })
       await rm(storagePath, { force: true, recursive: true })
     },
     ids: { organizationId: organization.id, steward: steward.id, teamA: teamA.id },
