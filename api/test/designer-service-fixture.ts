@@ -197,4 +197,3 @@ export const runDesignerChat = async (
   assert.ok(systemMessage, 'a system message was sent to the model')
   return { calls, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
 }
-
