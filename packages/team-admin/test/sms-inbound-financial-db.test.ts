@@ -19,7 +19,7 @@ test('unfunded incoming receipt retains its original team scope through reassign
     const authority = { inboundReceipt: async (resource: string, captured: string, message: string,
       scope: { organizationId: string; teamId: string }) => {
       assert.equal(captured, allocation.id); assert.equal(message, sid)
-      assert.equal(scope.organizationId, `uoa-org-${f.organizationId}`)
+      assert.equal(scope.organizationId, f.externalOrgId)
       assert.equal(scope.teamId, `uoa-team-${f.teams[0]!.id}`)
       const acquisition = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId: f.number.id, kind: 'acquire' } })
       assert.equal(resource, acquisition.id)

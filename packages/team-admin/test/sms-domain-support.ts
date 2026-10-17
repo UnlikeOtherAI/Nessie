@@ -73,5 +73,6 @@ const createFixture = async (prisma: PrismaClient, options: { bound?: boolean })
     attachNumberBilling: async () => {}, endNumberBilling: async () => {},
     publicStatusUrl: 'https://api.example.test/sms/status',
       publicRegulatoryUrl: 'https://api.example.test/sms/regulatory' }
-  return { prisma, organizationId: organization.id, businessId: business.id, number, teams, actor, deps }
+  return { prisma, organizationId: organization.id, externalOrgId: organization.externalOrgId,
+    businessId: business.id, number, teams, actor, deps }
 }
