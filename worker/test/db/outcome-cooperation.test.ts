@@ -11,6 +11,13 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 // Scripted model decisions exercise the real queue, tools, approval proof and
 // durable returns. This is execution coverage, not a live-model quality claim.
 runDatabaseTest('one approved outcome team returns through the original chat after nested work', async () => {
+  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
+  const { executeRunJob } = await import('../../src/run/execute.js')
+  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+  const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
+  const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
+  const { assertGenericWorkerParent } = await import('../../src/run/generic-worker-assignment.js')
+  const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let scenario: MockScenario = parseScenario({ name: 'idle', turns: [{ text: 'Ready.', latencyMs: 0 }] })
   let admittedOffset: number | null = null
@@ -21,18 +28,15 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     return parseScenario({ ...scenario, turns: [...unused, ...scenario.turns] })
   } })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
-  const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
-  const { executeRunJob } = await import('../../src/run/execute.js')
-  const { readContextView } = await import('../../src/run/execute/context-state-store.js')
-  const { receiptsForContextBlocks } = await import('../../src/run/execute/context-source-dependencies.js')
-  const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
-  const { assertGenericWorkerParent } = await import('../../src/run/generic-worker-assignment.js')
-  const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
-  const pipeline = await startMockPipeline({ workers: 0 })
-  const { prisma } = pipeline
-  await assertGlobalQueuesQuiet(prisma)
-  const scope = await seedScope(prisma, 'outcome-cooperation')
+  let ownedPipeline: Awaited<ReturnType<typeof startMockPipeline>> | undefined
+  let ownedScope: Awaited<ReturnType<typeof seedScope>> | undefined
   try {
+    const pipeline = await startMockPipeline({ workers: 0 })
+    ownedPipeline = pipeline
+    const { prisma } = pipeline
+    await assertGlobalQueuesQuiet(prisma)
+    const scope = await seedScope(prisma, 'outcome-cooperation')
+    ownedScope = scope
     await prisma.agent.update({ where: { id: scope.agentId }, data: { name: 'Assistant', visibility: 'private' } })
     scope.channelId = await prisma.$transaction((tx) => ensurePrivateAgentHome(tx, {
       agentId: scope.agentId, label: 'Assistant', organizationId: scope.organizationId,
@@ -44,7 +48,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const call = (toolName: string, args: Record<string, unknown>) => ({
       text: '', latencyMs: 0, toolCalls: [{ toolCallId: `${toolName}-${Date.now()}`, toolName, arguments: args }],
     })
-    const execute = async (runId: string, turns: unknown[]) => {
+    const execute = async (stage: string, runId: string, turns: unknown[]) => {
       const requested = [...new Set(turns.flatMap((turn) => {
         const calls = (turn as { toolCalls?: Array<{ toolName: string }> }).toolCalls ?? []
         return calls.map((entry) => entry.toolName).filter((name) => name !== 'tool_catalog')
@@ -61,9 +65,17 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       })
       const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
       assert.equal(payload.actorContext.actionContext.effectiveUserId, scope.userId)
-      await executeRunJob(pipeline.deps, payload, { attempt: 1, maxAttempts: 3 })
-      const completed = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
-      assert.equal(completed.status, 'completed', `run ${runId} did not complete`)
+      const startedAt = Date.now()
+      console.info(`[outcome-cooperation] ${stage}: started (${runId})`)
+      try {
+        await executeRunJob(pipeline.deps, payload, { attempt: 1, maxAttempts: 3 })
+        const completed = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+        assert.equal(completed.status, 'completed', `run ${runId} did not complete`)
+        console.info(`[outcome-cooperation] ${stage}: completed in ${Date.now() - startedAt}ms`)
+      } catch (error) {
+        console.info(`[outcome-cooperation] ${stage}: failed after ${Date.now() - startedAt}ms`)
+        throw error
+      }
     }
     const assignmentFrom = async (parentRunId: string, kind: string) => {
       await sweepAgentDelegations(prisma)
@@ -76,7 +88,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       return prisma.run.findFirstOrThrow({ where: { continuationOfRunId: runId } })
     }
     await pipeline.enqueueRun(seeded.payload)
-    await execute(seeded.runId, [call('outcome_job_start', {
+    await execute('start outcome job', seeded.runId, [call('outcome_job_start', {
       title: 'Implementation plan', outcome: 'A concise implementation plan in this conversation.',
       lead: 'delivery_manager',
     }), ...answer('The Delivery Manager will prepare the arrangement.')])
@@ -93,7 +105,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     assert(taskReceipts.some(receipt => receipt.versions.some(source => source.id === seeded.messageId)))
     assert(taskReceipts.every(receipt => receipt.versions.every(source => source.kind !== 'knowledge_version')),
       'the person’s original task must not inherit private core documents used by another prompt component')
-    await execute(managerDesign.targetRunId, [call('outcome_job_design', {
+    await execute('design manager proposal', managerDesign.targetRunId, [call('outcome_job_design', {
       jobId: job.id, brief: 'Design a job-only librarian to verify the plan, with temporary workers if useful.',
     }), ...answer('Waiting for the proposed setup.')])
     const childContext = await readContextView(prisma, managerDesign.targetRunId)
@@ -108,7 +120,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const ordinaryBefore = await prisma.agent.count({ where: {
       organizationId: scope.organizationId, systemManaged: false, parentAgentId: null,
     } })
-    await execute(designer.targetRunId, [call('outcome_job_discover', { jobId: job.id }),
+    await execute('discover proposal', designer.targetRunId, [call('outcome_job_discover', { jobId: job.id }),
       call('outcome_job_propose', {
         jobId: job.id,
         scope: { resourceRefs: [], allowedActions: ['Read the supplied brief and return a plan.'],
@@ -126,9 +138,11 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     } }), ordinaryBefore, 'planning must not create ordinary agents before consent')
     const revision = await prisma.outcomeJobSetupRevision.findFirstOrThrow({ where: { outcomeJobId: job.id } })
     const managerProposalReturn = await continuationOf(managerDesign.targetRunId)
-    await execute(managerProposalReturn.id, answer(`Present setup revision ${revision.id} for job ${job.id}.`))
+    await execute('return manager proposal', managerProposalReturn.id,
+      answer(`Present setup revision ${revision.id} for job ${job.id}.`))
     const frontProposalReturn = await continuationOf(seeded.runId)
-    await execute(frontProposalReturn.id, [call('outcome_job_present', { jobId: job.id, revisionId: revision.id }),
+    await execute('present proposal', frontProposalReturn.id,
+      [call('outcome_job_present', { jobId: job.id, revisionId: revision.id }),
       ...answer('Please review the proposed team and its budget.')])
     const presentation = await prisma.toolCall.findFirst({ where: {
       runId: frontProposalReturn.id, toolName: 'outcome_job_present',
@@ -165,7 +179,7 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
         ...seeded.payload.actorContext.actionContext, taskId: approvalTask.id,
       } },
     }))
-    await execute(approvalRun.id, answer('The agreed team is starting.'))
+    await execute('record approval', approvalRun.id, answer('The agreed team is starting.'))
     const approved = await prisma.toolCall.findFirst({ where: { runId: approvalRun.id,
       toolName: 'outcome_job_approve' }, orderBy: { startedAt: 'desc' } })
     assert.equal(approved?.success, true, `approval execution failed: ${approved?.outputPreview ?? 'no call'}`)
@@ -174,24 +188,26 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     assert.equal(await prisma.agentSpecialist.count({ where: { organizationId: scope.organizationId } }), 0,
       'job-only setup must leave saved rosters unchanged')
     const managerWork = await assignmentFrom(approvalRun.id, 'lead')
-    await execute(managerWork.targetRunId, [call('agent_specialist_delegate', {
+    await execute('delegate specialist', managerWork.targetRunId, [call('agent_specialist_delegate', {
       agentId: member.specialistAgentId, brief: 'Verify the constraints and return a concise plan.',
     }), ...answer('Waiting for the librarian.')])
     const specialist = await assignmentFrom(managerWork.targetRunId, 'specialist')
     assert.equal((await assertGenericWorkerParent(prisma, specialist.targetRunId)).id, specialist.targetRunId)
-    await execute(specialist.targetRunId, [call('spawn_subtask', {
+    await execute('spawn temporary worker', specialist.targetRunId, [call('spawn_subtask', {
       role: 'researcher', task: 'Independently verify access preservation and durable queue reuse.',
     }), ...answer('Waiting for the independent check.')])
     const temporary = await assignmentFrom(specialist.targetRunId, 'temporary')
-    await execute(temporary.targetRunId, answer('Verified: preserve current access and use the durable queue.'))
+    await execute('run temporary worker', temporary.targetRunId,
+      answer('Verified: preserve current access and use the durable queue.'))
     const specialistReturn = await continuationOf(specialist.targetRunId)
-    await execute(specialistReturn.id, answer('The implementation must preserve access and reuse the durable queue.'))
+    await execute('return specialist result', specialistReturn.id,
+      answer('The implementation must preserve access and reuse the durable queue.'))
     const managerReturn = await continuationOf(managerWork.targetRunId)
-    await execute(managerReturn.id, [call('outcome_job_finish', { jobId: job.id }),
+    await execute('finish manager job', managerReturn.id, [call('outcome_job_finish', { jobId: job.id }),
       ...answer('Verified plan: preserve access, reuse the durable queue, and test the complete return path.')])
     const frontDelivery = await continuationOf(approvalRun.id)
     const delivered = 'Plan delivered: preserve access, reuse the durable queue, and verify automatic returns.'
-    await execute(frontDelivery.id, answer(delivered))
+    await execute('deliver to original chat', frontDelivery.id, answer(delivered))
     await sweepAgentDelegations(prisma)
     assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })).status, 'completed')
     assert(await prisma.message.findFirst({ where: {
@@ -208,9 +224,20 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       threadId: seeded.threadId, preparedActions: { path: ['accept', 'tool'], equals: 'outcome_job_approve' },
     } }), 1, 'routine delegation must not request another team approval')
   } finally {
-    const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } } })
-    await cleanupScope(prisma, pipeline.pool, scope, runs.map((run) => run.id))
-    await pipeline.stop()
-    await server.close()
+    try {
+      if (ownedPipeline && ownedScope) {
+        const runs = await ownedPipeline.prisma.run.findMany({
+          where: { agent: { organizationId: ownedScope.organizationId } },
+        })
+        await cleanupScope(ownedPipeline.prisma, ownedPipeline.pool, ownedScope,
+          runs.map((run) => run.id))
+      }
+    } finally {
+      try {
+        await ownedPipeline?.stop()
+      } finally {
+        await server.close()
+      }
+    }
   }
 })

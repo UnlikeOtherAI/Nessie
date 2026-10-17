@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import { deepCrmToolArguments, resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { isAdminRole } from '@nessie/schemas'
 import type { DeepCrmCustomerCall } from '@nessie/team-admin'
 
 import {
@@ -57,9 +56,8 @@ export type CrmCapturePerson = { userId: string; subject: string | null; tokenVe
 /**
  * The CRM identity's standing in the widget's team, read live: UOA's
  * `/org/me` through the stored identity (the admission every unattended grant
- * recheck uses), the team among their live teams; in an organisation with no
- * UOA binding, an active member who is in the team or is an organisation
- * owner or admin.
+ * recheck uses), the team among their live teams; in a local install, an
+ * active organization member who is also a member of this exact team.
  */
 export const requireCrmCapturePerson = async (
   prisma: PrismaClient,
@@ -83,7 +81,7 @@ export const requireCrmCapturePerson = async (
         select: { role: true },
       }),
     ])
-    if (!organization || (!member && !isAdminRole(organization.role))) throw new CrmCaptureRefusal('identity_lost')
+    if (!organization || !member) throw new CrmCaptureRefusal('identity_lost')
   }
   const link = await prisma.productAccountLink.findUnique({
     where: { organizationId_userId_productSlug: {

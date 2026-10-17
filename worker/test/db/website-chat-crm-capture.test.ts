@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
-import { UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError, type resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { PrismaClient } from '@prisma/client'
+import { UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError,
+  resolveLiveEntitlementDecision, type resolveLiveEntitlementDecision as ResolveLiveDecision } from '@nessie/runtime'
 import { WEBSITE_CHAT_CRM_CAPTURE_TOPIC } from '@nessie/schemas'
 
 import {
@@ -20,6 +23,7 @@ import {
   type CaptureSeed,
   type FakeDeepCrm,
 } from './website-chat-crm-fixture.js'
+import { CrmCaptureRefusal, requireCrmCapturePerson } from '../../src/control/website-chat-crm-identity.js'
 
 /**
  * The website chat's CRM capture (docs/plans/2026-10-16-website-chat/api.md →
@@ -33,7 +37,35 @@ import {
 /** Every line any case logged: checked last for the visitor's email and name. */
 const logged: Array<{ line: Record<string, unknown>; seed: CaptureSeed }> = []
 
-type Standing = Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
+type Standing = Awaited<ReturnType<ResolveLiveDecision>>
+type ResolveCaptureEntitlements = NonNullable<WebsiteChatCrmCaptureDeps['resolveEntitlements']>
+const uoaKeys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+const uoaSettings = {
+  authBaseUrl: 'https://uoa.example.test',
+  clientSecret: 'website-chat-test-secret',
+  configUrl: 'https://nessie.example.test/config',
+  kid: 'website-chat-test-key',
+  privateKeyPem: uoaKeys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
+  sourceDomain: 'nessie.example.test',
+}
+
+const liveDecision = (
+  seed: CaptureSeed,
+  status: number,
+  externalTeams: readonly string[],
+): ResolveCaptureEntitlements =>
+  async (client, identity) => resolveLiveEntitlementDecision(client, identity, {
+    settings: uoaSettings,
+    resolveHost: async () => ['8.8.8.8'],
+    fetchImpl: async (_input, init) => {
+      assert.ok(new Headers(init?.headers).get('X-UOA-Subject-Assertion'),
+        'stored subject is asserted to the live UOA org-read endpoint')
+      return new Response(JSON.stringify({ org: {
+        org_id: seed.uoa.organizationId, org_role: 'owner', teams: [...externalTeams],
+      } }), { status })
+    },
+  })
+
 const standing = (seed: CaptureSeed, answer: 'member' | 'left' | 'other_team' | 'unavailable'): Standing => {
   if (answer === 'left') return { status: 'denied' }
   if (answer === 'unavailable') return { status: 'unavailable' }
@@ -47,6 +79,7 @@ const depsFor = (seed: CaptureSeed, input: {
   deepCrm: FakeDeepCrm
   signer?: ReturnType<typeof recordingSigner>
   standing?: 'member' | 'left' | 'other_team' | 'unavailable'
+  resolveEntitlements?: ResolveCaptureEntitlements
 }): WebsiteChatCrmCaptureDeps & { signer: ReturnType<typeof recordingSigner>; standingReads: unknown[] } => {
   const signer = input.signer ?? recordingSigner()
   const standingReads: unknown[] = []
@@ -55,9 +88,11 @@ const depsFor = (seed: CaptureSeed, input: {
     deepCrm: { identity: signer.identity, mcpUrl: MCP_URL },
     secretResolver: { resolve: async () => null },
     callTool: input.deepCrm.callTool,
-    resolveEntitlements: async (_client, principal) => {
+    resolveEntitlements: async (client, principal) => {
       standingReads.push(principal)
-      return standing(seed, input.standing ?? 'member')
+      return input.resolveEntitlements
+        ? input.resolveEntitlements(client, principal)
+        : standing(seed, input.standing ?? 'member')
     },
     log: (line) => { logged.push({ line, seed }) },
     signer,
@@ -102,7 +137,7 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     assert.equal(organizationMembers, 0)
     assert.equal(teamMembers, 0)
     const deepCrm = fakeDeepCrm()
-    const deps = depsFor(seed, { deepCrm })
+    const deps = depsFor(seed, { deepCrm, resolveEntitlements: liveDecision(seed, 200, [seed.uoa.teamId]) })
     const outcome = await captureWebsiteChatVisitor(deps, payloadOf(seed))
     assert.deepEqual(outcome, { outcome: 'captured', recordId: 'rec-created', created: true, link: 'linked' })
 
@@ -159,6 +194,63 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     assert.equal(deepCrm.calls.length, 5, 'a second delivery calls nothing')
     assert.equal(await seed.prisma.commsContactRecordLink.count({ where: { contactId: seed.contactId } }), 1)
   })
+})
+
+runDatabaseTest('the canonical stored-subject read enforces current team membership and retries UOA outage', async () => {
+  await withSeed({}, async (seed) => {
+    const deepCrm = fakeDeepCrm()
+    const deps = depsFor(seed, { deepCrm, resolveEntitlements: liveDecision(seed, 200, []) })
+    assert.deepEqual(await captureWebsiteChatVisitor(deps, payloadOf(seed)), {
+      outcome: 'refused', reason: 'identity_lost', code: null,
+    })
+    assert.equal(deepCrm.calls.length, 0)
+    assert.equal(await capturedAt(seed), null)
+    assert.deepEqual(deps.standingReads, [
+      { organizationId: seed.organizationId, userId: seed.ownerId, allowStoredIdentity: true },
+    ])
+  })
+  await withSeed({}, async (seed) => {
+    const deepCrm = fakeDeepCrm()
+    const deps = depsFor(seed, { deepCrm, resolveEntitlements: liveDecision(seed, 503, [seed.uoa.teamId]) })
+    await assert.rejects(captureWebsiteChatVisitor(deps, payloadOf(seed)), /could not confirm/)
+    assert.equal(deepCrm.calls.length, 0)
+    assert.equal(await capturedAt(seed), null)
+    assert.equal(logged.at(-1)!.line.event, 'website_chat.crm_capture.retry')
+    assert.equal(logged.at(-1)!.line.cause, 'uoa_unavailable')
+  })
+})
+
+runDatabaseTest('a local organization admin without exact-team membership cannot become the CRM identity', async (t) => {
+  const prisma = new PrismaClient()
+  let organizationId: string | null = null
+  let userId: string | null = null
+  t.after(async () => {
+    if (organizationId) await prisma.organization.delete({ where: { id: organizationId } })
+    if (userId) await prisma.user.delete({ where: { id: userId } })
+    await prisma.$disconnect()
+  })
+
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `CRM local ${suffix}` } })
+  organizationId = organization.id
+  const user = await prisma.user.create({ data: {
+    email: `crm-local-${suffix}@example.test`, displayName: 'Local organization owner',
+  } })
+  userId = user.id
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: user.id, uoaSub: null,
+  } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Other team anchor' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+
+  await assert.rejects(
+    requireCrmCapturePerson(prisma, { organizationId: organization.id, teamId: team.id, userId: user.id },
+      (client, input) => resolveLiveEntitlementDecision(client, input, { uoaConfigured: false })),
+    (error: unknown) => error instanceof CrmCaptureRefusal && error.reason === 'identity_lost',
+  )
+  assert.equal(await prisma.teamMember.count({ where: { teamId: team.id, userId: user.id } }), 0)
 })
 
 runDatabaseTest('a person DeepCRM already holds under the email is reused, and a tenant without a source choice gets none', async () => {

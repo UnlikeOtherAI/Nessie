@@ -9,6 +9,7 @@ export const registerTaskSetWorker = (deps: WorkerCoreSubscriptionDeps): void =>
     await executeTaskSet({
       personalInferenceConfig: deps.config,
       prisma: deps.prisma, fileService: deps.fileService,
+      modelConfig: deps.config.model,
       modelClient: deps.modelClient, ledgerIdentity: deps.ledgerIdentity,
       atRestEncryptionKeyRing: deps.encryptionKeyRing, executorCommandEncryptionSecret: deps.encryptionKeyRing,
       queueProvider: deps.queueProvider, realtimeTransport: deps.realtimeTransport,

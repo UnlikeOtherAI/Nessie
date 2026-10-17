@@ -5,6 +5,7 @@ import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 import type { ExecutorLeaseCarryOutcome } from '@nessie/executor-manage'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import type { ModelConfig } from '@nessie/config'
 import type { SearchExecutionConfig, SearchResult } from '@nessie/memory'
 import type { DeepCrmConnection } from '../deepcrm-transport.js'
 import type { LearnedMemoryService } from '../learned-memory.js'
@@ -82,6 +83,8 @@ export type ExecutionDependencies = {
    */
   localInferenceFrames?: LocalInferenceFrameChannel
   modelClient: ModelClient
+  /** Model routing belongs to this worker instance, not the module cache. */
+  modelConfig: ModelConfig
   /**
    * The process's one Postgres `LISTEN` connection, on which a local-device
    * dispatch hears its attempt leased, answered or cancelled. Same contract as
