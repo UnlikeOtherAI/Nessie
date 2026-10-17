@@ -467,6 +467,7 @@
       "email": "E-mail",
       "frequency": "Jak často",
       "deliveryWindow": "E-maily se rozesílají postupně mezi 1. a 4. hodinou ráno v pásmu {{timezone}}.",
+      "notificationWindow": "Oznámení se zobrazují v 7 hodin ráno v pásmu {{timezone}}.",
       "immediate": "Při každém novém odběrateli",
       "immediateEmail": "Jeden e-mail za každého odběratele, v noci",
       "daily": "Denní přehled",
