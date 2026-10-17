@@ -7,6 +7,14 @@ import { catalogText } from './support/localization-assertions.js'
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replaceAll('\r\n', '\n')
 
+test('List forwards row and background menu gestures to the shared Finder menu owner', () => {
+  const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const list = documents.slice(documents.indexOf('<FinderListHost'), documents.indexOf('<FinderColumnsHost'))
+  assert.match(list, /rowProps=\{\(page\) => menus\.rowProps\(\{ kind: 'page', page \}\)\}/)
+  assert.match(list, /backgroundProps=\{menus\.backgroundProps\(\{ kind: 'folder',/)
+  assert.match(list, /parentPageId: levels\.at\(-1\)\?\.parentPageId \?\? null/)
+})
+
 test('Knowledge Finder exposes Tree, Columns and List views', () => {
   const view = readSource('../src/components/features/knowledge/finder/finder-view.ts')
   const documents = readSource('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
