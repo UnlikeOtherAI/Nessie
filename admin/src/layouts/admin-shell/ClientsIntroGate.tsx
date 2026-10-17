@@ -1,11 +1,12 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 
 import { ClientsIntroDialog } from '../../components/features/comms/setup/ClientsIntroDialog'
 import { rememberTrialStarted, shouldIntroduce } from '../../components/features/comms/setup/clients-setup-state'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 /**
  * The one door into Clients while nothing is set up and the trial has not
@@ -19,7 +20,7 @@ import { usePhoneNavigation } from './PhoneNavigationProvider'
  * reads first land, so a channel added later does not close it mid-sentence.
  */
 export const ClientsIntroGate = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const endpointsQuery = useCommsEndpoints()
   const { endpoints, isLoading: teamsLoading } = useCommsTeams()

@@ -1,0 +1,77 @@
+{
+  "main": "389fb540ea11579de7f600083c169b9465d6315b",
+  "merge": "c3d19ec6648f6733c02eece61dfb5c02b0852871",
+  "productCorrection": "f3004aaea2aaebbfeb61ca627988d184ecf8bf2e",
+  "focused": {
+    "source": "dd82a66f0256e743d6b215bbc7eac669a387e8a4",
+    "command": "pnpm exec turbo run '@nessie/api#test:selected-team-admission' '@nessie/admin#test:clients-lifecycle' --concurrency=1",
+    "apiPassed": 64,
+    "adminPassed": 36,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "tasks": 39,
+    "cached": 5,
+    "elapsed": "18m17.605s",
+    "laterProductChange": "one existing translation hook in Contacts; API and prerequisite inputs unchanged"
+  },
+  "types": {
+    "source": "f3004aaea2aaebbfeb61ca627988d184ecf8bf2e",
+    "command": "pnpm exec turbo run typecheck '@nessie/admin#test:clients-lifecycle' --filter=@nessie/api --filter=@nessie/admin --concurrency=1",
+    "tasks": 50,
+    "cached": 15,
+    "typeOwners": 40,
+    "clientsUnitPassed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed": "16m44.588s",
+    "apiAndAdminExecuted": true
+  },
+  "database": {
+    "actualIsolatedDatabaseUrlExported": true,
+    "name": "nessie_menu_loading_20261016",
+    "timezone": "UTC",
+    "syntheticEncryptionRing": true
+  },
+  "rendered": {
+    "source": "bf1db1baa49118ddc65f2c2210fcccd87ae8f194",
+    "productMatches": "f3004aaea2",
+    "evidence": "42a005dc83",
+    "screenshots": 48,
+    "loadingCases": 2,
+    "editorCases": 4,
+    "manifest": "../MENU-B/people-integration/manifest.json"
+  },
+  "api3Correction": {
+    "source": "90f9b002a5b166004a9b45a949c6721d6056804b",
+    "productionChange": false,
+    "result": "passed",
+    "command": "pnpm exec turbo run '@nessie/api#test:selected-team-admission' --concurrency=1",
+    "passed": 67,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "tasks": 36,
+    "cached": 35,
+    "elapsed": "2m43.91s",
+    "membershipDatabaseCasesExecuted": 3
+  },
+  "artifacts": {
+    "api3-correction-focused.log": {
+      "bytes": 29254,
+      "sha256": "50ceb0bc671fc07bcbff13ba7d7ee9ddfbfe3ee35dc5f9980601174b409024d3"
+    },
+    "ci-api3-failure.log": {
+      "bytes": 2921,
+      "sha256": "e0b43986bf4cddeaa8e7abf8cfcc3d00f7875c04016d2736842076290b0b9894"
+    },
+    "focused-dd82.log": {
+      "bytes": 35333,
+      "sha256": "890e609857ab0e9c5f8fd9568bb6313ffa6d0d5c993486447382e1bb3dbda8d3"
+    },
+    "types-f300.log": {
+      "bytes": 32869,
+      "sha256": "0d425ce0a0c15a64b598ca7ad29f8187813d61194ab23eb5f166608fe6db195e"
+    }
+  }
+}

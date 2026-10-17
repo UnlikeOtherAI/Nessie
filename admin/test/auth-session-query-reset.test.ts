@@ -24,7 +24,7 @@ test('changed live entitlements reset cached reads even when the user and tenant
   const current = { ...me('org', 'project', 'team'), user: { id: 'person', roleIds: ['owner'] } } as MeResponse
   let resets = 0
   const boundary = createSessionQueryBoundary({
-    cacheScope: (session) => JSON.stringify(session.user.roleIds),
+    entitlementKey: (session) => JSON.stringify(session.user.roleIds),
     readCurrentMe: () => current,
     resetTenantQueries: async () => { resets += 1 },
   })

@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   useKnowledgeRoot,
@@ -69,7 +70,7 @@ export const DocumentsFinder = ({
   const knowledge = useKnowledge()
   const selectedSpace = knowledge.selectedSpace
   const { pathname, search } = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const single = useNavigationLayout() === 'single'
 
   const orgScope = scope.kind === 'org'
@@ -101,13 +102,14 @@ export const DocumentsFinder = ({
   }, [selectSort])
 
   const { browseTo, childrenOf, pagePath, pageById, rootPages, selectedSpaceId } = knowledge
+  const scopedReadUnresolved = !orgScope && !knowledge.selectedSpace && !knowledge.spacesLoaded
   // A failed read must reach the column, or an empty folder and a dead server
   // look identical on screen. In project and agent scope the spaces read is
   // what resolves the folder at all, so its failure counts here too — and
   // Retry has to re-run whichever one actually failed.
   const pagesQuery = {
     isError: knowledge.pagesLoadFailed || knowledge.spacesLoadFailed,
-    isLoading: knowledge.pagesLoading,
+    isLoading: knowledge.pagesLoading || (scopedReadUnresolved && !knowledge.spacesLoadFailed),
     refetch: () => {
       if (knowledge.spacesLoadFailed) knowledge.refetchSpaces()
       if (knowledge.pagesLoadFailed) knowledge.refetchPages()
@@ -470,12 +472,15 @@ export const DocumentsFinder = ({
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
   const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
+  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
+    ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
 
   const statusBar = <FinderStatusStrip
       itemCount={agentsDirectoryActive
         ? rootQuery.data?.agentHomes.length ?? 0
         : virtualColumnKey ? virtualList.length : activeRows.length}
       message={uploads.statusMessage}
+      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
       more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
       selectedCount={selection.ids.length}
       showStorage={orgScope}
@@ -504,17 +509,16 @@ export const DocumentsFinder = ({
     />
   )
 
-  // Outside the Knowledge section there is no root column, so a failed spaces
-  // read leaves no column to report it — the screen would simply be blank.
-  // Say so where the columns would have been, with the Retry beside it.
-  const scopeReadFailed = !orgScope && knowledge.spacesLoadFailed
-  const treeView = !scopeReadFailed && view === 'tree' && !single
+  // Scoped initial reads have no column yet. Reuse its pending/error state
+  // until that scope resolves; background fetching keeps an existing space.
+  const scopeReadUnavailable = scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)
+  const treeView = !scopeReadUnavailable && view === 'tree' && !single
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
       {treeView ? null : toolbar}
       <div className="flex min-h-0 flex-1">
-        {scopeReadFailed ? (
+        {scopeReadUnavailable ? (
           <FinderScopeReadState query={pagesQuery} />
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}

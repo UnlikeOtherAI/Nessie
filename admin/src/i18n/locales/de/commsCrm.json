@@ -146,7 +146,8 @@
     "noMatch": "Keine passenden Kontakte. Die Suche umfasst Namen aus den Kanälen, Adressen und Nummern.",
     "noMatchCrm": "Niemand in Ihrem CRM passt. Gesucht wird in Namen, E-Mail-Adressen und Telefonnummern.",
     "loadFailed": "Kontakte konnten nicht geladen werden.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "refreshFailed": "Kontakte konnten nicht aktualisiert werden. Die zuletzt geladene Liste wird angezeigt."
   },
   "suggestions": {
     "title": "Zusammenführungsvorschläge",

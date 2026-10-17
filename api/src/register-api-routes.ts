@@ -57,7 +57,7 @@ import { registerCommsCrmRecordRoutes } from './routes/comms/crm-records.js'
 import { registerCommsCustomerImportRoutes } from './routes/comms/customer-imports.js'
 import { readImportSourceApps, registerCommsImportSourceRoutes } from './routes/comms/import-sources.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
-import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
+import { commsLifecycleReaderFor, commsStagesReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
@@ -266,10 +266,11 @@ export const registerApiRoutes = (
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
   const commsLifecycle = commsLifecycleReaderFor(deps)
-  registerCommsOverviewRoutes(app, deps, commsLifecycle)
+  const commsStages = commsStagesReaderFor(deps)
+  registerCommsOverviewRoutes(app, deps, commsLifecycle, commsStages)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
   registerCustomerCommsSenderRoutes(app, deps)
-  registerCustomerCommsConversationRoutes(app, deps, commsMeta, { lifecycle: commsLifecycle })
+  registerCustomerCommsConversationRoutes(app, deps, commsMeta, { stages: commsStages })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)

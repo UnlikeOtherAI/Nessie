@@ -9,6 +9,8 @@ export const agentKeys = {
   // The org-wide list is a different corpus from the caller's own agents, and
   // both live under the family root so one invalidation covers them.
   allScopes: ['agents', 'all'] as const,
+  menu: (scope: 'visible' | 'all') => scope === 'all'
+    ? ['agents', 'all', 'menu'] as const : ['agents', 'menu'] as const,
   activity: (agentId?: string) => ['agents', agentId, 'activity'] as const,
   availability: (agentId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'availability', contentScope] as const,
@@ -27,6 +29,8 @@ export const agentKeys = {
   // search never is.
   roomConversations: (agentId: string, channelId: string, pageSize: number | null, search = '') =>
     ['agents', agentId, 'conversations', 'room', channelId, pageSize, search] as const,
+  sidebarConversations: (agentId: string, channelId: string, pageSize: number) =>
+    ['agents', agentId, 'conversations', 'sidebar', channelId, pageSize] as const,
   // The newest page of one room's conversations, read for the one that is
   // latest (`useLatestAgentConversation`): a key of its own, so that asking
   // never re-reads every page of a list somebody has scrolled.

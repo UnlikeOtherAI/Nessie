@@ -1,0 +1,23 @@
+{
+  "productCodeSha": "aa471a2a9c3b56578433f580bac49a07ca6bab1b",
+  "host": "Maxis Windows 11",
+  "databaseHost": "Minis, isolated migrated database over owned SSH loopback forward",
+  "fixture": "990 active threads, one synthetic message per thread, one selected private room, no IdP",
+  "sampleCountPerReader": 5,
+  "fullReaderMs": [489.2762, 337.849, 292.0774, 326.9372, 351.3084],
+  "summaryReaderMs": [486.6769, 533.7231, 320.1047, 336.7496, 461.9215],
+  "fullMedianMs": 337.849,
+  "summaryMedianMs": 461.9215,
+  "conclusion": "These tunneled no-IdP end-to-end samples do not demonstrate a latency improvement; no broad candidate SQL rewrite is justified from them.",
+  "verifiedCallCounts": {
+    "coldUoaHttpAdmissionDirectoryAndCanonicalEntitlementRead": 1,
+    "summaryAggregateSql": 2,
+    "richReaderAggregateAndContentSql": 5,
+    "additionalSharedOrmReadsExcludedFromSqlCount": true
+  },
+  "limits": [
+    "Current rich reader versus summary, not an exact baseline-versus-new UOA production comparison.",
+    "Five samples are insufficient for a reliable p95 and include database forwarding and competing load.",
+    "Production after-deployment latency and the user's exact session-specific reload miss remain unverified."
+  ]
+}

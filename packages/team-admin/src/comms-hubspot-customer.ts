@@ -120,6 +120,8 @@ export const createHubSpotCustomerProvider = (input: {
     }
   }
   const properties = (): string => PROPERTIES.join(',')
+  const readStages = async () => ({ stages: lifecycleOptions(await request(new URL(LIFECYCLE_PROPERTY_URL)))
+    .map((option) => ({ key: option.value, label: option.label })) })
   type ReadPage = { records: CustomerSummary[]; nextCursor: string | null; total: number | null }
   const readPage = (payload: unknown): ReadPage => {
     if (!isRecord(payload) || !Array.isArray(payload.results)) {
@@ -134,6 +136,7 @@ export const createHubSpotCustomerProvider = (input: {
   }
   return {
     import: createHubSpotImportProvider({ orgId: input.orgId, teamId: input.teamId, request }),
+    lifecycleStages: readStages,
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       const url = new URL(query ? `${BASE_URL}/search` : BASE_URL)
       let payload: unknown
@@ -159,14 +162,14 @@ export const createHubSpotCustomerProvider = (input: {
       return summary(raw)
     },
     async lifecycleSummary(): Promise<LifecycleSummary> {
-      const options = lifecycleOptions(await request(new URL(LIFECYCLE_PROPERTY_URL)))
+      const options = (await readStages()).stages
       const stages: LifecycleSummary['stages'] = []
       // One search per stage, in order: HubSpot's search endpoint allows only a
       // few requests a second per account, so these are never fired at once.
       for (const option of options) {
         const payload = await request(new URL(`${BASE_URL}/search`), 'POST', {
           filterGroups: [{ filters: [{
-            propertyName: 'lifecyclestage', operator: 'EQ', value: option.value,
+            propertyName: 'lifecyclestage', operator: 'EQ', value: option.key,
           }] }],
           limit: 1,
           properties: ['lifecyclestage'],
@@ -175,7 +178,7 @@ export const createHubSpotCustomerProvider = (input: {
         if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
           throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an invalid stage count.')
         }
-        stages.push({ key: option.value, label: option.label, count: total })
+        stages.push({ key: option.key, label: option.label, count: total })
       }
       return { stages, total: stages.reduce((sum, stage) => sum + stage.count, 0) }
     },

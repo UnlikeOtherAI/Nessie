@@ -44,6 +44,15 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
+safe Documents list projections and paginated saved reads use `test:menu-loading`
+through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
+tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
+remain local and headless. The checklist and exact evidence are in
+[the menu-loading plan](../plans/2026-10-16-menu-loading.md).
+The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
+use `test:documents-menu-loading` and local-only
+`test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
 Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
 expired-token exact-session logout, live revocation, UOA admission and Gmail
 RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
@@ -56,6 +65,8 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
@@ -179,6 +190,50 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
 
+## Admin architecture boundaries
+
+Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
+`DATABASE_URL` exported and concurrency 1. The API task requires a real migrated PostgreSQL database: it creates isolated
+fixtures and verifies regular and organisation-wide team creation responses.
+It also covers public policy action serialization, wire response rejection,
+identity-snapshot migration, in-memory entitlement retirement, route dispatch, key families and registry totality.
+Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
+policy command refusal/invalidation, cache retirement and avatar presentation.
+The unit-only ordinary admin test command remains unchanged.
+`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
+and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
+with selected phone, split, cold-link, retained-layer and Knowledge cases;
+blocked exit 2 is never a pass. The state contract is
+[Knowledge selection](../standards/admin/knowledge-selection.md).
+
+`test:e2e:admin-architecture` runs the actual team settings and Ops routes with
+controlled HTTP at desktop/phone widths: parsed externally managed teams,
+reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.
+Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
+`node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
+form journey to the moved policy operations; the unfiltered fixture also tests
+unrelated news, security and backlog flows. Billing-cycle/invoice and routed
+tool-feedback journeys cover the other moved facades. The composer-send-recovery
+journey verifies uploaded attachment persistence/retry; the connected-mail
+journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
+reload and send without unrelated mail workflows. Contextual menu history uses
+`NESSIE_TREE_RETURN_ONLY=1 node --import tsx admin/e2e/agent-conversations/run.mjs`
+with a real migrated test database. The current-team relay and generated-image
+fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
+
+## Selected-team admission and recovery
+
+Run `test:selected-team-admission` through Turbo on API, admin and client-core
+with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It
+covers exact UOA team admission, real Me/HTTP refusal before resource reads,
+identity-only receipt isolation, actual PostgreSQL refresh rotation with refused
+remembered selection and preserved source credential, explicit target switching,
+local-mode controls, shared renewal mapping and admin mutation replay fences.
+The existing real-app headless recovery flow remains local only; prove denied B
+is retired while A renewal is held/unavailable, then only fresh A can activate.
+See [selected-team recovery](selected-team-admission.md).
+
+Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 ## Chat transcripts
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and

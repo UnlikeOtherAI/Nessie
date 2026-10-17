@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+
 import { pageHeaderRenderProps } from '../../../shared/screen-bar-actions'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
@@ -329,7 +330,7 @@ export const FinderListHost = ({
   selection,
   sort,
 }: FinderListHostProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeFinder')
   const order = rows.map((page) => page.id)
   const selectedIds = selection.columnKey === level.key ? selection.ids : []

@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom'
+import { useLocation, useNavigationType, useParams } from 'react-router-dom'
 import {
   useThreadMessage,
   useThreadReplies,
@@ -9,7 +10,7 @@ import { type ThreadParticipant } from './thread-panel/thread-replies'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
-import { usePhoneNavigation } from '../../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../../navigation/PhoneNavigationContext'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import { channelConversationPath } from '../../../lib/channel-route'
@@ -39,7 +40,7 @@ export const useReplyThread = ({
   channelUsers,
   scopedThreadId,
 }: UseReplyThreadParams) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const navigationType = useNavigationType()
   const phoneLayout = usePhoneLayout()

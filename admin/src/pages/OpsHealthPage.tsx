@@ -1,65 +1,14 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../providers/useContentMutation'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/primitives/icons'
 import { Pill, type PillTone } from '../components/primitives/Pill'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { SuperAdminGate, useIsSuperAdmin } from '../components/shared/SuperAdminGate'
+import { SuperAdminGate } from '../components/shared/SuperAdminGate'
 import { StatGrid, StatTile } from '../components/shared/StatTile'
 import { PageBody, Section } from '../components/shared/PageBody'
-import { opsHealthKeys } from '../lib/query-keys'
-import { useApiClient } from '../providers/ApiClientProvider'
 
-type WorkerHealthStatus = 'up' | 'stale' | 'down'
-
-type OpsHealth = {
-  worker: {
-    status: WorkerHealthStatus
-    activeRunners: number
-    lastHeartbeatAt: string | null
-    heartbeatAgeSeconds: number | null
-  }
-  queue: { pending: number; processing: number; done: number; dead: number }
-  deadJobs: Array<{
-    id: string
-    topic: string
-    attempt: number
-    maxAttempts: number
-    errorMessage: string | null
-    enqueuedAt: string
-  }>
-  deadLetters: {
-    count: number
-    recent: Array<{ id: string; subject: string | null; attempts: number; createdAt: string }>
-  }
-  // Optional on purpose. A blue-green swap serves both builds at once, so a
-  // page loaded against a new replica can be refetched from an old one that
-  // has never heard of this block; reading it unguarded would blank the screen
-  // for the minutes the swap takes.
-  rateLimit?: {
-    deploymentWide: {
-      available: boolean
-      buckets: Array<{
-        bucket: string
-        limit: number
-        windowMs: number
-        identities: number
-        hits: number
-        maxCount: number
-        limitedIdentities: number
-        windowStartedAt: string
-      }>
-    }
-    thisInstance: {
-      bootedAt: string
-      checks: number
-      limited: number
-      storeErrors: number
-      limitedByBucket: Record<string, number>
-    }
-  }
-}
+import type { WorkerHealthStatus } from '@nessie/schemas'
+import { useOpsHealth, useRefreshOpsHealth } from '../facades/ops-health/hooks'
 
 const WORKER_TONE: Record<WorkerHealthStatus, PillTone> = {
   up: 'success',
@@ -71,24 +20,9 @@ export const OpsHealthPage = () => {
   const { t, i18n } = useTranslation('operations')
   const locale = i18n.resolvedLanguage ?? 'en-GB'
   const formatDate = (value: string) => new Date(value).toLocaleString(locale)
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  // Instance administration: this page reads deployment-wide worker, queue and
-  // dead-job state that has no tenant column, so it is gated on the named
-  // instance-wide role rather than on being an owner of some organisation.
-  const isSuperAdmin = useIsSuperAdmin()
-
-  const query = useQuery<OpsHealth>({
-    queryKey: opsHealthKeys.all,
-    queryFn: () => apiClient.get('/api/ops/health'),
-    enabled: isSuperAdmin,
-    refetchInterval: 10_000,
-  })
+  const query = useOpsHealth()
   const { data } = query
-
-  const refresh = useMutation({
-    mutationFn: async () => queryClient.invalidateQueries({ queryKey: opsHealthKeys.all }),
-  })
+  const refresh = useRefreshOpsHealth()
 
   const worker = data?.worker
   const heartbeat = worker?.heartbeatAgeSeconds

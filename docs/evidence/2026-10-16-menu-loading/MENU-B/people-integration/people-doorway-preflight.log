@@ -1,0 +1,21 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/comms/menu-loading.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 653 ms
+
+[admin]   ➜  Local:   http://localhost:5885/
+  ➜  Network: http://192.168.1.165:5885/
+  ➜  Network: http://192.168.56.1:5885/
+  ➜  Network: http://172.28.0.1:5885/
+[admin] The request id "C:\Users\ondre\Projects\Nessie\package.json" is outside of Vite serving allow list.
+[admin] 
+- C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients
+
+Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+
+People and empty secondary-list fixture schema preflight passed
+1280px: People long-list doorway preflight passed; unknown=0; browser/React=0
+390px: People long-list doorway preflight passed; unknown=0; browser/React=0
+Screenshots: C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\.nessie\clients-people-doorway

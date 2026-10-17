@@ -17,6 +17,8 @@ import {
   canManageKnowledgeSpaceAccess,
 } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -151,6 +153,7 @@ const makeProvider = (
     getPage: async () => makePage(),
     getSpace: async () => makeSpace(),
     listPages: async () => [],
+    listPageSummaries: async () => [],
     listRecentPages: async () => [],
     listSpaces: async () => ({ data: [], meta: { cursor: null, hasMore: false } }),
     listVersions: async () => [makePage().latestVersion]
@@ -221,6 +224,23 @@ const makeApp = (
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   return { app, auditLogs, calls }
 }
+
+test('only finite Documents root and summary routes opt into admission proof reuse', async t => {
+  const app = Fastify()
+  t.after(() => app.close())
+  const opted = new Set<string>()
+  app.addHook('onRoute', route => {
+    const methods = Array.isArray(route.method) ? route.method : [route.method]
+    if (methods.includes('GET') && route.config?.reuseUoaRead === true) opted.add(route.url)
+  })
+  const deps = { prisma: {}, knowledgeProvider: makeProvider([]), requireActorContext: () => actorContext } as never
+  registerKnowledgeBaseRoutes(app, deps)
+  registerKnowledgeFinderRoutes(app, deps)
+  await app.ready()
+  assert.deepEqual([...opted].sort(), [
+    '/api/knowledge-base/root', '/api/knowledge-base/spaces/:spaceId/page-summaries',
+  ])
+})
 
 test('knowledge routes deny before provider mutation when policy denies', async () => {
   const { app, auditLogs, calls } = makeApp('deny')
@@ -360,6 +380,64 @@ test('knowledge page listing verifies the space before listing pages', async () 
     url: `/api/knowledge-base/spaces/${spaceId}/pages`,
   })
 
+  assert.equal(response.statusCode, 404)
+  assert.deepEqual(calls, [])
+  await app.close()
+})
+
+test('Finder summary route uses its typed provider read after the space gate, without full history reads', async () => {
+  const { app, calls } = makeApp('allow', {
+    listPages: async () => { throw new Error('Finder must not hydrate full pages') },
+    listVersions: async () => { throw new Error('Finder must not hydrate history') },
+    listPageSummaries: async (input) => {
+      assert.equal(input.spaceId, spaceId)
+      calls.push('listPageSummaries')
+      const page = makePage({ kind: 'document', revision: 0, taskId: null })
+      return [{ ...page, latestVersion: page.latestVersion ? { ...page.latestVersion,
+        body: null, bodyRef: null, changeComment: null, attachmentId: null, sourceContentHash: null,
+      } : null, childPageIds: [] }]
+    },
+  })
+  const response = await app.inject({ method: 'GET',
+    url: `/api/knowledge-base/spaces/${spaceId}/page-summaries` })
+  assert.equal(response.statusCode, 200, response.body)
+  assert.deepEqual(calls, ['listPageSummaries'])
+  const page = response.json().data[0]
+  assert.equal(page.id, pageId)
+  assert.equal(page.latestVersion.body, null)
+  assert.equal('basisScopes' in page.latestVersion, false, 'internal authority metadata does not cross the wire')
+  await app.close()
+})
+
+test('Finder invalid internal output is 500 while malformed input remains 400', async t => {
+  let summaryReads = 0
+  const { app } = makeApp('allow', {
+    listPageSummaries: async () => {
+      summaryReads += 1
+      return [{ ...makePage(), title: null } as never]
+    },
+  })
+  t.after(() => app.close())
+  registerApiErrorHandler(app)
+  const url = `/api/knowledge-base/spaces/${spaceId}/page-summaries`
+  const malformed = await app.inject({ method: 'GET', url: `${url}?includeArchived=invalid` })
+  assert.equal(malformed.statusCode, 400)
+  assert.equal(malformed.json().error.code, 'VALIDATION_ERROR')
+  assert.equal(summaryReads, 0, 'invalid input never reaches the provider')
+  const internal = await app.inject({ method: 'GET', url })
+  assert.equal(internal.statusCode, 500)
+  assert.equal(internal.json().error.code, 'INTERNAL_ERROR')
+  assert.equal(internal.body.includes('title'), false, 'internal schema details do not leak')
+  assert.equal(summaryReads, 1)
+})
+
+test('Finder summaries refuse a missing space before querying any page metadata', async () => {
+  const { app, calls } = makeApp('allow', {
+    getSpace: async () => null,
+    listPageSummaries: async () => { calls.push('summary'); return [] },
+  })
+  const response = await app.inject({ method: 'GET',
+    url: `/api/knowledge-base/spaces/${spaceId}/page-summaries` })
   assert.equal(response.statusCode, 404)
   assert.deepEqual(calls, [])
   await app.close()

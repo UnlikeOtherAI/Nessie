@@ -1,0 +1,17 @@
+﻿
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin\e2e\audit-remediation\creation-transport.mjs
+  36:1  error  This line has a length of 125. Maximum allowed is 120  max-len
+  37:1  error  This line has a length of 134. Maximum allowed is 120  max-len
+
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin\e2e\channel-menu-loading\run.mjs
+  72:1  error  This line has a length of 121. Maximum allowed is 120  max-len
+
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin\e2e\document-reader\fixtures.mjs
+  82:1  error  This line has a length of 126. Maximum allowed is 120  max-len
+
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\team-admin\test\agent-conversation-summary.test.ts
+  24:1  error  This line has a length of 138. Maximum allowed is 120  max-len
+  72:1  error  This line has a length of 143. Maximum allowed is 120  max-len
+
+Ô£û 6 problems (6 errors, 0 warnings)
+

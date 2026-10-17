@@ -226,7 +226,8 @@
     "unread": "{{count}} ungelesene Nachrichten",
     "stageTitle": "Lebenszyklusphase: {{stage}}",
     "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Gespräche konnten nicht aktualisiert werden. Die zuletzt geladene Liste wird angezeigt."
   },
   "crmSuggestions": {
     "found": "In dieser Nachricht gefunden",
@@ -440,7 +441,9 @@
       "unavailable": "Die Lebenszyklusphasen sind von {{provider}} gerade nicht verfügbar",
       "retry": "Erneut versuchen",
       "loading": "Lebenszyklusphasen werden geladen…",
-      "error": "Die Lebenszyklusphasen konnten nicht geladen werden."
+      "error": "Die Lebenszyklusphasen konnten nicht geladen werden.",
+      "refreshFailed": "Phasen konnten nicht aktualisiert werden.",
+      "denied": "Sie haben keinen Zugriff auf diese Phasen."
     },
     "inbox": {
       "title": "Posteingang",

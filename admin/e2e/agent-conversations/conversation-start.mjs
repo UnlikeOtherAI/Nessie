@@ -170,6 +170,9 @@ export const exerciseConversationStart = async ({
   await phone.waitForFunction((needle) => document.body.innerText.includes(needle),
     NAMING_QUESTION, { timeout: 30_000 })
   await shot(phone, screenshots, 'conversation-start', 'phone-entry-latest')
+  await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
+  await phone.waitForURL((url) => url.pathname === '/channels')
+  await shot(phone, screenshots, 'conversation-start', 'phone-latest-back-to-menu')
   // A phone's home opens on the DM's Conversations section; the home itself,
   // switch and all, is its Messages section.
   await goto(phone, home)

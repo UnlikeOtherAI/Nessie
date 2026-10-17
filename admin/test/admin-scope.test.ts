@@ -18,7 +18,7 @@ import {
   teamDoorway,
   teamScopeOption,
   type ScopeViewer,
-} from '../src/pages/admin/scope-entitlements.js'
+} from '../src/facades/admin-scope/entitlements.js'
 import { teamInheritanceChips } from '../src/components/features/settings/setting-inheritance.js'
 import { scopedSettingLockReason } from '../src/components/features/settings/ScopedSettingGate.js'
 import { connectedMailSettingsPath } from '../src/facades/mail/settings-path.js'

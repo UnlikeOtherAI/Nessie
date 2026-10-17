@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import {
@@ -51,7 +52,7 @@ const hasAddAccountIntent = (search: string): boolean =>
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
   const { language, setLanguage } = useLocalization()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const redirect = useRedirect()
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()

@@ -146,7 +146,8 @@
     "noMatch": "No contacts match. Search matches channel names, addresses and numbers.",
     "noMatchCrm": "Nobody in your CRM matches. Search looks at names, emails and phone numbers.",
     "loadFailed": "Could not load contacts.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "refreshFailed": "Couldn’t refresh contacts. Showing the last loaded list."
   },
   "suggestions": {
     "title": "Merge suggestions",

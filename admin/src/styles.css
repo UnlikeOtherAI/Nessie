@@ -5748,12 +5748,14 @@ select.admin-input.admin-input-compact {
    target large enough to activate without overlapping adjacent controls. */
 @media (pointer: coarse) {
   .admin-button,
+  .admin-button.admin-button-compact,
   .admin-dialog-close {
     min-width: 44px;
     min-height: 44px;
   }
 
-  .admin-button {
+  .admin-button,
+  .admin-button.admin-button-compact {
     height: auto;
   }
 }

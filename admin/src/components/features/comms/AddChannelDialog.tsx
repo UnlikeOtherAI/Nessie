@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointListResponse } from '@nessie/schemas'
 import { CommsProviderMark } from './CommsProviderMark'
@@ -63,7 +64,7 @@ export const AddChannelDialog = ({
 }) => {
   const { t } = useTranslation('comms')
   const { t: smsT } = useTranslation('sms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const status = useCommsMetaStatus(open)
   const smsStatus = useSmsStatus(open)
   const canManageNumbers = useIsOrganizationAdmin()

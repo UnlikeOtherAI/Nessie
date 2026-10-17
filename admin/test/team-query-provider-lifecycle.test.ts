@@ -1,3 +1,4 @@
+import { favoriteKeys } from '../src/facades/favorites/keys'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
@@ -8,11 +9,11 @@ import { makeMe, project } from '../e2e/live-entitlements/data'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { TeamQueryProvider } from '../src/providers/TeamQueryProvider'
 import { readCacheScope } from '../src/providers/read-cache-policy'
-import { READ_CACHE_KEY } from '../src/lib/read-query-cache'
+import { READ_CACHE_KEY, READ_CACHE_VERSION } from '../src/lib/read-query-cache'
 import { activateTeamContent, retireTeamContent, scopedContentStorageKey } from '../src/lib/team-content-context'
 import { projectKeys } from '../src/facades/projects/keys'
 
-test('StrictMode keeps admitted hydrated products; real retirement clears them and teardown stops writes', async () => {
+test('StrictMode keeps product projections and stable favorite references; real retirement clears them and teardown stops writes', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://app.example' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -20,6 +21,7 @@ test('StrictMode keeps admitted hydrated products; real retirement clears them a
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
+  const favorite = { targetId: project.id, targetType: 'agent', createdAt: project.createdAt }
   const me = makeMe('member')
   let client: QueryClient | undefined
   const Capture = () => { client = useQueryClient(); return null }
@@ -31,12 +33,14 @@ test('StrictMode keeps admitted hydrated products; real retirement clears them a
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     const key = scopedContentStorageKey(READ_CACHE_KEY)!
-    dom.window.localStorage.setItem(key, JSON.stringify({ version: 1,
+    dom.window.localStorage.setItem(key, JSON.stringify({ version: READ_CACHE_VERSION,
       scope: readCacheScope(dom.window.location.origin, me),
-      entries: [{ key: projectKeys.all, data: [project], updatedAt: Date.now() }],
+      entries: [{ key: favoriteKeys.all, data: [favorite], updatedAt: Date.now() },
+        { key: projectKeys.all, data: [project], updatedAt: Date.now() }],
     }))
     await act(async () => draw())
-    assert.deepEqual(client!.getQueryData(projectKeys.all), [project], 'effect replay cannot erase hydrated products')
+    assert.deepEqual(client!.getQueryData(favoriteKeys.all), [favorite], 'effect replay keeps stable references')
+    assert.deepEqual(client!.getQueryData(projectKeys.all), [project], 'effect replay keeps admitted product projections')
     await act(async () => retireTeamContent())
     assert.equal(client!.getQueryData(projectKeys.all), undefined, 'real retirement clears admitted memory')
     assert.equal(dom.window.localStorage.getItem(key), null, 'real retirement clears its disk snapshot')
