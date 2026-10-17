@@ -34,10 +34,6 @@
     "loadMore": "Weitere Threads laden"
   },
   "alertRow": {
-    "newsletterSubscriber": "Neue Newsletter-Abonnenten",
-    "newsletterSubscriberImmediate": "{{email}} hat einen Newsletter abonniert",
-    "newsletterSubscriberDaily": "Tägliche Abonnentenübersicht: {{count}} neu",
-    "newsletterSubscriberWeekly": "Wöchentliche Abonnentenübersicht: {{count}} neu",
     "someone": "Jemand",
     "smsApplicationDecision": {
       "approved": "Ihr Antrag auf eine SMS-Nummer ({{country}}) wurde genehmigt — wählen Sie eine Nummer",
