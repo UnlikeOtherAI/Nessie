@@ -39,6 +39,62 @@ const BASE_DOMAIN = 'nessie.test'
 
 type Published = { scopes: unknown[]; event: string; data: unknown }
 
+type BoundIdentityView = {
+  organizationId: string
+  externalOrgId: string
+  teams: ReadonlyMap<string, string>
+}
+
+/** Emulates canonical bound references in memory; the fixture database stays genuinely local. */
+export const withBoundIdentityView = (prisma: PrismaClient, view: BoundIdentityView): PrismaClient => {
+  const wrap = (client: PrismaClient): PrismaClient => new Proxy(client, {
+    get(target, property) {
+      if (property === '$transaction') return (operation: unknown, ...rest: unknown[]) => {
+        if (typeof operation !== 'function') return Reflect.get(target, property, target).call(target, operation, ...rest)
+        return Reflect.get(target, property, target).call(target,
+          (tx: Prisma.TransactionClient) => operation(wrap(tx as PrismaClient)), ...rest)
+      }
+      if (property === 'organization') return overlayDelegate(target.organization, {
+        findUnique: async (args: Prisma.OrganizationFindUniqueArgs) => {
+          const row = await target.organization.findUnique(args)
+          return args.where.id === view.organizationId && row
+            ? { ...row, externalOrgId: view.externalOrgId }
+            : row
+        },
+      })
+      if (property === 'team') return overlayDelegate(target.team, {
+        findFirst: async (args: Prisma.TeamFindFirstArgs) => {
+          const row = await target.team.findFirst(args)
+          const externalTeamId = args.where.id ? view.teams.get(args.where.id) : undefined
+          return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
+        },
+        findUnique: async (args: Prisma.TeamFindUniqueArgs) => {
+          const row = await target.team.findUnique(args)
+          const externalTeamId = view.teams.get(args.where.id)
+          return row && externalTeamId ? { ...row, externalOrgId: view.externalOrgId, externalTeamId } : row
+        },
+        findMany: async (_args: Prisma.TeamFindManyArgs) => {
+          const rows = await target.team.findMany({ where: { project: { organizationId: view.organizationId } },
+            select: { id: true } })
+          return rows.filter((row) => view.teams.has(row.id)).map((row) => ({ id: row.id }))
+        },
+      })
+      const value = Reflect.get(target, property, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  }) as PrismaClient
+  const overlayDelegate = <T extends object>(delegate: T, overrides: Record<string, unknown>): T =>
+    new Proxy(delegate, {
+      get(target, property) {
+        const override = overrides[String(property)]
+        if (typeof override === 'function') return override
+        const value = Reflect.get(target, property, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+  return wrap(prisma)
+}
+
 export type WebsiteChatWorld = Awaited<ReturnType<typeof websiteChatWorld>>
 
 export const websiteChatWorld = async (
@@ -55,7 +111,7 @@ export const websiteChatWorld = async (
     welcomeTranslation?: WebsiteChatPublicDeps['welcomeTranslation']
     modelConfig?: ModelConfig
     ledgerIdentity?: LedgerIdentityService | null
-    /** A bound fixture is created bound from birth and keeps provider labels out of local rows. */
+    /** Simulate bound authority references in memory over the fixture's local database rows. */
     uoaBound?: {
       externalOrgId: string
       publisherSubject: string
@@ -69,9 +125,8 @@ export const websiteChatWorld = async (
   const suffix = randomUUID()
   const user = (name: string, subject?: string) => prisma.user.create({
     data: {
-      email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
-      displayName: name,
-      ...(subject ? { uoaSub: subject } : {}),
+      email: subject ? null : `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`,
+      displayName: subject ? null : name,
     },
   })
   const [manager, responder] = await Promise.all([
@@ -79,28 +134,29 @@ export const websiteChatWorld = async (
   ])
   const organization = await prisma.organization.create({ data: {
     name: `Website chat ${suffix}`,
-    ...(options.uoaBound ? { externalOrgId: options.uoaBound.externalOrgId } : {}),
   } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Clients' } })
   const team = await prisma.team.create({ data: {
     projectId: project.id,
     name: 'Website chat test team',
-    ...(options.uoaBound ? {
-      externalOrgId: options.uoaBound.externalOrgId,
-      externalTeamId: `uoa-team-target-${suffix}`,
-    } : {}),
   } })
   let activeTeamExternalId: string | null = null
+  let activeTeamId: string | null = null
+  let authorityPrisma = prisma
   if (options.uoaBound) {
     activeTeamExternalId = options.uoaBound.activeTeamExternalId
     const activeProject = await prisma.project.create({ data: {
       organizationId: organization.id, name: 'Active team test project',
     } })
-    await prisma.team.create({ data: {
+    const activeTeam = await prisma.team.create({ data: {
       projectId: activeProject.id, name: 'Active team test target',
-      externalOrgId: options.uoaBound.externalOrgId,
-      externalTeamId: activeTeamExternalId,
     } })
+    activeTeamId = activeTeam.id
+    authorityPrisma = withBoundIdentityView(prisma, {
+      organizationId: organization.id,
+      externalOrgId: options.uoaBound.externalOrgId,
+      teams: new Map([[team.id, `uoa-team-target-${suffix}`], [activeTeam.id, activeTeamExternalId]]),
+    })
     for (const productSlug of ['nessie', 'deep-water']) {
       await prisma.productAccountLink.create({ data: {
         organizationId: organization.id, userId: manager.id, productSlug,
@@ -158,7 +214,7 @@ export const websiteChatWorld = async (
   registerApiErrorHandler(app)
   options.beside?.(app)
   const deps: WebsiteChatPublicDeps = {
-    prisma,
+    prisma: authorityPrisma,
     lifecycle,
     rateLimiter: new RateLimiter(prisma),
     ...(options.heldPolls ? { heldPolls: options.heldPolls } : {}),
@@ -250,9 +306,10 @@ export const websiteChatWorld = async (
   })
 
   return {
-    prisma, app, key, base, published, lifecycle,
+    prisma, authorityPrisma, app, key, base, published, lifecycle,
     organizationId: organization.id, teamId: team.id, endpointId: endpoint.id,
-    manager, responder, activeTeamExternalId, teamExternalId: team.externalTeamId,
+    manager, responder, activeTeamId, activeTeamExternalId, teamExternalId: options.uoaBound
+      ? `uoa-team-target-${suffix}` : team.externalTeamId,
     call, start, started, jobs,
   }
 }

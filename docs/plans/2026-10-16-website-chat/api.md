@@ -536,8 +536,11 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   unrelated appearance edits, A→B→A invalidation, blank and invalid locale,
   disabled policy, refused origin, failed-call retry, cached copy surviving
   manager revocation while a new welcome generation remains unable to spend,
-  and a replica publishing just before claim acquisition without a duplicate
-  model call.
+  a stored UOA publisher whose active team differs from the widget team, and a
+  replica publishing just before claim acquisition without a duplicate call.
+- `api/test/website-chat-welcome-translation-races-db.test.ts` (Postgres):
+  concurrent misses across Prisma instances make one model call, expired claims
+  recover, and a source edit during a held model call prevents stale publication.
 - `api/test/website-chat-messages-db.test.ts`: a repeated client id, a
   retired token, finished conversations, the three-open bound, both rate
   limits with `Retry-After`.

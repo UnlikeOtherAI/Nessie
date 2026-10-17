@@ -308,7 +308,7 @@ export const translateWebsiteChatWelcome = async (
   const locale = canonicalWebsiteChatLocale(input.locale)
   if (!locale) return null
   const request = { ...input, locale }
-  let context: AuthorizedWelcome | null
+  let context: CurrentWelcome | null
   try {
     context = await readCurrentWelcome(prisma, request)
   } catch (error) {

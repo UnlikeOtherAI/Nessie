@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import {
   WebsiteChatLanguageSchema,
   WebsiteChatPositionSchema,
@@ -20,6 +19,7 @@ import { SetupStep } from '../../../shared/SetupStep'
 import { TextSetting } from './TextSetting'
 import { WebsiteChatMarkPicker } from './WebsiteChatMarkPicker'
 import type { WebsiteChatEditor } from './useWebsiteChatEditor'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 const nonEmpty = (value: string): boolean => value.trim().length > 0
 
@@ -29,6 +29,7 @@ const nonEmpty = (value: string): boolean => value.trim().length > 0
  */
 export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }) => {
   const { t } = useTranslation('websiteChat')
+  const openRoute = useOpenRoute()
   const look = editor.draft.appearance
   const set = (partial: Partial<WebsiteChatAppearance>, timing: 'now' | 'rest' = 'now') =>
     editor.change('appearance', partial, timing)
@@ -108,12 +109,13 @@ export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }
             validate={() => true}
             value={look.welcome}
           />
-          <Link
+          <button
             className="mt-2 inline-block text-sm text-[color:var(--accent)] underline underline-offset-2"
-            to="/comms/translation-settings"
+            onClick={() => void openRoute('/comms/translation-settings')}
+            type="button"
           >
             {t('look.translationSettings')}
-          </Link>
+          </button>
         </SettingsRow>
       </Card>
       <Disclosure data-testid="website-chat-look-more" label={t('look.more')}>

@@ -22,6 +22,14 @@ const VIEWPORTS = {
 }
 
 const assert = (value, message) => { if (!value) throw new Error(message) }
+const waitFor = async (check, message) => {
+  const deadline = Date.now() + 5_000
+  while (Date.now() < deadline) {
+    if (check()) return
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+  assert(check(), message)
+}
 
 const createHarness = async (browser, { height, viewport, width }) => {
   const fixture = createWebsiteChatFixtures('first')
@@ -130,7 +138,8 @@ const walkFirstTime = async (h) => {
   assert(patched.some((body) => body.appearance?.accent === '#ff2e8b'), `colour patch: ${JSON.stringify(patched)}`)
   const welcome = 'Welcome to our support team.'
   await page.getByRole('textbox', { name: 'Welcome message' }).fill(welcome)
-  await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint)
+    .some((body) => body.appearance?.welcome === welcome), 'the welcome edit was persisted')
   assert(fixture.posted('PATCH', webIds.endpoint).some((body) => body.appearance?.welcome === welcome),
     'the authored welcome is saved without replacing it with a translation')
   const preview = page.getByTestId('website-chat-preview')
