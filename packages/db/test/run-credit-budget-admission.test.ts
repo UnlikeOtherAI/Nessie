@@ -17,7 +17,7 @@ runDatabaseTest('a capped run and its admission are one durable queue unit', asy
         name: null, externalOrgId: `org_${randomUUID()}`,
       } })
       const project = await tx.project.create({ data: {
-        name: 'Billing proof', organizationId: organization.id,
+        name: null, organizationId: organization.id,
       } })
       const team = await tx.team.create({ data: {
         name: null, projectId: project.id,
