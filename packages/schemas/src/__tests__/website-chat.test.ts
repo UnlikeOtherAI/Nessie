@@ -67,12 +67,12 @@ describe('website chat contract', () => {
 
   it('keeps the public config free of the team’s own facts', () => {
     const config = WebsiteChatPublicConfigSchema.parse({
-      key: 'wc_x', appearance: {}, intake: {},
+      key: 'wc_x', appearance: { welcome: '' }, intake: {},
       responder: { teamName: 'Nessie', agent: null }, availability: 'live',
     })
     assert.equal('limits' in config, false)
     assert.equal(WebsiteChatPublicConfigSchema.safeParse({
-      key: 'wc_x', appearance: {}, intake: {}, responder: { teamName: 'Nessie', agent: null },
+      key: 'wc_x', appearance: { welcome: '' }, intake: {}, responder: { teamName: 'Nessie', agent: null },
       availability: 'live', limits: {},
     }).success, false)
   })
