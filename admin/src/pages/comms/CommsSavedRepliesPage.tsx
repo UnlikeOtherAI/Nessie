@@ -12,7 +12,7 @@ import { FormField } from '../../components/shared/FormField'
 import { Input, Textarea } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import {
-  useCreateSavedReply, useSavedReplies, useTeamReplySpaces,
+  useCreateSavedReply, useSavedReplies, useTeamReplySpaceSelection,
 } from '../../facades/comms-saved-replies/hooks'
 import { importSavedReplies, parseSavedReplyExport } from '../../facades/comms-saved-replies/import'
 import { savedReplyKeys } from '../../facades/comms-saved-replies/keys'
@@ -36,10 +36,9 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
   const teams = useTeams()
   const selectedTeam = teams.isSuccess
     ? teams.data.find((team) => team.id === teamId) : undefined
-  const spaces = useTeamReplySpaces(selectedTeam?.id ?? '')
-  const [spaceId, setSpaceId] = useState('')
+  const { spaces, selectedSpace, selectionQuery, selectSpace, selectCreatedSpace }
+    = useTeamReplySpaceSelection(selectedTeam?.id ?? '')
   const teamSpaces = spaces.query.isSuccess ? spaces.items : []
-  const selectedSpace = teamSpaces.find((space) => space.id === spaceId) ?? teamSpaces[0]
   const [query, setQuery] = useState('')
   const replies = useSavedReplies(selectedSpace?.id ?? '', query)
   const createSpace = useCreateKnowledgeSpace()
@@ -60,8 +59,7 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         name: newSpaceName.trim(), projectId: selectedTeam.projectId,
         teamId: selectedTeam.id, visibility: 'team',
       })
-      setSpaceId(space.id)
-      await queryClient.invalidateQueries({ queryKey: savedReplyKeys.spaces(selectedTeam.id) })
+      selectCreatedSpace(space.id)
       setNewSpaceName('')
       setDialog(null)
       setNotice(t('spaceCreated'))
@@ -115,10 +113,11 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         <QueryState query={teams} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => selectedTeam ? null : <p className="text-sm text-[var(--tx2)]">{t('noTeams')}</p>}
         </QueryState>
-        {selectedTeam ? <QueryState query={spaces.query} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+        {selectedTeam ? <QueryState query={selectionQuery} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => <>
-            {teamSpaces.length || spaces.canNext || spaces.canPrevious ? <>
-              <SavedReplySpaceSelector spaces={spaces} value={selectedSpace?.id ?? ''} onChange={setSpaceId} />
+            {teamSpaces.length || spaces.canNext || spaces.canPrevious || selectedSpace ? <>
+              <SavedReplySpaceSelector spaces={spaces} selectedSpace={selectedSpace}
+                value={selectedSpace?.id ?? ''} onChange={selectSpace} />
               <div className="flex flex-wrap items-center gap-2">
                 {selectedSpace?.canWrite ? <button className="admin-button admin-button-primary"
                   onClick={() => { setNotice(''); setDialog('reply') }} type="button">{t('newReplyAction')}</button> : null}

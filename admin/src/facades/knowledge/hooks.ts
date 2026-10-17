@@ -7,7 +7,7 @@ import type {
   KnowledgePageSummary,
   KnowledgeSpaceResponse,
 } from '@nessie/schemas'
-import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
 import { knowledgeKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -163,7 +163,7 @@ export const fetchKnowledgeSpace = (
   apiClient: ApiClient,
   spaceId: string,
 ): Promise<KnowledgeSpaceRecord> =>
-  apiClient.get(`/api/knowledge-base/spaces/${spaceId}`)
+  apiClient.get(`/api/knowledge-base/spaces/${spaceId}`, KnowledgeSpaceResponseSchema)
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
 export const fetchKnowledgeSpacePages = (

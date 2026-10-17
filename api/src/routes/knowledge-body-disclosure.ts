@@ -37,7 +37,9 @@ const sendError = (reply: FastifyReply, error: unknown): void => {
 }
 
 /** Existing document Review owns this human action. There is deliberately no agent approval verb. */
-export const registerKnowledgeBodyDisclosureRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
+export const registerKnowledgeBodyDisclosureRoutes = (
+  app: FastifyInstance, deps: Pick<KnowledgeRouteDeps, 'prisma' | 'requireActorContext'>,
+): void => {
   for (const method of ['GET', 'POST'] as const) {
     app.route({ method, url: '/api/knowledge-base/pages/:pageId/project-body-disclosure',
       handler: async (request, reply) => {

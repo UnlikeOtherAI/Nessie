@@ -51,6 +51,13 @@ export type KnowledgeRouteDeps = RouteDeps & {
   resolveLiveEntitlements?: typeof resolveLiveEntitlements
 }
 
+/** The page family needs only these owners, including its lazy spreadsheet restore. */
+export type KnowledgePageRouteDeps = Pick<KnowledgeRouteDeps,
+  'prisma' | 'requireActorContext' | 'sharedModelClient' | 'fileService'
+  | 'knowledgeProvider' | 'resolveLiveEntitlements' | 'resolveDisclosureViewer'> & {
+  realtimeHub: Pick<KnowledgeRouteDeps['realtimeHub'], 'publishDocumentEphemeral'>
+}
+
 export const policyTrace = (decision: PolicyDecision): string[] => [
   `decision:${decision.reasonCode}`,
   `source:${decision.policySource}`,
@@ -444,7 +451,7 @@ export const createKnowledgeAccess = (deps: Pick<KnowledgeRouteDeps,
  * authority with it. Space write access alone can never rewrite a persona.
  */
 export const requireAgentCoreDocumentEditAuthority = async (
-  deps: KnowledgeRouteDeps,
+  deps: Pick<KnowledgeRouteDeps, 'prisma'>,
   actorContext: AuthorizedActionContext,
   pageId: string,
   reply: FastifyReply,

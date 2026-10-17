@@ -45,7 +45,7 @@
     "review": "Zkontrolujte a upravte odpověď pro týmový prostor Znalostí. Před uložením odstraňte údaje zákazníka. V editoru se zobrazí jen publikované odpovědi."
   },
   "importTitle": "Importovat zdrojový export",
-  "importHelp": "Vyberte export JSON s poli sourceId, title, body a topic pro každou odpověď. Volitelná pole HTTPS sourceUrl, author, sourceVersion a importedAt zůstanou zachována. Známá ID vytvoří nové verze konceptů. Nic se automaticky nepublikuje.",
+  "importHelp": "Vyberte export JSON s poli sourceId, title, body a topic pro každou odpověď. Volitelná pole sourceUrl s HTTPS, author, sourceVersion a importedAt zůstanou zachována. Odpovídající koncepty se aktualizují; místní úpravy, přejmenované odpovědi a změny publikovaných odpovědí vyžadují kontrolu v Dokumentech. Nic se nepublikuje automaticky.",
   "importDone": "Import dokončen: {{created}} vytvořeno, {{updated}} aktualizováno, {{unchanged}} beze změny.",
   "importFailed": "Export se nepodařilo importovat. Zkontrolujte formát a oprávnění a opakujte akci; známá ID se sladí.",
   "createReplyLead": "Krátká odpověď, kterou tým používá opakovaně. V odpovědi napište / a vložte ji; mohou ji použít i agenti.",

@@ -12,6 +12,40 @@ No display-name copy is persisted. Template deletion retains its existing
 cascade behavior. The changed installation-list read validates output through
 `parseOutput`; a malformed server summary is a server fault, not an input 400.
 
+The native page-list provider returns a complete, unpaged document tree. Both
+normal HTTP list forms now make that existing contract explicit with
+`hasMore: false` and null cursors. They do not apply the importer's requested
+limit or introduce document-tree paging. Full-list version bodies remain null;
+the summary form retains its metadata-only projection. A shared subtree cut at
+its existing cap still reports `hasMore: true` without a cursor, so a whole-set
+import refuses it. Older clients can continue ignoring the additive metadata.
+
+Saved Reply import first validates the export and complete accessible inventory,
+then reads owning detail only for matching selected source IDs. Duplicate IDs,
+archived records, refused/moved/inconsistent details and local body/title edits
+refuse before any write, including an earlier new source in the same export.
+Unchanged published records remain unchanged. Source changes update drafts only;
+changed published records and ambiguous title changes require review in Docs.
+Existing labels, other metadata and the publication pointer are retained. Import
+receipts compare scalar fields independent of JSONB object-key order. Draft
+updates use the owning revision in `If-Match`. Preflight prevents writes for
+conflicts it discovers; it does not make several client writes transactional
+against a concurrent failure during the subsequent commit phase.
+
+The Saved Replies page keeps explicit selection in `reply-space`, scoped by the
+existing `reply-spaces-scope`. Creating a space resets that list's existing URL
+cursor/trail and selects the returned ID in one URL update. An explicit choice
+missing from a settled page uses the existing entitled space detail/key, with
+selected-team and deleted-record checks. It never falls back to a different
+space while that choice is pending or refused. An off-page selection retains its
+name in the existing selector without changing the page's options/count.
+Back and reload restore both selection and pagination; no second entity cache
+or selection state is introduced.
+
+The native HTTP metadata mismatch and late-page creation fallback were
+integration regressions. The null-body reimport failure predated the pagination
+change; selected-detail preflight fixes it in the same owning operation.
+
 The focused files are:
 
 - `admin/test/pagination-continuation.test.ts`: complete workflow/category
@@ -23,7 +57,18 @@ The focused files are:
   shared screen header intentionally hides its eyebrow status. Mutation errors
   continue through their existing MutationCache toast owner.
 - `admin/test/comms-saved-replies-import.test.ts`: import reconciliation and
-  zero writes after incomplete existing-inventory reads.
+  zero writes after incomplete existing-inventory reads, selected-detail/body
+  conflicts, duplicate sources, JSONB receipt ordering and draft revision guards.
+- `api/test/saved-replies-native-import-db.test.ts`: actual loopback HTTP,
+  canonical native provider, real client and PostgreSQL. Empty first import,
+  null-body inventory, unchanged reimport, exactly one draft update, unrelated
+  detail omission, a selected record moved to another team, and local-edit
+  refusal are checked before an earlier new source writes. The local actor is
+  supplied at route admission; this is not JWT/live UOA application proof.
+- `admin/test/saved-reply-selection-ui.test.tsx`: local mounted QueryClient and
+  real loopback client. Page-two creation among 237 spaces, first-page reset,
+  next-reply target, Back/reload, one explicit off-page detail read, foreign
+  detail refusal and retirement of a create callback are covered.
 - `packages/schemas/src/__tests__/workflow-installation.test.ts`: old response
   compatibility, current labels, status vocabulary and concurrency defaults.
 - `api/test/pagination-selector-performance.test.ts`: real PostgreSQL and
@@ -113,6 +158,16 @@ Turbo task with only the affected package filters and the allocated
 `admin/scripts/run-tests.mjs ui` runner, outside CI. Browser scenarios live in
 `admin/e2e/interface-performance/scenarios/perf-09/`; use the shared harness
 and record the product and evaluator revisions separately.
+The added `saved-reply-writes.mjs` case covers late-page creation, the next
+published reply, Back/reload and import/reimport/update/local-conflict behavior
+at both widths. It uses accurately body-free complete-inventory mock HTTP;
+the separate PostgreSQL test owns the actual native-route contract proof.
+
+The import/selection follow-up is a source checkpoint until its newly prepared
+normal package/UI gates and production browser cases have actually run. Earlier
+88-test/UI18 results below belong to their recorded input and do not accept
+these new cases. The strict production 26-cell matrix and root inspection also
+remain required; the retained development abort diagnosis is not a substitute.
 
 The `initial-load.mjs` scenarios run unchanged against the frozen baseline and
 candidate to record first-render requests, requested limits, bytes and mounted

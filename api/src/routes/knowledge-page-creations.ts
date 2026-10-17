@@ -12,7 +12,8 @@ import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnow
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 
 export const registerKnowledgePageCreationRoutes = (
-  app: FastifyInstance, deps: KnowledgeRouteDeps, access: ReturnType<typeof createKnowledgeAccess>,
+  app: FastifyInstance, deps: Pick<KnowledgeRouteDeps, 'prisma' | 'requireActorContext'>,
+  access: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessPageSpace, accessSpaceForPageCreate } = access

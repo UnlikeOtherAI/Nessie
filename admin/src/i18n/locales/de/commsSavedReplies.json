@@ -45,7 +45,7 @@
     "review": "Prüfen und bearbeiten Sie die Antwort für den Wissensbereich dieses Teams. Entfernen Sie Kundendaten vor dem Speichern. Nur veröffentlichte Antworten erscheinen im Editor."
   },
   "importTitle": "Quellexport importieren",
-  "importHelp": "Wählen Sie einen JSON-Export mit sourceId, title, body und topic je Antwort. Optionale Felder HTTPS sourceUrl, author, sourceVersion und importedAt bleiben erhalten. Vorhandene IDs erzeugen neue Entwurfsversionen. Nichts wird automatisch veröffentlicht.",
+  "importHelp": "Wählen Sie einen JSON-Export mit sourceId, title, body und topic pro Antwort. Die optionalen Felder sourceUrl mit HTTPS, author, sourceVersion und importedAt bleiben erhalten. Passende Entwürfe werden aktualisiert; lokale Bearbeitungen, umbenannte Antworten und Änderungen veröffentlichter Antworten müssen in Docs geprüft werden. Nichts wird automatisch veröffentlicht.",
   "importDone": "Import abgeschlossen: {{created}} erstellt, {{updated}} aktualisiert, {{unchanged}} unverändert.",
   "importFailed": "Der Export konnte nicht importiert werden. Prüfen Sie Format und Berechtigungen und versuchen Sie es erneut; vorhandene IDs werden abgeglichen.",
   "createReplyLead": "Eine kurze Antwort, die Ihr Team wiederverwendet. Tippen Sie / in einer Antwort, um sie einzufügen; auch Agenten können sie nutzen.",
