@@ -23,7 +23,7 @@
     "businessesAll": "Všechny",
     "lists": "Seznamy",
     "signupForms": "Přihlašovací formuláře",
-    "contactForms": "Contact forms"
+    "contactForms": "Kontaktní formuláře"
   },
   "accounts": {
     "title": "Kanály",
@@ -169,7 +169,7 @@
     "websites": {
       "title": "Weby",
       "seen": "Přihlašovací formulář · naposledy {{when}}",
-      "seenContact": "Contact form · seen {{when}}"
+      "seenContact": "Kontaktní formulář · naposledy {{when}}"
     }
   },
   "sync": {
