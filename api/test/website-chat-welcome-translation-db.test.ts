@@ -166,8 +166,11 @@ dbTest('cold misses are bounded across arbitrary valid locales for one client ad
   const responses = await Promise.all(locales.map((locale) =>
     world.call('GET', `/config?language=${locale}`, { ip: '198.51.100.88' })))
   assert.equal(calls, 5, 'the sixth distinct cold locale does not trigger another paid model call')
-  assert.equal(responses[5]!.json().appearance.welcome,
-    'Hi! Ask us anything. A person or our assistant will answer right here.')
+  const welcomes = responses.map((response) => response.json().appearance.welcome)
+  assert.equal(welcomes.filter((welcome) => welcome === 'Translated.').length, 5)
+  assert.equal(welcomes.filter((welcome) =>
+    welcome === 'Hi! Ask us anything. A person or our assistant will answer right here.').length, 1,
+  'exactly one concurrent locale request is denied at the cold-translation limit')
 })
 
 dbTest('cached public welcome survives publisher revocation while new cold translations stay blocked', async (t) => {
