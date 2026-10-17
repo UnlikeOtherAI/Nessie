@@ -143,8 +143,28 @@ const walkFirstTime = async (h) => {
   assert(fixture.posted('PATCH', webIds.endpoint).some((body) => body.appearance?.welcome === welcome),
     'the authored welcome is saved without replacing it with a translation')
   const preview = page.getByTestId('website-chat-preview')
-  if (await preview.isVisible()) await preview.getByText(welcome, { exact: true }).waitFor()
+  if (await preview.isVisible()) {
+    await preview.getByText(welcome, { exact: true }).waitFor()
+  } else {
+    await headerAction(page, 'Preview')
+    const sheet = page.getByRole('dialog', { name: 'Preview' })
+    const sheetPreview = sheet.getByTestId('website-chat-preview')
+    await sheetPreview.getByRole('radio', { name: 'First screen' }).click()
+    await sheetPreview.getByText(welcome, { exact: true }).waitFor()
+    await h.shot('page', 'welcome-preview-phone', { fullPage: false })
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+  }
   await h.shot('page', 'welcome-edited')
+  await page.getByRole('button', { name: 'Team AI translation', exact: true }).click()
+  await page.getByRole('heading', { name: 'Languages & translation', exact: true }).waitFor()
+  await page.getByRole('switch', { name: 'AI translation for this team', exact: true }).waitFor()
+  await h.shot('page', 'welcome-translation-settings')
+  await page.goBack()
+  const welcomeEditor = page.getByRole('textbox', { name: 'Welcome message' })
+  await welcomeEditor.waitFor()
+  assert.equal(await welcomeEditor.inputValue(), welcome,
+    'opening team translation settings preserves the authored welcome')
   await page.getByRole('radio', { name: 'With text' }).click()
   await page.getByRole('radio', { name: 'Sparkle' }).click()
   await h.shot('page', 'first-restyled')
