@@ -300,7 +300,10 @@ chapter lands here. This is the part no request waits for, and the script.
   decides where; a team with none writes nothing. DeepCRM takes one
   subject-attested `crm_consent_set` (state, source, `at`, an idempotency key
   per act, and for a signup `create.data` from the form's own fields: a name
-  asked twice joined as one `personal_name`, the email attribute from `EMAIL`);
+  asked twice joined as one `personal_name`). The call's `email` argument is
+  the sole source of the address: DeepCRM fills its email attribute as a scalar
+  or array according to its schema, so Nessie does not put a scalar email in
+  `create.data` for a multi-value attribute;
   HubSpot is written with the authority's own connection — the contact found by
   address or made for a signup, `nessie_marketing_consent`, `…_at` and
   `…_source` made on first use, and a later act already recorded left standing.

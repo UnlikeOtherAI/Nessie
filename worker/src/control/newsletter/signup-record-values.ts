@@ -11,11 +11,10 @@ export type SignupRecordAuthority = {
  * The record a signup asks the CRM to make, from what the person typed, by
  * each field's property (docs/standards/newsletter-signup-forms.md). A
  * property two fields name — a given and a family name — takes their values
- * joined in field order; the email property (the authority's `emailAttribute`,
- * else the email field's own) takes the address; every other property the
- * value as typed, which the intake has already trimmed and held to the
- * field's options. Only the form's own fields are read, so nothing else a
- * submit carried — the honeypot among it — reaches the CRM.
+ * joined in field order. DeepCRM's subject-attested consent call sets the
+ * email itself, in the shape its schema requires; HubSpot takes it here.
+ * Only the form's own fields are read, so nothing else a submit carried —
+ * the honeypot among it — reaches the CRM.
  *
  * On DeepCRM a person's name is a `personal_name`, written `{ full }`, and a
  * person-kind type keeps everybody under a name: a form that asks for none
@@ -46,7 +45,7 @@ export const signupRecordValues = (
     deepCrm && (key === authority.displayNameAttribute || (asked.get(key) ?? 0) > 1)
   const data: Record<string, unknown> = {}
   for (const [key, values] of parts) data[key] = isName(key) ? { full: values.join(' ') } : values.join(' ')
-  if (emailKey) data[emailKey] = input.email
+  if (emailKey && !deepCrm) data[emailKey] = input.email
   if (deepCrm && authority.displayNameAttribute && !(authority.displayNameAttribute in data)) {
     data[authority.displayNameAttribute] = { full: input.email }
   }
