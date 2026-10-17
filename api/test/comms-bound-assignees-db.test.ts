@@ -20,8 +20,8 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
   const teamId = randomUUID()
   const memberId = randomUUID()
   const formerMemberId = randomUUID()
+  const ungrantedMemberId = randomUUID()
   const actorSubject = `subject-${memberId}`
-  const formerSubject = `subject-${formerMemberId}`
   const endpointId = randomUUID()
   const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const privateKeyPem = pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
@@ -39,7 +39,7 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
   process.env.UOA_JWKS_URL = 'https://nessie.example.test/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'https://app.example.test/auth/uoa/callback'
 
-  let responseMode: 'member' | 'former' | 'unavailable' = 'member'
+  let responseMode: 'current' | 'former-absent' | 'unavailable' = 'current'
   const roster: UoaRosterDeps = {
     uoaConfigured: true,
     resolveHost: async () => ['8.8.8.8'],
@@ -47,25 +47,30 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
       if (responseMode === 'unavailable') throw new Error('UOA is offline')
       const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
       assert.match(url.pathname, new RegExp(`/teams/${externalTeamId}/members$`))
-      return Response.json({ data: [{
-        subject: responseMode === 'member' ? actorSubject : formerSubject,
-        status: 'ACTIVE',
-        displayName: responseMode === 'member' ? 'Current UOA name' : 'Former member',
-        teamRole: 'responder',
-      }], meta: { hasMore: false } })
+      const people = [
+        { subject: actorSubject, displayName: 'Current UOA name' },
+        { subject: `subject-${ungrantedMemberId}`, displayName: 'Unassigned colleague' },
+        ...(responseMode === 'current'
+          ? [{ subject: `subject-${formerMemberId}`, displayName: 'Former grant holder' }]
+          : []),
+      ]
+      return Response.json({ data: people.map((person) => ({
+        ...person, status: 'ACTIVE', teamRole: 'member',
+      })), meta: { hasMore: false } })
     },
   }
   try {
     await prisma.organization.create({
       data: { id: organizationId, name: null, externalOrgId },
     })
-    await prisma.user.createMany({ data: [memberId, formerMemberId].map((id) => ({
+    const userIds = [memberId, formerMemberId, ungrantedMemberId]
+    await prisma.user.createMany({ data: userIds.map((id) => ({
       id, uoaSub: `subject-${id}`,
     })) })
-    await prisma.organizationPrincipal.createMany({ data: [memberId, formerMemberId].map((userId) => ({
+    await prisma.organizationPrincipal.createMany({ data: userIds.map((userId) => ({
       organizationId, userId, uoaSub: `subject-${userId}`,
     })) })
-    await prisma.productAccountLink.createMany({ data: [memberId, formerMemberId].map((userId) => ({
+    await prisma.productAccountLink.createMany({ data: userIds.map((userId) => ({
       organizationId, userId, productSlug: 'nessie', status: 'linked',
       uoaSub: `subject-${userId}`, uoaTokenVersion: 1,
       activeOrgId: externalOrgId, activeTeamId: externalTeamId,
@@ -94,14 +99,22 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
     assert.deepEqual(await prisma.organizationMember.count({ where: { organizationId } }), 0)
     assert.deepEqual(await prisma.teamMember.count({ where: { teamId } }), 0)
 
-    const assignees = await eligibleCommsAssignees(prisma, actor, [teamId], roster)
-    assert.deepEqual(assignees, [{ id: memberId, displayName: 'Current UOA name' }])
-    assert.deepEqual(await eligibleCommsResponders(prisma, actor, [teamId], [endpointId], roster), assignees,
+    assert.deepEqual(await eligibleCommsAssignees(prisma, actor, [teamId], roster), [
+      { id: memberId, displayName: 'Current UOA name' },
+      { id: ungrantedMemberId, displayName: 'Unassigned colleague' },
+      { id: formerMemberId, displayName: 'Former grant holder' },
+    ])
+    assert.deepEqual(await eligibleCommsResponders(prisma, actor, [teamId], [endpointId], roster), [
+      { id: memberId, displayName: 'Current UOA name' },
+      { id: formerMemberId, displayName: 'Former grant holder' },
+    ],
       'the live team roster still intersects with the endpoint grant')
 
-    responseMode = 'former'
-    assert.deepEqual(await eligibleCommsAssignees(prisma, actor, [teamId], roster), [],
-      'a stable principal with an endpoint grant is not eligible after leaving the live team')
+    responseMode = 'former-absent'
+    assert.deepEqual(await eligibleCommsAssignees(prisma, actor, [teamId], roster), [
+      { id: memberId, displayName: 'Current UOA name' },
+      { id: ungrantedMemberId, displayName: 'Unassigned colleague' },
+    ], 'a stable principal with an endpoint grant is excluded when absent from the current team')
 
     responseMode = 'unavailable'
     await assert.rejects(
@@ -110,7 +123,7 @@ dbTest('bound Clients assignees use live team people and endpoint grants without
     )
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
-    await prisma.user.deleteMany({ where: { id: { in: [memberId, formerMemberId] } } })
+    await prisma.user.deleteMany({ where: { id: { in: [memberId, formerMemberId, ungrantedMemberId] } } })
     await prisma.$disconnect()
     for (const [key, value] of Object.entries(priorEnvironment)) {
       if (value === undefined) delete process.env[key]
