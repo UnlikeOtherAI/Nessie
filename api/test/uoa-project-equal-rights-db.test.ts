@@ -150,10 +150,10 @@ dbTest('bound project member profiles use the current team roster and preserve k
     })) })
 
     const response = await call(app, memberId, 'GET', `/api/projects/${project.id}/members`)
-    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(requestedPaths, [
       `/org/organisations/${context.externalOrgId}/teams/${context.externalTeamId}/members`,
-    ])
+    ], 'the admitted route reads the selected UOA team roster')
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, [{
       userId: memberId,
       displayName: 'Current UOA name',
