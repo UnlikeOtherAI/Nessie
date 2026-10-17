@@ -351,8 +351,8 @@ diagnostics. All 300 changed owned code files meet the 500-line cap.
 Bound customer-import/HubSpot fixtures now use stable principals and product
 grants with canonical current UOA transport. HubSpot settings read the current
 team label, propagate its nullable shared contract and distinguish 403/503 from
-unknown 500 errors. The provider gate at `0b465e22ec` passed 164/166 with zero
-skips; its two DeepCRM read/notification failures remain explicitly open in the
+unknown 500 errors. The provider gate at `f8b158d0a17c44d854cd19b50a38002193c5a7cc`
+passed 164/166 with zero skips (normal Turbo 35/36); its two DeepCRM read/notification failures remain explicitly open in the
 [classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
 These focused proofs do not close all A01/A05 callers or combined CI.
 The final1500 migration purges legacy bound projections and prevents recreation.

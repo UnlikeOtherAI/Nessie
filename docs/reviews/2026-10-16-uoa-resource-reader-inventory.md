@@ -330,7 +330,8 @@ split browser recovery test. Production source is identical.
 | --- | --- | --- |
 | `fd531749e41a971765fc9622a8f0bedba5e04ded` | `pnpm exec turbo run build typecheck --filter=@nessie/api --filter=@nessie/worker --concurrency=1` | 72/72 tasks, 18 cached, 9m2.072s; `browser-closure-fd531-build-types.log`. |
 | F | `pnpm exec turbo run build --filter=@nessie/worker --concurrency=1` | 33/33 tasks, 7 cached, 3m10.082s; `browser-closure-fd27-worker-build.log`. |
-| F | `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 4m42.099s; `browser-closure-fd27-typecheck.log`. |
+| F | `pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1` | **Red: 164/166 passed, 2 DeepCRM failures, zero skips/cancellations**; Turbo 35/36, 35 cached, 6m35.605s; `browser-closure-f8b158-customer-provider.log`. All customer-import and HubSpot cases passed. |
+| `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 4m42.099s; `browser-closure-fd27-typecheck.log`. |
 | F | `node C:/Users/ondre/.codex/artifacts/nessie-api-architecture-20261017/check-a05-fixtures.cjs` | API 0 + worker 0 targeted diagnostics; `browser-closure-fd27-fixture-types-focused.log`. |
 | F | `pnpm exec turbo run test --filter=@nessie/runtime --filter=@nessie/browser-cloud --filter=@nessie/admin --concurrency=1 --continue=always` | Runtime 819/819 and admin 2737/2737, zero failures/skips/cancellations. Browser-cloud 129 passed, 1 failed, 7 optional provider skips, zero DB skips. Whole Turbo **11/12 red**, 8 cached, 2m57.924s; `browser-closure-fd27-packages.log`. |
 | D | `pnpm exec turbo run test --filter=@nessie/browser-cloud --concurrency=1` | 130 passed, 0 failed/cancelled, 7 optional external-provider skips, **0 DB skips**; Turbo 4/4, 3 cached, 1m50.114s; `browser-closure-daf790-browser-cloud.log`. |
@@ -440,19 +441,20 @@ separate acceptance criteria.
 | Product grants and import writes | Document access belongs to a genuine product project inside the selected team, with no grants copied onto team anchors. Existing private-source disclosure, ownership, row disposition, recovery and before-write refusal assertions remain. |
 | HubSpot settings labels | The exact admitted team's current UOA label flows through the single nullable shared settings schema. Local names are used only for genuinely unbound teams. The admin keeps stable selection with its existing seven-language fallback. No label is written locally. |
 | HTTP failures | Real HubSpot HTTP proof covers null/current labels, exact-team isolation, revoked team membership, 503 directory outage and unknown 500 errors without private error disclosure. |
-| Fixture dependencies | The cleanup fixture names only its update capability; HubSpot route fixtures use typed forwarded dependencies. A focused compiler checks ten fixture/test roots with actual API options and `src/types/fastify.d.ts`. This is not a claim that every repository fixture has been audited. |
+| Fixture dependencies | The cleanup fixture names only its update capability; The new HubSpot authority and setup-route fixtures use typed forwarded dependencies. A focused compiler checks ten fixture/test roots with actual API options and `src/types/fastify.d.ts`. This is not a claim that every repository fixture has been audited. |
 
 On actual Maxis at `0b465e22ec`, the normal focused provider gate executed
 **166 tests: 164 passed, 2 failed, zero skipped or cancelled**; Turbo **35/36**,
 4 cached, 10m52.183s. Raw log: `browser-closure-0b465-customer-provider.log`.
 This supersedes the 7-failure `64f47` diagnostic for the import/HubSpot family;
-the earlier raw log remains retained. The final provider rerun is separate from
-the following accepted current-source gates.
+the earlier raw log remains retained. The final current-source rerun below
+reproduced only the two classified DeepCRM failures.
 
 At `f8b158d0a17c44d854cd19b50a38002193c5a7cc` on actual Maxis:
 
 | Command | Result and raw log |
 | --- | --- |
+| `pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1` | **Red: 164/166 passed, 2 DeepCRM failures, zero skips/cancellations**; Turbo 35/36, 35 cached, 6m35.605s; `browser-closure-f8b158-customer-provider.log`. All customer-import and HubSpot cases passed. |
 | `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 38 cached, 1m11.542s; `browser-closure-f8b158-typecheck.log`. |
 | `pnpm exec turbo run test:documents-menu-loading --filter=@nessie/admin --concurrency=1` | 21/21 tests, zero failures/skips/cancellations; Turbo 10/10, 8 cached, 5.992s; `browser-closure-f8b158-finder-unit.log`. |
 | `node --max-old-space-size=5120 <artifact-root>/check-provider-fixtures.cjs` | Ten explicit roots, zero diagnostics, real API ambient declarations; `browser-closure-f8b158-provider-types.log`. |
