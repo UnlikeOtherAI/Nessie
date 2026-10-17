@@ -53,7 +53,8 @@ type Seed = {
   toolId: string
 }
 
-const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
+const actor = (organizationId: string, userId: string, teamId?: string): AuthorizedActionContext =>
+  AuthorizedActionContextSchema.parse({
   actionContext: { requestId: randomUUID() },
   actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
   tenant: { organizationId, ...(teamId ? { teamId } : {}) },
