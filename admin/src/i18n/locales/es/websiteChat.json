@@ -140,7 +140,8 @@
     "chooseFolder": "Elige una carpeta",
     "removeFolder": "Quitar {{name}}",
     "foldersError": "No se pudieron cargar las carpetas.",
-    "noFolderCandidates": "Tu equipo todavía no tiene carpetas de documentos."
+    "noFolderCandidates": "Tu equipo aún no tiene carpetas que todos puedan leer.",
+    "foldersWho": "Aquí solo se pueden elegir carpetas que todo el equipo puede leer."
   },
   "limits": {
     "title": "Mantenlo seguro",

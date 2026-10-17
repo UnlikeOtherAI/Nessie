@@ -26,10 +26,15 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const widgetUrl = (endpointId: string, rest = '') => `/api/comms/website-chat/${endpointId}${rest}`
 
-const space = (fixture: WebsiteChatFixture, name: string, projectId = fixture.projectId) =>
-  fixture.prisma.knowledgeSpace.create({ data: {
-    name, organizationId: fixture.organizationId, projectId, visibility: 'organization', createdBy: fixture.adminId,
-  } }).then((row) => row.id)
+const space = (
+  fixture: WebsiteChatFixture,
+  name: string,
+  projectId = fixture.projectId,
+  facts: { visibility?: 'organization' | 'project'; restricted?: boolean } = {},
+) => fixture.prisma.knowledgeSpace.create({ data: {
+  name, organizationId: fixture.organizationId, projectId, visibility: facts.visibility ?? 'organization',
+  createdBy: fixture.adminId, ...(facts.restricted ? { sensitivityTier: 'restricted' as const } : {}),
+} }).then((row) => row.id)
 
 databaseTest('an administrator creates a website chat in the selected team; a member cannot', async () => {
   await withWebsiteChatFixture(async (fixture) => {
@@ -121,13 +126,16 @@ databaseTest('a patch merges, renames, refuses a stale revision with the live wi
       const help = await space(fixture, 'Help centre')
       const pricing = await space(fixture, 'Pricing')
       const foreign = await space(fixture, 'Sales playbook', fixture.otherProjectId)
+      // The manager made both, so reads both; neither is offered.
+      await space(fixture, 'Roadmap', fixture.projectId, { visibility: 'project' })
+      const payroll = await space(fixture, 'Payroll', fixture.projectId, { restricted: true })
 
       const candidates = await app.inject({ method: 'GET', url: widgetUrl(endpointId, '/folder-candidates') })
       assert.equal(candidates.statusCode, 200, candidates.body)
       assert.deepEqual(candidates.json().data.spaces, [
         { spaceId: help, name: 'Help centre', visibility: 'organization' },
         { spaceId: pricing, name: 'Pricing', visibility: 'organization' },
-      ], 'the team’s folders the manager can read, never another team’s')
+      ], 'the team’s folders shared with all of it, never another team’s, a project’s or a restricted one')
 
       const patched = await app.inject(send('PATCH', widgetUrl(endpointId), {
         revision: 0,
@@ -169,6 +177,10 @@ databaseTest('a patch merges, renames, refuses a stale revision with the live wi
         revision: 1, answerSources: [{ spaceId: randomUUID() }],
       }))
       assert.deepEqual([unknown.statusCode, unknown.json().error.code], [409, 'FOLDER_NOT_AVAILABLE'])
+      const restrictedPick = await app.inject(send('PATCH', widgetUrl(endpointId), {
+        revision: 1, answerSources: [{ spaceId: payroll }],
+      }))
+      assert.deepEqual([restrictedPick.statusCode, restrictedPick.json().error.code], [409, 'FOLDER_NOT_AVAILABLE'])
 
       const invalid = await app.inject(send('PATCH', widgetUrl(endpointId), { revision: 1, appearance: { accent: 'blue' } }))
       assert.equal(invalid.statusCode, 400)

@@ -140,7 +140,8 @@
     "chooseFolder": "Choisir un dossier",
     "removeFolder": "Retirer {{name}}",
     "foldersError": "Impossible de charger les dossiers.",
-    "noFolderCandidates": "Votre équipe n’a pas encore de dossiers de documents."
+    "noFolderCandidates": "Votre équipe n'a pas encore de dossier que tout le monde peut lire.",
+    "foldersWho": "Seuls les dossiers que toute l'équipe peut lire peuvent être choisis ici."
   },
   "limits": {
     "title": "En toute sécurité",

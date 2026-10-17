@@ -100,30 +100,33 @@ runDatabaseTest('a channel with no live folders leaves the agent only the hand-o
 
 runDatabaseTest('the knowledge reads stay inside the channel\'s folders, whatever else the agent may read', async () => {
   await withWebsiteChat(async (fixture) => {
-    const fenced = fixture.toolContext({ answerSpaceIds: [fixture.spaces.help, fixture.spaces.pricing] })
-    const open = fixture.toolContext({ answerSpaceIds: null })
+    const { conversationId } = await fixture.visitorWrites(VISITOR_TEXT.misspelled)
+    const folders = [fixture.spaces.help, fixture.spaces.pricing]
+    const fenced = fixture.toolContext({ answerSpaceIds: folders, conversationId })
+    const open = fixture.toolContext({ answerSpaceIds: null, conversationId })
+    const neither = new RegExp(`${fixture.pages.refunds}|${fixture.pages.pricing}`)
 
-    // The agent's own access reaches the internal folder: an unfenced search finds it.
+    // Outside a visitor's wake the agent reads what it may read anyway: the internal folder it is
+    // a member of, and none of the team's folders, which no channel of its own reaches.
     const everywhere = await runKbSearchTool(open, { query: 'refunds' })
     assert.match(everywhere.outputPreview, new RegExp(fixture.pages.internal))
+    assert.doesNotMatch(everywhere.outputPreview, neither)
 
+    // On the wake: the channel's two folders, one shared with the team and one with the organisation.
     const search = await runKbSearchTool(fenced, { query: 'refunds' })
     assert.match(search.outputPreview, new RegExp(fixture.pages.refunds))
     assert.match(search.outputPreview, new RegExp(fixture.pages.pricing))
     assert.doesNotMatch(search.outputPreview, new RegExp(fixture.pages.internal))
-    assert.doesNotMatch(search.outputPreview, /VIP/)
-    // The read still feeds the disclosure sink.
-    assert.ok(fenced.consumedSources?.list().some((scope) => scope.scopeType === 'project'
-      && scope.scopeId === fixture.projectId))
+    assert.doesNotMatch(search.outputPreview, /VIP|Salaries|payroll/)
+    // The reads still feed the disclosure sink, as the team's and the organisation's material.
+    const recorded = fenced.consumedSources?.list() ?? []
+    assert.ok(recorded.some((scope) => scope.scopeType === 'team' && scope.scopeId === fixture.teamId))
+    assert.ok(recorded.some((scope) => scope.scopeType === 'organization' && scope.scopeId === fixture.organizationId))
 
     assert.equal((await runKbSearchTool(fenced, { query: 'refunds', spaceId: fixture.spaces.internal }))
       .outputPreview, FOLDER_NOT_ON_THIS_CHANNEL)
-    // The fence is in the query, so the limit is spent inside it: the internal page ranks first
-    // everywhere, and the one result a fenced search may give is still a folder's.
-    assert.match((await runKbSearchTool(open, { query: 'refunds or limit', limit: 1 })).outputPreview,
-      new RegExp(fixture.pages.internal))
-    assert.match((await runKbSearchTool(fenced, { query: 'refunds or limit', limit: 1 })).outputPreview,
-      new RegExp(`${fixture.pages.refunds}|${fixture.pages.pricing}`))
+    // The fence is in the query, so the limit is spent inside it.
+    assert.match((await runKbSearchTool(fenced, { query: 'refunds or limit', limit: 1 })).outputPreview, neither)
 
     const read = await runKbPageReadTool(fenced, { pageId: fixture.pages.refunds })
     assert.match(read.outputPreview, /Refunds are possible within 30 days/)
@@ -134,13 +137,33 @@ runDatabaseTest('the knowledge reads stay inside the channel\'s folders, whateve
     const listed = await runKbListTool(fenced, {})
     assert.match(listed.outputPreview, /Help centre/)
     assert.match(listed.outputPreview, /Ceník/)
-    assert.doesNotMatch(listed.outputPreview, /Internal notes|Old FAQ|Finance handbook/)
+    assert.doesNotMatch(listed.outputPreview, /Internal notes|Old FAQ|Finance handbook|Payroll/)
     assert.equal((await runKbListTool(fenced, { spaceId: fixture.spaces.internal })).outputPreview,
       FOLDER_NOT_ON_THIS_CHANNEL)
     assert.match((await runKbListTool(fenced, { spaceId: fixture.spaces.help })).outputPreview, /Refunds/)
 
+    // What a run was told grants nothing the record does not: another team's folder and a
+    // restricted one the widget lists are never read, and a run with no conversation reads nothing.
+    for (const spaceId of [fixture.spaces.otherTeam, fixture.spaces.restricted]) {
+      const told = fixture.toolContext({ answerSpaceIds: [spaceId], conversationId })
+      assert.doesNotMatch((await runKbSearchTool(told, { query: 'refunds' })).outputPreview,
+        /Finance handbook|Salaries|salary/)
+      assert.doesNotMatch((await runKbListTool(told, {})).outputPreview, /Finance handbook|Payroll/)
+    }
+    const unplaced = fixture.toolContext({ answerSpaceIds: folders })
+    assert.doesNotMatch((await runKbSearchTool(unplaced, { query: 'refunds' })).outputPreview, neither)
+
+    // A folder taken off the page stops being read at once, even by a run that was told it.
+    await fixture.prisma.commsWebsiteChatWidget.update({ where: { endpointId: fixture.endpointId },
+      data: { answerSpaceIds: [fixture.spaces.pricing] } })
+    const after = await runKbSearchTool(fenced, { query: 'refunds' })
+    assert.match(after.outputPreview, new RegExp(fixture.pages.pricing))
+    assert.doesNotMatch(after.outputPreview, new RegExp(fixture.pages.refunds))
+    assert.doesNotMatch((await runKbPageReadTool(fenced, { pageId: fixture.pages.refunds })).outputPreview,
+      /Refunds are possible within 30 days/)
+
     // No folders: nothing is searched, read or listed.
-    const empty = fixture.toolContext({ answerSpaceIds: [] })
+    const empty = fixture.toolContext({ answerSpaceIds: [], conversationId })
     assert.equal((await runKbSearchTool(empty, { query: 'refunds' })).outputPreview, NO_FOLDERS_ON_THIS_CHANNEL)
     assert.equal((await runKbPageReadTool(empty, { pageId: fixture.pages.refunds })).outputPreview,
       NO_FOLDERS_ON_THIS_CHANNEL)

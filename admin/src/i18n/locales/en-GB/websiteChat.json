@@ -140,7 +140,8 @@
     "chooseFolder": "Choose a folder",
     "removeFolder": "Remove {{name}}",
     "foldersError": "Folders couldn't be loaded.",
-    "noFolderCandidates": "Your team has no document folders yet."
+    "noFolderCandidates": "Your team has no folders everyone in it can read yet.",
+    "foldersWho": "Only folders your whole team can read can be listed here."
   },
   "limits": {
     "title": "Keep it safe",

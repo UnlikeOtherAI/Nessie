@@ -77,7 +77,7 @@ const AnswerFolders = ({ editor, endpoint }: { editor: WebsiteChatEditor; endpoi
           </div>
         ) : null
       ) : null}
-      <p className="text-sm text-[color:var(--tx3)]">{t('answers.foldersHelp')}</p>
+      <p className="text-sm text-[color:var(--tx3)]">{t('answers.foldersHelp')} {t('answers.foldersWho')}</p>
     </section>
   )
 }

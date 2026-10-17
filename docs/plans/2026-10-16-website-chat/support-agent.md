@@ -49,7 +49,10 @@ On a wake from a website visitor, the worker's run setup gives the run:
 - `kb_search`, `kb_page_read` and `kb_list` fenced to the widget's answer
   sources (`CommsWebsiteChatWidget.answerSpaceIds`): each resolves inside
   those spaces and refuses anything else in words
-  (`FOLDER_NOT_ON_THIS_CHANNEL`), whatever the agent's own access says;
+  (`FOLDER_NOT_ON_THIS_CHANNEL`), whatever the agent's own access says. The
+  listing is also what lets the agent read them: Support is bound only to the
+  channel's room, so the run reads the listed folders by the channel's choice
+  ([api.md → The public-run boundary](api.md#the-public-run-boundary));
 - nothing else: no mailbox, browser, executor, CRM, memory or conversation
   tools, whatever the agent's policy grants elsewhere.
 
