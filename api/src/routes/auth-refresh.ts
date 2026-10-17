@@ -1,7 +1,12 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { sendApiError } from '../lib/api.js'
-import { clearRefreshCookie, readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
+import {
+  clearRefreshCookie,
+  readAccountSlot,
+  readRefreshCookie,
+  type RefreshCookieSlot,
+} from '../lib/refresh-cookie.js'
 import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../services/tenant-session-handoff.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
@@ -30,7 +35,12 @@ import type { RouteDeps } from './types.js'
 export const replyToRefreshError = async (
   reply: Parameters<typeof sendApiError>[0],
   error: unknown,
-  input: { accountSlot?: string; config: RouteDeps['config']; prisma: RouteDeps['prisma']; rawToken: string },
+  input: {
+    accountSlot?: RefreshCookieSlot
+    config: RouteDeps['config']
+    prisma: RouteDeps['prisma']
+    rawToken: string
+  },
 ): Promise<boolean> => {
   if (error instanceof UoaTeamSwitchError) {
     const statusCode = error.code === 'TEAM_SWITCH_CONFLICT' ? 409 : 403
