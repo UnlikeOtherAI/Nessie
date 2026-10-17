@@ -173,11 +173,16 @@ test('a cross-organisation invitation is filed in the bell the recipient is look
   // membership of the inviting organisation, and `visibleUserAlertWhere`
   // requires one, so filing it there would hide the invitation for good.
   assert.equal(written.organizationId, activeLocalOrganizationId)
-  // The invitation's own organisation travels in the metadata, which is what
-  // the switcher, bell and /alerts name on the row.
+  // Stable references travel in the metadata; readers resolve current names
+  // from UOA when presenting the invitation.
+  assert.equal(written.metadata.inviteId, 'invite-bravo-three')
   assert.equal(written.metadata.organizationId, 'uoa-org-bravo')
-  assert.equal(written.metadata.orgName, 'Bravo Org')
-  assert.equal(written.metadata.teamName, 'Bravo Three')
+  assert.equal(written.metadata.teamId, 'uoa-team-bravo-three')
+  assert.equal(written.metadata.orgName, undefined)
+  assert.equal(written.metadata.teamName, undefined)
+  assert.equal(written.metadata.inviteId, 'invite-bravo-three')
+  assert.equal(written.metadata.organizationId, 'uoa-org-bravo')
+  assert.equal(written.metadata.teamId, 'uoa-team-bravo-three')
 })
 
 test('an invitation without an organisation name is still parsed and filed', async () => {

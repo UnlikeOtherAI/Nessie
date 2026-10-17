@@ -13,7 +13,7 @@ const verification = { state: 'not-required', mode: 'manual', url: null, qrImage
 
 /** Product rows are explicitly projected; provider credentials, private prices and blob keys cannot escape. */
 export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
-  teams: { id: string; name: string }[], teamId?: string) => {
+  teams: { id: string; name: string | null }[], teamId?: string) => {
   if (!teamId) await requireSmsAdmin(deps.prisma, actor)
   const numbers = await deps.prisma.smsNumber.findMany({ where: { organizationId: actor.organizationId,
     ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),

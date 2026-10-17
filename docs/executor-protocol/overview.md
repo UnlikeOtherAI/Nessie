@@ -79,6 +79,12 @@ and revokes. An organization owner can perform revocation-only break-glass
 without seeing private roster, sessions, or content; private access is never
 silently transferred.
 
+Database tenant guards validate bound human assignment and grant attribution
+against the stable `OrganizationPrincipal` row. They retain the local
+`OrganizationMember` check only for genuinely unbound installations. Live UOA
+membership and exact selected-team authority remain the application write
+precondition; the stable row records tenant attribution and never grants access.
+
 Paginated agent lists, atomic agent access changes, and actionable policy
 counts are specified in [Executor management](management.md).
 
