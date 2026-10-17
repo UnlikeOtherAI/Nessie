@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { dispatchGoalContinuation } from '../../src/run/outcome-jobs/goal-dispatch.js'
-import { catalogTurn, startOneOnOneHarness } from './one-on-one-run-fixture.js'
+import { catalogTurn, startOneOnOneHarness, type OneOnOneRoom } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 runDatabaseTest('the one-on-one harness closes after room seeding fails', async (t) => {
@@ -18,7 +18,15 @@ runDatabaseTest('the one-on-one harness closes after room seeding fails', async 
 
 runDatabaseTest('a real Goal turn with two helpers returns once without manufacturing a parent checkpoint', async t => {
   const h = await startOneOnOneHarness()
-  const room = await h.seedRoom(t)
+  let room: OneOnOneRoom
+  try {
+    room = await h.seedRoom(t)
+  } catch (error) {
+    // seedRoom registers its database cleanup before creating related rows.
+    // Register process teardown after that cleanup even when seeding rejects.
+    t.after(() => h.close())
+    throw error
+  }
   t.after(() => h.close())
   const started = await h.startRun(room, 'Create a Goal and verify the supplied labels with two helpers.')
   const suspension = { reason: 'helper', detail: 'Await both label checks.', dependencyId: '' }
