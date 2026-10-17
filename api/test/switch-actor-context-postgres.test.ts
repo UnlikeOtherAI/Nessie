@@ -171,7 +171,11 @@ const switchTo = async (
     defaultProviderType: 'local-bootstrap',
     prisma,
     tokenTtlSeconds: 3600,
+    authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
+      externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
   }).buildSessionForUser,
+  authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
+    externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
   currentClaims: (await claimsFor(
     fixture,
     overrides.providerType ?? 'local-bootstrap',
@@ -303,6 +307,8 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
     assert.equal(await prisma.organizationMember.count({ where: { userId: fixture.userId } }), 0)
     assert.equal(await prisma.teamMember.count({ where: { userId: fixture.userId } }), 0)
     assert.equal(await prisma.projectMember.count({ where: { userId: fixture.userId } }), 0)
+
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
 
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.

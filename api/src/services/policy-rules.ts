@@ -243,7 +243,7 @@ const mapPolicyRule = (rule: {
   scope: rule.scope,
   scopeId: rule.scopeId,
   resourceType: rule.resourceType,
-  action: rule.action,
+  action: rule.action === 'export_action' ? 'export' : rule.action === 'import_action' ? 'import' : rule.action,
   effect: rule.effect,
   priority: rule.priority,
   conditions: rule.conditions as Record<string, unknown> | null,

@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../../shared/PageBody'
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { useAgentList } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
@@ -22,7 +23,7 @@ export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const { t: shellT } = useTranslation('shell')
   const { t: commonT } = useTranslation('common')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
   // `scope` in the URL, seeded from the session ledger: a pasted

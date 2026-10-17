@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { KnowledgePageSummarySchema } from '@nessie/schemas'
 
 export const CREATION_SPACE = '73000000-0000-4000-8000-000000000001'
 export const CREATION_FOLDER = '73000000-0000-4000-8000-000000000002'
@@ -27,6 +28,18 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
     json(response, page)
   }
   const handle = async (request, response, path) => {
+    if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}/page-summaries`) {
+      json(response, [folder, ...pages.values()].map(page => KnowledgePageSummarySchema.parse({
+        ...page, organizationId: space.organizationId, projectId: space.projectId,
+        taskId: null, createdBy: version.authorId, deletedAt: null, childPageIds: [],
+        summary: page.summary ?? null, metadata: page.metadata ?? null,
+        latestVersion: page.latestVersion
+          ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
+        publishedVersion: page.publishedVersion
+          ? { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
+      })))
+      return true
+    }
     if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}`) {
       json(response, { ...space, id: CREATION_SPACE, name: 'Recovery documents' }); return true
     }

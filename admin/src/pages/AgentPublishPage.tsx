@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { PublishChooseStep } from '../components/features/agent-store/publish/PublishChooseStep'
 import { PublishReviewStep } from '../components/features/agent-store/publish/PublishReviewStep'
 import { PublishWaiting } from '../components/features/agent-store/publish/PublishWaiting'
@@ -12,7 +13,7 @@ import {
   useAgentStorePublication,
   useAgentStoreVersion,
 } from '../facades/agent-store/publish-hooks'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 
 /**
  * `/admin/agents/:agentId/publish` — publishing one agent to the Agent Store
@@ -25,7 +26,7 @@ import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvid
  */
 export const AgentPublishPage = () => {
   const { t } = useTranslation('agentStore')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const { agentId } = useParams<{ agentId?: string }>()
   const publication = useAgentStorePublication(agentId)

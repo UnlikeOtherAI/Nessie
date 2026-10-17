@@ -107,14 +107,16 @@ test('PUT /api/auth/me/avatar/uoa relays the crop to the actor\'s own subject', 
     const app = await makeApp(actorContextFor(userId), lookups)
     const calls: StubCall[] = []
     const originalFetch = globalThis.fetch
-    let relayedBody: string | null = null
+    const relayed: { file?: File } = {}
     globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
       calls.push({
         url: String(input),
         method: init?.method ?? 'GET',
         authorization: new Headers(init?.headers).get('authorization') ?? undefined,
       })
-      relayedBody = await new Response(init?.body as BodyInit).text()
+      const form = init?.body as FormData
+      assert.deepEqual([...form.keys()], ['file'])
+      relayed.file = form.get('file') as File
       return new Response(JSON.stringify({ ok: true }), {
         headers: { 'content-type': 'application/json' },
       })
@@ -137,7 +139,10 @@ test('PUT /api/auth/me/avatar/uoa relays the crop to the actor\'s own subject', 
         `${UOA_TEST_BASE_URL}/domain/users/${uoaSub}/avatar?domain=nessie.test`,
       )
       assert.match(calls[0]?.authorization ?? '', /^Bearer [0-9a-f]{64}$/)
-      assert.match(relayedBody ?? '', /name="file"/)
+      assert.ok(relayed.file)
+      assert.equal(relayed.file.name, 'me.png')
+      assert.equal(relayed.file.type, 'image/png')
+      assert.deepEqual(Buffer.from(await relayed.file.arrayBuffer()), PNG_BYTES)
       // The subject came from the acting user's own row, never the request.
       assert.deepEqual(lookups, [userId])
     } finally {

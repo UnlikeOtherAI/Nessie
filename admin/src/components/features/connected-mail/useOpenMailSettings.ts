@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 
 import {
   connectedMailSettingsPath,
@@ -12,7 +13,7 @@ import {
  * press is the navigation, so it pushes like any other link.
  */
 export const useOpenMailSettings = (): ((account: MailSettingsTarget) => void) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   return useCallback((account: MailSettingsTarget) => {
     void navigate(connectedMailSettingsPath(account))
   }, [navigate])

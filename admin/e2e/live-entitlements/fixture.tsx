@@ -37,7 +37,7 @@ const Entitlements = () => {
     if (!me || !context.key || seeded.current) return
     seeded.current = true
     const key = scopedContentStorageKey(READ_CACHE_KEY, context)!
-    localStorage.setItem(key, JSON.stringify({ version: 1, scope: readCacheScope(location.origin, me),
+    localStorage.setItem(key, JSON.stringify({ version: 2, scope: readCacheScope(location.origin, me),
       entries: [{ key: projectKeys.all, data: [project], updatedAt: Date.now() }] }))
     setPrepared(true)
   }, [context, me])

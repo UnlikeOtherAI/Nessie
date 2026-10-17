@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   HTMLAttributes,
@@ -6,7 +7,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
@@ -64,7 +65,7 @@ const nodeIdUnder = (target: EventTarget | null): string | undefined =>
  */
 export const WorkflowDesignerPage = () => {
   const { t } = useTranslation('workflows')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const designerAvailable = useWorkflowDesignerAvailable()
 

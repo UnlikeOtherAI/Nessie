@@ -301,6 +301,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         totals: { opened: 12, closed: 9 }, previous: { opened: 10, closed: 12 },
       })
     }
+    if (pathname === '/api/comms/overview/stages') return json(route, {
+      state: 'ready', teamId: ids.team, provider: 'hubspot',
+      stages: [{ key: 'lead', label: 'Lead' }, { key: 'customer', label: 'Customer' }],
+    })
     if (pathname === '/api/comms/overview/lifecycle') return json(route, {
       state: 'ready', teamId: ids.team, provider: 'hubspot', total: 30,
       stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],

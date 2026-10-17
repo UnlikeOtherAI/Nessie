@@ -15,6 +15,7 @@ import { TabBar } from '../../components/primitives/TabBar'
 import { useDetectedBillingRegion, type BillingRegionV1 } from '../../facades/billing/region'
 import { BillingRegionChoice } from '../../components/features/billing/BillingRegionChoice'
 import { TeamAddressField } from './TeamAddressField'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
  * Creating an organisation, or a team inside the current one, in place.
@@ -56,6 +57,7 @@ export const CreateTeamDialog = ({
   organizationName,
 }: CreateTeamDialogProps) => {
   const { t } = useTranslation('shell')
+  const { me } = useAuthSession()
   // The chosen tab, or `null` for "whatever this person's authority defaults
   // to". Not seeded into state at mount: `canCreateTeam` depends on a
   // permissions read that can still be in flight when the shell first renders
@@ -122,6 +124,7 @@ export const CreateTeamDialog = ({
   }
 
   const inOrganization = organizationName?.trim()
+  const offerOrganizationWide = scope === 'team' && isOrganizationAdmin && me?.auth.providerType !== 'uoa'
 
   return (
     <Dialog

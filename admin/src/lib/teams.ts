@@ -22,9 +22,7 @@ export type Team = {
   active?: boolean
   uoaTeam?: boolean
   /**
-   * Everyone in the organisation is in this team. It is always entered
-   * through `switch-context` with local ids — even from a UOA session, whose
-   * credential stays on the person's own team (docs/standards/team-model.md).
+   * Local-install presentation flag; it grants no UOA membership or admission.
    */
   organizationWide?: boolean
   /**

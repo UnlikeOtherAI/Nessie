@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useParams } from 'react-router-dom'
 
 import { CampaignScreen } from '../../components/features/comms/newsletter/CampaignScreen'
 import { crmRecordPath } from '../../facades/comms-crm/records'
@@ -6,7 +7,7 @@ import { campaignPath } from './CommsNewsletterPage'
 
 /** One campaign: its setup until it is sent, its report after. */
 export const CommsNewsletterCampaignPage = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { campaignId = '' } = useParams()
   return (
     <CampaignScreen

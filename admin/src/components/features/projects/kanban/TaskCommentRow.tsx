@@ -102,7 +102,7 @@ const iconButtonClass = [
  */
 export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: TaskCommentRowProps) => {
   const { t, i18n } = useTranslation('projects')
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
   const menu = useContextMenu()
   const menuButtonRef = useRef<HTMLButtonElement>(null)

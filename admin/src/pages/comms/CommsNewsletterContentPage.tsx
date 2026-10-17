@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 
 import { NewsletterBuilder } from '../../components/features/comms/newsletter/builder/NewsletterBuilder'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -17,7 +18,7 @@ import { campaignPath } from './CommsNewsletterPage'
  */
 export const CommsNewsletterContentPage = () => {
   const { t } = useTranslation('commsNewsletter')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { campaignId = '' } = useParams()
   const campaign = useNewsletterCampaign(campaignId)
   const refresh = useRefreshNewsletter()

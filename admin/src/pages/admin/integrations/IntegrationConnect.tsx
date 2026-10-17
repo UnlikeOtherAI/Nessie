@@ -10,7 +10,7 @@ import { Section } from '../../../components/shared/PageBody'
 import { PROVIDER_LABEL, useBoardSourceProviders, useStartConnection } from '../../../facades/board-sources/hooks'
 import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { LocalOllamaSection } from '../../settings/connections/LocalOllamaSection'
+import { LocalOllamaSection } from '../../../components/features/local-inference/LocalOllamaSection'
 import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
 
 /**

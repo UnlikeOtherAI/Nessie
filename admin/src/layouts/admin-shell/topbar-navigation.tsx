@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useChannels } from '../../facades/channels/hooks'
 import { recordRecentChannel, useRecentChannels } from './useRecentChannels'
 import { useTransientMenu } from './TransientMenuContext'
@@ -79,7 +80,7 @@ export const RecentChannelsMenu = ({
 }: RecentChannelsMenuProps) => {
   const { t } = useTranslation('shell')
   const { t: channelsT } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const recents = useRecentChannels()
 
   return (

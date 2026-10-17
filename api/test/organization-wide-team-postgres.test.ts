@@ -343,9 +343,6 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const subject = `sub-${randomUUID()}`
   // Bound principals retain only the stable provider subject, not a copied profile.
   const person = await prisma.user.create({ data: { uoaSub: subject } })
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, role: 'member', userId: person.id },
-  })
   const own = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: `uoa-team-${randomUUID()}`,
@@ -358,7 +355,6 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
     name: null,
     organizationId: organization.id,
   }))
-  await prisma.teamMember.create({ data: { role: 'member', teamId: own.teamId, userId: person.id } })
   await prisma.projectMember.create({ data: { projectId: own.projectId, role: 'member', userId: person.id } })
   const ownTeam = await prisma.team.findUniqueOrThrow({ where: { id: own.teamId } })
   const wideExternalTeamId = `uoa-team-${randomUUID()}`
@@ -429,8 +425,8 @@ dbTest('UOA withdrawing the organisation withdraws the organisation-wide team, w
     const wideRow = () => prisma.teamMember.count({
       where: { teamId: fixture.wide.teamId, userId: fixture.person.id },
     })
-    const orgMember = () => prisma.organizationMember.findUniqueOrThrow({
-      where: { organizationId_userId: { organizationId: fixture.organizationId, userId: fixture.person.id } },
+    const organizationMembershipRows = () => prisma.organizationMember.count({
+      where: { organizationId: fixture.organizationId, userId: fixture.person.id },
     })
 
     // Reconciliation ends Nessie-owned machine access but creates no membership
@@ -440,16 +436,15 @@ dbTest('UOA withdrawing the organisation withdraws the organisation-wide team, w
       userId: fixture.person.id,
     }))
     assert.equal(await wideRow(), 0)
-    assert.equal((await orgMember()).deactivatedAt, null)
+    assert.equal(await organizationMembershipRows(), 0)
 
-    // The snapshot reports the revoked team and organization without mutating
-    // legacy mirror rows. A later data-contraction migration owns their removal.
+    // The live snapshot reports revocation without materializing a local copy.
     const reconciled = await prisma.$transaction((tx) => reconcileUoaAuthority(tx, {
       asserted: buildUoaAssertedTeams({ entries: [] }),
       userId: fixture.person.id,
     }))
     assert.ok(reconciled.leftOrganizationIds.includes(fixture.organizationId))
     assert.equal(await wideRow(), 0)
-    assert.equal((await orgMember()).deactivatedAt, null)
+    assert.equal(await organizationMembershipRows(), 0)
   })
 })

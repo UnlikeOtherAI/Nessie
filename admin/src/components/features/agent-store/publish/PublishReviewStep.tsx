@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { AgentStoreAudience, AgentStoreListingFields, AgentStoreVersionDetail } from '@nessie/schemas'
 import { isEditableAgentListingVersion } from '@nessie/schemas'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useAgentStoreVersionActions } from '../../../../facades/agent-store/publish-hooks'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import { useViewport } from '../../../../hooks/useViewport'
@@ -39,7 +40,7 @@ type Confirm = 'change' | 'discard' | null
  */
 export const PublishReviewStep = ({ onBack, version }: PublishReviewStepProps) => {
   const { t } = useTranslation('agentStore')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const viewport = useViewport()
   const twoPanes = viewport.atLeast.lg

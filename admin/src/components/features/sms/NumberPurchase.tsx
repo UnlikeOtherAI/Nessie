@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { smsKeys } from '../../../facades/sms/keys'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { z } from 'zod'
@@ -38,7 +39,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
 }) => {
   const { t, i18n } = useTranslation('sms')
   const locale = i18n.resolvedLanguage
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const operationParam = params.get('operation')?.split(',').filter(Boolean) ?? []
   const directory = useSmsDirectory()

@@ -5,7 +5,7 @@ import {
   loadUoaDelegatedIdentitySettings,
   type UoaDelegatedIdentitySettings,
 } from './uoa-delegated-identity.js'
-import { readUoaOrgMe } from './uoa-org-me.js'
+import { readUoaOrgMe, type UoaOrgMeRequestScope } from './uoa-org-me.js'
 import {
   UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError,
@@ -58,6 +58,7 @@ export type ResolveLiveEntitlementsInput = {
   allowStoredIdentity?: boolean
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
+  uoaReadScope?: UoaOrgMeRequestScope
   userId: string
 }
 
@@ -272,7 +273,7 @@ const resolveLiveEntitlementsInternal = async (
     if (prepared && Date.now() - prepared.issuedAt > 1_000) throw new PreparedUoaReadExpired()
     const payload = prepared ? prepared.payload : await readUoaOrgMe(settings, identity, {
       fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost,
-    })
+    }, input.uoaReadScope)
     capture?.({ organizationId: input.organizationId, userId: input.userId, identity,
       settings: JSON.stringify(settings), binding, payload, issuedAt: Date.now() })
     const org = record(record(payload)?.org)

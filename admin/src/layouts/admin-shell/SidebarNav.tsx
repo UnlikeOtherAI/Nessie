@@ -7,6 +7,7 @@ import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
 import { isReactNativeWebView } from '../../lib/native-shell';
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { usePresenceLookup } from '../../providers/PresenceProvider';
 import { agentOfRoom, buildChannelsMenuModel } from './channels-menu/buildChannelsMenuModel';
@@ -87,6 +88,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { pathname } = useLocation();
   const { token } = useAuthSession();
   const navigationStyle = useNavigationStyle();
+  const navigation = usePhoneNavigation();
   const getPresence = usePresenceLookup();
   const {
     channelsCollapsed,
@@ -136,6 +138,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
 
   const model = buildChannelsMenuModel({
     ...shown,
+    openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
     collapsedProjectIds,
     getPresence,
     navigationStyle,

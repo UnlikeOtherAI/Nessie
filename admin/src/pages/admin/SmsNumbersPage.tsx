@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { smsCountryName, smsNumberListed } from '../../facades/sms/display'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/shared/DataTable'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -19,7 +20,7 @@ const checkoutIntent = [UOA_BILLING_CHECKOUT_RETURN_PARAMETER] as const
 
 export const SmsNumbersPage = () => {
   const { t, i18n } = useTranslation('sms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const directory = useSmsDirectory()
   const status = useSmsStatus()
   const [tab, setTab] = useTabParam('tab', tabs, 'numbers')

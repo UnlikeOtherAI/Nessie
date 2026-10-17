@@ -152,12 +152,19 @@ one, with a single switch ("Just make it org-wide") when the team is created;
 and whatever else the whole local organisation should see. A UOA-bound
 organisation gets its hierarchy and membership from UOA; a local flag cannot
 add people or teams. See the live authority rule below.
+**In a UOA-bound organisation, every team—including a team carrying the
+local `organizationWide` flag—requires actual current UOA team membership.**
+The flag never grants membership, roles, content or a session context. Creating
+such a team already relays creation to UOA and binds the returned organisation
+and team IDs; UOA's `join_creator` admits the creator. Other people must obtain
+membership through UOA. An open-to-organisation self-join policy is not automatic
+membership. Channels retain their existing participation and privacy rules.
 
-Channels inside an organisation-wide team work exactly as channels in any
-team do: a regular channel is one a person who is not in it joins themselves;
-a **locked** channel shows a lock and only the people invited or added to it
-see its contents; a **mandatory** one reaches everyone. An organisation-wide
-team adds no channel rule of its own.
+A no-IdP local installation may keep its local organisation-wide projection
+behavior. Existing bound-installation projection rows and the display flag are
+migration debt, not authority. Their broader removal remains in the
+[identity authority debt plan](../plans/2026-10-13-uoa-identity-authority-debt.md).
+A strict selected-team security check does not wait for that full migration.
 
 The organisation-wide toggle is Nessie's own and applies only to unbound local
 installs. UOA-bound teams require an exact verified `Team.externalTeamId`;
@@ -184,6 +191,24 @@ Nothing in this procedure bulk-mutates UOA membership or invents membership
 from local rows. The UOA team-creation relay refuses `organizationWide` before
 creating anything upstream, and stale local flags are omitted from the UOA
 team picker and directory response.
+Ordinary human resource routes require a fresh exact UOA roster verdict for
+the selected non-system team, bound to the selected local and external
+organisation. Missing, malformed or empty roster data fails closed. Independent
+resource/disclosure checks still apply. Identity/organisation operations opt
+into the existing typed route admission purpose and carry no selected product
+project/team or reusable resource-read receipt. This purpose never broadens a
+resource query by dropping its team filter.
+
+A normal `/auth/me` response is content-capable: it is published only after the
+selected context is admitted. A refused selection receives the existing typed
+renewal response, with no Me/bootstrap DTO. The client retires that generation,
+disk snapshot and visible Me before awaiting renewal; a held or unavailable
+renewal cannot restore it. Refresh forgets a refused remembered team and can
+recover only through its freshly proved canonical UOA-issued source context.
+A successful upstream rotation retains its new refresh handle even when later
+verification is unavailable. Definitive source refusal retains the existing
+reauthentication policy. Explicit team recovery validates its target at UOA;
+no local flag or arbitrary fallback target grants access.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared

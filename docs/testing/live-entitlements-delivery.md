@@ -26,17 +26,16 @@ it, and the local-avatar callback returns it. The avatar change is signature
 propagation only and establishes no avatar acceptance or new authority.
 
 read-query-cache activation cancels and clears a previously active client
-before relabeling its scope. readCacheScope includes the already-public
-organizationWide boolean beside each team ID; missing and false are equivalent.
+before relabeling its scope. Version-2 readCacheScope contains stable references only. Membership/role changes
+retire the content generation through live /me admission; they are not durable scope metadata.
 TeamQueryProvider effect cleanup stops writers and cancels reads without
 discarding restored product data during StrictMode replay. Actual entitlement
 retirement still clears both its memory and snapshot through the existing
 abort listener.
 
-Main's projectCachedRead projector and team-query-state are preserved. No
-sanitizeReadSnapshot/sanitizeStoredReadSnapshots implementation, legacy
-identity projection test/import, directory/profile disk retirement or held
-U3/membership backend/avatar work is copied. Existing retireTeamContent,
+The admin architecture implementation additionally deletes version-1 snapshots
+and excludes identity-bearing directory projections. It preserves product state
+and the existing admission owners. Existing retireTeamContent,
 createSessionQueryBoundary, me-response-identity and the current team query
 state remain the direct dependencies. No alternate boundary logic is added.
 
@@ -53,7 +52,7 @@ implied. Proposed minimal gates:
    echoes, overlapping updates and organizationWide scope changes.
 2. Local-only `pnpm exec turbo run test:ui:live-entitlements --filter=@nessie/admin --concurrency=1`
    runs the existing StrictMode hydration/real retirement/writer-teardown case,
-   using the shared controlled typed local MeResponse. UI rendering remains
+   using stable favorite references and the shared controlled typed local MeResponse. UI rendering remains
    outside CI and the ordinary unit-only test command.
 3. Normal `pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1`
    verifies the async signature propagation and branded fixture DTOs.
@@ -62,7 +61,11 @@ implied. Proposed minimal gates:
    AuthSessionProvider, useSessionMe, ApiClientProvider and TeamQueryProvider
    under StrictMode against controlled local HTTP, without held people imports.
 
-The browser seeds a valid product snapshot only after the actual auth provider
+The browser seeds a stale entity snapshot to prove it cannot restore before a live read. It then verifies live revocation.
+
+Historical delivery evidence below predates this cold-read change.
+
+The earlier browser seeded a valid product snapshot only after the actual auth provider
 admits the local fixture session, using the real scoped storage key and scope
 functions. Its first project response is held, so the initial visible project
 must come from StrictMode-preserved restoration. The fixture observes two

@@ -4,6 +4,7 @@ import {
   UoaOrgRequestUnavailableError,
   type PinnedFetch,
   type ResolveHost,
+  type UoaOrgMeRequestScope,
 } from '@nessie/runtime'
 
 import { isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-settings.js'
@@ -33,6 +34,7 @@ export type UoaRosterDeps = {
   resolveHost?: ResolveHost
   /** Test seam only; production mode is determined by the shared runtime signal. */
   uoaConfigured?: boolean
+  uoaReadScope?: UoaOrgMeRequestScope
   /**
    * A short-lived product-signed assertion of the current UOA user. The
    * credential is intentionally distinct from UOA's own access token: UOA

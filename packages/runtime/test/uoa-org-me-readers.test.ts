@@ -41,8 +41,6 @@ const sendsOrgMeRead = (source: string): boolean =>
 const ALLOWED_READERS: Record<string, string> = {
   'api/src/services/executor-pairing-identity.ts':
     'one read per machine pairing claim, not a per-request path',
-  'api/src/services/uoa-directory-refresh.ts':
-    'has its own per-user in-flight join plus attempt cooldown',
   'api/src/services/uoa-team-directory.ts':
     'the login-time directory read, made once with the freshly issued token',
   'packages/runtime/src/uoa-org-me.ts':

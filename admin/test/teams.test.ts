@@ -145,17 +145,23 @@ const withOrganizationWideTeam = (sessionTeamId: string, creatorListed = false) 
   ],
 }) as unknown as MeResponse
 
-test('a UOA session ignores a projected organization-wide team absent from the live directory', () => {
-  const teams = teamsFromMe(withOrganizationWideTeam('local-team'))
-  assert.deepEqual(teams.map((team) => team.teamId), ['uoa-team-current', 'uoa-team-other'])
-  assert.equal(teams.some((team) => team.organizationWide), false)
+test('a UOA session never supplements its directory with projected organisation-wide rows', () => {
+  const me = withOrganizationWideTeam('local-team')
+  assert.equal(teamsFromMe(me).some((team) => team.label === 'Everyone'), false)
+  assert.equal(activeTeam(me)?.teamId, 'uoa-team-current')
+  assert.deepEqual(teamsFromMe({ ...me, uoaTeams: [] }), [])
+  assert.deepEqual(teamsFromMe({ ...me, uoaTeams: undefined }), [])
 })
 
-test('a provider-listed team with the old display label remains an ordinary UOA team', () => {
+test('a creator or actual member enters a flagged team through its verified external UOA target', () => {
   const teams = teamsFromMe(withOrganizationWideTeam('local-team', true))
+  const wide = teams.find((team) => team.label === 'Everyone')
+  assert.ok(wide)
   assert.equal(teams.filter((team) => team.label === 'Everyone').length, 1)
-  assert.equal(teams.find((team) => team.label === 'Everyone')?.uoaTeam, true)
-  assert.equal(teams.find((team) => team.label === 'Everyone')?.organizationWide, undefined)
+  assert.equal(wide.teamId, 'uoa-team-everyone')
+  assert.equal(wide.organizationId, 'uoa-org-current')
+  assert.equal(wide.uoaTeam, true)
+  assert.equal(wide.organizationWide, undefined, 'no claim that a local flag grants automatic membership')
 })
 
 test('a local session carries the organisation-wide flag on its membership row', () => {

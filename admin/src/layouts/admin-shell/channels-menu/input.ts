@@ -24,6 +24,7 @@ export type ChannelsMenuInput = {
   getPresence: (userId: string) => { statusEmoji: string | null; statusLabel: string | null } | null
   onNavigateAgent: (agentId: string) => void
   onNavigateChannel: (channelId: string) => void
+  openFromMenu: (to: string, state: Record<string, unknown>) => void
   onNavigateDm: (userId: string) => void
   onNavigateNewConversation: () => void
   onNavigateProject: (projectId: string) => void

@@ -13,7 +13,8 @@ import {
   useCommsEndpoints,
   useSyncCommsEndpoint,
 } from '../../../facades/comms/hooks'
-import { useCommsOverviewLifecycle, useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { useCommsStages, useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { retainCommsReadAfterError } from '../../../facades/comms/refresh'
 import { useCommsTeams } from '../../../facades/comms/teams'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useNow } from '../../../hooks/useNow'
@@ -52,12 +53,13 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const filters = useMemo(() => ({ ...commsInboxListFilters(commsInboxCriteria(queryString), sort), groupBy: 'sender' }), [queryString, sort])
   const conversations = useCommsConversations(filters)
   const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
+  const refreshFailed = retainCommsReadAfterError(conversations)
   const endpoints = useCommsEndpoints()
   const { teams } = useCommsTeams()
   const roster = useCommsOverviewTeam(criteria.team ?? '', Boolean(criteria.assignee))
   // A stage chip names its stage as the team's CRM lists it: off a row it
   // narrowed the queue to, else off the stage list the menu reads too.
-  const stageList = useCommsOverviewLifecycle(criteria.team ?? '', Boolean(criteria.stage))
+  const stageList = useCommsStages(criteria.team ?? '', Boolean(criteria.stage))
   const stageLabel = rows.find((row) => row.lifecycle?.key === criteria.stage)?.lifecycle?.label
     ?? (stageList.data?.state === 'ready'
       ? stageList.data.stages.find((stage) => stage.key === criteria.stage)?.label : undefined)
@@ -155,12 +157,14 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         </div>
       ) : null}
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
+      {refreshFailed ? <QueryState className="shrink-0 px-3 py-2" errorLabel={t('queue.refreshFailed')}
+        loadingLabel={t('queue.loading')} query={conversations}>{() => null}</QueryState> : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
           // A stage is read from the CRM, so a failure under one is the CRM's.
           errorLabel={criteria.stage ? t('queue.stageError') : t('queue.error')}
           loadingLabel={t('queue.loading')}
-          query={conversations}
+          query={{ ...conversations, isError: conversations.isError && !refreshFailed }}
         >
           {() => rows.length === 0 ? empty : <>
             {rows.map((conversation) => (

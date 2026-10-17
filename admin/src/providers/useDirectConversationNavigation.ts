@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { isUserDmChannel } from '../personal-assistant/hooks'
-import { useUsers } from '../users/hooks'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useChannels, useOpenDm, useStartChannelConversation } from './hooks'
+
+import { isUserDmChannel } from '../facades/personal-assistant/hooks'
+import { useUsers } from '../facades/users/hooks'
+import { useAuthSession } from './AuthSessionProvider'
+import { useChannels, useOpenDm, useStartChannelConversation } from '../facades/channels/hooks'
 
 /**
  * "Open the DM with this person" — the one implementation, shared by the admin
@@ -19,7 +20,7 @@ import { useChannels, useOpenDm, useStartChannelConversation } from './hooks'
  * yet, it falls through to the mutation.
  */
 export const useNavigateToDm = (): ((userId: string) => void) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me } = useAuthSession()
   const { data: channels = [] } = useChannels()
   const { data: users = [] } = useUsers()
@@ -53,7 +54,7 @@ export const useNavigateToDm = (): ((userId: string) => void) => {
  * authority for resolving this destination.
  */
 export const useAgentDmDoorway = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const startConversation = useStartChannelConversation()
   const open = useCallback((agentId: string, onError?: (error: Error) => void) => {
     startConversation.mutate({ agentIds: [agentId] }, {
@@ -80,7 +81,7 @@ export const readAgentPreview = (state: unknown): AgentPreviewState['agentPrevie
  * one-to-one conversation as everywhere else, marked on this visit only.
  */
 export const useAgentPreviewDoorway = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const startConversation = useStartChannelConversation()
   return useCallback((agent: { id: string; name: string }, onError: () => void) => {
     const state: AgentPreviewState = { agentPreview: { id: agent.id, name: agent.name } }

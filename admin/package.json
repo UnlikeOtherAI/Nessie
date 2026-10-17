@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:selected-team-admission": "node scripts/run-tests.mjs unit test/selected-team-recovery.test.ts test/teams.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/session-startup.test.ts",
+    "test:menu-loading": "node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-policy.test.ts test/read-cache-events.test.ts test/query-key-invariants.test.ts test/prewarm.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/sidebar-dm-conversations.test.ts test/team-invitation-cache.test.ts test/board-assignee-filter.test.ts test/board-list-tree.test.ts test/managed-board-moves.test.ts test/projects-menu-model.test.ts",
+    "test:ui:menu-loading": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts test/saved-product-read.test.ts",
+    "test:e2e:channel-menu-loading": "node e2e/channel-menu-loading/run.mjs",
+    "test:documents-menu-loading": "node scripts/run-tests.mjs unit test/prewarm.test.ts test/knowledge-finder-tree.test.ts",
+    "test:ui:documents-menu-loading": "node scripts/run-tests.mjs ui test/knowledge-displayed-space.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts",
     "test:live-entitlements": "node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
     "test:ui:live-entitlements": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts",
     "test:e2e:live-entitlements": "node --import tsx e2e/live-entitlements/run.mjs",
@@ -68,6 +74,7 @@
     "test:e2e:agent-email-review": "node e2e/agent-email/review.mjs",
     "test:agent-email": "node scripts/run-tests.mjs unit test/mail-send-approval-preview.test.ts test/agent-email-notices.test.ts",
     "test:e2e:mail-reader": "node e2e/connected-mail/reader.mjs",
+    "test:e2e:clients-loading": "node e2e/comms/menu-loading.mjs",
     "test:e2e:clients-menu": "node e2e/comms/clients-menu.mjs",
     "test:e2e:mobile-tabs": "node e2e/navigation/mobile-tabs.mjs",
     "test:e2e:native-swipe-race": "node e2e/navigation/native-swipe-race.mjs",
@@ -87,6 +94,7 @@
     "test:e2e:app-connect-scope": "node e2e/app-connect-scope/run.mjs",
     "test:e2e:app-auth-recovery": "node e2e/app-auth-recovery/run.mjs",
     "test:e2e:session-team-recovery": "node e2e/session-team-recovery/run.mjs",
+    "test:e2e:selected-team-recovery": "node e2e/selected-team-recovery/run.mjs",
     "test:e2e:admission-recovery": "node e2e/admission-recovery/run.mjs",
     "test:e2e:app-transport-recovery": "node e2e/app-transport-recovery/run.mjs",
     "test:e2e:app-curation": "node e2e/app-curation/run.mjs",
@@ -169,7 +177,7 @@
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
-    "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/query-key-invariants.test.ts",
+    "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/comms-refresh.test.ts test/query-key-invariants.test.ts",
     "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
     "test:deepwater-research": "node --test --experimental-test-isolation=none --import tsx test/deep-water-research-stages.test.tsx test/deep-water-research-render.test.tsx test/deep-water-production-stages.test.tsx test/deep-water-facades.test.ts test/knowledge-rich-text-table.test.ts test/todo-progress-card.test.ts test/todo-thread-link.test.tsx test/agent-todo-realtime.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts test/knowledge-document-path.test.ts test/deep-water-brief-sent-action.test.ts test/document-stream-restricted.test.ts test/document-stream-entries.test.ts",
     "test:ui": "node scripts/run-tests.mjs ui \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
@@ -213,6 +221,7 @@
     "test:e2e:working-composer": "node e2e/run-stop/run.mjs --composer-only",
     "test:custom-themes": "node --test --import tsx test/custom-theme-resolution.test.ts test/query-key-invariants.test.ts test/team-avatar-shell.test.ts test/team-avatar-revision.test.ts test/avatar-navigation.test.ts test/native-touch-navigation.test.ts test/topbar-desktop-chrome.test.ts test/native-chrome-theme.test.ts test/native-chrome-theme-bridge.test.ts test/organization-theme-tokens.test.ts test/theme-resolution.test.ts test/focused-overlay-control.test.ts test/chat-sidebar-navigation.test.ts test/project-overview-navigation.test.ts",
     "test:e2e:custom-themes": "node e2e/custom-themes/run.mjs",
+    "test:e2e:team-avatar-switcher": "node e2e/team-avatar-switcher/run.mjs",
     "test:e2e:goals": "node e2e/goals/run.mjs",
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/document-stream-restricted.test.ts test/knowledge-page-deep-link.test.ts test/navigation-redirect-route.test.ts test/navigation-surfaces-total.test.ts test/knowledge-root-directory.test.ts",
     "test:e2e:document-recovery": "node e2e/document-recovery/run.mjs",
@@ -233,9 +242,13 @@
     "test:owned-catalog": "node scripts/run-tests.mjs unit test/apps-trust.test.ts test/apps-detail-view.test.ts test/apps-card-presentation.test.ts test/apps-connect-copy.test.ts",
     "test:e2e:ai-email": "node e2e/comms/ai-email.mjs",
     "test:personal-inference": "node --test --import tsx test/agent-model-options.test.ts test/model-funding-options.test.ts test/agent-designer-sections.test.ts",
-    "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs"
+    "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs",
+    "test:admin-architecture": "node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-identity.test.ts test/admin-wire-contracts.test.ts test/route-action.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts test/query-key-invariants.test.ts test/phone-navigation-ledger.test.ts test/route-back-labels.test.ts test/phone-back-doorway.test.ts test/project-avatar.test.ts test/team-avatar-shell.test.ts test/team-avatar-revision.test.ts test/admin-facade-query-policy.test.ts test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
+    "test:ui:admin-architecture": "node scripts/run-tests.mjs ui test/authed-file-lifecycle.test.ts test/team-query-provider-lifecycle.test.ts test/knowledge-selection.test.ts test/admin-facade-operations.test.ts test/call-provider-settings.test.ts test/identity-avatar-consistency.test.ts test/project-avatar.test.ts test/team-avatar-shell.test.ts test/team-avatar-revision.test.ts test/user-avatar-precedence.test.ts test/route-action-relative.test.ts",
+    "test:e2e:admin-architecture": "node e2e/admin-architecture/run.mjs"
   },
   "dependencies": {
+    "@aws-crypto/sha256-js": "5.2.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -289,7 +302,9 @@
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.2.2",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "ajv": "^8.18.0",
+    "ajv-formats": "^3.0.1"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",

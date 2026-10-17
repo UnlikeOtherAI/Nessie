@@ -1,7 +1,7 @@
 import { fallbackAgentBackgroundColor } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { useAuthedObjectUrl } from '../../lib/uploads'
+import { useAuthedObjectUrl } from '../../hooks/useAuthedFile'
 import { useAgentIdentity } from '../../providers/AgentIdentityProvider'
 import { IdentityTile } from '../primitives/IdentityTile'
 import { getAgentGlyph, type AgentIdentity } from './agent-identity'
