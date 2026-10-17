@@ -20,7 +20,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
   const owner = `billing-owner-${suffix}`
   const jobIds: string[] = []
   try {
-    const project = await prisma.project.create({ data: { name: 'Billing', organizationId: org.id } })
+    const project = await prisma.project.create({ data: { name: null, organizationId: org.id } })
     const team = await prisma.team.create({ data: {
       name: null, projectId: project.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId,
     } })
@@ -134,7 +134,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       }, 'each project-free continuation retains the original root, birth and owner')
       freeParentId = resumed.id
     }
-    const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: org.id } })
+    const siblingProject = await prisma.project.create({ data: { name: null, organizationId: org.id } })
     const siblingTeam = await prisma.team.create({ data: { name: null, projectId: siblingProject.id,
       externalOrgId: uoaOrgId, externalTeamId: `sibling-${suffix}` } })
     for (const invalid of [

@@ -43,6 +43,12 @@ export const buildContext = (
     channel: { id: RUN_CHANNEL_ID, organizationId: ORG_ID, owningTeamId: TEAM_ID },
     ledgerIdentity: null,
     prisma: {
+      team: {
+        findFirst: async ({ where }: { where: { id: string; project: { organizationId: string } } }) =>
+          where.id === TEAM_ID && where.project.organizationId === ORG_ID
+            ? { externalOrgId: null, externalTeamId: null,
+              project: { organization: { externalOrgId: null } } } : null,
+      },
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: {
         // `findUnique` resolves the acting member; `findFirst` is the

@@ -1,9 +1,10 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`7c743717cbb56dd457d4884f24296792cf0ce720`, merged into the browser
-branch at `486540d212b8467c799edd13c6675b0882079b35`. Root `ff2ee6cd`
-contains the domains source through `916ccdb186`.
+`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
+`42475517c565c6a19d744318587537df3d92fc5e`. Root 22 includes domains
+`637`, `916ccdb186` and `e03`; the earlier root `ff2ee6cd` did not
+contain `916ccdb186` (that domains branch had merged ff2).
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted
@@ -284,6 +285,63 @@ metadata. This introduces no profile store or bound membership projection.
 The API family's exact-source proof and its separate worker fixture prerequisite
 are recorded in the [consumer inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#browser-branch-verification).
 At `84e333ae18dec45b82aafe31cf701f490d4e4781`, the API family passed 55/55
-with 0 skips/cancellations. Its normal Turbo run remains red for ten
-transport-owned worker fixture failures; no bound copies, relaxed guard or
-database skip was used to obtain the API pass. A01 and release remain held.
+with 0 skips/cancellations. That historical normal Turbo run was red for ten
+worker owner-principal fixture failures, superseded by the finance-browser
+pass below. No bound copies, relaxed guard or database skip were used. A01
+and release remain held.
+
+### Non-mail worker/runtime acceptance
+
+The fourth-worker fixture tranche keeps attribution separate from authority:
+browser login/secure-entry local owners receive stable principals before their
+agents; Kelpie fixtures are bound from birth with null profile/hierarchy
+fields and zero copied memberships; private-ticket local grants remain actual
+local grants. Tool, disclosure, workflow, executor and push contexts carry the
+real actor and selected team into current authority checks. The
+[classified inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#non-mail-worker-and-runtime-classification)
+records each reader/writer boundary and its exact verification limit.
+
+Normal finance-browser passed worker 32/32 plus API 55/55 with zero skips or
+cancellations at `110222ca477f188ac49db5cfdb8988dc9498f289`, Turbo 37/37.
+This closes the previous ten local owner-principal FK failures. The ordinary
+runtime suite separately passed 819/819 with zero skips/cancellations at
+`6fdc328ea03d93322cad0b81610511fffc27ee73`, forced normal Turbo 3/3 on Maxis;
+raw log: `browser-closure-6fd-runtime.log`. The ordinary worker run at
+`4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549, zero skips or
+cancellations; every owned non-mail case passed. The two remaining failures
+are transport-owned email-account fixtures missing the current organisation
+lookup, so the whole gate remains red (Turbo 33/34). Normal worker/runtime
+build and typecheck passed 66/66 at the same source. Exact commands and logs
+are in the classified inventory. Other worker DB legs and combined CI remain
+separate; these results do not close A01 or release acceptance.
+
+### Current acceptance boundary
+
+Root b107 includes the signed-in-account correction: current labels come from
+the same cookie’s validated roster; transient outages do not clear the stored
+session. Owner 113 passed 114/114, zero skips, with normal prerequisites 36/36;
+root’s independent b107 proof was pending at reconciliation. Root independently
+accepted identity readers 107/107 at eb2 and refresh 67/67 at 0e, both with zero
+skips. Exact source and raw-log references are in the
+[architecture register](../reviews/2026-10-16-api-architecture-review.md#current-integration-evidence-and-remaining-review).
+
+The two reviewed browser/agent fixtures now pass their focused compiler with
+actual package options and ambient declarations, without broad dependency casts.
+At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, normal source typecheck
+passed 40/40 and worker build 33/33; finance-browser passed worker 32 + API 55,
+runtime 819/819, admin units 2737/2737 and tool authorization 42/42, all with
+zero skips. Worker ordinary units remain 2547/2549 with zero skips: both
+failures are the separately owned email-account fixtures, so the whole gate
+is red. Exact commands and raw logs are in the
+[typed-fixture inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#typed-fixture-and-split-verification).
+
+All 280 changed owned code files in the architecture diff meet the 500-line
+cap. Current Finder/task-dialog headless proof remains pending: the assigned
+5466/5467 services were down and this tranche disallowed new servers. Zero
+current browser cases ran; historical desktop/390px captures retain their own
+source revisions. The local Finder/ContextMenu tests passed 30/30 and do not
+replace browser execution.
+The final1500 migration purges legacy bound projections and prevents recreation.
+Historical pre-migration fixture rows are migration input, never a compatibility
+store retained by the product. Remaining A01/A05 caller and combined CI gates
+continue to hold release.

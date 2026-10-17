@@ -56,7 +56,7 @@ test('permission refusals preserve their explanation; only stale revisions recom
   for (const error of [new DashboardServiceError(403, 'DASHBOARD_FORBIDDEN', 'You cannot edit this dashboard.'),
     new DashboardRevisionConflictError(2)]) {
     const services = {
-      prisma: { organizationMember: { findFirst: async () => ({ role: 'member' }) } },
+      prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) }, organizationMember: { findFirst: async () => ({ role: 'member' }) } },
       applyDelta: async () => { throw error },
     } as unknown as DashboardToolServices
     const result = await runDashboardDeltaTool(ctx, { dashboardId, baseRevision: 1,

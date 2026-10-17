@@ -279,7 +279,9 @@ runDatabaseTest('the request refuses what a secure entry cannot be, and posts no
   // The team browser in a shared room: a password is one person's.
   const roomRun = await s.runWithBrowser({ kind: 'team', threadId: s.roomThread.id })
   await drive(prisma, roomRun.session.id, fakePage(passwordPage()).cdp)
-  const shared = await ask(contextFor(prisma, s, { channelId: s.room.id, runId: roomRun.run.id, threadId: s.roomThread.id }))
+  const shared = await ask(contextFor(prisma, s, {
+    channelId: s.room.id, runId: roomRun.run.id, threadId: s.roomThread.id,
+  }))
   assert.match(shared?.output ?? '', /team browser in a shared conversation/u)
 
   // A throwaway browser keeps no sign-in, so there is no store to name.
@@ -354,7 +356,9 @@ runDatabaseTest('the fill checks before it types, counts what fails, and burns t
   assert.match((await fill(foreign.id))?.output ?? '', /No secure entry with that fill id/u)
   assert.equal((await prisma.browserSecretFill.findUniqueOrThrow({ where: { id: foreign.id } })).attempts, 0)
 
-  const entry = await pressed(prisma, s, { agentBrowserId: s.teamStore.id, runId: run.id, threadId: s.homeThreadId, value: canary })
+  const entry = await pressed(prisma, s, {
+    agentBrowserId: s.teamStore.id, runId: run.id, threadId: s.homeThreadId, value: canary,
+  })
   const typed: string[] = []
   // Asked in another browser (the team session), filled in the personal one.
   typed.push(...(await onPage(passwordPage())).inserted)
@@ -375,7 +379,8 @@ runDatabaseTest('the fill checks before it types, counts what fails, and burns t
 
   // An expired entry is gone on sight.
   const lapsed = await pressed(prisma, s, {
-    agentBrowserId: s.personal.id, expiresAt: new Date(Date.now() - 1_000), runId: run.id, threadId: s.homeThreadId, value: canary,
+    agentBrowserId: s.personal.id, expiresAt: new Date(Date.now() - 1_000),
+    runId: run.id, threadId: s.homeThreadId, value: canary,
   })
   await onPage(passwordPage())
   assert.match((await fill(lapsed.id))?.output ?? '', /expired/u)
@@ -390,7 +395,9 @@ runDatabaseTest('the fill types the value once, and nothing the page then shows 
   t.after(() => releaseCdp(session.id))
   const context = contextFor(prisma, s, { channelId: s.home.id, runId: run.id, threadId: s.homeThreadId })
   const canary = unflaggedCanary()
-  const entry = await pressed(prisma, s, { agentBrowserId: s.personal.id, runId: run.id, threadId: s.homeThreadId, value: canary })
+  const entry = await pressed(prisma, s, {
+    agentBrowserId: s.personal.id, runId: run.id, threadId: s.homeThreadId, value: canary,
+  })
   // The mirroring page: what is typed is copied into its text.
   const page = passwordPage({ axText: `You typed: ${canary}` })
   const scripted = fakePage(page)

@@ -14,6 +14,7 @@ import {
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
 const organizationId = randomUUID()
+const teamId = randomUUID()
 const userId = randomUUID()
 const workflowTemplateId = randomUUID()
 const workflowInstallationId = randomUUID()
@@ -32,7 +33,9 @@ const createContext = (): {
   const auditActions: string[] = []
   const storedGraphs: unknown[] = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
+      findFirst: async () => ({ id: 'active-local-member' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },
     executionEnvironmentTemplate: { count: async () => 0 },
@@ -139,13 +142,13 @@ const createContext = (): {
       actorContext: {
         actionContext: {},
         actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId: randomUUID(),
       // The Personal Assistant's face; a shared agent reaches these verbs only
       // on the project-operator arm (worker/test/db/project-operator.test.ts).
       agentKind: 'personal_assistant',
-      channel: { id: channelId, organizationId },
+      channel: { id: channelId, organizationId, owningTeamId: teamId },
       prisma,
       // The owner's own live turn: the workflow writes run on no other.
       run: { id: randomUUID(), interactive: true, messageId, threadId },

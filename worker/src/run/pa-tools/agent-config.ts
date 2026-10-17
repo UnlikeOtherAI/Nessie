@@ -40,7 +40,7 @@ import { recordKnowledgeVersionRead } from './knowledge-basis.js'
  * reads out of the entitled list, `updateAgentRecord` / `updateAgentAvatar` for
  * the writes — so the conversation and the form cannot disagree about who may
  * do what. Authority is decided inside those functions, from the agent's
- * ownership state and the live `OrganizationMember` row at call time, and their
+ * ownership state and current identity authority inside the selected team, and their
  * refusals are already written for a person, so they travel to the model as
  * they are.
  *
@@ -276,6 +276,7 @@ export const runAgentUpdateTool = async (
     agentId,
     {
       organizationId: member.organizationId,
+      teamId: member.teamId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },

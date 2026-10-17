@@ -29,14 +29,9 @@ const linkedKelpie = async (t: TestContext) => {
     await rm(storagePath, { recursive: true, force: true })
   })
   const f = await kelpieFixture(t)
-  const externalOrgId = `uoa-org-${randomUUID()}`
-  const externalTeamId = `uoa-team-${randomUUID()}`
-  await f.prisma.organization.update({ where: { id: f.org.id }, data: { externalOrgId } })
-  await f.prisma.team.update({ where: { id: f.team.id }, data: { externalOrgId, externalTeamId } })
-  const product = await f.prisma.integratedProduct.findUnique({ where: { slug: 'nessie' } })
-  const createdProduct = !product
-  if (!product) await f.prisma.integratedProduct.create({ data: { slug: 'nessie', name: 'Nessie',
-    summary: 'Test product', category: 'development', authMode: 'uoa_sso', defaultInstallState: 'native' } })
+  const externalOrgId = f.org.externalOrgId
+  const externalTeamId = f.team.externalTeamId
+  assert.ok(externalOrgId && externalTeamId, 'the fixture is bound from birth')
   await f.prisma.productAccountLink.create({ data: { organizationId: f.org.id, userId: f.user.id,
     productSlug: 'nessie', uoaSub: f.owner.subject, uoaTokenVersion: 1, activeOrgId: externalOrgId,
     activeTeamId: externalTeamId, status: 'linked' } })
@@ -62,9 +57,6 @@ const linkedKelpie = async (t: TestContext) => {
     kind: 'uoa', organizationId: f.org.id, organizationRole: 'member',
     teamIds: [f.team.id], teamRoles: { [externalTeamId]: 'member' }, userId: f.user.id,
   } })
-  t.after(async () => {
-    if (createdProduct) await f.prisma.integratedProduct.delete({ where: { slug: 'nessie' } })
-  })
   const connection = await claimKelpieConnection(f.prisma, f.owner, {
     ...f.hello, capabilities: ['browser.control.v1'],
   })
