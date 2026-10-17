@@ -14,8 +14,10 @@ sprint, then calls `listBoardTasksForUser` in `api/src/services/tasks.ts`.
 `packages/team-admin/src/board-placement.ts` owns pool/filter/placement semantics;
 `project-task-records.ts` maps the joined record. The API applies run-derived
 disclosure, readable parents/epics and actor projection before returning it.
-The frontend's existing `taskKeys.boardCards(projectId, boardId)` collection remains
-the cache owner. F23's content-free hints invalidate it; no delta cursor exists.
+The frontend's existing `taskKeys.forBoard(projectId, boardId)` query remains
+the full collection owner. `useSavedBoardCards` derives the existing narrow
+`taskKeys.boardCards(projectId, boardId)` projection through the saved-read owner.
+F23's content-free hints invalidate the source; no delta cursor exists.
 
 | Change family | Existing owner examples | Why a task-row timestamp is insufficient collection coverage |
 | --- | --- | --- |
