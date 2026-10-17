@@ -1,9 +1,12 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { prepareUoaEntitlementRead, PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 
 import {
   captureUndrivenSessionTabs,
   claimSessionControl,
+  hasBrowserCloudTeamAuthority,
+  withCloudBrowserSessionControlLock,
   CLOUD_BROWSER_ERROR_CODES,
   isCloudBrowserError,
   CONTROL_CLAIM_TTL_MS,
@@ -27,6 +30,7 @@ import {
   browserScopeFor,
   browserTeamForThread,
   loadViewableSession,
+  mayDriveBrowserSession,
 } from './browser-cloud-access.js'
 import type { BrowserSessionOperations } from './browser-cloud-session-operations.js'
 import type { RouteDeps } from './types.js'
@@ -55,7 +59,9 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
+  const session = await loadViewableSession(prisma, {
+    actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps,
+  })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply
@@ -98,6 +104,7 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
       userId: actorContext.actor.actorId,
     })
   } catch (error) {
+    if (error instanceof PreparedUoaReadExpired) throw new UoaEntitlementAuthorizationError('unavailable')
     if (isCloudBrowserError(error) && error.code === CLOUD_BROWSER_ERROR_CODES.TEAM_SHARE_UNCONFIRMED) {
       sendApiError(reply, 409, error.code, error.message)
       return reply
@@ -125,6 +132,12 @@ app.delete('/api/browser-sessions/:sessionId/control', async (request, reply) =>
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
+  if (!await loadViewableSession(prisma, {
+    actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps,
+  })) {
+    sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
+    return reply
+  }
   // Only the holder may hand back, so a bystander cannot yank the controls
   // out from under somebody mid-sign-in.
   const released = await releaseSessionControl(prisma, {
@@ -168,7 +181,9 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
   if (!viewport) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
+  const session = await loadViewableSession(prisma, {
+    actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps,
+  })
   if (!session || session.agentId !== null
     || !session.canControl || !session.controlLeaseActive
     || session.viewerMode !== 'controller') {
@@ -177,7 +192,15 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
   }
   // The window is the browser's, and other owners may be in it: it changes
   // only while this person holds the controls and is the browser's one owner.
-  const outcome = await prisma.$transaction(async (tx) => {
+  const preparedUoaRead = actorContext.actionContext.uoaIdentity
+    ? await prepareUoaEntitlementRead(prisma, {
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, deps.uoaEntitlementDeps) : null
+  const outcome = await withCloudBrowserSessionControlLock(prisma, { sessionId }, async (tx) => {
+    if (!await mayDriveBrowserSession(tx, {
+      actorContext, sessionId, preparedUoaRead, entitlementDeps: deps.uoaEntitlementDeps,
+    })) return 'control' as const
     const now = new Date()
     const holding = await tx.cloudBrowserSession.count({
       where: {
@@ -297,7 +320,16 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
   // browser pair is only its next-open default. Keep them together when this
   // person holds a fresh lease, otherwise a canvas frame would correctly
   // overwrite the picker with its stale session dimensions.
+  const preparedUoaRead = actorContext.actionContext.uoaIdentity
+    ? await prepareUoaEntitlementRead(prisma, {
+      organizationId, userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, deps.uoaEntitlementDeps) : null
   await prisma.$transaction(async (tx) => {
+    if (!await hasBrowserCloudTeamAuthority(tx, {
+      organizationId, teamId, userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity, preparedUoaRead,
+      entitlementDeps: deps.uoaEntitlementDeps,
+    })) throw new UoaEntitlementAuthorizationError('denied')
     await tx.agentBrowser.update({
       data: { viewportHeight: viewport.height, viewportWidth: viewport.width },
       where: { id: browser.id },
@@ -347,7 +379,9 @@ app.post('/api/browser-sessions/:sessionId/continue', async (request, reply) => 
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
+  const session = await loadViewableSession(prisma, {
+    actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps,
+  })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply
@@ -398,7 +432,9 @@ app.post('/api/browser-sessions/:sessionId/home', async (request, reply) => {
   if (!requireUserActor(actorContext, reply)) return reply
 
   const { sessionId } = request.params as { sessionId: string }
-  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps })
+  const session = await loadViewableSession(prisma, {
+    actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps,
+  })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
     return reply

@@ -321,7 +321,9 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
   if (!requireUserActor(actorContext, reply)) return reply;
 
   const { sessionId } = request.params as { sessionId: string };
-  const session = await loadViewableSession(prisma, { actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps });
+  const session = await loadViewableSession(prisma, {
+    actorContext, sessionId, entitlementDeps: deps.uoaEntitlementDeps,
+  });
   if (!session || session.runId !== null) {
     sendApiError(
       reply,

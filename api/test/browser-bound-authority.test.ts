@@ -27,7 +27,9 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
   const otherTeamId = randomUUID()
   const externalTeamId = `browser-team-${randomUUID()}`
   const otherExternalTeamId = `browser-team-${randomUUID()}`
-  const identity: UoaSessionIdentity = { organizationId: externalOrgId, subject, teamId: externalTeamId, tokenVersion: 7 }
+  const identity: UoaSessionIdentity = {
+    organizationId: externalOrgId, subject, teamId: externalTeamId, tokenVersion: 7,
+  }
   const actor: AuthorizedActionContext = {
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
     tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID(), uoaIdentity: identity },
@@ -79,7 +81,8 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
     await prisma.team.create({ data: { id: otherTeamId, projectId: otherProject.id, name: null,
       externalOrgId, externalTeamId: otherExternalTeamId } })
     await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeamId } })
-    const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
+    const channel = await prisma.channel.create({ data: { label: 'Browser self conversation',
+      organizationId, teamId, projectId: project.id,
       type: 'dm', visibility: 'private', dmKey: `self:${userId}:${teamId}`,
       members: { create: { userId } } } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
@@ -95,8 +98,12 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
       expiresAt: new Date(Date.now() + 60_000) } })
     const control = () => app.inject({ method: 'POST', url: `/api/browser-sessions/${session.id}/control`, payload: {} })
     const detail = () => app.inject({ method: 'GET', url: `/api/browser-sessions/${session.id}` })
-    const face = () => app.inject({ method: 'GET', url: `/api/threads/${thread.id}/browser/direct?session=personal` })
-    const prepare = () => prepareUoaEntitlementRead(prisma, { organizationId, userId, uoaIdentity: identity }, entitlementDeps)
+    const face = () => app.inject({
+      method: 'GET', url: `/api/threads/${thread.id}/browser/direct?session=personal`,
+    })
+    const prepare = () => prepareUoaEntitlementRead(
+      prisma, { organizationId, userId, uoaIdentity: identity }, entitlementDeps,
+    )
     const drive = async (receipt: Awaited<ReturnType<typeof prepare>>) => prisma.$transaction(async tx => {
       locked = true
       try {
@@ -118,7 +125,8 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
       const agent = await prisma.agent.create({ data: { name: 'Private browser', organizationId,
         ownerUserId: userId, teamId, projectId: project.id, visibility: 'private',
         toolPolicy: { [BROWSER_OPEN_TOOL_ID]: true } } })
-      const home = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
+      const home = await prisma.channel.create({ data: { label: 'Private browser home',
+        organizationId, teamId, projectId: project.id,
         type: 'dm', visibility: 'private',
         dmKey: privateAgentHomeKey({ agentId: agent.id, organizationId, ownerUserId: userId }),
         members: { create: { userId } } } })
@@ -176,14 +184,18 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
       await assert.rejects(drive(expiring), PreparedUoaReadExpired)
     })
     await t.test('a signed import uses the offer team and a canonical receipt, never ambient team metadata', async () => {
-      const authority = await prepareBrowserImportAuthority(prisma, { organizationId, actorId: userId, teamId }, entitlementDeps)
+      const authority = await prepareBrowserImportAuthority(
+        prisma, { organizationId, actorId: userId, teamId }, entitlementDeps,
+      )
       assert.ok(authority)
       assert.deepEqual(authority.uoaIdentity, identity)
       const before = reads
       assert.equal(await drive(authority.preparedUoaRead), true)
       assert.equal(reads, before)
       await prisma.productAccountLink.updateMany({ where: { organizationId, userId }, data: { status: 'revoked' } })
-      assert.equal(await prepareBrowserImportAuthority(prisma, { organizationId, actorId: userId, teamId }, entitlementDeps), null)
+      assert.equal(await prepareBrowserImportAuthority(
+        prisma, { organizationId, actorId: userId, teamId }, entitlementDeps,
+      ), null)
       assert.equal(reads, before)
       await prisma.productAccountLink.updateMany({ where: { organizationId, userId }, data: { status: 'linked' } })
     })

@@ -10,7 +10,8 @@ import { authorizeExecutorDaemonControlCall, ExecutorError } from '@nessie/execu
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { canonicalExecutorJson } from '@nessie/schemas'
 import type { PrivateBrowserHome } from '@nessie/browser-cloud'
-import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin,
+  PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
@@ -63,6 +64,7 @@ export const loadFreshPrivateImportTarget = async (
 }
 
 const daemonError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof PreparedUoaReadExpired) throw new UoaEntitlementAuthorizationError('unavailable')
   if (!(error instanceof ExecutorError)) return false
   sendApiError(reply, 401, error.code, 'The executor import request is no longer valid.')
   return true
@@ -143,7 +145,8 @@ export const registerBrowserCookieImportRoutes = (
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
     const row = await deps.prisma.browserCookieImport.findFirst({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null },
+      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId ?? null },
       select: { errorCode: true, expiresAt: true, id: true, state: true },
     })
     if (!row) {
@@ -257,7 +260,8 @@ export const registerBrowserCookieImportRoutes = (
         tx.browserCookieImport.findFirst({ where: { executorId: body.executorId, id: body.requestId,
           expiresAt: { gt: new Date() }, state: 'pending' } }))
       const authority = candidate && await prepareAuthority(deps.prisma, candidate, deps.uoaEntitlementDeps)
-      const claimed = candidate && authority && await authorizeExecutorDaemonControlCall(deps.prisma, authorization, async (tx) => {
+      const claimed = candidate && authority && await authorizeExecutorDaemonControlCall(
+        deps.prisma, authorization, async (tx) => {
         const row = await tx.browserCookieImport.findFirst({
           where: {
             executorId: body.executorId, id: body.requestId, expiresAt: { gt: new Date() }, state: 'pending',

@@ -12,7 +12,8 @@ import {
 } from '@nessie/browser-cloud'
 import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
-import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin, type ResolveLiveEntitlementsDeps, type PreparedUoaEntitlementRead,
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin,
+  type ResolveLiveEntitlementsDeps, type PreparedUoaEntitlementRead,
   resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -432,7 +433,7 @@ export const mayDriveBrowserSession = async (
   if (!teamId || actorContext.actor.actorType !== 'user') return false
   const session = await tx.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, organizationId: actorContext.tenant.organizationId,
-      status: 'active', expiresAt: { gt: new Date() } },
+      status: 'active', expiresAt: { gt: new Date() }, thread: { channel: { deletedAt: null } } },
     select: { agentId: true, controlledByUserId: true, controlClaimedAt: true,
       requestedByUserId: true, runId: true, browser: { select: { interactionTransport: true } } },
   })
