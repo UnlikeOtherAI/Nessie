@@ -156,7 +156,10 @@ the config and are never translated. The authored welcome stays unchanged in
 admin; when the selected team's translation policy is enabled, the server
 returns its cached translation for the visitor's primary browser locale.
 Buttons and hints still follow the widget's own UI-language setting. A test
-asserts every key exists in every language.
+asserts every key exists in every language. The headless browser shot fixture
+also mounts the widget through `createApiTransport` with `fr-CA` first in
+`navigator.languages`, verifies the requested locale and translated welcome,
+and captures the 390 px and 1280 px layouts.
 
 ## Memory in the browser
 

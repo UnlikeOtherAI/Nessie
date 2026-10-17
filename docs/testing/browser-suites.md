@@ -56,9 +56,11 @@ They run locally on request, never in GitHub Actions; the rules are in
   Channels list with a website chat, the Add channel card and its form, and the
   widget's page in every state — first time, live, a refused origin, automatic
   replies paused, no folders, removed — with the real widget in its preview, the
-  help rail and the phone's preview sheet, at 1280 and 390 px, asserting the
-  bodies the admin patched. `node web/e2e/website-chat.mjs` pictures the bubble on
-  the landing page in every state. The design is
+  help rail and the phone's preview sheet, at 1280 and 390 px. The first-time
+  flow checks the authored welcome save, its preview, and the Team AI translation
+  settings doorway. `node packages/website-chat/e2e/shots.mjs` also renders the
+  translated welcome with `fr-CA` as the browser's first language and English
+  second, checking the real transport query and both viewport sizes. The design is
   [`docs/plans/2026-10-16-website-chat/admin.md`](../plans/2026-10-16-website-chat/admin.md).
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
