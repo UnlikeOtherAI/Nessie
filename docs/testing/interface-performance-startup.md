@@ -46,6 +46,12 @@ offline and selects all seven again. Each must update the DOM, native bridge,
 stored hint and explicit pending preference without a script request. The
 context stays offline until disposal; reconnect work is not filtered out of a
 measurement. This proves cached offline selection, not offline-first startup.
+The first `native-offline-eaa36c8169` calibration retains its timeout failures:
+metadata spread-cloned the fixture while the auth-response observer updated
+the original. The correct completed 401 was therefore missed after the online
+language loop. Metadata now augments the existing fixture identity, preserving
+that exact response readiness requirement. This repairs the evaluator, not
+the product's language behavior.
 
 Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
 Dialog/Skeleton while the single shared TaskDialog import resolves. Description

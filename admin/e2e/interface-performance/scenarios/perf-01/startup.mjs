@@ -123,8 +123,8 @@ const productTitle = (productRevision, language) => {
 }
 
 const selectedLanguageFixture = async ({ context, productRevision }, language, native = false) => {
-  return { ...await anonymous(context, { language, native, observeFirstCommit: true }),
-    productRevision, expectedInitialTitle: productTitle(productRevision, language) }
+  const fixture = await anonymous(context, { language, native, observeFirstCommit: true })
+  return Object.assign(fixture, { productRevision, expectedInitialTitle: productTitle(productRevision, language) })
 }
 
 const scenario = (id, description, prepare, run, finalize = startupMetrics, expectedConsoleErrors = []) => ({
@@ -160,9 +160,12 @@ export const scenarios = [
       assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)|messageFeed\.today/)
     }, startupMetrics, signedOutConsoleErrors))),
   scenario('native-language', 'The existing native bridge receives the selected sign-in language',
-    async (input) => ({ ...await selectedLanguageFixture(input, 'cs', true),
-      titles: Object.fromEntries(languages.map(language => [language,
-        productTitle(input.productRevision, language)])) }),
+    async (input) => {
+      const fixture = await selectedLanguageFixture(input, 'cs', true)
+      fixture.titles = Object.fromEntries(languages.map(language => [language,
+        productTitle(input.productRevision, language)]))
+      return fixture
+    },
     async ({ page, context, baseURL, fixture }) => {
       await go(page, baseURL, '/login')
       await picker(page).waitFor()
