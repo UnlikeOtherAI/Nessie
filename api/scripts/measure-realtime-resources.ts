@@ -8,6 +8,7 @@ import { setImmediate } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { parseUserId, parseOrganizationId, type WsScope } from '@nessie/schemas'
+import { canReadExecutorStatus } from '@nessie/executor-manage'
 import { createEntitlementGate, REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 import { createWsNotificationDelivery, type UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { createRealtimeResourceFixture } from '../test/support/realtime-resource-fixture.js'
@@ -54,11 +55,13 @@ const gateCell = async (distinct: boolean) => {
   let loads = 0
   const issued = { first: undefined as number | undefined, last: undefined as number | undefined }
   const baseline = await resourceHeap()
+  const cpu = process.cpuUsage()
   let gate: ReturnType<typeof createEntitlementGate> | undefined = createEntitlementGate(async () => {
     loads += 1; issued.first ??= Date.now() + offset; issued.last = Date.now() + offset; return true
   }, { now: () => Date.now() + offset })
   for (let index = 0; index < 5_000; index += 1) assert.equal(await gate(distinct ? `scope-${index}` : 'scope'), true)
   const burst = { offered: 5_000, loads, issued: { ...issued } }
+  const burstCpu = process.cpuUsage(cpu)
   const drained = await resourceHeap()
   offset += REALTIME_ENTITLEMENT_TTL_MS + 1
   assert.equal(await gate('after-expiry'), true)
@@ -87,7 +90,7 @@ const gateCell = async (distinct: boolean) => {
   // Retained Map cardinality is source-derived; heap deltas are observed process
   // values and include fixture/instrumentation noise. No cardinality is invented.
   return { boundary: 'Production generic gate at its declared load collaborator; no DB/admission claim',
-    baseline, drained, expired, released, burst, loadsAfterExpiry: loads,
+    baseline, drained, expired, released, burst, burstCpu, loadsAfterExpiry: loads,
     ttlMs: REALTIME_ENTITLEMENT_TTL_MS, heldOffered: 5_000, lateLoads, rejectedThenRetriedLoads: failedLoads,
     sourceLimitation: 'Expired distinct-key entries are not swept; cardinality is source-derived, not observed.' }
 }
@@ -98,8 +101,14 @@ const deliveryCell = async (cell: string) => {
   let offset = 0
   const now = () => Date.now() + offset
   const output = resourceOutput()
+  let currentEvent = 0
+  let eventStartedAt = 0
+  const channelQuestions: { event: number; eventStartedAt: number; enteredAt: number; eventFinishedAt?: number }[] = []
   const delivery = createWsNotificationDelivery({ now, entitlements: fixture.entitlements,
-    canAccessChannelEvent: fixture.canAccessChannelEvent })
+    canAccessChannelEvent: async (input) => {
+      channelQuestions.push({ event: currentEvent, eventStartedAt, enteredAt: now() })
+      return fixture.canAccessChannelEvent(input)
+    } })
   const connection: UserSseConnection = { kind: 'user', ...fixture.identity, scopes: fixture.scopes,
     channelIds: new Set(fixture.channelIds), pending: [], hydrating: false, lastEventId: 0n,
     response: output.response }
@@ -108,8 +117,17 @@ const deliveryCell = async (cell: string) => {
     const events = await fixture.seedNotifications(distinct)
     const baseline = await resourceHeap()
     const before = { ...fixture.loads, uoa: fixture.authority.calls }
+    let burstStartedAt = 0
+    let burstFinishedAt = 0
     const phase = await fixture.measurement.measure(async () => {
-      for (const event of events) await delivery.deliverNotification(event)
+      burstStartedAt = now()
+      for (const [index, event] of events.entries()) {
+        currentEvent = index; eventStartedAt = now()
+        await delivery.deliverNotification(event)
+        const question = channelQuestions.at(-1)
+        if (question?.event === index) question.eventFinishedAt = now()
+      }
+      burstFinishedAt = now()
     })
     assert.deepEqual(output.ids, events.map((event) => BigInt(event.eventId)))
     const emitted = output.snapshot()
@@ -118,7 +136,20 @@ const deliveryCell = async (cell: string) => {
     const loads = { team: fixture.loads.team - before.team, channel: fixture.loads.channel - before.channel,
       organization: fixture.loads.organization - before.organization, uoa: fixture.authority.calls - before.uoa }
     assert.ok(loads.team >= 1 && loads.uoa >= 1)
-    assert.equal(loads.channel, distinct ? 5_000 : 1, 'original resources use the production channel predicate')
+    const maxSameKeyQuestions = 1 + Math.floor((burstFinishedAt - burstStartedAt) / REALTIME_ENTITLEMENT_TTL_MS)
+    assert.ok(loads.team <= maxSameKeyQuestions, 'team questions obey the real issuance clock')
+    assert.equal(loads.uoa, loads.team, 'each fresh team question uses its canonical controlled UOA read')
+    if (distinct) assert.equal(loads.channel, 5_000, 'every distinct original resource is checked once')
+    else {
+      assert.ok(loads.channel >= 1 && loads.channel <= maxSameKeyQuestions)
+      for (let index = 1; index < channelQuestions.length; index += 1) {
+        const previous = channelQuestions[index - 1]!
+        const current = channelQuestions[index]!
+        // Actual cache issuance lies inside each event's start/finish interval.
+        // This conservative independent bound never assumes load entry is issuance.
+        assert.ok(current.eventFinishedAt! - previous.eventStartedAt >= REALTIME_ENTITLEMENT_TTL_MS)
+      }
+    }
     fixture.authority.selectedTeam = false
     offset += REALTIME_ENTITLEMENT_TTL_MS + 1
     const revoked = await fixture.measurement.measure(() => delivery.deliverNotification({
@@ -132,6 +163,7 @@ const deliveryCell = async (cell: string) => {
     delivery.disposeConnection(connection)
     const disposed = await resourceHeap()
     return { baseline, drained, disposed, offered: events.length, loads, emitted,
+      clockReceipt: { burstStartedAt, burstFinishedAt, maxSameKeyQuestions, channelQuestions },
       sql: phase.measurement, revocationSql: revoked.measurement,
       authorityBoundary: 'Real signed-session admission and canonical controlled /org/me; '
         + 'production PG predicates; sink only' }
@@ -222,7 +254,13 @@ const executorCell = async () => {
     })
     assert.equal(fixture.loads.executor, 5_000, 'resource custody is not the five-second selected-team memo')
     assert.equal(output.snapshot().frames, 5_000)
-    await fixture.prisma.executor.update({ where: { id: fixture.executorId }, data: { scopeKind: 'private' } })
+    await fixture.prisma.executor.update({ where: { id: fixture.executorId }, data: {
+      scopeKind: 'private', pairingOwnerUserId: fixture.callerId,
+    } })
+    const custodyControl = await fixture.measurement.measure(() => canReadExecutorStatus(fixture.prisma, {
+      ...fixture.identity, executorId: fixture.executorId,
+    }))
+    assert.equal(custodyControl.value, false, 'current canonical custody refuses the reader independently')
     const refusal = await fixture.measurement.measure(() =>
       delivery.deliverNotification({ kind: 'ws', message, scopes }))
     assert.equal(fixture.loads.executor, 5_001)
@@ -231,7 +269,7 @@ const executorCell = async () => {
     delivery.userSseConnections.delete(connection); delivery.disposeConnection(connection)
     return { baseline, drained, disposed: await resourceHeap(), offered: 5_001, loads: fixture.loads,
       uoaCalls: fixture.authority.calls - before, emitted: output.snapshot(), sql: phase.measurement,
-      refusalSql: refusal.measurement, idlessLive: true }
+      refusalSql: refusal.measurement, custodyControlSql: custodyControl.measurement, idlessLive: true }
   } finally { delivery.disposeConnection(connection); await fixture.cleanup() }
 }
 
@@ -249,6 +287,7 @@ if (!values.cell) {
   }
 } else {
   const started = Date.now()
+  const cpu = process.cpuUsage()
   console.log(`Resource ${values.cell}: preparing fixture and explicit-GC baseline.`)
   const run = values.cell.startsWith('gate-') ? () => gateCell(values.cell === 'gate-distinct')
     : values.cell.startsWith('delivery-') ? () => deliveryCell(values.cell!)
@@ -260,6 +299,7 @@ if (!values.cell) {
     source: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', windowsHide: true }).trim(),
     node: process.version, host: hostname(), freeMemory: freemem(), totalMemory: totalmem(), gc: true,
     elapsedMsDescriptive: Date.now() - started, timingAccepted: false, ...result,
+    cellCpuIncludingFixtureAndGc: process.cpuUsage(cpu),
   }, null, 2)}\n`)
   console.log(`Resource cell ${values.cell} passed; counts and heap only, no qualified latency.`)
 }

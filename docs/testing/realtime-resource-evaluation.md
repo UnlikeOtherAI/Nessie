@@ -9,7 +9,7 @@ acceptance, F24/F29 decisions and dependent F26 disposition remain open.
 
 Root owns package/Turbo/focused-gate wiring. Proposed API task:
 `eval:interface-realtime-resources`, command
-`node --expose-gc --import tsx scripts/measure-realtime-resources.ts`.
+`node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.realtime-resources.json && node --expose-gc --import tsx scripts/measure-realtime-resources.ts`.
 It needs normal `^build`, cache disabled, private `DATABASE_URL`, the normal
 fixture encryption ring and `TZ=UTC`; UI is absent. After registration and
 explicit resource admission, invoke from the worktree:
@@ -47,6 +47,10 @@ or allow verdict is substituted. This is not live external-UOA interoperability.
 
 The existing factory accepts optional `ResolveLiveEntitlementsDeps`, unchanged
 at its two existing resolver calls. Defaults preserve production composition.
+The focused config extends the existing built-declaration configuration, includes
+only these four evaluator/support files and existing Fastify augmentation, and
+uses no ambient declaration shim. Ordinary API typecheck independently covers
+the factory seam; neither typecheck is claimed passed before actual execution.
 Channel, executor and calls decisions reuse production owners. No authority
 rule, stored-identity fallback or TTL changes. Required inherited User columns
 contain synthetic fixture values, never UOA profile copies; this evaluation
@@ -56,6 +60,10 @@ does not solve the separately tracked durable identity migration.
 
 Each cell records source, Node/host, events/resources, predicate/SQL/UOA counts,
 sink frames/bytes/ids, heap/RSS/external memory and descriptive elapsed time.
+Child CPU includes fixture setup and GC, rather than pretending to isolate pure
+delivery CPU. Same-key delivery records its real event start/finish intervals
+and predicate entry points. Question budgets follow the unchanged issuance TTL;
+one channel lookup is not asserted solely because a burst has 5,000 rows.
 Existing query-log drain markers exclude themselves and retain only query
 fingerprints/durations. Calls spies observe real results, then clear those
 observations before drained/disposed heap. Sinks release checked ids too.

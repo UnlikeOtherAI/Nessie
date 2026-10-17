@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "rootDir": ".."
+  },
+  "include": [
+    "scripts/measure-realtime-resources.ts",
+    "scripts/realtime-call-resources.ts",
+    "scripts/measure-realtime-replay.ts",
+    "test/support/realtime-resource-fixture.ts",
+    "src/types/fastify.d.ts"
+  ]
+}

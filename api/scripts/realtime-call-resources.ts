@@ -21,6 +21,7 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
   const output = sink()
   let offset = 0
   let expired = false
+  let selectedRows = 0
   let proof: CurrentCallDelivery | undefined
   const now = () => Date.now() + offset
   const delivery = createWsNotificationDelivery({ now, entitlements: fixture.entitlements,
@@ -48,7 +49,11 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
       else {
         const hydration = createConnectionHydration({ ...delivery, transport: {
           listThreadEvents: async () => [],
-          listRealtimeEventsAfter: (input) => listRealtimeEventsAfterCursor(pool, input),
+          listRealtimeEventsAfter: async (input) => {
+            const page = await listRealtimeEventsAfterCursor(pool, input)
+            selectedRows += page.events.length
+            return page
+          },
         } })
         await hydration.hydrateUserConnection(connection)
       }
@@ -57,7 +62,7 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
     let materializedCalls = 0
     let materializedInvites = 0
     for (const invocation of calls.mock.calls) {
-      const rows = await invocation.result
+      const rows: unknown = await invocation.result
       assert.ok(Array.isArray(rows))
       materializedCalls += rows.length
       for (const row of rows) if ('invites' in row && Array.isArray(row.invites)) {
@@ -67,8 +72,6 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
     assert.equal(callReads, live ? 5_000 : 1, 'one replay batch versus distinct live resources')
     assert.equal(materializedCalls, distinct ? 5_000 : 1)
     assert.equal(selects.mock.calls.length, live ? 0 : 1, 'replay selection uses its actual PG owner')
-    const selectedRows = live ? 0 : (await selects.mock.calls[0]!.result).rows.filter((row: { id: unknown }) =>
-      row.id !== null).length
     assert.equal(selectedRows, live ? 0 : 5_000)
     assert.deepEqual(output.ids, events.slice(0, expiry ? 1 : 5_000).map((event) => BigInt(event.eventId)))
     assert.equal(output.snapshot().gaps, expiry ? 1 : 0)

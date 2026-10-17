@@ -195,11 +195,10 @@ try {
               sum + Buffer.byteLength(formatUserSseEvent(event)), 0) })
         }
       }
-      report.cells.push({ fixture: fixture.dimensions, position,
-        selectedRowsEquivalent: oracle(fixture, 'frozen', input).join(',')
-          === oracle(fixture, 'candidate', input).join(','),
-        disposition: fixture.dimensions.mode === 'secondary'
-          ? 'Candidate restores legitimate secondary original-audience replay; old empty result is not equivalent work.'
+      const equivalent = oracle(fixture, 'frozen', input).join(',') === oracle(fixture, 'candidate', input).join(',')
+      report.cells.push({ fixture: fixture.dimensions, position, selectedRowsEquivalent: equivalent,
+        disposition: !equivalent
+          ? 'Secondary original-audience candidates differ; actual delivery authorization is outside this fixture.'
           : 'Same selected rows; timing includes mandatory cursor/retention/full-routing validation.',
         summary: Object.fromEntries(['frozen', 'candidate'].map((variant) => [variant,
           distribution(runs.filter((run) => run.variant === variant).map((run) => run.elapsedMs))])), runs })

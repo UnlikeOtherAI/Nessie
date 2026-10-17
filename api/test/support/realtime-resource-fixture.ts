@@ -138,7 +138,8 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     const response = await admit()
     assert.equal(response.statusCode, 200, response.body)
     const admissionUoaCalls = authority.calls
-    const actor = admitted as AuthorizedActionContext | undefined
+    const readAdmitted = () => admitted
+    const actor = readAdmitted()
     assert.ok(actor && actor.actor.actorType === 'user' && actor.tenant.teamId)
     assert.deepEqual(actor.actionContext.uoaIdentity, identity)
     const connectionIdentity = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
@@ -185,7 +186,8 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
           message: WsEventSchema.parse(row.payload), scopes: routing.scopes }
       })
     }
-    return { prisma, measurement, identity: connectionIdentity, scopes, channelIds, callIds, executorId: executor.id,
+    return { prisma, measurement, identity: connectionIdentity, scopes, channelIds, callIds,
+      callerId: caller.id, executorId: executor.id,
       authority, admissionUoaCalls, entitlements, canAccessChannelEvent, loads, admit, seedNotifications, cleanup }
   } catch (error) { await cleanup(); throw error }
 }
