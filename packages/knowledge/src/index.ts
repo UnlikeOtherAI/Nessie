@@ -234,7 +234,6 @@ export type {
   KnowledgePageVersionBasisScope,
   KnowledgePageVersionDisclosureInput,
   KnowledgePageVersionDisclosureSource,
-  KnowledgeProvider,
   KnowledgeProviderCapabilities,
   KnowledgeProviderKind,
   KnowledgeSpaceMemberValidationInput,
@@ -257,6 +256,7 @@ export type {
   UpdatePageInput,
   UpdateSpaceInput,
 } from './types.js'
+export type { KnowledgeProvider } from './provider-contract.js'
 export { KnowledgePageRevisionConflictError } from './types.js'
 export type { VersionIntent } from './version-collapse.js'
 export {

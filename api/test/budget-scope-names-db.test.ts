@@ -24,9 +24,17 @@ runDatabaseTest('budget names use live UOA hierarchy labels and preserve product
   }))
   const productProject = await prisma.project.create({
     data: {
+      channelRoot: true,
       name: 'Product-owned rollout',
       organizationId: organization.id,
       teamId: anchor.teamId,
+    },
+  })
+  await prisma.team.create({
+    data: {
+      name: 'Hidden system team',
+      projectId: productProject.id,
+      systemManaged: true,
     },
   })
   const identity: UoaSessionIdentity = {

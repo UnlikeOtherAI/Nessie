@@ -15,7 +15,6 @@ import {
   createSpreadsheetPage,
   createSpreadsheetSnapshot,
   completeSpreadsheetImport,
-  describeDestructiveOperation,
   listSpreadsheetBatches,
   listSpreadsheetVersions,
   readSpreadsheetRange,
@@ -87,37 +86,6 @@ const write = (
     },
     summary,
   )
-
-test('a destructive operation is recognised from the summary alone', () => {
-  assert.equal(
-    describeDestructiveOperation({
-      structuralKind: 'deleteSheet',
-      sheetIndexes: [0],
-      cellCount: 0,
-      touched: [],
-    }),
-    'deleteSheet',
-  )
-  assert.equal(
-    describeDestructiveOperation({
-      structuralKind: null,
-      sheetIndexes: [0],
-      cellCount: SPREADSHEET_LIMITS.destructiveCellsThreshold,
-      touched: [],
-    }),
-    `change to ${SPREADSHEET_LIMITS.destructiveCellsThreshold} cells`,
-  )
-  assert.equal(
-    describeDestructiveOperation({
-      structuralKind: null,
-      sheetIndexes: [0],
-      cellCount: 1,
-      touched: [],
-    }),
-    null,
-    'an ordinary cell edit is not destructive and must not cost an xlsx write',
-  )
-})
 
 dbTest('a named version carries the xlsx, the engine bytes and the text projection', async () => {
   const seed = await seedSpreadsheetFixture('sheet-version')

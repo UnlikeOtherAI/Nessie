@@ -135,7 +135,7 @@ export const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boo
         return row
       },
     },
-    ...makeTeamStructureDelegates({ channels, projects, teams, systemManagedTeamIds, tick }),
+    ...makeTeamStructureDelegates({ channels, channelMembers, projects, teams, systemManagedTeamIds, tick }),
     ...makePolicyDelegates(policyRules, policyBindings),
     user: {
       findUnique: async ({

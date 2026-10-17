@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto'
 import type { Channel, ChannelMember, Project, Team } from './team-context-fixtures.js'
 
 type Input = {
   channels: Channel[]
+  channelMembers: ChannelMember[]
   projects: Project[]
   teams: Team[]
   systemManagedTeamIds: Set<string>
