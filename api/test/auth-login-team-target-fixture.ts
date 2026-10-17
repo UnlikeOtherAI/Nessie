@@ -126,8 +126,6 @@ const savedEnv = new Map<string, string | undefined>()
 const realFetch = globalThis.fetch
 
 beforeEach(() => {
-  clearUoaTeamDirectoryCache()
-  clearUoaDirectoryRefreshState()
   for (const key of SAVED_ENV) savedEnv.set(key, process.env[key])
   process.env.UOA_DOMAIN = UOA_DOMAIN
   process.env.UOA_CONFIG_URL = 'https://nessie.example.com/.well-known/uoa-config'
@@ -242,8 +240,6 @@ const { default: Fastify } = await import('fastify')
 const { issueSessionToken } = await import('../src/auth/session.js')
 const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
-const { clearUoaTeamDirectoryCache } = await import('../src/services/uoa-directory-cache.js')
-const { clearUoaDirectoryRefreshState } = await import('../src/services/uoa-directory-refresh.js')
 
 /** Mint the current Nessie bearer Alice holds while switching teams. */
 export const aliceBearer = async (overrides?: {

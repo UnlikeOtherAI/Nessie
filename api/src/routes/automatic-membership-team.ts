@@ -84,6 +84,7 @@ export const registerTeamAutomaticMembershipRoutes = (
     const organizationId = context.actorContext.tenant.organizationId
     return createApiResponse(
       await buildAutomaticMembershipResponse(prisma, {
+        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
         includeChallenge: false,
         manageableTeamIds: new Set([context.teamId]),
         organizationId,
@@ -97,7 +98,7 @@ export const registerTeamAutomaticMembershipRoutes = (
           organizationId,
         ),
         scope: { kind: 'team', teamId: context.teamId },
-      }),
+      }, rosterDeps),
     )
   })
 

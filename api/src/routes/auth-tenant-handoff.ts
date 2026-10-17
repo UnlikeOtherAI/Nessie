@@ -22,6 +22,7 @@ export const registerAuthTenantHandoffRoute = (
   directoryDeps: UoaDirectoryRefreshDeps = {},
 ): void => {
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
+  directoryDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...directoryDeps }
   app.post('/api/auth/tenant-handoff', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply

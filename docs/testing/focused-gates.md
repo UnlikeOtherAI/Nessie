@@ -286,3 +286,10 @@ PostgreSQL regression with `DATABASE_URL` exported. It checks redacted inventory
 reviewed-digest binding, conflict refusal, idempotence and preserved product
 grants. It requires generated Prisma and the migrated isolated database, and
 loads no API or worker application graph. See [cutover](../standards/uoa-authority-cutover.md).
+
+`test:enterprise-sso` on `@nessie/team-admin` checks automatic-rule original
+assurance capture, per-request custody resolution after pacing, missing legacy
+proof and revocation before writes, alongside grant-ledger retries. The worker's
+same gate covers stable-author health alerts and pacing. The API gate also
+covers live hierarchy, reference-only materialization, exact host disclosure,
+refresh lineage and preserved product grants. All require exported `DATABASE_URL`.

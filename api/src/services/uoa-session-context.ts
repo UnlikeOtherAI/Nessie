@@ -134,8 +134,9 @@ export const resolveUoaLocalSessionContext = async (
   prisma: UoaSessionContextPrisma,
   input: { identity: UoaSessionIdentity; userId: string },
   deps: UoaRosterDeps = {},
+  authorize: typeof authorizeUoaRequest = authorizeUoaRequest,
 ): Promise<UoaLocalSessionContext> => {
-  const live = await authorizeUoaRequest(input.identity.organizationId, input.identity, deps)
+  const live = await authorize(input.identity.organizationId, input.identity, deps)
   if (live.status !== 'allowed') throw new UoaSessionAdmissionError(
     live.status === 'unavailable' ? 'unavailable' : 'refused')
   if (!live.externalTeamIds?.includes(input.identity.teamId)) throw new UoaSessionAdmissionError('refused')
@@ -169,7 +170,7 @@ export const resolveUoaLocalSessionContext = async (
  * still be caught: adopting re-derives the local binding from the successor's
  * own team through the exact `Team.externalOrgId`/`externalTeamId`
  * mapping below, which fails closed when the team does not resolve to a
- * local org/project/team this user is a member of.
+ * local org/project/team for the exact verified scope.
  *
  * ProductAccountLink.activeOrgId / activeTeamId are only last-seen UI metadata
  * and cannot invalidate another live family for the same user in another team.
@@ -269,9 +270,8 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
 }
 
 /**
- * Publish a verified rotation directory only after its binding transaction
- * commits. The cache is non-authoritative; the durable alert reconciliation is
- * best-effort and can retry at the next login or token rotation.
+ * Reconcile product invitation alerts after the binding transaction commits.
+ * No profile, roster or hierarchy directory is retained.
  */
 export const syncUoaDirectoryAfterSessionCommit = async (
   prisma: PrismaClient,
