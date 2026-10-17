@@ -170,6 +170,12 @@ that earlier backend run does not verify it. Its schema, mapper, real-database
 HTTP/placement, PA cold/bootstrap/voice, realtime and rendered identity cases
 must execute through their normal focused owners before acceptance.
 
+The current normal run at `3e5ed17425` reached the new privacy PostgreSQL
+fixture and rejected its two standard-channel inserts because they omitted
+required slugs. Those rows now carry valid, scoped slugs; no projection or
+authority assertion is relaxed. Preserve `PERF-08/focused-shell-current-3e5.log`
+as a failed run and require the normal API rerun before claiming this control.
+
 Full headless shell flows, personal screenshot inspection, the exclusive News
 scale probe, paired latency samples and conditional channel-race/polling
 dispositions remain open. No measured shell performance gain is claimed here.

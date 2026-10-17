@@ -204,10 +204,10 @@ dbTest('compact agent directory preserves selected-team and private-owner isolat
       organizationId, teamId, userId: otherUserId })
     const siblingHome = await ensureGlobalAgentBootstrap(prisma, { blueprint: AGENT_DESIGNER_BLUEPRINT,
       organizationId, teamId: otherTeamId, userId })
-    const publicRoom = await prisma.channel.create({ data: { label: 'Readable placement',
+    const publicRoom = await prisma.channel.create({ data: { label: 'Readable placement', slug: 'readable-placement',
       organizationId, teamId, projectId: project.id } })
     const privateRoom = await prisma.channel.create({ data: { label: 'Other private placement',
-      organizationId, teamId, projectId: project.id, visibility: 'private' } })
+      slug: 'other-private-placement', organizationId, teamId, projectId: project.id, visibility: 'private' } })
     await prisma.channelMember.create({ data: { channelId: privateRoom.id, userId: otherUserId } })
     await prisma.agentBinding.createMany({ data: [publicRoom, privateRoom].map((channel) => ({
       channelId: channel.id, agentId: home.agentId })) })
