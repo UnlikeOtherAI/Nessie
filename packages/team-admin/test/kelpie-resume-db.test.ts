@@ -19,9 +19,8 @@ const fixture = async (t: TestContext) => {
   } }) })
   const f = await kelpieFixture(t)
   db = f.prisma; organizationId = f.org.id
-  const externalOrgId = `org-${randomUUID()}`, externalTeamId = `team-${randomUUID()}`
-  await f.prisma.organization.update({ where: { id: f.org.id }, data: { externalOrgId } })
-  await f.prisma.team.update({ where: { id: f.team.id }, data: { externalOrgId, externalTeamId } })
+  const externalOrgId = f.org.externalOrgId!
+  const externalTeamId = f.team.externalTeamId!
   await f.prisma.productAccountLink.create({ data: { organizationId: f.org.id, userId: f.user.id,
     productSlug: 'nessie', status: 'linked', uoaSub: f.owner.subject, uoaTokenVersion: 1,
     activeOrgId: externalOrgId, activeTeamId: externalTeamId } })

@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { parsePrivateAgentHomeKey, type UoaSessionIdentity } from '@nessie/schemas'
 
-import { isProjectAccessibleToUser } from './project-structure.js'
+import { isProjectAccessibleToUser } from './project-access.js'
 import type { TicketWorkThread } from './ticket-work-thread.js'
 
 /** Historical private work keeps its source project basis after work ends or the ticket moves. */

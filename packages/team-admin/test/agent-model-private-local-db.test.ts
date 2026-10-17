@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/schemas'
 import { assignAgentModelFunding } from '../src/agent-model-funding.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const digest = 'a'.repeat(64)
@@ -27,6 +28,7 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
     return user
   }))
   const [a, b] = people as [typeof people[number], typeof people[number]]
+  await createLocalPrincipals(prisma, org.id, [a.id, b.id])
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Private local' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Private local team' } })
   const assistant = await prisma.agent.create({ data: {

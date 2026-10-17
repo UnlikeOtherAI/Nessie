@@ -12,7 +12,7 @@ import {
   type TaskCommentRecord,
 } from '@nessie/schemas'
 
-import type { BoardSourceCommentWriteBackError as BoardSourceWriteBackError } from './board-source-writeback.js'
+import type { BoardSourceCommentWriteBackError as BoardSourceWriteBackError } from './board-source-comment-writeback.js'
 import { findAccessibleTask, isUuid, SYSTEM_TASK_EVENT_ORIGIN, taskEventBy, type TaskActor } from './task-access.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
 import { linkApprovedTicketPublication } from './ticket-publication-link.js'

@@ -6,8 +6,8 @@ import {
 } from '@nessie/runtime'
 
 import { canModifyProject } from './resource-authority.js'
+import { resolveProjectAccess } from './project-access.js'
 import {
-  resolveProjectAccess,
   type ProjectViewer,
 } from './project-structure.js'
 

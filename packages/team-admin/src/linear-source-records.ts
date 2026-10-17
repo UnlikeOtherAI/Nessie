@@ -3,7 +3,8 @@ import { parseLinearBoardConfig, type BoardRecord, type BoardSourceRecord } from
 import { mapBoardSource } from './board-source-structure.js'
 import { linearReadableProjectIds } from './linear-board-reader.js'
 import { readLinearBoardProjection } from './linear-board-projection.js'
-import { resolveProjectAccess, type ProjectViewer } from './project-structure.js'
+import { resolveProjectAccess } from './project-access.js'
+import type { ProjectViewer } from './project-structure.js'
 import type { TicketPersonNames } from './ticket-actor-display.js'
 
 /** Source strips never report inaccessible canonical ticket counts or destination metadata. */

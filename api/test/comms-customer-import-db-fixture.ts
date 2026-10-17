@@ -7,21 +7,21 @@ import type { CommsCustomerImportCreate, CommsCustomerImportMapping, CommsCustom
 import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
 import type { CustomerImportDeps } from '../src/services/comms/customer-import/deps.js'
 import { createCustomerImport, previewCustomerImport, mapCustomerImport, confirmCustomerImport } from '../src/services/comms/customer-import/preparation.js'
-import { actor as makeActor, mappings, properties, property } from './comms-customer-import-values.js'
+import { mappings, properties, property } from './comms-customer-import-values.js'
+import { seedCustomerProviderAuthority } from './comms-customer-import-authority-fixture.js'
 
 export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubspot' = 'deepcrm') => {
   const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: 'Client import fixture', externalOrgId: `org-${randomUUID()}` } })
-  t.after(async () => { await prisma.organization.delete({ where: { id: org.id } }); await prisma.$disconnect() })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Client import fixture' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Import team',
-    externalOrgId: org.externalOrgId, externalTeamId: `team-${randomUUID()}` } })
+  const standing = await seedCustomerProviderAuthority(prisma)
+  const { organization: org, team } = standing
+  t.after(async () => { try { await standing.cleanup() } finally { await prisma.$disconnect() } })
+  const person = await standing.createPerson()
+  const actor = await standing.readActor(person.id)
+  const project = await prisma.project.create({ data: { organizationId: org.id, teamId: team.id, name: 'Importer sources' } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: person.id, role: 'member' } })
   const authority = await prisma.commsCrmAuthority.create({ data: { organizationId: org.id, teamId: team.id,
     externalOrgId: org.externalOrgId, externalTeamId: team.externalTeamId, provider: providerKind,
     connectionRef: 'fixture-opaque-ref', objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'email' } })
-  const actor = makeActor(org.id)
-  actor.actionContext.uoaTeamRoles = { [team.externalTeamId!]: 'member' }
-  actor.tenant.teamId = team.id as never
   let now = new Date()
   const live = { properties: properties(), schemaHash: 'initial-schema' }
   const writes: Array<{ values: Record<string, unknown>; idempotencyKey: string }> = []
@@ -29,17 +29,18 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
   const summary = (id: string): CommsCustomerSummary => ({
     key: { provider: providerKind, orgId: org.externalOrgId!, teamId: team.externalTeamId!, recordId: id },
     displayName: 'Fixture', fetchedAt: now.toISOString(), sourceVersion: '1', emails: [], phones: [] })
-  const provider = { list: async () => ({ records: [], nextCursor: null }), get: async (id) => summary(id),
+  const provider: CustomerProvider = {
+    list: async () => ({ records: [], nextCursor: null }), get: async (id) => summary(id),
     create: async () => { throw new Error('manual creation must not be called') },
     findByIdentity: async () => [], lifecycleStages: async () => ({ stages: [] }),
-    lifecycleSummary: async () => ({ stages: [] }),
+    lifecycleSummary: async () => ({ total: 0, stages: [] }),
     listByLifecycle: async () => ({ records: [], nextCursor: null, total: null }),
     mergeRecords: async () => { throw new Error('merge must not be called') }, unmergeRecords: async () => null,
     import: { properties: async () => structuredClone(live), defineTextProperty: async (input) => {
       definitions.push(input); live.properties.push(property(input.key, { label: input.label })); live.schemaHash = `schema-${definitions.length}`
       return { state: 'done' as const }
     }, createRecord: async (input) => { writes.push(input); return summary(`record-${writes.length}`).key } },
-  } as CustomerProvider
+  }
   const attachments = new Map<string, Buffer>()
   let sourceReads = 0
   const scopes = [{ scopeType: 'organization', scopeId: org.id }, { scopeType: 'team', scopeId: team.id }, { scopeType: 'project', scopeId: project.id }]
@@ -81,7 +82,8 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
     return { page, version, attachment, space }
   }
   return { prisma, org, project, team, authority, actor, deps, provider, live, writes, definitions, upload, prepare,
-    summary, document, scopes, sourceReads: () => sourceReads, setNow: (value: Date) => { now = value } }
+    summary, document, scopes, standing, person, sourceReads: () => sourceReads,
+    setNow: (value: Date) => { now = value } }
 }
 
 export const errorCode = (code: string) => (error: unknown) =>

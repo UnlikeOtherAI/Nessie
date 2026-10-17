@@ -6,7 +6,8 @@ import { listDomainBackendTeamPeople } from './domain-backend-team-people.js'
 import { BoardFilterSchema, DEFAULT_BOARD_FILTER, type BoardFilter } from '@nessie/schemas'
 
 import { boardFilterWhere, boardTaskPoolWhere } from './board-placement.js'
-import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
+import { isProjectAccessibleToUser } from './project-access.js'
+import { projectOwningTeamId } from './project-structure.js'
 
 const readFilter = (value: unknown): BoardFilter => {
   const parsed = BoardFilterSchema.safeParse(value)

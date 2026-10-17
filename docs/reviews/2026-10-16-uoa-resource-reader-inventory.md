@@ -164,10 +164,10 @@ immutable billing origins. The separate ordinary worker run at
 `4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549 tests with
 zero skips or cancellations. Every owned non-mail case passed, including the
 new cross-team Agent Designer regression and exact-team push recipients.
-The two failures are both in transport-owned `worker/test/email-account-tools.test.ts`:
+The two historical failures were both in transport-owned `worker/test/email-account-tools.test.ts`:
 account listing at line 116 and the Slack-account refusal at line 134. Their
 Prisma fake lacks `organization.findUnique`, so live authority lookup fails
-before those assertions. The whole unit gate remains red: Turbo 33/34,
+before those assertions. That whole unit gate was red: Turbo 33/34,
 33 cached, 7m5.285s, exit 1. Command: `pnpm exec turbo run test:unit
 --filter=@nessie/worker --concurrency=1`; raw log:
 `browser-closure-4daa-worker-unit.log`.
@@ -279,8 +279,7 @@ uses the same presented cookie, a fresh roster and a deterministic upstream
 successor. Root subsequently accepted refresh 67/67, zero skips, with normal
 Turbo 73/73 at `0e407d8b3e224fdb605a5b22f1cf9fccb2f91c1e`. The separate
 signed-in-account route uses the same cookie’s validated roster; owner 113
-passed 114/114 with zero skips and normal prerequisites 36/36. Root’s b107
-independent run was pending at reconciliation. Final combined gates remain open.
+passed 114/114 with zero skips and normal prerequisites 36/36. Root independently accepted b107 114/114 with zero skips and normal Turbo 73/73. Final combined gates remain open.
 
 ### Typed fixtures and responsibility boundaries
 
@@ -331,7 +330,8 @@ split browser recovery test. Production source is identical.
 | --- | --- | --- |
 | `fd531749e41a971765fc9622a8f0bedba5e04ded` | `pnpm exec turbo run build typecheck --filter=@nessie/api --filter=@nessie/worker --concurrency=1` | 72/72 tasks, 18 cached, 9m2.072s; `browser-closure-fd531-build-types.log`. |
 | F | `pnpm exec turbo run build --filter=@nessie/worker --concurrency=1` | 33/33 tasks, 7 cached, 3m10.082s; `browser-closure-fd27-worker-build.log`. |
-| F | `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 4m42.099s; `browser-closure-fd27-typecheck.log`. |
+| F | `pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1` | **Red: 164/166 passed, 2 DeepCRM failures, zero skips/cancellations**; Turbo 35/36, 35 cached, 6m35.605s; `browser-closure-f8b158-customer-provider.log`. All customer-import and HubSpot cases passed. |
+| `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 11 cached, 4m42.099s; `browser-closure-fd27-typecheck.log`. |
 | F | `node C:/Users/ondre/.codex/artifacts/nessie-api-architecture-20261017/check-a05-fixtures.cjs` | API 0 + worker 0 targeted diagnostics; `browser-closure-fd27-fixture-types-focused.log`. |
 | F | `pnpm exec turbo run test --filter=@nessie/runtime --filter=@nessie/browser-cloud --filter=@nessie/admin --concurrency=1 --continue=always` | Runtime 819/819 and admin 2737/2737, zero failures/skips/cancellations. Browser-cloud 129 passed, 1 failed, 7 optional provider skips, zero DB skips. Whole Turbo **11/12 red**, 8 cached, 2m57.924s; `browser-closure-fd27-packages.log`. |
 | D | `pnpm exec turbo run test --filter=@nessie/browser-cloud --concurrency=1` | 130 passed, 0 failed/cancelled, 7 optional external-provider skips, **0 DB skips**; Turbo 4/4, 3 cached, 1m50.114s; `browser-closure-daf790-browser-cloud.log`. |
@@ -374,9 +374,113 @@ remain over the cap and were not edited here. The split preserves 83 test
 declarations across browser storage/tabs/lifecycle, budget dispatch and Channels
 menus, plus all 175 task-dialog assertions.
 
-Current desktop/390px task-dialog and Finder screenshots remain pending.
-`browser-closure-fd27-headless-prerequisite.log` records both fixed endpoints
-unavailable; the explicit no-new-server constraint prevented starting them.
-**Zero browser cases executed.** Historical `486` and `726` captures remain
-valid only for their original revisions. This leaves current rendered-flow
-acceptance open without weakening its physical-click or attachment assertions.
+The historical `browser-closure-fd27-headless-prerequisite.log` records zero
+browser cases while the prior server restriction applied. That restriction was
+revoked. At `9254ed3b491d05b0c6d924b05c92584b16c750be`, actual Maxis
+passed the full `pnpm --filter @nessie/admin test:e2e:task-dialog` journey,
+including desktop and 390px physical Edit, held refresh, retirement, attachments,
+viewer and Back. The image/PDF/external rows and both menu screenshots were
+visually inspected with no overlap/overflow. Log:
+`browser-closure-9254-task-dialog.log`; screenshots:
+`browser-closure-9254-task-dialog/{14-comment-attachment-renderers-scrolled,
+15-phone-comment-attachment-renderers-scrolled,64-comment-menu-1280,
+64-comment-menu-390}.png` under the durable artifact root on both hosts.
+
+The full `pnpm --filter @nessie/admin test:e2e:identity-labels` journey
+passed at `f8b158d0a17c44d854cd19b50a38002193c5a7cc` on actual Maxis at 1280px and
+390px. It renders nullable project members, Knowledge access, contact history,
+assigned queues and HubSpot team labels, and physically opens Finder Get Info
+and cancels delete. All ten captures were inspected without clipping or overflow.
+Raw log: `browser-closure-f8b158-identity-labels.log`; captures:
+`browser-closure-f8b158-identity-labels/` under the durable artifact root on
+Maxis and its `browser-closure-astra/` directory on Minis.
+
+The prior `9254`/`64f47` missing-handler failures are superseded: the real list
+host now receives the shared menu handlers. Their raw logs and failure PNG/HTML
+remain retained. The `0b465` run passed Finder at both widths but stopped at an
+ambiguous HubSpot test locator; the current check targets the named Team control.
+No physical action or assertion was bypassed.
+
+
+### Root 71 consumer acceptance
+
+Root integration `71d684555d683475bdcd6e5f5966b7956f9dd043` includes the
+email-account unit fixture correction and transaction-entry receipt checks.
+Independent root evidence now accepts signed accounts 114/114 at b107, voice
+41/41 at c330, label readers 2/2 at a2, knowledge 238/238 at 0ba and request
+contracts 58/58 at 2e1, all with zero skips and normal dependency graphs. The
+58-test result supersedes the historical root93 53/56; it does not establish
+newsletter/contact/Meta caller acceptance. Exact SHAs, task counts, raw logs
+and hashes are in the [architecture register](2026-10-16-api-architecture-review.md#root-71-accepted-gates-and-remaining-api-boundaries).
+
+Selected-team admission remains red at c7f: 107/113, alongside usage 5/5, whole
+Turbo 36/37. Authority's integrated 701 transport proof is 80/81; its remaining
+shared-channel case needs Domains' channel preflight fix on combined source.
+Transport's PA owner fixture typed probe remains an A05 review item. These
+results do not close A01 or final API/CI acceptance.
+
+### Combined ordinary worker gate
+
+Actual Maxis source `8b08b6b28897374f9d1f56c3fd54994aa3b85422`
+includes root 71's Transport email-account fixture correction. Command:
+`pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`,
+with `DATABASE_URL`, `TZ=UTC` and the synthetic ring exported. Result:
+**2549/2549, zero failures, cancellations or skips**; normal Turbo **34/34**,
+7 cached, 15m33.467s. Raw log `browser-closure-8b08-worker-unit.log` is
+preserved on Maxis and Minis outside worktrees. This supersedes the two
+email-account setup failures in the historical `4daa` and `fd27` runs.
+Other worker DB legs, remaining caller review and final combined CI remain
+separate acceptance criteria.
+
+
+### Customer import and HubSpot authority closure
+
+| Boundary | Current implementation and verification limit |
+| --- | --- |
+| Human admission | Bound fixtures start with distinct local/external IDs, null human/hierarchy fields, stable principals and product links. Canonical UOA transport/parser supplies current roles; ambient active-team metadata does not select authority. Revocation and outage have distinct assertions. |
+| Product grants and import writes | Document access belongs to a genuine product project inside the selected team, with no grants copied onto team anchors. Existing private-source disclosure, ownership, row disposition, recovery and before-write refusal assertions remain. |
+| HubSpot settings labels | The exact admitted team's current UOA label flows through the single nullable shared settings schema. Local names are used only for genuinely unbound teams. The admin keeps stable selection with its existing seven-language fallback. No label is written locally. |
+| HTTP failures | Real HubSpot HTTP proof covers null/current labels, exact-team isolation, revoked team membership, 503 directory outage and unknown 500 errors without private error disclosure. |
+| Fixture dependencies | The cleanup fixture names only its update capability; The new HubSpot authority and setup-route fixtures use typed forwarded dependencies. A focused compiler checks ten fixture/test roots with actual API options and `src/types/fastify.d.ts`. This is not a claim that every repository fixture has been audited. |
+
+On actual Maxis at `0b465e22ec`, the normal focused provider gate executed
+**166 tests: 164 passed, 2 failed, zero skipped or cancelled**; Turbo **35/36**,
+4 cached, 10m52.183s. Raw log: `browser-closure-0b465-customer-provider.log`.
+This supersedes the 7-failure `64f47` diagnostic for the import/HubSpot family;
+the earlier raw log remains retained. The final current-source rerun below
+reproduced only the two classified DeepCRM failures.
+
+At `f8b158d0a17c44d854cd19b50a38002193c5a7cc` on actual Maxis:
+
+| Command | Result and raw log |
+| --- | --- |
+| `pnpm exec turbo run test:customer-provider-authority --filter=@nessie/api --concurrency=1` | **Red: 164/166 passed, 2 DeepCRM failures, zero skips/cancellations**; Turbo 35/36, 35 cached, 6m35.605s; `browser-closure-f8b158-customer-provider.log`. All customer-import and HubSpot cases passed. |
+| `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --concurrency=1` | 40/40 tasks, 38 cached, 1m11.542s; `browser-closure-f8b158-typecheck.log`. |
+| `pnpm exec turbo run test:documents-menu-loading --filter=@nessie/admin --concurrency=1` | 21/21 tests, zero failures/skips/cancellations; Turbo 10/10, 8 cached, 5.992s; `browser-closure-f8b158-finder-unit.log`. |
+| `node --max-old-space-size=5120 <artifact-root>/check-provider-fixtures.cjs` | Ten explicit roots, zero diagnostics, real API ambient declarations; `browser-closure-f8b158-provider-types.log`. |
+| `pnpm --filter @nessie/admin test:e2e:identity-labels` | Desktop and 390px PASS, physical Finder actions and nullable HubSpot selection included; `browser-closure-f8b158-identity-labels.log`. |
+| Scoped ESLint | 21 changed code files, zero errors; `browser-closure-f8b158-eslint.log`. |
+
+The retained migrated database, `TZ=UTC`, synthetic encryption ring and bounded
+5 GiB heap were exported for the normal Turbo runs. The headless harness used
+only its owned canonical Vite server at 5467; readiness returned HTTP 200 with
+`@vite/client`. No API server was needed for these HTTP-mocked UI journeys.
+The full diff against main `69301bcc43` contains 300 owned changed code files,
+zero above 500 lines (`browser-closure-f8b158-cap.log`).
+
+**Remaining DeepCRM boundaries:**
+
+- `api/src/services/deepcrm-agent-tools.ts:227,313` supplies null local team
+  names to required-string fields in `packages/schemas/src/deepcrm.ts`. The
+  actual `deepcrm-agent-tools-postgres.test.ts` HTTP read fails at line 85.
+  Domains owns the API/shared reader reconciliation.
+- `packages/mcp-manage/src/deepcrm-announce.ts` invokes the current notification
+  directory without a typed fixture transport seam; the bound announcement
+  case receives no owner/admin alerts at `deepcrm-announce-postgres.test.ts:117`.
+  That test also writes a bound team name at line 129. Transport owns the shared
+  recipient implementation; the test must use current authority and must not
+  restore a copied profile or membership.
+
+The aggregate provider gate is red while these two boundaries remain. A01,
+remaining A05 caller review, current combined API/CI and release stay held.
+No production migration has run; SQL97 acceptance and cutover policy are unchanged.

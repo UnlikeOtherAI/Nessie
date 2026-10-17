@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { assignAgentModelFunding } from '../src/agent-model-funding.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -25,6 +26,7 @@ dbTest('a built-in takes a private Ledger choice only from what the organisation
   const user = await prisma.user.create({ data: {
     email: `private-ledger-${randomUUID()}@test.local`, displayName: 'Private ledger person',
   } })
+  await createLocalPrincipals(prisma, org.id, [user.id])
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Private ledger' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Private ledger team' } })

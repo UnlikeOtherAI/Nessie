@@ -197,7 +197,7 @@ runDatabaseTest('each wrong field is refused by its path, naming what exists ins
     data: { name: 'Design', organizationId: s.organizationId, position: 1, projectId: s.projectId },
   })
   assert.deepEqual(await refusalsOf(create(prisma, s, {})), [
-    `boardId: project Nessie has 2 boards, so name one: Engineering (boardId=${s.engineering.id}), `
+    `boardId: Nessie has 2 boards, so name one: Engineering (boardId=${s.engineering.id}), `
     + `Design (boardId=${second.id})`,
   ])
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: s.agentId } }), 0, 'nothing refused was written')

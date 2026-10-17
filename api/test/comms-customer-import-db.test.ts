@@ -12,7 +12,6 @@ import { openImportStaging } from '../src/services/comms/customer-import/staging
 import { dbFixture, errorCode, gate } from './comms-customer-import-db-fixture.js'
 import { actor as makeActor, mappings } from './comms-customer-import-values.js'
 import { importMappingHash as importHashBefore } from '../src/services/comms/customer-import/conversion.js'
-import type { PrismaClient } from '@prisma/client'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -27,10 +26,12 @@ dbTest('person-bound encrypted staging validates every row without CRM mutations
   assert.equal(batch.suggestion.state, 'manual_required')
   batch = await mapCustomerImport(f.deps, f.actor, batch.id, mappings)
   batch = await validateCustomerImport(f.deps, f.actor, batch.id)
-  assert.deepEqual(batch.validation?.counts, { total: 6, imported: 0, skipped: 1, invalid: 2, failed: 0, uncertain: 0, pending: 3 })
+  assert.deepEqual(batch.validation?.counts,
+    { total: 6, imported: 0, skipped: 1, invalid: 2, failed: 0, uncertain: 0, pending: 3 })
   assert.equal(f.writes.length, 0); assert.equal(f.definitions.length, 0)
   const first = await readCustomerImport(f.deps, f.actor, batch.id, 0, 2)
-  assert.deepEqual(first.validation?.rows.map((row) => row.ordinal), [2, 3]); assert.equal(first.validation?.nextRowCursor, 3)
+  assert.deepEqual(first.validation?.rows.map((row) => row.ordinal), [2, 3])
+  assert.equal(first.validation?.nextRowCursor, 3)
   assert.deepEqual(first.rows, [])
   f.provider.findByIdentity = async (identity) => identity.email === 'existing@example.test' ? [f.summary('old-record')] : []
   batch = await confirmCustomerImport(f.deps, f.actor, batch.id)
@@ -55,9 +56,11 @@ dbTest('live UOA admission, organization and owner scope are rechecked; changed 
   const batch = await f.prepare()
   await assert.rejects(readCustomerImport(f.deps, makeActor(f.org.id), batch.id), errorCode('IMPORT_NOT_FOUND'))
   await assert.rejects(readCustomerImport(f.deps, makeActor(), batch.id), errorCode('IMPORT_NOT_FOUND'))
-  f.actor.actionContext.uoaTeamRoles = {}
+  f.person.authority.teamRoles = {}
+  Object.assign(f.actor, await f.standing.readActor(f.person.id))
   await assert.rejects(executeCustomerImportPage(f.deps, f.actor, batch.id, batch.mappingHash!), errorCode('IMPORT_NOT_FOUND'))
-  f.actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+  f.person.authority.teamRoles = { [f.team.externalTeamId!]: 'member' }
+  Object.assign(f.actor, await f.standing.readActor(f.person.id))
   await f.prisma.commsCrmAuthority.update({ where: { id: f.authority.id }, data: { emailAttribute: 'other' } })
   await assert.rejects(executeCustomerImportPage(f.deps, f.actor, batch.id, batch.mappingHash!), errorCode('IMPORT_AUTHORITY_CHANGED'))
   assert.equal(f.writes.length, 0)
@@ -205,17 +208,22 @@ dbTest('cancel and expiry sweep erase only disposable staging and retain owner-b
   const f = await dbFixture(t)
   const cancelled = await f.prepare()
   await cancelCustomerImport(f.deps, f.actor, cancelled.id)
-  assert.equal((await f.prisma.commsCustomerImportBatch.findUniqueOrThrow({ where: { id: cancelled.id } })).stagingCiphertext, null)
+  assert.equal((await f.prisma.commsCustomerImportBatch.findUniqueOrThrow({
+    where: { id: cancelled.id },
+  })).stagingCiphertext, null)
   const expired = await f.prepare()
   const future = new Date()
-  await f.prisma.commsCustomerImportBatch.update({ where: { id: expired.id }, data: { expiresAt: new Date(future.getTime() - 1000) } })
+  await f.prisma.commsCustomerImportBatch.update({
+    where: { id: expired.id }, data: { expiresAt: new Date(future.getTime() - 1000) },
+  })
   f.setNow(future)
   await assert.rejects(executeCustomerImportPage(f.deps, f.actor, expired.id, expired.mappingHash!), errorCode('IMPORT_EXPIRED'))
   // The production sweep is global; delegate to real Postgres with this
   // fixture's tenant restriction so concurrent suites cannot be mutated.
-  const scoped = { commsCustomerImportBatch: { updateMany: (input) => f.prisma.commsCustomerImportBatch.updateMany({
+  const scoped: Parameters<typeof sweepExpiredCustomerImports>[0] = { commsCustomerImportBatch: {
+    updateMany: (input) => f.prisma.commsCustomerImportBatch.updateMany({
     ...input, where: { ...input.where, organizationId: f.org.id },
-  }) } } as unknown as PrismaClient
+  }) } }
   await sweepExpiredCustomerImports(scoped, future)
   const stored = await f.prisma.commsCustomerImportBatch.findUniqueOrThrow({ where: { id: expired.id } })
   assert.equal(stored.stagingCiphertext, null); assert.equal(stored.state, 'expired')

@@ -373,8 +373,8 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 ## Current implementation and acceptance status
 
 Status reconciled on 2026-10-17 against root integration
-`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
-`42475517c565c6a19d744318587537df3d92fc5e`. This includes the reviewed admin
+`71d684555d683475bdcd6e5f5966b7956f9dd043`, merged into the browser branch at
+`8b08b6b28897374f9d1f56c3fd54994aa3b85422`. This includes the reviewed admin
 handoff, domains source through 637/916/e03 and authority 113. Root ff2 did not contain 916;
 the domains branch had merged ff2 before its later integration.
 The original assessment above is
@@ -392,12 +392,12 @@ remaining API/worker owner, responder and read-model acceptance and combined CI.
 | ID | Benefit and implemented boundary | Verified evidence | Open acceptance |
 | --- | --- | --- | --- |
 | A01 | Bound human identity, profiles, roles and hierarchy are UOA-owned; persisted product references and grants remain separate. Local identity has an explicit unbound path, and the admin persists sensitive read snapshots only with positive `local-bootstrap` provenance. | Bound executor: 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. SQL `97b1342e…`: owner and independent pristine 2/2, 0 skips; root also applied all 625 migrations normally. Voice recovery: 34/34, 0 skips and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Open. Root passed owner PUT 1/1 and normal Turbo 73/73 at `ff2ee6cd0e7ba6adcdb6492ecce0318b21f885bc`, with 0 skips. Remaining package owner/responder/read-model callers and current combined CI are still separate acceptance gates. The real API/worker agent-conversations journey passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. No production migration has run. |
-| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused A02 criteria and the reviewed admin handoff are integrated through `7c743717cb`; combined CI remains required. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
+| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; the separately classified DeepCRM required-string team-label boundary and combined CI remain open. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
 | A03 | HTTP adapters own request/response translation; application operations and protocol framing have separate contracts. | Root independently passed API transport 74/74 with 0 skips and normal API/team-admin build/typecheck 72/72 at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. | Keep HTTP and protocol gates separate; final combined CI is pending. |
-| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | The later root request-failure gate at `93d2c92e6a824c2f92a4ce061bd94b5221921d9e` passed 53/56 with 3 failures. The isolated transport `b69` 56/56 pass is a different source/run; it does not replace this result. | Open. Rerun the full focused API gate after the integrated fixture closure; the later worker mail/client 207-test pass does not prove this API gate. |
-| A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Remaining model, CLI, task-set and other converted caller review/acceptance stays open. The whole worker unit run is red only for two separately owned email-account fixtures; it is not a green combined gate. |
+| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | Root accepted 58/58 with zero skips at `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c`, normal Turbo 73/73. It proves held-lock receipt consumption and changed-epoch refusal, superseding the historical root93 53/56 failure. | Focused request-contract acceptance is closed. Actual newsletter/contact/Meta caller proof and final combined API acceptance remain distinct pending gates. |
+| A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Transport’s PA owner fixture still needs its typed compiler probe; remaining converted caller review/acceptance stays open. Combined ordinary worker acceptance is now 2549/2549 at `8b08b6b28897374f9d1f56c3fd54994aa3b85422`, zero skips and normal Turbo 34/34. This does not audit every remaining caller. |
 | A06 | CRM/contact reads, assignment and suggestion evidence have leaf owners with one-way dependencies. | Root API clients identity gate passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`. The later exact `e03ffe07b03202698c6b7c378873ade3bb66d85c` run passed API 38 + team-admin 24 = 62 tests with zero skips, normal Turbo 74/74 (70 cached), including bound assignees and UOA-only overview rows. | Keep the focused regression gate in place. |
-| A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Voice-authority and retained-row recovery are accepted. Root separately passed the API catalogue/call family 18/18 at `7c743717cbb56dd457d4884f24296792cf0ce720`, within normal Turbo 83/83 and 107/107 total tests with zero skips. Those 107 comprise owner API 1, PA owner worker 1, catalogue/call API 18 and worker product 87; they are not 107 voice tests. |
+| A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Voice-authority and retained-row recovery are accepted; root’s newer voice gate passed 41/41 with zero skips and normal Turbo 75/75 at `c330aac597b3f7c76a5dfdb2a1a9e2edb788fb91`. Root separately passed the API catalogue/call family 18/18 at `7c743717cbb56dd457d4884f24296792cf0ce720`, within normal Turbo 83/83 and 107/107 total tests with zero skips. Those 107 comprise owner API 1, PA owner worker 1, catalogue/call API 18 and worker product 87; they are not 107 voice tests. |
 | A08 | Partial app construction and worker shutdown release resources along explicit ownership paths. | Root API 33 + runtime 4 at `e063`, plus transport worker 20 at `135195`, passed 57 unique tests with 0 skips. Root later repeated API 33 and worker 20 at `93d2c92e6a824c2f92a4ce061bd94b5221921d9e`, also with 0 skips; these are repeated coverage, not 53 additional unique tests. | Keep lifecycle regressions; this proof does not replace remaining identity-reader gates. |
 | A09 | Agent-todo imports point to the package owner instead of a re-export shim. | Focused todo/route-size gate passed 11/11 with 0 skips at root `1d60`. | Keep the focused gate in place. |
 | A10 | Compiler-backed rules prevent API ownership reversals and value cycles. | Root independently reported 0 service-to-route/root ownership edges, 0 value cycles and 7/7 regressions at `4feae7e4`; final combined CI remains pending. | Keep the boundary and regression gates in CI. |
@@ -440,8 +440,8 @@ at `6fdc328ea03d93322cad0b81610511fffc27ee73` (forced normal Turbo 3/3).
 At `4daa2f1c53e0e47e91c491bef85eec4b35fe753c`, worker/runtime build and
 typecheck passed 66/66, and worker ordinary units passed 2547/2549 with zero
 skips/cancellations. Only the two excluded email-account fixtures failed;
-whole Turbo remains red at 33/34. Their missing organisation lookup belongs
-to transport. No owned non-mail failures remain in this snapshot; broader
+that historical whole Turbo was red at 33/34. Root 71 carries the Transport
+fixture correction; combined `8b08` acceptance below supersedes those two failures. No owned non-mail failures remain in this snapshot; broader
 reader/DB/CI criteria remain open. The classified inventory records commands,
 raw logs and the exact scope of each pass.
 
@@ -504,7 +504,9 @@ for its current profile, with nullable local columns and no profile reads or
 clearing on transient outage. Owner proof at `113a1cfde7549b876774e63a3ecffe9c22df2703` passed 114/114 with zero
 skips and normal prerequisites 36/36 (`authority-signed-accounts-113.log`,
 SHA256 `FE42B5B8648C0AB9645CDABE26ACC96BA5914265F7694D5392D1ABF01978D4B6`).
-Root’s independent b107 run was still pending when this status was reconciled.
+Root independently accepted b107: 114/114 tests with zero skips, normal
+Turbo 73/73 (`root-accounts-b107.log`, SHA256
+`4B7DEA1AEB3D5FD555597E04675F23DEBA2B27F1275D058DBE9AFD286FF0E46C`).
 
 Root independently passed identity readers 107/107 with zero skips at `eb2a7589d0e66435b31fd83213cd491d2de5141d`,
 with normal API/worker build/typecheck 73/73, 70 cached, in 5m8.495s
@@ -519,8 +521,8 @@ The domains full API run at `d9` remains diagnostic: 3,701 tests, 3,396 passed,
 296 failed and 9 skipped. Transport’s transaction-entry receipt, lock-tag,
 question/ticket/owner and mail-reader corrections remain separately owned and
 require their accepted combined proofs. The two email-account failures in the
-historical worker 2547/2549 run have a transport correction staged separately;
-this document does not replace that red whole-run result with source evidence.
+historical worker 2547/2549 run are superseded by the executed combined
+`8b08` worker gate below, after integrating the Transport fixture correction.
 A01, the remaining A05 caller review and final release gates stay open.
 
 
@@ -531,8 +533,9 @@ normal dependency graph: runtime 819/819, admin units 2737/2737, finance-browser
 worker 32 + API 55, and tool authorization 42/42, all with zero failures, skips
 or cancellations. The ordinary worker run again passed 2547/2549 with zero
 skips: only the two Transport-owned email-account fixtures failed. The full
-worker gate remains red at 33/34 Turbo tasks. Its current log is
-`browser-closure-fd27-worker-unit.log`; staged Transport fixes are not a pass.
+worker gate was red at 33/34 Turbo tasks. The retained historical log is
+`browser-closure-fd27-worker-unit.log`; the executed combined `8b08` result
+below supersedes those two failures.
 Browser-cloud subsequently passed 130 tests with 7 optional external-provider
 skips and 0 database skips at `daf7902da45c176fce0794dbd92e49a98a561450`,
 normal Turbo 4/4. Its split recovery test retains the provider-failure assertion.
@@ -544,9 +547,64 @@ splits preserve their existing responsibilities and test discovery. Exact
 commands, compiler limits and package results are in the
 [verification inventory](2026-10-16-uoa-resource-reader-inventory.md#typed-fixture-and-split-verification).
 
-The changed Finder composition and task-dialog harness still require current
-headless desktop/390px execution and screenshots. Both assigned ports were
-unavailable; this tranche explicitly prohibited starting servers. The probe
-executed zero browser cases. Local Finder/ContextMenu tests passed 30/30, but
-neither those tests nor historical task-dialog captures close current rendered
-acceptance. A01, remaining A05 callers and combined release gates stay open.
+At `9254ed3b491d05b0c6d924b05c92584b16c750be`, the full headless
+task-dialog journey passed on actual Maxis with desktop and 390px coverage,
+including physical Comment actions → Edit, held-refresh release/session
+retirement, attachments, viewer and Back. The scrolled image/PDF/external rows
+and both menu captures were visually inspected. Raw log:
+`browser-closure-9254-task-dialog.log`; screenshots are in the matching
+`browser-closure-9254-task-dialog` durable artifact directory.
+
+At `f8b158d0a17c44d854cd19b50a38002193c5a7cc`, the full local identity-label journey
+passed at 1280px and 390px: project people, Knowledge access readout, merge
+history, assigned queue, physical Finder Get Info/delete cancellation and the
+HubSpot nullable-team selector. All ten captures were visually inspected;
+no clipping or overflow was found. The Finder list now passes row/background
+menu events to its existing menu owner. The earlier missing-handler failures
+at `9254`/`64f47`, also present in main `69301bcc43`, remain historical evidence.
+
+Current focused Finder units passed 21/21 with zero skips, normal Turbo 10/10.
+Combined API/admin/client-core typecheck passed 40/40, 38 cached. Ten provider
+fixtures passed a focused compiler using actual API options and ambient
+declarations with zero diagnostics. Scoped ESLint passed 21 changed code files;
+the complete owned diff now contains 300 code files, none above 500 lines.
+Exact commands, raw logs and remaining provider failures are in the
+[consumer inventory](2026-10-16-uoa-resource-reader-inventory.md#customer-import-and-hubspot-authority-closure).
+A01, remaining A05 callers and combined release gates stay open.
+
+
+### Root 71 accepted gates and remaining API boundaries
+
+These independent results are scoped to their exact source. The raw logs are
+durable on both hosts; their SHA256 values were checked during reconciliation.
+
+| Source | Gate | Result | Raw log and SHA256 |
+| --- | --- | --- | --- |
+| `c330aac597b3f7c76a5dfdb2a1a9e2edb788fb91` | Voice authority | 41/41, zero skips; normal Turbo 75/75. A07 catalogue remains separately closed by root7c's API 18-test family. | `root-voice-c330.log`; `92E19AD9E1EB114106F9E8736E4EDAF93CB8E322F0961B8D0103AFD7B4AAFF47` |
+| `a2a6f6fd19fa717a73eb8ab2c290170dd4db7a66` | Current label readers | 2/2, zero skips; normal Turbo 35/35. | `root-labels-a2.log`; `1CCF6DAA5190C7D418D5510E49BAC08A521871D074008307D5001CBC53ED3F7D` |
+| `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c` | Request contracts | 58/58, zero skips; normal Turbo 73/73, 15 cached, 12m2.156s. Supersedes root93's 53/56. | `root-requests-2e1.log`; `C6B332BDA0C2F6615E7CDFEDBC1B71D98C8907B573F07E77FF1D98D5768A555B` |
+| `0baecab654b03bcbf077b7ec8b5802a2a031f3ba` | Knowledge ordinary package | 238/238, zero skips; normal Turbo 15/15, 14 cached, 32.955s. | `root-knowledge-0ba.log`; `27AED0D63BE51446C4E8606EEDF2E4D4615DF0545001C19D275ECFFA1A328C99` |
+| `c7f6f890ad742cc551da780962ad42fda0378275` | Selected-team admission and usage | **Red:** admission 107/113, usage 5/5; normal Turbo 36/37, 35 cached, 1m47.039s. Six admission failures remain assigned to Domains. | `root-selected-c7f.log`; `B0143D95818C6FB8E5BF04E4A1294E069D5879B7FE50CF446AD0234B394F9C4F` |
+
+Authority's integrated 701 source passed refresh 67/67 and transport 80/81;
+all owned label/account cases passed. Its remaining shared-channel case needs
+Domains' channel preflight correction on combined source. The raw log is
+`authority-api-70164-final.log`, SHA256
+`10EFFC69899FA8E5CFF2A3286AFACDD52BCE373A89580D3AA2F8EDAC5A713EC9`.
+The six selected-team failures are two guard-message expectations, three
+persisted refused-Team-B selections and one HTTP request-read 403. They are
+not superseded by the request-contract pass. Actual newsletter/contact/Meta
+caller proofs, the PA owner typed fixture and combined API/CI acceptance remain
+open. A01 and release stay held; SQL97 acceptance and the deployment stop-proof
+policy are unchanged. No production migration has run.
+
+### Combined ordinary worker acceptance after root 71
+
+At `8b08b6b28897374f9d1f56c3fd54994aa3b85422`, actual Maxis ran
+`pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`
+with the retained migrated database and synthetic encryption ring exported.
+All 2549 tests passed: zero failures, cancellations or skips. Normal Turbo
+passed 34/34 tasks, 7 cached, in 15m33.467s. The raw log is
+`browser-closure-8b08-worker-unit.log`, preserved on both hosts outside the
+worktrees. This closes the two historical email-account fixture failures;
+it does not establish acceptance of the other worker DB legs or combined CI.

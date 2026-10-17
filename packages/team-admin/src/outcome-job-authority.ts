@@ -3,7 +3,7 @@ import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type CreateOutcomeJobBody } from '@nessie/schemas'
 import { buildAccessibleChannelWhere } from './agent-record.js'
-import { isProjectAccessibleToUser } from './project-structure.js'
+import { isProjectAccessibleToUser } from './project-access.js'
 
 export class OutcomeJobError extends Error {
   constructor(public readonly code: string, message: string, public readonly statusCode = 403) {

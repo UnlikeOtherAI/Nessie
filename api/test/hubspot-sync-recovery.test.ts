@@ -125,9 +125,8 @@ dbTest('adoption invalidates approvals, fences the old person and keeps unresolv
       item.id,
       HubSpotSyncDecisionSchema.parse({ action: 'create', sourceStamp: '1' }),
     )
-    const actor = structuredClone(f.actor)
-    actor.actor.actorId = randomUUID()
-    actor.actionContext.uoaIdentity!.subject = 'second-fixture-subject'
+    const successor = await f.authority.createPerson('admin', 'owner')
+    const actor = await f.authority.readActor(successor.id)
     const scope = await resolveSyncScope(f.prisma, actor, f.team.id)
     await transitionSyncRun(f.deps, scope, run.id, 'adopt')
     const adopted = await f.prisma.hubspotSyncItem.findUniqueOrThrow({ where: { id: item.id } })

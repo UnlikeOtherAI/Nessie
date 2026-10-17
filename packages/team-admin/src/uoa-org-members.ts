@@ -17,13 +17,11 @@ import {
 } from './uoa-org-request.js'
 import {
   delegatedSettings,
-  parseOrgMembers,
-  parseUoaInvitations,
-  parseUoaPaginationMeta,
   requireOrgSessionIdentity,
   type UoaRosterListQuery,
   type UoaRosterPage,
 } from './uoa-org-roster.js'
+import { parseOrgMembers, parseUoaInvitations, parseUoaPaginationMeta } from './uoa-org-roster-parsing.js'
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)

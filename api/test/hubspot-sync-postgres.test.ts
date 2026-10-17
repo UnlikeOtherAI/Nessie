@@ -24,7 +24,7 @@ import {
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
 import { HubSpotSyncError } from '../src/services/hubspot-sync/protocol.js'
 import { registerHubSpotSyncRoutes } from '../src/routes/hubspot-sync.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import type { HubSpotSyncRouteDeps } from '../src/routes/hubspot-sync.js'
 import { record, ring, withSyncFixture } from './hubspot-sync-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const errorCode = (code: string) => (error: unknown) =>
@@ -75,9 +75,8 @@ dbTest('entitlement follows the selected team and denies members, other teams an
     assert.deepEqual(settings.teams.map((team) => team.id), [f.team.id])
     assert.equal(settings.teams.find((team) => team.id === f.team.id)?.canConfigure, true)
     await assert.rejects(resolveSyncScope(f.prisma, f.actor, f.otherTeam.id), errorCode('SYNC_TEAM_NOT_FOUND'))
-    const member = structuredClone(f.actor)
-    member.actor.roles = ['member']
-    member.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+    const memberPerson = await f.authority.createPerson()
+    const member = await f.authority.readActor(memberPerson.id)
     assert.equal((await syncSettings(f.deps, member)).teams[0]?.canConfigure, false)
     await assert.rejects(resolveSyncScope(f.prisma, member, f.team.id), errorCode('SYNC_SETUP_FORBIDDEN'))
     await assert.rejects(resolveSyncScope(f.prisma, member, f.otherTeam.id), errorCode('SYNC_TEAM_NOT_FOUND'))
@@ -387,17 +386,16 @@ dbTest('secret reuse retains Clients credentials and token setup never returns p
 dbTest('HTTP setup requires Origin and JSON and ordinary members only see redacted status', async () =>
   withSyncFixture(async (f) => {
     let actor = f.actor
-    const deps = {
+    const deps: HubSpotSyncRouteDeps = {
       prisma: f.prisma,
       encryptionKeyRing: ring,
       requireActorContext: () => actor,
-      config: { integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
+      config: { mode: 'hosted', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
       sharedModelClient: null,
       allowedCorsOrigins: new Set(['https://app.example.test']),
-      parseHeaderValue: (value: unknown) => value,
-      isJsonContentType: (request: { headers: Record<string, string> }) =>
-        request.headers['content-type']?.includes('application/json'),
-    } as unknown as RouteDeps
+      parseHeaderValue: value => Array.isArray(value) ? value[0] : value,
+      isJsonContentType: request => request.headers['content-type']?.includes('application/json') ?? false,
+    }
     const app = Fastify()
     registerHubSpotSyncRoutes(app, deps, f.deps)
     try {
@@ -414,9 +412,8 @@ dbTest('HTTP setup requires Origin and JSON and ordinary members only see redact
         payload: { ...f.config, extra: true },
       })
       assert.equal(bad.statusCode, 400)
-      actor = structuredClone(f.actor)
-      actor.actor.roles = ['member']
-      actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
+      const memberPerson = await f.authority.createPerson()
+      actor = await f.authority.readActor(memberPerson.id)
       assert.equal((await app.inject('/api/hubspot-sync')).statusCode, 200)
       const member = await app.inject({
         method: 'POST',

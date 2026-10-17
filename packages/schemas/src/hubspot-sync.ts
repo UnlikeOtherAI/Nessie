@@ -120,7 +120,7 @@ export type HubSpotSyncRun = z.infer<typeof HubSpotSyncRunSchema>
 export const HubSpotSyncTeamSchema = z
   .object({
     id: z.string().uuid(),
-    name: z.string(),
+    name: z.string().nullable(),
     canConfigure: z.boolean(),
     deepCrmAvailable: z.boolean(),
     linkedToUoa: z.boolean(),

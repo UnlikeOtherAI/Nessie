@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
-import { AgentVisibilitySchema } from './team-records.js'
+import { AgentVisibilitySchema } from './agent-records.js'
 
 /**
  * Accounts: one read model over every login a person or the company holds at

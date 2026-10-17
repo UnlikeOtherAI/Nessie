@@ -48,7 +48,7 @@ runDatabaseTest('the link doors skip ids the actor did not upload or that are al
   const upload = await createUpload(prisma, s, s.memberId)
   const foreign = await createUpload(prisma, s, s.secondMemberId)
   const created = await createProjectTask(prisma, {
-    actorContext: {} as never,
+    actorContext: s.memberContext,
     organizationId: s.organizationId,
     createdByUserId: s.memberId,
     title: 'With image',
@@ -173,7 +173,11 @@ runDatabaseTest('an unattended agent records itself alone; a blank reason is non
   )
   assert.ok(!('error' in removed))
   assert.deepEqual(
-    { byUserId: removed.attachment.removed?.byUserId, byAgentId: removed.attachment.removed?.byAgentId, reason: removed.attachment.removed?.reason },
+    {
+      byUserId: removed.attachment.removed?.byUserId,
+      byAgentId: removed.attachment.removed?.byAgentId,
+      reason: removed.attachment.removed?.reason,
+    },
     { byUserId: null, byAgentId: s.agentId, reason: null },
   )
   const [event] = await eventsOf(prisma, s.nativeTaskId, 'attachment_removed')

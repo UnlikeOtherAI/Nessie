@@ -15,14 +15,16 @@ import {
   type UoaRosterTeam,
 } from './uoa-org-request.js'
 import {
-  parseTeamRosterMembers,
-  parseUoaInvitations,
-  parseUoaPaginationMeta,
-  parseUoaRosterPermissions,
   UoaRosterUnavailableError,
   type UoaRosterListQuery,
   type UoaRosterPage,
 } from './uoa-org-roster.js'
+import {
+  parseTeamRosterMembers,
+  parseUoaInvitations,
+  parseUoaPaginationMeta,
+  parseUoaRosterPermissions,
+} from './uoa-org-roster-parsing.js'
 
 /** Read a complete cursor-based roster or fail rather than trusting a partial page set. */
 export const readAllUoaRosterPages = async <T>(

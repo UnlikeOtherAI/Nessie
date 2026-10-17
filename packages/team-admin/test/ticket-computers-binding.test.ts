@@ -36,11 +36,15 @@ dbTest('ticket work uses every available assigned computer without a standing po
   assert.ok(bindings.every((binding) => binding.ticketWorkId === work.id && binding.standingPolicyId === null))
   assert.ok(bindings.every((binding) => binding.executorId !== unassigned))
   const bound = bindings[0]!
-  const current = await prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, bound.id))
+  const current = await prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+    tx, bound.id, { authorizationRead: null },
+  ))
   assert.equal(current.owner.actorUserId, world.authorId)
   assert.equal(current.owner.contextId, `ticket:${work.id}:${work.taskId}`)
   await prisma.executorPrivateAssignment.deleteMany({ where: { executorId: bound.executorId, agentId: world.agentId } })
-  await assert.rejects(prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, bound.id)))
+  await assert.rejects(prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+    tx, bound.id, { authorizationRead: null },
+  )))
   assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'active')
 
   const forged = await wakeRun(prisma, world, work, { kickoffFor: world.triggerId })

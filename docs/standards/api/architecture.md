@@ -190,6 +190,12 @@ client's malformed request.
 
 ## Identity, scope and mutation authority
 
+HubSpot settings resolve bound-team names through the admitted subject's current
+UOA team reader. The shared settings DTO allows an absent current label; the
+admin preserves the stable team selection and uses its translated unavailable
+label. Genuine local teams retain their local names. Known authority denial
+and outage errors remain distinct; unknown failures remain HTTP 500 errors.
+
 Call records retain stable human references only. HTTP call responses may
 hydrate nullable names from the admitted caller's exact selected-team roster;
 durable `call.incoming` realtime events carry the caller reference with null

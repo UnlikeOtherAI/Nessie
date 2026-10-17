@@ -40,10 +40,10 @@ export const seedResourceShare = async (
     data: { externalOrgId: `uoa-recipient-${suffix}`, name: null },
   })
   const sourceAnchor = await prisma.project.create({
-    data: { name: 'Source team anchor', organizationId: sourceOrganization.id },
+    data: { name: null, organizationId: sourceOrganization.id },
   })
   const recipientAnchor = await prisma.project.create({
-    data: { name: 'Recipient team anchor', organizationId: recipientOrganization.id },
+    data: { name: null, organizationId: recipientOrganization.id },
   })
   const sourceTeam = await prisma.team.create({
     data: {
