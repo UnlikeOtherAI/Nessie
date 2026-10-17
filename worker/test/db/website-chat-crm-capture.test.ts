@@ -110,7 +110,7 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
       `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`)
 
     // Every call is the CRM identity's own, in the widget's UOA team; nobody else is ever signed as.
-    assert.equal(deps.signer.calls.length, 5)
+    assert.equal(deps.signer.calls.length, 6)
     for (const call of deps.signer.calls) {
       assert.deepEqual(call.identity, { subject: seed.uoa.subject, tokenVersion: 4 })
       assert.deepEqual(call.team, { externalOrgId: seed.uoa.organizationId, externalTeamId: seed.uoa.teamId })
