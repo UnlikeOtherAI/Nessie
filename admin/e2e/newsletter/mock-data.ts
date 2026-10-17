@@ -44,15 +44,17 @@ export const CAMPAIGN = {
 
 export const LIST = { alumni: id('5', 2), newsletter: id('5', 1), tradeFair: id('5', 3) }
 export const LISTS: CommsContactList[] = [
-  { count: 1840, createdAt: '2026-01-12T09:00:00.000Z', id: LIST.newsletter, name: 'Newsletter' },
-  { count: 96, createdAt: '2026-03-02T09:00:00.000Z', id: LIST.alumni, name: 'Workshop alumni' },
-  { count: 0, createdAt: '2026-10-09T09:00:00.000Z', id: LIST.tradeFair, name: 'Trade fair 2026' },
+  { consentRequired: false, count: 1840, createdAt: '2026-01-12T09:00:00.000Z', id: LIST.newsletter, name: 'Newsletter' },
+  { consentRequired: false, count: 96, createdAt: '2026-03-02T09:00:00.000Z', id: LIST.alumni, name: 'Workshop alumni' },
+  { consentRequired: false, count: 0, createdAt: '2026-10-09T09:00:00.000Z', id: LIST.tradeFair, name: 'Trade fair 2026' },
 ]
 
 /** Who each list leaves out when its audience is worked out today; the rest get the email. */
 export const LIST_SKIPPED: Record<string, NewsletterSkipped> = {
   [LIST.alumni]: { ...emptyNewsletterSkipped(), noEmail: 1, unsubscribed: 3 },
-  [LIST.newsletter]: { bounced: 6, declined: 2, duplicate: 1, noEmail: 3, unreadable: 1, unsubscribed: 17 },
+  [LIST.newsletter]: {
+    ...emptyNewsletterSkipped(), bounced: 6, declined: 2, duplicate: 1, noEmail: 3, unreadable: 1, unsubscribed: 17,
+  },
   [LIST.tradeFair]: emptyNewsletterSkipped(),
 }
 
