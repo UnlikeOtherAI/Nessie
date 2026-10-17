@@ -24,7 +24,7 @@ import {
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
 import { HubSpotSyncError } from '../src/services/hubspot-sync/protocol.js'
 import { registerHubSpotSyncRoutes } from '../src/routes/hubspot-sync.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import type { HubSpotSyncRouteDeps } from '../src/routes/hubspot-sync.js'
 import { record, ring, withSyncFixture } from './hubspot-sync-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const errorCode = (code: string) => (error: unknown) =>
@@ -386,17 +386,16 @@ dbTest('secret reuse retains Clients credentials and token setup never returns p
 dbTest('HTTP setup requires Origin and JSON and ordinary members only see redacted status', async () =>
   withSyncFixture(async (f) => {
     let actor = f.actor
-    const deps = {
+    const deps: HubSpotSyncRouteDeps = {
       prisma: f.prisma,
       encryptionKeyRing: ring,
       requireActorContext: () => actor,
       config: { integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
       sharedModelClient: null,
       allowedCorsOrigins: new Set(['https://app.example.test']),
-      parseHeaderValue: (value: unknown) => value,
-      isJsonContentType: (request: { headers: Record<string, string> }) =>
-        request.headers['content-type']?.includes('application/json'),
-    } as unknown as RouteDeps
+      parseHeaderValue: value => Array.isArray(value) ? value[0] : value,
+      isJsonContentType: request => request.headers['content-type']?.includes('application/json') ?? false,
+    }
     const app = Fastify()
     registerHubSpotSyncRoutes(app, deps, f.deps)
     try {

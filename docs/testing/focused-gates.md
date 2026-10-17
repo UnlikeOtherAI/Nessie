@@ -607,3 +607,10 @@ passes the existing `useFinderMenus` handlers to each list row and its backgroun
 `useFinderFolderSelection` owns the shared row/selection state across layouts.
 The menu, dialog, Back and focus owners remain the standard ContextMenu/Popover/
 Sheet and navigation framework. No second overlay implementation is introduced.
+
+
+The same local identity-label journey verifies the HubSpot settings team selector
+at 1280px and 390px with a null current label. The canonical settings schema and
+existing localized fallback preserve the selected team without a local hierarchy
+copy. `hubspot-sync-authority.test.ts` exercises the corresponding real HTTP route
+and current UOA transport, including denial, outage and unknown-error handling.
