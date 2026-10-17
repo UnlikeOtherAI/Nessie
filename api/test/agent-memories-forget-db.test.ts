@@ -6,13 +6,16 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
 import { createRememberClient, type RememberFetch } from '@nessie/memory'
-import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext, type RememberCohort } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from '../../worker/src/run/execute/disclosure-basis.js'
 import { recallMemories } from '../../worker/src/run/execute/memory.js'
 import { createLearnedMemoryService, runMemoryPerson } from '../../worker/src/run/learned-memory.js'
 import { admitWaitingMemories } from '../../worker/src/run/memory-admission.js'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
+import { createMemoryEntitlementFixture, memoryRouteAuthority, memoryRunActorContext,
+  fileMemoryFixtureThought, memorySessionContext, memoryUoaIdentity, sharedMemoryCohort }
+  from './agent-memory-uoa-fixture.js'
 import { createRememberStub, rememberKeyResolver, revisionOf, testRememberConnection } from './remember-stub.js'
 
 /**
@@ -68,8 +71,11 @@ const seed = async (prisma: PrismaClient) => {
   }
   const a = await makeTeam('Team A')
   const b = await makeTeam('Team B')
+  const uoa = createMemoryEntitlementFixture(EXT_ORG, [a.externalTeamId, b.externalTeamId])
   await prisma.productAccountLink.createMany({
     data: [ana, ben].map((userId) => ({
+      activeOrgId: EXT_ORG,
+      activeTeamId: a.externalTeamId,
       organizationId,
       productSlug: 'nessie',
       status: 'linked' as const,
@@ -88,33 +94,26 @@ const seed = async (prisma: PrismaClient) => {
   const asked = await prisma.message.create({
     data: { content: 'We deploy on Thursdays, after the release checklist.', role: 'user', threadId: thread.id, userId: ana },
   })
-  return { a, agentId: agent.id, ana, b, ben, messageId: asked.id, organizationId, threadId: thread.id }
+  return { a, agentId: agent.id, ana, b, ben, messageId: asked.id, organizationId, threadId: thread.id, uoa }
 }
 
 type Fixture = Awaited<ReturnType<typeof seed>>
 type Team = Fixture['a']
 
-const identityOf = (userId: string, team: Team) =>
-  ({ organizationId: EXT_ORG, subject: subjectOf(userId), teamId: team.externalTeamId, tokenVersion: 3 })
-
-const shared = (team: Team, agentId: string): RememberCohort =>
-  ({ agentId, organizationId: EXT_ORG, scope: 'shared', subject: null, teamId: team.externalTeamId })
+const identityOf = (userId: string, team: Team) => memoryUoaIdentity({
+  organizationId: EXT_ORG, subject: subjectOf(userId), teamId: team.externalTeamId, tokenVersion: 3,
+})
 
 /** The person's signed-in session in the Memories view. */
-const sessionOf = (f: Fixture, userId: string, team = f.a): AuthorizedActionContext => ({
-  actionContext: { requestId: `req-${randomUUID()}`, teamId: team.team.id, uoaIdentity: identityOf(userId, team) },
-  actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: f.organizationId, teamId: team.team.id },
-} as AuthorizedActionContext)
+const sessionOf = (f: Fixture, userId: string, team = f.a): AuthorizedActionContext => memorySessionContext({
+  organizationId: f.organizationId, requestId: `req-${randomUUID()}`, teamId: team.team.id,
+  uoaIdentity: identityOf(userId, team), userId,
+})
 
 /** A run of the agent in Team A's room, acting for one person. */
-const runActorOf = (f: Fixture, userId: string) => ({
-  actionContext: {
-    agentId: f.agentId, channelId: f.a.room.id, effectiveUserId: userId, requestId: randomUUID(), teamId: f.a.team.id,
-    uoaIdentity: identityOf(userId, f.a),
-  },
-  actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { channelId: f.a.room.id, organizationId: f.organizationId, projectId: f.a.project.id, teamId: f.a.team.id },
+const runActorOf = (f: Fixture, userId: string) => memoryRunActorContext({
+  agentId: f.agentId, channelId: f.a.room.id, effectiveUserId: userId, organizationId: f.organizationId,
+  projectId: f.a.project.id, requestId: randomUUID(), teamId: f.a.team.id, uoaIdentity: identityOf(userId, f.a),
 })
 
 const delegation = {
@@ -128,34 +127,10 @@ const clientOf = (fetch: RememberFetch) => createRememberClient({
   fetch,
 })
 
-/**
- * A procedure the agent learned in a room, filed as consolidation files it
- * (`memoryMetadata`): its kind, its sources, and waiting to be admitted as the
- * person who asked.
- */
-const fileLearnedThought = async (pool: Pool, f: Fixture, team: Team, content: string): Promise<string> => {
-  const id = randomUUID()
-  const metadata = {
-    about: 'deploys', kind: 'procedure', memory_origin: 'post_run_consolidation',
-    remember_admission: 'pending', remember_agent_id: f.agentId, remember_asker_id: f.ana,
-    source_message_ids: [f.messageId], source_run_id: randomUUID(), source_task_id: randomUUID(),
-    source_thread_id: f.threadId,
-  }
-  await pool.query(
-    `INSERT INTO thoughts (
-       id, content, content_hash, embedding, owner_id, owner_type, audience_type, audience_id, organization_id,
-       project_id, team_id, channel_id, thread_id, visibility, sensitivity_tier, importance, metadata,
-       embedding_model, dims, memory_type, memory_category, created_at, updated_at
-     ) VALUES (
-       $1, $2, $3, $4::vector, $5, 'agent', 'channel', $6, $7, $8, $9, $6, $10, 'channel', 'normal', 0.8, $11::jsonb,
-       'test-embedding', $12, 'procedural', 'fact', now(), now()
-     )`,
-    [id, content, createHash('sha256').update(`${id}:${content}`).digest('hex'), `[${matching().join(',')}]`,
-      f.agentId, team.room.id, f.organizationId, team.project.id, team.team.id, f.threadId, JSON.stringify(metadata),
-      EMBEDDING_DIMENSIONS],
-  )
-  return id
-}
+const fileLearnedThought = (pool: Pool, f: Fixture, team: Team, content: string): Promise<string> =>
+  fileMemoryFixtureThought(pool, { agentId: f.agentId, askerId: f.ana, content, messageId: f.messageId,
+    organizationId: f.organizationId, projectId: team.project.id, channelId: team.room.id,
+    teamId: team.team.id, threadId: f.threadId })
 
 type Stub = ReturnType<typeof createRememberStub>
 
@@ -220,6 +195,7 @@ const withMemories = async (
     pool: Pool
     prisma: PrismaClient
     stub: Stub
+    uoa: Fixture['uoa']
   }) => Promise<void>,
 ) => {
   const prisma = new PrismaClient()
@@ -233,18 +209,23 @@ const withMemories = async (
     ? Promise.reject(new TypeError('connection reset'))
     : stub.fetch(url, init)
   const state = { actor: sessionOf(f, f.ana) }
+  const authority = memoryRouteAuthority(prisma, pool, f.uoa)
   registerAgentMemoryRoutes(app, {
     isAgentAccessibleToActor: async () => true,
-    memories: { client: clientOf(viaOutage), connection: testRememberConnection, pool, prisma },
+    memories: {
+      client: clientOf(viaOutage), connection: testRememberConnection, pool, prisma,
+      ...authority.memories,
+    },
     rememberKeys: rememberKeyResolver,
     requireActorContext: () => state.actor,
+    sourceAuthority: authority.sourceAuthority,
   } as Parameters<typeof registerAgentMemoryRoutes>[1])
   const forget = (userId: string, revisionId: string, team = f.a) => {
     state.actor = sessionOf(f, userId, team)
     return app.inject({ method: 'POST', url: `/api/agents/${f.agentId}/memories/${revisionId}/forget` })
   }
   try {
-    await run({ app, f, forget, outage, pool, prisma, stub })
+    await run({ app, f, forget, outage, pool, prisma, stub, uoa: f.uoa })
   } finally {
     await app.close()
     await prisma.organization.deleteMany({ where: { id: f.organizationId } })
@@ -290,6 +271,20 @@ dbTest('forgetting a learned memory takes the thought it was admitted from out o
   })
 })
 
+dbTest('a source check reports a live UOA outage without forgetting the remote memory', async () => {
+  await withMemories(async ({ f, forget, stub, uoa }) => {
+    const memory = stub.add(revisionOf({
+      cohort: sharedMemoryCohort({ agentId: f.agentId, organizationId: EXT_ORG, teamId: f.a.externalTeamId }),
+      markdown: 'The signed source check is live.', scopeKeys: [`channel:${f.a.room.id}`],
+    }))
+    uoa.available = false
+    const response = await forget(f.ana, memory.revisionId)
+    assert.equal(response.statusCode, 503, response.body)
+    assert.equal(response.json().error, 'source_authority_unavailable')
+    assert.equal(stub.forgotten.has(memory.recordId), false, 'provider outage never grants forgetting authority')
+  })
+})
+
 dbTest('a forget the memory service does not finish leaves the thought out of recall, and pressing Forget again finishes it', async () => {
   await withMemories(async ({ f, forget, outage, pool, prisma, stub }) => {
     const thoughtId = await fileLearnedThought(pool, f, f.a, DEPLOYS)
@@ -329,14 +324,16 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
 
     // Admitted elsewhere: no Nessie thought behind it.
     const elsewhere = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), markdown: 'Release notes go to the wiki.', scopeKeys: [`channel:${f.a.room.id}`],
+      cohort: sharedMemoryCohort({ agentId: f.agentId, organizationId: EXT_ORG, teamId: f.a.externalTeamId }),
+      markdown: 'Release notes go to the wiki.', scopeKeys: [`channel:${f.a.room.id}`],
     }))
     const afterElsewhere = await forget(f.ana, elsewhere.revisionId)
     assert.equal(afterElsewhere.statusCode, 200, afterElsewhere.body)
     assert.equal(stub.forgotten.has(elsewhere.recordId), true)
 
     const malformed = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), markdown: 'External procedure.', recordId: `nessie-thought:${'f'.repeat(36)}`,
+      cohort: sharedMemoryCohort({ agentId: f.agentId, organizationId: EXT_ORG, teamId: f.a.externalTeamId }),
+      markdown: 'External procedure.', recordId: `nessie-thought:${'f'.repeat(36)}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
     const afterMalformed = await forget(f.ana, malformed.revisionId)
@@ -349,7 +346,8 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
       [otherAgentThought, JSON.stringify({ remember_agent_id: randomUUID() })],
     )
     const otherAgentMemory = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), markdown: 'Another agent owns this procedure.',
+      cohort: sharedMemoryCohort({ agentId: f.agentId, organizationId: EXT_ORG, teamId: f.a.externalTeamId }),
+      markdown: 'Another agent owns this procedure.',
       recordId: `nessie-thought:${otherAgentThought}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
@@ -359,7 +357,8 @@ dbTest('a memory whose thought is gone, or that names none, is forgotten; anothe
     // A service that names Team B's thought in a Team A memory: the team is the data boundary.
     const teamBThought = await fileLearnedThought(pool, f, f.b, 'Team B deploys on Mondays.')
     const misnamed = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), markdown: 'Team B deploys on Mondays.', recordId: `nessie-thought:${teamBThought}`,
+      cohort: sharedMemoryCohort({ agentId: f.agentId, organizationId: EXT_ORG, teamId: f.a.externalTeamId }),
+      markdown: 'Team B deploys on Mondays.', recordId: `nessie-thought:${teamBThought}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
     const afterMisnamed = await forget(f.ana, misnamed.revisionId)
@@ -388,7 +387,8 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
     await pool.query(`UPDATE thoughts SET audience_type = 'user', audience_id = $2 WHERE id = $1`,
       [otherPersonId, f.ben])
     const misnamedShared = stub.add(revisionOf({
-      cohort: shared(f.a, f.agentId), markdown: 'Ben prefers short answers.', recordId: `nessie-thought:${otherPersonId}`,
+      cohort: sharedMemoryCohort({ agentId: f.agentId, organizationId: EXT_ORG, teamId: f.a.externalTeamId }),
+      markdown: 'Ben prefers short answers.', recordId: `nessie-thought:${otherPersonId}`,
       scopeKeys: [`channel:${f.a.room.id}`],
     }))
     assert.equal((await forget(f.ana, misnamedShared.revisionId)).statusCode, 200)

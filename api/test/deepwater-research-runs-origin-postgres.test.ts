@@ -62,8 +62,10 @@ withBriefApi('a brief is opened only from a conversation its person can post in,
     projectId: otherTeam.projectId,
     teamId: otherTeam.teamId,
   })))
-  assert.equal(elsewhere.response.statusCode, 409)
-  assert.equal(elsewhere.response.body.error?.code, 'DEEP_WATER_TEAM_MISMATCH')
+  // The selected-team lookup conceals another team's origin before exposing
+  // any resource-specific mismatch detail.
+  assert.equal(elsewhere.response.statusCode, 404)
+  assert.equal(elsewhere.response.body.error?.code, 'THREAD_NOT_FOUND')
 
   const archived = await open(fixture, from(await room(fixture, { archived: true })))
   assert.equal(archived.response.statusCode, 403)
