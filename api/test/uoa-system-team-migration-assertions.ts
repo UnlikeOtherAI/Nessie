@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type pg from 'pg'
 
 export type LegacySystemHome = {
+  anchorProjectId: string
   ownerTeamId: string
   projectId: string
   teamId: string
@@ -37,7 +38,7 @@ export const insertLegacyBoundSystemHome = async (
   await client.query(`INSERT INTO teams
     (id, name, project_id, system_managed, created_at, updated_at)
     VALUES ($1, 'Standalone channels', $2, TRUE, now(), now())`, [teamId, projectId])
-  return { ownerTeamId, projectId, teamId }
+  return { anchorProjectId: ownerProjectId, ownerTeamId, projectId, teamId }
 }
 
 export const insertMalformedTeamFixtures = async (
@@ -72,7 +73,14 @@ export const insertMalformedTeamFixtures = async (
 
 export const verifyBoundSystemTeamWrites = async (
   client: pg.Client,
-  input: { ownerTeamId: string; rootProjectId: string; systemTeamId: string; productProjectId: string },
+  input: {
+    ownerTeamId: string
+    ownerAnchorProjectId: string
+    otherOrganizationId: string
+    rootProjectId: string
+    systemTeamId: string
+    productProjectId: string
+  },
 ): Promise<void> => {
   const home = await client.query(`
     SELECT project.name AS project_name, team.name AS team_name
@@ -105,6 +113,18 @@ export const verifyBoundSystemTeamWrites = async (
     'a bound user team cannot change its anchor project',
   )
   await assert.rejects(
+    client.query('UPDATE teams SET external_org_id = $2 WHERE id = $1',
+      [input.ownerTeamId, 'replacement-uoa-organization-id']),
+    /UOA team identity and anchor are immutable/i,
+    'a bound user team cannot be moved to another UOA organization',
+  )
+  await assert.rejects(
+    client.query('UPDATE projects SET organization_id = $2 WHERE id = $1',
+      [input.ownerAnchorProjectId, input.otherOrganizationId]),
+    /a bound team anchor cannot be moved or detached from its organization/i,
+    'a bound team anchor cannot be moved to another organization',
+  )
+  await assert.rejects(
     client.query('UPDATE projects SET channel_root = FALSE WHERE id = $1', [input.rootProjectId]),
     /a bound system team must remain under its owning channel root/i,
     'a bound channel root cannot stop being the parent of its hidden system team',
@@ -116,8 +136,13 @@ export const verifyBoundSystemTeamWrites = async (
   )
   await assert.rejects(
     client.query('UPDATE projects SET team_id = NULL WHERE id = $1', [input.rootProjectId]),
-    /a bound system team must remain under its owning channel root/i,
+    /a bound channel root cannot change its owning team/i,
     'a bound channel root cannot lose its owning team',
+  )
+  await assert.rejects(
+    client.query('UPDATE projects SET team_id = NULL WHERE id = $1', [input.ownerAnchorProjectId]),
+    /a bound UOA team anchor cannot be detached from its owning team/i,
+    'an established UOA team anchor cannot lose its owning team',
   )
   await assert.rejects(
     client.query(`INSERT INTO teams

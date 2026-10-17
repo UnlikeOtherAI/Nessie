@@ -384,6 +384,20 @@ BEGIN
     RAISE EXCEPTION 'a bound system team cannot be moved to another organization'
       USING ERRCODE = 'check_violation';
   END IF;
+  IF TG_OP = 'UPDATE' AND OLD.team_id IS NOT NULL AND NEW.team_id IS NULL
+    AND EXISTS (
+      SELECT 1
+      FROM teams AS owner_team
+      JOIN organizations AS organization ON organization.external_org_id = owner_team.external_org_id
+      WHERE owner_team.id = OLD.team_id
+        AND owner_team.project_id = OLD.id
+        AND owner_team.external_team_id IS NOT NULL
+        AND owner_team.system_managed IS FALSE
+        AND organization.id = OLD.organization_id
+    ) THEN
+    RAISE EXCEPTION 'a bound UOA team anchor cannot be detached from its owning team'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF EXISTS (
     SELECT 1
     FROM teams AS system_team

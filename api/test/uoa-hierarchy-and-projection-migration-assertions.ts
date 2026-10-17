@@ -78,28 +78,25 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   // full baseline schema. The UOA anchor project is created by the historical
   // team materializer; a second project in that same team is a genuine product
   // project and must retain its own name.
-  const boundProjectId = randomUUID()
-  const boundTeamId = randomUUID()
   const systemHome = await insertLegacyBoundSystemHome(successClient, {
     organizationId: bound.organizationId,
     suffix,
   })
+  const boundProjectId = systemHome.anchorProjectId
+  const boundTeamId = systemHome.ownerTeamId
   const productProjectId = randomUUID()
   const localProjectId = randomUUID()
   const localTeamId = randomUUID()
   await successClient.query(`
     INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, 'UOA Team Label', $2, now(), now()),
-           ($3, 'Genuine same-team product project', $2, now(), now()),
-           ($4, 'Local Project Name', $5, now(), now())`,
-  [boundProjectId, bound.organizationId, productProjectId, localProjectId, local.organizationId])
+    VALUES ($1, 'Genuine same-team product project', $2, now(), now()),
+           ($3, 'Local Project Name', $4, now(), now())`,
+  [productProjectId, bound.organizationId, localProjectId, local.organizationId])
   await successClient.query(`
     INSERT INTO teams
       (id, name, project_id, external_org_id, external_team_id, system_managed, created_at, updated_at)
-    VALUES ($1, 'UOA Team Label', $2, $3, $4, now(), now()),
-           ($5, 'Local Team Name', $6, NULL, NULL, now(), now())`,
-  [boundTeamId, boundProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`, localTeamId, localProjectId])
-  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundProjectId, boundTeamId])
+    VALUES ($1, 'Local Team Name', $2, NULL, NULL, now(), now())`,
+  [localTeamId, localProjectId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [productProjectId, boundTeamId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [localProjectId, localTeamId])
   await successClient.query(`
@@ -127,7 +124,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
       AND column_info.table_schema = $2
       AND column_info.table_name = 'projects'
       AND column_info.column_name = 'name'`, [boundProjectId, successSchema])
-  assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'UOA Team Label', is_nullable: 'NO' },
+  assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'Legacy UOA team anchor', is_nullable: 'NO' },
     'failed preflight rolls back earlier DDL and does not clear hierarchy labels')
   await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, boundTeamId])
 
@@ -242,6 +239,8 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
 
   await verifyBoundSystemTeamWrites(successClient, {
     ownerTeamId: systemHome.ownerTeamId,
+    ownerAnchorProjectId: systemHome.anchorProjectId,
+    otherOrganizationId: local.organizationId,
     rootProjectId: systemHome.projectId,
     systemTeamId: systemHome.teamId,
     productProjectId,
