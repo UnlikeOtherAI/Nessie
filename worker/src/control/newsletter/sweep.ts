@@ -5,6 +5,7 @@ import { NEWSLETTER_SEND_TOPIC } from '@nessie/schemas'
 import { enqueueNewsletterSend, isLiveCommsTeamMember, returnScheduledNewsletterToDraft } from '@nessie/team-admin'
 
 import { NEWSLETTER_STALLED_AFTER_MS } from './pacing.js'
+import { reviveStrandedPublicIntake } from './intake-recovery.js'
 import { sweepContactForms } from '../contact/sweep.js'
 import { sweepNewsletterSignups } from './signup-sweep.js'
 
@@ -121,6 +122,7 @@ export const reviveStalledNewsletterCampaigns = async (prisma: PrismaClient): Pr
 export const sweepNewsletterCampaigns = async (deps: SweepDeps): Promise<void> => {
   await startDueNewsletterCampaigns(deps)
   await reviveStalledNewsletterCampaigns(deps.prisma)
+  await reviveStrandedPublicIntake(deps.prisma)
   await sweepNewsletterSignups(deps.prisma)
   // A contact form's lapsed marketing confirmations and year-old submissions, on the same tick.
   await sweepContactForms(deps.prisma)

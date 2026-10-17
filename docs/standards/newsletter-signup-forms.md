@@ -289,6 +289,14 @@ chapter lands here. This is the part no request waits for, and the script.
   after one minute, doubling, never more than six hours apart, for one day;
   then the signup is left pending and unclaimed, and the failure is logged. A
   `5yz` to `RCPT` is the address refused for good: nothing is tried again.
+- **A dead queue job is not the end of an accepted form.** Public signup
+  confirmation and consent jobs have an attempt budget long enough for that
+  day of backoff. The minute sweep requeues a dead confirmation job only while
+  its current pending signup has never had a confirmation email accepted, and
+  a dead consent job only while its signup still needs that act. A live job
+  prevents a replacement, and a ten-minute key makes simultaneous sweeps one
+  recovery. This also repairs submissions stranded by a missing deployment
+  setting after the setting is restored.
 - **The sweep forgets who never confirmed.** The newsletter sweep's pass
   (`signup-sweep.ts`) turns a `pending` signup nobody has written to for
   `confirmationDays` into `expired`, and deletes an `expired` one nobody has

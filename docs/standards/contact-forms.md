@@ -121,6 +121,9 @@ settles two steps on the row, so a retry does only what is left:
   (`settleSubmissionRecord`). A refusal is kept as `recordBlockedCode`
   (`approvalRequired`, `denied`, `duplicate`, `invalid`); a CRM that does not
   answer is asked again on the signup schedule for a day, then `unavailable`.
+  Its queue attempt budget spans that schedule; the minute sweep requeues a
+  dead job if the record or notification is still unsettled. The row's settled
+  steps prevent a second notification or list addition.
 - **The note to the team.** Sent through the notify mailbox to that mailbox's
   own address, From the team's name, with `Reply-To` the person who wrote
   (`renderContactFormNotifyEmail`, `notifyEmail` words): who wrote through
