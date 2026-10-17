@@ -4,6 +4,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { decodeClientsReplyToken, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import { resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError,
   QueueRetryAfterError, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
@@ -16,6 +17,39 @@ const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = { authBaseUrl: 'https://uoa.example.test', clientSecret: 'synthetic-question-test',
   configUrl: 'https://nessie.example.test/config', sourceDomain: 'nessie.example.test', kid: 'fixture',
   privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() }
+const rosterSettings = {
+  UOA_BASE_URL: 'https://uoa.example.test',
+  UOA_DOMAIN: 'nessie.example.test',
+  UOA_CONFIG_URL: 'https://nessie.example.test/config',
+  UOA_JWKS_URL: 'https://nessie.example.test/.well-known/jwks.json',
+  UOA_REDIRECT_URL: 'https://nessie.example.test/auth/callback',
+  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(keys.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString())
+    .toString('base64'),
+  UOA_CONFIG_JWT_KID: 'fixture',
+  UOA_CLIENT_SECRET: 'synthetic-question-test',
+}
+const withRosterSettings = async (run: () => Promise<void>): Promise<void> => {
+  const previous = Object.fromEntries(Object.keys(rosterSettings).map(name => [name, process.env[name]]))
+  Object.assign(process.env, rosterSettings)
+  try {
+    await run()
+  } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  }
+}
+const rosterDeps: UoaRosterDeps = {
+  resolveHost: async () => ['8.8.8.8'],
+  fetchImpl: async (_input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
+    assert.ok(assertion, 'the exact-team roster uses the signed live subject assertion')
+    const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()) as { sub: string }
+    return new Response(JSON.stringify({ data: [{ subject: claims.sub, status: 'ACTIVE',
+      displayName: 'Current UOA Person', role: 'member', orgRole: 'owner' }] }), { status: 200 })
+  },
+}
 const fixtureEntitlementDeps: ResolveLiveEntitlementsDeps = {
   settings,
   resolveHost: async () => ['8.8.8.8'] as never,
@@ -32,7 +66,7 @@ const resolveFixtureEntitlements: NonNullable<MailFixtureOptions['resolveEntitle
 
 for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed', 'unavailable'] as const) {
   databaseTest(`bound customer answer revalidates the unattended issuer: ${failure}`, async () => {
-    await withQuestion(async f => {
+    await withRosterSettings(() => withQuestion(async f => {
       const { cardId } = await f.ask()
       assert.equal((await f.share(cardId)).statusCode, 200)
       await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
@@ -107,12 +141,12 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
       assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id,
         kind: 'outbound' } }), 0, 'revoked/unavailable authority never queues SMTP')
     }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
-      resolveEntitlementDeps: fixtureEntitlementDeps })
+      resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
   })
 }
 
 databaseTest('bound email wake pauses after responder revocation while monitor authority remains live', async () => {
-  await withQuestion(async f => {
+  await withRosterSettings(() => withQuestion(async f => {
     const { cardId } = await f.ask()
     assert.equal((await f.share(cardId)).statusCode, 200)
     await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
@@ -139,11 +173,11 @@ databaseTest('bound email wake pauses after responder revocation while monitor a
     assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
       'a revoked responder never receives a wake')
   }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
-    resolveEntitlementDeps: fixtureEntitlementDeps })
+    resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
 })
 
 databaseTest('bound email wake retries an unavailable authority read without pausing or claiming work', async () => {
-  await withQuestion(async f => {
+  await withRosterSettings(() => withQuestion(async f => {
     const { cardId } = await f.ask()
     assert.equal((await f.share(cardId)).statusCode, 200)
     await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
@@ -165,11 +199,11 @@ databaseTest('bound email wake retries an unavailable authority read without pau
     assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
       'an unavailable read leaves the queued wake recoverable and creates no run')
   }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
-    resolveEntitlementDeps: fixtureEntitlementDeps })
+    resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
 })
 
 databaseTest('bound email wake settles cleanly when its responder was removed before lock acquisition', async () => {
-  await withQuestion(async f => {
+  await withRosterSettings(() => withQuestion(async f => {
     const { cardId } = await f.ask()
     assert.equal((await f.share(cardId)).statusCode, 200)
     await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
@@ -186,11 +220,11 @@ databaseTest('bound email wake settles cleanly when its responder was removed be
     assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
       'a removed responder needs no authorization read and receives no run')
   }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
-    resolveEntitlementDeps: fixtureEntitlementDeps })
+    resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
 })
 
 databaseTest('bound email intake continues for its live monitor when a responder grant is revoked', async () => {
-  await withQuestion(async f => {
+  await withRosterSettings(() => withQuestion(async f => {
     const { cardId } = await f.ask()
     assert.equal((await f.share(cardId)).statusCode, 200)
     await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
@@ -212,5 +246,5 @@ databaseTest('bound email intake continues for its live monitor when a responder
     assert.equal(await f.prisma.run.count({ where: { agentId: f.agentId } }), 1,
       'the revoked responder is not given a run')
   }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements,
-    resolveEntitlementDeps: fixtureEntitlementDeps })
+    resolveEntitlementDeps: fixtureEntitlementDeps, uoaRosterDeps: rosterDeps }))
 })

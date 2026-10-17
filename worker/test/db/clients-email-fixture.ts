@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import type { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import type { ConnectedMailMessage, CommsEndpointSyncJobPayload } from '@nessie/schemas'
 import { syncCommsMailboxEndpoint } from '@nessie/team-admin'
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
@@ -27,6 +28,7 @@ export type MailFixture = ClientsFixture & {
 export type MailFixtureOptions = WorkerMetaFixtureOptions & {
   resolveEntitlements?: typeof resolveLiveEntitlementDecision
   resolveEntitlementDeps?: ResolveLiveEntitlementsDeps
+  uoaRosterDeps?: UoaRosterDeps
 }
 export const withEmail = (
   run: (fixture: MailFixture) => Promise<void>, options: MailFixtureOptions = {},
@@ -54,6 +56,7 @@ export const withEmail = (
     toolContext: (contextInput) => {
       const context = base.toolContext(contextInput)
       if (options.resolveEntitlementDeps) context.uoaEntitlementDeps = options.resolveEntitlementDeps
+      if (options.uoaRosterDeps) context.uoaRosterDeps = options.uoaRosterDeps
       return context
     },
     activate: async () => { await prisma.commsEndpoint.update({ where: { id: endpoint.id },
