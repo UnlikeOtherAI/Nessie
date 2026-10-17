@@ -8,6 +8,7 @@ import { buildViewerThreadWhere } from '../src/agent-conversation-access.js'
 import { buildDisclosureReadableThreadWhere } from '../src/agent-record.js'
 import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox, retireAgentMailbox,
   mailboxLabelFromName, previewPersonalAssistantLocalPart } from '../src/agent-mailbox.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 test('address labels normalize accents and separators without inventing a non-ASCII name', () => {
@@ -22,6 +23,7 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
   const users = await Promise.all([0, 1].map(async () => prisma.user.create({ data: {
     email: `${randomUUID()}@test.local`, displayName: 'Test principal',
   } })))
+  await createLocalPrincipals(prisma, org.id, users.map((user) => user.id))
   try {
     const teams = await Promise.all([0, 1].map(async (index) => {
       const project = await prisma.project.create({ data: { name: `Team ${index}`, organizationId: org.id } })

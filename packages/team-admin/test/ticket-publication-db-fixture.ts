@@ -5,11 +5,13 @@ import { join } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { privateAgentHomeKey } from '@nessie/schemas'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 export const seedTicketPublication = async () => {
   const prisma = new PrismaClient()
   const user = await prisma.user.create({ data: { displayName: 'Owner', email: `${randomUUID()}@example.test` } })
   const org = await prisma.organization.create({ data: { name: 'Private publication fixture' } })
+  await createLocalPrincipals(prisma, org.id, [user.id])
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id } })
   const homeProject = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
   const team = await prisma.team.create({ data: { name: 'Team', projectId: homeProject.id } })
