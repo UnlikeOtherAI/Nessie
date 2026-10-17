@@ -218,7 +218,7 @@ test('resolveUoaTeam maps the session team to its UOA team', async () => {
 
   assert.deepEqual(
     await resolveUoaTeam(prisma, { organizationId, teamId }),
-    { externalOrgId, externalTeamId, name: 'Design' },
+    { externalOrgId, externalTeamId },
   )
   // A team with no UOA binding, no team in context, and a team in another
   // organization all resolve to nothing.
@@ -297,14 +297,17 @@ test('PUT /api/team/avatar relays an owner or admin upload as multipart', async 
       const app = await makeApp(actorContextFor([role]))
       const calls: StubCall[] = []
       const originalFetch = globalThis.fetch
-      let relayedBody: string | null = null
+      let relayedFile: File | null = null
       globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
         calls.push({
           url: String(input),
           method: init?.method ?? 'GET',
           authorization: new Headers(init?.headers).get('authorization') ?? undefined,
         })
-        relayedBody = await new Response(init?.body as BodyInit).text()
+        assert.ok(init?.body instanceof FormData)
+        const file = init.body.get('file')
+        assert.ok(file instanceof File)
+        relayedFile = file
         return new Response(
           JSON.stringify({ ok: true, avatar: { source: 'uploaded' } }),
           { headers: { 'content-type': 'application/json' } },
@@ -327,8 +330,11 @@ test('PUT /api/team/avatar relays an owner or admin upload as multipart', async 
           calls[0]?.url,
           `${UOA_TEST_BASE_URL}/domain/teams/${externalTeamId}/avatar?domain=nessie.test`,
         )
-        // UOA wants exactly one part named "file".
-        assert.match(relayedBody ?? '', /name="file"/)
+        // UOA wants exactly one part named "file"; inspect the real FormData API.
+        assert.ok(relayedFile)
+        assert.equal(relayedFile.name, 'logo.png')
+        assert.equal(relayedFile.type, 'image/png')
+        assert.deepEqual(new Uint8Array(await relayedFile.arrayBuffer()), new Uint8Array(PNG_BYTES))
       } finally {
         globalThis.fetch = originalFetch
         await app.close()

@@ -121,7 +121,10 @@ One-on-one run cleanup followed by a fresh provider-backed Goal turn uses
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
-through Turbo with `DATABASE_URL` exported.
+through Turbo with `DATABASE_URL` exported. Its outcome-cooperation case has a
+local eight-minute deadline because it executes a twelve-run approval and
+delegation journey through the durable queue; other cases keep the normal
+three-minute limit.
 
 The public thread-message and attachment runtime schemas, inferred consumer
 types, nullable live-author labels, and API attachment mapper use
@@ -232,6 +235,14 @@ checks directory labels hydrate bound teams and cold misses remain null through
 The shared signed organization/team label readers validate UOA response IDs,
 optional team labels and subject assertions through
 `pnpm exec turbo run test:uoa-profile-labels --filter=@nessie/team-admin`.
+`test:uoa-org-team-read` through Turbo on team-admin verifies exact organization
+and team binding for selected-team hierarchy reads, including an explicit null
+current team name, malformed responses, upstream refusal and availability errors.
+The SMS directory's nullable team-name wire contract is covered by
+`test:sms-directory` through Turbo on schemas; the API's selected-team
+projection is covered by `test:sms-team-labels` through Turbo on API. A
+still-authorized team remains present when its current UOA name is unavailable,
+while mismatched or refused team bindings cannot use a stored label.
 
 The read-only operator preview for the pending final contraction is
 `api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and
@@ -299,6 +310,9 @@ a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spe
 The narrower `test:jwt-admission-fixtures` gate covers login recovery and
 PostgreSQL context-switch fixtures during authority cutovers. It retains the
 same prerequisites and database/encryption environment as the full JWT gate.
+Bound membership revocation and genuine local project-grant retention use
+`test:uoa-membership-revocation` through Turbo on `@nessie/api` with a migrated
+`DATABASE_URL`.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
@@ -340,6 +354,12 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
 - Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves exact-team Clients assignees and responders come from live UOA people joined by existing principals and endpoint grants, and historical message IDs remain after a person leaves.
+
+- Meta webhooks, account connection, channel lifecycle, replies and typing use
+  `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:comms-meta --filter=@nessie/api`.
+  The gate verifies signed raw-body acknowledgement and duplicate delivery,
+  callback/session ownership, channel/reply state transitions and typing
+  authorization against the persisted endpoint/conversation rows.
 
 - Local operational usage is fenced to the selected team and resolves people from the current UOA team roster (or local team membership only when UOA is not configured). The same `test:selected-team-usage` gate proves budget scope labels use subject-scoped UOA organization/team names, identify only canonical team-anchor projects as UOA labels, keep product project names, and suppress local org/team labels in configured-IdP mode. Run it through Turbo with `DATABASE_URL` and `TZ=UTC`; its Postgres cases keep usage from other teams out of every grouping.
 
@@ -421,6 +441,7 @@ through Turbo on `@nessie/team-admin` with the same isolated migrated database.
   local fixtures create stable principals separately from local team membership.
   The gate retains private-owner, selected-team, revocation and pause/epoch assertions.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
+  Its executor-manage authority case also exercises the current UOA principal tenant guard for bound private assignments and operation grants, while retaining local-membership coverage for unbound installs.
 
 - Windows service recovery fixtures use `cargo test --manifest-path
   executor/service-windows/Cargo.toml` on Windows. Select
