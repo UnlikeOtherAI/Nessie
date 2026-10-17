@@ -157,13 +157,20 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
+    const proofId = actorContext.actionContext.uoaIdentity?.assuranceCredentialId
+    const proof = proofId ? await prisma.uoaAssuranceCredential.findUnique({ where: { id: proofId },
+      select: { expiresAt: true, revokedAt: true } }) : null
+    if (proofId && (!proof || proof.revokedAt || proof.expiresAt.getTime() <= Date.now())) {
+      return sendApiError(reply, 403, 'UOA_REAUTH_REQUIRED', 'Sign in again to approve this agent.')
+    }
     return createApiResponse({
       clientName: pending.clientName,
       // What the person is actually agreeing to, in the only unit that means
       // anything to them: a date. The TTL lives on the server, so a surface
       // that wants to say "until 7 December" should be told, not left to
       // hardcode ninety days and drift the day that changes.
-      credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),
+      credentialExpiresAt: new Date(Math.min(Date.now() + AGENT_CREDENTIAL_TTL_MS,
+        proof?.expiresAt.getTime() ?? Number.POSITIVE_INFINITY)).toISOString(),
       requestedScopes: pending.requestedScopes,
     })
   })

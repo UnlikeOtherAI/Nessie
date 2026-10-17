@@ -6,6 +6,7 @@ import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { recordUoaRevocations } from './uoa-revocation-receipts.js'
 import { validateUoaAssurance } from './uoa-assurance-validation.js'
 import { revokeCapturedUoaCredentials } from './uoa-revocation-credentials.js'
+import { invalidateUoaLiveCaches } from './uoa-live-cache.js'
 
 const checkpointSchema = z.object({ ok: z.literal(true), version: z.literal(1),
   next_cursor: z.string().min(1).max(4096) }).strict()
@@ -21,6 +22,7 @@ const beginReconciliation = async (
   }))
   await prisma.uoaRevocationFeedState.update({ where: { clientDomain: settings.sourceDomain },
     data: { reconciliationStarted: new Date(), reconciliationCursor: null, checkpointCursor: checkpoint.next_cursor } })
+  invalidateUoaLiveCaches()
 }
 
 const reconcileBatch = async (prisma: PrismaClient, settings: UoaDelegatedIdentitySettings, deps: FeedDeps) => {
@@ -67,6 +69,7 @@ export const pullUoaRevocations = async (
       await tx.uoaRevocationFeedState.update({ where: { clientDomain: settings.sourceDomain },
         data: { cursor: page.next_cursor, lastSuccessAt: new Date() } })
     })
+    if (page.events.length) invalidateUoaLiveCaches()
   } catch (error) {
     if (error instanceof UoaOrgRequestRejectedError && error.statusCode === 409
       && error.upstreamCode === 'REVOCATION_CURSOR_EXPIRED') {

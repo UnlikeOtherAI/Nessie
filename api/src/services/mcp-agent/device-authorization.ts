@@ -2,6 +2,8 @@ import { createHash, randomBytes, randomInt } from 'node:crypto'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
+import { AgentCredentialAuthorityError } from './credential-authority.js'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 
 /**
  * RFC 8628 device authorization grant — how an agent with no browser gets a
@@ -217,6 +219,7 @@ export type DeviceTokenResult =
 export const redeemDeviceAuthorization = async (
   prisma: PrismaClient,
   input: { deviceCode: string; label?: string },
+  authorize = authorizeUoaRequest,
 ): Promise<DeviceTokenResult> => {
   const request = await prisma.agentAuthorizationRequest.findUnique({
     where: { deviceCodeHash: hashDeviceCode(input.deviceCode) },
@@ -253,23 +256,26 @@ export const redeemDeviceAuthorization = async (
     return { kind: 'invalid_grant' }
   }
 
-  // Claim the redemption before minting. Two polls arriving together must not
-  // produce two credentials from one approval.
-  const claimed = await prisma.agentAuthorizationRequest.updateMany({
-    data: { redeemedAt: new Date() },
-    where: { id: request.id, redeemedAt: null, status: 'approved' },
-  })
-  if (claimed.count !== 1) return { kind: 'invalid_grant' }
-
-  const credential = await mintAgentAccessCredential(prisma, {
-    label: input.label?.trim() || request.clientName,
-    organizationId: request.approvedOrganizationId,
-    projectId: request.approvedProjectId,
-    scopes: request.approvedScopes,
-    teamId: request.approvedTeamId,
-    uoaIdentity: request.approvedUoaIdentity,
-    userId: request.approvedByUserId,
-  })
-
-  return { credential, kind: 'issued' }
+  const grant = { label: input.label?.trim() || request.clientName,
+    organizationId: request.approvedOrganizationId, projectId: request.approvedProjectId,
+    scopes: request.approvedScopes, teamId: request.approvedTeamId,
+    uoaIdentity: request.approvedUoaIdentity, userId: request.approvedByUserId }
+  try {
+    // A transient authority failure rolls back the claim and keeps this same
+    // approved request recoverable. Concurrent polls still mint only once.
+    return await prisma.$transaction(async (tx) => {
+      const claimed = await tx.agentAuthorizationRequest.updateMany({
+        data: { redeemedAt: new Date() },
+        where: { id: request.id, redeemedAt: null, status: 'approved', expiresAt: { gt: new Date() } },
+      })
+      if (claimed.count !== 1) return { kind: 'invalid_grant' as const }
+      const credential = await mintAgentAccessCredential(tx, grant, authorize)
+      return { credential, kind: 'issued' as const }
+    }, { timeout: 30_000 })
+  } catch (error) {
+    if (error instanceof AgentCredentialAuthorityError) {
+      return { kind: error.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 'authorization_pending' : 'access_denied' }
+    }
+    throw error
+  }
 }

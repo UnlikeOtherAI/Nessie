@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { UoaRevocationEventSchema, type UoaRevocationEvent } from '@nessie/schemas'
+import { invalidateUoaLiveCaches } from './uoa-live-cache.js'
 
 type ReceiptTransaction = Pick<Prisma.TransactionClient, 'uoaRevocationReceipt'>
 
@@ -34,6 +35,7 @@ export const receiveUoaRevocation = async (
   prisma: PrismaClient, audience: string, event: UoaRevocationEvent,
 ): Promise<void> => {
   await prisma.$transaction((tx) => recordUoaRevocations(tx, audience, [event]))
+  invalidateUoaLiveCaches(event.org_id)
 }
 
 export const uoaRevocationProofScope = (event: UoaRevocationEvent): Prisma.UoaAssuranceCredentialWhereInput => ({

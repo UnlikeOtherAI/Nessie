@@ -27,6 +27,6 @@ export const registerUoaRevocationRoutes = (
       }
       throw error
     }
-    return reply.code(202).send({ ok: true, version: 1 })
+    return reply.code(202).send({ ok: true, version: 1, event_id: verified.event.id })
   })
 }
