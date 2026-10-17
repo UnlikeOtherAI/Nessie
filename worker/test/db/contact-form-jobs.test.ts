@@ -136,7 +136,7 @@ runDatabaseTest('a submission writes or matches its record, asserting no consent
     assert.deepEqual({ ...call?.args, idempotency_key: 'key' }, {
       // The epoch, which never replaces an act the person made, and the state DeepCRM defaults to.
       at: NEWSLETTER_CONSENT_NO_ACT_AT,
-      create: { data: { emails: submission.email, name: { full: 'Jana Nováková' }, phone: '+420 600 000 000' } },
+      create: { data: { name: { full: 'Jana Nováková' }, phone: '+420 600 000 000' } },
       email: submission.email, idempotency_key: 'key', object_type: 'person', source: 'contact_form',
       state: 'not_confirmed',
     })
@@ -361,7 +361,7 @@ runDatabaseTest('a pressed link writes consent from contact_form and makes the r
     assert.equal(call?.args.source, 'contact_form')
     assert.equal(call?.args.at, at)
     assert.deepEqual(call?.args.create, {
-      data: { emails: submission.email, name: { full: 'Jana Nováková' }, phone: '+420 600 000 000' },
+      data: { name: { full: 'Jana Nováková' }, phone: '+420 600 000 000' },
     })
     const row = await rowOf(fixture, submission.id)
     assert.deepEqual([row.authorityId, row.providerRecordId], [authority.id, 'person-9'])
