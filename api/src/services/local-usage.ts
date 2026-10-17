@@ -6,9 +6,11 @@ import type {
   LocalUsageResponse,
   LocalUsageRow,
 } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 /**
- * Admin › Usage and limits: what the organisation's teams, agents and people
+ * Admin › Usage and limits: what the selected team, its agents and its people
  * used this week, month or year, from the local token ledger.
  *
  * Every row is named for a person to read — never a raw id — and the naming
@@ -77,27 +79,41 @@ type Named = { name: string | null } | { privateAgent: true } | null
 /** Names every id the page may show, by the rules of what it names. */
 const resolveNames = async (
   prisma: PrismaClient,
-  input: { by: LocalUsageBy; ids: string[]; organizationId: string; viewerUserId: string },
+  input: {
+    by: LocalUsageBy
+    ids: string[]
+    organizationId: string
+    teamId: string
+    uoaIdentity?: UoaSessionIdentity
+    viewerUserId: string
+  },
+  readTeamPeople: typeof listLiveTeamPeopleWithNames,
 ): Promise<Map<string, Named>> => {
   const names = new Map<string, Named>()
   if (input.ids.length === 0) return names
   if (input.by === 'team') {
     const teams = await prisma.team.findMany({
-      where: { id: { in: input.ids }, project: { organizationId: input.organizationId } },
+      where: {
+        id: input.teamId,
+        project: { organizationId: input.organizationId },
+      },
       select: { id: true, name: true },
     })
     for (const team of teams) names.set(team.id, { name: team.name })
     return names
   }
   if (input.by === 'person') {
-    const people = await prisma.user.findMany({
-      where: {
-        id: { in: input.ids },
-        organizationMembers: { some: { organizationId: input.organizationId } },
-      },
-      select: { displayName: true, email: true, id: true },
+    const people = await readTeamPeople(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.viewerUserId,
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     })
-    for (const person of people) names.set(person.id, { name: person.displayName || person.email })
+    for (const person of people) {
+      if (input.ids.includes(person.userId)) {
+        names.set(person.userId, { name: person.displayName || person.email })
+      }
+    }
     return names
   }
   const agents = await prisma.agent.findMany({
@@ -122,8 +138,11 @@ export const getLocalUsage = async (
     now?: Date
     organizationId: string
     period: LocalUsagePeriod
+    teamId: string
+    uoaIdentity?: UoaSessionIdentity
     viewerUserId: string
   },
+  deps: { readTeamPeople?: typeof listLiveTeamPeopleWithNames } = {},
 ): Promise<LocalUsageResponse> => {
   const to = input.now ?? new Date()
   const from = budgetPeriodStart(PERIOD_OF[input.period], to)
@@ -146,6 +165,7 @@ export const getLocalUsage = async (
       END), 0) AS unpriced_tokens
     FROM token_ledger_events
     WHERE organization_id = ${input.organizationId}::uuid
+      AND team_id = ${input.teamId}::uuid
       AND occurred_at >= ${from}
       AND occurred_at <= ${to}
     GROUP BY ${column}
@@ -157,8 +177,10 @@ export const getLocalUsage = async (
     by: input.by,
     ids,
     organizationId: input.organizationId,
+    teamId: input.teamId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     viewerUserId: input.viewerUserId,
-  })
+  }, deps.readTeamPeople ?? listLiveTeamPeopleWithNames)
 
   const rows: LocalUsageRow[] = []
   let privateAgents = { count: 0, totals: ZERO }

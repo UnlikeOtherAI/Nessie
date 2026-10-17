@@ -366,6 +366,11 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
+    "test:selected-team-usage": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:comms-start": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],

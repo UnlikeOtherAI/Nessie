@@ -28,6 +28,10 @@ workflows, protected agent grants, to-dos, ownership changes for shared agents,
 and local people/team management. Operational notifications reach both roles
 and revalidate their current standing before displaying a doorway.
 
+Management-role parity never crosses the selected-team data boundary. Usage
+rows describe the selected team; organization budget controls remain
+organization-scoped settings.
+
 Existing policy bindings for `owner` and `admin` match both management roles.
 This applies to **allow, deny and approval conditions equally**, in the one
 policy evaluator used by API and worker. A persisted owner binding therefore

@@ -319,6 +319,8 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; it also proves exact-team Clients assignees and responders come from live UOA people joined by existing principals and endpoint grants, and historical message IDs remain after a person leaves.
 
+- Local operational usage is fenced to the selected team and resolves people from the current UOA team roster (or local team membership when unbound). Run `test:selected-team-usage` through Turbo with `DATABASE_URL` and `TZ=UTC`; its Postgres cases keep usage from other teams out of every grouping.
+
 Clients agent conversation reads and replies use `test:clients-tools` through
 Turbo with `DATABASE_URL` exported; it verifies current team-scoped assignee
 labels from the bound live UOA roster and unbound local roster alongside the

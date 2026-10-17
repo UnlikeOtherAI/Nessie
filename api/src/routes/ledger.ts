@@ -99,6 +99,10 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       by: by.data,
       organizationId: actorContext.tenant.organizationId,
       period: period.data,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+        : {}),
       viewerUserId: actorContext.actor.actorId,
     })
     return createApiResponse(LocalUsageResponseSchema.parse(usage))
