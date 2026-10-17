@@ -169,6 +169,17 @@ dbTest('agent_update inherits every refusal canEditAgent makes', async () => {
   })
 })
 
+dbTest('agent_update from another team refuses an organisation owner without changing the agent', async () => {
+  await withDb(async (prisma) => {
+    assert.equal(await refusal(runAgentUpdateTool(buildContext(prisma, orgOwnerUserId, otherTeamId), {
+      agentId: teamOwnedAgentId,
+      role: 'Cross-team edit',
+    })), 'Agent not found, or you cannot reach it.')
+    const stored = await prisma.agent.findUniqueOrThrow({ where: { id: teamOwnedAgentId } })
+    assert.equal(stored.role, 'assistant')
+  })
+})
+
 dbTest('agent_avatar_update follows the same edit authority', async () => {
   await withDb(async (prisma) => {
     assert.match(

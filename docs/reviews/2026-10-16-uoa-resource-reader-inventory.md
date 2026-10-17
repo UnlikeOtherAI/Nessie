@@ -146,9 +146,13 @@ unit failures among 2548 tests, with zero skips; CI `4fe` recorded the prior
 | Executor cancellation | Canonical request authority is prepared before command creation; durable stop/pause flags and command receipts determine cancellation. | The local dispatch fixture supplies its actual human authorization and team membership. It never fabricates a receipt or treats stable attribution as entitlement. |
 | Push recipients and sender display | Current team entitlement narrows structurally addressed recipients; names come from the current roster while preferences and endpoint claims remain product data. | Shared local fixture observes exact team/user queries, separates team membership from channel membership, and returns current roster labels. Retry cases use that same fixture; their retry counts and outcome assertions remain intact. |
 
-No runtime or non-mail worker production behavior has been changed by this
-fixture tranche. A source fix or a successful build does not close an ordinary
-suite. Excluded mail failures remain visible in the full unit run.
+The Agent Designer's `agent_update` adapter now passes its admitted
+`member.teamId` into `updateAgentRecord`; omitting it made the canonical writer
+find no agent after an authorized read. The DB regression also refuses a
+sibling-team edit by an organisation owner and checks the row is unchanged.
+Runtime production rules are unchanged. A source fix or successful build does
+not close an ordinary suite. Excluded mail failures remain visible in the full
+unit run.
 
 At `6fdc328ea03d93322cad0b81610511fffc27ee73`, the ordinary runtime suite
 passed 819/819 with zero failures, skips or cancellations on Maxis:
