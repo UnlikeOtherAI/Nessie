@@ -219,6 +219,11 @@ export const resolveMcpUserAccess = async (
     return { role: null, teamIds: [], projectIds: [], channelIds: [],
       selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
   }
+  if (bound && isSelectedTeam(selectedTeamId)
+    && (entitlements?.kind !== 'uoa' || !entitlements.teamIds.includes(selectedTeamId))) {
+    return { role, teamIds: [], projectIds: [], channelIds: [], selectedTeamId,
+      organizationAuthorized: false }
+  }
   const [teams, channels, projects] = await Promise.all([
     bound ? Promise.resolve([]) : prisma.teamMember.findMany({
       where: { userId, teamId: selectedTeamId || { in: [] },
