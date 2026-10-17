@@ -257,7 +257,8 @@ dbTest('bound approval admits two requester agents in one transaction and refuse
       return response.id
     }
 
-    const revision = await proposeOutcomeJobSetup(prisma, actor(), job.id, proposal(['Bound One', 'Bound Two']))
+    const revision = await proposeOutcomeJobSetup(prisma, actor(), job.id,
+      proposal(['Bound One', 'Bound Two']), undefined, undefined, rosterDeps)
     const responseId = await bindResolvedCard(job.id, revision.id)
     await approveOutcomeJobSetup(prisma, actor(), job.id, {
       revisionId: revision.id, responseMessageId: responseId,
@@ -274,7 +275,8 @@ dbTest('bound approval admits two requester agents in one transaction and refuse
 
     const revokedJob = await prisma.outcomeJob.create({ data: { organizationId, requesterUserId: userId,
       originThreadId: thread.id, leadAgentId: lead.id, title: 'Revoked approval', outcome: 'A response' } })
-    const revokedRevision = await proposeOutcomeJobSetup(prisma, actor(), revokedJob.id, proposal(['Never created']))
+    const revokedRevision = await proposeOutcomeJobSetup(prisma, actor(), revokedJob.id,
+      proposal(['Never created']), undefined, undefined, rosterDeps)
     const revokedResponseId = await bindResolvedCard(revokedJob.id, revokedRevision.id)
     teamActive = false
     const before = await prisma.agent.count({ where: { organizationId } })
@@ -332,6 +334,9 @@ dbTest('a visible borrowed agent is not enlisted without edit authority', async 
     try {
       await prisma.organizationMember.create({ data: {
         organizationId: f.organizationId, userId: bob.id, role: 'member',
+      } })
+      await prisma.organizationPrincipal.create({ data: {
+        organizationId: f.organizationId, userId: bob.id,
       } })
     const borrowed = await prisma.agent.create({ data: {
       organizationId: f.organizationId, ownerUserId: bob.id, teamId: f.teamId,

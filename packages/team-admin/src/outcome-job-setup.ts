@@ -48,8 +48,9 @@ export const proposeOutcomeJobSetup = async (
   input: OutcomeJobSetupProposal,
   proposedByAgentId?: string,
   proposedByRunId?: string,
+  uoaDeps?: UoaRosterDeps,
 ) => {
-  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId, uoaDeps)
   if (job.status === 'completed' || job.status === 'stopped') {
     throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'This job is closed.', 409)
   }
@@ -61,7 +62,7 @@ export const proposeOutcomeJobSetup = async (
     select: { id: true } })
     if (!proposer) throw new OutcomeJobError('OUTCOME_JOB_PROPOSER_INVALID', 'Proposing run is invalid.', 400)
   }
-  const editor = await resolveSpecialistViewer(prisma, context)
+  const editor = await resolveSpecialistViewer(prisma, context, uoaDeps)
   const pinProfile = async (profileId: string, revisionId?: string) => {
     const profile = await prisma.inferenceRoutingProfile.findFirst({
       where: { id: profileId, organizationId: job.organizationId },

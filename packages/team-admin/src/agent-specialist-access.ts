@@ -1,6 +1,7 @@
 import type { Agent, Prisma, PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { resolveAgentEditAuthority, resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveAgentEditAuthority, resolveLiveEntitlements,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
 export class AgentSpecialistError extends Error {
@@ -13,6 +14,7 @@ export class AgentSpecialistError extends Error {
 export const resolveSpecialistViewer = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   context: AuthorizedActionContext,
+  uoaDeps?: ResolveLiveEntitlementsDeps,
 ) => {
   if (context.actor.actorType !== 'user') {
     throw new AgentSpecialistError('SPECIALIST_HUMAN_REQUIRED', 'A specialist team requires an authorized person.')
@@ -22,7 +24,7 @@ export const resolveSpecialistViewer = async (
     userId: context.actor.actorId,
     ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
   }
-  const entitlements = await resolveLiveEntitlements(prisma, actor)
+  const entitlements = await resolveLiveEntitlements(prisma, actor, uoaDeps)
   if (entitlements.kind === 'denied') {
     throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization access could not be verified.')
   }
