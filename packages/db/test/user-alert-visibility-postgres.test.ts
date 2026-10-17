@@ -213,8 +213,14 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   ].sort(), 'selected team sees its own invitation and project budget, but not another team’s')
   assert.equal(selectedRows.some(({ kind }) => kind === 'knowledge_published'), true,
     'a verified UOA owner can still see their own agent-owned published space without a mirrored OrganizationMember')
-  // A historical local projection cannot grant a bound UOA identity.
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
+  // A historical local projection cannot be recreated for a bound identity.
+  await assert.rejects(
+    prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } }),
+    /bound organization membership is owned by UOA/,
+  )
+  assert.equal(await prisma.organizationMember.count({ where: {
+    organizationId: organization.id, userId: user.id,
+  } }), 0)
   assert.equal(await prisma.userAlert.count({ where: {
     AND: [visibleUserAlertWhere({ ...input,
       currentAuthority: { ...input.currentAuthority, selectedTeamId: null, selectedExternalTeamId: null },
@@ -244,6 +250,10 @@ runDatabaseTest('local inference health remains private to the current host cust
     prisma.user.create({ data: { displayName: 'Other', email: `local-alert-other-${suffix}@example.com` } }),
   ])
   await prisma.organizationMember.createMany({ data: [
+    { organizationId: organization.id, userId: custodian.id },
+    { organizationId: organization.id, userId: other.id },
+  ] })
+  await prisma.organizationPrincipal.createMany({ data: [
     { organizationId: organization.id, userId: custodian.id },
     { organizationId: organization.id, userId: other.id },
   ] })

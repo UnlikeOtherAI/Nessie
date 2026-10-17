@@ -326,12 +326,13 @@ Claims:
     revokes the family and returns `401`.
 
   Adoption is not a relaxation of local tenancy: it re-derives the local
-  binding the same way an explicit switch does. The successor's team is
-  materialized through `materializeUoaTeam` (the exact
-  `Team.externalTeamId`/`externalOrgId` and `Organization.externalOrgId`
-  mapping, plus the login's first-party account-link sync), and the binding
-  advance then resolves the local organization/project/team or **fails closed**
-  with `UoaLocalSessionBindingError`. A same-team renewal — every ordinary
+  binding the same way an explicit switch does. `materializeUoaTeam` resolves
+  the verified external organization/team to the stable local binding and the
+  team's Nessie-owned anchor project. The stable principal reference and
+  first-party account link are checked or advanced as required; no UOA profile,
+  role, or membership copy is written. The binding advance then resolves the
+  local organization/project/team or **fails closed** with
+  `UoaLocalSessionBindingError`. A same-team renewal — every ordinary
   rotation — skips materialization entirely and is unchanged. An **explicit**
   team switch keeps exact-target equality (requirement 2d below): that
   request named a team, so anything else is still a refusal.
@@ -346,8 +347,9 @@ Claims:
   endpoint with
   `grant_type=urn:unlikeotherai:params:oauth:grant-type:team-switch`, the
   opaque refresh token, and the exact target. The authoritative switched
-  identity then idempotently materializes the target local team, including
-  its claimed team role. The intent/source is rechecked immediately before
+  identity then idempotently resolves the target local organization/team
+  binding and anchor project. UOA roles remain live authority; no local team
+  member or role projection is written. The intent/source is rechecked immediately before
   every credential-bearing call. Finalization uses the same
   deterministic local rotation funnel as ordinary refresh and atomically
   rescope-updates the family proof, first-party link epoch/last-seen team,
@@ -372,32 +374,30 @@ Claims:
   the intent for exact replay, while a permanent local binding collision
   revokes the now-unrecoverable source family rather than retaining a consumed
   upstream credential.
-  Every UOA renewal refreshes the display directory from `/org/me`; it never
-  authorizes a team switch. A failed refresh retains the prior verified copy
-  while the independently authorized token rotation continues.
-  **The directory is UOA-owned data, so it lives only in a bounded in-memory
-  cache** (`api/src/services/uoa-directory-cache.ts`: per user, 30-minute TTL,
-  LRU-bounded at 10,000 users), written at login and at every rotation
-  — including a team switch — and read by `GET /api/auth/me`. It is never
-  persisted; migration
+  UOA directory data is used only for presentation; it never authorizes a team
+  switch or replaces the signed session identity. A bounded in-memory cache
+  (`api/src/services/uoa-directory-cache.ts`, 30-minute entry lifetime and
+  10,000-user LRU limit) may retain a previously verified directory between
+  reads. It is process-local, never persisted, and never an authorization
+  input. A cold or expired cache cannot reconstruct UOA-owned labels from local
+  rows. Migration
   `20260815120000_drop_uoa_team_directory_mirror` removed the former
   `ProductAccountLink.metadata.teamDirectory` mirror.
-  The cache is per process. A cold replica has no team labels until UOA can be
-  read; after a failed refresh, only a previously verified in-memory directory
-  is shown. Local `TeamMember` rows and names never reconstruct UOA's directory.
+  The cache is per process. A cold replica has no cached team labels until UOA
+  can be read; a previously verified cached label is presentation data only.
+  Local membership rows and names never reconstruct UOA's directory.
   UOA session and billing requests use IP-pinned `safeFetch` and allow zero
   redirects, so refresh credentials, domain hashes, app keys, and signed actor
   assertions are never forwarded to a redirect target.
 - **team binding:** refreshed UOA access sessions resolve the exact local
-  team mapped to the signed external org/team and require live user, project,
-  team, organization, and Nessie product-link membership. They never fall back
-  to the user's first membership. The one account link per user/product proves
-  stable subject/status/credential epoch only; its active org/team columns are
-  last-seen metadata and cannot invalidate a simultaneous family in another
-  team. The product link may mirror a newer epoch after a valid refresh, but it
-  never supplies session identity. Billing, delegated calls, activation, team
-  enablement, and webhook routing all derive team authority from the signed
-  family plus the exact Team mapping.
+  organization and team mapped from the verified external IDs and require the
+  current UOA session identity and live exact-team standing. They never fall
+  back to a user's first local membership. The first-party account link binds
+  the encrypted relying-party credential to the stable subject and credential
+  epoch; its active org/team columns are last-seen metadata, not team authority.
+  Billing, delegated calls, activation, team enablement, and webhook routing
+  derive access from the signed session family plus the current exact-team
+  authority check and Nessie-owned grants.
 - **revocation:** `DELETE /api/auth/session` (logout) is public. With an
   authentic signed Bearer it revokes exactly that session's `{sub, sid}`; an
   expired access TTL does not prevent this exact revocation, and the ambient
@@ -532,7 +532,7 @@ upstream exchange or local write. The invariant, in order:
    id), then conditionally claims THAT org's link row (`organizationId +
    userId + productSlug + linked + same subject + non-null epoch <=
    returned`) with `updateMany`, advancing its epoch and refreshing the
-   last-seen directory/active tuple. When no link row exists in the target
+   last-seen active tuple. When no link row exists in the target
    org (first entry — possibly into the Organization this very recovery just
    materialized), the claim CREATES it linked at the returned epoch, exactly
    as a first login's link sync would: there is no older state to fence
@@ -541,10 +541,10 @@ upstream exchange or local write. The invariant, in order:
    The claimed row lock is held to commit; a concurrent epoch advance landing
    between the pre-billing read and the claim makes the claim match zero
    rows and aborts the whole transaction — organization materialization
-   included. Only after the claim does the
-   transaction read-or-create the target project/team/channel and upsert the
-   principal's memberships (first org member → org owner when UOA sent no
-   `org_role`, plus default-policy seeding, exactly as login). A refusal
+   included. Only after the claim does the transaction resolve the target
+   organization/team binding and create any required Nessie-owned defaults.
+   The stable `OrganizationPrincipal` reference identifies the person locally;
+   UOA retains profile, roles, hierarchy labels, and membership authority. A refusal
    therefore persists NO organization, target,
    membership, session, context, or cookie write — billing alone may already
    have run, which is safe because it is idempotent per exact subject tuple.
@@ -565,10 +565,12 @@ genuine unbound local installation retains its local identity and names.
 Nessie resolves an existing local principal only through the stable UOA subject
 reference. It does not match bound people by email or display name, create a
 principal just to render a roster row, or use copied local profile or membership
-fields as bound authority. Historical membership rows remain during the staged
-cutover, but they cannot authorize bound access and database guards prevent
-bound projections from being recreated. The remaining consumers and cleanup
-are tracked in the [identity authority standard](../standards/team-model-identity-authority.md).
+fields as bound authority. Durable-data migrations clear UOA-derived
+organization/team membership and team-anchor project membership projections;
+database guards prevent those rows and copied profile fields from being
+recreated for bound identities. Nessie-owned project grants remain product
+data. See the [identity authority standard](../standards/team-model-identity-authority.md)
+for migration and reader status.
 
 Protected requests use the admitted organization and selected team. Current UOA
 membership and roles decide bound human access; a grant or role in one team does

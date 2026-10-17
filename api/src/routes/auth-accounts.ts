@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { SignedInAccountsResponseSchema } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import {
@@ -19,6 +20,8 @@ type AccountsRouteDeps = Pick<
 > & {
   /** Test seam; production reads UOA's directory exactly as `/api/auth/me` does. */
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+  /** Test seam for the per-account exact-team live UOA profile read. */
+  readTeamPeople?: typeof listLiveTeamPeopleWithNames
 }
 
 /**
@@ -58,7 +61,10 @@ export const registerAuthAccountsRoute = (
     const { accounts, endedSlots } = await readSignedInAccounts(
       deps.prisma,
       readPresentedRefreshCookies(request),
-      deps.uoaDirectoryRefreshDeps ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps } : {},
+      {
+        ...(deps.uoaDirectoryRefreshDeps ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps } : {}),
+        ...(deps.readTeamPeople ? { readTeamPeople: deps.readTeamPeople } : {}),
+      },
     )
     for (const slot of endedSlots) clearAccountSlotCookie(reply, deps.config.mode, slot)
     return createApiResponse(SignedInAccountsResponseSchema.parse({ accounts }))
