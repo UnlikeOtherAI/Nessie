@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { createApiClient } from '@nessie/client-core'
-import { AttachmentRecordSchema, TeamDirectoryRecordSchema } from '@nessie/schemas'
+import { AttachmentRecordSchema, TeamApiRecordSchema } from '@nessie/schemas'
 import { uploadAttachment } from '../src/lib/uploads'
 import { startFileUpload } from '../src/lib/upload-xhr'
 
@@ -14,10 +14,10 @@ const attachment = { id, organizationId: id, kind: 'image', mime: 'image/png', f
   sizeBytes: '12', createdAt: '2026-10-16T12:00:00Z', emailMessageId: id, hasThumbnail: true }
 
 test('the directory contract retains deployment availability and UOA management, rejecting incomplete responses', () => {
-  assert.deepEqual(TeamDirectoryRecordSchema.parse(team), team)
+  assert.deepEqual(TeamApiRecordSchema.parse(team), team)
   for (const field of ['externallyManaged', 'callProviderAvailability', 'memberCount']) {
     const invalid = { ...team }; delete invalid[field as keyof typeof invalid]
-    assert.equal(TeamDirectoryRecordSchema.safeParse(invalid).success, false, field)
+    assert.equal(TeamApiRecordSchema.safeParse(invalid).success, false, field)
   }
 })
 test('malformed team JSON cannot populate a successful query cache', async (t) => {
@@ -27,7 +27,7 @@ test('malformed team JSON cannot populate a successful query cache', async (t) =
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   try {
     await assert.rejects(client.fetchQuery({ queryKey: ['contract-test'],
-      queryFn: () => api.get('/api/teams', TeamDirectoryRecordSchema.array()) }), { code: 'INVALID_RESPONSE' })
+      queryFn: () => api.get('/api/teams', TeamApiRecordSchema.array()) }), { code: 'INVALID_RESPONSE' })
     assert.equal(client.getQueryData(['contract-test']), undefined)
   } finally { client.clear() }
 })
