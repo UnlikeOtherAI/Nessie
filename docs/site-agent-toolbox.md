@@ -11,7 +11,8 @@ installations, creates a draft with its own agent, edits its product-specific
 instructions and exact HTTPS origin, and removes the draft and agent together.
 The public `/site-agents` page explains the intended product and pilot status.
 The ordinary Agents list, detail and delete routes do not expose or manage
-installation-owned agents. No agent-facing site tools have been registered.
+installation-owned agents. Direct ordinary channel binding also refuses a
+guessed installation agent ID. No agent-facing site tools have been registered.
 
 Each installation is one product, one site agent and one future UOA billable
 unit. The selected team is the data boundary. The team administrator may
