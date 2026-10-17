@@ -25,6 +25,15 @@ import { RunCreditLimitSchema } from './jobs.js'
 
 export const ChannelDefaultTitleKindSchema = z.enum(['direct_message', 'group_conversation'])
 
+/** Current selected-team projection of a product-owned project grant. */
+export const ProjectMemberRecordSchema = z.object({
+  userId: UserIdSchema,
+  displayName: z.string().nullable(),
+  email: z.string().nullable(),
+  role: z.string(),
+})
+export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
+
 /**
  * Records the API returns for channels, agents, and triggers.
  *

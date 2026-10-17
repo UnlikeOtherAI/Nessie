@@ -14,6 +14,7 @@ import { commsContactsInStage, commsLifecycleStage, loadCommsStageNames } from '
 import { commsConversationAutomation, loadCommsAutomationContext } from './automation.js'
 import { loadCommsLatestDeliveries } from './latest-delivery.js'
 import { loadCommsLatestMessages } from './message-preview.js'
+import { loadCommsTeamPeople } from './live-people.js'
 import type { ContactServiceDeps } from './contacts/deps.js'
 import type { CommsStagesReader } from './overview-lifecycle.js'
 
@@ -52,8 +53,8 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     where: senderIds ? { AND: [where, { id: { in: senderIds } }] }
       : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
     include: { streams: { include: { stream: { include: {
-      endpoint: { select: {
-        provider: true, roomChannelId: true,
+        endpoint: { select: {
+        provider: true, roomChannelId: true, teamId: true,
         grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
       } },
     } } } } },
@@ -65,11 +66,9 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     : rows.slice(0, 50)
   // Independent CRM and database reads start together. Delivery ticks alone
   // depend on the latest-message read, so chain them there, beside the rest.
-  const [users, messageFacts, automation, unread, rowContacts, stageNames] = await Promise.all([
-    prisma.user.findMany({
-      where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
-      select: { id: true, displayName: true },
-    }),
+  const [teamPeople, messageFacts, automation, unread, rowContacts, stageNames] = await Promise.all([
+    loadCommsTeamPeople(prisma, actor, page.flatMap((row) =>
+      row.streams.map(({ stream }) => stream.endpoint.teamId))),
     loadCommsLatestMessages(prisma, page.map((row) => row.id)).then(async (messages) => ({
       messages, deliveries: await loadCommsLatestDeliveries(prisma, messages),
     })),
@@ -84,15 +83,17 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
       : loadCommsStageNames(stages, actor, requestId, scope.teamIds),
   ])
   const { messages: latestMessages, deliveries: latestDeliveries } = messageFacts
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const last = page.at(-1)
   return { state: 'ready', value: {
     conversations: page.map((row) => {
       const contact = rowContacts.get(row.id) ?? null
       const group = senderPage?.groups.find((item) => item.anchorId === row.id)
+      const firstStream = [...row.streams].sort((left, right) => left.streamId.localeCompare(right.streamId))[0]
+      const teamId = firstStream?.stream.endpoint.teamId
       return { ...commsConversationSummary(
         row,
-        row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
+        row.assignedUserId && teamId
+          ? teamPeople.get(teamId)?.get(row.assignedUserId)?.displayName ?? null : null,
         { message: latestMessages.get(row.id) ?? null, delivery: latestDeliveries.get(row.id) ?? null },
         contact,
         commsConversationAutomation(row, automation,

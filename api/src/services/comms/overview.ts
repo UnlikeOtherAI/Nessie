@@ -17,6 +17,7 @@ import {
   type CommsConversationScope,
 } from './conversation-query.js'
 import { loadCommsLatestMessages } from './message-preview.js'
+import { loadCommsTeamPeople } from './live-people.js'
 
 /**
  * The generated avatar's seed for a stream that reached no contact: the
@@ -38,6 +39,7 @@ const TAB_VIEW = { open: 'all', assigned: 'assigned', unassigned: 'unassigned' }
 /** A page of one Dashboard Inbox tab, in the Inbox's own order. */
 export const loadCommsOverviewQueue = async (
   prisma: PrismaClient,
+  actor: AuthorizedActionContext,
   scope: CommsConversationScope,
   input: { tab: CommsOverviewQueueTab; page: number; teamId?: string | undefined },
   /** Contacts' display names, read as the Inbox reads them. */
@@ -64,20 +66,15 @@ export const loadCommsOverviewQueue = async (
         take: 1,
         select: { stream: { select: {
           customerAddress: true, customerDisplayName: true, customerPictureAttachmentId: true,
-          endpoint: { select: { provider: true } },
+          endpoint: { select: { provider: true, teamId: true } },
           identity: { select: { contactId: true } },
         } } },
       },
     },
   })
   const latestMessages = await loadCommsLatestMessages(prisma, conversations.map((row) => row.id))
-  const assigneeIds = [...new Set(conversations.flatMap((row) =>
-    row.assignedUserId ? [row.assignedUserId] : []))]
-  const users = assigneeIds.length ? await prisma.user.findMany({
-    where: { id: { in: assigneeIds } },
-    select: { id: true, displayName: true },
-  }) : []
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
+  const teamPeople = await loadCommsTeamPeople(prisma, actor, conversations.map((row) =>
+    row.streams[0]?.stream.endpoint.teamId).filter((teamId): teamId is string => Boolean(teamId)))
   const contactNames = await contactLabels([...new Set(conversations.flatMap((row) =>
     row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))])
   return {
@@ -101,7 +98,7 @@ export const loadCommsOverviewQueue = async (
         latestMessageAt: row.latestMessageAt?.toISOString() ?? null,
         assignee: row.assignedUserId ? {
           userId: row.assignedUserId,
-          label: labels.get(row.assignedUserId) ?? '',
+          label: teamPeople.get(stream.endpoint.teamId)?.get(row.assignedUserId)?.displayName ?? null,
         } : null,
       }
     }),

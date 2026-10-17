@@ -22,6 +22,8 @@ export type PrivateBrowserHome = {
   organizationId: string
   threadId: string
   userId: string
+  /** When supplied, the caller's selected team must own this home. */
+  teamId?: string | null
   uoaIdentity?: UoaSessionIdentity
   preparedUoaRead?: PreparedUoaEntitlementRead | null
   entitlementDeps?: ResolveLiveEntitlementsDeps
@@ -112,7 +114,8 @@ export const isPrivateBrowserHome = async (
     || thread.channel.visibility !== 'private' || thread.channel._count.members !== 1) return false
 
   const teamId = thread.channel.project?.teamId
-  if (!teamId || !await hasBrowserCloudTeamAuthority(prisma, {
+  if (!teamId || (input.teamId !== undefined && input.teamId !== teamId)) return false
+  if (!await hasBrowserCloudTeamAuthority(prisma, {
     organizationId: input.organizationId, teamId, userId: input.userId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),

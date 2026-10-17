@@ -1,6 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { ProjectDirectoryEntrySchema, ProjectRecordSchema, TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry } from '@nessie/schemas'
+import {
+  ProjectDirectoryEntrySchema, ProjectMemberRecordSchema, ProjectRecordSchema,
+  TeamDirectoryRecordSchema, type ProjectDirectoryDisplayEntry,
+} from '@nessie/schemas'
 import type {
   ProjectMemberRecord,
   ProjectRecord,
@@ -48,7 +51,7 @@ export const useProjectMembers = (projectId: string | null) => {
   return useQuery<ProjectMemberRecord[]>({
     enabled: Boolean(projectId),
     queryKey: projectKeys.members(projectId),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/members`),
+    queryFn: () => apiClient.get(`/api/projects/${projectId}/members`, ProjectMemberRecordSchema.array()),
     // Membership is an entitlement, not display data. Do not carry a previous
     // project's role into a new route, and re-check a mounted surface when it
     // regains focus so a role change takes effect without a page reload.

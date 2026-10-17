@@ -2,7 +2,12 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { isSelectedTeam } from '@nessie/db'
 import type { ChannelRecord } from '@nessie/schemas'
 
-import { isAdminRole } from '@nessie/schemas'
+import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import {
+  hasLiveTeamEntitlement,
+  isUoaDeploymentConfigured,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 
 import { channelTeamInclude, mapChannelRecord } from './channel-records.js'
 import { canModifyProject } from './resource-authority.js'
@@ -57,41 +62,33 @@ export class TeamHomeUnavailableError extends Error {
  *   Assistant's team) has no members by construction — it is one of the two
  *   exceptions `docs/standards/team-model.md` names, and the channels that land
  *   in it are system surfaces, not somebody else's team's rooms;
- * - a `TeamMember` row, the projection of UOA's own membership;
- * - a `ProjectMember` row on the team's project, which is how somebody working
- *   a project reaches its rooms;
- * - an organisation owner or admin.
+ * A current team entitlement is required even for an owner or admin: the
+ * selected team is the data boundary. The project gate below separately keeps
+ * product-owned ProjectMember grants and current owner/admin placement rights.
  */
 const canPlaceChannelInTeam = async (
   prisma: PrismaClient,
   input: {
-    isOrganizationAdmin: boolean
     organizationId: string
-    projectId: string
     teamId: string
+    uoaIdentity?: UoaSessionIdentity
     userId: string
   },
+  entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<boolean> => {
-  const [team, teamMember, projectMember] = await Promise.all([
-    prisma.team.findUnique({
-      where: { id: input.teamId },
-      select: { systemManaged: true },
-    }),
-    prisma.teamMember.findFirst({
-      where: { teamId: input.teamId, userId: input.userId },
-      select: { id: true },
-    }),
-    prisma.projectMember.findFirst({
-      where: { projectId: input.projectId, userId: input.userId },
-      select: { id: true },
-    }),
-  ])
-  return (
-    team?.systemManaged === true
-    || teamMember !== null
-    || projectMember !== null
-    || input.isOrganizationAdmin
-  )
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return false
+  if (organization.externalOrgId && !input.uoaIdentity) return false
+  if (!organization.externalOrgId
+    && (entitlementDeps?.uoaConfigured ?? isUoaDeploymentConfigured())) return false
+  return hasLiveTeamEntitlement(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  }, entitlementDeps)
 }
 
 /**
@@ -211,6 +208,10 @@ const resolveOrganizationAdmin = async (
   input: { isOrganizationAdmin?: boolean; organizationId: string; userId: string },
 ): Promise<boolean> => {
   if (input.isOrganizationAdmin !== undefined) return input.isOrganizationAdmin
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  if (organization?.externalOrgId || !organization) return false
   const orgMember = await prisma.organizationMember.findFirst({
     where: { organizationId: input.organizationId, userId: input.userId },
     select: { role: true },
@@ -255,6 +256,9 @@ export const createChannelForUser = async (
      */
     selectedTeamId: string
     teamId?: string
+    /** The selected human's current UOA identity; never inferred from target rows. */
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
     userId: string
     visibility: 'public' | 'protected' | 'private'
   },
@@ -263,6 +267,21 @@ export const createChannelForUser = async (
   // A team named in the request never replaces the selected one: another
   // team's id answers exactly as a missing team does.
   if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
+
+  // Check current entitlement before `ensureStandaloneChannelTeam` can create
+  // a hidden root and seed its default channels. A revoked or unavailable
+  // roster must leave the database untouched.
+  if (!(await canPlaceChannelInTeam(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.selectedTeamId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    userId: input.userId,
+  }, input.entitlementDeps))) {
+    throw new ChannelTeamAccessError(
+      'You are not a member of that team, so a channel cannot be created in it.',
+    )
+  }
+
   const teamProject = input.scope === 'standalone'
     ? await ensureStandaloneChannelTeam(prisma, {
       organizationId: input.organizationId, teamId: input.selectedTeamId,
@@ -278,9 +297,6 @@ export const createChannelForUser = async (
     return null
   }
 
-  // A standalone channel names no team — it lands in the selected team's
-  // channel root, which every member of the team reaches. A team id arrives in
-  // the request body, so it is the one that has to be earned.
   if (input.scope !== 'standalone') {
     const isOrganizationAdmin = await resolveOrganizationAdmin(prisma, input)
     // Adding a room to an existing project changes that project, so it takes
@@ -300,17 +316,6 @@ export const createChannelForUser = async (
     }, teamProject.projectId))) {
       throw new ChannelProjectAccessError(
         'You are not a member of that project, so a channel cannot be created in it.',
-      )
-    }
-    if (!(await canPlaceChannelInTeam(prisma, {
-      isOrganizationAdmin,
-      organizationId: input.organizationId,
-      projectId: teamProject.projectId,
-      teamId: teamProject.teamId,
-      userId: input.userId,
-    }))) {
-      throw new ChannelTeamAccessError(
-        'You are not a member of that team, so a channel cannot be created in it.',
       )
     }
   }

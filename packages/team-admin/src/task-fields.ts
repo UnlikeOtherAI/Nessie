@@ -257,7 +257,7 @@ const validateOne = (
       if (typeof value !== 'string') return invalid(definition.id, 'expected a person')
       return isActiveMember(value)
         ? null
-        : invalid(definition.id, 'not an active member of this organisation')
+        : invalid(definition.id, 'not an active member of this team')
     }
     default:
       return invalid(definition.id, 'unknown field type')

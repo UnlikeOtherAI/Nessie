@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLocalBrowserMembers } from './local-browser-members.js'
 
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
 import {
@@ -61,12 +62,10 @@ const seedTeam = async (prisma: PrismaClient, label: string): Promise<Seed> => {
   const otherUser = await prisma.user.create({
     data: { displayName: 'Colleague', email: `other-${suffix}@example.com` },
   })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId: organization.id, userId: user.id, role: 'owner' },
-      { organizationId: organization.id, userId: otherUser.id, role: 'member' },
-    ],
-  })
+  await createLocalBrowserMembers(prisma, [
+    { organizationId: organization.id, userId: user.id, role: 'owner' },
+    { organizationId: organization.id, userId: otherUser.id, role: 'member' },
+  ])
   const project = await prisma.project.create({
     data: { name: `p-${suffix}`, organizationId: organization.id },
   })

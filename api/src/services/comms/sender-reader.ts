@@ -50,7 +50,8 @@ export const readCommsSender = async (
         author: 'person', humanAgentTag: false, now: new Date() }), replyLimit: commsReplyLimit(stream.endpoint.provider),
     })),
   }] : [])
-  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page)
+  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor,
+    new Map(page.flatMap((row) => row.streamId ? [[row.streamId, scope.identity.teamId] as const] : [])))
   // Only conversations actually represented on this page are opened. A later intake is never marked.
   if (page.length) await prisma.$executeRaw(Prisma.sql`
     INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)

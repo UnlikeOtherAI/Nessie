@@ -27,11 +27,17 @@ const CHANNEL = {
 }
 const USER = '33333333-3333-4333-8333-333333333333'
 
-const prismaFor = (input: { role?: string | null }) => {
+const prismaFor = (input: { externalOrgId?: string | null; role?: string | null }) => {
   const calls: string[] = []
   return {
     calls,
     prisma: {
+      organization: {
+        findUnique: async () => {
+          calls.push('organization.findUnique')
+          return { externalOrgId: input.externalOrgId ?? null }
+        },
+      },
       organizationMember: {
         findFirst: async () => {
           calls.push('organizationMember.findFirst')
@@ -71,7 +77,26 @@ test('somebody with no organisation membership at all may not', async () => {
 test('an admin who never joined the channel may still place an agent, and no membership is read', async () => {
   const { calls, prisma } = prismaFor({ role: 'admin' })
   assert.equal(await canManageChannelAgents(prisma, { channel: CHANNEL, userId: USER }), true)
-  assert.deepEqual(calls, ['organizationMember.findFirst'])
+  assert.deepEqual(calls, ['organization.findUnique', 'organizationMember.findFirst'])
+})
+
+test('a copied admin role cannot authorize a bound organization when no live role was supplied', async () => {
+  const { calls, prisma } = prismaFor({ externalOrgId: 'uoa-org', role: 'admin' })
+  assert.equal(await canManageChannelAgents(prisma, { channel: CHANNEL, userId: USER }), false)
+  assert.deepEqual(calls, ['organization.findUnique'])
+})
+
+test('an unbound organization cannot fall back to copied roles in a UOA deployment', async () => {
+  const previous = process.env.UOA_DOMAIN
+  process.env.UOA_DOMAIN = 'uoa.example.test'
+  try {
+    const { calls, prisma } = prismaFor({ role: 'admin' })
+    assert.equal(await canManageChannelAgents(prisma, { channel: CHANNEL, userId: USER }), false)
+    assert.deepEqual(calls, ['organization.findUnique'])
+  } finally {
+    if (previous === undefined) delete process.env.UOA_DOMAIN
+    else process.env.UOA_DOMAIN = previous
+  }
 })
 
 test('no system conversation admits a second agent, whoever is asking', async () => {

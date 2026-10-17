@@ -176,12 +176,13 @@ const isChannelMember = async (prisma: PrismaClient, id: string, userId: string)
 
 const manageInput = (id: string, userId: string) => ({ channelId: id, organizationId: orgId, teamId, userId })
 
-// ─── Rule 1: any member creates a channel ───────────────────────────────────
+// ─── Rule 1: any selected-team member creates a channel ─────────────────────
 
-dbTest('a plain organisation member creates a channel and is its first member', async () => {
+dbTest('a plain team member creates a channel and is its first member', async () => {
   await withDb(async (prisma) => {
     // Adding a room to a project changes the project (`canModifyProject`).
     await prisma.projectMember.create({ data: { projectId, role: 'member', userId: plainMemberUserId } })
+    await prisma.teamMember.create({ data: { teamId, userId: plainMemberUserId, role: 'member' } })
     const created = await createChannelForUser(prisma, {
       label: `made-by-member-${suite}`,
       organizationId: orgId,
@@ -229,10 +230,6 @@ dbTest('a plain channel member removes another member, the creator included', as
 
 dbTest('a plain channel member renames and archives the channel', async () => {
   await withDb(async (prisma) => {
-    await prisma.channel.update({
-      where: { id: channelId },
-      data: { defaultTitleKind: 'group_conversation' },
-    })
     const renamed = await updateChannel(prisma, {
       ...manageInput(channelId, plainMemberUserId),
       label: `renamed-${suite}`,

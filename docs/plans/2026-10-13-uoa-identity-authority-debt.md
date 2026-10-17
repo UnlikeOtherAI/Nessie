@@ -1,18 +1,20 @@
 # UOA identity authority migration
 
-Status as of 2026-10-17 against root integration
-`2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`: identity/attribution foundations,
-reader and writer changes, and membership-projection migration source are
-integrated. A01 and release remain held. The current migration has a newly
-identified defect: its preflights and guard reject legitimate hidden
-`systemManaged` teams with null `externalTeamId` in bound organizations. The
-old 2/2 pristine proof and isolated deploys did not include this valid case and
-are not acceptance of current SQL. Authority candidate `14b72d9c49` still needs
-fresh pristine full-history proof and a normal deploy on its owned database.
-No production migration or cleanup has run. The bound-executor proof passed;
-API, worker, call and browser acceptance remains open. Personal-inference code
-reads stable UOA references and live API-backed authority, never durable
-profile, membership, role or hierarchy copies.
+Status reconciled on 2026-10-17 against root integration
+`4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e` and the browser worker's
+merged domains contract source `e34d6836b1dc6bd843dc8a0401112f897aea3a8f`.
+Identity and attribution source is integrated; A01 and release remain held for
+remaining owner, responder, read-model and combined CI acceptance.
+Migration `20261016150000` is accepted
+at SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`: pristine full-history
+upgrade passed 2/2 with 0 skips on the authority owner's source and again in
+root's independent run; root also applied the complete 625-migration history
+with normal `prisma migrate deploy`, with 0 skips. Production has not been
+migrated and no production cleanup has run. The earlier hidden-system-team
+rejection is superseded by this candidate and proof. The bound-executor proof
+passed; final API/worker reader and combined CI acceptance remains open.
+Bound identity continues to use stable UOA references and live API-backed
+authority, never durable profile, membership, role or hierarchy copies.
 
 The foundation changes `User.email` and `User.displayName` to nullable local-only
 fields, removes UOA profile writes and the profile mirror service, and resolves
@@ -88,9 +90,9 @@ remaining local read cache excludes profile and hierarchy-label DTOs. The local
 cache grants persistence only to the canonical `local-bootstrap` provenance
 pair and retires prior scoped v1/v2 snapshots when authority or team scope
 changes. Its focused Admin suite passed 64/64 with 0 skips at
-`017a96889af287b0da91db1838fa96a2267eb72a`; the merged headless read-cache
-journey also passed desktop and phone at
-`e2b35418700df2cb8ee7ada798fe617b129cf7fd`.
+`017a96889af287b0da91db1838fa96a2267eb72a`; the changed-source headless
+read-cache journey passed desktop and phone at
+`7f5dfb7bc9981480186fbed9a68240b887ddee07`.
 
 The API reader cutover now has an explicit proof inventory. `/api/auth/me` and
 the user directory resolve bound profiles from UOA; project member grants use
@@ -116,7 +118,7 @@ the remaining API, worker, call or browser reader/writer gates.
 | Reader/writer family | Current owner | Behavioural proof | Remaining limitation |
 | --- | --- | --- | --- |
 | Current profile and `/api/users` | API auth and user-directory routes; `@nessie/team-admin` live roster | `uoa-identity-users-route.test.ts`, `test:identity-readers-delivery` | A live UOA subject without an existing principal has no product user id and is omitted. |
-| Team and project membership/admission | Request admission and project reads/writes; `@nessie/team-admin` exact-team authority | `uoa-session-context.test.ts`, `switch-actor-context-postgres.test.ts`, `project-equal-rights-routes.test.ts`; historical migration evidence below | Migration acceptance is blocked by valid hidden system-managed teams with null external IDs; fresh full-history proof/deploy and final API/worker reader and writer acceptance gate release. |
+| Team and project membership/admission | Request admission and project reads/writes; `@nessie/team-admin` exact-team authority | `uoa-session-context.test.ts`, `switch-actor-context-postgres.test.ts`, `project-equal-rights-routes.test.ts`; accepted SQL proof below | Migration full-history proof and deploy passed; final API/worker reader and writer acceptance still gates release. |
 | Private-agent owner visibility | `private-agent-conversations.ts` proves current exact-team entitlement before omitting the legacy owner-membership relation; local installs use the local membership branch | `private-agent-conversation-db.test.ts` in `test:identity-readers-delivery` | Existing DB proof covers local mode; a provider-backed bound-owner home-open regression remains part of final acceptance. |
 | Private-agent child visibility and paused count | `agent-read-model.ts` proves current exact-team entitlement before showing owned children; `private-agent-lifecycle.ts` counts the product-owned paused-trigger reason rather than owner membership rows | `agent-read-tenancy.test.ts`, `private-agent-lifecycle.test.ts` | Provider-backed bound child visibility remains pending; UOA revocation-to-trigger pause delivery is not implemented by this reader cutover. |
 | Sign-in, refresh, recovery and local membership writers | `ensureTeamMemberships` writes OrganizationMember/ProjectMember/TeamMember only for unbound orgs; bound principals retain only stable OrganizationPrincipal plus product-owned channel joins. Local user creation, local team-member management and role/deactivation routes refuse bound tenants. `projectUoaRoles` returns bound claims without projection; revocation reconciliation retains standing-policy revocation effects. | `team-context-existing-user.test.ts`, `auth-login-team-recovery-fence.test.ts`, `uoa-roles.test.ts`, `uoa-membership-revocation-postgres.test.ts` | Run exact bound login/refresh/recovery writer gates against the final integration; final DB projection contraction and constraints remain with its later owner. |
@@ -128,7 +130,7 @@ the remaining API, worker, call or browser reader/writer gates.
 | Knowledge page-share recipients | `knowledge-shares.ts` passes the admitted identity and selected team to `listLiveTeamPeopleWithNames`; error output no longer reads copied bound display names | API route stale-projection regression in `knowledge-shares.test.ts`; live roster behavior in `@nessie/team-admin` `live-team-people.test.ts` | Route regression injects the live reader to prove selected team and identity propagation. Real provider-backed API gate remains pending. |
 | Message author display | `hydrateMessageAuthors` in `@nessie/team-admin`, wired into thread history, activity, create/replay, replies, edits, deletes, agent-conversation opens and integration handoffs | `message-author-hydration.test.ts`, API `test:identity-readers-delivery`, schema `test:message-record-contract`, admin `test:identity-consumers` | Realtime announces only the stable author reference; clients refresh the message read model for the current profile. API and browser gates remain pending. |
 | DM recipients and titles | `channel-dms.ts` checks the channel's owning team roster; new generic defaults carry `Channel.defaultTitleKind` and localize in the admin, while an explicit rename clears it | `channel-dms.test.ts`, `channel-member-authority.test.ts`, `channel-display-title.test.ts`, headless DM flow | Existing labels stay unclassified and intact because their provenance cannot distinguish generated defaults from titles people chose. No string matching or profile fallback. |
-| Invitation labels and browser read snapshots | Invitation display route and admin read-cache policy | `test:uoa-invitation-attention`, `test:identity-consumers`; Admin cache suite 64/64 with 0 skips and read-cache browser journey passed at `017a96889af287b0da91db1838fa96a2267eb72a` | Final DB contraction is integrated but release acceptance remains open with the other A01 readers and writers. |
+| Invitation labels and browser read snapshots | Invitation display route and admin read-cache policy | `test:uoa-invitation-attention`, `test:identity-consumers`; Admin cache suite 64/64 with 0 skips at `017a96889af287b0da91db1838fa96a2267eb72a`; read-cache journey passed at `7f5dfb7bc9981480186fbed9a68240b887ddee07` | Final DB contraction is accepted; release remains open with the other A01 readers and writers. |
 
 The 2026-10-16 inventory flagged `calls.ts` participant/host names, `voice.ts`
 and `voice-call-record.ts` labels, and owner-label projections in
@@ -136,63 +138,71 @@ and `voice-call-record.ts` labels, and owner-label projections in
 these readers now appear in the integrated tree; their acceptance is tracked
 here rather than inferred from source. The call owner reports persisted-call DB
 proof 3/3, live/pending proof 12/12, and normal Turbo proof 36/36; root also
-passed fresh API typecheck and the call DB/live gates at `1d60`. The selector fix
-is integrated at `4c243`, but the incoming-call browser journey and screenshots
-remain pending. The executor gate passed 185/185 with 0 skips, but does not
-replace API reader acceptance. Authority's voice gate passed 34/34 with 0 skips
-on a fresh DB at `aca01c33992a556839f63a519af5a2b690b27d5d`; root's same retained
-failed-DB rerun is pending after a 74/75 whole-Turbo run at `1d60` hit six
-externalTeamId collisions. Final channel/project/task reader gates and the full
-post-migration reader audit remain pending. MCP attribution, local usage, and
-local-only settings keep their separate product contracts.
+passed fresh API typecheck and the call DB/live gates at `1d60`. The incoming-
+call selector fix is integrated, and the headless journey passed at root SHA
+`6129189d4ce5606846b5bc317366e4118913adbb`. The executor gate passed 185/185
+with 0 skips, but does not replace API reader acceptance. Authority's voice
+gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB
+with 34/34 and normal Turbo 36/36 at
+`2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. Final channel/project/task reader
+gates and the full post-migration reader audit remain pending. MCP attribution,
+local usage, and local-only settings keep their separate product contracts.
 
 The transport owner reports recipient/PA/trigger/DeepWater behavior 110/110
 with 0 skips and normal worker build/typecheck 66/66 at `0fc614980e` on Maxis,
 after old migration 1500. Scoped lint was clean. The prepared scope checks
 subject/status/epoch and ignores ambient active-org/team metadata; UOA I/O occurs
 before transactions. Its true-bound-from-birth fixtures use distinct local and
-external IDs and no copied memberships. Runtime prepared-scope unit and final
-changed-worker lifecycle 20-test acceptance remain pending. The earlier full
-lifecycle result was runtime 4 + worker 20 + API 33 = 57 with 0 skips; it does
-not cover these later worker changes.
+external IDs and no copied memberships. A later worker mail/client gate passed
+207/207 with 0 skips and uncached normal Turbo 34/34 at root
+`bfc3d06bb4baed3fdc735235bb66ddcef674cdef`. Runtime prepared-scope unit proof
+passed 10/10. The full lifecycle result is
+root API 33 + runtime 4 at `e063`, plus transport worker 20 at `135195`: 57
+unique tests with 0 skips. These scoped proofs do not replace the remaining
+responder, reader and final CI gates.
 
 The worker/runtime reader sweep distinguishes current authority from genuine
 product joins. The named paths below were rechecked as part of the same sweep;
-the listed focused gates still need to run at the final integrated source SHA.
+acceptance belongs to the named gate and its tested inputs, not every later merge.
+The recipient/PA/trigger/DeepWater tranche passed 110/110 with 0 skips at
+`0fc614980e`; its normal worker build/typecheck passed 66/66. Later worker
+mail/client closure passed 207/207 with 0 skips at root `bfc3d06`. Remaining
+responder/MCP and read-model acceptance is still assigned to its owners.
+These counts apply to their tested source. Later publication/model-reader
+changes require their owner's focused proof; an earlier recipient gate does
+not establish behavior added after that SHA.
 
 | Worker/runtime family | Current boundary | Classification and proof |
 | --- | --- | --- |
-| PA agent handoff, channel join, and person-to-person message destination | `agent-handoff.ts` and `channels.ts` use `resolveLiveActingMember`; DM creation uses `listLiveTeamPeopleWithNames` for both people and stamps a neutral `direct_message` title marker. | Bound human authority comes from the admitted identity and exact selected team; local member rows remain inside the no-UOA helper branch. `test:uoa-live-recipient-delivery` is pending. |
-| App-connection offers | `app-setup.ts` prepares `prepareUoaEntitlementRead` before the transaction and consumes it under the app-offer lock. | Bound roles and selected-team access come from live UOA; `OrganizationMember` is read only after the canonical result is explicitly local. `test:uoa-live-recipient-delivery` is pending. |
-| Ticket/project publication audience | `ticket-context.ts::assertProjectWriteDestination` derives the project audience from current exact-team people, public visibility, and Nessie project/task grants. | Public projects include every current member of their exact team when checking private-agent disclosure; protected/private projects retain their product grants. Organization roles never widen across teams. `test:uoa-live-recipient-delivery` is pending. |
-| Scheduled trigger origin | `trigger-origin.ts::assertTriggerExecutionOriginTenant` resolves the saved UOA identity live and checks the exact saved team; local `TeamMember` is consulted only for a local entitlement result. | Provider outage becomes a retryable queue error; revoked or moved origin is refused. Focused scheduled-trigger gate remains pending. |
-| DeepWater agent wake | `deepwater-wake.ts` prepares the requester entitlement before the surrounding transaction and rechecks it from an opaque receipt before writing the wake; last-seen active-team metadata is not treated as authority. Delivery/watch callers retain the run when UOA is unavailable. | Exact team and local channel membership are both checked; a membership change after preparation blocks the wake. `test:deepwater-research` is pending. |
-| Approval pinning and Personal Assistant presence | `liveApproverOrNull` uses the current stored subject and optional exact owning team; `assertPersonalAssistantPresenceRunPlacement` checks current owner entitlement, selected-team membership and product channel placement. | No role/profile snapshot is treated as authority. `test:uoa-live-recipient-delivery` is pending. |
+| PA agent handoff, channel join, and person-to-person message destination | `agent-handoff.ts` and `channels.ts` use `resolveLiveActingMember`; DM creation uses `listLiveTeamPeopleWithNames` for both people and stamps a neutral `direct_message` title marker. | Bound human authority comes from the admitted identity and exact selected team; local member rows remain inside the no-UOA helper branch. `test:uoa-live-recipient-delivery` is included in the accepted 110-test tranche above. |
+| App-connection offers | `app-setup.ts` prepares `prepareUoaEntitlementRead` before the transaction and consumes it under the app-offer lock. | Bound roles and selected-team access come from live UOA; `OrganizationMember` is read only after the canonical result is explicitly local. `test:uoa-live-recipient-delivery` is included in the accepted 110-test tranche above. |
+| Ticket/project publication audience | `ticket-context.ts::assertProjectWriteDestination` derives the project audience from current exact-team people, public visibility, and Nessie project/task grants. | Public projects include every current member of their exact team when checking private-agent disclosure; protected/private projects retain their product grants. Organization roles never widen across teams. `test:uoa-live-recipient-delivery` is included in the accepted 110-test tranche above. |
+| Scheduled trigger origin | `trigger-origin.ts::assertTriggerExecutionOriginTenant` resolves the saved UOA identity live and checks the exact saved team; local `TeamMember` is consulted only for a local entitlement result. | Provider outage becomes a retryable queue error; revoked or moved origin is refused. The scheduled-trigger gate is included in the accepted 110-test tranche above. |
+| DeepWater agent wake | `deepwater-wake.ts` prepares the requester entitlement before the surrounding transaction and rechecks it from an opaque receipt before writing the wake; last-seen active-team metadata is not treated as authority. Delivery/watch callers retain the run when UOA is unavailable. | Exact team and local channel membership are both checked; a membership change after preparation blocks the wake. `test:deepwater-research` is included in the accepted 110-test tranche above. |
+| Approval pinning and Personal Assistant presence | `liveApproverOrNull` uses the current stored subject and optional exact owning team; `assertPersonalAssistantPresenceRunPlacement` checks current owner entitlement, selected-team membership and product channel placement. | No role/profile snapshot is treated as authority. `test:uoa-live-recipient-delivery` is included in the accepted 110-test tranche above. |
 | Message-card profile audience | The only `loadMessageCardNotes` production caller is `prompt-conversation.ts`, supplied by `run-setup.ts` with the selected viewer and admitted identity. | An agent-only run has no human profile audience; no other production callsite omitting the audience was found. Existing card read tests remain unchanged. |
-| Workflow failure delivery | `workflow-failure-dispatch.ts` uses the domain-backend organization roster for org-scoped installations and intersects creator/channel owners with the live exact channel room team (including project-free rooms) for channel-scoped installations. | UOA roster outage propagates to queue retry; a bound team-B owner cannot receive a team-A notice. `test:uoa-live-recipient-delivery` is pending. |
-| Board-source credentials and people projection | Credential lifecycle remains organization-owned; source assignment/projection and watcher recipients are scoped to the source's current exact team through the canonical domain-backend roster. | A durable provider identity mapping is an association, not permission. The source projection keeps team-B people out without deleting a mapping valid for team B. Board-focused team-admin and worker proofs were run at earlier scoped SHAs; final integrated rerun is pending. |
+| Workflow failure delivery | `workflow-failure-dispatch.ts` uses the domain-backend organization roster for org-scoped installations and intersects creator/channel owners with the live exact channel room team (including project-free rooms) for channel-scoped installations. | UOA roster outage propagates to queue retry; a bound team-B owner cannot receive a team-A notice. `test:uoa-live-recipient-delivery` is included in the accepted 110-test tranche above. |
+| Board-source credentials and people projection | Credential lifecycle remains organization-owned; source assignment/projection and watcher recipients are scoped to the source's current exact team through the canonical domain-backend roster. | A durable provider identity mapping is an association, not permission. The source projection keeps team-B people out without deleting a mapping valid for team B. Root board behavior passed 137/137 with 0 skips at `d088` (69 board + 37 live roster + 31 worker). The original whole Turbo run had type diagnostics; the later corrected worker/dependency build passed 33/33 at `cf8`. |
 | Conversation/realtime consumer audit | `clients-conversations.ts` already uses the current live team roster. `message-cards` has only the caller above. Call realtime/profile publishing is owned by the separate call identity tranche. | No second local display-name map was found in these audited paths. Call/realtime verification belongs to that owner. |
 
-The following worker families remain open for their assigned owners or a later
-reader tranche: agent create/update and owner projections; channel creation and
-agent authority; project directory and task administration; comms endpoint,
+Remaining acceptance belongs to the assigned owners: AgentStore/outcome
+package callers and HTTP owner proof; channel creation and agent authority;
+project directory and task administration; comms endpoint,
 mail arrival, outcome and standing-policy readers not listed above; and any
 remaining lexical `OrganizationMember`/`TeamMember` references not classified
 as a local-only branch. The reference count is not a defect count. Each final
 projection-removal review must classify the caller and verify its actual owner
 and local-mode behavior rather than infer safety from the query name.
 
-Migration `20261016150000_remove_uoa_membership_projections` is integrated, but
-its current preflights and guard reject legitimate hidden product
-`systemManaged` teams with a null `externalTeamId` in bound organizations.
-Those teams may sit beneath a `channelRoot` project owned by a real bound UOA
-team; the shared-root, Personal Assistant, global and external homes use this
-pattern. The old pristine 2/2 proof covered only its narrow fixture set and is
-not migration acceptance. The authority owner has a candidate fix that permits
-only this exact same-organization, non-system-owner case while continuing to
-reject malformed rows; it still needs fresh pristine full-history proof and a
-normal deploy on its owned database. No production migration or data cleanup
-has run. Keep release held until that proof and deploy pass, then complete the
+Migration `20261016150000_remove_uoa_membership_projections` is accepted at SQL
+blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`. Its precise exception permits
+only a hidden `systemManaged` team with null `externalTeamId` under a
+`channelRoot` project owned by a valid non-system bound UOA team in the same
+organization; malformed and system-owned cases remain refused. Authority's
+pristine full-history proof passed 2/2 with 0 skips, and root independently
+passed pristine 2/2 plus a normal deploy of all 625 migrations with 0 skips.
+The earlier rejection of this valid system-team shape is superseded. No
+production migration or data cleanup has run. Release remains held for the
 remaining API, worker, job, realtime, display and UI reader acceptance. The
 upstream contract for
 bound `organizationWide` teams is now explicit: the flag never grants UOA
@@ -226,23 +236,44 @@ No email, display name, role, activation state, project name, or text matching
 is used to classify membership. Database triggers prevent bound membership,
 anchor grants, or copied UOA profile fields from being recreated afterward.
 
-This migration is not release-ready while any listed API, worker, runtime, job,
-realtime, or display consumer still reads the projections. Its database test
+This migration has passed its migration-specific acceptance gate. A01 and
+release are not ready while any listed API, worker, runtime, job, realtime,
+display or UI consumer still depends on the projections. Its database test
 uses the full current Prisma migration history and populated
 bound/local organizations, teams, anchors, and a same-team product project;
 it proves local and genuine product grants survive while attribution anchors
-survive membership deletion. The historical pristine-upgrade gate passed 2/2
-with 0 skips in 133 seconds on Maxis/Fedora. Those fixtures omit a legitimate
-hidden product `systemManaged` team with null `externalTeamId` inside a bound
-org, under a `channelRoot` project owned by a real bound UOA team. Shared-root,
-PA, global and external homes use this shape. The current preflights and
-migration blanket-reject it, so the old result is narrow historical evidence
-only. Authority candidate `14b72d9c49` allows only the same-org
-system-managed team with a non-system bound owner, while continuing to refuse
-malformed and system-owned rows; fresh pristine full-history proof and a normal
-deploy on its owned DB remain pending. Earlier normal deploys on the domains
-DB (`027af65aa4`) and browser-closure DB
-(`e2b35418700df2cb8ee7ada798fe617b129cf7fd`) did not cover the defect. No
+survive membership deletion. The current pristine upgrade passed 2/2 with 0
+skips on authority source `955e89f25bb2ec053d5597d0f26808aba21b3bfa`; root
+independently passed pristine 2/2 and a normal deploy of all 625 migrations at
+`0d78`. Both used SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`. No
 production migration or data cleanup has run. Preserve the existing deploy
 order above: baseline read-only preflight before drain, compatibility drain,
 one normal `prisma migrate deploy`, then the final transactional guard.
+
+
+## Admin acceptance and current nullable contracts
+
+The real API/worker `test:e2e:agent-conversations` journey passed at
+`39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. The earlier pipeline owner-FK
+failure is preserved as historical evidence and is no longer a blocker.
+Root independently passed normal API/team-admin build/typecheck 72/72 and
+API transport 74/74 with 0 skips at `4feae7e4`.
+
+The browser worker merged domains source `e34d6836b1`, including the shared
+`ProjectMemberRecordSchema` owner from `539775e184`. Project people retains
+product grant rows with nullable current name/email, including the Knowledge
+access readout; Clients merge history and assigned queues retain stable people
+references when a live label is
+unavailable. The classified [consumer inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md)
+records their source and verification boundaries. These UI consumers do not
+materialize profile or membership copies. A01 remains held for the outstanding
+owner, responder, read-model and combined CI acceptance.
+
+At browser source `726202d8f81542e00eec55db6fa7148021736b61`, the full
+task-dialog and nullable-label journeys passed desktop/390px, schemas passed
+663/663 with 0 skips, and normal combined admin/client-core/API/browser-cloud
+typecheck passed 40/40. At `494982973f34b2c351a93145c6fe75ca8140e6ba`,
+ordinary admin tests passed 2737/2737 with 0 skips and browser-cloud passed
+130/137 with 7 opt-in live Browserbase skips, 0 failures and 0 database skips.
+Those local package tests do not close the admitted-identity handoffs still
+missing in the API browser session/control callers; see the inventory.

@@ -55,7 +55,7 @@ dbTest('a private agent is editable by its live owner and by nobody else', async
     assert.equal(await canEditAgent(prisma, actor(stewardUserId), row), true)
 
     // The headline fix: an ordinary member edits the private agent they own.
-    const renamed = await updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+    const renamed = await updateAgentRecord(prisma, agent.id, actorInTeam(stewardUserId), {
       name: `private-renamed-${suite}`,
       organizationId: orgId,
     })
@@ -71,7 +71,7 @@ dbTest('a private agent is editable by its live owner and by nobody else', async
         AGENT_EDIT_AUTHORITY_ERROR_CODES.PRIVATE_OWNER_ONLY,
       )
       await assert.rejects(
-        () => updateAgentRecord(prisma, agent.id, actor(userId), {
+        () => updateAgentRecord(prisma, agent.id, actorInTeam(userId), {
           name: 'taken over',
           organizationId: orgId,
         }),
@@ -102,7 +102,7 @@ dbTest('a person-owned team agent refuses another member and admits an org owner
     assert.match(authority.refusal?.message ?? '', /owned by another person/)
 
     await assert.rejects(
-      () => updateAgentRecord(prisma, agent.id, actor(otherMemberUserId), {
+      () => updateAgentRecord(prisma, agent.id, actorInTeam(otherMemberUserId), {
         organizationId: orgId,
         systemPrompt: 'rewritten by a stranger',
       }),
@@ -113,7 +113,7 @@ dbTest('a person-owned team agent refuses another member and admits an org owner
     // The steward edits; the governance override lets an org owner edit too.
     assert.equal(await canEditAgent(prisma, actor(stewardUserId), row), true)
     assert.equal(await canEditAgent(prisma, actor(orgOwnerUserId), row), true)
-    const updated = await updateAgentRecord(prisma, agent.id, actor(orgOwnerUserId), {
+    const updated = await updateAgentRecord(prisma, agent.id, actorInTeam(orgOwnerUserId), {
       organizationId: orgId,
       systemPrompt: 'rewritten by the org owner',
     })
@@ -129,7 +129,7 @@ dbTest('a team-owned agent is editable by any entitled member, and not by others
     // The deliberate widening: seeing a team-owned agent through a channel you
     // can read IS the edit entitlement.
     assert.equal(await canEditAgent(prisma, actor(otherMemberUserId), row), true)
-    const updated = await updateAgentRecord(prisma, agent.id, actor(otherMemberUserId), {
+    const updated = await updateAgentRecord(prisma, agent.id, actorInTeam(otherMemberUserId), {
       organizationId: orgId,
       systemPrompt: 'improved in place by a team-mate',
     })
@@ -170,7 +170,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     // A mere editor may improve the agent but may not claim it — an edit helps
     // everyone, a claim locks everyone else out.
     await assert.rejects(
-      () => updateAgentRecord(prisma, teamOwned.id, actor(otherMemberUserId), {
+      () => updateAgentRecord(prisma, teamOwned.id, actorInTeam(otherMemberUserId), {
         organizationId: orgId,
         ownerUserId: otherMemberUserId,
       }),
@@ -179,7 +179,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     )
     // …nor switch on the owner-gated to-do capability.
     await assert.rejects(
-      () => updateAgentRecord(prisma, teamOwned.id, actor(otherMemberUserId), {
+      () => updateAgentRecord(prisma, teamOwned.id, actorInTeam(otherMemberUserId), {
         organizationId: orgId,
         todosEnabled: true,
       }),
@@ -188,7 +188,7 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     )
     // Echoing the stored value back is not an attempt to toggle it, so an
     // ordinary edit that carries the field still goes through.
-    const echoed = await updateAgentRecord(prisma, teamOwned.id, actor(otherMemberUserId), {
+    const echoed = await updateAgentRecord(prisma, teamOwned.id, actorInTeam(otherMemberUserId), {
       organizationId: orgId,
       role: 'analyst',
       todosEnabled: false,
@@ -196,14 +196,14 @@ dbTest('transfer, claim and todosEnabled are narrower than editing', async () =>
     assert.equal(echoed?.role, 'analyst')
 
     // An org owner may claim a team-owned agent.
-    const claimed = await updateAgentRecord(prisma, teamOwned.id, actor(orgOwnerUserId), {
+    const claimed = await updateAgentRecord(prisma, teamOwned.id, actorInTeam(orgOwnerUserId), {
       organizationId: orgId,
       ownerUserId: stewardUserId,
     })
     assert.equal(claimed?.ownerUserId, stewardUserId)
 
     // …and the steward may release it back to the team.
-    const released = await updateAgentRecord(prisma, teamOwned.id, actor(stewardUserId), {
+    const released = await updateAgentRecord(prisma, teamOwned.id, actorInTeam(stewardUserId), {
       organizationId: orgId,
       ownerUserId: null,
     })
@@ -215,7 +215,7 @@ dbTest('a private agent still refuses transfer, for its owner too', async () => 
   await withDb(async (prisma) => {
     const agent = await createPrivateAgent(prisma)
     await assert.rejects(
-      () => updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+      () => updateAgentRecord(prisma, agent.id, actorInTeam(stewardUserId), {
         organizationId: orgId,
         ownerUserId: null,
       }),
@@ -258,7 +258,7 @@ dbTest('transferring a local agent fences the old owner host instead of falling 
       where: { id: agent.id },
     })
 
-    const transferred = await updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+    const transferred = await updateAgentRecord(prisma, agent.id, actorInTeam(stewardUserId), {
       organizationId: orgId,
       ownerUserId: otherMemberUserId,
     })
@@ -334,7 +334,7 @@ dbTest('Designer Save rejects a prepared binding whose host connection epoch rot
     })
 
     await assert.rejects(
-      () => updateAgentRecord(prisma, agent.id, actor(stewardUserId), {
+      () => updateAgentRecord(prisma, agent.id, actorInTeam(stewardUserId), {
         localInferenceBindingId: binding.id,
         organizationId: orgId,
       }),
@@ -357,7 +357,7 @@ dbTest('a system-managed agent is refused in the service, org owner included', a
 
     assert.equal(await canEditAgent(prisma, actor(orgOwnerUserId), row), false)
     for (const service of [
-      () => updateAgentRecord(prisma, agent.id, actor(orgOwnerUserId), {
+      () => updateAgentRecord(prisma, agent.id, actorInTeam(orgOwnerUserId), {
         organizationId: orgId,
         systemPrompt: 'rewriting the blueprint',
       }),
@@ -392,7 +392,7 @@ dbTest('an explicit-grant tool-policy key stays refused for every editor', async
       // protected-key gate is the law for an org owner and a team-mate alike.
       for (const userId of [otherMemberUserId, orgOwnerUserId]) {
         await assert.rejects(
-          () => updateAgentRecord(prisma, agent.id, actor(userId), {
+          () => updateAgentRecord(prisma, agent.id, actorInTeam(userId), {
             organizationId: orgId,
             toolPolicy: { [protectedEntry.id]: true },
           }),
