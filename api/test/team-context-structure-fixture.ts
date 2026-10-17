@@ -14,7 +14,7 @@ const byCreatedAsc = <T extends { createdAt: number }>(rows: T[]): T[] =>
   [...rows].sort((a, b) => a.createdAt - b.createdAt)
 
 export const makeTeamStructureDelegates = ({
-  channels, projects, teams, systemManagedTeamIds, tick,
+  channelMembers, channels, projects, teams, systemManagedTeamIds, tick,
 }: Input) => ({
   project: {
       create: async ({ data }: {
