@@ -76,8 +76,13 @@ The earlier retained-domain rendered pass sends its gap on the thread stream.
 It does not prove the global user-SSE path. On the integrated `2297e5bb9c`
 source, the global bootstrap invalidates all reads, while the thread bootstrap
 also marks exact message history, root and replies with the existing withheld
-presentation receipt. This is a source-backed question; no global-path leak is
-reported as confirmed before its independent execution.
+presentation receipt. Actual immutable `dd8aba0dea` execution confirmed the
+global-path defect: all three old body projections remained visible on reveal
+while exactly three owning GETs were held. Draft and scroll survived, covered
+observers made no extra reads, and the active badge/sibling each refreshed once.
+The actual privacy assertion failed, with zero skips/cancellations, after all
+nine normal prerequisite builds hit cache. The retained receipt and raw log are
+`global-gap-ui-dd8aba0dea-red-attempt1.{json,log}` on both Maxis and Minis.
 
 `admin/test/global-gap-retained-reads-ui.test.tsx` prepares that local rendered
 control. It mounts the actual global gap hook and shared `/api/events/stream`,
@@ -92,11 +97,24 @@ controls. No new cache, provider, polling cadence or product UI is introduced.
 
 The fixture intercepts HTTP responses around the real hooks and SSE parser.
 Its `returned` receipts mean the controlled fetch returned a Response, not a
-real network completion or SQL measurement. Normal fresh-process local UI
-execution with `^build`, the existing unit/rendered gates, and actual desktop/
-phone headless held/refusal frames remain pending. Production gap behavior is
-unchanged until an actual RED confirms the defect. The required command is the
-root-owned `test:ui:global-gap-performance` gate once registered; UI stays out of CI.
+real network completion or SQL measurement. The root-owned
+`test:ui:global-gap-performance` gate supplied the RED above. The bounded repair,
+identical GREEN, existing unit/rendered gates and actual desktop/phone headless
+held/refusal frames remain pending. Production gap behavior is still unchanged.
+UI stays out of CI, and elapsed time during other host activity is descriptive.
+
+The distinct `admin/test/global-gap-thread-activity-ui.test.tsx` control is now
+prepared but unexecuted. It uses the actual `useThreadActivityPage` facade and
+shared schemas to render the inline root/recent reply body projection, with no
+per-card detail/history or thread-stream requests. It visits two real cursor
+pages, covers the first, then sends only the global gap. Its held reveal and
+403 must withhold old previews. A fresh successful current page must display its
+own new bodies even while the dormant other page's exact receipt remains owed;
+that page's later 404 cannot revive its bodies, and a fresh empty result releases
+only its own receipt. The global body-free summary remains active. This local
+projection does not substitute for real `ThreadInboxCard` browser screenshots,
+composer/scroll retention or desktop/phone refusal frames. No paged-read key or
+activity presentation production change is admitted as verified by this source.
 
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
