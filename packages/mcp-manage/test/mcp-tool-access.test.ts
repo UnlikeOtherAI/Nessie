@@ -243,9 +243,9 @@ const uoaBoundPrisma = () => ({
     status: 'linked', uoaSub: 'subject-1', uoaTokenVersion: 4,
   }) },
   // The UOA-listed teams arm of the live read; no organisation-wide team is seeded.
-  team: { findMany: async ({ where }: { where: { OR: Array<{ externalTeamId?: { in: string[] } }> } }) =>
-    where.OR.flatMap((arm) => arm.externalTeamId?.in ?? [])
-      .flatMap((id) => LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
+  team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
+    where.externalTeamId.in.flatMap((id) =>
+      LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
   teamMember: { findMany: async () => [{ teamId: 'team-a' }, { teamId: 'team-x' }] },
   projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
   channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
