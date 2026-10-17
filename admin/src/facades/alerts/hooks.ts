@@ -197,6 +197,10 @@ export const getAlertLink = (
     }
     return { to: '/comms' }
   }
+  if (alert.kind === 'newsletter_subscriber') {
+    const formId = alert.newsletterSubscriber?.formId
+    return { to: formId ? `/comms/newsletter/forms/${formId}?tab=signups` : '/comms/newsletter?tab=forms' }
+  }
   if (alert.kind === 'deep_crm_tools_changed') {
     // Straight to where an owner grants DeepCRM's explicit tools per agent.
     return { to: `${DEEP_CRM_APP_PATH}?tab=agents` }

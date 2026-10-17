@@ -458,6 +458,21 @@
     "unsubscribedDetail": "{{rate}} doručených e-mailů"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Upozornění na nové odběratele",
+      "help": "Zvolte, jak se dozvíte, že někdo potvrdil adresu a připojil se k odběru newsletteru v tomto týmu. Každý člen týmu si volí sám.",
+      "delivery": "Upozornit mě pomocí",
+      "off": "Neupozorňovat mě",
+      "notification": "Oznámení v Nessie",
+      "email": "E-mail",
+      "frequency": "Jak často",
+      "deliveryWindow": "E-maily se rozesílají postupně mezi 1. a 4. hodinou ráno v pásmu {{timezone}}.",
+      "immediate": "Při každém novém odběrateli",
+      "immediateEmail": "Jeden e-mail za každého odběratele, v noci",
+      "daily": "Denní přehled",
+      "weekly": "Týdenní přehled",
+      "loadFailed": "Nastavení upozornění na odběratele se nepodařilo načíst."
+    },
     "followUp": {
       "title": "Kdo naváže",
       "help": "Agent, který u každé kampaně vidí, kdo ji otevřel, klikl nebo se odhlásil, a naváže podle svých pokynů. Každý e-mail, který chce poslat, čeká na vaše schválení. Kampaň si může před odesláním vybrat jiného.",

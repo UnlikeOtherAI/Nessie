@@ -34,6 +34,10 @@
     "loadMore": "Cargar más hilos"
   },
   "alertRow": {
+    "newsletterSubscriber": "Nuevos suscriptores del boletín",
+    "newsletterSubscriberImmediate": "{{email}} se unió a una lista de boletines",
+    "newsletterSubscriberDaily": "Resumen diario: {{count}} suscriptores nuevos",
+    "newsletterSubscriberWeekly": "Resumen semanal: {{count}} suscriptores nuevos",
     "someone": "Alguien",
     "smsApplicationDecision": {
       "approved": "Su solicitud de número SMS ({{country}}) se ha aprobado — elija un número",

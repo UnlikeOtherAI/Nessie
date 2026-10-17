@@ -10,6 +10,8 @@ import {
   NewsletterRecordStandingSchema,
   NewsletterSendersResponseSchema,
   NewsletterSettingsSchema,
+  NewsletterSubscriberAlertPreferenceSchema,
+  type NewsletterSubscriberAlertPreference,
   NewsletterTemplateSchema,
   NewsletterTemplatesResponseSchema,
   NewsletterTestResultSchema,
@@ -118,6 +120,28 @@ export const useNewsletterSettings = (enabled = true) => {
     enabled,
     queryKey: commsNewsletterKeys.settings(),
     queryFn: async () => NewsletterSettingsSchema.parse(await api.get(`${ROOT}/settings`)),
+  })
+}
+
+/** How the signed-in member hears about confirmed subscribers in this team. */
+export const useNewsletterSubscriberAlerts = () => {
+  const api = useApiClient()
+  return useQuery<NewsletterSubscriberAlertPreference>({
+    queryKey: commsNewsletterKeys.subscriberAlerts(),
+    queryFn: async () => NewsletterSubscriberAlertPreferenceSchema.parse(
+      await api.get(`${ROOT}/subscriber-alerts`)),
+  })
+}
+
+export const useUpdateNewsletterSubscriberAlerts = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    scope: { id: 'newsletter-subscriber-alert-preference' },
+    mutationFn: async (value: NewsletterSubscriberAlertPreference) => NewsletterSubscriberAlertPreferenceSchema.parse(
+      await api.patch(`${ROOT}/subscriber-alerts`, value)),
+    onError: () => undefined,
+    onSuccess: (value) => client.setQueryData(commsNewsletterKeys.subscriberAlerts(), value),
   })
 }
 

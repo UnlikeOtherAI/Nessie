@@ -426,6 +426,21 @@
     "unsubscribedDetail": "{{rate}} de los correos entregados"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Avisos de nuevos suscriptores",
+      "help": "Elige cómo enterarte cuando alguien confirme su dirección y se una a una lista de boletines de este equipo. Cada miembro elige por su cuenta.",
+      "delivery": "Avisarme por",
+      "off": "No avisarme",
+      "notification": "Notificación de Nessie",
+      "email": "Correo electrónico",
+      "frequency": "Frecuencia",
+      "deliveryWindow": "Los correos se envían de forma escalonada entre la 1 y las 4 de la madrugada en {{timezone}}.",
+      "immediate": "Con cada nuevo suscriptor",
+      "immediateEmail": "Un correo por cada nuevo suscriptor, de madrugada",
+      "daily": "Resumen diario",
+      "weekly": "Resumen semanal",
+      "loadFailed": "No se pudo cargar tu preferencia de avisos."
+    },
     "followUp": {
       "title": "Quién hace el seguimiento",
       "help": "El agente que ve quién abrió, hizo clic o abandonó cada campaña, y hace el seguimiento según sus instrucciones. Cualquier correo que quiera enviar espera tu aprobación. Una campaña puede elegir otro antes de enviarse.",

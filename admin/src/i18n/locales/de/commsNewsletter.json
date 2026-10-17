@@ -426,6 +426,21 @@
     "unsubscribedDetail": "{{rate}} der zugestellten E-Mails"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Hinweise zu neuen Abonnenten",
+      "help": "Wählen Sie, wie Sie erfahren, dass jemand seine Adresse bestätigt und eine Newsletter-Liste in diesem Team abonniert hat. Jedes Teammitglied entscheidet selbst.",
+      "delivery": "Benachrichtigen per",
+      "off": "Nicht benachrichtigen",
+      "notification": "Nessie-Benachrichtigung",
+      "email": "E-Mail",
+      "frequency": "Wie oft",
+      "deliveryWindow": "E-Mails werden zwischen 1 und 4 Uhr morgens in {{timezone}} verteilt versendet.",
+      "immediate": "Bei jedem neuen Abonnenten",
+      "immediateEmail": "Eine E-Mail je neuem Abonnenten, nachts",
+      "daily": "Tägliche Zusammenfassung",
+      "weekly": "Wöchentliche Zusammenfassung",
+      "loadFailed": "Ihre Benachrichtigungseinstellung konnte nicht geladen werden."
+    },
     "followUp": {
       "title": "Wer nachfasst",
       "help": "Der Agent, der bei jeder Kampagne sieht, wer geöffnet, geklickt oder sich abgemeldet hat, und gemäß seinen Anweisungen nachfasst. Jede E-Mail, die er senden möchte, wartet auf Ihre Freigabe. Eine Kampagne kann vor dem Senden einen anderen wählen.",

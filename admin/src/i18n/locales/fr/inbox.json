@@ -34,6 +34,10 @@
     "loadMore": "Charger plus de fils"
   },
   "alertRow": {
+    "newsletterSubscriber": "Nouveaux abonnés à la newsletter",
+    "newsletterSubscriberImmediate": "{{email}} a rejoint une liste de newsletter",
+    "newsletterSubscriberDaily": "Résumé quotidien : {{count}} nouveaux abonnés",
+    "newsletterSubscriberWeekly": "Résumé hebdomadaire : {{count}} nouveaux abonnés",
     "someone": "Quelqu’un",
     "smsApplicationDecision": {
       "approved": "Votre demande de numéro SMS ({{country}}) a été approuvée — choisissez un numéro",

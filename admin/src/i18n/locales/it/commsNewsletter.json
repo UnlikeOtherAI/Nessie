@@ -426,6 +426,21 @@
     "unsubscribedDetail": "{{rate}} delle email recapitate"
   },
   "settings": {
+    "subscriberAlerts": {
+      "title": "Avvisi per i nuovi iscritti",
+      "help": "Scegli come sapere quando qualcuno conferma il proprio indirizzo e si iscrive a una lista newsletter di questo team. Ogni membro sceglie per sé.",
+      "delivery": "Avvisami con",
+      "off": "Non avvisarmi",
+      "notification": "Notifica di Nessie",
+      "email": "E-mail",
+      "frequency": "Frequenza",
+      "deliveryWindow": "Le e-mail vengono distribuite tra l'1 e le 4 del mattino nel fuso {{timezone}}.",
+      "immediate": "Per ogni nuovo iscritto",
+      "immediateEmail": "Una e-mail per ogni nuovo iscritto, di notte",
+      "daily": "Riepilogo giornaliero",
+      "weekly": "Riepilogo settimanale",
+      "loadFailed": "Impossibile caricare la preferenza per gli avvisi."
+    },
     "followUp": {
       "title": "Chi fa il follow-up",
       "help": "L’agente che vede chi ha aperto, cliccato o lasciato ogni campagna, e fa il follow-up secondo le sue istruzioni. Ogni email che vuole inviare aspetta la tua approvazione. Una campagna può sceglierne un altro prima dell’invio.",
