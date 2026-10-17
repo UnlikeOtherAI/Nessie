@@ -87,30 +87,46 @@ export const runDetailsProofs = async ({ browser, calls, open, routeBytes, settl
         await refreshHeld
         await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
       })
-      const created = context.waitForEvent('page')
+      const created = context.waitForEvent('page', { timeout: 20_000 })
       const opening = open(context, 'scenario=details')
-      const page = await created
-      await refreshReached
-      assert.equal(await page.locator('[data-ready="true"]').count(), 0,
-        'the fixture cannot advertise readiness while session retirement is pending')
-      assert.equal(await page.locator('[data-comment-id]').count(), 0,
-        'product queries mount only after session restoration has finished clearing the cache')
-      releaseRefresh()
-      await opening
-      await context.unroute(refreshRoute)
-      const dialog = page.getByRole('dialog', { name: 'Task details' })
-      await dialog.getByRole('button', { name: 'Comment actions' }).click()
-      await page.getByRole('menuitem', { name: 'Edit', exact: true }).waitFor()
-      await settled(page)
-      await page.screenshot({ path: shot(`64-comment-menu-${width}.png`) })
-      await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
-      const editor = dialog.getByRole('textbox', { name: 'Edit comment', exact: true })
-      assert.equal(await editor.evaluate((node) => node.tagName), 'TEXTAREA')
-      assert.equal(await dialog.getByRole('toolbar').count(), 0)
-      await editor.fill('Revised plain comment.')
-      await editor.press('Control+Enter')
-      await dialog.getByText('Revised plain comment.', { exact: true }).waitFor()
-      await page.close()
+      // Both operations can reject while the refresh handler is deliberately held.
+      void opening.catch(() => {})
+      let page
+      let deadline
+      try {
+        page = await created
+        await Promise.race([
+          refreshReached,
+          new Promise((_, reject) => {
+            deadline = setTimeout(() => reject(new Error('Session refresh did not reach the held route within 20s')), 20_000)
+          }),
+        ])
+        assert.equal(await page.locator('[data-ready="true"]').count(), 0,
+          'the fixture cannot advertise readiness while session retirement is pending')
+        assert.equal(await page.locator('[data-comment-id]').count(), 0,
+          'product queries mount only after session restoration has finished clearing the cache')
+        releaseRefresh()
+        await opening
+        const dialog = page.getByRole('dialog', { name: 'Task details' })
+        await dialog.getByRole('button', { name: 'Comment actions' }).click()
+        await page.getByRole('menuitem', { name: 'Edit', exact: true }).waitFor()
+        await settled(page)
+        await page.screenshot({ path: shot(`64-comment-menu-${width}.png`) })
+        await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
+        const editor = dialog.getByRole('textbox', { name: 'Edit comment', exact: true })
+        assert.equal(await editor.evaluate((node) => node.tagName), 'TEXTAREA')
+        assert.equal(await dialog.getByRole('toolbar').count(), 0)
+        await editor.fill('Revised plain comment.')
+        await editor.press('Control+Enter')
+        await dialog.getByText('Revised plain comment.', { exact: true }).waitFor()
+      } finally {
+        clearTimeout(deadline)
+        releaseRefresh()
+        await context.unroute(refreshRoute)
+        // Closing the page also settles open() if readiness failed before refresh.
+        if (page) await page.close()
+        await Promise.allSettled([opening])
+      }
     }
     {
       const page = await open(context, 'scenario=details')

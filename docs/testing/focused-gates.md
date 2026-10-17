@@ -490,7 +490,9 @@ before mounting stubbed product queries. Signed-out refresh returns 401;
 an unhandled refresh route would keep retrying and retire those queries during
 interaction. A held-refresh regression asserts that neither readiness nor
 comment rows appear before retirement finishes, then physically clicks the
-comment menu and persists an edit at both widths. It never substitutes a
+comment menu and persists an edit at both widths. The held request has a
+20-second arrival deadline and is always released and unrouted in `finally`,
+including when readiness assertions fail. It never substitutes a
 synthetic or forced click. `NESSIE_TASK_DIALOG_ARTIFACTS_DIR` preserves
 screenshots outside the checkout. This browser suite remains outside CI.
 
