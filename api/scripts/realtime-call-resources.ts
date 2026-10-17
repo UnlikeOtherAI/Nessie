@@ -105,6 +105,8 @@ export const measureCallResources = async (cell: string, heap: typeof resourceHe
     assert.equal(callReads, readsBeforeRetired)
     const disposed = await heap()
     return { baseline, drained, disposed, offered: 5_000, distinctCalls: distinct ? 5_000 : 1,
+      fixtureCalls: { channelCount: 1, state: distinct ? 'ended' : 'ringing',
+        inviteState: distinct ? 'accepted' : 'ringing' },
       ...measured, selectedRows, selectorStatements: live ? 0 : 1,
       loads: { team: fixture.loads.team - before.team, channel: fixture.loads.channel - before.channel,
         organization: fixture.loads.organization - before.organization, uoa: fixture.authority.calls - before.uoa },

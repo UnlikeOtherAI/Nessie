@@ -127,12 +127,19 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     await prisma.channelMember.createMany({ data: channelIds.flatMap((channelId) =>
       people.map(({ id }) => ({ channelId, userId: id }))) })
     const callIds = Array.from({ length: callCount }, () => randomUUID())
+    // One channel can have only one live call. Distinct-resource volume uses
+    // valid terminal records, not thousands of impossible simultaneous rings.
+    const terminalCalls = callCount > 1
+    const callStatus = terminalCalls ? 'ended' : 'ringing'
+    const callRevision = terminalCalls ? 3 : 1
     if (callIds.length) {
       await prisma.call.createMany({ data: callIds.map((id) => ({ id, channelId: channelIds[0]!,
-        startedById: caller.id, status: 'ringing', revision: 1, meetingUri: `https://meet.invalid/${id}`,
+        startedById: caller.id, status: callStatus, revision: callRevision, meetingUri: `https://meet.invalid/${id}`,
+        startedAt: new Date(Date.now() - 60_000), endedAt: terminalCalls ? new Date() : null,
         ringExpiresAt: new Date(Date.now() + 30 * 60_000) })) })
       await prisma.callInvite.createMany({ data: callIds.map((callId) => ({ callId,
-        userId: reader.id, state: 'ringing' })) })
+        userId: reader.id, state: terminalCalls ? 'accepted' : 'ringing',
+        respondedAt: terminalCalls ? new Date() : null })) })
     }
     const executor = await prisma.executor.create({ data: { organizationId: org.id, pairingOwnerUserId: reader.id,
       pairingTeamId: team.id, label: 'Synthetic resource executor', scopeKind: 'organization' } })
@@ -194,7 +201,7 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
         const channelId = channelIds[distinct && !call ? index : 0]!
         const at = new Date().toISOString()
         const event = WsEventSchema.parse(call ? { type: 'event', event: 'call.updated', ts: at, data: {
-          callId: callIds[distinct ? index : 0]!, channelId, status: 'ringing', revision: 1,
+          callId: callIds[distinct ? index : 0]!, channelId, status: callStatus, revision: callRevision,
           meetingUri: `https://meet.invalid/${callIds[distinct ? index : 0]!}`,
         } } : { type: 'event', event: 'alert.read', ts: at,
           data: { userId: reader.id, alertIds: [], readAt: at } })

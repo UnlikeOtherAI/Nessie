@@ -66,6 +66,18 @@ INSERT, as well as parsing actual stored rows. No wire schema or production
 handling is relaxed. Both cleanup controls and generic-gate cells passed again;
 the remaining eight cells and selector proof still need execution.
 
+Attempt 8 at `730db57ad7` passed seven resource cells before the distinct-call
+fixture hit the existing one-live-call-per-channel constraint. The failed
+fixture incorrectly tried to create 5,000 ringing calls in one channel. The
+correction keeps that constraint: distinct-call volume uses 5,000 terminal
+`ended` records with accepted invites in one entitled channel, with exact
+matching status/revision in the committed events. Single-call and deliberate
+expiry cells retain a ringing record. This measures distinct current call
+resources, not simultaneous incoming invitations; 5,000 distinct channel scopes
+are separately exercised by `delivery-distinct`. No output/expiry assertion,
+authority predicate or database constraint was relaxed. Preserve the failed
+attempt and its seven successful cells separately from the next full retry.
+
 The test-discovery gate also correctly rejected a `.test.ts` under scripts that
 ordinary API tests do not run. These DB07-only checks now live as explicit
 evaluator preconditions in `realtime-resource-lifetime.ts`, with the same real
