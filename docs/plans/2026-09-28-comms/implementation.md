@@ -155,3 +155,14 @@ cases in the API (wire, preview, retry authority, the read arm, the claim's link
 worker (fetch, expired-link fallback, transient retry, give-up, unsend) pass, with the admin unit
 cases for the draft, the refusals and the preview. The Meta browser walk's reader, composer and new
 files steps pass at 1280 and 390 px, and `test:e2e:comms` passes whole.
+
+## Website chat, 16 October 2026
+
+Built on branch `claude/website-chat-7f3a21` against
+[the website chat plan](../2026-10-16-website-chat/overview.md): the shared
+contract, the `web` provider, the embeddable widget package, the Add channel
+card, the widget's own page with the real widget in its preview, the browser
+suite and the landing page's bubble. The server side — the channel row, the
+public API, intake, the public-run boundary and the built-in Support agent —
+is specified there and not built; the PR and its checks are recorded here when
+it lands.

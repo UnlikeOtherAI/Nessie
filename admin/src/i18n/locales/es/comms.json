@@ -104,7 +104,11 @@
       "mailboxConnect": "Añadir dirección de correo",
       "sms": "SMS",
       "smsDescription": "SMS a un número móvil desde el que envía tu equipo.",
-      "smsAction": "Números de teléfono"
+      "smsAction": "Números de teléfono",
+      "web": "Chat web",
+      "webDescription": "Una burbuja de chat en tu propia web. Los visitantes te escriben aquí; respondes desde la bandeja de entrada o dejas que lo haga un agente.",
+      "webAction": "Añadir chat web",
+      "webAdminOnly": "Los canales los añade un administrador."
     },
     "channelState": {
       "connected": "Conectado",
@@ -163,7 +167,10 @@
     "handoverReferenceHelp": "Una nota para el registro: quién acordó el cambio, o un número de ticket. Al menos 8 caracteres.",
     "monitorHelp": "Nessie lee el buzón compartido con el acceso de esta persona. Elige a alguien que se quede en el equipo.",
     "accessHelp": "Quienes responden leen y contestan. Los gestores además cambian quién tiene acceso y cómo está configurado el canal.",
-    "choosePerson": "Elige una persona"
+    "choosePerson": "Elige una persona",
+    "webNoSite": "Aún sin sitio web",
+    "webWaiting": "Esperando el código en tu web",
+    "webLive": "Activo"
   },
   "sync": {
     "action": "Sincronizar",
@@ -498,9 +505,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Cliente de Facebook",
-      "instagram": "Cliente de Instagram"
+      "instagram": "Cliente de Instagram",
+      "web": "Visitante de la web"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Chat web"
   },
   "sort": {
     "label": "Ordenar conversaciones",
@@ -719,7 +728,9 @@
         "add": "Añadir canal",
         "askAdmin": "Los canales los añade un administrador. Pídele al tuyo que conecte uno.",
         "mailboxFirst": "Para usar el correo, conecta primero un buzón compartido en",
-        "companyConnections": "Conexiones de la empresa"
+        "companyConnections": "Conexiones de la empresa",
+        "webWaiting": "{{label}} está esperando su código en tu web.",
+        "webFinish": "Terminar la configuración"
       },
       "answer": {
         "title": "Decide quién responde",

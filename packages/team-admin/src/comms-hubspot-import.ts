@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import { CommsCustomerImportPropertySchema, type CommsCustomerImportProperty } from '@nessie/schemas'
-import { projectCustomerFields } from './customer-fields.js'
-import { CustomerProviderError } from './customer-provider.js'
-import type { CustomerImportProvider } from './customer-import/provider.js'
-import { CustomerImportWriteError } from './customer-import/write-errors.js'
+import { projectCustomerFields } from './comms-customer-fields.js'
+import { CustomerProviderError } from './comms-customer-provider.js'
+import type { CustomerImportProvider } from './comms-customer-import-provider.js'
+import { CustomerImportWriteError } from './comms-customer-import-write-errors.js'
 
 const PROPERTIES_URL = 'https://api.hubapi.com/crm/properties/2026-09/contacts'
 const RECORDS_URL = 'https://api.hubapi.com/crm/objects/2026-09/contacts'

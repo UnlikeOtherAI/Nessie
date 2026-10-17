@@ -171,6 +171,10 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     const manager = await manageable(actor, endpoint.id)
     if (!manager) return sendApiError(reply, 403, 'SYNC_FORBIDDEN', 'Endpoint manager access is required')
+    if (endpoint.provider === 'web') {
+      // A visitor's message is stored the moment it is written; there is nothing to fetch.
+      return sendApiError(reply, 409, 'PROVIDER_UNSUPPORTED', 'A website chat has nothing to sync')
+    }
     if (endpoint.provider === 'facebook' || endpoint.provider === 'instagram') {
       // Recent conversations are imported by the worker; the channel page
       // reads `catching_up` until the job ends.
@@ -426,8 +430,11 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     if (endpoint.provider !== 'email') {
       // The handover form is for a mailbox moving off another sender; a
-      // Facebook or Instagram channel turns replies on with its own switch.
-      return sendApiError(reply, 409, 'PROVIDER_UNSUPPORTED', 'Use the replies switch for this channel')
+      // Facebook or Instagram channel turns replies on with its own switch,
+      // and a website chat sends from the moment it is created.
+      return sendApiError(reply, 409, 'PROVIDER_UNSUPPORTED', endpoint.provider === 'web'
+        ? 'A website chat replies from the moment it is created'
+        : 'Use the replies switch for this channel')
     }
     const stoppedAt = new Date(input.priorSenderStoppedAt)
     if (stoppedAt.getTime() > Date.now()

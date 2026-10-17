@@ -7,7 +7,7 @@ import type { CommsOverviewLifecycle } from '@nessie/schemas'
 
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 
 import {
   actorFor,

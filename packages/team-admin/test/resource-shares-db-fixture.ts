@@ -25,14 +25,6 @@ export const seedResourceShare = async (
   prisma: PrismaClient,
 ): Promise<ResourceShareSeed> => {
   const suffix = randomUUID()
-  const [sourceUser, recipientUser] = await Promise.all([
-    prisma.user.create({
-      data: { displayName: 'Share source', email: `share-source-${suffix}@example.test` },
-    }),
-    prisma.user.create({
-      data: { displayName: 'Share recipient', email: `share-recipient-${suffix}@example.test` },
-    }),
-  ])
   const sourceOrganization = await prisma.organization.create({
     data: { externalOrgId: `uoa-source-${suffix}`, name: null },
   })
@@ -61,6 +53,16 @@ export const seedResourceShare = async (
       projectId: recipientAnchor.id,
     },
   })
+  await Promise.all([
+    prisma.project.update({
+      where: { id: sourceAnchor.id },
+      data: { teamId: sourceTeam.id },
+    }),
+    prisma.project.update({
+      where: { id: recipientAnchor.id },
+      data: { teamId: recipientTeam.id },
+    }),
+  ])
   const sourceProject = await prisma.project.create({
     data: {
       name: 'Shareable project',
@@ -88,11 +90,11 @@ export const seedResourceShare = async (
     boardId: board.id,
     recipientOrganizationId: recipientOrganization.id,
     recipientTeamId: recipientTeam.id,
-    recipientUserId: recipientUser.id,
+    recipientUserId: randomUUID(),
     sourceOrganizationId: sourceOrganization.id,
     sourceProjectId: sourceProject.id,
     sourceTeamId: sourceTeam.id,
-    sourceUserId: sourceUser.id,
+    sourceUserId: randomUUID(),
   }
 }
 
@@ -105,9 +107,6 @@ export const cleanupResourceShare = async (
   })
   await prisma.organization.deleteMany({
     where: { id: { in: [seeded.sourceOrganizationId, seeded.recipientOrganizationId] } },
-  })
-  await prisma.user.deleteMany({
-    where: { id: { in: [seeded.sourceUserId, seeded.recipientUserId] } },
   })
 }
 

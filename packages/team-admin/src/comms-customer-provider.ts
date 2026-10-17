@@ -1,4 +1,4 @@
-import type { CustomerImportProvider } from './customer-import/provider.js'
+import type { CustomerImportProvider } from './comms-customer-import-provider.js'
 import type {
   CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleStages, CommsLifecycleSummary,
 } from '@nessie/schemas'
@@ -18,13 +18,55 @@ export type CustomerRecordUnmergeOutcome =
   | { state: 'restored' }
   | { state: 'conflicts'; conflicts: Array<{ kind: string; attribute?: string }> }
 
-/** Provider reads always run under the current human/agent identity. */
+/** One interaction to log about a record: a message that reached the team. */
+export type CustomerActivityInput = {
+  recordId: string
+  kind: 'message'
+  direction: 'inbound'
+  subject: string
+  occurredAt: string
+  externalRef: string
+  reason: string
+  idempotencyKey: string
+}
+
+export type CustomerNoteInput = {
+  recordId: string
+  title: string
+  body: string
+  reason: string
+  idempotencyKey: string
+}
+
+/**
+ * Provider calls always run under one identity: the current human's or
+ * agent's, or the CRM identity a website chat names for its unattended capture.
+ */
 export type CustomerProvider = {
   /** Live typed import operations; optional for read-only test/custom adapters. */
   import?: CustomerImportProvider
   list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
   get(recordId: string): Promise<CommsCustomerSummary | null>
-  create(input: { displayName: string; email?: string }): Promise<CommsCustomerSummary>
+  /**
+   * Create one person. `source: 'inbound'` is written only where the CRM's
+   * live schema holds that choice (DeepCRM's `standard_crm` person); `reason`
+   * and `idempotencyKey` reach a CRM that records them.
+   */
+  create(input: {
+    displayName: string
+    email?: string
+    source?: 'inbound'
+    reason?: string
+    idempotencyKey?: string
+  }): Promise<CommsCustomerSummary>
+  /**
+   * Log a timestamped interaction about one record; `externalRef` names it, so
+   * logging it again updates the one activity. A CRM without activities leaves
+   * it out.
+   */
+  logActivity?(input: CustomerActivityInput): Promise<void>
+  /** Attach an untimed note to one record. A CRM without notes leaves it out. */
+  addNote?(input: CustomerNoteInput): Promise<void>
   /** Live visible stage definitions, without reading or counting customer records. */
   lifecycleStages(): Promise<CommsLifecycleStages>
   /**
@@ -68,6 +110,8 @@ export class CustomerProviderError extends Error {
     public readonly code: 'UNAVAILABLE' | 'UNAUTHORIZED' | 'INVALID_RESPONSE' | 'UPSTREAM_ERROR',
     message: string,
     public readonly upstreamStatus?: number,
+    /** The CRM's own error code when it named one (DeepCRM's `POLICY_DENIED`, `DUPLICATE_FOUND`, …). */
+    public readonly upstreamCode?: string,
   ) {
     super(message)
   }

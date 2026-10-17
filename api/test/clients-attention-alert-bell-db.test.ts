@@ -70,7 +70,7 @@ runDatabaseTest('the bell reads each Clients reason with its channel, customer a
     // Read when the bell is: a channel renamed after the alert reads by its new name.
     await prisma.commsEndpoint.update({ where: { id: instagramEndpointId }, data: { label: 'Knihkupectví Přístav IG' } })
 
-    const page = await listUserAlerts(prisma, { organizationId, userId: memberId })
+    const page = await listUserAlerts(prisma, { organizationId, teamId: fixture.teamId, userId: memberId })
     const byId = new Map(page.data.map((record) => [record.id, record]))
     assert.equal(page.data.length, 3)
 
@@ -120,7 +120,7 @@ runDatabaseTest('a Clients row whose reason cannot be read has no summary, and o
       },
     } })
 
-    const page = await listUserAlerts(prisma, { organizationId, userId: memberId })
+    const page = await listUserAlerts(prisma, { organizationId, teamId: fixture.teamId, userId: memberId })
     const byId = new Map(page.data.map((record) => [record.id, record]))
     const unreadableRecord = byId.get(unreadable.id)
     assert.equal(unreadableRecord?.clientsAttention, null)
@@ -149,7 +149,7 @@ runDatabaseTest('a page of Clients alerts is read without a query per row', asyn
     })
     const readMeasured = async () => {
       queries = 0
-      const page = await listUserAlerts(counted, { organizationId, userId: memberId })
+      const page = await listUserAlerts(counted, { organizationId, teamId: fixture.teamId, userId: memberId })
       // Results can overtake their query logs. The marker's own log event
       // drains the ordered event stream before this measurement is captured.
       const drained = new Promise<void>((resolve) => { barrierDone = resolve })

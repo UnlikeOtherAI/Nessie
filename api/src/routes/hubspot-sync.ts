@@ -13,7 +13,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
-import { CustomerProviderError } from '../services/comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import {
   connectSync,
   disconnectSync,

@@ -104,7 +104,11 @@
       "mailboxConnect": "Ajouter une adresse e-mail",
       "sms": "SMS",
       "smsDescription": "SMS vers un numéro mobile depuis lequel votre équipe envoie.",
-      "smsAction": "Numéros de téléphone"
+      "smsAction": "Numéros de téléphone",
+      "web": "Chat de site web",
+      "webDescription": "Une bulle de chat sur votre propre site web. Les visiteurs vous écrivent ici ; vous répondez depuis la boîte de réception ou laissez faire un agent.",
+      "webAction": "Ajouter un chat de site web",
+      "webAdminOnly": "Les canaux sont ajoutés par un administrateur."
     },
     "channelState": {
       "connected": "Connecté",
@@ -163,7 +167,10 @@
     "handoverReferenceHelp": "Une note pour mémoire : qui a validé le passage, ou un numéro de ticket. Au moins 8 caractères.",
     "monitorHelp": "Nessie lit la boîte partagée avec l’accès de cette personne. Choisissez quelqu’un qui reste dans l’équipe.",
     "accessHelp": "Les répondants lisent et répondent. Les responsables changent en plus qui a accès et comment le canal est configuré.",
-    "choosePerson": "Choisir une personne"
+    "choosePerson": "Choisir une personne",
+    "webNoSite": "Pas encore de site",
+    "webWaiting": "En attente du code sur votre site",
+    "webLive": "En ligne"
   },
   "sync": {
     "action": "Synchroniser",
@@ -498,9 +505,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Client Facebook",
-      "instagram": "Client Instagram"
+      "instagram": "Client Instagram",
+      "web": "Visiteur du site web"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Chat de site web"
   },
   "sort": {
     "label": "Trier les conversations",
@@ -719,7 +728,9 @@
         "add": "Ajouter un canal",
         "askAdmin": "Les canaux sont ajoutés par un administrateur. Demandez au vôtre d’en connecter un.",
         "mailboxFirst": "Pour l’e-mail, connectez d’abord une boîte partagée dans",
-        "companyConnections": "Connexions de l’entreprise"
+        "companyConnections": "Connexions de l’entreprise",
+        "webWaiting": "{{label}} attend son code sur votre site.",
+        "webFinish": "Terminer la configuration"
       },
       "answer": {
         "title": "Décider qui répond",

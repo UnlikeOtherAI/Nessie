@@ -104,7 +104,11 @@
       "mailboxConnect": "Add email address",
       "sms": "SMS",
       "smsDescription": "Texts to a mobile number your team sends from.",
-      "smsAction": "Phone numbers"
+      "smsAction": "Phone numbers",
+      "web": "Website chat",
+      "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
+      "webAction": "Add website chat",
+      "webAdminOnly": "An administrator adds channels."
     },
     "channelState": {
       "connected": "Connected",
@@ -163,7 +167,10 @@
     "handoverReferenceHelp": "A note for the record: who agreed the switch, or a ticket number. At least 8 characters.",
     "monitorHelp": "Nessie reads the shared mailbox with this person's access. Choose someone who stays on the team.",
     "accessHelp": "Responders read and answer. Managers also change who has access and how the channel is set up.",
-    "choosePerson": "Choose a person"
+    "choosePerson": "Choose a person",
+    "webNoSite": "No website yet",
+    "webWaiting": "Waiting for the code on your website",
+    "webLive": "Live"
   },
   "sync": {
     "action": "Sync",
@@ -498,9 +505,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Facebook customer",
-      "instagram": "Instagram customer"
+      "instagram": "Instagram customer",
+      "web": "Website visitor"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Website chat"
   },
   "sort": {
     "label": "Sort conversations",
@@ -719,7 +728,9 @@
         "add": "Add channel",
         "askAdmin": "An administrator adds channels. Ask yours to connect one.",
         "mailboxFirst": "To use email, connect a shared mailbox first in",
-        "companyConnections": "Company connections"
+        "companyConnections": "Company connections",
+        "webWaiting": "{{label}} is waiting for its code on your website.",
+        "webFinish": "Finish setting up"
       },
       "answer": {
         "title": "Decide who answers",

@@ -5,6 +5,7 @@ import {
   canReadSpace,
   canWriteSpace,
   loadSpaceViewer,
+  readableKnowledgeSpaceWhere,
   type SpaceViewer,
   type SpaceViewerAgentScopes,
 } from '../src/access.js'
@@ -159,6 +160,26 @@ test('canReadSpace grants channel-visibility spaces only when the agent reaches 
     canReadSpace(space({ visibility: 'channel', channelId: null }), agentViewer({ channelIds: new Set([channelId]) })),
     false,
   )
+})
+
+test('a channel\'s answer folders let an agent read them, never write them, and never past the restricted or team gates', () => {
+  const folderId = '00000000-0000-4000-8000-00000000000a'
+  const outsideProjectId = '00000000-0000-4000-8000-0000000000ff'
+  const folder = space({ id: folderId, visibility: 'team', teamId })
+  const viewer = agentViewer({ answerSpaceIds: new Set([folderId]) })
+  assert.equal(canReadSpace(folder, agentViewer()), false)
+  assert.equal(canReadSpace(folder, viewer), true)
+  assert.equal(canWriteSpace(folder, viewer), false)
+  assert.equal(canReadSpace(space({ id: folderId, visibility: 'team', teamId, sensitivityTier: 'restricted' }), viewer), false)
+  // Only the listed folder, and only a fact that names its id.
+  assert.equal(canReadSpace(space({ id: '00000000-0000-4000-8000-00000000000b', visibility: 'team', teamId }), viewer), false)
+  assert.equal(canReadSpace(space({ visibility: 'team', teamId }), viewer), false)
+  // The selected team comes before every grant.
+  assert.equal(canReadSpace(space({ id: folderId, visibility: 'team', teamId, projectId: outsideProjectId }), viewer), false)
+  // The list query reads the same folder, and nothing for a viewer without one.
+  const where = readableKnowledgeSpaceWhere('org-1', viewer)
+  assert.ok(where?.OR?.some((arm) => JSON.stringify(arm) === JSON.stringify({ id: { in: [folderId] } })))
+  assert.ok(!readableKnowledgeSpaceWhere('org-1', agentViewer())?.OR?.some((arm) => 'id' in arm))
 })
 
 test('canReadSpace denies an agent a private space with no explicit grant', () => {
