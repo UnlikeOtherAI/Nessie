@@ -579,3 +579,9 @@ recovery, with tenant-scoped storage fixtures. Ordinary `test` and
 Budget alert tests keep their existing focused selector and use a dedicated
 dispatch fixture. Runtime’s ordinary test covers replay retention; worker’s
 `test:tool-authorization` covers denial audit dispatch.
+
+The local `test:e2e:identity-labels` journey also opens the real Finder row menu
+at desktop and 390px, reads Get Info, and cancels its delete confirmation. The
+existing document HTTP fixture supplies the read model; production navigation,
+menu focus and shared dialog composition execute unchanged. This verifies the
+Finder dialog extraction alongside nullable identity labels; it remains outside CI.

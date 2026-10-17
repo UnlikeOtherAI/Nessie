@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
+import { runFinderMenuProofs } from './finder-menus-run.mjs'
 
 const shots = process.env.IDENTITY_LABELS_ARTIFACTS_DIR
   ?? join(homedir(), '.codex/artifacts/nessie-api-architecture-20261017/identity-labels')
@@ -93,6 +94,7 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
+  await runFinderMenuProofs({ browser, adminUrl, shots })
   console.log(`Identity label consumers passed: desktop + 390px; ${shots}`)
 } finally {
   await browser.close()
