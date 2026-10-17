@@ -308,9 +308,9 @@ runtime suite separately passed 819/819 with zero skips/cancellations at
 `6fdc328ea03d93322cad0b81610511fffc27ee73`, forced normal Turbo 3/3 on Maxis;
 raw log: `browser-closure-6fd-runtime.log`. The ordinary worker run at
 `4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549, zero skips or
-cancellations; every owned non-mail case passed. The two remaining failures
-are transport-owned email-account fixtures missing the current organisation
-lookup, so the whole gate remains red (Turbo 33/34). Normal worker/runtime
+cancellations; every owned non-mail case passed. The two failures were
+transport-owned email-account fixtures missing the current organisation
+lookup, so that historical whole gate was red (Turbo 33/34). Normal worker/runtime
 build and typecheck passed 66/66 at the same source. Exact commands and logs
 are in the classified inventory. Other worker DB legs and combined CI remain
 separate; these results do not close A01 or release acceptance.
@@ -330,17 +330,22 @@ actual package options and ambient declarations, without broad dependency casts.
 At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, normal source typecheck
 passed 40/40 and worker build 33/33; finance-browser passed worker 32 + API 55,
 runtime 819/819, admin units 2737/2737 and tool authorization 42/42, all with
-zero skips. Worker ordinary units remain 2547/2549 with zero skips: both
-failures are the separately owned email-account fixtures, so the whole gate
-is red. Exact commands and raw logs are in the
+zero skips. That historical worker run was 2547/2549, with two
+email-account fixture failures. Combined root 71 source
+`8b08b6b28897374f9d1f56c3fd54994aa3b85422` subsequently passed all
+2549 ordinary worker tests with zero failures/skips/cancellations and normal
+Turbo 34/34 (7 cached, 15m33.467s). The retained raw log is
+`browser-closure-8b08-worker-unit.log` on both hosts. Exact commands and raw logs are in the
 [typed-fixture inventory](../reviews/2026-10-16-uoa-resource-reader-inventory.md#typed-fixture-and-split-verification).
 
 All 280 changed owned code files in the architecture diff meet the 500-line
-cap. Current Finder/task-dialog headless proof remains pending: the assigned
-5466/5467 services were down and this tranche disallowed new servers. Zero
-current browser cases ran; historical desktop/390px captures retain their own
-source revisions. The local Finder/ContextMenu tests passed 30/30 and do not
-replace browser execution.
+cap at that revision. The full task-dialog desktop/390px journey subsequently
+passed at `9254ed3b491d05b0c6d924b05c92584b16c750be`; scrolled attachments
+and physical Edit-menu screenshots were inspected. The corresponding raw log
+and screenshots are preserved outside both worktrees. Identity-label/readout
+checks completed at both widths, but the new Finder menu check exposed missing
+list-view handler wiring. Its correction at `fb9ee77fcb` still needs rendered
+acceptance. The previous no-server/zero-case probe is historical.
 The final1500 migration purges legacy bound projections and prevents recreation.
 Historical pre-migration fixture rows are migration input, never a compatibility
 store retained by the product. Remaining A01/A05 caller and combined CI gates

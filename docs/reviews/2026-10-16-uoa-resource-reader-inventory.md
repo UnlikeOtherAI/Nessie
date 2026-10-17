@@ -164,10 +164,10 @@ immutable billing origins. The separate ordinary worker run at
 `4daa2f1c53e0e47e91c491bef85eec4b35fe753c` passed 2547/2549 tests with
 zero skips or cancellations. Every owned non-mail case passed, including the
 new cross-team Agent Designer regression and exact-team push recipients.
-The two failures are both in transport-owned `worker/test/email-account-tools.test.ts`:
+The two historical failures were both in transport-owned `worker/test/email-account-tools.test.ts`:
 account listing at line 116 and the Slack-account refusal at line 134. Their
 Prisma fake lacks `organization.findUnique`, so live authority lookup fails
-before those assertions. The whole unit gate remains red: Turbo 33/34,
+before those assertions. That whole unit gate was red: Turbo 33/34,
 33 cached, 7m5.285s, exit 1. Command: `pnpm exec turbo run test:unit
 --filter=@nessie/worker --concurrency=1`; raw log:
 `browser-closure-4daa-worker-unit.log`.
@@ -373,12 +373,25 @@ remain over the cap and were not edited here. The split preserves 83 test
 declarations across browser storage/tabs/lifecycle, budget dispatch and Channels
 menus, plus all 175 task-dialog assertions.
 
-Current desktop/390px task-dialog and Finder screenshots remain pending.
-`browser-closure-fd27-headless-prerequisite.log` records both fixed endpoints
-unavailable; the explicit no-new-server constraint prevented starting them.
-**Zero browser cases executed.** Historical `486` and `726` captures remain
-valid only for their original revisions. This leaves current rendered-flow
-acceptance open without weakening its physical-click or attachment assertions.
+The historical `browser-closure-fd27-headless-prerequisite.log` records zero
+browser cases while the prior server restriction applied. That restriction was
+revoked. At `9254ed3b491d05b0c6d924b05c92584b16c750be`, actual Maxis
+passed the full `pnpm --filter @nessie/admin test:e2e:task-dialog` journey,
+including desktop and 390px physical Edit, held refresh, retirement, attachments,
+viewer and Back. The image/PDF/external rows and both menu screenshots were
+visually inspected with no overlap/overflow. Log:
+`browser-closure-9254-task-dialog.log`; screenshots:
+`browser-closure-9254-task-dialog/{14-comment-attachment-renderers-scrolled,
+15-phone-comment-attachment-renderers-scrolled,64-comment-menu-1280,
+64-comment-menu-390}.png` under the durable artifact root on both hosts.
+
+Identity-label/readout assertions completed at both widths, but the new Finder
+menu check failed at `9254` and `64f47`. The real list row had no menu handler:
+`DocumentsFinder` omitted `rowProps`/`backgroundProps` when mounting
+`FinderListHost`, an omission also present in main `69301bcc43`. Source
+`fb9ee77fcb` wires the existing owner and separates shared folder/selection
+state. Failure logs and `browser-closure-64f47-identity-labels/finder-failure-1280`
+PNG/HTML are preserved; current Finder acceptance remains pending.
 
 
 ### Root 71 consumer acceptance
@@ -397,3 +410,16 @@ Turbo 36/37. Authority's integrated 701 transport proof is 80/81; its remaining
 shared-channel case needs Domains' channel preflight fix on combined source.
 Transport's PA owner fixture typed probe remains an A05 review item. These
 results do not close A01 or final API/CI acceptance.
+
+### Combined ordinary worker gate
+
+Actual Maxis source `8b08b6b28897374f9d1f56c3fd54994aa3b85422`
+includes root 71's Transport email-account fixture correction. Command:
+`pnpm exec turbo run test:unit --filter=@nessie/worker --concurrency=1`,
+with `DATABASE_URL`, `TZ=UTC` and the synthetic ring exported. Result:
+**2549/2549, zero failures, cancellations or skips**; normal Turbo **34/34**,
+7 cached, 15m33.467s. Raw log `browser-closure-8b08-worker-unit.log` is
+preserved on Maxis and Minis outside worktrees. This supersedes the two
+email-account setup failures in the historical `4daa` and `fd27` runs.
+Other worker DB legs, remaining caller review and final combined CI remain
+separate acceptance criteria.
