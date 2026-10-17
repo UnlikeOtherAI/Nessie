@@ -335,7 +335,8 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
     where: { organizationId_userId: { organizationId: s.organizationId, userId: s.ownerId } },
     data: { deactivatedAt: new Date() },
   })
-  await assert.rejects(call(context, 'newsletter_campaign_list'), refusedWith(/^Your access to this organisation is not active/))
+  await assert.rejects(call(context, 'newsletter_campaign_list'),
+    refusedWith('Your current organisation or team access does not allow this action.'))
 })
 
 runDatabaseTest('a sent campaign keeps its email and its draft-only fields; its name and agent still change', async (t) => {
