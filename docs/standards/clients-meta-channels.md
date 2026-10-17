@@ -26,7 +26,8 @@ agent a manager added answers them too.
   stored, and a person sends files on email and a Facebook Page. Instagram
   and SMS send words only — both take a file only by a public link, which
   Nessie does not mint — and shared posts, story mentions and reels stay
-  labels, since there is no file to keep.
+  labels, since there is no file to keep. A website chat sends words only:
+  its widget shows no files.
 - **No contact identity yet.** Meta intake does not create a
   `CommsContactIdentity`, so a Meta stream's `identityId` is null and its
   conversation has no contact. The Inbox names the customer by
@@ -280,9 +281,9 @@ spending the session.
   nothing, so a refused one fails the reply cleanly — then sends the words
   and each file as its own message, all carrying the send key as metadata so
   every echo matches the one reply. Once any part went out, a later failure
-  settles `delivery_unknown` and is never sent again. Instagram and SMS
-  refuse files (`ATTACHMENTS_UNSUPPORTED`); their composer offers no
-  paperclip. Agents send words only.
+  settles `delivery_unknown` and is never sent again. Instagram, SMS and a
+  website chat refuse files (`ATTACHMENTS_UNSUPPORTED`); their composer offers
+  no paperclip. Agents send words only.
 
 ## Health
 

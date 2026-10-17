@@ -250,6 +250,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:website-chat-agent": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:clients-identity": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
