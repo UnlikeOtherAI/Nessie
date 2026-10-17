@@ -6,7 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { AgentManagementError, AGENT_MANAGEMENT_ERROR_CODES, createAgentRecord,
-  updateAgentRecord } from '../src/index.js'
+  consumeAgentOwnerTransactionAdmission, prepareAgentOwnerAdmission, updateAgentRecord } from '../src/index.js'
+import type { AgentOwnerTransactionAdmission } from '../src/index.js'
 import type { UoaRosterDeps } from '../src/uoa-org-roster.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -242,3 +243,117 @@ databaseTest('bound agent ownership uses a live exact-team roster without member
 
 const ownerBSubject = (fixture: Fixture): string =>
   `agent-owner-b-${fixture.identity.subject.slice('agent-actor-'.length)}`
+
+databaseTest('one owner receipt authorizes a multi-agent transaction only for its actor and requester', async () => {
+  const restoreEnvironment = configureUoa()
+  const prisma = new PrismaClient()
+  let fixture: Fixture | undefined
+  const liveSubjects = new Set<string>()
+  let unavailable = false
+  const rosterDeps: UoaRosterDeps = {
+    resolveHost: async () => ['8.8.8.8'],
+    fetchImpl: async (resource) => {
+      const path = new URL(String(resource)).pathname
+      if (unavailable) return new Response('{}', { status: 503 })
+      if (path.endsWith('/org/me')) {
+        return new Response(JSON.stringify({ org: {
+          org_id: fixture?.identity.organizationId,
+          org_role: 'owner',
+          teams: [fixture?.identity.teamId],
+          team_roles: { [fixture?.identity.teamId ?? '']: 'admin' },
+        } }), { status: 200 })
+      }
+      if (path.endsWith('/members')) {
+        return new Response(JSON.stringify({ data: [...liveSubjects].map((subject) => ({
+          subject, status: 'ACTIVE', role: 'member',
+          orgRole: subject === fixture?.identity.subject ? 'owner' : 'member',
+          identity: { displayName: `Live ${subject}` },
+        })), meta: { hasMore: false } }), { status: 200 })
+      }
+      return new Response('{}', { status: 404 })
+    },
+  }
+
+  try {
+    fixture = await createFixture(prisma)
+    liveSubjects.add(fixture.identity.subject)
+    liveSubjects.add(ownerASubject(fixture))
+    liveSubjects.add(ownerBSubject(fixture))
+    const actor = { userId: fixture.actorId, uoaIdentity: fixture.identity }
+    const preparedRoster = await prepareAgentOwnerAdmission(prisma, {
+      organizationId: fixture.organizationId, teamId: fixture.teamId, actor,
+    }, rosterDeps)
+    let transactionAdmission: AgentOwnerTransactionAdmission | null = null
+    await prisma.$transaction(async (tx) => {
+      transactionAdmission = await consumeAgentOwnerTransactionAdmission(tx, {
+        organizationId: fixture!.organizationId,
+        teamId: fixture!.teamId,
+        actor,
+        ownerUserIds: [fixture!.ownerAId],
+        agentCreationCount: 2,
+        preparedRoster,
+      }, rosterDeps)
+      assert(transactionAdmission)
+      for (const name of ['First approved specialist', 'Second approved specialist']) {
+        await createAgentRecord(tx, {
+          id: randomUUID(), name, organizationId: fixture!.organizationId,
+          teamId: fixture!.teamId, ownerUserId: fixture!.ownerAId, ownerActor: actor,
+          ownerTransactionAdmission: transactionAdmission, role: 'assistant',
+        }, rosterDeps)
+      }
+    })
+    assert.equal(await prisma.agent.count({ where: { organizationId: fixture.organizationId,
+      name: { in: ['First approved specialist', 'Second approved specialist'] } } }), 2)
+
+    await assert.rejects(prisma.$transaction((tx) => createAgentRecord(tx, {
+      id: randomUUID(), name: 'Cross-transaction owner', organizationId: fixture!.organizationId,
+      teamId: fixture!.teamId, ownerUserId: fixture!.ownerAId, ownerActor: actor,
+      ownerTransactionAdmission: transactionAdmission, role: 'assistant',
+    }, rosterDeps)), /does not match this transaction/)
+    assert.equal(await prisma.agent.count({ where: { name: 'Cross-transaction owner' } }), 0)
+
+    unavailable = true
+    await assert.rejects(prepareAgentOwnerAdmission(prisma, {
+      organizationId: fixture.organizationId, teamId: fixture.teamId, actor,
+    }, rosterDeps))
+    unavailable = false
+    liveSubjects.delete(ownerASubject(fixture))
+    const requesterMissingRoster = await prepareAgentOwnerAdmission(prisma, {
+      organizationId: fixture.organizationId, teamId: fixture.teamId, actor,
+    }, rosterDeps)
+    await assert.rejects(prisma.$transaction(async (tx) => {
+      const missingOwnerAdmission = await consumeAgentOwnerTransactionAdmission(tx, {
+        organizationId: fixture!.organizationId,
+        teamId: fixture!.teamId,
+        actor,
+        ownerUserIds: [fixture!.ownerAId],
+        agentCreationCount: 2,
+        preparedRoster: requesterMissingRoster,
+      }, rosterDeps)
+      await createAgentRecord(tx, {
+        id: randomUUID(), name: 'Must not publish partial setup', organizationId: fixture!.organizationId,
+        teamId: fixture!.teamId, ownerUserId: fixture!.ownerAId, ownerActor: actor,
+        ownerTransactionAdmission: missingOwnerAdmission, role: 'assistant',
+      }, rosterDeps)
+    }))
+    assert.equal(await prisma.agent.count({ where: { name: 'Must not publish partial setup' } }), 0)
+    liveSubjects.add(ownerASubject(fixture))
+
+    await prisma.productAccountLink.update({ where: { organizationId_userId_productSlug: {
+      organizationId: fixture.organizationId, userId: fixture.actorId, productSlug: 'nessie',
+    } }, data: { status: 'revoked' } })
+    await assert.rejects(prepareAgentOwnerAdmission(prisma, {
+      organizationId: fixture.organizationId, teamId: fixture.teamId, actor,
+    }, rosterDeps))
+    assert.equal(await prisma.agent.count({ where: { name: { in: [
+      'First approved specialist', 'Second approved specialist', 'Cross-transaction owner',
+    ] } } }), 2)
+  } finally {
+    try {
+      if (fixture) await cleanupFixture(prisma, fixture)
+    } finally {
+      await prisma.$disconnect()
+      restoreEnvironment()
+    }
+  }
+})
