@@ -199,22 +199,22 @@ export const createAccountsHarness = async (prisma: PrismaClient,
     prisma.mailboxConnection.create({
       data: {
         ...mailbox,
-        address: 'other-team@example.test',
-        createdByUserId: users.member,
-        label: 'Other team mail',
-        teamId: otherTeam.id,
-        username: 'member@example.test',
-      },
-    }),
-    prisma.mailboxConnection.create({
-      data: {
-        ...mailbox,
         address: 'support@example.test',
         createdByUserId: users.admin,
         label: 'Support',
         status: 'needs_reauthorization',
         teamId: team.id,
         username: 'support@example.test',
+      },
+    }),
+    prisma.mailboxConnection.create({
+      data: {
+        ...mailbox,
+        address: 'other-team@example.test',
+        createdByUserId: users.member,
+        label: 'Other team mail',
+        teamId: otherTeam.id,
+        username: 'member@example.test',
       },
     }),
   ])
