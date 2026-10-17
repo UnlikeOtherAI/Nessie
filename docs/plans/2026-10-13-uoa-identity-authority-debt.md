@@ -1,10 +1,10 @@
 # UOA identity authority migration
 
 Status reconciled on 2026-10-17 against root integration
-`71d684555d683475bdcd6e5f5966b7956f9dd043`, merged into the browser branch at
-`8b08b6b28897374f9d1f56c3fd54994aa3b85422`. Root 22 includes domains
-`637`, `916ccdb186` and `e03`; the earlier root `ff2ee6cd` did not
-contain `916ccdb186` (that domains branch had merged ff2).
+`deed76ec69c9e1270c632828df7a08d270736cca`, including the reviewed provider/UI
+handoff, Authority's module splits and Domains' current labels, alerts and
+selected-team admission. Exact verification revisions remain attached to each
+proof below.
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted

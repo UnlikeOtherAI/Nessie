@@ -9,8 +9,9 @@ path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
 Status reconciled on 2026-10-17 against root integration
-`b1073d4e9025c0a0595f067e7e5589650fb7df4d`, merged into the browser branch at
-`42475517c565c6a19d744318587537df3d92fc5e`. The bound-executor proof passed
+`deed76ec69c9e1270c632828df7a08d270736cca`. The current provider/UI and
+private-resource fixture changes are classified below; their acceptance uses
+exact test revisions rather than the integration timestamp. The bound-executor proof passed
 185/185 with 0 skips at
 `a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration `20261016150000` is
 accepted at SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`: authority and

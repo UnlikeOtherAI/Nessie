@@ -373,10 +373,10 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 ## Current implementation and acceptance status
 
 Status reconciled on 2026-10-17 against root integration
-`71d684555d683475bdcd6e5f5966b7956f9dd043`, merged into the browser branch at
-`8b08b6b28897374f9d1f56c3fd54994aa3b85422`. This includes the reviewed admin
-handoff, domains source through 637/916/e03 and authority 113. Root ff2 did not contain 916;
-the domains branch had merged ff2 before its later integration.
+`deed76ec69c9e1270c632828df7a08d270736cca`, including the reviewed provider/UI
+handoff, Authority's module splits and Domains' current labels, alerts and
+selected-team admission. Exact verification revisions remain attached to each
+proof below.
 The original assessment above is
 the dated baseline. The user authorized the integrated A01–A11 run; the table
 below keeps each benefit and acceptance boundary visible. A source change or
