@@ -45,6 +45,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const authority = authorities.data?.authorities.find((row) => row.teamId === contact.teamId)
   const catalog = useCrmCatalog(authority ? { provider: authority.provider, teamId: contact.teamId } : null)
   const personObjectId = catalog.data?.mapping?.objects.person
+    ?? (authority?.provider === 'deepcrm' ? authority.objectType : null)
   const locationObjectId = catalog.data?.mapping?.objects.location
   const [activeId, setActiveId] = useState(identityId ?? (contact.identities.length === 1 ? contact.identities[0]!.id : ''))
   const active = current.identities.find((row) => row.id === activeId)
@@ -83,7 +84,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
       label: row.displayName, badge: t('assignment.location'),
     })),
   ]
-  const pending = Boolean(query) && (people.isPending || businesses.isPending
+  const pending = Boolean(query) && (Boolean(personObjectId && people.isPending) || businesses.isPending
     || Boolean(locationObjectId && locations.isPending))
   const failed = people.isError || businesses.isError || locations.isError
 
