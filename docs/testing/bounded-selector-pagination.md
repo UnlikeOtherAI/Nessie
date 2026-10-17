@@ -163,11 +163,41 @@ published reply, Back/reload and import/reimport/update/local-conflict behavior
 at both widths. It uses accurately body-free complete-inventory mock HTTP;
 the separate PostgreSQL test owns the actual native-route contract proof.
 
-The import/selection follow-up is a source checkpoint until its newly prepared
-normal package/UI gates and production browser cases have actually run. Earlier
-88-test/UI18 results below belong to their recorded input and do not accept
-these new cases. The strict production 26-cell matrix and root inspection also
-remain required; the retained development abort diagnosis is not a substitute.
+The import/selection follow-up passed its normal five-owner pagination gate on
+Maxis at `554dca7a6b3c4bd6faa166ecab5f7f090d4cdcb8`: 93/93 tests, zero
+failures, cancellations or skips (API 35, admin 38, Knowledge 15, schemas 4 and
+team-admin 1; 42/42 Turbo tasks, 37 cached). The preceding run at
+`d0d3aa8cc277e61c3229f2c88ecfa5924fcd58c3` passed 92/93; its final foreign-space
+assertion incorrectly expected an access-denied message instead of the canonical
+404. The correction asserts the actual `ApiClientError`, status and domain code;
+it changes no product authority or zero-write expectations. Retain that RED.
+
+At the same `d0d3aa8cc2` product input, the normal local-only UI task passed
+21/21 cases with zero failures, cancellations or skips: the existing 17 cases,
+the foreground singleton and the three selection cases in a third fresh runner
+process (10/10 tasks, nine cached). Its raw log retains six React `act` warnings.
+The six-owner lint/typecheck chain passed 80/80 tasks, 76 cached, and translation
+lint passed all seven locales. These successful gates were not replayed for the
+subsequent test-assertion-only change. All runs used the new exclusive
+`nessie_interface_perf_20261017_09_validation` database with `DATABASE_URL`
+exported, normal Turbo prerequisites and one bounded compiler at a time.
+
+The native import test exercises loopback HTTP, the public client, native
+provider and real PostgreSQL. It supplies an unbound local actor at route
+admission; it does not prove JWT, live UOA or the full application bootstrap.
+Unchanged reimport reads only the two matching details and makes zero writes;
+one source change patches one draft with `If-Match`. Unrelated bodies are never
+read, and local-edit/foreign-detail refusals cause zero import writes, including
+when a new source precedes the conflict. The body-null reimport and JSONB receipt
+ordering repairs address pre-existing importer flaws; the native completion
+metadata and late-page selection repairs address integration defects.
+
+The strict production 26-cell matrix plus the two new desktop/phone write
+journeys (28 cells), root inspection and final integration acceptance remain
+open. No new server or browser was started in this validation tranche. The
+retained development abort diagnosis is not production acceptance. Exact pins,
+raw-log hashes and failure lineage are recorded in
+`docs/evidence/2026-10-16-interface-performance/pagination-saved-replies-validation.json`.
 
 The `initial-load.mjs` scenarios run unchanged against the frozen baseline and
 candidate to record first-render requests, requested limits, bytes and mounted
@@ -385,9 +415,17 @@ At 23:10:02 UTC on 2026-10-16, the original API startup begun at 22:18:50 UTC
 was still alive without a 6044 listener. Its allocated Contacts fixture had
 20,000 folded identities/projections, 4,032 suggestions and 20,000 dead embedding
 jobs. The measured suggestion count had advanced from 2,550 at 22:52:17 UTC.
-That original process is retained without deletion/restart; no API-health claim
-follows from these mock-HTTP frontend captures or the injected-route DB tests.
-Vite 6045 retains the clean `894370b062` product pin. Production capture, root
+That observation remains a historical startup receipt. At 00:36:22 UTC on
+2026-10-17 the same API PID 932, with its original 22:18:50 UTC start, answered
+`/api/health` with 200. The original `b54f0e6e16` source awaits `runReconcile`,
+then `startWorker`, before `app.listen`; its owning launch explicitly selected
+local mode and DB09. Together these establish natural bootstrap completion.
+They establish no completion timestamp, duration, stdout receipt or current-source
+startup measurement. No fixture or job was deleted. Automatic approval review
+blocked the proposed console interrupt before any signal ran; the original
+services, worktree and DB09 remain untouched. Vite 6045 retains the old
+`894370b062` pin. Verification moved to the separate validation worktree and
+database rather than mutating those dependencies. Production capture, root
 personal review and final combined integration acceptance remain open.
 
 The server flag is derived from the admitted selected team and applied before
