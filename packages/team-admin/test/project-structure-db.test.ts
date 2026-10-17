@@ -322,7 +322,7 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
     teamId: seeded.teamId,
     userId: seeded.ownerId,
   })
-  const ownerIds = new Set(asOwner.map((project) => project.id))
+  const ownerIds = new Set<string>(asOwner.map((project) => project.id))
   assert.ok(ownerIds.has(ownerProject.id))
   assert.ok(ownerIds.has(memberProject.id))
   assert.ok(!ownerIds.has(seeded.otherProjectId), 'never another organisation')
@@ -338,7 +338,7 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
     teamId: seeded.teamId,
     userId: seeded.memberId,
   })
-  const publicIds = new Set(listedWhilePublic.map((project) => project.id))
+  const publicIds = new Set<string>(listedWhilePublic.map((project) => project.id))
   assert.ok(publicIds.has(memberProject.id), 'their own project')
   assert.ok(publicIds.has(ownerProject.id), 'somebody else\'s public project')
   assert.ok(!publicIds.has(seeded.otherProjectId), 'never another organisation')
@@ -353,7 +353,7 @@ runDatabaseTest('the project list is scoped by entitlement and by organisation',
     teamId: seeded.teamId,
     userId: seeded.memberId,
   })
-  const memberIds = new Set(asMember.map((project) => project.id))
+  const memberIds = new Set<string>(asMember.map((project) => project.id))
   assert.ok(memberIds.has(memberProject.id))
   assert.ok(!memberIds.has(ownerProject.id), 'a protected project they are not in')
   assert.ok(!memberIds.has(seeded.otherProjectId), 'never another organisation')

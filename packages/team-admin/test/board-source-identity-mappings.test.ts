@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { applyInboundItem } from '../src/board-source-apply.js'
 import {
