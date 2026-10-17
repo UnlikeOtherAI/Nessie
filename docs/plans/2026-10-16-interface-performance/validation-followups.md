@@ -210,3 +210,19 @@ production pair records actual startup chunks/decoded bytes/gzip and the owning
 route/editor/locale/attachment interactions. A module-size estimate alone is no
 saving. Keep a cheap correct improvement even if smaller than a broad protocol's
 adoption threshold; reject unsafe metadata or unsupported gain claims.
+
+The290-module source/dependency audit found no externally observable import-time
+setup. Root admitted this exact experiment prompt:
+
+```text
+Use three clean, pushed normal production builds on the same admitted base:
+A=current-main performance source with temporary eager Canvas and no metadata;
+B=A plus only packages/schemas/package.json sideEffects:false;
+C=B plus the three restored lazy Canvas files. Attribute A→B to schema metadata,
+B→C to Canvas, and frozen→C to the combined programme. Preserve the expected
+eager source-budget REDs and require the final candidate GREEN. Run normal
+schema full units/lint/types, startup units, corrected editor UI alone/combined,
+locale/chunk/upload/draft/Canvas and strict28pagination flows. Revert metadata
+if unsafe or without actual useful saving; do not rewrite schemas or validators.
+Keep structural probes separate from quiet five-warmup/thirty-pair timing.
+```
