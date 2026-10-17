@@ -295,8 +295,11 @@ const publishIfCurrent = async (
   translatedText: string,
 ): Promise<boolean> => prisma.$transaction(async (tx) => {
   if (!await cacheStillCurrent(tx, input, context, token)) return false
+  const consumed = await tx.websiteChatWelcomeTranslationClaim.deleteMany({
+    where: { ...context.key, claimToken: token, expiresAt: { gt: new Date() } },
+  })
+  if (consumed.count !== 1) return false
   await tx.websiteChatWelcomeTranslation.create({ data: { ...context.key, translatedText } })
-  await tx.websiteChatWelcomeTranslationClaim.deleteMany({ where: { ...context.key, claimToken: token } })
   return true
 })
 
