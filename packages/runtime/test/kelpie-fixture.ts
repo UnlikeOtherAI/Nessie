@@ -17,7 +17,9 @@ export const kelpieFixture = async (t: TestContext) => {
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
   })
-  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id, uoaSub: owner.subject } })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: org.id, userId: user.id, uoaSub: owner.subject },
+  })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: null, channelRoot: true } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: null, externalOrgId, externalTeamId } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
@@ -40,7 +42,8 @@ export const kelpieFixture = async (t: TestContext) => {
   const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
     tenant: { organizationId: org.id, teamId: team.id, channelId: channel.id },
     actionContext: { requestId: randomUUID(), agentId: agent.id, threadId: thread.id,
-      uoaIdentity: { subject: owner.subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 1 } } })
+      uoaIdentity: { subject: owner.subject, organizationId: externalOrgId,
+        teamId: externalTeamId, tokenVersion: 1 } } })
   const input: CreateKelpieJobInput = { owner, requesterUserId: user.id, deviceId: connection.deviceId,
     organizationId: org.id, teamId: team.id, agentId: agent.id, threadId: thread.id, runId: run.id,
     toolCallId: randomUUID(), operation: 'snapshot', tabId: 'tab-1', tabVersion: 'document-1', input: {},

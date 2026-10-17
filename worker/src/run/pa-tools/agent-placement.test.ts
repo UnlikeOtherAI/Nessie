@@ -73,7 +73,8 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
     },
   )
   // Local ownership uses the stable pointer plus an active membership in an
-  // explicitly unbound organisation; the removed owner-membership FK grants nothing. It and excludes spawned subtask children.
+  // explicitly unbound organisation. Stable attribution grants nothing, and
+  // spawned subtask children stay outside this audience.
   assert.deepEqual(reachability[1], {
     organization: { is: { members: { some: {
           deactivatedAt: null, organizationId: ORG_ID, userId: USER_ID,

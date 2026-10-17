@@ -141,7 +141,9 @@ test('workflow run tool rejects inactive, inaccessible, and overlap-skipped inst
     /not active/,
   )
   await assert.rejects(
-    () => runWorkflowRunTool(createDelegatedContext({ installationVisible: false }).context, { workflowInstallationId }),
+    () => runWorkflowRunTool(
+      createDelegatedContext({ installationVisible: false }).context, { workflowInstallationId },
+    ),
     /not found/,
   )
   await assert.rejects(
