@@ -50,6 +50,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
   })
   const owner = await prisma.user.create({ data: { id: ownerId,
     email: `${ownerId}@personal-admission-fixture.test`, displayName: 'Local admission fixture' } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: seed.organizationId, userId: owner.id } })
   await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: owner.id } })
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seed.threadId }, include: { channel: true } })
   const teamId = thread.channel.teamId!

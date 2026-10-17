@@ -5,6 +5,20 @@ BEGIN;
 -- Nessie project grants. Stable OrganizationPrincipal attribution remains.
 -- Populated local tenants cannot be rebound in place: create the UOA-bound
 -- tenant first and migrate only after a separate explicit identity mapping.
+CREATE FUNCTION is_valid_bound_system_home(
+  p_organization_id uuid, p_channel_root boolean, p_owner_team_id uuid, p_external_org_id text
+) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT COALESCE(p_external_org_id IS NOT NULL AND p_channel_root IS TRUE AND p_owner_team_id IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM teams AS owner_team
+      JOIN projects AS owner_anchor ON owner_anchor.id = owner_team.project_id
+      WHERE owner_team.id = p_owner_team_id AND owner_team.system_managed IS FALSE
+        AND owner_team.external_team_id IS NOT NULL
+        AND owner_team.external_org_id = p_external_org_id
+        AND owner_anchor.organization_id = p_organization_id
+    ), FALSE)
+$$;
+
 DO $$
 DECLARE
   issue record;
@@ -60,8 +74,15 @@ BEGIN
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE (team.external_team_id IS NOT NULL
       AND (organization.external_org_id IS NULL
-        OR team.external_org_id IS DISTINCT FROM organization.external_org_id))
-    OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
+        OR team.external_org_id IS DISTINCT FROM organization.external_org_id
+        OR team.system_managed IS TRUE))
+    OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL
+      AND NOT (
+        team.system_managed IS TRUE
+        AND team.external_org_id IS NULL
+        AND is_valid_bound_system_home(
+          organization.id, project.channel_root, project.team_id, organization.external_org_id)
+      ))
     OR (team.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
   LIMIT 1;
   IF FOUND THEN
@@ -77,8 +98,7 @@ BEGIN
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE team.external_team_id IS NOT NULL
     AND organization.external_org_id IS NOT NULL
-    AND (project.organization_id <> organization.id
-      OR (project.team_id IS NOT NULL AND project.team_id <> team.id))
+    AND project.team_id IS NOT NULL AND project.team_id <> team.id
   LIMIT 1;
   IF FOUND THEN
     RAISE EXCEPTION
@@ -138,7 +158,6 @@ DELETE FROM project_members AS member
 USING teams AS team, projects AS project, organizations AS organization
 WHERE project.id = member.project_id
   AND team.project_id = project.id
-  AND project.id = member.project_id
   AND organization.id = project.organization_id
   AND organization.external_org_id IS NOT NULL
   AND team.external_team_id IS NOT NULL
@@ -341,6 +360,60 @@ FOR EACH ROW EXECUTE FUNCTION reject_uoa_profile_on_principal_binding();
 CREATE FUNCTION reject_bound_team_anchor_reassignment() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.team_id IS DISTINCT FROM NEW.team_id
+    AND EXISTS (
+      SELECT 1
+      FROM teams AS system_team
+      JOIN projects AS old_root ON old_root.id = system_team.project_id
+      JOIN organizations AS old_organization ON old_organization.id = old_root.organization_id
+      WHERE system_team.project_id = NEW.id
+        AND system_team.system_managed IS TRUE
+        AND old_organization.external_org_id IS NOT NULL
+    ) THEN
+    RAISE EXCEPTION 'a bound channel root cannot change its owning team'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.organization_id IS DISTINCT FROM OLD.organization_id
+    AND EXISTS (
+      SELECT 1
+      FROM teams AS system_team
+      JOIN projects AS old_root ON old_root.id = system_team.project_id
+      JOIN organizations AS old_organization ON old_organization.id = old_root.organization_id
+      WHERE system_team.project_id = NEW.id
+        AND system_team.system_managed IS TRUE
+        AND old_organization.external_org_id IS NOT NULL
+    ) THEN
+    RAISE EXCEPTION 'a bound system team cannot be moved to another organization'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.team_id IS NOT NULL AND NEW.team_id IS NULL
+    AND EXISTS (
+      SELECT 1
+      FROM teams AS owner_team
+      JOIN organizations AS organization ON organization.external_org_id = owner_team.external_org_id
+      WHERE owner_team.id = OLD.team_id
+        AND owner_team.project_id = OLD.id
+        AND owner_team.external_team_id IS NOT NULL
+        AND owner_team.system_managed IS FALSE
+        AND organization.id = OLD.organization_id
+    ) THEN
+    RAISE EXCEPTION 'a bound UOA team anchor cannot be detached from its owning team'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM teams AS system_team
+    JOIN organizations AS organization ON organization.id = NEW.organization_id
+    WHERE system_team.project_id = NEW.id
+      AND system_team.system_managed IS TRUE
+      AND system_team.external_team_id IS NULL
+      AND organization.external_org_id IS NOT NULL
+      AND NOT is_valid_bound_system_home(
+        organization.id, NEW.channel_root, NEW.team_id, organization.external_org_id)
+  ) THEN
+    RAISE EXCEPTION 'a bound system team must remain under its owning channel root'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF NEW.team_id IS NOT NULL AND EXISTS (
     SELECT 1
     FROM teams AS team
@@ -354,26 +427,70 @@ BEGIN
     RAISE EXCEPTION 'a UOA team anchor project cannot be assigned to another team'
       USING ERRCODE = 'check_violation';
   END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM teams AS team
+    JOIN organizations AS organization ON organization.id = NEW.organization_id
+    WHERE team.project_id = NEW.id
+      AND team.external_team_id IS NOT NULL
+      AND (team.system_managed IS TRUE
+        OR organization.external_org_id IS NULL
+        OR team.external_org_id IS DISTINCT FROM organization.external_org_id)
+  ) THEN
+    RAISE EXCEPTION 'a bound team anchor cannot be moved or detached from its organization'
+      USING ERRCODE = 'check_violation';
+  END IF;
   RETURN NEW;
 END;
 $$;
 
 CREATE TRIGGER projects_bound_team_anchor_owner_guard
-BEFORE INSERT OR UPDATE OF team_id ON projects
+BEFORE INSERT OR UPDATE OF team_id, channel_root, organization_id ON projects
 FOR EACH ROW EXECUTE FUNCTION reject_bound_team_anchor_reassignment();
 
 CREATE FUNCTION reject_binding_team_with_project_memberships() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
   organization_external_id text;
+  bound_organization_uuid uuid;
+  project_channel_root boolean;
+  project_owner_team_id uuid;
 BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.external_team_id IS NOT NULL AND (
+    OLD.external_team_id IS DISTINCT FROM NEW.external_team_id
+    OR OLD.external_org_id IS DISTINCT FROM NEW.external_org_id
+    OR OLD.project_id IS DISTINCT FROM NEW.project_id
+    OR OLD.system_managed IS DISTINCT FROM NEW.system_managed
+  ) THEN
+    RAISE EXCEPTION 'UOA team identity and anchor are immutable'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.system_managed IS TRUE
+    AND OLD.external_team_id IS NULL
+    AND OLD.project_id IS DISTINCT FROM NEW.project_id
+    AND EXISTS (
+      SELECT 1
+      FROM projects AS old_project
+      JOIN organizations AS old_organization ON old_organization.id = old_project.organization_id
+      WHERE old_project.id = OLD.project_id
+        AND old_organization.external_org_id IS NOT NULL
+    ) THEN
+    RAISE EXCEPTION 'a bound system team cannot leave its channel root'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF NEW.external_team_id IS NULL THEN
-    SELECT organization.external_org_id INTO organization_external_id
+    SELECT organization.external_org_id, organization.id, project.channel_root, project.team_id
+      INTO organization_external_id, bound_organization_uuid, project_channel_root, project_owner_team_id
     FROM projects AS project
     JOIN organizations AS organization ON organization.id = project.organization_id
     WHERE project.id = NEW.project_id
-    FOR UPDATE OF project;
-    IF organization_external_id IS NOT NULL OR NEW.external_org_id IS NOT NULL THEN
+    FOR UPDATE OF project
+    FOR SHARE OF organization;
+    IF NEW.external_org_id IS NOT NULL OR (
+      organization_external_id IS NOT NULL AND NOT (NEW.system_managed IS TRUE AND
+        is_valid_bound_system_home(
+          bound_organization_uuid, project_channel_root, project_owner_team_id, organization_external_id))
+    ) THEN
       RAISE EXCEPTION 'every team in a UOA-bound organization requires its stable UOA team reference'
         USING ERRCODE = 'check_violation';
     END IF;
@@ -382,7 +499,8 @@ BEGIN
   IF TG_OP = 'UPDATE'
     AND OLD.external_team_id IS NOT DISTINCT FROM NEW.external_team_id
     AND OLD.external_org_id IS NOT DISTINCT FROM NEW.external_org_id
-    AND OLD.project_id IS NOT DISTINCT FROM NEW.project_id THEN
+    AND OLD.project_id IS NOT DISTINCT FROM NEW.project_id
+    AND OLD.system_managed IS NOT DISTINCT FROM NEW.system_managed THEN
     RETURN NEW;
   END IF;
 
@@ -391,11 +509,16 @@ BEGIN
   JOIN organizations AS organization ON organization.id = project.organization_id
   WHERE project.id = NEW.project_id
     AND (project.team_id IS NULL OR project.team_id = NEW.id)
-  FOR UPDATE OF project;
+  FOR UPDATE OF project
+  FOR SHARE OF organization;
 
   IF organization_external_id IS NULL
     OR NEW.external_org_id IS DISTINCT FROM organization_external_id THEN
     RAISE EXCEPTION 'UOA team binding must match its organization'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.system_managed IS TRUE THEN
+    RAISE EXCEPTION 'UOA-bound user teams cannot be system-managed teams'
       USING ERRCODE = 'check_violation';
   END IF;
 
@@ -414,7 +537,7 @@ END;
 $$;
 
 CREATE TRIGGER teams_bound_membership_projection_guard
-BEFORE INSERT OR UPDATE OF external_team_id, external_org_id, project_id ON teams
+BEFORE INSERT OR UPDATE OF external_team_id, external_org_id, project_id, system_managed ON teams
 FOR EACH ROW EXECUTE FUNCTION reject_binding_team_with_project_memberships();
 
 COMMIT;

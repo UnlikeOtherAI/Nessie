@@ -7,6 +7,11 @@ import { join, resolve } from 'node:path'
 
 import pg from 'pg'
 import { verifyProjectionWriteGuards } from './uoa-projection-write-guard-assertions.js'
+import {
+  type LegacySystemHome,
+  insertMalformedTeamFixtures,
+  verifyBoundSystemTeamWrites,
+} from './uoa-system-team-migration-assertions.js'
 
 const DATABASE_URL = process.env.NESSIE_TEST_EMPTY_DATABASE_URL!
 const prismaDir = resolve(import.meta.dirname, '../prisma')
@@ -50,6 +55,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   successClient: pg.Client
   successSchema: string
   suffix: string
+  systemHome: LegacySystemHome
   bound: PrincipalFixture
   local: PrincipalFixture
   settingOwnerId: string
@@ -61,6 +67,7 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
     successClient,
     successSchema,
     suffix,
+    systemHome,
     bound,
     local,
     settingOwnerId,
@@ -73,24 +80,21 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   // full baseline schema. The UOA anchor project is created by the historical
   // team materializer; a second project in that same team is a genuine product
   // project and must retain its own name.
-  const boundProjectId = randomUUID()
-  const boundTeamId = randomUUID()
+  const boundProjectId = systemHome.anchorProjectId
+  const boundTeamId = systemHome.ownerTeamId
   const productProjectId = randomUUID()
   const localProjectId = randomUUID()
   const localTeamId = randomUUID()
   await successClient.query(`
     INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, 'UOA Team Label', $2, now(), now()),
-           ($3, 'Genuine same-team product project', $2, now(), now()),
-           ($4, 'Local Project Name', $5, now(), now())`,
-  [boundProjectId, bound.organizationId, productProjectId, localProjectId, local.organizationId])
+    VALUES ($1, 'Genuine same-team product project', $2, now(), now()),
+           ($3, 'Local Project Name', $4, now(), now())`,
+  [productProjectId, bound.organizationId, localProjectId, local.organizationId])
   await successClient.query(`
     INSERT INTO teams
-      (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, 'UOA Team Label', $2, $3, $4, now(), now()),
-           ($5, 'Local Team Name', $6, NULL, NULL, now(), now())`,
-  [boundTeamId, boundProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`, localTeamId, localProjectId])
-  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundProjectId, boundTeamId])
+      (id, name, project_id, external_org_id, external_team_id, system_managed, created_at, updated_at)
+    VALUES ($1, 'Local Team Name', $2, NULL, NULL, FALSE, now(), now())`,
+  [localTeamId, localProjectId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [productProjectId, boundTeamId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [localProjectId, localTeamId])
   await successClient.query(`
@@ -118,23 +122,14 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
       AND column_info.table_schema = $2
       AND column_info.table_name = 'projects'
       AND column_info.column_name = 'name'`, [boundProjectId, successSchema])
-  assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'UOA Team Label', is_nullable: 'NO' },
+  assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'Legacy UOA team anchor', is_nullable: 'NO' },
     'failed preflight rolls back earlier DDL and does not clear hierarchy labels')
   await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, boundTeamId])
 
-  const malformedProjectId = randomUUID()
-  const malformedTeamId = randomUUID()
-  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, 'Legacy partial-binding fixture', $2, now(), now())`, [malformedProjectId, local.organizationId])
-  // Represent a legacy/corrupt partial binding and prove the final migration
-  // independently refuses the exact state also reported by operator preflight.
-  await successClient.query(`INSERT INTO teams
-    (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, 'Legacy partial team label', $2, 'orphan-uoa-org', NULL, now(), now())`,
-  [malformedTeamId, malformedProjectId])
-  const preflightIssues = await successClient.query(projectionIssueQuery)
-  assert.ok(preflightIssues.rows.some((row) => row.issue === 'team_organization_binding_mismatch'),
-    'the read-only operator preflight identifies a partially bound team')
+  const malformedTeams = await insertMalformedTeamFixtures(successClient, {
+    organizationId: bound.organizationId,
+    issueQuery: projectionIssueQuery,
+  })
   const rejectedProjectionUpgrade = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.notEqual(rejectedProjectionUpgrade.status, 0,
     'the actual migration must stop on a partial team binding')
@@ -153,8 +148,8 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   assert.equal(rolledBackMigration.status, 0,
     ['failed migration recovery did not resolve the rolled-back transaction:',
       rolledBackMigration.stdout, rolledBackMigration.stderr].join('\n'))
-  await successClient.query('DELETE FROM teams WHERE id = $1', [malformedTeamId])
-  await successClient.query('DELETE FROM projects WHERE id = $1', [malformedProjectId])
+  await successClient.query('DELETE FROM teams WHERE id = ANY($1::uuid[])', [malformedTeams.teamIds])
+  await successClient.query('DELETE FROM projects WHERE id = ANY($1::uuid[])', [malformedTeams.projectIds])
 
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
@@ -237,6 +232,16 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
     localOrganizationId: local.organizationId,
     localTeamId,
     localUserId: local.userId,
+    productProjectId,
+  })
+
+  await verifyBoundSystemTeamWrites(successClient, {
+    ownerTeamId: systemHome.ownerTeamId,
+    ownerAnchorProjectId: systemHome.anchorProjectId,
+    boundOrganizationId: bound.organizationId,
+    otherOrganizationId: local.organizationId,
+    rootProjectId: systemHome.projectId,
+    systemTeamId: systemHome.teamId,
     productProjectId,
   })
 

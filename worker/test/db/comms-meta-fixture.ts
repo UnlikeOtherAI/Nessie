@@ -25,6 +25,7 @@ export const graphId = (): string => `${randomInt(100_000_000, 999_999_999)}${ra
 export type WorkerMetaFixture = {
   prisma: PrismaClient
   organizationId: string
+  teamId: string
   memberId: string
   connectionId: string
   pageId: string
@@ -66,6 +67,9 @@ export const withWorkerMetaChannel = async (
       await prisma.organizationMember.create({
         data: { organizationId: organization.id, userId: member.id, role: 'admin' },
       })
+      await prisma.organizationPrincipal.create({
+        data: { organizationId: organization.id, userId: member.id, uoaSub: null },
+      })
     }
     const project = await prisma.project.create({ data: { organizationId: organization.id,
       name: boundUoa ? null : 'Support' } })
@@ -74,6 +78,9 @@ export const withWorkerMetaChannel = async (
         externalOrgId: boundUoa.externalOrgId, externalTeamId: boundUoa.externalTeamId,
       } : {}) } })
     await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    if (!boundUoa) {
+      await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id, role: 'member' } })
+    }
     const pageId = graphId()
     const instagramAccountId = graphId()
     const pageToken = `page-token-${suffix}`
@@ -100,7 +107,7 @@ export const withWorkerMetaChannel = async (
     const facebook = await endpoint('facebook', pageId)
     const instagram = await endpoint('instagram', instagramAccountId)
     await run({
-      prisma, organizationId: organization.id, memberId: member.id, connectionId: connection.id,
+      prisma, organizationId: organization.id, teamId: team.id, memberId: member.id, connectionId: connection.id,
       pageId, instagramAccountId, pageToken, facebookEndpointId: facebook.id,
       instagramEndpointId: instagram.id, endpointCreatedAt, ...(boundUoa ? { boundUoa } : {}),
     })

@@ -11,11 +11,12 @@ const UOA_SUBJECT = 'uoa-multi-instance-owner'
 const UOA_TEAM_ID = 'uoa-multi-instance-team'
 const UOA_TOKEN_VERSION = 1
 
-type SmokeUoaPrisma = Pick<PrismaClient, 'organization' | 'productAccountLink' | 'team'>
-
-type BoundOwner = {
-  id: string
-  tokenVersion: number
+type SeededBoundOwner = {
+  organizationId: string
+  projectId: string
+  teamId: string
+  token: string
+  userId: string
 }
 
 /**
@@ -56,68 +57,82 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
     UOA_REDIRECT_URL: `https://${UOA_DOMAIN}/auth/callback`,
   }
 
-  const bindOwner = async (input: {
-    bootstrapToken: string
-    organizationId: string
-    owner: BoundOwner
-    prisma: SmokeUoaPrisma
-    projectId: string
-    teamId: string | null
-  }): Promise<string> => {
-    if (!input.teamId) throw new Error('bootstrap general channel has no team')
-    await Promise.all([
-      input.prisma.organization.update({
-        data: { externalOrgId: UOA_ORGANIZATION_ID }, where: { id: input.organizationId },
-      }),
-      input.prisma.team.update({
-        data: { externalOrgId: UOA_ORGANIZATION_ID, externalTeamId: UOA_TEAM_ID },
-        where: { id: input.teamId },
-      }),
-      input.prisma.productAccountLink.upsert({
-        create: {
-          activeOrgId: UOA_ORGANIZATION_ID,
-          activeTeamId: UOA_TEAM_ID,
-          externalAccountId: UOA_SUBJECT,
-          organizationId: input.organizationId,
-          productSlug: 'nessie',
-          status: 'linked',
-          uoaSub: UOA_SUBJECT,
-          uoaTokenVersion: UOA_TOKEN_VERSION,
-          userId: input.owner.id,
-        },
-        update: {
-          activeOrgId: UOA_ORGANIZATION_ID,
-          activeTeamId: UOA_TEAM_ID,
-          status: 'linked',
-          uoaSub: UOA_SUBJECT,
-          uoaTokenVersion: UOA_TOKEN_VERSION,
-        },
-        where: {
-          organizationId_userId_productSlug: {
-            organizationId: input.organizationId, productSlug: 'nessie', userId: input.owner.id,
-          },
-        },
-      }),
-    ])
-    const claims = JSON.parse(Buffer.from(input.bootstrapToken.split('.')[1]!, 'base64url').toString('utf8')) as {
-      sid?: string
-    }
-    if (!claims.sid) throw new Error('bootstrap issued a token without a session id')
+  const seedBoundOwner = async (prisma: PrismaClient): Promise<SeededBoundOwner> => {
+    const userId = randomUUID()
+    const organization = await prisma.organization.create({ data: {
+      externalOrgId: UOA_ORGANIZATION_ID,
+      name: null,
+    } })
+    const project = await prisma.project.create({ data: {
+      name: null,
+      organizationId: organization.id,
+    } })
+    const team = await prisma.team.create({ data: {
+      externalOrgId: UOA_ORGANIZATION_ID,
+      externalTeamId: UOA_TEAM_ID,
+      name: null,
+      projectId: project.id,
+    } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    const user = await prisma.user.create({ data: {
+      id: userId,
+      uoaSub: UOA_SUBJECT,
+      email: null,
+      displayName: null,
+      avatarUrl: null,
+      passwordHash: null,
+    } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId: organization.id,
+      userId: user.id,
+      uoaSub: UOA_SUBJECT,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      activeOrgId: UOA_ORGANIZATION_ID,
+      activeTeamId: UOA_TEAM_ID,
+      externalAccountId: UOA_SUBJECT,
+      organizationId: organization.id,
+      productSlug: 'nessie',
+      status: 'linked',
+      uoaSub: UOA_SUBJECT,
+      uoaTokenVersion: UOA_TOKEN_VERSION,
+      userId: user.id,
+    } })
+    await prisma.channel.create({ data: {
+      organizationId: organization.id,
+      projectId: project.id,
+      teamId: team.id,
+      label: 'General',
+      slug: 'general',
+      visibility: 'public',
+    } })
     const { issueSessionToken } = await import(pathToFileURL(
       resolve(config.repoRoot, 'api', 'dist', 'auth', 'session.js'),
     ).href)
-    return (await issueSessionToken({
-      org: input.organizationId,
-      proj: input.projectId,
+    const session = await issueSessionToken({
+      org: organization.id,
+      proj: project.id,
       providerId: 'uoa',
       providerType: 'uoa',
       roles: ['owner'],
-      sub: input.owner.id,
-      team: input.teamId,
-      tv: input.owner.tokenVersion,
+      sub: user.id,
+      team: team.id,
+      tv: user.tokenVersion,
       uoaIdentity: identity,
-    }, config.authSecret, 60 * 60, claims.sid)).token
+    }, config.authSecret, 60 * 60)
+    await prisma.authSession.create({ data: {
+      id: session.sessionId,
+      userId: user.id,
+      userAgent: 'Nessie multi-instance UOA smoke',
+    } })
+    return {
+      organizationId: organization.id,
+      projectId: project.id,
+      teamId: team.id,
+      token: session.token,
+      userId: user.id,
+    }
   }
 
-  return { bindOwner, environment, identity }
+  return { environment, identity, seedBoundOwner }
 }

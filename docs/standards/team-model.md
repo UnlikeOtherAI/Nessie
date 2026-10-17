@@ -103,6 +103,14 @@ team into that team's own root, creating it: an agent mailbox's operations
 room (`agent_email`) to its agent's team, an external-agent DM to the team
 whose UOA id its key names (`api/test/team-boundary-placement-db.test.ts`).
 
+In a UOA-bound organisation, the owning user teams keep their stable UOA team
+ids. The product-owned channel-root project and hidden `systemManaged` teams
+under it do not have UOA team ids. A system team is valid only when its project
+is marked `channelRoot` and points through `Project.teamId` to a non-system
+team whose external organisation id matches the containing organisation. A
+`systemManaged` flag alone does not exempt an unbound or malformed team from
+the UOA hierarchy checks.
+
 A home needs a real team of the organisation. Asked for one in no team, or in
 an id that names no team, the root ensure throws `TeamHomeUnavailableError`
 (`409 TEAM_REQUIRED` through the API's error backstop), never a 500; sign-in

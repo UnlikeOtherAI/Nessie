@@ -41,12 +41,17 @@ const prisma = (input: {
     ? null
     : ({ externalOrgId: input.externalOrgId === undefined ? 'uoa-org' : input.externalOrgId }) },
   organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
-  productAccountLink: { findUnique: async () => input.link ?? {
-    activeOrgId: 'uoa-org',
-    activeTeamId: 'uoa-team-a',
-    status: 'linked',
-    uoaSub: 'subject-1',
-    uoaTokenVersion: 4,
+  productAccountLink: { findUnique: async (query: { select?: Record<string, boolean> }) => {
+    const link: Record<string, unknown> = input.link ?? {
+      activeOrgId: 'uoa-org',
+      activeTeamId: 'uoa-team-a',
+      status: 'linked',
+      uoaSub: 'subject-1',
+      uoaTokenVersion: 4,
+    }
+    return query.select
+      ? Object.fromEntries(Object.keys(query.select).map((key) => [key, link[key]]))
+      : link
   } },
   team: { findMany: async (query: { where?: { externalTeamId?: { in?: string[] } } }) =>
     query.where?.externalTeamId?.in?.length === 0

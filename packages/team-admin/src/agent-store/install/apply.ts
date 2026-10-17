@@ -254,6 +254,7 @@ export const installAgentListing = async (
   const selection = await assertAgentModelSelection(prisma, {
     ...await deps.modelCatalogue(actor),
     actingUserId: actor.actor.actorId,
+    ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
     model: body.model,
     modelSubscriptionId: body.modelSubscriptionId,
     organizationId: place.organizationId,

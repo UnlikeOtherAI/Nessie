@@ -126,7 +126,8 @@ runDatabaseTest('a newer assignment retires the prior alert while an idempotent 
 
   await writeAttention('task-event-1')
   assert.equal(await prisma.userAlert.count({ where: { taskId, userId: assignee.id, kind: 'task_assigned' } }), 1)
-  assert.equal(await prisma.userAlert.findUniqueOrThrow({ where: { id: first[0]!.id } }).then(({ readAt }) => readAt), null)
+  const replayed = await prisma.userAlert.findUniqueOrThrow({ where: { id: first[0]!.id } })
+  assert.equal(replayed.readAt, null)
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: firstJobKey, topic: 'attention.dispatch' } }), 1)
 
   await writeAttention('task-event-2')

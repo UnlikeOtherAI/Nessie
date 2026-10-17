@@ -9,6 +9,7 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `task-set-finalize-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@task-set.test`, displayName: 'Owner' } })
+  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id } })
   t.after(async () => {
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->'actorContext'->'tenant'->>'organizationId' = ${org.id}`)
     await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'taskSetId' IN
@@ -21,6 +22,7 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
   const channel = await prisma.channel.create({ data: {
     organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Private', slug: 'private', visibility: 'private',
     members: { create: { userId: user.id } },

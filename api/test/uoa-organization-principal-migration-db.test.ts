@@ -9,6 +9,9 @@ import test from 'node:test'
 
 import { verifyBaselineDeployPreflightRefusals } from './uoa-deploy-preflight-migration-assertions.js'
 import { verifyHierarchyAndProjectionCutover } from './uoa-hierarchy-and-projection-migration-assertions.js'
+import {
+  insertLegacyBoundSystemHome,
+} from './uoa-system-team-migration-assertions.js'
 
 import pg from 'pg'
 
@@ -135,6 +138,10 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     subject: null,
     suffix: `local-${suffix}`,
   })
+  const systemHome = await insertLegacyBoundSystemHome(successClient, {
+    organizationId: bound.organizationId,
+    suffix,
+  })
   await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,
@@ -142,7 +149,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   const legacyProfileBeforePreflight = await successClient.query(
     'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])
   assert.deepEqual((await successClient.query(deployPreflightQuery)).rows, [],
-    'copied profile fields on a valid bound member pass; later migrations clear them deterministically')
+    'copied profiles and structurally valid system homes pass the baseline preflight')
   assert.deepEqual(
     (await successClient.query(
       'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])).rows,
@@ -295,6 +302,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     successClient,
     successSchema,
     suffix,
+    systemHome,
     bound,
     local,
     settingOwnerId,

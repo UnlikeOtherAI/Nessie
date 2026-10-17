@@ -92,6 +92,8 @@ export type BuiltinToolRuntimeContext = {
   admittedSkillReleases?: Readonly<Record<string, string>>
   /** Internal transport seam; owner, identity and fresh selected-team checks still run. */
   kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
+  /** Internal UOA roster transport seam; live team identity checks still run. */
+  uoaRosterDeps?: import('@nessie/team-admin').UoaRosterDeps
   signal?: AbortSignal
   expiresBy?: Date
   subscriptionSecrets?: SubscriptionSecretStore | null
