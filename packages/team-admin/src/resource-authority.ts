@@ -73,6 +73,9 @@ export const canModifyProject = async (
   projectId: string,
 ): Promise<boolean> => isProjectAccessibleToUser(prisma, viewer, projectId)
 
+type ProjectBoardEditReader = ProjectAccessReader & Pick<PrismaClient,
+  'organization' | 'organizationMember' | 'productAccountLink' | 'team'>
+
 /**
  * Whether a person can edit a project's boards right now — the question a
  * ticket trigger asks of whoever moved, created or commented on a ticket
@@ -88,7 +91,7 @@ export const canModifyProject = async (
  * project, so the boundary there is that project's own team.
  */
 export const canMemberEditProjectBoards = async (
-  prisma: ProjectAccessReader & Pick<PrismaClient, 'organization' | 'productAccountLink' | 'team'>,
+  prisma: ProjectBoardEditReader,
   input: {
     organizationId: string
     userId: string
