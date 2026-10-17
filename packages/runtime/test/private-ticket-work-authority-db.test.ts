@@ -16,6 +16,7 @@ databaseTest('private work derives board scope, admits only durable live lineage
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
   })
+  await prisma.organizationPrincipal.create({ data: { organizationId: org.id, userId: user.id } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id } })
   const homeProject = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
   const team = await prisma.team.create({ data: { name: 'Team', projectId: homeProject.id } })

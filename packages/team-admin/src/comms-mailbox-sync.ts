@@ -1,75 +1,36 @@
 import { randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
+import { commsAttachmentKindOfMime, pendingCommsAttachments } from '@nessie/schemas'
 import {
   evaluateLocalContactEvidence,
   resolveContactIdentity,
 } from './comms-contact-identity.js'
 import {
-  listConnectedMailThreads,
   readConnectedMailConversation,
   ConnectedMailError,
 } from './connected-mail.js'
 import { isCommsMailboxForwardedCopy } from './comms-mailbox-routing.js'
-import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
 import { recordNewsletterDeliveryReport } from './newsletter-send-bounce.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
-
-export class CommsMailboxReadAuthorizationError extends Error {
-  constructor() {
-    super('COMMS_MONITOR_REAUTHORIZATION_REQUIRED')
-  }
-}
-
-export class CommsMailboxReadUnavailableError extends Error {
-  constructor() {
-    super('COMMS_MONITOR_AUTHORIZATION_UNAVAILABLE')
-  }
-}
-
-export class CommsMailboxSyncInProgressError extends Error {
-  constructor() {
-    super('COMMS_ENDPOINT_SYNC_IN_PROGRESS')
-  }
-}
-
-export class CommsMailboxSyncClaimLostError extends Error {
-  constructor() {
-    super('COMMS_ENDPOINT_SYNC_CLAIM_LOST')
-  }
-}
+import {
+  assertReadAuthorized,
+  CommsMailboxReadAuthorizationError,
+  CommsMailboxSyncClaimLostError,
+  CommsMailboxSyncInProgressError,
+  type MailDeps,
+} from './comms-mailbox-sync-contract.js'
+export {
+  CommsMailboxReadAuthorizationError,
+  CommsMailboxReadUnavailableError,
+  CommsMailboxSyncClaimLostError,
+  CommsMailboxSyncInProgressError,
+} from './comms-mailbox-sync-contract.js'
 
 const SYNC_LEASE_MS = 10 * 60 * 1000
-
-type MailDeps = {
-  encryptionSecret: Parameters<typeof listConnectedMailThreads>[3]['encryptionSecret']
-  threadTokenSecret?: string
-  listThreads?: typeof listConnectedMailThreads
-  readThread?: typeof readConnectedMailConversation
-  onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival,
-    authority?: 'allowed' | 'denied' | 'unavailable' | null) => Promise<void>
-  /** Prepare immediately after provider reads, then consume under the endpoint lock. */
-  prepareEligibleInbound?: () => Promise<
-    (tx: Prisma.TransactionClient) => Promise<'allowed' | 'denied' | 'unavailable' | null>
-  >
-  authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
-  /**
-   * What a new sender name's projection needs (contact-identities/
-   * suggestions.md §6.2), from a caller that has it: its embedding model and
-   * the origin of a sync a person started. A sweep has neither.
-   */
-  contactNames?: { embeddingModel: string | null; origin?: CommsContactJobOrigin | undefined }
-}
-
-const assertReadAuthorized = async (deps: MailDeps): Promise<void> => {
-  const decision = await deps.authorizeRead()
-  if (decision === 'denied') throw new CommsMailboxReadAuthorizationError()
-  if (decision === 'unavailable') throw new CommsMailboxReadUnavailableError()
-}
 
 /**
  * Import one bounded live page from an explicitly enrolled shared mailbox.
@@ -192,6 +153,9 @@ export const syncCommsMailboxEndpoint = async (
         ? await deps.prepareEligibleInbound?.() : undefined
       let heardIdentity: { id: string; created: boolean; relabelled: boolean } | null = null
       importedMessages += await prisma.$transaction(async (tx) => {
+        // Consume short-lived UOA receipts before any endpoint lock can wait.
+        const consumedEligibleInboundAuthority = mayContainEligibleInbound
+          ? await consumeEligibleInboundAuthority?.consume(tx) : undefined
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
         await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${endpoint.id}::uuid FOR UPDATE`
         const claimCurrent = await tx.commsEndpoint.findFirst({
@@ -212,7 +176,7 @@ export const syncCommsMailboxEndpoint = async (
         })
         if (!current) throw new CommsMailboxReadAuthorizationError()
         const eligibleInboundAuthority = mayContainEligibleInbound
-          ? await consumeEligibleInboundAuthority?.(tx) : undefined
+          ? (await consumeEligibleInboundAuthority?.recheck(tx) ?? consumedEligibleInboundAuthority) : undefined
         let stream = await tx.commsStream.findUnique({
           where: { endpointId_externalStreamId: {
             endpointId: endpoint.id, externalStreamId: remote.id,

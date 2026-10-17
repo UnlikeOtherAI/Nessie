@@ -1,3 +1,4 @@
+import { auditDenial } from './tool-authorization-audit.js'
 import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
 import { RequestedHostedEmailArgsSchema } from
   '../../control/agent-email/external-reply.js'
@@ -52,30 +53,6 @@ export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationCont
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 import type { ToolAuthorizationDecision, ToolAuthorizationContext,
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
-
-const auditDenial = async (
-  emitAudit: ToolAuthorizationAuditEmitter,
-  actorContext: AuthorizedActionContext,
-  context: RunContext,
-  toolName: string,
-  metadata: Record<string, unknown>,
-  reason: string,
-): Promise<void> => {
-  await emitAudit(actorContext, {
-    action: 'policy.evaluated',
-    metadata: {
-      agentId: context.agent.id,
-      runId: context.run.id,
-      taskId: context.task.id,
-      toolId: toolName,
-      ...metadata,
-    },
-    outcome: 'denied',
-    reason,
-    resourceId: toolName,
-    resourceType: 'tool',
-  })
-}
 
 /**
  * The one pre-dispatch authorization gate every tool execution passes

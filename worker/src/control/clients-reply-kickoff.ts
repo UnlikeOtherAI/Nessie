@@ -2,7 +2,8 @@ import { PreparedUoaReadExpired, QueueRetryAfterError, UoaEntitlementAuthorizati
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
-import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import { findAgentChannelRole, prepareCommsQuestionReplyAuthority,
+  type PreparedCommsQuestionReplyAuthority } from '@nessie/team-admin'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -41,7 +42,7 @@ export type ClientsKickoffFacts = {
   questionAnswerAuthorized?: boolean
 }
 
-export type PreparedClientsQuestionAnswerAuthority = (tx: Prisma.TransactionClient) => Promise<boolean>
+export type PreparedClientsQuestionAnswerAuthority = PreparedCommsQuestionReplyAuthority
 
 const prepareQuestionAnswerAuthority = async (
   prisma: PrismaClient,
@@ -134,7 +135,7 @@ export const loadClientsKickoffFacts = async (
       const authority = input.preparedQuestionAnswerAuthority !== undefined
         ? input.preparedQuestionAnswerAuthority
         : await prepareClientsQuestionAnswerAuthority(client as PrismaClient, input.questionAnswerMessageId)
-      questionAnswerAuthorized = authority !== null && await authority(client as Prisma.TransactionClient)
+      questionAnswerAuthorized = authority !== null && await authority.authorize(client as Prisma.TransactionClient)
     } catch (error) {
       if (error instanceof PreparedUoaReadExpired
         || (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')

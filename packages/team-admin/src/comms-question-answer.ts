@@ -1,9 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, PreparedUoaReadExpired,
-  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+  NESSIE_PRODUCT_SLUG, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { COMMS_AGENT_WAKE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
-import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
+import { prepareCommsMailboxAgentAuthorityRead,
+  type PreparedCommsMailboxAgentAuthorityRead } from './comms-mailbox-agent-authority.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
 import { lockCommsConversation } from './comms-automation-pause.js'
 import { appendCommsConversationNote } from './comms-conversation-note.js'
@@ -11,21 +12,6 @@ import { appendCommsConversationNote } from './comms-conversation-note.js'
 export class CommsQuestionError extends Error {
   readonly code = 'CLIENTS_QUESTION_UNAVAILABLE'
   constructor(message: string, readonly httpStatus: 409 | 503 = 409) { super(message) }
-}
-
-const currentMailboxAuthority = async (
-  tx: Prisma.TransactionClient, authorize: Awaited<ReturnType<typeof prepareCommsMailboxAgentAuthority>>,
-) => {
-  try {
-    const result = await authorize(tx as PrismaClient)
-    if (result === 'unavailable') throw new CommsQuestionError('Account authority is temporarily unavailable. Try again.', 503)
-    return result
-  } catch (error) {
-    if (error instanceof PreparedUoaReadExpired) {
-      throw new CommsQuestionError('Account authority must be refreshed. Try again.', 503)
-    }
-    throw error
-  }
 }
 
 /** Saving a new role/target revokes old cards without letting them block the new authorized setup. */
@@ -47,11 +33,11 @@ export const hasOpenCommsQuestion = async (
   }, select: { id: true } }))
 }
 
-/** Shared by post and share: no role, target, binding or manager snapshot grants authority. */
-export const assertCommsQuestionAuthority = async (
+/** Recheck local responder/channel state after locks using an already-consumed mailbox decision. */
+export const assertCommsQuestionCurrentState = async (
   tx: Prisma.TransactionClient,
   input: { endpointId: string; agentId: string; channelId?: string; revision?: number },
-  authorize: Awaited<ReturnType<typeof prepareCommsMailboxAgentAuthority>>,
+  mailboxAuthorized: 'allowed' | 'denied' | 'unavailable',
 ) => {
   const role = await tx.commsEndpointAgentAccess.findUnique({
     where: { endpointId_agentId: { endpointId: input.endpointId, agentId: input.agentId } },
@@ -60,7 +46,7 @@ export const assertCommsQuestionAuthority = async (
   if (!role || role.endpoint.provider !== 'email' || role.mode === 'on_request' || !role.questionChannelId
     || input.channelId && input.channelId !== role.questionChannelId
     || input.revision !== undefined && input.revision !== role.questionRevision
-    || await currentMailboxAuthority(tx, authorize) !== 'allowed') {
+    || mailboxAuthorized !== 'allowed') {
     throw new CommsQuestionError('The customer responder or its question channel is no longer authorized.')
   }
   const candidates = await listCommsQuestionChannels(tx, { organizationId: role.endpoint.organizationId,
@@ -83,25 +69,65 @@ export const prepareCommsQuestionAnswer = async (
   const principal = { organizationId: input.actor.tenant.organizationId, userId: input.actor.actor.actorId,
     uoaIdentity: input.actor.actionContext.uoaIdentity }
   const pending = await prisma.commsQuestion.findUnique({ where: { cardId: input.cardId },
-    select: { endpointId: true, agentId: true } })
+    select: { endpointId: true, agentId: true, conversationId: true } })
   if (!pending) throw new CommsQuestionError('This customer question is no longer available.')
   const [preparedUoaRead, mailboxAuthority] = await Promise.all([
     prepareUoaEntitlementRead(prisma, principal, entitlementDeps),
-    prepareCommsMailboxAgentAuthority(prisma, { endpointId: pending.endpointId,
+    prepareCommsMailboxAgentAuthorityRead(prisma, { endpointId: pending.endpointId,
       agentId: pending.agentId, sending: true }, entitlementDeps),
   ])
+  const [answererBinding, organizationBinding] = await Promise.all([
+    prisma.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
+      organizationId: principal.organizationId, userId: principal.userId, productSlug: NESSIE_PRODUCT_SLUG,
+    } }, select: { status: true, uoaSub: true, uoaTokenVersion: true } }),
+    prisma.organization.findUnique({ where: { id: principal.organizationId }, select: { externalOrgId: true } }),
+  ])
   return async (tx: Prisma.TransactionClient, answer: string): Promise<void> => {
+    // Consume every short-lived external proof before the conversation locks.
+    let decision: Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
+    let mailbox: Awaited<ReturnType<PreparedCommsMailboxAgentAuthorityRead['consume']>>
+    try {
+      [decision, mailbox] = await Promise.all([
+        resolveAnswerer(tx, principal, { ...entitlementDeps, preparedUoaRead }),
+        mailboxAuthority.consume(tx),
+      ])
+    } catch (error) {
+      if (error instanceof PreparedUoaReadExpired) {
+        throw new CommsQuestionError('Your team authority must be refreshed. Try again.', 503)
+      }
+      throw error
+    }
+    if (decision.status === 'unavailable' || mailbox === 'unavailable') {
+      throw new CommsQuestionError('Team authority is temporarily unavailable. Try again.', 503)
+    }
+    if (decision.status !== 'allowed' || mailbox !== 'allowed') {
+      throw new CommsQuestionError('Your current team access could not be confirmed.')
+    }
+    const locked = await lockCommsConversation(tx, pending.conversationId)
+    if (locked?.endpointId !== pending.endpointId) throw new CommsQuestionError('The customer conversation changed.')
     const question = await tx.commsQuestion.findUnique({ where: { cardId: input.cardId } })
-    if (!question || question.answeredAt) throw new CommsQuestionError('This customer question is no longer open.')
-    const locked = await lockCommsConversation(tx, question.conversationId)
-    if (locked?.endpointId !== question.endpointId) throw new CommsQuestionError('The customer conversation changed.')
-    const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId, agentId: question.agentId,
-      channelId: input.channelId, revision: question.questionRevision }, mailboxAuthority)
+    if (!question || question.answeredAt || question.conversationId !== pending.conversationId
+      || question.endpointId !== pending.endpointId || question.agentId !== pending.agentId) {
+      throw new CommsQuestionError('This customer question is no longer open.')
+    }
+    const currentMailbox = await mailboxAuthority.recheck(tx)
+    if (currentMailbox === 'unavailable') {
+      throw new CommsQuestionError('Mailbox authority is temporarily unavailable. Try again.', 503)
+    }
+    const role = await assertCommsQuestionCurrentState(tx, { endpointId: question.endpointId,
+      agentId: question.agentId, channelId: input.channelId, revision: question.questionRevision }, currentMailbox)
     if (role.endpoint.organizationId !== principal.organizationId
       || role.endpoint.teamId !== input.actor.tenant.teamId) throw new CommsQuestionError('This question is in another team.')
-    const decision = await resolveAnswerer(tx, principal, { ...entitlementDeps, preparedUoaRead })
-    if (decision.status === 'unavailable') {
-      throw new CommsQuestionError('Your team authority is temporarily unavailable. Try again.', 503)
+    const [currentBinding, currentOrganizationBinding] = await Promise.all([
+      tx.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
+        organizationId: principal.organizationId, userId: principal.userId, productSlug: NESSIE_PRODUCT_SLUG,
+      } }, select: { status: true, uoaSub: true, uoaTokenVersion: true } }),
+      tx.organization.findUnique({ where: { id: principal.organizationId }, select: { externalOrgId: true } }),
+    ])
+    if (!organizationBinding || currentOrganizationBinding?.externalOrgId !== organizationBinding.externalOrgId
+      || currentBinding?.status !== answererBinding?.status || currentBinding?.uoaSub !== answererBinding?.uoaSub
+      || currentBinding?.uoaTokenVersion !== answererBinding?.uoaTokenVersion) {
+      throw new CommsQuestionError('Your current team access could not be confirmed.')
     }
     const localMember = decision.status === 'allowed' && decision.entitlements.kind === 'local'
       ? await tx.organizationMember.findUnique({ where: { organizationId_userId: {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { SmtpError } from '@nessie/agent-mail'
+import { UoaRosterIdentityError, UoaRosterUnavailableError, type LiveTeamPersonWithName } from '@nessie/team-admin'
 import {
   NEWSLETTER_SEND_TOPIC,
   NewsletterCampaignReportSchema,
@@ -12,6 +13,7 @@ import {
 
 import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
 import { API_ORIGIN, email, newsletterWorld, picturesFolder, PNG, ROOT, type NewsletterWorld } from './newsletter-fixture.js'
+import { UOA_IDENTITY } from './comms-contacts-fixture.js'
 
 /**
  * A campaign on its way out (docs/standards/newsletter.md → "The people are
@@ -182,7 +184,10 @@ dbTest('admission refuses a draft that cannot go, and otherwise fixes what is se
   const campaign = NewsletterCampaignSchema.parse(sent.json().data)
   assert.equal(campaign.status, 'sending'); assert.equal(campaign.scheduledFor, null)
   assert.ok(campaign.sentAt && Date.parse(campaign.sentAt) >= before - 1)
-  assert.deepEqual(campaign.counts, { bounced: 0, clicked: 0, failed: 0, opened: 0, recipients: 2, sent: 0, unsubscribedAll: 0, unsubscribedList: 0 })
+  assert.deepEqual(campaign.counts, {
+    bounced: 0, clicked: 0, failed: 0, opened: 0, recipients: 2, sent: 0,
+    unsubscribedAll: 0, unsubscribedList: 0,
+  })
   // What every copy shares is fixed now: the footer, and the table a click names its place in.
   assert.deepEqual(NewsletterSendContextSchema.parse(campaign.sendContext), {
     language: 'cs',
@@ -223,7 +228,8 @@ dbTest('a scheduled campaign keeps the audience it was scheduled with, and unsch
   assert.equal(campaign.sendContext?.language, 'de'); assert.equal(campaign.counts?.recipients, 2)
   // Nothing is queued: the worker's sweep starts it when its time comes.
   assert.equal((await f.jobs(draft.id, NEWSLETTER_SEND_TOPIC)).length, 0)
-  assert.equal((await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })).sentByUserId, f.seed.manager.id)
+  const scheduledRow = await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })
+  assert.equal(scheduledRow.sentByUserId, f.seed.manager.id)
   // Somebody who joins the list now is not on it: the audience was fixed when it was scheduled.
   f.person('r3', 'Late Joiner'); await f.join(list.id, ['r3'])
   assert.equal(await f.prisma.newsletterRecipient.count({ where: { campaignId: draft.id } }), 2)
@@ -406,6 +412,51 @@ dbTest('a test goes to the person asking through the campaign’s mailbox, and i
   await f.prisma.user.update({ where: { id: f.seed.manager.id }, data: { email: `no address ${f.seed.manager.id}` } })
   const nowhere = await f.send('POST', test, { language: 'cs' })
   assert.equal(nowhere.statusCode, 409); assert.equal(nowhere.json().error.code, 'NEWSLETTER_TEST_NO_ADDRESS')
+  assert.equal(f.delivered.length, 1)
+})
+
+dbTest('newsletter test uses the live actor address when local profile fields are absent', async (t) => {
+  let mode: 'live' | 'denied' | 'unavailable' = 'live'
+  let f!: NewsletterWorld
+  const liveActor: LiveTeamPersonWithName = {
+    userId: 'pending-actor', displayName: 'Live UOA actor', email: 'current@example.test',
+    avatarImageUrl: null, orgRole: 'member', teamRole: 'member',
+  }
+  const other: LiveTeamPersonWithName = {
+    ...liveActor, userId: 'another-person', email: 'other@example.test',
+  }
+  f = await newsletterWorld(t, {
+    readTeamPeople: async (_prisma, input) => {
+      assert.equal(input.userId, f.seed.manager.id)
+      assert.equal(input.teamId, f.seed.teamA)
+      assert.deepEqual(input.uoaIdentity, UOA_IDENTITY)
+      if (mode === 'denied') throw new UoaRosterIdentityError('Team authority was refused')
+      if (mode === 'unavailable') throw new UoaRosterUnavailableError('Team authority is unavailable')
+      return [{ ...liveActor, userId: f.seed.manager.id }, other]
+    },
+  })
+  f.as(f.seed.manager.id, UOA_IDENTITY)
+  await f.prisma.user.update({
+    where: { id: f.seed.manager.id }, data: { email: null, displayName: null, avatarUrl: null },
+  })
+  const sender = await f.mailbox('News')
+  const campaign = await f.create({ start: { content: email(), kind: 'content' } })
+  await f.send('PATCH', `${ROOT}/campaigns/${campaign.id}`, {
+    fromName: 'Acme Coffee', senderConnectionId: sender.id, subject: 'Live address test',
+  })
+
+  const sent = await f.send('POST', `${ROOT}/campaigns/${campaign.id}/test`, { language: 'en-GB' })
+  assert.equal(sent.statusCode, 200, sent.body)
+  assert.deepEqual(sent.json().data, { sentTo: 'current@example.test' })
+  assert.deepEqual(f.delivered.map(({ email: message }) => message.to), [['current@example.test']])
+
+  mode = 'denied'
+  const denied = await f.send('POST', `${ROOT}/campaigns/${campaign.id}/test`, { language: 'en-GB' })
+  assert.equal(denied.statusCode, 403, denied.body)
+  assert.equal(f.delivered.length, 1)
+  mode = 'unavailable'
+  const unavailable = await f.send('POST', `${ROOT}/campaigns/${campaign.id}/test`, { language: 'en-GB' })
+  assert.equal(unavailable.statusCode, 503, unavailable.body)
   assert.equal(f.delivered.length, 1)
 })
 

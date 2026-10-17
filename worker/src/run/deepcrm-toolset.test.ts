@@ -100,17 +100,19 @@ test('a run with no person, a presence answering somebody else, no sign-in or an
     ['a document review', { actor: 'agent', identity: null }, /started by a ticket, a document change or an event/],
     ['an event fire', { actor: 'agent', identity: signedIn() }, /DeepCRM acts for a person/],
     ['a PA presence answering a colleague', { actor: 'user', actorId: COLLEAGUE, effectiveUserId: PERSON },
-      /DeepCRM would act for Ondrej, but Jana asked/],
+      /DeepCRM would act for the person this assistant works for, but somebody else asked/],
     ['a session without a token version', { actor: 'user', identity: signedIn({ tokenVersion: null }) },
-      /DeepCRM needs Ondrej to be signed in with UnlikeOtherAI/],
+      /DeepCRM needs the person you act for to be signed in with UnlikeOtherAI/],
     ['an identity for another team', { actor: 'user', identity: signedIn({ teamId: 'uoa-team-support' }) },
-      /Ondrej is signed in to another team; DeepCRM here belongs to Sales/],
+      /The person you act for is signed in to another team; DeepCRM here belongs to Sales/],
   ]
   for (const [label, actor, sentence] of withheld) {
     const { toolset } = await build({ actor })
     assert.deepEqual(names(toolset), [], label)
     assert.equal(toolset.deepCrm, null, label)
     assert.match(toolset.deepCrmRefusal ?? '', sentence, label)
+    assert.doesNotMatch(toolset.deepCrmRefusal ?? '', /Ondrej|Jana|uoa-ondrej/,
+      'a refused run has no current admitted roster from which to name a person')
   }
 })
 

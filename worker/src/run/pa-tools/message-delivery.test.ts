@@ -51,6 +51,11 @@ const makeHarness = (linkedCount: number) => {
     },
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-member' }),
+      findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
+    },
     $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
     // An ordinary thread: no work record names it.
     agentTicketWork: { findFirst: async () => null },

@@ -104,16 +104,29 @@ export const fakeDeepCrmDb = (
   const users = options.users ?? { [PERSON]: 'Ondrej', [COLLEAGUE]: 'Jana' }
   db.prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    team: { findFirst: async ({ where }: { where: { id: string; project: { organizationId: string } } }) =>
+      [TEAM, OTHER_TEAM].includes(where.id) && where.project.organizationId === ORG
+        ? { externalOrgId: null, externalTeamId: null,
+          project: { organization: { externalOrgId: null } } } : null },
     organizationMember: {
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }),
     },
     teamMember: { findMany: async ({ where }: { where: {
-      userId: string; teamId?: string | { in: string[] }; team: { project: { organizationId: string } }
-    } }) => users[where.userId] && where.team.project.organizationId === ORG
-      ? [TEAM, OTHER_TEAM].filter(teamId => where.teamId === undefined || where.teamId === teamId
-        || (typeof where.teamId === 'object' && where.teamId.in.includes(teamId))).map(teamId => ({ teamId }))
-      : [] },
+      userId?: string; teamId?: string | { in: string[] }; team?: { project: { organizationId: string } };
+      user?: { organizationMembers: { some: { organizationId: string; deactivatedAt: null } } }
+    } }) => {
+      if (where.user) {
+        if (where.user.organizationMembers.some.organizationId !== ORG
+          || ![TEAM, OTHER_TEAM].includes(String(where.teamId))) return []
+        return Object.entries(users).map(([id, displayName]) => ({ role: 'member', user: {
+          id, displayName, email: null, avatarUrl: null, organizationMembers: [{ role: 'member' }],
+        } }))
+      }
+      return where.userId && users[where.userId] && where.team?.project.organizationId === ORG
+        ? [TEAM, OTHER_TEAM].filter(teamId => where.teamId === undefined || where.teamId === teamId
+          || (typeof where.teamId === 'object' && where.teamId.in.includes(teamId))).map(teamId => ({ teamId })) : []
+    } },
     projectMember: { findMany: async ({ where }: { where: { userId: string; project: ProjectScopeQuery } }) =>
       users[where.userId] ? matchingProjects(where.project).map(project => ({ projectId: project.id })) : [] },
     channelMember: { findMany: async ({ where }: { where: { userId: string; channel: ChannelScopeQuery } }) =>
