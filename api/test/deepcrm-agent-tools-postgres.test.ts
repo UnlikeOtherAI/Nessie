@@ -148,7 +148,8 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
     // would, and the read is asked what the worker would decide.
     for (const name of ['crm_record_delete', 'crm_merge_records', 'crm_note_add']) {
       await setAgentToolPolicyForRegistryEntry(s.prisma, {
-        agentId: s.personalAssistantId, enabled: true, organizationId: s.organizationId, toolRegistryEntryId: idOf(name),
+        agentId: s.personalAssistantId, enabled: true, organizationId: s.organizationId,
+        toolRegistryEntryId: idOf(name),
       })
     }
     const assistant = await read(s.personalAssistantId)
