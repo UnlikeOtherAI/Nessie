@@ -281,19 +281,19 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
         organizationId_userId: { organizationId: orgId, userId: otherMemberUserId },
       },
     })
-    assert.match(
+    assert.equal(
       await refusal(
         runAgentReadTool(buildContext(prisma, otherMemberUserId), {
           agentId: teamOwnedAgentId,
         }),
       ),
-      /not active/,
+      'Your current organisation or team access does not allow this action.',
     )
-    assert.match(
+    assert.equal(
       await refusal(
         runAgentToolCatalogTool(buildContext(prisma, otherMemberUserId), {}),
       ),
-      /not active/,
+      'Your current organisation or team access does not allow this action.',
     )
   })
 })
