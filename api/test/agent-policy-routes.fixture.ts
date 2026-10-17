@@ -204,10 +204,32 @@ export const makeApp = (
     },
     projectMember: { findMany: async () => [{ projectId }] },
 
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) =>
+        where.id === teamId
+          ? {
+              externalOrgId: null,
+              externalTeamId: null,
+              id: teamId,
+              project: { organization: { externalOrgId: null } },
+            }
+          : null,
+    },
     teamMember: { findMany: async () => [] },
     // Agent creation now stamps the acting user as the agent's steward, which
     // first checks they are an active member of the agent's organization.
     organizationMember: {
+      findMany: async ({
+        where,
+      }: {
+        where: { organizationId: string; userId: { in: string[] } }
+      }) => where.organizationId === organizationId
+        ? where.userId.in.map((id) => ({
+            deactivatedAt: null,
+            user: { avatarAttachmentId: null, displayName: id === userId ? 'Current member' : 'Another member', id },
+            userId: id,
+          }))
+        : [],
       findFirst: async ({
         where,
       }: {
