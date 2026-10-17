@@ -3,6 +3,7 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { MetaGraphClient, MetaInboundEvent, MetaProvider } from '@nessie/comms-meta'
 import { AT_REST_SECRET_PURPOSE, sealSecret, type EncryptionKeyRing } from '@nessie/runtime'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 /*
  * A connected Facebook Page with its Instagram account, as Clients channels,
@@ -42,6 +43,7 @@ export const withMetaChannel = async (
   })
   const organization = await prisma.organization.create({ data: { name: `Meta ${suffix}` } })
   try {
+    await createLocalPrincipals(prisma, organization.id, [member.id])
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, userId: member.id, role: 'admin' },
     })

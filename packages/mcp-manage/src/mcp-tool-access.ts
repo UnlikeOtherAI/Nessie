@@ -85,7 +85,7 @@ export const loadMcpRunScopeContext = async (
   if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
     accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
   const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId,
-    actorContext.actionContext.uoaIdentity)
+    actorContext.actionContext.uoaIdentity, entitlementDeps)
   const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
   const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
   return { ...base,

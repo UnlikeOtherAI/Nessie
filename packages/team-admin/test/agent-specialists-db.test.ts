@@ -8,6 +8,7 @@ import { cancelAgentDelegations } from '../src/agent-delegation-cancel.js'
 import { loadAgentSpecialistGraph, listAgentSpecialistCandidates } from '../src/agent-specialist-graph.js'
 import { canReadTemporaryDelegationRun } from '../src/agent-specialist-jobs.js'
 import { removeAgentSpecialist, upsertAgentSpecialist } from '../src/agent-specialists.js'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const seed = async (prisma: PrismaClient) => {
@@ -15,6 +16,7 @@ const seed = async (prisma: PrismaClient) => {
   const organization = await prisma.organization.create({ data: { name: `Specialists ${suffix}` } })
   const alice = await prisma.user.create({ data: { email: `specialist-alice-${suffix}@test.local`, displayName: 'Alice' } })
   const bob = await prisma.user.create({ data: { email: `specialist-bob-${suffix}@test.local`, displayName: 'Bob' } })
+  await createLocalPrincipals(prisma, organization.id, [alice.id, bob.id])
   await prisma.organizationMember.createMany({ data: [alice, bob].map(({ id: userId }) => ({
     organizationId: organization.id, userId, role: 'member' as const,
   })) })

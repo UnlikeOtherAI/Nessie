@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { createLocalPrincipals } from './local-principal-fixture.js'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import { SmtpError } from '@nessie/agent-mail'
 import { transferPrivateMailbox, isPrivateMailboxOwnershipCurrent } from '../src/private-mailbox-transfer.js'
@@ -24,6 +25,7 @@ const fixture = async (t: TestContext) => {
   } })))
   const [owner, recipient, other] = users
   assert(owner && recipient && other)
+  await createLocalPrincipals(prisma, organization.id, users.map((user) => user.id))
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Mail transfer' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail team' } })
   for (const user of users) await prisma.organizationMember.create({ data: {

@@ -18,6 +18,7 @@
     "test:app-lifecycle-unit": "node --test --test-concurrency=1 --import tsx test/lifecycle-drain.test.ts",
     "test:app-lifecycle": "node --test --test-concurrency=1 --import tsx test/lifecycle-drain.test.ts test/db/worker-drain.test.ts",
     "test:clients-tools": "node --test --test-concurrency=1 --import tsx test/db/clients-tools.test.ts",
+    "test:people-search": "node --test --test-concurrency=1 --import tsx test/pa-people-search-roster.test.ts",
     "test:agent-email-authority": "node --test --test-concurrency=1 --import tsx src/control/agent-email/authority.test.ts",
     "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/connector-probe-team.test.ts",
     "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx src/run/mcp-toolset.test.ts",
