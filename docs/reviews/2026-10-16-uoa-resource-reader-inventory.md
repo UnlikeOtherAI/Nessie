@@ -9,8 +9,8 @@ path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
 Status reconciled on 2026-10-17 against root integration
-`7c743717cbb56dd457d4884f24296792cf0ce720` (including root `ff2ee6cd`),
-merged into the browser branch at `486540d212b8467c799edd13c6675b0882079b35`. The bound-executor proof passed
+`22aac44406e933367952ed5b008407390293b685`, merged into the browser branch at
+`9901d8ee15772410462c699b423c43eed35c7f87`. The bound-executor proof passed
 185/185 with 0 skips at
 `a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration `20261016150000` is
 accepted at SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`: authority and
@@ -151,14 +151,15 @@ journeys replace HTTP in the browser and do not start a second real API.
 | `84e333ae18dec45b82aafe31cf701f490d4e4781` | `pnpm exec turbo run test:finance-browser --filter=@nessie/api --concurrency=1 --continue=always` | API 55/55, 0 failures/skips/cancellations, including real bound DB/HTTP and signed daemon import. Worker prerequisite 22/32 passed, 10 failed, 0 skips/cancellations. Whole Turbo remains red: 36/37 tasks, 35 cached, 2m51.222s, exit 1. | `browser-closure-84e-api-browser.log` |
 | `84e333ae18dec45b82aafe31cf701f490d4e4781` | Scoped `pnpm exec eslint` over the 17 changed TypeScript files since `486540d212`, with `--max-warnings=0` | Passed, exit 0. The only change after the `aade` typecheck is the test payload's required protocol version. | `browser-closure-84e-lint.log` |
 
-The ten worker prerequisite failures share
-`agents_organization_id_owner_user_id_fkey`: six originate in
-`worker/test/db/browser-login-card.test.ts:57`, four in
-`worker/test/db/browser-secret-entry.test.ts:85`. These genuine local fixtures
-must seed the canonical stable organization principal before the owned agent.
-Transport owns those files; no worker fixture or shared card-response function
-was changed here. This is a required prerequisite failure, not an optional
-provider skip or a green full Turbo result.
+The historical ten worker prerequisite failures were owner-principal foreign-key
+failures in the local browser login-card and secret-entry fixtures. The fourth
+worker now owns those two files and seeds stable `OrganizationPrincipal`
+attribution before owned agents, separately from genuine local membership.
+At `110222ca477f188ac49db5cfdb8988dc9498f289`, the normal finance-browser
+task passed: worker 32/32 and API 55/55, zero failures, skips or cancellations;
+Turbo 37/37, 35 cached, 3m27.428s. The preceding normal worker build passed
+33/33 (32 cached). Logs: `browser-closure-110-finance-browser.log` and
+`browser-closure-110-worker-build.log`. The earlier red logs remain preserved.
 
 The bound API fixture records actual transaction query events and rejects UOA
 fetches during them. It proves exact-team HTTP reads and claims, canonical
@@ -169,7 +170,7 @@ import I/O uses a typed seam; this does not claim a live Browserbase import.
 Earlier failing logs `browser-closure-87d-api-browser.log`,
 `browser-closure-2b8-api-browser.log` and `browser-closure-aade-api-browser.log`
 remain preserved. Their API fixture failures are superseded by the exact `84e`
-pass; their worker prerequisite failures remain open.
+pass; their worker prerequisite failures are superseded by the exact `110222ca` pass.
 
 Logs and screenshots live outside worktrees under
 `C:\Users\ondre\.codex\artifacts\nessie-api-architecture-20261017\` on Maxis,
@@ -210,7 +211,7 @@ change, forced click or weaker assertion was needed.
 | Bound executor | 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`; distinct local/external IDs, no copied memberships, Team A allow, Team B deny, revocation and outage. | This proves the executor seam, not all A01 readers. |
 | Membership migration | SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad` admits only the same-org hidden-system-team exception with a real non-system bound owner; all other malformed/system-owned rows remain refused. | Authority and root each passed pristine full-history 2/2 with 0 skips. Root independently applied all 625 migrations through normal deploy with 0 skips. No production migration has run; release remains held for consumer acceptance. |
 | Calls | Persisted-call DB proof 3/3, live/pending proof 12/12 and normal Turbo proof 36/36 passed on the call owner's source; root independently passed 3/3 and 12/12 at `1d60`. | Incoming-call headless journey passed at exact root SHA `6129189d4ce5606846b5bc317366e4118913adbb`; API, worker, browser-cloud and read-model acceptance remain separately tracked. |
-| API browser/session family | All 13 `api/test/*browser*.test.ts` files passed 55/55 with 0 skips/cancellations at `84e333ae18dec45b82aafe31cf701f490d4e4781`; normal API typecheck passed 36/36 at `aade2f8d6c2bd76864b89b29d995ceced5315a1b`. | The normal task remains red for the ten transport-owned worker fixture failures above. This browser proof does not close voice catalogue/session behavior, the separate owner-session fixture family or combined CI. |
+| API browser/session family | All 13 `api/test/*browser*.test.ts` files passed 55/55 with 0 skips/cancellations at `84e333ae18dec45b82aafe31cf701f490d4e4781`; normal API typecheck passed 36/36 at `aade2f8d6c2bd76864b89b29d995ceced5315a1b`. | Normal finance-browser passed worker 32/32 and API 55/55 at `110222ca477f188ac49db5cfdb8988dc9498f289`, zero skips/cancellations, Turbo 37/37. The separate owner-session fixture family and combined CI retain their own acceptance gates. |
 | API identity readers and writers | Live UOA readers and selected-team identity handoffs are integrated. API clients identity passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`, closing contact/CRM acceptance. | Root owner PUT passed 1/1 with 0 skips and normal Turbo 73/73 at `ff2ee6cd`. Remaining package callers, responder/read-model gates and combined CI remain open. Current overview members retain `userId: null`, UOA subject and live nullable label; assignment requires a separate stable principal and product grant. |
 | Worker transport | Integrated transport `0fc614980e` prepares live scope before transactions, checks subject/status/epoch rather than ambient org/team metadata, and uses true-bound-from-birth fixtures with distinct IDs and no copied memberships. | Recipient/PA/trigger/DeepWater behavior passed 110/110, worker build/typecheck 66/66 and lint passed. Later mail/client gate passed 207/207 with 0 skips and uncached normal Turbo 34/34 at root `bfc3d06bb4baed3fdc735235bb66ddcef674cdef`. Prepared-scope unit 10/10 and lifecycle 57 unique tests (API 33 + runtime 4 at `e063`, worker 20 at `135195`) passed; responder/MCP and combined CI closure remain separate. |
 | Browser journeys | Real API/worker `test:e2e:agent-conversations` passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. Changed-source `test:e2e:read-cache` passed desktop/phone at `7f5dfb7bc9981480186fbed9a68240b887ddee07`. Other historical journeys retain their reported revisions; they have not been rerun to reproduce unchanged evidence. | The full task-dialog journey and nullable-label journey passed at `726202d8f81542e00eec55db6fa7148021736b61`, including the session-retirement regression. The prior physical-click failure and its event/query trace remain preserved. Focused attachment screenshots at `39a906f2` and `a848b396` are historical visual evidence, not substitutes for the full journey. |
