@@ -9,8 +9,10 @@ import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
+import { isWebsiteChatProvider } from '../components/features/comms/provider-names'
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
+import { WebsiteChatPage } from './comms/WebsiteChatPage'
 
 /**
  * Admin › Clients › Channels: the list of channels beside the one that is open. Adding
@@ -29,6 +31,10 @@ export const CommsAccountsPage = () => {
   // With no channel there is nothing to select: the list column alone says
   // what a channel is and offers the one way to get one.
   const none = endpoints.isSuccess && endpoints.data.endpoints.length === 0
+  // A website chat is designed beside a live preview, which needs the whole
+  // width; its page stands alone with Back to Channels.
+  const selected = id ? endpoints.data?.endpoints.find((endpoint) => endpoint.id === id) : undefined
+  if (selected && isWebsiteChatProvider(selected.provider)) return <WebsiteChatPage endpoint={selected} key={id} />
   const actions: PageHeaderAction[] = isAdmin && showList ? [{
     icon: 'plus',
     id: 'add-channel',

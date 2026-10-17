@@ -8959,6 +8959,19 @@ select.admin-input:disabled {
   min-width: min(16rem, 100%);
 }
 
+/* A colour field keeps its own two widths in a row: the 36px swatch and the
+   nine-character hex box beside it, which the row's minimum would otherwise
+   stretch past a phone's width. */
+.settings-row-control .admin-input.admin-input-colour {
+  flex: none;
+  width: 2.25rem;
+  min-width: 2.25rem;
+}
+
+.settings-row-control .admin-input-colour + .admin-input {
+  min-width: 0;
+}
+
 /* A row's controls wrap under its words on a narrow screen rather than
    running off the frame's edge. */
 .record-list-frame .finder-row-trailing {

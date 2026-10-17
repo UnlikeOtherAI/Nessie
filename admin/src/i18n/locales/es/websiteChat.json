@@ -1,0 +1,251 @@
+{
+  "page": {
+    "loading": "Cargando el chat web…",
+    "error": "No se pudo cargar el chat web.",
+    "preview": "Vista previa",
+    "status": {
+      "notLive": "Todavía en ningún sitio",
+      "live": "Activo en {{domain}}",
+      "paused": "Respuestas automáticas en pausa · actívalas de nuevo en el paso 4",
+      "removed": "Quitado",
+      "refused": "Activo en {{domain}} · se rechazó un sitio web (paso 4)",
+      "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)"
+    },
+    "removedBody": "Este chat web se quitó. Sus conversaciones se conservan en la bandeja de entrada.",
+    "openInbox": "Abrir la bandeja de entrada",
+    "rename": "Cambiar el nombre del canal",
+    "conflict": "Alguien más lo acaba de actualizar"
+  },
+  "add": {
+    "nameLabel": "Nombre",
+    "namePlaceholder": "Sitio web",
+    "domainLabel": "¿Para qué sitio web es?",
+    "domainPlaceholder": "tuempresa.es",
+    "domainHelp": "Opcional. Puedes añadir más sitios más adelante.",
+    "domainInvalid": "Introduce un nombre de host como tuempresa.es.",
+    "create": "Crear",
+    "createError": "No se pudo crear el chat web. Inténtalo de nuevo.",
+    "nameHelp": "Solo lo ve tu equipo.",
+    "back": "Elegir otro canal"
+  },
+  "preview": {
+    "title": "Vista previa",
+    "states": {
+      "closed": "Burbuja",
+      "form": "Primera pantalla",
+      "chat": "Conversación"
+    },
+    "address": "tu-sitio.es",
+    "caption": "Así lo ve un visitante. Los cambios llegan a tu web la próxima vez que se cargue una página."
+  },
+  "look": {
+    "title": "A tu manera",
+    "colour": "Color",
+    "colourHelp": "La burbuja, el botón de enviar y los mensajes del visitante.",
+    "mark": "Icono",
+    "marks": {
+      "chat": "Globo de diálogo",
+      "help": "Signo de interrogación",
+      "message": "Sobre",
+      "sparkle": "Destello",
+      "headset": "Auriculares con micrófono",
+      "wave": "Mano saludando"
+    },
+    "emoji": "Emoji",
+    "emojiRemove": "Usar un icono en su lugar",
+    "corner": "Esquina",
+    "corners": {
+      "bottom-right": "Abajo a la derecha",
+      "bottom-left": "Abajo a la izquierda"
+    },
+    "shape": "Forma",
+    "shapes": {
+      "circle": "Círculo",
+      "rounded": "Redondeada",
+      "pill": "Con texto"
+    },
+    "label": "Texto del botón",
+    "size": "Tamaño",
+    "sizes": {
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
+    },
+    "panelTitle": "Título del panel",
+    "panelTitleHelp": "El título en la parte superior del panel de chat.",
+    "welcome": "Mensaje de bienvenida",
+    "welcomeHelp": "Lo primero que lee un visitante.",
+    "more": "Más opciones",
+    "theme": "Apariencia",
+    "themes": {
+      "auto": "Según el dispositivo del visitante",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "language": "Idioma",
+    "languageAuto": "Según el navegador del visitante",
+    "languageHelp": "Las palabras propias del widget, como botones y avisos. Tu título y tu mensaje de bienvenida nunca se traducen.",
+    "offset": "Distancia desde la esquina",
+    "offsetUnit": "px",
+    "poweredBy": "Mostrar «Powered by Nessie»",
+    "required": "No puede estar vacío.",
+    "offsetRule": "Entre 8 y 64 px.",
+    "languages": {
+      "en-GB": "Inglés (Reino Unido)",
+      "en-US": "Inglés (Estados Unidos)",
+      "cs": "Checo",
+      "de": "Alemán",
+      "fr": "Francés",
+      "it": "Italiano",
+      "es": "Español"
+    },
+    "emojiHint": "o un emoji"
+  },
+  "intake": {
+    "title": "Antes de que escriban",
+    "lead": "Qué se le pide a un visitante antes de que salga su primer mensaje.",
+    "name": "Nombre",
+    "email": "Correo",
+    "asks": {
+      "off": "No preguntar",
+      "optional": "Opcional",
+      "required": "Obligatorio"
+    },
+    "consent": "Pedir a los visitantes que acepten tus condiciones",
+    "consentHelp": "Marcan una casilla antes de que salga su primer mensaje.",
+    "consentText": "La frase",
+    "consentUrl": "Enlace a las condiciones",
+    "consentUrlHelp": "Opcional. Se muestra como «Leerlos».",
+    "consentUrlInvalid": "Introduce una dirección completa que empiece por https://.",
+    "emailHelpAs": "Un visitante que deja su correo se añade a las Fichas en nombre de {{name}}, con la conversación en su historial.",
+    "emailHelpNoIdentity": "Su correo llega con la conversación a la bandeja de entrada."
+  },
+  "answers": {
+    "title": "Quién responde",
+    "lead": "Los mensajes llegan a la Bandeja de Clientes. Cualquiera con acceso puede responder desde allí.",
+    "support": {
+      "name": "Support",
+      "providedBy": "Proporcionado por Nessie",
+      "body": "El agente de soporte integrado de Nessie. Responde desde las carpetas de abajo y pasa la conversación a tu equipo cuando no está seguro.",
+      "add": "Dejar que Soporte responda automáticamente",
+      "adding": "Añadiendo…",
+      "error": "No se pudo añadir Soporte. Inténtalo de nuevo.",
+      "nameConflict": "Tu equipo ya tiene un agente llamado Support. Añádelo abajo o cámbiale el nombre primero.",
+      "responderExists": "Otro agente ya responde en este canal. Quítalo primero abajo."
+    },
+    "folders": "Responde desde estas carpetas",
+    "foldersHelp": "El agente responde solo desde estas carpetas y pasa el chat a tu equipo cuando la respuesta no está ahí. Nada de lo que puede hacer en otro sitio llega a un visitante.",
+    "foldersEmpty": "Aún no hay carpetas, así que el agente pasa cada chat a tu equipo.",
+    "addFolder": "Añadir carpeta",
+    "chooseFolder": "Elige una carpeta",
+    "removeFolder": "Quitar {{name}}",
+    "foldersError": "No se pudieron cargar las carpetas.",
+    "noFolderCandidates": "Tu equipo aún no tiene carpetas que todos puedan leer.",
+    "foldersWho": "Aquí solo se pueden elegir carpetas que todo el equipo puede leer."
+  },
+  "limits": {
+    "title": "Mantenlo seguro",
+    "domains": "Sitios permitidos",
+    "domainsHelp": "La burbuja solo se carga en estos sitios. Escribe *.tuempresa.es para incluir shop.tuempresa.es, blog.tuempresa.es, etc.",
+    "domainsEmpty": "Todavía no hay sitios, así que la burbuja no se carga en ningún lado.",
+    "domainPlaceholder": "example.com",
+    "addDomain": "Añadir",
+    "removeDomain": "Quitar {{domain}}",
+    "domainInvalid": "Introduce un nombre de host como example.com o *.example.com.",
+    "domainDuplicate": "Ese sitio ya está en la lista.",
+    "refused": "Una página en {{origin}} intentó cargar el chat {{when}} y fue rechazada. Añádela aquí si es tuya.",
+    "addRefused": "Añadir {{domain}}",
+    "autoRepliesPerDay": "Respuestas automáticas al día",
+    "autoRepliesUsed": "{{used}} de {{limit}} usadas hoy",
+    "autoRepliesHelp": "Cuando se agotan las respuestas del día, el agente se detiene y tu equipo sigue respondiendo. Los gestores reciben un único aviso.",
+    "pause": "Pausar las respuestas automáticas",
+    "pauseHelp": "Las personas siguen respondiendo.",
+    "fixed": "Límites integrados",
+    "fixedList": {
+      "messages": "{{count}} mensajes por minuto por conversación",
+      "addressMessages": "{{count}} mensajes por minuto desde una misma conexión a internet",
+      "length": "{{count}} caracteres por mensaje",
+      "conversations": "{{count}} conversaciones nuevas por hora desde una misma conexión a internet",
+      "open": "{{count}} conversaciones abiertas por visitante",
+      "perConversation": "{{hour}} respuestas automáticas por hora y {{day}} al día por conversación"
+    },
+    "autoRepliesRule": "Entre 1 y 10.000."
+  },
+  "install": {
+    "title": "Ponlo en tu web",
+    "snippetLabel": "Tu código",
+    "snippetHelp": "Copia este código y envíaselo a quien gestione tu web. Va antes de </body> en cada página que deba mostrar la burbuja.",
+    "copyCode": "Copiar código",
+    "ai": "¿Editas tu web con un asistente de IA?",
+    "copyPrompt": "Copiar instrucciones para un asistente de IA",
+    "promptCopied": "Instrucciones copiadas",
+    "prompt": "Añade el chat web de Nessie a este sitio.\n\n1. Pega este fragmento antes de la etiqueta de cierre </body> de cada página que deba mostrar la burbuja del chat. Si el sitio tiene una plantilla o un layout compartido, ponlo allí una sola vez.\n\n{{snippet}}\n\n2. No cambies el valor de data-key ni la dirección del script.\n3. Si el sitio envía una cabecera Content-Security-Policy, permite {{origin}} en script-src y connect-src.\n4. El chat solo se carga en estos sitios: {{domains}}. Si el sitio funciona en otro nombre de host, dímelo para que lo añada en Nessie.\n5. Cuando termines, abre el sitio y comprueba que aparece una burbuja de chat en la esquina «{{corner}}». Indica qué archivos has cambiado.",
+    "promptNoDomains": "ninguno todavía",
+    "seen": {
+      "never": "Todavía en ningún sitio. En cuanto una página lo cargue, aquí se verá dónde.",
+      "live": "Activo en {{domain}} · visto por última vez {{when}}"
+    },
+    "csp": "¿No aparece la burbuja? Una nota para tu desarrollador web",
+    "cspHelp": "Permite {{origin}} en script-src y connect-src de la Content-Security-Policy del sitio.",
+    "advanced": "Avanzado",
+    "key": "Clave",
+    "keyHelp": "El fragmento la lleva. No es un secreto: cualquiera puede verla en tu página.",
+    "rotate": "Obtener una clave nueva",
+    "rotateTitle": "¿Obtener una clave nueva?",
+    "rotateBody": "Las páginas con el fragmento antiguo dejan de mostrar el chat hasta que las actualices.",
+    "rotateConfirm": "Obtener una clave nueva",
+    "rotateError": "No se pudo crear una clave nueva. Inténtalo de nuevo."
+  },
+  "remove": {
+    "action": "Quitar el chat web",
+    "title": "¿Quitar {{label}}?",
+    "body": "La burbuja desaparece de tu web. Las conversaciones que ya están en la bandeja de entrada se conservan.",
+    "confirm": "Quitar",
+    "error": "No se pudo quitar el chat web. Inténtalo de nuevo."
+  },
+  "help": {
+    "what": {
+      "title": "Qué es",
+      "body": "Una burbuja de chat en tu propia web. Un visitante la abre, escribe, y la conversación llega a la Bandeja de Clientes como un correo o un mensaje de Facebook. Aquí diseñas la burbuja y copias una línea de código en tu sitio."
+    },
+    "who": {
+      "title": "Quién decide qué",
+      "body": "Un administrador añade el canal. Sus gestores diseñan la burbuja, eligen quién responde y dónde puede cargarse. Quienes responden lo hacen desde la bandeja de entrada. Un visitante solo ve la burbuja, el panel y su propia conversación."
+    },
+    "terms": {
+      "title": "Qué significan las palabras",
+      "bubble": {
+        "term": "Burbuja",
+        "meaning": "el botón en la esquina de tu web que abre el chat."
+      },
+      "panel": {
+        "term": "Panel",
+        "meaning": "la ventana de chat que se abre encima de la burbuja."
+      },
+      "key": {
+        "term": "Clave",
+        "meaning": "el código del fragmento que le dice a Nessie qué widget mostrar. No es un secreto."
+      },
+      "domains": {
+        "term": "Sitios permitidos",
+        "meaning": "los únicos sitios donde se carga la burbuja, aunque el fragmento se copie en otro lugar."
+      },
+      "responder": {
+        "term": "Responsable de responder",
+        "meaning": "una persona o un agente que responde en este canal."
+      },
+      "folders": {
+        "term": "Carpetas",
+        "meaning": "las carpetas de documentos desde las que un agente puede responder a los visitantes. Nada fuera de ellas llega a un visitante."
+      },
+      "handover": {
+        "term": "Traspaso",
+        "meaning": "el agente se detiene y una persona continúa la conversación en la bandeja de entrada."
+      },
+      "autoReplies": {
+        "term": "Respuestas automáticas",
+        "meaning": "respuestas que un agente envía por su cuenta, contadas en el límite del día."
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import type { CustomerProvider } from '@nessie/team-admin'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
