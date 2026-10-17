@@ -51,7 +51,10 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
       { visibility: 'team' },
       {
         visibility: 'private',
-        ownerMembership: { deactivatedAt: null },
+        organization: { is: { members: { some: {
+          deactivatedAt: null, organizationId: ORG_ID, userId: USER_ID,
+          organization: { externalOrgId: null },
+        } } } },
         ownerUserId: USER_ID,
         parentAgentId: null,
       },
@@ -69,10 +72,13 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
       OR: [{ visibility: 'public' }, { members: { some: { userId: USER_ID } } }],
     },
   )
-  // Ownership widens by pointer equality, so it carries the live-membership
-  // join and excludes spawned subtask children.
+  // Local ownership uses the stable pointer plus an active membership in an
+  // explicitly unbound organisation; the removed owner-membership FK grants nothing. It and excludes spawned subtask children.
   assert.deepEqual(reachability[1], {
-    ownerMembership: { deactivatedAt: null },
+    organization: { is: { members: { some: {
+          deactivatedAt: null, organizationId: ORG_ID, userId: USER_ID,
+          organization: { externalOrgId: null },
+        } } } },
     ownerUserId: USER_ID,
     parentAgentId: null,
   })
