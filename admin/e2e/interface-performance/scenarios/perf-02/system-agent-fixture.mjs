@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { installIdleActivitySocket } from '../perf-00/baseline-fixture.mjs'
 import { installShellFixture, channels, ids, uid } from './shell-fixture.mjs'
 
@@ -49,6 +50,12 @@ export const installSystemAgentFixture = async (context, role) => {
     }
     if (path === '/api/personal-assistant' || path === '/api/personal-assistant/bootstrap') return json(paState)
     if (path === '/api/agents/models') return json([model])
+    if (path === '/api/settings/scoped' && request.method() === 'GET') {
+      assert.equal(url.searchParams.get('scope'), 'user')
+      assert.equal(url.searchParams.get('keys'), 'agentAvatar.style')
+      return json({ settings: [{ key: 'agentAvatar.style', value: null,
+        setAtScope: null, lockedAtScope: null, canEdit: true, lockedHere: false }] })
+    }
     if (path === '/api/inference/model-tiers') return json({ enabled: false, tiers: [] })
     if (path === '/api/integrations/products/deep-crm/agent-tools') return json({ teams: [], viewerCanGrant: false })
     if (path === `/api/threads/${channels[0].defaultThreadId}/messages`) return json([{

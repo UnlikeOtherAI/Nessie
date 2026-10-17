@@ -288,3 +288,52 @@ after each asserted stage. The default common runner is unchanged. A separate
 read-only review driver can capture originals at built-in `drawer`, `about`,
 `table`, `settings`, `instructions`, `reloaded`, or PA `mine`, `settings`,
 `instructions`, `reloaded`, `voice`, without changing the fixture or product.
+
+### Phone recipient freshness and configuration doorway follow-up
+
+The unchanged `c1f9c01e64` browser review is retained as a failed evaluation.
+The common run completed three passing cells, then its phone bell action used
+desktop dropdown markup that mobile web does not mount. Its response waiter
+rejected before the awaited locator, outside the common runner's error handling;
+the partial report therefore contains no failed phone cell. The owning review
+retained all eight failed cells and sixteen original screenshots: Designer's
+drawer closed without opening its page, while PA reached the router boundary
+because the fixture returned an array for the scoped-settings object contract.
+These fixture/doorway defects are not new performance regressions.
+
+A separate unchanged phone-root probe delivered an actual recipient
+`alert.created` frame. Summary reads stayed at two and row reads at zero after
+2,536 ms, before the 15-second poll. The sole alert subscriber lived in the
+desktop bell, which the phone does not mount. The correction moves that existing
+subscriber into the existing global shell once; it keeps the same shared stream,
+recipient filter and key-family invalidation. It changes no polling interval.
+
+System selection uses the already entitled compact directory to reach the
+existing `/admin/agents/:id` page. Its canonical full read still decides access.
+Ordinary selection retains its quick look, close action and channel/list
+retirement, resolving the visible ordinary rows before consulting the all-scope
+system directory. A delayed or failed system-directory read therefore cannot
+block an ordinary quick look. The selection hook also rejects a callback from a retired content
+generation. No full configuration is added to a cold list. The channel drawer
+uses the existing translated “Open agent page” action for a system agent;
+ordinary “Open activity” remains unchanged. The browser follows the real initial
+page, explicitly selects About, then preserves every table/settings/instructions
+and reload assertion. Its scoped-settings fixture now returns the requested
+resolved `agentAvatar.style` record in `{ data: { settings: [...] } }`.
+
+The phone alert action follows the existing root control (including its existing
+overflow menu) into Alerts, returns through the shared Back control, and reopens
+the page. The desktop keeps its dropdown and Escape checks. Both require a fresh
+row read on opening, exactly one event-driven summary read before polling, no
+closed row reads, the incoming row, and zero unread after marking read. Response
+listeners have an explicit interaction lifetime: action/response failures are
+handled immediately and listeners/timeouts are released on every exit. The News
+read/mute interactions use that same bounded shell-evaluator mechanism.
+
+Focused additions are the render-free `interface-shell-response.test.ts` and
+local-only `shell-alert-events-ui.test.tsx` / `system-agent-doorway-ui.test.tsx`.
+The latter tests the actual selection hook and React Router; it does not replace
+the full-form browser reload or canonical HTTP authority controls. These new
+controls and the repaired rendered matrix still require normal execution after
+the reserved compiler lane is released. No passing runtime claim follows from
+this source checkpoint; all original failed evidence remains intact.

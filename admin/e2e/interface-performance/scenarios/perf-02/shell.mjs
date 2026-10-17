@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { installShellFixture, channels, ids, uid } from './shell-fixture.mjs'
+import { duringShellResponse } from './shell-response.mjs'
+import { waitForStackSettled } from '../../../navigation/lib/freeze.mjs'
 
 const ready = (page) => page.getByText('General saved message', { exact: true }).waitFor()
 const go = (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
@@ -51,45 +53,74 @@ export const scenarios = [
         row.url.startsWith('/api/alerts?')).length, 0)
     } }),
   scenario('bell-actions', 'Fresh open, keyboard close/reopen, incoming alert and mark-read retain the badge',
-    async ({ page, baseURL, fixture }) => {
-      await go(page, baseURL, `/channels/${channels[0].id}`); await ready(page)
+    async ({ page, baseURL, fixture, viewport }) => {
+      const phone = viewport === 'phone'
+      await go(page, baseURL, phone ? '/channels' : `/channels/${channels[0].id}`)
+      if (!phone) await ready(page)
       const bell = page.locator('button[aria-haspopup="menu"]').filter({ has: page.locator('svg path[d^="M18 8"]') })
         .filter({ visible: true }).first()
-      const rowsResponse = () => page.waitForResponse((response) =>
-        new URL(response.url()).pathname === '/api/alerts' && response.request().method() === 'GET')
-      let fresh = fixture.candidate() ? rowsResponse() : null
-      await bell.focus(); await page.keyboard.press('Enter')
-      if (fresh) assert.equal(await (await fresh).finished(), null)
+      const open = async () => {
+        if (!phone) { await bell.focus(); await page.keyboard.press('Enter'); return }
+        await waitForStackSettled(page)
+        const direct = page.locator('button[data-page-header-action="alerts"]').filter({ visible: true }).first()
+        if (await direct.count()) { await direct.focus(); await page.keyboard.press('Enter') } else {
+          await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+          await page.getByRole('menuitem', { name: 'Alerts', exact: true }).focus()
+          await page.keyboard.press('Enter')
+        }
+        await page.waitForURL((url) => url.pathname === '/alerts')
+      }
+      const close = async () => {
+        if (!phone) {
+          await page.keyboard.press('Escape')
+          assert.equal(await bell.getAttribute('aria-expanded'), 'false')
+          return
+        }
+        await waitForStackSettled(page)
+        const back = page.locator('[data-phone-navigation-layer="current"]')
+          .getByRole('button', { name: /^Back to / }).filter({ visible: true }).first()
+        await back.focus(); await page.keyboard.press('Enter')
+        await page.waitForURL((url) => url.pathname === '/channels')
+        await waitForStackSettled(page)
+      }
+      const openFresh = () => phone || fixture.candidate() ? duringShellResponse(page, '/api/alerts', open) : open()
+      const markAllRead = async () => {
+        const button = page.getByRole('button', { name: 'Mark all read', exact: true }).filter({ visible: true })
+        if (await button.count()) { await button.click(); return }
+        await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+        await page.getByRole('menuitem', { name: 'Mark all read', exact: true }).click()
+      }
+      await openFresh()
       await page.getByText(/Performance colleague/).first().waitFor()
-      await page.keyboard.press('Escape')
-      assert.equal(await bell.getAttribute('aria-expanded'), 'false')
+      await close()
       const before = fixture.requests.filter(({ path }) => path === '/api/alerts').length
-      fresh = fixture.candidate() ? rowsResponse() : null
-      await bell.focus(); await page.keyboard.press('Enter')
-      if (fresh) assert.equal(await (await fresh).finished(), null)
+      await openFresh()
       await page.getByText(/Performance colleague/).first().waitFor()
       if (fixture.candidate()) assert.ok(fixture.requests.filter(({ path }) => path === '/api/alerts').length > before)
-      await page.keyboard.press('Escape')
+      await close()
       const closedRows = fixture.requests.filter(({ path }) => path === '/api/alerts').length
-      const summaryResponse = () => page.waitForResponse((response) =>
-        new URL(response.url()).pathname === '/api/alerts/summary')
-      let summary = summaryResponse()
-      fixture.addIncomingAlert()
-      await page.evaluate(({ userId, at }) => window.__perfShellEvents.enqueue(new TextEncoder().encode(
-        `event: alert.created\ndata: ${JSON.stringify({ type: 'event', data: { userId }, ts: at })}\n\n`,
-      )), { userId: ids.user, at: '2026-10-16T09:00:00.000Z' })
-      assert.equal(await (await summary).finished(), null)
-      await page.waitForFunction(() => document.querySelector('button[aria-label="Alerts, 2 unread"]'))
+      const summaryBefore = fixture.requests.filter(({ path }) => path === '/api/alerts/summary').length
+      const summary = await duringShellResponse(page, '/api/alerts/summary', async () => {
+        fixture.addIncomingAlert()
+        await page.evaluate(({ userId, at }) => window.__perfShellEvents.enqueue(new TextEncoder().encode(
+          `event: alert.created\ndata: ${JSON.stringify({ type: 'event', data: { userId }, ts: at })}\n\n`,
+        )), { userId: ids.user, at: '2026-10-16T09:00:00.000Z' })
+      }, { timeoutMs: 2500 })
+      assert.equal((await summary.json()).data.unreadCount, 2)
+      assert.equal(fixture.requests.filter(({ path }) => path === '/api/alerts/summary').length,
+        summaryBefore + 1, 'one recipient event causes one summary read before the 15-second poll')
+      if (!phone) await page.waitForFunction(() => document.querySelector('button[aria-label="Alerts, 2 unread"]'))
       if (fixture.candidate()) assert.equal(fixture.requests.filter(({ path }) => path === '/api/alerts').length,
         closedRows, 'an incoming event updates the badge without waking a closed row observer')
-      fresh = fixture.candidate() ? rowsResponse() : null
-      await bell.focus(); await page.keyboard.press('Enter')
-      if (fresh) assert.equal(await (await fresh).finished(), null)
+      fixture.evidence.alertEvent = { doorway: phone ? 'owning-page' : 'dropdown', waitBudgetMs: 2500,
+        summaryBefore, summaryAfter: fixture.requests.filter(({ path }) => path === '/api/alerts/summary').length,
+        closedRowsBefore: closedRows,
+        closedRowsAfter: fixture.requests.filter(({ path }) => path === '/api/alerts').length }
+      await openFresh()
       await page.getByText(/Incoming performance colleague/).first().waitFor()
-      summary = summaryResponse()
-      await page.getByRole('button', { name: 'Mark all read', exact: true }).click()
-      assert.equal(await (await summary).finished(), null)
-      await page.waitForFunction(() => document.querySelector('button[aria-label="Alerts"]'))
+      const read = await duringShellResponse(page, '/api/alerts/summary', markAllRead)
+      assert.equal((await read.json()).data.unreadCount, 0)
+      if (!phone) await page.waitForFunction(() => document.querySelector('button[aria-label="Alerts"]'))
     }),
   ...[[1, 1], [20, 100]].map(([products, news]) => scenario(`shell-${products}-${news}`,
     `Cold shell discovery for ${products} products and ${news} large News articles`,
@@ -106,10 +137,8 @@ export const scenarios = [
     } })),
   scenario('news-archive', 'Every article in a 100-row archive remains reachable with shared pagination and mute',
     async ({ page, baseURL, fixture }) => {
-      const markedRead = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/news/read')
-      await go(page, baseURL, '/news')
+      await duringShellResponse(page, '/api/news/read', () => go(page, baseURL, '/news'), { method: 'POST' })
       await page.getByText('Performance news 1', { exact: true }).waitFor()
-      await markedRead
       if (fixture.candidate()) {
         await page.waitForTimeout(300)
         assert.equal(fixture.readVersion(), 100)
@@ -126,9 +155,7 @@ export const scenarios = [
         assert.equal(fixture.requests.filter(({ path }) => path === '/api/news/read').length, 1)
       } else await page.getByText('Performance news 100', { exact: true }).waitFor()
       const pageReads = fixture.requests.filter(({ path }) => path === '/api/news/archive').length
-      const muted = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/news/preferences')
-      await page.getByRole('switch').check()
-      await muted
+      await duringShellResponse(page, '/api/news/preferences', () => page.getByRole('switch').check(), { method: 'PATCH' })
       if (fixture.candidate()) {
         await page.waitForTimeout(300)
         assert.equal(fixture.newsMuted(), true)
