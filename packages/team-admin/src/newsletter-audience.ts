@@ -4,6 +4,7 @@ import {
   NewsletterSkippedSchema,
   emptyNewsletterSkipped,
   type NewsletterAudience,
+  type NewsletterConsent,
   type NewsletterSkipped,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -245,11 +246,35 @@ export type NewsletterAudienceCandidate = {
   providerRecordId: string
 }
 
-/** What the next request reads: people already known, list members to read from the CRM, or nothing. */
+/**
+ * What the next request reads: people already known, list members to read
+ * from the CRM, or nothing. `consentRequired` says the list is one a contact
+ * form fills, whose members are written to only once they confirmed marketing.
+ */
 export type NewsletterAudienceStep =
   | { kind: 'done' }
   | { candidates: NewsletterAudienceCandidate[]; kind: 'copy'; next: NewsletterAudiencePosition }
-  | { kind: 'read'; members: Array<{ providerRecordId: string }>; next: NewsletterAudiencePosition }
+  | {
+    consentRequired: boolean
+    kind: 'read'
+    members: Array<{ providerRecordId: string }>
+    next: NewsletterAudiencePosition
+  }
+
+/**
+ * Why a read member is not written to for their consent, or null when they
+ * may be: whoever declined marketing never is, on any list; on a list that
+ * requires consent nobody is until they confirmed it, and a record whose
+ * consent the CRM could not say has not confirmed. Other lists send to
+ * everyone else, as imported lists always have.
+ */
+export const newsletterConsentSkip = (
+  consent: NewsletterConsent | null,
+  consentRequired: boolean,
+): 'declined' | 'notConfirmed' | null =>
+  consent?.state === 'declined' ? 'declined'
+    : consentRequired && consent?.state !== 'confirmed' ? 'notConfirmed'
+      : null
 
 export const nextNewsletterAudienceStep = async (
   db: NewsletterDb,
@@ -293,7 +318,11 @@ export const nextNewsletterAudienceStep = async (
   `)
   const last = members.at(-1)
   if (!last) return { kind: 'done' }
+  const list = await db.commsContactList.findUnique({
+    where: { id: campaign.listId }, select: { consentRequired: true },
+  })
   return {
+    consentRequired: list?.consentRequired ?? false,
     kind: 'read',
     members: members.map((member) => ({ providerRecordId: member.providerRecordId })),
     next: { after: { addedAt: last.addedAt.toISOString(), id: last.id }, phase: 'members' },
@@ -309,6 +338,8 @@ export type NewsletterAudienceOutcome = {
   /** Where the next step starts; null when there is nothing left to look at. */
   next: NewsletterAudiencePosition | null
   noEmail: number
+  /** Read from a list that requires consent, and their marketing consent is not confirmed. */
+  notConfirmed: number
   unreadable: number
 }
 
@@ -320,6 +351,7 @@ const add = (skipped: NewsletterSkipped, more: NewsletterSkipped): NewsletterSki
   declined: skipped.declined + more.declined,
   duplicate: skipped.duplicate + more.duplicate,
   noEmail: skipped.noEmail + more.noEmail,
+  notConfirmed: skipped.notConfirmed + more.notConfirmed,
   unreadable: skipped.unreadable + more.unreadable,
   unsubscribed: skipped.unsubscribed + more.unsubscribed,
 })
@@ -379,6 +411,7 @@ export const commitNewsletterAudienceStep = async (
       declined: outcome.declined,
       duplicate: repeated + admitted.length - inserted,
       noEmail: outcome.noEmail + unaddressed,
+      notConfirmed: outcome.notConfirmed,
       unreadable: outcome.unreadable,
       unsubscribed: kinds.filter((kind) => kind === 'unsubscribed').length,
     }),

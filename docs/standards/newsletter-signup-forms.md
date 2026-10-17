@@ -182,7 +182,11 @@ session.
 ### Keeping the forms clean
 
 Every public form is protected by layers that run on Nessie's own servers and
-send nothing to anybody; a team that wants a managed challenge as well brings
+send nothing to anybody. They are one set of functions —
+`api/src/services/comms/public-forms/` (`guardPublicFormSubmit`, the proof of
+work, the managed challenge) and `api/src/routes/public-form-routes.ts` (the
+CORS, JSONP and installation plumbing) — which signup forms and
+[contact forms](contact-forms.md) call with buckets of their own; a team that wants a managed challenge as well brings
 its own Turnstile or hCaptcha keys. A challenge proves work, not a person, so
 passing one never lifts a limit, and every refusal is the one generic
 `words.errors.challenge` or `words.errors.tooMany`: a bot learns nothing from
@@ -215,7 +219,8 @@ its challenge as the page loads, and a post counts too. The challenge and post
 routes take the page's origin from `Origin`, else the `Referer`'s origin, and
 note it on the form (`installation`: first and last seen, up to twenty origins
 in the order first seen) in one conditional statement, at most once an hour
-for an origin already known (`recordNewsletterSignupFormSeen`). Outside a
+for an origin already known (`recordPublicFormSeen`, which contact forms
+share). Outside a
 browser an `Origin` can be forged, so a later caller only adds to the list and
 never renames the channel, which is named after the first; once twenty are
 held, new origins are dropped. The challenge route answers a place at most 60
@@ -314,7 +319,22 @@ chapter lands here. This is the part no request waits for, and the script.
   download and what the 8 KB budget holds; the dev server serves the source.
   The route reads it once at start. It takes up the configs queued on
   `window.nessieSignup` and replaces `push`, so the snippet's two scripts may
-  run in either order, and a second copy of it does nothing. It listens for
+  run in either order, and a second copy of it does nothing. One script serves
+  both kinds of public form, and the config says which:
+
+  | Config | Pushed by | Shape |
+  | --- | --- | --- |
+  | A signup form | `renderNewsletterSignupScripts` | `{ id, fields: [{ kind, label, required, tag }], successMessage, words: { email, failed, required } }`, no `kind` |
+  | A contact form | `renderContactFormScripts` (`ContactFormEmbedConfig`) | `{ kind: 'contact', id, fields: [{ kind, label, options, required, tag }], limits: { message, value }, successMessage, words: { email, failed, required, tooLong } }` |
+
+  A contact form's markup keeps the signup shell and ids
+  (`nessie_embed_signup`, `#nessie-responses` and its two response boxes) with
+  `form#nessie-embedded-contact-form[data-nessie-kind="contact"]`, its submit
+  `#nessie-embedded-send`; `radio` and `checkboxes` are a
+  `fieldset#nessie-<TAG>` of inputs named `TAG`, a tick box one
+  `input[type=checkbox][value=yes]`, and a message a `textarea`. Its
+  challenge is fetched from `CONTACT_FORM_PUBLIC_PATHS.challenge`, and its
+  fields are checked and posted by kind ([contact forms](contact-forms.md#the-embed-script)). It listens for
   the submit of any `form[data-nessie-form]` whose config it holds, scopes every
   lookup to that form, checks required fields and the email's shape with the
   config's words (`input.nessie_inline_error` and a `div.nessie_inline_error`

@@ -74,7 +74,8 @@
       "backConversations": "Retour aux conversations",
       "backAiModels": "Retour aux modèles d’IA",
       "skills": "Compétences",
-      "toolFeedback": "Retours sur les outils système"
+      "toolFeedback": "Retours sur les outils système",
+      "backContactForms": "Retour aux formulaires de contact"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires"

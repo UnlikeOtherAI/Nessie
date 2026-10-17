@@ -435,6 +435,12 @@ export const NewsletterConsentWriteJobSchema = z.object({
   signupId: z.string().uuid().optional(),
   source: NewsletterConsentSourceSchema,
   state: NewsletterConsentStateSchema,
+  /**
+   * The contact form submission whose marketing box was confirmed
+   * (docs/standards/contact-forms.md): its record is made from what it holds
+   * when nobody has the address yet, and joins its form's list.
+   */
+  submissionId: z.string().uuid().optional(),
   teamId: z.string().uuid(),
 }).strict()
 export type NewsletterConsentWriteJob = z.infer<typeof NewsletterConsentWriteJobSchema>

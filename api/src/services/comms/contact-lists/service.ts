@@ -39,7 +39,7 @@ const countMembers = async (
 }
 
 const view = (list: ListRow, count: number): CommsContactList => ({
-  id: list.id, name: list.name, count, createdAt: list.createdAt.toISOString(),
+  id: list.id, name: list.name, count, consentRequired: list.consentRequired, createdAt: list.createdAt.toISOString(),
 })
 
 export const loadVisibleContactList = (

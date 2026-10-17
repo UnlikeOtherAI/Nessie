@@ -1,6 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  COMMS_CONTACT_LIST_LIMITS,
   emptyNewsletterSignupCounts,
   NEWSLETTER_SIGNUP_LIMITS,
   NEWSLETTER_SIGNUP_WORDS,
@@ -13,7 +12,6 @@ import {
   type NewsletterSignupFormBlock,
   type NewsletterSignupFormCreate,
   type NewsletterSignupFormUpdate,
-  type NewsletterSignupInstallation,
   type UiLanguage,
 } from '@nessie/schemas'
 
@@ -23,6 +21,8 @@ import { NewsletterError, type NewsletterScope, type NewsletterTeamScope } from 
 import { requireNewsletterSender } from './newsletter-senders.js'
 import { readNewsletterChallengeSettings } from './newsletter-settings.js'
 import { checkNewsletterSignupFields, newsletterSignupStarterFields } from './newsletter-signup-fields.js'
+import { publicFormInstallation } from './public-form-installation.js'
+import { createPublicFormOwnList } from './public-form-lists.js'
 
 /**
  * A team's signup forms (docs/standards/newsletter-signup-forms.md). Every
@@ -39,58 +39,6 @@ export type NewsletterSignupFormRow = Prisma.NewsletterSignupFormGetPayload<{
 }>
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
-
-/** How many places a form remembers it was live on. */
-const INSTALLED_ORIGINS = 20
-/** A busy page is written down once an hour, not once a request. */
-const SEEN_EVERY_MS = 60 * 60_000
-
-/**
- * The snippet ran on `origin`: the form is live there. Origins are kept in the
- * order first seen and the channel is named after the first, because outside
- * a browser an `Origin` can be forged: a later caller adds to the list, never
- * renames it, and once twenty are held a new one is dropped. An origin already
- * known is written down at most once an hour. One conditional statement, so
- * two replicas seeing the same page agree.
- */
-export const recordNewsletterSignupFormSeen = async (
-  db: NewsletterDb,
-  formId: string,
-  origin: string,
-  now: Date = new Date(),
-): Promise<boolean> => {
-  const at = Prisma.sql`(${now.toISOString()}::timestamptz AT TIME ZONE 'UTC')`
-  const since = Prisma.sql`(${new Date(now.getTime() - SEEN_EVERY_MS).toISOString()}::timestamptz AT TIME ZONE 'UTC')`
-  const written = await db.$executeRaw(Prisma.sql`
-    UPDATE newsletter_signup_forms
-       SET installed_first_seen_at = COALESCE(installed_first_seen_at, ${at}),
-           installed_last_seen_at = ${at},
-           installed_origins = CASE WHEN ${origin} = ANY(installed_origins) THEN installed_origins
-                                    ELSE installed_origins || ARRAY[${origin}]::text[] END
-     WHERE id = ${formId}::uuid
-       AND CASE WHEN ${origin} = ANY(installed_origins)
-                THEN installed_last_seen_at IS NULL OR installed_last_seen_at <= ${since}
-                ELSE cardinality(installed_origins) < ${INSTALLED_ORIGINS} END
-  `)
-  return written === 1
-}
-
-/**
- * The name of a form's own new list: the form's, or with " (2)", " (3)"… when
- * the team has a list of that name already, letter case aside, as list names
- * are unique.
- */
-const ownListName = async (db: NewsletterDb, scope: NewsletterTeamScope, name: string): Promise<string> => {
-  const taken = new Set((await db.commsContactList.findMany({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId, name: { startsWith: name.slice(0, 40), mode: 'insensitive' } },
-    select: { name: true },
-  })).map((row) => row.name.toLowerCase()))
-  for (let turn = 1; ; turn += 1) {
-    const suffix = turn === 1 ? '' : ` (${turn})`
-    const candidate = `${name.slice(0, COMMS_CONTACT_LIST_LIMITS.nameCharacters - suffix.length)}${suffix}`
-    if (!taken.has(candidate.toLowerCase())) return candidate
-  }
-}
 
 export const newsletterSignupFormNotFound = (): NewsletterError =>
   new NewsletterError('NEWSLETTER_FORM_NOT_FOUND', 'Signup form not found')
@@ -113,16 +61,6 @@ export const newsletterSignupFormFields = (row: Pick<NewsletterSignupFormRow, 'f
 const confirmationSender = (row: NewsletterSignupFormRow): NewsletterSignupFormRow['sender'] =>
   row.sender && row.sender.teamId === row.teamId && row.sender.status !== 'disabled' ? row.sender : null
 
-/** Where the snippet has run, or null until a real page has loaded it. */
-const installationOf = (row: NewsletterSignupFormRow): NewsletterSignupInstallation | null =>
-  row.installedFirstSeenAt && row.installedLastSeenAt && row.installedOrigins.length > 0
-    ? {
-      firstSeenAt: row.installedFirstSeenAt.toISOString(),
-      lastSeenAt: row.installedLastSeenAt.toISOString(),
-      origins: row.installedOrigins.slice(0, INSTALLED_ORIGINS),
-    }
-    : null
-
 /** Why the form takes no signups now, or null while it does: the public routes refuse while this is set. */
 export const newsletterSignupFormBlock = (row: NewsletterSignupFormRow): NewsletterSignupFormBlock | null =>
   !row.listId ? 'noList' : !confirmationSender(row) ? 'noSender' : null
@@ -143,7 +81,7 @@ export const newsletterSignupFormView = (
     description: row.description,
     fields: newsletterSignupFormFields(row),
     id: row.id,
-    installation: installationOf(row),
+    installation: publicFormInstallation(row),
     language: newsletterSignupFormLanguage(row),
     listId: row.listId,
     name: row.name,
@@ -239,15 +177,7 @@ export const createNewsletterSignupForm = async (
     if (kept >= NEWSLETTER_SIGNUP_LIMITS.formsPerTeam) {
       throw new NewsletterError('NEWSLETTER_FORM_LIMIT', 'This team has as many signup forms as it can keep')
     }
-    const listId = input.listId ?? (await tx.commsContactList.create({
-      data: {
-        createdByUserId: scope.userId,
-        name: await ownListName(tx, scope, input.name),
-        organizationId: scope.organizationId,
-        teamId: scope.teamId,
-      },
-      select: { id: true },
-    })).id
+    const listId = input.listId ?? await createPublicFormOwnList(tx, scope, input.name, { consentRequired: false })
     const from = await newsletterLastFrom(tx, scope)
     return tx.newsletterSignupForm.create({
       data: {

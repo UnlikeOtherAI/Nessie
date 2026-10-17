@@ -291,6 +291,17 @@ export const NessieConfigSchema = z.object({
       // answer notes where the form is live, so a place gets a page view a
       // second: generous for people, a ceiling for a script.
       newsletterChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
+      // A contact form is public by design too (docs/standards/contact-forms.md),
+      // and keeps buckets of its own so a flood of one kind of form never spends
+      // the other's: the same place, form and challenge limits as a signup form,
+      // and one marketing confirmation email per address in five minutes and five
+      // in a day, counted only when the marketing box was ticked.
+      contactSubmitIp: RateLimitRuleSchema.default({ max: 20, windowMs: 60_000 }),
+      contactSubmitPlainIp: RateLimitRuleSchema.default({ max: 5, windowMs: 60_000 }),
+      contactSubmitForm: RateLimitRuleSchema.default({ max: 600, windowMs: 60 * 60_000 }),
+      contactMarketingAddress: RateLimitRuleSchema.default({ max: 1, windowMs: 5 * 60_000 }),
+      contactMarketingAddressDay: RateLimitRuleSchema.default({ max: 5, windowMs: 24 * 60 * 60_000 }),
+      contactChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
       // SSO authorize-URL minting used to borrow `mcpOauthIp`'s thresholds
       // because it had no rule of its own; it is a different surface and now
       // carries one (2026-09-05 review, FO3-7). Same starting numbers.

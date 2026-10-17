@@ -198,12 +198,11 @@ export const updateNewsletterSettings = async (
     if (patch.picturesFolder && !await findNewsletterPicturesFolder(tx, scope, patch.picturesFolder)) {
       throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
     }
-    // With no provider left, the team's forms stop asking for one.
+    // With no provider left, the team's forms — signup and contact alike — stop asking for one.
     if (patch.challenge === null) {
-      await tx.newsletterSignupForm.updateMany({
-        where: { organizationId: scope.organizationId, teamId: scope.teamId, challenge: true },
-        data: { challenge: false },
-      })
+      const asking = { organizationId: scope.organizationId, teamId: scope.teamId, challenge: true }
+      await tx.newsletterSignupForm.updateMany({ where: asking, data: { challenge: false } })
+      await tx.contactForm.updateMany({ where: asking, data: { challenge: false } })
     }
     const changes = {
       ...await challengeChanges(tx, current, patch.challenge),

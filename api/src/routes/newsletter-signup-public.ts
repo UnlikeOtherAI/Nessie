@@ -1,27 +1,29 @@
-import type { FastifyCorsOptions } from '@fastify/cors'
-import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { NEWSLETTER_SIGNUP_PUBLIC_PATHS, NewsletterSignupFormPublicSchema } from '@nessie/schemas'
 import {
   confirmNewsletterSignup,
-  recordNewsletterSignupFormSeen,
   loadNewsletterSignupPublicForm,
   newsletterSignupFormPublicView,
   peekNewsletterSignupConfirmation,
   verifyNewsletterSignupToken,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { z } from 'zod'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
-import { issuePublicFormChallenge } from '../services/comms/newsletter/form-challenge.js'
-import type { ManagedChallengeFetch } from '../services/comms/newsletter/managed-challenge.js'
-import {
-  newsletterInstallOrigin,
-  subscribeToNewsletterForm,
-  type NewsletterSubscribeAnswer,
-} from '../services/comms/newsletter/signup-public.js'
+import { issuePublicFormChallenge } from '../services/comms/public-forms/challenge.js'
+import { subscribeToNewsletterForm, type NewsletterSubscribeAnswer } from '../services/comms/newsletter/signup-public.js'
 import { commsAdminBaseUrl } from './comms/oauth-config.js'
+import {
+  PUBLIC_FORM_ANY_SITE as ANY_SITE,
+  PUBLIC_FORM_CALLBACK,
+  PublicFormParams as FormParams,
+  publicFormFields,
+  publicFormIdOf,
+  publicFormProtectionDeps,
+  publicFormSeen,
+  sendPublicFormJsonp,
+  type PublicFormRouteOptions,
+} from './public-form-routes.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -31,38 +33,14 @@ import type { RouteDeps } from './types.js'
  * origin — and only they do: their CORS is the route's own over the API's
  * single registration, which every other route still answers by its own
  * allow-list. No session is read; nothing here answers more than the person
- * at the form already knows.
+ * at the form already knows. The plumbing is every public form's
+ * (`public-form-routes.ts`).
  */
 
 /** A submit is a handful of short fields. */
 const SIGNUP_BODY_BYTES = 16 * 1024
 
-/**
- * Any site may read the form and post to it, without credentials: the answer
- * carries nothing of anybody's session. `content-type` is the one header the
- * script sends that a browser asks about first.
- */
-const ANY_SITE: FastifyCorsOptions = {
-  allowedHeaders: ['content-type'],
-  credentials: false,
-  maxAge: 86_400,
-  methods: ['GET', 'POST', 'OPTIONS'],
-  origin: '*',
-}
-
-const FormQuery = z.object({ f: z.string().uuid() }).passthrough()
-const FormParams = z.object({ id: z.string().uuid() }).strict()
-/** A JSONP callback is a name, never code: Mailchimp's own clients send `c=?` filled in as one. */
-const CALLBACK = /^[A-Za-z_$][\w$]{0,63}$/
-
-/** A body or a query as an object; the submit's own schema decides whether it is one a form posts. */
-const fieldsOf = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
-
-export type NewsletterSignupPublicOptions = {
-  /** Tests answer for Turnstile and hCaptcha here. */
-  challengeFetch?: ManagedChallengeFetch
-}
+export type NewsletterSignupPublicOptions = PublicFormRouteOptions
 
 export const registerNewsletterSignupPublicRoutes = (
   app: FastifyInstance,
@@ -70,42 +48,16 @@ export const registerNewsletterSignupPublicRoutes = (
   options: NewsletterSignupPublicOptions = {},
 ): void => {
   const { authSecret, prisma } = deps
-  const secrets = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
-  const subscribe = (request: FastifyRequest, formId: string | null, body: unknown) => subscribeToNewsletterForm({
-    authSecret,
-    prisma,
-    rateLimiter: deps.rateLimiter,
-    resolveSecret: async (ref) => (await secrets.resolve(ref)) ?? null,
-    rules: deps.config.api.rateLimit,
-    ...(options.challengeFetch ? { fetchImpl: options.challengeFetch } : {}),
-  }, {
-    adminOrigin: commsAdminBaseUrl(deps.config),
-    body,
-    formId,
-    headers: { origin: request.headers.origin, referer: request.headers.referer },
-    ip: request.ip,
-  })
-  /**
-   * The snippet ran on a real page: the form is live there. Recording it is
-   * a by-product of answering the page, so its failure never fails the request.
-   */
-  const seen = async (request: FastifyRequest, formId: string | null): Promise<void> => {
-    const origin = formId && newsletterInstallOrigin(
-      { origin: request.headers.origin, referer: request.headers.referer },
-      commsAdminBaseUrl(deps.config),
-      process.env.NODE_ENV === 'production',
-    )
-    if (!formId || !origin) return
-    try {
-      await recordNewsletterSignupFormSeen(prisma, formId, origin)
-    } catch (error) {
-      request.log.warn({ err: error, formId }, 'newsletter signup form installation not recorded')
-    }
-  }
-  const formIdOf = (query: unknown): string | null => {
-    const parsed = FormQuery.safeParse(query)
-    return parsed.success ? parsed.data.f : null
-  }
+  const protection = publicFormProtectionDeps(deps, options)
+  const subscribe = (request: FastifyRequest, formId: string | null, body: unknown) =>
+    subscribeToNewsletterForm(protection, {
+      adminOrigin: commsAdminBaseUrl(deps.config),
+      body,
+      formId,
+      headers: { origin: request.headers.origin, referer: request.headers.referer },
+      ip: request.ip,
+    })
+  const seen = publicFormSeen(deps, 'signup')
   const json = (reply: FastifyReply, answer: NewsletterSubscribeAnswer): FastifyReply =>
     reply.header('cache-control', 'no-store').send(answer.result)
 
@@ -153,7 +105,7 @@ export const registerNewsletterSignupPublicRoutes = (
     scope.post('/api/newsletter/subscribe/post-json',
       { bodyLimit: SIGNUP_BODY_BYTES, config: { cors: ANY_SITE, public: true } },
       async (request, reply) => {
-        const formId = formIdOf(request.query)
+        const formId = publicFormIdOf(request.query)
         await seen(request, formId)
         return json(reply, await subscribe(request, formId, request.body))
       })
@@ -161,22 +113,20 @@ export const registerNewsletterSignupPublicRoutes = (
     // JSONP, for the sites that call Mailchimp's `post-json?c=?`; without a callback it is the JSON answer.
     scope.get('/api/newsletter/subscribe/post-json', { config: { cors: ANY_SITE, public: true } },
       async (request, reply) => {
-        const { c: callback, ...fields } = fieldsOf(request.query)
-        if (callback !== undefined && (typeof callback !== 'string' || !CALLBACK.test(callback))) {
+        const { c: callback, ...fields } = publicFormFields(request.query)
+        if (callback !== undefined && (typeof callback !== 'string' || !PUBLIC_FORM_CALLBACK.test(callback))) {
           return sendApiError(reply, 400, 'VALIDATION_ERROR', 'The callback is not a name', 'c')
         }
-        await seen(request, formIdOf(request.query))
-        const answer = await subscribe(request, formIdOf(request.query), fields)
+        await seen(request, publicFormIdOf(request.query))
+        const answer = await subscribe(request, publicFormIdOf(request.query), fields)
         if (callback === undefined) return json(reply, answer)
-        // The comment keeps a byte-sniffing plugin from reading the answer as anything but a script.
-        return reply.header('cache-control', 'no-store').type('application/javascript; charset=utf-8')
-          .send(`/**/${callback}(${JSON.stringify(answer.result)});`)
+        return sendPublicFormJsonp(reply, callback, answer.result)
       })
 
     // A site's plain `<form>` with no script: the answer is the hosted page that says it.
     scope.post('/api/newsletter/subscribe/post', { bodyLimit: SIGNUP_BODY_BYTES, config: { public: true } },
       async (request, reply) => {
-        const formId = formIdOf(request.query)
+        const formId = publicFormIdOf(request.query)
         if (!formId) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Say which form this is', 'f')
         await seen(request, formId)
         const answer = await subscribe(request, formId, request.body)

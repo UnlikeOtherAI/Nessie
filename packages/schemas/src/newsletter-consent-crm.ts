@@ -87,6 +87,15 @@ const moment = (value: unknown): string | null => {
 }
 
 /**
+ * The `at` of a write that asserts no consent of its own: a contact form's
+ * record on DeepCRM, whose subject-attested consent tool is the one way to
+ * write a record as the person and takes a state with every call
+ * (docs/standards/contact-forms.md). Older than any act, it never replaces
+ * one, and it reads as consent nobody set.
+ */
+export const NEWSLETTER_CONSENT_NO_ACT_AT = '1970-01-01T00:00:00.000Z'
+
+/**
  * A record's stored consent. A record that holds none has the CRM's default,
  * `not_confirmed`, never set by anybody.
  */
@@ -95,6 +104,8 @@ export const newsletterConsentFrom = (
 ): NewsletterConsent => {
   const state = NewsletterConsentStateSchema.safeParse(optionValue(stored.state))
   if (!state.success) return { at: null, source: null, state: 'not_confirmed' }
+  const at = moment(stored.at)
+  if (at === NEWSLETTER_CONSENT_NO_ACT_AT) return { at: null, source: null, state: state.data }
   const source = NewsletterConsentSourceSchema.safeParse(optionValue(stored.source))
-  return { at: moment(stored.at), source: source.success ? source.data : null, state: state.data }
+  return { at, source: source.success ? source.data : null, state: state.data }
 }

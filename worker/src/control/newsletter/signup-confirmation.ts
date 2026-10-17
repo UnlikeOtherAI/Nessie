@@ -1,13 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import {
-  MailDialError,
-  MailWireError,
-  SmtpError,
-  classifySmtpRefusal,
-  normalizeOutboundAddress,
-  sendFromMailbox,
-  type OutboundEmail,
-} from '@nessie/agent-mail'
+import { normalizeOutboundAddress } from '@nessie/agent-mail'
 import { QueueRetryAfterError, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   NEWSLETTER_SIGNUP_PUBLIC_PATHS,
@@ -15,20 +7,16 @@ import {
   renderNewsletterSignupConfirmationEmail,
   type NewsletterSignupConfirmationJob,
 } from '@nessie/schemas'
-import {
-  isCredentialRejection,
-  issueNewsletterSignupToken,
-  mailboxConnectionTestFailure,
-  mailboxDialOptions,
-  markMailboxNeedsReauthorization,
-} from '@nessie/team-admin'
+import { issueNewsletterSignupToken } from '@nessie/team-admin'
 
 import {
-  NEWSLETTER_MAIL_READ_TIMEOUT_MS,
-  SIGNUP_CONFIRMATION_STALE_CLAIM_MS,
-  newsletterSignupRetryMs,
-} from './pacing.js'
-import { resolveNewsletterSender, type NewsletterSender } from './sender.js'
+  deliverFromMailbox,
+  mailboxDomainOf as domainOf,
+  readMailboxFailure as readFailure,
+  type MailboxMessageDeliver,
+} from './mailbox-send.js'
+import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, newsletterSignupRetryMs } from './pacing.js'
+import { resolveNewsletterSender } from './sender.js'
 
 /**
  * One `newsletter.signup-confirmation` job: the email that asks the person who
@@ -44,10 +32,7 @@ import { resolveNewsletterSender, type NewsletterSender } from './sender.js'
  */
 
 /** Hands the message to the mailbox's mail server. Tests keep it instead. */
-export type SignupConfirmationDeliver = (
-  sender: NewsletterSender,
-  email: Omit<OutboundEmail, 'fromAddress'>,
-) => Promise<void>
+export type SignupConfirmationDeliver = MailboxMessageDeliver
 
 export type SignupConfirmationDeps = {
   prisma: PrismaClient
@@ -61,43 +46,6 @@ export type SignupConfirmationDeps = {
 
 /** The queue's own record of this try: which one it is, and since when the job has been due. */
 export type SignupConfirmationRun = { attempt: number; enqueuedAt: string }
-
-const deliverFromMailbox: SignupConfirmationDeliver = async (sender, email) => {
-  const dial = mailboxDialOptions()
-  await sendFromMailbox(sender.endpoints, email, {
-    ...dial, timeoutMs: Math.min(dial.timeoutMs, NEWSLETTER_MAIL_READ_TIMEOUT_MS),
-  })
-}
-
-const domainOf = (address: string): string => address.split('@')[1]?.toLowerCase() || 'localhost'
-
-/**
- * What a failed hand-over says. `later`: the mail server said "not now", the
- * connection failed, or the mailbox needs a person — try again. `refused`:
- * the recipient's server refused this address for good, and trying again
- * says the same. Null: not the mail's doing, and the job fails as itself.
- */
-const readFailure = async (
-  prisma: PrismaClient,
-  sender: NewsletterSender,
-  error: unknown,
-): Promise<'later' | 'refused' | null> => {
-  if (isCredentialRejection(error)) {
-    // As a test send does: a refused password marks the mailbox for reconnecting,
-    // and nothing signs in with it until a person has.
-    await markMailboxNeedsReauthorization(prisma, sender.connection.id, sender.connection)
-    return 'later'
-  }
-  if (error instanceof SmtpError && error.code !== null && error.code >= 400 && error.code < 600) {
-    // A 4yz is "not now" by definition. A 5yz is final only when it is the
-    // answer to RCPT about the address; a refused sender, DATA or body is about
-    // the mailbox or the moment (`classifySmtpRefusal`).
-    return error.code < 500 || classifySmtpRefusal(error) === 'notNow' ? 'later' : 'refused'
-  }
-  if (error instanceof SmtpError || error instanceof MailDialError || error instanceof MailWireError
-    || mailboxConnectionTestFailure(error) === 'server_unavailable') return 'later'
-  return null
-}
 
 /**
  * Again later, by the queue's own count of tries; once a day of trying is

@@ -22,7 +22,8 @@
     "lifecycle": "Životní cyklus",
     "businessesAll": "Všechny",
     "lists": "Seznamy",
-    "signupForms": "Přihlašovací formuláře"
+    "signupForms": "Přihlašovací formuláře",
+    "contactForms": "Kontaktní formuláře"
   },
   "accounts": {
     "title": "Kanály",
@@ -174,7 +175,8 @@
     "webLive": "Živě",
     "websites": {
       "title": "Weby",
-      "seen": "Přihlašovací formulář · naposledy {{when}}"
+      "seen": "Přihlašovací formulář · naposledy {{when}}",
+      "seenContact": "Kontaktní formulář · naposledy {{when}}"
     }
   },
   "sync": {

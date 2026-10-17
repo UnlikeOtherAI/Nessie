@@ -7,8 +7,9 @@ import type { ConsentAnswer, ConsentWrite } from './consent-crm.js'
  * properties Nessie defines on first use, written with
  * the team's own HubSpot connection — the CRM authority's, the token every
  * read and write of the team's HubSpot customers already uses. The contact is
- * found by its address and made only for a signup; a later act already
- * recorded on it is left as it is.
+ * found by its address and made only for a signup or a contact form's
+ * submission; a later act already recorded on it is left as it is, and a
+ * write that asserts no consent writes none.
  */
 
 const HUBSPOT = 'https://api.hubapi.com'
@@ -124,8 +125,15 @@ const writeOnHubSpot = async (connection: HubSpotConsentConnection, write: Conse
   if (contacts.length > 1) return { kind: 'refused', refusal: 'duplicate' }
   const [contact] = contacts
   if (!contact && !write.create) return { kind: 'written', recordId: null }
-  if (contact && contact.consentAt !== null && contact.consentAt > Date.parse(write.at)) {
+  // Found, and either the write asserts no consent or a later act is already recorded: the contact stands.
+  if (contact && (write.recordOnly || (contact.consentAt !== null && contact.consentAt > Date.parse(write.at)))) {
     return { kind: 'written', recordId: contact.id }
+  }
+  if (!contact && write.recordOnly) {
+    const made = record(await request(connection, 'POST', '/crm/v3/objects/contacts', {
+      properties: stringValues(write.create ?? {}),
+    }))
+    return typeof made.id === 'string' ? { kind: 'written', recordId: made.id } : { kind: 'refused', refusal: 'invalid' }
   }
   await ensureConsentProperties(connection)
   if (contact) {

@@ -15,6 +15,7 @@ import {
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { registerContactFormPublicRoutes } from './contact-form-public.js'
 import {
   registerNewsletterSignupPublicRoutes,
   type NewsletterSignupPublicOptions,
@@ -184,4 +185,6 @@ export const registerNewsletterPublicRoutes = (
   })
 
   registerNewsletterSignupPublicRoutes(app, deps, options)
+  // A contact form's addresses share the signup forms' plumbing and protection.
+  registerContactFormPublicRoutes(app, deps, options)
 }

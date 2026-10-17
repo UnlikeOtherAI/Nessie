@@ -16,6 +16,16 @@ import {
   type NewsletterSignupFormRow,
 } from './newsletter-signup-forms.js'
 import { enqueueNewsletterSignupConfirmation } from './newsletter-signup-intake.js'
+import {
+  decodePublicFormCursor,
+  encodePublicFormCursor,
+  publicFormAfterCursor,
+  publicFormAuthorities,
+  publicFormNameTags,
+  publicFormRecordRef,
+  publicFormSearch,
+  publicFormTypedName,
+} from './public-form-rows.js'
 
 /**
  * The people a form staged (docs/standards/newsletter-signup-forms.md):
@@ -25,42 +35,19 @@ import { enqueueNewsletterSignupConfirmation } from './newsletter-signup-intake.
 
 const signupNotFound = (): NewsletterError => new NewsletterError('NEWSLETTER_SIGNUP_NOT_FOUND', 'Signup not found')
 
-const encodeCursor = (row: { createdAt: Date; id: string }): string =>
-  Buffer.from(JSON.stringify({ c: row.createdAt.toISOString(), i: row.id }), 'utf8').toString('base64url')
-
-const decodeCursor = (cursor: string): { createdAt: Date; id: string } => {
-  try {
-    const value: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'))
-    const { c, i } = (value ?? {}) as { c?: unknown; i?: unknown }
-    const createdAt = typeof c === 'string' ? new Date(c) : null
-    if (createdAt && Number.isFinite(createdAt.getTime()) && typeof i === 'string' && /^[0-9a-f-]{36}$/.test(i)) {
-      return { createdAt, id: i }
-    }
-  } catch { /* answered below */ }
-  throw new NewsletterError('VALIDATION_ERROR', 'This page of signups is not one this list gave')
-}
-
 /** The fields whose values are written to the CRM's name properties (`nameKeys`), in the form's order. */
 const nameTagsOf = (form: Pick<NewsletterSignupFormRow, 'fields'>, nameKeys: readonly string[]): string[] =>
-  newsletterSignupFormFields(form)
-    .filter((field) => field.kind === 'text' && nameKeys.includes(field.propertyKey))
-    .map((field) => field.tag)
-
-/** What they typed into the fields written to the CRM's name property, joined in field order. */
-const typedName = (values: Record<string, string> | null, nameTags: readonly string[]): string =>
-  values ? nameTags.map((tag) => values[tag]?.trim() ?? '').filter(Boolean).join(' ') : ''
+  publicFormNameTags(newsletterSignupFormFields(form), nameKeys)
 
 const valuesOf = (row: SignupRow): Record<string, string> | null =>
   row.values && typeof row.values === 'object' && !Array.isArray(row.values)
     ? row.values as Record<string, string>
     : null
 
-type AuthorityRef = { externalTeamId: string | null; id: string; provider: 'deepcrm' | 'hubspot'; teamId: string }
-
 const signupView = (
   row: SignupRow,
   nameTags: readonly string[],
-  authority: AuthorityRef | undefined,
+  authorities: Awaited<ReturnType<typeof publicFormAuthorities>> = new Map(),
 ): NewsletterSignup => {
   const blocked = NewsletterSignupBlockSchema.safeParse(row.blockedCode)
   const values = valuesOf(row)
@@ -77,16 +64,9 @@ const signupView = (
     }),
     formId: row.formId,
     id: row.id,
-    name: typedName(values, nameTags),
+    name: publicFormTypedName(values, nameTags),
     pageOrigin: row.pageOrigin,
-    // The address the Contacts pages use for a record (`contactRecordKey`).
-    record: authority && row.providerRecordId
-      ? {
-        provider: authority.provider,
-        recordId: row.providerRecordId,
-        teamKey: authority.externalTeamId ?? authority.teamId,
-      }
-      : null,
+    record: publicFormRecordRef(row, authorities),
     source: row.source === 'hosted' ? 'hosted' : 'embed',
     state: NewsletterSignupStateSchema.parse(row.state),
     values,
@@ -108,24 +88,19 @@ export const listNewsletterSignups = async (
 ): Promise<NewsletterSignupPage> => {
   const form = await loadNewsletterSignupForm(db, scope, formId)
   const nameTags = nameTagsOf(form, nameKeys)
-  // What a person typed is text: `%`, `_` and `\` are LIKE's own, and are matched as themselves.
-  const search = query.q?.trim() ? `%${query.q.trim().replace(/[\\%_]/g, '\\$&')}%` : null
+  const search = publicFormSearch(query.q, nameTags)
   const conditions: Prisma.Sql[] = [
     Prisma.sql`s.form_id = ${form.id}::uuid`,
     ...(query.filter === 'all' ? [] : [Prisma.sql`s.state = ${query.filter}`]),
-    ...(search ? [Prisma.sql`(s.email ILIKE ${search} OR EXISTS (
-      SELECT 1 FROM jsonb_each_text(CASE WHEN jsonb_typeof(s.values) = 'object' THEN s.values ELSE '{}'::jsonb END) typed
-       WHERE typed.key IN (${nameTags.length > 0 ? Prisma.join(nameTags) : Prisma.sql`NULL`})
-         AND typed.value ILIKE ${search}))`] : []),
+    ...(search ? [search] : []),
   ]
   const where = Prisma.join(conditions, ' AND ')
-  const after = query.cursor ? decodeCursor(query.cursor) : null
+  const after = query.cursor ? decodePublicFormCursor(query.cursor, 'This page of signups is not one this list gave') : null
   const [page, [total]] = await Promise.all([
     db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
       SELECT s.id FROM newsletter_signups s
        WHERE ${where}
-       ${after ? Prisma.sql`AND (s.created_at, s.id)
-         < ((${after.createdAt.toISOString()}::timestamptz AT TIME ZONE 'UTC'), ${after.id}::uuid)` : Prisma.empty}
+       ${publicFormAfterCursor(after)}
        ORDER BY s.created_at DESC, s.id DESC
        LIMIT ${query.limit + 1}
     `),
@@ -137,19 +112,15 @@ export const listNewsletterSignups = async (
   const rows = await db.newsletterSignup.findMany({ where: { id: { in: ids } } })
   const byId = new Map(rows.map((row) => [row.id, row]))
   const ordered = ids.flatMap((id) => byId.get(id) ?? [])
-  const authorityIds = [...new Set(ordered.flatMap((row) => (row.authorityId ? [row.authorityId] : [])))]
-  const authorities = new Map((authorityIds.length === 0 ? [] : await db.commsCrmAuthority.findMany({
-    where: { id: { in: authorityIds }, organizationId: scope.organizationId },
-    select: { externalTeamId: true, id: true, provider: true, teamId: true },
-  })).map((row) => [row.id, row]))
+  const authorities = await publicFormAuthorities(db, scope, ordered)
   const hasMore = page.length > query.limit
   const last = ordered.at(-1)
   return {
     meta: {
-      hasMore, nextCursor: hasMore && last ? encodeCursor(last) : null, prevCursor: null, total: total?.total ?? 0,
+      hasMore, nextCursor: hasMore && last ? encodePublicFormCursor(last) : null, prevCursor: null,
+      total: total?.total ?? 0,
     },
-    rows: ordered.map((row) =>
-      signupView(row, nameTags, row.authorityId ? authorities.get(row.authorityId) : undefined)),
+    rows: ordered.map((row) => signupView(row, nameTags, authorities)),
   }
 }
 
@@ -185,7 +156,7 @@ export const resendNewsletterSignupConfirmation = async (
     await enqueueNewsletterSignupConfirmation(tx, { count, signupId: row.id })
     return saved
   })
-  return signupView(updated, nameTagsOf(form, nameKeys), undefined)
+  return signupView(updated, nameTagsOf(form, nameKeys))
 }
 
 /** The row goes; a record already written to the CRM, and its place on the list, stay. */

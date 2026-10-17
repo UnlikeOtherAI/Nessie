@@ -15,10 +15,11 @@ import { signupTagFor } from './signup-model'
 const ADD = '__add__'
 
 /**
- * The fields a form asks for, in the order it shows them. The email field is
- * every form's first and cannot be removed or made optional; every other
- * field names the CRM property its answer is written to, says what to call
- * it, and is required or not. A field is moved with its arrows, taken away
+ * The fields a form asks for, in the order it shows them. A signup form asks
+ * who someone is: the email address, which cannot be removed or made
+ * optional, and at most a first and a last name, written to the CRM's name
+ * property. Anything more is a contact form's job. A field added before
+ * this rule keeps its property until it is removed. A field is moved with its arrows, taken away
  * with its cross, and added by choosing a property under the list. Labels
  * save when the person leaves them; everything else as it changes.
  */
@@ -33,9 +34,9 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
   const [labels, setLabels] = useState<Record<string, string>>({})
   const propertyOf = (key: string) => properties.find((property) => property.key === key) ?? null
   const taken = new Set(fields.map((field) => field.tag))
-  // A property may be asked for twice only when it is a name, which takes a given and a family name.
-  const offered = properties.filter((property) => property.identity !== 'email'
-    && (property.isName || !fields.some((field) => field.propertyKey === property.key)))
+  // Only a name is offered, and twice at most: a given and a family name.
+  const names = properties.filter((property) => property.isName && property.identity !== 'email')
+  const offered = fields.filter((field) => names.some((name) => name.key === field.propertyKey)).length < 2 ? names : []
   const write = (next: NewsletterSignupField[]) => onChange(next)
   const replace = (index: number, patch: Partial<NewsletterSignupField>) =>
     write(fields.map((field, at) => (at === index ? { ...field, ...patch } : field)))
@@ -107,7 +108,7 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
                     value={field.propertyKey}>
                     {!propertyOf(field.propertyKey)
                       ? <option value={field.propertyKey}>{field.propertyKey}</option> : null}
-                    {properties.filter((property) => property.identity !== 'email').map((property) => (
+                    {names.map((property) => (
                       <option key={property.key} value={property.key}>{property.label}</option>
                     ))}
                   </Select>

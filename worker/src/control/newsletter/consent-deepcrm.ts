@@ -1,4 +1,5 @@
 import type { McpToolResult } from '@nessie/mcp-client'
+import { NEWSLETTER_CONSENT_NO_ACT_AT } from '@nessie/schemas'
 
 import { readDeepCrmAnswer } from '../../run/deepcrm-transport.js'
 import type { ConsentAnswer, ConsentRefusal, ConsentWrite } from './consent-crm.js'
@@ -48,18 +49,23 @@ const REFUSALS: Readonly<Record<string, ConsentRefusal>> = {
   VALIDATION_FAILED: 'invalid',
 }
 
+/**
+ * A write that asserts no consent still goes through the one tool a subject
+ * may call: `not_confirmed` at the epoch, which DeepCRM never lets replace a
+ * stored act, so it makes or matches the record and leaves consent as it was.
+ */
 export const deepCrmConsentArguments = (
   authority: DeepCrmConsentAuthority,
   write: ConsentWrite,
 ): Record<string, unknown> => ({
-  at: write.at,
+  at: write.recordOnly ? NEWSLETTER_CONSENT_NO_ACT_AT : write.at,
   ...(write.create ? { create: { data: write.create } } : {}),
   email: write.email,
   idempotency_key: write.idempotencyKey,
   // The type the authority's attribute mapping names, which `create.data` is written in.
   ...(authority.objectType ? { object_type: authority.objectType } : {}),
   source: write.source,
-  state: write.state,
+  state: write.recordOnly ? 'not_confirmed' : write.state,
 })
 
 export const writeDeepCrmConsent = async (

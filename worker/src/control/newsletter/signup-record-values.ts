@@ -1,4 +1,4 @@
-import { NEWSLETTER_SIGNUP_EMAIL_TAG, type NewsletterSignupField } from '@nessie/schemas'
+import { NEWSLETTER_SIGNUP_EMAIL_TAG } from '@nessie/schemas'
 
 /** What a team's CRM authority says about where a person's name and address are kept. */
 export type SignupRecordAuthority = {
@@ -20,10 +20,12 @@ export type SignupRecordAuthority = {
  * On DeepCRM a person's name is a `personal_name`, written `{ full }`, and a
  * person-kind type keeps everybody under a name: a form that asks for none
  * gives the address as the name, as a confirmed signup was always added.
+ * A contact form's fields are read the same way, and one that names no
+ * property is kept on its submission only.
  */
 export const signupRecordValues = (
   authority: SignupRecordAuthority,
-  fields: readonly NewsletterSignupField[],
+  fields: ReadonlyArray<{ propertyKey: string | null; tag: string }>,
   input: { email: string; values: Readonly<Record<string, string>> },
 ): Record<string, unknown> => {
   const asked = new Map<string, number>()
@@ -34,6 +36,7 @@ export const signupRecordValues = (
       emailKey ??= field.propertyKey
       continue
     }
+    if (field.propertyKey === null) continue
     asked.set(field.propertyKey, (asked.get(field.propertyKey) ?? 0) + 1)
     const value = input.values[field.tag]?.trim()
     if (value) parts.set(field.propertyKey, [...(parts.get(field.propertyKey) ?? []), value])

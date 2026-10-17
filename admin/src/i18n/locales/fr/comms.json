@@ -22,7 +22,8 @@
     "lifecycle": "Cycle de vie",
     "businessesAll": "Toutes",
     "lists": "Listes",
-    "signupForms": "Formulaires d’inscription"
+    "signupForms": "Formulaires d’inscription",
+    "contactForms": "Formulaires de contact"
   },
   "accounts": {
     "title": "Canaux",
@@ -174,7 +175,8 @@
     "webLive": "En ligne",
     "websites": {
       "title": "Sites web",
-      "seen": "Formulaire d’inscription · vu {{when}}"
+      "seen": "Formulaire d’inscription · vu {{when}}",
+      "seenContact": "Formulaire de contact · vu {{when}}"
     }
   },
   "sync": {

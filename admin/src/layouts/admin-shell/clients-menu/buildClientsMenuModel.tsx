@@ -346,6 +346,9 @@ export const buildClientsMenuModel = ({
           { label: t.comms('menu.unlinkedCount', { count: unlinked }), value: unlinked },
         )]
       : []),
+    // The forms on the team's websites that people write in through; each fills a list of its own.
+    page('contacts:forms', t.comms('navigation.contactForms'), 'message', '/comms/contact-forms',
+      pathname === '/comms/contact-forms' || pathname.startsWith('/comms/contact-forms/')),
     // The team's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.
     ...(lists && lists.length > 0
