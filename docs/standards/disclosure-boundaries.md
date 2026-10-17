@@ -670,8 +670,8 @@ Facts not restated there:
   `worker/test/db/memory-gating.test.ts`,
   `packages/memory/test/scope-for-visibility.test.ts` and
   `worker/src/run/execute/memory.test.ts`.
-  A newly created team-visible knowledge space records the selected team ID
-  from its project, never from the request body. The 2026-10-17 team-space
+  A newly created or updated team-visible knowledge space records its owning
+  team ID from its project, never from the request body. The 2026-10-17 team-space
   migration fills missing team IDs on existing project-owned spaces. Without
   that ID, a legitimate website answer read acquires `unknown_source` and its
   retained context is refused before the agent can reply.
