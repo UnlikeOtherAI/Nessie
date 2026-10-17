@@ -28,10 +28,11 @@ import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './lea
 
 import { admitRememberedThoughtLineage, isSuppressedMemory, recallLineageGate,
   requiresMemoryDestinationContainment, requiresProjectWriteRecallContainment, retainThoughtsWithLineage,
-  thoughtLineagePrivateSources, thoughtLineageScopes, thoughtWithinReach } from './memory-lineage.js'
+  thoughtLineagePrivateSources, thoughtLineageScopes, thoughtLineageWithinReach,
+  thoughtWithinReach } from './memory-lineage.js'
 export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoom,
   requiresProjectWriteRecallContainment, retainThoughtsWithLineage, thoughtLineagePrivateSources,
-  thoughtLineageScopes, thoughtWithinReach } from './memory-lineage.js'
+  thoughtLineageScopes, thoughtLineageWithinReach, thoughtWithinReach } from './memory-lineage.js'
 
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 
@@ -266,6 +267,7 @@ export const recallMemories = async (
     options.holdsProjectWriteTools === true,
     { privateTodoScope: options.privateTodoScope },
   )
+  const orphanOwnerUserId = requestedBy?.userId ?? (actsAsPerson ? effectiveUserId : null)
   const scopes = requestedBy
     ? reachableScopes
     : projectWrite
@@ -282,7 +284,8 @@ export const recallMemories = async (
   // and what it finds is held to the gate below, as a thought would be. A
   // private checklist home keeps its intrinsic floor: no learned recall.
   const learnedPromise = options.privateTodoScope ? Promise.resolve(null) : learnedRecallFor(deps, context, payload, {
-    admit: (lineage) => thoughtWithinReach(lineage, scopes) && thoughtWithinReach(lineage, reachableScopes)
+    admit: (lineage) => thoughtLineageWithinReach(lineage, scopes, orphanOwnerUserId)
+      && thoughtLineageWithinReach(lineage, reachableScopes, orphanOwnerUserId)
       && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
         thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
     contained: scopes,
@@ -314,7 +317,8 @@ export const recallMemories = async (
       && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata))
     if (retained.length === 0) return retained
     const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
-    const lineages = loaded.filter((lineage) => thoughtWithinReach(lineage, reachableScopes)
+    const lineages = loaded.filter((lineage) =>
+      thoughtLineageWithinReach(lineage, reachableScopes, orphanOwnerUserId)
       && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
         thoughtLineagePrivateSources(lineage, options.privateTodoScope))))
     // In rank order, so a deeper contained search still hands the model no

@@ -106,6 +106,8 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
     assert.ok(askedIds.includes(deploys.revisionId), 'the live-authorized channel thought remains searchable by its reader')
     assert.ok(!askedIds.includes(finance.revisionId), 'the developer may not open finance')
     assert.ok(!askedIds.includes(privateSource.revisionId), 'an allowed audience cannot carry an unreadable private source')
+    assert.ok(!asked.memories.some((memory) => memory.id === privateSourceThought),
+      'ordinary thought search also refuses an unreadable private source')
 
     const inB = await recallIn(prisma, pool, s, { learnedMemory: remember.service, team: s.b, userId: s.devId })
     assert.ok(remember.requests.some((request) => request.endpoint === 'discover' && request.binding?.teamId === s.b.uoaTeamId))
