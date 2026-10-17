@@ -133,6 +133,10 @@ const makePrisma = (options: {
         return role ? { role, deactivatedAt: null, id: 'm1' } : null
       },
     },
+    organizationPrincipal: {
+      findUnique: async ({ where }: { where: { organizationId_userId: { userId: string } } }) =>
+        roles[where.organizationId_userId.userId] ? { id: 'principal-1' } : null,
+    },
     user: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         ({ superAdmin: (options.superAdmins ?? []).includes(where.id) }),
