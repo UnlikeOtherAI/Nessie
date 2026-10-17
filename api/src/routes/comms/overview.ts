@@ -47,7 +47,10 @@ export const commsLifecycleReaderFor = (deps: Pick<RouteDeps,
 })
 
 /** Labels share a separate metadata reader; counted summaries never hold it. */
-export const commsStagesReaderFor = (deps: RouteDeps): CommsStagesReader => createCommsStagesReader({
+export const commsStagesReaderFor = (deps: Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'deepCrmMcpIdentity'> & {
+    config: { integrations: { deepCrmMcpUrl: string } }
+  }): CommsStagesReader => createCommsStagesReader({
   prisma: deps.prisma,
   secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   deepCrm: deepCrmConnectionFor(deps),

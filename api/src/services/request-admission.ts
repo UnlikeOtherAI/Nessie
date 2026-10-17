@@ -155,14 +155,25 @@ export const admitApiRequest = async (
     actorContext.actor.roles = [membership.role]
   }
 
-  return { kind: 'authenticated', state: {
+  const identityFacts = {
     actorContext,
-    authority: organizationAuthority ? 'organization' : 'selected-team',
     claims: verification.claims,
-    me: null,
-    selectedTeamAdmitted,
     user,
     ...(uoaTeamIds ? { uoaTeamIds } : {}),
     ...(uoaOrganizationId ? { uoaOrganizationId } : {}),
+  }
+  if (organizationAuthority) {
+    return { kind: 'authenticated', state: {
+      ...identityFacts,
+      authority: 'organization',
+      me: null,
+      selectedTeamAdmitted,
+    } }
+  }
+  return { kind: 'authenticated', state: {
+    ...identityFacts,
+    authority: 'selected-team',
+    me: null,
+    selectedTeamAdmitted: true,
   } }
 }

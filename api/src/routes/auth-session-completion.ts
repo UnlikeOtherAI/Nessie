@@ -126,7 +126,8 @@ export const completeConsumedAuthSession = async (
       try {
         session = await buildSessionForUser({
           ...uoaContext, providerId: consumed.providerId,
-          providerType: consumed.providerType as SessionTokenClaims['providerType'], roles: [uoaContext.role],
+          providerType: consumed.providerType as SessionTokenClaims['providerType'],
+          roles: uoaContext.role ? [uoaContext.role] : [],
           sessionId: consumed.sessionId, uoaIdentity: consumed.uoaIdentity,
           userAgent: input.userAgent, userId: consumed.userId,
         })
