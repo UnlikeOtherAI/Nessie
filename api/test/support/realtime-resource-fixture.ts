@@ -14,6 +14,7 @@ import { createRequestAdmission, getAuthorizationToken } from '../../src/service
 import { authorizeUoaRequest } from '../../src/services/uoa-request-authorization.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { RateLimiter } from '../../src/services/rate-limit.js'
+import { createApiResponse } from '../../src/lib/api.js'
 import { createRealtimeDeliveryEntitlements } from '../../src/realtime/delivery-entitlements.js'
 import { createChannelViewerAccess } from '../../src/services/channel-viewer-access.js'
 
@@ -67,6 +68,10 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
       const claims = JSON.parse(Buffer.from(payload, 'base64url').toString())
       assert.equal(claims.sub, identity.subject)
       assert.equal(claims.tv, identity.tokenVersion)
+      assert.equal(claims.iss, settings.sourceDomain)
+      assert.equal(claims.aud, `${settings.authBaseUrl}/org`)
+      assert.ok(claims.exp > Math.floor(Date.now() / 1000))
+      assert.equal(claims.exp - claims.iat, 60)
       assert.deepEqual(claims.active, { orgId: identity.organizationId, teamId: identity.teamId })
       await authority.hold
       const body = JSON.stringify({ org: { org_id: identity.organizationId, org_role: 'member',
@@ -130,7 +135,7 @@ export const createRealtimeResourceFixture = async (channelCount: number, callCo
     // The real global hook owns admission and request-proof retirement.
     app.get('/api/resource-fixture', { config: { reuseUoaRead: true } }, async (request) => {
       admitted = request.actorContext
-      return { admitted: true }
+      return createApiResponse({ admitted: true })
     })
     // Test-only finite adapter obtains the genuine admitted identity. No actor
     // is fabricated; delivery below exercises the declared owner, not HTTP SSE.
