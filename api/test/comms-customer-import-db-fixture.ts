@@ -32,7 +32,7 @@ export const dbFixture = async (t: TestContext, providerKind: 'deepcrm' | 'hubsp
   const provider: CustomerProvider = { list: async () => ({ records: [], nextCursor: null }), get: async (id) => summary(id),
     create: async () => { throw new Error('manual creation must not be called') },
     findByIdentity: async () => [], lifecycleStages: async () => ({ stages: [] }),
-    lifecycleSummary: async () => ({ stages: [] }),
+    lifecycleSummary: async () => ({ total: 0, stages: [] }),
     listByLifecycle: async () => ({ records: [], nextCursor: null, total: null }),
     mergeRecords: async () => { throw new Error('merge must not be called') }, unmergeRecords: async () => null,
     import: { properties: async () => structuredClone(live), defineTextProperty: async (input) => {

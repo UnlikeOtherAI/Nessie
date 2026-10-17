@@ -14,7 +14,7 @@ export const mappings: CommsCustomerImportMapping[] = [
 ]
 export const row = (ordinal: number, values: CustomerImportSourceRow['values']): CustomerImportSourceRow =>
   ({ ordinal, values, issues: [] })
-export const actor = (organizationId = randomUUID(), userId = randomUUID()): AuthorizedActionContext => ({
+export const actor = (organizationId: string = randomUUID(), userId: string = randomUUID()): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] }, tenant: { organizationId: OrganizationIdSchema.parse(organizationId) },
   actionContext: { requestId: randomUUID() },
 })

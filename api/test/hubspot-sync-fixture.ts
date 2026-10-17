@@ -16,6 +16,7 @@ import {
   type SyncRecord,
 } from '../src/services/hubspot-sync/protocol.js'
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
+import { withUoaRosterEnvironment } from './support/uoa-session-context-fixture.js'
 import { seedCustomerProviderAuthority } from './comms-customer-import-authority-fixture.js'
 
 export const ring = { activeVersion: 'test', keys: { test: 'isolated-hubspot-sync-test-root' } }
@@ -156,14 +157,14 @@ export const providerFixture = (side: HubSpotSyncSide) => {
 }
 export const withSyncFixture = async (
   body: (fixture: Awaited<ReturnType<typeof seedSync>>) => Promise<void>,
-) => {
+) => withUoaRosterEnvironment(async () => {
   const fixture = await seedSync()
   try {
     await body(fixture)
   } finally {
     try { await fixture.authority.cleanup() } finally { await fixture.prisma.$disconnect() }
   }
-}
+})
 const seedSync = async () => {
   const prisma = new PrismaClient()
   const authority = await seedCustomerProviderAuthority(prisma)
@@ -176,7 +177,8 @@ const seedSync = async () => {
     const deps: SyncDependencies = {
       prisma,
       encryptionKeyRing: ring,
-      deepCrm: { mcpUrl: 'https://deepcrm.example.test/mcp' },
+      readTeamName: authority.readTeamName,
+      deepCrm: { mcpUrl: 'https://deepcrm.example.test/mcp', identity: null },
       providers: async (_scope, check) => {
         hubspot.fence(check)
         deepcrm.fence(check)

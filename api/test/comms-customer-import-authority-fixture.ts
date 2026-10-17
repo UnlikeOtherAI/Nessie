@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import { readUoaTeamName } from '@nessie/team-admin'
+import type { PrismaClient, CommsCrmProvider } from '@prisma/client'
 import { resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
-import { OrganizationIdSchema, TeamIdSchema, type AuthorizedActionContext, type CommsCrmProvider } from '@nessie/schemas'
+import { OrganizationIdSchema, TeamIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 type Role = 'owner' | 'admin' | 'member'
 type PersonAuthority = { organizationRole: Role; teamRoles: Record<string, Role>; available: boolean }
@@ -30,6 +31,7 @@ export const seedCustomerProviderAuthority = async (prisma: PrismaClient) => {
     const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
       .export({ format: 'pem', type: 'pkcs1' }).toString()
     let reads = 0
+    const teamLabels = new Map<string, string | null>([[team.externalTeamId!, null], [otherTeam.externalTeamId!, null]])
     const entitlementDeps: ResolveLiveEntitlementsDeps = {
       uoaConfigured: true,
       settings: { authBaseUrl: 'https://uoa.example.test', clientSecret: 'provider-fixture-secret',
@@ -37,7 +39,7 @@ export const seedCustomerProviderAuthority = async (prisma: PrismaClient) => {
         sourceDomain: 'nessie.example.test' },
       resolveHost: async () => ['8.8.8.8'],
       fetchImpl: async (url, init) => {
-        assert.equal(new URL(String(url)).pathname, '/org/me')
+        const path = new URL(String(url)).pathname
         const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
         assert.ok(assertion, 'current provider access uses the canonical signed UOA request')
         const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
@@ -46,6 +48,13 @@ export const seedCustomerProviderAuthority = async (prisma: PrismaClient) => {
         assert.ok(person, 'only a seeded stable subject may ask the authority')
         reads++
         if (!person.authority.available) return new Response('', { status: 503 })
+        if (path !== '/org/me') {
+          const selected = [team, otherTeam].find(value =>
+            path === `/org/organisations/${externalOrgId}/teams/${value.externalTeamId}`)
+          assert.ok(selected, `Unexpected UOA provider fixture path: ${path}`)
+          if (!person.authority.teamRoles[selected.externalTeamId!]) return new Response('', { status: 403 })
+          return Response.json({ id: selected.externalTeamId, name: teamLabels.get(selected.externalTeamId!) })
+        }
         return Response.json({ org: { org_id: externalOrgId, org_role: person.authority.organizationRole,
           teams: Object.keys(person.authority.teamRoles), team_roles: person.authority.teamRoles } })
       },
@@ -78,7 +87,11 @@ export const seedCustomerProviderAuthority = async (prisma: PrismaClient) => {
         actionContext: { requestId: randomUUID(), uoaIdentity: identity,
           uoaTeamRoles: { ...decision.entitlements.teamRoles } } }
     }
-    return { organization, team, otherTeam, createPerson, readActor, cleanup, entitlementDeps, reads: () => reads }
+    const readTeamName: typeof readUoaTeamName = (binding, identity) => readUoaTeamName(binding, identity, {
+      fetchImpl: entitlementDeps.fetchImpl, resolveHost: entitlementDeps.resolveHost,
+    })
+    return { organization, team, otherTeam, createPerson, readActor, cleanup, entitlementDeps,
+      readTeamName, teamLabels, reads: () => reads }
   } catch (error) {
     await cleanup()
     throw error

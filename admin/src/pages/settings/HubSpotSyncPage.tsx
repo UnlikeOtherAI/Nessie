@@ -19,6 +19,7 @@ export const HubSpotSyncPage = () => {
 const AuthorizedHubSpotSyncPage = () => {
   const { t } = useTranslation('hubspotSync')
   const { t: settingsT } = useTranslation('shell')
+  const { t: teamT } = useTranslation('settings')
   const { me } = useAuthSession()
   const viewer = me ? `${me.context.organizationId}:${me.user.id}` : ''
   const settings = useHubSpotSyncSettings(viewer)
@@ -52,7 +53,7 @@ const AuthorizedHubSpotSyncPage = () => {
               {!team ? <option value="">{t('teamUnavailable')}</option> : null}
               {teams.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.name}
+                  {entry.name ?? teamT('team.teamNameUnavailable')}
                 </option>
               ))}
             </Select>

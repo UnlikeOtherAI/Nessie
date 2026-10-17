@@ -12,7 +12,6 @@ import { openImportStaging } from '../src/services/comms/customer-import/staging
 import { dbFixture, errorCode, gate } from './comms-customer-import-db-fixture.js'
 import { actor as makeActor, mappings } from './comms-customer-import-values.js'
 import { importMappingHash as importHashBefore } from '../src/services/comms/customer-import/conversion.js'
-import type { PrismaClient } from '@prisma/client'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -215,9 +214,9 @@ dbTest('cancel and expiry sweep erase only disposable staging and retain owner-b
   await assert.rejects(executeCustomerImportPage(f.deps, f.actor, expired.id, expired.mappingHash!), errorCode('IMPORT_EXPIRED'))
   // The production sweep is global; delegate to real Postgres with this
   // fixture's tenant restriction so concurrent suites cannot be mutated.
-  const scoped = { commsCustomerImportBatch: { updateMany: (input) => f.prisma.commsCustomerImportBatch.updateMany({
+  const scoped: Parameters<typeof sweepExpiredCustomerImports>[0] = { commsCustomerImportBatch: { updateMany: (input) => f.prisma.commsCustomerImportBatch.updateMany({
     ...input, where: { ...input.where, organizationId: f.org.id },
-  }) } } as unknown as PrismaClient
+  }) } }
   await sweepExpiredCustomerImports(scoped, future)
   const stored = await f.prisma.commsCustomerImportBatch.findUniqueOrThrow({ where: { id: expired.id } })
   assert.equal(stored.stagingCiphertext, null); assert.equal(stored.state, 'expired')

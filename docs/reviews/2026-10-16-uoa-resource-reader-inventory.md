@@ -423,3 +423,27 @@ preserved on Maxis and Minis outside worktrees. This supersedes the two
 email-account setup failures in the historical `4daa` and `fd27` runs.
 Other worker DB legs, remaining caller review and final combined CI remain
 separate acceptance criteria.
+
+
+### Customer import and HubSpot authority closure — candidate
+
+The focused provider gate at `64f47eae117e55841f56cb6033e3cbd2a77ce590`
+executed 165 tests: 158 passed, 7 failed, zero skipped or cancelled; normal
+Turbo 35/36. Raw evidence is `browser-closure-64f47-customer-provider.log`.
+The customer-import fixtures now create bound scopes from birth, stable
+principals and product grants, with current admission through the canonical
+UOA transport. They do not copy bound memberships or profiles.
+
+That run found a real HubSpot reader defect: settings passed the deliberately
+null local bound-team name into a required string contract. The candidate
+reads the current UOA team name for the exact admitted team, exposes a nullable
+shared field and uses the existing translated admin fallback. Its HTTP proof
+covers absent/current labels, team isolation, denied membership, authority
+outage and unknown-error 500 handling. Fixture compiler corrections and this
+production change still require fresh verification.
+
+Two separate DeepCRM failures remain classified for the owning integration
+work: `deepcrm-agent-tools-postgres.test.ts` rejects null `teams[0].teamName`
+and its announcement case receives no current owner/admin recipients. The
+latter also contains an obsolete bound-team name mutation. These are not
+closed by changing import fixtures or by weakening the assertions.
