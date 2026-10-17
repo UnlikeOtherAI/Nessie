@@ -128,8 +128,10 @@ test('the open folder expands into the next column of the Finder', () => {
   // With the sidebar gone, walking into a folder is what opens the next
   // column — one browser, not a tree beside it (browser-ui.md §4, Rejected).
   const finder = read('finder/DocumentsFinder.tsx')
-  assert.match(finder, /key: `folder:\$\{folder\.id\}`/)
-  assert.match(finder, /parentPageId: folder\.id/)
+  const selection = read('finder/useFinderFolderSelection.ts')
+  assert.match(finder, /useFinderFolderSelection\(/)
+  assert.match(selection, /key: `folder:\$\{folder\.id\}`/)
+  assert.match(selection, /parentPageId: folder\.id/)
   assert.match(finder, /browseTo\(\[\.\.\.prefix, page\.id\]\)/)
   assert.match(finder, /dispatch\(\{ columnKey: `folder:\$\{page\.id\}`, type: 'enterColumn' \}\)/)
 })

@@ -19,9 +19,14 @@ The person-facing guide is [executor pairing](../executor-pairing.md).
    executor row, creates the executor with the code's public key and
    fingerprint bound, sets it `offline`, and records `confirmedAt`. Audit
    records `executor.pairing.claimed` (the person) and
-   `executor.pairing.confirmed` (the activation). The claimant's authority is
-   resolved live before the transaction, so a revoked membership or a team the
-   person no longer belongs to refuses the claim. Private scope initially
+   `executor.pairing.confirmed` (the activation). The API prepares an opaque
+   live-authority receipt for the admitted person and selected team before the
+   transaction. After taking both the pairing and machine-key locks, the
+   transaction consumes that receipt and rechecks the current binding and exact
+   selected-team authority before any executor, grant or audit write. A revoked
+   membership, changed account-link epoch, or expired receipt therefore
+   refuses the claim without partially activating the machine; UOA is never
+   called under the lock. Private scope initially
    assigns the claimant as its human administrator. Project and organisation
    scopes keep their existing entitlement rules. Team selection does not
    invent a new team access scope. There is no confirmation on the machine.
