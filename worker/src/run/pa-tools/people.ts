@@ -1,9 +1,9 @@
 import { Prisma } from '@prisma/client'
 import { parseUserId, type TeamMemberRecord } from '@nessie/schemas'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
 import {
   listTeamMembers,
   resolveLocalUserIdsByUoaSub,
-  resolveUoaRosterTeam,
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
@@ -128,7 +128,7 @@ const searchUoaRoster = async (
     const parts = [
       `uoaSub=${member.uoaSub}`,
       ...(localUserId ? [`userId=${localUserId}`] : []),
-      `role=${member.teamRole ?? member.orgRole ?? 'member'}`,
+      ...(member.teamRole || member.orgRole ? [`role=${member.teamRole ?? member.orgRole}`] : []),
       ...(member.status ? [`status=${member.status}`] : []),
     ]
     const name = member.displayName ?? member.uoaSub
@@ -147,13 +147,17 @@ const searchUoaRoster = async (
 
 const searchLocalUsers = async (
   context: BuiltinToolRuntimeContext,
+  teamId: string,
   searchQuery: string,
   take: number,
 ): Promise<ToolExecutionResult> => {
   const people = await context.prisma.user.findMany({
     where: {
       organizationMembers: {
-        some: { organizationId: context.channel.organizationId },
+        some: { organizationId: context.channel.organizationId, deactivatedAt: null },
+      },
+      teamMembers: {
+        some: { teamId },
       },
       OR: [
         { displayName: { contains: searchQuery, mode: 'insensitive' } },
@@ -177,7 +181,9 @@ const searchLocalUsers = async (
   const lines = people.map((person, index) => {
     const role = person.organizationMembers[0]?.role ?? 'member'
     const youLabel = person.id === requireActingUserId(context) ? ' (you)' : ''
-    return `${index + 1}. ${person.displayName}${youLabel} <${person.email}> | userId=${person.id} | role=${role}`
+    const name = person.displayName ?? person.email ?? 'Unnamed person'
+    return `${index + 1}. ${name}${youLabel}${person.email ? ` <${person.email}>` : ''} `
+      + `| userId=${person.id} | role=${role}`
   })
 
   return {
@@ -212,14 +218,35 @@ export const runPeopleSearchTool = async (
     },
     select: { teamId: true },
   })
-  const team = await resolveUoaRosterTeam(context.prisma, {
-    organizationId: context.channel.organizationId,
-    teamId: channel?.teamId,
-  })
-  if (team) {
-    return searchUoaRoster(context, team, searchQuery, take, rosterDeps)
+  if (!channel?.teamId) {
+    throw new UoaRosterIdentityError('A selected team is required to search its people.')
   }
-  return searchLocalUsers(context, searchQuery, take)
+  const [organization, team] = await Promise.all([
+    context.prisma.organization.findUnique({ where: { id: context.channel.organizationId },
+      select: { externalOrgId: true } }),
+    context.prisma.team.findFirst({ where: { id: channel.teamId,
+      project: { organizationId: context.channel.organizationId } },
+    select: { externalOrgId: true, externalTeamId: true } }),
+  ])
+  const deploymentHasUoa = isUoaDeploymentConfigured()
+  const teamIsUnbound = Boolean(team && team.externalOrgId === null && team.externalTeamId === null)
+  if (!deploymentHasUoa && organization?.externalOrgId === null && teamIsUnbound) {
+    return searchLocalUsers(context, channel.teamId, searchQuery, take)
+  }
+  if (organization?.externalOrgId && team?.externalOrgId === organization.externalOrgId
+    && team.externalTeamId) {
+    const rosterTeam: UoaRosterTeam = {
+      externalOrgId: organization.externalOrgId,
+      externalTeamId: team.externalTeamId,
+    }
+    if (!deploymentHasUoa) {
+      throw new UoaRosterIdentityError('The bound team roster cannot be read without UOA configuration.')
+    }
+    return searchUoaRoster(context, rosterTeam, searchQuery, take, rosterDeps)
+  }
+  throw new UoaRosterIdentityError(
+    'The selected team does not have a valid UOA organisation and team binding; local profiles are unavailable.',
+  )
 }
 
 export const runUpdatePreferencesTool = async (
