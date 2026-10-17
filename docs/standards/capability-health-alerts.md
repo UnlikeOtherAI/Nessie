@@ -87,7 +87,11 @@ restated there:
   `provider_needs_reauthorization` goes to its managers, keyed
   `clients-attention:endpoint:<id>:<healthRevision>`; an agent's handover or a
   customer's automatic replies pausing goes to the channel's monitor, else its
-  managers, keyed `clients-attention:conversation:<id>:<revision>`. The row is
+  managers, keyed `clients-attention:conversation:<id>:<revision>` — except
+  that a website chat's own stop (its automatic replies paused, or the UTC
+  day's spent) queues one job per widget, cause and day
+  (`clients-attention:website-chat:<endpoint>:<paused|day-spent>:<date>`),
+  for the first conversation it stops, so the people told hear it once. The row is
   shown while the recipient holds a grant on the channel, the channel is
   connected and the cause still stands, so a reconnect or a resume clears it
   without a delete. Its push is generic ("A Clients channel needs

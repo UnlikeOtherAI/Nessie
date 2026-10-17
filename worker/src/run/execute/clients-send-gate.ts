@@ -31,7 +31,9 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
  *  2. the run is a customer's wake (`clients.reply`) of the very conversation
  *     the reply token names;
  *  3. the run consumed nothing beyond what its activity room implies — the
- *     organisation, project, team and channel of the room, and its agents;
+ *     organisation, project, team and channel of the room, and its agents,
+ *     and on a website chat the folders its page names to answer visitors
+ *     from (what a page in them was built from still counts on its own);
  *  4. the conversation is under both reply limits.
  *
  * The limits are enforced inside the send's claim for every agent-written
@@ -49,7 +51,9 @@ export type ClientsSendGateDecision = {
 }
 
 const HOUR_MS = 60 * 60 * 1000
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  facebook: 'Facebook', instagram: 'Instagram', web: 'Website chat',
+}
 
 /** Why the person is being asked, in their words. Never the customer's name or the draft. */
 export const clientsGateReason = (decision: ClientsSendGateDecision): string => {

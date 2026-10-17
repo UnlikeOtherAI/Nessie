@@ -63,7 +63,8 @@ RUN --mount=type=secret,id=turbo_token \
 
 # What the two containers start. A build restored from the cache must have
 # put its output back, not only reported a hit.
-RUN test -s api/dist/index.js && test -s worker/dist/index.js
+RUN test -s api/dist/index.js && test -s worker/dist/index.js \
+  && test -s packages/website-chat/dist/chat.js
 
 ENV NODE_ENV=production
 LABEL works.nessie.server-codex-retired="1"

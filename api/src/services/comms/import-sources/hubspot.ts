@@ -3,8 +3,8 @@ import type { CommsImportSourceChoice } from '@nessie/schemas'
 
 import { CustomerImportError } from '../customer-import/errors.js'
 import type { RemoteContactSource } from '../customer-import/remote.js'
-import { CustomerProviderError } from '../customer-provider.js'
-import { HubSpotHttpError, requestHubSpot } from '../hubspot-request.js'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { HubSpotHttpError, requestHubSpot } from '@nessie/team-admin'
 import { jsonObject, scalar } from './http.js'
 
 /**

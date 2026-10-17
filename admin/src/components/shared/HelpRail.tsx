@@ -46,11 +46,12 @@ const remember = (page: string, open: boolean): void => {
  * Open or closed, for one page. The first visit opens the rail beside the
  * content on a wide screen and keeps it closed where it would be a drawer; a
  * person's last choice on this page wins after that. `initialOpen` pins the
- * start for a fixture.
+ * start for a fixture; `defaultOpen` is a page's own first-visit answer where
+ * the wide-screen default would take width from the page's real explanation.
  */
-export const useHelpRail = (page: string, initialOpen?: boolean) => {
+export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: boolean) => {
   const wide = useViewport().atLeast.lg
-  const [open, setOpenState] = useState<boolean>(() => initialOpen ?? readRemembered(page) ?? wide)
+  const [open, setOpenState] = useState<boolean>(() => initialOpen ?? readRemembered(page) ?? defaultOpen ?? wide)
   const setOpen = (next: boolean) => {
     setOpenState(next)
     remember(page, next)

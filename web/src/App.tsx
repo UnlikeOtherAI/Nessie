@@ -10,6 +10,7 @@ import { Departments } from './home/sales'
 import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
 import { SignedInTeams } from './signed-in-teams/SignedInTeams'
+import { SupportChat } from './home/support-chat'
 
 // Waves only ever sit on the bottom edge of a dark section; a dark section's
 // top edge is straight.
@@ -39,6 +40,7 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
       <Wave bottom={light} top="var(--n-ink)" />
       <Footer />
       <CookieBar />
+      <SupportChat apiOrigin={apiOrigin} />
     </>
   )
 }

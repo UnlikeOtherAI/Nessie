@@ -21,7 +21,7 @@ const BRAND_MARKS = {
  * Which network a Clients account or conversation arrived through — the only
  * place a provider becomes a picture. The brand marks are the networks' own
  * (identity, not navigation); email is the outline envelope of the menu glyph
- * family and SMS the phone. It is decorative beside a printed name; `labelled`
+ * family, SMS the phone and a website chat the speech bubble. It is decorative beside a printed name; `labelled`
  * names the network for assistive tech where nothing beside it does.
  */
 export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
@@ -45,7 +45,12 @@ export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
       <rect height="14" rx="2" width="18" x="3" y="5" />
       <path d="M4 7l8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  ) : provider === 'sms' ? <Icon name="phone" size="sm" /> : (
+  ) : provider === 'sms' ? <Icon name="phone" size="sm" />
+    : provider === 'web' ? (
+      <span className="inline-flex shrink-0 text-[color:var(--tx3)]" data-provider={provider}>
+        <Icon name="message" size={size >= 16 ? 'md' : 'sm'} />
+      </span>
+    ) : (
     <FontAwesomeIcon
       aria-hidden="true"
       className="shrink-0"

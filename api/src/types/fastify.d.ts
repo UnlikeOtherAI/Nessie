@@ -27,6 +27,13 @@ declare module 'fastify' {
      * so lending an agent a foothold never quietly lends it the whole API.
      */
     agentCredential?: boolean
+    /**
+     * `false` leaves the route to answer CORS itself: `@fastify/cors` skips a
+     * route whose config says so (its per-route override). The website chat's
+     * public family (`/api/widget/v1/*`) admits a page by the widget's own
+     * Allowed websites, which the API-wide admin-origin policy cannot know.
+     */
+    cors?: false
   }
 
   interface FastifyRequest {

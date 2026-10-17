@@ -104,7 +104,11 @@
       "mailboxConnect": "E-Mail-Adresse hinzufügen",
       "sms": "SMS",
       "smsDescription": "SMS an eine Mobilnummer, von der Ihr Team sendet.",
-      "smsAction": "Telefonnummern"
+      "smsAction": "Telefonnummern",
+      "web": "Website-Chat",
+      "webDescription": "Eine Chat-Blase auf Ihrer eigenen Website. Besucher schreiben Ihnen hier; Sie antworten aus dem Posteingang oder überlassen es einem Agenten.",
+      "webAction": "Website-Chat hinzufügen",
+      "webAdminOnly": "Kanäle fügt eine Administratorin oder ein Administrator hinzu."
     },
     "channelState": {
       "connected": "Verbunden",
@@ -163,7 +167,10 @@
     "handoverReferenceHelp": "Eine Notiz fürs Protokoll: wer den Wechsel vereinbart hat, oder eine Ticketnummer. Mindestens 8 Zeichen.",
     "monitorHelp": "Nessie liest das geteilte Postfach mit dem Zugang dieser Person. Wählen Sie jemanden, der im Team bleibt.",
     "accessHelp": "Antwortende lesen und antworten. Manager ändern außerdem, wer Zugang hat und wie der Kanal eingerichtet ist.",
-    "choosePerson": "Person wählen"
+    "choosePerson": "Person wählen",
+    "webNoSite": "Noch keine Website",
+    "webWaiting": "Wartet auf den Code auf Ihrer Website",
+    "webLive": "Live"
   },
   "sync": {
     "action": "Synchronisieren",
@@ -498,9 +505,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Facebook-Kunde",
-      "instagram": "Instagram-Kunde"
+      "instagram": "Instagram-Kunde",
+      "web": "Website-Besucher"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Website-Chat"
   },
   "sort": {
     "label": "Unterhaltungen sortieren",
@@ -719,7 +728,9 @@
         "add": "Kanal hinzufügen",
         "askAdmin": "Kanäle fügt eine Administratorin oder ein Administrator hinzu. Bitten Sie darum, einen zu verbinden.",
         "mailboxFirst": "Für E-Mail verbinden Sie zuerst ein geteiltes Postfach unter",
-        "companyConnections": "Unternehmensverbindungen"
+        "companyConnections": "Unternehmensverbindungen",
+        "webWaiting": "{{label}} wartet auf seinen Code auf Ihrer Website.",
+        "webFinish": "Einrichtung abschließen"
       },
       "answer": {
         "title": "Entscheiden, wer antwortet",
