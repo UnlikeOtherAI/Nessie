@@ -72,7 +72,7 @@ export const subscriberAlertWindowOpen = (
 ): boolean => {
   const local = subscriberLocalMinute(now, timezone)
   if (channel === 'notification') return local.weekday !== 'Sat' && local.weekday !== 'Sun'
-    && (local.hour < 7 || (local.hour === 7 && local.minute < 10))
+    && (local.hour < 7 || (local.hour === 7 && local.minute === 0))
   return local.hour >= 1 && local.hour < 4
 }
 
@@ -82,7 +82,7 @@ export const subscriberNotificationMode = (
 ): 'hold' | 'silent' | 'normal' => {
   const local = subscriberLocalMinute(now, timezone)
   if (local.weekday === 'Sat' || local.weekday === 'Sun') return 'hold'
-  if (local.hour === 7 && local.minute < 10) return 'normal'
+  if (local.hour === 7 && local.minute === 0) return 'normal'
   if (local.hour >= 7) return 'hold'
   return online ? 'silent' : 'hold'
 }
