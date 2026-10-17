@@ -390,8 +390,9 @@ test('native updateSpace rejects unknown agent ids before touching membership ro
 test('native updateSpace rejects foreign users before replacing existing grants', async () => {
   const foreignUser = '00000000-0000-4000-8000-000000000105'
   const tx = {
-    knowledgeSpace: { findFirst: async () => ({ id: spaceId }) },
+    knowledgeSpace: { findFirst: async () => ({ id: spaceId, projectId, teamId: null }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    project: { findFirst: async () => ({ id: projectId, teamId: null }) },
     organizationMember: { findMany: async () => [] },
     knowledgeSpaceMember: {
       deleteMany: async () => {

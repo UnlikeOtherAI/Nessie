@@ -50,6 +50,7 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     await prisma.user.create({ data: { id: userId, email: `${userId}@skill.test`, displayName: 'Skill test', superAdmin: true } })
     await prisma.organization.create({ data: { id: organizationId, name: 'Skill policy test' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    await prisma.organizationPrincipal.create({ data: { organizationId, userId } })
     await prisma.project.create({ data: { id: projectId, organizationId, name: 'Skill project' } })
     await prisma.team.createMany({ data: [teamId, otherTeamId].map(id => ({ id, projectId, name: id })) })
     await prisma.agent.createMany({ data: [{ id: agentId, teamId }, { id: otherAgentId, teamId: otherTeamId }]
