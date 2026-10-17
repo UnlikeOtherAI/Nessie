@@ -22,6 +22,7 @@ import {
   getTask,
   moveTaskToColumn,
   projectTaskForViewer,
+  type ProjectTaskRecord,
   setTaskIteration,
   taskViewerOf,
   transitionTask,

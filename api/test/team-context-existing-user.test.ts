@@ -116,9 +116,9 @@ test('a cross-org recovery materializes the TARGET org and claims ITS link', asy
   assert.ok(targetOrg)
   assert.equal(context.organizationId, targetOrg!.id)
   assert.deepEqual(claimedOrgIds, [targetOrg!.id])
-  // First materializer of the brand-new org owns it (UOA sent no org_role),
-  // and the org's default policies were seeded.
-  assert.equal(context.orgRole, 'owner')
+  // Recovery does not elevate an absent UOA organization role; request
+  // admission replaces this presentation role with the live UOA verdict.
+  assert.equal(context.orgRole, 'member')
   assert.equal(state.calls.includes('policyRule.createMany'), true)
   // Its project's first board carries its ticket types from the start.
   assert.equal(state.calls.includes('taskType.createMany'), true)

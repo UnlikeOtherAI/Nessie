@@ -23,22 +23,18 @@ for (const outcome of ['allowed', 'unavailable', 'refused'] as const) {
     t.after(() => prisma.$disconnect())
     const suffix = randomUUID()
     const externalOrgId = `org-${suffix}`
-    const organization = await prisma.organization.create({ data: { externalOrgId, name: 'Recovery fixture' } })
-    const user = await prisma.user.create({ data: { email: `${suffix}@test.local`, displayName: 'Recovery reader' } })
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, userId: user.id, role: 'member' },
-    })
+    const organization = await prisma.organization.create({ data: { externalOrgId, name: null } })
+    const user = await prisma.user.create({ data: { uoaSub: suffix } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId: organization.id, userId: user.id, uoaSub: suffix,
+    } })
     const a = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
       organizationId: organization.id, externalOrgId, externalTeamId: `a-${suffix}`, name: 'Source A',
     }))
     const b = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
       organizationId: organization.id, externalOrgId, externalTeamId: `b-${suffix}`,
-      name: 'Projected B', organizationWide: true,
+      name: 'Projected B',
     }))
-    for (const context of [a, b]) {
-      await prisma.teamMember.create({ data: { teamId: context.teamId, userId: user.id, role: 'member' } })
-      await prisma.projectMember.create({ data: { projectId: context.projectId, userId: user.id, role: 'member' } })
-    }
     const identity = { organizationId: externalOrgId, teamId: `a-${suffix}`, subject: suffix, tokenVersion: 1 }
     const scope = { organizationId: organization.id, externalOrganizationId: externalOrgId, teamId: b.teamId }
     const actualMember = { status: 'allowed' as const, role: 'member', externalTeamIds: [`b-${suffix}`] }

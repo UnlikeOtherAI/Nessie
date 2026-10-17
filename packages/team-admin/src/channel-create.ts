@@ -268,6 +268,12 @@ export const createChannelForUser = async (
   // team's id answers exactly as a missing team does.
   if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
 
+  const selectedTeam = await prisma.team.findFirst({
+    where: { id: input.selectedTeamId, project: { organizationId: input.organizationId } },
+    select: { id: true },
+  })
+  if (!selectedTeam) return null
+
   // Check current entitlement before `ensureStandaloneChannelTeam` can create
   // a hidden root and seed its default channels. A revoked or unavailable
   // roster must leave the database untouched.
