@@ -24,3 +24,11 @@ product-specific grant, clear only UOA-owned fields after its strict preconditio
 and be idempotent. Its inventory and execution records must contain stable IDs,
 counts and reason codes, never profile or credential values. No production
 cutover is authorized by deploying this additive migration.
+
+
+`@nessie/runtime.ensureUoaPrincipalReference(prisma, subject)` atomically creates
+or resolves the product foreign-key anchor after a caller verifies the subject
+through UOA. It persists only the stable subject, leaves local profile and
+credential fields null, and creates no memberships or grants. Concurrent readers
+receive the same stable local ID. Calling this helper is never an authorization
+check and must not replace the upstream roster or current access proof.
