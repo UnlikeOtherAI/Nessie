@@ -20,3 +20,8 @@ export type OrganizationSsoManagementContinuation = z.infer<typeof OrganizationS
 
 /** Opaque UOA-issued one-use intent; it selects a flow and grants no admission. */
 export const SsoIntentSchema = z.string().min(43).max(128).regex(/^[A-Za-z0-9_-]+$/)
+
+
+export const OrganizationSsoBrowserEntryRequestSchema = z.object({ ssoIntent: SsoIntentSchema }).strict()
+export const OrganizationSsoBrowserEntrySchema = z.object({ browserSignInUrl: z.string().url() }).strict()
+export type OrganizationSsoBrowserEntry = z.infer<typeof OrganizationSsoBrowserEntrySchema>
