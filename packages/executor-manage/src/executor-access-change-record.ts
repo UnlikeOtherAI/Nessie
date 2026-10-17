@@ -89,4 +89,3 @@ export const parseStoredAccessChange = (value: unknown): StoredAccessChange | nu
   }
   return null
 }
-

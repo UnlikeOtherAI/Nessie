@@ -450,4 +450,3 @@ runDatabaseTest('explicit project search returns only a protected project limite
     })
   ).some((entry) => entry.id === protectedProject.id))
 })
-

@@ -152,4 +152,3 @@ export const parseUoaInvitations = (payload: unknown, key = 'data'): TeamInvitat
         : {}),
     }]
   })
-
