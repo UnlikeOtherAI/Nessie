@@ -284,6 +284,29 @@ runDatabaseTest('bound usage names a person from the admitted live team profile 
     const persisted = await prisma.user.findUniqueOrThrow({ where: { id: user.id } })
     assert.equal(persisted.displayName, null)
     assert.equal(persisted.email, null)
+
+    const switchedIdentity = { ...identity, teamId: `${externalTeamId}-active` }
+    let teamNameReads = 0
+    const switchedTeamUsage = await getLocalUsage(prisma, {
+      by: 'team',
+      organizationId: organization.id,
+      period: 'month',
+      teamId: team.teamId,
+      uoaIdentity: switchedIdentity,
+      viewerUserId: user.id,
+    }, {
+      readTeamName: async (targetTeam, readerIdentity) => {
+        teamNameReads += 1
+        assert.deepEqual(targetTeam, { externalOrgId, externalTeamId })
+        assert.deepEqual(readerIdentity, switchedIdentity)
+        return 'Current selected-team name'
+      },
+    })
+    assert.deepEqual(
+      switchedTeamUsage.rows.map((row) => [row.id, row.name, row.totalTokens]),
+      [[team.teamId, 'Current selected-team name', 100]],
+    )
+    assert.equal(teamNameReads, 1)
   } finally {
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
