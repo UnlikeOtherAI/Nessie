@@ -72,8 +72,13 @@ and binds them to an installation-scoped offer.
 
 All were created and read back with the Stripe CLI on 17 October 2026. The
 connected live restricted key refused Products Write, so no live product or
-price was created. The live catalog must be created through the UOA-owned
-billing workflow or a key scoped for that task, then re-read before activation.
+price was created. UOA's current resource add-on path creates its Stripe Product
+and Price through `ensureRecurringAddonStripeCatalog` during a guarded checkout;
+SMS numbers use this path today. Site agents should use that same UOA-owned
+catalog creator after UOA supports canonical-site trial claims, three regional
+offers and team-invoice alignment. The inactive CLI test objects are staging
+evidence, not catalog bindings to reuse automatically. UOA must read back and
+validate the live objects before activation.
 Tax behavior remains unspecified pending UOA's approved tax display decision.
 
 Operational limits cover concurrent runs, request bursts, storage, upload size
