@@ -372,12 +372,11 @@ make sends faster. Preserve the route's deliberate `immediate` request option.
 
 ## Current implementation and acceptance status
 
-Status reconciled on 2026-10-17 against root integration
-`5e056b7ed91377f96b38a626e75e580a6b194329`, including current main, the reviewed
-provider/private-resource changes, the pairing receipt package contract and
-WebsiteChat's first identity-consumer checkpoint. Subsequent WebsiteChat lifecycle,
-Support and browser fixes are verified at their own browser-branch revisions.
-Exact revisions remain attached to each proof; source integration alone is not acceptance.
+Final closeout recorded on 2026-10-17. Root reports integration
+`e8ed0343fbb7c2f03b15477e638646a4743b31d4`; the browser branch's last code is
+`423514a78d57d24fd0809c6b33772eebfebb1742`. This documentation update does not
+merge root or extend a test result to a later revision. Work stopped at the
+human's instruction; outstanding checks and failures below remain open.
 The original assessment above is
 the dated baseline. The user authorized the integrated A01–A11 run; the table
 below keeps each benefit and acceptance boundary visible. A source change or
@@ -389,17 +388,63 @@ upgrade passed 2/2 with 0 skips, and root independently passed the same
 pristine gate plus a normal deploy of all 625 migrations, also with 0 skips.
 The migration has not run in production. A01 and release remain held for
 remaining API/worker owner, responder and read-model acceptance and combined CI.
-Current main adds three WebsiteChat migrations: the normal history is now 628.
+Current main added three WebsiteChat migrations (628); root c28 adds the executor
+tenant guard (629). Both increments deployed normally on the retained browser
+verification database. Neither is a production migration.
 The 625 count above belongs to the recorded SQL97 cutover proof. The protected
 external compatibility floor and non-rolling holder stop proof remain required.
+
+### Final closeout evidence and holds
+
+All raw logs below are retained outside worktrees under
+`C:/Users/ondre/.codex/artifacts/nessie-api-architecture-20261017/` on Maxis
+and Minis. Browser logs and screenshots use its `browser-closure-astra/`
+subfolder. Counts apply only to the named source and gate.
+
+| Source and scope | Terminal result and remaining limit | Raw evidence |
+| --- | --- | --- |
+| Browser `423514a78d57d24fd0809c6b33772eebfebb1742` | Existing normal API build finished 37/37, 4 cached, 5m0.024s; scoped ESLint passed. Normal deploy reached 629 on retained `nessie_api_browser_combined_20261017_c84`. Combined typecheck had no terminal summary at closeout; no current-source fixture/HTTP/schema pass is claimed. | `browser-423514a78d-api-build.log`, `browser-423514a78d-lint.log`, `browser-423514a78d-migrate.log`, `browser-423514a78d-types.log`. |
+| Browser `cfd37f86792f51f3359acd61f19318835ec90852` | API build 37/37; combined API/admin/client-core/widget typecheck 41/41; seven selected fixture roots had 0 diagnostics using actual API options and ambient declarations. Private-resource authority 134/134 and WebsiteChat public 30/30 passed, each with normal Turbo 37/37 and zero skips/cancellations. WebsiteChat admin HTTP remained red: 16/19, three failures, zero skips/cancellations; normal Turbo 36/37. Later receipt/public-responder changes require fresh acceptance. | `browser-cfd37f8679-{api-build,types,fixture-types,private-resource,website-public,website-admin}.log`; durable compiler inputs: `check-website-fixtures-v3.cjs` and `browser-cfd37f8679-fixture-manifest.json`. Private-resource log SHA256 `21399c33a8353ffd23019a040b9b93d742d436f032f31a746225e89faebb6253`. |
+| Browser rendered and unit consumers | Full admin WebsiteChat journey passed desktop and 390px at cfd, with 35 screenshots; physical controls, unnamed member and mobile preview were inspected. Widget journey passed at f455 with 29 captures. Ordinary admin 2738/2738, schemas 671/671 and widget 35/35 passed at f455, zero skips/cancellations, normal Turbo 13/13. This closes the obsolete Finder source assertion; mocked browser journeys do not close the API HTTP failures. | `browser-cfd37f8679-admin-e2e.log`, SHA256 `984b4e23b03fbd4a4031e779c69034f7965f28424ca8acca67a0e84c295796a8`; `browser-f455-widget-e2e.log`; `browser-f455-units.log`, SHA256 `fc64e700f762f04186133f7b9be7096bcee4c90b8a923ed4e1a239a68cfbb497`. |
+| Root `5e056b7ed91377f96b38a626e75e580a6b194329` | Ordinary worker 2553/2553, zero skips; normal Turbo 33/33 and separate worker typecheck 33/33 passed. This supersedes the older 2549 count for this source, not the worker DB legs. | `root-unit-5e056.log`, SHA256 `C7289733658CCED70171A8C9E95A19EA83103480F0B27DF50485320B503F74BC`; typecheck log SHA256 `C4CB9EC8C5B47457E409764FE09C8FBE8F147D02A1604FB4BF0F5088E97D5E3B`. |
+| Domains `9e77` and `15205`, independently read by root | At 9e77: landing 13, selected admission 114 and AgentStore 6 passed, normal Turbo 77/77. At 15205: system teams 3 passed, normal Turbo 75/75; Fedora POSIX 17/17 passed, normal Turbo 37/37 uncached, 11m9.738s. All have zero skips/cancellations. Changed memory/DeepWater/core fixture rerun and semantic probe were not completed. | `root-read-api-domains-9e77-focused.log`, SHA256 `11C48F76C5CD22A3D238E7ADF6AF0858F9A3B70DE9E16C064FADB63D27C06EC6`; system-team log SHA256 `32780E2B68AB55EAB636E6F6E6CB253BFE8B7AE6CF4077629B92DB81F0DD6F5F`; `api-domains-posix-15205.log`, SHA256 `DCD2DCF5B5A7F87661E9FC9A146B1953EEE3313B9E5991486D8159EF737D7E1B`. |
+| Authority `47648ac668`, correction `c275` | Normal Turbo 78/79: API build/typecheck and SMS 3/3 passed, two pairing fixture failures remained. The typed assertion/cleanup correction c275 was not rerun because work stopped. Guarded normal deploy 629 passed only on its own `nessie_api_authority_pairing_83abb_20261017` database. | `authority-closeout-47648ac668.log`, SHA256 `5BD4C68E4D98B05A2A1A1482AB8A3D1BA45DBC3E80F538FABBDE9F8BB3C1EA1C`. |
+| Transport `373a9e6768` | Normal Turbo 77/77; worker identity 33, API identity 26 and Meta 20 passed with zero skips/cancellations. This used the 628-migration database, not 629. Earlier broad context remains red at 9d: normal Turbo 76/78, worker 30 passed/7 failed/1 cancelled out of 38, plus four API failures. | `closeout-373a9e6768.log`, SHA256 `611FA5C93DC64C569BB4379F3A7B64B67289C61CE6EDED8E80A9F1CAC2EECCE3`; `api-worker-9d44a9a3d5.log`, SHA256 `22983B37FEAB235E713341EFA59E2C7E7348E14717CA1E74AD751E23E165ED25`. |
+
+Root CI at 5e, run `39018034343`, remains red: API shards total 3764
+(3645 passed, 110 failed, 9 skipped); worker DB1 total 469 (457 passed,
+12 failed, 0 skipped); worker DB2 total 487 (455 passed, 31 failed, 1 skipped).
+Later focused fixes have not established a green full suite. A01, remaining
+A05 callers, final combined CI and release stay open; no final PR is authorized
+by these results. The SMS NumberSetup type issue and reported EOF issue were
+not repaired or rechecked during closeout.
+
+The WebsiteChat admin failures at cfd were two PATCH 503 responses where the
+strict assertions expected 200 and 500, and a bound Support 503 where 200 was
+expected. Receipt-consumption corrections are committed after that proof;
+Support publication's injected UOA transport handoff and current public
+responder/null-hierarchy HTTP acceptance remain unverified. No assertion was
+weakened to close them. The existing queued launcher was retired at stop;
+the partial typecheck log is not a pass. No new verification was started.
+
+**Local verification incident:** an earlier PowerShell URI interpolation
+targeted an existing local test database literally named `=public` and applied
+only the three existing WebsiteChat 14xx migrations, moving it from 625 to 628.
+There was no production impact. That database is preserved: no reverse
+migration, reset or deletion was performed. No named incident artifact exists.
+The separately guarded pairing database's normal 629 proof belongs only to
+that database; it does not validate the accidental target. SQL97 remains
+immutable and no production migration has run.
+
+### A01–A11 criterion summary
 
 | ID | Benefit and implemented boundary | Verified evidence | Open acceptance |
 | --- | --- | --- | --- |
 | A01 | Bound human identity, profiles, roles and hierarchy are UOA-owned; persisted product references and grants remain separate. Local identity has an explicit unbound path, and the admin persists sensitive read snapshots only with positive `local-bootstrap` provenance. | Bound executor: 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`. SQL `97b1342e…`: owner and independent pristine 2/2, 0 skips; root also applied all 625 migrations normally. Voice recovery: 34/34, 0 skips and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Open. Root passed owner PUT 1/1 and normal Turbo 73/73 at `ff2ee6cd0e7ba6adcdb6492ecce0318b21f885bc`, with 0 skips. Remaining package owner/responder/read-model callers and current combined CI are still separate acceptance gates. The real API/worker agent-conversations journey passed at `39a906f2b31fa6ff94bb3e94cd4feda40e2be032`. No production migration has run. |
-| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; DeepCRM now uses nullable current labels in both shared reads; its provider gate passes 166/166 at `bf331ab3c3`; admin physical-click verification passed at `a4a59480dc` on desktop/390px; final CI remains separate. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. |
+| A02 | API, shared schemas, client-core and admin consume one public owner per message/attachment/team record; nullable UOA labels and exact-team call records remain explicit. | At `726202d8f81542e00eec55db6fa7148021736b61`: schemas 663/663 with 0 skips; normal combined typecheck 40/40; full task-dialog and nullable-label journeys passed desktop/390px. Admin unit passed 2737/2737 with 0 skips at `494982973f34b2c351a93145c6fe75ca8140e6ba`. Read-cache passed at `7f5dfb7`; incoming-call passed at root `6129189`. | Focused public-record criteria and the reviewed admin handoff are integrated through `7c743717cb`. HubSpot nullable current labels now have HTTP and desktop/390px proof; DeepCRM now uses nullable current labels in both shared reads; its provider gate passes 166/166 at `bf331ab3c3`; admin physical-click verification passed at `a4a59480dc` on desktop/390px; final CI remains separate. The preserved earlier task-dialog failure was a fixture session-retirement race, corrected without changing the production overlay framework. WebsiteChat schema/unit and full rendered-flow passes are recorded above; its latest HTTP gate remains red. |
 | A03 | HTTP adapters own request/response translation; application operations and protocol framing have separate contracts. | Root independently passed API transport 74/74 with 0 skips and normal API/team-admin build/typecheck 72/72 at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. | Keep HTTP and protocol gates separate; final combined CI is pending. |
-| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | Root accepted 58/58 with zero skips at `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c`, normal Turbo 73/73. It proves held-lock receipt consumption and changed-epoch refusal, superseding the historical root93 53/56 failure. | Focused request-contract acceptance is closed. Root accepted the newsletter/contact caller family at 476 (166/166, zero skips). Meta and final combined API acceptance remain separate criteria. |
-| A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Transport’s PA owner fixture compiler probe passed with zero diagnostics at d966; remaining converted caller review/acceptance stays open. Combined ordinary worker acceptance is now 2549/2549 at `8b08b6b28897374f9d1f56c3fd54994aa3b85422`, zero skips and normal Turbo 34/34. This does not audit every remaining caller. |
+| A04 | Request validation and failure mapping distinguish caller errors, typed authority refusals, response-schema defects and retryable outages. | Root accepted 58/58 with zero skips at `2e1f8b6dadadea4e83e1da4c9a13b1f91a97f89c`, normal Turbo 73/73. It proves held-lock receipt consumption and changed-epoch refusal, superseding the historical root93 53/56 failure. | Focused request-contract acceptance is closed. Root accepted the newsletter/contact caller family at 476 (166/166, zero skips). Transport 373a subsequently passed Meta 20/20 within normal Turbo 77/77; final combined API acceptance remains separate. |
+| A05 | Route dependencies name the capabilities each route uses. Browser and agent-config fixtures use branded IDs, a resolved encryption ring and complete typed contexts. | At `fd27b2dd9fd3cfc8c3cb7cac351fe9d43ac09fae`, targeted fixture compiler diagnostics are 0 with real ambient declarations; normal source typecheck passed 40/40, worker build 33/33, finance-browser API 55 + worker 32 with zero skips. The cross-team agent-update case passed in the ordinary worker run. | The two reviewed fixture gaps are closed. Transport’s PA owner fixture compiler probe passed with zero diagnostics at d966; remaining converted caller review/acceptance stays open. Root 5e subsequently passed ordinary worker 2553/2553, zero skips, normal Turbo 33/33. This does not audit every remaining caller or close worker DB failures. |
 | A06 | CRM/contact reads, assignment and suggestion evidence have leaf owners with one-way dependencies. | Root API clients identity gate passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`. The later exact `e03ffe07b03202698c6b7c378873ade3bb66d85c` run passed API 38 + team-admin 24 = 62 tests with zero skips, normal Turbo 74/74 (70 cached), including bound assignees and UOA-only overview rows. | Keep the focused regression gate in place. |
 | A07 | Voice configuration, call context, tools and session setup have one-way ownership. | Authority voice gate passed 34/34 with 0 skips on a fresh DB; root recovered the retained DB with 34/34 and normal Turbo 36/36 at `2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. | Voice-authority and retained-row recovery are accepted; root’s newer voice gate passed 41/41 with zero skips and normal Turbo 75/75 at `c330aac597b3f7c76a5dfdb2a1a9e2edb788fb91`. Root separately passed the API catalogue/call family 18/18 at `7c743717cbb56dd457d4884f24296792cf0ce720`, within normal Turbo 83/83 and 107/107 total tests with zero skips. Those 107 comprise owner API 1, PA owner worker 1, catalogue/call API 18 and worker product 87; they are not 107 voice tests. |
 | A08 | Partial app construction and worker shutdown release resources along explicit ownership paths. | Root API 33 + runtime 4 at `e063`, plus transport worker 20 at `135195`, passed 57 unique tests with 0 skips. Root later repeated API 33 and worker 20 at `93d2c92e6a824c2f92a4ce061bd94b5221921d9e`, also with 0 skips; these are repeated coverage, not 53 additional unique tests. | Keep lifecycle regressions; this proof does not replace remaining identity-reader gates. |
