@@ -134,7 +134,6 @@ test('message recipients receive sender-first framing with channel context', asy
     creds: [apnsCred()],
     members: [member('u2'), member('u3')],
     teamMemberIds: ['u2', 'u3', 'author-1'],
-    teamMemberIds: ['u2', 'u3', 'author-1'],
     users: [
       { id: 'u2', preferences: null },
       { id: 'u3', preferences: null },
@@ -176,7 +175,6 @@ test('a muted member receives no push even when mentioned', async () => {
   const state: FakeState = {
     creds: [apnsCred()],
     members: [member('u2', true), member('u3')],
-    teamMemberIds: ['u2', 'u3', 'author-1'],
     teamMemberIds: ['u2', 'u3', 'author-1'],
     users: [
       { id: 'u2', preferences: null },
