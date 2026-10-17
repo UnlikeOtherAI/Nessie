@@ -9,16 +9,14 @@ path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
 Status reconciled on 2026-10-17 against root integration
-`2f9cf9cbc424d7ac8807cf31978366a8dcfe6f52`. The bound-executor proof passed
+`4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`. The bound-executor proof passed
 185/185 with 0 skips at
-`a164903f0f81ffcfe85955bb6264da27e83be29a`; this closes the executor item that
-the earlier inventory still listed as required. A01 remains open because API,
-worker, call and browser reader/writer acceptance is incomplete. Migration 1500
-is integrated but has a newly identified guard defect for valid hidden
-system-managed teams. Its earlier 2/2 upgrade result is narrow historical
-evidence, not acceptance of current SQL; production has not been migrated. Keep
-release held pending the authority owner's corrected full-history proof and
-fresh normal deploy, plus the remaining reader/writer gates.
+`a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration `20261016150000` is
+accepted at SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad`: authority and
+root each passed pristine full-history 2/2 with 0 skips, and root also applied
+all 625 migrations with normal deploy and 0 skips. Production has not been
+migrated. A01 and release remain held for API, worker, call, reader and browser
+acceptance; the earlier valid hidden-system-team rejection is superseded.
 
 ## Package coverage
 
@@ -64,19 +62,15 @@ materialization (`team-principal.ts`, `team-context.ts`), role reconciliation
 user membership creation (`users.ts`), team seeding (`routes/teams.ts`) and
 project grants (`routes/projects.ts`, where genuine project grants must remain
 separate from anchor projections). `db/seed.ts` is local bootstrap. Migration
-`20261016150000_remove_uoa_membership_projections` is integrated and carries the
-final projection cleanup and database write guards, but its current preflights
-and guard blanket-reject legitimate hidden `systemManaged` teams whose
-`externalTeamId` is null in a bound organization. Such a team may sit beneath a
-`channelRoot` project owned by a real bound UOA team; shared-root, PA, global
-and external homes use this arrangement. Authority owns candidate
-`14b72d9c49`, which allows only the exact same-organization system-managed
-case with a non-system bound owner and continues to reject malformed or
-system-owned cases. Fresh pristine full-history proof and a normal deploy on
-the owner's database are pending. The old 2/2 pristine result and isolated
-deploys cover narrower fixtures only and do not establish acceptance. No
-production migration or cleanup has run; release remains held until corrected
-migration proof and API, worker, call and browser consumers have cut over.
+`20261016150000_remove_uoa_membership_projections` is accepted at SQL blob
+`97b1342e8fbf44b03fc20f81aa964e240f76efad`. Its preflights and final
+transaction allow only a hidden same-organization `systemManaged` team with
+null `externalTeamId` beneath a `channelRoot` project owned by a valid
+non-system bound UOA team; malformed and system-owned cases remain refused.
+Authority's pristine upgrade passed 2/2 with 0 skips; root independently passed
+pristine 2/2 and a normal deployment of all 625 migrations, also with 0 skips.
+The old rejection is superseded by this tested SQL. No production migration or
+data cleanup has run; release remains held for the remaining consumer cutover.
 Historical user-authored
 channel titles are product content and are not identity fallback data. A real
 bound executor integration fixture passed 185/185 with 0 skips at
@@ -96,9 +90,9 @@ model-subscriptions. PostgreSQL suites require an exported dedicated
 | Gate | Result | Still open |
 | --- | --- | --- |
 | Bound executor | 185/185, 0 skips at `a164903f0f81ffcfe85955bb6264da27e83be29a`; distinct local/external IDs, no copied memberships, Team A allow, Team B deny, revocation and outage. | This proves the executor seam, not all A01 readers. |
-| Membership migration | Historical pristine upgrade passed 2/2 with 0 skips in 133 seconds; current SQL blob `68970acc8ba9b8585ed532a5c5059969c787a4c3` rejects legitimate null-external-ID system-managed teams. Isolated normal deploys passed at `027af65aa4` and `e2b35418700df2cb8ee7ada798fe617b129cf7fd`, but their fixtures did not cover this case. | Authority candidate `14b72d9c49` needs fresh pristine full-history proof and a normal deploy on its owned DB. No production migration has run; release is held. |
-| Calls | Persisted-call DB proof 3/3, live/pending proof 12/12 and normal Turbo proof 36/36 passed on the call owner's source; root independently passed 3/3 and 12/12 at `1d60`. | Fresh API typecheck passed at `1d60`. Incoming-call selector fix is integrated at `4c243`, but headless journey and screenshots remain pending with the call owner. |
-| API identity readers and writers | Changes include the live UOA reader cutover and selected-team identity handoffs. Fresh API typecheck passed on authority `5db` (36/36) and independently at root `1d60`. | Agent-create owner admission/profile response remains queued with authority. Domains still owns channel-create/`canPlaceChannelInTeam`, channel-agent authority fallback, project-directory profiles and project-task-update org-admin acceptance. Domain task-set changes at `2ceb041c15` are not integrated; build/TSC/model-discovery/DB task-set proof remains pending. Earlier `7905` failures are not evidence those cases pass. |
-| Worker transport | Integrated transport `0fc614980e` prepares live scope before transactions, checks subject/status/epoch rather than ambient org/team metadata, and uses true-bound-from-birth fixtures with distinct IDs and no copied memberships. | On Maxis after old migration 1500, recipient/PA/trigger/DeepWater behavior passed 110/110 with 0 skips; normal worker build/typecheck passed 66/66 and scoped lint was clean. Runtime prepared-scope unit and final changed-worker lifecycle 20-test gate remain pending. |
-| Browser journeys | `test:e2e:read-cache` passed desktop/phone, `test:e2e:team-destinations` passed 1280px/390px, and `test:e2e:computer-access` passed phone/narrow/wide desktop at `e2b35418700df2cb8ee7ada798fe617b129cf7fd`. At `a848b3963f284c591395234b1fc1ab8deaf9e7c6`, `test:e2e:tenant-handoff` passed 6 scenarios, `test:e2e:task-dialog` passed desktop/mobile attachment cases, and `test:e2e:invitation-people` passed 8. Root checked the scrolled task-comment screenshots `task-comment-attachments-desktop-a848.png` and `task-comment-attachments-390-a848.png`; CRM screenshots are `crm-active-1280-5b633.png` and `crm-active-390-5b633.png`, under `C:\Users\ondre\.codex\artifacts\nessie-api-architecture-20261017\`. | `test:e2e:agent-conversations` at `e2b35418700df2cb8ee7ada798fe617b129cf7fd` stopped before browser assertions: `seedScope` failed `agents_organization_id_owner_user_id_fkey` in `worker/test-harness/pipeline.ts:86` because the fixture created `OrganizationMember` while Agent owner references `OrganizationPrincipal`. Preserve this failed result. The domains worker has a stable local `OrganizationPrincipal` seed candidate, but it is not root integrated and proof is pending; browser acceptance stays open until it lands and the journey passes. |
-| Current compile checks | At `e2b35418700df2cb8ee7ada798fe617b129cf7fd`, normal API/worker Turbo build passed 36/36 tasks and Admin/client-core typecheck passed 11/11. Root later passed fresh API typecheck at `1d60`; transport normal worker build/typecheck passed 66/66 at `0fc614980e`. | These source-specific checks do not replace the outstanding current all-source build, focused reader/writer, final worker lifecycle, call browser and agent-conversations gates. |
+| Membership migration | SQL blob `97b1342e8fbf44b03fc20f81aa964e240f76efad` admits only the same-org hidden-system-team exception with a real non-system bound owner; all other malformed/system-owned rows remain refused. | Authority and root each passed pristine full-history 2/2 with 0 skips. Root independently applied all 625 migrations through normal deploy with 0 skips. No production migration has run; release remains held for consumer acceptance. |
+| Calls | Persisted-call DB proof 3/3, live/pending proof 12/12 and normal Turbo proof 36/36 passed on the call owner's source; root independently passed 3/3 and 12/12 at `1d60`. | Incoming-call headless journey passed at exact root SHA `6129189d4ce5606846b5bc317366e4118913adbb`; API, worker, browser-cloud and read-model acceptance remain separately tracked. |
+| API identity readers and writers | Live UOA readers and selected-team identity handoffs are integrated. API clients identity passed 30/30 with 0 skips at `6129189d4ce5606846b5bc317366e4118913adbb`, closing contact/CRM acceptance. | Open: agent-store/outcome `createAgentRecord` callers and HTTP owner proof, channel-create/`canPlaceChannelInTeam`, channel-agent authority fallback, project-directory profiles, project-task-update org-admin and final reader gates. |
+| Worker transport | Integrated transport `0fc614980e` prepares live scope before transactions, checks subject/status/epoch rather than ambient org/team metadata, and uses true-bound-from-birth fixtures with distinct IDs and no copied memberships. | Recipient/PA/trigger/DeepWater behavior passed 110/110, worker build/typecheck 66/66 and lint passed. Later mail/client gate passed 207/207 with 0 skips and uncached normal Turbo 34/34 at root `bfc3d06bb4baed3fdc735235bb66ddcef674cdef`. Runtime prepared-scope unit and final changed-worker lifecycle 20-test proof remain pending. |
+| Browser journeys | Six earlier journeys passed at their reported source SHAs. Changed-source `test:e2e:read-cache` passed desktop/phone at `7f5dfb7bc9981480186fbed9a68240b887ddee07`. Root's scrolled attachment screenshots are `task-comment-attachments-desktop-a848.png` and `task-comment-attachments-390-a848.png` from SHA `a848b3963f284c591395234b1fc1ab8deaf9e7c6`; CRM screenshots `crm-active-1280-5b633.png` and `crm-active-390-5b633.png` are under `C:\Users\ondre\.codex\artifacts\nessie-api-architecture-20261017\`. | `test:e2e:task-dialog` still fails on unmodified merged source at `4feae7e4fcd5a13b58b2d6f4ec802becc4f3cc2e`, waiting for Comment actions → Edit before attachment assertions. Log: `C:\Users\ondre\.codex\artifacts\nessie-api-architecture-20261017\browser-closure-4fe-task-dialog-e2e-retry.log`. `test:e2e:agent-conversations` has not been retried after its preserved owner-FK fixture failure; the pipeline fixture fix is now integrated, but DB-backed acceptance lacks an approved `DATABASE_URL` in the owned Maxis session. |
+| Current compile and CI checks | Fresh API typecheck passed at `1d60`; earlier normal worker build/typecheck passed 66/66 at `0fc614980e`. Schema suite passed 663/663 and normal Turbo typecheck 40/40 at `c4353083242513352abb982b6b756b2cb5ad08d8`; admin unit passed 2737/2737 at `7f5dfb7bc9981480186fbed9a68240b887ddee07`. | These component proofs do not replace current combined CI. CI `6129189` reported worker DB 333/447 passed, 113 failed, 1 skipped; later fixture/source changes do not yet have a new complete CI result. |
