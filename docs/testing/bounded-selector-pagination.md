@@ -38,7 +38,7 @@ cursor/trail and selects the returned ID in one URL update. An explicit choice
 missing from a settled page uses the existing entitled space detail/key, with
 selected-team and deleted-record checks. It never falls back to a different
 space while that choice is pending or refused. An off-page selection retains its
-name in the existing selector without changing the page's options/count.
+name in a hidden selected option; the paged inventory and footer count stay intact.
 Back and reload restore both selection and pagination; no second entity cache
 or selection state is introduced.
 
