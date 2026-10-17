@@ -114,7 +114,7 @@ export const updateAgentRecord = async (
     organizationId: actor.organizationId,
     uoaIdentity: actor.uoaIdentity,
     userId: actor.userId,
-  })
+  }, ownerRosterDeps)
   const ownershipTarget = await prisma.agent.findFirst({
     where: {
       id: agentId,
