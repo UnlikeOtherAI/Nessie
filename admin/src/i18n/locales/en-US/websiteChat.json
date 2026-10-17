@@ -1,0 +1,251 @@
+{
+  "page": {
+    "loading": "Loading the website chat…",
+    "error": "The website chat couldn't be loaded.",
+    "preview": "Preview",
+    "status": {
+      "notLive": "Not on any site yet",
+      "live": "Live on {{domain}}",
+      "paused": "Automatic replies paused · turn them back on in step 4",
+      "removed": "Removed",
+      "refused": "Live on {{domain}} · a website was refused (step 4)",
+      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)"
+    },
+    "removedBody": "This website chat was removed. Its conversations stay in the Inbox.",
+    "openInbox": "Open the Inbox",
+    "rename": "Rename the channel",
+    "conflict": "Updated by someone else just now"
+  },
+  "add": {
+    "nameLabel": "Name",
+    "namePlaceholder": "Website",
+    "domainLabel": "Which website is it for?",
+    "domainPlaceholder": "yourcompany.com",
+    "domainHelp": "Optional. You can add more websites later.",
+    "domainInvalid": "Enter a hostname like yourcompany.com.",
+    "create": "Create",
+    "createError": "The website chat couldn't be created. Try again.",
+    "nameHelp": "Only your team sees this.",
+    "back": "Choose another channel"
+  },
+  "preview": {
+    "title": "Preview",
+    "states": {
+      "closed": "Bubble",
+      "form": "First screen",
+      "chat": "Conversation"
+    },
+    "address": "your-website.com",
+    "caption": "This is how it looks to a visitor. Changes reach your website the next time a page loads."
+  },
+  "look": {
+    "title": "Make it yours",
+    "colour": "Color",
+    "colourHelp": "The bubble, the send button and the visitor's messages.",
+    "mark": "Icon",
+    "marks": {
+      "chat": "Speech bubble",
+      "help": "Question mark",
+      "message": "Envelope",
+      "sparkle": "Sparkle",
+      "headset": "Headset",
+      "wave": "Waving hand"
+    },
+    "emoji": "Emoji",
+    "emojiRemove": "Use a mark instead",
+    "corner": "Corner",
+    "corners": {
+      "bottom-right": "Bottom right",
+      "bottom-left": "Bottom left"
+    },
+    "shape": "Shape",
+    "shapes": {
+      "circle": "Circle",
+      "rounded": "Rounded",
+      "pill": "With text"
+    },
+    "label": "Button text",
+    "size": "Size",
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "panelTitle": "Panel heading",
+    "panelTitleHelp": "The heading at the top of the chat panel.",
+    "welcome": "Welcome message",
+    "welcomeHelp": "The first thing a visitor reads.",
+    "more": "More options",
+    "theme": "Appearance",
+    "themes": {
+      "auto": "Match the visitor's device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "languageAuto": "Follow the visitor's browser",
+    "languageHelp": "The widget's own words, such as buttons and hints. Your title and welcome message are never translated.",
+    "offset": "Distance from the corner",
+    "offsetUnit": "px",
+    "poweredBy": "Show \"Powered by Nessie\"",
+    "required": "Can't be empty.",
+    "offsetRule": "Between 8 and 64 px.",
+    "languages": {
+      "en-GB": "English (UK)",
+      "en-US": "English (US)",
+      "cs": "Czech",
+      "de": "German",
+      "fr": "French",
+      "it": "Italian",
+      "es": "Spanish"
+    },
+    "emojiHint": "or an emoji"
+  },
+  "intake": {
+    "title": "Before they write",
+    "lead": "What a visitor is asked for before their first message goes.",
+    "name": "Name",
+    "email": "Email",
+    "asks": {
+      "off": "Don't ask",
+      "optional": "Optional",
+      "required": "Required"
+    },
+    "consent": "Ask visitors to agree to your terms",
+    "consentHelp": "They check a box before their first message goes.",
+    "consentText": "The sentence",
+    "consentUrl": "Link to the terms",
+    "consentUrlHelp": "Optional. Shown as \"Read them\".",
+    "consentUrlInvalid": "Enter a full address starting with https://.",
+    "emailHelpAs": "A visitor who gives an email is added to Records as {{name}}, with the conversation on their timeline.",
+    "emailHelpNoIdentity": "Their email comes with the conversation in the Inbox."
+  },
+  "answers": {
+    "title": "Who answers",
+    "lead": "Messages land in the Clients Inbox. Anyone with access can reply there.",
+    "support": {
+      "name": "Support",
+      "providedBy": "Provided by Nessie",
+      "body": "Nessie's built-in support agent. Answers from the folders below and hands over to your team when it isn't sure.",
+      "add": "Let Support answer automatically",
+      "adding": "Adding…",
+      "error": "Support couldn't be added. Try again.",
+      "nameConflict": "Your team already has an agent called Support. Add it below instead, or rename it first.",
+      "responderExists": "Another agent already answers this channel. Remove it below first."
+    },
+    "folders": "Answers from these folders",
+    "foldersHelp": "The agent answers only from these folders and hands the chat to your team when the answer isn't there. Nothing else it can do elsewhere reaches a visitor.",
+    "foldersEmpty": "No folders yet, so the agent hands every chat to your team.",
+    "addFolder": "Add folder",
+    "chooseFolder": "Choose a folder",
+    "removeFolder": "Remove {{name}}",
+    "foldersError": "Folders couldn't be loaded.",
+    "noFolderCandidates": "Your team has no folders everyone in it can read yet.",
+    "foldersWho": "Only folders your whole team can read can be listed here."
+  },
+  "limits": {
+    "title": "Keep it safe",
+    "domains": "Allowed websites",
+    "domainsHelp": "The bubble only loads on these sites. Type *.yourcompany.com to include shop.yourcompany.com, blog.yourcompany.com and so on.",
+    "domainsEmpty": "No websites yet, so the bubble loads nowhere.",
+    "domainPlaceholder": "example.com",
+    "addDomain": "Add",
+    "removeDomain": "Remove {{domain}}",
+    "domainInvalid": "Enter a hostname like example.com or *.example.com.",
+    "domainDuplicate": "That website is already on the list.",
+    "refused": "A page on {{origin}} tried to load the chat {{when}} and was refused. Add it here if it's yours.",
+    "addRefused": "Add {{domain}}",
+    "autoRepliesPerDay": "Automatic replies per day",
+    "autoRepliesUsed": "{{used}} of {{limit}} used today",
+    "autoRepliesHelp": "When the day's replies are used up the agent stops and your team keeps answering. Managers are told once.",
+    "pause": "Pause automatic replies",
+    "pauseHelp": "People keep answering.",
+    "fixed": "Built-in limits",
+    "fixedList": {
+      "messages": "{{count}} messages a minute per conversation",
+      "addressMessages": "{{count}} messages a minute from one internet connection",
+      "length": "{{count}} characters per message",
+      "conversations": "{{count}} new conversations an hour from one internet connection",
+      "open": "{{count}} open conversations per visitor",
+      "perConversation": "{{hour}} automatic replies an hour and {{day}} a day per conversation"
+    },
+    "autoRepliesRule": "Between 1 and 10,000."
+  },
+  "install": {
+    "title": "Put it on your website",
+    "snippetLabel": "Your code",
+    "snippetHelp": "Copy this code and send it to whoever runs your website. It goes before </body> on every page that should show the bubble.",
+    "copyCode": "Copy code",
+    "ai": "Using an AI assistant to edit your site?",
+    "copyPrompt": "Copy instructions for an AI assistant",
+    "promptCopied": "Instructions copied",
+    "prompt": "Add the Nessie website chat to this site.\n\n1. Paste this snippet before the closing </body> tag of every page that should show the chat bubble. If the site has a shared layout or template, put it there once.\n\n{{snippet}}\n\n2. Do not change the data-key value or the script address.\n3. If the site sends a Content-Security-Policy header, allow {{origin}} in script-src and connect-src.\n4. The chat only loads on these websites: {{domains}}. If the site runs on another hostname, tell me so I can add it in Nessie.\n5. When you are done, open the site and check that a chat bubble appears in the {{corner}} corner. Report which files you changed.",
+    "promptNoDomains": "none yet",
+    "seen": {
+      "never": "Not on any site yet. Once a page loads it, this says where.",
+      "live": "Live on {{domain}} · last seen {{when}}"
+    },
+    "csp": "Bubble not showing? A note for your web developer",
+    "cspHelp": "Allow {{origin}} in the script-src and connect-src of the site's Content-Security-Policy.",
+    "advanced": "Advanced",
+    "key": "Key",
+    "keyHelp": "The snippet carries it. It isn't a secret, and anyone can see it in your page.",
+    "rotate": "Get a new key",
+    "rotateTitle": "Get a new key?",
+    "rotateBody": "Pages with the old snippet stop showing the chat until you update them.",
+    "rotateConfirm": "Get a new key",
+    "rotateError": "A new key couldn't be made. Try again."
+  },
+  "remove": {
+    "action": "Remove website chat",
+    "title": "Remove {{label}}?",
+    "body": "The bubble disappears from your website. Conversations already in the Inbox stay.",
+    "confirm": "Remove",
+    "error": "The website chat couldn't be removed. Try again."
+  },
+  "help": {
+    "what": {
+      "title": "What this is",
+      "body": "A chat bubble on your own website. A visitor opens it, writes, and the conversation lands in the Clients Inbox like an email or a Facebook message. You design the bubble here and copy one line of code to your site."
+    },
+    "who": {
+      "title": "Who decides what",
+      "body": "An administrator adds the channel. Its managers design the bubble, choose who answers and where it may load. Responders answer from the Inbox. A visitor only ever sees the bubble, the panel and their own conversation."
+    },
+    "terms": {
+      "title": "What the words mean",
+      "bubble": {
+        "term": "Bubble",
+        "meaning": "the button in the corner of your website that opens the chat."
+      },
+      "panel": {
+        "term": "Panel",
+        "meaning": "the chat window that opens above the bubble."
+      },
+      "key": {
+        "term": "Key",
+        "meaning": "the code in the snippet that tells Nessie which widget to show. It isn't a secret."
+      },
+      "domains": {
+        "term": "Allowed websites",
+        "meaning": "the only sites the bubble loads on, even if the snippet is copied elsewhere."
+      },
+      "responder": {
+        "term": "Responder",
+        "meaning": "a person or an agent that answers this channel."
+      },
+      "folders": {
+        "term": "Folders",
+        "meaning": "the document folders an agent may answer visitors from. Nothing outside them reaches a visitor."
+      },
+      "handover": {
+        "term": "Hand over",
+        "meaning": "the agent stops and a person continues the conversation in the Inbox."
+      },
+      "autoReplies": {
+        "term": "Automatic replies",
+        "meaning": "answers an agent sends on its own, counted against the day's limit."
+      }
+    }
+  }
+}

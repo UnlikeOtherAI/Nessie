@@ -1,5 +1,5 @@
 import { safeFetch } from '@nessie/runtime'
-import { HUBSPOT_API_VERSION, requestHubSpot } from './hubspot-request.js'
+import { HUBSPOT_API_VERSION, requestHubSpot } from './comms-hubspot-request.js'
 import type {
   CommsCustomerProviderPage as CustomerPage,
   CommsCustomerSummary as CustomerSummary,
@@ -11,9 +11,9 @@ import {
   FIND_BY_IDENTITY_LIMIT,
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
-} from './customer-provider.js'
-import { createHubSpotImportProvider } from './hubspot-import.js'
-import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
+} from './comms-customer-provider.js'
+import { createHubSpotImportProvider } from './comms-hubspot-import.js'
+import { normaliseCrmEmails, normaliseCrmPhones } from './comms-crm-normalise.js'
 
 type HubSpotRecord = {
   id: string

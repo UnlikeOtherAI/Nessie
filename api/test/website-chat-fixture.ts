@@ -1,0 +1,195 @@
+import { randomUUID } from 'node:crypto'
+import type test from 'node:test'
+
+import cors from '@fastify/cors'
+import { Prisma, PrismaClient } from '@prisma/client'
+import Fastify, { type FastifyInstance, type InjectOptions, type LightMyRequestResponse } from 'fastify'
+import {
+  WebsiteChatAppearanceSchema,
+  WebsiteChatConversationSchema,
+  WebsiteChatIntakeSchema,
+  WebsiteChatLimitsSchema,
+  type WebsiteChatConversation,
+  type WebsiteChatIntake,
+  type WebsiteChatLimits,
+} from '@nessie/schemas'
+
+import { createLifecycleState } from '../src/lifecycle.js'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
+import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
+import { registerWebsiteChatPublicRoutes, type WebsiteChatPublicDeps } from '../src/routes/website-chat-public.js'
+import { RateLimiter } from '../src/services/rate-limit.js'
+
+/**
+ * One team with a website chat on `www.acme.test`, `*.shop.acme.test` and
+ * `localhost`, served the way the API serves it: the API-wide CORS plugin with
+ * the admin's own origin, the API's error envelope, and the public routes. A
+ * manager holds the channel and is the widget's CRM identity, and a responder
+ * was just seen (unless `present: false`); nothing leaves the process (the
+ * realtime hub keeps what it is handed).
+ */
+
+export const PAGE = 'https://www.acme.test'
+/** The admin's origin: admitted by the API-wide policy, and no website of the widget's. */
+export const ADMIN_ORIGIN = 'https://app.nessie.test'
+const BASE_DOMAIN = 'nessie.test'
+
+type Published = { scopes: unknown[]; event: string; data: unknown }
+
+export type WebsiteChatWorld = Awaited<ReturnType<typeof websiteChatWorld>>
+
+export const websiteChatWorld = async (
+  t: test.TestContext,
+  options: {
+    intake?: Partial<WebsiteChatIntake>
+    limits?: Partial<WebsiteChatLimits>
+    /** Whether the responder was just seen, so the chat is `live` without an agent. Yes by default. */
+    present?: boolean
+    /** Other routes the API serves beside the family, registered first. */
+    beside?: (app: FastifyInstance) => void
+    /** The replica's open events waits, when a test bounds them itself. */
+    heldPolls?: WebsiteChatPublicDeps['heldPolls']
+  } = {},
+) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const user = (name: string) => prisma.user.create({
+    data: { email: `website-chat-${name.split(' ')[0]!.toLowerCase()}-${suffix}@example.test`, displayName: name },
+  })
+  const [manager, responder] = await Promise.all([user('Marta Nováková'), user('Rui Costa')])
+  const organization = await prisma.organization.create({ data: { name: `Website chat ${suffix}` } })
+  await prisma.organizationMember.createMany({ data: [manager, responder].map((row) => ({
+    organizationId: organization.id, userId: row.id, role: 'member' as const,
+  })) })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Clients' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Acme support' } })
+  await prisma.teamMember.createMany({ data: [manager, responder].map((row) => ({ teamId: team.id, userId: row.id })) })
+  const key = `wc_${suffix.replace(/-/g, '').slice(0, 24)}`
+  const endpoint = await prisma.commsEndpoint.create({ data: {
+    organizationId: organization.id, teamId: team.id, provider: 'web', label: 'Website',
+    externalAccountId: key, address: 'www.acme.test', status: 'active',
+  } })
+  await prisma.commsWebsiteChatWidget.create({ data: {
+    endpointId: endpoint.id, organizationId: organization.id, teamId: team.id, key,
+    appearance: WebsiteChatAppearanceSchema.parse({}),
+    intake: WebsiteChatIntakeSchema.parse(options.intake ?? {}),
+    limits: WebsiteChatLimitsSchema.parse({
+      allowedDomains: ['www.acme.test', '*.shop.acme.test', 'localhost'], ...options.limits,
+    }),
+    crmIdentityUserId: manager.id,
+  } })
+  await prisma.commsEndpointGrant.createMany({ data: [
+    { endpointId: endpoint.id, userId: manager.id, role: 'manager' as const, grantedByUserId: manager.id },
+    { endpointId: endpoint.id, userId: responder.id, role: 'responder' as const, grantedByUserId: manager.id },
+  ] })
+  if (options.present ?? true) {
+    await prisma.userPresence.create({
+      data: { userId: responder.id, organizationId: organization.id, lastSeenAt: new Date() },
+    })
+  }
+
+  const published: Published[] = []
+  const lifecycle = createLifecycleState()
+  const app = Fastify()
+  // As `buildApp` registers it: the admin-origin policy for every route that does not answer CORS itself.
+  await app.register(cors, {
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    origin: createCorsOriginChecker({
+      allowedOrigins: new Set([ADMIN_ORIGIN]), mode: 'hosted', teamHostBaseDomain: BASE_DOMAIN,
+    }),
+  })
+  registerApiErrorHandler(app)
+  options.beside?.(app)
+  const deps: WebsiteChatPublicDeps = {
+    prisma,
+    lifecycle,
+    rateLimiter: new RateLimiter(prisma),
+    ...(options.heldPolls ? { heldPolls: options.heldPolls } : {}),
+    realtimeHub: {
+      publishWs: async (scopes, input) => {
+        published.push({ scopes, event: input.event, data: input.data })
+        return { type: 'event' as const, event: input.event, data: input.data, ts: new Date().toISOString() }
+      },
+    },
+  }
+  registerWebsiteChatPublicRoutes(app, deps)
+  await app.ready()
+
+  const base = `/api/widget/v1/${key}`
+  const call = (
+    method: 'GET' | 'POST' | 'OPTIONS',
+    path: string,
+    init: {
+      origin?: string | null; token?: string; payload?: unknown; headers?: Record<string, string>; ip?: string
+    } = {},
+  ): Promise<LightMyRequestResponse> => {
+    const headers: Record<string, string> = { ...init.headers }
+    const origin = init.origin === undefined ? PAGE : init.origin
+    if (origin !== null) headers.origin = origin
+    if (init.token) headers.authorization = `Bearer ${init.token}`
+    const request: InjectOptions = { method, url: `${base}${path}`, headers, remoteAddress: init.ip ?? '198.51.100.7' }
+    if (init.payload !== undefined) request.payload = init.payload as InjectOptions['payload']
+    return app.inject(request)
+  }
+
+  let visitors = 0
+  /** A first message from a new browser (or `visitorId`'s), with what the default form asks. */
+  const start = async (input: Record<string, unknown> = {}, ip?: string) => {
+    visitors += 1
+    const response = await call('POST', '/conversations', {
+      ip,
+      payload: {
+        visitorId: `visitor-${suffix}-${visitors}`, pageUrl: `${PAGE}/pricing`, language: 'cs',
+        message: 'Dobrý den, máte otevřeno v sobotu?', ...input,
+      },
+    })
+    return {
+      response,
+      conversation: response.statusCode === 201 ? WebsiteChatConversationSchema.parse(response.json()) : null,
+    }
+  }
+  const started = async (input: Record<string, unknown> = {}): Promise<WebsiteChatConversation> => {
+    const { response, conversation } = await start(input)
+    if (!conversation) throw new Error(`start failed: ${response.statusCode} ${response.body}`)
+    return conversation
+  }
+
+  const conversationIds = async () => (await prisma.commsConversation.findMany({
+    where: { organizationId: organization.id }, select: { id: true },
+  })).map((row) => row.id)
+  /** Jobs this world queued, by what their payload names. */
+  const jobs = async (topic: string) => {
+    const ids = await conversationIds()
+    if (ids.length === 0) return []
+    return prisma.queueJob.findMany({
+      where: { topic, OR: ids.map((id) => ({ payload: { path: ['conversationId'], equals: id } })) },
+      select: { payload: true, idempotencyKey: true },
+    })
+  }
+
+  t.after(async () => {
+    await app.close()
+    const ids = await conversationIds()
+    const messageIds = (await prisma.commsMessage.findMany({
+      where: { conversationId: { in: ids } }, select: { id: true },
+    })).map((row) => row.id)
+    for (const id of [...ids, ...messageIds]) {
+      await prisma.$executeRaw(Prisma.sql`
+        DELETE FROM queue_jobs WHERE payload->>'conversationId' = ${id} OR payload->>'messageId' = ${id}
+      `)
+    }
+    await prisma.commsWebsiteChatEvent.deleteMany({ where: { conversationId: { in: ids } } })
+    await prisma.commsMessage.deleteMany({ where: { conversationId: { in: ids } } })
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [manager.id, responder.id] } } })
+    await prisma.$disconnect()
+  })
+
+  return {
+    prisma, app, key, base, published, lifecycle,
+    organizationId: organization.id, teamId: team.id, endpointId: endpoint.id,
+    manager, responder,
+    call, start, started, jobs,
+  }
+}

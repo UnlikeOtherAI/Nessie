@@ -40,6 +40,7 @@ import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
+import { registerWebsiteChatCrmCaptureSubscription } from './control/website-chat-crm-capture.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
 import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
@@ -325,6 +326,10 @@ const startWorkerRuntime = async (
   })
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
+  })
+  // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
+  registerWebsiteChatCrmCaptureSubscription({
+    abortSignal: abortController.signal, deepCrm, prisma, secretResolver: mcpSecrets.resolver, subscribe,
   })
   registerWorkerAgentStoreSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,

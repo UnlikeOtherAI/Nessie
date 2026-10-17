@@ -165,7 +165,8 @@ export const setCommsEndpointAgentAccess = async (
         await recordAccessChange(tx, change)
         return { agentId: input.agentId, mode: null }
       }
-      if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms' && endpoint.provider !== 'email')
+      if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms'
+        && endpoint.provider !== 'email' && endpoint.provider !== 'web')
         || endpoint.status === 'disconnected'
         || (endpoint.provider === 'email' && (endpoint.mailboxConnection?.teamId !== endpoint.teamId
           || endpoint.mailboxConnection.status !== 'active'))) {
@@ -182,7 +183,8 @@ export const setCommsEndpointAgentAccess = async (
       if (!eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
-      if ((endpoint.provider === 'sms' || endpoint.provider === 'email') && agent?.teamId !== endpoint.teamId) {
+      if ((endpoint.provider === 'sms' || endpoint.provider === 'email' || endpoint.provider === 'web')
+        && agent?.teamId !== endpoint.teamId) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
       if (isCommsResponderMode(input.mode)) {
@@ -273,7 +275,8 @@ export const listCommsEndpointAgents = async (
 /**
  * Agents the viewer may see that could be added and are not yet on the
  * channel: team agents only, never a system-managed, archived or private one.
- * Email requires an enrolled, active shared mailbox; disconnected channels offer none.
+ * Email and a website chat offer only their own team's agents; email requires
+ * an enrolled, active shared mailbox; disconnected channels offer none.
  */
 export const listCommsEndpointAgentCandidates = async (
   prisma: PrismaClient,
@@ -285,7 +288,7 @@ export const listCommsEndpointAgentCandidates = async (
       mailboxConnection: { select: { teamId: true, status: true } } },
   })
   if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' &&
-    endpoint.provider !== 'sms' && endpoint.provider !== 'email')
+    endpoint.provider !== 'sms' && endpoint.provider !== 'email' && endpoint.provider !== 'web')
     || endpoint.status === 'disconnected'
     || (endpoint.provider === 'email' && (endpoint.mailboxConnection?.teamId !== endpoint.teamId
       || endpoint.mailboxConnection.status !== 'active'))) return { agents: [] }
@@ -299,7 +302,7 @@ export const listCommsEndpointAgentCandidates = async (
         }),
         {
           visibility: 'team',
-          ...(endpoint.provider === 'email' ? { teamId: endpoint.teamId } : {}),
+          ...(endpoint.provider === 'email' || endpoint.provider === 'web' ? { teamId: endpoint.teamId } : {}),
           agentKind: 'shared',
           executionMode: { not: 'external_mcp' },
           commsEndpointAccess: { none: { endpointId: input.endpointId } },

@@ -149,8 +149,10 @@ export const loadCommsConversationAccess = async (
         : endpoint.provider === 'sms'
           ? endpoint.smsAllocations[0]?.number.status === 'active'
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
-          : (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
-            && endpoint.metaPageConnection?.status === 'active'))
+          : endpoint.provider === 'web'
+            // A website chat has no provider credential: an active one sends.
+            || ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
+              && endpoint.metaPageConnection?.status === 'active')))
   const permissions = {
     canRead: true,
     canNote: canHandle,

@@ -10,7 +10,7 @@ import { executeCustomerImportPage } from '../src/services/comms/customer-import
 import { listCustomerImportSources } from '../src/services/comms/customer-import/sources.js'
 import { registerCommsCustomerImportRoutes } from '../src/routes/comms/customer-imports.js'
 import { registerCommsCustomerReadRoutes } from '../src/routes/comms/customer-read.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import type { RouteDeps } from '../src/routes/types.js'
 import { dbFixture, errorCode, gate } from './comms-customer-import-db-fixture.js'
 import { mappings } from './comms-customer-import-values.js'

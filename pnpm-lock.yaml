@@ -114,6 +114,9 @@ importers:
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet
+      '@nessie/website-chat':
+        specifier: workspace:*
+        version: link:../packages/website-chat
       '@puckeditor/core':
         specifier: 0.23.0
         version: 0.23.0(@floating-ui/dom@1.8.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(immer@11.1.16)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
@@ -346,6 +349,9 @@ importers:
       '@nessie/team-admin':
         specifier: workspace:*
         version: link:../packages/team-admin
+      '@nessie/website-chat':
+        specifier: workspace:*
+        version: link:../packages/website-chat
       '@nessie/worker':
         specifier: workspace:*
         version: link:../worker
@@ -446,7 +452,7 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
-        version: 1.29.0(zod@4.6.5)
+        version: 1.29.0(zod@3.25.76)
       '@nessie/local-inference-host':
         specifier: workspace:*
         version: link:../packages/local-inference-host
@@ -1262,6 +1268,9 @@ importers:
       '@nessie/knowledge':
         specifier: workspace:*
         version: link:../knowledge
+      '@nessie/mcp-client':
+        specifier: workspace:*
+        version: link:../mcp-client
       '@nessie/model-subscriptions':
         specifier: workspace:*
         version: link:../model-subscriptions
@@ -1312,6 +1321,22 @@ importers:
         specifier: ^2.16.1
         version: 2.16.1
 
+  packages/website-chat:
+    dependencies:
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+    devDependencies:
+      tsx:
+        specifier: ^4.20.6
+        version: 4.21.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^7.1.10
+        version: 7.3.2(@types/node@22.20.1)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.48.0)(tsx@4.21.0)(yaml@2.9.0)
+
   packages/xero-connect:
     dependencies:
       '@nessie/runtime':
@@ -1354,6 +1379,9 @@ importers:
       '@nessie/sign-in-surface':
         specifier: workspace:*
         version: link:../packages/sign-in-surface
+      '@nessie/website-chat':
+        specifier: workspace:*
+        version: link:../packages/website-chat
       react:
         specifier: ^19.2.0
         version: 19.2.4
@@ -12347,28 +12375,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@modelcontextprotocol/sdk@1.29.0(zod@4.6.5)':
-    dependencies:
-      '@hono/node-server': 1.19.14(hono@4.12.19)
-      ajv: 8.18.0
-      ajv-formats: 3.0.1(ajv@8.18.0)
-      content-type: 1.0.5
-      cors: 2.8.6
-      cross-spawn: 7.0.6
-      eventsource: 3.0.7
-      eventsource-parser: 3.0.8
-      express: 5.2.1
-      express-rate-limit: 8.5.2(express@5.2.1)
-      hono: 4.12.19
-      jose: 6.2.3
-      json-schema-typed: 8.0.2
-      pkce-challenge: 5.0.1
-      raw-body: 3.0.2
-      zod: 4.6.5
-      zod-to-json-schema: 3.25.2(zod@4.6.5)
-    transitivePeerDependencies:
-      - supports-color
-
   '@napi-rs/canvas-android-arm64@0.1.100':
     optional: true
 
@@ -19420,10 +19426,6 @@ snapshots:
   zod-to-json-schema@3.25.2(zod@3.25.76):
     dependencies:
       zod: 3.25.76
-
-  zod-to-json-schema@3.25.2(zod@4.6.5):
-    dependencies:
-      zod: 4.6.5
 
   zod-validation-error@4.0.2(zod@3.25.76):
     dependencies:

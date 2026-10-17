@@ -70,6 +70,7 @@
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
     "@nessie/knowledge": "workspace:*",
+    "@nessie/mcp-client": "workspace:*",
     "@nessie/model-subscriptions": "workspace:*",
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
