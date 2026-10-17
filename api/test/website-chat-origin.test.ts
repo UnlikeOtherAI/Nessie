@@ -88,11 +88,9 @@ const first = (input: Partial<WebsiteChatStartInput> = {}): WebsiteChatStartInpu
 const check = (
   input: Partial<WebsiteChatStartInput>,
   intake: Record<string, unknown>,
-  availability: 'live' | 'leave_message' = 'live',
-) => visitorFactsFor(first(input), { intake: WebsiteChatIntakeSchema.parse(intake), availability, origin: ORIGIN })
-const refusal = (input: Partial<WebsiteChatStartInput>, intake: Record<string, unknown>,
-  availability: 'live' | 'leave_message' = 'live') => {
-  const result = check(input, intake, availability)
+) => visitorFactsFor(first(input), { intake: WebsiteChatIntakeSchema.parse(intake), origin: ORIGIN })
+const refusal = (input: Partial<WebsiteChatStartInput>, intake: Record<string, unknown>) => {
+  const result = check(input, intake)
   return 'refused' in result ? result.refused : null
 }
 
@@ -101,12 +99,11 @@ test('a first message carries what the page asks for, and nothing it does not', 
     { code: 'INTAKE_FIELD_REQUIRED', field: 'name', message: 'A name is required' })
   assert.equal(refusal({ name: 'Jana' }, { name: 'off' })?.code, 'INTAKE_FIELD_NOT_ASKED')
   assert.equal(refusal({}, { email: 'required' })?.field, 'email')
-  assert.equal(refusal({ email: 'a@b.test' }, { email: 'off' })?.code, 'INTAKE_FIELD_NOT_ASKED')
   assert.equal(refusal({}, { consent: { required: true } })?.field, 'consentAcceptedAt')
-  // Nobody can answer now: the email is how the team answers later, whatever the form says otherwise.
-  assert.equal(refusal({}, { email: 'optional' }, 'leave_message')?.field, 'email')
-  assert.equal(refusal({}, { email: 'off' }, 'leave_message')?.field, 'email')
-  assert.equal(refusal({ email: 'a@b.test' }, { email: 'off' }, 'leave_message'), null)
+  // An email is required only where the page requires one, and accepted whenever a visitor offers it:
+  // the widget asks for one while nobody can answer, and that can change before the first message goes.
+  assert.equal(refusal({}, { email: 'optional' }), null)
+  assert.equal(refusal({ email: 'a@b.test' }, { email: 'off' }), null)
 
   const accepted = check(
     { name: 'Jana', email: '  Jana.Nova@Example.TEST ', consentAcceptedAt: '2026-10-16T10:00:00.000Z' },

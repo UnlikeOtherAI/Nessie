@@ -214,9 +214,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const input = parseInput(WebsiteChatStartInputSchema, request.body, reply)
       if (!input) return reply
       const now = new Date()
-      const agent = await findAutoAgent(prisma, widget)
-      const availability = await readAvailability(prisma, { ...widget, agent, now })
-      const checked = visitorFactsFor(input, { intake: widget.intake, availability, origin })
+      const checked = visitorFactsFor(input, { intake: widget.intake, origin })
       if ('refused' in checked) {
         const { code, message, field } = checked.refused
         return sendApiError(reply, 400, code, message, field)
@@ -230,7 +228,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       })
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
-      const answer = await conversationAnswer(result.conversationId, token.token, agent)
+      const answer = await conversationAnswer(result.conversationId, token.token, await findAutoAgent(prisma, widget))
       return answer ? reply.code(201).send(answer) : notFound(reply)
     })
 

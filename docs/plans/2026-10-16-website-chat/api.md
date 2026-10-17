@@ -123,14 +123,13 @@ errors are the API's `{ error: { code, message, field? } }`.
 
 **Starting.** The body is held to the widget's intake
 (`start-input.ts`, the same rules as the widget's `validateIntake`): a field
-asked `required` is present (`400 INTAKE_FIELD_REQUIRED`, `field`), a field
-asked `off` is absent (`400 INTAKE_FIELD_NOT_ASKED`), required consent
-carries `consentAcceptedAt`, and while availability is `leave_message` an
-email is required whatever the form says, because it is how the team answers
-later. Availability is read again at the start, so a page loaded while
-someone was online and sent after they left is asked for an email it was
-not shown (the widget reports the refusal; it does not re-read the config).
-The email is trimmed and lower-cased. The ids the widget chooses
+asked `required` is present (`400 INTAKE_FIELD_REQUIRED`, `field`), a name
+asked `off` is absent (`400 INTAKE_FIELD_NOT_ASKED`), and required consent
+carries `consentAcceptedAt`. An email is required only where the page
+requires one and accepted whenever a visitor offers it: the widget also asks
+for one while nobody can answer, and who can answer may change between the
+page loading and the first message, so a visitor is never refused for the
+form they were shown. The email is trimmed and lower-cased. The ids the widget chooses
 (`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
 and `pageUrl` must be a page on the admitted origin — it is shown to the
 team, so a `javascript:` address or another website's page never reaches it
