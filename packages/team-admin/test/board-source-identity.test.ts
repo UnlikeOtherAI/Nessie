@@ -9,7 +9,15 @@ import {
   loadIdentityLinks,
 } from '../src/board-source-identity.js'
 
-import { runDatabaseTest, item, seed, tenantOf, context, cleanup } from './board-source-identity-fixture.js'
+import {
+  cleanup,
+  context,
+  item,
+  runDatabaseTest,
+  seed,
+  seedBoundIdentityTeams,
+  tenantOf,
+} from './board-source-identity-fixture.js'
 
 runDatabaseTest('an upstream assignee is matched to a colleague by email', async () => {
   const prisma = new PrismaClient()
