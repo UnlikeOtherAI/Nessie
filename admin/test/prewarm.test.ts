@@ -199,6 +199,45 @@ test('configuration intent prewarms the validated record, never singleton operat
   } finally { client.clear() }
 })
 
+test('retiring a held configuration prewarm cannot resume Activity or recreate the cleared client', async (t) => {
+  const id = '10000000-0000-4000-8000-000000000001'
+  const at = '2026-10-16T09:00:00.000Z'
+  const record = AgentRecordSchema.parse({ id, name: 'Colleague', role: 'Research', visibility: 'team',
+    todosEnabled: false, createdAt: at, channelIds: [], systemManaged: false,
+    status: 'idle', lastActivityAt: at, updatedAt: at })
+  const calls: string[] = []
+  let release!: (response: Response) => void
+  let started!: () => void
+  const held = new Promise<Response>((resolve) => { release = resolve })
+  const requested = new Promise<void>((resolve) => { started = resolve })
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    calls.push(new URL(String(input)).pathname)
+    started()
+    return held
+  })
+  const api = createApiClient({ baseUrl: 'https://api.example', token: null })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const next = new QueryClient()
+  const nextId = '10000000-0000-4000-8000-000000000002'
+  const nextRecord = AgentRecordSchema.parse({ ...record, id: nextId, name: 'Other team colleague' })
+  next.setQueryData(agentKeys.record(nextId), nextRecord)
+  try {
+    const target = matchPrewarm(`/admin/agents/${id}?tab=activity`)!
+    target.entry.run(target.id, { apiClient: api, queryClient: client }, `/admin/agents/${id}?tab=activity`)
+    await requested
+    const retirement = client.cancelQueries()
+    client.clear()
+    await retirement
+    release(Response.json({ data: record }))
+    await held
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.deepEqual(calls, [`/api/agents/${id}`], 'late configuration never starts status')
+    assert.deepEqual(client.getQueryCache().getAll(), [], 'no query is recreated after retirement')
+    assert.equal(next.getQueryData(agentKeys.record(nextId)), nextRecord)
+    assert.equal(next.getQueryCache().getAll().length, 1, 'the replacement client is untouched')
+  } finally { client.clear(); next.clear() }
+})
+
 test('every project route warms the same board, and a screen with no id does not match', () => {
   for (const section of [
     '',

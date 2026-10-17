@@ -366,7 +366,10 @@ explicit Activity destination for a validated ordinary agent can prewarm status.
 System configuration, malformed records and other tabs never request singleton
 operations. Cold directory records remain compact; configuration stays in memory.
 The real-client prewarm regression covers both branches, each configuration tab,
-ordinary Activity and rejection of system operational fields.
+ordinary Activity and rejection of system operational fields. A held ordinary
+Activity record also crosses the existing `cancelQueries`/`clear` retirement:
+its late HTTP response must start no status request, recreate no retired query,
+and leave the replacement team's independent client untouched.
 
 A separate unchanged development diagnostic recorded query events, provider
 cancellation and actual attempts. StrictMode replay ran the team provider twice
