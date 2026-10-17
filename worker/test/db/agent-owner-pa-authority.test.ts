@@ -16,7 +16,7 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
   .export({ format: 'pem', type: 'pkcs8' }).toString()
 
-databaseTest('PA agent create and bind forward the admitted actor to the exact live team roster', async (t) => {
+databaseTest('PA agent create and bind forward the admitted actor to the exact live team roster', async () => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const organizationId = randomUUID()
