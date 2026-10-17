@@ -337,8 +337,8 @@ total 808,260 bytes before minification. Isolated JSON compression is neither
 an additive part of entry compression nor a promised namespace-splitting gain.
 
 F28 retains the reviewed shared Canvas boundary as the small existing-owner
-experiment; its attributable bytes still require the matched current-source
-eager/lazy normal production pair. Other large families have no similarly
+experiment; the matched current-source normal pair below establishes its
+attributable bytes. Other large families have no similarly
 small proven doorway: schema/validator modules total 1,621,454 pre-minification
 bytes across 266 modules, React DOM/router/query total 874,567 across 44, icon
 libraries total 314,340 across 159, and the native API totals 91,302 across six.
@@ -384,7 +384,7 @@ revision capture in `dev-dashboard-canvas-303-clean` records
 module requests, and screenshot hashes in `screens-manifest.json`. Root's
 independent preview/workspace/retry/resize/save check also passed both sizes;
 its personally viewed screenshots and interactions are in
-`parent-canvas-review/r2`. The production byte comparison remains queued.
+`parent-canvas-review/r2`. The later normal production comparison is below.
 The first current-main C Canvas attempt stopped in fixture preparation on both
 widths: the synthetic system agent retained forbidden aggregate status and
 timestamps. Preserve `canvas-schema-C-1d167956f6/canvas-functional` as failed
@@ -399,13 +399,65 @@ and inventory, then restore the lazy boundary in another pushed commit. Both
 builds use the same lockfile, public environment, normal gates and module audit.
 Frozen-to-final startup transfer remains a total outcome comparison; shared
 VirtualTranscript, async JOSE and other integrated changes cannot be charged to
-Canvas. No matched control build or final paired latency run has executed yet.
+Canvas. The matched control builds below have executed; final paired latency
+and the final all-owner production repeat remain open.
 The existing Dashboard Designer journey also passed its desktop and phone
 cases on the same product source (`a23deebe1` evaluator), including live
 updates, Browser/reply Back, draft/Forward/reload, revocation, layout autosave,
 and deletion Cancel/failure/retry. Its screenshots and log are in
 `dashboard-designer-a23`. The older journey's inherited empty banner fixture
 is separate from the null-banner PERF-01 preview fixture.
+
+## Matched current-main production controls
+
+The normal Maxis builds isolate two small changes on the same main-adopted
+source, lockfile, public environment and read-only module observer:
+
+| State | Product revision | Canvas | Schema metadata | Startup JS decoded | Gzip-9 | Actual response body |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| A | `cec12c73a0` | Eager | Absent | 4,156,813 | 1,255,713 | 1,259,046 |
+| B | `b8850a8c1b` | Eager | `sideEffects: false` | 3,940,501 | 1,195,101 | 1,198,237 |
+| C | `1d167956f6` | Lazy | `sideEffects: false` | 3,860,999 | 1,169,761 | 1,172,765 |
+
+Every state passed one cold-content control on each viewport. All six runs
+requested two scripts, including the boot script, with gzip response encoding.
+These are N=1 structural counts and bytes; they establish no latency or CPU
+distribution. Gzip-9 is normalized compression, separately recorded from
+Playwright's actual compressed response-body sizes. Headers are not included.
+
+A to B changes only `packages/schemas/package.json`: it removes 216,312 decoded,
+60,612 gzip-9 and 60,809 actual body bytes (4.83% compressed body). The audited
+metadata gives a cheap positive saving without changing a validator or export.
+B to C changes only the two existing Canvas consumers and lazy wrapper: it
+removes another 79,502 decoded, 25,340 gzip-9 and 25,472 actual body bytes
+(2.13% compressed body). Do not attribute the separate upstream virtualizer,
+async JOSE or the frozen-to-combined outcome to either isolated change.
+
+All builds use normal prerequisites, concurrency one and the 5 GiB compiler
+limit. Fresh schema tests passed 665/665 after metadata; schema lint/types
+passed through the normal graph. A and B retain the intentional Canvas source
+budget RED (43 other unit tests pass, zero skips). C passes all 44 startup
+units, 25 local startup UI tests, 20 editor round trips alone, admin lint/types,
+all seven translations, layers and navigation. C's unchanged output also
+passed both actual Canvas preview/workspace/retry/resize/save flows with
+evaluator `74e0ccf21a`; the earlier fixture failures remain beside them.
+
+The retained own preview PID 61168 was started on d9. Its Vite 7.3.2 CLI,
+configuration and port resolver are unchanged. It serves each completed dist
+without retirement; this is not a restart-at-new-SHA claim. The live A/B/C
+HTML entries and every JS/CSS asset (343/343/346 respectively) match their
+saved manifest hashes. Full dist archives, gate/cache logs, input/environment
+hashes and reports are in `canvas-schema-{A-cec12c73a0,B-b8850a8c1b,C-1d167956f6}`
+under the durable PERF-01 evidence directory on Maxis and Minis. The old d9 and
+frozen95fa artifacts remain separate and unchanged.
+
+`production-attribution.js --a <A-directory> --b <B-directory> --c <C-directory>
+--evidence <output-directory>` validates exact source differences, equal
+normal build inputs, live asset receipts and the two-width counts before
+writing the attribution report. Run it from a clean committed evaluator.
+The current controls precede the later config-agent prewarm correction. Final
+production locale/native/GeoJS/chunk recovery, strict pagination, rendered
+doorways and qualified 5-warm/30 alternating measurements remain required.
 
 ## Architecture review
 
