@@ -230,6 +230,13 @@ project-creation authority and prepared exact-team roster receipts use
 `test:live-team-people` through Turbo on team-admin; stored UOA entitlement
 reads use `test:uoa-live-entitlements` through Turbo on runtime.
 
+Outcome-job setup approval prepares the requester and approver against the
+live owning team before its transaction, then consumes one receipt at the
+transaction boundary for all proposed agents. `test:outcome-jobs` through
+Turbo on team-admin covers a bound multi-agent approval, team revocation,
+unavailable authority, and the existing local idempotent retry; export
+`DATABASE_URL` for the migrated database.
+
 The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts. Team/project scopes intersect the live organization-admin roster with the owning team's active roster; private trigger owners are checked against that exact team. It proves roster-outage retry behavior, omission of bound hierarchy labels from budget jobs and automatic-membership alert metadata, and product/local label preservation. The API migration proof is `test:uoa-operational-alert-references` with `NESSIE_TEST_EMPTY_DATABASE_URL` set to a dedicated scratch database; it verifies structural scrubbing and redaction of legacy worker writes.
 
 User-alert list, summary, read, and badge predicates use the current actor and

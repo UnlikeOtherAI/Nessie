@@ -35,6 +35,9 @@ export const emailReplyFixture = async (t: TestContext, options: { retainOnFailu
   await prisma.organizationMember.createMany({ data: [owner, other].map(user => ({
     organizationId: org.id, userId: user.id, role: 'member' as const,
   })) })
+  await prisma.organizationPrincipal.createMany({ data: [owner, other].map(user => ({
+    organizationId: org.id, userId: user.id, uoaSub: null,
+  })) })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },

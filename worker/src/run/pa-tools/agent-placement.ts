@@ -126,9 +126,11 @@ export const runAgentBindChannelTool = async (
   try {
     agent = await bindAgentToChannel(context.prisma, {
       agentId: args.agentId,
+      authorizationMode: 'request',
       channelId: args.channelId,
       organizationId: member.organizationId,
       userId: member.userId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
     })
   } catch (error) {
     if (

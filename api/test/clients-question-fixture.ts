@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
-import { withEmail, message, conversationOf, type MailFixture } from '../../worker/test/db/clients-email-fixture.js'
-import type { WorkerMetaFixtureOptions } from '../../worker/test/db/comms-meta-fixture.js'
+import { withEmail, message, conversationOf, type MailFixture, type MailFixtureOptions }
+  from '../../worker/test/db/clients-email-fixture.js'
 import { runClientsAskTool } from '../../worker/src/run/pa-tools/clients-question.js'
 import { runClientsReadTool } from '../../worker/src/run/pa-tools/clients-tools.js'
 import type { RunContext } from '../../worker/src/run/execute/types.js'
@@ -22,7 +22,7 @@ export const receipt = async (context: ReturnType<MailFixture['toolContext']>) =
 }
 
 export const withQuestion = (
-  run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>, options: WorkerMetaFixtureOptions = {},
+  run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>, options: MailFixtureOptions = {},
 ) =>
   withEmail(async (mail) => {
   const fixture = await setup(mail)

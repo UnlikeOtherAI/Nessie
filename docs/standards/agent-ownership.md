@@ -11,15 +11,17 @@ file is the rule**.
   lifecycle come from UOA live on every read. There is deliberately **no human
   reporting edge**: UOA's roster carries no manager field, and an edge that
   decided authority would be the second org hierarchy the SSO invariant forbids
-  whatever table it sat in. Tenancy is enforced in the database — a composite FK
-  `(organization_id, owner_user_id) → organization_members`, because
+  whatever table it sat in. A composite foreign key from
+  `(organization_id, owner_user_id)` to `organization_principals` enforces
+  tenant attribution, because
   `spawn_subtask` writes agents outside the `createAgentRecord` chokepoint, with
   `ON DELETE NO ACTION` since on a composite key `SET NULL` blanks *every*
   referencing column including `organization_id`; a CHECK keeps ownership off
   system-managed and org-less agents (the PA is one org-singleton row serving
-  everyone). The FK proves the membership row *exists*, never that it is live:
-  deactivated rows are retained deliberately, so **every read re-derives
-  `deactivatedAt: null`**. One predicate, `buildVisibleAgentWhere`, is shared by
+  everyone). The FK proves stable principal attribution, never current
+  entitlement. Bound access comes from live UOA; local installs require an
+  active local membership (`deactivatedAt: null`). One predicate,
+  `buildVisibleAgentWhere`, is shared by
   `listAgentsForUser`, `isAgentVisibleToUser`, and every access rule that derives
   a human audience from an agent, so list, detail, and derived access cannot
   disagree. It takes the selected team as a required `teamId` and checks it
@@ -77,6 +79,21 @@ file is the rule**.
   org-scoped: `User.uoaSub` is globally unique, so the naive lookup hands this
   organisation a principal id for a stranger. Spec:
   `docs/plans/2026-08-29-people-and-their-agents.md`.
+- **Owner creation keeps the acting person separate from the owner target.**
+  Request flows bind the actor's current UOA session to the organization and
+  selected team, then resolve the target owner in that same live team roster.
+  A multi-agent approval prepares one roster after its other preflight I/O and
+  before opening the write transaction. The transaction consumes that one-use
+  receipt at entry, before taking its job lock, and receives a narrowly scoped
+  capability for that exact transaction, actor, organization, team, target
+  owners, and creation count. It may be reused only by the approved writes in
+  that transaction. Do not extend the receipt lifetime, perform UOA requests
+  while holding locks, reuse the capability across transactions, or use the
+  actor's UOA subject as the target owner's identity. Server-owned background
+  work must explicitly choose the stored-actor mode; an interactive request
+  with a missing identity fails closed. The receipt proves current authority
+  for the write; the principal FK above remains attribution only.
+
 - **Ownership decides who may edit, and "edit" is field-sensitive.** Every
   agent-mutation route gated on the ORGANISATION owner role, so no ordinary
   member could edit any agent — not even the private one they own. It never

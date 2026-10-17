@@ -4,15 +4,29 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { decodeClientsReplyToken, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
-import { UoaEntitlementAuthorizationError, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
 import { receipt, withQuestion } from './clients-question-fixture.js'
+import type { MailFixtureOptions } from '../../worker/test/db/clients-email-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = { authBaseUrl: 'https://uoa.example.test', clientSecret: 'synthetic-question-test',
   configUrl: 'https://nessie.example.test/config', sourceDomain: 'nessie.example.test', kid: 'fixture',
   privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() }
+const resolveFixtureEntitlements: NonNullable<MailFixtureOptions['resolveEntitlements']> = (prisma, input) =>
+  resolveLiveEntitlementDecision(prisma, input, {
+  settings,
+  resolveHost: async () => ['8.8.8.8'] as never,
+  fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
+    assert.ok(assertion, 'the canonical runtime must authenticate its live org read')
+    const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+    return new Response(JSON.stringify({ org: { org_id: claims.active.orgId,
+      org_role: 'owner', teams: [claims.active.teamId] } }), { status: 200 })
+  }) as never,
+  })
 
 for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed', 'unavailable'] as const) {
   databaseTest(`bound customer answer revalidates the unattended issuer: ${failure}`, async () => {
@@ -86,6 +100,6 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
         'recovery needs a new fresh bound proof; a stale epoch proof never acts, but fresh reauthorization may recover')
       assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id,
         kind: 'outbound' } }), 0, 'revoked/unavailable authority never queues SMTP')
-    }, { boundUoa: true })
+    }, { boundUoa: true, resolveEntitlements: resolveFixtureEntitlements })
   })
 }

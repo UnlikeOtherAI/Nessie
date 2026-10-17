@@ -17,6 +17,24 @@ export type AgentOwnerActor = {
   uoaIdentity?: UoaSessionIdentity
 }
 
+declare const agentOwnerTransactionAdmissionBrand: unique symbol
+export type AgentOwnerTransactionAdmission = { readonly [agentOwnerTransactionAdmissionBrand]: true }
+
+type AgentOwnerTransactionAdmissionRecord = {
+  transaction: object
+  organizationId: string
+  teamId: string
+  actor: AgentOwnerActor
+  ownerUserIds: ReadonlySet<string>
+  remainingAgentCreations: number
+  binding: { organizationExternalOrgId: string | null; externalOrgId: string | null; externalTeamId: string | null }
+}
+
+const agentOwnerTransactionAdmissions = new WeakMap<
+  AgentOwnerTransactionAdmission,
+  AgentOwnerTransactionAdmissionRecord
+>()
+
 export class AgentOwnerNotActiveMemberError extends Error {
   override readonly name = 'AgentOwnerNotActiveMemberError'
 }
@@ -79,6 +97,69 @@ export const prepareAgentOwnerAdmission = async (
   }, deps)
 }
 
+/** Consume one fresh UOA roster for the exact owner set within an atomic multi-create transaction. */
+export const consumeAgentOwnerTransactionAdmission = async (
+  prisma: Prisma.TransactionClient,
+  input: {
+    organizationId: string
+    teamId: string
+    actor: AgentOwnerActor
+    ownerUserIds: readonly string[]
+    agentCreationCount: number
+    preparedRoster: PreparedLiveTeamPeopleRead | null
+  },
+  deps: UoaRosterDeps = {},
+): Promise<AgentOwnerTransactionAdmission | null> => {
+  const ownerUserIds = new Set(input.ownerUserIds)
+  if (ownerUserIds.size === 0) return null
+  if (!Number.isSafeInteger(input.agentCreationCount) || input.agentCreationCount < 1) {
+    throw new UoaRosterIdentityError('The agent owner transaction scope is invalid.')
+  }
+  const team = await readAgentOwnerTeamAuthority(prisma, input.organizationId, input.teamId)
+  const organizationExternalOrgId = team.project.organization.externalOrgId
+  const bound = organizationExternalOrgId !== null
+  if (!bound) {
+    if (input.preparedRoster || input.actor.authorizationMode === 'stored-background'
+      || (deps.uoaConfigured ?? isUoaDeploymentConfigured())) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot admit agent owners from local membership rows.')
+    }
+    return null
+  }
+  if (!input.preparedRoster) {
+    throw new UoaRosterIdentityError('A prepared current UOA team roster is required to admit these agent owners.')
+  }
+  const allowStoredIdentity = input.actor.authorizationMode === 'stored-background'
+  if (allowStoredIdentity === Boolean(input.actor.uoaIdentity)) {
+    throw new UoaRosterIdentityError('The agent owner actor identity mode is invalid.')
+  }
+  const people = await consumePreparedLiveTeamPeople(prisma, input.preparedRoster, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.actor.userId,
+    ...(input.actor.uoaIdentity ? { uoaIdentity: input.actor.uoaIdentity } : {}),
+    ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+  }, deps)
+  const liveUserIds = new Set(people.map(({ userId }) => userId))
+  for (const ownerUserId of ownerUserIds) {
+    if (!liveUserIds.has(ownerUserId)) throw new AgentOwnerNotActiveMemberError()
+  }
+  const admission = Object.freeze(Object.create(null)) as AgentOwnerTransactionAdmission
+  agentOwnerTransactionAdmissions.set(admission, {
+    transaction: prisma,
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    actor: {
+      authorizationMode: allowStoredIdentity ? 'stored-background' : 'request',
+      userId: input.actor.userId,
+      ...(input.actor.uoaIdentity ? { uoaIdentity: { ...input.actor.uoaIdentity } } : {}),
+    },
+    ownerUserIds,
+    remainingAgentCreations: input.agentCreationCount,
+    binding: { organizationExternalOrgId, externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId },
+  })
+  return admission
+}
+
 /** Read response profiles first, then prepare the one-use write receipt last. */
 export const prepareAgentOwnerMutationRead = async (
   prisma: AgentOwnerReadPrisma,
@@ -132,11 +213,26 @@ export const assertAgentOwnerOnCurrentTeam = async (
     ownerUserId: string
     actor?: AgentOwnerActor
     preparedRoster?: PreparedLiveTeamPeopleRead | null
+    transactionAdmission?: AgentOwnerTransactionAdmission | null
   },
 ): Promise<void> => {
   const team = await readAgentOwnerTeamAuthority(prisma, input.organizationId, input.teamId)
   const bound = team.project.organization.externalOrgId !== null
   if (bound) {
+    if (input.transactionAdmission) {
+      const admission = agentOwnerTransactionAdmissions.get(input.transactionAdmission)
+      if (!admission || admission.transaction !== prisma || admission.organizationId !== input.organizationId
+        || admission.teamId !== input.teamId || !admission.ownerUserIds.has(input.ownerUserId)
+        || admission.remainingAgentCreations < 1 || input.preparedRoster
+        || !sameOwnerActor(admission.actor, input.actor)
+        || admission.binding.organizationExternalOrgId !== team.project.organization.externalOrgId
+        || admission.binding.externalOrgId !== team.externalOrgId
+        || admission.binding.externalTeamId !== team.externalTeamId) {
+        throw new UoaRosterIdentityError('The agent owner admission does not match this transaction.')
+      }
+      admission.remainingAgentCreations -= 1
+      return
+    }
     const allowStoredIdentity = input.actor?.authorizationMode === 'stored-background'
     if (!input.preparedRoster || !input.actor
       || (allowStoredIdentity && input.actor.uoaIdentity)
@@ -155,6 +251,9 @@ export const assertAgentOwnerOnCurrentTeam = async (
     }
     return
   }
+  if (input.transactionAdmission) {
+    throw new UoaRosterIdentityError('A UOA owner admission cannot authorize an unbound local team.')
+  }
   if (isUoaDeploymentConfigured()) {
     throw new UoaRosterIdentityError('A UOA deployment cannot admit an agent owner from local membership rows.')
   }
@@ -163,6 +262,16 @@ export const assertAgentOwnerOnCurrentTeam = async (
     select: { id: true },
   })
   if (!membership) throw new AgentOwnerNotActiveMemberError()
+}
+
+const sameOwnerActor = (expected: AgentOwnerActor, actual: AgentOwnerActor | undefined): boolean => {
+  if (!actual || expected.userId !== actual.userId
+    || (expected.authorizationMode ?? 'request') !== (actual.authorizationMode ?? 'request')) return false
+  const left = expected.uoaIdentity
+  const right = actual.uoaIdentity
+  return left === undefined ? right === undefined : Boolean(right
+    && left.organizationId === right.organizationId && left.subject === right.subject
+    && left.teamId === right.teamId && left.tokenVersion === right.tokenVersion)
 }
 
 export type AgentOwnerReadPrisma = LiveTeamPeoplePrisma & Pick<PrismaClient, 'organizationMember' | 'user'>

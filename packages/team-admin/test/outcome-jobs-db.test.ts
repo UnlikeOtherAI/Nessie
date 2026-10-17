@@ -35,6 +35,9 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.create({ data: {
     organizationId: organization.id, userId: user.id, role: 'member',
   } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: user.id,
+  } })
   const project = await prisma.project.create({ data: {
     organizationId: organization.id, name: 'Outcome project',
   } })
@@ -170,6 +173,9 @@ dbTest('a visible borrowed agent is not enlisted without edit authority', async 
     try {
       await prisma.organizationMember.create({ data: {
         organizationId: f.organizationId, userId: bob.id, role: 'member',
+      } })
+      await prisma.organizationPrincipal.create({ data: {
+        organizationId: f.organizationId, userId: bob.id,
       } })
     const borrowed = await prisma.agent.create({ data: {
       organizationId: f.organizationId, ownerUserId: bob.id, teamId: f.teamId,

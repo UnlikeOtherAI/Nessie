@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
+import type { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { ConnectedMailMessage, CommsEndpointSyncJobPayload } from '@nessie/schemas'
 import { syncCommsMailboxEndpoint } from '@nessie/team-admin'
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
@@ -21,13 +22,15 @@ export type MailFixture = ClientsFixture & {
     => ReturnType<typeof syncCommsMailboxEndpoint>
   activate: () => Promise<void>
 }
+export type MailFixtureOptions = WorkerMetaFixtureOptions & {
+  resolveEntitlements?: typeof resolveLiveEntitlementDecision
+}
 export const withEmail = (
-  run: (fixture: MailFixture) => Promise<void>, options: WorkerMetaFixtureOptions = {},
+  run: (fixture: MailFixture) => Promise<void>, options: MailFixtureOptions = {},
 ) => withClients(async (base) => {
   const { prisma, organizationId, memberId, agentId } = base
   const { teamId } = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: base.facebookEndpointId } })
   await prisma.agent.update({ where: { id: agentId }, data: { teamId } })
-  if (!base.boundUoa) await prisma.teamMember.create({ data: { teamId, userId: memberId } })
   const mailbox = await prisma.mailboxConnection.create({ data: {
     organizationId, teamId, label: 'Support', address: `support-${randomUUID()}@example.test`,
     username: 'support@example.test', imapHost: 'mail.example.test', imapPort: 993,
@@ -72,6 +75,7 @@ export const withEmail = (
       let result: Awaited<ReturnType<typeof syncCommsMailboxEndpoint>> | undefined
       await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: META_WORKER_ENCRYPTION,
         realtimeTransport: { publishWs: async () => undefined },
+        ...(options.resolveEntitlements ? { resolveEntitlements: options.resolveEntitlements } : {}),
         syncMailbox: async (database, input, deps) => {
           result = await syncCommsMailboxEndpoint(database, input, { ...deps, ...provider })
           return result

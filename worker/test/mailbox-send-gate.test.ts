@@ -66,11 +66,15 @@ const makePrisma = (
   options: { liveApprover?: boolean } = {},
 ): PrismaClient =>
   ({
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     ...createMailboxReachDelegates({ agent: { id: AGENT, organizationId: ORG },
       connections: () => connections,
       grants: () => connections.map(row => ({ connectionId: row.id, agentId: AGENT, grantedByUserId: OWNER })),
     }),
-    organizationMember: { count: async () => (options.liveApprover === false ? 0 : 1) },
+    organizationMember: { findFirst: async ({ where }: { where: { userId: string } }) =>
+      options.liveApprover === false ? null : { id: where.userId } },
+    teamMember: { findUnique: async ({ where }: { where: { teamId_userId: { userId: string } } }) =>
+      options.liveApprover === false ? null : { userId: where.teamId_userId.userId } },
   }) as unknown as PrismaClient
 
 const makeContext = (): RunContext =>
