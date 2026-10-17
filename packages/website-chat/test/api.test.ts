@@ -36,7 +36,8 @@ describe('the API transport', () => {
       browserPrimaryLanguage: () => null })
     const config = await transport.config()
     assert.deepEqual(config, { key: 'wc_k' })
-    assert.equal(calls[0]?.url, 'https://api.nessie.works/api/widget/v1/wc_k/config')
+    assert.equal(calls[0]?.url,
+      'https://api.nessie.works/api/widget/v1/wc_k/config?language=en-GB')
     assert.equal(calls[0]?.init?.method, 'GET')
     assert.equal(calls[0]?.init?.credentials, 'omit')
     assert.equal(calls[0]?.init?.mode, 'cors')
