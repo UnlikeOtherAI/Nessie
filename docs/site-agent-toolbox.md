@@ -72,5 +72,12 @@ resource entitlement at dispatch, not infer it from a local `active` flag.
 - Focused backend tests, headless Admin/public UI screenshots, security and
   recovery tests, load measurements, and a controlled pilot.
 
+The isolated Admin draft fixture at `admin/e2e/site-agents/` covers empty,
+returning, create, detail, denied and no-team presentations at desktop and
+phone widths. Its API is stubbed and it does not prove a live billing or
+customer-site connection. Run `node admin/e2e/site-agents/capture.mjs` with
+`SITE_AGENTS_SCREENSHOTS` pointing outside the worktree and the worktree's
+resolved dev ports available.
+
 Do not represent the draft path as a working site connection or begin billing
 until the above contracts and their independent tests pass.
