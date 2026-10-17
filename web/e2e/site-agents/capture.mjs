@@ -21,6 +21,9 @@ try {
     const response = await page.goto(url)
     await page.getByRole('heading', { name: 'Give each product its own site agent' }).waitFor()
     await page.getByText('€29.99, £29.99 or US$34.99', { exact: false }).waitFor()
+    await page.getByText('Inference is charged separately from the first use, including during the trial.', {
+      exact: false,
+    }).waitFor()
     const rejectCookies = page.getByRole('button', { name: /reject non-essential/i })
     if (await rejectCookies.isVisible()) await rejectCookies.click()
     if (errors.length) throw new Error(errors.join('\n'))
