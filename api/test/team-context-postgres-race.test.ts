@@ -18,9 +18,9 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const deleteContext = async (
   prisma: PrismaClient,
-  input: { emails: string[]; externalOrgId: string },
+  input: { uoaSubs: string[]; externalOrgId: string },
 ): Promise<void> => {
-  await prisma.user.deleteMany({ where: { email: { in: input.emails } } })
+  await prisma.user.deleteMany({ where: { uoaSub: { in: input.uoaSubs } } })
   // Organization delete cascades projects → teams → channels, members, and
   // policy rules.
   await prisma.organization.deleteMany({
@@ -33,12 +33,13 @@ runDatabaseTest('concurrent first UOA logins converge on one exact organization 
   const suffix = randomUUID()
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `uoa-team-${suffix}`
+  const subjects = [0, 1].map((index) => `uoa-sub-race-${index}-${suffix}`)
   const emails = [
     `team-a-${suffix}@example.com`,
     `team-b-${suffix}@example.com`,
   ]
   t.after(async () => {
-    await deleteContext(prisma, { emails, externalOrgId })
+    await deleteContext(prisma, { uoaSubs: subjects, externalOrgId })
     await prisma.$disconnect()
   })
   const team = {
@@ -48,10 +49,11 @@ runDatabaseTest('concurrent first UOA logins converge on one exact organization 
     teamRoles: { [externalTeamId]: 'member' },
   }
 
-  const [left, right] = await Promise.all(emails.map((email) =>
+  const [left, right] = await Promise.all(emails.map((email, index) =>
     resolveUoaTeamContext(prisma, {
       displayName: email.split('@')[0]!,
       email,
+      uoaSub: subjects[index]!,
       team,
     })))
 
@@ -64,8 +66,7 @@ runDatabaseTest('concurrent first UOA logins converge on one exact organization 
     select: { id: true, name: true },
   })
   assert.equal(organization?.id, left.organizationId)
-  // Placeholder name until the team directory supplies UOA's orgName.
-  assert.equal(organization?.name, `Organisation ${externalOrgId.slice(0, 8)}`)
+  assert.equal(organization?.name, null, 'UOA organization labels are never copied into Organization.name')
   assert.equal(left.teamId, right.teamId)
   assert.equal(left.projectId, right.projectId)
   assert.equal(await prisma.team.count({
@@ -74,9 +75,8 @@ runDatabaseTest('concurrent first UOA logins converge on one exact organization 
       externalTeamId: externalTeamId,
     },
   }), 1)
-  assert.equal(await prisma.teamMember.count({
-    where: { teamId: left.teamId },
-  }), 2)
+  assert.equal(await prisma.organizationMember.count({ where: { organizationId: left.organizationId } }), 0)
+  assert.equal(await prisma.teamMember.count({ where: { teamId: left.teamId } }), 0)
   // The fresh org got its default policy rules (deny-by-default engine).
   assert.ok(await prisma.policyRule.count({
     where: { organizationId: left.organizationId },
@@ -90,7 +90,7 @@ runDatabaseTest('concurrent callbacks for one UOA principal create one local use
   const externalTeamId = `uoa-team-principal-${suffix}`
   const email = `team-principal-${suffix}@example.com`
   t.after(async () => {
-    await deleteContext(prisma, { emails: [email], externalOrgId })
+    await deleteContext(prisma, { uoaSubs: [uoaSub], externalOrgId })
     await prisma.$disconnect()
   })
   const team = {
@@ -130,13 +130,14 @@ runDatabaseTest('concurrent callbacks for one UOA principal create one local use
   )
   assert.equal(left.userId, right.userId)
   assert.equal(left.teamId, right.teamId)
-  assert.equal(await prisma.user.count({ where: { email } }), 1)
+  assert.equal(await prisma.user.count({ where: { uoaSub } }), 1)
   const principal = await prisma.user.findUnique({
-    where: { email },
-    select: { uoaSub: true },
+    where: { uoaSub },
+    select: { displayName: true, email: true, uoaSub: true },
   })
   assert.equal(principal?.uoaSub, uoaSub)
-  assert.equal(await prisma.teamMember.count({
-    where: { teamId: left.teamId, userId: left.userId },
-  }), 1)
+  assert.equal(principal?.displayName, null)
+  assert.equal(principal?.email, null)
+  assert.equal(await prisma.organizationMember.count({ where: { organizationId: left.organizationId } }), 0)
+  assert.equal(await prisma.teamMember.count({ where: { teamId: left.teamId } }), 0)
 })

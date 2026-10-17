@@ -100,7 +100,13 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   const afterMs = performance.now() - afterStart
   await drain()
   assert.equal(stores, 0)
-  assert.equal(statements.length, 1, 'a completed team performs just the indexed id/marker read')
+  assert.equal(
+    statements.filter(sql => /agent_core_document_migrations/i.test(sql)).length,
+    1,
+    'a completed team reads its indexed completion markers once',
+  )
+  assert.equal(statements.some(sql => /INSERT|UPDATE|DELETE/i.test(sql)), false,
+    'a completed team does not stage or rewrite documents')
   assert.equal(statements.some(sql => /messages|tool_calls|runs/.test(sql)), false)
   t.diagnostic(JSON.stringify({ completeAgents: completeIds.length,
     before: { ms: beforeMs, queries: beforeQueries }, after: { ms: afterMs, queries: statements.length } }))

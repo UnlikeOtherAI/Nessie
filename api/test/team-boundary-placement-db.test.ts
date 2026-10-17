@@ -35,20 +35,36 @@ const migrationSql = readFileSync(resolve(
 
 const seed = async (prisma: PrismaClient) => {
   const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `placement-${suffix}` } })
+  const externalOrgId = `uoa-org-${suffix}`
+  const organization = await prisma.organization.create({ data: { externalOrgId, name: null } })
   const [memberA, memberB] = await Promise.all(['a', 'b'].map((name) =>
-    prisma.user.create({ data: { displayName: `Member ${name}`, email: `placement-${name}-${suffix}@example.test` } })))
-  await prisma.organizationMember.createMany({
-    data: [memberA!, memberB!].map((user) => ({ organizationId: organization.id, role: 'member' as const, userId: user.id })),
-  })
+    prisma.user.create({ data: { uoaSub: `subject-${name}-${suffix}` } })))
+  await prisma.organizationPrincipal.createMany({ data: [memberA!, memberB!].map((user) => ({
+    organizationId: organization.id, userId: user.id, uoaSub: user.uoaSub!,
+  })) })
+  const externalTeamIds = { teamA: `uoa-team-a-${suffix}`, teamB: `uoa-team-b-${suffix}` }
+  await prisma.productAccountLink.createMany({ data: [memberA!, memberB!].map((user, index) => ({
+    organizationId: organization.id,
+    userId: user.id,
+    productSlug: 'nessie',
+    status: 'linked',
+    uoaSub: user.uoaSub!,
+    uoaTokenVersion: 1,
+    activeOrgId: externalOrgId,
+    activeTeamId: index === 0 ? externalTeamIds.teamA : externalTeamIds.teamB,
+  })) })
   const team = async (name: string, userId: string) => {
     const anchor = await prisma.project.create({ data: { name: null, organizationId: organization.id } })
     const row = await prisma.team.create({
-      data: { externalTeamId: `uoa-${name}-${suffix}`, name: null, projectId: anchor.id },
+      data: {
+        externalOrgId,
+        externalTeamId: name === 'team-a' ? externalTeamIds.teamA : externalTeamIds.teamB,
+        name: null,
+        projectId: anchor.id,
+      },
     })
     await prisma.project.update({ where: { id: anchor.id }, data: { teamId: row.id } })
-    await prisma.teamMember.create({ data: { teamId: row.id, userId } })
-    return { externalTeamId: row.externalTeamId!, id: row.id }
+    return { externalTeamId: row.externalTeamId!, id: row.id, userId }
   }
   // Team A is older: the per-team root migration handed it the organisation's root.
   const teamA = await team('team-a', memberA!.id)
@@ -81,6 +97,15 @@ type Seed = Awaited<ReturnType<typeof seed>>
 const listedIn = async (prisma: PrismaClient, s: Seed, userId: string, teamId: string) =>
   (await listChannelsForUser(prisma, userId, s.organizationId, { selectedTeamId: teamId }, false, {
     isOrganizationAdmin: false,
+    uoaIdentity: {
+      organizationId: `uoa-org-${s.suffix}`,
+      subject: userId === s.memberAId ? `subject-a-${s.suffix}` : `subject-b-${s.suffix}`,
+      teamId: teamId === s.teamA.id ? s.teamA.externalTeamId : s.teamB.externalTeamId,
+      tokenVersion: 1,
+    },
+    uoaTeamRoles: {
+      [teamId === s.teamA.id ? s.teamA.externalTeamId : s.teamB.externalTeamId]: 'member',
+    },
   })).map((channel) => channel.id)
 
 const placementOf = (prisma: PrismaClient, channelId: string) => prisma.channel.findUniqueOrThrow({

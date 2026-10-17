@@ -93,8 +93,8 @@ const makePrisma = (): PrismaClient => ({
     findMany: async ({ where }: { where: TeamWhere }) =>
       teams.filter((candidate) => teamMatches(candidate, where)).map(pick),
   },
-  user: {
-    findMany: async () => [{ id: ADA_LOCAL_ID, uoaSub: 'usr_ada' }],
+  organizationPrincipal: {
+    findMany: async () => [{ userId: ADA_LOCAL_ID, uoaSub: 'usr_ada' }],
   },
 }) as unknown as PrismaClient
 
