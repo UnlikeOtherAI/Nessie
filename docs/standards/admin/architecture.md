@@ -299,3 +299,9 @@ Knowledge's explicit state-owner matrix is in
 [Knowledge selection](knowledge-selection.md). The route inventory follows
 actual router composition against its explicit module manifest and rejects
 unsupported declarations rather than omitting them.
+
+Finder context-menu anchoring, focus and dialog selection stay in
+`useFinderMenus`. `FinderMenuDialogs` renders that selection through the existing
+Info, Share, Access and Confirm dialog owners; it uses the same navigation
+actions and facade mutations. Channels menu model tests separate hierarchy
+from direct-message scenarios and share their menu-input fixture.

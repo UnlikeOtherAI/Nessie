@@ -564,3 +564,14 @@ The browser finance gate and worker unit gate execute these fixtures. Their
 source package tsconfigs exclude `test/`; a focused compiler probe must include
 the fixture roots and the package’s actual ambient declarations separately.
 Runtime execution alone is not proof that these fixtures satisfy their types.
+
+The task-dialog entry point composes editing, attachments, board work, phone
+layout and work-state proofs in their original order. Its command remains
+`pnpm --filter @nessie/admin test:e2e:task-dialog`; the existing details proof
+still owns the bounded held-refresh physical Edit regression. Browser-cloud
+Postgres tests separate account selection, session sharing, control and reset
+recovery, with tenant-scoped storage fixtures. Ordinary `test` and
+`test:finance-browser` discover every scenario through the existing test glob.
+Budget alert tests keep their existing focused selector and use a dedicated
+dispatch fixture. Runtime’s ordinary test covers replay retention; worker’s
+`test:tool-authorization` covers denial audit dispatch.
