@@ -479,8 +479,13 @@ their single shared schemas admit null. The fourth worker's consumer changes
 reuse the translated unavailable-name label in Access summaries and tool-picker
 section titles, retaining stable team IDs and grant controls. The agent-tools
 HTTP fixture exercises the canonical signed label transport and distinct
-403/503/unknown-500 outcomes. Current combined verification is in progress;
-source landing alone does not close the provider gate.
+403/503/unknown-500 outcomes. At `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`, actual
+Maxis passed the provider gate 166/166 with zero skips and normal Turbo 36/36;
+schemas passed 663/663 and API/admin/client-core typecheck passed 40/40.
+This supersedes the two f8 DeepCRM failures. Current selected-team browser
+verification remains separate; its first new two-team copy assertion failed and
+is retained as harness evidence. Exact commands/log hashes are in the
+[acceptance register](2026-10-16-api-architecture-review.md#current-provider-and-nullable-schema-verification).
 
 ### Executor, local inference and private resource classification
 

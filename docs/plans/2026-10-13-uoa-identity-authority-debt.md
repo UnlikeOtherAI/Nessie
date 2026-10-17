@@ -377,5 +377,8 @@ transport into announcement delivery and reads current team names for both
 agent-tools and tool-groups. Their shared names are nullable. The previous f8
 164/166 run remains historical evidence; it is not a current failure claim.
 The admin uses its existing unavailable-name translation while retaining stable
-team sections and controls. Current provider/schema/browser verification is
-pending separately from source landing.
+team sections and controls. The current provider gate passes 166/166 at `bf331ab3c3f58fb561eee219ea4b0fb6dda7b023`,
+with zero skips and normal Turbo 36/36; schemas pass 663/663 and API/admin/client-core
+typecheck passes 40/40. Current selected-team browser and private-resource
+verification remain separate. Exact commands, logs and hashes are in the
+[acceptance register](../reviews/2026-10-16-api-architecture-review.md#current-provider-and-nullable-schema-verification).
