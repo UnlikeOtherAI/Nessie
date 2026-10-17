@@ -8,9 +8,11 @@ actual Nessie grants; unbound installs retain their documented local identity
 path. A null live display name is unavailable, not a cue to reuse a local
 profile copy.
 
-Status reconciled on 2026-10-17 against root integration
-`5e056b7ed91377f96b38a626e75e580a6b194329`. Current main adds WebsiteChat consumers,
-classified below alongside the reviewed provider/private-resource changes.
+Final closeout on 2026-10-17 records root's reported integration
+`e8ed0343fbb7c2f03b15477e638646a4743b31d4` and browser code
+`423514a78d57d24fd0809c6b33772eebfebb1742`, without merging root for metadata.
+Work stopped at the human's instruction. WebsiteChat consumers are classified
+below alongside the reviewed provider/private-resource changes.
 Acceptance uses exact test revisions rather than the integration timestamp. The bound-executor proof passed
 185/185 with 0 skips at
 `a164903f0f81ffcfe85955bb6264da27e83be29a`. Migration `20261016150000` is
@@ -103,7 +105,46 @@ model-subscriptions. PostgreSQL suites require an exported dedicated
 | Comms overview queue | Assignment is determined by the assignee record, not by availability of its current label. The existing avatar and label use a neutral short ID for an assigned person without a label. | Only a null assignee means Unassigned. The phone keeps the accessible label with the existing compact layout. |
 | Browser-cloud private homes | Personal browser state belongs to a canonical one-person home in its owning team. A supplied selected team must match that team even when the person belongs to both. | Ordinary package DB tests use stable principals plus genuine unbound local memberships. That local fixture proof does not replace bound request/provider or worker-call-site acceptance. |
 | WebsiteChat admin widget and lifecycle | The admitted actor and exact selected team prepare current team/CRM labels outside locks. Stable CRM IDs survive a missing label. PATCH consumes canonical authority after the endpoint lock, rechecks epoch/admin/manager standing and retains revision CAS. Create/rekey/remove carry the same authority. Support passes a prepared owner roster to the existing writer and retries incomplete canonical documents before enabling replies. | Bound-from-birth HTTP fixtures include real lock-wait revocation, strict refusal/outage/500 mapping and no identity copies. Final gate scope and remaining shared handoffs are recorded in the WebsiteChat acceptance section. |
-| WebsiteChat public config and replies | An active configured widget grants only its exact team's hierarchy label through `readUoaOrganizationTeam`; origin/key/activity are rechecked after provider I/O. Anonymous conversations never open a private roster. Bound human replies retain their message and author references with null public names; agent names and visitor input stay separate. Automatic responder status uses its recorded grantor's current exact-team standing and product manager grant, without opening a private roster. | The shared hierarchy reader's null-label parsing remains an Authority handoff. Nullable DTOs and existing neutral UI labels require current desktop/390px and schema evidence; earlier provider proofs do not cover this surface. |
+| WebsiteChat public config and replies | An active configured widget grants only its exact team's hierarchy label through `readUoaOrganizationTeam`; origin/key/activity are rechecked after provider I/O. Anonymous conversations never open a private roster. Bound human replies retain their message and author references with null public names; agent names and visitor input stay separate. Automatic responder status uses its recorded grantor's current exact-team standing and product manager grant, without opening a private roster. | Root c28 includes the shared nullable-label parser. Full admin desktop/390px and widget rendering proof is recorded below; current HTTP checks remain distinct from the earlier provider proofs. |
+
+### WebsiteChat final acceptance and outstanding consumers
+
+Artifacts are preserved on Maxis and Minis under
+`C:/Users/ondre/.codex/artifacts/nessie-api-architecture-20261017/browser-closure-astra/`.
+These are completed historical commands, not commands started during closeout.
+All Turbo runs used the normal prerequisite graph, exported migrated database,
+UTC and synthetic string-valued encryption ring, concurrency 1 and a 5 GiB heap.
+
+| Exact source and command | Result and artifact |
+| --- | --- |
+| `423514a78d57d24fd0809c6b33772eebfebb1742`: `pnpm exec turbo run build --filter=@nessie/api --concurrency=1` | Existing build finished 37/37, 4 cached, 5m0.024s; `browser-423514a78d-api-build.log`. Its normal retained browser DB deploy reached 629; `browser-423514a78d-migrate.log`. Scoped lint passed. |
+| Same source: `pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/client-core --filter=@nessie/website-chat --concurrency=1` | Partial log only, no terminal summary or pass: `browser-423514a78d-types.log`. The existing queued launcher was stopped to prevent further gates. Later fixture/HTTP/schema verification is not claimed. |
+| `cfd37f86792f51f3359acd61f19318835ec90852`: the normal API build and combined typecheck commands above | 37/37 and 41/41 respectively; `browser-cfd37f8679-api-build.log` and `browser-cfd37f8679-types.log`. The focused compiler reported 0 diagnostics for seven selected roots. Its actual options, ambient declarations and roots are retained in `browser-cfd37f8679-fixture-manifest.json` with `check-website-fixtures-v3.cjs`. |
+| Same cfd source: `pnpm exec turbo run test:private-resource-authority --filter=@nessie/api --concurrency=1` | 134/134, zero failures/skips/cancellations; normal Turbo 37/37. `browser-cfd37f8679-private-resource.log`. This includes the fresh API pairing receipt adapter, not the package writer's final lock proof. |
+| Same cfd source: `pnpm exec turbo run test:website-chat-public --filter=@nessie/api --concurrency=1` | 30/30, zero failures/skips/cancellations; normal Turbo 37/37. `browser-cfd37f8679-website-public.log`. Later delegated-responder/null-hierarchy changes remain unverified. |
+| Same cfd source: `pnpm exec turbo run test:website-chat-admin --filter=@nessie/api --concurrency=1` | Red: 16 passed, 3 failed, zero skips/cancellations; normal Turbo 36/37. `browser-cfd37f8679-website-admin.log`. Two PATCH status failures and bound Support failure remain the last executed HTTP evidence. The lock-wait epoch refusal and retained-agent recovery cases passed. |
+| Same cfd source: `pnpm --filter @nessie/admin test:e2e:website-chat` | Full desktop/390px journey passed, 35 screenshots; `browser-cfd37f8679-admin-e2e.log`. Existing physical creation, settings, preview and nullable-label controls were exercised. This HTTP-mocked flow does not substitute for the red real HTTP gate. |
+| `f455bdd5b2666e4fa2b0c324e4fae4307d8897ae`: ordinary admin/schema/widget units and `pnpm --filter @nessie/website-chat shots` | Units 2738/2738, 671/671 and 35/35, zero skips/cancellations, normal Turbo 13/13; `browser-f455-units.log`. Widget rendering passed with 29 captures; `browser-f455-widget-e2e.log`. |
+
+Inspected screenshots retain their source directories:
+
+- `website-admin-cfd37f8679/desktop-page-unavailable-labels.png` (1280px).
+- `website-admin-cfd37f8679/phone-page-unavailable-labels.png` (390px).
+- `website-admin-cfd37f8679/phone-page-unavailable-preview.png` (390px).
+- `website-widget-f455/unavailable-labels-light-desktop.png` and
+  `website-widget-f455/unavailable-labels-light-phone.png`.
+
+The final classified gaps are current WebsiteChat receipt/public-responder HTTP
+acceptance, Support publication's injected UOA transport handoff, and the
+package pairing writer's rerun after c275. The changed memory/DeepWater/core
+fixture rerun and semantic probe remain open with Domains; broader context
+failures remain with Transport. Root's 5e worker 2553/2553 and Transport's
+373a identity/Meta 33+26+20 passes are accepted only for their scopes. Root CI
+5e still has 110 API failures, 12 worker DB1 failures and 31 worker DB2 failures.
+The [final closeout register](2026-10-16-api-architecture-review.md#final-closeout-evidence-and-holds)
+records exact counts, raw hashes, the preserved local migration incident and
+the unverified corrections. No further verification or code repair was started
+at closeout; A01, remaining A05 review, combined CI and release remain held.
 
 The admin nullable-label journey is a local headless gate, outside ordinary
 unit tests and CI. It renders the real project-member, contact-history/notice

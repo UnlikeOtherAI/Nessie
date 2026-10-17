@@ -1,11 +1,10 @@
 # UOA identity authority migration
 
-Status reconciled on 2026-10-17 against root integration
-`5e056b7ed91377f96b38a626e75e580a6b194329`, including current main, the reviewed
-provider/private-resource changes, the pairing receipt package contract and
-WebsiteChat's first identity-consumer checkpoint. Subsequent WebsiteChat lifecycle,
-Support and browser fixes are verified at their own browser-branch revisions.
-Exact revisions remain attached to each proof; source integration alone is not acceptance.
+Final closeout on 2026-10-17 records root's reported integration
+`e8ed0343fbb7c2f03b15477e638646a4743b31d4` and browser code
+`423514a78d57d24fd0809c6b33772eebfebb1742`. Root was not merged for this
+documentation update. Work stopped at the human's instruction; each proof
+retains its actual revision, and later source changes are not acceptance.
 Identity and attribution source is integrated; A01 and release remain held for
 remaining owner, responder, read-model and combined CI acceptance.
 Migration `20261016150000` is accepted
@@ -18,6 +17,44 @@ rejection is superseded by this candidate and proof. The bound-executor proof
 passed; final API/worker reader and combined CI acceptance remains open.
 Bound identity continues to use stable UOA references and live API-backed
 authority, never durable profile, membership, role or hierarchy copies.
+
+## Final closeout boundary
+
+- Root 5e passed ordinary worker 2553/2553 and normal worker typecheck 33/33.
+  Domains 9e77 passed landing 13, selected admission 114 and AgentStore 6;
+  15205 passed system teams 3 and Fedora POSIX 17. Transport 373a passed
+  worker identity 33, API identity 26 and Meta 20. These tests had zero skips
+  or cancellations; exact normal-task counts, logs and hashes are in the
+  [closeout register](../reviews/2026-10-16-api-architecture-review.md#final-closeout-evidence-and-holds).
+- WebsiteChat's full admin desktop/390px flow passed at cfd with 35 captures
+  and inspected desktop/mobile views; admin 2738, schemas 671 and widget 35 passed at f455.
+  The API private-resource gate passed 134/134 and WebsiteChat public 30/30
+  at cfd, with zero skips/cancellations. Admin HTTP remained red at 16/19.
+  Later receipt and public-responder corrections have no new HTTP acceptance.
+- Browser 423's already-running normal API build finished 37/37 and its
+  retained database reached 629 through normal deploy. The combined typecheck
+  has no terminal pass at closeout; subsequent gates were not started anew.
+  Support publication transport forwarding and current nullable hierarchy/
+  responder HTTP proof remain open. SMS NumberSetup type and reported EOF
+  issues were left untouched.
+- Authority 476 finished 78/79 normal tasks with API build/typecheck and
+  SMS 3/3 green, but two pairing fixture failures. The c275 fixture correction
+  was not rerun. Changed memory/DeepWater/core fixtures and their semantic
+  probe remain unverified. Transport's broader 9d context gate remains red.
+- Root CI 5e remains red: API 3645 passed/110 failed/9 skipped; worker DB1
+  457 passed/12 failed/0 skipped; DB2 455 passed/31 failed/1 skipped.
+  A01, remaining A05 caller acceptance, combined CI and release remain held.
+  No final PR or production migration has been performed.
+
+**Local verification incident:** an earlier PowerShell URI interpolation
+selected an existing local test database literally named `=public`. Only the
+three existing WebsiteChat 14xx migrations were applied there (625 to 628).
+No production database was affected, and the local database was preserved
+without reversal, reset or deletion. No named incident artifact exists.
+Authority's independently guarded normal 629 deploy belongs only to
+`nessie_api_authority_pairing_83abb_20261017`; it is separate from the browser
+database's 629 deploy and does not validate the accidental target. SQL97 and
+the protected compatibility floor/non-rolling holder stop proof are unchanged.
 
 The foundation changes `User.email` and `User.displayName` to nullable local-only
 fields, removes UOA profile writes and the profile mirror service, and resolves
@@ -316,7 +353,7 @@ build and typecheck passed 66/66 at the same source. Exact commands and logs
 are in the classified inventory. Other worker DB legs and combined CI remain
 separate; these results do not close A01 or release acceptance.
 
-### Current acceptance boundary
+### Earlier acceptance boundary
 
 Root b107 includes the signed-in-account correction: current labels come from
 the same cookie’s validated roster; transient outages do not clear the stored
@@ -404,8 +441,8 @@ and checks the receipt, exact scope, current epoch and product grant under the
 lock before revision CAS. Anonymous config uses only the configured team's
 hierarchy read, with active-key/origin rechecks after I/O. Public human replies
 keep null names without opening a private roster or hiding historical messages.
-The shared public hierarchy parser's nullable-label contract remains an
-Authority handoff. The API publication adapter must also forward the injected
+Root c28 includes the shared hierarchy parser's nullable-label contract;
+its current WebsiteChat HTTP acceptance remains unverified. The API publication adapter must also forward the injected
 UOA transport to its canonical audience preparation. Schema/admin/widget units
 pass 671/671, 2738/2738 and 35/35 respectively at f455, with zero skips or
 cancellations; current HTTP and rendered-flow proof is tracked separately in the
@@ -413,10 +450,11 @@ architecture register. Support recovery retains its product agent and provisions
 missing canonical instructions before enabling replies. Public responder status
 checks current exact-team standing for the recorded grantor, rather than copied
 organization membership.
-Current history is 628 migrations after WebsiteChat's three additions; SQL97
-and the production cutover stop-proof policy are unchanged.
+Current history is 629 migrations: WebsiteChat added three after 625, then root
+c28 added the executor tenant guard. Both increments deployed normally on the
+retained browser verification DB. SQL97 and production stop-proof policy are unchanged.
 
-Root's 54f compiler/schema/Remember/platform-skills proofs predate these
+Root's historical 54f compiler/schema/Remember/platform-skills proofs predate these
 WebsiteChat consumers. The goal gate was 127/128, and the full API 5b diagnostic
 was 3,538/3,717 with 170 failures, 9 skips and 0 cancellations. Their exact
 counts and durable hashes are in the current architecture register. A01,
