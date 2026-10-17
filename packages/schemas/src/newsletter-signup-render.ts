@@ -23,11 +23,15 @@ import { NEWSLETTER_SIGNUP_WORDS, fillNewsletterSignupWords } from './newsletter
 /** The two public origins a snippet names: the API's for posting and the script, the admin's for the hosted pages. */
 export type NewsletterSignupOrigins = { admin: string; api: string }
 
-const esc = (value: string): string => value
+/** HTML-escapes a value for an attribute or text; every public form renderer uses it. */
+export const escapePublicFormHtml = (value: string): string => value
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
 
-const trimOrigin = (origin: string): string => origin.replace(/\/+$/, '')
+const esc = escapePublicFormHtml
+
+export const trimPublicFormOrigin = (origin: string): string => origin.replace(/\/+$/, '')
+const trimOrigin = trimPublicFormOrigin
 
 /** The hosted form's address, the one to share from an app or a message. */
 export const newsletterSignupPageUrl = (origins: Pick<NewsletterSignupOrigins, 'admin'>, formId: string): string =>
@@ -62,7 +66,7 @@ export const newsletterSignupEmbedConfig = (form: NewsletterSignupFormPublic): N
   }
 }
 
-const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif'
+export const PUBLIC_FORM_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif'
 
 /**
  * The classic look: a card on white, one column, 44 px controls. Every rule
@@ -70,7 +74,7 @@ const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial
  */
 const CLASSIC_CSS = [
   `#nessie_embed_signup{box-sizing:border-box;max-width:600px;margin:0;padding:24px;background:#fff;color:#1f2933;`
-  + `font:15px/1.45 ${FONT};border:1px solid #e3e8ee;border-radius:12px}`,
+  + `font:15px/1.45 ${PUBLIC_FORM_FONT};border:1px solid #e3e8ee;border-radius:12px}`,
   '#nessie_embed_signup *{box-sizing:border-box}',
   '#nessie_embed_signup h2{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:600}',
   '#nessie_embed_signup .nessie-description{margin:0 0 14px;color:#52606d}',
@@ -128,7 +132,7 @@ export const NEWSLETTER_CHALLENGE_WIDGETS: Record<
   turnstile: { className: 'cf-turnstile', script: 'https://challenges.cloudflare.com/turnstile/v0/api.js' },
 }
 
-const renderChallenge = (challenge: NewsletterSignupFormPublic['challenge']): string[] => (challenge
+export const renderPublicFormChallenge = (challenge: NewsletterSignupFormPublic['challenge']): string[] => (challenge
   ? [`<div class="nessie-challenge ${NEWSLETTER_CHALLENGE_WIDGETS[challenge.provider].className}"`
     + ` data-sitekey="${esc(challenge.siteKey)}"></div>`]
   : [])
@@ -171,7 +175,7 @@ export const renderNewsletterSignupMarkup = (
     ...(form.description ? [`<p class="nessie-description">${esc(form.description)}</p>`] : []),
     `<div class="indicates-required"><span class="asterisk">*</span> ${esc(words.indicatesRequired)}</div>`,
     ...form.fields.map(renderField),
-    ...renderChallenge(form.challenge),
+    ...renderPublicFormChallenge(form.challenge),
     '<div id="nessie-responses" class="clear">',
     '<div class="response" id="nessie-error-response" style="display:none" role="alert"></div>',
     '<div class="response" id="nessie-success-response" style="display:none" role="status"></div>',
@@ -225,17 +229,20 @@ export const renderNewsletterSignupEmbedCode = (
  * neutral background a site might have, and no script, so the preview is a
  * picture of the form and nothing in it runs.
  */
-export const renderNewsletterSignupPreviewDocument = (
-  form: NewsletterSignupFormPublic,
-  origins: Pick<NewsletterSignupOrigins, 'api'>,
-): string => `<!doctype html><html lang="${esc(form.language)}"><head><meta charset="utf-8">`
+export const renderPublicFormPreviewDocument = (language: string, markup: string): string =>
+  `<!doctype html><html lang="${esc(language)}"><head><meta charset="utf-8">`
   + `<meta name="viewport" content="width=device-width, initial-scale=1">`
-  + `<style>html,body{margin:0;background:#f5f7fa}body{padding:24px;font:15px/1.45 ${FONT};color:#1f2933}`
+  + `<style>html,body{margin:0;background:#f5f7fa}body{padding:24px;font:15px/1.45 ${PUBLIC_FORM_FONT};color:#1f2933}`
   // No provider script runs in the preview, so the challenge's place is drawn as a labelled box.
   + `.nessie-challenge:empty{display:flex;align-items:center;justify-content:center;min-height:65px;`
   + `border:1px dashed #9aa5b1;border-radius:6px;color:#52606d;font-size:13px}`
   + `.cf-turnstile:empty::after{content:"Cloudflare Turnstile"}.h-captcha:empty::after{content:"hCaptcha"}</style>`
-  + `</head><body>${renderNewsletterSignupMarkup(form, origins)}</body></html>`
+  + `</head><body>${markup}</body></html>`
+
+export const renderNewsletterSignupPreviewDocument = (
+  form: NewsletterSignupFormPublic,
+  origins: Pick<NewsletterSignupOrigins, 'api'>,
+): string => renderPublicFormPreviewDocument(form.language, renderNewsletterSignupMarkup(form, origins))
 
 const KIND_WORDS: Record<NewsletterSignupFieldKind, string> = {
   choice: 'one of the listed values', email: 'an email address', phone: 'a phone number', text: 'text',
