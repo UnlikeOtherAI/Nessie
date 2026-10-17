@@ -9,7 +9,7 @@ import type { PrivateBrowserHomeDatabase } from '@nessie/browser-cloud'
 import { authorizeExecutorDaemonControlCall, ExecutorError } from '@nessie/executor-manage'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { canonicalExecutorJson } from '@nessie/schemas'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { PrivateBrowserHome } from '@nessie/browser-cloud'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -21,6 +21,7 @@ import {
 } from '../contracts/browser-cookie-imports.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
+import { prepareBrowserImportAuthority } from '../services/browser-import-authority.js'
 
 const MAX_IMPORT_TTL_MS = 5 * 60 * 1_000
 
@@ -39,8 +40,7 @@ type ImportTarget = {
  */
 export const loadFreshPrivateImportTarget = async (
   prisma: ImportDatabase,
-  input: { agentId: string; organizationId: string; threadId: string; userId: string;
-    uoaIdentity?: UoaSessionIdentity },
+  input: PrivateBrowserHome,
 ): Promise<ImportTarget | null> => {
   const [home, agent, personalConnection] = await Promise.all([
     isPrivateBrowserHome(prisma, input),
@@ -73,6 +73,7 @@ type BrowserCookieImportRouteDeps = RouteDeps & {
   browserCookieImporter?: typeof importBrowserCookies
   /** Rechecked at every boundary; injectable for the isolated protocol test. */
   privateImportTargetLoader?: typeof loadFreshPrivateImportTarget
+  browserImportAuthorityPreparer?: typeof prepareBrowserImportAuthority
 }
 
 export const registerBrowserCookieImportRoutes = (
@@ -82,6 +83,7 @@ export const registerBrowserCookieImportRoutes = (
   const resolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   const cookieImporter = deps.browserCookieImporter ?? importBrowserCookies
   const loadTarget = deps.privateImportTargetLoader ?? loadFreshPrivateImportTarget
+  const prepareAuthority = deps.browserImportAuthorityPreparer ?? prepareBrowserImportAuthority
 
   app.post('/api/browser-cookie-imports', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -95,6 +97,8 @@ export const registerBrowserCookieImportRoutes = (
         threadId: body.threadId,
         userId: actor.actor.actorId,
         uoaIdentity: actor.actionContext.uoaIdentity,
+        teamId: actor.tenant.teamId ?? null,
+        entitlementDeps: deps.uoaEntitlementDeps,
       }),
       deps.prisma.executor.findFirst({
         where: { id: body.executorId, organizationId: actor.tenant.organizationId },
@@ -111,7 +115,7 @@ export const registerBrowserCookieImportRoutes = (
       channelId: thread.channelId,
       organizationId: actor.tenant.organizationId,
     })
-    if (!target || !executor || !teamId || executor.scopeKind !== 'private'
+    if (!target || !executor || !teamId || teamId !== actor.tenant.teamId || executor.scopeKind !== 'private'
       || executor.pairingOwnerUserId !== actor.actor.actorId || executor.status !== 'online') {
       sendApiError(reply, 404, 'NOT_FOUND', 'Private browser import is not available.')
       return reply
@@ -139,7 +143,7 @@ export const registerBrowserCookieImportRoutes = (
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
     const row = await deps.prisma.browserCookieImport.findFirst({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId },
+      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null },
       select: { errorCode: true, expiresAt: true, id: true, state: true },
     })
     if (!row) {
@@ -156,7 +160,8 @@ export const registerBrowserCookieImportRoutes = (
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
     const cancelled = await deps.prisma.browserCookieImport.updateMany({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, state: 'pending' },
+      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId ?? null, state: 'pending' },
       data: { state: 'cancelled' },
     })
     if (cancelled.count !== 1) {
@@ -173,25 +178,36 @@ export const registerBrowserCookieImportRoutes = (
     const body = parseInput(BrowserCookieImportPendingBodySchema, request.body, reply)
     if (!body) return reply
     try {
-      const offer = await authorizeExecutorDaemonControlCall(deps.prisma, {
+      const authorization = {
         connectionEpoch: body.connectionEpoch,
         executorId: body.executorId,
         observedAt: body.observedAt,
         payload: { connectionEpoch: body.connectionEpoch, executorId: body.executorId, observedAt: body.observedAt },
         signature: body.signature,
-        type: 'browser_cookie_import.poll',
-      }, async (tx) => {
+        type: 'browser_cookie_import.poll' as const,
+      }
+      const candidate = await authorizeExecutorDaemonControlCall(deps.prisma, authorization, tx =>
+        tx.browserCookieImport.findFirst({ where: { executorId: body.executorId,
+          expiresAt: { gt: new Date() }, state: 'pending' }, orderBy: { createdAt: 'asc' } }))
+      const authority = candidate && await prepareAuthority(deps.prisma, candidate, deps.uoaEntitlementDeps)
+      if (!candidate || !authority) return createApiResponse({ offer: null })
+      const offer = await authorizeExecutorDaemonControlCall(deps.prisma, authorization, async (tx) => {
         const row = await tx.browserCookieImport.findFirst({
-          where: { executorId: body.executorId, expiresAt: { gt: new Date() }, state: 'pending' },
+          where: { id: candidate.id, executorId: body.executorId, expiresAt: { gt: new Date() }, state: 'pending' },
           include: { agent: { select: { name: true } } },
           orderBy: { createdAt: 'asc' },
         })
-        if (!row) return null
+        if (!row || row.actorId !== candidate.actorId || row.teamId !== candidate.teamId
+          || row.organizationId !== candidate.organizationId || row.agentId !== candidate.agentId
+          || row.threadId !== candidate.threadId) return null
         const target = await loadTarget(tx, {
           agentId: row.agentId,
           organizationId: row.organizationId,
           threadId: row.threadId,
           userId: row.actorId,
+          teamId: row.teamId,
+          ...authority,
+          entitlementDeps: deps.uoaEntitlementDeps,
         })
         if (!target) return null
         return {
@@ -223,7 +239,7 @@ export const registerBrowserCookieImportRoutes = (
       return reply
     }
     try {
-      const claimed = await authorizeExecutorDaemonControlCall(deps.prisma, {
+      const authorization = {
         connectionEpoch: body.connectionEpoch,
         executorId: body.executorId,
         observedAt: body.submittedAt,
@@ -233,8 +249,13 @@ export const registerBrowserCookieImportRoutes = (
           selectedOrigins: body.selectedOrigins, submittedAt: body.submittedAt,
         },
         signature: body.signature,
-        type: 'browser_cookie_import.upload',
-      }, async (tx) => {
+        type: 'browser_cookie_import.upload' as const,
+      }
+      const candidate = await authorizeExecutorDaemonControlCall(deps.prisma, authorization, tx =>
+        tx.browserCookieImport.findFirst({ where: { executorId: body.executorId, id: body.requestId,
+          expiresAt: { gt: new Date() }, state: 'pending' } }))
+      const authority = candidate && await prepareAuthority(deps.prisma, candidate, deps.uoaEntitlementDeps)
+      const claimed = candidate && authority && await authorizeExecutorDaemonControlCall(deps.prisma, authorization, async (tx) => {
         const row = await tx.browserCookieImport.findFirst({
           where: {
             executorId: body.executorId, id: body.requestId, expiresAt: { gt: new Date() }, state: 'pending',
@@ -243,13 +264,18 @@ export const registerBrowserCookieImportRoutes = (
             executor: { select: { organizationId: true, pairingOwnerUserId: true, scopeKind: true } },
           },
         })
-        if (!row || !row.teamId || row.executor.organizationId !== row.organizationId
+        if (!row || row.actorId !== candidate.actorId || row.teamId !== candidate.teamId
+          || row.organizationId !== candidate.organizationId || row.agentId !== candidate.agentId
+          || row.threadId !== candidate.threadId || !row.teamId || row.executor.organizationId !== row.organizationId
           || row.executor.scopeKind !== 'private' || row.executor.pairingOwnerUserId !== row.actorId) return null
         const target = await loadTarget(tx, {
           agentId: row.agentId,
           organizationId: row.organizationId,
           threadId: row.threadId,
           userId: row.actorId,
+          teamId: row.teamId,
+          ...authority,
+          entitlementDeps: deps.uoaEntitlementDeps,
         })
         if (!target || !body.selectedOrigins.every((origin) => row.origins.includes(origin))
           || body.cookies.imports.some((entry) => !body.selectedOrigins.includes(entry.origin))) return null
@@ -259,7 +285,7 @@ export const registerBrowserCookieImportRoutes = (
         })
         return won.count === 1 ? { ...row, agentOwnerUserId: target.agentOwnerUserId, teamId: row.teamId } : null
       })
-      if (!claimed) {
+      if (!claimed || !authority) {
         sendApiError(reply, 409, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE', 'This import is no longer available.')
         return reply
       }
@@ -277,6 +303,7 @@ export const registerBrowserCookieImportRoutes = (
           teamId: claimed.teamId,
           threadId: claimed.threadId,
           userId: claimed.actorId,
+          uoaIdentity: authority.uoaIdentity,
         })
         await deps.prisma.browserCookieImport.update({
           where: { id: claimed.id }, data: { importedAt: new Date(), state: 'imported' },

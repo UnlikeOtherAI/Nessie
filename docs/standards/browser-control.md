@@ -168,3 +168,11 @@ dispatch. It never authenticates over the network while holding the row lock,
 extends the receipt's freshness deadline, or retries an ambiguous gesture.
 The API `test:finance-browser` family includes bound HTTP and receipt checks;
 provider acceptance remains a separate opt-in gate.
+
+A cookie-import daemon first proves its signed executor call to read the pending
+offer. After releasing that lock it resolves the offer's stable authorizer and
+recorded team, prepares a canonical UOA receipt, then repeats executor admission
+and compares the offer's actor, team, agent and thread before consuming it.
+Active-team metadata never selects the destination. A changed binding, expired
+receipt or revoked private home prevents the import; cookies and current human
+profiles are not copied into an authority cache.

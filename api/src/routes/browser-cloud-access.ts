@@ -12,7 +12,8 @@ import {
 } from '@nessie/browser-cloud'
 import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
-import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin, type ResolveLiveEntitlementsDeps, type PreparedUoaEntitlementRead } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin, type ResolveLiveEntitlementsDeps, type PreparedUoaEntitlementRead,
+  resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -71,9 +72,12 @@ export const browserScopeFor = async (
  */
 export const browserScopeForAgentPage = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null },
+  input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null;
+    uoaIdentity?: UoaSessionIdentity; entitlementDeps?: ResolveLiveEntitlementsDeps },
 ): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
-  if (!input.teamId) return null
+  if (!input.teamId || !await hasBrowserCloudTeamAuthority(prisma, {
+    ...input, teamId: input.teamId, userId: input.viewerId,
+  })) return null
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId },
     select: { ownerUserId: true, systemManaged: true, visibility: true },
@@ -337,11 +341,16 @@ export const loadViewableSession = async (
     })
   }
   const agent = session.agent
-  if (!agent.systemManaged && !(await isAgentAccessibleToActor(
-    prisma,
-    input.actorContext,
-    session.agentId,
-  ))) return null
+  if (!agent.systemManaged) {
+    const access = await resolveLiveEntitlementDecision(prisma, {
+      organizationId: actorContext.tenant.organizationId, userId: viewerId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, input.entitlementDeps)
+    if (access.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+    if (access.status !== 'allowed' || !await isAgentAccessibleToActor(
+      prisma, actorContext, session.agentId, access.entitlements,
+    )) return null
+  }
   if (!(await agentInThread(prisma, {
     organizationId: input.actorContext.tenant.organizationId,
     teamId: selectedTeamIdOf(input.actorContext.tenant),

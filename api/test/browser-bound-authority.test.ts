@@ -7,6 +7,7 @@ import Fastify from 'fastify'
 import { prepareUoaEntitlementRead, PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
+import { prepareBrowserImportAuthority } from '../src/services/browser-import-authority.js'
 import { mayDriveBrowserSession } from '../src/routes/browser-cloud-access.js'
 import { registerBrowserCloudControlRoutes } from '../src/routes/browser-cloud-controls.js'
 import { registerBrowserCloudDirectRoutes } from '../src/routes/browser-cloud-direct.js'
@@ -144,6 +145,24 @@ dbTest('bound browser HTTP and locked control use current actor and exact team w
       const expiring = await prepare()
       await delay(1_050)
       await assert.rejects(drive(expiring), PreparedUoaReadExpired)
+    })
+    await t.test('a signed import uses the offer team and a canonical receipt, never ambient team metadata', async () => {
+      const authority = await prepareBrowserImportAuthority(prisma, { organizationId, actorId: userId, teamId }, entitlementDeps)
+      assert.ok(authority)
+      assert.deepEqual(authority.uoaIdentity, identity)
+      const before = reads
+      assert.equal(await drive(authority.preparedUoaRead), true)
+      assert.equal(reads, before)
+      await prisma.productAccountLink.updateMany({ where: { organizationId, userId }, data: { status: 'revoked' } })
+      assert.equal(await prepareBrowserImportAuthority(prisma, { organizationId, actorId: userId, teamId }, entitlementDeps), null)
+      assert.equal(reads, before)
+      await prisma.productAccountLink.updateMany({ where: { organizationId, userId }, data: { status: 'linked' } })
+    })
+    await t.test('unknown implementation failures retain HTTP 500', async () => {
+      assert.ok(entitlementDeps.settings)
+      entitlementDeps.settings.privateKeyPem = 'not a private key'
+      assert.equal((await detail()).statusCode, 500)
+      entitlementDeps.settings.privateKeyPem = privateKeyPem
     })
     await t.test('bound reads and writes never create membership or profile copies', async () => {
       assert.equal(await prisma.organizationMember.count({ where: { organizationId } }), 0)
