@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { MAX_PAGE_LIMIT } from './api.js'
 
-import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
+import { AgentVisibilitySchema } from './agent-records.js'
+import { ChannelRecordSchema } from './team-records.js'
 
 /**
  * Agents on a Clients channel (docs/plans/2026-09-28-comms/meta-channel-agents.md).

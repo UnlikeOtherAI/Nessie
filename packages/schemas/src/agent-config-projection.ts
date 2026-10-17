@@ -3,7 +3,7 @@ import { AgentContextStrategySchema } from './agent-context.js'
 
 import { AgentEffortSchema } from './lifecycle.js'
 import { RunCreditLimitSchema } from './jobs.js'
-import { AgentOwnerSchema, AgentVisibilitySchema } from './team-records.js'
+import { AgentOwnerSchema, AgentVisibilitySchema } from './agent-records.js'
 import { VoiceNameSchema } from './voice.js'
 
 /**
