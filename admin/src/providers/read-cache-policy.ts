@@ -2,7 +2,7 @@ import { Sha256 } from '@aws-crypto/sha256-js'
 import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationSummarySchema, AgentDmNavigationRecordSchema, AgentMenuRecordSchema,
-  BoardTasksResponseSchema, ChannelRecordSchema, FavoriteRecordSchema,
+  ChannelRecordSchema, FavoriteRecordSchema,
   PaginationMetaSchema, ProjectDirectoryEntrySchema, SavedBoardCardsSchema,
   SavedBoardDefinitionSchema, SavedProjectDirectoryEntrySchema, SavedProjectRecordSchema,
   TeamApiRecordSchema, type MeResponse,
@@ -80,7 +80,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   else if (typeof key[1] === 'string' && typeof key[3] === 'string'
     && same(key, taskKeys.boardCards(key[1], key[3]))) schema = SavedBoardCardsSchema
   else if (typeof key[1] === 'string' && typeof key[3] === 'string'
-    && same(key, taskKeys.forBoard(key[1], key[3]))) schema = BoardTasksResponseSchema
+    && same(key, taskKeys.forBoard(key[1], key[3]))) schema = SavedBoardCardsSchema
   const result = schema?.safeParse(data)
   return result?.success ? result.data : undefined
 }
