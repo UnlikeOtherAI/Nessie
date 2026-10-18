@@ -40,7 +40,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
   })
   const organizationIds = organizations.map(row => row.id)
   const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages,
-    deepCrmApprovals, callEvents, missedCalls] = await Promise.all([
+    deepCrmApprovals, callEvents, missedCalls, membershipDependents] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
       select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
         systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
@@ -81,9 +81,14 @@ export const inventoryUoaAuthority = async (db, scope) => {
     db.message.findMany({ where: { thread: { channel: { organizationId: { in: organizationIds } } },
       metadata: { path: ['kind'], equals: 'call_missed' } },
       select: { id: true, content: true }, orderBy: { id: 'asc' } }),
+    db.$queryRaw`SELECT conname AS name, conrelid::regclass::text AS relation
+      FROM pg_constraint WHERE contype = 'f'
+        AND confrelid IN ('organization_members'::regclass, 'team_members'::regclass)
+      ORDER BY conname`,
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
+  for (const row of membershipDependents) conflict('MEMBERSHIP_REFERENCE_MIGRATION_REQUIRED', row.name)
   for (const id of ids) if (!organizations.some(row => row.id === id)) conflict('ORGANISATION_MISSING', id)
   const orgById = new Map(organizations.map(row => [row.id, row]))
   for (const row of organizations) if (!row.externalOrgId) conflict('ORGANISATION_UNBOUND', row.id)
@@ -116,7 +121,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
       || !Number.isSafeInteger(data.revision) || data.revision < 0) conflict('CALL_EVENT_UNCLASSIFIED', String(row.id))
   }
   const report = {
-    version: 1, scope: { all: scope.all === true, organizationIds },
+    version: 1, membershipDependents, scope: { all: scope.all === true, organizationIds },
     organizations: organizations.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, hasName: row.name !== null })),
     teams: teams.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, externalTeamId: row.externalTeamId,
       organizationId: row.project.organizationId, systemManaged: row.systemManaged,
@@ -168,10 +173,8 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       await db.channel.updateMany({ where: { id: row.id, organizationId: { in: orgIds }, type: 'dm',
         systemChannelType: null, organization: { externalOrgId: { not: null } } }, data: { label: row.label } })
     }
-    await db.organizationMember.updateMany({ where: { organizationId: { in: orgIds } },
-      data: { role: null, deactivatedAt: null } })
-    await db.teamMember.updateMany({ where: { team: { project: { organizationId: { in: orgIds } } } },
-      data: { role: null } })
+    await db.teamMember.deleteMany({ where: { team: { project: { organizationId: { in: orgIds } } } } })
+    await db.organizationMember.deleteMany({ where: { organizationId: { in: orgIds } } })
     for (const row of before.callEvents.filter(item => item.copiedFieldsPresent.length)) {
       if (row.eventType === 'call.incoming') await db.$executeRaw(Prisma.sql`
         UPDATE realtime_events SET payload = jsonb_set(payload, '{data}',
@@ -204,6 +207,8 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
     if (JSON.stringify(before.preserve) !== JSON.stringify(after.preserve)) throw new Error('PRODUCT_GRANTS_CHANGED')
     return { beforeDigest: before.digest, afterDigest: after.digest, scope: after.scope,
       counts: { principals: userIds.length, organizations: orgIds.length, teams: teamIds.length,
+        organisationMembershipCopiesRemoved: before.tenancyReferences.length,
+        teamMembershipCopiesRemoved: before.teamReferences.length,
         directMessagesNormalized: before.directMessages.filter(row => row.needsNormalization).length,
         deepCrmApprovalLabelsCleared: approvalIds.length,
         callEventsNormalized: before.callEvents.filter(row => row.copiedFieldsPresent.length).length,

@@ -20,7 +20,7 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
     const grant = await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
     const agent = await prisma.agent.create({ data: { name: 'Product agent', organizationId: organization.id,
-      teamId: team.id } })
+      teamId: team.id, ownerUserId: user.id, visibility: 'private' } })
     const approval = await prisma.approvalRequest.create({ data: { organizationId: organization.id,
       teamId: team.id, agentId: agent.id, requesterId: agent.id, action: 'deepcrm.tool.continue', reason: 'Decide',
       continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
@@ -85,8 +85,14 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       userId: user.id } }), 4)
     assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).displayName, null)
     assert.equal((await prisma.projectMember.findUniqueOrThrow({ where: { id: grant.id } })).role, 'admin')
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).ownerUserId, user.id)
     const after = await inventoryUoaAuthority(prisma, scope)
-    assert.equal(after.teamReferences[0].hasRole, false)
+    assert.deepEqual(after.teamReferences, [])
+    assert.deepEqual(after.tenancyReferences, [])
+    assert.equal(result.counts.organisationMembershipCopiesRemoved, 1)
+    assert.equal(result.counts.teamMembershipCopiesRemoved, 1)
+    assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
     assert.deepEqual(after.principals[0].ownedFieldsPresent, [])
     const repeated = await applyUoaAuthorityCutover(prisma, scope, after.digest, { readerVersion: 1 })
     assert.equal(repeated.beforeDigest, repeated.afterDigest)
