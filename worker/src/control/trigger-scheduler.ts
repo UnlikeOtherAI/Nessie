@@ -1,5 +1,5 @@
 import { claimDueScheduledTriggers, finalizeScheduledTriggerClaim, deferScheduledTriggerClaim,
-  deliveryOwnsScheduledOccurrence, settleDeliveryOwnedScheduledClaim } from './trigger-scheduler-claims.js'
+  deliveryOwnsScheduledOccurrence, settleDeliveryOwnedScheduledClaim, settleRecurringClaim } from './trigger-scheduler-claims.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
