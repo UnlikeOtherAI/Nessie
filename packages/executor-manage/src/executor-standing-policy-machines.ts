@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   ExecutorCapabilityDescriptorSchema,
@@ -34,6 +35,7 @@ import { executorHeartbeatCutoff } from './executor-liveness.js'
 type Client = PrismaClient | Prisma.TransactionClient
 
 export type StandingPolicyMachineCheck = {
+  actorContext?: AuthorizedActionContext
   allowAnyCommand: boolean
   /** Null: whatever roots the pool shares, decided by the caller once every machine is read. */
   allowedRootNames: readonly string[] | null
@@ -146,7 +148,8 @@ export const assessStandingPolicyMachine = async (
     return refuse('paired_by_someone_else', `${name} was paired by someone else. Its coding sessions act as them, `
       + 'so only they can offer it.')
   }
-  const access = await resolveExecutorHumanAccess(client, input.organizationId, input.authorUserId, executor)
+  const access = await resolveExecutorHumanAccess(
+    client, input.organizationId, input.authorUserId, executor, input.actorContext)
   if (!canManageExecutor(executor, access)) {
     return refuse('not_administrator', `You no longer administer ${name}, so you cannot give an agent access to it.`)
   }

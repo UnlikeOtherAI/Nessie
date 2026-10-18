@@ -2,8 +2,8 @@ import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { isSelectedTeam } from '@nessie/db'
-import { resolveLiveEntitlements } from '@nessie/runtime'
-import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { AuthorizedActionContextSchema, isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type DocumentDeliveryIdentity = {
   organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity
@@ -26,13 +26,13 @@ export type DocumentDeliveryIdentity = {
 export type RealtimeDeliveryEntitlements = {
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
-  canAccessExecutorEvent?: (input: {
-    executorId: string; organizationId: string; teamId?: string; userId: string
-  }) => Promise<boolean>
+  canAccessExecutorEvent?: (input: DocumentDeliveryIdentity & { executorId: string }) => Promise<boolean>
   canAccessAgentEvent: (input: {
     agentId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   /**
    * May this person still read this knowledge page? The document lane's
@@ -55,6 +55,8 @@ export type RealtimeDeliveryEntitlements = {
   canAccessOrganizationEvent: (input: {
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   canAccessTeamEvent?: (input: {
     organizationId: string; teamId: string; selectedTeamId?: string;
@@ -119,23 +121,40 @@ const canAccessLocalTeam = async (prisma: PrismaClient, input: {
  */
 export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
-): RealtimeDeliveryEntitlements => ({
+  humanAuthority?: HumanAuthorityAdmission,
+): RealtimeDeliveryEntitlements => {
+  const admitted = async (input: DocumentDeliveryIdentity): Promise<boolean> => {
+    const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization) return false
+    if (!organization.externalOrgId) return !input.uoaIdentity
+    if (!humanAuthority || !isSelectedTeam(input.teamId)) return false
+    return (await humanAuthority({ ...input, teamId: input.teamId })).status === 'allowed'
+  }
+  return {
   canAccessDocumentOrganization: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
-    const live = await resolveLiveEntitlements(prisma, input)
-    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
+    return admitted(input)
   },
-  canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
-  // A connection does not carry its selected team yet, so an agent's events
-  // are judged in that agent's own team (docs/standards/team-model.md).
+  canAccessExecutorEvent: async (input) => {
+    if (!await admitted(input)) return false
+    let actorContext
+    if (input.uoaIdentity) {
+      if (!humanAuthority) return false
+      const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: input.userId },
+        tenant: { organizationId: input.organizationId, teamId: input.teamId },
+        actionContext: { requestId: 'executor-realtime', uoaIdentity: input.uoaIdentity } })
+      actorContext = (await prepareActorHumanAuthority(humanAuthority, actor)).actorContext
+      if (!actorContext) return false
+    }
+    return canReadExecutorStatus(prisma, { ...input, actorContext })
+  },
   canAccessAgentEvent: async (input) => {
-    const agent = await prisma.agent.findFirst({
-      where: { id: input.agentId, organizationId: input.organizationId },
-      select: { teamId: true },
-    })
-    return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
+    if (!await admitted(input)) return false
+    return isAgentVisibleToUser(prisma, { ...input, teamId: input.teamId ?? null,
+      uoaMembershipVerified: Boolean(input.uoaIdentity) })
   },
-  canAccessOrganizationEvent: async (input) =>
+  canAccessOrganizationEvent: async (input) => await admitted(input) &&
     (await prisma.organizationMember.count({
       where: {
         deactivatedAt: null,
@@ -145,12 +164,8 @@ export const createRealtimeDeliveryEntitlements = (
     })) > 0,
   canAccessTeamEvent: async (input) => {
     if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
-    const live = await resolveLiveEntitlements(prisma, {
-      organizationId: input.organizationId, userId: input.userId,
-      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }),
-    })
-    if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
-    if (live.kind !== 'local') return false
+    if (!await admitted(input)) return false
+    if (input.uoaIdentity) return true
     return canAccessLocalTeam(prisma, input)
   },
   // A thread never moves between channels, so the owning channel is resolved
@@ -162,4 +177,5 @@ export const createRealtimeDeliveryEntitlements = (
         where: { id: threadId },
       })
     )?.channelId ?? null,
-})
+  }
+}

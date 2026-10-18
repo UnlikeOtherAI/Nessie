@@ -197,3 +197,17 @@ spreads retain it; JSON, schema parsing and queued serialization discard it.
 `consumeActorHumanAuthority` recomputes the entire original actor and selected
 scope before transaction consumption. No public field or copied role can
 supply that carrier. Workers prepare anew from their original queued proof.
+
+Computer management consumes this carrier for the current organisation role and
+selected-team sharing; stale local role projections cannot grant access. Pairing,
+re-pairing, lifecycle changes, binding and command dispatch use the same boundary.
+Each command captures only its original stable actor, tenant and UOA proof
+references in immutable `human_authority` JSON. A signed daemon poll reads that
+exact command, prepares outside effect locks, then rechecks the machine connection
+and consumes the receipt under the delivery transaction. An upstream outage leaves
+the command pending. Machine custody, cancellation and historical receipts retain
+their separate machine authentication.
+
+Realtime connections retain their own original proof. The application-owned
+factory checks it at delivery; the realtime memo never extends a UOA assurance
+deadline. The selected team remains the boundary for computer and agent events.

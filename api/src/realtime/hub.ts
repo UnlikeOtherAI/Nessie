@@ -36,6 +36,7 @@ export type { RealtimeFanOutLogger } from './watermark.js'
 
 
 export const createRealtimeHub = async (input: {
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   canAccessChannelEvent?: (input: {
     channelId: string
     organizationId: string
@@ -74,12 +75,12 @@ export const createRealtimeHub = async (input: {
   } = createWsNotificationDelivery({
     ...input,
     entitlements: {
-      ...createRealtimeDeliveryEntitlements(input.prisma),
+      ...createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority),
       // Lives here rather than in `delivery-entitlements.ts` because it needs
       // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
       // every-version-readable rule the page routes already enforce. The lane
       // memoises it for 5 s per connection.
-      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page),
+      canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page, input.humanAuthority),
     },
   })
 

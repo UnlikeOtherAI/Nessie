@@ -7729,6 +7729,7 @@ model ExecutorCommand {
   toolCallId                String                      @unique @map("tool_call_id") @db.Uuid
   state                     ExecutorCommandReceiptState @default(leased)
   argumentDigest            String                      @map("argument_digest")
+  humanAuthority            Json?                       @map("human_authority")
   deliveryPayloadCiphertext String?                     @map("delivery_payload_ciphertext")
   payloadExpiresAt          DateTime?                   @map("payload_expires_at")
   resultDigest              String?                     @map("result_digest")
@@ -11990,7 +11991,6 @@ model AutomaticMembershipRule {
   // The authorizer's active UOA team when they authorized. The subject
   // assertion carries `active: { orgId, teamId }`, so this keeps the minted
   // assertion faithful to a real session context rather than inventing one.
-  authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTeamId       String   @map("authorized_team_id")
   authorizedAt           DateTime @map("authorized_at")
   // docs/standards/capability-health-alerts.md: an assertion that stops
@@ -12067,7 +12067,6 @@ model AutomaticMembershipReconciliation {
   authorizedByUoaSub     String    @map("authorized_by_uoa_sub")
   authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTokenVersion Int       @map("authorized_token_version")
-  authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTeamId       String    @map("authorized_team_id")
   startedAt              DateTime? @map("started_at")
   finishedAt             DateTime? @map("finished_at")

@@ -11,9 +11,12 @@ import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
+import { executorHumanOrganizationRole } from './executor-human-authority.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 
 export type ExecutorBindingInput = {
+  actorContext?: AuthorizedActionContext
   actorUserId: string
   candidateHandle: string
   operationKey: ImplementedExecutorOperationKey
@@ -186,6 +189,10 @@ export const bindExecutorCandidateInTransaction = async (
   if (!candidate) {
     return candidateError('CANDIDATE_INVALID', 'The executor choice is invalid.')
   }
+  if (!await executorHumanOrganizationRole(
+    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext)) {
+    return candidateError('CANDIDATE_INVALID', 'The executor choice is no longer authorized.')
+  }
   const existing = await tx.executorBinding.findUnique({
     where: { runId_executorId_operationKey: { operationKey, runId: input.runId, executorId: candidate.executorId } },
     include: { capabilityRevision: { select: { revision: true } } },
@@ -307,7 +314,8 @@ export const bindExecutorCandidateInTransaction = async (
       candidate.actorUserId,
       candidate.agentId,
       { projectId, projectMember: Boolean(projectMembership),
-        sharedUse: (await resolveExecutorSharedAccess(tx, executor.id, candidate.actorUserId, projectId)).use },
+        sharedUse: (await resolveExecutorSharedAccess(
+          tx, executor.id, candidate.actorUserId, projectId, input.actorContext)).use },
     ),
   })
   if (
