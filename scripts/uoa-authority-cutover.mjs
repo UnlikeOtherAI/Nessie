@@ -40,7 +40,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
   })
   const organizationIds = organizations.map(row => row.id)
   const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages,
-    deepCrmApprovals] = await Promise.all([
+    deepCrmApprovals, callEvents, missedCalls] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
       select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
         systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
@@ -75,6 +75,12 @@ export const inventoryUoaAuthority = async (db, scope) => {
     db.approvalRequest.findMany({ where: { organizationId: { in: organizationIds },
       organization: { externalOrgId: { not: null } }, action: 'deepcrm.tool.continue' },
       select: { id: true, organizationId: true, context: true }, orderBy: { id: 'asc' } }),
+    db.realtimeEvent.findMany({ where: { organizationId: { in: organizationIds },
+      eventType: { in: ['call.incoming', 'call.updated'] } },
+      select: { id: true, organizationId: true, eventType: true, payload: true }, orderBy: { id: 'asc' } }),
+    db.message.findMany({ where: { thread: { channel: { organizationId: { in: organizationIds } } },
+      metadata: { path: ['kind'], equals: 'call_missed' } },
+      select: { id: true, content: true }, orderBy: { id: 'asc' } }),
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
@@ -102,6 +108,13 @@ export const inventoryUoaAuthority = async (db, scope) => {
       conflict('DEEPCRM_CONTEXT_UNCLASSIFIED', row.id)
     }
   }
+  for (const row of callEvents) {
+    const payload = row.payload, data = payload?.data
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)
+      || payload.event !== row.eventType || !data || typeof data !== 'object' || Array.isArray(data)
+      || !uuid.test(data.callId ?? '') || !uuid.test(data.channelId ?? '')
+      || !Number.isSafeInteger(data.revision) || data.revision < 0) conflict('CALL_EVENT_UNCLASSIFIED', String(row.id))
+  }
   const report = {
     version: 1, scope: { all: scope.all === true, organizationIds },
     organizations: organizations.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, hasName: row.name !== null })),
@@ -119,12 +132,18 @@ export const inventoryUoaAuthority = async (db, scope) => {
       const label = genericHumanDmLabel(row)
       return label ? [{ id: row.id, label, needsNormalization: row.label !== label }] : []
     }),
+    callEvents: callEvents.map(row => ({ id: String(row.id), organizationId: row.organizationId,
+      eventType: row.eventType, copiedFieldsPresent: (row.eventType === 'call.incoming'
+        ? ['caller', 'channelName', 'meetingUri', 'expiresAt'] : ['meetingUri'])
+        .filter(key => row.payload?.data && Object.hasOwn(row.payload.data, key)) })),
+    missedCalls: missedCalls.map(row => ({ id: row.id, needsNormalization: row.content !== 'Missed call' })),
     productLinks: links.map(row => ({ id: row.id, copiedKeys: ownKeys.filter(key =>
       row.metadata && typeof row.metadata === 'object' && key in row.metadata) })),
     deepCrmApprovals: deepCrmApprovals.map(row => ({ id: row.id, organizationId: row.organizationId,
       copiedFieldsPresent: ['requesterName', 'teamName'].filter(key => row.context?.deepCrm?.[key] != null) })),
     preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id),
-      directMessages: directMessages.map(row => row.id), deepCrmApprovals: deepCrmApprovals.map(row => row.id) },
+      directMessages: directMessages.map(row => row.id), deepCrmApprovals: deepCrmApprovals.map(row => row.id),
+      callEvents: callEvents.map(row => String(row.id)), missedCalls: missedCalls.map(row => row.id) },
     conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
   }
   return { ...report, digest: digest(report) }
@@ -153,6 +172,22 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       data: { role: null, deactivatedAt: null } })
     await db.teamMember.updateMany({ where: { team: { project: { organizationId: { in: orgIds } } } },
       data: { role: null } })
+    for (const row of before.callEvents.filter(item => item.copiedFieldsPresent.length)) {
+      if (row.eventType === 'call.incoming') await db.$executeRaw(Prisma.sql`
+        UPDATE realtime_events SET payload = jsonb_set(payload, '{data}',
+          jsonb_build_object('callId', payload #> '{data,callId}',
+            'channelId', payload #> '{data,channelId}', 'revision', payload #> '{data,revision}'))
+        WHERE id = ${BigInt(row.id)} AND organization_id IN (${Prisma.join(orgIds.map(id => Prisma.sql`${id}::uuid`))})
+      `)
+      else await db.$executeRaw(Prisma.sql`
+        UPDATE realtime_events SET payload = payload #- '{data,meetingUri}'
+        WHERE id = ${BigInt(row.id)} AND organization_id IN (${Prisma.join(orgIds.map(id => Prisma.sql`${id}::uuid`))})
+      `)
+    }
+    const missedIds = before.missedCalls.filter(row => row.needsNormalization).map(row => row.id)
+    if (missedIds.length) await db.message.updateMany({ where: { id: { in: missedIds },
+      thread: { channel: { organizationId: { in: orgIds } } }, metadata: { path: ['kind'], equals: 'call_missed' } },
+      data: { content: 'Missed call' } })
     const approvalIds = before.deepCrmApprovals.filter(row => row.copiedFieldsPresent.length).map(row => row.id)
     if (approvalIds.length) await db.$executeRaw(Prisma.sql`
       UPDATE approval_requests SET context = jsonb_set(jsonb_set(context,
@@ -171,6 +206,8 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       counts: { principals: userIds.length, organizations: orgIds.length, teams: teamIds.length,
         directMessagesNormalized: before.directMessages.filter(row => row.needsNormalization).length,
         deepCrmApprovalLabelsCleared: approvalIds.length,
+        callEventsNormalized: before.callEvents.filter(row => row.copiedFieldsPresent.length).length,
+        missedCallLabelsNormalized: missedIds.length,
         projectGrantsPreserved: after.preserve.projectGrants.length, channelGrantsPreserved: after.preserve.channelGrants.length } }
   }, { isolationLevel: 'Serializable', timeout: 60_000 })
 }
