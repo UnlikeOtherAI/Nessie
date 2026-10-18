@@ -72,6 +72,7 @@ export const registerAgentCreationRoutes = (
     try {
       // Validate before a missing avatar triggers billed prompt/image calls.
       await validateAgentCreateInput(prisma, {
+        sourceActor: actorContext, teamId: actorContext.tenant.teamId,
         organizationId: actorContext.tenant.organizationId,
         ownerUserId: actorContext.actor.actorId,
         toolPolicy: body.toolPolicy,
@@ -132,6 +133,7 @@ export const registerAgentCreationRoutes = (
         }),
       })
       const createInput = {
+        sourceActor: actorContext,
         modelSubscriptionId,
         avatarAttachmentId: body.avatarAttachmentId ?? generatedAvatar?.avatarAttachmentId,
         avatarBackgroundColor: generatedAvatar?.avatarBackgroundColor,
@@ -256,6 +258,7 @@ export const registerAgentCloneRoutes = (
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       sourceCore ? { speakingStyle: sourceCore.speakingStyle, systemPrompt: sourceCore.systemPrompt } : undefined,
+      actorContext,
     )
     if (!cloned) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')

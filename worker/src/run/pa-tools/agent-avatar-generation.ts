@@ -72,6 +72,7 @@ export const runAgentAvatarGenerateTool = async (
     context.prisma,
     {
       organizationId: member.organizationId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -118,6 +119,7 @@ export const runAgentAvatarGenerateTool = async (
     {
       organizationId: member.organizationId,
       teamId: member.teamId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },

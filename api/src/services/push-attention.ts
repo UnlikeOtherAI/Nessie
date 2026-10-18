@@ -42,7 +42,6 @@ const loadAgentAudience = async (
           },
         },
       },
-      ownerMembership: { select: { deactivatedAt: true } },
       ownerUserId: true,
       parentAgentId: true,
     },
@@ -50,7 +49,8 @@ const loadAgentAudience = async (
   if (!agent) return new Set()
 
   const visibleUserIds = new Set<string>()
-  if (agent.parentAgentId === null && agent.ownerMembership?.deactivatedAt === null && agent.ownerUserId) {
+  // Candidate only: alert disclosure and each recipient endpoint independently admit its original authority.
+  if (agent.parentAgentId === null && agent.ownerUserId) {
     visibleUserIds.add(agent.ownerUserId)
   }
   for (const binding of agent.bindings) {

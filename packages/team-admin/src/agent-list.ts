@@ -3,7 +3,7 @@ import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentW
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord } from '@nessie/schemas'
 
 import {
-  AGENT_OWNER_MEMBERSHIP_SELECT,
+  agentOwnerPrincipalSelect,
   buildAccessibleChannelWhere,
   mapAgentRecord,
 } from './agent-record.js'
@@ -100,7 +100,7 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
     userId: scope.userId,
   })
   return {
-    ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+    ownerPrincipal: agentOwnerPrincipalSelect(scope.organizationId),
     bindings: {
       where: { channel: visibleChannelWhere },
       orderBy: { createdAt: 'asc' },
