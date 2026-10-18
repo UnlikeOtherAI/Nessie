@@ -327,3 +327,29 @@ no later login or Continue presser can supply one. Continuations restore the
 original source while preserving routing and a separately recorded approver.
 Queue retention never removes this source. Reading it is not authorization:
 each attempt still prepares and consumes the current original-proof admission.
+
+
+Approval effect retries re-admit the saved resolver through the application-owned
+factory before effects and replace serialized roles with the current decision.
+An unavailable or revoked original proof leaves the same durable effect for retry;
+a later sign-in cannot replace it. Bound role-gated approval uses the request's
+consumed canonical role. Local mode uses its actual active local membership.
+Private-work continuations independently prepare the work's immutable owner source
+before transactions; the person approving never becomes the work authorizer.
+
+
+Product ownership foreign keys reference stable `User` principals, alongside each
+resource's existing organisation key. They never require an organisation-membership
+copy. Agent creation and transfer consume the original request or attempt admission
+inside the write transaction; a different owner additionally requires the selected
+team's canonical membership snapshot prepared before locks. Ordinary full-client
+creation refreshes the same original proof before opening its transaction. A caller
+already inside a transaction supplies its prepared source; no network runs under
+those locks. Serialized receipts and revoked sources cannot create a private agent
+or its home. Local ownership still requires its actual live local membership.
+
+The canonical team membership snapshot is shared by publication, approval delivery
+and owner-target checks. It carries bounded membership facts and an opaque original
+reader receipt, never another person's tool identity. Local owner presentation reads
+only unbound local profiles. Bound owner labels require the current selected-team
+response reader; no stored profile can fill a missing label.

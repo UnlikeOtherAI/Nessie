@@ -250,6 +250,7 @@ export const runAgentCreateTool = async (
   })
 
   const agent = await createAgentRecord(context.prisma, {
+    sourceActor: member.actorContext,
     ...(generatedAvatar
       ? {
           avatarAttachmentId: generatedAvatar.avatarAttachmentId,

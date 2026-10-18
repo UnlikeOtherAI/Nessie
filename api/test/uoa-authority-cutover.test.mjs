@@ -19,6 +19,13 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
     const grant = await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
+    const agent = await prisma.agent.create({ data: { name: 'Product agent', organizationId: organization.id,
+      teamId: team.id } })
+    const approval = await prisma.approvalRequest.create({ data: { organizationId: organization.id,
+      teamId: team.id, agentId: agent.id, requesterId: agent.id, action: 'deepcrm.tool.continue', reason: 'Decide',
+      continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
+      context: { deepCrm: { requesterUserId: user.id, teamId: team.id,
+        requesterName: 'Private person', teamName: 'Private team', productDecision: 'preserve' } } } })
     const direct = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
       projectId: project.id, type: 'dm', label: 'Private person',
       dmKey: personDmKey({ organizationId: organization.id, teamId: team.id, userIds: [user.id, user.id] }),
@@ -44,12 +51,17 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.equal(JSON.stringify(report).includes(user.email), false)
     assert.equal(report.teamReferences[0].hasRole, true)
     assert.equal(report.directMessages.length, 3)
+    assert.deepEqual(report.deepCrmApprovals[0].copiedFieldsPresent, ['requesterName', 'teamName'])
     assert.ok(report.directMessages.every(row => row.needsNormalization))
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
     assert.equal(result.counts.projectGrantsPreserved, 1)
     assert.equal(result.counts.directMessagesNormalized, 3)
+    assert.equal(result.counts.deepCrmApprovalLabelsCleared, 1)
+    assert.deepEqual((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).context,
+      { deepCrm: { requesterUserId: user.id, teamId: team.id, requesterName: null, teamName: null,
+        productDecision: 'preserve' } })
     assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: direct.id } })).label, 'Direct Message')
     assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: group.id } })).label, 'Private chat')
     assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: legacySelf.id } })).label, 'Direct Message')

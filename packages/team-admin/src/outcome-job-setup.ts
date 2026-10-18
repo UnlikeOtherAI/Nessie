@@ -181,6 +181,7 @@ const applyApprovedOutcomeJobSetup = async (
   revision: { id: string; proposal: Prisma.JsonValue },
   viewer: Awaited<ReturnType<typeof requireOutcomeJob>>['viewer'],
   editor: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
+  sourceActor: AuthorizedActionContext,
 ): Promise<void> => {
   const proposal = OutcomeJobSetupProposalSchema.parse(revision.proposal)
   const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
@@ -222,6 +223,7 @@ const applyApprovedOutcomeJobSetup = async (
       const toolPolicy = Object.fromEntries(definition.toolIds.map((id) => [id, true]))
       try {
         await createAgentRecord(prisma, {
+          sourceActor,
           id: reservation.plannedAgentId,
           organizationId: job.organizationId,
           ownerUserId: job.requesterUserId,
@@ -336,7 +338,7 @@ export const approveOutcomeJobSetup = async (
       data: { approvedAt: new Date(), approvedByUserId: job.requesterUserId } })
     await tx.outcomeJob.update({ where: { id: job.id },
       data: { approvedSetupRevisionId: revision.id } })
-    await applyApprovedOutcomeJobSetup(tx, job, revision, viewer, editor)
+    await applyApprovedOutcomeJobSetup(tx, job, revision, viewer, editor, context)
     return tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
   }, { timeout: 30000 })
 }

@@ -249,7 +249,8 @@ export const runAgentUpdateTool = async (
       {
         actor: {
           organizationId: member.organizationId,
-          uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+          sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
           userId: member.userId,
         },
         agentId,
@@ -269,6 +270,7 @@ export const runAgentUpdateTool = async (
     agentId,
     {
       organizationId: member.organizationId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -330,6 +332,7 @@ export const runAgentAvatarUpdateTool = async (
     {
       organizationId: member.organizationId,
       teamId: member.teamId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },

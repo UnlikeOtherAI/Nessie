@@ -403,7 +403,7 @@ export const buildApp = async (
   const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {
     buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
     realtimeHub,
-  }, fileService)
+  }, fileService, deps.humanAuthority)
   app.addHook('onClose', async () => {
     await stopApiMaintenance()
   })

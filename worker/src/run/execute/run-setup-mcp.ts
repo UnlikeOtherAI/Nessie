@@ -68,6 +68,7 @@ export const buildRunMcpToolset = (
     ledgerIdentity: deps.ledgerIdentity,
     secretResolver: deps.mcpSecrets?.resolver,
     deepCrm: {
+      uoaAssuranceResolver: deps.uoaAssuranceResolver,
       readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
         organizationId: context.channel.organizationId,
         teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),

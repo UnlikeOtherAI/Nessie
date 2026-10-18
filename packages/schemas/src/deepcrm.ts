@@ -254,7 +254,8 @@ export type DeepCrmApprovalKind = z.infer<typeof DeepCrmApprovalKindSchema>
 
 /**
  * `ApprovalRequest.context.deepCrm` — what the card shows a person. DeepCRM's
- * words verbatim; people by display name, never an email or a UOA subject.
+ * words verbatim. Person and team names are response-only live projections;
+ * persisted requests retain their stable references and null labels.
  */
 export const DeepCrmApprovalContextSchema = z.object({
   kind: DeepCrmApprovalKindSchema,
@@ -264,7 +265,7 @@ export const DeepCrmApprovalContextSchema = z.object({
   exposedName: z.string().min(1),
   requiredRole: z.enum(['admin', 'owner']).nullable(),
   requesterUserId: z.string().uuid(),
-  requesterName: z.string(),
+  requesterName: z.string().nullable(),
   agentName: z.string(),
   teamId: z.string().uuid(),
   teamName: z.string().nullable(),

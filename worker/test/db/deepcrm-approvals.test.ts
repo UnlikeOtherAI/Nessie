@@ -4,7 +4,7 @@ import { McpTransportError } from '@nessie/mcp-client'
 import { deepCrmArgumentsSha256 } from '@nessie/runtime'
 import { ApprovalContextSchema, ApprovalResumeStateSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { deepCrmContinuationToolCallId } from '../../src/run/deepcrm-continuation.js'
+import { deepCrmContinuationToolCallId, loadDeepCrmContinuation } from '../../src/run/deepcrm-continuation.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { suspendRunForApproval } from '../../src/run/execute/approval-suspend.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
@@ -20,6 +20,8 @@ import {
   type DeepCrmSeed,
 } from './deepcrm-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { readPublicationTeamAudience } from '../../src/run/pa-tools/publication-audience.js'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from '@nessie/team-admin'
 
 /**
  * Wave 2B verification cases 25 and 26
@@ -41,6 +43,49 @@ const withSeed = async (body: (seed: DeepCrmSeed) => Promise<void>) => {
   }
 }
 
+runDatabaseTest('DeepCRM audience uses canonical roles and distinguishes inactive from unavailable membership', async () => {
+  await withSeed(async seed => {
+    const actor = await seed.authority.prepare(personContext(seed))
+    const context = { prisma: seed.prisma, actorContext: actor, uoaAssuranceResolver: seed.authority.resolver }
+    seed.authority.setRole(seed.adminId, null)
+    const readers = await readPublicationTeamAudience(context, seed.organizationId, seed.teamId)
+    assert.equal(readers.some(reader => reader.userId === seed.adminId), false)
+    assert.equal(readers.find(reader => reader.userId === seed.ownerId)?.role, 'owner')
+    seed.authority.setRole(seed.adminId, undefined)
+    await assert.rejects(readPublicationTeamAudience(context, seed.organizationId, seed.teamId),
+      error => error instanceof Error && 'authorityStatus' in error && error.authorityStatus === 'unavailable')
+    seed.authority.setRole(seed.adminId, 'future-role')
+    await assert.rejects(readPublicationTeamAudience(context, seed.organizationId, seed.teamId),
+      error => error instanceof Error && 'authorityStatus' in error && error.authorityStatus === 'unavailable')
+    seed.authority.setRole(seed.adminId, 'admin')
+    seed.authority.setRole(seed.personId, null)
+    await assert.rejects(readPublicationTeamAudience(context, seed.organizationId, seed.teamId),
+      error => error instanceof Error && 'authorityStatus' in error && error.authorityStatus === 'denied')
+  })
+})
+
+runDatabaseTest('approval audience receipt consumes original custody under the delivery transaction without HTTP', async () => {
+  await withSeed(async seed => {
+    const actor = await seed.authority.prepare(personContext(seed))
+    const receipt = await prepareTeamMembershipSnapshot(seed.prisma, actor, seed.authority.resolver)
+    const scope = { organizationId: seed.organizationId, teamId: seed.teamId }
+    const requests = seed.authority.requestCount()
+    const readers = await seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope))
+    assert.equal(readers.length, 3)
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt,
+      { ...scope, teamId: 'another-team' })), /denied/)
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx,
+      {} as typeof receipt, scope)), /denied/)
+    await seed.prisma.uoaAssuranceCredential.update({
+      where: { id: signedInAs(seed, seed.personId).assuranceCredentialId }, data: { revokedAt: new Date() },
+    })
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope)), /denied/)
+    assert.equal(seed.authority.requestCount(), requests)
+    assert.equal(await seed.prisma.organizationMember.count({ where: { organizationId: seed.organizationId } }), 0)
+    assert.equal(await seed.prisma.teamMember.count({ where: { teamId: seed.teamId } }), 0)
+  })
+})
+
 /** Ask for the delete as the person and park on DeepCRM's approval; returns the request id. */
 const parkOnApproval = async (
   seed: DeepCrmSeed,
@@ -54,7 +99,7 @@ const parkOnApproval = async (
   })
   await claimAsMainLoop(seed, toolCallId)
   const result = await toolset.dispatch(tool, { id: 'rec_1' }, toolCallId)
-  assert.equal(sent.length, 1)
+  assert.equal(sent.length, 1, result.output)
   assert.ok(result.pendingApproval, 'the run parks on the request')
   return { result, approvalId: result.pendingApproval.approvalId }
 }
@@ -119,7 +164,7 @@ runDatabaseTest('an approval DeepCRM asks for is a parked request with the shape
     assert.deepEqual(context, {
       kind: 'approval', message: 'Approve crm_record_delete? Requires an admin.', tool: 'crm_record_delete',
       exposedName: 'mcp_crm_record_delete', requiredRole: 'admin', requesterUserId: seed.personId,
-      requesterName: 'Ondrej', agentName: 'Sales Assistant', teamId: seed.teamId, teamName: 'Sales',
+      requesterName: null, agentName: 'Sales Assistant', teamId: seed.teamId, teamName: null,
       argumentsSummary: context?.argumentsSummary,
     })
     const resume = ApprovalResumeStateSchema.parse(row.resumeState)
@@ -128,6 +173,16 @@ runDatabaseTest('an approval DeepCRM asks for is a parked request with the shape
     assert.deepEqual(resume.deepCrm?.args, { id: 'rec_1' })
     assert.equal(resume.deepCrm?.externalTeamId, seed.uoa.teamId)
     assert.equal(resume.actorContext.actor.actorId, seed.personId)
+    const loaded = await loadDeepCrmContinuation(seed.prisma, { organizationId: seed.organizationId,
+      continuation: { approvalId, proof: 'display-read-only', approverId: seed.adminId,
+        approverIdentity: null, decision: 'approved', note: null },
+      readPeople: async userIds => {
+        assert.deepEqual([...userIds].sort(), [seed.personId, seed.adminId].sort())
+        return new Map([[seed.personId, 'Current requester'], [seed.adminId, 'Current approver']])
+      } })
+    assert.equal(loaded?.context.requesterName, 'Current requester')
+    assert.equal(loaded?.context.teamName, null)
+    assert.equal(loaded?.approver.name, 'Current approver')
 
     // Told: the team's admins and owners other than the person; an admin who
     // cannot read the room gets the card in their own assistant conversation.
@@ -145,6 +200,8 @@ runDatabaseTest('an approval DeepCRM asks for is a parked request with the shape
     assert.equal(redelivered.pendingApproval?.approvalId, approvalId)
     const refreshed = await seed.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
     assert.equal(ApprovalResumeStateSchema.parse(refreshed.resumeState).deepCrm?.requestState, 'sealed-2')
+    assert.equal(await seed.prisma.message.count({ where: { threadId: seed.adminPaThreadId,
+      metadata: { path: ['approvalGate', 'approvalId'], equals: approvalId } } }), 1)
   })
 })
 
@@ -204,7 +261,8 @@ runDatabaseTest('the role DeepCRM names is the card\'s, and the run parks on a c
 runDatabaseTest('a confirmation is pinned to the person for fourteen minutes; a sub-agent opens nothing', async () => {
   await withSeed(async (seed) => {
     const { result, approvalId } = await parkOnApproval(seed, 'call-archive', 'confirm')
-    assert.match(result.output, /^DeepCRM needs Ondrej to confirm crm_attribute_archive: "Archive the "tier"/)
+    assert.match(result.output,
+      /^DeepCRM needs the person you act for to confirm crm_attribute_archive: "Archive the "tier"/)
     const row = await seed.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
     assert.equal(row.requiredApproverUserId, seed.personId)
     assert.ok(Math.abs(row.expiresAt.getTime() - row.createdAt.getTime() - 14 * MINUTE) < MINUTE)
@@ -240,7 +298,7 @@ runDatabaseTest('an approved continuation runs the frozen call once, signed as t
       requestState: 'sealed-1',
     })
     assert.deepEqual(signer.calls[0]?.call, {
-      identity: { subject: `uoa-${seed.adminId}`, tokenVersion: 3 },
+      identity: { subject: signedInAs(seed, seed.adminId).subject, tokenVersion: 3 },
       team: { externalOrgId: seed.uoa.organizationId, externalTeamId: seed.uoa.teamId },
       audience: 'https://api.deepcrm.live/mcp',
       tool: 'crm_record_delete',
@@ -276,7 +334,7 @@ runDatabaseTest('a rejection is sent to DeepCRM; a declined confirmation sends n
     assert.deepEqual(sent[0]?.continuation?.inputResponses, {
       approval: { action: 'accept', content: { approved: false, note: 'Not this one.' } },
     })
-    assert.equal(result.output.split('\n').at(-1), 'Rejected by Adela Admin: Not this one.')
+    assert.equal(result.output.split('\n').at(-1), 'Rejected by the approver: Not this one.')
   })
   await withSeed(async (seed) => {
     const { approvalId } = await parkOnApproval(seed, 'call-archive', 'confirm')
@@ -286,7 +344,7 @@ runDatabaseTest('a rejection is sent to DeepCRM; a declined confirmation sends n
     })
     const result = await toolset.dispatch('mcp_crm_attribute_archive', { id: 'rec_1' },
       deepCrmContinuationToolCallId(approvalId))
-    assert.equal(result.output, 'Ondrej declined: Archive the "tier" attribute?.')
+    assert.equal(result.output, 'The approver declined: Archive the "tier" attribute?.')
     assert.equal(sent.length, 0)
   })
 })
@@ -342,6 +400,6 @@ runDatabaseTest('a second input_required is a fresh request; an unreachable Deep
       deepCrmContinuationToolCallId(approvalId))
     assert.equal(sent.length, 1)
     assert.match(result.output,
-      /^DeepCRM did not answer; the approval by Adela Admin stands for 2[34] hours — ask again/)
+      /^DeepCRM did not answer; the approval by the approver stands for 2[34] hours — ask again/)
   })
 })

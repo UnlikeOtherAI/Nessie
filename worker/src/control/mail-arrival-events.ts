@@ -39,11 +39,11 @@ const listenerIdentity = (row: MailboxConnectionRow): string => JSON.stringify([
 
 export const mailPollIntervalMs = (minutes: number | null): number => (minutes ?? 10) * 60_000
 
-/** Current ownership is checked on every renewal; a private listener dies with its owner. */
+/** Candidates only: each renewal consumes the mailbox original authority through authorize. */
 export const mailboxEventEligibility = {
   status: 'active' as const,
   OR: [
-    { ownerUserId: { not: null }, ownerMembership: { deactivatedAt: null } },
+    { ownerUserId: { not: null } },
     { ownerUserId: null, teamId: { not: null } },
   ],
 }

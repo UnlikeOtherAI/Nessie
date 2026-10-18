@@ -1,3 +1,5 @@
+import { organizationPersonNames } from '../services/organization-person-names.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -62,7 +64,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
           createdAt: true,
           userId: true,
           teamShareConfirmedAt: true,
-          member: { select: { user: { select: { displayName: true } } } },
+
         },
         orderBy: { createdAt: 'desc' },
       },
@@ -79,6 +81,9 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
   })
   const loginStatus = loginStatusOf(browser)
 
+  const signerNames = loginStatus.permitsSensitiveUse ? await organizationPersonNames(prisma, { organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity },
+  deps.personDisplays)(browser.logins.map(login => login.userId)) : new Map<string, string | null>()
   return createApiResponse(AgentBrowserResponseSchema.parse({
     browser: {
       id: browser.id,
@@ -95,7 +100,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
         serviceHint: login.serviceHint,
         createdAt: login.createdAt.toISOString(),
         signedInByUserId: login.userId,
-        signedInByName: login.member?.user.displayName ?? null,
+        signedInByName: signerNames.get(login.userId) ?? null,
       })) : [],
     },
   }))
