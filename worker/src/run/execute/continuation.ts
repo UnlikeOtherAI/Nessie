@@ -12,9 +12,10 @@ import {
   type RunAutoContinuationJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
+import { assertContinuationSource, consumeContinuationAuthority } from './continuation-authority.js'
 import { createWorkerHumanAuthority } from '../human-authority.js'
 import { enqueueQueueJob, enqueueRunExecution } from '../../queue.js'
-import { isThreadRunSlotBusy } from '../thread-serialization.js'
+import { isThreadRunSlotBusy, lockThreadRunSlot } from '../thread-serialization.js'
 import { resolveAutoContinuations } from '../run-budget.js'
 import { claimCheckpointForRun } from './checkpoint.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -86,14 +87,38 @@ export const startAutoContinuation = async (
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<string | null> => {
   const originalActor = structuredClone(continuation.source.actorContext)
-  await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, originalActor)()
+  await assertContinuationSource(prisma, continuation)
+  const prepared = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, originalActor)()
   return prisma.$transaction(async (tx) => {
+    // Keep the existing claim/drain lock order before source/custody row locks.
+    await lockThreadRunSlot(tx, { agentId: continuation.stoppedRun.agentId,
+      threadId: continuation.stoppedRun.threadId,
+      ...(continuation.stoppedRun.principalUserId
+        ? { principalUserId: continuation.stoppedRun.principalUserId } : {}) })
+    await assertContinuationSource(tx, continuation, true)
+    await consumeContinuationAuthority(tx, originalActor, prepared)
     const { source, stoppedRun } = continuation
     const checkpoint = await tx.runCheckpoint.findUnique({
       where: { id: continuation.checkpointId },
       select: { consumedByRunId: true },
     })
     if (!checkpoint || checkpoint.consumedByRunId !== null) return null
+
+    const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
+      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
+    if (prior.ticketWorkId) {
+      const agent = await tx.agent.findUnique({ where: { id: stoppedRun.agentId }, select: { visibility: true } })
+      if (agent?.visibility === 'private') {
+        const work = await tx.agentTicketWork.findUnique({
+          where: { id: prior.ticketWorkId }, select: { taskId: true },
+        })
+        if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
+          organizationId: stoppedRun.organizationId, agentId: stoppedRun.agentId, runId: stoppedRun.id,
+          threadId: stoppedRun.threadId, ticketWorkId: prior.ticketWorkId, taskId: work.taskId, mode: 'resume',
+        }, { ownerGrant: privateTicketOwnerGrantForActor(originalActor) })) return null
+      }
+    }
+    if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
 
     if (await isThreadRunSlotBusy(tx, {
       agentId: stoppedRun.agentId,
@@ -116,21 +141,6 @@ export const startAutoContinuation = async (
       return null
     }
 
-    const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
-      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
-    if (prior.ticketWorkId) {
-      const agent = await tx.agent.findUnique({ where: { id: stoppedRun.agentId }, select: { visibility: true } })
-      if (agent?.visibility === 'private') {
-        const work = await tx.agentTicketWork.findUnique({
-          where: { id: prior.ticketWorkId }, select: { taskId: true },
-        })
-        if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
-          organizationId: stoppedRun.organizationId, agentId: stoppedRun.agentId, runId: stoppedRun.id,
-          threadId: stoppedRun.threadId, ticketWorkId: prior.ticketWorkId, taskId: work.taskId, mode: 'resume',
-        }, { ownerGrant: privateTicketOwnerGrantForActor(originalActor) })) return null
-      }
-    }
-    if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
     const run = await tx.run.create({
       data: {
         agentId: stoppedRun.agentId,
