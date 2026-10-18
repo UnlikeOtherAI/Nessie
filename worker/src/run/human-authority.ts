@@ -19,7 +19,6 @@ export class HumanAuthorityDeferredError extends QueueRetryAfterError {
 
 export type WorkerHumanAuthorityDeps = {
   prisma: PrismaClient
-  runId?: string
   humanAuthorityAdmission?: HumanAuthorityAdmission
   uoaAssuranceResolver?: UoaAssuranceResolver
 }

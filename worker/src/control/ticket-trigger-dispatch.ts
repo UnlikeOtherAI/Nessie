@@ -1,3 +1,4 @@
+import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -15,7 +16,7 @@ import {
   type TicketTriggerEventType,
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards, resolveTaskHomeBoard } from '@nessie/team-admin'
+import { resolveTaskHomeBoard } from '@nessie/team-admin'
 
 import {
   decideTicketTrigger,
@@ -190,6 +191,7 @@ const settle = (
     event: LoadedEvent
     decision: SettledDecision
     act?: SeamAct
+    preparationError?: unknown
     retry?: RetryContext
   },
 ): Promise<void> => settleTicketDelivery(prisma, {
@@ -197,6 +199,7 @@ const settle = (
   dedupeKey: `ticket:${input.triggerId}:${input.event.id}`,
   base: deliveryBase(input.event),
   decision: input.decision,
+  preparationError: input.preparationError,
   ...(input.act ? { act: input.act } : {}),
   ...(input.retry ? { retry: input.retry } : {}),
 })
@@ -271,15 +274,6 @@ export const dispatchTicketEvent = async (
     return
   }
 
-  // Asked once per event, and only of a person's own session: whether its
-  // author can edit the board now, when the dispatcher decides.
-  const authorCanEditBoard = event.facts.origin.kind === 'session' && event.by !== null
-    && await canMemberEditProjectBoards(prisma, {
-      organizationId: job.organizationId,
-      userId: event.by,
-      projectId: event.task.projectId,
-    })
-  const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
   const columnsByBoard = new Map<string, { id: string; category: ColumnCategory }[]>()
   const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
   const retry = options.retry ? { retry: options.retry } : {}
@@ -305,26 +299,29 @@ export const dispatchTicketEvent = async (
       columns = await prisma.boardColumn.findMany({ where: { boardId }, select: { id: true, category: true } })
       columnsByBoard.set(boardId, columns)
     }
-    const decision = decideTicketTrigger(
-      facts,
-      { agentId: row.agentId, config: config.data, columns },
-      await readWork(prisma, row.id, event),
-    )
-    if (decision.kind === 'ignore') {
+    const work = await readWork(prisma, row.id, event)
+    let trigger: TicketWorkTrigger = { id: row.id, agentId: row.agentId, organizationId: job.organizationId,
+      targetChannelId: row.targetChannelId, config: config.data }
+    if (seam.prepare) trigger = await seam.prepare({ trigger, ...(work ? { workId: work.id } : {}) })
+    let authorCanEditBoard = false
+    if (!trigger.ownerPreparationError && event.facts.origin.kind === 'session' && event.by) {
+      try {
+        authorCanEditBoard = (await resolveTicketAuthorizerPerson(prisma, { organizationId: job.organizationId,
+          projectId: event.task.projectId, userId: event.by,
+          ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople })).editor
+      } catch (error) { trigger = { ...trigger, ownerPreparationError: error } }
+    }
+    const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
+    const evaluated = decideTicketTrigger(facts, { agentId: row.agentId, config: config.data, columns }, work)
+    if (evaluated.kind === 'ignore' && !trigger.ownerPreparationError) {
       await settleStaleRetry(prisma, options.retry)
       continue
     }
-    let trigger: TicketWorkTrigger = {
-      id: row.id,
-      agentId: row.agentId,
-      organizationId: job.organizationId,
-      targetChannelId: row.targetChannelId,
-      config: config.data,
-    }
-    if (decision.kind !== 'skip' && seam.prepare) trigger = await seam.prepare({ trigger,
-      ...(decision.kind !== 'pickup' ? { workId: decision.workId } : {}) })
+    const decision: SettledDecision = evaluated.kind === 'ignore'
+      ? { kind: 'skip', source: 'follow', reason: 'no_longer_applies' } : evaluated
     const act = seamCall(seam, decision, trigger, event)
-    await settle(prisma, { triggerId: row.id, event, decision, ...(act ? { act } : {}), ...retry })
+    await settle(prisma, { triggerId: row.id, event, decision, preparationError: trigger.ownerPreparationError,
+      ...(act ? { act } : {}), ...retry })
   }
 }
 
