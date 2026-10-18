@@ -17,7 +17,10 @@ export type KelpieJobRecord = {
   requester_user_id: string; resume_state: unknown; wait_run_id: string | null; resumed_run_id: string | null;
   cancel_acknowledged_at: Date | null;
 }
-export type KelpieTerminalHook = (tx: Prisma.TransactionClient, job: KelpieJobRecord) => Promise<void>
+export type KelpieTerminalHook = ((tx: Prisma.TransactionClient, job: KelpieJobRecord) => Promise<void>) & {
+  /** Authority preparation runs before product locks; denial returns an explicit no-op wake. */
+  prepare?: (jobId: string) => Promise<KelpieTerminalHook>
+}
 export class KelpieError extends Error {
   constructor(readonly code: string, readonly statusCode: number, message: string) { super(message) }
 }

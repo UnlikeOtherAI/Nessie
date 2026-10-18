@@ -11,7 +11,9 @@ import {
   clearBoardSourceAdapters,
   registerBoardSourceAdapter,
 } from '@nessie/board-sources'
-import { sealSecret } from '@nessie/runtime'
+import { sealSecret, createUoaHumanAdmission, captureHumanAuthorityReference,
+  type HumanAuthorityAdmission } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { applyInboundItem, type BoardSourceApplyContext } from '../src/board-source-apply.js'
 import { searchRemoteTickets } from '../src/board-source-search.js'
@@ -74,6 +76,7 @@ const fakeAdapter = (behaviour: {
   }) as unknown as BoardSourceAdapter
 
 type Seed = {
+  humanAuthority: HumanAuthorityAdmission
   organizationId: string
   projectId: string
   sourceId: string
@@ -95,16 +98,28 @@ const seed = async (
   const project = await prisma.project.create({
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Local project team' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'owner' } })
   const connection = await prisma.boardSourceConnection.create({
     data: {
       organizationId: organization.id,
-      ownerUserId: user.id,
+      ownerUserId: user.id, selectedTeamId: team.id,
       provider: 'linear',
       externalAccountId: `acct-${suffix}`,
       externalTenantId: `org-${suffix}`,
       credential: { create: { accessTokenCiphertext: sealSecret(SECRET, 'token', 'board-source.credential') } },
     },
   })
+  const authorizer = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+  const epoch = await prisma.boardSourceAuthorityEpoch.create({ data: { connectionId: connection.id,
+    organizationId: organization.id, teamId: team.id, ownerUserId: user.id,
+    authorizerOrigin: captureHumanAuthorityReference(authorizer), keyVersion: 'legacy',
+    accessTokenCiphertext: sealSecret(SECRET, 'token', 'board-source.credential') } })
+  await prisma.boardSourceConnection.update({ where: { id: connection.id },
+    data: { currentAuthorityEpochId: epoch.id } })
   const source = await prisma.boardSource.create({
     data: {
       projectId: project.id,
@@ -119,6 +134,7 @@ const seed = async (
     },
   })
   return {
+    humanAuthority: createUoaHumanAdmission(prisma, { settings: null, uoaConfigured: false }),
     organizationId: organization.id,
     projectId: project.id,
     sourceId: source.id,
@@ -164,7 +180,7 @@ runDatabaseTest('a provider result says whether Nessie already mirrors it', asyn
       organizationId: seeded.organizationId,
       projectIds: [seeded.projectId],
       text: 'ship',
-      encryptionSecret: SECRET,
+      humanAuthority: seeded.humanAuthority, encryptionSecret: SECRET,
     })
 
     const byKey = new Map(outcome.matches.map((match) => [match.externalKey, match]))
@@ -190,7 +206,7 @@ runDatabaseTest('the search is bounded to the container the source attached', as
       projectIds: [seeded.projectId],
       text: 'ship',
       limit: 5,
-      encryptionSecret: SECRET,
+      humanAuthority: seeded.humanAuthority, encryptionSecret: SECRET,
     })
     // A credential is lent for one container; a search that ranged wider would
     // read a team the project never attached.
@@ -212,7 +228,7 @@ runDatabaseTest('a source that cannot be asked is reported, not silently dropped
       organizationId: seeded.organizationId,
       projectIds: [seeded.projectId],
       text: 'ship',
-      encryptionSecret: SECRET,
+      humanAuthority: seeded.humanAuthority, encryptionSecret: SECRET,
     })
     assert.deepEqual(outcome.matches, [])
     assert.equal(outcome.unavailable.length, 1)
@@ -234,7 +250,7 @@ runDatabaseTest('a paused source is not woken by a search', async () => {
       organizationId: seeded.organizationId,
       projectIds: [seeded.projectId],
       text: 'ship',
-      encryptionSecret: SECRET,
+      humanAuthority: seeded.humanAuthority, encryptionSecret: SECRET,
     })
     // Paused means a person stopped it; a search must not reach past that.
     assert.deepEqual(seen, [])
@@ -256,7 +272,7 @@ runDatabaseTest('no projects and no text both answer without dialling out', asyn
         organizationId: seeded.organizationId,
         projectIds: [],
         text: 'ship',
-        encryptionSecret: SECRET,
+        humanAuthority: seeded.humanAuthority, encryptionSecret: SECRET,
       }),
       { matches: [], unavailable: [] },
     )
@@ -265,7 +281,7 @@ runDatabaseTest('no projects and no text both answer without dialling out', asyn
         organizationId: seeded.organizationId,
         projectIds: [seeded.projectId],
         text: '   ',
-        encryptionSecret: SECRET,
+        humanAuthority: seeded.humanAuthority, encryptionSecret: SECRET,
       }),
       { matches: [], unavailable: [] },
     )
