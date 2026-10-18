@@ -75,3 +75,9 @@ conflict refusal, idempotence and preserved product grants on isolated fixtures.
 The additive nullable migration changes no existing values; the reviewed command
 owns data cleanup after reader readiness. Production mappings are never inferred
 from email or names.
+
+The worker constructs its assurance resolver, human admission factory and bounded
+person display resolver for each `startWorker` invocation. Run execution receives
+those same instances through its dependency context. Parallel worker instances
+must not share an import-time identity cache or admission receipts. Display data
+remains separate from the receipt consumed for authorization.

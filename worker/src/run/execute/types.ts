@@ -31,6 +31,7 @@ export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nes
 export type ExecutionDependencies = {
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   /** Attempt-owned closure, never persisted or supplied by a job payload. */
   assertHumanAuthority?: () => Promise<unknown>
   clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
