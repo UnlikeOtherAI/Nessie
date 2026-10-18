@@ -1,7 +1,7 @@
 /**
  * Dashboard HTTP surface.
  *
- * Every handler resolves the acting member from the live OrganizationMember row
+ * Every handler resolves the acting member from current canonical authority
  * and then calls the same service function the agent tools call. Nothing here
  * makes an authorization decision of its own — that lives in
  * `resolveDashboardAccess` inside the services, so the HTTP and tool paths

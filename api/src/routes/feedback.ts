@@ -19,6 +19,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!actorContext) return null
     if (!requireUserActor(actorContext, reply)) return null
     return {
+      sourceActor: actorContext,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,

@@ -10091,6 +10091,10 @@ model Dashboard {
 }
 
 model DashboardDataSource {
+  currentAuthorityEpochId String? @unique @map("current_authority_epoch_id") @db.Uuid
+  refreshAttemptId String? @map("refresh_attempt_id") @db.Uuid
+  currentAuthorityEpoch DashboardSourceAuthorityEpoch? @relation("CurrentDashboardSourceEpoch", fields: [currentAuthorityEpochId], references: [id], onDelete: Restrict)
+  authorityEpochs DashboardSourceAuthorityEpoch[] @relation("DashboardSourceEpochs")
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
   /// Null only for quarantined legacy sources whose references cannot prove one team.
@@ -10157,6 +10161,8 @@ model DashboardDataSource {
 /// One immutable normalized fetch. Bytes live in an Attachment through the
 /// FileService chokepoint, so they carry storage accounting like every blob.
 model DashboardDataset {
+  authorityEpochId String? @map("authority_epoch_id") @db.Uuid
+  authorityEpoch DashboardSourceAuthorityEpoch? @relation(fields: [authorityEpochId], references: [id], onDelete: Restrict)
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   sourceId       String   @map("source_id") @db.Uuid
@@ -14855,4 +14861,25 @@ model ContactFormSubmission {
   @@index([marketing, createdAt])
   @@index([createdAt])
   @@map("contact_form_submissions")
+}
+
+/// Immutable original authority and credential placement for one HTTP configuration.
+model DashboardSourceAuthorityEpoch {
+  id String @id @default(uuid()) @db.Uuid
+  revision BigInt @unique @default(autoincrement())
+  sourceId String @map("source_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  authorizerOrigin Json @map("authorizer_origin")
+  configurationDigest String @map("configuration_digest")
+  credentialRef String? @map("credential_ref")
+  credentialMode String? @map("credential_mode")
+  credentialHeader String? @map("credential_header")
+  createdAt DateTime @default(now()) @map("created_at")
+  source DashboardDataSource @relation("DashboardSourceEpochs", fields: [sourceId], references: [id], onDelete: Cascade)
+  currentFor DashboardDataSource? @relation("CurrentDashboardSourceEpoch")
+  datasets DashboardDataset[]
+  @@index([sourceId, revision])
+  @@map("dashboard_source_authority_epochs")
 }

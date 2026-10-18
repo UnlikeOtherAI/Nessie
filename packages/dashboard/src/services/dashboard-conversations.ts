@@ -1,11 +1,9 @@
 import type { Dashboard, Prisma, PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
   DASHBOARD_DESIGNER_BLUEPRINT, endStandingPoliciesForChannelInTransaction, ensureGlobalAgent, projectOwningTeamId,
 } from '@nessie/team-admin'
 import { mapTriggerRecord } from '@nessie/team-admin'
-import { resolveLiveEntitlements } from '@nessie/runtime'
-import { isAdminRole } from '@nessie/schemas'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
 import { assertDashboardContentReadable } from './dashboard-source-access.js'
@@ -49,6 +47,7 @@ export const canReadDashboardConversation = async (
     userId: string
     organizationId: string
     teamId: string
+    sourceActor?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
     isOrganizationAdmin?: boolean
   },
@@ -57,16 +56,8 @@ export const canReadDashboardConversation = async (
   if (!actor) return false
   // These are reads/rechecks, including stream delivery without a request.
   // A bound org is always judged by UOA, never the local role snapshot.
-  const entitlements = await resolveLiveEntitlements(prisma, { ...input, allowStoredIdentity: true })
-  if (entitlements.kind === 'denied') return false
-  if (entitlements.kind === 'uoa') {
-    if (!entitlements.teamIds.includes(input.teamId)) return false
-    actor.role = isAdminRole(entitlements.organizationRole) ? 'admin' : 'member'
-  } else if (input.isOrganizationAdmin !== undefined) {
-    actor.role = input.isOrganizationAdmin ? 'admin' : 'member'
-  }
   const membership = createDashboardMembership(prisma, { authority: {
-    teamId: input.teamId, uoaIdentity: input.uoaIdentity, liveEntitlements: entitlements,
+    teamId: input.teamId, sourceActor: input.sourceActor,
   } })
   const context = { actor, prisma, membership }
   const decision = await resolveDashboardAccess({

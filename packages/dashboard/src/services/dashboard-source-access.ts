@@ -1,4 +1,5 @@
 /** Source ownership and immutable provenance checks shared by every source reader. */
+import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma } from '@prisma/client'
 import { DashboardPresentationSchema, WidgetDefinitionSchema } from '@nessie/schemas'
 import { projectOwningTeamId } from '@nessie/team-admin'
@@ -27,6 +28,7 @@ export const publicProjectInSelectedTeam = async (context: DashboardContext, pro
 export const canReadDashboardSourceBasis = async (
   context: DashboardContext, basis: unknown, dashboardId?: string,
 ): Promise<boolean> => {
+  await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
   if (!Array.isArray(basis) || basis.length === 0) return false
   const subjects = await context.membership.subjectsForActor(context.actor)
   for (const scope of basis) {
@@ -61,6 +63,7 @@ export const canReadDashboardSourceBasis = async (
 }
 
 export const assertDashboardSourceReadable = async (context: DashboardContext, sourceId: string): Promise<void> => {
+  await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
   const source = await context.prisma.dashboardDataSource.findFirst({
     where: { ...dashboardSourceWhere(context), id: sourceId },
     select: { kind: true, material: { select: { accessBasis: true } } },

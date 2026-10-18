@@ -122,7 +122,8 @@
     "test:approval-authority": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/approval-effect-authority.test.ts test/approval-effects.test.ts test/approval-role-and-alert.test.ts test/approval-resume.test.ts test/run-continuation.test.ts test/run-continuation-parity.test.ts",
     "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/outcome-job-routes.test.ts test/outcome-job-access.test.ts test/outcome-job-browser-access.test.ts test/outcome-job-customer-projection.test.ts",
     "test:disclosure-authority": "node --test --test-concurrency=1 --import tsx test/disclosure-grants-service.test.ts test/disclosure-read-paths.test.ts test/knowledge-shares.test.ts test/knowledge-body-disclosure.test.ts test/message-read-disclosure.test.ts",
-    "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-persist.test.ts test/comms-endpoint-agents-postgres.test.ts test/clients-questions.test.ts test/clients-question-bound-authority.test.ts test/clients-question-recovery.test.ts test/clients-draft-preview-postgres.test.ts test/comms-sender-inbox-postgres.test.ts test/website-chat-public-db.test.ts"
+    "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-persist.test.ts test/comms-endpoint-agents-postgres.test.ts test/clients-questions.test.ts test/clients-question-bound-authority.test.ts test/clients-question-recovery.test.ts test/clients-draft-preview-postgres.test.ts test/comms-sender-inbox-postgres.test.ts test/website-chat-public-db.test.ts",
+    "test:dashboard-authority": "node --test --test-concurrency=1 --import tsx test/dashboard-source-authority.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

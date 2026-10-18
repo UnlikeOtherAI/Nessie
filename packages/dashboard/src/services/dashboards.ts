@@ -10,6 +10,7 @@
  * datasets and snapshots, so a version can never resurrect stale numbers.
  */
 
+import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { DASHBOARD_DESIGNER_BLUEPRINT, ensureGlobalAgent, projectInTeamWhere } from '@nessie/team-admin'
 import { provisionDashboardConversation } from './dashboard-conversations.js'
@@ -30,18 +31,10 @@ import {
   assertDashboardAccess,
   type DashboardActor,
   type DashboardMembership,
-} from '../index.js'
+} from '../access.js'
 
-export class DashboardServiceError extends Error {
-  constructor(
-    readonly httpStatus: number,
-    readonly code: string,
-    message: string,
-  ) {
-    super(message)
-    this.name = 'DashboardServiceError'
-  }
-}
+import { DashboardServiceError } from './dashboard-errors.js'
+export { DashboardServiceError } from './dashboard-errors.js'
 
 export type DashboardPrisma = PrismaClient | Prisma.TransactionClient
 
@@ -75,7 +68,8 @@ export const listDashboardsForActor = async (
   context: DashboardContext,
   filter: { projectId?: string } = {},
 ) => {
-  const { prisma, actor, membership } = context
+  const { prisma, membership } = context
+  const actor = await currentDashboardActor(prisma, context.actor, membership.selectedTeamId)
   const isManager = isAdminRole(actor.role)
 
   const candidates = await prisma.dashboard.findMany({
@@ -139,7 +133,8 @@ export const createDashboard = async (
     createdByType?: 'user' | 'agent'
   },
 ) => {
-  const { prisma, actor, membership } = context
+  const { prisma, membership } = context
+  const actor = await currentDashboardActor(prisma, context.actor, membership.selectedTeamId)
 
   // Creating inside a project requires belonging to it: the project is the
   // dashboard's audience, so this is an audience decision. It was one of four
@@ -154,6 +149,12 @@ export const createDashboard = async (
   }
 
   const create = async (tx: Prisma.TransactionClient) => {
+    await currentDashboardActor(tx, actor, membership.selectedTeamId)
+    const transactionMembership = dashboardTransactionContext(context, tx).membership
+    if (!await transactionMembership.isProjectInSelectedTeam(input.projectId)
+      || !await transactionMembership.isProjectMember(actor.userId, input.projectId)) {
+      throw new DashboardServiceError(403, 'DASHBOARD_SCOPE_FORBIDDEN', 'not a member of that project')
+    }
     const agentId = await ensureGlobalAgent(tx, DASHBOARD_DESIGNER_BLUEPRINT, actor.organizationId)
     const dashboard = await tx.dashboard.create({
       data: {

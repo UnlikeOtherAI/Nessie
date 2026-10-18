@@ -34,6 +34,7 @@ export const registerRunSteeringRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!body) return reply
 
     const result = await steerRun(prisma, {
+      sourceActor: actorContext,
       content: body.content,
       id: body.id,
       organizationId: actorContext.tenant.organizationId,

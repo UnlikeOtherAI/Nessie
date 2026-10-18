@@ -52,7 +52,7 @@ export const createChannelViewerAccess = (prisma: PrismaClient, humanAuthority?:
         type: channel.type, visibility: channel.visibility } : null
     }
     if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-      dashboardId: channel.dashboardId, userId, organizationId, teamId,
+      dashboardId: channel.dashboardId, userId, organizationId, teamId, sourceActor,
     }))) return null
     if (channel.dashboardId) return { type: channel.type, visibility: channel.visibility }
     // DMs and other system rooms are participant-only, regardless of their stored
@@ -107,10 +107,23 @@ export const createChannelViewerAccess = (prisma: PrismaClient, humanAuthority?:
   // an opaque id is never an entitlement and a revoked grant stops the stream.
   const canAccessDashboardRealtimeEvent = async (input: {
     dashboardId: string
+    uoaIdentity?: UoaSessionIdentity
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     teamId?: string
     userId: string
-  }): Promise<boolean> => canReadDashboardConversation(prisma, { ...input, teamId: selectedTeamIdOf(input) })
+  }): Promise<boolean> => {
+    let sourceActor = input.sourceActor
+    if (!sourceActor && input.uoaIdentity) {
+      if (!humanAuthority) return false
+      const original = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: input.userId },
+        tenant: { organizationId: input.organizationId, teamId: selectedTeamIdOf(input) },
+        actionContext: { requestId: 'dashboard-delivery', uoaIdentity: input.uoaIdentity } })
+      sourceActor = (await prepareActorHumanAuthority(humanAuthority, original)).actorContext
+      if (!sourceActor) return false
+    }
+    return canReadDashboardConversation(prisma, { ...input, sourceActor, teamId: selectedTeamIdOf(input) })
+  }
 
   return { getVisibleChannel, isChannelMember, getChannelIfMember,
     canAccessChannelRealtimeEvent, canAccessDashboardRealtimeEvent }

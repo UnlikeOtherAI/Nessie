@@ -91,7 +91,7 @@ export const findThreadForUser = async (
   if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId, uoaIdentity },
     { actorContext: sourceActor })) return null
   if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-    dashboardId: thread.channel.dashboardId, userId, organizationId, teamId,
+    dashboardId: thread.channel.dashboardId, userId, organizationId, teamId, sourceActor,
   }))) return null
   return thread
 }
