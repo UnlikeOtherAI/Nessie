@@ -12,6 +12,7 @@ export const captureActorAuthorityReference = (actor: AuthorizedActionContext): 
       ...(source.effectiveUserId ? { effectiveUserId: source.effectiveUserId } : {}),
       ...(source.uoaIdentity ? { uoaIdentity: source.uoaIdentity } : {}),
       ...(source.authorizerOrigin ? { authorizerOrigin: source.authorizerOrigin } : {}),
+      ...(source.billingOrigin ? { billingOrigin: source.billingOrigin } : {}),
       ...(source.purpose ? { purpose: source.purpose } : {}),
       ...(source.machinePurpose ? { machinePurpose: source.machinePurpose } : {}),
       ...(source.machineSourceId ? { machineSourceId: source.machineSourceId } : {}),
@@ -35,8 +36,8 @@ export const restoreActorAuthorityReference = (
 ): AuthorizedActionContext => {
   const routing = { ...actor.actionContext }
   for (const field of ['effectiveUserId', 'uoaIdentity', 'authorizerOrigin', 'machinePurpose',
-    'machineSourceId', 'ticketWorkId', 'agentCredentialId', 'purpose', 'uoaTeamRoles'] as const) delete routing[field]
+    'machineSourceId', 'ticketWorkId', 'agentCredentialId', 'purpose', 'uoaTeamRoles', 'billingOrigin'] as const) delete routing[field]
   return { ...actor, actor: { ...original.actor },
     tenant: { ...actor.tenant, organizationId: original.tenant.organizationId, teamId: original.tenant.teamId },
-    actionContext: { ...routing, ...original.actionContext } }
+    actionContext: { ...routing, ...original.actionContext, requestId: actor.actionContext.requestId } }
 }

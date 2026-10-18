@@ -96,7 +96,7 @@ export const runAgentReadTool = async (
 
   const result = await readAgentRecordForActor(context.prisma, {
     agentId: args.agentId,
-    isOrganizationAdmin: member.isOrganizationAdmin,
+    sourceActor: member.actorContext, isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
@@ -177,7 +177,7 @@ export const runAgentUpdateTool = async (
   // seen is indistinguishable from one that does not exist.
   const existing = await readAgentRecordForActor(context.prisma, {
     agentId,
-    isOrganizationAdmin: member.isOrganizationAdmin,
+    sourceActor: member.actorContext, isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,

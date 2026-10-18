@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import type { McpToolDescriptor, McpToolResult } from '@nessie/mcp-client'
 import { projectDeepCrmTeamTools } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -224,6 +225,7 @@ export const deepCrmToolsetFor = async (
   const sent: Array<Parameters<DeepCrmToolCaller>[0]> = []
   const answers = [...input.answers]
   const actor = await seed.authority.prepare(input.actorContext)
+  await captureRunAuthorityOrigin(seed.prisma, input.runId ?? seed.runId, actor)
   const toolset = await buildMcpToolset(seed.prisma, seed.organizationId, null, actor, {
     agentId: seed.agentId, agentKind: 'shared', channelId: seed.channelId, selectedTeamId: seed.teamId,
   }, { organizationId: seed.organizationId, actorId: seed.agentId }, {
