@@ -48,7 +48,8 @@ subscribe(
   'announcement.remind',
   async (job) => {
     const payload = AnnouncementReminderJobPayloadSchema.parse(job.payload)
-    await handleAnnouncementReminders({ prisma, realtimeTransport }, payload)
+    await handleAnnouncementReminders({ prisma, realtimeTransport,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission }, payload)
   },
   { signal: abortSignal },
 )
