@@ -618,3 +618,8 @@ run capture and canonical person-reader wiring in legacy card, CFO, Designer,
 memory, message-history, website-chat, workflow and local ticket-source database fixtures. Run through Turbo
 with an isolated migrated `DATABASE_URL`; final worker verification still runs
 both complete database shards through `scripts/ci-tests.mjs`.
+
+`test:sso-db-callbacks` on `@nessie/worker` exercises the actual serialized
+completion outbox for root reservation recovery and thought steering, with the
+application admission factory and the run's captured original source. Run through
+Turbo with an isolated migrated `DATABASE_URL`.
