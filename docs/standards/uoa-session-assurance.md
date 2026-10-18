@@ -358,3 +358,9 @@ Run authority capture also retains the separate original billing origin. Continu
 work restores that payer together with the original tool authorizer, while keeping
 the continuation request ID for routing and diagnostics. A later person cannot
 replace either original proof or introduce a payer absent from the captured source.
+
+Executor withdrawal checks both direct human proof and a configured machine's
+separate original authorizer. Commands from that source are cancelled; a shared
+session or conversation namespace remains open while any captured binding still
+has valid custody. Withdrawal of its last valid source in a later revocation
+batch closes it as well. Machine pairing and unrelated healthy sources survive.
