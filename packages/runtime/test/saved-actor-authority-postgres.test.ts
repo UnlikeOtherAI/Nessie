@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
+import { createUoaHumanAdmission } from '../src/uoa-human-admission.js'
+import { createUoaAssuranceResolver } from '../src/uoa-assurance-custody.js'
+import { encryptWithKeyRing, toEncryptionKeyRing } from '../src/secret-crypto.js'
+import { captureSavedActorAuthority, prepareSavedActorAuthority } from '../src/saved-actor-authority.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const encryption = 'isolated-saved-source-proof-test-key'
+const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
+  type: 'pkcs8', format: 'pem' }).toString()
+const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
+  configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture', privateKeyPem }
+
+databaseTest('saved sources consume their own original app receipt with no copied memberships or HTTP under locks', async t => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
+  const user = await prisma.user.create({ data: { uoaSub: randomUUID(), email: null, displayName: null } })
+  const proofIds = [randomUUID(), randomUUID()]
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: proofIds } } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Product data' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, externalOrgId: organization.externalOrgId,
+    externalTeamId: randomUUID(), name: null } })
+  const scope = { organizationId: organization.id, teamId: team.id, userId: user.id }
+  const identity = { subject: user.uoaSub!, organizationId: organization.externalOrgId!,
+    teamId: team.externalTeamId!, tokenVersion: 4, assuranceCredentialId: proofIds[0]! }
+  for (const id of proofIds) await prisma.uoaAssuranceCredential.create({ data: { id, assuranceId: id,
+    subject: identity.subject, organizationId: identity.organizationId, teamId: identity.teamId,
+    tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + 600_000),
+    ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', id) } })
+  let inTransaction = false
+  let requests = 0
+  const admission = createUoaHumanAdmission(prisma, { settings,
+    assuranceResolver: createUoaAssuranceResolver(prisma, encryption), resolveHost: async () => ['93.184.216.34'],
+    fetchImpl: async (url: URL, init?: RequestInit) => {
+      assert.equal(inTransaction, false, 'remote preparation must precede locks')
+      requests++
+      const body = JSON.parse(String(init?.body ?? '{}')) as { assurance_ref?: string }
+      return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
+        ok: true, active: true, assurance_id: body.assurance_ref ?? proofIds[0], method: 'sso', policy_generation: 1,
+        expires_at: new Date(Date.now() + 600_000).toISOString(),
+        recheck_by: new Date(Date.now() + 60_000).toISOString(),
+      } : { org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
+        team_roles: { [identity.teamId]: 'member' } } }), { status: 200 })
+    } })
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
+    actionContext: { requestId: 'scheduled-source', uoaIdentity: identity } })
+  const origin = captureActorAuthorityReference(actor)
+  const prepared = await prepareSavedActorAuthority(prisma, { ...scope, origin }, admission)
+  assert.equal(prepared.decision.status, 'allowed')
+  assert.ok(prepared.actorContext)
+  inTransaction = true
+  try {
+    await prisma.$transaction(async tx => {
+      assert.equal((await prepared.consume(tx, origin)).status, 'allowed')
+      assert.ok((await captureSavedActorAuthority(tx, scope, prepared.actorContext!)).origin)
+      assert.equal((await captureSavedActorAuthority(tx, scope, actor)).decision.status, 'expired')
+    })
+  } finally { inTransaction = false }
+  const replacement = captureActorAuthorityReference({ ...actor, actionContext: { ...actor.actionContext,
+    uoaIdentity: { ...identity, assuranceCredentialId: proofIds[1]! } } })
+  assert.equal((await prepared.consume(prisma, replacement)).status, 'denied')
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin: null }, admission)).decision.status, 'denied')
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, teamId: randomUUID(), origin }, admission))
+    .decision.status, 'denied')
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin })).decision.status, 'denied')
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin: replacement }, admission)).decision.status, 'allowed')
+  const beforeRevocation = requests
+  await prisma.uoaAssuranceCredential.update({ where: { id: proofIds[0]! }, data: { revokedAt: new Date() } })
+  assert.equal((await prepared.consume(prisma, origin)).status, 'denied')
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin }, admission)).decision.status, 'denied')
+  assert.equal(requests, beforeRevocation)
+  assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+  assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
+})
+
+databaseTest('legacy sources on local installs retain exact local team membership checks', async t => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: 'Local source' } })
+  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.invalid` } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Local' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Local' } })
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  const scope = { organizationId: organization.id, teamId: team.id, userId: user.id, origin: null }
+  const prepared = await prepareSavedActorAuthority(prisma, scope)
+  assert.equal(prepared.decision.status, 'allowed')
+  assert.equal((await prepared.consume(prisma, null)).status, 'allowed')
+  await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
+  assert.equal((await prepared.consume(prisma, null)).status, 'denied')
+  assert.equal((await prepareSavedActorAuthority(prisma, scope)).decision.status, 'denied')
+})
