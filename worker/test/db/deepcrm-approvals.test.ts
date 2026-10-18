@@ -73,13 +73,13 @@ runDatabaseTest('approval audience receipt consumes original custody under the d
     const readers = await seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope))
     assert.equal(readers.length, 3)
     await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt,
-      { ...scope, teamId: 'another-team' })), /denied/)
+      { ...scope, teamId: 'another-team' })), error => error instanceof Error && 'status' in error && error.status === 'denied')
     await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx,
-      {} as typeof receipt, scope)), /denied/)
+      {} as typeof receipt, scope)), error => error instanceof Error && 'status' in error && error.status === 'denied')
     await seed.prisma.uoaAssuranceCredential.update({
       where: { id: signedInAs(seed, seed.personId).assuranceCredentialId }, data: { revokedAt: new Date() },
     })
-    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope)), /denied/)
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope)), error => error instanceof Error && 'status' in error && error.status === 'denied')
     assert.equal(seed.authority.requestCount(), requests)
     assert.equal(await seed.prisma.organizationMember.count({ where: { organizationId: seed.organizationId } }), 0)
     assert.equal(await seed.prisma.teamMember.count({ where: { teamId: seed.teamId } }), 0)
