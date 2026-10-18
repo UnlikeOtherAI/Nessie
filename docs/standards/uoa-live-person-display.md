@@ -65,3 +65,12 @@ transfer refuses confirmation when both permitted canonical name and email are
 unavailable. The API repeats that check on its fresh exact-team recipient read,
 before any ownership transaction; it never requires a duplicate bound local
 membership to make the transfer work.
+
+The ownership transaction consumes the original caller's prepared human-authority
+carrier under its row lock, including current local proof custody. It performs no
+network request while locked. A private, process-local recipient snapshot binds the
+fresh exact-team read to that actor, selected team and original proof; it expires
+30 seconds after the read starts and cannot survive serialization. Revocation,
+expired reads and an unidentifiable recipient leave ownership unchanged. The
+mailbox owner foreign key references only the stable user anchor, not a copied
+organisation membership; local mode still checks its own active membership.

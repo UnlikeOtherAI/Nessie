@@ -518,3 +518,5 @@ export * from './contact-forms.js'
 export * from './contact-form-intake.js'
 export * from './contact-form-submissions.js'
 export * from './live-person-display.js'
+
+export * from './private-mailbox-recipients.js'
