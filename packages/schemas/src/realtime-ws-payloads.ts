@@ -192,13 +192,20 @@ export type AlertReadEvent = z.infer<typeof AlertReadEventSchema>
 
 const CallStatusSchema = z.enum(['ringing', 'active', 'ended', 'missed', 'declined', 'cancelled'])
 const CallInviteStateSchema = z.enum(['ringing', 'accepted', 'declined', 'missed', 'cancelled'])
+/** Recipient-private refresh hint. Read call details through the authenticated selected-team route. */
+export const CallIncomingSignalSchema = z.object({
+  callId: z.string().uuid(), channelId: ChannelIdSchema, revision: z.number().int().nonnegative(),
+}).strict()
+export type CallIncomingSignal = z.infer<typeof CallIncomingSignalSchema>
+
+/** Ephemeral presentation assembled from an authorized CallRecord; never a realtime payload. */
 export const CallIncomingEventSchema = z.object({
   callId: z.string().uuid(),
   channelId: ChannelIdSchema,
   channelName: z.string(),
   caller: z.object({
     id: UserIdSchema,
-    displayName: z.string(),
+    displayName: z.string().nullable(),
     avatarUrl: z.string().nullable(),
   }),
   meetingUri: z.string().url(),
@@ -217,7 +224,6 @@ export const CallUpdatedEventSchema = z.object({
   callId: z.string().uuid(),
   channelId: ChannelIdSchema,
   status: CallStatusSchema,
-  meetingUri: z.string().url().nullable(),
   revision: z.number().int().nonnegative(),
 })
 export type CallUpdatedEvent = z.infer<typeof CallUpdatedEventSchema>

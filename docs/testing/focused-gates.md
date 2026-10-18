@@ -432,3 +432,5 @@ zero-mirror private-agent list/detail/pagination, including serialized and revok
 custody. The API SSO context-reader gate includes canonical owner projection and
 the existing coding-session route journey; run them after agent visibility or
 coding-session attribution changes.
+
+- Calls original authority, canonical people and content-free ringing use `test:calls` on `@nessie/team-admin`, `@nessie/api`, `@nessie/worker` and `@nessie/admin`; run the local headless `test:e2e:calls` journey for presentation changes. See [Calls verification](calls.md).

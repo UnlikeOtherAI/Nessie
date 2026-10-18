@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:calls": "node --test --test-concurrency=1 --import tsx test/call-ring-dispatch.test.ts test/db/call-lifecycle.test.ts test/db/call-agent-tools.test.ts",
     "test:run-authority": "node --test --test-concurrency=1 --import tsx test/human-authority.test.ts",
     "test:deepcrm-display": "node --test --test-concurrency=1 --import tsx src/run/deepcrm-toolset.test.ts test/publication-audience.test.ts test/db/deepcrm-approvals.test.ts",
     "test:uoa-worker-readers": "node --test --test-concurrency=1 --import tsx src/run/deepcrm-toolset.test.ts src/run/deepcrm-fixture-scope.test.ts src/run/deepcrm-catalog-routing.test.ts test/db/prepared-card-call.test.ts test/db/contact-form-jobs.test.ts test/db/newsletter-signup-confirmation.test.ts",

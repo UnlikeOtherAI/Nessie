@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { CallStartError, startCallForUser } from '../src/index.js'
+import { CallAuthorityError, CallStartError, startCallForUser } from '../src/index.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -96,7 +96,7 @@ runDatabaseTest('startCallForUser uses the target channel organisation and the p
 
   await assert.rejects(
     startCallForUser(prisma, { actingUserId: team.userId, channelId: team.otherChannelId }, jitsi),
-    (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
+    (error: unknown) => error instanceof CallAuthorityError && error.status === 'denied',
   )
 
   const attempts = await Promise.allSettled([

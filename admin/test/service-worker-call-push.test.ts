@@ -164,7 +164,7 @@ const callRingData = (recipientUserId: string) => ({
   version: '1',
 })
 
-test('a warm owner accept opens the meeting synchronously before posting the response token', async () => {
+test('a warm owner accept opens only the authenticated acceptance doorway before posting the bound response', async () => {
   const worker = loadWorker()
   await worker.setPushUser('user-a')
 
@@ -172,7 +172,7 @@ test('a warm owner accept opens the meeting synchronously before posting the res
 
   assert.equal(click.closed(), true)
   assert.deepEqual(worker.activity, [
-    'open:https://meet.example/call-1',
+    'open:https://app.nessie.example/channels/channel-1?acceptCall=call-1',
     'fetch:https://app.nessie.example/api/calls/call-1/respond',
   ])
   await click.completion

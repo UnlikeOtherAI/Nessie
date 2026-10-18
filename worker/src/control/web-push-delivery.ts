@@ -1,3 +1,4 @@
+import { callActionSubscriptionDigest } from '@nessie/team-admin'
 import type { WebPushSubscription } from '@prisma/client'
 import { PushRecipientDeniedError, type PushEndpointReference } from './push-recipient-authority.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -188,7 +189,8 @@ export const deliverWebPush = async (
     let result: PushResult
     try {
       const current = await readCurrentSubscription(input.prisma, subscription)
-      const admittedPayload = await input.prepareRecipient(current,
+      const admittedPayload = await input.prepareRecipient({ ...current, actionSource: { kind: 'webpush', id: current.id,
+        digest: callActionSubscriptionDigest(current) } },
         input.payloadByRecipient?.get(subscription.userId) ?? input.payload)
       await readCurrentSubscription(input.prisma, subscription)
       result = await send(

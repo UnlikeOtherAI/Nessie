@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import {
-  CallLinkError,
+  CallLinkError, CallAuthorityError,
   CallLinkProviderSchema,
   publishCallStartedRealtime,
   publishCallTransitionRealtime,
@@ -24,6 +24,8 @@ import {
   mapCallRecord,
   respondToCallInviteAction,
 } from '../services/calls.js'
+import { prepareCallActionAuthority } from '../services/call-action-authority.js'
+import { callPersonIds, prepareCallPeople } from '../services/call-people.js'
 import { sendCallLinkError } from './call-link-error.js'
 import type { RouteDeps } from './types.js'
 
@@ -84,17 +86,23 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if (!actorContext || !body) return reply
     const { channelId } = request.params as { channelId: string }
     try {
+      const channel = await getChannelIfMember(actorContext.actor.actorId, actorContext.tenant.organizationId,
+        channelId, selectedTeamIdOf(actorContext.tenant))
+      if (!channel) throw new CallStartError('CHANNEL_NOT_FOUND')
+      const members = await prisma.channelMember.findMany({ where: { channelId }, select: { userId: true } })
+      const project = await prepareCallPeople(deps, actorContext, members.map(member => member.userId))
       const created = await startCallForUser(
         prisma,
         {
           channelId,
+          sourceActor: actorContext,
           actingUserId: actorContext.actor.actorId,
           expectedOrganizationId: actorContext.tenant.organizationId,
           ...(body.provider ? { provider: body.provider } : {}),
         },
-        { callLink: { encryptionSecret: encryptionKeyRing } },
+        { assuranceResolver: deps.uoaAssuranceResolver, callLink: { encryptionSecret: encryptionKeyRing } },
       )
-      const call = CallRecordSchema.parse(mapCallRecord(created))
+      const call = CallRecordSchema.parse(project(mapCallRecord(created)))
       await publishStarted(call.id)
       return reply.code(201).send(createApiResponse(call))
     } catch (error) {
@@ -121,15 +129,19 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       const actorContext = requireActorContext(request, reply)
       if (!actorContext || !parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
       const { callId } = request.params as { callId: string }
-      if (!(await requireMemberCall(
-        actorContext.actor.actorId, actorContext.tenant.organizationId, callId, selectedTeamIdOf(actorContext.tenant),
-      ))) {
+      const current = await requireMemberCall(
+        actorContext.actor.actorId, actorContext.tenant.organizationId, callId, selectedTeamIdOf(actorContext.tenant))
+      if (!current) {
         sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
         return reply
       }
       try {
-        const result = await transition(prisma, callId, actorContext.actor.actorId)
-        const call = CallRecordSchema.parse(result.call)
+        const project = await prepareCallPeople(deps, actorContext, callPersonIds(current))
+        const result = await transition(prisma, callId, actorContext.actor.actorId, {
+          sourceActor: actorContext, userId: actorContext.actor.actorId,
+          organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+        })
+        const call = CallRecordSchema.parse(project(result.call))
         if (result.changed) {
           await publishTransition(call.id, [actorContext.actor.actorId])
         }
@@ -160,15 +172,12 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     try {
-      const result = await respondToCallInviteAction(prisma, {
-        action: claims.action,
-        callId,
-        userId: claims.userId,
-      })
+      const authority = await prepareCallActionAuthority(deps, claims)
+      const result = await respondToCallInviteAction(prisma, claims, authority)
       await publishTransition(result.call.id, [claims.userId])
       return reply.code(204).send()
     } catch (error) {
-      if (error instanceof CallStateError) {
+      if (error instanceof CallStateError || (error instanceof CallAuthorityError && error.status === 'denied')) {
         // Never disclose a call or invite through the unauthenticated path.
         sendApiError(reply, 401, 'CALL_RESPONSE_TOKEN_INVALID', 'Invalid call response token')
         return reply
@@ -181,15 +190,19 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     const { callId } = request.params as { callId: string }
-    if (!(await requireMemberCall(
-        actorContext.actor.actorId, actorContext.tenant.organizationId, callId, selectedTeamIdOf(actorContext.tenant),
-      ))) {
+    const current = await requireMemberCall(
+      actorContext.actor.actorId, actorContext.tenant.organizationId, callId, selectedTeamIdOf(actorContext.tenant))
+    if (!current) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply
     }
     try {
-      const result = await cancelCall(prisma, callId, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(result.call)
+      const project = await prepareCallPeople(deps, actorContext, callPersonIds(current))
+      const result = await cancelCall(prisma, callId, actorContext.actor.actorId, {
+        sourceActor: actorContext, userId: actorContext.actor.actorId,
+        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      })
+      const call = CallRecordSchema.parse(project(result.call))
       await publishTransition(call.id, call.invites.filter((invite) => invite.state === 'cancelled').map((invite) => invite.userId))
       return createApiResponse(call)
     } catch (error) {
@@ -217,8 +230,12 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     try {
-      const result = await endCall(prisma, liveCall.id, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(result.call)
+      const project = await prepareCallPeople(deps, actorContext, callPersonIds(liveCall))
+      const result = await endCall(prisma, liveCall.id, actorContext.actor.actorId, {
+        sourceActor: actorContext, userId: actorContext.actor.actorId,
+        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      })
+      const call = CallRecordSchema.parse(project(result.call))
       const ringingInviteeIds = call.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId)
       await publishTransition(call.id, ringingInviteeIds)
       return createApiResponse(call)
@@ -242,6 +259,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     const result = await getLiveCallForChannel(prisma, channelId)
-    return createApiResponse(result ? CallRecordSchema.parse(result) : null)
+    const project = result ? await prepareCallPeople(deps, actorContext, callPersonIds(result)) : undefined
+    return createApiResponse(result && project ? CallRecordSchema.parse(project(result)) : null)
   })
 }
