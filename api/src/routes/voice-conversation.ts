@@ -117,6 +117,7 @@ export const registerVoiceConversationRoutes = (
       let result
       try {
         result = await createThreadMessage(prisma, {
+        identityDirectory:deps.uoaIdentityDirectory,
         content: body.text,
         threadId: thread.id,
         userId: actorContext.actor.actorId,

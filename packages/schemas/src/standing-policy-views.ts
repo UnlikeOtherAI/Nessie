@@ -64,7 +64,7 @@ export const TriggerMachineAccessViewSchema = z
     triggerId: uuid,
     state: TriggerMachineAccessStateSchema,
     /** The trigger's author: the only person who can set it up. */
-    author: z.object({ userId: uuid, name: z.string().min(1) }).strict().nullable(),
+    author: z.object({ userId: uuid, name: z.string().min(1).nullable() }).strict().nullable(),
     viewerIsAuthor: z.boolean(),
     /** The policy this section speaks for: the binding one, else the card still out, else the last ended. */
     policy: z

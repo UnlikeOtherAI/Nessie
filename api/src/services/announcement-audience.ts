@@ -11,8 +11,8 @@ import {
 } from './uoa-org-roster.js'
 
 export type AnnouncementRecipient =
-  | { recipientUoaSub: string; localUserId?: string; displayName?: string }
-  | { recipientUserId: string; localUserId: string; displayName?: string }
+  | { recipientUoaSub: string; localUserId?: string; displayName?: string | null }
+  | { recipientUserId: string; localUserId: string; displayName?: string | null }
 
 export class AnnouncementAudienceIncompleteError extends Error {}
 export class AnnouncementMembershipUnavailableError extends Error {}

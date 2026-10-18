@@ -4,12 +4,17 @@ import type { ModelConfig } from '@nessie/config'
 import { resolveDirectModelSelection } from '@nessie/runtime'
 import { listSubscriptionModelOptions } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
-import { uoaIdentityDirectory } from './uoa-identity-directory.js'
+import type { RouteDeps } from '../routes/types.js'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
+
+type FundingDisplayDeps = Pick<RouteDeps, 'personDisplays' | 'uoaAssuranceResolver'> & {
+  readDirectory?: typeof readCurrentUoaTeamDirectory
+}
 
 /** Attribution is display-only UOA data. It exposes neither a supplier's catalogue nor account label. */
 export const fundingDisplayNames = async (prisma: PrismaClient, actor: AuthorizedActionContext,
-  input: { supplierUserId: string; teamId: string | null }) => {
+  input: { supplierUserId: string; teamId: string | null },
+  deps: FundingDisplayDeps) => {
   const organizationId = actor.tenant.organizationId
   const organization = await prisma.organization.findUnique({
     where: { id: organizationId }, select: { externalOrgId: true },
@@ -17,14 +22,14 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
   if (organization?.externalOrgId) {
     const identity = actor.actionContext.uoaIdentity
     if (!identity) throw new Error('UOA_SESSION_REQUIRED')
-    const [members, supplier, team, directory] = await Promise.all([
-      uoaIdentityDirectory.list({ externalOrgId: organization.externalOrgId, identity }),
-      prisma.user.findUnique({ where: { id: input.supplierUserId }, select: { uoaSub: true } }),
+    const [people, team, directory] = await Promise.all([
+      input.teamId ? deps.personDisplays.resolve(prisma, { organizationId, teamId: input.teamId,
+        userIds: [input.supplierUserId], identity }) : [],
       input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
         select: { externalTeamId: true } }) : null,
-      readCurrentUoaTeamDirectory(identity),
+      (deps.readDirectory ?? readCurrentUoaTeamDirectory)(identity, { assuranceResolver: deps.uoaAssuranceResolver }),
     ])
-    const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName
+    const ownerName = people.find(person => person.userId === input.supplierUserId)?.displayName ?? undefined
     const teamName = directory.entries.find((entry) =>
       entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label
     return { fundingOwnerName: ownerName, fundingTeamName: teamName }
@@ -34,13 +39,14 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
     input.teamId ? prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId } },
       select: { name: true } }) : null,
   ])
-  return { fundingOwnerName: supplier?.displayName, fundingTeamName: team?.name }
+  return { fundingOwnerName: supplier?.displayName ?? undefined, fundingTeamName: team?.name ?? undefined }
 }
 
 export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { agentId: string; systemManaged: boolean; teamId: string | null;
     modelConfig: Pick<ModelConfig, 'provider' | 'serviceId' | 'modelName'>;
-    subscriptionSecrets?: SubscriptionSecretStore | null }) => {
+    subscriptionSecrets?: SubscriptionSecretStore | null },
+  deps: FundingDisplayDeps) => {
   const userId = actor.actor.actorId
   const organizationId = actor.tenant.organizationId
   const [grant, options, ownNames, sharedAgent] = await Promise.all([
@@ -48,7 +54,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
-    fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }),
+    fundingDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
     input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
       select: { model: true, provider: true } }) : null,
   ])
@@ -87,7 +93,7 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     source: 'subscription', selectionDisabled: !options.some((option) =>
       option.modelSubscriptionId === subscriptionId && option.model === grant.model),
     modelSubscriptionId: subscriptionId,
-    ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }),
+    ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }, deps),
   } : null
   return { current, currentLocalBindingId: localBinding?.id ?? null, sharedDefault, version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,

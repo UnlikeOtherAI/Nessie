@@ -165,7 +165,7 @@ export const loadDeepCrmAgentTools = async (
     }),
     prisma.team.findMany({
       where: { id: { in: instances.map((instance) => instance.scopeId) } },
-      select: { id: true, name: true },
+      select: { id: true, name: true, externalTeamId:true },
     }),
     prisma.toolRegistryEntry.findMany({
       where: { organizationId, mcpInstanceId: { in: instanceIds }, status: 'active' },
@@ -224,7 +224,7 @@ export const loadDeepCrmAgentTools = async (
     const all = tools.map((entry) => entry.value)
     return [{
       teamId: team.id,
-      teamName: team.name,
+      teamName:team.externalTeamId ? null : team.name,
       instanceId: instance.id,
       lastSyncedAt: sync.success ? sync.data.sync.lastSyncedAt : null,
       counts: {
@@ -240,7 +240,7 @@ export const loadDeepCrmAgentTools = async (
         tools: group.values,
       })),
     }]
-  }).sort((a, b) => a.teamName.localeCompare(b.teamName))
+  }).sort((a, b) => (a.teamName ?? '').localeCompare(b.teamName ?? ''))
 
   return DeepCrmAgentToolsResponseSchema.parse({
     agentId: agent.id,
@@ -287,7 +287,8 @@ export const loadDeepCrmToolGroups = async (
       where: { organizationId, teamId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true },
       select: { metadata: true },
     }),
-    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } }, select: { id: true, name: true } }),
+    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } },
+      select: { id: true, name: true,externalTeamId:true } }),
   ])
   if (!instance || !enablement || !team) return DeepCrmToolGroupsResponseSchema.parse({ team: null })
   const rows = await prisma.toolRegistryEntry.findMany({
@@ -310,7 +311,7 @@ export const loadDeepCrmToolGroups = async (
   return DeepCrmToolGroupsResponseSchema.parse({
     team: {
       teamId: team.id,
-      teamName: team.name,
+      teamName:team.externalTeamId ? null : team.name,
       lastSyncedAt: sync.success ? sync.data.sync.lastSyncedAt : null,
       counts: { tools: entries.length, explicit: explicitCount(entries.map((entry) => entry.value)) },
       groups: byGroup(entries).map((group) => ({

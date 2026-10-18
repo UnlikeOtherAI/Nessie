@@ -13,7 +13,7 @@ import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWri
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 
-export type AssignableProjectTaskUser = { id: string; displayName: string }
+export type AssignableProjectTaskUser = { id: string; displayName: string | null }
 
 export const isOrganizationMember = async (
   prisma: PrismaClient,
@@ -27,7 +27,13 @@ export const isOrganizationMember = async (
 export const listAssignableProjectTaskUsers = async (
   prisma: PrismaClient,
   organizationId: string,
+  canonicalPeople?: () => Promise<AssignableProjectTaskUser[]>,
 ): Promise<AssignableProjectTaskUser[]> => {
+  const organization = await prisma.organization.findUnique({where:{id:organizationId},select:{externalOrgId:true}})
+  if (organization?.externalOrgId) {
+    if (!canonicalPeople) throw new Error('UOA_ASSIGNABLE_PEOPLE_REQUIRED')
+    return canonicalPeople()
+  }
   const members = await prisma.organizationMember.findMany({
     where: { organizationId, deactivatedAt: null },
     select: { user: { select: { id: true, displayName: true } } },

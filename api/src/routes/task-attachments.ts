@@ -28,7 +28,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
   const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>) =>
-    ticketDisplayViewer(prisma, access.actorContext)
+    ticketDisplayViewer(prisma, access.actorContext, deps.personDisplays)
   // Content-free, on the ticket's project's team; a projectless ticket repaints no board.
   const announce = async (organizationId: string, taskId: string, projectId: string | null): Promise<void> => {
     const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null

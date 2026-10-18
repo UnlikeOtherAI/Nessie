@@ -16,6 +16,7 @@ import {
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { CreateThreadMessageBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
+import { projectMessageAuthors } from '../services/message-author-display.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
@@ -166,6 +167,7 @@ export const registerCreateThreadMessageRoute = (
     let result
     try {
       result = await createThreadMessage(prisma, {
+        identityDirectory:deps.uoaIdentityDirectory,
       // A signed-in session's composer send — the web admin, the desktop shell
       // and the iOS/Android WebView all post here. Session tokens only: agent
       // and voice credentials are refused on this route by the auth hook.
@@ -245,7 +247,11 @@ export const registerCreateThreadMessageRoute = (
       return reply.code(200).send(
         createApiResponse({
           message: ThreadMessageRecordSchema.parse(
-            await mapMessageRecordWithAttachments(prisma, result.message),
+            await mapMessageRecordWithAttachments(prisma, result.message, {
+              personDisplays: deps.personDisplays, channelId: thread.channel.id,
+              organizationId: actorContext.tenant.organizationId,teamId: selectedTeamIdOf(actorContext.tenant),
+              uoaIdentity: actorContext.actionContext.uoaIdentity,userId:actorContext.actor.actorId,
+            }),
           ),
           pendingAgentInvites: [],
         }),
@@ -273,7 +279,10 @@ export const registerCreateThreadMessageRoute = (
     return reply.code(201).send(
       createApiResponse({
         message: ThreadMessageRecordSchema.parse(
-          mapMessageRecord(result.message, result.linkedAttachmentCount),
+          (await projectMessageAuthors(prisma, [mapMessageRecord(result.message, result.linkedAttachmentCount)], {
+            organizationId:actorContext.tenant.organizationId,teamId:selectedTeamIdOf(actorContext.tenant),
+            uoaIdentity:actorContext.actionContext.uoaIdentity,
+          },deps.personDisplays))[0],
         ),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first

@@ -147,8 +147,8 @@ export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 // provider/Google picture), then initials.
 export const MeUserSchema = z.object({
   id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  email: z.string().email().nullable(),
+  displayName: NonEmptyStringSchema.nullable(),
   avatarUrl: z.string().url().optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   pronouns: z.string().optional(),

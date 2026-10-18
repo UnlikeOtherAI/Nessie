@@ -15,7 +15,8 @@ import type { RouteDeps } from './types.js'
 export const registerAgentMailboxRoutes = (
   app: FastifyInstance, deps: RouteDeps, addressDeps: AgentMailboxAddressDeps = {},
 ): void => {
-  addressDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...addressDeps }
+  addressDeps = { identityDirectory: deps.uoaIdentityDirectory, assuranceResolver: deps.uoaAssuranceResolver,
+    ...addressDeps }
   const { prisma, requireActorContext } = deps
   const readiness = () => resolveAgentMailReadiness(deps.config.email)
   const viewer = (actor: NonNullable<ReturnType<typeof requireActorContext>>, agentId: string) => ({

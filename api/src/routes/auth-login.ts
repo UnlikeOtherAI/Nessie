@@ -418,7 +418,8 @@ export const registerAuthLoginRoute = (
             : {}),
         })
         const me = MeResponseSchema.parse(
-          await buildMeResponse(prisma, sessionUser, session.claims, config),
+          await buildMeResponse(prisma, sessionUser, session.claims, config,
+            { assuranceResolver: deps.uoaAssuranceResolver }),
         )
         if (uoaSession) {
           // Save the pre-login choice only after the identity and team have

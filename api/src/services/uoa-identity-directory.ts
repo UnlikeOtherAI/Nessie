@@ -141,5 +141,3 @@ export const createUoaIdentityDirectory = (
     invalidateOrganization: (externalOrgId) => cache.invalidateOrganization(externalOrgId),
   }
 }
-
-export const uoaIdentityDirectory = createUoaIdentityDirectory()

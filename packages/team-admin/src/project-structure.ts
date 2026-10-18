@@ -249,7 +249,7 @@ export class ProjectValidationError extends Error {}
 /** The one channel every new project starts with. */
 export const PROJECT_DEFAULT_CHANNEL_NAME = 'general'
 
-const requireName = (value: string | undefined, what: string): string => {
+const requireName = (value: string | null | undefined, what: string): string => {
   const name = value?.trim()
   if (!name) {
     throw new ProjectValidationError(`${what} name is required`)
@@ -418,7 +418,7 @@ export const createTeamForUser = async (
       callProvider: created.callProvider as TeamRecord['callProvider'],
       createdAt: created.createdAt.toISOString(),
       id: parseTeamId(created.id),
-      name: created.name,
+      name: requireName(created.name, 'Local team'),
       organizationWide: true,
       projectId: parseProjectId(created.projectId),
     }
@@ -445,7 +445,7 @@ export const createTeamForUser = async (
     callProvider: team.callProvider as TeamRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
     id: parseTeamId(team.id),
-    name: team.name,
+    name: requireName(team.name, 'Local team'),
     projectId: parseProjectId(team.projectId),
   }
 }

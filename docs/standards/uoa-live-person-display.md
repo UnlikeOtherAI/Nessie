@@ -38,3 +38,24 @@ identifier inventory. These identifiers stay in process memory for the scan.
 source scope and outage behaviour alongside the display resolver checks. Local
 avatar attachment references remain local; bound UOA profiles never receive a
 local avatar attachment as fallback.
+
+## API readers and fresh recipients
+
+The API creates its person display resolver and identity directory once per app.
+Authorized task, message, project, channel and watcher pages batch stable person IDs
+inside the selected team. A missing canonical subject remains a null display;
+transport outages return 503 and invalid acting proof returns 403. Neither path
+borrows a copied profile. The signed-in account reads `self_identity` from the
+same authenticated `/org/me` scope as its organisation hierarchy.
+
+`listSelectedTeamPeople` validates the exact local organisation/team bindings and
+acting UOA scope, then calls `uoaIdentityDirectory.listCurrent`. This fresh method
+bypasses display caching. DM recipient checks and board watcher additions use its
+current IDs rather than the person display cache or local UOA membership rows.
+Creating a product principal stores only the verified stable UOA subject.
+Bound private conversations retain product labels, not copied participant names;
+participants are presented through live identity readers.
+
+Local mode continues to read its own profiles and membership. Public contact and
+newsletter forms use their product-owned form title for branding. A foreign bound
+publisher without a permitted live identity scope has a null publisher label.

@@ -95,7 +95,7 @@ export type AgentToolCatalogEntry = {
 }
 
 export type AgentToolCatalogDeepCrm = {
-  teamName: string
+  teamName: string | null
   group: DeepCrmToolGroup | null
   access: DeepCrmToolAccess
 }
@@ -178,7 +178,7 @@ const deepCrmTeamOf = (row: ConnectorEntryRow): string | null => {
 
 const toConnectorEntry = (
   row: ConnectorEntryRow,
-  teamNames: ReadonlyMap<string, string>,
+  teamNames: ReadonlyMap<string, string | null>,
 ): AgentToolCatalogEntry => {
   const deepCrmTeam = deepCrmTeamOf(row)
   const toolClass = deepCrmTeam ? deepCrmToolClassFromMetadata(row.metadata) : null
@@ -191,7 +191,7 @@ const toConnectorEntry = (
     summary: summarise(row.description),
     ...(deepCrmTeam && toolClass ? {
       deepCrm: {
-        teamName: teamNames.get(deepCrmTeam) ?? 'a team',
+        teamName: teamNames.get(deepCrmTeam) ?? null,
         group: toolClass.group,
         access: toolClass.access,
       },
@@ -230,8 +230,8 @@ export const loadAgentToolCatalog = async (
   const deepCrmTeamIds = [...new Set(connectorRows.flatMap((row) => deepCrmTeamOf(row) ?? []))]
   const teamNames = new Map(deepCrmTeamIds.length === 0 ? [] : (await prisma.team.findMany({
     where: { id: { in: deepCrmTeamIds }, project: { organizationId: input.organizationId } },
-    select: { id: true, name: true },
-  })).map((team) => [team.id, team.name] as const))
+    select: { id: true, name: true,externalTeamId:true },
+  })).map(team=>[team.id,team.externalTeamId === null ? team.name : null] as const))
 
   const togglable: AgentToolCatalogEntry[] = []
   const restricted: AgentToolCatalogRestrictedEntry[] = []

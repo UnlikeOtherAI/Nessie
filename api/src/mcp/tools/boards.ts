@@ -252,7 +252,7 @@ export const boardTools = (): McpToolDefinition[] => [
       // The same viewer-scoped disclosure as the board route and `nessie_task_get`.
       const { tasks, truncated, epics } = await listBoardTasksForUser(context.prisma, board, {
         limit: BOARD_TASK_LIMIT,
-      }, taskViewerOf(context.actorContext))
+      }, taskViewerOf(context.actorContext, context.personDisplays))
       return {
         board,
         types: await listBoardTaskTypes(context.prisma, board.id),
@@ -282,14 +282,15 @@ export const boardTools = (): McpToolDefinition[] => [
       )
       // The detail route's own projection: where it is, its epic, an epic's progress.
       const placed = await describeTaskPlacement(
-        context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext),
+        context.prisma, task as unknown as ProjectTaskRecord, taskViewerOf(context.actorContext,
+          context.personDisplays),
       )
       return {
         origin: describeOrigin(task.externalLink),
         task: { ...task, ...placed },
         labels: task.labels ?? [],
         attachments: 'error' in files ? [] : await projectTicketAttachments(context.prisma, files.attachments,
-          ticketDisplayViewer(context.prisma, context.actorContext)),
+          ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)),
         commentCount: task.commentCount ?? 0,
       }
     },
@@ -345,7 +346,8 @@ export const boardTools = (): McpToolDefinition[] => [
       } as Parameters<typeof createHumanTask>[1])
 
       if ('error' in result) return describeWriteFailure(result)
-      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext,
+        context.personDisplays)) }
     },
   },
   {
@@ -416,7 +418,8 @@ export const boardTools = (): McpToolDefinition[] => [
           fallbackTeamId: selectedTeamIdOf(context.actorContext.tenant),
         })], result.id, result.status as TaskStatus)
       }
-      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext,
+        context.personDisplays)) }
     },
   },
   {
@@ -452,7 +455,8 @@ export const boardTools = (): McpToolDefinition[] => [
       )
       if ('error' in result) return describeWriteFailure(result)
       return {
-        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)),
+        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext,
+          context.personDisplays)),
         ...(result.leftEpicId ? { note: 'The task left its epic, which stays on its own board.' } : {}),
       }
     },
