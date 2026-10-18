@@ -230,8 +230,9 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
     listAccessibleProjectIdsShared(prisma, projectViewer(actorContext))
 
   // Every ticket read's visibility (`projectTaskVisibilityWhere`), team first.
-  const taskVisibilityFor = async (actorContext: AuthorizedActionContext): Promise<ProjectTaskVisibility> =>
-    projectTaskVisibilityFor(prisma, projectViewer(actorContext))
+  const taskVisibilityFor = async (actorContext: AuthorizedActionContext):
+    Promise<ProjectTaskVisibility & { sourceActor: AuthorizedActionContext }> =>
+    ({ ...await projectTaskVisibilityFor(prisma, projectViewer(actorContext)), sourceActor: actorContext })
 
   return {
     isPersonalAssistantChannelType,

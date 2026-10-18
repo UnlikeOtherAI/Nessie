@@ -24,6 +24,12 @@ The focused `test:disclosure-authority` gate is listed in
 [focused gates](../testing/focused-gates.md). SSO rollout remains held until its
 integrated API/worker reads and reviewed canonical cutover have passed.
 
+The request's original context also accompanies thread feeds, agent history,
+cards, ticket/plan derived records and voice history. These readers reuse its
+current canonical entitlement before applying product grants. An unavailable
+canonical audience returns 503; changed team access returns 403. Neither case
+falls back to an old local membership copy.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
