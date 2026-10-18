@@ -437,6 +437,14 @@ coding-session attribution changes.
 
 The newsletter gate also includes `worker/test/db/newsletter-source-authority.test.ts`: zero-copy UOA campaign/source custody, immutable admitted source, subscriber re-authorization window fencing and canonical contact lookup. Run `test:newsletter` on `@nessie/team-admin`, `@nessie/worker` and `@nessie/api` with the isolated migrated database after changing these paths.
 
+Newsletter permission-resume changes use the existing serial `test:newsletter`
+Turbo gate on team-admin, worker and API with a migrated isolated database.
+Keep campaign-wire compatibility, zero-mirror original source withdrawal,
+explicit successor admission, stale job/claim/result fencing and unknown-SMTP
+non-retry regressions in that gate. Run the existing local headless newsletter
+journey at 390 and 1280 widths for report → permission pause → confirmation →
+resumed progress; browser tests remain outside CI.
+
 Queue delivery/indexing schema ownership changes retain the public wire exports. The schemas `test:run-authority` gate includes source-reference, push payload and ticket-work queue regressions; the API `test:identity-readers-delivery` gate includes the actual announcement reminder journey.
 ### Specialist and outcome original authority
 

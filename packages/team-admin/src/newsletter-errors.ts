@@ -1,4 +1,4 @@
-import type { ContactFormErrorCode, NewsletterErrorCode } from '@nessie/schemas'
+import type { AuthorizedActionContext, ContactFormErrorCode, NewsletterErrorCode } from '@nessie/schemas'
 
 /**
  * A refusal a newsletter function names (docs/standards/newsletter.md → "Who
@@ -69,7 +69,8 @@ export const newsletterCampaignNotFound = (): NewsletterError =>
   new NewsletterError('NEWSLETTER_CAMPAIGN_NOT_FOUND', 'Campaign not found')
 
 /** The team a newsletter function acts in, and the person acting. */
-export type NewsletterScope = { organizationId: string; teamId: string; userId: string }
+export type NewsletterScope = { organizationId: string; teamId: string; userId: string;
+  actorContext?: AuthorizedActionContext }
 
 /**
  * The team alone, for a read that does not ask who is reading: a campaign, its

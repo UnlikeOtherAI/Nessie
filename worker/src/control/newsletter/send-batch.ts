@@ -20,6 +20,7 @@ import {
   enqueueNewsletterSend,
   mailboxDialOptions,
   newsletterMessageId,
+  newsletterSenderBinding,
   newsletterSkippedEmails,
   normalizeNewsletterEmail,
   type NewsletterMessageInput,
@@ -47,7 +48,8 @@ import {
   type NewsletterSender,
 } from './sender.js'
 import { prepareNewsletterCampaignAuthority, canUseNewsletterCampaignSource, stampAuthorizedNewsletterRecipient,
-  type NewsletterCampaignSource } from './campaign-authority.js'
+  loadNewsletterCampaignSource, pauseNewsletterAuthorization, type NewsletterCampaignSource }
+  from './campaign-authority.js'
 
 /**
  * One `newsletter.send` job: one batch of one campaign through the team's own
@@ -203,13 +205,14 @@ const deliverBatch = async (
     // flight is settled, the rest go back (horizontal-scaling invariant 6).
     while (waiting.length > 0 && !pause && !input.signal.aborted) {
       const row = waiting[0]!
-      const messageId = newsletterMessageId(row.id, input.sender.connection.address)
+      const messageId = newsletterMessageId(row.attemptId, input.sender.connection.address)
       const message = buildNewsletterMessage({ ...input.message, recipient: { id: row.id }, to: row.email }, messageId)
       // From the next line on the row may reach a mail server, so it carries
       // its Message-ID first — and a claim that is no longer ours sends nothing.
-      if (!await stampAuthorizedNewsletterRecipient(prisma, input.campaign,
-        deps.humanAuthorityAdmission, row, messageId)) {
-        pause = SENDER_NEEDS_A_PERSON
+      const stamp = await stampAuthorizedNewsletterRecipient(prisma, input.campaign,
+        deps.humanAuthorityAdmission, row, messageId)
+      if (stamp !== 'allowed') {
+        if (stamp !== 'stale') await pauseNewsletterAuthorization(prisma, input.campaign, stamp)
         break
       }
       let delivery: MailboxDelivery
@@ -242,10 +245,11 @@ const deliverBatch = async (
 const sendClaimedBatch = async (
   deps: NewsletterSendDeps,
   campaignId: string,
+  authorityEpochId: string,
   signal: AbortSignal,
 ): Promise<void> => {
   const { prisma } = deps
-  const campaign = await prisma.newsletterCampaign.findUnique({
+  const stored = await prisma.newsletterCampaign.findUnique({
     where: { id: campaignId },
     select: {
       content: true, fromName: true, id: true, listId: true, organizationId: true, previewText: true,
@@ -253,12 +257,26 @@ const sendClaimedBatch = async (
       sentByUserId: true, sendActorContext: true,
     },
   })
-  if (!campaign) return
+  const source = await loadNewsletterCampaignSource(prisma, campaignId, authorityEpochId)
+  if (!stored || !source) return
+  const campaign = { ...stored, ...source }
   const authority = await prepareNewsletterCampaignAuthority(prisma, campaign, deps.humanAuthorityAdmission)
-  if (authority?.decision.status !== 'allowed' || !await canUseNewsletterCampaignSource(prisma, campaign, authority)) {
-    await pauseCampaign(prisma, campaignId, SENDER_NEEDS_A_PERSON)
+  if (authority?.decision.status !== 'allowed') {
+    await pauseNewsletterAuthorization(prisma, campaign,
+      authority?.decision.status === 'unavailable' || authority?.decision.status === 'expired'
+        ? 'unavailable' : 'required')
     return
   }
+  const mailbox = campaign.senderConnectionId ? await prisma.mailboxConnection.findFirst({ where: {
+    id: campaign.senderConnectionId, organizationId: campaign.organizationId, teamId: campaign.teamId, status: 'active',
+  }, select: { id: true } }) : null
+  if (!mailbox) { await pauseCampaign(prisma, campaignId, SENDER_NEEDS_A_PERSON, authorityEpochId); return }
+  if (!await canUseNewsletterCampaignSource(prisma, campaign, authority)) {
+    await pauseNewsletterAuthorization(prisma, campaign, 'required')
+    return
+  }
+  await prisma.newsletterCampaign.updateMany({ where: { id: campaignId, currentSendAuthorityId: authorityEpochId,
+    authorizationPause: 'unavailable' }, data: { authorizationPause: null } })
   const message = {
     campaign: {
       content: NewsletterEmailDocumentSchema.parse(campaign.content),
@@ -272,10 +290,16 @@ const sendClaimedBatch = async (
   }
   const sender = await resolveNewsletterSender(prisma, campaign, deps.encryptionSecret)
   if (!sender) {
-    await pauseCampaign(prisma, campaignId, SENDER_NEEDS_A_PERSON)
+    await pauseCampaign(prisma, campaignId, SENDER_NEEDS_A_PERSON, authorityEpochId)
     return
   }
-  const rows = await withoutSkipped(prisma, campaign, await claimRecipients(prisma, campaignId, NEWSLETTER_BATCH_SIZE))
+  if (campaign.senderBinding ? newsletterSenderBinding(sender.connection) !== campaign.senderBinding
+    : !campaign.allowLegacySenderBinding) {
+    await pauseNewsletterAuthorization(prisma, campaign, 'required')
+    return
+  }
+  const claimed = await claimRecipients(prisma, campaignId, NEWSLETTER_BATCH_SIZE, authorityEpochId)
+  const rows = await withoutSkipped(prisma, campaign, claimed)
   if (rows.length === 0) return
 
   let session: MailboxSendSession
@@ -286,7 +310,8 @@ const sendClaimedBatch = async (
     })
   } catch (error) {
     await releaseUntouched(prisma, rows)
-    await pauseCampaign(prisma, campaignId, await pauseForSessionFailure(prisma, sender.connection, error))
+    const pause = await pauseForSessionFailure(prisma, sender.connection, error)
+    await pauseCampaign(prisma, campaignId, pause, authorityEpochId)
     return
   }
   let pause: CampaignPause | null
@@ -299,7 +324,7 @@ const sendClaimedBatch = async (
   }
   // A pause holds back the rows still waiting. With none left there is nothing to hold, and the campaign can end.
   if (pause && (await readCampaignProgress(prisma, campaignId))?.hasPending) {
-    await pauseCampaign(prisma, campaignId, pause)
+    await pauseCampaign(prisma, campaignId, pause, authorityEpochId)
   }
 }
 
@@ -310,9 +335,13 @@ export const sendNewsletterBatch = async (
 ): Promise<void> => {
   const { prisma } = deps
   const { campaignId } = job
+  const source = await loadNewsletterCampaignSource(prisma, campaignId, job.authorityEpochId)
+  if (!source) return
+  const authorityEpochId = source.authorityEpochId
   await settleStaleClaims(prisma, campaignId, NEWSLETTER_SEND_FAILURES.outcomeUnknown)
   const before = await readCampaignProgress(prisma, campaignId)
-  if (!before || before.status !== 'sending') return
+  if (!before || before.status !== 'sending' || before.authorizationPause === 'required'
+    || before.currentSendAuthorityId !== authorityEpochId) return
   if (before.pausedForMs > 0) {
     // A job that arrives inside a pause waits it out rather than ending. The
     // pause queued a job of its own, but a second pause set in the same minute
@@ -321,12 +350,13 @@ export const sendNewsletterBatch = async (
     throw new QueueRetryAfterError('The newsletter campaign is paused.', Math.ceil(before.pausedForMs) + 1_000,
       { reason: 'newsletter_paused' })
   }
-  if (before.hasPending) await sendClaimedBatch(deps, campaignId, context.signal)
+  if (before.hasPending) await sendClaimedBatch(deps, campaignId, authorityEpochId, context.signal)
 
   const after = await readCampaignProgress(prisma, campaignId)
   // A pause queued the job that ends it, in the transaction that set it.
-  if (!after || after.status !== 'sending' || after.pausedForMs > 0) return
-  if (!after.hasPending && !after.hasClaimed && await completeCampaign(prisma, campaignId)) return
+  if (!after || after.status !== 'sending' || after.pausedForMs > 0 || after.authorizationPause === 'required'
+    || after.currentSendAuthorityId !== authorityEpochId) return
+  if (!after.hasPending && !after.hasClaimed && await completeCampaign(prisma, campaignId, authorityEpochId)) return
   // Rows are waiting, or another worker still holds some: look again in a minute.
-  await enqueueNewsletterSend(prisma, { campaignId, delayMs: NEWSLETTER_SEND_INTERVAL_MS })
+  await enqueueNewsletterSend(prisma, { campaignId, authorityEpochId, delayMs: NEWSLETTER_SEND_INTERVAL_MS })
 }

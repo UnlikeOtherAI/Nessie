@@ -26,6 +26,8 @@ import { NEWSLETTER_SEND_WINDOW_MS, NEWSLETTER_STALE_CLAIM_MS } from './pacing.j
 type Db = PrismaClient | Prisma.TransactionClient
 
 export type ClaimedRecipient = {
+  attemptId: string
+  authorityEpochId: string
   authorityId: string
   /** The claim: `claimed_at` exactly as Postgres wrote it. */
   claimedAt: string
@@ -49,35 +51,52 @@ export const claimRecipients = async (
   prisma: PrismaClient,
   campaignId: string,
   limit: number,
+  authorityEpochId?: string,
 ): Promise<ClaimedRecipient[]> => {
+  if (!authorityEpochId) {
+    const campaign = await prisma.newsletterCampaign.findUnique({ where: { id: campaignId },
+      select: { currentSendAuthority: { select: { id: true, kind: true } } } })
+    if (campaign?.currentSendAuthority?.kind !== 'historical') return []
+    authorityEpochId = campaign.currentSendAuthority.id
+  }
   const rows = await prisma.$queryRaw<ClaimedRecipient[]>(Prisma.sql`
     WITH sendable AS (
-      SELECT 1 FROM newsletter_campaigns c
+      SELECT c.current_send_authority_id FROM newsletter_campaigns c
       WHERE c.id = ${campaignId}::uuid AND c.status = 'sending'
         AND (c.paused_until IS NULL OR c.paused_until <= now())
+        AND c.authorization_pause IS DISTINCT FROM 'required'
+        AND c.current_send_authority_id=${authorityEpochId ?? null}::uuid
     ), fresh AS (
       SELECT r.id, false AS tried FROM newsletter_recipients r
-      WHERE r.campaign_id = ${campaignId}::uuid AND r.state = 'pending' AND r.claimed_at IS NULL
+      WHERE r.campaign_id = ${campaignId}::uuid AND r.state = 'pending' AND r.message_id IS NULL
+        AND r.claimed_at IS NULL
         AND EXISTS (SELECT 1 FROM sendable)
       ORDER BY r.id
       LIMIT ${limit}
       FOR UPDATE OF r SKIP LOCKED
     ), again AS (
       SELECT r.id, true AS tried FROM newsletter_recipients r
-      WHERE r.campaign_id = ${campaignId}::uuid AND r.state = 'pending' AND r.claimed_at IS NOT NULL
+      WHERE r.campaign_id = ${campaignId}::uuid AND r.state = 'pending' AND r.message_id IS NULL
+        AND r.claimed_at IS NOT NULL
         AND EXISTS (SELECT 1 FROM sendable)
       ORDER BY r.id
       LIMIT GREATEST(${limit} - (SELECT count(*) FROM fresh), 0)
       FOR UPDATE OF r SKIP LOCKED
     ), picked AS (
-      SELECT id, tried FROM fresh UNION ALL SELECT id, tried FROM again
+      SELECT *,gen_random_uuid() AS attempt_id FROM (SELECT id,tried FROM fresh UNION ALL SELECT id,tried FROM again) p
+    ), claimed AS (
+      UPDATE newsletter_recipients r
+      SET state='sending',claimed_at=now(),message_id=NULL,active_send_attempt_id=picked.attempt_id
+      FROM picked WHERE r.id=picked.id
+      RETURNING r.*,picked.tried,picked.attempt_id
+    ), attempts AS (
+      INSERT INTO newsletter_send_attempts(id,campaign_id,authority_epoch_id,recipient_id,claimed_at)
+      SELECT attempt_id,campaign_id,${authorityEpochId ?? null}::uuid,id,claimed_at FROM claimed RETURNING id
     )
-    UPDATE newsletter_recipients r
-    SET state = 'sending', claimed_at = now(), message_id = NULL
-    FROM picked
-    WHERE r.id = picked.id
-    RETURNING r.id, r.email, r.name, r.authority_id AS "authorityId",
-      r.provider_record_id AS "providerRecordId", r.claimed_at::text AS "claimedAt", picked.tried AS "triedBefore"
+    SELECT c.id,c.email,c.name,c.authority_id AS "authorityId",c.provider_record_id AS "providerRecordId",
+      c.claimed_at::text AS "claimedAt",c.tried AS "triedBefore",c.attempt_id AS "attemptId",
+      ${authorityEpochId ?? null}::uuid AS "authorityEpochId"
+    FROM claimed c JOIN attempts a ON a.id=c.attempt_id
   `)
   // Not yet tried first, each group in the order Postgres orders the ids it claimed by.
   return rows.sort((left, right) =>
@@ -100,7 +119,10 @@ export const dropSkippedRecipients = async (
       DELETE FROM newsletter_recipients
       WHERE id = ANY(${input.ids}::uuid[]) AND campaign_id = ${input.campaignId}::uuid
         AND state = 'sending' AND claimed_at = ${input.claimedAt}::timestamp
-      RETURNING id
+      RETURNING id,active_send_attempt_id
+    ), marked AS (
+      UPDATE newsletter_send_attempts a SET outcome='skipped',settled_at=now()
+      FROM gone WHERE a.id=gone.active_send_attempt_id RETURNING a.id
     ), counted AS (
       SELECT count(*)::int AS dropped FROM gone
     )
@@ -120,16 +142,24 @@ export const dropSkippedRecipients = async (
  */
 export const stampRecipient = async (
   prisma: Db,
-  recipient: Pick<ClaimedRecipient, 'claimedAt' | 'id'>,
+  recipient: Pick<ClaimedRecipient, 'claimedAt' | 'id' | 'attemptId' | 'authorityEpochId'>,
   messageId: string,
 ): Promise<boolean> => {
-  const stamped = await prisma.$executeRaw(Prisma.sql`
-    UPDATE newsletter_recipients
-    SET message_id = ${messageId}
-    WHERE id = ${recipient.id}::uuid AND state = 'sending' AND claimed_at = ${recipient.claimedAt}::timestamp
-      AND claimed_at > now() - (${NEWSLETTER_SEND_WINDOW_MS} * interval '1 millisecond')
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    WITH stamped AS (
+      UPDATE newsletter_recipients SET message_id=${messageId}
+      WHERE id=${recipient.id}::uuid AND state='sending' AND claimed_at=${recipient.claimedAt}::timestamp
+        AND active_send_attempt_id=${recipient.attemptId}::uuid
+        AND EXISTS (SELECT 1 FROM newsletter_send_attempts a WHERE a.id=${recipient.attemptId}::uuid
+          AND a.authority_epoch_id=${recipient.authorityEpochId}::uuid AND a.outcome='claimed')
+        AND claimed_at > now()-(${NEWSLETTER_SEND_WINDOW_MS} * interval '1 millisecond')
+      RETURNING active_send_attempt_id
+    )
+    UPDATE newsletter_send_attempts a SET message_id=${messageId},outcome='dispatching'
+    FROM stamped WHERE a.id=stamped.active_send_attempt_id AND a.authority_epoch_id=${recipient.authorityEpochId}::uuid
+      AND a.outcome='claimed' RETURNING a.id
   `)
-  return stamped === 1
+  return rows.length === 1
 }
 
 /**
@@ -153,21 +183,30 @@ export type RecipientSettlement =
  */
 export const settleRecipient = async (
   db: Db,
-  recipient: Pick<ClaimedRecipient, 'claimedAt' | 'id'>,
+  recipient: Pick<ClaimedRecipient, 'claimedAt' | 'id' | 'attemptId' | 'authorityEpochId'>,
   messageId: string,
   settlement: RecipientSettlement,
 ): Promise<boolean> => {
   const { to } = settlement
   const answered = to === 'failed' ? 0 : 1
+  const outcome = to === 'failed' && settlement.failure === 'NEWSLETTER_OUTCOME_UNKNOWN' ? 'unknown' : to
   const bounce = to === 'bounced' ? 'hard' : to === 'failed' ? settlement.bounce ?? null : null
   const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     WITH prior AS (
       SELECT r.id, r.campaign_id, r.state
       FROM newsletter_recipients r
       WHERE r.id = ${recipient.id}::uuid AND r.message_id = ${messageId}
+        AND r.active_send_attempt_id=${recipient.attemptId}::uuid
         AND ((r.state = 'sending' AND r.claimed_at = ${recipient.claimedAt}::timestamp)
           OR (r.state = 'failed' AND ${to} <> 'failed'))
       FOR UPDATE
+    ), attempt_result AS (
+      UPDATE newsletter_send_attempts a SET outcome=${outcome},
+        failure=${to === 'sent' ? null : settlement.failure},settled_at=now()
+      WHERE a.id=${recipient.attemptId}::uuid AND a.recipient_id=${recipient.id}::uuid
+        AND a.authority_epoch_id=${recipient.authorityEpochId}::uuid AND a.message_id=${messageId}
+        AND (a.outcome='dispatching' OR a.outcome='unknown' AND ${to}<>'failed')
+      RETURNING a.id
     ), moved AS (
       UPDATE newsletter_recipients r
       SET state = ${to}, claimed_at = NULL,
@@ -175,15 +214,17 @@ export const settleRecipient = async (
           bounce = ${bounce},
           failure = ${to === 'sent' ? null : settlement.failure}
       FROM prior
-      WHERE r.id = prior.id
+      WHERE r.id = prior.id AND EXISTS(SELECT 1 FROM attempt_result)
       RETURNING prior.campaign_id, prior.state AS was
     )
     UPDATE newsletter_campaigns c
     SET sent_count = c.sent_count + ${answered},
         bounced_count = c.bounced_count + ${to === 'bounced' ? 1 : 0},
         failed_count = c.failed_count + ${1 - answered} - CASE WHEN moved.was = 'failed' THEN 1 ELSE 0 END,
-        paused_until = CASE WHEN ${to} = 'sent' THEN NULL ELSE c.paused_until END,
-        pause_reason = CASE WHEN ${to} = 'sent' THEN NULL ELSE c.pause_reason END,
+        paused_until = CASE WHEN ${to}='sent' AND c.current_send_authority_id=${recipient.authorityEpochId}::uuid
+          AND c.authorization_pause IS NULL THEN NULL ELSE c.paused_until END,
+        pause_reason = CASE WHEN ${to}='sent' AND c.current_send_authority_id=${recipient.authorityEpochId}::uuid
+          AND c.authorization_pause IS NULL THEN NULL ELSE c.pause_reason END,
         updated_at = now()
     FROM moved
     WHERE c.id = moved.campaign_id
@@ -203,10 +244,15 @@ export const releaseRecipients = async (
 ): Promise<void> => {
   if (input.ids.length === 0) return
   await prisma.$executeRaw(Prisma.sql`
-    UPDATE newsletter_recipients
-    SET state = 'pending', message_id = NULL,
-        claimed_at = CASE WHEN ${input.refused} THEN claimed_at ELSE NULL END
-    WHERE id = ANY(${input.ids}::uuid[]) AND state = 'sending' AND claimed_at = ${input.claimedAt}::timestamp
+    WITH released AS (
+      UPDATE newsletter_recipients SET state='pending',message_id=NULL,active_send_attempt_id=NULL,
+        claimed_at=CASE WHEN ${input.refused} THEN claimed_at ELSE NULL END
+      WHERE id=ANY(${input.ids}::uuid[]) AND state='sending' AND claimed_at=${input.claimedAt}::timestamp
+      RETURNING id
+    )
+    UPDATE newsletter_send_attempts a SET outcome='released',settled_at=now()
+    FROM released WHERE a.recipient_id=released.id AND a.claimed_at=${input.claimedAt}::timestamp
+      AND a.outcome IN ('claimed','dispatching')
   `)
 }
 
@@ -225,15 +271,22 @@ export const settleStaleClaims = async (
     WITH lost AS (
       UPDATE newsletter_recipients
       SET state = 'failed', claimed_at = NULL, failure = ${unknownOutcome}
-      WHERE campaign_id = ${campaignId}::uuid AND state = 'sending' AND message_id IS NOT NULL
-        AND claimed_at < now() - (${NEWSLETTER_STALE_CLAIM_MS} * interval '1 millisecond')
-      RETURNING id
+      WHERE campaign_id = ${campaignId}::uuid AND message_id IS NOT NULL
+        AND (state='pending' OR state='sending'
+          AND claimed_at < now() - (${NEWSLETTER_STALE_CLAIM_MS} * interval '1 millisecond'))
+      RETURNING id,active_send_attempt_id
+    ), marked_lost AS (
+      UPDATE newsletter_send_attempts a SET outcome='unknown',failure=${unknownOutcome},settled_at=now()
+      FROM lost WHERE a.id=lost.active_send_attempt_id RETURNING a.id
     ), unsent AS (
       UPDATE newsletter_recipients
       SET state = 'pending', claimed_at = NULL
       WHERE campaign_id = ${campaignId}::uuid AND state = 'sending' AND message_id IS NULL
         AND claimed_at < now() - (${NEWSLETTER_STALE_CLAIM_MS} * interval '1 millisecond')
-      RETURNING id
+      RETURNING id,active_send_attempt_id
+    ), marked_unsent AS (
+      UPDATE newsletter_send_attempts a SET outcome='released',settled_at=now()
+      FROM unsent WHERE a.id=unsent.active_send_attempt_id RETURNING a.id
     ), counted AS (
       SELECT (SELECT count(*) FROM lost)::int AS failed, (SELECT count(*) FROM unsent)::int AS released
     )

@@ -310,3 +310,5 @@ export * from './enterprise-sso.js'
 export * from './authority-reference.js'
 
 export * from './calls.js'
+
+export * from './newsletter-send-authorization.js'

@@ -14319,6 +14319,12 @@ model EmailMessageChunk {
 /// The people are the CRM's: a campaign names a list, and its recipients are
 /// the delivery record of who it was sent to.
 model NewsletterCampaign {
+  currentSendAuthorityId String? @map("current_send_authority_id") @db.Uuid
+  /// required | unavailable; separate from the backwards-compatible public pause reason.
+  authorizationPause String? @map("authorization_pause")
+  currentSendAuthority NewsletterSendAuthorityEpoch? @relation("CurrentNewsletterSendAuthority", fields: [currentSendAuthorityId], references: [id], onDelete: SetNull)
+  sendAuthorities NewsletterSendAuthorityEpoch[] @relation("NewsletterSendAuthorityHistory")
+
   /// Original source references only; legacy bound rows need an explicit new authorization.
   sendActorContext Json? @map("send_actor_context") @db.JsonB
   id                 String    @id @default(uuid()) @db.Uuid
@@ -14397,6 +14403,9 @@ model NewsletterCampaign {
 /// The person is the CRM record the reference names; the address and name are
 /// what the email was sent to on the day.
 model NewsletterRecipient {
+  activeSendAttemptId String? @unique @map("active_send_attempt_id") @db.Uuid
+  activeSendAttempt NewsletterSendAttempt? @relation("CurrentNewsletterSendAttempt", fields: [activeSendAttemptId], references: [id], onDelete: SetNull)
+
   id                String    @id @default(uuid()) @db.Uuid
   campaignId        String    @map("campaign_id") @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
@@ -14436,6 +14445,65 @@ model NewsletterRecipient {
   @@index([campaignId, state, id])
   @@index([teamId, authorityId, providerRecordId])
   @@map("newsletter_recipients")
+}
+
+/// Append-only original human references for one explicit send or resume.
+model NewsletterSendAuthorityEpoch {
+  id String @id @default(uuid()) @db.Uuid
+  campaignId String @map("campaign_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  actorContext Json @map("actor_context") @db.JsonB
+  previousEpochId String? @map("previous_epoch_id") @db.Uuid
+  kind String
+  contentRevision Int @map("content_revision")
+  senderConnectionId String? @map("sender_connection_id") @db.Uuid
+  senderBinding String? @map("sender_binding") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  campaign NewsletterCampaign @relation("NewsletterSendAuthorityHistory", fields: [campaignId], references: [id], onDelete: Cascade)
+  currentCampaigns NewsletterCampaign[] @relation("CurrentNewsletterSendAuthority")
+  attempts NewsletterSendAttempt[]
+  review NewsletterResumeReview?
+  @@unique([id, campaignId])
+  @@index([campaignId, createdAt])
+  @@map("newsletter_send_authority_epochs")
+}
+
+/// Delivery binding is immutable; only this attempt's transport result may advance.
+model NewsletterSendAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  campaignId String @map("campaign_id") @db.Uuid
+  authorityEpochId String @map("authority_epoch_id") @db.Uuid
+  recipientId String @map("recipient_id") @db.Uuid
+  claimedAt DateTime @map("claimed_at")
+  messageId String? @map("message_id")
+  outcome String @default("claimed")
+  failure String?
+  settledAt DateTime? @map("settled_at")
+  epoch NewsletterSendAuthorityEpoch @relation(fields: [authorityEpochId, campaignId], references: [id, campaignId], onDelete: Cascade)
+  currentRecipient NewsletterRecipient? @relation("CurrentNewsletterSendAttempt")
+  @@unique([recipientId, claimedAt])
+  @@index([campaignId, authorityEpochId])
+  @@map("newsletter_send_attempts")
+}
+
+/// Bounded CRM reading progress; it confers no sending authority before publication.
+model NewsletterResumeReview {
+  id String @id @default(uuid()) @db.Uuid
+  epochId String @unique @map("epoch_id") @db.Uuid
+  expectedEpochId String? @map("expected_epoch_id") @db.Uuid
+  admissionRecheckBy DateTime? @map("admission_recheck_by")
+  crmAuthorityId String @map("crm_authority_id") @db.Uuid
+  crmAuthorityUpdatedAt DateTime @map("crm_authority_updated_at")
+  pendingDigest String @map("pending_digest")
+  pendingCount Int @map("pending_count")
+  cursor String? @db.Uuid
+  checkedCount Int @default(0) @map("checked_count")
+  completedAt DateTime? @map("completed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  epoch NewsletterSendAuthorityEpoch @relation(fields: [epochId], references: [id], onDelete: Cascade)
+  @@map("newsletter_resume_reviews")
 }
 
 /// One open or one click, kept for the first-day curve and the link table.

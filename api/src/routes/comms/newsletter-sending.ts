@@ -8,14 +8,19 @@ import {
   NewsletterResendSchema,
   NewsletterScheduleSchema,
   NewsletterSendSchema,
+  NewsletterSendAuthorizationSchema,
+  NewsletterResumeRequestSchema,
+  NewsletterResumeProgressSchema,
   NewsletterTestResultSchema,
   NewsletterTestSchema,
 } from '@nessie/schemas'
-import { listNewsletterRecipients, readNewsletterReport } from '@nessie/team-admin'
+import { listNewsletterRecipients, readNewsletterReport, readNewsletterSendAuthorization, NewsletterError }
+  from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 
 import { createApiResponse, parseInput } from '../../lib/api.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
+import { resumeNewsletterCampaign } from '../../services/comms/newsletter/resume.js'
 import { resolveNewsletterAudience } from '../../services/comms/newsletter/audience.js'
 import {
   admitCampaign,
@@ -40,6 +45,32 @@ export const registerCommsNewsletterSendingRoutes = (
 ): void => {
   const { prisma } = deps
   const campaign = `${NEWSLETTER_ROOT}/campaigns/:id`
+
+  app.get(`${campaign}/send-authorization`, async (request, reply) => {
+    const actor = context.actorFor(request, reply)
+    const params = actor && parseInput(NewsletterIdParams, request.params, reply, 'params')
+    const scope = actor && params && await context.scopeFor(actor, reply)
+    if (!actor || !params || !scope) return reply
+    try {
+      return createApiResponse(NewsletterSendAuthorizationSchema.parse(
+        await readNewsletterSendAuthorization(prisma, scope, params.id),
+      ))
+    } catch (error) { return context.fail(reply, error) }
+  })
+
+  app.post(`${campaign}/resume`, async (request, reply) => {
+    const actor = context.mutatorFor(request, reply)
+    const params = actor && parseInput(NewsletterIdParams, request.params, reply, 'params')
+    const body = params && parseInput(NewsletterResumeRequestSchema, request.body, reply)
+    const scope = actor && body && await context.scopeFor(actor, reply)
+    if (!actor || !params || !body || !scope) return reply
+    try {
+      if (!deps.humanAuthority) throw new NewsletterError('NEWSLETTER_NOT_READY', 'Access could not be confirmed')
+      return createApiResponse(NewsletterResumeProgressSchema.parse(await resumeNewsletterCampaign(
+        context.contacts, deps.humanAuthority, actor, scope, params.id, body,
+      )))
+    } catch (error) { return context.fail(reply, error) }
+  })
 
   app.post(`${campaign}/audience`, async (request, reply) => {
     const actor = context.mutatorFor(request, reply, { emptyBody: true })

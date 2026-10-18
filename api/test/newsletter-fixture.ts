@@ -7,7 +7,7 @@ import type { OutboundEmail } from '@nessie/agent-mail'
 import { Prisma, PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { createPgSecretStore } from '@nessie/mcp-manage'
-import { collectStream, createFileService, type Storage } from '@nessie/runtime'
+import { collectStream, createFileService, createUoaHumanAdmission, type Storage } from '@nessie/runtime'
 import {
   NEWSLETTER_CONSENT_WRITE_TOPIC,
   NEWSLETTER_DEFAULT_STYLE,
@@ -99,6 +99,7 @@ export const newsletterWorld = async (t: test.TestContext) => {
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
     prisma,
+    humanAuthority: createUoaHumanAdmission(prisma),
     fileService,
     authSecret: AUTH_SECRET,
     encryptionKeyRing: 'isolated-test-encryption-key',
@@ -169,7 +170,8 @@ export const newsletterWorld = async (t: test.TestContext) => {
       for (const [index, providerRecordId] of recordIds.entries()) {
         clock += 1000
         await prisma.commsContactListMember.create({
-          data: { listId, authorityId, providerRecordId, addedAt: from ? new Date(from.getTime() + index) : new Date(clock) },
+          data: { listId, authorityId, providerRecordId,
+            addedAt: from ? new Date(from.getTime() + index) : new Date(clock) },
         })
       }
     },

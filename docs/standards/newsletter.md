@@ -174,6 +174,46 @@ that shows it.
   enqueues nothing). Every refusal is answered before a picture is copied,
   and the transaction admits only the content revision the context was built
   from.
+- **Send permission keeps its original source.** Admission appends a
+  `NewsletterSendAuthorityEpoch` containing the actual person's captured
+  authority reference, selected organisation/team, content revision and mailbox.
+  The campaign points to its current epoch; replacing that pointer never rewrites
+  an earlier source or the original 654 `sendActorContext`. UOA teams use the
+  application's live opaque admission, not copied local membership. Workers
+  prepare the same original source before locks and consume it under the
+  recipient/campaign transaction before every SMTP handoff.
+- **A permission pause has an explicit way forward.** Campaign report → the
+  existing sending progress → **Resume** → its confirmation dialog. The person
+  confirms the unchanged email, mailbox and remaining recipient count. Bounded
+  requests re-read each pending CRM reference as that same current person,
+  including its exact stored delivery address. A review pins the remaining set,
+  CRM configuration, content revision, mailbox, previous epoch and captured
+  person. Publication consumes current access and checks those pins under locks,
+  appends the new source and queues its first batch atomically. The first
+  canonical admission deadline bounds the whole review and cannot be extended
+  by later requests; expiration restarts the checks in the same dialog. A different login
+  never adopts or revives an old send automatically. Sent, bounced, failed and
+  unknown deliveries are excluded; in-flight claims must finish or recover through
+  their existing stale-claim handling first.
+- **Installed campaign readers remain compatible.** The strict campaign response
+  and existing `pauseReason` values stay unchanged. The selected-team
+  `GET …/campaigns/:id/send-authorization` read tells the updated progress view
+  whether permission is active, needs explicit confirmation, or cannot currently
+  be checked. `POST …/campaigns/:id/resume` advances the same confirmation review
+  in bounded slices. Permission withdrawal is separate from a mailbox/provider
+  outage and does not queue an automatic permission replacement.
+- **Attempts cannot cross a replacement.** Each claim appends a
+  `NewsletterSendAttempt` pinned to its immutable source epoch and recipient.
+  New Message-IDs name that attempt; historical Message-IDs remain valid for
+  their exact stored delivery. Jobs, claims, SMTP stamps and campaign completion
+  name the epoch. New epochs pin a digest of the confirmed mailbox address,
+  ownership revision and non-secret SMTP configuration, checked again before
+  SMTP authentication and each message handoff. A late result may settle only its own attempt and recipient;
+  it cannot clear a successor's pause or change its authority. Migration 657 copies
+  historical 654 sources verbatim only when present. Missing sources are held;
+  neither migration nor a later session invents permission. Migration 663 holds
+  historical bound epochs without a sender pin for explicit repair and makes
+  review deadlines/source pins immutable.
 - **One recipient, one message, at most once.** A `newsletter.send` job is one
   batch: it claims `pending` recipients (`FOR UPDATE SKIP LOCKED` → `sending`,
   `claimedAt`), signs in to the mailbox once, and hands over each copy in
@@ -734,6 +774,8 @@ element is there is in
 
 ### Original authority for scheduled sending and subscriber alerts
 
-Send and Schedule capture the exact original human source with the campaign. Every scheduled start, mailbox use and recipient handover re-admits that source through the worker application and consumes its local custody under the existing database locks. A replacement login cannot revive an earlier send. An admitted campaign cannot change its source; returning it to a draft clears the old source before a person explicitly admits a new send. Legacy bound sends without a captured source remain paused or return to draft for explicit admission.
+Send and Schedule capture the exact original human source with the campaign. Every scheduled start, mailbox use and recipient handover re-admits that source through the worker application and consumes its local custody under the existing database locks. A replacement login cannot revive an earlier send. An admitted source is immutable. A held send resumes only when a current person explicitly reviews its remaining recipients and mailbox, creating a successor epoch without replacing history. Legacy bound sends without a captured source remain held for that review. Unattached personal mailboxes are usable only by their owner; enrolled Clients endpoints use their explicit grants.
 
 Subscriber preferences capture the person who explicitly saves them. Changing or re-authorizing a preference starts a new delivery window, and pending work compares that window and source under lock before delivery. Recipient contact data comes from the current exact-team UOA directory through that original opt-in; local profile copies never supply an email address. Local installs retain their own exact team membership checks. Migration `20261018017000_capture_scheduled_source_authority` adds nullable references without inferring any old login.
+
+Newly admitted email footers use the campaign’s configured sender name (`fromName`), not a stored UOA team label. Unsubscribe pages retain an already-rendered historical footer name when present; otherwise they use that same product-owned campaign name. Previously rendered message content is preserved.

@@ -84,7 +84,8 @@ export const createNewsletterRouteContext = (
   const optionalScopeFor: NewsletterRouteContext['optionalScopeFor'] = async (actor) => {
     const scope = await resolveCommsConversationScope(prisma, actor)
     const teamId = scope?.teamIds[0]
-    return scope && teamId ? { organizationId: scope.organizationId, teamId, userId: scope.actorUserId } : null
+    return scope && teamId ? { organizationId: scope.organizationId, teamId,
+      userId: scope.actorUserId, actorContext: actor } : null
   }
   return {
     actorFor,

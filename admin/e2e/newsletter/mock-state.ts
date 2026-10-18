@@ -47,6 +47,7 @@ export type MockState = {
 export const SCENARIOS = [
   'challenge-set', 'conflict', 'crm-down', 'empty', 'empty-list', 'failing', 'list-moved', 'loading', 'no-address', 'no-senders',
   'consent-declined', 'consent-none', 'paused-limit', 'paused-mailbox', 'picture-gone', 'reading', 'sending',
+  'permission-required', 'permission-expired', 'permission-unavailable', 'permission-failing', 'permission-inflight',
   'subscriber-alerts',
   'subscriber-agent-unavailable',
   'subscriber-email-unavailable',

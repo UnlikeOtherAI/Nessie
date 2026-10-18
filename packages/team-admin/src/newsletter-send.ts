@@ -46,13 +46,12 @@ export const NEWSLETTER_SEND_INTERVAL_MS = 60_000
 /**
  * Queues the campaign's next batch `delayMs` from now. The minute is worked
  * out on the database's clock, beside the job's own due time, so replicas
- * whose clocks disagree still name the same job. Admission queues the first
- * job under `newsletter-send:<campaign>`; every later one carries its minute
- * after it, so the two never meet.
+ * whose clocks disagree still name the same job. Every job pins the immutable
+ * authority epoch and its minute, so an older source cannot adopt a successor.
  */
 export const enqueueNewsletterSend = async (
   db: Pick<PrismaClient, '$executeRaw' | '$queryRaw'>,
-  input: { campaignId: string; delayMs?: number },
+  input: { campaignId: string; authorityEpochId?: string; delayMs?: number },
 ): Promise<boolean> => {
   const delayMs = Math.max(0, Math.trunc(input.delayMs ?? 0))
   const [due] = await db.$queryRaw<Array<{ bucket: bigint }>>(Prisma.sql`
@@ -61,8 +60,9 @@ export const enqueueNewsletterSend = async (
   if (!due) throw new Error('The database did not answer with its clock.')
   return enqueueQueueJob(db, {
     delayMs,
-    idempotencyKey: `newsletter-send:${input.campaignId}:${due.bucket}`,
-    payload: { campaignId: input.campaignId },
+    idempotencyKey: `newsletter-send:${input.campaignId}:${input.authorityEpochId ?? 'legacy'}:${due.bucket}`,
+    payload: { campaignId: input.campaignId,
+      ...(input.authorityEpochId ? { authorityEpochId: input.authorityEpochId } : {}) },
     topic: NEWSLETTER_SEND_TOPIC,
   })
 }
@@ -92,7 +92,7 @@ export const returnScheduledNewsletterToDraft = async (
       scheduledFor: null,
       sendContext: Prisma.DbNull,
       sendActorContext: Prisma.DbNull,
-      sentByUserId: null,
+      sentByUserId: null, authorizationPause: null,
       status: 'draft',
     },
   })

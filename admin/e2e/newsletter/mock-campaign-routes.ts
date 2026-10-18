@@ -1,3 +1,4 @@
+import { sendAuthorizationRoutes } from './mock-send-authorization'
 import {
   CommsContactListDeleteInputSchema,
   NewsletterAudienceRequestSchema,
@@ -91,6 +92,7 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
   }
 
   return [
+    ...sendAuthorizationRoutes(state, scenario),
     route('GET', new RegExp(`^${ROOT}$`), () => ({ campaigns: state.campaigns.map(summaryOf) })),
     route('POST', new RegExp(`^${ROOT}$`), ({ body }) => {
       const input = parse(NewsletterCampaignCreateSchema, body, 'New campaign')

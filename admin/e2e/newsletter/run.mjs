@@ -37,6 +37,16 @@ const GOING_OUT = campaign(20)
 
 /** `open` presses a button after the screen loads, so a dialog is pictured without a switch of its own. */
 const SCREENS = [
+  { headline: 'Confirm your current access to continue.', name: 'permission-required',
+    query: page(GOING_OUT, 'state=sending,permission-required') },
+  { headline: 'Confirm your current access to continue.', name: 'permission-expired',
+    query: page(GOING_OUT, 'state=sending,permission-required,permission-expired') },
+  { headline: 'Access cannot be checked right now.', name: 'permission-unavailable',
+    query: page(GOING_OUT, 'state=sending,permission-unavailable') },
+  { headline: 'The send permission could not be loaded.', name: 'permission-failing',
+    query: page(GOING_OUT, 'state=sending,permission-failing') },
+  { headline: 'A delivery is still finishing.', name: 'permission-inflight',
+    query: page(GOING_OUT, 'state=sending,permission-inflight') },
   { headline: 'Send your first newsletter', name: 'home-first-time', query: page(HOME, 'state=empty') },
   { headline: 'What this is', name: 'home-loading', query: page(HOME, 'state=loading') },
   { headline: 'The campaigns could not be loaded', name: 'home-failed', query: page(HOME, 'state=failing') },
@@ -168,6 +178,35 @@ try {
         await unavailableAgent.selectOption('')
         assert.equal(await unavailableAgent.inputValue(), '')
       }
+    }
+
+    if (screens.some(screen => screen.name === 'permission-required')) {
+      await open(tab, GOING_OUT, 'state=sending,permission-required')
+      await see(tab, 'Confirm your current access to continue.')
+      await tab.getByRole('button', { name: 'Resume', exact: true }).click()
+      await inDialog(tab, 'Confirm your access to the remaining')
+      await inDialog(tab, 'Emails already sent or with an unknown delivery result will not be sent again.')
+      await shoot(tab, `permission-confirm-${width}.png`)
+      await tab.getByRole('dialog').getByRole('button', { name: 'Confirm and resume', exact: true }).click()
+      await tab.getByRole('dialog').waitFor({ state: 'detached', timeout: 60_000 })
+      await tab.getByText('Confirm your current access to continue.', { exact: false })
+        .waitFor({ state: 'detached', timeout: 60_000 })
+      assert.equal(await tab.getByRole('button', { name: 'Resume', exact: true }).count(), 0)
+      await shoot(tab, `permission-resumed-${width}.png`, { fullPage: true })
+    }
+
+    if (screens.some(screen => screen.name === 'permission-expired')) {
+      await open(tab, GOING_OUT, 'state=sending,permission-required,permission-expired')
+      await see(tab, 'Confirm your current access to continue.')
+      await tab.getByRole('button', { name: 'Resume', exact: true }).click()
+      await inDialog(tab, 'Confirm your access to the remaining')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Confirm and resume', exact: true }).click()
+      await inDialog(tab, 'The permission review expired. Confirm again to restart the checks.')
+      await shoot(tab, `permission-review-expired-${width}.png`)
+      await tab.getByRole('dialog').getByRole('button', { name: 'Confirm and resume', exact: true }).click()
+      await tab.getByRole('dialog').waitFor({ state: 'detached', timeout: 60_000 })
+      await tab.getByText('Confirm your current access to continue.', { exact: false })
+        .waitFor({ state: 'detached', timeout: 60_000 })
     }
 
     if (screens.some((screen) => screen.name === 'subscriber-alerts-off')) {

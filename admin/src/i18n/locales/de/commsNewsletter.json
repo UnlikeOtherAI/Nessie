@@ -1379,5 +1379,26 @@
       "liveMore_other": "Live auf {{site}} und {{count}} weiteren Websites, zuletzt gesehen {{when}}",
       "none": "Noch auf keiner Website"
     }
+  },
+  "resume": {
+    "title": "Versand fortsetzen",
+    "required": "Der Versand ist pausiert, weil die ursprüngliche Berechtigung nicht mehr verfügbar ist. Bestätigen Sie Ihren aktuellen Zugriff, um fortzufahren.",
+    "unavailable": "Der Zugriff kann gerade nicht geprüft werden. Der Versand wird erst nach Bestätigung der ursprünglichen Berechtigung fortgesetzt.",
+    "statusUnavailable": "Die Versandberechtigung konnte nicht geladen werden. Versuchen Sie es in Kürze erneut.",
+    "loading": "Versandberechtigung wird geprüft…",
+    "action": "Fortsetzen",
+    "retry": "Erneut versuchen",
+    "finishing": "Eine Zustellung läuft noch. Warten Sie auf das Ergebnis, bevor Sie fortfahren.",
+    "confirmation": "Bestätigen Sie Ihren Zugriff auf die verbleibenden {{count, number}} Empfänger und dieses Postfach.",
+    "email": "E-Mail",
+    "sender": "Absender",
+    "senderUnavailable": "Postfach nicht verfügbar",
+    "history": "Die E-Mail bleibt unverändert. Bereits versendete E-Mails und E-Mails mit unbekanntem Zustellergebnis werden nicht erneut versendet.",
+    "checking": "Ihr Zugriff auf die verbleibenden Empfänger wird geprüft…",
+    "confirm": "Bestätigen und fortsetzen",
+    "failed": "Ihr aktueller Zugriff konnte nicht bestätigt werden. Melden Sie sich bei Bedarf erneut an, prüfen Sie den Zugriff auf die verbleibenden Empfänger und das Postfach und versuchen Sie es erneut.",
+    "expired": "Die Berechtigungsprüfung ist abgelaufen. Bestätigen Sie erneut, um die Prüfung neu zu starten.",
+    "confirmation_one": "Bestätigen Sie Ihren Zugriff auf den verbleibenden {{count, number}} Empfänger und dieses Postfach.",
+    "confirmation_other": "Bestätigen Sie Ihren Zugriff auf die verbleibenden {{count, number}} Empfänger und dieses Postfach."
   }
 }

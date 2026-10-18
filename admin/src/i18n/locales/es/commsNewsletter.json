@@ -1379,5 +1379,26 @@
       "liveMore_other": "Activo en {{site}} y {{count}} sitios más, visto {{when}}",
       "none": "Aún no está en ningún sitio web"
     }
+  },
+  "resume": {
+    "title": "Reanudar envío",
+    "required": "El envío está en pausa porque el permiso original ya no está disponible. Confirma tu acceso actual para continuar.",
+    "unavailable": "Ahora no se puede comprobar el acceso. El envío solo continuará cuando se confirme el permiso original.",
+    "statusUnavailable": "No se pudo cargar el permiso de envío. Inténtalo de nuevo en breve.",
+    "loading": "Comprobando permiso de envío…",
+    "action": "Reanudar",
+    "retry": "Reintentar",
+    "finishing": "Una entrega aún está en curso. Espera a conocer el resultado antes de reanudar.",
+    "confirmation": "Confirma tu acceso a los {{count, number}} destinatarios restantes y a este buzón.",
+    "email": "Correo",
+    "sender": "Remitente",
+    "senderUnavailable": "Buzón no disponible",
+    "history": "El correo no cambiará. Los correos ya enviados o con resultado de entrega desconocido no se volverán a enviar.",
+    "checking": "Comprobando tu acceso a los destinatarios restantes…",
+    "confirm": "Confirmar y reanudar",
+    "failed": "No se pudo confirmar tu acceso actual. Vuelve a iniciar sesión si hace falta, comprueba el acceso a los destinatarios restantes y al buzón e inténtalo de nuevo.",
+    "expired": "La revisión de permisos ha caducado. Confirma de nuevo para reiniciar las comprobaciones.",
+    "confirmation_one": "Confirma tu acceso al {{count, number}} destinatario restante y a este buzón.",
+    "confirmation_other": "Confirma tu acceso a los {{count, number}} destinatarios restantes y a este buzón."
   }
 }

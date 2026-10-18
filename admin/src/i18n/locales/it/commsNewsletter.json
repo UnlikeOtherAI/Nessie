@@ -1379,5 +1379,26 @@
       "liveMore_other": "Attivo su {{site}} e su altri {{count}} siti, visto {{when}}",
       "none": "Non è ancora su nessun sito web"
     }
+  },
+  "resume": {
+    "title": "Riprendi invio",
+    "required": "L’invio è in pausa perché l’autorizzazione originale non è più disponibile. Conferma il tuo accesso attuale per continuare.",
+    "unavailable": "Al momento non è possibile verificare l’accesso. L’invio riprenderà solo dopo la conferma dell’autorizzazione originale.",
+    "statusUnavailable": "Impossibile caricare l’autorizzazione all’invio. Riprova tra poco.",
+    "loading": "Verifica dell’autorizzazione all’invio…",
+    "action": "Riprendi",
+    "retry": "Riprova",
+    "finishing": "Una consegna è ancora in corso. Attendi il risultato prima di riprendere.",
+    "confirmation": "Conferma il tuo accesso ai {{count, number}} destinatari rimanenti e a questa casella.",
+    "email": "Email",
+    "sender": "Mittente",
+    "senderUnavailable": "Casella non disponibile",
+    "history": "L’email non cambia. Le email già inviate o con esito di consegna sconosciuto non saranno inviate di nuovo.",
+    "checking": "Verifica del tuo accesso ai destinatari rimanenti…",
+    "confirm": "Conferma e riprendi",
+    "failed": "Impossibile confermare il tuo accesso attuale. Se necessario, accedi di nuovo, verifica l’accesso ai destinatari rimanenti e alla casella, poi riprova.",
+    "expired": "La verifica delle autorizzazioni è scaduta. Conferma di nuovo per riavviare i controlli.",
+    "confirmation_one": "Conferma il tuo accesso al {{count, number}} destinatario rimanente e a questa casella.",
+    "confirmation_other": "Conferma il tuo accesso ai {{count, number}} destinatari rimanenti e a questa casella."
   }
 }
