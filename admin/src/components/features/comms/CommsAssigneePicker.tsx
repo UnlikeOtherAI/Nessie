@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useRef } from 'react'
 import { ChevronDown, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -53,7 +54,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
   const items: ContextMenuItem[] = []
   if (canTakeIt && myId) {
     items.push({
-      kind: 'item', id: 'me', label: t('reader.assignToMe'), leading: avatar(myId, me?.user.displayName ?? '', 20),
+      kind: 'item', id: 'me', label: t('reader.assignToMe'), leading: avatar(myId, userDisplayLabel(me?.user.displayName), 20),
       onSelect: () => onAction(() => holder === null
         ? mutation.claim.mutateAsync(conversation.revision)
         : mutation.update.mutateAsync({ assignedUserId: myId, expectedRevision: conversation.revision })),
@@ -66,10 +67,10 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       if (person.id === myId && canTakeIt) continue
       const state = presenceOf(person.id)?.state ?? 'offline'
       items.push({
-        kind: 'radio', id: person.id, label: person.displayName, checked: person.id === holder,
+        kind: 'radio', id: person.id, label: userDisplayLabel(person.displayName), checked: person.id === holder,
         leading: (
           <>
-            {avatar(person.id, person.displayName, 20)}
+            {avatar(person.id, userDisplayLabel(person.displayName), 20)}
             <span className="sr-only">{t(`dashboard.members.status.${state}`)}</span>
           </>
         ),
@@ -81,7 +82,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       onSelect: () => { if (holder !== null) assign(null) },
     })
   }
-  const holderName = conversation.assignedUserLabel ?? ''
+  const holderName = userDisplayLabel(conversation.assignedUserLabel)
   const face = holder
     ? avatar(holder, holderName, 20, 'var(--main)')
     : <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
