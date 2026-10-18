@@ -5577,6 +5577,8 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  /// Original narrow owner authorizer; never refreshed from mutable trigger configuration.
+  ownerOrigin Json? @map("owner_origin")
   goalRevision Int @default(0) @map("goal_revision")
   goalMetadata Json? @map("goal_metadata")
   id               String                  @id @default(uuid()) @db.Uuid
@@ -5694,6 +5696,8 @@ model AgentReminder {
   /// Set in ticket work: the reminder fires as a `ticket.work` wake of this
   /// record and is cancelled with it.
   workId          String?          @map("work_id") @db.Uuid
+  /// Immutable original human grant or explicit nonhuman purpose; null legacy rows remain paused.
+  authorizationOrigin Json? @map("authorization_origin")
   dueAt           DateTime         @map("due_at")
   note            String
   createdByRunId  String?          @map("created_by_run_id") @db.Uuid
