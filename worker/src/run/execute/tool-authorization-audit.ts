@@ -25,4 +25,3 @@ export const auditDenial = async (
     resourceType: 'tool',
   })
 }
-
