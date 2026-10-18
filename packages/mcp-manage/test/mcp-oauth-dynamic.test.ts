@@ -1,3 +1,4 @@
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -23,14 +24,15 @@ import {
  */
 
 const ORG = '00000000-0000-4000-8000-00000000000a'
+const TEAM = '00000000-0000-4000-8000-00000000000d'
 const USER = '00000000-0000-4000-8000-00000000000c'
 const SERVER = 'https://93.184.216.34/mcp'
 const AS = 'https://93.184.216.35'
 
 const actorContext = {
-  tenant: { organizationId: ORG },
+  tenant: { organizationId: ORG, teamId: TEAM },
   actor: { actorId: USER, actorType: 'user' },
-  actionContext: {},
+  actionContext: { requestId: '00000000-0000-4000-8000-00000000000e' },
 } as unknown as AuthorizedActionContext
 
 const dynamicCatalogEntry = {
@@ -75,6 +77,7 @@ const makePrisma = (options: {
     overrideUpserts: [],
   }
   const prisma = {
+    ...localOAuthStanding(ORG, USER, TEAM),
     $transaction: async (run: (tx: PrismaClient) => Promise<unknown>) => run(prisma as unknown as PrismaClient),
     $queryRaw: async () => [{ id: 'instance-1' }],
     mcpServerInstance: {
@@ -278,7 +281,7 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
   const { prisma, capture } = makePrisma({})
   const store = createInMemoryStateStore()
   const refs: string[] = []
-  await store.put('state-1', {
+  await store.put('state-1', { teamId: TEAM,
     instanceId: 'instance-1',
     organizationId: ORG,
     actorId: USER,
@@ -324,7 +327,7 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
 test('callback refuses an OAuth flow started for a previous MCP endpoint before token exchange', async () => {
   const { prisma, capture } = makePrisma({})
   const store = createInMemoryStateStore()
-  await store.put('old-endpoint-state', {
+  await store.put('old-endpoint-state', { teamId: TEAM,
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
     redirectUri: 'https://api.example/api/mcp/oauth/callback',
@@ -352,7 +355,7 @@ test('callback refuses a connector switch during token exchange before credentia
   let catalogUrl = SERVER
   const { prisma, capture } = makePrisma({ catalogUrl: () => catalogUrl })
   const store = createInMemoryStateStore()
-  await store.put('switch-during-exchange', {
+  await store.put('switch-during-exchange', { teamId: TEAM,
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
     redirectUri: 'https://api.example/api/mcp/oauth/callback',
@@ -382,7 +385,7 @@ test('callback refuses a changed instance transport during token exchange', asyn
     liveInstance: () => ({ ...userInstance, transportConfig }),
   })
   const store = createInMemoryStateStore()
-  await store.put('switch-instance-transport', {
+  await store.put('switch-instance-transport', { teamId: TEAM,
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
     redirectUri: 'https://api.example/api/mcp/oauth/callback',
@@ -414,7 +417,7 @@ test('completeOAuth stores a per-user override for shared instances', async () =
   } as unknown as McpInstanceRow
   const { prisma, capture } = makePrisma({ instance: sharedInstance })
   const store = createInMemoryStateStore()
-  await store.put('state-2', {
+  await store.put('state-2', { teamId: TEAM,
     instanceId: 'instance-1',
     organizationId: ORG,
     actorId: USER,

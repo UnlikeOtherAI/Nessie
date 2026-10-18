@@ -87,12 +87,12 @@ export const prepareDerivedActorHumanAuthority = async (
  * current receipt, scope and credential custody before any grant can apply.
  */
 export const prepareSavedActorHumanAuthority = async (
-  reader: AuthorizedActionContext, original: AuthorizedActionContext,
+  reader: AuthorizedActionContext, original: AuthorizedActionContext, options?: HumanAuthorityPrepareOptions,
 ): Promise<{ decision: HumanAuthorityDecision; actorContext?: AuthorizedActionContext }> => {
   const carrier = (reader as CarriedActor)[authorityCarrier]
   const scope = scopeOf(reader)
   if (!carrier || !scope || bindingOf(reader, scope) !== carrier.binding) {
     return { decision: { status: 'denied', interactionRequired: true } }
   }
-  return prepareActorHumanAuthority(carrier.admission, original)
+  return prepareActorHumanAuthority(carrier.admission, original, options)
 }

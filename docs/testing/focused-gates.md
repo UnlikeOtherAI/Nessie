@@ -623,3 +623,13 @@ both complete database shards through `scripts/ci-tests.mjs`.
 completion outbox for root reservation recovery and thought steering, with the
 application admission factory and the run's captured original source. Run through
 Turbo with an isolated migrated `DATABASE_URL`.
+
+MCP original-source access, callback transactions and DeepCRM sync use
+`DATABASE_URL=… TZ=UTC pnpm exec turbo run test:sso-mcp-authority --filter=@nessie/api --filter=@nessie/worker`
+on an isolated migrated database. The gate exercises actual encrypted UOA
+custody and same-app admission with canonical HTTP transport fixtures: zero
+membership/profile copies, selected-team isolation, current demotion, original
+withdrawal despite a healthy successor, outage/state retry, PKCE one-use
+completion, transactional-store refusal, post-exchange withdrawal, canonical
+alerts and saved sync legacy refusal. Build and typecheck the owning MCP,
+worker and API packages through their normal Turbo prerequisites.

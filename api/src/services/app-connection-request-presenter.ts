@@ -1,5 +1,6 @@
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
   mcpRegistryDescriptorName,
   mcpRegistryDescriptorFingerprint,
@@ -20,18 +21,44 @@ const record = (value: unknown): Record<string, unknown> =>
     ? value as Record<string, unknown>
     : {}
 
-/** Prepare remote recovery authority before the caller takes claim/grant locks. */
+const currentAppConnectionActor = async (prisma: PrismaClient, actor: AuthorizedActionContext):
+Promise<AuthorizedActionContext | null> => {
+  const organizationId = actor.tenant.organizationId
+  const userId = actor.actor.actorId
+  const teamId = selectedTeamIdOf(actor.tenant)
+  if (actor.actor.actorType !== 'user' || !isSelectedTeam(teamId)) return null
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const current = organization?.externalOrgId ? await consumeActorHumanAuthority(prisma, actor)
+    : await resolveLiveEntitlementDecision(prisma, { organizationId, userId,
+      uoaIdentity: actor.actionContext.uoaIdentity })
+  if (current.status === 'unavailable' || current.status === 'expired') throw Object.assign(
+    new Error('Your team access is temporarily unavailable.'), { statusCode: 503, authorityStatus: 'unavailable' })
+  if (current.status !== 'allowed') return null
+  let role: string
+  if (current.entitlements.kind === 'uoa') {
+    if (!current.entitlements.teamIds.includes(teamId)) return null
+    role = current.entitlements.organizationRole
+  } else {
+    const [member, teamMember] = await Promise.all([
+      prisma.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
+        select: { role: true } }),
+      prisma.teamMember.findFirst({ where: { userId, teamId,
+        team: { project: { organizationId } } }, select: { id: true } }),
+    ])
+    if (!member || !teamMember || !member.role) return null
+    role = member.role
+  }
+  return { ...actor, actor: { ...actor.actor, roles: [role] } }
+}
+
+/** Fail before claim locks; the returned read options carry no authority. Locked reads consume again. */
 export const prepareAppConnectionPresenterRead = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, requestId: string,
+  prisma: PrismaClient, actor: AuthorizedActionContext, _requestId: string,
 ): Promise<ResolveLiveEntitlementsDeps> => {
-  const request = await prisma.agentAppConnectionRequest.findFirst({ where: { id: requestId,
-    organizationId: actor.tenant.organizationId, requestedByUserId: actor.actor.actorId },
-  select: { recoveryCredentialRef: true } })
-  if (!request?.recoveryCredentialRef) return {}
-  return { preparedUoaRead: await prepareUoaEntitlementRead(prisma, {
-    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
-    uoaIdentity: actor.actionContext.uoaIdentity,
-  }) }
+  if (!await currentAppConnectionActor(prisma, actor)) throw Object.assign(new Error('Your team access has changed.'),
+    { statusCode: 403, authorityStatus: 'denied' })
+  return {}
 }
 
 type ProjectedTool = {
@@ -73,7 +100,9 @@ export const getAppConnectionRequestPresenter = async (
   requestId: string,
   entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<AppSetupCardPresenter | null> => {
-  if (actorContext.actor.actorType !== 'user') return null
+  const currentActor = await currentAppConnectionActor(prisma, actorContext)
+  if (!currentActor) return null
+  actorContext = currentActor
 
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
@@ -82,6 +111,7 @@ export const getAppConnectionRequestPresenter = async (
       id: requestId,
       organizationId,
       requestedByUserId: userId,
+      thread: { channel: { ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } },
     },
     select: {
       agent: {

@@ -4,7 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import { captureRunAuthorityOrigin } from '@nessie/db'
 import type { McpToolDescriptor, McpToolResult } from '@nessie/mcp-client'
 import { projectDeepCrmTeamTools } from '@nessie/mcp-manage'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { DeepCrmRunOptions } from '../../src/run/deepcrm-toolset.js'
@@ -135,12 +135,18 @@ export const seedDeepCrmTeam = async (
     },
   })
   const capturedAt = (input.now ?? new Date()).toISOString()
+  const syncActor = await authority.prepare({
+    actor: { actorType: 'user', actorId: admin.id, roles: ['admin'] },
+    tenant: { organizationId: organization.id, teamId: team.id },
+    actionContext: { requestId: randomUUID(), uoaIdentity: authority.identity(admin.id) },
+  } as AuthorizedActionContext)
   await prisma.$transaction((tx) => projectDeepCrmTeamTools(tx, {
     organizationId: organization.id, teamId: team.id, instanceId: instance.id,
     descriptors: input.tools ?? TOOLS, toolListEtag: 'build-1', guides: [],
     syncIdentity: {
-      userId: person.id, subject: person.uoaSub!, tokenVersion: 3,
+      userId: admin.id, subject: admin.uoaSub!, tokenVersion: 3,
       organizationId: uoa.organizationId, teamId: uoa.teamId, capturedAt,
+      authorizerOrigin: captureActorAuthorityReference(syncActor),
     },
     ...(input.now ? { now: input.now } : {}),
   }))

@@ -284,7 +284,8 @@ export const resolveAgentCardSecretPlacements = async (
           'This first-party connector manages its own credentials.',
         )
       }
-      const access = await resolveMcpUserAccess(prisma, input.organizationId, input.userId)
+      const access = await resolveMcpUserAccess(prisma, input.organizationId, input.userId,
+        input.teamId, undefined, input.sourceActor)
       mcpAccess = access
       const manageable = canManageInstanceScope(
         access,
@@ -293,7 +294,7 @@ export const resolveAgentCardSecretPlacements = async (
         instance.scopeId,
       )
       if (!manageable) {
-        const visible = await listInstancesVisibleToUser(prisma, input.organizationId, input.userId)
+        const visible = await listInstancesVisibleToUser(prisma, input.organizationId, input.userId, access)
         if (!visible.some((row) => row.id === instance.id)) {
           throw new AgentCardSecretPlacementError(
             403,
@@ -341,6 +342,7 @@ export const storeAgentCardSecrets = async (
     /** The deployment ring a page password is sealed under. */
     encryptionKeyRing: EncryptionKeyRingInput
     mcpSecretStore: SecretStore
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     placements: AgentCardSecretPlacements
     threadId: string
@@ -434,8 +436,27 @@ export const storeAgentCardSecrets = async (
   }
 
   for (const placement of input.placements.connector) {
-    const stored = await storeInstanceSecret(tx, input.mcpSecretStore, {
-      access: input.placements.mcpAccess ?? { role: null },
+    await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${placement.instance.id}::uuid FOR UPDATE`
+    const current = await tx.mcpServerInstance.findFirst({ where: { id: placement.instance.id,
+      organizationId: input.organizationId } })
+    if (!current || current.scopeType !== placement.instance.scopeType || current.scopeId !== placement.instance.scopeId
+      || current.catalogEntryId !== placement.instance.catalogEntryId) {
+      throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED', 'That connector changed. Try again.')
+    }
+    const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
+      OR: [{ organizationId: null }, { organizationId: input.organizationId }] } })
+    if (!catalog || catalog.authMethod !== placement.authMethod
+      || JSON.stringify(catalog.authConfig) !== JSON.stringify(placement.authConfig)) {
+      throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED', 'That connector changed. Try again.')
+    }
+    const actor = input.sourceActor
+    const access = await resolveMcpUserAccess(tx as unknown as PrismaClient, input.organizationId, input.userId,
+      actor?.tenant.teamId ?? actor?.actionContext.teamId, undefined, actor)
+    const secretStore = input.mcpSecretStore.putInTransaction ? {
+      put: (value: Parameters<SecretStore['put']>[0]) => input.mcpSecretStore.putInTransaction!(tx, value),
+    } : input.mcpSecretStore
+    const stored = await storeInstanceSecret(tx, secretStore, {
+      access,
       authConfig: placement.authConfig,
       authMethod: placement.authMethod,
       instance: placement.instance,

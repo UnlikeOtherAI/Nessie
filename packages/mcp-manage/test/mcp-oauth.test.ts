@@ -1,3 +1,4 @@
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 import { beforeEach as beforeTransportTest } from 'node:test'
 import { mockPinnedFetch } from '../../runtime/test/mock-pinned-fetch.js'
 
@@ -25,11 +26,11 @@ import type { McpInstanceRow } from '../src/index.js'
 import {
   MCP_OAUTH_ERROR_CODES,
   McpOAuthError,
-  completeOAuth,
+  completeOAuth as completeOAuthImpl,
   createInMemoryStateStore,
   defaultTokenExchange,
   generateState,
-  startOAuth,
+  startOAuth as startOAuthImpl,
   type ManagerFactory,
   type SecretStore,
   type TokenExchangeFn,
@@ -49,10 +50,25 @@ import {
  */
 
 const ORG_A = '00000000-0000-4000-8000-00000000000a'
+const TEAM_A = '00000000-0000-4000-8000-00000000000d'
 const USER_A = '00000000-0000-4000-8000-00000000000c'
 const CIMD_URL = 'https://api.example/.well-known/oauth-client'
 const MCP_ENDPOINT = 'https://93.184.216.34/mcp'
 const publicResolver = async (): Promise<string[]> => ['93.184.216.34']
+
+const unitSecrets = new Map<string, string>()
+const unitStore: SecretStore = { put: async input => {
+  const ref = `secret_unit_${crypto.randomUUID()}`
+  unitSecrets.set(ref, input.accessToken)
+  return ref
+} }
+const startOAuth: typeof startOAuthImpl = input => startOAuthImpl({ ...input,
+  secretStore: input.secretStore ?? unitStore,
+})
+const completeOAuth: typeof completeOAuthImpl = input => completeOAuthImpl({ ...input,
+  secretResolver: { resolve: async ref => unitSecrets.get(ref)
+    ?? await input.secretResolver?.resolve(ref) ?? null },
+})
 
 /**
  * A probe that never opens a socket. Every completion test needs one, because
@@ -74,6 +90,7 @@ const offlineProbe = (
 const actorContext: AuthorizedActionContext = {
   tenant: {
     organizationId: ORG_A,
+    teamId: TEAM_A,
     organizationName: 'test-org',
   },
   actor: {
@@ -82,7 +99,7 @@ const actorContext: AuthorizedActionContext = {
     actorEmail: 'a@example.com',
     actorName: 'A',
   },
-  actionContext: {},
+  actionContext: { requestId: '00000000-0000-4000-8000-00000000000e' },
 } as unknown as AuthorizedActionContext
 
 const baseInstance: McpInstanceRow = {
@@ -176,6 +193,7 @@ const makePrismaStub = (options: StubOptions = {}): {
   }
 
   const prisma = {
+    ...localOAuthStanding(ORG_A, USER_A, TEAM_A),
     mcpServerInstance: {
       findFirst: async () => current && { ...current, catalogEntry },
       findUnique: async () => current && { ...current, catalogEntry },
@@ -221,6 +239,8 @@ const makePrismaStub = (options: StubOptions = {}): {
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({
+        ...localOAuthStanding(ORG_A, USER_A, TEAM_A),
+        agentAppConnectionRequest: prisma.agentAppConnectionRequest,
         $queryRaw: async (strings: TemplateStringsArray) =>
           options.staleBoundRequest && strings.join('').includes('agent_app_connection_requests')
             ? [] : [{ id: current?.id }],
@@ -454,6 +474,7 @@ test('startOAuth uses the published client metadata document instead of register
   // the document URL as its client_id, and no client row is minted for it.
   const registered: string[] = []
   const prisma = {
+    ...localOAuthStanding(ORG_A, USER_A, TEAM_A),
     mcpServerInstance: { findFirst: async () => baseInstance },
     mcpCatalogEntry: {
       findFirst: async () => ({
@@ -657,7 +678,7 @@ test('completeOAuth rejects an unknown state token', async () => {
 test('completeOAuth rejects unsafe OAuth token URLs before exchange', async () => {
   const store = createInMemoryStateStore()
   const state = generateState()
-  store.put(state, {
+  store.put(state, { teamId: TEAM_A,
     instanceId: 'instance-1',
     organizationId: ORG_A,
     actorId: USER_A,
@@ -751,7 +772,7 @@ test('completeOAuth rejects an expired state token', async () => {
   // wait 10 minutes in a unit test.
   const store = createInMemoryStateStore()
   const token = generateState()
-  store.put(token, {
+  store.put(token, { teamId: TEAM_A,
     instanceId: 'instance-1',
     organizationId: ORG_A,
     actorId: USER_A,
@@ -998,7 +1019,8 @@ test('completeOAuth probes with the stored credential so a sign-in ends connecte
   // The probe dialled with the credential this callback just minted, rather
   // than with whatever happened to be on the row before.
   assert.deepEqual(dialledWith, ['secret_test_ref_1'])
-  assert.deepEqual(requestUpdates, [], 'a successful MCP probe was marked failed')
+  assert.deepEqual(requestUpdates, [{ status: 'awaiting_grant' }],
+    'only the exact successful card attempt proceeds to its grant')
 })
 
 test('completeOAuth keeps the credential when the probe fails, and records the failure', async () => {
@@ -1241,7 +1263,7 @@ for (const count of [0, 1, 2]) {
     const { prisma, instanceUpdates } = makePrismaStub({ instance: own, catalogEntry: {
       ...oauthCatalogEntry, defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
     } })
-    await store.put('xero-state', { actorId: USER_A, organizationId: ORG_A, instanceId: own.id,
+    await store.put('xero-state', { teamId: TEAM_A, actorId: USER_A, organizationId: ORG_A, instanceId: own.id,
       mode: 'dynamic', redirectUri: 'https://nessie.example/callback', expiresAt: Date.now() + 60_000,
       clientId: 'own-app', tokenEndpoint: 'https://identity.xero.com/connect/token' })
     const tenants = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002']

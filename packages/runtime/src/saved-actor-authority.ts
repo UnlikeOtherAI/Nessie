@@ -3,7 +3,7 @@ import { AuthorizedActionContextSchema, captureActorAuthorityReference, matchesA
   type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, prepareActorHumanAuthority, prepareSavedActorHumanAuthority } from './actor-human-authority.js'
 import { resolveLiveEntitlementDecision } from './uoa-live-entitlements.js'
-import type { HumanAuthorityAdmission, HumanAuthorityDecision } from './uoa-human-admission.js'
+import type { HumanAuthorityAdmission, HumanAuthorityDecision, HumanAuthorityPrepareOptions } from './uoa-human-admission.js'
 
 export type SavedActorAuthorityScope = { organizationId: string; teamId: string; userId: string }
 type Db = PrismaClient | Prisma.TransactionClient
@@ -45,6 +45,7 @@ export const prepareSavedActorAuthority = async (
   prisma: PrismaClient, input: SavedActorAuthorityScope & { origin: unknown },
   admission?: HumanAuthorityAdmission,
   reader?: AuthorizedActionContext,
+  options?: HumanAuthorityPrepareOptions,
 ): Promise<PreparedSavedActorAuthority> => {
   const scope = { organizationId: input.organizationId, teamId: input.teamId, userId: input.userId }
   const parsed = AuthorizedActionContextSchema.safeParse(input.origin)
@@ -57,8 +58,8 @@ export const prepareSavedActorAuthority = async (
   if (localLegacy) decision = await localStanding(prisma, scope)
   else if (original && matchesScope(original, scope)) {
     if (organization?.externalOrgId && (admission || reader)) {
-      const prepared = admission ? await prepareActorHumanAuthority(admission, original)
-        : await prepareSavedActorHumanAuthority(reader!, original)
+      const prepared = admission ? await prepareActorHumanAuthority(admission, original, options)
+        : await prepareSavedActorHumanAuthority(reader!, original, options)
       decision = prepared.decision
       actorContext = prepared.actorContext
     } else if (organization?.externalOrgId === null && !original.actionContext.uoaIdentity) {

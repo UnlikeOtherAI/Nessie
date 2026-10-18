@@ -98,11 +98,12 @@ const runAgentCardSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
   realtime: CardSweepRealtime,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
       await sweepExpiredAgentCards({ ...realtime, prisma })
-      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma })
+      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma }, humanAuthority)
     })
   } catch {
     console.error('[agent-card-sweep] Failed to expire lapsed cards')
@@ -162,7 +163,7 @@ export const startApiMaintenance = (
   const timers = createMaintenanceTimers()
   timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
   timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority))
-  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime))
+  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
   timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))

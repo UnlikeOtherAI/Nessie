@@ -179,7 +179,7 @@ export const beginAppConnectionRequest = async (
         status,
       },
     })
-    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId)
+    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId, undefined, undefined, actorContext)
     return BeginAppConnectionRequestResponseSchema.parse(
       outcome.status === 'authorize'
         ? { authorizationUrl: outcome.authorizationUrl, status: outcome.status }

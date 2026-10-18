@@ -1,3 +1,5 @@
+import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot, type UoaRosterDeps } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import { DEEP_CRM_PRODUCT_SLUG, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
@@ -36,6 +38,8 @@ export type DeepCrmRealtime = {
 
 export type DeepCrmAnnounceDeps = {
   prisma: PrismaClient
+  sourceActor?: AuthorizedActionContext
+  rosterTransport?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>
   /** Absent where no realtime transport exists (a test, a worker without one). */
   realtime?: DeepCrmRealtime | null
 }
@@ -93,37 +97,40 @@ export const publishDeepCrmProductUpdated = async (
  * what revalidates the row on read. Returns how many rows were new.
  */
 const alertDeepCrmOwners = async (
-  prisma: PrismaClient,
+  deps: DeepCrmAnnounceDeps,
   scope: TeamScope,
   alert: { kind: 'deep_crm_tools_changed' | 'deep_crm_sync_health'; eventKey: string },
 ): Promise<number> => {
   try {
-    const [enablement, owners] = await Promise.all([
-      prisma.productTeamEnablement.findUnique({
+    const { prisma, sourceActor } = deps
+    const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization) return 0
+    const bound = organization.externalOrgId !== null
+    if (bound && (!sourceActor || sourceActor.tenant.organizationId !== scope.organizationId
+      || (sourceActor.tenant.teamId ?? sourceActor.actionContext.teamId) !== scope.teamId)) return 0
+    const audience = bound ? await prepareTeamMembershipSnapshot(prisma, sourceActor!, undefined,
+      deps.rosterTransport) : null
+    return await prisma.$transaction(async tx => {
+      const enablement = await tx.productTeamEnablement.findUnique({
         where: { organizationId_teamId_productSlug: {
           organizationId: scope.organizationId, teamId: scope.teamId, productSlug: DEEP_CRM_PRODUCT_SLUG,
-        } },
-        select: { id: true },
-      }),
-      prisma.organizationMember.findMany({
-        where: { organizationId: scope.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
-        select: { userId: true },
-      }),
-    ])
-    if (!enablement || owners.length === 0) return 0
-    const created = await prisma.userAlert.createMany({
-      // `(userId, eventKey)` is unique: a second sync of the same build, or a
-      // retried tick of the same revision, tells nobody twice.
-      data: owners.map((owner) => ({
-        eventKey: alert.eventKey,
-        kind: alert.kind,
-        organizationId: scope.organizationId,
-        productTeamEnablementId: enablement.id,
-        userId: owner.userId,
-      })),
-      skipDuplicates: true,
+        } }, select: { id: true },
+      })
+      const owners = audience ? (await consumeTeamMembershipSnapshot(tx, audience, scope))
+        .filter(member => member.role === 'owner' || member.role === 'admin')
+        : await tx.organizationMember.findMany({ where: { organizationId: scope.organizationId,
+          deactivatedAt: null, role: { in: ['owner', 'admin'] }, user: { uoaSub: null },
+          AND: [{ user: { teamMembers: { some: { teamId: scope.teamId } } } }] },
+        select: { userId: true } })
+      if (!enablement || owners.length === 0) return 0
+      const created = await tx.userAlert.createMany({
+        data: owners.map(owner => ({ eventKey: alert.eventKey, kind: alert.kind,
+          organizationId: scope.organizationId, productTeamEnablementId: enablement.id, userId: owner.userId })),
+        skipDuplicates: true,
+      })
+      return created.count
     })
-    return created.count
   } catch (error) {
     // Alerting must never take down the sync it describes.
     console.error('[deep-crm] owner alert not written', scope.teamId, alert.eventKey, error)
@@ -153,7 +160,7 @@ export const announceDeepCrmToolsSynced = async (
   await publishDeepCrmProductUpdated(deps.realtime, notice)
   if (notice.toolsNeedingGrant.length === 0) return { alertKey: null, alerted: 0 }
   const alertKey = deepCrmToolsChangedAlertKey(notice.teamId, notice.toolListEtag ?? notice.now.toISOString())
-  const alerted = await alertDeepCrmOwners(deps.prisma, notice, { kind: 'deep_crm_tools_changed', eventKey: alertKey })
+  const alerted = await alertDeepCrmOwners(deps, notice, { kind: 'deep_crm_tools_changed', eventKey: alertKey })
   return { alertKey, alerted }
 }
 
@@ -168,6 +175,6 @@ export const announceDeepCrmNeedsReauthorization = async (
 ): Promise<{ alertKey: string; alerted: number }> => {
   await publishDeepCrmProductUpdated(deps.realtime, notice)
   const alertKey = deepCrmSyncHealthAlertKey(notice.teamId, notice.healthRevision)
-  const alerted = await alertDeepCrmOwners(deps.prisma, notice, { kind: 'deep_crm_sync_health', eventKey: alertKey })
+  const alerted = await alertDeepCrmOwners(deps, notice, { kind: 'deep_crm_sync_health', eventKey: alertKey })
   return { alertKey, alerted }
 }

@@ -1,5 +1,8 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  matchesActorAuthorityReference,
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmSyncStateSchema,
   type DeepCrmSyncHealth,
@@ -19,6 +22,7 @@ import { runWithProductTransitionLock } from './product-transition-lock.js'
  * The one writer the API's Refresh / Sync as me and the worker's sweep share.
  */
 export type DeepCrmSyncAttempt = {
+  sourceActor?: AuthorizedActionContext
   now: Date
   health: DeepCrmSyncHealth
   reason: string | null
@@ -45,6 +49,10 @@ type TeamScope = { organizationId: string; teamId: string }
 const sameIdentity = (left: DeepCrmSyncIdentity, right: DeepCrmSyncIdentity): boolean =>
   left.userId === right.userId && left.subject === right.subject
   && left.tokenVersion === right.tokenVersion && left.capturedAt === right.capturedAt
+  && left.organizationId === right.organizationId && left.teamId === right.teamId
+  && (left.authorizerOrigin || right.authorizerOrigin
+    ? Boolean(left.authorizerOrigin && right.authorizerOrigin
+      && matchesActorAuthorityReference(left.authorizerOrigin, right.authorizerOrigin!)) : true)
 
 /**
  * Null when there was nothing to record: the team has no sync state, or the
@@ -66,6 +74,23 @@ export const recordDeepCrmSyncAttempt = (
     if (!current.success) return null
     const sync = current.data.sync
     if (attempt.expectIdentity && !sameIdentity(sync.identity, attempt.expectIdentity)) return null
+    if (attempt.sourceActor || attempt.adoptIdentity) {
+      const actor = attempt.sourceActor
+      const current = actor ? await consumeActorHumanAuthority(tx, actor) : null
+      const externalTeamId = actor?.actionContext.uoaIdentity?.teamId
+      if (!actor || actor.tenant.organizationId !== scope.organizationId
+        || (actor.tenant.teamId ?? actor.actionContext.teamId) !== scope.teamId
+        || !current || current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+        || !current.entitlements.teamIds.includes(scope.teamId)
+        || !(['owner', 'admin'].includes(current.entitlements.organizationRole)
+          || ['owner', 'admin'].includes(current.entitlements.teamRoles[externalTeamId ?? ''] ?? ''))
+        || (attempt.adoptIdentity && (!attempt.adoptIdentity.authorizerOrigin
+          || !matchesActorAuthorityReference(attempt.adoptIdentity.authorizerOrigin, actor)))) {
+        const unavailable = current?.status === 'unavailable' || current?.status === 'expired'
+        throw Object.assign(new Error('Your team access has changed.'),
+          { statusCode: unavailable ? 503 : 403, authorityStatus: unavailable ? 'unavailable' : 'denied' })
+      }
+    }
     const transitioned = sync.health !== attempt.health
     const at = attempt.now.toISOString()
     const next: DeepCrmSyncState = {

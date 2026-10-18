@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AuthorizedActionContextSchema } from './access-context.js'
 
 /**
  * DeepCRM as a source of agent tools (docs/plans/2026-09-28-deepcrm-agent-tools).
@@ -117,6 +118,8 @@ export const DeepCrmSyncStateSchema = z.object({
       organizationId: z.string().min(1),
       teamId: z.string().min(1),
       capturedAt: z.string().datetime(),
+      /** Exact original setup/sync source; old rows require explicit Sync as me. */
+      authorizerOrigin: AuthorizedActionContextSchema.optional(),
     }).strict(),
     toolListEtag: z.string().nullable(),
     lastSyncedAt: z.string().datetime().nullable(),

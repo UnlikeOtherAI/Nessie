@@ -33,6 +33,7 @@ export const canManageAppConnectionScope = async (
     actorContext.actor.actorId,
     selectedTeamIdOf(actorContext.tenant),
     mcpRoleFromRoles(actorContext.actor.roles),
+    actorContext,
   )
   return canManageInstanceScope(access, actorContext.actor.actorId, scopeType, scopeId)
 }

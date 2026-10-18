@@ -401,7 +401,8 @@ export const listStoreApps = async (
     actorContext.tenant.organizationId,
     actorContext.actor.actorId,
     await resolveMcpUserAccess(prisma, actorContext.tenant.organizationId,
-      actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant), mcpRoleFromRoles(actorContext.actor.roles)),
+      actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant),
+      mcpRoleFromRoles(actorContext.actor.roles), actorContext),
   )
   const connections: ConnectionsByApp = groupConnectionsByApp(instances)
   const connectedIds = [...connections.keys()]
