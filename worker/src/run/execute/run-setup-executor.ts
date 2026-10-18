@@ -1,6 +1,9 @@
 import {
-  bindChatExecutors, bindChatReminderExecutors, carryForwardExecutorBindings, publishExecutorLeaseChanges,
+  prepareRunExecutorBindingAuthority, bindChatExecutors, bindChatReminderExecutors,
+  carryForwardExecutorBindings, publishExecutorLeaseChanges,
 } from '@nessie/executor-manage'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { HumanAuthorityDeferredError } from '../human-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { buildExecutorToolset, type ExecutorToolset } from '../executor-toolset.js'
@@ -38,10 +41,11 @@ export const prepareRunExecutorToolset = async (
   const { context, payload } = input
   const chatBound = !input.ticketWork
     && await (async () => {
-      const request = { job: payload, runId: context.run.id }
+      const request = { job: payload, runId: context.run.id, humanAuthorityAdmission: deps.humanAuthorityAdmission }
       return await bindChatExecutors(deps.prisma, request) || await bindChatReminderExecutors(deps.prisma, request)
     })()
       .catch((error: unknown) => {
+        if (error instanceof QueueRetryAfterError) throw error
         console.warn('[worker] chat executor binding failed for run', context.run.id, error)
         return false
       })
@@ -49,8 +53,10 @@ export const prepareRunExecutorToolset = async (
     ? { kind: 'already_bound' as const, lease: null }
     : input.ticketWork
     ? undefined
-    : await carryForwardExecutorBindings(deps.prisma, { job: payload, runId: context.run.id })
+    : await carryForwardExecutorBindings(deps.prisma, { job: payload, runId: context.run.id,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission })
       .catch((error: unknown) => {
+        if (error instanceof QueueRetryAfterError) throw error
         console.warn('[worker] executor lease carry failed for run', context.run.id, error)
         return undefined
       })
@@ -67,8 +73,11 @@ export const prepareRunExecutorToolset = async (
       console.warn('[worker] could not publish the executor lease notice for run', context.run.id, error)
     })
   }
+  const computerAuthority = await prepareRunExecutorBindingAuthority(deps.prisma,
+    { runId: context.run.id, actorContext: payload.actorContext }, deps.humanAuthorityAdmission)
+  if (computerAuthority.status !== 'allowed') throw new HumanAuthorityDeferredError(computerAuthority.status)
   return buildExecutorToolset(deps.prisma, {
-    actorContext: payload.actorContext,
+    actorContext: computerAuthority.actorContext,
     agentId: context.agent.id,
     agentToolPolicy: input.toolPolicy,
     encryptionSecret: deps.executorCommandEncryptionSecret,

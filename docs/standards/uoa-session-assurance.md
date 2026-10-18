@@ -308,3 +308,8 @@ and product project access; it neither needs nor creates local organisation or t
 membership mirrors. The shared session issuer replaces caller-supplied UOA roles
 with that live decision. Organisation-wide local-team refresh markers are discarded
 when the install or session is UOA-bound.
+
+Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
+membership mirror; another team or an expired receipt remains inaccessible.
+
+Computer-only execution prepares the immutable binding source independently from the agent's general tool identity. All bindings exposed by an attempt must agree on the same original human, organization, selected team and custody reference. Conversation leases carry the creating launch bindings' proof; newer messages cannot replace it. Reminder machine rebinds use the completed creating bindings' saved source. Availability happens before locks and binding/command fences consume the same receipt under their transaction. Missing or mixed origins withhold computer access; an upstream outage preserves work for retry.
