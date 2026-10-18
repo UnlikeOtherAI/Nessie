@@ -615,6 +615,6 @@ and DeepWater notices that direct a withdrawn original to a new research brief.
 
 `test:sso-db-fixtures` on `@nessie/worker` covers the local principal, original
 run capture and canonical person-reader wiring in legacy card, CFO, Designer,
-memory, message-history, website-chat and workflow database fixtures. Run through Turbo
+memory, message-history, website-chat, workflow and local ticket-source database fixtures. Run through Turbo
 with an isolated migrated `DATABASE_URL`; final worker verification still runs
 both complete database shards through `scripts/ci-tests.mjs`.

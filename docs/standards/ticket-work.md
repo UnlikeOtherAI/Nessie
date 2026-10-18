@@ -238,3 +238,11 @@ Ticket-work runs have no automatic cumulative token/call/tool/time/cost ceiling
 by default. Explicit agent, deployment and Goal limits remain enforced on the
 same captured root. Finite individual tool/helper deadlines and all ticket-work
 standing authority, lifecycle and cancellation checks are unchanged.
+
+Configured ticket work keeps its original editor in `ownerOrigin` in both local
+and UOA-bound installations. Preparation uses the application admission factory
+before locks; effects compare the saved source and consume its same receipt
+inside the transaction. Local mode checks its own active selected-team member
+and project editing rights. Missing originals remain held; a current login or
+a configured user id alone cannot supply them. The agent retains its machine
+identity and never receives the editor as its effective user.
