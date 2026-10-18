@@ -1,3 +1,7 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaIdentityDirectory } from './uoa-identity-directory.js'
+import { listSelectedTeamPeople } from './selected-team-people.js'
+import { UoaRosterIdentityError } from '@nessie/team-admin'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { groupDmKey, legacySelfDmKey, personDmKey } from '@nessie/schemas'
 import type { ChannelRecord } from '../contracts/team.js'
@@ -8,6 +12,17 @@ import {
   mapChannelRecord,
   validateChannelLabel,
 } from '@nessie/team-admin'
+
+type CanonicalRecipients = {actorContext?:AuthorizedActionContext;identityDirectory?:UoaIdentityDirectory}
+const canonicalRecipients = async (prisma:PrismaClient,
+  input:CanonicalRecipients & {organizationId:string;teamId:string}):Promise<Set<string>|null> => {
+  const org = await prisma.organization.findUnique({where:{id:input.organizationId},select:{externalOrgId:true}})
+  if (!org?.externalOrgId) return null
+  if (!input.identityDirectory) throw new UoaRosterIdentityError('The selected team directory is unavailable.')
+  const people = await listSelectedTeamPeople(prisma,{organizationId:input.organizationId,teamId:input.teamId,
+    identity:input.actorContext?.actionContext.uoaIdentity},input.identityDirectory)
+  return new Set(people.map(person=>person.id))
+}
 
 const uniqueParticipantIds = (currentUserId: string, targetUserId: string): string[] =>
   Array.from(new Set([currentUserId, targetUserId]))
@@ -20,7 +35,7 @@ const isUniqueConstraintError = (error: unknown): error is Prisma.PrismaClientKn
 
 export const findOrCreateDmChannel = async (
   prisma: PrismaClient,
-  input: {
+  input: CanonicalRecipients & {
     organizationId: string
     teamId: string
     currentUserId: string
@@ -36,7 +51,9 @@ export const findOrCreateDmChannel = async (
   }
 
   const participantUserIds = uniqueParticipantIds(input.currentUserId, input.targetUserId)
-  const memberCount = await prisma.organizationMember.count({
+  const canonical = await canonicalRecipients(prisma,input)
+  const memberCount = canonical ? participantUserIds.filter(id=>canonical.has(id)).length
+    : await prisma.organizationMember.count({
     where: {
       organizationId: input.organizationId,
       userId: { in: participantUserIds },
@@ -55,7 +72,7 @@ export const findOrCreateDmChannel = async (
     ? legacySelfDmKey({ organizationId: input.organizationId, teamId: input.teamId, userId: input.currentUserId })
     : null
 
-  const targetUser = await prisma.user.findUnique({
+  const targetUser = canonical ? null : await prisma.user.findUnique({
     where: { id: input.targetUserId },
     select: { displayName: true },
   })
@@ -119,7 +136,7 @@ export const findOrCreateDmChannel = async (
 
 export const createGroupFromDm = async (
   prisma: PrismaClient,
-  input: {
+  input: CanonicalRecipients & {
     dmChannelId: string
     newUserId: string
     currentUserId: string
@@ -134,7 +151,9 @@ export const createGroupFromDm = async (
     },
   })
 
-  const isMember = await prisma.organizationMember.count({
+  const canonical = await canonicalRecipients(prisma,{...input,organizationId:dmChannel.organizationId,
+    teamId:dmChannel.teamId})
+  const isMember = canonical ? Number(canonical.has(input.newUserId)) : await prisma.organizationMember.count({
     where: { organizationId: dmChannel.organizationId, userId: input.newUserId },
   })
   if (!isMember) {
@@ -152,7 +171,7 @@ export const createGroupFromDm = async (
     ]),
   ]
 
-  const users = await prisma.user.findMany({
+  const users = canonical ? [] : await prisma.user.findMany({
     where: { id: { in: allUserIds } },
     select: { id: true, displayName: true },
   })
@@ -160,7 +179,7 @@ export const createGroupFromDm = async (
     .filter((user) => user.id !== input.currentUserId)
     .map((user) => user.displayName ?? 'Unknown')
     .sort()
-  const label = validateChannelLabel(otherNames.join(', ') || 'Group')
+  const label = validateChannelLabel(canonical ? 'Private chat' : otherNames.join(', ') || 'Group')
   const agentIds = dmChannel.agentBindings.map((binding) => binding.agentId)
   const dmKey = groupDmKey({
     agentIds,
@@ -212,7 +231,7 @@ export const createGroupFromDm = async (
 
 export const findOrCreateAgentDmChannel = async (
   prisma: PrismaClient,
-  input: {
+  input: CanonicalRecipients & {
     agentId: string
     currentUserId: string
     organizationId: string
@@ -227,8 +246,9 @@ export const findOrCreateAgentDmChannel = async (
     return null
   }
 
+  const canonical = await canonicalRecipients(prisma,input)
   const [isOrgMember, agent] = await Promise.all([
-    prisma.organizationMember.count({
+    canonical ? Number(canonical.has(input.currentUserId)) : prisma.organizationMember.count({
       where: {
         organizationId: input.organizationId,
         userId: input.currentUserId,
@@ -273,7 +293,7 @@ export const findOrCreateAgentDmChannel = async (
 
 export const findOrCreatePrivateConversationChannel = async (
   prisma: PrismaClient,
-  input: {
+  input: CanonicalRecipients & {
     agentIds: string[]
     currentUserId: string
     organizationId: string
@@ -289,6 +309,7 @@ export const findOrCreatePrivateConversationChannel = async (
 
   if (selectedOtherUserIds.length === 0 && selectedAgentIds.length === 0) {
     return findOrCreateDmChannel(prisma, {
+      actorContext:input.actorContext,identityDirectory:input.identityDirectory,
       currentUserId: input.currentUserId,
       organizationId: input.organizationId,
       targetUserId: input.currentUserId,
@@ -298,6 +319,7 @@ export const findOrCreatePrivateConversationChannel = async (
 
   if (selectedOtherUserIds.length === 1 && selectedAgentIds.length === 0) {
     return findOrCreateDmChannel(prisma, {
+      actorContext:input.actorContext,identityDirectory:input.identityDirectory,
       currentUserId: input.currentUserId,
       organizationId: input.organizationId,
       targetUserId: selectedOtherUserIds[0]!,
@@ -308,6 +330,7 @@ export const findOrCreatePrivateConversationChannel = async (
   if (selectedOtherUserIds.length === 0 && selectedAgentIds.length === 1) {
     return findOrCreateAgentDmChannel(prisma, {
       agentId: selectedAgentIds[0]!,
+      actorContext:input.actorContext,identityDirectory:input.identityDirectory,
       currentUserId: input.currentUserId,
       organizationId: input.organizationId,
       teamId: input.teamId,
@@ -323,8 +346,10 @@ export const findOrCreatePrivateConversationChannel = async (
   }
 
   const memberUserIds = uniqueIds([input.currentUserId, ...selectedUserIds])
+  const canonical = await canonicalRecipients(prisma,input)
   const [users, agents] = await Promise.all([
-    prisma.user.findMany({
+    canonical ? memberUserIds.filter(id=>canonical.has(id)).map(id=>({id,displayName:null}))
+      : prisma.user.findMany({
       where: {
         id: { in: memberUserIds },
         organizationMembers: {
@@ -357,7 +382,7 @@ export const findOrCreatePrivateConversationChannel = async (
     ...selectedOtherUserIds.map((userId) => userNameById.get(userId) ?? 'Unknown'),
     ...selectedAgentIds.map((agentId) => agentNameById.get(agentId) ?? 'Agent'),
   ]
-  const label = participantNames.join(', ') || 'Private chat'
+  const label = canonical ? 'Private chat' : participantNames.join(', ') || 'Private chat'
   const dmKey = groupDmKey({
     agentIds: selectedAgentIds,
     organizationId: input.organizationId,

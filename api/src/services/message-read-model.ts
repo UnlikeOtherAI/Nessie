@@ -1,3 +1,4 @@
+import { loadAttachmentCounts } from './message-attachment-counts.js'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -16,8 +17,9 @@ import {
   TicketWorkThreadEventSchema,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
-import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
+import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
+import { projectMessageAuthors } from './message-author-display.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
 
 /**
@@ -34,38 +36,8 @@ import type { ThreadMessageRecord } from '../contracts/messaging.js'
  * module stays the one place the API asks for the shared shape.
  */
 
-export { messageInclude }
+export { messageInclude, loadAttachmentCounts }
 export type { MessageWithReactions }
-
-/**
- * How many attachments each of these messages carries.
- *
- * One grouped query per page — the feed previously mounted an attachment fetch
- * per rendered row, so a 200-message channel issued 200 requests to learn that
- * 199 of them had nothing. `Attachment.messageId` is deliberately a bare
- * indexed column with no FK relation (adding one would change delete
- * semantics), so this groups by that column rather than using an include.
- */
-export const loadAttachmentCounts = async (
-  prisma: PrismaClient,
-  messageIds: string[],
-): Promise<Map<string, number>> => {
-  if (messageIds.length === 0) {
-    return new Map()
-  }
-  const rows = await prisma.attachment.groupBy({
-    by: ['messageId'],
-    where: { messageId: { in: messageIds } },
-    _count: { _all: true },
-  })
-  const counts = new Map<string, number>()
-  for (const row of rows) {
-    if (row.messageId) {
-      counts.set(row.messageId, row._count._all)
-    }
-  }
-  return counts
-}
 
 const mapThreadMessageRecord = (
   message: MessageWithReactions,
@@ -108,9 +80,7 @@ const mapThreadMessageRecord = (
   author: message.user
     ? {
         id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
+        displayName: null,
       }
     : undefined,
   role: message.role,
@@ -196,6 +166,7 @@ export const mapMessageRecordWithAttachments = async (
   // Omitting `viewer` keeps the unrestricted behaviour for internal callers that
   // have already authorized the read.
   viewer?: {
+    personDisplays?: LivePersonDisplayResolver
     channelId: string
     organizationId: string
     /** The reader's selected team; a basis is judged inside it. */
@@ -206,8 +177,11 @@ export const mapMessageRecordWithAttachments = async (
 ): Promise<ThreadMessageRecord> => {
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
+  const project = async (record: ThreadMessageRecord) => viewer?.teamId
+    ? (await projectMessageAuthors(prisma, [record], {organizationId:viewer.organizationId,
+      teamId:viewer.teamId,uoaIdentity:viewer.uoaIdentity},viewer.personDisplays))[0] ?? record : record
   if (!viewer || message.basisScopes.length === 0) {
-    return mapThreadMessageRecord(message, count)
+    return project(mapThreadMessageRecord(message, count))
   }
   // Two questions, not one: may they read it, and is that on their own
   // entitlement? A grant recipient reads it but may not pass it on.
@@ -239,7 +213,7 @@ export const mapMessageRecordWithAttachments = async (
         organizationId: viewer.organizationId,
       }),
     ])
-    return mapThreadMessageRecord(
+    return project(mapThreadMessageRecord(
       message,
       count,
       false,
@@ -250,7 +224,7 @@ export const mapMessageRecordWithAttachments = async (
       && !isSoleReader(channel, viewer.userId)
       && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
-    )
+    ))
   }
   const readable = await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId,
@@ -262,7 +236,7 @@ export const mapMessageRecordWithAttachments = async (
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
-  return mapThreadMessageRecord(message, count, !readable, false)
+  return project(mapThreadMessageRecord(message, count, !readable, false))
 }
 
 /**
@@ -308,6 +282,7 @@ export const listThreadMessages = async (
   prisma: PrismaClient,
   threadId: string,
   options: {
+    personDisplays?: LivePersonDisplayResolver
     before?: string
     after?: string
     limit?: number
@@ -464,7 +439,7 @@ export const listThreadMessages = async (
   }
 
   return {
-    data: page
+    data: await projectMessageAuthors(prisma, page
       .slice()
       .reverse()
       .map((row) =>
@@ -483,7 +458,10 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
-        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })),
+        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })), options.organizationId && options.teamId ? {
+          organizationId: options.organizationId,
+          teamId: options.teamId, uoaIdentity: options.uoaIdentity,
+        } : undefined, options.personDisplays),
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,

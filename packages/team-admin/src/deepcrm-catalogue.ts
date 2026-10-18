@@ -17,7 +17,7 @@ const OTHER_GROUP = { id: 'other', label: 'Other', order: 999 }
 export const isDeepCrmCatalogueEntry = (entry: AgentToolCatalogEntry): boolean => entry.deepCrm !== undefined
 
 export const deepCrmCatalogueGroupLines = (entries: readonly AgentToolCatalogEntry[]): string[] => {
-  type Group = { teamName: string; label: string; order: number; standard: number; explicit: number }
+  type Group = { teamName: string | null; label: string; order: number; standard: number; explicit: number }
   const groups = new Map<string, Group>()
   for (const entry of entries) {
     if (!entry.deepCrm) continue
@@ -29,7 +29,7 @@ export const deepCrmCatalogueGroupLines = (entries: readonly AgentToolCatalogEnt
     groups.set(key, counted)
   }
   return [...groups.values()]
-    .sort((left, right) => left.teamName.localeCompare(right.teamName) || left.order - right.order)
+    .sort((left, right) => (left.teamName ?? '').localeCompare(right.teamName ?? '') || left.order - right.order)
     .map((group) => ({ ...group, total: group.standard + group.explicit }))
     .map((group) => `- DeepCRM · ${group.teamName} · ${group.label} (${group.total} tool${group.total === 1 ? '' : 's'})`
       + (group.standard > 0 ? ` | ${group.standard} standard: on by default, set false by registry id to disable` : '')

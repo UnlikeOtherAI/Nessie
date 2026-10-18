@@ -91,6 +91,7 @@ export const createNewsletterRouteContext = (
     adminOrigin: () => commsAdminBaseUrl(deps.config),
     apiOrigin: (request) => resolvePublicOrigin(request, deps.config),
     contacts: createContactServiceDeps({
+    personDisplays:deps.personDisplays,
       prisma,
       encryptionKeyRing: deps.encryptionKeyRing,
       deepCrm: deepCrmConnectionFor(deps),

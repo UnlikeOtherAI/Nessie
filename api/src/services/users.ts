@@ -256,7 +256,7 @@ export const createUserForOrganization = async (
     organizationId: string
     passwordHash?: string
     projectId: string
-    role: MemberRole | null
+    role: MemberRole
     teamId: string
     avatarUrl?: string
     pronouns?: string

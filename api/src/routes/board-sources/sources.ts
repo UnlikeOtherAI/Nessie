@@ -142,7 +142,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!boardId) {
       return createApiResponse(
         BoardSourceRecordSchema.array().parse(await boardSourceRecordsForViewer(prisma, actorContext,
-          await listBoardSources(prisma, project.id))),
+          await listBoardSources(prisma, project.id), deps.personDisplays)),
       )
     }
 
@@ -177,7 +177,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
         : candidates
     return createApiResponse(
       BoardSourceRecordSchema.array().parse(await boardSourceRecordsForViewer(prisma, actorContext,
-        await listBoardSources(prisma, project.id, sourceIds),
+        await listBoardSources(prisma, project.id, sourceIds), deps.personDisplays,
         board.managedSourceId && !sourceIds.includes(board.managedSourceId) ? undefined : board)),
     )
   })

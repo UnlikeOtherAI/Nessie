@@ -11,7 +11,7 @@ import type { RouteDeps } from './types.js'
 export const registerAgentModelCatalogRoutes = (
   app: FastifyInstance,
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isAgentAccessibleToActor'
-    | 'subscriptionSecrets' | 'config' | 'ledgerIdentity'>,
+    | 'subscriptionSecrets' | 'config' | 'ledgerIdentity' | 'personDisplays' | 'uoaAssuranceResolver'>,
 ): void => {
   const { prisma, requireActorContext } = deps
   app.get('/api/agents/models', async (request, reply) => {
@@ -76,7 +76,7 @@ export const registerAgentModelCatalogRoutes = (
         agentId: query.agentId, systemManaged: agent?.systemManaged ?? false, teamId,
         modelConfig: deps.config.model,
         subscriptionSecrets: deps.subscriptionSecrets,
-      })
+      }, deps)
       const personal = funding.options
       const current = funding.current
       // A private Ledger choice is already among the team's options, or is

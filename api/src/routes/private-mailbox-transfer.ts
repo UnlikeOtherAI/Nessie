@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listActiveUoaTeamMembers } from '../services/comms/access.js'
-import { uoaIdentityDirectory, type UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
+import { type UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
 import { listUoaUsersForOrganization, listUsersForOrganization, toMemberDirectoryView } from '../services/users.js'
 import { sendMemberManagementError } from './member-management-errors.js'
@@ -20,13 +20,11 @@ type RecipientDirectory = {
   identities: UoaIdentityDirectory
   teamMembers: typeof listActiveUoaTeamMembers
 }
-const recipientDirectory: RecipientDirectory = {
-  identities: uoaIdentityDirectory, teamMembers: listActiveUoaTeamMembers,
-}
 
 /** The transfer picker and mutation ask the same live selected-team directory. */
 export const privateMailboxRecipients = async (
-  deps: RouteDeps, actor: AuthorizedActionContext, directory: RecipientDirectory = recipientDirectory,
+  deps: RouteDeps, actor: AuthorizedActionContext,
+    directory: RecipientDirectory = { identities: deps.uoaIdentityDirectory, teamMembers: listActiveUoaTeamMembers },
 ) => {
   const organizationId = actor.tenant.organizationId
   const teamId = selectedTeamIdOf(actor.tenant)
@@ -45,15 +43,8 @@ export const privateMailboxRecipients = async (
     if (team.externalOrgId !== organization.externalOrgId || !team.externalTeamId) return []
     const identity = actor.actionContext.uoaIdentity
     if (!identity) throw new UoaRosterIdentityError('The current UOA session is required.')
-    const members = await directory.teamMembers({
-      externalOrgId: organization.externalOrgId, externalTeamId: team.externalTeamId,
-    }, actor)
-    // Team membership carries subjects and team roles, not complete identities.
-    // Profiles come from UOA's existing organisation directory; the fresh team
-    // roster alone decides which subjects may be offered or transferred to.
-    const subjects = new Set(members.map((member) => member.uoaSub))
-    const profiles = (await directory.identities.list({ externalOrgId: organization.externalOrgId, identity }))
-      .filter((member) => subjects.has(member.uoaSub))
+    const profiles = await directory.identities.listCurrent({externalOrgId:organization.externalOrgId,
+      externalTeamId:team.externalTeamId,identity})
     return toMemberDirectoryView(await listUoaUsersForOrganization(deps.prisma, organizationId, profiles),
       actor.actor.actorId).filter((person) => person.id !== actor.actor.actorId)
   }
@@ -64,7 +55,8 @@ export const privateMailboxRecipients = async (
 }
 
 export const registerPrivateMailboxTransferRoutes = (
-  app: FastifyInstance, deps: RouteDeps, directory: RecipientDirectory = recipientDirectory,
+  app: FastifyInstance, deps: RouteDeps,
+    directory: RecipientDirectory = { identities: deps.uoaIdentityDirectory, teamMembers: listActiveUoaTeamMembers },
 ): void => {
   const ownerInput = (actor: AuthorizedActionContext, connectionId: string) => ({
     connectionId, organizationId: actor.tenant.organizationId, ownerUserId: actor.actor.actorId,

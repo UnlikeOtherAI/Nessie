@@ -7,7 +7,7 @@ import { visitorCountry } from '../services/visitor-country.js'
 import type { RouteDeps } from './types.js'
 
 type AuthMeDeps = Pick<RouteDeps,
-  'authenticateRequest' | 'getAuthorizationToken' | 'resolveBootstrapState' | 'prisma' | 'config'>
+  'authenticateRequest' | 'getAuthorizationToken' | 'resolveBootstrapState' | 'prisma' | 'config' | 'uoaAssuranceResolver'>
 
 /** A fresh selected context is required before publishing a content-capable Me DTO. */
 export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): void => {
@@ -32,6 +32,7 @@ export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): voi
     }
     const me = authenticatedState.me ?? await buildMeResponse(
       prisma, authenticatedState.user, authenticatedState.claims, config,
+      { assuranceResolver: deps.uoaAssuranceResolver },
     )
     // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
     // afresh on every call and never stored.

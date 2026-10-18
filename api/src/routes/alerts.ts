@@ -56,9 +56,9 @@ export const registerAlertRoutes = (
     }
     const result = await listUserAlerts(prisma, {
       personNames: organizationPersonNames(prisma, {
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
-      }),
+      }, deps.personDisplays),
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

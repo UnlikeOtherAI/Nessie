@@ -1,3 +1,4 @@
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import { readThemeSettings } from '../services/custom-themes.js'
 import { existsSync, readFileSync } from 'node:fs'
@@ -189,7 +190,10 @@ export const registerAuthCoreRoutes = (
       data: { preferences: nextPreferences as Prisma.InputJsonValue },
     })
     return createApiResponse(MeResponseSchema.parse(
-      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config),
+      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
+        assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(authenticatedState.actorContext),
+      }),
     ))
   })
 
@@ -239,7 +243,10 @@ export const registerAuthCoreRoutes = (
       data: { avatarAttachmentId: body.avatarAttachmentId },
     })
     return createApiResponse(MeResponseSchema.parse(
-      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config),
+      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
+        assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(authenticatedState.actorContext),
+      }),
     ))
   })
 
@@ -324,7 +331,8 @@ export const registerAuthCoreRoutes = (
     return reply.code(201).send(createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, result.user, session.claims, config),
+        await buildMeResponse(prisma, result.user, session.claims, config,
+          { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     }))
   })
@@ -347,7 +355,7 @@ export const registerAuthCoreRoutes = (
       return reply
     }
     const organizationMember = user.organizationMembers[0]
-    if (!organizationMember) {
+    if (!organizationMember?.role) {
       sendApiError(reply, 500, 'NO_MEMBERSHIP', 'User has no organization membership')
       return reply
     }
@@ -367,7 +375,7 @@ export const registerAuthCoreRoutes = (
     return createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, user, session.claims, config),
+        await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     })
   })

@@ -104,6 +104,7 @@ export const registerMcpEndpointRoutes = (
       }
 
       const server = buildNessieMcpServer({
+        personDisplays: deps.personDisplays,
         actorContext,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
