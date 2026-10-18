@@ -1,4 +1,6 @@
-import { prepareLocalInferenceBindingActivation } from './personal-inference-binding-authority.js'
+import { personalInferenceAuthorityIsUnavailable, PersonalInferenceAuthorityUnavailableError }
+  from './personal-inference-authority-error.js'
+import { prepareLocalInferenceBindingActivation, lockLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
 import type { PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
 import type { NessieConfig } from '@nessie/config'
 import type { AgentContextStrategy } from '@nessie/schemas'
@@ -115,8 +117,13 @@ export const updateAgentRecord = async (
     organizationId: input.organizationId }, select: { teamId: true } }) : null
   const bindingAuthority = input.localInferenceBindingId ? await prepareLocalInferenceBindingActivation(prisma, {
     bindingId: input.localInferenceBindingId, organizationId: input.organizationId, editorUserId: actor.userId,
-    teamId: bindingAgent?.teamId, config: personalInferenceConfig }, personalAuthority) : undefined
+    teamId: bindingAgent?.teamId, config: personalInferenceConfig }, personalAuthority).catch(error => {
+      if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+        'The local computer, model, or policy changed before this form was saved.')
+    }) : undefined
   return prisma.$transaction(async (tx) => {
+    if (bindingAuthority) await lockLocalInferenceSelectionAuthority(tx, bindingAuthority)
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
       where: {

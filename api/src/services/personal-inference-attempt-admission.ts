@@ -1,3 +1,4 @@
+import { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { consumePreparedPersonalInferenceAttempt, type PreparedPersonalInferenceAttempt } from './personal-inference-attempt-preparation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
@@ -157,7 +158,8 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       actorContext: originalSources.actorContext, proof: proof.data, principal: live,
       runId: run.id, threadId: run.threadId, channelId: run.thread.channelId,
       goalOwner: goalOwner.success ? goalOwner.data : null })
-  } catch {
+  } catch (error) {
+    if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
     // Unreadable/withdrawn source metadata is never permission to decrypt or accept private input.
     return false
   }

@@ -110,7 +110,7 @@ export const consumeExecutorPersonalPrincipal = async (db: Database, input: Exec
   if (current.scope) {
     if (!retained.admission || !retained.receipt) throw new Error('CHATGPT_AUTHORITY_UNAVAILABLE')
     const decision = await retained.admission.consume(db, current.scope, retained.receipt)
-    if (decision.status !== 'allowed') throw new Error(decision.status === 'unavailable'
+    if (decision.status !== 'allowed') throw new Error(decision.status === 'unavailable' || decision.status === 'expired'
       ? 'CHATGPT_AUTHORITY_UNAVAILABLE' : 'CHATGPT_TEAM_ACCESS_REVOKED')
   }
   return current.principal

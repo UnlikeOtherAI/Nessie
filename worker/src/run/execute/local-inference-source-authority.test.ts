@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { prepareRunLocalInferenceSource } from './local-inference-source-authority.js'
+import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 const fixture = () => {
@@ -28,7 +28,7 @@ test('a bound legacy run cannot borrow the host or selecting editor proof', asyn
 
 test('a captured run proof requires its own app admission factory', async () => {
   const f = fixture()
-  await assert.rejects(prepareRunLocalInferenceSource(f.deps, f.context, f.input), /PERSONAL_RUN_PROOF_REQUIRED/u)
+  await assert.rejects(prepareRunLocalInferenceSource(f.deps, f.context, f.input), /AUTHORITY_UNAVAILABLE/u)
 })
 
 test('a different original requester or selected team is rejected before source reads', async () => {
@@ -43,4 +43,10 @@ test('a bound run with a bare subject cannot borrow the editor proof', async () 
   const f = fixture()
   delete f.context.originalHumanActor!.actionContext.uoaIdentity
   await assert.rejects(prepareRunLocalInferenceSource(f.deps, f.context, f.input), /PERSONAL_RUN_PROOF_REQUIRED/u)
+})
+
+test('an upstream authority outage defers the original work instead of asking for source repair', () => {
+  assert.throws(() => deferUnavailablePersonalAuthority(new Error('CHATGPT_AUTHORITY_UNAVAILABLE')),
+    (error: unknown) => error instanceof Error && 'authorityStatus' in error && error.authorityStatus === 'unavailable')
+  assert.doesNotThrow(() => deferUnavailablePersonalAuthority(new Error('CHATGPT_EDITOR_PROOF_REQUIRED')))
 })

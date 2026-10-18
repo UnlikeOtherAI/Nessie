@@ -1,4 +1,6 @@
-import { prepareLocalInferenceBindingActivation } from './personal-inference-binding-authority.js'
+import { personalInferenceAuthorityIsUnavailable, PersonalInferenceAuthorityUnavailableError }
+  from './personal-inference-authority-error.js'
+import { prepareLocalInferenceBindingActivation, lockLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
@@ -85,8 +87,12 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   })
   const bindingAuthority = localBindingId ? await prepareLocalInferenceBindingActivation(prisma, {
     bindingId: localBindingId, organizationId, editorUserId: supplierUserId, teamId: input.teamId,
-    config: input.personalInferenceConfig }, { humanAuthority: input.humanAuthority }) : undefined
+    config: input.personalInferenceConfig }, { humanAuthority: input.humanAuthority }).catch(error => {
+      if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+      throw refused('The original model selection is no longer available. Select it again.')
+    }) : undefined
   return prisma.$transaction(async (tx) => {
+    if (bindingAuthority) await lockLocalInferenceSelectionAuthority(tx, bindingAuthority)
     await acquireAgentToolPolicyLock(tx, input.agentId)
     // The agent row serializes first assignment and supplier replacement, even when no grant exists yet.
     await tx.$queryRaw`SELECT id FROM agents WHERE id = ${input.agentId}::uuid FOR UPDATE`

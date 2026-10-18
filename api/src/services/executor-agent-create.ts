@@ -22,7 +22,10 @@ export const createExecutorAgentRecord = async (
   }
   const authority = await prepareLocalInferenceSelectionAuthority(prisma, { ...selection, config,
     organizationId: actor.organizationId, teamId: actor.teamId, editorUserId: actor.userId,
-    editorUoaIdentity: actor.uoaIdentity }, deps)
+    editorUoaIdentity: actor.uoaIdentity }, deps).catch(() => {
+      throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
+        'The original editor and computer authority could not be verified.')
+    })
   return prisma.$transaction(async tx => {
     await lockLocalInferenceSelectionAuthority(tx, authority)
     const created = await createAgentRecord(tx, { ...input, provider: undefined, model: undefined,

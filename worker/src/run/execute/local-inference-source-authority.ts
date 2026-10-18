@@ -1,8 +1,9 @@
+import { HumanAuthorityDeferredError } from '../human-authority.js'
 import type { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type PersonalInferenceRunSnapshot } from '@nessie/schemas'
 import { prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
   lockLocalInferenceSelectionAuthority, personalInferenceScopePolicyRefusal,
-  preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthority } from '@nessie/team-admin'
+  preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthority, personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Three original sources remain independent: selecting editor, host delegate and requesting run. */
@@ -27,7 +28,14 @@ export async function prepareRunLocalInferenceSource(deps: ExecutionDependencies
       return !await personalInferenceScopePolicyRefusal(tx, { organizationId: scope.organizationId,
         teamId: input.teamId, ownerUserId: input.ownerUserId, policyVersion: input.policyVersion,
         entitlements: live.entitlements })
-    } catch { return false }
+    } catch (error) {
+      deferUnavailablePersonalAuthority(error)
+      return false
+    }
   }
   return { ...current, lockSourceAuthority, sourceStillAuthorized }
+}
+
+export function deferUnavailablePersonalAuthority(error: unknown): void {
+  if (personalInferenceAuthorityIsUnavailable(error)) throw new HumanAuthorityDeferredError('unavailable')
 }

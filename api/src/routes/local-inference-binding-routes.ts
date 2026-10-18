@@ -55,11 +55,19 @@ export const registerLocalInferenceBindingRoutes = (
   // Any other agent's local lane is part of its configuration.
   const assertMayChooseLocalModel = async (actor: AuthorizedActionContext, agent: LoadedAgent) => {
     if (agent.systemManaged) return
+    const teamId = selectedTeamIdOf(actor.tenant)
+    const prepared = teamId ? await deps.humanAuthority?.prepare({
+      organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+    }) : undefined
+    if (prepared?.decision.status === 'unavailable') throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
+      'The original editor authority could not be verified.')
     await assertAgentEditAuthority(prisma, {
       organizationId: actor.tenant.organizationId,
       uoaIdentity: actor.actionContext.uoaIdentity,
       userId: actor.actor.actorId,
-    }, agent)
+    }, agent, prepared ? prepared.decision.status === 'allowed' ? prepared.decision.entitlements
+      : { kind: 'denied' } : undefined)
   }
 
   app.post('/api/agents/:agentId/local-inference/prepare', async (request, reply) => {

@@ -92,6 +92,7 @@ export async function consumeLocalInferenceSelectionAuthority(db: Database,
   if (source.scope) {
     if (!retained.admission || !retained.receipt) throw new Error('CHATGPT_AUTHORITY_UNAVAILABLE')
     const decision = await retained.admission.consume(db, source.scope, retained.receipt)
+    if (decision.status === 'unavailable' || decision.status === 'expired') throw new Error('CHATGPT_AUTHORITY_UNAVAILABLE')
     if (decision.status !== 'allowed') throw new Error('CHATGPT_EDITOR_PROOF_REQUIRED')
     entitlements = decision.entitlements
   } else {

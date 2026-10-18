@@ -1,4 +1,4 @@
-import { prepareRunLocalInferenceSource } from './local-inference-source-authority.js'
+import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
@@ -148,7 +148,10 @@ const resolveLocalInferenceBinding = async (
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
       policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
-  } catch { return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' } }
+  } catch (error) {
+    deferUnavailablePersonalAuthority(error)
+    return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' }
+  }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
     ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
   })

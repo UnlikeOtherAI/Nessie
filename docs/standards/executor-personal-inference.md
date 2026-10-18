@@ -463,8 +463,12 @@ Run admission reads the immutable original captured by the central run enqueue.
 The application prepares opaque, process-local receipts before opening a protected
 transaction. Under source and policy locks it consumes those exact receipts and
 rechecks scope, custody, epochs, keys and immutable source references without
-network calls. Missing admission dependencies, revoked proof and upstream outages
-hold new work. Existing historical receipt settlement remains bounded to its
+network calls. Executor source locks precede agent policy, root and resource locks
+across selection, Save, private creation and attempt acceptance. Missing admission
+dependencies, revoked proof and upstream outages
+hold new work. An unavailable check preserves the queued run or attempt for retry;
+it does not revoke the source, decrypt input or close the original reservation.
+Existing historical receipt settlement remains bounded to its
 original attempt and cannot authorize another operation. Unbound local membership
 continues through its canonical local authority.
 

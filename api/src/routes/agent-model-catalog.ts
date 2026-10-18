@@ -11,7 +11,7 @@ import type { RouteDeps } from './types.js'
 export const registerAgentModelCatalogRoutes = (
   app: FastifyInstance,
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isAgentAccessibleToActor'
-    | 'subscriptionSecrets' | 'config' | 'ledgerIdentity' | 'personDisplays' | 'uoaAssuranceResolver'>,
+    | 'subscriptionSecrets' | 'config' | 'ledgerIdentity' | 'personDisplays' | 'uoaAssuranceResolver' | 'humanAuthority'>,
 ): void => {
   const { prisma, requireActorContext } = deps
   app.get('/api/agents/models', async (request, reply) => {

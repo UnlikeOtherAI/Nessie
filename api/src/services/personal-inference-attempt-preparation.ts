@@ -1,3 +1,4 @@
+import { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { readRunAuthorityOrigin } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
@@ -54,7 +55,10 @@ export async function preparePersonalInferenceAttempt(prisma: PrismaClient, inpu
       binding: fingerprint(attempt, run.personalInferenceSnapshot, origin ?? null), scope, selection,
       actor: actor.success ? actor.data : undefined, runProof })
     return value
-  } catch { return null }
+  } catch (error) {
+    if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+    return null
+  }
 }
 
 export async function lockPreparedPersonalInferenceAttempt(tx: Prisma.TransactionClient,
