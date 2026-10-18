@@ -1359,6 +1359,13 @@ model User {
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   mailboxConnections                    MailboxConnection[]                    @relation("MailboxConnectionOwner")
+  ownedAgents                 Agent[]                      @relation("AgentOwner")
+  modelSubscriptions          ModelSubscription[]          @relation("ModelSubscriptionOwner")
+  cloudBrowserConnections     CloudBrowserConnection[]     @relation("CloudBrowserConnectionOwner")
+  scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
+  agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
+  agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
+  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
   organizationMembers                   OrganizationMember[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
@@ -2087,23 +2094,10 @@ model OrganizationMember {
   createdAt                   DateTime                     @default(now()) @map("created_at")
   organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user                        User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Agents this member stewards. Tenancy only — a retained deactivated row
-  /// still satisfies the FK, so readers re-derive liveness.
-  ownedAgents                 Agent[]                      @relation("AgentOwner")
-  /// Personal model subscriptions this member has linked. Same tenancy-only
-  /// contract as `ownedAgents`: liveness is re-derived, never assumed.
-  modelSubscriptions          ModelSubscription[]          @relation("ModelSubscriptionOwner")
-  /// Personal Browserbase connections. Tenancy only, exactly as `ownedAgents`.
-  cloudBrowserConnections     CloudBrowserConnection[]     @relation("CloudBrowserConnectionOwner")
-  scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
-  agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
-  agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
-  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
 
   @@unique([organizationId, userId])
   @@map("organization_members")
 }
-
 model Project {
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -4148,7 +4142,7 @@ model Agent {
   // SET NULL blanks every referencing column, which would wipe the agent's
   // organizationId along with its owner. organization_members rows are never
   // deleted (deactivation is a reversible flag), so this never fires.
-  ownerMembership                OrganizationMember?             @relation("AgentOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  ownerPrincipal User? @relation("AgentOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "agents_owner_user_id_fkey")
   /// SetNull, not Cascade: disconnecting a subscription must never delete the
   /// agent. The run-time gate then fails closed on the dangling selection and
   /// names the remedy, which is the behaviour a person expects.
@@ -10815,7 +10809,7 @@ model ModelSubscription {
   /// Tenancy at the storage boundary, exactly as `Agent.ownerUserId` does it:
   /// the owner must be a member of THIS organization. It does not prove the
   /// membership is live — every read re-derives `deactivatedAt: null`.
-  owner        OrganizationMember?          @relation("ModelSubscriptionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  owner User? @relation("ModelSubscriptionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model_subscriptions_user_id_fkey")
 
   @@unique([organizationId, id, userId])
   @@unique([organizationId, userId, provider, providerAccountId])
@@ -10953,7 +10947,7 @@ model ScopedSetting {
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent: a
   /// user-scoped row's owner must be a member of THIS organization. It does
   /// not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("ScopedSettingOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  owner User? @relation("ScopedSettingOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "scoped_settings_user_id_fkey")
 
   @@index([organizationId, key])
   /// ONE ROW PER LEVEL PER KEY, and it is already enforced — by three PARTIAL
@@ -11319,7 +11313,7 @@ model CloudBrowserConnection {
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent:
   /// a user-scoped connection's owner must be a member of THIS organization.
   /// It does not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("CloudBrowserConnectionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  owner User? @relation("CloudBrowserConnectionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "cloud_browser_connections_user_id_fkey")
   /// Teams carry no organization_id of their own (tenancy runs through their
   /// project), so this FK proves the team exists and the service re-checks
   /// that it belongs to this organization.
@@ -11535,7 +11529,7 @@ model BrowserCookieImport {
   updatedAt      DateTime                 @updatedAt @map("updated_at")
 
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actorMembership OrganizationMember @relation("BrowserCookieImportActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction)
+  actorPrincipal User @relation("BrowserCookieImportActor", fields: [actorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "browser_cookie_imports_actor_id_fkey")
   agent           Agent              @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
   thread          Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
   team            Team?              @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -11613,7 +11607,7 @@ model AgentBrowser {
   /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
   /// be a member of THIS organization, so one tenant's person can never hold a
   /// browser inside another tenant's.
-  principal    OrganizationMember?    @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  principal User? @relation("AgentBrowserPrincipal", fields: [principalUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "agent_browsers_principal_user_id_fkey")
 
   logins   AgentBrowserLogin[]
   browsers CloudBrowser[]
@@ -11698,7 +11692,7 @@ model AgentBrowserLogin {
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)
-  member       OrganizationMember @relation("AgentBrowserLoginMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  principal User @relation("AgentBrowserLoginMember", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "agent_browser_logins_user_id_fkey")
 
   @@index([agentBrowserId])
   @@index([organizationId, userId])

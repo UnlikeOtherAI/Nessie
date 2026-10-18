@@ -66,6 +66,7 @@ export const registerAgentAppearanceRoutes = (
         {
           organizationId: actorContext.tenant.organizationId,
           teamId: actorContext.tenant.teamId ?? null,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -118,6 +119,7 @@ export const registerAgentAppearanceRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },

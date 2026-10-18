@@ -32,6 +32,7 @@ import { DEEP_CRM_GROUPS, type FixtureTool } from './fixture-tools'
  */
 
 const params = new URLSearchParams(location.search)
+let approvalUnavailable = params.get('approvalOutage') === 'true'
 export const viewer = (params.get('viewer') ?? 'owner') as Viewer
 const standing = VIEWERS[viewer]
 const teamCount = Number(params.get('teams') ?? '1')
@@ -406,11 +407,17 @@ const read = (rawPath: string): unknown => {
   if (path.startsWith('/api/approvals/')) {
     const found = APPROVAL_CASES.find((entry) => path.endsWith(entry.id))
     if (found) {
+      if (approvalUnavailable && found.name === 'merge-pending') {
+        approvalUnavailable = false
+        throw new ApiClientError('Directory unavailable', 'UOA_DIRECTORY_UNAVAILABLE', 503)
+      }
+      const shown = params.get('labels') === 'unavailable'
+        ? { ...found, deepCrm: { ...found.deepCrm, requesterName: null, teamName: null } } : found
       const decided = store.resolved.get(found.id)
       return approvalRecord(decided
-        ? { ...found, note: decided.note, resolverId: standing.person.id,
+        ? { ...shown, note: decided.note, resolverId: standing.person.id,
           status: decided.status as 'approved' | 'rejected' }
-        : found)
+        : shown)
     }
   }
   if (path === '/api/comms/crm-authorities') {

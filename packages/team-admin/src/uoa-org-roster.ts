@@ -291,12 +291,13 @@ export const parseOrgMembers = (payload: unknown): Map<string, TeamMemberRecord>
     const identity = asRecord(row.identity)
     const uoaSub = trimString(row.subject) ?? trimString(row.userId)
     if (!uoaSub) continue
+    const orgRole = Object.hasOwn(row, 'orgRole') ? row.orgRole : row.role
     members.set(uoaSub, {
       uoaSub,
+      ...(orgRole === null ? { orgRole: null } : trimString(orgRole) ? { orgRole: trimString(orgRole) } : {}),
       ...optional([
         ['displayName', trimString(identity?.displayName) ?? trimString(row.name) ?? trimString(row.displayName)],
         ['email', trimString(identity?.email) ?? trimString(row.email)],
-        ['orgRole', trimString(row.role) ?? trimString(row.orgRole)],
         ['status', trimString(row.status)],
         ['avatarImageUrl', trimString(row.avatarImageUrl) ?? trimString(identity?.avatarImageUrl)],
       ]),
@@ -312,6 +313,8 @@ export const parseTeamRosterMembers = (payload: unknown): TeamMemberRecord[] =>
     if (!uoaSub) return []
     return [{
       uoaSub,
+      ...(row.orgRole === null ? { orgRole: null }
+        : trimString(row.orgRole) ? { orgRole: trimString(row.orgRole) } : {}),
       ...optional([
         ['displayName', trimString(identity?.displayName) ?? trimString(row.displayName)],
         ['email', trimString(identity?.email) ?? trimString(row.email)],

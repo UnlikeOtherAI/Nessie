@@ -82,6 +82,7 @@ export const registerAgentConfigurationRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -177,6 +178,7 @@ export const registerAgentConfigurationRoutes = (
           {
             actor: {
               organizationId: actorContext.tenant.organizationId,
+              sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
               uoaIdentity: actorContext.actionContext.uoaIdentity,
               userId: actorContext.actor.actorId,
             },
@@ -201,6 +203,7 @@ export const registerAgentConfigurationRoutes = (
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },

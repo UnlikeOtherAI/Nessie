@@ -104,6 +104,7 @@ const resolveSupportAgent = (
     const name = existingSupport ? WEBSITE_SUPPORT_AGENT_NAME : SUPPORT_AGENT_NAME
     try {
       agent = await createAgentRecord(tx, {
+        sourceActor: actor,
         name,
         role: SUPPORT_AGENT_ROLE,
         systemPrompt: SUPPORT_PROMPT,

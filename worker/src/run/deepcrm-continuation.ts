@@ -100,7 +100,9 @@ export const loadDeepCrmContinuation = async (
   const context = ApprovalContextSchema.safeParse(row?.context)
   if (!row || !resume.success || !resume.data.deepCrm || !context.success || !context.data.deepCrm) return null
   const approverUserId = continuation.approverId ?? row.resolverId
-  const people = input.readPeople && approverUserId ? await input.readPeople([approverUserId]) : null
+  const people = input.readPeople ? await input.readPeople([
+    context.data.deepCrm.requesterUserId, ...(approverUserId ? [approverUserId] : []),
+  ]) : null
   return {
     approvalId: continuation.approvalId,
     proof: continuation.proof,
@@ -112,7 +114,9 @@ export const loadDeepCrmContinuation = async (
       identity: continuation.approverIdentity,
     },
     resume: resume.data.deepCrm,
-    context: context.data.deepCrm,
+    context: { ...context.data.deepCrm,
+      requesterName: people?.get(context.data.deepCrm.requesterUserId) ?? null,
+      teamName: null },
     createdAt: row.createdAt,
     taskId: row.taskId,
   }

@@ -67,6 +67,7 @@ import { summarizeToolInput } from './tool-util.js'
 
 /** What run setup hands the toolset for DeepCRM. Absent: every DeepCRM row is withheld as `unavailable`. */
 export type DeepCrmRunOptions = {
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   readPeople?: WorkerPersonReader
   connection: DeepCrmConnection | null
   run: DeepCrmRunFacts
@@ -179,6 +180,7 @@ export const prepareDeepCrmRun = async (
     : null
   const callContext = (team: DeepCrmTeamFacts, via: NonNullable<typeof signing>): DeepCrmCallContext => ({
     prisma, organizationId: input.organizationId, agentId: input.agentId, actorContext,
+    uoaAssuranceResolver: options?.uoaAssuranceResolver,
     attribution: input.attribution, consumedSources: input.consumedSources, identity: via.identity,
     mcpUrl: via.mcpUrl, callTool: options?.callTool ?? callDeepCrmTool, run: via.run, team,
     ...(options?.realtime ? { realtime: options.realtime } : {}),
@@ -216,7 +218,8 @@ export const prepareDeepCrmRun = async (
     return continueDeepCrmCall(callContext(team, signing), {
       continuation: loaded,
       freshness,
-      requester: { userId: loaded.context.requesterUserId, name: loaded.context.requesterName },
+      requester: { userId: loaded.context.requesterUserId,
+        name: deepCrmPersonLabel(loaded.context.requesterName, 'the requester') },
     })
   }
 
