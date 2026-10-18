@@ -1,3 +1,5 @@
+import { consumeActorHumanAuthority } from './actor-human-authority.js'
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import { isAdminRole } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
@@ -29,6 +31,8 @@ export class AgentEditAuthorityError extends Error {
 
 export type AgentEditActor = {
   organizationId: string
+  sourceActor?: AuthorizedActionContext
+  assuranceResolver?: UoaAssuranceResolver
   /**
    * The actor's selected team, when the caller has one. A team-owned agent is
    * reached inside it; without one, inside the agent's own team (the caller
@@ -37,6 +41,28 @@ export type AgentEditActor = {
   teamId?: string | null
   uoaIdentity?: UoaSessionIdentity
   userId: string
+}
+
+/** Original request/attempt custody is consumed again when editing under product locks. */
+export const resolveAgentActorEntitlements = async (
+  prisma: PrismaClient | Prisma.TransactionClient, actor: AgentEditActor,
+): Promise<LiveEntitlements> => {
+  const source = actor.sourceActor
+  if (!source) return resolveLiveEntitlements(prisma, {
+    organizationId: actor.organizationId, userId: actor.userId, uoaIdentity: actor.uoaIdentity,
+  })
+  const human = source.actionContext.effectiveUserId
+    ?? (source.actor.actorType === 'user' ? source.actor.actorId : undefined)
+  const teamId = source.tenant.teamId ?? source.actionContext.teamId
+  const original = source.actionContext.uoaIdentity
+  const claimed = actor.uoaIdentity
+  if (human !== actor.userId || source.tenant.organizationId !== actor.organizationId
+    || !teamId || actor.teamId && actor.teamId !== teamId
+    || original?.subject !== claimed?.subject || original?.organizationId !== claimed?.organizationId
+    || original?.teamId !== claimed?.teamId || original?.tokenVersion !== claimed?.tokenVersion
+    || original?.assuranceCredentialId !== claimed?.assuranceCredentialId) return { kind: 'denied' }
+  const current = await consumeActorHumanAuthority(prisma, source)
+  return current.status === 'allowed' ? current.entitlements : { kind: 'denied' }
 }
 
 export type EditableAgentRow = {
@@ -85,11 +111,8 @@ export const resolveAgentEditAuthority = async (
     'This agent belongs to another team.',
     { isLiveOwner: false, isOrgAdmin: false },
   )
-  const entitlements = verifiedEntitlements ?? await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId,
-    uoaIdentity: actor.uoaIdentity,
-    userId: actor.userId,
-  })
+  const entitlements = actor.sourceActor ? await resolveAgentActorEntitlements(prisma, actor)
+    : verifiedEntitlements ?? await resolveAgentActorEntitlements(prisma, actor)
   if (
     entitlements.kind === 'denied'
     || entitlements.organizationId !== actor.organizationId

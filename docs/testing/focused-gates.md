@@ -402,3 +402,10 @@ Approval original-proof retries and private-work continuation admission use
 `DATABASE_URL`. The gate covers saved resolver re-admission, role demotion,
 missing original factories, durable retry intent, checkpoint claim-once and
 separate owner/resolver authority. No UI test runs in this gate.
+
+
+Stable owner references and original-source private-agent creation use
+`test:agent-owner-source` on `@nessie/team-admin` through Turbo with an isolated
+migrated `DATABASE_URL`. The real PostgreSQL case creates the private home without
+organisation/team membership copies, rejects serialized and revoked authority,
+and asserts no HTTP under the creation transaction.

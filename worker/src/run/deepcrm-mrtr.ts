@@ -26,8 +26,8 @@ import {
 import type { DeepCrmInputRequest } from './deepcrm-transport.js'
 import { buildRealtimeScopesForChannel } from './pa-tools/message-destination.js'
 import { summarizeToolInput } from './tool-util.js'
-import { prepareApprovalTeamAudience, consumeApprovalTeamAudience, type PreparedApprovalTeamAudience,
-  ApprovalTeamAudienceError } from '@nessie/team-admin'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot, type PreparedTeamMembershipSnapshot,
+  TeamMembershipSnapshotError } from '@nessie/team-admin'
 import { HumanAuthorityDeferredError } from './human-authority.js'
 
 /**
@@ -84,14 +84,14 @@ const isRunOwnDispatch = async (ctx: DeepCrmCallContext, toolCallId: string): Pr
  */
 const teamApprovers = async (ctx: DeepCrmCallContext, requesterUserId: string) => {
   try {
-    const preparedAudience = await prepareApprovalTeamAudience(ctx.prisma, ctx.actorContext, ctx.uoaAssuranceResolver)
-    const members = await ctx.prisma.$transaction(tx => consumeApprovalTeamAudience(tx, preparedAudience,
+    const preparedAudience = await prepareTeamMembershipSnapshot(ctx.prisma, ctx.actorContext, ctx.uoaAssuranceResolver)
+    const members = await ctx.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, preparedAudience,
       { organizationId: ctx.organizationId, teamId: ctx.team.teamId }))
     return { preparedAudience, userIds: [...new Set(members
       .filter(member => member.role === 'owner' || member.role === 'admin').map(member => member.userId))]
       .filter(userId => userId !== requesterUserId) }
   } catch (error) {
-    throw new HumanAuthorityDeferredError(error instanceof ApprovalTeamAudienceError ? error.status : 'unavailable')
+    throw new HumanAuthorityDeferredError(error instanceof TeamMembershipSnapshotError ? error.status : 'unavailable')
   }
 }
 
@@ -103,7 +103,7 @@ const teamApprovers = async (ctx: DeepCrmCallContext, requesterUserId: string) =
 const postApproverCopies = async (
   ctx: DeepCrmCallContext,
   input: { approvalId: string; approverUserIds: string[]; message: string; tool: string;
-    preparedAudience?: PreparedApprovalTeamAudience },
+    preparedAudience?: PreparedTeamMembershipSnapshot },
 ): Promise<void> => {
   const gate: ApprovalGateMetadata = {
     action: APPROVAL_ACTIONS.deepCrmToolContinue,
@@ -254,7 +254,7 @@ export const requestDeepCrmDecision = async (
         preparedAudience: approvers?.preparedAudience,
         approvalId, approverUserIds, message: request.message, tool: call.tool,
       }).catch((error: unknown) => {
-        if (error instanceof ApprovalTeamAudienceError) throw new HumanAuthorityDeferredError(error.status)
+        if (error instanceof TeamMembershipSnapshotError) throw new HumanAuthorityDeferredError(error.status)
         throw error
       })
     }

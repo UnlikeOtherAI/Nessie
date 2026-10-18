@@ -21,7 +21,7 @@ import {
 } from './deepcrm-fixture.js'
 import { runDatabaseTest } from './support.js'
 import { readPublicationTeamAudience } from '../../src/run/pa-tools/publication-audience.js'
-import { prepareApprovalTeamAudience, consumeApprovalTeamAudience } from '@nessie/team-admin'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from '@nessie/team-admin'
 
 /**
  * Wave 2B verification cases 25 and 26
@@ -67,19 +67,19 @@ runDatabaseTest('DeepCRM audience uses canonical roles and distinguishes inactiv
 runDatabaseTest('approval audience receipt consumes original custody under the delivery transaction without HTTP', async () => {
   await withSeed(async seed => {
     const actor = await seed.authority.prepare(personContext(seed))
-    const receipt = await prepareApprovalTeamAudience(seed.prisma, actor, seed.authority.resolver)
+    const receipt = await prepareTeamMembershipSnapshot(seed.prisma, actor, seed.authority.resolver)
     const scope = { organizationId: seed.organizationId, teamId: seed.teamId }
     const requests = seed.authority.requestCount()
-    const readers = await seed.prisma.$transaction(tx => consumeApprovalTeamAudience(tx, receipt, scope))
+    const readers = await seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope))
     assert.equal(readers.length, 3)
-    await assert.rejects(seed.prisma.$transaction(tx => consumeApprovalTeamAudience(tx, receipt,
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt,
       { ...scope, teamId: 'another-team' })), /denied/)
-    await assert.rejects(seed.prisma.$transaction(tx => consumeApprovalTeamAudience(tx,
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx,
       {} as typeof receipt, scope)), /denied/)
     await seed.prisma.uoaAssuranceCredential.update({
       where: { id: signedInAs(seed, seed.personId).assuranceCredentialId }, data: { revokedAt: new Date() },
     })
-    await assert.rejects(seed.prisma.$transaction(tx => consumeApprovalTeamAudience(tx, receipt, scope)), /denied/)
+    await assert.rejects(seed.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt, scope)), /denied/)
     assert.equal(seed.authority.requestCount(), requests)
     assert.equal(await seed.prisma.organizationMember.count({ where: { organizationId: seed.organizationId } }), 0)
     assert.equal(await seed.prisma.teamMember.count({ where: { teamId: seed.teamId } }), 0)

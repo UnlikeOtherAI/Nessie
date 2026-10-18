@@ -30,12 +30,13 @@ import {
   assertAgentFieldAuthority,
   type AgentEditActor,
 } from './agent-edit-authority.js'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveAgentActorEntitlements, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
+import { prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 import {
   acquireAgentToolPolicyLock,
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 export { activateLocalInferenceBinding }
 
@@ -103,11 +104,18 @@ export const updateAgentRecord = async (
   input: UpdateAgentRecordInput,
   personalInferenceConfig?: NessieConfig,
 ): Promise<AgentRecord | null> => {
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId,
-    uoaIdentity: actor.uoaIdentity,
-    userId: actor.userId,
-  })
+  if (actor.sourceActor) {
+    const prepared = await prepareDerivedActorHumanAuthority(actor.sourceActor, actor.sourceActor)
+    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) {
+      throw new AgentEditAuthorityError(AGENT_EDIT_AUTHORITY_ERROR_CODES.MEMBERSHIP_INACTIVE,
+        'The original authority for this change is unavailable.')
+    }
+    actor = { ...actor, sourceActor: prepared.actorContext }
+  }
+  const entitlements = await resolveAgentActorEntitlements(prisma, actor)
+  const ownerMembershipSnapshot = entitlements.kind === 'uoa' && input.ownerUserId
+    && input.ownerUserId !== actor.userId && actor.sourceActor
+    ? await prepareTeamMembershipSnapshot(prisma, actor.sourceActor, actor.assuranceResolver) : undefined
   return prisma.$transaction(async (tx) => {
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
@@ -261,6 +269,8 @@ export const updateAgentRecord = async (
         tx,
         input.organizationId,
         input.ownerUserId ?? undefined,
+        { sourceActor: actor.sourceActor, teamId: actor.teamId ?? actor.sourceActor?.tenant.teamId,
+          ownerMembershipSnapshot },
       )
     }
     // `undefined` carries the stored style forward; `null` (an emptied field)
@@ -326,7 +336,7 @@ export const updateAgentRecord = async (
         toolPolicy: toolPolicy ?? undefined,
       },
       include: {
-        ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+        ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
         bindings: {
           orderBy: { createdAt: 'asc' },
           select: { channelId: true },
@@ -414,7 +424,7 @@ export const updateAgentAvatar = async (
       ...(avatarBackgroundColor !== undefined ? { avatarBackgroundColor } : {}),
     },
     include: {
-      ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+      ownerPrincipal: agentOwnerPrincipalSelect(actor.organizationId),
       bindings: {
         orderBy: { createdAt: 'asc' },
         select: { channelId: true },

@@ -1,4 +1,4 @@
-import { prepareApprovalTeamAudience, consumeApprovalTeamAudience, ApprovalTeamAudienceError } from '@nessie/team-admin'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot, TeamMembershipSnapshotError } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 
@@ -25,9 +25,10 @@ export const readPublicationTeamAudience = async (
     throw new HumanAuthorityDeferredError('denied')
   }
   try {
-    const receipt = await prepareApprovalTeamAudience(context.prisma, actor, context.uoaAssuranceResolver)
-    return await context.prisma.$transaction(tx => consumeApprovalTeamAudience(tx, receipt, { organizationId, teamId }))
+    const receipt = await prepareTeamMembershipSnapshot(context.prisma, actor, context.uoaAssuranceResolver)
+    return await context.prisma.$transaction(tx => consumeTeamMembershipSnapshot(tx, receipt,
+      { organizationId, teamId }))
   } catch (error) {
-    throw new HumanAuthorityDeferredError(error instanceof ApprovalTeamAudienceError ? error.status : 'unavailable')
+    throw new HumanAuthorityDeferredError(error instanceof TeamMembershipSnapshotError ? error.status : 'unavailable')
   }
 }
