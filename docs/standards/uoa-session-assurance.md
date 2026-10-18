@@ -294,3 +294,7 @@ concurrent renewal. Human labels come from the receiving person's bounded
 selected-team reader; global local badge totals are withheld from bound delivery.
 The source team's product grants and the durable message or knowledge disclosure
 basis are checked with that same recipient's canonical entitlement.
+
+Private ticket-work owner authority is a separate process-local narrow grant prepared through the app admission factory before locks and consumed against the passed transaction. It never changes the agent’s effective human. New ticket work captures `ownerOrigin` once; its database trigger also preserves legacy null. Later trigger reauthorization cannot replace that source. Legacy work remains paused on existing reauthorization health until an explicit authorization epoch is recorded.
+
+Configured agent work carries `authorizerOrigin` separately from its effective actor. Ticket work pins that origin in immutable `owner_origin`; a wake cannot borrow an edited trigger or a later login. Its process-local owner grant admits only the selected board/publication purpose and does not turn the agent into its owner. Reminder `authorization_origin` is immutable too: newly captured human origins retain the original proof, explicitly nonhuman reminders retain their machine purpose, and legacy null origins remain pending for repair. Neither migration reconstructs old authority.
