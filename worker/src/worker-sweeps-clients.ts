@@ -34,6 +34,7 @@ const startMetaVerifySweep = (deps: { prisma: PrismaClient; abortSignal: AbortSi
 
 const startQuestionAnswerRecovery = (deps: {
   prisma: PrismaClient; abortSignal: AbortSignal; realtimeTransport: PgRealtimeTransport
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
 }) => {
   let running = false
