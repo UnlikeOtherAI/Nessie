@@ -1,10 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
 import { ChannelDecisionPolicyError } from '@nessie/team-admin'
 
 import { canUserReadRunBasis } from './run-disclosure.js'
 import { resolveRunReplayContext } from './run-policy-replay.js'
+import { prepareRunOwnerGrant } from './run-owner-authority.js'
 import {
   ACTIVE_RUN_STATUSES,
   handoffProductSlug,
@@ -53,7 +55,7 @@ export type ContinueRunResult =
 export const continueRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  input: { organizationId: string; runId: string },
+  input: { organizationId: string; runId: string; humanAuthority?: HumanAuthorityAdmission },
 ): Promise<ContinueRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
     organizationId: input.organizationId,
@@ -106,8 +108,12 @@ export const continueRun = async (
       })) {
       return { kind: 'policy_authority_unavailable' }
     }
+    const ownerGrant = await prepareRunOwnerGrant(prisma, {
+      organizationId: input.organizationId, runId: run.id,
+    }, input.humanAuthority)
     const resumed = await prisma.$transaction((tx) =>
       resumeSuspendedRun(tx, {
+        ownerGrant,
         // Read outside the claim transaction on purpose: run basis scopes are
         // written by the run that produced them, never by this one, so there
         // is nothing here to serialize against.
