@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { TransferPrivateMailboxBodySchema, UserRecordSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { requirePrivateMailboxOwner, transferPrivateMailbox } from '@nessie/team-admin'
+import { requirePrivateMailboxOwner, transferPrivateMailbox,preparePrivateMailboxRecipients,
+  isPreparedPrivateMailboxRecipient } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -68,12 +69,13 @@ export const registerPrivateMailboxTransferRoutes = (
     const body = parseInput(TransferPrivateMailboxBodySchema, request.body, reply)
     if (!params || !body) return reply
     try {
+      await requirePrivateMailboxOwner(deps.prisma,ownerInput(actor,params.id))
+      const recipients=await preparePrivateMailboxRecipients(actor,()=>privateMailboxRecipients(deps,actor,directory))
       await transferPrivateMailbox(deps.prisma, {
         ...ownerInput(actor, params.id), recipientUserId: body.recipientUserId,
         teamId: selectedTeamIdOf(actor.tenant), requestId: actor.actionContext.requestId,
-      }, { authorizeRecipient: async () =>
-        (await privateMailboxRecipients(deps, actor, directory)).some((person) => person.id === body.recipientUserId
-          && Boolean(person.displayName || person.email)) })
+      }, { actorContext:actor,recipients,
+        authorizeRecipient:async ()=>isPreparedPrivateMailboxRecipient(recipients,actor,body.recipientUserId) })
       return createApiResponse({ transferred: true })
     } catch (error) {
       if (sendMailboxConnectionRefusal(reply, error)) return reply
