@@ -22,6 +22,8 @@ export const prepareRunOwnerGrant = async (
   if (prepared.decision.status === 'unavailable') {
     throw new UoaRosterUnavailableError('The original work authorizer could not be checked.')
   }
-  if (prepared.decision.status !== 'allowed' || !prepared.grant) throw new ResumeRollback('invalid_resume_state')
+  if (prepared.decision.status !== 'allowed' || !('grant' in prepared) || !prepared.grant) {
+    throw new ResumeRollback('invalid_resume_state')
+  }
   return prepared.grant
 }
