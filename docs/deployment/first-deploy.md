@@ -121,6 +121,10 @@ docker compose -f infrastructure/compose/docker-compose.prod.yml run --rm nessie
   pnpm --filter @nessie/cli exec tsx src/index.ts revoke-super-admin owner@example.com
 ```
 
+Bound UOA accounts in `list-super-admins` are labelled by their stable UOA
+reference. The CLI does not read copied profile fields or fetch a profile without
+an original scoped human proof. Local accounts retain their local display.
+
 ### Branding the sign-in screen
 
 `GET /api/brand/logo` is public and unauthenticated: it paints the sign-in
