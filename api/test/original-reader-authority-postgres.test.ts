@@ -63,7 +63,7 @@ databaseTest('mailbox and realtime reads retain original custody with no copied 
     teamId: team.id, principalUserId: user.id, channelId: channel.id, address: `${randomUUID()}@test.invalid` } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const clientRoom = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
-    projectId: project.id, slug: randomUUID(), label: 'Clients', systemChannelType: 'client_channel' } })
+    slug: randomUUID(), label: 'Clients', systemChannelType: 'client_channel' } })
   await prisma.commsEndpoint.create({ data: { organizationId: organization.id, teamId: team.id,
     provider: 'email', externalAccountId: randomUUID(), label: 'Product inbox', address: 'inbox@test.invalid',
     roomChannelId: clientRoom.id } })
