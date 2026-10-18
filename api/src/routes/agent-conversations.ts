@@ -415,6 +415,8 @@ const postOpeningMessage = async (input: {
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
     actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
   )
   if (!thread) return null
 

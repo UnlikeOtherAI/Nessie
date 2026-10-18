@@ -115,3 +115,10 @@ bound rows. Current canonical organisation roles decide the admin arm. Owner
 names on the index are projected through that same request's exact-team directory.
 Coding-session ticket attribution checks the selected team's project access before
 returning the ticket or author; the author name comes from the current directory.
+
+Mailbox and Clients thread, browser and channel readers receive the actual original
+request carrier. Realtime subscriptions re-prepare their captured socket proof;
+delivery uses that same proof and current custody, never a later account login.
+A bound organisation event does not depend on a copied local membership. Agent
+activity and todo projections consume the reader before constructing the shared
+private-agent predicate. Local installations keep their actual membership checks.

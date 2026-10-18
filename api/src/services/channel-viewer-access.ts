@@ -1,17 +1,20 @@
+import { resolveOriginalReaderEntitlements } from './original-reader-authority.js'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { getChannelIfMember as getChannelIfMemberShared } from '@nessie/team-admin'
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { canReadAgentMailbox, resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import { canReadAgentMailbox, resolveCommsActivityRoomAccess, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 
 /** Channel audiences shared by request subscriptions and live delivery checks. */
-export const createChannelViewerAccess = (prisma: PrismaClient) => {
+export const createChannelViewerAccess = (prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission) => {
   // `teamId` (the selected team) is asked first: another team's channel is missing.
   const getVisibleChannel = async (
     userId: string,
     organizationId: string,
     channelId: string,
     teamId: string,
+    sourceActor?: AuthorizedActionContext,
   ): Promise<{
     systemChannelType?: ChannelSystemType
     type: string
@@ -37,13 +40,14 @@ export const createChannelViewerAccess = (prisma: PrismaClient) => {
     if (channel.systemChannelType === 'agent_email') {
       const mailbox = await prisma.agentMailbox.findUnique({ where: { channelId }, select: { id: true } })
       if (!mailbox || !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id,
-        organizationId, teamId, userId })) return null
+        organizationId, teamId, userId, uoaIdentity: sourceActor?.actionContext.uoaIdentity },
+        { actorContext: sourceActor })) return null
       return { type: channel.type, visibility: channel.visibility, systemChannelType: channel.systemChannelType }
     }
     if (channel.systemChannelType === 'client_channel') {
       const access = await resolveCommsActivityRoomAccess(prisma, {
-        channelId, organizationId, teamId, userId, allowStoredIdentity: true,
-      })
+        channelId, organizationId, teamId, userId, uoaIdentity: sourceActor?.actionContext.uoaIdentity,
+      }, scope => resolveOriginalReaderEntitlements(prisma, scope, sourceActor))
       return access ? { systemChannelType: channel.systemChannelType,
         type: channel.type, visibility: channel.visibility } : null
     }
@@ -81,11 +85,23 @@ export const createChannelViewerAccess = (prisma: PrismaClient) => {
   // organisation scope reaches only that channel's own team.
   const canAccessChannelRealtimeEvent = async (input: {
     channelId: string
+    uoaIdentity?: UoaSessionIdentity
     organizationId: string
     teamId?: string
     userId: string
-  }): Promise<boolean> =>
-    (await getVisibleChannel(input.userId, input.organizationId, input.channelId, selectedTeamIdOf(input))) !== null
+  }): Promise<boolean> => {
+    let actor: AuthorizedActionContext | undefined
+    if (input.uoaIdentity) {
+      if (!humanAuthority) return false
+      const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: input.userId },
+        tenant: { organizationId: input.organizationId, teamId: selectedTeamIdOf(input) },
+        actionContext: { requestId: 'channel-delivery', uoaIdentity: input.uoaIdentity } })
+      actor = (await prepareActorHumanAuthority(humanAuthority, source)).actorContext
+      if (!actor) return false
+    }
+    return (await getVisibleChannel(input.userId, input.organizationId, input.channelId,
+      selectedTeamIdOf(input), actor)) !== null
+  }
 
   // Dashboard scopes are subscription-authorized and rechecked at delivery;
   // an opaque id is never an entitlement and a revoked grant stops the stream.

@@ -1,3 +1,4 @@
+import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -87,10 +88,20 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
           ? parsed.data.scopes
           : [...currentScopes, ...parsed.data.scopes]
 
-      currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes, teamId)
+      let reader = actorContext
+      if (reader.actionContext.uoaIdentity) {
+        const prepared = await prepareActorHumanAuthority(deps.humanAuthority, reader)
+        if (!prepared.actorContext) {
+          sendJson({ type: 'error', code: prepared.decision.status === 'unavailable'
+            ? 'AUTHORITY_UNAVAILABLE' : 'AUTHENTICATION_REQUIRED' })
+          return
+        }
+        reader = prepared.actorContext
+      }
+      currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes, teamId, reader)
       realtimeHub.setWsScopes(wsConnection, currentScopes)
       const snapshot = await buildSnapshotForScopes(prisma, currentScopes, {
-        visibility: createAgentVisibilityScope(actorContext),
+        visibility: await createAgentVisibilityScope(reader),
       })
 
       sendJson({
