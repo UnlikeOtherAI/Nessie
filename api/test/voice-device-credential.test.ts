@@ -48,7 +48,8 @@ test('the token is never recoverable from what is stored', () => {
 dbTest('a native credential retains original UOA provenance and checks live access on every call', async () => {
   await withSeed(async (prisma, seeded) => {
     const uoaIdentity = await bindVoiceCredentialSeed(prisma, seeded)
-    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0, uoaIdentity })
+    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0, uoaIdentity },
+      async () => ({ status: 'allowed', role: 'member', externalTeamIds: ['uoa-team-a'] }))
     let standing: 'allowed' | 'forbidden' | 'unavailable' = 'allowed'
     const authorize = async (_org: string, identity: unknown) => {
       assert.deepEqual(identity, uoaIdentity, 'account-link changes cannot rewrite the approving subject/team/epoch')
@@ -79,6 +80,8 @@ dbTest('a native credential retains original UOA provenance and checks live acce
         organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',
       } }, data: { status: 'revoked' },
     })
+    await prisma.uoaAssuranceCredential.update({ where: { id: uoaIdentity.assuranceCredentialId },
+      data: { revokedAt: new Date() } })
     const revoked = await verifyVoiceDeviceCredential(prisma, token)
     assert.equal(revoked.ok, false)
     if (!revoked.ok) assert.equal(revoked.code, 'VOICE_CREDENTIAL_REVOKED')

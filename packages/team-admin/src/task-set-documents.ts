@@ -15,7 +15,7 @@ export const taskSetKnowledgeAccess = async (
   // A task set reads and writes inside the team its actor stands in.
   const teamId = actor.tenant.teamId ?? null
   const disclosureViewer = await resolveDisclosureViewer(prisma, organizationId, userId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements, teamId,
+    liveEntitlements: decision.entitlements, teamId,
   })
   const principal = options.processingAgentId
     ? { actorType: 'agent' as const, actorId: options.processingAgentId }

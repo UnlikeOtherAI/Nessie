@@ -3,7 +3,7 @@ import {
   ExecutorPairingStartRequestSchema, ExecutorSignedDescriptorSchema,
   type ExecutorPairingStartRequest, type ExecutorPairingStartResponse,
   type ExecutorPairingPreview, type ExecutorPairingClaimRequest,
-  type ExecutorPairingClaimResponse, type ExecutorPairingOptions,
+  type ExecutorPairingClaimResponse, type ExecutorPairingOptions, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { canonicalExecutorJson } from './executor-canonical-json.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
@@ -110,6 +110,7 @@ export const previewExecutorCodePairing = async (
 
 export type PairingClaimAuthority = {
   userId: string; options: ExecutorPairingOptions; projectIds: string[]
+  uoaIdentity?: UoaSessionIdentity
 }
 
 /**
@@ -172,6 +173,7 @@ export const claimExecutorCodePairing = async (
       label: input.label, organizationId: input.scope.organizationId,
       projectId: input.scope.kind === 'project' ? input.scope.projectId : null,
       scopeKind: input.scope.kind, pairingOwnerUserId: authority.userId, pairingTeamId: input.teamId,
+      ...(authority.uoaIdentity ? { pairingUoaIdentity: authority.uoaIdentity } : {}),
       profiles: descriptor.descriptor.profiles, status: 'offline',
       machinePublicKey: pairing.machinePublicKey, machineKeyFingerprint: pairing.fingerprint,
       platformFacts: {

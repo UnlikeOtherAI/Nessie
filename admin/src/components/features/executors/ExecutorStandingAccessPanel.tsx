@@ -133,7 +133,7 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
               columns={[
                 { key: 'trigger', header: t('standing.trigger.header'), render: (row) => <div className="grid gap-1">
                   <Trigger row={row} />
-                  <span className="text-xs text-[color:var(--tx3)]">{t('standing.setUpBy', { author: row.authorName })}</span>
+                  <span className="text-xs text-[color:var(--tx3)]">{t('standing.setUpBy', { author: row.authorName ?? t('common:unknownUser') })}</span>
                   {/* A phone keeps every fact, and End, in this one column. */}
                   <div className="grid justify-items-start gap-1 whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">
                     <span>{row.agentName ?? t('standing.agentMissing')}</span>
@@ -151,6 +151,7 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
                 <p className="py-6 text-center text-sm text-[color:var(--tx3)]">{t('standing.empty')}</p>
               }
               expandable={false}
+              layout="fixed"
               label={t('standing.title')}
               rowKey={(row) => row.id}
               rows={policies}

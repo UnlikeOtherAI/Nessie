@@ -1,6 +1,7 @@
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
-  activeTeamMatchesAttribution,
+  activeTeamMatchesAttribution, createUoaHumanAdmission, type HumanAuthorityAdmission,
   loadLedgerIdentitySettings,
   loadLedgerUoaIdentity,
 } from '@nessie/runtime'
@@ -49,6 +50,7 @@ export type TriggerRunAdmission = {
 export const assertTriggerRunAdmission = async (
   prisma: PrismaClient,
   input: TriggerRunAdmissionInput,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<TriggerRunAdmission> => {
   const isPersonalAssistantTrigger = input.agent.agentKind === 'personal_assistant'
   const thread = await prisma.thread.findUnique({
@@ -103,7 +105,16 @@ export const assertTriggerRunAdmission = async (
     config: input.config,
     triggerType: input.triggerType,
   })
-  await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  const authority = executionOrigin.userId && executionOrigin.teamId
+    ? await (humanAuthorityAdmission ?? createUoaHumanAdmission(prisma))({
+      organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId,
+      userId: executionOrigin.userId, uoaIdentity: executionOrigin.uoaIdentity }) : null
+  if (authority?.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+  if (executionOrigin.userId && authority?.status !== 'allowed') {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
+  }
+  await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
+    authority?.status === 'allowed' ? authority.entitlements : undefined)
   if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
     where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
     select: { id: true },

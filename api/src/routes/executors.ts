@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hydrateExecutorOwners } from './executor-person-displays.js'
 import { PaginationParamsSchema, ExecutorListQuerySchema } from '@nessie/schemas'
 import { listExecutorsForProject } from '@nessie/executor-manage'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
@@ -105,11 +106,13 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!query) return reply
     if (query.index) {
       const page = await listExecutorIndex(prisma, actorContext, query)
-      return createApiResponse(ExecutorRecordSchema.array().parse(page.data), page.meta)
+      return createApiResponse(ExecutorRecordSchema.array().parse(
+        await hydrateExecutorOwners(deps, actorContext, page.data)), page.meta)
     }
     const executors = query.projectId ? await listExecutorsForProject(prisma, actorContext, query.projectId)
       : await listVisibleExecutors(prisma, actorContext)
-    return createApiResponse(ExecutorRecordSchema.array().parse(executors))
+    return createApiResponse(ExecutorRecordSchema.array().parse(
+      await hydrateExecutorOwners(deps, actorContext, executors)))
   })
 
   app.post('/api/executors', async (request, reply) => {
@@ -175,6 +178,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     try {
       const binding = await bindExecutorCandidate(prisma, {
         actorUserId: actorContext.actor.actorId,
+        actorContext,
         candidateHandle: body.candidateHandle,
         operationKey: body.operationKey,
         runId,

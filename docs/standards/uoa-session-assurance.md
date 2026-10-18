@@ -95,14 +95,35 @@ Device-grant redemption and credential creation commit together. A transient
 UOA failure rolls back redemption, so the same approved request can recover
 without deleting or recreating it.
 
+## Voice and retained delegation provenance
+
+Voice device issuance and rotation use the same captured-proof admission as
+agent grants. Bound credentials retain their original custody ID and cannot
+extend beyond its expiry. A voice call keeps that original ID and epoch through
+team switches; new tool calls and credential rotation recheck that source.
+An unavailable upstream remains retryable.
+
+Native and web push registrations and executor pairings carry the originating
+identity proof as product delegation metadata. Personal inference challenges
+and grants retain that source separately from their public principal. The
+source is never reconstructed from a later login. These additive columns are
+migration prerequisites; activation also requires the corresponding delivery,
+worker and revocation paths to pass their focused gates.
+
+Invitation attention rows retain stable invitation, organisation and team IDs
+only. UOA provides their current names and invitation details at read time.
+
 ## Organisation settings and start intents
 
 Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`
 and obtains a one-purpose UOA management URL through
 `POST /api/organizations/current/sso/management-continuation`. Only UOA's live
 `manage_sso` capability enables that action. The returned URL must use the
-configured UOA origin, exact `/auth/organisation-access` path and a single bounded
-continuation fragment; it carries no person token. Nessie exposes no enablement,
+configured UOA origin and exact `/auth` management-entry query: source config
+URL, `flow=organisation_management`, exact organization ID, random S256 challenge
+and state. It carries no fragment, person token or authority and has no expiry.
+UOA requires fresh independent authentication before minting its browser-bound
+management continuation. Nessie exposes no enablement,
 connection editor or SSO subscription gate.
 
 A UOA tile opens the server-registered Nessie login entry with a bounded opaque
@@ -132,3 +153,97 @@ The legacy display-directory and remaining product-reader migration is still in
 progress. Its callers must bind their per-app resolver while moving to the live
 identity boundary; server assurance readiness must remain disabled until the full
 consumer inventory and focused flows pass.
+
+Executor person names may be null while the canonical identity is unavailable.
+The sharing, pairing-owner and standing-access contracts preserve the stable
+person reference and render the existing translated Unknown user label. A
+leftover local profile on a UOA-bound person is never a display fallback.
+
+## Human work admission
+
+`createUoaHumanAdmission` is owned by each app or worker instance. Its callable
+boundary receives exact local organization, selected team and user IDs plus the
+original captured `UoaSessionIdentity`. It verifies stable `User.uoaSub` and
+organization/team bindings and checks local encrypted custody on every use.
+A bounded decision map retains only live role/team decisions and their absolute
+upstream deadline, capped at sixty seconds from the start of the authoritative
+read. A hop never slides that deadline forward. Expired decisions require a new
+UOA assurance and membership read; outages never reuse a prior allow.
+
+`prepare(scope)` returns the decision and an opaque receipt for allowed work.
+`consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable
+references, local custody and the original deadline. In a protected transaction
+it takes a PostgreSQL `FOR SHARE` lock on that exact custody row and verifies
+subject, organization, team, epoch, client, revocation and expiry using the
+transaction connection. A concurrent revocation cannot pass this check and
+commit ahead of the protected transaction. Callers prepare outside their locks
+and consume inside the transaction owning the protected effect.
+Unknown, serialized,
+cross-instance, mismatched or expired receipts return `expired`, so a caller
+prepares again outside its locks. Allowed decisions include live organization
+role, team IDs and team roles. Public results and receipt snapshots copy their
+arrays and maps so consumer mutation cannot change a later admission. Receipts are process-local and never queued;
+queued work carries only the original stable identity and custody identifier.
+
+The entitlement reader no longer reconstructs authority from the current
+`ProductAccountLink`. A later login, profile update or team switch cannot lend
+its identity or epoch to old work. Transitional stored-identity option callers
+fail closed for a UOA organization until they carry explicit original proof.
+Their option and call sites must be removed before readiness is enabled.
+
+`prepareActorHumanAuthority` attaches a factory/receipt/scope carrier to an
+in-memory authorized actor under an immutable private Symbol. Trusted object
+spreads retain it; JSON, schema parsing and queued serialization discard it.
+`consumeActorHumanAuthority` recomputes the entire original actor and selected
+scope before transaction consumption. No public field or copied role can
+supply that carrier. Workers prepare anew from their original queued proof.
+
+Computer management consumes this carrier for the current organisation role and
+selected-team sharing; stale local role projections cannot grant access. Pairing,
+re-pairing, lifecycle changes, binding and command dispatch use the same boundary.
+Each command captures only its original stable actor, tenant and UOA proof
+references in immutable `human_authority` JSON. A signed daemon poll reads that
+exact command, prepares outside effect locks, then rechecks the machine connection
+and consumes the receipt under the delivery transaction. An upstream outage leaves
+the command pending. Machine custody, cancellation and historical receipts retain
+their separate machine authentication.
+Bindings also retain an immutable original human reference. A later login cannot
+lend its proof to that binding. Consumed revocation requests cancellation of
+commands from that exact proof and stops its bound sessions and leases only when
+all their source bindings are withdrawn. Another proof on the same machine
+retains its work, and command rows and receipts remain available for settlement.
+
+Computer sharing reads eligible people from the fresh selected-team roster,
+outside effect locks. Its operation receipt is bound to the exact actor, team and
+original proof and expires after thirty seconds measured before the roster read.
+The transaction consumes both that target snapshot and the actor's human admission.
+The person display cache supplies names only after capability admission; it never
+decides whether someone may receive a grant.
+
+Realtime connections retain their own original proof. The application-owned
+factory checks it at delivery; the realtime memo never extends a UOA assurance
+deadline. The selected team remains the boundary for computer and agent events.
+
+Website chat CRM consent has a separate nullable `crm_identity_uoa_identity`
+capture for the exact consenting person. Existing rows have no inferred proof;
+the consumer must require renewed consent instead of borrowing a later login.
+Welcome translation likewise captures `welcome_publisher_uoa_identity` when its
+author changes the welcome; a translation retry cannot borrow a newer publisher login.
+
+
+Worker run attempts prepare the captured human once from the queued actor's
+stable local scope and original custody identifier. The same app-owned admission
+factory supplies opaque actor receipts to context readers, model attempts,
+stream chunks, tools and computer command creation. Quiet model calls check at
+15-second intervals; provider retries await admission before sending input.
+No hop extends the factory's absolute authoritative freshness deadline.
+
+A refused original proof defers the queue item for reauthorization. An authority
+outage defers it for retry. Neither consumes ordinary failure retry budget or
+deletes historical effect receipts. Mailbox delivery checks before materializing
+its prompt and consumes the prepared receipt again in the delivery transaction.
+Task-set processing preserves pending items and uses its existing authorization
+health state. Workflow recovery loads its persisted original execution context;
+it does not reconstruct a human from starter identifiers or a current login.
+Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
+binding; structural workflow service execution is limited to its own installation.

@@ -213,6 +213,7 @@ export const recallMemories = async (
   const entitlements = effectiveUserId
     ? liveEntitlements ?? await resolveRunLiveEntitlements(deps.prisma, {
       organizationId: context.channel.organizationId,
+      actorContext: payload.actorContext,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
     })

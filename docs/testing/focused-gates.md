@@ -284,6 +284,8 @@ exact subject/organisation/team/epoch binding, expiry and revocation refusal,
 corrupt ciphertext refusal and signed assertion propagation. It also checks raw
 revocation signatures, tenant/scope binding, concurrent PostgreSQL receipts,
 delayed-event validation, retry progress, and checkpoint-before-walk recovery.
+It also verifies scoped endpoint/personal-grant revocation, preserves unrelated
+organisations and shared computers, and retains historical receipt keys.
 Run through Turbo
 with `DATABASE_URL` exported. It does not establish full enterprise activation
 readiness or the identity-authority migration.
@@ -307,6 +309,28 @@ same gate covers stable-author health alerts and pacing. The API gate also
 covers live hierarchy, reference-only materialization, exact host disclosure,
 refresh lineage and preserved product grants. All require exported `DATABASE_URL`.
 
+### Executor person display after UOA authority cutover
+
+`pnpm exec turbo run test:executor-identity --filter=@nessie/executor-manage --filter=@nessie/admin`
+checks explicit missing-person contracts and computer presentation. Export the
+isolated test `DATABASE_URL` so the executor inventory case runs against PostgreSQL.
+The local headless `node admin/e2e/executor-detail/run.mjs --identity-only` journey includes 390/1280
+missing-author screenshots. Bound principals never display leftover local profile
+names. Complete bound management admission and live person projection remain
+part of the enterprise SSO integration gate.
+
+The executor gate also covers consumed original-proof authority, refusal of
+serialized actors and local identity projections, daemon poll outage retry,
+command/receipt state transitions and concurrent machine connection changes.
+Migration `20261018000000_capture_executor_command_authority` adds immutable
+per-command proof references; apply it before running these integration checks.
+
+The runtime enterprise gate also covers app-owned human admission, absolute
+freshness deadlines, custody checks on cached uses, opaque under-lock receipt
+scope/instance/expiry checks, and real PostgreSQL revocation during transaction
+consumption. Its principal race test concurrently materializes twelve identical
+stable subjects without duplicate references or copied profile fields.
+
 ## Live identity reader projection
 
 `pnpm exec turbo run test:live-identity-readers --filter=@nessie/api --concurrency=1`
@@ -321,3 +345,8 @@ refuses an unidentifiable ownership recipient, and checks public contact/signup
 forms and their embed previews using product-owned branding. It captures durable
 screenshots and checks overflow and browser errors. It never runs in CI.
 Private mailbox admission uses the existing API `test:private-mailboxes` gate.
+
+The worker enterprise gate includes original queued-proof preparation, live-role
+carrier propagation, queue-preserving refusal/outage behavior and quiet inference
+revocation monitoring. Run it through Turbo with exported isolated `DATABASE_URL`;
+a `--only` diagnostic does not replace the normal prerequisite build or worker build.

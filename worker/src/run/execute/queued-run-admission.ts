@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -20,9 +21,10 @@ export const revalidateQueuedRunAdmission = async (
   prisma: PrismaClient,
   context: RunContext,
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (await revalidateEmailRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
-  if (await revalidateScheduledTriggerRunAdmission(prisma, context) === 'cancelled') return 'cancelled'
+  if (await revalidateScheduledTriggerRunAdmission(prisma, context, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateClientsReplyRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
   if (await revalidateMailArrivalRun(prisma, { ...context.run,
     agentId: context.agent.id, organizationId: context.channel.organizationId }) === 'cancelled') return 'cancelled'

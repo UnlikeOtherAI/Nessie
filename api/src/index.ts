@@ -20,6 +20,7 @@ import {
   isLedgerEndpoint,
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
+import { authorizeUoaRequest } from './services/uoa-request-authorization.js'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
@@ -178,6 +179,7 @@ export const buildApp = async (
   }
 
   const realtimeHub = await createRealtimeHub({
+    humanAuthority: serverContext.humanAuthority,
     canAccessChannelEvent: canAccessChannelRealtimeEvent,
     canAccessDashboardEvent: canAccessDashboardRealtimeEvent,
     databaseUrl,
@@ -274,7 +276,9 @@ export const buildApp = async (
     await disconnectPrismaClient()
   })
 
-  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
+  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
+    authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
+      { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerAccountSlotGuard(app)
 
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes

@@ -1,40 +1,40 @@
 import type { PrismaClient } from '@prisma/client'
 import { UoaSessionIdentitySchema, type UoaSessionIdentity } from '@nessie/schemas'
-import { authorizeUoaRequest } from '../uoa-request-authorization.js'
-import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
+import { authorizeUoaRequest } from './uoa-request-authorization.js'
+import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
 
 type Authority =
   | { status: 'allowed'; role: string; teamRoles: Record<string, string>; tokenVersion: number;
     identity?: UoaSessionIdentity; expiresAt?: Date }
   | { status: 'denied' | 'unavailable' }
-export type AgentCredentialAuthorityDb = Pick<PrismaClient,
+export type DelegatedCredentialAuthorityDb = Pick<PrismaClient,
   'user' | 'organization' | 'organizationMember' | 'team' | 'uoaAssuranceCredential'>
 
-export class AgentCredentialAuthorityError extends Error {
-  constructor(public readonly code: 'UOA_AUTHORIZATION_UNAVAILABLE' | 'AGENT_CREDENTIAL_AUTHORITY_REQUIRED') {
-    super(code); this.name = 'AgentCredentialAuthorityError'
+export class DelegatedCredentialAuthorityError extends Error {
+  constructor(public readonly code: 'UOA_AUTHORIZATION_UNAVAILABLE' | 'UOA_DELEGATION_REQUIRED') {
+    super(code); this.name = 'DelegatedCredentialAuthorityError'
   }
 }
 
 /** Issuance and every subsequent call share the same captured-proof admission. */
-export const readAgentCredentialAuthority = async (
-  prisma: AgentCredentialAuthorityDb, input: { userId: string; organizationId: string; teamId: string | null;
+export const readDelegatedCredentialAuthority = async (
+  prisma: DelegatedCredentialAuthorityDb, input: { userId: string; organizationId: string; teamId: string | null;
     identity: unknown; tokenVersion?: number }, authorize = authorizeUoaRequest,
 ): Promise<Authority> => {
-  const [user, organization, membership] = await Promise.all([
+  const [user, organization] = await Promise.all([
     prisma.user.findUnique({ where: { id: input.userId }, select: { tokenVersion: true, uoaSub: true } }),
     prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
-    prisma.organizationMember.findUnique({ where: { organizationId_userId: {
-      organizationId: input.organizationId, userId: input.userId,
-    } }, select: { role: true, deactivatedAt: true } }),
   ])
   if (!user || !organization || (input.tokenVersion !== undefined && input.tokenVersion !== user.tokenVersion)) {
     return { status: 'denied' }
   }
   const parsed = UoaSessionIdentitySchema.safeParse(input.identity)
   if (!organization.externalOrgId) {
+    const membership = await prisma.organizationMember.findUnique({ where: { organizationId_userId: {
+      organizationId: input.organizationId, userId: input.userId,
+    } }, select: { role: true, deactivatedAt: true } })
     if (user.uoaSub || (input.identity !== undefined && input.identity !== null)
-      || !membership || membership.deactivatedAt) return { status: 'denied' }
+      || !membership || !membership.role || membership.deactivatedAt) return { status: 'denied' }
     return { status: 'allowed', role: membership.role, teamRoles: {}, tokenVersion: user.tokenVersion }
   }
   if (!parsed.success || !parsed.data.assuranceCredentialId || !input.teamId

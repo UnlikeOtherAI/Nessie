@@ -16,6 +16,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'disclosureGrant'
   | 'organization'
   | 'organizationMember'
+  | 'user'
   | 'productAccountLink'
   | 'project'
   | 'projectMember'
@@ -196,11 +197,11 @@ export const resolveSoleReaderScopes = async (
   soleReaderUserId: string | null | undefined,
   /** The team the run works in; the reader's scopes are taken inside it. */
   teamId: string | null,
+  liveEntitlements?: LiveEntitlements,
 ): Promise<BasisScopeRow[]> => {
   if (!soleReaderUserId) return []
   const viewer = await resolveDisclosureViewer(prisma, organizationId, soleReaderUserId, {
-    allowStoredUoaIdentity: true,
-    teamId,
+    ...(liveEntitlements ? { liveEntitlements } : {}), teamId,
   })
   return viewer.kind === 'user'
     ? viewer.scopes.filter((scope) => scope.scopeType === 'team' || scope.scopeType === 'project')

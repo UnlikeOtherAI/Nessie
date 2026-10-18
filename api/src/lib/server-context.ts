@@ -1,5 +1,5 @@
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
-import { createUoaAssuranceResolver } from '@nessie/runtime'
+import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -150,6 +150,7 @@ export const createServerContext = () => {
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
   const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const humanAuthority = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
   const authorizeUoa = (org: string, identity: Parameters<typeof authorizeUoaRequest>[1],
     deps: Parameters<typeof authorizeUoaRequest>[2] = {}) => authorizeUoaRequest(org, identity,
     { ...deps, assuranceResolver: uoaAssuranceResolver })
@@ -348,6 +349,7 @@ export const createServerContext = () => {
     isSessionRevokedById,
     authorizeUoaRequest: authorizeUoa,
     uoaDirectoryRefreshDeps: { assuranceResolver: uoaAssuranceResolver },
+    humanAuthority,
     prisma,
   })
 
@@ -397,6 +399,7 @@ export const createServerContext = () => {
     authSecret,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    humanAuthority,
     allowedCorsOrigins,
     landingOrigins,
     teamHostBaseDomain,

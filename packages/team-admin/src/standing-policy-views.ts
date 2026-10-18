@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   assessStandingPolicyMachine,
@@ -183,7 +184,7 @@ export const loadTriggerMachineAccess = async (
  */
 export const listStandingPolicyMachineOptions = async (
   prisma: PrismaClient,
-  input: { authorUserId: string; organizationId: string },
+  input: { authorUserId: string; organizationId: string; actorContext?: AuthorizedActionContext },
 ): Promise<StandingPolicyMachineOption[]> => {
   const executors = await prisma.executor.findMany({
     where: {
@@ -196,6 +197,7 @@ export const listStandingPolicyMachineOptions = async (
   const options: StandingPolicyMachineOption[] = []
   for (const executor of executors) {
     const assessed = await assessStandingPolicyMachine(prisma, {
+      actorContext: input.actorContext,
       allowAnyCommand: true,
       allowedRootNames: null,
       authorUserId: input.authorUserId,

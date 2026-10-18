@@ -139,6 +139,8 @@ subscribe(
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
         personalInferenceConfig: config,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
         learnedMemory,
         ledgerIdentity,
         localInferenceFrames,
@@ -175,6 +177,8 @@ subscribe(
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
         personalInferenceConfig: config,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
         ledgerIdentity,
         localInferenceFrames,
         mcpSecrets,
@@ -392,7 +396,7 @@ subscribe(
   'trigger.event.dispatch',
   async (job) => {
     const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchEventTriggers(prisma, payload)
+    await dispatchEventTriggers(prisma, payload, {}, deps.humanAuthorityAdmission)
   },
   {
     signal: abortSignal,
@@ -405,7 +409,7 @@ subscribe(
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchWebhookTrigger(prisma, payload)
+    await dispatchWebhookTrigger(prisma, payload, deps.humanAuthorityAdmission)
   },
   {
     signal: abortSignal,
@@ -428,6 +432,8 @@ subscribe(
   async (job) => {
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: payload.actorContext,
       classifier: decisionClient,
       ledgerIdentity,

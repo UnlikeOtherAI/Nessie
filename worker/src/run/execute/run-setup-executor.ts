@@ -68,6 +68,7 @@ export const prepareRunExecutorToolset = async (
     })
   }
   return buildExecutorToolset(deps.prisma, {
+    actorContext: payload.actorContext,
     agentId: context.agent.id,
     agentToolPolicy: input.toolPolicy,
     encryptionSecret: deps.executorCommandEncryptionSecret,

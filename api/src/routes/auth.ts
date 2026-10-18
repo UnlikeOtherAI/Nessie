@@ -70,6 +70,7 @@ export const registerAuthRoutes = (
   registerAuthAccountsRoute(app, deps)
   registerAuthLandingTeamsRoute(app, {
     prisma: deps.prisma,
+    uoaAssuranceResolver: deps.uoaAssuranceResolver,
     landingOrigins: deps.landingOrigins,
     teamHostBaseDomain: deps.teamHostBaseDomain,
     adminOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,

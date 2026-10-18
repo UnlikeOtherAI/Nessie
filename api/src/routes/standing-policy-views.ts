@@ -19,6 +19,7 @@ import {
   loadTriggerMachineAccess,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { readExecutorPersonNames } from './executor-person-displays.js'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -85,7 +86,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
       return reply
     }
     const machines = await listStandingPolicyMachineOptions(prisma, {
-      authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+      authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId, actorContext: actor,
     })
     return createApiResponse(StandingPolicyMachineOptionsResponseSchema.parse({ machines }))
   })
@@ -101,6 +102,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     }
     const policies = await listExecutorStandingPolicies(prisma, {
       executorId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      readPersonNames: userIds => readExecutorPersonNames(deps, actor, userIds),
     })
     // Which ticket holds the machine, on the row of the policy it holds it under.
     const holder = await loadExecutorHoldingTicket(prisma, {
@@ -121,6 +123,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     const outcome = policyId ? await endStandingPolicyByPerson(prisma, {
       organizationId: actor.tenant.organizationId,
       policyId,
+      actorContext: actor,
       requestId: actor.actionContext.requestId,
       userId: actor.actor.actorId,
     }) : 'not_found'

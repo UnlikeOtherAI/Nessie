@@ -68,6 +68,7 @@ export const requireManagedExecutor = async (
     executor.organizationId,
     actorUserId,
     executor,
+    actorContext,
   )
   if (!canManageExecutor(executor, access)) {
     throw new ExecutorError(

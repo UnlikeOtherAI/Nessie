@@ -15,13 +15,11 @@ const fixture = async (t: TestContext) => {
   const externalOrgId = `agent-org-${suffix}`
   const externalTeamId = `agent-team-${suffix}`
   const subject = `agent-person-${suffix}`
-  const org = await prisma.organization.create({ data: { name: 'Product container', externalOrgId } })
+  const org = await prisma.organization.create({ data: { name: null, externalOrgId } })
   const project = await prisma.project.create({ data: { name: 'Product project', organizationId: org.id } })
-  const team = await prisma.team.create({ data: { name: 'Product container', projectId: project.id,
+  const team = await prisma.team.create({ data: { name: null, projectId: project.id,
     externalOrgId, externalTeamId } })
-  // Legacy required profile columns are fixture scaffolding, never the authority.
-  // The authority cutover removes these values after nullable reader conversion.
-  const user = await prisma.user.create({ data: { email: `agent-${suffix}@example.test`, displayName: 'Legacy fixture',
+  const user = await prisma.user.create({ data: { email: null, displayName: null,
     uoaSub: subject } })
   const proof = await prisma.uoaAssuranceCredential.create({ data: { id: randomUUID(), assuranceId: randomUUID(),
     subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 4, clientDomain: 'nessie.example',
@@ -91,7 +89,8 @@ databaseTest('a transient mint failure rolls back redemption so the approved req
   const first = await redeemDeviceAuthorization(f.prisma, { deviceCode: started.deviceCode },
     async () => ({ status: 'unavailable' }))
   assert.equal(first.kind, 'authorization_pending')
-  assert.equal((await f.prisma.agentAuthorizationRequest.findUniqueOrThrow({ where: { id: pending.id } })).redeemedAt, null)
+  const retainedRequest = await f.prisma.agentAuthorizationRequest.findUniqueOrThrow({ where: { id: pending.id } })
+  assert.equal(retainedRequest.redeemedAt, null)
   assert.equal(await f.prisma.agentAccessCredential.count({ where: { userId: f.user.id } }), 0)
   const next = await redeemDeviceAuthorization(f.prisma, { deviceCode: started.deviceCode }, f.authorize)
   assert.equal(next.kind, 'issued')
